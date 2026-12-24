@@ -219,14 +219,15 @@ describe('the copilot', () => {
     ]);
   });
 
+  // Another chat than above: the client shares a read of the same chat that is still on its way.
   it('changes nothing before each call has its answer', async () => {
-    const RUN = `POST ${SERVER}/threads/c1/runs/stream`;
+    const RUN = `POST ${SERVER}/threads/c2/runs/stream`;
     const waiting = stateOf({ messages: MESSAGES }, toolReview);
     let isAnswered = false;
     const current = () => (isAnswered ? stateOf({ messages: MESSAGES }) : waiting);
-    const { sent, user } = openPage('/agent/copilot?chat=c1', {
-      [`GET ${SERVER}/threads/c1/state`]: () => ({ body: current() }),
-      [`POST ${SERVER}/threads/c1/history`]: () => ({ body: [current()] }),
+    const { sent, user } = openPage('/agent/copilot?chat=c2', {
+      [`GET ${SERVER}/threads/c2/state`]: () => ({ body: current() }),
+      [`POST ${SERVER}/threads/c2/history`]: () => ({ body: [current()] }),
       [RUN]: () => {
         isAnswered = true;
         return { events: [{ event: 'values', data: { messages: MESSAGES } }] };

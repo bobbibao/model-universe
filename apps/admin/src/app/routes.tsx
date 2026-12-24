@@ -23,6 +23,7 @@ const pages: readonly IPage[] = [
   { path: '/products/report', load: () => import('../features/products/stock-report-page') },
   { path: '/products/conditions', load: () => import('../features/conditions/condition-library-page') },
   { path: '/products/:productId', load: () => import('../features/products/product-edit-page') },
+  { path: '/products/:productId/photo-text', load: () => import('../features/marketing/photo-text-page') },
   { path: '/categories', load: () => import('../features/categories/category-list-page') },
   { path: '/stock', load: () => import('../features/stock/stock-page') },
   { path: '/agent/inbox', load: () => import('../features/agent/inbox-page') },
@@ -41,6 +42,7 @@ const pages: readonly IPage[] = [
   { path: '/marketing/new', load: () => import('../features/marketing/draft-page') },
   { path: '/marketing/:draftId', load: () => import('../features/marketing/draft-page') },
   { path: '/orders', load: () => import('../features/orders/order-list-page') },
+  { path: '/orders/new', load: () => import('../features/orders/direct-sale-page') },
   { path: '/orders/:orderId', load: () => import('../features/orders/order-page') },
   { path: '/returns', load: () => import('../features/returns/return-list-page') },
   { path: '/returns/:returnId', load: () => import('../features/returns/return-page') },
@@ -55,6 +57,9 @@ const pages: readonly IPage[] = [
   { path: '/shipping', load: () => import('../features/shipping/setup-page') },
   { path: '/shipping/print', load: () => import('../features/shipping/print-page') },
   { path: '/finance/refunds', load: () => import('../features/refunds/refund-list-page') },
+  { path: '/alerts', load: () => import('../features/alerts/alert-page') },
+  { path: '/incidents', load: () => import('../features/audit/incident-page') },
+  { path: '/audit', load: () => import('../features/audit/audit-page') },
 ];
 
 /** `*` answers for the pages that have not moved here yet. */

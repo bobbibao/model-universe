@@ -42,13 +42,19 @@ export class PublishDraftHandler implements ICommandHandler<PublishDraftCommand>
   ) {}
 
   async execute({ draftId }: PublishDraftCommand): Promise<void> {
-    const toSend = await this.unitOfWork.run((transaction) => this.save(draftId, transaction));
+    const found = await this.drafts.find(draftId);
+    const drawn = found?.status === 'draft' ? await this.media.drawPhotosOf(found.content) : new Map<string, string>();
+    const toSend = await this.unitOfWork.run((transaction) => this.save(draftId, drawn, transaction));
     if (toSend?.post) await this.publisher.publish(toSend.post, toSend.mediaUrls);
     if (toSend?.ad) await this.delivery.create(toSend.ad);
   }
 
   /** `null` when the draft was sent before. */
-  private async save(draftId: number, transaction: ITransaction): Promise<IToSend | null> {
+  private async save(
+    draftId: number,
+    drawn: ReadonlyMap<string, string>,
+    transaction: ITransaction,
+  ): Promise<IToSend | null> {
     await this.records.serialize(transaction);
     const draft = await this.drafts.lock(draftId, transaction);
     if (!draft) throw new NotFoundError('The draft was not found.');
@@ -58,7 +64,7 @@ export class PublishDraftHandler implements ICommandHandler<PublishDraftCommand>
     const platform = adPlatformOf(draft.content);
     if (platform) this.delivery.assertConnected(platform);
     else this.publisher.assertConnected();
-    const mediaUrls = await this.media.listOfDraft(draft.content, transaction);
+    const mediaUrls = await this.media.listOfDraft(draft.content, drawn, transaction);
     await this.addCampaign(draft, platform, now, transaction);
     await this.drafts.markSubmitted(draft.id, transaction);
     return platform

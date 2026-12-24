@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { buffer } from 'node:stream/consumers';
 import { Inject, Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
@@ -19,7 +19,8 @@ const CAMPAIGN_FILES = 'marketing/';
 const COPIES = 'shared/';
 
 /** The same content always has the same address. */
-const copyKey = ({ sha256, mimeType }: IPrivateFile): string => `${COPIES}${sha256}.${EXTENSIONS[mimeType]}`;
+const copyKey = ({ sha256, mimeType }: Pick<IPrivateFile, 'sha256' | 'mimeType'>): string =>
+  `${COPIES}${sha256}.${EXTENSIONS[mimeType]}`;
 
 /** Where the shop kept its uploads before; those addresses stay. */
 const EARLIER_UPLOADS = '/uploads/';
@@ -98,6 +99,23 @@ export class MediaFacade {
       const content = await buffer(stored.content);
       await this.storage.save('public', copyKey(found.file), content, found.file.mimeType);
     }
+  }
+
+  /** The content of a public file of the shop; `null` for any other address. */
+  async readPublicPicture(url: string): Promise<Uint8Array | null> {
+    if (!this.storage.isPublicUrl(url)) return null;
+    const key = decodeURIComponent(url.slice(this.storage.publicUrl('').length));
+    const stored = await this.storage.read('public', key);
+    return stored && buffer(stored.content);
+  }
+
+  /** Stores a picture the shop made itself; the same content always has the same address. */
+  async savePublicCopy(content: Uint8Array): Promise<string> {
+    const mimeType = fileTypeOf(content);
+    if (!mimeType) throw new Error('This is no picture.');
+    const key = copyKey({ sha256: createHash('sha256').update(content).digest('hex'), mimeType });
+    await this.storage.save('public', key, content, mimeType);
+    return this.storage.publicUrl(key);
   }
 
   /** Whether somebody uploaded this picture to the shop; anything else is a picture from elsewhere. */

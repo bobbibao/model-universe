@@ -5,6 +5,7 @@ import { ApiProblem } from '../../lib/api-problem';
 import { shopApi } from '../../lib/shop-api';
 import { instantOf, shopClock } from '../../lib/shop-clock';
 import { type MarketingStatus, pageQueryOf } from './marketing';
+import { postedPhotoUrl } from './photo-text';
 
 type DraftPage = operations['AdminMarketingDraftsController_list_v1']['responses'][200]['content']['application/json'];
 export type Draft = DraftPage['items'][number];
@@ -206,6 +207,8 @@ export const missingOf = (form: IDraftForm, nowMs: number): readonly string[] =>
 export interface IMediaChoice {
   readonly key: string;
   readonly url: string;
+  /** The photo of a product with its price or note, as it goes out. */
+  readonly postedUrl?: string;
   readonly title: string;
   readonly kind: 'image' | 'video';
 }
@@ -217,11 +220,16 @@ export const mediaChoicesOf = ({ products, assets }: MarketingOptions, form: IDr
   if (form.channel === 'tiktok') return uploaded.filter(({ kind }) => kind === 'video');
   const photos = products
     .filter(({ sku }) => form.skus.includes(sku))
-    .flatMap(({ sku, name, imageUrl, images }) =>
+    .flatMap(({ id: productId, sku, name, imageUrl, images }) =>
       [
         ...(imageUrl ? [{ key: `product:${sku}`, url: imageUrl }] : []),
         ...images.filter(({ url }) => url !== imageUrl).map(({ id, url }) => ({ key: `image:${id}`, url })),
-      ].map((photo) => ({ ...photo, kind: 'image' as const, title: name })),
+      ].map((photo) => ({
+        ...photo,
+        postedUrl: postedPhotoUrl(productId, photo.url),
+        kind: 'image' as const,
+        title: name,
+      })),
     );
   return [...photos, ...uploaded.filter(({ kind }) => kind === 'image')];
 };

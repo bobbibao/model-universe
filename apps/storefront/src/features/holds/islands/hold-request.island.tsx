@@ -38,7 +38,7 @@ export const HoldRequestIsland = ({ product, quantity: wanted }: IHoldRequestIsl
   const { id: customerId } = useAccount();
   const router = useRouter();
   const { money } = useShopFormat();
-  const keyOf = useRequestKey();
+  const withKey = useRequestKey();
   const { isSending, problem, send } = useSending();
   const { id: productId, slug, name, imageUrl, stock } = product;
   const most = Math.max(1, Math.min(stock, MAX_HOLD_QUANTITY));
@@ -75,9 +75,10 @@ export const HoldRequestIsland = ({ product, quantity: wanted }: IHoldRequestIsl
     if (!quote || !isAccepted) return;
     await send(async () => {
       const wish = { ...request, expectedTotalVnd: quote.totalVnd, termsVersion: quote.ruleVersion };
-      const body = { ...wish, termsAccepted: true, requestKey: keyOf(wish) } as const;
       try {
-        const { id } = await answerOf(visitorApi().POST('/api/v1/reservations', { body }));
+        const { id } = await withKey(wish, (requestKey) =>
+          answerOf(visitorApi().POST('/api/v1/reservations', { body: { ...wish, termsAccepted: true, requestKey } })),
+        );
         router.push(holdPath(id));
       } catch (refused) {
         // The price or the stock may be others by now.

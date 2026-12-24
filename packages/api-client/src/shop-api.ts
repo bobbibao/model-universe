@@ -1518,6 +1518,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/marketing/products/{productId}/photo-text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The text for the photos of a product, and where it is on each */
+        get: operations["AdminPhotoTextController_get_v1"];
+        /** Change it; what was posted before stays as it is */
+        put: operations["AdminPhotoTextController_save_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/products/{productId}/photo-text/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Where a text would go by itself on one photo; saves nothing */
+        post: operations["AdminPhotoTextController_findPlace_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/products/{productId}/posted-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A photo as a post shows it: sends the browser to the photo with the saved text on it */
+        get: operations["AdminPhotoTextController_postedPhoto_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/marketing/scorecard": {
         parameters: {
             query?: never;
@@ -12697,6 +12749,184 @@ export interface operations {
                         }[];
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPhotoTextController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isEnabled: boolean;
+                        photos: string[];
+                        placements: {
+                            angle: number;
+                            photoUrl: string;
+                            scale: number;
+                            x: number;
+                            y: number;
+                        }[];
+                        priceText: string;
+                        /** @enum {string} */
+                        size: "s" | "m" | "l";
+                        text: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPhotoTextController_save_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isEnabled: boolean;
+                    placements: {
+                        /** @default 0 */
+                        angle?: number;
+                        photoUrl: string;
+                        /** @default 1 */
+                        scale?: number;
+                        x: number;
+                        y: number;
+                    }[];
+                    /** @enum {string} */
+                    size: "s" | "m" | "l";
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isEnabled: boolean;
+                        photos: string[];
+                        placements: {
+                            angle: number;
+                            photoUrl: string;
+                            scale: number;
+                            x: number;
+                            y: number;
+                        }[];
+                        priceText: string;
+                        /** @enum {string} */
+                        size: "s" | "m" | "l";
+                        text: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPhotoTextController_findPlace_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    photoUrl: string;
+                    /** @enum {string} */
+                    size: "s" | "m" | "l";
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        x: number;
+                        y: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPhotoTextController_postedPhoto_v1: {
+        parameters: {
+            query: {
+                photoUrl: string;
+            };
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {

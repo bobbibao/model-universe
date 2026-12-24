@@ -38,7 +38,7 @@ export const DraftPreview = ({ form, media }: IDraftPreviewProps) => {
           <div className={`grid gap-1 ${media.length > 1 ? 'grid-cols-2' : ''}`}>
             {media.slice(0, MAX_SHOWN).map((choice, index) => (
               <span key={choice.key} className="relative block aspect-square overflow-hidden rounded-control">
-                <Media choice={choice} />
+                <Media choice={{ ...choice, url: choice.postedUrl ?? choice.url }} />
                 {index === MAX_SHOWN - 1 && media.length > MAX_SHOWN ? (
                   <span className="absolute inset-0 grid place-items-center bg-black/50 text-lg font-semibold text-white">
                     +{media.length - MAX_SHOWN}
