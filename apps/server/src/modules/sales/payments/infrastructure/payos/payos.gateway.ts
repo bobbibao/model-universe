@@ -60,9 +60,8 @@ export class PayosGateway implements IPaymentGateway {
           returnUrl: request.returnUrl,
           cancelUrl: request.cancelUrl,
           expiredAt: Math.floor(request.expiresAt.getTime() / 1000),
-          buyerName: buyer.name,
-          buyerPhone: buyer.phone,
-          ...(buyer.email && { buyerEmail: buyer.email }),
+          ...(buyer && { buyerName: buyer.name, buyerPhone: buyer.phone }),
+          ...(buyer?.email && { buyerEmail: buyer.email }),
           items: [{ name: request.itemName, quantity: 1, price: request.amountVnd }],
         }),
       );

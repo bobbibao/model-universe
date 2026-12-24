@@ -18,6 +18,7 @@ import { BANK_CONFIRMATION_VERIFIER } from './application/ports/bank-confirmatio
 import { PAYOUT_GATEWAY } from './application/ports/payout-gateway.interface.js';
 import { type IRefundOptions, REFUND_OPTIONS } from './application/ports/refund-options.interface.js';
 import { REFUND_REPOSITORY } from './application/ports/refund.repository.interface.js';
+import { ListCustomerRefundsHandler } from './application/queries/list-customer-refunds/list-customer-refunds.handler.js';
 import { ListRefundsOfRecordHandler } from './application/queries/list-refunds-of-record/list-refunds-of-record.handler.js';
 import { ListRefundsHandler } from './application/queries/list-refunds/list-refunds.handler.js';
 import { PreviewRefundToSourceHandler } from './application/queries/preview-refund-to-source/preview-refund-to-source.handler.js';
@@ -93,6 +94,7 @@ import { RefundsFacade } from './refunds.facade.js';
     SendRefundPayoutHandler,
     CheckRefundPayoutHandler,
     CheckAllPayoutsHandler,
+    ListCustomerRefundsHandler,
     PreviewRefundToSourceHandler,
     RequestRefundHandler,
     DecideRefundHandler,

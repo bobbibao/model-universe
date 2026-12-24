@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Op, type WhereOptions } from 'sequelize';
 import type { IPage } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import { containsPattern } from '#database/contains-pattern.js';
+import { containsPattern } from '#database/folded-search.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { ISupplierRepository, ISupplierSearch } from '../../application/ports/supplier.repository.interface.js';
 import type { ISupplier, ISupplierDetails } from '../../domain/supplier.js';

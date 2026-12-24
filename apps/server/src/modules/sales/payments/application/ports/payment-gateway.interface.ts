@@ -9,7 +9,7 @@ export interface ICreateLinkRequest {
   readonly expiresAt: Date;
   readonly returnUrl: string;
   readonly cancelUrl: string;
-  readonly buyer: IBuyer;
+  readonly buyer: IBuyer | null;
 }
 
 /** A bank transfer the provider confirmed, with the account that paid: refunds go back to that account only. */

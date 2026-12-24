@@ -1,8 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
+import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { NotFoundError } from '#common/domain/errors.js';
+import { orderConfirmedEvent, orderPlacedEvent } from '#events/orders.events.js';
 import { CancelOverdueOrdersCommand } from './application/commands/cancel-overdue-orders/cancel-overdue-orders.command.js';
-import { type IOrderRepository, ORDER_REPOSITORY } from './application/ports/order.repository.interface.js';
+import {
+  type IOrderRepository,
+  type IPlacedOrder,
+  ORDER_REPOSITORY,
+} from './application/ports/order.repository.interface.js';
+import type { INewOrder } from './domain/new-order.js';
 import type { IOrder } from './domain/order.entity.js';
 
 const DELIVERED_LIMIT = 50;
@@ -12,8 +20,42 @@ const DELIVERED_LIMIT = 50;
 export class OrdersFacade {
   constructor(
     @Inject(ORDER_REPOSITORY) private readonly orders: IOrderRepository,
+    @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly commandBus: CommandBus,
   ) {}
+
+  /**
+   * Adds an order in the transaction of the module that checked it, took its stock and locked its vouchers. Answers with
+   * its id.
+   */
+  async place(order: INewOrder, transaction: ITransaction): Promise<number> {
+    const orderId = await this.orders.add(order, transaction);
+    const { customerUserId } = order;
+    await this.events.publish([orderPlacedEvent.of({ orderId, customerUserId })], { transaction });
+    return orderId;
+  }
+
+  /** Verified upfront money, in the transaction that placed the order; `receivedVnd` is everything so far. */
+  async receiveUpfront(orderId: number, receivedVnd: number, transaction: ITransaction): Promise<void> {
+    const [order] = await this.orders.lock([orderId], transaction);
+    if (!order) throw new NotFoundError('The requested record was not found.');
+    order.receiveUpfront(receivedVnd);
+    await this.orders.savePayment(order, transaction);
+  }
+
+  /** Staff already accepted the goods of this order, in the transaction that placed it; its waybill can be made. */
+  async confirm(orderId: number, staffUserId: number, transaction: ITransaction): Promise<void> {
+    const [order] = await this.orders.lock([orderId], transaction);
+    if (!order) throw new NotFoundError('The requested record was not found.');
+    if (!order.confirm(staffUserId, new Date())) return;
+    await this.orders.saveProgress(order, transaction);
+    await this.events.publish([orderConfirmedEvent.of({ orderId })], { transaction });
+  }
+
+  /** The order an earlier request of this customer with the same key placed. */
+  findPlaced(customerUserId: number, checkoutKey: string, transaction?: ITransaction): Promise<IPlacedOrder | null> {
+    return this.orders.findPlaced(customerUserId, checkoutKey, transaction);
+  }
 
   async find(orderId: number, transaction?: ITransaction): Promise<IOrder | null> {
     return (await this.orders.find(orderId, transaction))?.props ?? null;
