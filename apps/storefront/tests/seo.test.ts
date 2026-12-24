@@ -158,6 +158,7 @@ describe('storefront SEO', () => {
   it('builds root metadata with metadataBase, icons, and optional verification tags', () => {
     const root = buildRootMetadata({
       siteUrl: base,
+      apiUrl: 'https://api.example',
       googleSiteVerification: 'google-token',
       bingSiteVerification: 'bing-token',
     });

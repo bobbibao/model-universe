@@ -110,8 +110,7 @@ export default async function ProductPage(props: IProductPageProps) {
   // The page is whole without these.
   const related = await listRelatedProducts(page.slug).catch(() => []);
   const description =
-    (isEn ? product.descriptionEn : product.descriptionVi) ||
-    product.description ||
+    [isEn ? product.descriptionEn : product.descriptionVi, product.description].find(Boolean) ??
     productSeoDescription(product, locale, formatVnd(product.salePriceVnd, locale));
 
   const productSchema = {
@@ -120,7 +119,7 @@ export default async function ProductPage(props: IProductPageProps) {
     name: product.name,
     productID: product.uuid,
     sku: formatSku(product.sku, product.id),
-    mpn: formatSku(product.modelCode || product.sku, product.id),
+    mpn: formatSku([product.modelCode, product.sku].find(Boolean), product.id),
     additionalProperty: productSpecifications(product, locale),
     image: [...new Set([product.imageUrl, ...product.images].filter(Boolean))].map((img) => toAbsoluteUrl(base, img)),
     description,

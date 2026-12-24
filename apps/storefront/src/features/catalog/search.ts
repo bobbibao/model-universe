@@ -8,7 +8,7 @@ type ProductSort = (typeof PRODUCT_SORTS)[number];
 export const ASSEMBLY_STATES: readonly AssemblyState[] = ['unassembled', 'partially_assembled', 'assembled', 'painted'];
 
 const DEFAULT_SORT: ProductSort = 'newest';
-export const PRODUCTS_PER_PAGE = 12;
+const PRODUCTS_PER_PAGE = 12;
 const MAX_CHOICES = 50;
 const MAX_TEXT = 200;
 const MAX_INTEGER = 2_147_483_647;

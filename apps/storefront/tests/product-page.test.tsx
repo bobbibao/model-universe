@@ -16,10 +16,10 @@ vi.mock('@/i18n/navigation', () => ({
   Link: ({
     href,
     children,
-    scroll: _scroll,
+    scroll,
     ...rest
   }: AnchorHTMLAttributes<HTMLAnchorElement> & { readonly scroll?: boolean; readonly children: ReactNode }) => (
-    <a href={href} {...rest}>
+    <a href={href} data-scroll={scroll} {...rest}>
       {children}
     </a>
   ),
