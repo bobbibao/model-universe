@@ -4,7 +4,7 @@ import type {
   IProviderPayment,
   IProviderTransaction,
 } from '../../application/ports/payment-gateway.interface.js';
-import type { IPaymentLinkDetails } from '../../domain/payment-link.js';
+import type { IPaymentLinkDetails } from '../../domain/payment-link.entity.js';
 
 /** Banks leave some of these out, or empty. */
 const optionalText = z

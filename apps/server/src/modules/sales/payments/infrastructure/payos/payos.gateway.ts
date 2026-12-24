@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { APIError, PayOS, type Webhook } from '@payos/node';
 import { circuitBreaker, ConsecutiveBreaker, ExponentialBackoff, handleWhen, retry, wrap } from 'cockatiel';
-import { UnavailableError } from '#common/domain/errors.js';
+import { UnauthorizedError, UnavailableError } from '#common/domain/errors.js';
 import type {
   CreateLinkOutcome,
   ICreateLinkRequest,
@@ -9,7 +9,6 @@ import type {
   IProviderLink,
   IProviderPayment,
 } from '../../application/ports/payment-gateway.interface.js';
-import { InvalidPaymentSignatureError } from '../../domain/invalid-payment-signature.error.js';
 import { type IPayosOptions, PAYOS_OPTIONS } from './payos-options.interface.js';
 import { createdLinkSchema, linkStatusSchema, webhookPaymentSchema } from './payos.schema.js';
 
@@ -61,9 +60,8 @@ export class PayosGateway implements IPaymentGateway {
           returnUrl: request.returnUrl,
           cancelUrl: request.cancelUrl,
           expiredAt: Math.floor(request.expiresAt.getTime() / 1000),
-          buyerName: buyer.name,
-          buyerPhone: buyer.phone,
-          ...(buyer.email && { buyerEmail: buyer.email }),
+          ...(buyer && { buyerName: buyer.name, buyerPhone: buyer.phone }),
+          ...(buyer?.email && { buyerEmail: buyer.email }),
           items: [{ name: request.itemName, quantity: 1, price: request.amountVnd }],
         }),
       );
@@ -99,7 +97,7 @@ export class PayosGateway implements IPaymentGateway {
       // The SDK checks the shape and the signature of whatever arrives.
       verified = await webhooks.verify(body as Webhook);
     } catch (error) {
-      throw new InvalidPaymentSignatureError('Invalid payment signature.', { cause: error });
+      throw new UnauthorizedError('Invalid payment signature.', { cause: error });
     }
     return verified.code === '00' ? webhookPaymentSchema.parse(verified) : null;
   }

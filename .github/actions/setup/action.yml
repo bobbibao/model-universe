@@ -1,12 +1,12 @@
 name: Set up the workspace
-description: pnpm and Node from the repository's own version files, then a frozen install.
+description: pnpm and Node in the versions of package.json, then a frozen install.
 runs:
   using: composite
   steps:
     - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 (version from package.json)
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
-        node-version-file: .node-version
+        node-version-file: package.json
         cache: pnpm
     - run: pnpm install --frozen-lockfile
       shell: bash

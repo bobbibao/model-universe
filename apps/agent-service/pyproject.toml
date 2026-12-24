@@ -130,7 +130,7 @@ show_missing = true
 skip_covered = true
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Layering (docs/ARCHITECTURE.md section 12, plan section 2.7).
+# Layering (docs/ARCHITECTURE.md section 12).
 # ---------------------------------------------------------------------------------------------------------------------
 
 [tool.importlinter]

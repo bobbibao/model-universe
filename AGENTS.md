@@ -1,7 +1,7 @@
 # Code guidelines
 
-For `apps/server`, `packages/*` and `tooling/*`. `apps/web-ecommerce` and `apps/agent-service` keep the conventions in
-`CLAUDE.md` and their own docs. New to the server? Start with `apps/server/README.md`.
+For `apps/server`, `apps/admin`, `packages/*` and `tooling/*`. `apps/web-ecommerce` and `apps/agent-service` keep the
+conventions in `CLAUDE.md` and their own docs. New to the server? Start with `apps/server/README.md`.
 
 These are defaults, not laws: follow them unless the situation calls for something else, and then say why in the pull
 request. Judgement beats blind rule-following.
@@ -13,7 +13,6 @@ pnpm install --frozen-lockfile
 pnpm check          # lint + layers, type-check, unit tests, build, formatting, unused code
 pnpm test:db        # tests on disposable containers (needs Docker)
 pnpm contracts      # writes the OpenAPI document and the typed client; commit the result
-pnpm gen            # new module, command, query or event handler in the shape of sales/payments
 ```
 
 ## Reuse first
@@ -46,28 +45,36 @@ pnpm gen            # new module, command, query or event handler in the shape o
 modules/<area>/<module>/
   <module>.module.ts   wiring: interfaces -> classes
   index.ts             facade and types: the only import other modules may use
-  domain/              business objects and policies; no Nest, Sequelize or fetch
+  domain/              no Nest, Sequelize or fetch
+    <name>.entity.ts       the main object: a class with its rules
+    <name>.policy.ts       a rule of its own; small types that belong to one of these have no suffix
   application/
     commands/<action>/     <action>.command.ts + <action>.handler.ts
     queries/<question>/    <question>.query.ts + <question>.handler.ts
+    queries/<name>.view.ts an answer several handlers share
     event-handlers/        <action>-on-<event>.handler.ts
     ports/                 interfaces that other code implements for this module
     services/              steps that several handlers share
-    views/                 answers that several handlers share
   infrastructure/      one folder per outside system: payos/, persistence/ (models, repositories)
   presentation/        admin/, customer/, webhooks/ controllers; dto/ (zod)
-  tests/               unit/, db/
 ```
 
 - `presentation -> application -> domain`; `infrastructure` implements `application/ports`.
+- `src/database/` holds the connection, transactions and migrations; only `infrastructure` needs it. A module never
+  imports a migration.
 - Adapters live in `infrastructure/`, in the folder of the system they talk to; there is no `adapters/` folder.
 - An interface lives with its owner: a port in `ports/`, options next to the only class that takes them, the shape of a
   business object in `domain/`. No general `interfaces/` folder.
-- Create a folder when its first file arrives.
+- Create a folder when its first file arrives. A file of a few lines belongs in the file it serves; `domain/` has a
+  handful of files.
+- When `domain/` or `commands/` grows long, ask first whether the module holds two businesses: money that comes in is
+  `sales/payments`, money that goes back is `sales/refunds`.
+- Tests live in `apps/server/test/`, which mirrors `src/`: `test/<area>/<module>/{unit,db}/`. Packages and
+  `apps/admin` keep theirs in `tests/`.
 - Read another module's data: its facade. React to a change in another module: a domain event through the outbox.
   Change several modules atomically: the owning use case passes its transaction along.
 - Simple modules use `controller + service + model + index.ts` only.
-- `sales/payments` is the reference module; later modules follow its shape.
+- `sales/payments` is the reference module: copy its shape for a new one.
 
 ## Types, interfaces and classes
 
@@ -86,8 +93,8 @@ modules/<area>/<module>/
 
 - Named exports only; one exported class per file, named like the file. Exception: the general business errors share
   `common/domain/errors.ts`, because each is one line.
-- In `apps/server`, import another top folder as `#common/...`, `#platform/...`, `#events/...` or `#test/...`; use
-  relative paths inside one module or folder.
+- In `apps/server`, import another top folder as `#common/...`, `#platform/...`, `#database/...`, `#events/...`,
+  `#modules/...` (tests only) or `#test/...`; use relative paths inside one module or folder.
 - `readonly` data by default; `unknown` instead of `any`; `satisfies` for config; no `!` outside tests; `undefined` for
   optional fields, `null` only for nullable columns. Generics only with two real uses.
 
@@ -95,7 +102,7 @@ modules/<area>/<module>/
 
 | Thing | Convention | Example |
 |---|---|---|
-| Files | kebab-case + role suffix | `create-payment-link.command.ts`, `payos.gateway.ts` |
+| Files | kebab-case + role suffix | `create-payment-link.command.ts`, `payment-link.entity.ts`, `payos.gateway.ts` |
 | Classes | PascalCase, end with the role of the file suffix | `PayosGateway`, `SequelizePaymentLinkRepository` |
 | Interfaces | start with `I` | `IPaymentGateway` |
 | Functions, variables | camelCase; verbs for functions | `minimumDepositVnd()` |
@@ -130,4 +137,5 @@ comments and logs are English; text for people is Vietnamese, plus English on th
 - Comment a non-obvious reason or business rule, never what the code already says.
 - No dead or commented-out code, unused exports, `console.log`, `any`, `@ts-ignore`, `as unknown as`, catch blocks that
   only log or rethrow, checks for impossible states, TODOs without an issue, or emoji.
+- Add no markdown, script or configuration file unless a tool or a person needs it; a module gets no README of its own.
 - Small pull requests; Conventional Commits (commitlint).

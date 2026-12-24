@@ -1,0 +1,36 @@
+import createNextIntlPlugin from 'next-intl/plugin';
+import type { NextConfig } from 'next';
+
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
+/** Where the shop runs, its proxy answers `/api` on the host of the pages; a developer has no such proxy. */
+const developmentRewrites = (): { source: string; destination: string }[] =>
+  process.env.NODE_ENV === 'development'
+    ? [{ source: '/api/:path*', destination: `${process.env.SHOP_API_URL ?? 'http://localhost:3000'}/api/:path*` }]
+    : [];
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  transpilePackages: ['@mu/ui'],
+  // Render metadata (title, canonical, hreflang) in <head> for every visitor instead of streaming into <body>.
+  htmlLimitedBots: /.*/,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    remotePatterns: [
+      { protocol: 'https', hostname: '**' },
+      { protocol: 'http', hostname: '**' },
+    ],
+  },
+  rewrites: developmentRewrites,
+  redirects() {
+    return [
+      { source: '/:locale(vi|en)/shop', destination: '/:locale/cua-hang', permanent: true },
+      { source: '/shop', destination: '/vi/cua-hang', permanent: true },
+      { source: '/:locale(vi|en)/:legacy(search|kit-finder)', destination: '/:locale/cua-hang', permanent: true },
+      { source: '/about-us', destination: '/vi/about', permanent: false },
+      { source: '/:locale(vi|en)/about-us', destination: '/:locale/about', permanent: false },
+    ];
+  },
+};
+
+export default withNextIntl(nextConfig);

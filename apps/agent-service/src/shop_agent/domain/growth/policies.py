@@ -1,4 +1,4 @@
-"""The shop's rules for the agent's writes, exactly as the web Agent API enforces them (docs/GROWTH_AGENT.md section 4).
+"""The shop's rules for the agent's writes, exactly as the web Agent API enforces them (docs/AGENT.md section 4).
 
 `evaluate` answers what the web answers for one request over a snapshot of the shop (`ShopState`): 200, or the
 status, error `code` and `reason` of the first rule the request breaks. The web implements the same function in
@@ -53,7 +53,7 @@ SCHEDULE_MIN = timedelta(minutes=10)
 SCHEDULE_MAX = timedelta(days=30)
 
 # The web's low-tier caps: without a grant, a request runs only when its capabilities are in `auto_low` and it is
-# inside these (docs/GROWTH_AGENT.md section 4, "Low tier").
+# inside these (docs/AGENT.md section 4, "Low tier").
 LOW_DISCOUNT_PCT = 15.0
 LOW_DISCOUNT_DAYS = 7
 LOW_SKU_COUNT = 20

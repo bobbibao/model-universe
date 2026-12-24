@@ -7,7 +7,7 @@
 #
 #   docker compose -f infra/docker-compose.yml --env-file infra/.env up -d db web agent-server
 #
-# First run on an empty database (docs/DEMO.md): seed the shop, start, then index the knowledge and set the crons.
+# First run on an empty database (docs/RUNBOOK.md section 11): seed the shop, start, then index the knowledge and set the crons.
 # `seed` drops and recreates the shop tables, so it only runs against a database named *_demo or *_test.
 #
 #   CE="docker compose -f infra/docker-compose.yml --env-file infra/.env --profile e2e"
@@ -37,7 +37,7 @@ x-agent-env: &agent-env
   OPENAI_API_KEY: ${OPENAI_API_KEY:-}
   GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
   # Decision model that routes customer turns; no key: routing off, every turn goes to the planner. Empty
-  # provider: Gemini Decision with a google profile, otherwise Jev through OpenRouter (docs/CUSTOMER_AGENT.md).
+  # provider: Gemini Decision with a google profile, otherwise Jev through OpenRouter (docs/AGENT.md section 7).
   DECISION_PROVIDER: ${DECISION_PROVIDER:-}
   OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
   TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-}
@@ -133,7 +133,7 @@ services:
       ASSISTANT_QUEUE_SECONDS: ${ASSISTANT_QUEUE_SECONDS:-15}
       ASSISTANT_RATE_LIMIT: ${ASSISTANT_RATE_LIMIT:-60}
       ASSISTANT_REPLY_CACHE_SECONDS: ${ASSISTANT_REPLY_CACHE_SECONDS:-300}
-      # Ad platforms and the Facebook Page (docs/GROWTH_AGENT.md section 3): fake unless set to live; a live platform
+      # Ad platforms and the Facebook Page (docs/AGENT.md section 3): fake unless set to live; a live platform
       # without its credentials stops the web at start. Credentials stay in the web (the agent never sees them).
       SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL:-http://localhost:6050}
       # Receiving account shown with checkout transfer instructions (deposit or full payment). Empty: the shop sends it.

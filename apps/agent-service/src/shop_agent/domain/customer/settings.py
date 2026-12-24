@@ -1,7 +1,8 @@
 """The owner's settings for the customer assistant, sent by the server with every request (`request.settings`).
 
-The agent never reads them itself: the customer graph has no database access. A server that sends none gets the safe
-defaults (each tier's own model, no customer memory, no reflexes), and so does a value that does not validate.
+The agent never reads them itself: the customer graph has no database access. A server that sends none (today's web)
+gets each tier's own model, no customer memory and no reflexes, and so does a value that does not validate. Once
+settings are sent, customer memory is on except for what the admin switched off.
 """
 
 from __future__ import annotations
@@ -20,15 +21,32 @@ class TierModels(CamelModel):
     large: str | None = None
 
 
+class DataCategory(StrEnum):
+    """What the admin switches off or on, one by one."""
+
+    ORDERS = "orders"
+    WISHLIST = "wishlist"
+    VIEWED = "viewed"
+    POINTS = "points"
+    ADDRESSES = "addresses"
+    REVIEWS = "reviews"
+    RETURNS = "returns"
+    HABITS = "habits"
+    PREFERENCES = "preferences"
+
+
 class MemorySettings(CamelModel):
-    """Customer memory. `enabled` is its kill switch; a category that is not listed is off."""
+    """Customer memory, on unless the admin switched it (`enabled`, the kill switch) or a category off. A category name
+    that is not known makes the settings invalid, so a misspelt switch turns memory off instead of being ignored."""
 
-    enabled: bool = False
-    categories: dict[str, bool] = Field(default_factory=dict)
-    retention_days: int | None = Field(default=None, ge=1, description="None: kept until the customer deletes it")
+    enabled: bool = True
+    categories: dict[DataCategory, bool] = Field(default_factory=dict)
+    retention_days: int | None = Field(
+        default=None, ge=1, description="None: kept until deleted by the customer or admin"
+    )
 
-    def allows(self, category: str) -> bool:
-        return self.enabled and self.categories.get(category, False)
+    def allows(self, category: DataCategory) -> bool:
+        return self.enabled and self.categories.get(category, True)
 
 
 class Step(StrEnum):
@@ -65,12 +83,15 @@ class AssistantSettings(CamelModel):
         return chosen.enabled and not slow
 
 
+NOT_SENT = AssistantSettings(memory=MemorySettings(enabled=False))
+
+
 def assistant_settings(request: Mapping[str, Any]) -> tuple[AssistantSettings, bool]:
     """The settings, and whether the request's were usable (False: the defaults apply and the caller logs it)."""
     raw = request.get("settings")
     if raw is None:
-        return AssistantSettings(), True
+        return NOT_SENT, True
     try:
         return AssistantSettings.model_validate(raw), True
     except ValidationError:
-        return AssistantSettings(), False
+        return NOT_SENT, False

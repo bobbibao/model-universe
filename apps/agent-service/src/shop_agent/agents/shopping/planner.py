@@ -18,6 +18,7 @@ from pydantic import BaseModel, ValidationError
 from shop_agent import llm
 from shop_agent.agents.shopping import code_answers, reflexes
 from shop_agent.agents.shopping.decisions import Decision, FinalDecision, FinalReadDecision, ReadDecision
+from shop_agent.agents.shopping.live_reply import LiveReply, PartialDecisions, Write
 from shop_agent.agents.shopping.prompts import FULL_PROMPT, INFO_PROMPT, PROFILE_PROMPT
 from shop_agent.agents.shopping.routing import INFO_INTENTS, accepted_route, chat_tier, shortcut
 from shop_agent.domain.customer.memory import CustomerProfile, profile_block
@@ -29,7 +30,7 @@ logger = get_logger(__name__)
 
 TIER_ROLES = {Tier.FAST: llm.ModelRole.SHOPPER, Tier.LARGE: llm.ModelRole.ADVISOR}
 # What the server sends for the agent's own use. The model never sees it: the profile reaches it as a filtered block.
-CONTROL_FIELDS = {"settings", "profile", "customerProfile", "visitor"}
+CONTROL_FIELDS = {"settings", "profile", "customerProfile", "visitor", "stream"}
 
 
 def _usage(raw: object) -> dict[str, int]:
@@ -60,14 +61,21 @@ def _schema(info_only: bool, reads_allowed: bool) -> type[BaseModel]:
 
 
 async def _ask(
-    tier: Tier, settings: AssistantSettings, schema: type[BaseModel], messages: list[Any]
+    tier: Tier, settings: AssistantSettings, schema: type[BaseModel], messages: list[Any], live: LiveReply | None
 ) -> tuple[BaseModel, Any]:
     role = TIER_ROLES[tier]
     chosen = settings.models.fast if tier is Tier.FAST else settings.models.large
     # The first use of another model builds its client, which reads files: not on the event loop.
     model = await asyncio.to_thread(llm.chosen_model, role, chosen) if chosen else llm.chat_model(role)
     structured = model.with_structured_output(schema, method=llm.structured_output_method(role), include_raw=True)
-    result = await structured.ainvoke(messages, {"metadata": {"script_key": "customer-assistant"}})
+    config: Any = {"metadata": {"script_key": "customer-assistant"}}
+    if live is None:
+        result = await structured.ainvoke(messages, config)
+    else:
+        config["callbacks"] = [PartialDecisions(live, set(schema.model_fields))]
+        result = {}
+        async for part in structured.astream(messages, config):  # what makes the model stream
+            result |= part
     parsed, raw = (result.get("parsed"), result.get("raw")) if isinstance(result, dict) else (result, None)
     if not isinstance(parsed, BaseModel):
         raise RuntimeError("No customer assistant decision")
@@ -75,18 +83,20 @@ async def _ask(
 
 
 async def _answer(
-    tier: Tier, settings: AssistantSettings, schema: type[BaseModel], messages: list[Any]
+    tier: Tier, settings: AssistantSettings, schema: type[BaseModel], messages: list[Any], live: LiveReply | None
 ) -> tuple[Tier, BaseModel, Any]:
     """The tier that answered, its decision and the raw message."""
     try:
-        return tier, *await _ask(tier, settings, schema, messages)
+        return tier, *await _ask(tier, settings, schema, messages, live)
     except Exception as exc:
         other = Tier.LARGE if tier is Tier.FAST else Tier.FAST
         same_model = llm.model_name(TIER_ROLES[other]) == llm.model_name(TIER_ROLES[tier])
         if same_model or (other is Tier.LARGE and (settings.over_budget or not settings.runs(Step.LARGE_MODEL))):
             raise
         logger.warning("customer model failed, using the other tier", tier=tier.value, error=type(exc).__name__)
-        return other, *await _ask(other, settings, schema, messages)
+        if live is not None:
+            live.restart()
+        return other, *await _ask(other, settings, schema, messages, live)
 
 
 def settings_of(request: dict[str, Any]) -> AssistantSettings:
@@ -96,18 +106,34 @@ def settings_of(request: dict[str, Any]) -> AssistantSettings:
     return settings
 
 
-async def plan(request: dict[str, Any], route: dict[str, Any] | None = None) -> dict[str, Any]:
-    """One planning round. `route` is this run's classification; later rounds carry it in the request."""
+def _known_products(request: dict[str, Any]) -> set[int]:
+    """Match the web's authoritative product-card projection. Other entity IDs cannot become recommendations."""
+    listed = [(item, "id") for item in request.get("catalog", [])] + [
+        (item, "productId") for item in request.get("cart", [])
+    ]
+    return {item[key] for item, key in listed if isinstance(item, dict) and isinstance(item.get(key), int)}
+
+
+async def plan(
+    request: dict[str, Any], route: dict[str, Any] | None = None, write: Write | None = None
+) -> dict[str, Any]:
+    """One planning round. `route` is this run's classification; later rounds carry it in the request. `write` gets the
+    reply while it is written (`live_reply.py`)."""
     settings = settings_of(request)
     route = route or request.get("route") or {}
-    decision = await _decide(request, route, settings)
+    live = LiveReply(write, _known_products(request)) if write else None
+    decision = await _decide(request, route, settings, live)
+    if live is not None:
+        live.show(decision)
     turn_id = reflexes.after_answer(request, route, decision, settings)
     # Only a mark for the server to count: the models still answer the rest of the message and draft the contact.
     handoff = {"handoff": True} if route.get("intent") == "human" and not decision.get("reads") else {}
     return {**decision, **handoff, **({"turnId": turn_id} if turn_id else {})}
 
 
-async def _decide(request: dict[str, Any], route: dict[str, Any], settings: AssistantSettings) -> dict[str, Any]:
+async def _decide(
+    request: dict[str, Any], route: dict[str, Any], settings: AssistantSettings, live: LiveReply | None
+) -> dict[str, Any]:
     profile = _profile_block(request, settings)
     request = {key: value for key, value in request.items() if key not in CONTROL_FIELDS}
     if len(json.dumps(request, ensure_ascii=False)) > 100000:
@@ -136,21 +162,13 @@ async def _decide(request: dict[str, Any], route: dict[str, Any], settings: Assi
         HumanMessage(json.dumps(request, ensure_ascii=False)),
     ]
     tier, parsed, raw = await _answer(
-        chat_tier(request, settings), settings, _schema(info_only, reads_allowed), messages
+        chat_tier(request, settings), settings, _schema(info_only, reads_allowed), messages, live
     )
     decision: dict[str, Any] = {"reads": [], "actions": [], "productIds": [], **parsed.model_dump(exclude_none=True)}
     # The web owns the read budget. Model output cannot reopen an exhausted or denied budget.
     if not reads_allowed:
         decision["reads"] = []
-    # Match the web's authoritative product-card projection. Other entity IDs cannot become recommendations.
-    known_products = {
-        item["id"] for item in request.get("catalog", []) if isinstance(item, dict) and isinstance(item.get("id"), int)
-    }
-    known_products.update(
-        item["productId"]
-        for item in request.get("cart", [])
-        if isinstance(item, dict) and isinstance(item.get("productId"), int)
-    )
+    known_products = _known_products(request)
     decision["productIds"] = [product_id for product_id in decision["productIds"] if product_id in known_products]
     decision |= {**routed, "tier": tier.value}
     if settings.over_budget:

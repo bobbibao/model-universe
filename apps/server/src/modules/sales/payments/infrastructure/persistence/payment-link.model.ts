@@ -1,6 +1,6 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
 import type { PayableType } from '../../domain/payable.js';
-import type { PaymentLinkStatus } from '../../domain/payment-link.js';
+import type { PaymentLinkStatus } from '../../domain/payment-link.entity.js';
 
 @Table({ schema: 'payments', tableName: 'payment_link', underscored: true })
 export class PaymentLinkModel extends Model {

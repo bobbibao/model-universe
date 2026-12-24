@@ -11,9 +11,9 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from shop_agent import llm
-from shop_agent.domain.customer.memory import DataCategory, Fact, FactKind, kept, merge, refusal
+from shop_agent.domain.customer.memory import Fact, FactKind, kept, merge, refusal
 from shop_agent.domain.customer.model import CamelModel
-from shop_agent.domain.customer.settings import MemorySettings
+from shop_agent.domain.customer.settings import DataCategory, MemorySettings
 from shop_agent.logging import get_logger
 
 logger = get_logger(__name__)
@@ -50,7 +50,7 @@ class Message(CamelModel):
 class MemoryRequest(CamelModel):
     messages: list[Message]
     known: list[Fact] = Field(default_factory=list)
-    memory: MemorySettings = MemorySettings()
+    memory: MemorySettings = MemorySettings(enabled=False)  # not sent: nothing is learned
 
 
 async def learn(request: MemoryRequest) -> list[Fact]:

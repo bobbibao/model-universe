@@ -1,4 +1,4 @@
-# Google Gemini: this shop's production profile, chosen for speed and cost (docs/CUSTOMER_AGENT.md). One GOOGLE_API_KEY
+# Google Gemini: this shop's production profile, chosen for speed and cost (docs/AGENT.md section 7). One GOOGLE_API_KEY
 # serves the chat models, the embeddings and the decision model that routes customer turns (gemini-decision-1,
 # shop_agent.decision). `shop-agent doctor --profile google --live` checks every role.
 description: Gemini 3.5 Flash-Lite (shopper, worker), Gemini 3.8 Flash (advisor, planner, writer, judge), Gemini embeddings
@@ -30,11 +30,15 @@ embeddings:
   model: gemini-embedding-2
   dims: 1024
   params: {output_dimensionality: 1024}
-# Standard paid tier in USD per million tokens (input, output, cached input), for the budget and the cost records.
-# Checked 2026-12-22.
-prices_usd_per_mtok:
-  gemini-3.5-flash-lite: [0.30, 2.50, 0.03]
-  gemini-3.8-flash: [0.75, 3.75, 0.075]
-  gemini-decision-1: [0.10, 0.0]
+# Standard paid tier in USD per million tokens (input, output, cached input), for the budget and the cost records. Only
+# from the provider's own pricing page; a price without `source` and `checked` is recorded as unverified.
+prices:
+  gemini-3.5-flash-lite: {usd_per_mtok: [0.30, 2.50, 0.03], source: "https://aistudio.google.com/docs/pricing", checked: 2026-12-22}
+  gemini-3.8-flash: {usd_per_mtok: [0.75, 3.75, 0.075], source: "https://aistudio.google.com/docs/pricing", checked: 2026-12-22}
+  gemini-decision-1: {usd_per_mtok: [0.10, 0.0], source: "https://aistudio.google.com/docs/pricing", checked: 2026-12-22}
 price_changes:
-  - {model: gemini-3.8-flash, starts: 2027-01-01, price: [1.50, 7.50, 0.15]}
+  - model: gemini-3.8-flash
+    starts: 2027-01-01
+    usd_per_mtok: [1.50, 7.50, 0.15]
+    source: "https://aistudio.google.com/docs/pricing"
+    checked: 2026-12-22

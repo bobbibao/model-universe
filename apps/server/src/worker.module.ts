@@ -5,8 +5,11 @@ import { ReadinessModule } from '#platform/health/readiness.module.js';
 import { PlatformModule } from '#platform/platform.module.js';
 import { QueueModule } from '#platform/queue/queue.module.js';
 import { EventsProcessor } from './worker/processors/events.processor.js';
+import { FulfillmentProcessor } from './worker/processors/fulfillment.processor.js';
 import { HealthServer } from './worker/health.server.js';
 import { MaintenanceProcessor } from './worker/processors/maintenance.processor.js';
+import { MarketingProcessor } from './worker/processors/marketing.processor.js';
+import { NotificationsProcessor } from './worker/processors/notifications.processor.js';
 import { PaymentsProcessor } from './worker/processors/payments.processor.js';
 import { SchedulesService } from './worker/schedules.js';
 
@@ -19,6 +22,15 @@ import { SchedulesService } from './worker/schedules.js';
     ReadinessModule,
     ...FEATURE_MODULES,
   ],
-  providers: [EventsProcessor, MaintenanceProcessor, PaymentsProcessor, SchedulesService, HealthServer],
+  providers: [
+    EventsProcessor,
+    FulfillmentProcessor,
+    MaintenanceProcessor,
+    MarketingProcessor,
+    NotificationsProcessor,
+    PaymentsProcessor,
+    SchedulesService,
+    HealthServer,
+  ],
 })
 export class WorkerModule {}

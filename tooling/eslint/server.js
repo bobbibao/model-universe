@@ -32,7 +32,7 @@ export const serverConfig = (tsconfigRootDir) =>
   defineConfig(
     baseConfig(tsconfigRootDir),
     {
-      files: ['src/**/*.ts', 'database/**/*.ts'],
+      files: ['src/**/*.ts'],
       ignores: ['src/platform/config/**'],
       rules: {
         'no-restricted-properties': [
@@ -61,6 +61,9 @@ export const serverConfig = (tsconfigRootDir) =>
         'boundaries/elements': [
           { type: 'common', pattern: 'src/common' },
           { type: 'platform', pattern: 'src/platform' },
+          // Before `database`: only the migrator and its tests read them.
+          { type: 'migrations', pattern: 'src/database/migrations' },
+          { type: 'database', pattern: 'src/database' },
           { type: 'events', pattern: 'src/events' },
           { type: 'worker', pattern: 'src/worker' },
           layer('domain'),
@@ -81,10 +84,15 @@ export const serverConfig = (tsconfigRootDir) =>
               // Entry points and the app module wire everything together.
               { from: { file: { path: 'src/*.ts' } }, allow: { to: { element: { type: '*' } } } },
               { from: { element: { type: '*' } }, allow: { to: { file: { path: 'src/*.ts' } } } },
-              { from: { element: { type: 'platform' } }, allow: shared('common', 'platform', 'events') },
+              { from: { element: { type: 'platform' } }, allow: shared('common', 'platform', 'database', 'events') },
+              {
+                from: { element: { type: 'database' } },
+                allow: shared('common', 'platform', 'database', 'migrations'),
+              },
+              { from: { element: { type: 'migrations' } }, allow: shared('database', 'migrations') },
               {
                 from: { element: { type: 'worker' } },
-                allow: shared('common', 'platform', 'events', 'worker', 'module'),
+                allow: shared('common', 'platform', 'database', 'events', 'worker', 'module'),
               },
               { from: { element: { type: 'common' } }, allow: shared('common') },
               { from: { element: { type: 'events' } }, allow: shared('common', 'events') },
@@ -96,18 +104,21 @@ export const serverConfig = (tsconfigRootDir) =>
               {
                 from: { element: { type: 'infrastructure' } },
                 allow: [
-                  shared('common', 'platform', 'events', 'module'),
+                  shared('common', 'platform', 'database', 'events', 'module'),
                   own('infrastructure', 'application', 'domain'),
                 ],
               },
               {
                 from: { element: { type: 'presentation' } },
-                allow: [shared('common', 'platform', 'module'), own('presentation', 'application', 'domain')],
+                allow: [
+                  shared('common', 'platform', 'database', 'module'),
+                  own('presentation', 'application', 'domain'),
+                ],
               },
               {
                 from: { element: { type: 'module' } },
                 allow: [
-                  shared('common', 'platform', 'events', 'module'),
+                  shared('common', 'platform', 'database', 'events', 'module'),
                   own('presentation', 'application', 'infrastructure', 'domain'),
                 ],
               },

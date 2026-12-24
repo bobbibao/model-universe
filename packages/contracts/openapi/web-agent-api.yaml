@@ -12,7 +12,7 @@ info:
     fails (4xx/5xx) does not consume its key. `dry_run: true` validates and previews without writing or consuming
     the key.
 
-    Write classes (docs/GROWTH_AGENT.md section 4):
+    Write classes (docs/AGENT.md section 4):
     - `shop_change` (discounts, coupons, campaigns, posts, ads, activation, budget increases, optimization, inventory,
       channels, tasks, checklists): refused with 403 `agent_disabled` while the owner's kill switch
       (`growth.enabled`) is off. A new key needs an approval grant in `X-Agent-Approval` that covers exactly this
@@ -466,7 +466,7 @@ paths:
     post:
       summary: |
         (shop_change, ads_<platform>, medium risk) Switch what the ad optimises for: link clicks (traffic) or
-        purchases (conversions), per the bidding rule in docs/GROWTH_AGENT.md section 6.
+        purchases (conversions), per the bidding rule in docs/AGENT.md section 6.
       parameters:
         - {$ref: "#/components/parameters/Ref"}
         - {$ref: "#/components/parameters/IdempotencyKey"}

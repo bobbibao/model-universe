@@ -8,3 +8,9 @@ export const CurrentActor = createParamDecorator((_: unknown, context: Execution
   if (!actor) throw new Error('@CurrentActor() needs a route that requires a signed-in person.');
   return actor;
 });
+
+/** On routes with `@PublicOrSignedIn()`: `null` for a guest. */
+export const OptionalActor = createParamDecorator(
+  (_: unknown, context: ExecutionContext): IActor | null =>
+    context.switchToHttp().getRequest<IActorRequest>().actor ?? null,
+);

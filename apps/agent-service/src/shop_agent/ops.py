@@ -1,7 +1,4 @@
-"""`shop-agent` command line: development server, simulations, checks and operations.
-
-Subcommands are added phase by phase (docs/ROADMAP.md).
-"""
+"""`shop-agent` command line: development server, simulations, checks and operations."""
 
 from __future__ import annotations
 
@@ -152,7 +149,7 @@ def _cmd_dev(args: argparse.Namespace) -> int:
 
 
 def _cmd_doctor(args: argparse.Namespace) -> int:
-    """Check that the configured models can drive the agents (docs/LOCAL_LLM.md)."""
+    """Check that the configured models can drive the agents (docs/RUNBOOK.md section 12)."""
     from shop_agent import doctor
 
     return doctor.run(args.profile, live=args.live, suggest=args.suggest_profile)
@@ -385,6 +382,9 @@ def _detected(report: dict[str, Any], launcher: Any) -> set[str]:
     return {f.split(":")[0] for f in fingerprints} | {launcher.metadata[t]["kind"] for t in report.get("opened", [])}
 
 
+SIMULATED_GROWTH_THREADS = 3
+
+
 async def simulate_growth(scenario: str, *, days: int, seed: int, auto_approve_tier: str | None, check: bool) -> int:
     """The growth agent on FakeShop for `days` days: a monitor tick each morning, the owner (this command) approving
     options up to a tier and rejecting the rest, then the day's sales (FakeWorld, with the levers' true response)."""
@@ -409,9 +409,10 @@ async def simulate_growth(scenario: str, *, days: int, seed: int, auto_approve_t
     store = InMemoryStore(index={"embed": llm.embeddings(), "dims": spec.dims, "fields": ["text"]})
     launcher = InProcessLauncher(improvement.build().compile(checkpointer=InMemorySaver(), store=store), deps)
     tick = monitor.build().compile(store=store)
-    context = monitor.MonitorContext(deps, launcher)
+    # The committed value may be 0 (growth proposals paused); a simulation of them needs room to open some.
+    limits = GROWTH_DEFAULTS.prioritize.model_copy(update={"max_open_growth_threads": SIMULATED_GROWTH_THREADS})
+    context = monitor.MonitorContext(deps, launcher, limits)
     world = await shop._world(clock.now())
-    limits = GROWTH_DEFAULTS.prioritize
     problems: list[str] = []
     pending: list[tuple[int, str, str]] = []  # injected (day, kind, name) not detected yet
     shadow_threads: set[str] = set()

@@ -18,6 +18,7 @@ from __future__ import annotations
 from typing import Any, TypedDict
 
 from langchain_core.runnables import RunnableConfig
+from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 
 from shop_agent import llm, usage
@@ -49,7 +50,9 @@ async def route(state: State, config: RunnableConfig) -> State:
 
 
 async def plan(state: State) -> State:
-    return {"decision": await planner.plan(state.get("request", {}), state.get("route"))}
+    request = state.get("request", {})
+    write = get_stream_writer() if request.get("stream") is True else None
+    return {"decision": await planner.plan(request, state.get("route"), write)}
 
 
 builder = StateGraph(State)

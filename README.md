@@ -11,8 +11,6 @@ knowledge and past cases), proposes concrete actions (discounts, coupons, Facebo
 TikTok, staff tasks), asks a person or its bounded autonomy policy, acts only through the web app's Agent API, measures
 the result against the revenue goal, and learns from every outcome.
 
-The v2 agent is built phase by phase (`docs/ROADMAP.md`); v1 was removed in Phase 4 (its logs are in `docs/history/`).
-
 ## The two agents
 
 | | Shopping agent | Merchant agents |
@@ -24,7 +22,7 @@ The v2 agent is built phase by phase (`docs/ROADMAP.md`); v1 was removed in Phas
 | Speed and cost | a decision model routes each turn (no planner call for greetings and obvious reads), a small `shopper` model, one written answer, cached public reads and replies | deterministic detect, prioritize, validate, act and measure; a model only where judgement is needed; a daily model budget |
 
 One model profile configures every role (`apps/agent-service/config/llm/`); production runs on Gemini with one key
-for the chat models, the embeddings and the decision model. Details: `docs/CUSTOMER_AGENT.md`, `docs/GROWTH_AGENT.md`.
+for the chat models, the embeddings and the decision model. Details: `docs/AGENT.md`.
 
 Current commerce implementation, owner decisions and launch gates: [Model Universe handoff](apps/web-ecommerce/docs/model-universe/implementation-handoff.md) and [release verification](apps/web-ecommerce/docs/model-universe/release-verification.md). Implemented features and disposable test approvals do not establish production readiness.
 
@@ -32,26 +30,30 @@ Current commerce implementation, owner decisions and launch gates: [Model Univer
 
 1. `docs/ARCHITECTURE.md` - the design: three LangGraph graphs on an Agent Server, tools, human-in-the-loop by
    `interrupt()`, memory and knowledge, the safety model.
-2. `docs/GROWTH_AGENT.md` - the growth agent: decision engine, data sources, integrations, guardrails, legal,
-   measurement.
-3. `docs/adr/` - the decisions (ADR-0009 to 0014 for v2).
-4. `docs/ROADMAP.md` - phase status; the plan is `docs/plans/2026-09-30-agent-v2-refactor-and-growth-agent.md`.
-5. `docs/CUSTOMER_AGENT.md` - the shopping agent: how a turn runs, the decision model, speed and cost.
-6. `docs/RUNBOOK.md` - operations: kill switch, pausing ads, reverting, the autonomy ramp, rotating secrets, the
-   production runtime (Aegra).
-7. `CLAUDE.md` - instructions for Claude Code in this repo, including which subagent and model to use.
+2. `docs/AGENT.md` - the growth agent (decision engine, data sources, integrations, guardrails, legal, measurement) and
+   the shopping agent (how a turn runs, the decision model, speed and cost).
+3. `docs/RUNBOOK.md` - operations: kill switch, reverting, secrets, the production runtime, the demo, local models, going
+   live on the ad platforms, the new platform, the cutover.
+4. `docs/DECISIONS.md` - what was decided and why; `docs/BUSINESS_RULES.md` - the rules of the shop; `docs/GLOSSARY.md` -
+   one word for one thing.
+5. `AGENTS.md` - the code rules of the new platform (`apps/server`, `packages/`), which replaces the web app after the
+   cutover; start with `apps/server/README.md`.
+6. `CLAUDE.md` - instructions for Claude Code in this repo, including which subagent and model to use.
 
 ## Layout
 
 ```
 apps/web-ecommerce   Next.js + Express e-commerce, the agent console and the Agent API (/api/agent/v1)
 apps/agent-service   Python 3.13, LangGraph (package shop_agent)
-packages/contracts   OpenAPI for the Agent API, shared test vectors
+apps/server          the new platform: NestJS api and worker (beside the live shop, not in use yet)
+apps/admin           the new platform's admin site: Vite + React, at /admin beside /api
+packages/            contracts (OpenAPI, shared test vectors), api-client, domain (money rules), ui
+tooling/             shared ESLint and TypeScript settings
 infra/               docker-compose (Postgres 18 + pgvector, Agent Server, web; profile prod-like: Aegra + Redis;
                      secrets from infra/.env), sql/ (roles)
 scripts/             gate.py (phase acceptance gates), dev helpers
 .claude/             Claude Code subagents and skills for this repo
-docs/                architecture, growth agent, demo guide, runbook, ADRs, roadmap, plans
+docs/                architecture, agents, runbook, decisions, business rules, glossary
 ```
 
 ## Try it (no web app, no database, no API key needed)
@@ -63,6 +65,6 @@ uv run poe check        # lint, types, layering, tests
 uv run poe dev          # the Agent Server on http://localhost:2024 (LangGraph Studio can connect to it)
 ```
 
-The whole loop with the web shop and a browser: `docs/DEMO.md` (compose `--profile e2e`, or without Docker).
+The whole loop with the web shop and a browser: `docs/RUNBOOK.md` section 11 (compose `--profile e2e`, or without Docker).
 
 `python scripts/gate.py --phase <n>` runs the acceptance checks of every phase up to `n`.

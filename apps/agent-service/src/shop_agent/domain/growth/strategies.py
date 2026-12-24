@@ -1,4 +1,4 @@
-"""Growth options (docs/GROWTH_AGENT.md section 1): the levers an opportunity may pull, and each option's complete
+"""Growth options (docs/AGENT.md section 1): the levers an opportunity may pull, and each option's complete
 Agent API bodies and estimate.
 
 The planner (an LLM) picks a strategy from its kind's menu, the parameters and the copy; everything here is
@@ -46,7 +46,7 @@ SCALE_BUDGET = "scale_budget"
 SWITCH_BIDDING = "switch_bidding"
 PLATFORMS = ("meta", "google", "tiktok")
 
-# The strategies each growth kind's options may use (docs/GROWTH_AGENT.md section 1, "Candidate levers").
+# The strategies each growth kind's options may use (docs/AGENT.md section 1, "Candidate levers").
 KIND_STRATEGIES: dict[str, tuple[str, ...]] = {
     "revenue_gap": ("coupon+post", "post+ads", "post"),
     "overstock": ("discount+post", "discount", "post+ads"),

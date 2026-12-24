@@ -2,14 +2,24 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, UnavailableError } from '#common/domain/errors.js';
-import type { IBuyer, IPayableSnapshot } from '../../../domain/payable-snapshot.interface.js';
-import { maxPaymentAttempts, paymentLabel, returnPath } from '../../../domain/payable.js';
-import { type IPaymentLinkDetails, PaymentLink } from '../../../domain/payment-link.js';
-import { generateProviderOrderCode } from '../../../domain/provider-order-code.js';
+import {
+  type IBuyer,
+  type IPayableRef,
+  type IPayableSnapshot,
+  maxPaymentAttempts,
+  paymentLabel,
+  returnPath,
+} from '../../../domain/payable.js';
+import {
+  generateProviderOrderCode,
+  type IPaymentLinkDetails,
+  OPEN_LINK_STATUSES,
+  PaymentLink,
+} from '../../../domain/payment-link.entity.js';
 import { isUpfrontPaid } from '../../../domain/receipt.policy.js';
 import { PayableRegistry } from '../../services/payable.registry.js';
 import { PaymentLinkUpdater } from '../../services/payment-link.updater.js';
-import { type IPaymentLinkView, toPaymentLinkView } from '../../views/payment-link.view.js';
+import { type IPaymentLinkView, toPaymentLinkView } from '../../queries/payment-link.view.js';
 import { type IPaymentGateway, PAYMENT_GATEWAY } from '../../ports/payment-gateway.interface.js';
 import { type IPaymentLinkRepository, PAYMENT_LINK_REPOSITORY } from '../../ports/payment-link.repository.interface.js';
 import { type IPaymentOptions, PAYMENT_OPTIONS } from './payment-options.interface.js';
@@ -39,11 +49,13 @@ export class CreatePaymentLinkHandler implements ICommandHandler<CreatePaymentLi
   }
 
   /** The open link to show again, or a new one that the provider does not know yet. */
-  private async reserve({ payable, ownerUserId }: CreatePaymentLinkCommand, transaction: ITransaction) {
+  private async reserve({ payable, ownerUserId, chosenVnd }: CreatePaymentLinkCommand, transaction: ITransaction) {
     const snapshot = await this.payables.get(payable, { ownerUserId, transaction });
     this.assertPayable(snapshot);
-    const { buyer, upfrontDueVnd: amountVnd, paymentDueAt } = snapshot;
+    const { buyer, paymentDueAt } = snapshot;
+    const amountVnd = chosenVnd ?? snapshot.upfrontDueVnd;
     const now = Date.now();
+    if (chosenVnd !== undefined) await this.assertChoice(payable, chosenVnd, snapshot, transaction);
     const open = await this.links.findPayable(payable, amountVnd, new Date(now + MIN_REUSE_MS), transaction);
     if (open) return { link: open, buyer };
 
@@ -61,6 +73,22 @@ export class CreatePaymentLinkHandler implements ICommandHandler<CreatePaymentLi
     return { link, buyer };
   }
 
+  /** Two QRs for different parts of the same rest could both be paid. */
+  private async assertChoice(
+    payable: IPayableRef,
+    chosenVnd: number,
+    { totalVnd, prepaidVnd }: IPayableSnapshot,
+    transaction: ITransaction,
+  ): Promise<void> {
+    if (chosenVnd > totalVnd - prepaidVnd)
+      throw new ConflictError(`At most ${totalVnd - prepaidVnd} VND are left to pay.`, { reason: 'PAYMENT_AMOUNT' });
+    const openLinks = await this.links.listByStatus(payable, OPEN_LINK_STATUSES, transaction);
+    if (openLinks.some(({ props }) => props.amountVnd !== chosenVnd && props.expiresAt.getTime() > Date.now()))
+      throw new ConflictError('An open QR fixes the amount. Pay it, or wait until it expires.', {
+        reason: 'PAYMENT_LINK_OPEN',
+      });
+  }
+
   private assertPayable(payable: IPayableSnapshot): void {
     if (!payable.isOpen) throw new ConflictError('There is no payment to make online.');
     if (isUpfrontPaid(payable))
@@ -73,7 +101,7 @@ export class CreatePaymentLinkHandler implements ICommandHandler<CreatePaymentLi
 
   private async openAtProvider(
     link: PaymentLink,
-    buyer: IBuyer,
+    buyer: IBuyer | null,
     command: CreatePaymentLinkCommand,
   ): Promise<IPaymentLinkView> {
     const { id } = link.props;
@@ -98,7 +126,7 @@ export class CreatePaymentLinkHandler implements ICommandHandler<CreatePaymentLi
 
   private async createAtProvider(
     { props, description }: PaymentLink,
-    buyer: IBuyer,
+    buyer: IBuyer | null,
     { payable, locale }: CreatePaymentLinkCommand,
   ): Promise<IPaymentLinkDetails> {
     let { providerOrderCode } = props;

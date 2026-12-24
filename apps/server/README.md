@@ -7,7 +7,7 @@ The new backend. One image runs as two processes that share the business modules
 | api     | `src/main.ts` → `app.module.ts`      | answers HTTP requests                   |
 | worker  | `src/worker.ts` → `worker.module.ts` | delivers events and runs scheduled jobs |
 
-Start it: `docs/PLATFORM.md`. Code rules: `AGENTS.md`.
+Start it: `docs/RUNBOOK.md`. Code rules: `AGENTS.md`.
 
 ## Folders
 
@@ -15,14 +15,31 @@ Start it: `docs/PLATFORM.md`. Code rules: `AGENTS.md`.
 | --------------- | --------------------------------------------------------------------------------------- |
 | `src/modules/`  | The business. `sales/payments` is the example every other module copies                 |
 | `src/common/`   | Small building blocks without a framework: errors, and the interfaces modules depend on |
-| `src/platform/` | The technical side: configuration, database, HTTP, sign-in, queues, logs                |
+| `src/platform/` | The technical side: configuration, HTTP, sign-in, queues, logs                          |
+| `src/database/` | The connection, transactions and migrations                                             |
 | `src/events/`   | What modules tell each other: one file per sending module                               |
 | `src/worker/`   | One processor per queue, and the schedules                                              |
-| `database/`     | Migrations                                                                              |
-| `test/`         | Fakes and test helpers; a module keeps its own tests in its `tests/`                    |
+| `test/`         | All tests, in the folders of `src/`; beside them the fakes and test helpers             |
 
-`#common/...`, `#platform/...`, `#events/...` and `#test/...` in an import are these folders (`imports` in
-`package.json`).
+`#common/...`, `#platform/...`, `#database/...`, `#events/...` and `#test/...` in an import are these folders (`imports`
+in `package.json`).
+
+### Modules
+
+| Module                 | Business                                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `sales/checkout`       | The cart's prices, the checkout that holds the goods until its QR is paid, and the order made of it                                  |
+| `sales/orders`         | Orders from the customer's click to delivery: confirming, moving on, cancelling, the money due                                       |
+| `sales/payments`       | Money that comes in: QR links, payOS and its webhook, transfers staff verified, the ledger                                           |
+| `sales/refunds`        | Money that goes back: requests, decisions, payouts and their confirmation; asks `PaymentsFacade`                                     |
+| `partners/marketplace` | Goods other people sell in the shop: sellers and their review, listings, the guarantee a seller leaves with the shop                 |
+| `partners/trade-in`    | Units customers bring: buyback and trades, loans on a unit and what follows when they are not repaid, the quote on a product page    |
+| `growth/market`        | Competitors with their prices and campaigns, the calendar of seasons, and what the collectors of the agent report                    |
+| `growth/marketing`     | Posts on Facebook and paid ads, of admins and of the agent: approvals, the monthly ad budget, the kill switch, results               |
+| `growth/mcp`           | The shop for AI assistants of other companies, at `/api/mcp`: tools that read products, prices, stock and policies; nothing personal |
+| `operations/audit`     | Who did what, and the technical failures people ran into; `platform/audit` writes both logs                                          |
+| `operations/finance`   | What the shop spends: cost types, the append-only book of expenses, and what the goods of each order really cost                     |
+| `operations/reporting` | What the shop sold, spent and earned, read from the tables of many modules in one look; writes nothing                               |
 
 ### Why "events" appears four times
 
@@ -44,7 +61,7 @@ A customer paid a QR and payOS calls `POST /api/payments/payos/webhook`. Read in
 2. `infrastructure/payos/payos.gateway.ts` checks the signature. A wrong one stops here with 401.
 3. `application/commands/record-provider-payment/record-provider-payment.handler.ts` does the work, in one database
    transaction. The next steps are called from here.
-4. `domain/payment-link.ts` marks the link paid or underpaid; `domain/receipt.policy.ts` decides how much the order can
+4. `domain/payment-link.entity.ts` marks the link paid or underpaid; `domain/receipt.policy.ts` decides how much the order can
    take.
 5. `application/services/receipt.recorder.ts` gives the money to the order through
    `application/ports/payable-source.interface.ts`, writes the ledger and publishes `PaymentConfirmed`.
@@ -56,4 +73,4 @@ If any step fails, nothing is saved and payOS sends the webhook again. After the
 
 Too little money, too much, or money nobody can take is never lost: the payment is kept and `PaymentProblemDetected`
 tells the staff side. Money entered by staff takes the same path from step 5, starting in
-`application/commands/record-verified-transfer/`. `tests/db/payments.db.test.ts` shows all of these cases.
+`application/commands/record-verified-transfer/`. `test/sales/payments/db/payments.db.test.ts` shows all of these cases.

@@ -1,0 +1,169 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { CommandBus } from '@nestjs/cqrs';
+import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { NotFoundError } from '#common/domain/errors.js';
+import { orderConfirmedEvent, orderPlacedEvent } from '#events/orders.events.js';
+import { CancelOverdueOrdersCommand } from './application/commands/cancel-overdue-orders/cancel-overdue-orders.command.js';
+import {
+  type IOrderRepository,
+  type IPlacedOrder,
+  ORDER_REPOSITORY,
+} from './application/ports/order.repository.interface.js';
+import { type IOrderDelivery, type IOrderReader, ORDER_READER } from './application/ports/order.reader.interface.js';
+import type { IOrderReturns } from './application/ports/order-returns.interface.js';
+import type { IWaybills } from './application/ports/waybills.interface.js';
+import { OrderMover } from './application/services/order.mover.js';
+import { ReturnRegistry } from './application/services/return.registry.js';
+import { WaybillRegistry } from './application/services/waybill.registry.js';
+import type { INewOrder } from './domain/new-order.js';
+import type { IOrder, IOrderLine, Order } from './domain/order.entity.js';
+
+const DELIVERED_LIMIT = 50;
+
+/** What other modules may ask of orders. They follow its changes through `orders.*.v1` events. */
+@Injectable()
+export class OrdersFacade {
+  constructor(
+    @Inject(ORDER_REPOSITORY) private readonly orders: IOrderRepository,
+    @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
+    private readonly commandBus: CommandBus,
+    @Inject(ORDER_READER) private readonly reader: IOrderReader,
+    private readonly waybills: WaybillRegistry,
+    private readonly returns: ReturnRegistry,
+    private readonly mover: OrderMover,
+  ) {}
+
+  /** Shipping answers what became of the parcels of an order. */
+  registerWaybills(source: IWaybills): void {
+    this.waybills.register(source);
+  }
+
+  /** Returns answer which orders a customer returned something of. */
+  registerReturns(source: IOrderReturns): void {
+    this.returns.register(source);
+  }
+
+  /**
+   * Adds an order in the transaction of the module that checked it, took its stock and locked its vouchers. Answers with
+   * its id.
+   */
+  async place(order: INewOrder, transaction: ITransaction): Promise<number> {
+    const orderId = await this.orders.add(order, transaction);
+    const { customerUserId } = order;
+    await this.events.publish([orderPlacedEvent.of({ orderId, customerUserId })], { transaction });
+    return orderId;
+  }
+
+  /** Verified upfront money, in the transaction that placed the order; `receivedVnd` is everything so far. */
+  async receiveUpfront(orderId: number, receivedVnd: number, transaction: ITransaction): Promise<void> {
+    const order = await this.lockOne(orderId, transaction);
+    order.receiveUpfront(receivedVnd);
+    await this.orders.savePayment(order, transaction);
+  }
+
+  /** The order an earlier request of this customer with the same key placed. */
+  findPlaced(customerUserId: number, checkoutKey: string, transaction?: ITransaction): Promise<IPlacedOrder | null> {
+    return this.orders.findPlaced(customerUserId, checkoutKey, transaction);
+  }
+
+  async find(orderId: number, transaction?: ITransaction): Promise<IOrder | null> {
+    return (await this.orders.find(orderId, transaction))?.props ?? null;
+  }
+
+  /** Where the order goes; `null` for an order that does not exist. */
+  async findDelivery(orderId: number, transaction?: ITransaction): Promise<IOrderDelivery | null> {
+    return (await this.reader.read(orderId, transaction))?.details ?? null;
+  }
+
+  /**
+   * Courier orders in progress with their upfront money and no open cancellation request, confirmed or not, the oldest
+   * first.
+   */
+  async listPaidForCourier(limit: number): Promise<{ readonly order: IOrder; readonly delivery: IOrderDelivery }[]> {
+    const orders = await this.reader.listPaidForCourier(limit);
+    return orders.map(({ order, details }) => ({ order: order.props, delivery: details }));
+  }
+
+  /** What was bought, by order. */
+  listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>> {
+    return this.reader.listLines(orderIds);
+  }
+
+  /** Confirmed courier orders with their upfront money and no open cancellation request, the oldest first. */
+  listReadyToShip(limit: number): Promise<number[]> {
+    return this.orders.listReadyToShip(limit);
+  }
+
+  /** Staff who make the waybill, or hand a held order over to delivery, confirm the order with it. */
+  async confirm(orderId: number, staffUserId: number, transaction: ITransaction): Promise<void> {
+    const order = await this.lockOne(orderId, transaction);
+    if (!order.confirm(staffUserId, new Date())) return;
+    await this.orders.saveProgress(order, transaction);
+    await this.events.publish([orderConfirmedEvent.of({ orderId })], { transaction });
+  }
+
+  /** Its parcels left or all arrived, or the customer collected it. */
+  async moveOn(
+    orderId: number,
+    status: 'SHIPPED' | 'DELIVERED',
+    staffUserId: number | null,
+    transaction: ITransaction,
+  ): Promise<void> {
+    const order = await this.lockOne(orderId, transaction);
+    order.follow(status, staffUserId, new Date());
+    await this.mover.save(order, transaction);
+  }
+
+  /** What became of the visit of a customer who collects the order. Lock the order first. */
+  saveMeeting(orderId: number, meeting: Readonly<Record<string, unknown>>, transaction: ITransaction): Promise<void> {
+    return this.orders.saveMeeting(orderId, meeting, transaction);
+  }
+
+  /** The order this line belongs to. */
+  async findByLine(lineId: number, transaction?: ITransaction): Promise<IOrder | null> {
+    const orderId = (await this.orders.orderIdsOf([lineId], transaction)).get(lineId);
+    return orderId === undefined ? null : this.find(orderId, transaction);
+  }
+
+  /**
+   * By order id; nobody else changes these orders until the transaction ends. Take this lock before the lock on a
+   * return, a hold or a contract.
+   */
+  async lock(orderIds: readonly number[], transaction: ITransaction): Promise<ReadonlyMap<number, IOrder>> {
+    const orders = await this.orders.lock(orderIds, transaction);
+    return new Map(orders.map(({ props }) => [props.id, props]));
+  }
+
+  /** The same for the orders of these lines. */
+  async lockByLines(lineIds: readonly number[], transaction: ITransaction): Promise<ReadonlyMap<number, IOrder>> {
+    const orderIds = await this.orders.orderIdsOf(lineIds, transaction);
+    return this.lock([...new Set(orderIds.values())], transaction);
+  }
+
+  /** The lines that sold this product, the newest first. */
+  listLineIds(productId: number): Promise<number[]> {
+    return this.orders.listLineIds(productId);
+  }
+
+  /** Whether any of these products was ever ordered, whatever became of the order. */
+  hasSales(productIds: readonly number[], transaction?: ITransaction): Promise<boolean> {
+    return this.orders.hasSales(productIds, transaction);
+  }
+
+  /** What the customer received since then: the latest 50 orders, the newest first. */
+  async listDelivered(customerUserId: number, since: Date): Promise<IOrder[]> {
+    return (await this.orders.listDelivered(customerUserId, since, DELIVERED_LIMIT)).map(({ props }) => props);
+  }
+
+  /** The minute job: unpaid orders past their deadline, and cancellation requests nobody answered. */
+  cancelOverdue(): Promise<void> {
+    return this.commandBus.execute(new CancelOverdueOrdersCommand());
+  }
+
+  private async lockOne(orderId: number, transaction: ITransaction): Promise<Order> {
+    const [order] = await this.orders.lock([orderId], transaction);
+    if (!order) throw new NotFoundError('The requested record was not found.');
+    return order;
+  }
+}

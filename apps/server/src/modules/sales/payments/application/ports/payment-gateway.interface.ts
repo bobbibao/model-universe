@@ -1,5 +1,5 @@
-import type { IBuyer } from '../../domain/payable-snapshot.interface.js';
-import type { IPaymentLinkDetails, PaymentLinkStatus } from '../../domain/payment-link.js';
+import type { IBuyer } from '../../domain/payable.js';
+import type { IPaymentLinkDetails, PaymentLinkStatus } from '../../domain/payment-link.entity.js';
 
 export interface ICreateLinkRequest {
   readonly providerOrderCode: number;
@@ -9,7 +9,7 @@ export interface ICreateLinkRequest {
   readonly expiresAt: Date;
   readonly returnUrl: string;
   readonly cancelUrl: string;
-  readonly buyer: IBuyer;
+  readonly buyer: IBuyer | null;
 }
 
 /** A bank transfer the provider confirmed, with the account that paid: refunds go back to that account only. */

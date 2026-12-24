@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { OPEN_LINK_STATUSES } from '../../../domain/payment-link.js';
+import { OPEN_LINK_STATUSES } from '../../../domain/payment-link.entity.js';
 import { PayableRegistry } from '../../services/payable.registry.js';
 import { PaymentLinkReconciler } from '../../services/payment-link.reconciler.js';
 import { type IPaymentLinkRepository, PAYMENT_LINK_REPOSITORY } from '../../ports/payment-link.repository.interface.js';

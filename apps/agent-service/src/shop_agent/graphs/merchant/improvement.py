@@ -11,7 +11,7 @@
   by re-running the node (same keys, so nothing applies twice) and compensates in reverse order on a final failure.
 - A run on a thread that is `measuring` enters at `measure`: the monitor wakes it with `{"wake": "followup_due"}`
   when the follow-up is due (an empty input would only continue the last checkpoint).
-- Growth kinds (docs/GROWTH_AGENT.md): validate also lints the copy and asks the brand judge (the planner revises up to
+- Growth kinds (docs/AGENT.md): validate also lints the copy and asks the brand judge (the planner revises up to
   twice, then the option needs a person); the follow-up is due after the flight plus the measurement window; measure
   compares with what would have happened (`domain.growth.measurement`), records the outcome on the web and moves the
   lever priors. A thread opened in `learning` (an incident review after a protective action) only learns.

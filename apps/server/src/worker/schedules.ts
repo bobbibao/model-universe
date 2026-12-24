@@ -15,7 +15,21 @@ interface ISchedule {
 
 const SCHEDULES: readonly ISchedule[] = [
   { id: 'reconcile-open-links', queue: 'payments', everySeconds: 60 },
+  { id: 'process-refunds', queue: 'payments', everySeconds: 60 },
+  { id: 'cancel-overdue-orders', queue: 'fulfillment', everySeconds: 60 },
+  { id: 'expire-checkouts', queue: 'fulfillment', everySeconds: 60 },
+  { id: 'book-waybills', queue: 'fulfillment', everySeconds: 60 },
+  { id: 'sync-shipments', queue: 'fulfillment', everySeconds: 60 },
+  { id: 'follow-holds', queue: 'fulfillment', everySeconds: 60 },
+  { id: 'send-due-messages', queue: 'notifications', everySeconds: 10 },
+  { id: 'link-telegram-groups', queue: 'maintenance', everySeconds: 60 },
+  { id: 'follow-pawn-due-dates', queue: 'maintenance', everySeconds: 60 },
+  { id: 'run-weekly-sale', queue: 'maintenance', everySeconds: 60 },
+  { id: 'follow-up-marketing', queue: 'marketing', everySeconds: 60 },
+  { id: 'sync-marketing-metrics', queue: 'marketing', everySeconds: 3600 },
   { id: 'prune-expired-records', queue: 'maintenance', everySeconds: 3600 },
+  { id: 'compare-records', queue: 'maintenance', everySeconds: 86_400 },
+  { id: 'prepare-audit-months', queue: 'maintenance', everySeconds: 86_400 },
 ];
 
 /** Repeats the background jobs, or stops them in a test copy of the shop (`DISABLE_BACKGROUND_JOBS`). */

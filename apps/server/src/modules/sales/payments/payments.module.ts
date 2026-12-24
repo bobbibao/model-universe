@@ -5,23 +5,24 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
 import { CancelPaymentLinksHandler } from './application/commands/cancel-payment-links/cancel-payment-links.handler.js';
 import { CreatePaymentLinkHandler } from './application/commands/create-payment-link/create-payment-link.handler.js';
+import {
+  type IPaymentOptions,
+  PAYMENT_OPTIONS,
+} from './application/commands/create-payment-link/payment-options.interface.js';
 import { ReconcileAllOpenLinksHandler } from './application/commands/reconcile-all-open-links/reconcile-all-open-links.handler.js';
 import { ReconcilePayableHandler } from './application/commands/reconcile-payable/reconcile-payable.handler.js';
 import { RecordCollectionHandler } from './application/commands/record-collection/record-collection.handler.js';
 import { RecordProviderPaymentHandler } from './application/commands/record-provider-payment/record-provider-payment.handler.js';
 import { RecordVerifiedTransferHandler } from './application/commands/record-verified-transfer/record-verified-transfer.handler.js';
 import { CancelPaymentLinksOnOrderCancelledHandler } from './application/event-handlers/cancel-payment-links-on-order-cancelled.handler.js';
-import { PayableRegistry } from './application/services/payable.registry.js';
-import { PaymentLinkReconciler } from './application/services/payment-link.reconciler.js';
-import { PaymentLinkUpdater } from './application/services/payment-link.updater.js';
 import { PAYMENT_GATEWAY } from './application/ports/payment-gateway.interface.js';
 import { PAYMENT_LEDGER } from './application/ports/payment-ledger.interface.js';
 import { PAYMENT_LINK_REPOSITORY } from './application/ports/payment-link.repository.interface.js';
-import {
-  type IPaymentOptions,
-  PAYMENT_OPTIONS,
-} from './application/commands/create-payment-link/payment-options.interface.js';
 import { GetPaymentStatusHandler } from './application/queries/get-payment-status/get-payment-status.handler.js';
+import { PayableRegistry } from './application/services/payable.registry.js';
+import { PaymentLinkReconciler } from './application/services/payment-link.reconciler.js';
+import { PaymentLinkUpdater } from './application/services/payment-link.updater.js';
+import { CollectionRecorder } from './application/services/collection.recorder.js';
 import { ReceiptRecorder } from './application/services/receipt.recorder.js';
 import { type IPayosOptions, PAYOS_OPTIONS } from './infrastructure/payos/payos-options.interface.js';
 import { PayosGateway } from './infrastructure/payos/payos.gateway.js';
@@ -68,6 +69,7 @@ import { PayosWebhookController } from './presentation/webhooks/payos-webhook.co
     PaymentLinkUpdater,
     PaymentLinkReconciler,
     ReceiptRecorder,
+    CollectionRecorder,
     CreatePaymentLinkHandler,
     RecordProviderPaymentHandler,
     RecordVerifiedTransferHandler,

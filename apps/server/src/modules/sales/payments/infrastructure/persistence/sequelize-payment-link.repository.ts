@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { Op, QueryTypes, type WhereOptions } from 'sequelize';
+import { Op, type WhereOptions } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import { toSequelizeTransaction } from '#platform/database/sequelize-transaction.js';
+import { nextId } from '#database/next-id.js';
+import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IPaymentLinkRepository } from '../../application/ports/payment-link.repository.interface.js';
 import type { IPayableRef } from '../../domain/payable.js';
-import { OPEN_LINK_STATUSES, PaymentLink, type PaymentLinkStatus } from '../../domain/payment-link.js';
+import { OPEN_LINK_STATUSES, PaymentLink, type PaymentLinkStatus } from '../../domain/payment-link.entity.js';
 import { PaymentLinkModel } from './payment-link.model.js';
 
 const toRow = ({ props, description }: PaymentLink) => {
@@ -21,7 +22,7 @@ const toLink = (row: PaymentLinkModel): PaymentLink => {
     providerOrderCode: Number(row.providerOrderCode),
     orderId: row.orderId,
     amountVnd: row.amountVnd,
-    // Rows of today's shop may have no deadline: nobody can pay them any more.
+    // A link without a deadline cannot be paid any more.
     expiresAt: row.expiresAt ?? (row.createdAt as Date),
     status: row.status,
     details:
@@ -39,13 +40,8 @@ const ofPayable = ({ type, id }: IPayableRef) => ({ payableType: type, payableId
 export class SequelizePaymentLinkRepository implements IPaymentLinkRepository {
   constructor(private readonly sequelize: Sequelize) {}
 
-  async nextId(transaction: ITransaction): Promise<number> {
-    const [row] = await this.sequelize.query<{ id: number }>(
-      `SELECT nextval(pg_get_serial_sequence('payments.payment_link', 'id'))::integer AS id`,
-      { type: QueryTypes.SELECT, transaction: toSequelizeTransaction(transaction) },
-    );
-    if (!row) throw new Error('The sequence of payments.payment_link gave no id.');
-    return row.id;
+  nextId(transaction: ITransaction): Promise<number> {
+    return nextId(this.sequelize, 'payments.payment_link', transaction);
   }
 
   async add(link: PaymentLink, transaction: ITransaction): Promise<void> {
@@ -94,10 +90,15 @@ export class SequelizePaymentLinkRepository implements IPaymentLinkRepository {
     return row && toLink(row);
   }
 
-  async listByStatus(payable: IPayableRef, statuses: readonly PaymentLinkStatus[]): Promise<PaymentLink[]> {
+  async listByStatus(
+    payable: IPayableRef,
+    statuses: readonly PaymentLinkStatus[],
+    transaction?: ITransaction,
+  ): Promise<PaymentLink[]> {
     const rows = await PaymentLinkModel.findAll({
       where: { ...ofPayable(payable), status: { [Op.in]: [...statuses] } },
       order: [['id', 'ASC']],
+      transaction: transaction ? toSequelizeTransaction(transaction) : null,
     });
     return rows.map(toLink);
   }

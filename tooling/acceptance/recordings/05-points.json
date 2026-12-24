@@ -1,0 +1,1267 @@
+[
+  {
+    "request": "guest POST /api/admin/loyalty/adjustments",
+    "body": {
+      "pointsDelta": 5000,
+      "reason": "Cộng điểm để kiểm thử",
+      "requestKey": "acceptance-points-1",
+      "userId": "<userId 1>"
+    },
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Bạn cần đăng nhập để tiếp tục."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/admin/loyalty/adjustments",
+    "body": {
+      "pointsDelta": 5000,
+      "reason": "Cộng điểm để kiểm thử",
+      "requestKey": "acceptance-points-1",
+      "userId": "<userId 1>"
+    },
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 403,
+      "toastType": "error",
+      "userMessages": ["Bạn không có quyền truy cập trang quản trị."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "staff POST /api/admin/loyalty/adjustments",
+    "body": {
+      "pointsDelta": 5000,
+      "reason": "Cộng điểm để kiểm thử",
+      "requestKey": "acceptance-points-1",
+      "userId": "<userId 1>"
+    },
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 403,
+      "toastType": "error",
+      "userMessages": ["Tài khoản nhân viên không có quyền thực hiện thao tác này. Hãy nhờ quản trị viên."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/loyalty/adjustments",
+    "body": {
+      "pointsDelta": 0,
+      "reason": "Cộng điểm để kiểm thử",
+      "requestKey": "acceptance-points-1",
+      "userId": "<userId 1>"
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Nhập số điểm điều chỉnh khác 0 (có dấu)."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/loyalty/adjustments",
+    "body": {
+      "pointsDelta": 5000,
+      "reason": "Cộng điểm để kiểm thử",
+      "requestKey": "acceptance-points-1",
+      "userId": "<userId 1>"
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Không có tài khoản thành viên đang hoạt động với ID này."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/loyalty/adjustments",
+    "body": {
+      "pointsDelta": 5000,
+      "reason": "Cộng điểm để kiểm thử",
+      "requestKey": "acceptance-points-1",
+      "userId": "<userId 1>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "actorUserId": "<actorUserId 1>",
+        "balanceDelta": 5000,
+        "createdAt": "<now>",
+        "details": {},
+        "id": "<id 1>",
+        "kind": "adjust",
+        "lifetimeDelta": 0,
+        "policyVersion": 1,
+        "reason": "Cộng điểm để kiểm thử",
+        "sourceReference": "adjustment:ACCEPTANCE-POINTS-1",
+        "usedDelta": 0,
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/loyalty/adjustments",
+    "body": {
+      "pointsDelta": 5000,
+      "reason": "Cộng điểm để kiểm thử",
+      "requestKey": "acceptance-points-1",
+      "userId": "<userId 1>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "admin POST /api/admin/loyalty/adjustments",
+    "body": {
+      "pointsDelta": 1,
+      "reason": "Cộng điểm để kiểm thử",
+      "requestKey": "acceptance-points-1",
+      "userId": "<userId 1>"
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Mã điều chỉnh này đã được dùng."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger GET /api/loyalty",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "active": true,
+      "balances": {
+        "available": 5000,
+        "debt": 0,
+        "lifetime": 0,
+        "nextTier": { "name": "BRONZE", "points": 150 },
+        "tier": { "name": "MEMBER", "points": 0 },
+        "used": 0
+      },
+      "claims": [],
+      "gifts": [],
+      "history": [
+        {
+          "actorUserId": "<actorUserId 1>",
+          "balanceDelta": 5000,
+          "createdAt": "<now>",
+          "details": {},
+          "id": "<id 1>",
+          "kind": "adjust",
+          "lifetimeDelta": 0,
+          "policyVersion": 1,
+          "reason": "Cộng điểm để kiểm thử",
+          "sourceReference": "adjustment:ACCEPTANCE-POINTS-1",
+          "usedDelta": 0,
+          "userId": "<userId 1>"
+        }
+      ],
+      "pending": [
+        {
+          "createdAt": "2026-12-14",
+          "creditsAt": null,
+          "orderId": "<orderId 1>",
+          "paymentStatus": "PENDING",
+          "points": 13,
+          "status": "PROCESSING"
+        },
+        {
+          "createdAt": "2026-12-11",
+          "creditsAt": null,
+          "orderId": "<orderId 2>",
+          "paymentStatus": "PENDING",
+          "points": 30,
+          "status": "SHIPPED"
+        }
+      ],
+      "policyVersion": 1,
+      "rewards": [
+        {
+          "amount": 50000,
+          "key": "fixed-60",
+          "kind": "fixed",
+          "maxDiscountVnd": 50000,
+          "minOrderVnd": 500000,
+          "points": 60
+        },
+        {
+          "amount": 100000,
+          "key": "fixed-110",
+          "kind": "fixed",
+          "maxDiscountVnd": 100000,
+          "minOrderVnd": 1000000,
+          "points": 110
+        },
+        {
+          "amount": 150000,
+          "key": "fixed-160",
+          "kind": "fixed",
+          "maxDiscountVnd": 150000,
+          "minOrderVnd": 1500000,
+          "points": 160
+        },
+        {
+          "amount": 200000,
+          "key": "fixed-210",
+          "kind": "fixed",
+          "maxDiscountVnd": 200000,
+          "minOrderVnd": 2000000,
+          "points": 210
+        },
+        {
+          "amount": 500000,
+          "key": "fixed-500",
+          "kind": "fixed",
+          "maxDiscountVnd": 500000,
+          "minOrderVnd": 5000000,
+          "points": 500
+        },
+        {
+          "amount": 1000000,
+          "key": "fixed-900",
+          "kind": "fixed",
+          "maxDiscountVnd": 1000000,
+          "minOrderVnd": 10000000,
+          "points": 900
+        },
+        {
+          "amount": 2,
+          "key": "percent-50",
+          "kind": "percent",
+          "maxDiscountVnd": 100000,
+          "minOrderVnd": 0,
+          "points": 50
+        },
+        {
+          "amount": 3,
+          "key": "percent-100",
+          "kind": "percent",
+          "maxDiscountVnd": 150000,
+          "minOrderVnd": 0,
+          "points": 100
+        },
+        {
+          "amount": 5,
+          "key": "percent-200",
+          "kind": "percent",
+          "maxDiscountVnd": 250000,
+          "minOrderVnd": 0,
+          "points": 200
+        },
+        {
+          "amount": 7,
+          "key": "percent-350",
+          "kind": "percent",
+          "maxDiscountVnd": 300000,
+          "minOrderVnd": 0,
+          "points": 350
+        },
+        {
+          "amount": 10,
+          "key": "percent-500",
+          "kind": "percent",
+          "maxDiscountVnd": 500000,
+          "minOrderVnd": 0,
+          "points": 500
+        },
+        {
+          "amount": 12,
+          "key": "percent-800",
+          "kind": "percent",
+          "maxDiscountVnd": 700000,
+          "minOrderVnd": 0,
+          "points": 800
+        }
+      ],
+      "tiers": [
+        { "name": "MEMBER", "points": 0 },
+        { "name": "BRONZE", "points": 150 },
+        { "name": "SILVER", "points": 250 },
+        { "name": "GOLD", "points": 500 },
+        { "name": "PLATINUM", "points": 1500 },
+        { "name": "EMERALD", "points": 3500 },
+        { "name": "DIAMOND", "points": 10000 }
+      ],
+      "wallet": []
+    }
+  },
+  {
+    "request": "stranger GET /api/loyalty?locale=en",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "guest POST /api/loyalty/redeem",
+    "body": { "requestKey": "acceptance-redeem-1", "rewardKey": "fixed-60" },
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Bạn cần đăng nhập để tiếp tục."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/loyalty/redeem",
+    "body": { "requestKey": "acceptance-redeem-1", "rewardKey": "fixed-60" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "couponId": "<couponId 1>",
+        "createdAt": "<now>",
+        "fulfilledAt": null,
+        "fulfilledByUserId": null,
+        "fulfillmentReference": null,
+        "giftProductId": null,
+        "id": "<id 1>",
+        "pointsCost": 60,
+        "requestKey": "ACCEPTANCE-REDEEM-1",
+        "rewardKey": "fixed-60",
+        "rewardSnapshot": {
+          "amount": 50000,
+          "key": "fixed-60",
+          "kind": "fixed",
+          "maxDiscountVnd": 50000,
+          "minOrderVnd": 500000,
+          "points": 60,
+          "policyVersion": 1
+        },
+        "shipping": null,
+        "status": "issued",
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/loyalty/redeem",
+    "body": { "requestKey": "acceptance-redeem-1", "rewardKey": "khong-co" },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Chọn một phần thưởng đã cấu hình."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/loyalty/redeem",
+    "body": { "requestKey": "acceptance-redeem-1", "rewardKey": "fixed-60" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "couponId": "<couponId 1>",
+        "createdAt": "<now>",
+        "fulfilledAt": null,
+        "fulfilledByUserId": null,
+        "fulfillmentReference": null,
+        "giftProductId": null,
+        "id": "<id 1>",
+        "pointsCost": 60,
+        "requestKey": "ACCEPTANCE-REDEEM-1",
+        "rewardKey": "fixed-60",
+        "rewardSnapshot": {
+          "amount": 50000,
+          "key": "fixed-60",
+          "kind": "fixed",
+          "maxDiscountVnd": 50000,
+          "minOrderVnd": 500000,
+          "points": 60,
+          "policyVersion": 1
+        },
+        "shipping": null,
+        "status": "issued",
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/loyalty/redeem",
+    "body": { "requestKey": "acceptance-redeem-1", "rewardKey": "fixed-60" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "stranger GET /api/vouchers",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "monthly": null,
+      "ruleVersion": "v6.2",
+      "vouchers": [
+        {
+          "benefitType": "discount",
+          "cartType": "any",
+          "code": "<voucher>",
+          "description": null,
+          "discountPercent": 0,
+          "eligibleSkus": null,
+          "excludedSkus": null,
+          "expirationDate": "<now+30d>",
+          "fixedAmountVnd": 50000,
+          "id": "<id 1>",
+          "kind": "standard",
+          "maxDiscountVnd": 50000,
+          "maxShippingVnd": null,
+          "minOrderVnd": 500000,
+          "minTier": null,
+          "profitGuard": false,
+          "reservedOrderId": null,
+          "source": "loyalty",
+          "startDate": "<now>",
+          "title": "Model Universe member reward",
+          "usageCount": 0,
+          "usageLimit": 1,
+          "usedAt": null
+        },
+        {
+          "benefitType": "discount",
+          "cartType": "any",
+          "code": "GIAM5",
+          "description": null,
+          "discountPercent": 4,
+          "eligibleSkus": null,
+          "excludedSkus": null,
+          "expirationDate": "<now+8421h>",
+          "fixedAmountVnd": 0,
+          "id": "<id 2>",
+          "kind": "standard",
+          "maxDiscountVnd": null,
+          "maxShippingVnd": null,
+          "minOrderVnd": 0,
+          "minTier": null,
+          "profitGuard": false,
+          "reservedOrderId": null,
+          "source": "admin",
+          "startDate": "2026-12-01",
+          "title": "Mã kiểm thử",
+          "usageCount": 1,
+          "usageLimit": 40,
+          "usedAt": null
+        },
+        {
+          "benefitType": "freeship",
+          "cartType": "any",
+          "code": "FREESHIP",
+          "description": null,
+          "discountPercent": 0,
+          "eligibleSkus": null,
+          "excludedSkus": null,
+          "expirationDate": "<now+8421h>",
+          "fixedAmountVnd": 0,
+          "id": "<id 3>",
+          "kind": "standard",
+          "maxDiscountVnd": null,
+          "maxShippingVnd": 30000,
+          "minOrderVnd": 0,
+          "minTier": null,
+          "profitGuard": false,
+          "reservedOrderId": null,
+          "source": "admin",
+          "startDate": "2026-12-01",
+          "title": "Mã kiểm thử",
+          "usageCount": 0,
+          "usageLimit": 40,
+          "usedAt": null
+        },
+        {
+          "benefitType": "discount",
+          "cartType": "any",
+          "code": "DONLON",
+          "description": null,
+          "discountPercent": 5,
+          "eligibleSkus": null,
+          "excludedSkus": null,
+          "expirationDate": "<now+8421h>",
+          "fixedAmountVnd": 0,
+          "id": "<id 4>",
+          "kind": "standard",
+          "maxDiscountVnd": null,
+          "maxShippingVnd": null,
+          "minOrderVnd": 900000000,
+          "minTier": null,
+          "profitGuard": false,
+          "reservedOrderId": null,
+          "source": "admin",
+          "startDate": "2026-12-01",
+          "title": "Mã kiểm thử",
+          "usageCount": 0,
+          "usageLimit": 40,
+          "usedAt": null
+        },
+        {
+          "benefitType": "discount",
+          "cartType": "any",
+          "code": "KIMCUONG",
+          "description": null,
+          "discountPercent": 5,
+          "eligibleSkus": null,
+          "excludedSkus": null,
+          "expirationDate": "<now+8421h>",
+          "fixedAmountVnd": 0,
+          "id": "<id 5>",
+          "kind": "standard",
+          "maxDiscountVnd": null,
+          "maxShippingVnd": null,
+          "minOrderVnd": 0,
+          "minTier": "DIAMOND",
+          "profitGuard": false,
+          "reservedOrderId": null,
+          "source": "admin",
+          "startDate": "2026-12-01",
+          "title": "Mã kiểm thử",
+          "usageCount": 0,
+          "usageLimit": 40,
+          "usedAt": null
+        },
+        {
+          "benefitType": "discount",
+          "cartType": "any",
+          "code": "MAUKHAC",
+          "description": null,
+          "discountPercent": 5,
+          "eligibleSkus": ["MU-INERA-FNR009-BAN-THUONG"],
+          "excludedSkus": null,
+          "expirationDate": "<now+8421h>",
+          "fixedAmountVnd": 0,
+          "id": "<id 6>",
+          "kind": "standard",
+          "maxDiscountVnd": null,
+          "maxShippingVnd": null,
+          "minOrderVnd": 0,
+          "minTier": null,
+          "profitGuard": false,
+          "reservedOrderId": null,
+          "source": "admin",
+          "startDate": "2026-12-01",
+          "title": "Mã kiểm thử",
+          "usageCount": 0,
+          "usageLimit": 40,
+          "usedAt": null
+        },
+        {
+          "benefitType": "discount",
+          "cartType": "basket",
+          "code": "NHIEUMON",
+          "description": null,
+          "discountPercent": 5,
+          "eligibleSkus": null,
+          "excludedSkus": null,
+          "expirationDate": "<now+8421h>",
+          "fixedAmountVnd": 0,
+          "id": "<id 7>",
+          "kind": "standard",
+          "maxDiscountVnd": null,
+          "maxShippingVnd": null,
+          "minOrderVnd": 0,
+          "minTier": null,
+          "profitGuard": false,
+          "reservedOrderId": null,
+          "source": "admin",
+          "startDate": "2026-12-01",
+          "title": "Mã kiểm thử",
+          "usageCount": 0,
+          "usageLimit": 40,
+          "usedAt": null
+        }
+      ]
+    }
+  },
+  {
+    "request": "admin POST /api/admin/loyalty/gifts",
+    "body": {
+      "pointsCost": 1000,
+      "productId": "<productId 1>",
+      "titleEn": "Acceptance gift",
+      "titleVi": "Quà kiểm thử"
+    },
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "createdAt": "<now>",
+        "createdByUserId": "<createdByUserId 1>",
+        "id": "<id 1>",
+        "isActive": true,
+        "pointsCost": 1000,
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "titleEn": "Acceptance gift",
+        "titleVi": "Quà kiểm thử",
+        "updatedAt": "<now>"
+      },
+      "statusCode": 201,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/loyalty/redeem",
+    "body": { "requestKey": "acceptance-redeem-gift", "rewardKey": "gift-1" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "couponId": null,
+        "createdAt": "<now>",
+        "fulfilledAt": null,
+        "fulfilledByUserId": null,
+        "fulfillmentReference": null,
+        "giftProductId": "<giftProductId 1>",
+        "id": "<id 1>",
+        "pointsCost": 1000,
+        "requestKey": "ACCEPTANCE-REDEEM-GIFT",
+        "rewardKey": "gift-1",
+        "rewardSnapshot": {
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0643/2148/7095/files/01_13a2475a-3e4a-4541-a330-d2ca58637b6d.jpg?v=1769107261",
+          "kind": "gift",
+          "name": "FNR009 - RMD Fenrir",
+          "points": 1000,
+          "policyVersion": 1,
+          "productId": "<productId 1>",
+          "sku": "MU-INERA-FNR009-BAN-THUONG",
+          "titleEn": "Acceptance gift",
+          "titleVi": "Quà kiểm thử"
+        },
+        "shipping": null,
+        "status": "issued",
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/loyalty/gifts/<id>/delivery",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["The requested record was not found."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/loyalty/gifts/<id>/delivery",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "couponId": null,
+        "createdAt": "<now>",
+        "fulfilledAt": null,
+        "fulfilledByUserId": null,
+        "fulfillmentReference": null,
+        "giftProductId": "<giftProductId 1>",
+        "id": "<id 1>",
+        "pointsCost": 1000,
+        "requestKey": "ACCEPTANCE-REDEEM-GIFT",
+        "rewardKey": "gift-1",
+        "rewardSnapshot": {
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0643/2148/7095/files/01_13a2475a-3e4a-4541-a330-d2ca58637b6d.jpg?v=1769107261",
+          "kind": "gift",
+          "name": "FNR009 - RMD Fenrir",
+          "points": 1000,
+          "policyVersion": 1,
+          "productId": "<productId 1>",
+          "sku": "MU-INERA-FNR009-BAN-THUONG",
+          "titleEn": "Acceptance gift",
+          "titleVi": "Quà kiểm thử"
+        },
+        "shipping": {
+          "address": "12 Lê Lợi",
+          "city": "Thành phố Hồ Chí Minh",
+          "district": null,
+          "note": null,
+          "phone": "0901234567",
+          "recipientName": "Khách Kiểm Thử",
+          "ward": null
+        },
+        "status": "requested",
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin GET /api/admin/loyalty",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "claims": [],
+      "customers": {
+        "3": { "email": "customer2@example.com", "id": "<id 1>", "name": "Vũ Duy Nhượng", "phone": "0964243438" }
+      },
+      "gifts": [
+        {
+          "couponId": null,
+          "createdAt": "<now>",
+          "fulfilledAt": null,
+          "fulfilledByUserId": null,
+          "fulfillmentReference": null,
+          "giftProductId": "<giftProductId 1>",
+          "id": "<id 1>",
+          "pointsCost": 1000,
+          "requestKey": "ACCEPTANCE-REDEEM-GIFT",
+          "rewardKey": "gift-1",
+          "rewardSnapshot": {
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0643/2148/7095/files/01_13a2475a-3e4a-4541-a330-d2ca58637b6d.jpg?v=1769107261",
+            "kind": "gift",
+            "name": "FNR009 - RMD Fenrir",
+            "points": 1000,
+            "policyVersion": 1,
+            "productId": "<productId 1>",
+            "sku": "MU-INERA-FNR009-BAN-THUONG",
+            "titleEn": "Acceptance gift",
+            "titleVi": "Quà kiểm thử"
+          },
+          "shipping": {
+            "address": "12 Lê Lợi",
+            "city": "Thành phố Hồ Chí Minh",
+            "district": null,
+            "note": null,
+            "phone": "0901234567",
+            "recipientName": "Khách Kiểm Thử",
+            "ward": null
+          },
+          "status": "requested",
+          "updatedAt": "<now>",
+          "userId": "<userId 1>"
+        }
+      ],
+      "holds": { "orders": [], "returnControlDays": 0 }
+    }
+  },
+  {
+    "request": "stranger GET /api/loyalty",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "active": true,
+      "balances": {
+        "available": 3940,
+        "debt": 0,
+        "lifetime": 0,
+        "nextTier": { "name": "BRONZE", "points": 150 },
+        "tier": { "name": "MEMBER", "points": 0 },
+        "used": 1060
+      },
+      "claims": [],
+      "gifts": [
+        {
+          "available": true,
+          "createdAt": "<now>",
+          "createdByUserId": "<createdByUserId 1>",
+          "id": "<id 1>",
+          "isActive": true,
+          "pointsCost": 1000,
+          "policyVersion": 1,
+          "productId": "<productId 1>",
+          "titleEn": "Acceptance gift",
+          "titleVi": "Quà kiểm thử",
+          "updatedAt": "<now>"
+        }
+      ],
+      "history": [
+        {
+          "actorUserId": "<actorUserId 1>",
+          "balanceDelta": -1000,
+          "createdAt": "<now>",
+          "details": { "redemptionId": "<redemptionId 1>", "rewardKey": "gift-1" },
+          "id": "<id 2>",
+          "kind": "redeem",
+          "lifetimeDelta": 0,
+          "policyVersion": 1,
+          "reason": "Customer redeemed an owned reward.",
+          "sourceReference": "redemption:3",
+          "usedDelta": 1000,
+          "userId": "<userId 1>"
+        },
+        {
+          "actorUserId": "<actorUserId 1>",
+          "balanceDelta": -60,
+          "createdAt": "<now>",
+          "details": { "redemptionId": "<redemptionId 2>", "rewardKey": "fixed-60" },
+          "id": "<id 3>",
+          "kind": "redeem",
+          "lifetimeDelta": 0,
+          "policyVersion": 1,
+          "reason": "Customer redeemed an owned reward.",
+          "sourceReference": "redemption:2",
+          "usedDelta": 60,
+          "userId": "<userId 1>"
+        },
+        {
+          "actorUserId": "<actorUserId 2>",
+          "balanceDelta": 5000,
+          "createdAt": "<now>",
+          "details": {},
+          "id": "<id 4>",
+          "kind": "adjust",
+          "lifetimeDelta": 0,
+          "policyVersion": 1,
+          "reason": "Cộng điểm để kiểm thử",
+          "sourceReference": "adjustment:ACCEPTANCE-POINTS-1",
+          "usedDelta": 0,
+          "userId": "<userId 1>"
+        }
+      ],
+      "pending": [
+        {
+          "createdAt": "2026-12-14",
+          "creditsAt": null,
+          "orderId": "<orderId 1>",
+          "paymentStatus": "PENDING",
+          "points": 13,
+          "status": "PROCESSING"
+        },
+        {
+          "createdAt": "2026-12-11",
+          "creditsAt": null,
+          "orderId": "<orderId 2>",
+          "paymentStatus": "PENDING",
+          "points": 30,
+          "status": "SHIPPED"
+        }
+      ],
+      "policyVersion": 1,
+      "rewards": [
+        {
+          "amount": 50000,
+          "key": "fixed-60",
+          "kind": "fixed",
+          "maxDiscountVnd": 50000,
+          "minOrderVnd": 500000,
+          "points": 60
+        },
+        {
+          "amount": 100000,
+          "key": "fixed-110",
+          "kind": "fixed",
+          "maxDiscountVnd": 100000,
+          "minOrderVnd": 1000000,
+          "points": 110
+        },
+        {
+          "amount": 150000,
+          "key": "fixed-160",
+          "kind": "fixed",
+          "maxDiscountVnd": 150000,
+          "minOrderVnd": 1500000,
+          "points": 160
+        },
+        {
+          "amount": 200000,
+          "key": "fixed-210",
+          "kind": "fixed",
+          "maxDiscountVnd": 200000,
+          "minOrderVnd": 2000000,
+          "points": 210
+        },
+        {
+          "amount": 500000,
+          "key": "fixed-500",
+          "kind": "fixed",
+          "maxDiscountVnd": 500000,
+          "minOrderVnd": 5000000,
+          "points": 500
+        },
+        {
+          "amount": 1000000,
+          "key": "fixed-900",
+          "kind": "fixed",
+          "maxDiscountVnd": 1000000,
+          "minOrderVnd": 10000000,
+          "points": 900
+        },
+        {
+          "amount": 2,
+          "key": "percent-50",
+          "kind": "percent",
+          "maxDiscountVnd": 100000,
+          "minOrderVnd": 0,
+          "points": 50
+        },
+        {
+          "amount": 3,
+          "key": "percent-100",
+          "kind": "percent",
+          "maxDiscountVnd": 150000,
+          "minOrderVnd": 0,
+          "points": 100
+        },
+        {
+          "amount": 5,
+          "key": "percent-200",
+          "kind": "percent",
+          "maxDiscountVnd": 250000,
+          "minOrderVnd": 0,
+          "points": 200
+        },
+        {
+          "amount": 7,
+          "key": "percent-350",
+          "kind": "percent",
+          "maxDiscountVnd": 300000,
+          "minOrderVnd": 0,
+          "points": 350
+        },
+        {
+          "amount": 10,
+          "key": "percent-500",
+          "kind": "percent",
+          "maxDiscountVnd": 500000,
+          "minOrderVnd": 0,
+          "points": 500
+        },
+        {
+          "amount": 12,
+          "key": "percent-800",
+          "kind": "percent",
+          "maxDiscountVnd": 700000,
+          "minOrderVnd": 0,
+          "points": 800
+        }
+      ],
+      "tiers": [
+        { "name": "MEMBER", "points": 0 },
+        { "name": "BRONZE", "points": 150 },
+        { "name": "SILVER", "points": 250 },
+        { "name": "GOLD", "points": 500 },
+        { "name": "PLATINUM", "points": 1500 },
+        { "name": "EMERALD", "points": 3500 },
+        { "name": "DIAMOND", "points": 10000 }
+      ],
+      "wallet": [
+        {
+          "coupon": null,
+          "couponId": null,
+          "createdAt": "<now>",
+          "fulfilledAt": null,
+          "fulfilledByUserId": null,
+          "fulfillmentReference": null,
+          "giftProductId": "<giftProductId 1>",
+          "id": "<id 4>",
+          "pointsCost": 1000,
+          "requestKey": "ACCEPTANCE-REDEEM-GIFT",
+          "rewardKey": "gift-1",
+          "rewardSnapshot": {
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0643/2148/7095/files/01_13a2475a-3e4a-4541-a330-d2ca58637b6d.jpg?v=1769107261",
+            "kind": "gift",
+            "name": "FNR009 - RMD Fenrir",
+            "points": 1000,
+            "policyVersion": 1,
+            "productId": "<productId 1>",
+            "sku": "MU-INERA-FNR009-BAN-THUONG",
+            "titleEn": "Acceptance gift",
+            "titleVi": "Quà kiểm thử"
+          },
+          "shipping": {
+            "address": "12 Lê Lợi",
+            "city": "Thành phố Hồ Chí Minh",
+            "district": null,
+            "note": null,
+            "phone": "0901234567",
+            "recipientName": "Khách Kiểm Thử",
+            "ward": null
+          },
+          "status": "requested",
+          "updatedAt": "<now>",
+          "userId": "<userId 1>"
+        },
+        {
+          "coupon": {
+            "agentActionId": null,
+            "benefitType": "discount",
+            "budgetUsedVnd": 0,
+            "budgetVnd": null,
+            "campaignRef": null,
+            "cartType": "any",
+            "claimLimit": null,
+            "claimedCount": 0,
+            "code": "<voucher>",
+            "createdAt": "<now>",
+            "description": null,
+            "discountPercent": 0,
+            "eligibleSkus": null,
+            "excludedSkus": null,
+            "expirationDate": "<now+30d>",
+            "fixedAmountVnd": 50000,
+            "id": "<id 5>",
+            "isActive": true,
+            "isPublic": false,
+            "kind": "standard",
+            "maxDiscountVnd": 50000,
+            "maxShippingVnd": null,
+            "minOrderVnd": 500000,
+            "minTier": null,
+            "ownerUserId": "<ownerUserId 1>",
+            "policySnapshot": {
+              "approvedByUserId": "<approvedByUserId 1>",
+              "createdAt": "<now>",
+              "id": "<id 1>",
+              "name": "loyalty",
+              "reason": "Chính sách tích điểm mặc định",
+              "settings": {
+                "lifetimeRefund": "reverse_earned",
+                "refundRounding": "cumulative_net",
+                "returnControlDays": 0,
+                "rewardTable": "source_shared_v1",
+                "stacking": "v6.2",
+                "voucherExpiryDays": 30
+              },
+              "version": 1
+            },
+            "profitGuard": false,
+            "remindersSent": null,
+            "requiresClaim": false,
+            "reservedHoldId": null,
+            "reservedOrderId": null,
+            "source": "loyalty",
+            "startDate": "<now>",
+            "templateId": null,
+            "title": "Model Universe member reward",
+            "updatedAt": "<now>",
+            "usageCount": 0,
+            "usageLimit": 1,
+            "usedAt": null
+          },
+          "couponId": "<couponId 1>",
+          "createdAt": "<now>",
+          "fulfilledAt": null,
+          "fulfilledByUserId": null,
+          "fulfillmentReference": null,
+          "giftProductId": null,
+          "id": "<id 6>",
+          "pointsCost": 60,
+          "requestKey": "ACCEPTANCE-REDEEM-1",
+          "rewardKey": "fixed-60",
+          "rewardSnapshot": {
+            "amount": 50000,
+            "key": "fixed-60",
+            "kind": "fixed",
+            "maxDiscountVnd": 50000,
+            "minOrderVnd": 500000,
+            "points": 60,
+            "policyVersion": 1
+          },
+          "shipping": null,
+          "status": "issued",
+          "updatedAt": "<now>",
+          "userId": "<userId 1>"
+        }
+      ]
+    }
+  },
+  {
+    "request": "stranger POST /api/cart/quote",
+    "body": { "items": [{ "productId": "<productId 1>", "quantity": 1 }] },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "benefitSubtotalVnd": 1111111,
+      "couponCode": null,
+      "discount": 0,
+      "earnedPoints": 27,
+      "freeshipCode": null,
+      "freeshipRefusal": null,
+      "hasIssues": false,
+      "itemCount": 1,
+      "lines": [
+        {
+          "availableStock": 19,
+          "lineTotal": 1111111,
+          "product": {
+            "brandName": "IN ERA+",
+            "condition": "new",
+            "conditionLabels": [],
+            "conditionNodeIds": [],
+            "discountEndsAt": null,
+            "discountPercent": 0,
+            "id": "<id 1>",
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0643/2148/7095/files/01_13a2475a-3e4a-4541-a330-d2ca58637b6d.jpg?v=1769107261",
+            "itemTypeKey": "new",
+            "modelFamilyId": null,
+            "name": "FNR009 - RMD Fenrir",
+            "partnerId": null,
+            "price": 1111111,
+            "salePrice": 1111111
+          },
+          "productId": "<productId 1>",
+          "quantity": 1,
+          "status": "OK"
+        }
+      ],
+      "pointsDiscountVnd": 0,
+      "pointsMax": 0,
+      "pointsUsed": 0,
+      "quote": { "expiresAt": "<now+30min>", "id": "<token>" },
+      "rank": null,
+      "rankDiscountVnd": 0,
+      "rankRefusal": null,
+      "shippingDiscountVnd": 0,
+      "subtotal": 1111111,
+      "total": 1111111,
+      "voucherDiscountVnd": 0,
+      "voucherRefusal": null,
+      "voucherStatus": null
+    }
+  },
+  {
+    "request": "stranger POST /api/promotions/checkin",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "couponCode": null, "day": 1, "points": 1, "streak": 1 },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/promotions/checkin",
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "CHECKIN_DONE",
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Hôm nay bạn đã điểm danh rồi."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/promotions/missions/khong-co",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["Nhiệm vụ không tồn tại."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/promotions/missions/complete_profile",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "mission": "complete_profile", "points": 20 },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/promotions/missions/first_order",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "mission": "first_order", "points": 30 },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/promotions/missions/share",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "mission": "share", "points": 5 },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/promotions/missions/share",
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "MISSION_DONE",
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Bạn đã nhận thưởng nhiệm vụ này."],
+      "userValidationMessages": []
+    }
+  }
+]

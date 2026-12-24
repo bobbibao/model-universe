@@ -1,4 +1,4 @@
-"""Brand safety lint (docs/GROWTH_AGENT.md section 4): deterministic checks on every text the agent would publish.
+"""Brand safety lint (docs/AGENT.md section 4): deterministic checks on every text the agent would publish.
 
 - banned terms, competitor names (Vietnam's advertising law), unproven superlatives;
 - claim consistency: every percent and VND amount in the copy equals a value of the action bodies

@@ -1,4 +1,4 @@
-"""The scheduled tick (docs/ARCHITECTURE.md section 6.2, docs/GROWTH_AGENT.md section 1). No model is called.
+"""The scheduled tick (docs/ARCHITECTURE.md section 6.2, docs/AGENT.md section 1). No model is called.
 
 - `sync_metrics`: the web pulls the platforms' ad and post numbers (at most every 55 minutes, key `sync:{yyyymmddHH}`).
 - `guard`: in-flight checks on live ads and promotions; each finding is a protective action (pause, end; the web
@@ -30,6 +30,7 @@ from shop_agent.agents.merchant.kinds import KINDS
 from shop_agent.config import get_settings
 from shop_agent.domain.actions import to_spec
 from shop_agent.domain.detectors import default_detectors
+from shop_agent.domain.growth.defaults import PrioritizeDefaults
 from shop_agent.domain.growth.detectors import detect_growth
 from shop_agent.domain.growth.guard import guard
 from shop_agent.domain.growth.marketing import METRICS_SYNC_ENDPOINT, MetricsSync
@@ -56,6 +57,7 @@ SYNC_KEY = "metrics_sync"
 class MonitorContext:
     deps: ShopDeps
     launcher: ThreadLauncher
+    prioritize: PrioritizeDefaults | None = None  # a simulation's own capacity; None: the committed limits
 
 
 class State(TypedDict, total=False):
@@ -228,7 +230,7 @@ async def prioritize_node(state: State, runtime: Runtime[Any]) -> State:
         open_threads=sum(1 for v in growth_signals if v.get("closed_at") is None),
         last_opened=last_opened,
         ad_budget_left_vnd=budget,
-        defaults=GROWTH_DEFAULTS.prioritize,
+        defaults=ctx.prioritize or GROWTH_DEFAULTS.prioritize,
     )
     deferred = [{"fingerprint": r.opportunity.fingerprint, "reason": reason} for r, reason in result.deferred]
     opened = [r.opportunity.model_dump(mode="json") for r in result.opened]

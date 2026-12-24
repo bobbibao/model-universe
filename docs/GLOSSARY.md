@@ -28,6 +28,20 @@ One word for one thing, in code, comments and conversation. Text for customers a
 | ledger | sổ tiền | Append-only rows of real money: entries are added, never changed or deleted | |
 | reconciliation | đối soát | Asking the provider about payment links that are still open, for confirmations that never arrived | `sync`, `orderPayments` |
 
+## Money given back
+
+| Word | Vietnamese | Meaning | Today |
+|---|---|---|---|
+| refund | khoản hoàn tiền | Money the shop owes a customer: requested, approved by a second person or by the policy, completed only when the owner, the bank or payOS confirms the transfer | `money_operation` |
+| refund purpose | loại khoản hoàn | What the money is given back for: a cancelled order, a cancelled hold, pawn credit or the surplus of a pawn sale | `purpose` |
+| refund source | nơi ghi khoản hoàn | The module that owes the money and records in its ledger that it was paid | |
+| refund decision | quyết định hoàn tiền | A second admin with the finance scope approves or rejects a requested refund | `decide` |
+| refund to source | hoàn về tài khoản đã trả | Money of a cancelled record that goes back to the one account that paid it, as payOS signed it; within the owner's limits without a second person | `refundToSource`, `refund_to_source_v1` |
+| owner confirmation | chủ shop xác nhận đã chuyển | The owner paid the whole refund in the bank app and proves it with the bank reference and a photo; the default way (`REFUND_PAYOUT_WAY=manual`) | |
+| payout | lệnh chi hộ | The transfer of a refund through the payout account of payOS; unknown until payOS reports its end, and never sent again by itself | `payos/send`, `details.payout` |
+| return to review | trả về chờ duyệt | An automatic refund that was not sent waits for a person | `returnToReview` |
+| bank confirmation | xác nhận của ngân hàng | The signed report that a payout really left the shop's account | `bankConfirmation` |
+
 ## Events
 
 | Word | Vietnamese | Meaning | Today |

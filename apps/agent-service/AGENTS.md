@@ -38,12 +38,23 @@ assistant works as before, with memory and reflexes off:
 | `profile` | `CustomerProfile` in `domain/customer/memory.py` | Live customer data; code turns the allowed categories into one short block |
 | `visitor` | an opaque key per person, never an id | Tells people apart, so one person alone cannot teach a reflex; without it nothing is learned |
 
+With `stream: true` in `request` the graph also sends the reply while the model writes it, in LangGraph's `custom` stream
+mode: `products`, then `answer` pieces, and `restart` when another model takes over (`agents/shopping/live_reply.py`). The
+returned decision stays the authority; the server checks it as before.
+
 After the reply the server's worker runs two system-only graphs:
 
 - `customer_memory`: `{messages, known, memory}` in, the customer's full list of facts out. The server stores it and shows
   it to the customer, who can delete it.
 - `customer_reflexes`: `{do: "outcomes" | "learn" | "list" | "switch"}`. Outcomes name turns by `decision.turnId`; `learn`
   runs nightly. Reflexes and the log of questions, without their numbers (30 days), live in the agent's own database.
+
+Once the server sends `settings`, every memory category is on until the admin switches it off, and learned facts stay
+until the customer or an admin deletes them. No setting ever lets through other people's data, government ids, bank or
+card numbers, passwords, tokens or secrets (`sensitive.py`).
+
+Prices in `config/llm/*.yaml` come only from the provider's own pricing page, with the page and the day beside each one. A
+price without them is used, and its costs are recorded with `price_verified: false`.
 
 A new fact a template may state is a `Slot` in `slots.py`, and `reflexes.bind` must be able to repeat its read. Choose the
 reflex embedding model and its `same_question` threshold with the `questions` eval suite, on a real profile.

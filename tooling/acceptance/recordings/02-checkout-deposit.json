@@ -1,0 +1,4467 @@
+[
+  {
+    "request": "guest POST /api/cart/quote",
+    "body": { "items": [{ "productId": "<productId 1>", "quantity": 2 }] },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "benefitSubtotalVnd": 1333334,
+      "couponCode": null,
+      "discount": 0,
+      "earnedPoints": 33,
+      "freeshipCode": null,
+      "freeshipRefusal": null,
+      "hasIssues": false,
+      "itemCount": 2,
+      "lines": [
+        {
+          "availableStock": 20,
+          "lineTotal": 1333334,
+          "product": {
+            "brandName": "Motor Nuclear",
+            "condition": "new",
+            "conditionLabels": [],
+            "conditionNodeIds": [],
+            "discountEndsAt": null,
+            "discountPercent": 0,
+            "id": "<id 1>",
+            "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+            "itemTypeKey": "new",
+            "modelFamilyId": null,
+            "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+            "partnerId": null,
+            "price": 666667,
+            "salePrice": 666667
+          },
+          "productId": "<productId 1>",
+          "quantity": 2,
+          "status": "OK"
+        }
+      ],
+      "pointsDiscountVnd": 0,
+      "pointsMax": 0,
+      "pointsUsed": 0,
+      "quote": { "expiresAt": "<now+30min>", "id": "<token>" },
+      "rank": null,
+      "rankDiscountVnd": 0,
+      "rankRefusal": null,
+      "shippingDiscountVnd": 0,
+      "subtotal": 1333334,
+      "total": 1333334,
+      "voucherDiscountVnd": 0,
+      "voucherRefusal": null,
+      "voucherStatus": null
+    }
+  },
+  {
+    "request": "guest POST /api/shipping/quote",
+    "body": {
+      "address": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "items": [{ "productId": "<productId 1>", "quantity": 2 }]
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": { "carrier": null, "feeVnd": 157000, "options": [], "parcels": 1, "source": "estimate" }
+  },
+  {
+    "request": "guest POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [{ "productId": "<productId 1>", "quantity": 2 }],
+      "locale": "vi",
+      "paymentPlan": "deposit",
+      "requestKey": "acceptance-deposit",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Bạn cần đăng nhập để tiếp tục."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [{ "productId": "<productId 1>", "quantity": 2 }],
+      "locale": "vi",
+      "paymentPlan": "deposit",
+      "requestKey": "short",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Mã yêu cầu thanh toán không hợp lệ."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [{ "productId": "<productId 1>", "quantity": 2 }],
+      "locale": "vi",
+      "requestKey": "acceptance-deposit",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "PAYMENT_PLAN_REQUIRED",
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Chọn đặt cọc từ 10% hoặc thanh toán toàn bộ."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "depositVnd": 1000,
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [{ "productId": "<productId 1>", "quantity": 2 }],
+      "locale": "vi",
+      "paymentPlan": "deposit",
+      "requestKey": "acceptance-deposit",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "DEPOSIT_INVALID",
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Tiền cọc là 157000 VND (hoặc thanh toán toàn bộ 1490334)."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "expectedTotal": 1,
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [{ "productId": "<productId 1>", "quantity": 2 }],
+      "locale": "vi",
+      "paymentPlan": "deposit",
+      "requestKey": "acceptance-deposit",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "PRICE_CHANGED",
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Giá vừa thay đổi. Hãy xem lại và xác nhận báo giá mới."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [{ "productId": "<productId 1>", "quantity": 999 }],
+      "locale": "vi",
+      "paymentPlan": "deposit",
+      "requestKey": "acceptance-deposit",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "PACKING_REVIEW",
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["This order is too large to plan automatically: the shop will arrange its delivery."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [],
+      "locale": "vi",
+      "paymentPlan": "deposit",
+      "requestKey": "acceptance-deposit",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Giỏ hàng đang trống."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": { "street": "12 Lê Lợi" },
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [{ "productId": "<productId 1>", "quantity": 2 }],
+      "locale": "vi",
+      "paymentPlan": "deposit",
+      "requestKey": "acceptance-deposit",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "ADDRESS_INCOMPLETE",
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Chọn tỉnh/thành phố, quận/huyện và phường/xã."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [{ "productId": "<productId 1>", "quantity": 2 }],
+      "locale": "vi",
+      "paymentPlan": "deposit",
+      "requestKey": "acceptance-deposit",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "balanceVnd": 1333334,
+      "breakdown": { "discountVnd": 0, "shippingDiscountVnd": 0, "shippingFeeVnd": 157000, "subtotalVnd": 1333334 },
+      "depositAmountVnd": 157000,
+      "depositVnd": 157000,
+      "expiresAt": "<now+30min>",
+      "id": "<id 1>",
+      "orderId": null,
+      "payment": {
+        "accountName": "MODEL UNIVERSE",
+        "accountNumber": "VQRFIXTURE1",
+        "amountVnd": 157000,
+        "bankBin": "970422",
+        "checkoutUrl": "https://pay.payos.vn/web/<payment code>",
+        "description": "MUC<id>",
+        "qrCode": "000201-fixture-<payment code>"
+      },
+      "paymentPlan": "deposit",
+      "serverTime": "<now>",
+      "shipping": { "carrierName": null, "feeVnd": 157000, "source": "estimate" },
+      "status": "OPEN",
+      "totalVnd": 1490334,
+      "underpaid": null,
+      "upfrontDueVnd": 157000
+    }
+  },
+  {
+    "request": "guest GET /api/products/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "assemblyState": "unassembled",
+      "boxCondition": null,
+      "brandName": "Motor Nuclear",
+      "catalogCanonicalId": null,
+      "catalogReviewRequired": false,
+      "category": null,
+      "categoryId": null,
+      "combinationKey": null,
+      "condition": "new",
+      "conditionLabels": [],
+      "conditionNodeIds": [],
+      "conditionNote": null,
+      "conditionOptions": [
+        {
+          "assemblyState": "unassembled",
+          "boxCondition": null,
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "conditionNote": null,
+          "conditionPercent": null,
+          "defects": [],
+          "discountEndsAt": null,
+          "discountPercent": 0,
+          "holdable": false,
+          "id": "<id 1>",
+          "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+          "images": [],
+          "includedAccessories": [],
+          "isMain": true,
+          "itemTypeKey": "new",
+          "listPriceVerified": true,
+          "missingAccessories": [],
+          "price": 666667,
+          "salePrice": 666667,
+          "sku": "MU-MN-MNP-XH04-BAN-THUONG",
+          "slug": "mnp-xh04-ne-zha-na-tra-mau-goc",
+          "stock": 18,
+          "uuid": "<uuid>"
+        }
+      ],
+      "conditionPercent": null,
+      "createdAt": "2026-04-19",
+      "defects": [],
+      "description": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+      "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+      "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+      "dimensions": "30 × 15 × 10 cm",
+      "discountEndsAt": null,
+      "discountPercent": 0,
+      "dispatchDays": 0,
+      "id": "<id 1>",
+      "imageAttributions": [],
+      "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+      "images": [],
+      "includedAccessories": [],
+      "isFeatured": false,
+      "itemTypeKey": "new",
+      "listPriceVerified": true,
+      "listingStatus": "published",
+      "listingVersion": 0,
+      "missingAccessories": [],
+      "modelCode": "MNP-XH04",
+      "modelFamilyId": null,
+      "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+      "ownershipVerifiedAt": null,
+      "packaging": {
+        "fragile": true,
+        "heightCm": 10,
+        "lengthCm": 30,
+        "orientation": "flat",
+        "weightGram": 3000,
+        "widthCm": 15
+      },
+      "partnerId": null,
+      "price": 666667,
+      "publicationRequiresIntake": false,
+      "rating": 0,
+      "ratingDistribution": { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 },
+      "reviewCount": 0,
+      "salePrice": 666667,
+      "salesChannel": "web",
+      "scale": "1/100",
+      "selectedOptionId": "<selectedOptionId 1>",
+      "serviceReferenceEnabled": true,
+      "sku": "MU-MN-MNP-XH04-BAN-THUONG",
+      "slug": "mnp-xh04-ne-zha-na-tra-mau-goc",
+      "socialOverlay": null,
+      "sold": 8,
+      "stock": 18,
+      "updatedAt": "<now>",
+      "uuid": "<uuid>",
+      "weight": "3 kg"
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [{ "productId": "<productId 1>", "quantity": 2 }],
+      "locale": "vi",
+      "paymentPlan": "deposit",
+      "requestKey": "acceptance-deposit",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "balanceVnd": 1333334,
+      "breakdown": { "discountVnd": 0, "shippingDiscountVnd": 0, "shippingFeeVnd": 157000, "subtotalVnd": 1333334 },
+      "depositAmountVnd": 157000,
+      "depositVnd": 157000,
+      "expiresAt": "<now+30min>",
+      "id": "<id 1>",
+      "orderId": null,
+      "payment": {
+        "accountName": "MODEL UNIVERSE",
+        "accountNumber": "VQRFIXTURE1",
+        "amountVnd": 157000,
+        "bankBin": "970422",
+        "checkoutUrl": "https://pay.payos.vn/web/<payment code>",
+        "description": "MUC<id>",
+        "qrCode": "000201-fixture-<payment code>"
+      },
+      "paymentPlan": "deposit",
+      "serverTime": "<now>",
+      "shipping": { "carrierName": null, "feeVnd": 157000, "source": "estimate" },
+      "status": "OPEN",
+      "totalVnd": 1490334,
+      "underpaid": null,
+      "upfrontDueVnd": 157000
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [{ "productId": "<productId 1>", "quantity": 1 }],
+      "locale": "vi",
+      "paymentPlan": "deposit",
+      "requestKey": "acceptance-deposit",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Mã thanh toán này đã dùng cho một đơn khác."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "fulfillmentMethod": "COURIER_COD",
+      "items": [{ "productId": "<productId 1>", "quantity": 2 }],
+      "locale": "vi",
+      "paymentPlan": "deposit",
+      "requestKey": "acceptance-deposit-2",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "CHECKOUT_PENDING",
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Hãy tiếp tục hoặc huỷ lượt thanh toán đang mở."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/checkout/sessions/<id>/plan",
+    "body": { "paymentPlan": "full" },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "PAYMENT_PLAN_LOCKED",
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Hình thức thanh toán đã khoá cho lượt thanh toán này."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "guest GET /api/checkout/sessions/<id>",
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Bạn cần đăng nhập để tiếp tục."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "guest POST /api/checkout/sessions/<id>/cancel",
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "stranger GET /api/checkout/sessions/<id>",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["The requested record was not found."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/checkout/sessions/<id>/cancel",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "admin GET /api/checkout/sessions/<id>",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "admin POST /api/checkout/sessions/<id>/cancel",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "guest POST /api/payments/payos/webhook",
+    "body": { "code": "00", "data": {}, "signature": "forged" },
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "AUTH_REQUIRED",
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Chữ ký thanh toán không hợp lệ."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "guest POST /api/payments/payos/webhook",
+    "body": {
+      "code": "00",
+      "data": {
+        "accountNumber": "VQRFIXTURE1",
+        "amount": 157000,
+        "code": "00",
+        "counterAccountBankId": "<counterAccountBankId 1>",
+        "counterAccountBankName": "MB BANK",
+        "counterAccountName": "NGUYEN VAN A",
+        "counterAccountNumber": "0123456789",
+        "currency": "VND",
+        "desc": "success",
+        "description": "MUC<id>",
+        "orderCode": "<payment code>",
+        "paymentLinkId": "link-<payment code>",
+        "reference": "<bank reference>",
+        "transactionDateTime": "2026-12-15 <time>",
+        "virtualAccountName": null,
+        "virtualAccountNumber": null
+      },
+      "desc": "success",
+      "signature": "<hash>",
+      "success": true
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": { "recorded": true }
+  },
+  {
+    "request": "guest POST /api/payments/payos/webhook",
+    "body": {
+      "code": "00",
+      "data": {
+        "accountNumber": "VQRFIXTURE1",
+        "amount": 157000,
+        "code": "00",
+        "counterAccountBankId": "<counterAccountBankId 1>",
+        "counterAccountBankName": "MB BANK",
+        "counterAccountName": "NGUYEN VAN A",
+        "counterAccountNumber": "0123456789",
+        "currency": "VND",
+        "desc": "success",
+        "description": "MUC<id>",
+        "orderCode": "<payment code>",
+        "paymentLinkId": "link-<payment code>",
+        "reference": "<bank reference>",
+        "transactionDateTime": "2026-12-15 <time>",
+        "virtualAccountName": null,
+        "virtualAccountNumber": null
+      },
+      "desc": "success",
+      "signature": "<hash>",
+      "success": true
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "customer GET /api/checkout/sessions/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "balanceVnd": 1333334,
+      "breakdown": { "discountVnd": 0, "shippingDiscountVnd": 0, "shippingFeeVnd": 157000, "subtotalVnd": 1333334 },
+      "depositAmountVnd": 157000,
+      "depositVnd": 157000,
+      "expiresAt": "<now+30min>",
+      "id": "<id 1>",
+      "orderId": "<orderId 1>",
+      "payment": null,
+      "paymentPlan": "deposit",
+      "serverTime": "<now>",
+      "shipping": { "carrierName": null, "feeVnd": 157000, "source": "estimate" },
+      "status": "COMPLETED",
+      "totalVnd": 1490334,
+      "underpaid": null,
+      "upfrontDueVnd": 157000
+    }
+  },
+  {
+    "request": "guest GET /api/products/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "assemblyState": "unassembled",
+      "boxCondition": null,
+      "brandName": "Motor Nuclear",
+      "catalogCanonicalId": null,
+      "catalogReviewRequired": false,
+      "category": null,
+      "categoryId": null,
+      "combinationKey": null,
+      "condition": "new",
+      "conditionLabels": [],
+      "conditionNodeIds": [],
+      "conditionNote": null,
+      "conditionOptions": [
+        {
+          "assemblyState": "unassembled",
+          "boxCondition": null,
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "conditionNote": null,
+          "conditionPercent": null,
+          "defects": [],
+          "discountEndsAt": null,
+          "discountPercent": 0,
+          "holdable": false,
+          "id": "<id 1>",
+          "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+          "images": [],
+          "includedAccessories": [],
+          "isMain": true,
+          "itemTypeKey": "new",
+          "listPriceVerified": true,
+          "missingAccessories": [],
+          "price": 666667,
+          "salePrice": 666667,
+          "sku": "MU-MN-MNP-XH04-BAN-THUONG",
+          "slug": "mnp-xh04-ne-zha-na-tra-mau-goc",
+          "stock": 18,
+          "uuid": "<uuid>"
+        }
+      ],
+      "conditionPercent": null,
+      "createdAt": "2026-04-19",
+      "defects": [],
+      "description": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+      "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+      "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+      "dimensions": "30 × 15 × 10 cm",
+      "discountEndsAt": null,
+      "discountPercent": 0,
+      "dispatchDays": 0,
+      "id": "<id 1>",
+      "imageAttributions": [],
+      "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+      "images": [],
+      "includedAccessories": [],
+      "isFeatured": false,
+      "itemTypeKey": "new",
+      "listPriceVerified": true,
+      "listingStatus": "published",
+      "listingVersion": 0,
+      "missingAccessories": [],
+      "modelCode": "MNP-XH04",
+      "modelFamilyId": null,
+      "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+      "ownershipVerifiedAt": null,
+      "packaging": {
+        "fragile": true,
+        "heightCm": 10,
+        "lengthCm": 30,
+        "orientation": "flat",
+        "weightGram": 3000,
+        "widthCm": 15
+      },
+      "partnerId": null,
+      "price": 666667,
+      "publicationRequiresIntake": false,
+      "rating": 0,
+      "ratingDistribution": { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 },
+      "reviewCount": 0,
+      "salePrice": 666667,
+      "salesChannel": "web",
+      "scale": "1/100",
+      "selectedOptionId": "<selectedOptionId 1>",
+      "serviceReferenceEnabled": true,
+      "sku": "MU-MN-MNP-XH04-BAN-THUONG",
+      "slug": "mnp-xh04-ne-zha-na-tra-mau-goc",
+      "socialOverlay": null,
+      "sold": 10,
+      "stock": 18,
+      "updatedAt": "<now>",
+      "uuid": "<uuid>",
+      "weight": "3 kg"
+    }
+  },
+  {
+    "request": "customer GET /api/orders?per_page=1",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "payload": {
+        "data": [
+          {
+            "address": "12 Lê Lợi",
+            "benefitSnapshot": null,
+            "cancelNote": null,
+            "cancelReason": null,
+            "cancelRequest": null,
+            "cancellationFeeVnd": 0,
+            "cancelledAt": null,
+            "cancelledBy": null,
+            "checkoutDigest": "<hash>",
+            "checkoutKey": "checkout-session-<id>",
+            "city": "Thành phố Hồ Chí Minh",
+            "clickId": null,
+            "clickIdType": null,
+            "communeCode": "26734",
+            "confirmedAt": null,
+            "confirmedByUserId": null,
+            "couponCode": null,
+            "createdAt": "<now>",
+            "createdByUserId": null,
+            "deliveredAt": null,
+            "directSale": null,
+            "directSaleKey": null,
+            "discount": 0,
+            "district": "Quận 1",
+            "districtCode": "760",
+            "estimatedShippingFeeVnd": 157000,
+            "freeshipCode": null,
+            "fulfillmentMethod": "COURIER_COD",
+            "handoverCode": null,
+            "id": "<id 1>",
+            "items": [
+              {
+                "createdAt": "<now>",
+                "id": "<id 2>",
+                "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+                "modelSnapshot": {
+                  "assemblyState": "unassembled",
+                  "boxCondition": null,
+                  "condition": "new",
+                  "conditionLabels": [],
+                  "conditionNodeIds": [],
+                  "conditionNote": null,
+                  "defects": [],
+                  "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+                  "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+                  "financeListUnitVnd": 666667,
+                  "includedAccessories": [],
+                  "itemTypeKey": "new",
+                  "listingVersion": 0,
+                  "missingAccessories": [],
+                  "modelCode": "MNP-XH04",
+                  "modelFamilyId": null,
+                  "partnerId": null,
+                  "scale": "1/100",
+                  "shopBenefitEligible": true,
+                  "sku": "MU-MN-MNP-XH04-BAN-THUONG"
+                },
+                "orderId": "<orderId 1>",
+                "productId": "<productId 1>",
+                "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+                "quantity": 2,
+                "unitPrice": 666667,
+                "updatedAt": "<now>"
+              }
+            ],
+            "landingPath": null,
+            "latitude": 10.7731,
+            "longitude": 106.7004,
+            "meeting": null,
+            "note": null,
+            "paymentDueAt": "<now+1d>",
+            "paymentMethod": "COD",
+            "paymentPlan": "deposit",
+            "paymentPurpose": "PURCHASE_DEPOSIT",
+            "paymentSource": "TRANSFER_PLUS_COD",
+            "paymentStatus": "PENDING",
+            "phone": "0901234567",
+            "pointsUsed": 0,
+            "prepaidVnd": 157000,
+            "prepayments": [{ "amountVnd": 157000, "createdAt": "<now>", "id": "<id 3>", "kind": "receipt" }],
+            "provinceCode": "79",
+            "provinceId": null,
+            "recipientName": "Khách Kiểm Thử",
+            "refundToSource": false,
+            "refunds": [],
+            "requiresCollectionConfirmation": true,
+            "returnStatus": null,
+            "salesChannel": "WEBSITE",
+            "shipments": [],
+            "shippingDiscountVnd": 0,
+            "shippingFee": 157000,
+            "shippingFeePayer": "shop",
+            "shippingQuote": {
+              "carrier": null,
+              "feeVnd": 157000,
+              "options": [],
+              "plan": {
+                "algorithmVersion": "ep-1",
+                "carrierFeeVnd": 157000,
+                "carrierId": null,
+                "carrierRuleVerified": false,
+                "cartonVnd": 0,
+                "handlingVnd": 3000,
+                "parcels": [
+                  {
+                    "actualWeightGram": 6500,
+                    "billableWeightGram": 13863,
+                    "cartonCode": "C-MG3",
+                    "cartonName": "Thùng nhiều MG",
+                    "feeVnd": 157000,
+                    "goodsValueVnd": 1333334,
+                    "index": 1,
+                    "items": [
+                      {
+                        "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+                        "orderItemId": "<orderItemId 1>",
+                        "productId": "<productId 1>",
+                        "quantity": 2
+                      }
+                    ],
+                    "outerCm": [48, 38, 38],
+                    "placements": [
+                      { "heightCm": 12, "key": "1-1", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 0 },
+                      { "heightCm": 12, "key": "1-2", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 12 }
+                    ],
+                    "volumetricWeightGram": 13863
+                  }
+                ],
+                "totalVnd": 160000
+              },
+              "source": "estimate",
+              "weightGram": 13863
+            },
+            "status": "PROCESSING",
+            "subtotal": 1333334,
+            "tax": 0,
+            "total": 1490334,
+            "transferInstructions": null,
+            "updatedAt": "<now>",
+            "upfrontDueVnd": 157000,
+            "userId": "<userId 1>",
+            "utmCampaign": null,
+            "utmContent": null,
+            "utmMedium": null,
+            "utmSource": null,
+            "utmTerm": null,
+            "ward": "Phường Bến Thành",
+            "wardId": null
+          }
+        ],
+        "pagination": {
+          "has_next_page": true,
+          "has_previous_page": false,
+          "page": 1,
+          "per_page": 1,
+          "total": 45,
+          "total_pages": 45
+        }
+      }
+    }
+  },
+  {
+    "request": "customer GET /api/orders/summary",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": { "all": 45, "returns": 0, "shipping": 1, "to_pay": 0, "to_review": 2, "to_ship": 4 }
+  },
+  {
+    "request": "customer GET /api/orders/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "address": "12 Lê Lợi",
+      "benefitSnapshot": null,
+      "cancelNote": null,
+      "cancelReason": null,
+      "cancelRequest": null,
+      "cancellationFeeVnd": 0,
+      "cancelledAt": null,
+      "cancelledBy": null,
+      "checkoutDigest": "<hash>",
+      "checkoutKey": "checkout-session-<id>",
+      "city": "Thành phố Hồ Chí Minh",
+      "clickId": null,
+      "clickIdType": null,
+      "communeCode": "26734",
+      "confirmedAt": null,
+      "confirmedByUserId": null,
+      "couponCode": null,
+      "createdAt": "<now>",
+      "createdByUserId": null,
+      "deliveredAt": null,
+      "directSale": null,
+      "directSaleKey": null,
+      "discount": 0,
+      "district": "Quận 1",
+      "districtCode": "760",
+      "estimatedShippingFeeVnd": 157000,
+      "freeshipCode": null,
+      "fulfillmentMethod": "COURIER_COD",
+      "handoverCode": null,
+      "id": "<id 1>",
+      "items": [
+        {
+          "createdAt": "<now>",
+          "id": "<id 2>",
+          "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+          "modelSnapshot": {
+            "assemblyState": "unassembled",
+            "boxCondition": null,
+            "condition": "new",
+            "conditionLabels": [],
+            "conditionNodeIds": [],
+            "conditionNote": null,
+            "defects": [],
+            "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+            "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+            "financeListUnitVnd": 666667,
+            "includedAccessories": [],
+            "itemTypeKey": "new",
+            "listingVersion": 0,
+            "missingAccessories": [],
+            "modelCode": "MNP-XH04",
+            "modelFamilyId": null,
+            "partnerId": null,
+            "scale": "1/100",
+            "shopBenefitEligible": true,
+            "sku": "MU-MN-MNP-XH04-BAN-THUONG"
+          },
+          "orderId": "<orderId 1>",
+          "productId": "<productId 1>",
+          "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+          "quantity": 2,
+          "unitPrice": 666667,
+          "updatedAt": "<now>"
+        }
+      ],
+      "landingPath": null,
+      "latitude": 10.7731,
+      "longitude": 106.7004,
+      "meeting": null,
+      "note": null,
+      "paymentDueAt": "<now+1d>",
+      "paymentMethod": "COD",
+      "paymentPlan": "deposit",
+      "paymentPurpose": "PURCHASE_DEPOSIT",
+      "paymentSource": "TRANSFER_PLUS_COD",
+      "paymentStatus": "PENDING",
+      "phone": "0901234567",
+      "pointsUsed": 0,
+      "prepaidVnd": 157000,
+      "prepayments": [{ "amountVnd": 157000, "createdAt": "<now>", "id": "<id 3>", "kind": "receipt" }],
+      "provinceCode": "79",
+      "provinceId": null,
+      "recipientName": "Khách Kiểm Thử",
+      "refundToSource": false,
+      "refunds": [],
+      "requiresCollectionConfirmation": true,
+      "salesChannel": "WEBSITE",
+      "shipments": [],
+      "shippingDiscountVnd": 0,
+      "shippingFee": 157000,
+      "shippingFeePayer": "shop",
+      "shippingQuote": {
+        "carrier": null,
+        "feeVnd": 157000,
+        "options": [],
+        "plan": {
+          "algorithmVersion": "ep-1",
+          "carrierFeeVnd": 157000,
+          "carrierId": null,
+          "carrierRuleVerified": false,
+          "cartonVnd": 0,
+          "handlingVnd": 3000,
+          "parcels": [
+            {
+              "actualWeightGram": 6500,
+              "billableWeightGram": 13863,
+              "cartonCode": "C-MG3",
+              "cartonName": "Thùng nhiều MG",
+              "feeVnd": 157000,
+              "goodsValueVnd": 1333334,
+              "index": 1,
+              "items": [
+                {
+                  "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+                  "orderItemId": "<orderItemId 1>",
+                  "productId": "<productId 1>",
+                  "quantity": 2
+                }
+              ],
+              "outerCm": [48, 38, 38],
+              "placements": [
+                { "heightCm": 12, "key": "1-1", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 0 },
+                { "heightCm": 12, "key": "1-2", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 12 }
+              ],
+              "volumetricWeightGram": 13863
+            }
+          ],
+          "totalVnd": 160000
+        },
+        "source": "estimate",
+        "weightGram": 13863
+      },
+      "status": "PROCESSING",
+      "subtotal": 1333334,
+      "tax": 0,
+      "total": 1490334,
+      "transferInstructions": null,
+      "updatedAt": "<now>",
+      "upfrontDueVnd": 157000,
+      "userId": "<userId 1>",
+      "utmCampaign": null,
+      "utmContent": null,
+      "utmMedium": null,
+      "utmSource": null,
+      "utmTerm": null,
+      "ward": "Phường Bến Thành",
+      "wardId": null
+    }
+  },
+  {
+    "request": "customer GET /api/orders/<id>/payment",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": { "link": null, "onlinePayment": true, "paymentDueAt": "<now+1d>" }
+  },
+  {
+    "request": "customer GET /api/orders/<id>/payment-status",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "onlinePayment": true,
+      "orderId": "<orderId 1>",
+      "paid": true,
+      "prepaidVnd": 157000,
+      "upfrontDueVnd": 157000
+    }
+  },
+  {
+    "request": "customer GET /api/orders/<id>/tracking",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "address": "12 Lê Lợi",
+      "benefitSnapshot": null,
+      "cancelNote": null,
+      "cancelReason": null,
+      "cancelRequest": null,
+      "cancellationFeeVnd": 0,
+      "cancelledAt": null,
+      "cancelledBy": null,
+      "checkoutDigest": "<hash>",
+      "checkoutKey": "checkout-session-<id>",
+      "city": "Thành phố Hồ Chí Minh",
+      "clickId": null,
+      "clickIdType": null,
+      "communeCode": "26734",
+      "confirmedAt": null,
+      "confirmedByUserId": null,
+      "couponCode": null,
+      "createdAt": "<now>",
+      "createdByUserId": null,
+      "deliveredAt": null,
+      "directSale": null,
+      "directSaleKey": null,
+      "discount": 0,
+      "district": "Quận 1",
+      "districtCode": "760",
+      "estimatedShippingFeeVnd": 157000,
+      "freeshipCode": null,
+      "fulfillmentMethod": "COURIER_COD",
+      "handoverCode": null,
+      "id": "<id 1>",
+      "items": [
+        {
+          "createdAt": "<now>",
+          "id": "<id 2>",
+          "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+          "modelSnapshot": {
+            "assemblyState": "unassembled",
+            "boxCondition": null,
+            "condition": "new",
+            "conditionLabels": [],
+            "conditionNodeIds": [],
+            "conditionNote": null,
+            "defects": [],
+            "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+            "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+            "financeListUnitVnd": 666667,
+            "includedAccessories": [],
+            "itemTypeKey": "new",
+            "listingVersion": 0,
+            "missingAccessories": [],
+            "modelCode": "MNP-XH04",
+            "modelFamilyId": null,
+            "partnerId": null,
+            "scale": "1/100",
+            "shopBenefitEligible": true,
+            "sku": "MU-MN-MNP-XH04-BAN-THUONG"
+          },
+          "orderId": "<orderId 1>",
+          "productId": "<productId 1>",
+          "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+          "quantity": 2,
+          "unitPrice": 666667,
+          "updatedAt": "<now>"
+        }
+      ],
+      "landingPath": null,
+      "latitude": 10.7731,
+      "longitude": 106.7004,
+      "meeting": null,
+      "note": null,
+      "paymentDueAt": "<now+1d>",
+      "paymentMethod": "COD",
+      "paymentPlan": "deposit",
+      "paymentPurpose": "PURCHASE_DEPOSIT",
+      "paymentSource": "TRANSFER_PLUS_COD",
+      "paymentStatus": "PENDING",
+      "phone": "0901234567",
+      "pointsUsed": 0,
+      "prepaidVnd": 157000,
+      "prepayments": [{ "amountVnd": 157000, "createdAt": "<now>", "id": "<id 3>", "kind": "receipt" }],
+      "provinceCode": "79",
+      "provinceId": null,
+      "recipientName": "Khách Kiểm Thử",
+      "refundToSource": false,
+      "refunds": [],
+      "requiresCollectionConfirmation": true,
+      "salesChannel": "WEBSITE",
+      "shipments": [],
+      "shippingDiscountVnd": 0,
+      "shippingFee": 157000,
+      "shippingFeePayer": "shop",
+      "shippingQuote": {
+        "carrier": null,
+        "feeVnd": 157000,
+        "options": [],
+        "plan": {
+          "algorithmVersion": "ep-1",
+          "carrierFeeVnd": 157000,
+          "carrierId": null,
+          "carrierRuleVerified": false,
+          "cartonVnd": 0,
+          "handlingVnd": 3000,
+          "parcels": [
+            {
+              "actualWeightGram": 6500,
+              "billableWeightGram": 13863,
+              "cartonCode": "C-MG3",
+              "cartonName": "Thùng nhiều MG",
+              "feeVnd": 157000,
+              "goodsValueVnd": 1333334,
+              "index": 1,
+              "items": [
+                {
+                  "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+                  "orderItemId": "<orderItemId 1>",
+                  "productId": "<productId 1>",
+                  "quantity": 2
+                }
+              ],
+              "outerCm": [48, 38, 38],
+              "placements": [
+                { "heightCm": 12, "key": "1-1", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 0 },
+                { "heightCm": 12, "key": "1-2", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 12 }
+              ],
+              "volumetricWeightGram": 13863
+            }
+          ],
+          "totalVnd": 160000
+        },
+        "source": "estimate",
+        "weightGram": 13863
+      },
+      "status": "PROCESSING",
+      "subtotal": 1333334,
+      "tax": 0,
+      "total": 1490334,
+      "transferInstructions": null,
+      "updatedAt": "<now>",
+      "upfrontDueVnd": 157000,
+      "userId": "<userId 1>",
+      "utmCampaign": null,
+      "utmContent": null,
+      "utmMedium": null,
+      "utmSource": null,
+      "utmTerm": null,
+      "ward": "Phường Bến Thành",
+      "wardId": null
+    }
+  },
+  {
+    "request": "guest GET /api/orders/<id>",
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Bạn cần đăng nhập để tiếp tục."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "guest GET /api/orders/<id>/payment",
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "guest GET /api/orders/<id>/payment-status",
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "guest GET /api/orders/<id>/tracking",
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "stranger GET /api/orders/<id>",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["Không tìm thấy đơn hàng."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger GET /api/orders/<id>/payment",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["The requested record was not found."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger GET /api/orders/<id>/payment-status",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "stranger GET /api/orders/<id>/tracking",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "staff POST /api/admin/orders/confirm",
+    "body": { "orderIds": ["<orderIds 1>"] },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "confirmed": [914], "refused": [] },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã xác nhận 1 đơn hàng."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin GET /api/admin/orders/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "address": "12 Lê Lợi",
+      "benefitSnapshot": null,
+      "cancelNote": null,
+      "cancelReason": null,
+      "cancelRequest": null,
+      "cancellationFeeVnd": 0,
+      "cancelledAt": null,
+      "cancelledBy": null,
+      "checkoutDigest": "<hash>",
+      "checkoutKey": "checkout-session-<id>",
+      "city": "Thành phố Hồ Chí Minh",
+      "clickId": null,
+      "clickIdType": null,
+      "collectionReceipt": null,
+      "communeCode": "26734",
+      "confirmedAt": "<now>",
+      "confirmedByUserId": "<confirmedByUserId 1>",
+      "couponCode": null,
+      "createdAt": "<now>",
+      "createdByUserId": null,
+      "deliveredAt": null,
+      "directSale": null,
+      "directSaleKey": null,
+      "discount": 0,
+      "district": "Quận 1",
+      "districtCode": "760",
+      "estimatedShippingFeeVnd": 157000,
+      "freeshipCode": null,
+      "fulfillmentMethod": "COURIER_COD",
+      "handoverCode": null,
+      "id": "<id 1>",
+      "items": [
+        {
+          "createdAt": "<now>",
+          "id": "<id 2>",
+          "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+          "modelSnapshot": {
+            "assemblyState": "unassembled",
+            "boxCondition": null,
+            "condition": "new",
+            "conditionLabels": [],
+            "conditionNodeIds": [],
+            "conditionNote": null,
+            "defects": [],
+            "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+            "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+            "financeListUnitVnd": 666667,
+            "includedAccessories": [],
+            "itemTypeKey": "new",
+            "listingVersion": 0,
+            "missingAccessories": [],
+            "modelCode": "MNP-XH04",
+            "modelFamilyId": null,
+            "partnerId": null,
+            "scale": "1/100",
+            "shopBenefitEligible": true,
+            "sku": "MU-MN-MNP-XH04-BAN-THUONG"
+          },
+          "orderId": "<orderId 1>",
+          "productId": "<productId 1>",
+          "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+          "quantity": 2,
+          "unitPrice": 666667,
+          "updatedAt": "<now>"
+        }
+      ],
+      "landingPath": null,
+      "latitude": 10.7731,
+      "longitude": 106.7004,
+      "meeting": null,
+      "note": null,
+      "notifications": {
+        "alerts": [
+          {
+            "content": "Khách: Khách Kiểm Thử · 0901234567\n2 mô hình: MNP-XH04 - Ne Zha / Na Tra (màu gốc)\nThanh toán: Đã cọc 157.000 ₫, thu COD 1.333.334 ₫\nNhận hàng: giao tận nơi\nViệc tiếp theo: kiểm tra và xác nhận đơn.\nXem đơn: <shop>/vi/admin/orders/<id>",
+            "createdAt": "<now>",
+            "dedupeKey": "order:914:placed-alert",
+            "id": "<id 3>",
+            "kind": "order_placed",
+            "orderId": "<orderId 1>",
+            "resolvedByUserId": null,
+            "status": "open",
+            "title": "Đơn mới #MU<id> · 1.490.334 ₫",
+            "updatedAt": "<now>"
+          },
+          {
+            "content": "Mã đơn: MU<id>\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nKhách hàng: Tăng Thảo Trang\nCOD: 1.333.334 ₫\nPhí vận chuyển: 157.000 ₫\nTrạng thái: Chờ Mô phỏng lấy hàng\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+            "createdAt": "<now>",
+            "dedupeKey": "shipment:1:created",
+            "id": "<id 4>",
+            "kind": "shipment_created",
+            "orderId": "<orderId 1>",
+            "resolvedByUserId": null,
+            "status": "open",
+            "title": "Đã tạo vận đơn",
+            "updatedAt": "<now>"
+          }
+        ],
+        "deliveries": [
+          {
+            "attemptCount": 0,
+            "channel": "email",
+            "createdAt": "<now>",
+            "id": "<id 5>",
+            "lastError": null,
+            "providerMessageId": null,
+            "recipient": "customer1@example.com",
+            "scheduledAt": "<now>",
+            "sentAt": null,
+            "sourceId": "<sourceId 1>",
+            "sourceType": "customer_notification",
+            "status": "pending",
+            "subject": "Xác nhận đơn hàng #MU<id> thành công",
+            "updatedAt": "<now>"
+          },
+          {
+            "attemptCount": 0,
+            "channel": "email",
+            "createdAt": "<now>",
+            "id": "<id 3>",
+            "lastError": null,
+            "providerMessageId": null,
+            "recipient": "customer1@example.com",
+            "scheduledAt": "<now>",
+            "sentAt": null,
+            "sourceId": "<sourceId 2>",
+            "sourceType": "customer_notification",
+            "status": "pending",
+            "subject": "Đơn MU<id> đã có mã vận đơn Mô phỏng <waybill>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "notifications": [
+          {
+            "availableAt": "<now>",
+            "cancelledAt": null,
+            "createdAt": "<now>",
+            "dedupeKey": "order:914:placed",
+            "details": { "orderCode": "MU<id>", "total": 1490334 },
+            "entityId": "<entityId 1>",
+            "id": "<id 5>",
+            "kind": "order_confirmed",
+            "readAt": null,
+            "userId": "<userId 1>"
+          },
+          {
+            "availableAt": "<now>",
+            "cancelledAt": null,
+            "createdAt": "<now>",
+            "dedupeKey": "shipment:1:created-customer",
+            "details": {
+              "carrierName": "Mô phỏng",
+              "codAmountVnd": 1333334,
+              "estimatedDelivery": null,
+              "orderCode": "MU<id>",
+              "shippingFeeVnd": 157000,
+              "status": "Chờ Mô phỏng lấy hàng",
+              "trackingNumber": "<waybill>",
+              "trackingUrl": "<shop>/vi/order-history?order=<id>"
+            },
+            "entityId": "<entityId 1>",
+            "id": "<id 3>",
+            "kind": "order_shipment_created",
+            "readAt": null,
+            "userId": "<userId 1>"
+          }
+        ]
+      },
+      "paymentDueAt": "<now+1d>",
+      "paymentMethod": "COD",
+      "paymentPlan": "deposit",
+      "paymentPurpose": "PURCHASE_DEPOSIT",
+      "paymentSource": "TRANSFER_PLUS_COD",
+      "paymentStatus": "PENDING",
+      "phone": "0901234567",
+      "pointsUsed": 0,
+      "prepaidVnd": 157000,
+      "prepayments": [
+        {
+          "actorUserId": "<actorUserId 1>",
+          "amountVnd": 157000,
+          "createdAt": "<now>",
+          "externalReference": "PAYOS-<bank reference>",
+          "id": "<id 5>",
+          "kind": "receipt",
+          "orderId": "<orderId 1>",
+          "reason": "payOS verified payment, checkout MUC<id>"
+        }
+      ],
+      "provinceCode": "79",
+      "provinceId": null,
+      "recipientName": "Khách Kiểm Thử",
+      "requiresCollectionConfirmation": true,
+      "salesChannel": "WEBSITE",
+      "shipments": [
+        {
+          "carrier": "SUPERAI",
+          "carrierCode": "<waybill>",
+          "carrierId": null,
+          "carrierName": "Mô phỏng",
+          "carrierOrderId": "MU<id>",
+          "carrierStatus": "2",
+          "codAmountVnd": 1333334,
+          "createdAt": "<now>",
+          "events": [
+            { "applied": true, "createdAt": "<now>", "id": "<id 5>", "reason": null, "status": "AWAITING_PICKUP" }
+          ],
+          "expectedDeliveryAt": null,
+          "failureReason": null,
+          "feePayer": "shop",
+          "id": "<id 5>",
+          "labelPrintedAt": null,
+          "lastSyncedAt": null,
+          "mode": "simulate",
+          "orderId": "<orderId 1>",
+          "packagePlanId": "<packagePlanId 1>",
+          "packageSnapshot": {
+            "declaredValueVnd": 1333334,
+            "fragile": true,
+            "heightCm": 38,
+            "lengthCm": 48,
+            "note": "Thùng C-MG3",
+            "weightGram": 6500,
+            "widthCm": 38
+          },
+          "parcelCount": 1,
+          "parcelIndex": 1,
+          "printBatchId": null,
+          "printCount": 0,
+          "productBalanceVnd": 1333334,
+          "recipientSnapshot": {
+            "address": "12 Lê Lợi",
+            "city": "Thành phố Hồ Chí Minh",
+            "communeCode": "26734",
+            "district": "Quận 1",
+            "districtCode": "760",
+            "name": "Khách Kiểm Thử",
+            "note": null,
+            "phone": "0901234567",
+            "provinceCode": "79",
+            "ward": "Phường Bến Thành"
+          },
+          "shippingFeeVnd": 157000,
+          "status": "AWAITING_PICKUP",
+          "trackingNumber": "<waybill>",
+          "trackingUrl": null,
+          "updatedAt": "<now>"
+        }
+      ],
+      "shippingDiscountVnd": 0,
+      "shippingFee": 157000,
+      "shippingFeePayer": "shop",
+      "shippingQuote": {
+        "carrier": null,
+        "feeVnd": 157000,
+        "options": [],
+        "plan": {
+          "algorithmVersion": "ep-1",
+          "carrierFeeVnd": 157000,
+          "carrierId": null,
+          "carrierRuleVerified": false,
+          "cartonVnd": 0,
+          "handlingVnd": 3000,
+          "parcels": [
+            {
+              "actualWeightGram": 6500,
+              "billableWeightGram": 13863,
+              "cartonCode": "C-MG3",
+              "cartonName": "Thùng nhiều MG",
+              "feeVnd": 157000,
+              "goodsValueVnd": 1333334,
+              "index": 1,
+              "items": [
+                {
+                  "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+                  "orderItemId": "<orderItemId 1>",
+                  "productId": "<productId 1>",
+                  "quantity": 2
+                }
+              ],
+              "outerCm": [48, 38, 38],
+              "placements": [
+                { "heightCm": 12, "key": "1-1", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 0 },
+                { "heightCm": 12, "key": "1-2", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 12 }
+              ],
+              "volumetricWeightGram": 13863
+            }
+          ],
+          "totalVnd": 160000
+        },
+        "source": "estimate",
+        "weightGram": 13863
+      },
+      "status": "PROCESSING",
+      "subtotal": 1333334,
+      "tax": 0,
+      "total": 1490334,
+      "transferInstructions": null,
+      "updatedAt": "<now>",
+      "upfrontDueVnd": 157000,
+      "user": {
+        "email": "customer1@example.com",
+        "firstName": "Thảo Trang",
+        "id": "<id 3>",
+        "lastName": "Tăng",
+        "phone": "0995502468"
+      },
+      "userId": "<userId 1>",
+      "utmCampaign": null,
+      "utmContent": null,
+      "utmMedium": null,
+      "utmSource": null,
+      "utmTerm": null,
+      "ward": "Phường Bến Thành",
+      "wardId": null
+    }
+  },
+  {
+    "request": "admin POST /api/admin/orders/shipments/<id>/events",
+    "body": { "status": "PICKED_UP" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "address": "12 Lê Lợi",
+        "benefitSnapshot": null,
+        "cancelNote": null,
+        "cancelReason": null,
+        "cancelRequest": null,
+        "cancellationFeeVnd": 0,
+        "cancelledAt": null,
+        "cancelledBy": null,
+        "checkoutDigest": "<hash>",
+        "checkoutKey": "checkout-session-<id>",
+        "city": "Thành phố Hồ Chí Minh",
+        "clickId": null,
+        "clickIdType": null,
+        "collectionReceipt": null,
+        "communeCode": "26734",
+        "confirmedAt": "<now>",
+        "confirmedByUserId": "<confirmedByUserId 1>",
+        "couponCode": null,
+        "createdAt": "<now>",
+        "createdByUserId": null,
+        "deliveredAt": null,
+        "directSale": null,
+        "directSaleKey": null,
+        "discount": 0,
+        "district": "Quận 1",
+        "districtCode": "760",
+        "estimatedShippingFeeVnd": 157000,
+        "freeshipCode": null,
+        "fulfillmentMethod": "COURIER_COD",
+        "handoverCode": null,
+        "id": "<id 1>",
+        "items": [
+          {
+            "createdAt": "<now>",
+            "id": "<id 2>",
+            "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+            "modelSnapshot": {
+              "assemblyState": "unassembled",
+              "boxCondition": null,
+              "condition": "new",
+              "conditionLabels": [],
+              "conditionNodeIds": [],
+              "conditionNote": null,
+              "defects": [],
+              "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+              "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+              "financeListUnitVnd": 666667,
+              "includedAccessories": [],
+              "itemTypeKey": "new",
+              "listingVersion": 0,
+              "missingAccessories": [],
+              "modelCode": "MNP-XH04",
+              "modelFamilyId": null,
+              "partnerId": null,
+              "scale": "1/100",
+              "shopBenefitEligible": true,
+              "sku": "MU-MN-MNP-XH04-BAN-THUONG"
+            },
+            "orderId": "<orderId 1>",
+            "productId": "<productId 1>",
+            "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+            "quantity": 2,
+            "unitPrice": 666667,
+            "updatedAt": "<now>"
+          }
+        ],
+        "landingPath": null,
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "meeting": null,
+        "note": null,
+        "notifications": {
+          "alerts": [
+            {
+              "content": "Khách: Khách Kiểm Thử · 0901234567\n2 mô hình: MNP-XH04 - Ne Zha / Na Tra (màu gốc)\nThanh toán: Đã cọc 157.000 ₫, thu COD 1.333.334 ₫\nNhận hàng: giao tận nơi\nViệc tiếp theo: kiểm tra và xác nhận đơn.\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "order:914:placed-alert",
+              "id": "<id 3>",
+              "kind": "order_placed",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đơn mới #MU<id> · 1.490.334 ₫",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nKhách hàng: Tăng Thảo Trang\nCOD: 1.333.334 ₫\nPhí vận chuyển: 157.000 ₫\nTrạng thái: Chờ Mô phỏng lấy hàng\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment:1:created",
+              "id": "<id 4>",
+              "kind": "shipment_created",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đã tạo vận đơn",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nKhách hàng: Tăng Thảo Trang\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nTrạng thái mới: Đã lấy hàng\nCOD: 1.333.334 ₫\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
+              "id": "<id 5>",
+              "kind": "shipment_progress",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đã lấy hàng · MU<id>",
+              "updatedAt": "<now>"
+            }
+          ],
+          "deliveries": [
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 6>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 1>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Xác nhận đơn hàng #MU<id> thành công",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 3>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 2>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn MU<id> đã có mã vận đơn Mô phỏng <waybill>",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 4>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 3>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn hàng #MU<id>: Đã lấy hàng",
+              "updatedAt": "<now>"
+            }
+          ],
+          "notifications": [
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "order:914:placed",
+              "details": { "orderCode": "MU<id>", "total": 1490334 },
+              "entityId": "<entityId 1>",
+              "id": "<id 6>",
+              "kind": "order_confirmed",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment:1:created-customer",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "estimatedDelivery": null,
+                "orderCode": "MU<id>",
+                "shippingFeeVnd": 157000,
+                "status": "Chờ Mô phỏng lấy hàng",
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 3>",
+              "kind": "order_shipment_created",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "orderCode": "MU<id>",
+                "reason": null,
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 4>",
+              "kind": "order_shipment_picked_up",
+              "readAt": null,
+              "userId": "<userId 1>"
+            }
+          ]
+        },
+        "paymentDueAt": "<now+1d>",
+        "paymentMethod": "COD",
+        "paymentPlan": "deposit",
+        "paymentPurpose": "PURCHASE_DEPOSIT",
+        "paymentSource": "TRANSFER_PLUS_COD",
+        "paymentStatus": "PENDING",
+        "phone": "0901234567",
+        "pointsUsed": 0,
+        "prepaidVnd": 157000,
+        "prepayments": [
+          {
+            "actorUserId": "<actorUserId 1>",
+            "amountVnd": 157000,
+            "createdAt": "<now>",
+            "externalReference": "PAYOS-<bank reference>",
+            "id": "<id 6>",
+            "kind": "receipt",
+            "orderId": "<orderId 1>",
+            "reason": "payOS verified payment, checkout MUC<id>"
+          }
+        ],
+        "provinceCode": "79",
+        "provinceId": null,
+        "recipientName": "Khách Kiểm Thử",
+        "requiresCollectionConfirmation": true,
+        "salesChannel": "WEBSITE",
+        "shipments": [
+          {
+            "carrier": "SUPERAI",
+            "carrierCode": "<waybill>",
+            "carrierId": null,
+            "carrierName": "Mô phỏng",
+            "carrierOrderId": "MU<id>",
+            "carrierStatus": "2",
+            "codAmountVnd": 1333334,
+            "createdAt": "<now>",
+            "events": [
+              { "applied": true, "createdAt": "<now>", "id": "<id 6>", "reason": null, "status": "AWAITING_PICKUP" },
+              { "applied": true, "createdAt": "<now>", "id": "<id 3>", "reason": null, "status": "PICKED_UP" }
+            ],
+            "expectedDeliveryAt": null,
+            "failureReason": null,
+            "feePayer": "shop",
+            "id": "<id 6>",
+            "labelPrintedAt": null,
+            "lastSyncedAt": null,
+            "mode": "simulate",
+            "orderId": "<orderId 1>",
+            "packagePlanId": "<packagePlanId 1>",
+            "packageSnapshot": {
+              "declaredValueVnd": 1333334,
+              "fragile": true,
+              "heightCm": 38,
+              "lengthCm": 48,
+              "note": "Thùng C-MG3",
+              "weightGram": 6500,
+              "widthCm": 38
+            },
+            "parcelCount": 1,
+            "parcelIndex": 1,
+            "printBatchId": null,
+            "printCount": 0,
+            "productBalanceVnd": 1333334,
+            "recipientSnapshot": {
+              "address": "12 Lê Lợi",
+              "city": "Thành phố Hồ Chí Minh",
+              "communeCode": "26734",
+              "district": "Quận 1",
+              "districtCode": "760",
+              "name": "Khách Kiểm Thử",
+              "note": null,
+              "phone": "0901234567",
+              "provinceCode": "79",
+              "ward": "Phường Bến Thành"
+            },
+            "shippingFeeVnd": 157000,
+            "status": "PICKED_UP",
+            "trackingNumber": "<waybill>",
+            "trackingUrl": null,
+            "updatedAt": "<now>"
+          }
+        ],
+        "shippingDiscountVnd": 0,
+        "shippingFee": 157000,
+        "shippingFeePayer": "shop",
+        "shippingQuote": {
+          "carrier": null,
+          "feeVnd": 157000,
+          "options": [],
+          "plan": {
+            "algorithmVersion": "ep-1",
+            "carrierFeeVnd": 157000,
+            "carrierId": null,
+            "carrierRuleVerified": false,
+            "cartonVnd": 0,
+            "handlingVnd": 3000,
+            "parcels": [
+              {
+                "actualWeightGram": 6500,
+                "billableWeightGram": 13863,
+                "cartonCode": "C-MG3",
+                "cartonName": "Thùng nhiều MG",
+                "feeVnd": 157000,
+                "goodsValueVnd": 1333334,
+                "index": 1,
+                "items": [
+                  {
+                    "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+                    "orderItemId": "<orderItemId 1>",
+                    "productId": "<productId 1>",
+                    "quantity": 2
+                  }
+                ],
+                "outerCm": [48, 38, 38],
+                "placements": [
+                  { "heightCm": 12, "key": "1-1", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 0 },
+                  { "heightCm": 12, "key": "1-2", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 12 }
+                ],
+                "volumetricWeightGram": 13863
+              }
+            ],
+            "totalVnd": 160000
+          },
+          "source": "estimate",
+          "weightGram": 13863
+        },
+        "status": "SHIPPED",
+        "subtotal": 1333334,
+        "tax": 0,
+        "total": 1490334,
+        "transferInstructions": null,
+        "updatedAt": "<now>",
+        "upfrontDueVnd": 157000,
+        "user": {
+          "email": "customer1@example.com",
+          "firstName": "Thảo Trang",
+          "id": "<id 3>",
+          "lastName": "Tăng",
+          "phone": "0995502468"
+        },
+        "userId": "<userId 1>",
+        "utmCampaign": null,
+        "utmContent": null,
+        "utmMedium": null,
+        "utmSource": null,
+        "utmTerm": null,
+        "ward": "Phường Bến Thành",
+        "wardId": null
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/orders/shipments/<id>/events",
+    "body": { "status": "IN_TRANSIT" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "address": "12 Lê Lợi",
+        "benefitSnapshot": null,
+        "cancelNote": null,
+        "cancelReason": null,
+        "cancelRequest": null,
+        "cancellationFeeVnd": 0,
+        "cancelledAt": null,
+        "cancelledBy": null,
+        "checkoutDigest": "<hash>",
+        "checkoutKey": "checkout-session-<id>",
+        "city": "Thành phố Hồ Chí Minh",
+        "clickId": null,
+        "clickIdType": null,
+        "collectionReceipt": null,
+        "communeCode": "26734",
+        "confirmedAt": "<now>",
+        "confirmedByUserId": "<confirmedByUserId 1>",
+        "couponCode": null,
+        "createdAt": "<now>",
+        "createdByUserId": null,
+        "deliveredAt": null,
+        "directSale": null,
+        "directSaleKey": null,
+        "discount": 0,
+        "district": "Quận 1",
+        "districtCode": "760",
+        "estimatedShippingFeeVnd": 157000,
+        "freeshipCode": null,
+        "fulfillmentMethod": "COURIER_COD",
+        "handoverCode": null,
+        "id": "<id 1>",
+        "items": [
+          {
+            "createdAt": "<now>",
+            "id": "<id 2>",
+            "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+            "modelSnapshot": {
+              "assemblyState": "unassembled",
+              "boxCondition": null,
+              "condition": "new",
+              "conditionLabels": [],
+              "conditionNodeIds": [],
+              "conditionNote": null,
+              "defects": [],
+              "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+              "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+              "financeListUnitVnd": 666667,
+              "includedAccessories": [],
+              "itemTypeKey": "new",
+              "listingVersion": 0,
+              "missingAccessories": [],
+              "modelCode": "MNP-XH04",
+              "modelFamilyId": null,
+              "partnerId": null,
+              "scale": "1/100",
+              "shopBenefitEligible": true,
+              "sku": "MU-MN-MNP-XH04-BAN-THUONG"
+            },
+            "orderId": "<orderId 1>",
+            "productId": "<productId 1>",
+            "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+            "quantity": 2,
+            "unitPrice": 666667,
+            "updatedAt": "<now>"
+          }
+        ],
+        "landingPath": null,
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "meeting": null,
+        "note": null,
+        "notifications": {
+          "alerts": [
+            {
+              "content": "Khách: Khách Kiểm Thử · 0901234567\n2 mô hình: MNP-XH04 - Ne Zha / Na Tra (màu gốc)\nThanh toán: Đã cọc 157.000 ₫, thu COD 1.333.334 ₫\nNhận hàng: giao tận nơi\nViệc tiếp theo: kiểm tra và xác nhận đơn.\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "order:914:placed-alert",
+              "id": "<id 3>",
+              "kind": "order_placed",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đơn mới #MU<id> · 1.490.334 ₫",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nKhách hàng: Tăng Thảo Trang\nCOD: 1.333.334 ₫\nPhí vận chuyển: 157.000 ₫\nTrạng thái: Chờ Mô phỏng lấy hàng\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment:1:created",
+              "id": "<id 4>",
+              "kind": "shipment_created",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đã tạo vận đơn",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nKhách hàng: Tăng Thảo Trang\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nTrạng thái mới: Đã lấy hàng\nCOD: 1.333.334 ₫\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
+              "id": "<id 5>",
+              "kind": "shipment_progress",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đã lấy hàng · MU<id>",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nKhách hàng: Tăng Thảo Trang\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nTrạng thái mới: Đang vận chuyển\nCOD: 1.333.334 ₫\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
+              "id": "<id 6>",
+              "kind": "shipment_progress",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đang vận chuyển · MU<id>",
+              "updatedAt": "<now>"
+            }
+          ],
+          "deliveries": [
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 7>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 1>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Xác nhận đơn hàng #MU<id> thành công",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 3>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 2>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn MU<id> đã có mã vận đơn Mô phỏng <waybill>",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 4>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 3>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn hàng #MU<id>: Đã lấy hàng",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 5>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 4>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn hàng #MU<id>: Đang vận chuyển",
+              "updatedAt": "<now>"
+            }
+          ],
+          "notifications": [
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "order:914:placed",
+              "details": { "orderCode": "MU<id>", "total": 1490334 },
+              "entityId": "<entityId 1>",
+              "id": "<id 7>",
+              "kind": "order_confirmed",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment:1:created-customer",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "estimatedDelivery": null,
+                "orderCode": "MU<id>",
+                "shippingFeeVnd": 157000,
+                "status": "Chờ Mô phỏng lấy hàng",
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 3>",
+              "kind": "order_shipment_created",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "orderCode": "MU<id>",
+                "reason": null,
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 4>",
+              "kind": "order_shipment_picked_up",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "orderCode": "MU<id>",
+                "reason": null,
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 5>",
+              "kind": "order_shipment_in_transit",
+              "readAt": null,
+              "userId": "<userId 1>"
+            }
+          ]
+        },
+        "paymentDueAt": "<now+1d>",
+        "paymentMethod": "COD",
+        "paymentPlan": "deposit",
+        "paymentPurpose": "PURCHASE_DEPOSIT",
+        "paymentSource": "TRANSFER_PLUS_COD",
+        "paymentStatus": "PENDING",
+        "phone": "0901234567",
+        "pointsUsed": 0,
+        "prepaidVnd": 157000,
+        "prepayments": [
+          {
+            "actorUserId": "<actorUserId 1>",
+            "amountVnd": 157000,
+            "createdAt": "<now>",
+            "externalReference": "PAYOS-<bank reference>",
+            "id": "<id 7>",
+            "kind": "receipt",
+            "orderId": "<orderId 1>",
+            "reason": "payOS verified payment, checkout MUC<id>"
+          }
+        ],
+        "provinceCode": "79",
+        "provinceId": null,
+        "recipientName": "Khách Kiểm Thử",
+        "requiresCollectionConfirmation": true,
+        "salesChannel": "WEBSITE",
+        "shipments": [
+          {
+            "carrier": "SUPERAI",
+            "carrierCode": "<waybill>",
+            "carrierId": null,
+            "carrierName": "Mô phỏng",
+            "carrierOrderId": "MU<id>",
+            "carrierStatus": "2",
+            "codAmountVnd": 1333334,
+            "createdAt": "<now>",
+            "events": [
+              { "applied": true, "createdAt": "<now>", "id": "<id 7>", "reason": null, "status": "AWAITING_PICKUP" },
+              { "applied": true, "createdAt": "<now>", "id": "<id 3>", "reason": null, "status": "PICKED_UP" },
+              { "applied": true, "createdAt": "<now>", "id": "<id 4>", "reason": null, "status": "IN_TRANSIT" }
+            ],
+            "expectedDeliveryAt": null,
+            "failureReason": null,
+            "feePayer": "shop",
+            "id": "<id 7>",
+            "labelPrintedAt": null,
+            "lastSyncedAt": null,
+            "mode": "simulate",
+            "orderId": "<orderId 1>",
+            "packagePlanId": "<packagePlanId 1>",
+            "packageSnapshot": {
+              "declaredValueVnd": 1333334,
+              "fragile": true,
+              "heightCm": 38,
+              "lengthCm": 48,
+              "note": "Thùng C-MG3",
+              "weightGram": 6500,
+              "widthCm": 38
+            },
+            "parcelCount": 1,
+            "parcelIndex": 1,
+            "printBatchId": null,
+            "printCount": 0,
+            "productBalanceVnd": 1333334,
+            "recipientSnapshot": {
+              "address": "12 Lê Lợi",
+              "city": "Thành phố Hồ Chí Minh",
+              "communeCode": "26734",
+              "district": "Quận 1",
+              "districtCode": "760",
+              "name": "Khách Kiểm Thử",
+              "note": null,
+              "phone": "0901234567",
+              "provinceCode": "79",
+              "ward": "Phường Bến Thành"
+            },
+            "shippingFeeVnd": 157000,
+            "status": "IN_TRANSIT",
+            "trackingNumber": "<waybill>",
+            "trackingUrl": null,
+            "updatedAt": "<now>"
+          }
+        ],
+        "shippingDiscountVnd": 0,
+        "shippingFee": 157000,
+        "shippingFeePayer": "shop",
+        "shippingQuote": {
+          "carrier": null,
+          "feeVnd": 157000,
+          "options": [],
+          "plan": {
+            "algorithmVersion": "ep-1",
+            "carrierFeeVnd": 157000,
+            "carrierId": null,
+            "carrierRuleVerified": false,
+            "cartonVnd": 0,
+            "handlingVnd": 3000,
+            "parcels": [
+              {
+                "actualWeightGram": 6500,
+                "billableWeightGram": 13863,
+                "cartonCode": "C-MG3",
+                "cartonName": "Thùng nhiều MG",
+                "feeVnd": 157000,
+                "goodsValueVnd": 1333334,
+                "index": 1,
+                "items": [
+                  {
+                    "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+                    "orderItemId": "<orderItemId 1>",
+                    "productId": "<productId 1>",
+                    "quantity": 2
+                  }
+                ],
+                "outerCm": [48, 38, 38],
+                "placements": [
+                  { "heightCm": 12, "key": "1-1", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 0 },
+                  { "heightCm": 12, "key": "1-2", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 12 }
+                ],
+                "volumetricWeightGram": 13863
+              }
+            ],
+            "totalVnd": 160000
+          },
+          "source": "estimate",
+          "weightGram": 13863
+        },
+        "status": "SHIPPED",
+        "subtotal": 1333334,
+        "tax": 0,
+        "total": 1490334,
+        "transferInstructions": null,
+        "updatedAt": "<now>",
+        "upfrontDueVnd": 157000,
+        "user": {
+          "email": "customer1@example.com",
+          "firstName": "Thảo Trang",
+          "id": "<id 3>",
+          "lastName": "Tăng",
+          "phone": "0995502468"
+        },
+        "userId": "<userId 1>",
+        "utmCampaign": null,
+        "utmContent": null,
+        "utmMedium": null,
+        "utmSource": null,
+        "utmTerm": null,
+        "ward": "Phường Bến Thành",
+        "wardId": null
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/orders/shipments/<id>/events",
+    "body": { "status": "DELIVERED" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "address": "12 Lê Lợi",
+        "benefitSnapshot": null,
+        "cancelNote": null,
+        "cancelReason": null,
+        "cancelRequest": null,
+        "cancellationFeeVnd": 0,
+        "cancelledAt": null,
+        "cancelledBy": null,
+        "checkoutDigest": "<hash>",
+        "checkoutKey": "checkout-session-<id>",
+        "city": "Thành phố Hồ Chí Minh",
+        "clickId": null,
+        "clickIdType": null,
+        "collectionReceipt": null,
+        "communeCode": "26734",
+        "confirmedAt": "<now>",
+        "confirmedByUserId": "<confirmedByUserId 1>",
+        "couponCode": null,
+        "createdAt": "<now>",
+        "createdByUserId": null,
+        "deliveredAt": "<now>",
+        "directSale": null,
+        "directSaleKey": null,
+        "discount": 0,
+        "district": "Quận 1",
+        "districtCode": "760",
+        "estimatedShippingFeeVnd": 157000,
+        "freeshipCode": null,
+        "fulfillmentMethod": "COURIER_COD",
+        "handoverCode": null,
+        "id": "<id 1>",
+        "items": [
+          {
+            "createdAt": "<now>",
+            "id": "<id 2>",
+            "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+            "modelSnapshot": {
+              "assemblyState": "unassembled",
+              "boxCondition": null,
+              "condition": "new",
+              "conditionLabels": [],
+              "conditionNodeIds": [],
+              "conditionNote": null,
+              "defects": [],
+              "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+              "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+              "financeListUnitVnd": 666667,
+              "includedAccessories": [],
+              "itemTypeKey": "new",
+              "listingVersion": 0,
+              "missingAccessories": [],
+              "modelCode": "MNP-XH04",
+              "modelFamilyId": null,
+              "partnerId": null,
+              "scale": "1/100",
+              "shopBenefitEligible": true,
+              "sku": "MU-MN-MNP-XH04-BAN-THUONG"
+            },
+            "orderId": "<orderId 1>",
+            "productId": "<productId 1>",
+            "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+            "quantity": 2,
+            "unitPrice": 666667,
+            "updatedAt": "<now>"
+          }
+        ],
+        "landingPath": null,
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "meeting": null,
+        "note": null,
+        "notifications": {
+          "alerts": [
+            {
+              "content": "Khách: Khách Kiểm Thử · 0901234567\n2 mô hình: MNP-XH04 - Ne Zha / Na Tra (màu gốc)\nThanh toán: Đã cọc 157.000 ₫, thu COD 1.333.334 ₫\nNhận hàng: giao tận nơi\nViệc tiếp theo: kiểm tra và xác nhận đơn.\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "order:914:placed-alert",
+              "id": "<id 3>",
+              "kind": "order_placed",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đơn mới #MU<id> · 1.490.334 ₫",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nKhách hàng: Tăng Thảo Trang\nCOD: 1.333.334 ₫\nPhí vận chuyển: 157.000 ₫\nTrạng thái: Chờ Mô phỏng lấy hàng\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment:1:created",
+              "id": "<id 4>",
+              "kind": "shipment_created",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đã tạo vận đơn",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nKhách hàng: Tăng Thảo Trang\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nTrạng thái mới: Đã lấy hàng\nCOD: 1.333.334 ₫\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
+              "id": "<id 5>",
+              "kind": "shipment_progress",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đã lấy hàng · MU<id>",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nKhách hàng: Tăng Thảo Trang\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nTrạng thái mới: Đang vận chuyển\nCOD: 1.333.334 ₫\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
+              "id": "<id 6>",
+              "kind": "shipment_progress",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đang vận chuyển · MU<id>",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nKhách hàng: Tăng Thảo Trang\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nTrạng thái mới: Giao hàng thành công\nCOD: 1.333.334 ₫\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
+              "id": "<id 7>",
+              "kind": "shipment_progress",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Giao hàng thành công · MU<id>",
+              "updatedAt": "<now>"
+            }
+          ],
+          "deliveries": [
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 8>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 1>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Xác nhận đơn hàng #MU<id> thành công",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 3>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 2>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn MU<id> đã có mã vận đơn Mô phỏng <waybill>",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 4>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 3>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn hàng #MU<id>: Đã lấy hàng",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 5>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 4>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn hàng #MU<id>: Đang vận chuyển",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 6>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 5>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn hàng #MU<id>: Giao hàng thành công",
+              "updatedAt": "<now>"
+            }
+          ],
+          "notifications": [
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "order:914:placed",
+              "details": { "orderCode": "MU<id>", "total": 1490334 },
+              "entityId": "<entityId 1>",
+              "id": "<id 8>",
+              "kind": "order_confirmed",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment:1:created-customer",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "estimatedDelivery": null,
+                "orderCode": "MU<id>",
+                "shippingFeeVnd": 157000,
+                "status": "Chờ Mô phỏng lấy hàng",
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 3>",
+              "kind": "order_shipment_created",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "orderCode": "MU<id>",
+                "reason": null,
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 4>",
+              "kind": "order_shipment_picked_up",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "orderCode": "MU<id>",
+                "reason": null,
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 5>",
+              "kind": "order_shipment_in_transit",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "orderCode": "MU<id>",
+                "reason": null,
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 6>",
+              "kind": "order_shipment_delivered",
+              "readAt": null,
+              "userId": "<userId 1>"
+            }
+          ]
+        },
+        "paymentDueAt": "<now+1d>",
+        "paymentMethod": "COD",
+        "paymentPlan": "deposit",
+        "paymentPurpose": "PURCHASE_DEPOSIT",
+        "paymentSource": "TRANSFER_PLUS_COD",
+        "paymentStatus": "PENDING",
+        "phone": "0901234567",
+        "pointsUsed": 0,
+        "prepaidVnd": 157000,
+        "prepayments": [
+          {
+            "actorUserId": "<actorUserId 1>",
+            "amountVnd": 157000,
+            "createdAt": "<now>",
+            "externalReference": "PAYOS-<bank reference>",
+            "id": "<id 8>",
+            "kind": "receipt",
+            "orderId": "<orderId 1>",
+            "reason": "payOS verified payment, checkout MUC<id>"
+          }
+        ],
+        "provinceCode": "79",
+        "provinceId": null,
+        "recipientName": "Khách Kiểm Thử",
+        "requiresCollectionConfirmation": true,
+        "salesChannel": "WEBSITE",
+        "shipments": [
+          {
+            "carrier": "SUPERAI",
+            "carrierCode": "<waybill>",
+            "carrierId": null,
+            "carrierName": "Mô phỏng",
+            "carrierOrderId": "MU<id>",
+            "carrierStatus": "2",
+            "codAmountVnd": 1333334,
+            "createdAt": "<now>",
+            "events": [
+              { "applied": true, "createdAt": "<now>", "id": "<id 8>", "reason": null, "status": "AWAITING_PICKUP" },
+              { "applied": true, "createdAt": "<now>", "id": "<id 3>", "reason": null, "status": "PICKED_UP" },
+              { "applied": true, "createdAt": "<now>", "id": "<id 4>", "reason": null, "status": "IN_TRANSIT" },
+              { "applied": true, "createdAt": "<now>", "id": "<id 5>", "reason": null, "status": "DELIVERED" }
+            ],
+            "expectedDeliveryAt": null,
+            "failureReason": null,
+            "feePayer": "shop",
+            "id": "<id 8>",
+            "labelPrintedAt": null,
+            "lastSyncedAt": null,
+            "mode": "simulate",
+            "orderId": "<orderId 1>",
+            "packagePlanId": "<packagePlanId 1>",
+            "packageSnapshot": {
+              "declaredValueVnd": 1333334,
+              "fragile": true,
+              "heightCm": 38,
+              "lengthCm": 48,
+              "note": "Thùng C-MG3",
+              "weightGram": 6500,
+              "widthCm": 38
+            },
+            "parcelCount": 1,
+            "parcelIndex": 1,
+            "printBatchId": null,
+            "printCount": 0,
+            "productBalanceVnd": 1333334,
+            "recipientSnapshot": {
+              "address": "12 Lê Lợi",
+              "city": "Thành phố Hồ Chí Minh",
+              "communeCode": "26734",
+              "district": "Quận 1",
+              "districtCode": "760",
+              "name": "Khách Kiểm Thử",
+              "note": null,
+              "phone": "0901234567",
+              "provinceCode": "79",
+              "ward": "Phường Bến Thành"
+            },
+            "shippingFeeVnd": 157000,
+            "status": "DELIVERED",
+            "trackingNumber": "<waybill>",
+            "trackingUrl": null,
+            "updatedAt": "<now>"
+          }
+        ],
+        "shippingDiscountVnd": 0,
+        "shippingFee": 157000,
+        "shippingFeePayer": "shop",
+        "shippingQuote": {
+          "carrier": null,
+          "feeVnd": 157000,
+          "options": [],
+          "plan": {
+            "algorithmVersion": "ep-1",
+            "carrierFeeVnd": 157000,
+            "carrierId": null,
+            "carrierRuleVerified": false,
+            "cartonVnd": 0,
+            "handlingVnd": 3000,
+            "parcels": [
+              {
+                "actualWeightGram": 6500,
+                "billableWeightGram": 13863,
+                "cartonCode": "C-MG3",
+                "cartonName": "Thùng nhiều MG",
+                "feeVnd": 157000,
+                "goodsValueVnd": 1333334,
+                "index": 1,
+                "items": [
+                  {
+                    "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+                    "orderItemId": "<orderItemId 1>",
+                    "productId": "<productId 1>",
+                    "quantity": 2
+                  }
+                ],
+                "outerCm": [48, 38, 38],
+                "placements": [
+                  { "heightCm": 12, "key": "1-1", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 0 },
+                  { "heightCm": 12, "key": "1-2", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 12 }
+                ],
+                "volumetricWeightGram": 13863
+              }
+            ],
+            "totalVnd": 160000
+          },
+          "source": "estimate",
+          "weightGram": 13863
+        },
+        "status": "DELIVERED",
+        "subtotal": 1333334,
+        "tax": 0,
+        "total": 1490334,
+        "transferInstructions": null,
+        "updatedAt": "<now>",
+        "upfrontDueVnd": 157000,
+        "user": {
+          "email": "customer1@example.com",
+          "firstName": "Thảo Trang",
+          "id": "<id 3>",
+          "lastName": "Tăng",
+          "phone": "0995502468"
+        },
+        "userId": "<userId 1>",
+        "utmCampaign": null,
+        "utmContent": null,
+        "utmMedium": null,
+        "utmSource": null,
+        "utmTerm": null,
+        "ward": "Phường Bến Thành",
+        "wardId": null
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer GET /api/orders/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "address": "12 Lê Lợi",
+      "benefitSnapshot": null,
+      "cancelNote": null,
+      "cancelReason": null,
+      "cancelRequest": null,
+      "cancellationFeeVnd": 0,
+      "cancelledAt": null,
+      "cancelledBy": null,
+      "checkoutDigest": "<hash>",
+      "checkoutKey": "checkout-session-<id>",
+      "city": "Thành phố Hồ Chí Minh",
+      "clickId": null,
+      "clickIdType": null,
+      "communeCode": "26734",
+      "confirmedAt": "<now>",
+      "confirmedByUserId": "<confirmedByUserId 1>",
+      "couponCode": null,
+      "createdAt": "<now>",
+      "createdByUserId": null,
+      "deliveredAt": "<now>",
+      "directSale": null,
+      "directSaleKey": null,
+      "discount": 0,
+      "district": "Quận 1",
+      "districtCode": "760",
+      "estimatedShippingFeeVnd": 157000,
+      "freeshipCode": null,
+      "fulfillmentMethod": "COURIER_COD",
+      "handoverCode": null,
+      "id": "<id 1>",
+      "items": [
+        {
+          "createdAt": "<now>",
+          "id": "<id 2>",
+          "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+          "modelSnapshot": {
+            "assemblyState": "unassembled",
+            "boxCondition": null,
+            "condition": "new",
+            "conditionLabels": [],
+            "conditionNodeIds": [],
+            "conditionNote": null,
+            "defects": [],
+            "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+            "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+            "financeListUnitVnd": 666667,
+            "includedAccessories": [],
+            "itemTypeKey": "new",
+            "listingVersion": 0,
+            "missingAccessories": [],
+            "modelCode": "MNP-XH04",
+            "modelFamilyId": null,
+            "partnerId": null,
+            "scale": "1/100",
+            "shopBenefitEligible": true,
+            "sku": "MU-MN-MNP-XH04-BAN-THUONG"
+          },
+          "orderId": "<orderId 1>",
+          "productId": "<productId 1>",
+          "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+          "quantity": 2,
+          "unitPrice": 666667,
+          "updatedAt": "<now>"
+        }
+      ],
+      "landingPath": null,
+      "latitude": 10.7731,
+      "longitude": 106.7004,
+      "meeting": null,
+      "note": null,
+      "paymentDueAt": "<now+1d>",
+      "paymentMethod": "COD",
+      "paymentPlan": "deposit",
+      "paymentPurpose": "PURCHASE_DEPOSIT",
+      "paymentSource": "TRANSFER_PLUS_COD",
+      "paymentStatus": "PENDING",
+      "phone": "0901234567",
+      "pointsUsed": 0,
+      "prepaidVnd": 157000,
+      "prepayments": [{ "amountVnd": 157000, "createdAt": "<now>", "id": "<id 3>", "kind": "receipt" }],
+      "provinceCode": "79",
+      "provinceId": null,
+      "recipientName": "Khách Kiểm Thử",
+      "refundToSource": false,
+      "refunds": [],
+      "requiresCollectionConfirmation": true,
+      "salesChannel": "WEBSITE",
+      "shipments": [
+        {
+          "carrier": "SUPERAI",
+          "carrierCode": "<waybill>",
+          "carrierId": null,
+          "carrierName": "Mô phỏng",
+          "carrierOrderId": "MU<id>",
+          "carrierStatus": "2",
+          "codAmountVnd": 1333334,
+          "createdAt": "<now>",
+          "events": [
+            { "applied": true, "createdAt": "<now>", "id": "<id 3>", "reason": null, "status": "AWAITING_PICKUP" },
+            { "applied": true, "createdAt": "<now>", "id": "<id 4>", "reason": null, "status": "PICKED_UP" },
+            { "applied": true, "createdAt": "<now>", "id": "<id 5>", "reason": null, "status": "IN_TRANSIT" },
+            { "applied": true, "createdAt": "<now>", "id": "<id 6>", "reason": null, "status": "DELIVERED" }
+          ],
+          "expectedDeliveryAt": null,
+          "failureReason": null,
+          "feePayer": "shop",
+          "id": "<id 3>",
+          "labelPrintedAt": null,
+          "lastSyncedAt": null,
+          "mode": "simulate",
+          "orderId": "<orderId 1>",
+          "packagePlanId": "<packagePlanId 1>",
+          "packageSnapshot": {
+            "declaredValueVnd": 1333334,
+            "fragile": true,
+            "heightCm": 38,
+            "lengthCm": 48,
+            "note": "Thùng C-MG3",
+            "weightGram": 6500,
+            "widthCm": 38
+          },
+          "parcelCount": 1,
+          "parcelIndex": 1,
+          "printBatchId": null,
+          "printCount": 0,
+          "productBalanceVnd": 1333334,
+          "recipientSnapshot": {
+            "address": "12 Lê Lợi",
+            "city": "Thành phố Hồ Chí Minh",
+            "communeCode": "26734",
+            "district": "Quận 1",
+            "districtCode": "760",
+            "name": "Khách Kiểm Thử",
+            "note": null,
+            "phone": "0901234567",
+            "provinceCode": "79",
+            "ward": "Phường Bến Thành"
+          },
+          "shippingFeeVnd": 157000,
+          "status": "DELIVERED",
+          "trackingNumber": "<waybill>",
+          "trackingUrl": null,
+          "updatedAt": "<now>"
+        }
+      ],
+      "shippingDiscountVnd": 0,
+      "shippingFee": 157000,
+      "shippingFeePayer": "shop",
+      "shippingQuote": {
+        "carrier": null,
+        "feeVnd": 157000,
+        "options": [],
+        "plan": {
+          "algorithmVersion": "ep-1",
+          "carrierFeeVnd": 157000,
+          "carrierId": null,
+          "carrierRuleVerified": false,
+          "cartonVnd": 0,
+          "handlingVnd": 3000,
+          "parcels": [
+            {
+              "actualWeightGram": 6500,
+              "billableWeightGram": 13863,
+              "cartonCode": "C-MG3",
+              "cartonName": "Thùng nhiều MG",
+              "feeVnd": 157000,
+              "goodsValueVnd": 1333334,
+              "index": 1,
+              "items": [
+                {
+                  "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+                  "orderItemId": "<orderItemId 1>",
+                  "productId": "<productId 1>",
+                  "quantity": 2
+                }
+              ],
+              "outerCm": [48, 38, 38],
+              "placements": [
+                { "heightCm": 12, "key": "1-1", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 0 },
+                { "heightCm": 12, "key": "1-2", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 12 }
+              ],
+              "volumetricWeightGram": 13863
+            }
+          ],
+          "totalVnd": 160000
+        },
+        "source": "estimate",
+        "weightGram": 13863
+      },
+      "status": "DELIVERED",
+      "subtotal": 1333334,
+      "tax": 0,
+      "total": 1490334,
+      "transferInstructions": null,
+      "updatedAt": "<now>",
+      "upfrontDueVnd": 157000,
+      "userId": "<userId 1>",
+      "utmCampaign": null,
+      "utmContent": null,
+      "utmMedium": null,
+      "utmSource": null,
+      "utmTerm": null,
+      "ward": "Phường Bến Thành",
+      "wardId": null
+    }
+  },
+  {
+    "request": "customer GET /api/notifications",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "count": 5,
+      "rows": [
+        {
+          "availableAt": "<now>",
+          "cancelledAt": null,
+          "createdAt": "<now>",
+          "dedupeKey": "shipment-event:staff:1:<uuid>",
+          "details": {
+            "carrierName": "Mô phỏng",
+            "codAmountVnd": 1333334,
+            "orderCode": "MU<id>",
+            "reason": null,
+            "trackingNumber": "<waybill>",
+            "trackingUrl": "<shop>/vi/order-history?order=<id>"
+          },
+          "entityId": "<entityId 1>",
+          "id": "<id 1>",
+          "kind": "order_shipment_delivered",
+          "readAt": null,
+          "userId": "<userId 1>"
+        },
+        {
+          "availableAt": "<now>",
+          "cancelledAt": null,
+          "createdAt": "<now>",
+          "dedupeKey": "shipment-event:staff:1:<uuid>",
+          "details": {
+            "carrierName": "Mô phỏng",
+            "codAmountVnd": 1333334,
+            "orderCode": "MU<id>",
+            "reason": null,
+            "trackingNumber": "<waybill>",
+            "trackingUrl": "<shop>/vi/order-history?order=<id>"
+          },
+          "entityId": "<entityId 1>",
+          "id": "<id 2>",
+          "kind": "order_shipment_in_transit",
+          "readAt": null,
+          "userId": "<userId 1>"
+        },
+        {
+          "availableAt": "<now>",
+          "cancelledAt": null,
+          "createdAt": "<now>",
+          "dedupeKey": "shipment-event:staff:1:<uuid>",
+          "details": {
+            "carrierName": "Mô phỏng",
+            "codAmountVnd": 1333334,
+            "orderCode": "MU<id>",
+            "reason": null,
+            "trackingNumber": "<waybill>",
+            "trackingUrl": "<shop>/vi/order-history?order=<id>"
+          },
+          "entityId": "<entityId 1>",
+          "id": "<id 3>",
+          "kind": "order_shipment_picked_up",
+          "readAt": null,
+          "userId": "<userId 1>"
+        },
+        {
+          "availableAt": "<now>",
+          "cancelledAt": null,
+          "createdAt": "<now>",
+          "dedupeKey": "shipment:1:created-customer",
+          "details": {
+            "carrierName": "Mô phỏng",
+            "codAmountVnd": 1333334,
+            "estimatedDelivery": null,
+            "orderCode": "MU<id>",
+            "shippingFeeVnd": 157000,
+            "status": "Chờ Mô phỏng lấy hàng",
+            "trackingNumber": "<waybill>",
+            "trackingUrl": "<shop>/vi/order-history?order=<id>"
+          },
+          "entityId": "<entityId 1>",
+          "id": "<id 4>",
+          "kind": "order_shipment_created",
+          "readAt": null,
+          "userId": "<userId 1>"
+        },
+        {
+          "availableAt": "<now>",
+          "cancelledAt": null,
+          "createdAt": "<now>",
+          "dedupeKey": "order:914:placed",
+          "details": { "orderCode": "MU<id>", "total": 1490334 },
+          "entityId": "<entityId 1>",
+          "id": "<id 5>",
+          "kind": "order_confirmed",
+          "readAt": null,
+          "userId": "<userId 1>"
+        }
+      ]
+    }
+  },
+  {
+    "request": "customer GET /api/loyalty",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "active": true,
+      "balances": {
+        "available": 0,
+        "debt": 0,
+        "lifetime": 0,
+        "nextTier": { "name": "BRONZE", "points": 150 },
+        "tier": { "name": "MEMBER", "points": 0 },
+        "used": 0
+      },
+      "claims": [],
+      "gifts": [],
+      "history": [],
+      "pending": [
+        {
+          "createdAt": "<now>",
+          "creditsAt": null,
+          "orderId": "<orderId 1>",
+          "paymentStatus": "PENDING",
+          "points": 33,
+          "status": "DELIVERED"
+        },
+        {
+          "createdAt": "2026-12-14",
+          "creditsAt": null,
+          "orderId": "<orderId 2>",
+          "paymentStatus": "PENDING",
+          "points": 75,
+          "status": "PROCESSING"
+        },
+        {
+          "createdAt": "2026-12-12",
+          "creditsAt": null,
+          "orderId": "<orderId 3>",
+          "paymentStatus": "PENDING",
+          "points": 152,
+          "status": "PROCESSING"
+        },
+        {
+          "createdAt": "2026-12-10",
+          "creditsAt": null,
+          "orderId": "<orderId 4>",
+          "paymentStatus": "PENDING",
+          "points": 77,
+          "status": "PROCESSING"
+        },
+        {
+          "createdAt": "2026-12-10",
+          "creditsAt": null,
+          "orderId": "<orderId 5>",
+          "paymentStatus": "PENDING",
+          "points": 377,
+          "status": "SHIPPED"
+        }
+      ],
+      "policyVersion": 1,
+      "rewards": [
+        {
+          "amount": 50000,
+          "key": "fixed-60",
+          "kind": "fixed",
+          "maxDiscountVnd": 50000,
+          "minOrderVnd": 500000,
+          "points": 60
+        },
+        {
+          "amount": 100000,
+          "key": "fixed-110",
+          "kind": "fixed",
+          "maxDiscountVnd": 100000,
+          "minOrderVnd": 1000000,
+          "points": 110
+        },
+        {
+          "amount": 150000,
+          "key": "fixed-160",
+          "kind": "fixed",
+          "maxDiscountVnd": 150000,
+          "minOrderVnd": 1500000,
+          "points": 160
+        },
+        {
+          "amount": 200000,
+          "key": "fixed-210",
+          "kind": "fixed",
+          "maxDiscountVnd": 200000,
+          "minOrderVnd": 2000000,
+          "points": 210
+        },
+        {
+          "amount": 500000,
+          "key": "fixed-500",
+          "kind": "fixed",
+          "maxDiscountVnd": 500000,
+          "minOrderVnd": 5000000,
+          "points": 500
+        },
+        {
+          "amount": 1000000,
+          "key": "fixed-900",
+          "kind": "fixed",
+          "maxDiscountVnd": 1000000,
+          "minOrderVnd": 10000000,
+          "points": 900
+        },
+        {
+          "amount": 2,
+          "key": "percent-50",
+          "kind": "percent",
+          "maxDiscountVnd": 100000,
+          "minOrderVnd": 0,
+          "points": 50
+        },
+        {
+          "amount": 3,
+          "key": "percent-100",
+          "kind": "percent",
+          "maxDiscountVnd": 150000,
+          "minOrderVnd": 0,
+          "points": 100
+        },
+        {
+          "amount": 5,
+          "key": "percent-200",
+          "kind": "percent",
+          "maxDiscountVnd": 250000,
+          "minOrderVnd": 0,
+          "points": 200
+        },
+        {
+          "amount": 7,
+          "key": "percent-350",
+          "kind": "percent",
+          "maxDiscountVnd": 300000,
+          "minOrderVnd": 0,
+          "points": 350
+        },
+        {
+          "amount": 10,
+          "key": "percent-500",
+          "kind": "percent",
+          "maxDiscountVnd": 500000,
+          "minOrderVnd": 0,
+          "points": 500
+        },
+        {
+          "amount": 12,
+          "key": "percent-800",
+          "kind": "percent",
+          "maxDiscountVnd": 700000,
+          "minOrderVnd": 0,
+          "points": 800
+        }
+      ],
+      "tiers": [
+        { "name": "MEMBER", "points": 0 },
+        { "name": "BRONZE", "points": 150 },
+        { "name": "SILVER", "points": 250 },
+        { "name": "GOLD", "points": 500 },
+        { "name": "PLATINUM", "points": 1500 },
+        { "name": "EMERALD", "points": 3500 },
+        { "name": "DIAMOND", "points": 10000 }
+      ],
+      "wallet": []
+    }
+  },
+  {
+    "request": "customer PUT /api/orders/<id>/cancel",
+    "body": { "reason": "changed_mind" },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "ORDER_NOT_CANCELLABLE",
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Chỉ có thể huỷ đơn hàng đang xử lý."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "staff POST /api/admin/orders/<id>/collection",
+    "body": { "amountVnd": 1, "externalReference": "ACCEPTANCE-COD-1", "moneyVerified": true, "reason": "Sai số tiền" },
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 403,
+      "toastType": "error",
+      "userMessages": ["Tài khoản nhân viên không có quyền thực hiện thao tác này. Hãy nhờ quản trị viên."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/orders/<id>/collection",
+    "body": { "amountVnd": 1, "externalReference": "ACCEPTANCE-COD-1", "moneyVerified": true, "reason": "Sai số tiền" },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Xác nhận đã nhận đúng số tiền còn lại 1.333.334 VND."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/orders/<id>/collection",
+    "body": {
+      "amountVnd": 1333334,
+      "externalReference": "ACCEPTANCE-COD-1",
+      "moneyVerified": true,
+      "reason": "Đối soát COD với đơn vị vận chuyển"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "address": "12 Lê Lợi",
+        "benefitSnapshot": null,
+        "cancelNote": null,
+        "cancelReason": null,
+        "cancelRequest": null,
+        "cancellationFeeVnd": 0,
+        "cancelledAt": null,
+        "cancelledBy": null,
+        "checkoutDigest": "<hash>",
+        "checkoutKey": "checkout-session-<id>",
+        "city": "Thành phố Hồ Chí Minh",
+        "clickId": null,
+        "clickIdType": null,
+        "collectionReceipt": {
+          "amountVnd": 1333334,
+          "confirmedByUserId": "<confirmedByUserId 1>",
+          "createdAt": "<now>",
+          "externalReference": "ACCEPTANCE-COD-1",
+          "id": "<id 1>",
+          "orderId": "<orderId 1>",
+          "reason": "Đối soát COD với đơn vị vận chuyển"
+        },
+        "communeCode": "26734",
+        "confirmedAt": "<now>",
+        "confirmedByUserId": "<confirmedByUserId 2>",
+        "couponCode": null,
+        "createdAt": "<now>",
+        "createdByUserId": null,
+        "deliveredAt": "<now>",
+        "directSale": null,
+        "directSaleKey": null,
+        "discount": 0,
+        "district": "Quận 1",
+        "districtCode": "760",
+        "estimatedShippingFeeVnd": 157000,
+        "freeshipCode": null,
+        "fulfillmentMethod": "COURIER_COD",
+        "handoverCode": null,
+        "id": "<id 2>",
+        "items": [
+          {
+            "createdAt": "<now>",
+            "id": "<id 3>",
+            "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+            "modelSnapshot": {
+              "assemblyState": "unassembled",
+              "boxCondition": null,
+              "condition": "new",
+              "conditionLabels": [],
+              "conditionNodeIds": [],
+              "conditionNote": null,
+              "defects": [],
+              "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+              "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+              "financeListUnitVnd": 666667,
+              "includedAccessories": [],
+              "itemTypeKey": "new",
+              "listingVersion": 0,
+              "missingAccessories": [],
+              "modelCode": "MNP-XH04",
+              "modelFamilyId": null,
+              "partnerId": null,
+              "scale": "1/100",
+              "shopBenefitEligible": true,
+              "sku": "MU-MN-MNP-XH04-BAN-THUONG"
+            },
+            "orderId": "<orderId 1>",
+            "productId": "<productId 1>",
+            "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+            "quantity": 2,
+            "unitPrice": 666667,
+            "updatedAt": "<now>"
+          }
+        ],
+        "landingPath": null,
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "meeting": null,
+        "note": null,
+        "notifications": {
+          "alerts": [
+            {
+              "content": "Khách: Khách Kiểm Thử · 0901234567\n2 mô hình: MNP-XH04 - Ne Zha / Na Tra (màu gốc)\nThanh toán: Đã cọc 157.000 ₫, thu COD 1.333.334 ₫\nNhận hàng: giao tận nơi\nViệc tiếp theo: kiểm tra và xác nhận đơn.\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "order:914:placed-alert",
+              "id": "<id 4>",
+              "kind": "order_placed",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đơn mới #MU<id> · 1.490.334 ₫",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nKhách hàng: Tăng Thảo Trang\nCOD: 1.333.334 ₫\nPhí vận chuyển: 157.000 ₫\nTrạng thái: Chờ Mô phỏng lấy hàng\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment:1:created",
+              "id": "<id 5>",
+              "kind": "shipment_created",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đã tạo vận đơn",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nKhách hàng: Tăng Thảo Trang\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nTrạng thái mới: Đã lấy hàng\nCOD: 1.333.334 ₫\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
+              "id": "<id 6>",
+              "kind": "shipment_progress",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đã lấy hàng · MU<id>",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nKhách hàng: Tăng Thảo Trang\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nTrạng thái mới: Đang vận chuyển\nCOD: 1.333.334 ₫\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
+              "id": "<id 7>",
+              "kind": "shipment_progress",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Đang vận chuyển · MU<id>",
+              "updatedAt": "<now>"
+            },
+            {
+              "content": "Mã đơn: MU<id>\nKhách hàng: Tăng Thảo Trang\nĐơn vị vận chuyển: Mô phỏng\nMã vận đơn: <waybill>\nTrạng thái mới: Giao hàng thành công\nCOD: 1.333.334 ₫\nTheo dõi: <shop>/vi/order-history?order=<id>\nXem đơn: <shop>/vi/admin/orders/<id>",
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
+              "id": "<id 8>",
+              "kind": "shipment_progress",
+              "orderId": "<orderId 1>",
+              "resolvedByUserId": null,
+              "status": "open",
+              "title": "Giao hàng thành công · MU<id>",
+              "updatedAt": "<now>"
+            }
+          ],
+          "deliveries": [
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 1>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 1>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Xác nhận đơn hàng #MU<id> thành công",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 4>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 2>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn MU<id> đã có mã vận đơn Mô phỏng <waybill>",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 5>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 3>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn hàng #MU<id>: Đã lấy hàng",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 6>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 4>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn hàng #MU<id>: Đang vận chuyển",
+              "updatedAt": "<now>"
+            },
+            {
+              "attemptCount": 0,
+              "channel": "email",
+              "createdAt": "<now>",
+              "id": "<id 7>",
+              "lastError": null,
+              "providerMessageId": null,
+              "recipient": "customer1@example.com",
+              "scheduledAt": "<now>",
+              "sentAt": null,
+              "sourceId": "<sourceId 5>",
+              "sourceType": "customer_notification",
+              "status": "pending",
+              "subject": "Đơn hàng #MU<id>: Giao hàng thành công",
+              "updatedAt": "<now>"
+            }
+          ],
+          "notifications": [
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "order:914:placed",
+              "details": { "orderCode": "MU<id>", "total": 1490334 },
+              "entityId": "<entityId 1>",
+              "id": "<id 1>",
+              "kind": "order_confirmed",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment:1:created-customer",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "estimatedDelivery": null,
+                "orderCode": "MU<id>",
+                "shippingFeeVnd": 157000,
+                "status": "Chờ Mô phỏng lấy hàng",
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 4>",
+              "kind": "order_shipment_created",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "orderCode": "MU<id>",
+                "reason": null,
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 5>",
+              "kind": "order_shipment_picked_up",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "orderCode": "MU<id>",
+                "reason": null,
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 6>",
+              "kind": "order_shipment_in_transit",
+              "readAt": null,
+              "userId": "<userId 1>"
+            },
+            {
+              "availableAt": "<now>",
+              "cancelledAt": null,
+              "createdAt": "<now>",
+              "dedupeKey": "shipment-event:staff:1:<uuid>",
+              "details": {
+                "carrierName": "Mô phỏng",
+                "codAmountVnd": 1333334,
+                "orderCode": "MU<id>",
+                "reason": null,
+                "trackingNumber": "<waybill>",
+                "trackingUrl": "<shop>/vi/order-history?order=<id>"
+              },
+              "entityId": "<entityId 1>",
+              "id": "<id 7>",
+              "kind": "order_shipment_delivered",
+              "readAt": null,
+              "userId": "<userId 1>"
+            }
+          ]
+        },
+        "paymentDueAt": "<now+1d>",
+        "paymentMethod": "COD",
+        "paymentPlan": "deposit",
+        "paymentPurpose": "PURCHASE_DEPOSIT",
+        "paymentSource": "TRANSFER_PLUS_COD",
+        "paymentStatus": "PAID",
+        "phone": "0901234567",
+        "pointsUsed": 0,
+        "prepaidVnd": 157000,
+        "prepayments": [
+          {
+            "actorUserId": "<actorUserId 1>",
+            "amountVnd": 157000,
+            "createdAt": "<now>",
+            "externalReference": "PAYOS-<bank reference>",
+            "id": "<id 1>",
+            "kind": "receipt",
+            "orderId": "<orderId 1>",
+            "reason": "payOS verified payment, checkout MUC<id>"
+          }
+        ],
+        "provinceCode": "79",
+        "provinceId": null,
+        "recipientName": "Khách Kiểm Thử",
+        "requiresCollectionConfirmation": true,
+        "salesChannel": "WEBSITE",
+        "shipments": [
+          {
+            "carrier": "SUPERAI",
+            "carrierCode": "<waybill>",
+            "carrierId": null,
+            "carrierName": "Mô phỏng",
+            "carrierOrderId": "MU<id>",
+            "carrierStatus": "2",
+            "codAmountVnd": 1333334,
+            "createdAt": "<now>",
+            "events": [
+              { "applied": true, "createdAt": "<now>", "id": "<id 1>", "reason": null, "status": "AWAITING_PICKUP" },
+              { "applied": true, "createdAt": "<now>", "id": "<id 4>", "reason": null, "status": "PICKED_UP" },
+              { "applied": true, "createdAt": "<now>", "id": "<id 5>", "reason": null, "status": "IN_TRANSIT" },
+              { "applied": true, "createdAt": "<now>", "id": "<id 6>", "reason": null, "status": "DELIVERED" }
+            ],
+            "expectedDeliveryAt": null,
+            "failureReason": null,
+            "feePayer": "shop",
+            "id": "<id 1>",
+            "labelPrintedAt": null,
+            "lastSyncedAt": null,
+            "mode": "simulate",
+            "orderId": "<orderId 1>",
+            "packagePlanId": "<packagePlanId 1>",
+            "packageSnapshot": {
+              "declaredValueVnd": 1333334,
+              "fragile": true,
+              "heightCm": 38,
+              "lengthCm": 48,
+              "note": "Thùng C-MG3",
+              "weightGram": 6500,
+              "widthCm": 38
+            },
+            "parcelCount": 1,
+            "parcelIndex": 1,
+            "printBatchId": null,
+            "printCount": 0,
+            "productBalanceVnd": 1333334,
+            "recipientSnapshot": {
+              "address": "12 Lê Lợi",
+              "city": "Thành phố Hồ Chí Minh",
+              "communeCode": "26734",
+              "district": "Quận 1",
+              "districtCode": "760",
+              "name": "Khách Kiểm Thử",
+              "note": null,
+              "phone": "0901234567",
+              "provinceCode": "79",
+              "ward": "Phường Bến Thành"
+            },
+            "shippingFeeVnd": 157000,
+            "status": "DELIVERED",
+            "trackingNumber": "<waybill>",
+            "trackingUrl": null,
+            "updatedAt": "<now>"
+          }
+        ],
+        "shippingDiscountVnd": 0,
+        "shippingFee": 157000,
+        "shippingFeePayer": "shop",
+        "shippingQuote": {
+          "carrier": null,
+          "feeVnd": 157000,
+          "options": [],
+          "plan": {
+            "algorithmVersion": "ep-1",
+            "carrierFeeVnd": 157000,
+            "carrierId": null,
+            "carrierRuleVerified": false,
+            "cartonVnd": 0,
+            "handlingVnd": 3000,
+            "parcels": [
+              {
+                "actualWeightGram": 6500,
+                "billableWeightGram": 13863,
+                "cartonCode": "C-MG3",
+                "cartonName": "Thùng nhiều MG",
+                "feeVnd": 157000,
+                "goodsValueVnd": 1333334,
+                "index": 1,
+                "items": [
+                  {
+                    "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+                    "orderItemId": "<orderItemId 1>",
+                    "productId": "<productId 1>",
+                    "quantity": 2
+                  }
+                ],
+                "outerCm": [48, 38, 38],
+                "placements": [
+                  { "heightCm": 12, "key": "1-1", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 0 },
+                  { "heightCm": 12, "key": "1-2", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 12 }
+                ],
+                "volumetricWeightGram": 13863
+              }
+            ],
+            "totalVnd": 160000
+          },
+          "source": "estimate",
+          "weightGram": 13863
+        },
+        "status": "DELIVERED",
+        "subtotal": 1333334,
+        "tax": 0,
+        "total": 1490334,
+        "transferInstructions": null,
+        "updatedAt": "<now>",
+        "upfrontDueVnd": 157000,
+        "user": {
+          "email": "customer1@example.com",
+          "firstName": "Thảo Trang",
+          "id": "<id 4>",
+          "lastName": "Tăng",
+          "phone": "0995502468"
+        },
+        "userId": "<userId 1>",
+        "utmCampaign": null,
+        "utmContent": null,
+        "utmMedium": null,
+        "utmSource": null,
+        "utmTerm": null,
+        "ward": "Phường Bến Thành",
+        "wardId": null
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/orders/<id>/collection",
+    "body": {
+      "amountVnd": 1333334,
+      "externalReference": "ACCEPTANCE-COD-2",
+      "moneyVerified": true,
+      "reason": "Đối soát COD với đơn vị vận chuyển"
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Chỉ ghi nhận tiền COD cho đơn đã giao và chưa thu đủ."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer GET /api/orders/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "address": "12 Lê Lợi",
+      "benefitSnapshot": null,
+      "cancelNote": null,
+      "cancelReason": null,
+      "cancelRequest": null,
+      "cancellationFeeVnd": 0,
+      "cancelledAt": null,
+      "cancelledBy": null,
+      "checkoutDigest": "<hash>",
+      "checkoutKey": "checkout-session-<id>",
+      "city": "Thành phố Hồ Chí Minh",
+      "clickId": null,
+      "clickIdType": null,
+      "communeCode": "26734",
+      "confirmedAt": "<now>",
+      "confirmedByUserId": "<confirmedByUserId 1>",
+      "couponCode": null,
+      "createdAt": "<now>",
+      "createdByUserId": null,
+      "deliveredAt": "<now>",
+      "directSale": null,
+      "directSaleKey": null,
+      "discount": 0,
+      "district": "Quận 1",
+      "districtCode": "760",
+      "estimatedShippingFeeVnd": 157000,
+      "freeshipCode": null,
+      "fulfillmentMethod": "COURIER_COD",
+      "handoverCode": null,
+      "id": "<id 1>",
+      "items": [
+        {
+          "createdAt": "<now>",
+          "id": "<id 2>",
+          "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
+          "modelSnapshot": {
+            "assemblyState": "unassembled",
+            "boxCondition": null,
+            "condition": "new",
+            "conditionLabels": [],
+            "conditionNodeIds": [],
+            "conditionNote": null,
+            "defects": [],
+            "descriptionEn": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Plastic model kit; assembly required, 1/100 scale. Manufacturer code MNP-XH04.",
+            "descriptionVi": "Motor Nuclear MNP-XH04 - Ne Zha / Na Tra (màu gốc). Kit nhựa lắp ráp; cần tự lắp, tỷ lệ 1/100. Mã hãng MNP-XH04.",
+            "financeListUnitVnd": 666667,
+            "includedAccessories": [],
+            "itemTypeKey": "new",
+            "listingVersion": 0,
+            "missingAccessories": [],
+            "modelCode": "MNP-XH04",
+            "modelFamilyId": null,
+            "partnerId": null,
+            "scale": "1/100",
+            "shopBenefitEligible": true,
+            "sku": "MU-MN-MNP-XH04-BAN-THUONG"
+          },
+          "orderId": "<orderId 1>",
+          "productId": "<productId 1>",
+          "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+          "quantity": 2,
+          "unitPrice": 666667,
+          "updatedAt": "<now>"
+        }
+      ],
+      "landingPath": null,
+      "latitude": 10.7731,
+      "longitude": 106.7004,
+      "meeting": null,
+      "note": null,
+      "paymentDueAt": "<now+1d>",
+      "paymentMethod": "COD",
+      "paymentPlan": "deposit",
+      "paymentPurpose": "PURCHASE_DEPOSIT",
+      "paymentSource": "TRANSFER_PLUS_COD",
+      "paymentStatus": "PAID",
+      "phone": "0901234567",
+      "pointsUsed": 0,
+      "prepaidVnd": 157000,
+      "prepayments": [{ "amountVnd": 157000, "createdAt": "<now>", "id": "<id 3>", "kind": "receipt" }],
+      "provinceCode": "79",
+      "provinceId": null,
+      "recipientName": "Khách Kiểm Thử",
+      "refundToSource": false,
+      "refunds": [],
+      "requiresCollectionConfirmation": true,
+      "salesChannel": "WEBSITE",
+      "shipments": [
+        {
+          "carrier": "SUPERAI",
+          "carrierCode": "<waybill>",
+          "carrierId": null,
+          "carrierName": "Mô phỏng",
+          "carrierOrderId": "MU<id>",
+          "carrierStatus": "2",
+          "codAmountVnd": 1333334,
+          "createdAt": "<now>",
+          "events": [
+            { "applied": true, "createdAt": "<now>", "id": "<id 3>", "reason": null, "status": "AWAITING_PICKUP" },
+            { "applied": true, "createdAt": "<now>", "id": "<id 4>", "reason": null, "status": "PICKED_UP" },
+            { "applied": true, "createdAt": "<now>", "id": "<id 5>", "reason": null, "status": "IN_TRANSIT" },
+            { "applied": true, "createdAt": "<now>", "id": "<id 6>", "reason": null, "status": "DELIVERED" }
+          ],
+          "expectedDeliveryAt": null,
+          "failureReason": null,
+          "feePayer": "shop",
+          "id": "<id 3>",
+          "labelPrintedAt": null,
+          "lastSyncedAt": null,
+          "mode": "simulate",
+          "orderId": "<orderId 1>",
+          "packagePlanId": "<packagePlanId 1>",
+          "packageSnapshot": {
+            "declaredValueVnd": 1333334,
+            "fragile": true,
+            "heightCm": 38,
+            "lengthCm": 48,
+            "note": "Thùng C-MG3",
+            "weightGram": 6500,
+            "widthCm": 38
+          },
+          "parcelCount": 1,
+          "parcelIndex": 1,
+          "printBatchId": null,
+          "printCount": 0,
+          "productBalanceVnd": 1333334,
+          "recipientSnapshot": {
+            "address": "12 Lê Lợi",
+            "city": "Thành phố Hồ Chí Minh",
+            "communeCode": "26734",
+            "district": "Quận 1",
+            "districtCode": "760",
+            "name": "Khách Kiểm Thử",
+            "note": null,
+            "phone": "0901234567",
+            "provinceCode": "79",
+            "ward": "Phường Bến Thành"
+          },
+          "shippingFeeVnd": 157000,
+          "status": "DELIVERED",
+          "trackingNumber": "<waybill>",
+          "trackingUrl": null,
+          "updatedAt": "<now>"
+        }
+      ],
+      "shippingDiscountVnd": 0,
+      "shippingFee": 157000,
+      "shippingFeePayer": "shop",
+      "shippingQuote": {
+        "carrier": null,
+        "feeVnd": 157000,
+        "options": [],
+        "plan": {
+          "algorithmVersion": "ep-1",
+          "carrierFeeVnd": 157000,
+          "carrierId": null,
+          "carrierRuleVerified": false,
+          "cartonVnd": 0,
+          "handlingVnd": 3000,
+          "parcels": [
+            {
+              "actualWeightGram": 6500,
+              "billableWeightGram": 13863,
+              "cartonCode": "C-MG3",
+              "cartonName": "Thùng nhiều MG",
+              "feeVnd": 157000,
+              "goodsValueVnd": 1333334,
+              "index": 1,
+              "items": [
+                {
+                  "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+                  "orderItemId": "<orderItemId 1>",
+                  "productId": "<productId 1>",
+                  "quantity": 2
+                }
+              ],
+              "outerCm": [48, 38, 38],
+              "placements": [
+                { "heightCm": 12, "key": "1-1", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 0 },
+                { "heightCm": 12, "key": "1-2", "lengthCm": 32, "widthCm": 17, "x": 0, "y": 0, "z": 12 }
+              ],
+              "volumetricWeightGram": 13863
+            }
+          ],
+          "totalVnd": 160000
+        },
+        "source": "estimate",
+        "weightGram": 13863
+      },
+      "status": "DELIVERED",
+      "subtotal": 1333334,
+      "tax": 0,
+      "total": 1490334,
+      "transferInstructions": null,
+      "updatedAt": "<now>",
+      "upfrontDueVnd": 157000,
+      "userId": "<userId 1>",
+      "utmCampaign": null,
+      "utmContent": null,
+      "utmMedium": null,
+      "utmSource": null,
+      "utmTerm": null,
+      "ward": "Phường Bến Thành",
+      "wardId": null
+    }
+  },
+  {
+    "request": "customer GET /api/loyalty",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "active": true,
+      "balances": {
+        "available": 33,
+        "debt": 0,
+        "lifetime": 33,
+        "nextTier": { "name": "BRONZE", "points": 150 },
+        "tier": { "name": "MEMBER", "points": 0 },
+        "used": 0
+      },
+      "claims": [],
+      "gifts": [],
+      "history": [
+        {
+          "actorUserId": "<actorUserId 1>",
+          "balanceDelta": 33,
+          "createdAt": "<now>",
+          "details": { "eligibleVnd": 1333334, "orderId": "<orderId 1>", "ruleVersion": "v6.2", "tier": "MEMBER" },
+          "id": "<id 1>",
+          "kind": "earn",
+          "lifetimeDelta": 33,
+          "policyVersion": 1,
+          "reason": "Tích điểm mua hàng thành công cho đơn đã hoàn tất.",
+          "sourceReference": "order:914",
+          "usedDelta": 0,
+          "userId": "<userId 1>"
+        }
+      ],
+      "pending": [
+        {
+          "createdAt": "2026-12-14",
+          "creditsAt": null,
+          "orderId": "<orderId 2>",
+          "paymentStatus": "PENDING",
+          "points": 75,
+          "status": "PROCESSING"
+        },
+        {
+          "createdAt": "2026-12-12",
+          "creditsAt": null,
+          "orderId": "<orderId 3>",
+          "paymentStatus": "PENDING",
+          "points": 152,
+          "status": "PROCESSING"
+        },
+        {
+          "createdAt": "2026-12-10",
+          "creditsAt": null,
+          "orderId": "<orderId 4>",
+          "paymentStatus": "PENDING",
+          "points": 77,
+          "status": "PROCESSING"
+        },
+        {
+          "createdAt": "2026-12-10",
+          "creditsAt": null,
+          "orderId": "<orderId 5>",
+          "paymentStatus": "PENDING",
+          "points": 377,
+          "status": "SHIPPED"
+        }
+      ],
+      "policyVersion": 1,
+      "rewards": [
+        {
+          "amount": 50000,
+          "key": "fixed-60",
+          "kind": "fixed",
+          "maxDiscountVnd": 50000,
+          "minOrderVnd": 500000,
+          "points": 60
+        },
+        {
+          "amount": 100000,
+          "key": "fixed-110",
+          "kind": "fixed",
+          "maxDiscountVnd": 100000,
+          "minOrderVnd": 1000000,
+          "points": 110
+        },
+        {
+          "amount": 150000,
+          "key": "fixed-160",
+          "kind": "fixed",
+          "maxDiscountVnd": 150000,
+          "minOrderVnd": 1500000,
+          "points": 160
+        },
+        {
+          "amount": 200000,
+          "key": "fixed-210",
+          "kind": "fixed",
+          "maxDiscountVnd": 200000,
+          "minOrderVnd": 2000000,
+          "points": 210
+        },
+        {
+          "amount": 500000,
+          "key": "fixed-500",
+          "kind": "fixed",
+          "maxDiscountVnd": 500000,
+          "minOrderVnd": 5000000,
+          "points": 500
+        },
+        {
+          "amount": 1000000,
+          "key": "fixed-900",
+          "kind": "fixed",
+          "maxDiscountVnd": 1000000,
+          "minOrderVnd": 10000000,
+          "points": 900
+        },
+        {
+          "amount": 2,
+          "key": "percent-50",
+          "kind": "percent",
+          "maxDiscountVnd": 100000,
+          "minOrderVnd": 0,
+          "points": 50
+        },
+        {
+          "amount": 3,
+          "key": "percent-100",
+          "kind": "percent",
+          "maxDiscountVnd": 150000,
+          "minOrderVnd": 0,
+          "points": 100
+        },
+        {
+          "amount": 5,
+          "key": "percent-200",
+          "kind": "percent",
+          "maxDiscountVnd": 250000,
+          "minOrderVnd": 0,
+          "points": 200
+        },
+        {
+          "amount": 7,
+          "key": "percent-350",
+          "kind": "percent",
+          "maxDiscountVnd": 300000,
+          "minOrderVnd": 0,
+          "points": 350
+        },
+        {
+          "amount": 10,
+          "key": "percent-500",
+          "kind": "percent",
+          "maxDiscountVnd": 500000,
+          "minOrderVnd": 0,
+          "points": 500
+        },
+        {
+          "amount": 12,
+          "key": "percent-800",
+          "kind": "percent",
+          "maxDiscountVnd": 700000,
+          "minOrderVnd": 0,
+          "points": 800
+        }
+      ],
+      "tiers": [
+        { "name": "MEMBER", "points": 0 },
+        { "name": "BRONZE", "points": 150 },
+        { "name": "SILVER", "points": 250 },
+        { "name": "GOLD", "points": 500 },
+        { "name": "PLATINUM", "points": 1500 },
+        { "name": "EMERALD", "points": 3500 },
+        { "name": "DIAMOND", "points": 10000 }
+      ],
+      "wallet": []
+    }
+  }
+]
