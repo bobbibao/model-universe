@@ -16,6 +16,10 @@ export interface IHoldView extends Omit<IHold, 'requestKey' | 'couponBudgetVnd' 
 
 type ICustomer = Pick<IAccountContact, 'name' | 'email' | 'phone'>;
 
+/** Of the customer of a hold, only what staff need to reach them. */
+export const toHoldCustomer = (contact: IAccountContact | undefined): ICustomer | null =>
+  contact ? { name: contact.name, email: contact.email, phone: contact.phone } : null;
+
 export interface IAdminHoldView extends IHoldView {
   readonly customer: ICustomer | null;
 }

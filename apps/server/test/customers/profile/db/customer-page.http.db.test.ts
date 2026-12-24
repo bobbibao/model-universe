@@ -85,7 +85,7 @@ describe('the page of a customer', () => {
       uses: 3,
       sources: ['order', 'contact'],
     });
-    expect(JSON.stringify(body)).not.toMatch(/passwordHash|password_hash|google-1/);
+    expect(JSON.stringify(body)).not.toMatch(/commerceScopes|passwordHash|password_hash|google-1/);
     expect((await page(2).expect(200)).body).toMatchObject({
       account: { isGoogleLinked: false },
       stats: { orders: 1 },
