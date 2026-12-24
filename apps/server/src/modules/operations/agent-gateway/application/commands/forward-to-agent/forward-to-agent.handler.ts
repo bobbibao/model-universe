@@ -20,8 +20,9 @@ export class ForwardToAgentHandler implements ICommandHandler<ForwardToAgentComm
         reason: 'NOT_ALLOWED_FOR_AGENT',
       });
     const { userId } = approver;
-    if (method === 'GET') return this.server.send({ userId, method, path, query, signal });
+    const actor = { role: 'owner', subject: String(userId) } as const;
+    if (method === 'GET') return this.server.send({ actor, method, path, query, signal });
     const body = await this.runs.prepare(approver, path, request.body);
-    return this.server.send({ userId, method, path, query, body, signal });
+    return this.server.send({ actor, method, path, query, body, signal });
   }
 }

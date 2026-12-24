@@ -22,7 +22,7 @@ export class HttpAgentServer implements IAgentServer {
 
   constructor(private readonly options: IHttpAgentServerOptions) {}
 
-  async send({ userId, method, path, query, body, signal }: IAgentServerCall): Promise<IAgentServerReply> {
+  async send({ actor, method, path, query, body, signal }: IAgentServerCall): Promise<IAgentServerReply> {
     const { url: baseUrl, actorSecret } = this.options;
     if (baseUrl === undefined || actorSecret === undefined)
       throw new UnavailableError('The AI service is not set up.', { reason: 'AGENT_NOT_CONFIGURED' });
@@ -34,7 +34,7 @@ export class HttpAgentServer implements IAgentServer {
       const response = await fetch(`${baseUrl}${path}${query ? `?${query}` : ''}`, {
         method,
         headers: {
-          Authorization: `Bearer ${await signActorToken(userId, actorSecret)}`,
+          Authorization: `Bearer ${await signActorToken(actor, actorSecret)}`,
           ...(body && { 'Content-Type': 'application/json' }),
         },
         ...(body && { body: JSON.stringify(body) }),

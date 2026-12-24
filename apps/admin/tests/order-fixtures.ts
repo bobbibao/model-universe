@@ -4,7 +4,7 @@ import type { ReturnCase } from '../src/features/returns/return';
 
 const AT = '2026-12-24T03:00:00.000Z';
 
-const base: Omit<Order, 'transfers'> = {
+const base: Omit<Order, 'transfers' | 'refundableVnd'> = {
   ...{ id: 21, userId: 7, status: 'PROCESSING', salesChannel: 'WEBSITE', directSale: null, createdByUserId: null },
   items: [
     {
@@ -21,18 +21,18 @@ const base: Omit<Order, 'transfers'> = {
   ...{ district: null, city: 'Thành phố Hồ Chí Minh', provinceCode: null, districtCode: null, communeCode: null },
   ...{ latitude: null, longitude: null, note: null, confirmedAt: null, confirmedByUserId: null, deliveredAt: null },
   ...{ cancelReason: null, cancelNote: null, cancelledBy: null, cancelledAt: null, cancelRequest: null },
-  ...{ cancellationFeeVnd: 0, createdAt: AT, updatedAt: AT },
+  ...{ cancellationFeeVnd: 0, outstandingVnd: 817_000, createdAt: AT, updatedAt: AT },
 };
 
 export const orderOf = (values: Partial<Order> = {}): Order => ({
   ...base,
   items: [...base.items],
-  transfers: [],
+  ...{ refundableVnd: 0, transfers: [] },
   ...values,
 });
 
 export const orderRow = (id: number, values: Partial<OrderRow> = {}): OrderRow => ({
-  ...{ ...base, items: [...base.items], id, outstandingVnd: 817_000, customer: null },
+  ...{ ...base, items: [...base.items], id, customer: null },
   ...values,
 });
 

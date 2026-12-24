@@ -89,6 +89,9 @@ const RENAMED: readonly (readonly [string, string])[] = [
   [`POST notifications/restocks/${ID}`, 'PUT restocks/$1'],
   ['GET products/reviews/latest', 'GET reviews/latest'],
 
+  ['GET admin/recommendations/analytics', 'GET admin/recommendations/report'],
+  ['(GET|PUT) admin/recommendations/config', '$1 admin/recommendations/settings'],
+
   // Policies, reports, notices and the market.
   ['GET admin/commerce/policies', 'GET admin/policies'],
   [String.raw`POST admin/commerce/policies/(\w+)/approve`, 'POST admin/policies/$1/approval'],
@@ -111,6 +114,9 @@ const RENAMED: readonly (readonly [string, string])[] = [
   ['POST admin/marketing/assets/upload', 'POST admin/marketing/assets'],
   [`POST admin/marketing/drafts/${ID}/save`, 'PUT admin/marketing/drafts/$1'],
   ['POST admin/marketing/campaigns/ads/([^/]+)/pause', 'POST admin/marketing/ads/$1/pause'],
+  [`(GET|PUT) admin/products/${ID}/social-overlay`, '$1 admin/marketing/products/$2/photo-text'],
+  [`POST admin/products/${ID}/social-overlay/suggest`, 'POST admin/marketing/products/$1/photo-text/place'],
+  [`GET admin/products/${ID}/social-image`, 'GET admin/marketing/products/$1/posted-photo'],
   ['POST auth/step-up', 'POST admin/auth/step-up'],
 ];
 const RULES = RENAMED.map(([today, renamed]) => [new RegExp(`^${today}$`), renamed] as const);

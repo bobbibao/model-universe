@@ -1,4 +1,4 @@
-# The door of the new platform: /api goes to the api process, everything else is 404.
+# The door of the platform: /api goes to the api process, /admin is files, the rest are the pages of the shop.
 {
 	admin off
 	# TLS ends at the edge in front of this proxy.
@@ -16,7 +16,8 @@
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		# A customer may fill in an address from where they stand.
+		Permissions-Policy "camera=(), geolocation=(self), microphone=()"
 		-Server
 		-Via
 	}
@@ -28,7 +29,26 @@
 		reverse_proxy api:3000
 	}
 
+	redir /admin /admin/
+	handle_path /admin/* {
+		root * /srv/admin
+		header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		header Cache-Control no-cache
+		# Their names change with their content.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		# A missing file is missing; any other address is a page of the site.
+		handle /assets/* {
+			file_server
+		}
+		handle {
+			try_files {path} /index.html
+			file_server
+		}
+	}
+
 	handle {
-		respond 404
+		header Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		reverse_proxy storefront:6050
 	}
 }

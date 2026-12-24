@@ -13,7 +13,7 @@ import { startApi } from '#test/support/test-apps.js';
 const DAY_MS = 86_400_000;
 const customer: IActor = { userId: 1, role: 'USER' };
 let app: INestApplication<App>;
-let ids: Record<'plain' | 'discounted' | 'hidden' | 'soldOut', number>;
+let ids: Record<'plain' | 'dear' | 'discounted' | 'hidden' | 'soldOut', number>;
 
 beforeAll(async () => {
   app = await startApi();
@@ -23,6 +23,7 @@ beforeAll(async () => {
     VALUES (1, 'lan@test.example', '-', 'Lan', 'Trần', now(), now())`);
   ids = {
     plain: await addProduct(sequelize, { price_vnd: 1_111_111, import_price_vnd: 800_000 }),
+    dear: await addProduct(sequelize, { price_vnd: 60_000_000 }),
     discounted: await addProduct(sequelize, {}),
     hidden: await addProduct(sequelize, { is_archived: true }),
     soldOut: await addProduct(sequelize, { stock: 0 }),
@@ -107,4 +108,14 @@ it('refuses quantities and carts nobody can order', async () => {
   const line = { productId: ids.plain, quantity: 1 };
   for (const items of [[{ ...line, quantity: 0 }], [{ ...line, quantity: 1000 }], Array(101).fill(line), 'all'])
     await quote({ items }, { status: 400 });
+});
+
+it('names the deposit: a tenth of the goods, at least the fee, and what a courier may not collect', async () => {
+  const items = [{ productId: ids.plain, quantity: 1 }];
+  expect(await quote({ items })).toMatchObject({ depositVnd: 111_112, isOnlinePayment: false });
+  expect(await quote({ items, shippingFeeVnd: 150_000 })).toMatchObject({ depositVnd: 150_000 });
+  const dear = [{ productId: ids.dear, quantity: 1 }];
+  expect(await quote({ items: dear })).toMatchObject({ depositVnd: 6_000_000 });
+  // A courier collects at most 50 million.
+  expect(await quote({ items: dear, isCourierDelivery: true })).toMatchObject({ depositVnd: 10_000_000 });
 });

@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { CommandBus } from '@nestjs/cqrs';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
+import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
 import { orderConfirmedEvent, orderPlacedEvent } from '#events/orders.events.js';
@@ -10,9 +11,17 @@ import {
   type IPlacedOrder,
   ORDER_REPOSITORY,
 } from './application/ports/order.repository.interface.js';
-import { type IOrderDelivery, type IOrderReader, ORDER_READER } from './application/ports/order.reader.interface.js';
+import {
+  type IBoughtProduct,
+  type IOrderDelivery,
+  type IOrderReader,
+  ORDER_READER,
+} from './application/ports/order.reader.interface.js';
 import type { IOrderReturns } from './application/ports/order-returns.interface.js';
 import type { IWaybills } from './application/ports/waybills.interface.js';
+import { GetOwnOrderQuery } from './application/queries/get-own-order/get-own-order.query.js';
+import { ListOwnOrdersQuery } from './application/queries/list-own-orders/list-own-orders.query.js';
+import type { IOwnOrderView } from './application/queries/order.view.js';
 import { OrderMover } from './application/services/order.mover.js';
 import { ReturnRegistry } from './application/services/return.registry.js';
 import { WaybillRegistry } from './application/services/waybill.registry.js';
@@ -20,6 +29,8 @@ import type { INewOrder, INewSale } from './domain/new-order.js';
 import type { IOrder, IOrderLine, Order } from './domain/order.entity.js';
 
 const DELIVERED_LIMIT = 50;
+const BOUGHT_ORDERS = 25;
+const COMPARED_ORDERS = 300;
 
 /** What other modules may ask of orders. They follow its changes through `orders.*.v1` events. */
 @Injectable()
@@ -28,6 +39,7 @@ export class OrdersFacade {
     @Inject(ORDER_REPOSITORY) private readonly orders: IOrderRepository,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
     @Inject(ORDER_READER) private readonly reader: IOrderReader,
     private readonly waybills: WaybillRegistry,
     private readonly returns: ReturnRegistry,
@@ -93,6 +105,16 @@ export class OrdersFacade {
   async listPaidForCourier(limit: number): Promise<{ readonly order: IOrder; readonly delivery: IOrderDelivery }[]> {
     const orders = await this.reader.listPaidForCourier(limit);
     return orders.map(({ order, details }) => ({ order: order.props, delivery: details }));
+  }
+
+  /** As this customer sees them, the latest first. */
+  listForCustomer(customerUserId: number, page: IPageRequest): Promise<IPage<IOwnOrderView>> {
+    return this.queryBus.execute(new ListOwnOrdersQuery(customerUserId, 'all', page));
+  }
+
+  /** The same for one; somebody else's is "not found". */
+  getForCustomer(orderId: number, customerUserId: number): Promise<IOwnOrderView> {
+    return this.queryBus.execute(new GetOwnOrderQuery(orderId, customerUserId));
   }
 
   /** What was bought, by order. */
@@ -169,6 +191,16 @@ export class OrdersFacade {
   /** What the customer received since then: the latest 50 orders, the newest first. */
   async listDelivered(customerUserId: number, since: Date): Promise<IOrder[]> {
     return (await this.orders.listDelivered(customerUserId, since, DELIVERED_LIMIT)).map(({ props }) => props);
+  }
+
+  /** What the customer bought in the latest 25 orders that were not cancelled. */
+  listBought(customerUserId: number): Promise<IBoughtProduct[]> {
+    return this.reader.listBought(customerUserId, BOUGHT_ORDERS);
+  }
+
+  /** How many of each other product were bought in one order with any of these. */
+  countBoughtWith(productIds: readonly number[]): Promise<ReadonlyMap<number, number>> {
+    return this.reader.countBoughtWith(productIds, COMPARED_ORDERS);
   }
 
   /** The minute job: unpaid orders past their deadline, and cancellation requests nobody answered. */

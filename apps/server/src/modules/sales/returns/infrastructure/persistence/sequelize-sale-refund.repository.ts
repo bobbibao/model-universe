@@ -35,11 +35,11 @@ export class SequelizeSaleRefundRepository implements ISaleRefundRepository {
     return row && toRefund(row);
   }
 
-  async listOfOrder(orderId: number, transaction: ITransaction): Promise<ISaleRefund[]> {
+  async listOfOrder(orderId: number, transaction?: ITransaction): Promise<ISaleRefund[]> {
     const rows = await OrderRefundModel.findAll({
       where: { orderId },
       order: [['id', 'ASC']],
-      transaction: toSequelizeTransaction(transaction),
+      ...(transaction && { transaction: toSequelizeTransaction(transaction) }),
     });
     return rows.map(toRefund);
   }

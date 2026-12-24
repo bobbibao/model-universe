@@ -11,6 +11,9 @@ export const listAlertsSchema = z.object({ ...pageQueryFields, status: z.enum(AL
 export type ListAlertsDto = z.output<typeof listAlertsSchema>;
 
 /** The last alert the page showed; without it only the id of the newest one is answered. */
+export const listNoticesSchema = z.object({ ...pageQueryFields, isRead: z.stringbool().optional() });
+export type ListNoticesDto = z.output<typeof listNoticesSchema>;
+
 export const liveAlertsSchema = z.object({ after: z.union([z.literal('0').transform(() => 0), idSchema]).optional() });
 export type LiveAlertsDto = z.output<typeof liveAlertsSchema>;
 
@@ -49,7 +52,11 @@ export const customerNoticeResponseSchema = z.object({
   createdAt: isoTime,
 });
 export type CustomerNoticeDto = z.output<typeof customerNoticeResponseSchema>;
-export const customerNoticePageResponseSchema = pageOf(customerNoticeResponseSchema);
+export const customerNoticePageResponseSchema = pageOf(customerNoticeResponseSchema).extend({
+  /** Of the whole inbox, whatever the page shows. */
+  unreadCount: z.int(),
+});
+export type CustomerNoticePageDto = z.output<typeof customerNoticePageResponseSchema>;
 
 export const alertResponseSchema = z.object({
   id,

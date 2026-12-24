@@ -7,6 +7,9 @@ export interface IListing {
   readonly name: string;
   readonly brandName: string;
   readonly imageUrl: string;
+  readonly scale: string | null;
+  readonly categoryId: number | null;
+  readonly listPriceVnd: number;
   readonly isSellable: boolean;
   /** The products that are sold under it, itself included. */
   readonly unitIds: readonly number[];

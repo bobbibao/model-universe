@@ -1,8 +1,14 @@
 import type { AgentServerMethod } from '../../domain/agent-route.policy.js';
 
+/** Who asks. Every admin acts as the owner; a customer may only run the customer graph and see their own threads. */
+export interface IAgentActor {
+  readonly role: 'owner' | 'customer';
+  /** How the Agent Server knows them: the id of an admin, or a `CustomerSubject`. */
+  readonly subject: string;
+}
+
 export interface IAgentServerCall {
-  /** The admin who asks; the Agent Server knows them by their id. */
-  readonly userId: number;
+  readonly actor: IAgentActor;
   readonly method: AgentServerMethod;
   readonly path: string;
   /** As in the address, without the question mark. */

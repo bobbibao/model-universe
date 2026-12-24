@@ -6,9 +6,6 @@ export type Order = AnswerOf<'/api/v1/orders/{orderId}'>;
 export type Shipment = AnswerOf<'/api/v1/orders/{orderId}/shipments'>[number];
 export type OrderPayment = AnswerOf<'/api/v1/orders/{orderId}/payment'>;
 
-export const ORDER_TABS = ['all', 'to_pay', 'to_ship', 'shipping', 'returns'] as const;
-export type OrderTab = (typeof ORDER_TABS)[number];
-
 export type OrderState =
   'toPay' | 'preparing' | 'awaitingHandover' | 'cancelRequested' | 'shipping' | 'delivered' | 'cancelled';
 

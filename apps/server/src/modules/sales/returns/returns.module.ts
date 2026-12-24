@@ -22,6 +22,7 @@ import { GetOwnReturnHandler } from './application/queries/get-own-return/get-ow
 import { GetReturnHandler } from './application/queries/get-return/get-return.handler.js';
 import { GetReturnOptionsHandler } from './application/queries/get-return-options/get-return-options.handler.js';
 import { ListReturnsHandler } from './application/queries/list-returns/list-returns.handler.js';
+import { ListSaleRefundsHandler } from './application/queries/list-sale-refunds/list-sale-refunds.handler.js';
 import { OrderReturns } from './application/services/order.returns.js';
 import { ReturnChanger } from './application/services/return.changer.js';
 import { ReturnPresenter } from './application/services/return.presenter.js';
@@ -36,6 +37,7 @@ import { SequelizeSaleRefundRepository } from './infrastructure/persistence/sequ
 import { AdminReturnController } from './presentation/admin/admin-return.controller.js';
 import { SaleRefundController } from './presentation/admin/sale-refund.controller.js';
 import { ReturnController } from './presentation/customer/return.controller.js';
+import { ReturnsFacade } from './returns.facade.js';
 
 @Module({
   imports: [
@@ -54,6 +56,7 @@ import { ReturnController } from './presentation/customer/return.controller.js';
     { provide: RETURN_REPOSITORY, useClass: SequelizeReturnRepository },
     { provide: RETURN_EVIDENCE_STORE, useClass: MediaReturnEvidenceStore },
     { provide: SALE_REFUND_REPOSITORY, useClass: SequelizeSaleRefundRepository },
+    ReturnsFacade,
     OrderReturns,
     ReturnChanger,
     ReturnPresenter,
@@ -69,6 +72,8 @@ import { ReturnController } from './presentation/customer/return.controller.js';
     GetReturnHandler,
     GetReturnOptionsHandler,
     ListReturnsHandler,
+    ListSaleRefundsHandler,
   ],
+  exports: [ReturnsFacade],
 })
 export class ReturnsModule {}

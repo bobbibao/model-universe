@@ -11,7 +11,9 @@ import type {
   AdminNoticeDto,
   AlertDto,
   CustomerNoticeDto,
+  CustomerNoticePageDto,
   ListAlertsDto,
+  ListNoticesDto,
   LiveAlertsResponseDto,
   MessageStateDto,
   OrderMessagesDto,
@@ -52,14 +54,22 @@ const toAlert = (row: AdminAlertModel, deliveries: MessageStateDto[] = []): Aler
 export class InboxService {
   constructor(private readonly deliveries: DeliveriesService) {}
 
-  async listOfCustomer(userId: number, { page, perPage }: IPageRequest): Promise<IPage<CustomerNoticeDto>> {
-    const { rows, count: total } = await CustomerNoticeModel.findAndCountAll({
-      where: visibleTo(userId),
-      order: LIST_ORDER,
-      limit: perPage,
-      offset: (page - 1) * perPage,
-    });
-    return { items: rows.map(toCustomerNotice), page, perPage, total };
+  async listOfCustomer(userId: number, { page, perPage, isRead }: ListNoticesDto): Promise<CustomerNoticePageDto> {
+    const visible = visibleTo(userId);
+    const [{ rows, count: total }, unreadCount] = await Promise.all([
+      CustomerNoticeModel.findAndCountAll({
+        where: isRead === undefined ? visible : { ...visible, readAt: isRead ? { [Op.ne]: null } : null },
+        order: LIST_ORDER,
+        limit: perPage,
+        offset: (page - 1) * perPage,
+      }),
+      CustomerNoticeModel.count({ where: { ...visible, readAt: null } }),
+    ]);
+    return { items: rows.map(toCustomerNotice), page, perPage, total, unreadCount };
+  }
+
+  async markAllRead(userId: number): Promise<void> {
+    await CustomerNoticeModel.update({ readAt: new Date() }, { where: { ...visibleTo(userId), readAt: null } });
   }
 
   async markRead(noticeId: number, userId: number): Promise<CustomerNoticeDto> {

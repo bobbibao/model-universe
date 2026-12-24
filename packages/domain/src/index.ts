@@ -10,6 +10,7 @@ export * from './meeting.js';
 export * from './member-tier.js';
 export * from './payment-plan.js';
 export * from './return-window.js';
+export * from './review.js';
 export * from './sale-price.js';
 export * from './slug.js';
 export * from './voucher-policy.js';

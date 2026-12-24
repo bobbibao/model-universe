@@ -34,14 +34,11 @@ const PAGE = 10;
 
 /** What the new server does not have: some on purpose, the rest until its module is merged. */
 const NOT_BUILT: readonly (readonly [RegExp, string])[] = [
-  [/ \/api\/recommendations\b/, 'Comes with the recommendations of customers/engagement.'],
-  [/ \/api\/admin\/recommendations\b/, 'Comes with the recommendations of customers/engagement.'],
   [/ \/api\/notifications\/restocks\/run$/, 'The worker tells about restocked products by itself.'],
   [/ \/api\/reviews\/upload$/, 'Files of a review go through the uploads of every private file.'],
   [/ \/api\/admin\/users\/<id>\/profile$/, 'Comes with the page of a customer.'],
   [/ \/api\/admin\/analytics\/report$/, 'Visitors, funnel and customers: the second part of operations/reporting.'],
-  [/ \/api\/admin\/products\/<id>\/social-(?:overlay|image)\b/, 'Comes with the pictures of growth/marketing.'],
-  [/ \/api\/admin\/marketing\/suggest$/, 'Comes with the page of growth/marketing.'],
+  [/ \/api\/admin\/marketing\/suggest$/, 'The admin site asks the agent for texts through its gateway.'],
   [/ \/api\/admin\/product-condition-tree\/review$/, 'Products whose condition nobody checked.'],
   [/ \/api\/vouchers\/(?:monthly|add-ons)$/, 'Not part of the new storefront.'],
 ];
@@ -67,6 +64,14 @@ export const INTENDED_DIFFERENCES: readonly IIntendedDifference[] = [
     today: 403,
     newServer: 404,
     reason: 'The owner is checked before anything else, and someone else\'s record is always "not found".',
+  },
+  {
+    request: /^customer GET \/api\/recommendations$/,
+    today: 200,
+    newServer: 200,
+    reason:
+      'What a customer bought or liked counts for the model, in whatever condition and also when it is sold out, ' +
+      'and the price they usually pay is a proper median. What a guest sees is the same as today.',
   },
   {
     request: /^\w+ POST \/api\/(?:buyback\/estimate|product-condition-tree\/match)$/,

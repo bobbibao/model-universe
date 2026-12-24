@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import { useBag } from '@/features/bag/use-bag';
 import { OrderReturnsIsland } from '@/features/returns/islands/order-returns.island';
+import { OrderReviewsIsland } from '@/features/reviews/islands/order-reviews.island';
 import { SectionCard } from '@/features/checkout/components/section-card';
 import { Notice } from '@/features/session/components/notice';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -100,7 +101,7 @@ export const OrderDetailIsland = ({ orderId }: { readonly orderId: number }) => 
             </SectionCard>
           )}
           <SectionCard title={t('items')}>
-            <OrderItems items={order.items} />
+            {order.status === 'DELIVERED' ? <OrderReviewsIsland order={order} /> : <OrderItems items={order.items} />}
           </SectionCard>
           {order.status === 'DELIVERED' ? <OrderReturnsIsland order={order} /> : null}
         </div>

@@ -18,7 +18,7 @@ export interface ISaleRefund extends INewSaleRefund {
 export interface ISaleRefundRepository {
   add(refund: INewSaleRefund, transaction: ITransaction): Promise<ISaleRefund>;
   findByReference(externalReference: string, transaction: ITransaction): Promise<ISaleRefund | null>;
-  listOfOrder(orderId: number, transaction: ITransaction): Promise<ISaleRefund[]>;
+  listOfOrder(orderId: number, transaction?: ITransaction): Promise<ISaleRefund[]>;
 }
 
 export const SALE_REFUND_REPOSITORY = Symbol('SALE_REFUND_REPOSITORY');

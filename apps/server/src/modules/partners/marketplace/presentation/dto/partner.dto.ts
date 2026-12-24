@@ -141,6 +141,8 @@ const partnerResponseSchema = z.object({
 /** Nest sends an empty body for a bare `null`, so the profile has a name. */
 export const ownPartnerResponseSchema = z.object({ partner: partnerResponseSchema.nullable() });
 
+export const sellerResponseSchema = z.object({ id: z.int(), displayName: z.string() });
+
 export const partnerForAdminResponseSchema = partnerResponseSchema.extend({
   account: customerContactSchema.nullable(),
 });

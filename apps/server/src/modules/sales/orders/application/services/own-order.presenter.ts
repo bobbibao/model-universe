@@ -34,10 +34,13 @@ export class OwnOrderPresenter {
   }
 
   async presentOne(read: IReadOrder, money: IOrderMoney): Promise<IOwnOrderView> {
-    const { id } = read.order.props;
+    const { id, status, prepaidVnd } = read.order.props;
+    const hasMoneyLeft = status === 'CANCELLED' && prepaidVnd > 0;
     const refunds = money.refunds.filter(({ entityId }) => entityId === id);
     return {
       ...toCustomerOrderView(read),
+      outstandingVnd: read.order.outstandingVnd,
+      refundableVnd: hasMoneyLeft ? await this.refunds.refundableVnd('purchase_refund', id) : 0,
       transfers: money.transfers
         .filter(({ orderId }) => orderId === id)
         .map((transfer) => ({

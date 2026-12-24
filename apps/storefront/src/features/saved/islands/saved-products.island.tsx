@@ -3,10 +3,11 @@
 import { useToast } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { createContext, useContext, type ReactNode } from 'react';
+import { useMember } from '@/features/session/use-member';
 import { useRouter } from '@/i18n/navigation';
 import type { AnswerOf } from '@/lib/api-answer';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import { type IOwnList, useMember, useOwnList } from '../use-own-list';
+import { type IOwnList, useOwnList } from '../use-own-list';
 
 export type SavedProduct = AnswerOf<'/api/v1/wishlist'>[number];
 export type Restock = AnswerOf<'/api/v1/restocks'>[number];
@@ -49,7 +50,7 @@ export const useWishlist = () => {
     );
 
   const toggle = async (productId: number, name: string): Promise<void> => {
-    if (!isMember(t('signInToSave'))) return;
+    if (!isMember(t('signInToSave'), t('signInHint'))) return;
     const saved = itemOf(productId);
     const isDone = saved
       ? await remove(saved)
@@ -80,7 +81,7 @@ export const useRestocks = () => {
     restocks.items?.some((restock) => restock.productId === productId && restock.isActive) ?? false;
 
   const toggle = async (productId: number): Promise<void> => {
-    if (!isMember(t('signInForAlert'))) return;
+    if (!isMember(t('signInForAlert'), t('signInHint'))) return;
     const isActive = !isWaiting(productId);
     const isDone = await restocks.change(productId, () =>
       answerOf(

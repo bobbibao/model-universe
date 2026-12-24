@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { IPartnerView } from '#modules/partners/marketplace/application/queries/partner.view.js';
 import {
@@ -278,5 +279,30 @@ describe('access', () => {
       expect((await bed.decide(1, {}, actor)).status).toBe(status);
     }
     expect((await bed.get('admin/partners/2000000000', admin)).status).toBe(404);
+  });
+});
+
+describe('the public page of a seller', () => {
+  const read = (id: number) => request(bed.app.getHttpServer()).get(`/api/v1/sellers/${id}`);
+
+  it('names a checked seller, says nothing else, and is there only while they may sell', async () => {
+    const userId = await bed.newCustomer();
+    const applied = await bed.apply(userId);
+    const waiting = (applied.body as { partner: IPartnerView }).partner;
+    await read(waiting.id).expect(404);
+
+    const seller = await bed.addSeller();
+    const id = seller.partnerId;
+    expect((await read(id).expect(200)).body).toEqual({ id, displayName: application.displayName });
+
+    await bed.run('UPDATE identity."user" SET is_active = false WHERE id = :userId', { userId: seller.userId });
+    await read(id).expect(404);
+    await bed.run('UPDATE identity."user" SET is_active = true WHERE id = :userId', { userId: seller.userId });
+    await bed.run(`UPDATE marketplace.partner_profile SET status = 'restricted' WHERE id = :id`, { id });
+    await read(id).expect(404);
+    await bed.run(`UPDATE marketplace.partner_profile SET status = 'verified' WHERE id = :id`, { id });
+    const { version } = await own(seller.userId);
+    expect((await actOn(id, seller.userId, await bankChange(seller.userId, version))).status).toBe(200);
+    await read(id).expect(404);
   });
 });
