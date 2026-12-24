@@ -32,6 +32,8 @@ type AdminPermission =
   | 'accounts:manage'
   | 'accounts:read'
   | 'accounts:reset-second-factor'
+  | 'audit:manage'
+  | 'audit:read'
   | 'inventory:manage'
   | 'marketplace:manage'
   | 'orders:cancel'
