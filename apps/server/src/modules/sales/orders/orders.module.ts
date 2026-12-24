@@ -24,6 +24,8 @@ import { OrderPurchaseSource } from './application/services/order.purchase-sourc
 import { OwnOrderPresenter } from './application/services/own-order.presenter.js';
 import { GetOrderHandler } from './application/queries/get-order/get-order.handler.js';
 import { GetOwnOrderHandler } from './application/queries/get-own-order/get-own-order.handler.js';
+import { OrderMover } from './application/services/order.mover.js';
+import { WaybillRegistry } from './application/services/waybill.registry.js';
 import { OrderCanceller } from './application/services/order.canceller.js';
 import { OrderPayableSource } from './application/services/order.payable-source.js';
 import { OrderItemModel } from './infrastructure/persistence/order-item.model.js';
@@ -31,7 +33,6 @@ import { OrderModel } from './infrastructure/persistence/order.model.js';
 import { SequelizeOrderReader } from './infrastructure/persistence/sequelize-order.reader.js';
 import { SequelizeOrderRepository } from './infrastructure/persistence/sequelize-order.repository.js';
 import { SequelizeShopRecords } from './infrastructure/persistence/sequelize-shop.records.js';
-import { SequelizeWaybills } from './infrastructure/persistence/sequelize-waybills.js';
 import { OrdersFacade } from './orders.facade.js';
 import { AdminOrderController } from './presentation/admin/admin-order.controller.js';
 import { OrderController } from './presentation/customer/order.controller.js';
@@ -51,9 +52,11 @@ import { OrderController } from './presentation/customer/order.controller.js';
     { provide: ORDER_REPOSITORY, useClass: SequelizeOrderRepository },
     { provide: ORDER_READER, useClass: SequelizeOrderReader },
     { provide: SHOP_RECORDS, useClass: SequelizeShopRecords },
-    { provide: WAYBILLS, useClass: SequelizeWaybills },
+    WaybillRegistry,
+    { provide: WAYBILLS, useExisting: WaybillRegistry },
     OrderPayableSource,
     OrderCanceller,
+    OrderMover,
     OrderPurchaseSource,
     OwnOrderPresenter,
     ConfirmOrdersHandler,

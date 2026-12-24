@@ -51,6 +51,8 @@ export interface ISaleItem extends IUnitCondition {
   readonly stock: number;
   /** Published, not archived and not set aside. It says nothing about the stock. */
   readonly isSellable: boolean;
+  /** Staff set the goods aside: nothing of them may leave the shop. */
+  readonly isSetAside: boolean;
   /** When the shop's ownership of the goods was verified; holds need it. */
   readonly ownershipVerifiedAt: Date | null;
   readonly packaging: IPackaging | null;

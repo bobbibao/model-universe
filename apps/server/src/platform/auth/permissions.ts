@@ -48,6 +48,7 @@ type AdminPermission =
   | 'products:verify-ownership'
   | 'refunds:confirm'
   | 'refunds:manage'
+  | 'shipping:manage'
   | 'reports:read'
   | 'reservations:compliance'
   | 'reservations:finance'

@@ -50,7 +50,12 @@ describe('inbox store', () => {
 
 describe('idempotency store', () => {
   const createStore = () => new PostgresIdempotencyStore(sequelize, new IdempotencyStorage());
-  for (const contract of idempotencyStoreContract(createStore, { concurrent: true }))
+  /** Moves every key into the past instead of waiting, so a busy machine cannot miss the moment. */
+  const advanceTime = (ms: number) =>
+    sequelize.query("UPDATE platform.idempotency_key SET expires_at = expires_at - :ms * interval '1 ms'", {
+      replacements: { ms },
+    });
+  for (const contract of idempotencyStoreContract(createStore, { concurrent: true, advanceTime, lockTtl: 60_000 }))
     it(contract.name, () => contract.run());
 
   it('prunes only expired keys', async () => {
