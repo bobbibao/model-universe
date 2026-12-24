@@ -132,10 +132,13 @@ const standing = (now: Date) =>
 
 const standingUntil = (now: Date): Date => new Date(now.getTime() + 365 * DAY_MS);
 
+/** From here on the offers below pay the delivery, the lowest first. */
+export const FREE_SHIPPING_FROM_VND = [500_000, 2_000_000] as const;
+
 /** The offers the shop always has. An admin may change or stop them. */
 export const standingOffers = (now: Date): readonly ICouponTerms[] => [
-  publicFreeShipping('FREESHIP30', 30_000, 500_000, now),
-  publicFreeShipping('FREESHIP50', 50_000, 2_000_000, now),
+  publicFreeShipping('FREESHIP30', 30_000, FREE_SHIPPING_FROM_VND[0], now),
+  publicFreeShipping('FREESHIP50', 50_000, FREE_SHIPPING_FROM_VND[1], now),
   {
     ...standing(now),
     code: 'MEMBER-MONTHLY',

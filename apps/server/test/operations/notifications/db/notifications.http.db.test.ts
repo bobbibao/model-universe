@@ -5,10 +5,35 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { MAILER } from '#common/application/mailer.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
-import { orderCancelledEvent, orderPlacedEvent } from '#events/orders.events.js';
+import { orderCancelledEvent, orderDeliveredEvent, orderPlacedEvent } from '#events/orders.events.js';
+import { paymentConfirmedEvent } from '#events/payments.events.js';
+import {
+  refundCompletedEvent,
+  refundDecidedEvent,
+  refundNeedsAttentionEvent,
+  refundRequestedEvent,
+} from '#events/refunds.events.js';
+import {
+  meetingChangeRequestedEvent,
+  meetingConfirmedEvent,
+  orderHandedOverEvent,
+  shipmentMovedEvent,
+  waybillBookedEvent,
+} from '#events/shipping.events.js';
 import { CHAT_NOTIFIER } from '#modules/operations/notifications/chat-notifier.interface.js';
+import { AnnounceMeetingChangeHandler } from '#modules/operations/notifications/event-handlers/announce-meeting-change.handler.js';
+import { AnnounceMeetingConfirmedHandler } from '#modules/operations/notifications/event-handlers/announce-meeting-confirmed.handler.js';
+import { AnnounceOrderHandedOverHandler } from '#modules/operations/notifications/event-handlers/announce-order-handed-over.handler.js';
 import { AnnounceOrderCancelledHandler } from '#modules/operations/notifications/event-handlers/announce-order-cancelled.handler.js';
 import { AnnounceOrderPlacedHandler } from '#modules/operations/notifications/event-handlers/announce-order-placed.handler.js';
+import { AnnounceOrderDeliveredHandler } from '#modules/operations/notifications/event-handlers/announce-order-delivered.handler.js';
+import { AnnouncePaymentConfirmedHandler } from '#modules/operations/notifications/event-handlers/announce-payment-confirmed.handler.js';
+import { AnnounceRefundCompletedHandler } from '#modules/operations/notifications/event-handlers/announce-refund-completed.handler.js';
+import { AnnounceRefundDecidedHandler } from '#modules/operations/notifications/event-handlers/announce-refund-decided.handler.js';
+import { AnnounceRefundNeedsAttentionHandler } from '#modules/operations/notifications/event-handlers/announce-refund-needs-attention.handler.js';
+import { AnnounceRefundRequestedHandler } from '#modules/operations/notifications/event-handlers/announce-refund-requested.handler.js';
+import { AnnounceShipmentMovedHandler } from '#modules/operations/notifications/event-handlers/announce-shipment-moved.handler.js';
+import { AnnounceWaybillBookedHandler } from '#modules/operations/notifications/event-handlers/announce-waybill-booked.handler.js';
 import { NotificationsFacade } from '#modules/operations/notifications/index.js';
 import {
   type IAlert,
@@ -17,7 +42,7 @@ import {
 } from '#modules/operations/notifications/notices.service.js';
 import { FakeChatNotifier } from '#test/fakes/fake-chat.notifier.js';
 import { FakeMailer } from '#test/fakes/fake-mailer.js';
-import { addOrder } from '#test/fakes/order-rows.js';
+import { addOrder, addWaybill } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { startApi } from '#test/support/test-apps.js';
@@ -149,6 +174,31 @@ describe('access', () => {
     const first = await put('notifications/1/read', customer).expect(200);
     const second = await put('notifications/1/read', customer).expect(200);
     expect(second.body).toEqual(first.body);
+  });
+
+  it('counts what is unread, filters by it and marks everything of one customer as read', async () => {
+    await notify();
+    await notify();
+    await notify();
+    await notify({ customerUserId: 2 });
+    await sequelize.query(
+      `UPDATE notifications.commerce_notification SET available_at = now() + interval '1 day' WHERE id = 3`,
+    );
+    await put('notifications/1/read', customer).expect(200);
+    const page = async (query: string, actor = customer) =>
+      (await get(`notifications?${query}`, actor).expect(200)).body as IPageBody;
+    expect(await page('perPage=1')).toMatchObject({ total: 2, unreadCount: 1 });
+    expect(await page('isRead=false')).toMatchObject({ items: [{ id: 2 }], total: 1, unreadCount: 1 });
+    expect(await page('isRead=true')).toMatchObject({ items: [{ id: 1 }], total: 1, unreadCount: 1 });
+
+    await http().put('/api/v1/notifications/read').expect(401);
+    await put('notifications/read', customer).expect(204);
+    await put('notifications/read', customer).expect(204);
+    expect(await page('')).toMatchObject({ total: 2, unreadCount: 0 });
+    expect(await page('', stranger)).toMatchObject({ total: 1, unreadCount: 1 });
+    // What comes later is new.
+    await sequelize.query('UPDATE notifications.commerce_notification SET available_at = now() WHERE id = 3');
+    expect(await page('')).toMatchObject({ total: 3, unreadCount: 1 });
   });
 
   it('hides a notice that is cancelled or not due yet', async () => {
@@ -318,15 +368,29 @@ describe('the admin site', () => {
 
 describe('Telegram groups', () => {
   const group = (chatId: string) => ({ chatId, title: 'Nhóm' });
+  const STAFF_PERSON = 11;
+  const OUTSIDER = 12;
+  const link = () => app.get(NotificationsFacade).linkTelegramGroups();
+  const linked = async () =>
+    (
+      await sequelize.query<{ topic: string; chat_id: string }>(
+        'SELECT topic, chat_id FROM notifications.telegram_group ORDER BY topic',
+        { type: QueryTypes.SELECT },
+      )
+    ).map(({ topic, chat_id: chatId }) => `${topic} ${chatId}`);
+  beforeEach(() => {
+    chat.members.clear();
+    chat.members.add(`-1:${STAFF_PERSON}`);
+  });
 
   it('sends a topic to the group that asked for it, and the others to the main one', async () => {
     chat.updates = [
-      { id: 1, group: group('-7'), text: '/ketnoi@shop_bot thanhtoan' },
-      { id: 2, group: group('-8'), text: '/ketnoi' },
-      { id: 3, group: null, text: '/ketnoi donhang' },
-      { id: 4, group: group('-9'), text: 'chào' },
+      { id: 1, group: group('-7'), senderId: STAFF_PERSON, text: '/ketnoi@shop_bot thanhtoan' },
+      { id: 2, group: group('-8'), senderId: STAFF_PERSON, text: '/ketnoi' },
+      { id: 3, group: null, senderId: STAFF_PERSON, text: '/ketnoi donhang' },
+      { id: 4, group: group('-9'), senderId: STAFF_PERSON, text: 'chào' },
     ];
-    await app.get(NotificationsFacade).linkTelegramGroups();
+    await link();
     expect(chat.updates).toEqual([]);
     expect(chat.sent.map(({ chatId }) => chatId)).toEqual(['-7', '-8']);
     chat.sent.length = 0;
@@ -342,11 +406,49 @@ describe('Telegram groups', () => {
     await sendDue();
     expect(await deliveries()).toMatchObject([{ status: 'skipped', last_error: 'No Telegram group is connected.' }]);
     chat.updates = [
-      { id: 1, group: group('-5'), text: '' },
-      { id: 2, group: group('-6'), text: 'chào' },
+      { id: 1, group: group('-5'), senderId: STAFF_PERSON, text: '' },
+      { id: 2, group: group('-6'), senderId: STAFF_PERSON, text: 'chào' },
     ];
-    await app.get(NotificationsFacade).linkTelegramGroups();
+    await link();
     expect(chat.sent.map(({ chatId }) => chatId)).toEqual(['-5']);
+  });
+
+  it('lets only members of the main group connect or move a topic, and answers nobody else', async () => {
+    chat.updates = [{ id: 1, group: group('-7'), senderId: STAFF_PERSON, text: '/ketnoi donhang' }];
+    await link();
+    chat.sent.length = 0;
+    // Being in the group of a topic is not enough.
+    chat.members.add(`-7:${OUTSIDER}`);
+    chat.updates = [
+      { id: 2, group: group('-66'), senderId: OUTSIDER, text: '/ketnoi donhang' },
+      { id: 3, group: group('-66'), senderId: OUTSIDER, text: '/ketnoi thanhtoan' },
+      { id: 4, group: group('-66'), senderId: OUTSIDER, text: '/ketnoi' },
+      { id: 5, group: group('-66'), senderId: null, text: '/ketnoi donhang' },
+    ];
+    await link();
+    expect(chat.sent).toEqual([]);
+    expect(chat.updates).toEqual([]);
+    expect(await linked()).toEqual(['main -1', 'orders -7']);
+  });
+
+  it('connects nothing while Telegram does not say who somebody is', async () => {
+    chat.isFailing = true;
+    chat.updates = [{ id: 1, group: group('-7'), senderId: STAFF_PERSON, text: '/ketnoi donhang' }];
+    await link();
+    expect(await linked()).toEqual(['main -1']);
+  });
+
+  it('lets anybody connect the first group, and then only its members the next ones', async () => {
+    await sequelize.query('TRUNCATE notifications.telegram_group');
+    chat.members.clear();
+    chat.members.add(`-5:${STAFF_PERSON}`);
+    chat.updates = [
+      { id: 1, group: group('-5'), senderId: STAFF_PERSON, text: '/ketnoi donhang' },
+      { id: 2, group: group('-66'), senderId: OUTSIDER, text: '/ketnoi thanhtoan' },
+      { id: 3, group: group('-6'), senderId: STAFF_PERSON, text: '/ketnoi vanchuyen' },
+    ];
+    await link();
+    expect(await linked()).toEqual(['orders -5', 'shipping -6']);
   });
 });
 
@@ -392,5 +494,115 @@ describe('orders', () => {
     expect(email?.html).toMatch(/Hết hàng[^]*200\.000/);
     expect(email?.html).toContain('Yêu cầu hoàn tiền');
     expect(await items('admin/notifications/alerts')).toMatchObject([{ kind: 'refund_due', orderId: paid }]);
+  });
+
+  it('confirms a deposit once, and not when it arrived with the order', async () => {
+    const orderId = await order({ fulfillment_method: 'COURIER_COD', prepaid_vnd: 200_000 });
+    const receipt = {
+      orderId,
+      kind: 'receipt',
+      amountVnd: 200_000,
+      receivedVnd: 200_000,
+      isSettled: false,
+      externalReference: 'FT1',
+      verifiedBy: 'payos',
+    } as const;
+    const handler = app.get(AnnouncePaymentConfirmedHandler);
+    await handler.handle(event(paymentConfirmedEvent.of({ ...receipt, isAtPlacement: true })));
+    await handler.handle(event(paymentConfirmedEvent.of({ ...receipt, kind: 'topup' })));
+    expect(await deliveries()).toEqual([]);
+    const paid = event(paymentConfirmedEvent.of(receipt));
+    await handler.handle(paid);
+    await handler.handle(paid);
+    expect(await items('notifications', customer)).toMatchObject([{ kind: 'order_cod_deposit' }]);
+    expect(await items('admin/notifications/alerts')).toMatchObject([{ kind: 'cod_order_deposited', orderId }]);
+  });
+
+  it('follows a refund for the customer who owns the money', async () => {
+    const orderId = await order({ status: 'CANCELLED', prepaid_vnd: 200_000 });
+    const refund = { refundId: 3, purpose: 'purchase_refund', entityId: orderId, amountVnd: 200_000 } as const;
+    await app
+      .get(AnnounceRefundRequestedHandler)
+      .handle(event(refundRequestedEvent.of({ ...refund, isByCustomer: true })));
+    await app.get(AnnounceRefundDecidedHandler).handle(event(refundDecidedEvent.of({ ...refund, isApproved: true })));
+    const failed = refundNeedsAttentionEvent.of({ ...refund, problem: 'payout_failed', detail: 'FAILED' });
+    await app.get(AnnounceRefundNeedsAttentionHandler).handle(event(failed));
+    const done = refundCompletedEvent.of({ ...refund, externalReference: 'FT2', verifiedBy: 'payos_signed_api' });
+    await app.get(AnnounceRefundCompletedHandler).handle(event(done));
+    const told = (await items('notifications', customer)) as unknown as { details: { status: string } }[];
+    expect(told.map(({ details }) => details.status)).toEqual(['completed', 'rejected', 'approved', 'requested']);
+    expect(await items('notifications', stranger)).toEqual([]);
+    expect(await items('admin/notifications/alerts')).toMatchObject([
+      { title: 'Lệnh hoàn tiền payOS thất bại' },
+      { title: 'Khách đã gửi tài khoản nhận hoàn' },
+    ]);
+  });
+
+  it('follows a parcel, but not a waybill the shop cancels', async () => {
+    const orderId = await order({ fulfillment_method: 'COURIER_COD' });
+    const shipmentId = await addWaybill(sequelize, orderId);
+    await app.get(AnnounceWaybillBookedHandler).handle(event(waybillBookedEvent.of({ orderId, shipmentId })));
+    const move = (status: 'CANCELLED' | 'OUT_FOR_DELIVERY' | 'DELIVERY_FAILED') =>
+      app
+        .get(AnnounceShipmentMovedHandler)
+        .handle(event(shipmentMovedEvent.of({ orderId, shipmentId, status, reason: null })));
+    // The courier can try twice.
+    await move('OUT_FOR_DELIVERY');
+    await move('DELIVERY_FAILED');
+    await move('OUT_FOR_DELIVERY');
+    await move('CANCELLED');
+    expect((await items('notifications', customer)).map((told) => (told as unknown as { kind: string }).kind)).toEqual([
+      'order_shipment_out_for_delivery',
+      'order_shipment_failed',
+      'order_shipment_out_for_delivery',
+      'order_shipment_created',
+    ]);
+    // An order with a parcel gets no second message about its delivery.
+    await app.get(AnnounceOrderDeliveredHandler).handle(event(orderDeliveredEvent.of({ orderId })));
+    expect(await items('notifications', customer)).toHaveLength(4);
+  });
+
+  it('follows an order the customer collects', async () => {
+    const orderId = await order({ fulfillment_method: 'DIRECT_MEETING', prepaid_vnd: 200_000 });
+    const change = meetingChangeRequestedEvent.of({ orderId, date: '2026-12-30', slot: '09-12' });
+    await app.get(AnnounceMeetingChangeHandler).handle(event(change));
+    const visit = { orderId, address: '12 Lê Lợi', at: '2026-12-30T02:00:00.000Z' };
+    await app.get(AnnounceMeetingConfirmedHandler).handle(event(meetingConfirmedEvent.of(visit)));
+    const paid = orderHandedOverEvent.of({ orderId, balanceVnd: 800_000, paymentMethod: 'cash' });
+    await app.get(AnnounceOrderHandedOverHandler).handle(event(paid));
+    expect(await items('admin/notifications/alerts')).toMatchObject([
+      { kind: 'shipment_progress', content: expect.stringContaining('Thu tại chỗ: 800.000 ₫ (tiền mặt)') as string },
+      { kind: 'meeting_change_requested', content: expect.stringContaining('2026-12-30 (09h–12h)') as string },
+    ]);
+    expect(await items('notifications', customer)).toMatchObject([
+      { kind: 'order_handover_completed' },
+      { kind: 'order_meeting_confirmed', details: { remainingVnd: 800_000 } },
+    ]);
+    await sendDue();
+    const invitation = mailer.sent.find(({ subject }) => subject.startsWith('Xác nhận lịch'));
+    expect(invitation?.html).toContain('09:00 30/12/2026');
+  });
+
+  it('reminds of an order nobody confirmed after an hour and again after a day', async () => {
+    const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000);
+    const ready = { fulfillment_method: 'COURIER_COD', prepaid_vnd: 200_000 };
+    await sequelize.query('UPDATE orders."order" SET confirmed_at = now() WHERE confirmed_at IS NULL');
+    const late = await order({ ...ready, created_at: hoursAgo(2.5) });
+    await order({ ...ready, created_at: hoursAgo(0.5) });
+    await order({ ...ready, created_at: hoursAgo(5), prepaid_vnd: 0 });
+    await order({ ...ready, created_at: hoursAgo(5), confirmed_at: new Date() });
+    await order({ ...ready, created_at: hoursAgo(5), cancel_request: '{"status":"PENDING"}' });
+    const remind = () => app.get(NotificationsFacade).remind();
+    await Promise.all([remind(), remind()]);
+    expect(await items('admin/notifications/alerts')).toMatchObject([
+      { orderId: late, title: `Đơn #MU${late} chờ xác nhận 2 giờ` },
+    ]);
+    await sequelize.query(`UPDATE orders."order" SET created_at = now() - interval '49 hours' WHERE id = ${late}`);
+    await remind();
+    await remind();
+    expect(await items('admin/notifications/alerts')).toMatchObject([
+      { title: `Đơn #MU${late} chờ xác nhận 2 ngày` },
+      { title: `Đơn #MU${late} chờ xác nhận 2 giờ` },
+    ]);
   });
 });

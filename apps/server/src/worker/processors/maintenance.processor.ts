@@ -31,6 +31,7 @@ export class MaintenanceProcessor extends WorkerHost {
 
   async process({ name }: Pick<Job, 'name'>): Promise<void> {
     if (name === 'follow-pawn-due-dates') await this.tradeIn.followDueDates();
+    else if (name === 'announce-expiring-vouchers') await this.loyalty.announceExpiringVouchers();
     else if (name === 'run-weekly-sale') await this.loyalty.runWeeklySale();
     else if (name === 'compare-records') await this.reconciliation.reportDifferences();
     else if (name === 'prepare-audit-months') await this.audit.prepareMonths();

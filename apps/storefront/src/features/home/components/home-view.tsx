@@ -6,8 +6,12 @@ import { textsFor } from '@/i18n/texts';
 import { getPublicCategories, isIndexableCategory, listFeaturedProducts, listProducts } from '@/features/catalog/data';
 import { toProductCardData } from '@/features/catalog/product-card';
 import { GUIDES } from '@/features/guides/data';
+import { HomeReviews } from '@/features/reviews/components/home-reviews';
+import { listLatestReviews } from '@/features/reviews/data';
 import { COLLECTOR_SERVICES } from '@/features/services/data';
 import { getHomeBannerSlides } from '../data';
+import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
+import { PageTexts } from '@/i18n/page-texts';
 import { HomeShowcaseIsland } from '../islands/home-showcase.island';
 
 export interface IHomeViewProps {
@@ -17,7 +21,7 @@ export interface IHomeViewProps {
 const BEST_SELLERS = 12;
 
 export const HomeView = async ({ locale }: IHomeViewProps) => {
-  const [tHome, tExperience, featured, sellers, categories] = await Promise.all([
+  const [tHome, tExperience, featured, sellers, categories, reviews] = await Promise.all([
     getTranslations({ locale, namespace: 'home' }),
     getTranslations({ locale, namespace: 'experience' }),
     // The page has enough to say without the catalog, so a failure of the API does not take it down.
@@ -26,6 +30,7 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
       .then(({ items }) => items)
       .catch(() => []),
     getPublicCategories().catch(() => []),
+    listLatestReviews().catch(() => []),
   ]);
   const t = textsFor(locale, 'homePage');
 
@@ -50,7 +55,11 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
         bestSellersNote={t('bestSellersNote')}
         seeAllLabel={t('seeAll')}
         products={sellers.map(toProductCardData)}
-      />
+      >
+        <PageTexts locale={locale} namespaces={['recommendations']}>
+          <RecommendationsIsland surface="home" className="mu-wrap pt-14" />
+        </PageTexts>
+      </HomeShowcaseIsland>
 
       <section className="mu-wrap pt-16" aria-labelledby="home-categories-heading">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
@@ -121,6 +130,8 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
           ))}
         </div>
       </section>
+
+      <HomeReviews locale={locale} reviews={reviews} />
 
       <section className="mu-wrap pt-16" aria-labelledby="home-guides-title">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">

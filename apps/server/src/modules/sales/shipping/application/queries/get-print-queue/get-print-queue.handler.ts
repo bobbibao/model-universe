@@ -2,7 +2,7 @@ import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { transferMemo } from '@mu/domain';
 import { addDays, businessTime } from '#common/domain/business-day.js';
-import { OrdersFacade } from '../../../../orders/index.js';
+import { type ICourierOrder, OrdersFacade } from '../../../../orders/index.js';
 import { type IPackagePlanRepository, PACKAGE_PLAN_REPOSITORY } from '../../ports/package-plan.repository.interface.js';
 import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../ports/shipment.repository.interface.js';
 import { addressLineOf, ParcelLabels } from '../../services/parcel.labels.js';
@@ -30,25 +30,39 @@ export class GetPrintQueueHandler implements IQueryHandler<GetPrintQueueQuery> {
   }
 
   private async listWithoutWaybill(): Promise<IOrderWithoutWaybill[]> {
+    const [waiting, leftBehind] = await Promise.all([this.listWaiting(), this.listLeftBehind()]);
+    return [...leftBehind, ...waiting];
+  }
+
+  /** The customer has a part of the order and waits for the rest. */
+  private async listLeftBehind(): Promise<IOrderWithoutWaybill[]> {
+    const missing = await this.shipments.listHalfBooked(LIMIT);
+    const orders = await this.orders.listOnTheirWay([...missing.keys()]);
+    return orders.map((sold) => ({
+      ...summaryOf(sold),
+      ...{ isPlanned: true, isOnItsWay: true, missingParcels: missing.get(sold.order.id) ?? 0 },
+    }));
+  }
+
+  private async listWaiting(): Promise<IOrderWithoutWaybill[]> {
     const paid = await this.orders.listPaidForCourier(LIMIT);
     const orderIds = paid.map(({ order }) => order.id);
     const [planned, done] = await Promise.all([
       this.plans.countParcels(orderIds),
       this.shipments.countParcelsWithWaybill(orderIds),
     ]);
-    return paid.flatMap(({ order: { id: orderId, recipientName }, delivery }) => {
-      const parcels = planned.get(orderId) ?? 0;
-      const missingParcels = Math.max(1, parcels) - (done.get(orderId) ?? 0);
+    return paid.flatMap((sold) => {
+      const parcels = planned.get(sold.order.id) ?? 0;
+      const missingParcels = Math.max(1, parcels) - (done.get(sold.order.id) ?? 0);
       if (missingParcels <= 0) return [];
-      const orderCode = transferMemo(orderId);
-      return {
-        orderId,
-        orderCode,
-        isPlanned: parcels > 0,
-        missingParcels,
-        recipientName,
-        address: addressLineOf(delivery),
-      };
+      return { ...summaryOf(sold), isPlanned: parcels > 0, isOnItsWay: false, missingParcels };
     });
   }
 }
+
+const summaryOf = ({ order: { id, recipientName }, delivery }: ICourierOrder) => ({
+  orderId: id,
+  orderCode: transferMemo(id),
+  recipientName,
+  address: addressLineOf(delivery),
+});

@@ -3,51 +3,128 @@ import { ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
+import { CategoriesModule } from '../../catalog/categories/index.js';
 import { PricingModule } from '../../catalog/pricing/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
+import { EngagementModule } from '../../customers/engagement/index.js';
+import { IdentityModule } from '../../customers/identity/index.js';
 import { LoyaltyModule } from '../../customers/loyalty/index.js';
+import { ProfileModule } from '../../customers/profile/index.js';
 import { MarketModule } from '../../growth/market/index.js';
+import { storePoliciesOf } from '../../growth/mcp/index.js';
 import { MarketingModule } from '../../growth/marketing/index.js';
+import { CheckoutModule } from '../../sales/checkout/index.js';
+import { OrdersModule } from '../../sales/orders/index.js';
+import { ReturnsModule } from '../../sales/returns/index.js';
 import { NotificationsModule } from '../notifications/index.js';
+import { AgentGatewayFacade } from './agent-gateway.facade.js';
 import { ApplyAgentRequestHandler } from './application/commands/apply-agent-request/apply-agent-request.handler.js';
+import { ChangeAgentSettingHandler } from './application/commands/change-agent-setting/change-agent-setting.handler.js';
+import { ForgetCustomerHandler } from './application/commands/forget-customer/forget-customer.handler.js';
+import { ForwardToAgentHandler } from './application/commands/forward-to-agent/forward-to-agent.handler.js';
+import { LearnFromCustomersHandler } from './application/commands/learn-from-customers/learn-from-customers.handler.js';
+import { PruneCustomerMemoryHandler } from './application/commands/prune-customer-memory/prune-customer-memory.handler.js';
 import { RevertAgentActionHandler } from './application/commands/revert-agent-action/revert-agent-action.handler.js';
+import { SetAgentTaskStatusHandler } from './application/commands/set-agent-task-status/set-agent-task-status.handler.js';
 import { AGENT_ACTION_REPOSITORY } from './application/ports/agent-action.repository.interface.js';
+import { AGENT_SERVER } from './application/ports/agent-server.interface.js';
 import { AGENT_SETTINGS_REPOSITORY } from './application/ports/agent-settings.repository.interface.js';
 import { AGENT_TASK_REPOSITORY } from './application/ports/agent-task.repository.interface.js';
+import { ASSISTANT_SPENDING_REPOSITORY } from './application/ports/assistant-spending.repository.interface.js';
+import { CUSTOMER_MEMORY_REPOSITORY } from './application/ports/customer-memory.repository.interface.js';
+import { CUSTOMER_PLANNER } from './application/ports/customer.planner.interface.js';
+import { GRANT_SIGNER } from './application/ports/grant.signer.interface.js';
 import { GRANT_VERIFIER } from './application/ports/grant.verifier.interface.js';
+import { HIGH_RISK_APPROVAL_REPOSITORY } from './application/ports/high-risk-approval.repository.interface.js';
+import { MEMORY_LEARNER } from './application/ports/memory.learner.interface.js';
 import { SHOP_STATE_READER } from './application/ports/shop-state.reader.interface.js';
 import { SOP_CHECKLIST } from './application/ports/sop-checklist.interface.js';
+import { AnswerCustomerHandler } from './application/queries/answer-customer/answer-customer.handler.js';
+import { GetCustomerMemoryHandler } from './application/queries/get-customer-memory/get-customer-memory.handler.js';
+import { GetAgentSettingsHandler } from './application/queries/get-agent-settings/get-agent-settings.handler.js';
 import { ListAgentActionsHandler } from './application/queries/list-agent-actions/list-agent-actions.handler.js';
+import { ListAgentTasksHandler } from './application/queries/list-agent-tasks/list-agent-tasks.handler.js';
+import { ActionChecker } from './application/services/action.checker.js';
 import { ActionRecorder } from './application/services/action.recorder.js';
 import { ActionUndoer } from './application/services/action.undoer.js';
+import { AssistantMeter } from './application/services/assistant.meter.js';
+import { CustomerProfileReader } from './application/services/customer-profile.reader.js';
+import { CustomerReader, STORE_POLICIES } from './application/services/customer.reader.js';
+import { HighRiskGate } from './application/services/high-risk.gate.js';
 import { MarketingWriter } from './application/services/marketing.writer.js';
 import { PromotionWriter } from './application/services/promotion.writer.js';
+import { ProposalDecider } from './application/services/proposal.decider.js';
+import { RampGate } from './application/services/ramp.gate.js';
 import { ReportWriter } from './application/services/report.writer.js';
+import { RunPreparer } from './application/services/run.preparer.js';
 import { ShopWriter } from './application/services/shop.writer.js';
+import { ThreadReader } from './application/services/thread.reader.js';
+import { ToolDecider } from './application/services/tool.decider.js';
+import { AgentCustomerPlanner } from './infrastructure/agent-server/agent-customer.planner.js';
+import { AgentMemoryLearner } from './infrastructure/agent-server/agent-memory.learner.js';
+import { HttpAgentServer } from './infrastructure/agent-server/http-agent.server.js';
+import { JoseGrantSigner } from './infrastructure/jose-grant.signer.js';
 import { JoseGrantVerifier } from './infrastructure/jose-grant.verifier.js';
 import { AgentActionModel } from './infrastructure/persistence/agent-action.model.js';
+import { AgentApprovalModel } from './infrastructure/persistence/agent-approval.model.js';
+import { AgentSettingAuditModel } from './infrastructure/persistence/agent-setting-audit.model.js';
+import { AgentSettingModel } from './infrastructure/persistence/agent-setting.model.js';
 import { AgentTaskModel } from './infrastructure/persistence/agent-task.model.js';
+import { CustomerFactModel } from './infrastructure/persistence/customer-fact.model.js';
+import { CustomerTurnModel } from './infrastructure/persistence/customer-turn.model.js';
 import { SequelizeAgentActionRepository } from './infrastructure/persistence/sequelize-agent-action.repository.js';
 import { SequelizeAgentSettingsRepository } from './infrastructure/persistence/sequelize-agent-settings.repository.js';
 import { SequelizeAgentTaskRepository } from './infrastructure/persistence/sequelize-agent-task.repository.js';
+import { SequelizeAssistantSpendingRepository } from './infrastructure/persistence/sequelize-assistant-spending.repository.js';
+import { SequelizeCustomerMemoryRepository } from './infrastructure/persistence/sequelize-customer-memory.repository.js';
+import { SequelizeHighRiskApprovalRepository } from './infrastructure/persistence/sequelize-high-risk-approval.repository.js';
 import { SequelizeShopStateReader } from './infrastructure/persistence/sequelize-shop-state.reader.js';
 import { SequelizeSopChecklist } from './infrastructure/persistence/sequelize-sop.checklist.js';
 import { AdminAgentActionsController } from './presentation/admin/admin-agent-actions.controller.js';
+import { AdminAgentServerController } from './presentation/admin/admin-agent-server.controller.js';
+import { AdminAgentSettingsController } from './presentation/admin/admin-agent-settings.controller.js';
+import { AdminAgentTasksController } from './presentation/admin/admin-agent-tasks.controller.js';
+import { AssistantTurns } from './presentation/customer/assistant.turns.js';
+import { AssistantController } from './presentation/customer/assistant.controller.js';
+import { CustomerMemoryController } from './presentation/customer/customer-memory.controller.js';
 import { AgentApiController } from './presentation/agent/agent-api.controller.js';
 
 /** The only way the shop agent changes the shop: checked, recorded, applied once and taken back when it asks. */
 @Module({
   imports: [
     CqrsModule,
+    CategoriesModule,
+    CheckoutModule,
+    EngagementModule,
+    IdentityModule,
     LoyaltyModule,
     MarketModule,
     MarketingModule,
     NotificationsModule,
+    OrdersModule,
     PricingModule,
     ProductsModule,
-    SequelizeModule.forFeature([AgentActionModel, AgentTaskModel]),
+    ProfileModule,
+    ReturnsModule,
+    SequelizeModule.forFeature([
+      AgentActionModel,
+      AgentApprovalModel,
+      AgentSettingModel,
+      AgentSettingAuditModel,
+      AgentTaskModel,
+      CustomerFactModel,
+      CustomerTurnModel,
+    ]),
   ],
-  controllers: [AgentApiController, AdminAgentActionsController],
+  controllers: [
+    AgentApiController,
+    AssistantController,
+    CustomerMemoryController,
+    AdminAgentActionsController,
+    AdminAgentServerController,
+    AdminAgentSettingsController,
+    AdminAgentTasksController,
+  ],
   providers: [
     {
       provide: GRANT_VERIFIER,
@@ -55,20 +132,72 @@ import { AgentApiController } from './presentation/agent/agent-api.controller.js
       useFactory: (config: ConfigService<Env, true>) =>
         new JoseGrantVerifier(config.get('AGENT_APPROVAL_SECRET', { infer: true })),
     },
+    {
+      provide: GRANT_SIGNER,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) =>
+        new JoseGrantSigner(config.get('AGENT_APPROVAL_SECRET', { infer: true })),
+    },
+    {
+      provide: AGENT_SERVER,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) =>
+        new HttpAgentServer({
+          url: config.get('AGENT_SERVER_URL', { infer: true }),
+          actorSecret: config.get('AGENT_ACTOR_SECRET', { infer: true }),
+        }),
+    },
     { provide: AGENT_ACTION_REPOSITORY, useClass: SequelizeAgentActionRepository },
     { provide: AGENT_SETTINGS_REPOSITORY, useClass: SequelizeAgentSettingsRepository },
     { provide: AGENT_TASK_REPOSITORY, useClass: SequelizeAgentTaskRepository },
+    { provide: ASSISTANT_SPENDING_REPOSITORY, useClass: SequelizeAssistantSpendingRepository },
+    { provide: HIGH_RISK_APPROVAL_REPOSITORY, useClass: SequelizeHighRiskApprovalRepository },
     { provide: SHOP_STATE_READER, useClass: SequelizeShopStateReader },
     { provide: SOP_CHECKLIST, useClass: SequelizeSopChecklist },
+    { provide: CUSTOMER_MEMORY_REPOSITORY, useClass: SequelizeCustomerMemoryRepository },
+    { provide: MEMORY_LEARNER, useClass: AgentMemoryLearner },
+    { provide: CUSTOMER_PLANNER, useClass: AgentCustomerPlanner },
+    {
+      provide: STORE_POLICIES,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) =>
+        storePoliciesOf({
+          shopUrl: config.get('SHOP_PUBLIC_URL', { infer: true }),
+          paymentLinkMinutes: config.get('PAYOS_LINK_MINUTES', { infer: true }),
+        }),
+    },
+    AgentGatewayFacade,
+    ActionChecker,
     ActionRecorder,
     ActionUndoer,
+    AssistantMeter,
+    AssistantTurns,
+    CustomerProfileReader,
+    CustomerReader,
+    HighRiskGate,
     MarketingWriter,
+    ProposalDecider,
     PromotionWriter,
+    RampGate,
     ReportWriter,
+    RunPreparer,
     ShopWriter,
+    ThreadReader,
+    ToolDecider,
     ApplyAgentRequestHandler,
     RevertAgentActionHandler,
+    ChangeAgentSettingHandler,
+    ForgetCustomerHandler,
+    ForwardToAgentHandler,
+    LearnFromCustomersHandler,
+    PruneCustomerMemoryHandler,
+    SetAgentTaskStatusHandler,
+    AnswerCustomerHandler,
+    GetAgentSettingsHandler,
+    GetCustomerMemoryHandler,
     ListAgentActionsHandler,
+    ListAgentTasksHandler,
   ],
+  exports: [AgentGatewayFacade],
 })
 export class AgentGatewayModule {}

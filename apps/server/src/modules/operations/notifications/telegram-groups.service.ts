@@ -36,7 +36,8 @@ export class TelegramGroupsService {
 
   /**
    * The minute job. `/ketnoi <topic>` in a group sends that topic there; `/ketnoi` alone lists the topics. The first
-   * group that writes anything becomes the main one, as long as there is no other.
+   * group that writes anything becomes the main one, as long as there is no other. The messages name customers, so once
+   * a group is known only its members connect another.
    */
   async link(): Promise<void> {
     if (!this.chat.isConfigured()) return;
@@ -48,10 +49,16 @@ export class TelegramGroupsService {
     }
   }
 
-  private async follow({ group, text }: IGroupUpdate): Promise<void> {
+  private async follow({ group, senderId, text }: IGroupUpdate): Promise<void> {
     if (!group) return;
     const command = LINK_COMMAND.exec(text.trim());
     if (command) {
+      if (!(await this.mayConnect(senderId))) {
+        this.logger.warn('Somebody outside the main group tried to connect a Telegram group.', {
+          chatId: group.chatId,
+        });
+        return;
+      }
       const topic = TOPICS.find((name) => TOPIC_TEXTS[name].command === command[1]?.toLowerCase());
       if (!topic) {
         await this.reply(group.chatId, { title: 'Chọn loại thông báo cho nhóm này', lines: TOPIC_LIST });
@@ -66,10 +73,34 @@ export class TelegramGroupsService {
       return;
     }
     if (this.config.get('TELEGRAM_CHAT_ID', { infer: true }) || (await TelegramGroupModel.count())) return;
+    if (!(await this.mayConnect(senderId))) return;
     await TelegramGroupModel.upsert({ topic: 'main', ...group, linkedAt: new Date() });
     const explanation =
       'Nhóm này nhận mọi thông báo cho đến khi từng loại có nhóm riêng. Tạo nhóm riêng, thêm bot rồi gõ:';
     await this.reply(group.chatId, { title: 'Đã kết nối thông báo của shop', lines: [explanation, ...TOPIC_LIST] });
+  }
+
+  private async mayConnect(senderId: number | null): Promise<boolean> {
+    const chatId = await this.findTrustedChat();
+    if (chatId === null) return true;
+    if (senderId === null) return false;
+    try {
+      return await this.chat.isMember(chatId, senderId);
+    } catch (error) {
+      this.logger.warn('Telegram did not say who is in the main group.', error);
+      return false;
+    }
+  }
+
+  /** The main group, or else the first one that was linked or set by hand. */
+  private async findTrustedChat(): Promise<string | null> {
+    const main = this.config.get('TELEGRAM_CHAT_ID', { infer: true });
+    if (main) return main;
+    const linked = await TelegramGroupModel.findAll({ order: [['linkedAt', 'ASC']] });
+    const first = linked.find(({ topic }) => topic === 'main') ?? linked[0];
+    if (first) return first.chatId;
+    const fixed = TOPICS.map((topic) => this.config.get(CHAT_OF_TOPIC[topic], { infer: true }));
+    return fixed.find(Boolean) ?? null;
   }
 
   /** The group is linked even when it does not hear about it. */

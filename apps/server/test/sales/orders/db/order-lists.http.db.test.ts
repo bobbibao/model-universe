@@ -56,7 +56,8 @@ beforeAll(async () => {
   await sequelize.query(
     `INSERT INTO payments.order_prepayment
        (order_id, kind, amount_vnd, external_reference, actor_user_id, reason, created_at)
-     VALUES (:paid, 'receipt', 200000, 'FT-1', 8, 'Seen in the bank app', now())`,
+     VALUES (:paid, 'receipt', 200000, 'FT-1', 8, 'Seen in the bank app', now()),
+            (:repaid, 'refund', 200000, 'FT-2', 8, 'Sent back', now())`,
     { replacements: ids },
   );
   await sequelize.query(
@@ -65,6 +66,9 @@ beforeAll(async () => {
         version, created_at, updated_at)
      VALUES ('purchase_refund', :repaid, 200000, 'completed', 'refund-key-1', 'digest', 1,
              '{"reason":"-","accountNumber":"123456789","accountName":"TRAN LAN","bankName":"Test","history":[]}', now(),
+             1, now(), now()),
+            ('purchase_refund', :owed, 50000, 'requested', 'refund-key-2', 'digest', 1,
+             '{"reason":"-","accountNumber":"123456789","accountName":"TRAN LAN","bankName":"Test","history":[]}', NULL,
              1, now(), now())`,
     { replacements: ids },
   );
@@ -114,10 +118,18 @@ describe('my orders', () => {
       },
     ]);
     expect(paid.refunds).toEqual([]);
+    expect(paid.outstandingVnd).toBe(paid.totalVnd - 200_000);
+    expect(paid.refundableVnd).toBe(0);
     const repaid = (await listOwn('perPage=1'))[0];
     expect(repaid?.refunds).toMatchObject([{ status: 'completed', amountVnd: 200_000, isPayoutFailed: false }]);
     expect(JSON.stringify(repaid)).not.toContain('123456789');
     expect(repaid?.isRefundedToSource).toBe(false);
+    expect(repaid?.refundableVnd).toBe(0);
+    // What was asked for already cannot be asked for again.
+    const owed = { outstandingVnd: 0, refundableVnd: 150_000 };
+    expect(await get(`orders/${ids.owed}`, customer)).toMatchObject(owed);
+    expect(await get(`admin/orders/${ids.owed}`, staff)).toMatchObject(owed);
+    expect(await get(`orders/${ids.asked}`, customer)).toMatchObject({ refundableVnd: 0 });
   });
 });
 

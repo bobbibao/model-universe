@@ -1,39 +1,35 @@
 'use client';
 
-import {
-  Badge,
-  Breadcrumb,
-  Button,
-  Divider,
-  formatVnd,
-  Icon,
-  type IProductCardLinkProps,
-  PriceTag,
-  ProductCard,
-  ProductGallery,
-  Rating,
-} from '@mu/ui';
+import { Badge, Breadcrumb, Button, Divider, formatVnd, Icon, PriceTag, ProductGallery, Rating } from '@mu/ui';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import { AddToBagIsland } from '@/features/bag/islands/add-to-bag.island';
+import { RestockButtonIsland } from '@/features/saved/islands/restock-button.island';
+import { SaveButtonIsland } from '@/features/saved/islands/save-button.island';
 import { isEnglish, localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { CONTACT, messengerWithText } from '@/lib/contact';
 import type { ProductCardView, ProductPageView, ProductUnitView } from '../data';
-import { toPrices, toProductCardData } from '../product-card';
+import { toPrices } from '../product-card';
+import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
+import { ProductVisitIsland } from '@/features/recommendations/islands/visit.island';
+import { PageTexts } from '@/i18n/page-texts';
+import { ProductGrid } from './product-grid';
 
 export interface IProductDetailViewProps {
   readonly locale: Locale;
+  /** The model, whichever condition is chosen. */
+  readonly listingId: number;
   /** The condition the visitor looks at, with what the shop says about the model. */
   readonly product: Omit<ProductPageView, 'products'>;
   /** The model in every condition, this one included. */
   readonly units: readonly (ProductUnitView & { readonly href: string; readonly conditionText: string })[];
   readonly related: readonly ProductCardView[];
+  /** Of a model that a partner sells. */
+  readonly sellerName?: string | undefined;
+  /** What buyers say about the model. */
+  readonly reviews?: ReactNode;
 }
-
-const renderCardLink = ({ href, className, 'aria-label': ariaLabel, children }: IProductCardLinkProps) => (
-  <Link href={href} className={className} aria-label={ariaLabel}>
-    {children}
-  </Link>
-);
 
 const Facts = ({ rows }: { readonly rows: readonly (readonly [string, string | null | undefined])[] }) => (
   <dl className="grid grid-cols-2 gap-3 text-sm">
@@ -48,7 +44,15 @@ const Facts = ({ rows }: { readonly rows: readonly (readonly [string, string | n
   </dl>
 );
 
-export const ProductDetailView = ({ locale, product, units, related }: IProductDetailViewProps) => {
+export const ProductDetailView = ({
+  locale,
+  listingId,
+  product,
+  units,
+  related,
+  sellerName,
+  reviews,
+}: IProductDetailViewProps) => {
   const t = useTranslations('product');
   const tCrumb = useTranslations('crumbs');
   const conditionText = units.find(({ id }) => id === product.id)?.conditionText;
@@ -92,9 +96,12 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
                 {product.brandName}
               </Badge>
             </div>
-            <h1 className="mt-3 text-title-lg font-semibold text-navy-950">{product.name}</h1>
+            <div className="mt-3 flex items-start justify-between gap-3">
+              <h1 className="text-title-lg font-semibold wrap-anywhere text-navy-950">{product.name}</h1>
+              <SaveButtonIsland productId={product.id} name={product.name} />
+            </div>
             {product.reviewCount > 0 ? (
-              <div className="mt-2">
+              <a href="#reviews" className="mt-2 inline-flex min-h-11 items-center">
                 <Rating
                   value={product.rating}
                   reviewCount={product.reviewCount}
@@ -102,7 +109,7 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
                   shouldShowValue
                   label={t('rated', { rating: product.rating, count: product.reviewCount })}
                 />
-              </div>
+              </a>
             ) : null}
           </div>
 
@@ -144,6 +151,28 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
             </nav>
           ) : null}
 
+          {product.stock <= 0 ? <RestockButtonIsland productId={product.id} name={product.name} /> : null}
+          {product.partnerId === null && product.stock > 0 ? (
+            <AddToBagIsland
+              key={product.id}
+              productId={product.id}
+              name={product.name}
+              stock={product.stock}
+              isHoldable={product.isHoldable}
+            />
+          ) : null}
+          {product.partnerId === null ? null : (
+            <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink">
+              {sellerName === undefined ? t('partnerNote') : t('soldBy', { name: sellerName })}
+              <Link
+                href={`/sellers/${String(product.partnerId)}`}
+                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
+              >
+                {t('sellerStore')}
+              </Link>
+            </p>
+          )}
+
           {description ? (
             <p className="text-sm leading-relaxed whitespace-pre-line text-ink-muted">{description}</p>
           ) : null}
@@ -167,7 +196,7 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
           />
 
           <div className="flex flex-wrap gap-3 pt-2">
-            <Button asChild variant="primary">
+            <Button asChild variant={product.partnerId === null ? 'secondary' : 'primary'}>
               <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
                 <Icon name="phone" size={16} />
                 {t('orderOnZalo')}
@@ -189,23 +218,27 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
         </div>
       </div>
 
-      {related.length > 0 ? (
-        <section className="mt-12" aria-labelledby="related-products-heading">
-          <h2 id="related-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
-            {t('related')}
-          </h2>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((item) => (
-              <ProductCard
-                key={item.id}
-                product={toProductCardData(item)}
-                locale={locale}
-                renderLink={renderCardLink}
-              />
-            ))}
-          </div>
-        </section>
-      ) : null}
+      {reviews}
+
+      <PageTexts locale={locale} namespaces={['recommendations']}>
+        <RecommendationsIsland
+          key={listingId}
+          surface="product_detail"
+          productId={listingId}
+          className="mt-12"
+          fallback={
+            related.length > 0 ? (
+              <section className="mt-12" aria-labelledby="related-products-heading">
+                <h2 id="related-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
+                  {t('related')}
+                </h2>
+                <ProductGrid locale={locale} products={related} />
+              </section>
+            ) : null
+          }
+        />
+      </PageTexts>
+      <ProductVisitIsland productId={listingId} />
     </div>
   );
 };

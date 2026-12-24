@@ -1,5 +1,5 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import type { INewOrder } from '../../domain/new-order.js';
+import type { INewOrder, INewSale } from '../../domain/new-order.js';
 import type { Order } from '../../domain/order.entity.js';
 
 /** The order an earlier request with the same key placed. */
@@ -12,6 +12,9 @@ export interface IOrderRepository {
   /** Answers with its id. */
   add(order: INewOrder, transaction: ITransaction): Promise<number>;
   findPlaced(customerUserId: number, checkoutKey: string, transaction?: ITransaction): Promise<IPlacedOrder | null>;
+  /** The same for a direct sale. */
+  addSale(sale: INewSale, transaction: ITransaction): Promise<number>;
+  findSale(saleKey: string, transaction?: ITransaction): Promise<IPlacedOrder | null>;
   find(id: number, transaction?: ITransaction): Promise<Order | null>;
   /** Locks the orders until the transaction ends, always in the order of their ids. */
   lock(ids: readonly number[], transaction: ITransaction): Promise<Order[]>;
@@ -27,6 +30,8 @@ export interface IOrderRepository {
   listRefundable(cancelledSince: Date): Promise<number[]>;
   /** In progress, nothing paid and past the deadline, the oldest first. */
   listUnpaidOverdue(now: Date, limit: number): Promise<number[]>;
+  /** Placed before then, ready for the shop to confirm, the oldest first. */
+  listToConfirm(placedBefore: Date, limit: number): Promise<Order[]>;
   /** Confirmed courier orders in progress with their upfront money and no open request, the oldest first. */
   listReadyToShip(limit: number): Promise<number[]>;
   /** Unpaid orders whose customer asked before then to cancel and got no answer, the oldest first. */

@@ -56,8 +56,9 @@ export class ApplyAgentWriteHandler implements ICommandHandler<ApplyAgentWriteCo
 
   async execute({ write, isGranted, record }: ApplyAgentWriteCommand): Promise<AgentWriteResult> {
     try {
+      const drawn = await this.drawPhoto(write);
       const { send, ...written } = await this.unitOfWork.run((transaction) =>
-        this.writeRecorded({ write, isGranted, record }, transaction),
+        this.writeRecorded({ write, isGranted, record }, drawn, transaction),
       );
       await send?.();
       return { isApplied: true, ...written };
@@ -67,28 +68,40 @@ export class ApplyAgentWriteHandler implements ICommandHandler<ApplyAgentWriteCo
     }
   }
 
+  private async drawPhoto(write: AgentWrite): Promise<string | null> {
+    if (write.kind === 'create_post') return this.media.drawPhoto(write.post);
+    return write.kind === 'create_ad' ? this.media.drawPhoto(write.ad) : null;
+  }
+
   private async writeRecorded(
     { write, isGranted, record }: Pick<ApplyAgentWriteCommand, 'write' | 'isGranted' | 'record'>,
+    drawn: string | null,
     transaction: ITransaction,
   ): Promise<IRecordedWrite & Pick<IWritten, 'send'>> {
     const now = new Date();
     const agentActionId = await record.open(transaction);
     const decision = await this.gate.decide(write, isGranted, now, transaction);
     if (!decision.isAllowed) throw new WriteRefused(decision.refusal);
-    const { send, ...applied } = await this.write(write, now, agentActionId, transaction);
+    const { send, ...applied } = await this.write(write, drawn, now, agentActionId, transaction);
     const written = { ...applied, approval: decision.approval, capabilities: decision.capabilities };
     await record.close(agentActionId, written, transaction);
     return { ...written, ...(send && { send }) };
   }
 
-  private write(write: AgentWrite, now: Date, agentActionId: number, transaction: ITransaction): Promise<IWritten> {
+  private write(
+    write: AgentWrite,
+    drawn: string | null,
+    now: Date,
+    agentActionId: number,
+    transaction: ITransaction,
+  ): Promise<IWritten> {
     switch (write.kind) {
       case 'create_campaign':
         return this.createCampaign(write.campaign, now, agentActionId, transaction);
       case 'create_post':
-        return this.createPost(write.post, now, agentActionId, transaction);
+        return this.createPost(write.post, drawn, now, agentActionId, transaction);
       case 'create_ad':
-        return this.createAd(write.ad, now, agentActionId, transaction);
+        return this.createAd(write.ad, drawn, now, agentActionId, transaction);
       case 'activate_ad':
         return this.activate(write.adRef, now, transaction);
       case 'pause_ad':
@@ -119,6 +132,7 @@ export class ApplyAgentWriteHandler implements ICommandHandler<ApplyAgentWriteCo
 
   private async createPost(
     { ref, campaignRef, message, linkPath, scheduledAt, ...media }: IPostRequest,
+    drawn: string | null,
     now: Date,
     agentActionId: number,
     transaction: ITransaction,
@@ -126,7 +140,7 @@ export class ApplyAgentWriteHandler implements ICommandHandler<ApplyAgentWriteCo
     this.publisher.assertConnected();
     const at = publishTime(scheduledAt, now);
     const isPlanned = at > now;
-    const imageUrl = await this.media.find(media, transaction);
+    const imageUrl = await this.media.find(media, drawn, transaction);
     const post: IMarketingPost = {
       ref,
       campaignRef,
@@ -149,13 +163,14 @@ export class ApplyAgentWriteHandler implements ICommandHandler<ApplyAgentWriteCo
 
   private async createAd(
     { sku, assetId, texts, startsAt, ...request }: IAdRequest,
+    drawn: string | null,
     now: Date,
     agentActionId: number,
     transaction: ITransaction,
   ): Promise<IWritten> {
     const { ref, platform } = request;
     this.delivery.assertConnected(platform);
-    const mediaUrl = await this.media.find({ sku, assetId }, transaction);
+    const mediaUrl = await this.media.find({ sku, assetId }, drawn, transaction);
     const ad = Ad.create({
       ...request,
       startsAt: startOf(startsAt, now),

@@ -18,6 +18,26 @@ type OrderAmounts = Pick<
   'subtotalVnd' | 'discountVnd' | 'shippingFeeVnd' | 'shippingDiscountVnd' | 'totalVnd' | 'upfrontDueVnd'
 >;
 
+/** How the goods and the money change hands when staff sell at the counter or on the phone. */
+export interface IDirectSale {
+  readonly fulfillment: 'HANDOVER' | 'DELIVERY';
+  readonly payment: 'CASH' | 'BANK_TRANSFER' | 'UNPAID';
+}
+
+/** A direct sale whose prices, stock and money were checked by the module that makes it. */
+export interface INewSale extends IDirectSale, Pick<IOrder, 'totalVnd'> {
+  readonly channel: 'COUNTER' | 'ASSISTED';
+  /** `null` for somebody without an account. */
+  readonly customerUserId: number | null;
+  readonly staffUserId: number;
+  readonly recipient: Pick<IRecipient, 'recipientName' | 'phone' | 'address' | 'city'>;
+  readonly note: string | null;
+  /** The same sale sent twice is one order. */
+  readonly saleKey: string;
+  readonly saleDigest: string;
+  readonly lines: INewOrder['lines'];
+}
+
 /** An order of the website whose prices, stock and vouchers were checked by the module that places it. */
 export interface INewOrder extends OrderAmounts, Pick<IOrder, 'couponCode' | 'freeshipCode' | 'fulfillmentMethod'> {
   readonly customerUserId: number;

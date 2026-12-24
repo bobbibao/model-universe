@@ -17,7 +17,7 @@ describe('the frame of the admin site', () => {
     const links = within(await menu());
     expect(await links.findByRole('link', { name: 'Đơn hàng' })).toHaveAttribute('aria-current', 'page');
     expect(address()).toBe('/orders');
-    expect(links.queryByRole('link', { name: 'Chi phí & đối soát' })).not.toBeInTheDocument();
+    expect(links.queryByRole('link', { name: 'Gợi ý thông minh' })).not.toBeInTheDocument();
   });
 
   it.each(['/finance', '/products/report', '/shipping'])('sends staff from %s to the orders', async (path) => {
@@ -32,10 +32,10 @@ describe('the frame of the admin site', () => {
   it('opens the pages of the menu for an admin and says which have not moved yet', async () => {
     stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
     const { address } = openAdmin('/');
-    await userEvent.click(within(await menu()).getByRole('link', { name: 'Chi phí & đối soát' }));
-    expect(address()).toBe('/finance');
+    await userEvent.click(within(await menu()).getByRole('link', { name: 'Gợi ý thông minh' }));
+    expect(address()).toBe('/recommendations');
     expect(await screen.findByText(/chưa có ở trang quản trị mới/)).toBeInTheDocument();
-    expect(document.title).toBe('Chi phí & đối soát | Model Universe');
+    expect(document.title).toBe('Gợi ý thông minh | Model Universe');
   });
 
   it('opens a page from the quick search', async () => {

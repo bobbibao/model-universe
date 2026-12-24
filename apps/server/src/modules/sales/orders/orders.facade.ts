@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { CommandBus } from '@nestjs/cqrs';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
+import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
 import { orderConfirmedEvent, orderPlacedEvent } from '#events/orders.events.js';
@@ -10,16 +11,33 @@ import {
   type IPlacedOrder,
   ORDER_REPOSITORY,
 } from './application/ports/order.repository.interface.js';
-import { type IOrderDelivery, type IOrderReader, ORDER_READER } from './application/ports/order.reader.interface.js';
+import {
+  type IBoughtProduct,
+  type IReadOrder,
+  type IOrderDelivery,
+  type IOrderReader,
+  ORDER_READER,
+} from './application/ports/order.reader.interface.js';
 import type { IOrderReturns } from './application/ports/order-returns.interface.js';
 import type { IWaybills } from './application/ports/waybills.interface.js';
+import { GetOwnOrderQuery } from './application/queries/get-own-order/get-own-order.query.js';
+import { ListOwnOrdersQuery } from './application/queries/list-own-orders/list-own-orders.query.js';
+import type { IOwnOrderView } from './application/queries/order.view.js';
 import { OrderMover } from './application/services/order.mover.js';
 import { ReturnRegistry } from './application/services/return.registry.js';
 import { WaybillRegistry } from './application/services/waybill.registry.js';
-import type { INewOrder } from './domain/new-order.js';
+import type { INewOrder, INewSale } from './domain/new-order.js';
 import type { IOrder, IOrderLine, Order } from './domain/order.entity.js';
 
 const DELIVERED_LIMIT = 50;
+const BOUGHT_ORDERS = 25;
+const COMPARED_ORDERS = 300;
+
+/** For a courier: what was bought and where it goes. */
+export interface ICourierOrder {
+  readonly order: IOrder;
+  readonly delivery: IOrderDelivery;
+}
 
 /** What other modules may ask of orders. They follow its changes through `orders.*.v1` events. */
 @Injectable()
@@ -28,6 +46,7 @@ export class OrdersFacade {
     @Inject(ORDER_REPOSITORY) private readonly orders: IOrderRepository,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
     @Inject(ORDER_READER) private readonly reader: IOrderReader,
     private readonly waybills: WaybillRegistry,
     private readonly returns: ReturnRegistry,
@@ -55,6 +74,16 @@ export class OrdersFacade {
     return orderId;
   }
 
+  /** The same for a direct sale. Nobody has to plan its parcels, so it is not announced; its payment is. */
+  placeSale(sale: INewSale, transaction: ITransaction): Promise<number> {
+    return this.orders.addSale(sale, transaction);
+  }
+
+  /** The order an earlier request with this key made. */
+  findSale(saleKey: string, transaction?: ITransaction): Promise<IPlacedOrder | null> {
+    return this.orders.findSale(saleKey, transaction);
+  }
+
   /** Verified upfront money, in the transaction that placed the order; `receivedVnd` is everything so far. */
   async receiveUpfront(orderId: number, receivedVnd: number, transaction: ITransaction): Promise<void> {
     const order = await this.lockOne(orderId, transaction);
@@ -80,14 +109,33 @@ export class OrdersFacade {
    * Courier orders in progress with their upfront money and no open cancellation request, confirmed or not, the oldest
    * first.
    */
-  async listPaidForCourier(limit: number): Promise<{ readonly order: IOrder; readonly delivery: IOrderDelivery }[]> {
-    const orders = await this.reader.listPaidForCourier(limit);
-    return orders.map(({ order, details }) => ({ order: order.props, delivery: details }));
+  async listPaidForCourier(limit: number): Promise<ICourierOrder[]> {
+    return (await this.reader.listPaidForCourier(limit)).map(toCourierOrder);
+  }
+
+  /** Those of these courier orders that are on their way. */
+  async listOnTheirWay(orderIds: readonly number[]): Promise<ICourierOrder[]> {
+    return (await this.reader.listOnTheirWay(orderIds)).map(toCourierOrder);
+  }
+
+  /** As this customer sees them, the latest first. */
+  listForCustomer(customerUserId: number, page: IPageRequest): Promise<IPage<IOwnOrderView>> {
+    return this.queryBus.execute(new ListOwnOrdersQuery(customerUserId, 'all', page));
+  }
+
+  /** The same for one; somebody else's is "not found". */
+  getForCustomer(orderId: number, customerUserId: number): Promise<IOwnOrderView> {
+    return this.queryBus.execute(new GetOwnOrderQuery(orderId, customerUserId));
   }
 
   /** What was bought, by order. */
   listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>> {
     return this.reader.listLines(orderIds);
+  }
+
+  /** Placed before then and still waiting for the shop to confirm them, the oldest first. */
+  async listToConfirm(placedBefore: Date, limit: number): Promise<IOrder[]> {
+    return (await this.orders.listToConfirm(placedBefore, limit)).map(({ props }) => props);
   }
 
   /** Confirmed courier orders with their upfront money and no open cancellation request, the oldest first. */
@@ -156,6 +204,21 @@ export class OrdersFacade {
     return (await this.orders.listDelivered(customerUserId, since, DELIVERED_LIMIT)).map(({ props }) => props);
   }
 
+  /** Every order of a customer with where it went, the newest first, for staff. */
+  listAllOfCustomer(customerUserId: number): Promise<IReadOrder[]> {
+    return this.reader.listAllOfCustomer(customerUserId);
+  }
+
+  /** What the customer bought in the latest 25 orders that were not cancelled. */
+  listBought(customerUserId: number): Promise<IBoughtProduct[]> {
+    return this.reader.listBought(customerUserId, BOUGHT_ORDERS);
+  }
+
+  /** How many of each other product were bought in one order with any of these. */
+  countBoughtWith(productIds: readonly number[]): Promise<ReadonlyMap<number, number>> {
+    return this.reader.countBoughtWith(productIds, COMPARED_ORDERS);
+  }
+
   /** The minute job: unpaid orders past their deadline, and cancellation requests nobody answered. */
   cancelOverdue(): Promise<void> {
     return this.commandBus.execute(new CancelOverdueOrdersCommand());
@@ -167,3 +230,5 @@ export class OrdersFacade {
     return order;
   }
 }
+
+const toCourierOrder = ({ order, details }: IReadOrder): ICourierOrder => ({ order: order.props, delivery: details });

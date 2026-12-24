@@ -1,0 +1,66 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useShopFormat } from '@/lib/use-shop-format';
+import { type Membership, numberIn, type PointsEntry, textIn } from './membership';
+
+interface IEntryText {
+  readonly title: string;
+  readonly detail: string | null;
+}
+
+/** What one line of the points history means: where the points came from, and the order, day or prize behind it. */
+export const useEntryText = (rewards: Membership['rewards']): ((entry: PointsEntry) => IEntryText) => {
+  const t = useTranslations('loyalty');
+  const { money } = useShopFormat();
+
+  return ({ kind, details, reason }) => {
+    const title = t(`kinds.${kind}`);
+    const order = numberIn(details, 'orderId');
+    const eligibleVnd = numberIn(details, 'eligibleVnd');
+    switch (kind) {
+      case 'earn': {
+        // Points for a review or a complete profile are earned too.
+        const action = textIn(details, 'action');
+        if (action === 'review_reward') return { title: t('entries.review'), detail: null };
+        if (action === 'profile_completion') return { title: t('entries.profile'), detail: null };
+        if (order === null || eligibleVnd === null) return { title, detail: null };
+        return {
+          title: t('entries.order', { order }),
+          detail: t('entries.orderAmount', { amount: money(eligibleVnd) }),
+        };
+      }
+      case 'reverse':
+        return {
+          title: order === null ? title : t('entries.reversed', { order }),
+          detail: eligibleVnd === null ? null : t('entries.keptAmount', { amount: money(eligibleVnd) }),
+        };
+      case 'checkin': {
+        const day = numberIn(details, 'day');
+        return { title, detail: day === null ? null : t('entries.day', { day }) };
+      }
+      case 'wheel':
+        // "Vòng quay: 5 điểm": only the prize is news.
+        return { title, detail: t('entries.prize', { prize: reason.replace(/^[^:]*:\s*/, '') }) };
+      case 'mission': {
+        const mission = textIn(details, 'mission');
+        return { title, detail: mission !== null && t.has(`missions.${mission}`) ? t(`missions.${mission}`) : null };
+      }
+      case 'historical': {
+        const recognizedVnd = numberIn(details, 'recognizedVnd');
+        return {
+          title,
+          detail: recognizedVnd === null ? null : t('entries.purchase', { amount: money(recognizedVnd) }),
+        };
+      }
+      case 'adjust':
+        return { title, detail: reason === '' ? null : reason };
+      case 'redeem': {
+        const reward = rewards.find(({ key }) => key === textIn(details, 'rewardKey'));
+        if (!reward) return { title, detail: t('gift') };
+        const value = reward.kind === 'fixed' ? money(reward.amount) : reward.amount;
+        return { title, detail: t(`rewardTitles.${reward.kind}`, { value }) };
+      }
+    }
+  };
+};

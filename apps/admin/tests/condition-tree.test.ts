@@ -1,11 +1,6 @@
+import { conditionChoices, toggleCondition } from '@mu/domain';
 import { describe, expect, it } from 'vitest';
-import {
-  choicesFor,
-  pathLabel,
-  searchRows,
-  toggleCondition,
-  treeRows,
-} from '../src/features/conditions/condition-tree';
+import { pathLabel, searchRows, treeRows } from '../src/features/conditions/condition-tree';
 import { node } from './catalog-fixtures';
 
 const NODES = [
@@ -30,8 +25,8 @@ describe('the conditions of a product', () => {
   });
 
   it('offers what fits the item type, and keeps showing what the product has', () => {
-    expect(choicesFor('new', [], NODES).map(({ id }) => id)).toEqual([1, 2, 3, 4, 5]);
-    expect(choicesFor('new', [7], NODES).map(({ id }) => id)).toContain(7);
+    expect(conditionChoices('new', [], NODES).map(({ id }) => id)).toEqual([1, 2, 3, 4, 5]);
+    expect(conditionChoices('new', [7], NODES).map(({ id }) => id)).toContain(7);
   });
 
   it('lists a branch only when it is open, and finds a condition by its path', () => {

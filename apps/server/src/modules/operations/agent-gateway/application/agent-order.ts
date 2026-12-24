@@ -30,4 +30,6 @@ export interface IAgentOutcome {
   readonly approval: ApprovalMode;
   readonly capabilities: readonly AgentCapability[];
   readonly grant: IApprovalGrant | null;
+  /** The admin who did it on the admin site, without the agent. */
+  readonly adminId?: number | undefined;
 }

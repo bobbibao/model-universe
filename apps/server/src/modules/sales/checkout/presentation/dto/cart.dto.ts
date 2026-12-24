@@ -20,6 +20,8 @@ export const quoteCartSchema = z.object({
   freeshipCode: couponCodeSchema,
   /** The fee the page shows for the delivery; an order computes its own. */
   shippingFeeVnd: z.int().min(0).max(POSTGRES_INTEGER_MAX).default(0),
+  /** A courier brings the goods and collects the rest: the deposit then covers what a courier may not collect. */
+  isCourierDelivery: z.boolean().default(false),
 });
 export type QuoteCartDto = z.output<typeof quoteCartSchema>;
 
@@ -83,6 +85,8 @@ export const cartResponseSchema = z.object({
   benefitSubtotalVnd: z.int(),
   discountVnd: z.int(),
   totalVnd: z.int(),
+  depositVnd: z.int(),
+  isOnlinePayment: z.boolean(),
   couponCode: z.string().nullable(),
   voucherDiscountVnd: z.int(),
   voucherRefusal: refusal,

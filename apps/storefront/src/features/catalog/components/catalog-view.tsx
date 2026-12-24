@@ -1,21 +1,14 @@
 'use client';
 
-import {
-  Badge,
-  Breadcrumb,
-  EmptyState,
-  type IBreadcrumbItem,
-  type IProductCardLinkProps,
-  Pagination,
-  ProductCard,
-} from '@mu/ui';
+import { Badge, Breadcrumb, EmptyState, type IBreadcrumbItem, Pagination } from '@mu/ui';
 import { useTranslations } from 'next-intl';
+import { CatalogVisitIsland } from '@/features/recommendations/islands/visit.island';
 import { localizePath, type Locale } from '@/i18n/config';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { IFilterChoices, ProductList, PublicCategory } from '../data';
 import { CatalogFiltersIsland } from '../islands/catalog-filters.island';
-import { toProductCardData } from '../product-card';
 import { catalogQueryString, type ICatalogSearch } from '../search';
+import { ProductGrid } from './product-grid';
 
 export interface ICatalogViewProps {
   readonly locale: Locale;
@@ -50,14 +43,9 @@ export const CatalogView = ({
       ]
     : [{ label: tCrumb('home'), href: localizePath(locale, '/') }, { label: tCrumb('store') }];
 
-  const renderCardLink = ({ href, className, 'aria-label': ariaLabel, children }: IProductCardLinkProps) => (
-    <Link href={href} className={className} aria-label={ariaLabel}>
-      {children}
-    </Link>
-  );
-
   return (
     <div className="mu-wrap py-10">
+      <CatalogVisitIsland search={search.q} categorySlug={activeCategorySlug ?? null} />
       <Breadcrumb items={breadcrumbs} className="mb-4" />
       <header className="mb-6">
         <div className="flex flex-wrap items-center gap-3">
@@ -103,16 +91,7 @@ export const CatalogView = ({
       {items.length === 0 ? (
         <EmptyState iconName="box" title={t('emptyTitle')} description={t('emptyHint')} />
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={toProductCardData(product)}
-              locale={locale}
-              renderLink={renderCardLink}
-            />
-          ))}
-        </div>
+        <ProductGrid locale={locale} products={items} />
       )}
 
       <Pagination

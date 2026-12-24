@@ -1,10 +1,14 @@
+import { GetMembershipQuery, type IMembershipView } from './application/queries/get-membership/get-membership.query.js';
+import { GetWalletQuery } from './application/queries/get-wallet/get-wallet.query.js';
+import type { IVoucherView } from './application/queries/voucher.view.js';
 import { ReconcilePromotionsCommand } from './application/commands/reconcile-promotions/reconcile-promotions.command.js';
 import { RunWeeklySaleCommand } from './application/commands/run-weekly-sale/run-weekly-sale.command.js';
 import { RenewStandingOffersCommand } from './application/commands/renew-standing-offers/renew-standing-offers.command.js';
 import { Inject, Injectable } from '@nestjs/common';
-import { CommandBus } from '@nestjs/cqrs';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
+import { AnnounceExpiringVouchersCommand } from './application/commands/announce-expiring-vouchers/announce-expiring-vouchers.command.js';
 import { CreditMaturedOrdersCommand } from './application/commands/credit-matured-orders/credit-matured-orders.command.js';
 import { type IReviewReward, RewardReviewCommand } from './application/commands/reward-review/reward-review.command.js';
 import {
@@ -12,6 +16,7 @@ import {
   type IAgentCoupon,
   type ICouponRepository,
 } from './application/ports/coupon.repository.interface.js';
+import { type IPointLedger, POINT_LEDGER } from './application/ports/point-ledger.interface.js';
 import { BenefitCalculator, type ICartRequest } from './application/services/benefit.calculator.js';
 import type { IReviewForPoints } from './domain/bonus-points.policy.js';
 import type { ICartBenefits, IUsedCoupons } from './domain/cart-benefits.js';
@@ -25,9 +30,16 @@ import type { Coupon, ICouponHolder } from './domain/coupon.entity.js';
 export class LoyaltyFacade {
   constructor(
     private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
     private readonly calculator: BenefitCalculator,
     @Inject(COUPON_REPOSITORY) private readonly coupons: ICouponRepository,
+    @Inject(POINT_LEDGER) private readonly ledger: IPointLedger,
   ) {}
+
+  /** The points this member can spend. */
+  async availablePoints(userId: number): Promise<number> {
+    return Math.max(0, await this.ledger.availablePoints(userId));
+  }
 
   /** For the cart: a code that does not fit the cart comes back with its refusal, an unusable one throws. */
   quote(request: ICartRequest): Promise<ICartBenefits> {
@@ -63,6 +75,17 @@ export class LoyaltyFacade {
     });
   }
 
+  /** The points of a customer and where they came from. */
+  getMembership(userId: number): Promise<IMembershipView> {
+    return this.queryBus.execute(new GetMembershipQuery(userId));
+  }
+
+  /** The codes only this customer can use now. */
+  async listPersonalVouchers(userId: number): Promise<IVoucherView[]> {
+    const { vouchers } = await this.queryBus.execute(new GetWalletQuery(userId));
+    return vouchers.filter(({ isPersonal }) => isPersonal);
+  }
+
   /** In the transaction that saves a review of a received product; its member gets the points once. */
   rewardReview(userId: number, review: IReviewForPoints, transaction: ITransaction): Promise<IReviewReward> {
     return this.commandBus.execute(new RewardReviewCommand(userId, review, transaction));
@@ -96,6 +119,11 @@ export class LoyaltyFacade {
   /** The hourly job: the report of yesterday is written once. */
   reconcilePromotions(): Promise<void> {
     return this.commandBus.execute(new ReconcilePromotionsCommand());
+  }
+
+  /** Members hear that their own vouchers end soon. */
+  announceExpiringVouchers(): Promise<void> {
+    return this.commandBus.execute(new AnnounceExpiringVouchersCommand());
   }
 
   /** Every minute: a new week starts its sale soon after midnight on Monday. */

@@ -90,6 +90,11 @@ export class Order {
     return paymentStatus === 'PAID' || status === 'CANCELLED' ? 0 : Math.max(0, totalVnd - prepaidVnd);
   }
 
+  /** Money of a cancelled order is still in the shop. */
+  get holdsMoneyAfterCancellation(): boolean {
+    return this.current.status === 'CANCELLED' && this.current.prepaidVnd > 0;
+  }
+
   get awaitsCollection(): boolean {
     const order = this.current;
     return order.requiresCollectionConfirmation && order.status === 'DELIVERED' && order.paymentStatus !== 'PAID';
@@ -111,10 +116,12 @@ export class Order {
     if (!this.isPayable || receivedVnd <= prepaidVnd || receivedVnd > totalVnd)
       throw new ConflictError('This order cannot take this payment.');
     const isSettled = receivedVnd === totalVnd;
+    const { paymentSource } = this.current;
     this.current = {
       ...this.current,
       prepaidVnd: receivedVnd,
-      paymentSource: isSettled ? 'BANK_TRANSFER' : 'TRANSFER_PLUS_COD',
+      // A direct sale may be paid ahead in cash.
+      paymentSource: paymentSource === 'CASH' ? 'CASH' : isSettled ? 'BANK_TRANSFER' : 'TRANSFER_PLUS_COD',
       ...(isSettled && { paymentStatus: 'PAID', requiresCollectionConfirmation: false }),
     };
   }

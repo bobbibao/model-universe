@@ -9,7 +9,13 @@ import { PostgresIdempotencyStore } from './postgres-idempotency.store.js';
  */
 @Global()
 @Module({
-  imports: [IdempotencyModule.forRoot({ scope: { http: (request: IActorRequest) => request.actor?.userId } })],
+  imports: [
+    IdempotencyModule.forRoot({
+      scope: { http: (request: IActorRequest) => request.actor?.userId },
+      // A refusal changed nothing: its key stays free, so a corrected form can be sent again.
+      storeIf: (status) => status < 400,
+    }),
+  ],
   providers: [PostgresIdempotencyStore],
   exports: [PostgresIdempotencyStore],
 })

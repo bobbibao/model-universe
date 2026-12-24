@@ -4,6 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { SignedIn } from '#platform/auth/access.decorator.js';
+import { ConflictError } from '#common/domain/errors.js';
 import { signedInAs } from '../support/fake-actor.resolver.js';
 import { startApi } from '../support/test-apps.js';
 
@@ -14,8 +15,9 @@ class RefundsController {
   @SignedIn()
   @Idempotent({ required: true })
   @Post()
-  refund(@Body() body: object) {
+  refund(@Body() body: { amount: number }) {
     runs += 1;
+    if (body.amount <= 0) throw new ConflictError('Nothing to refund.');
     return { run: runs, body };
   }
 }
@@ -70,6 +72,14 @@ it('keeps the keys of two people apart', async () => {
   await refund(anna, 'key-2');
   await refund(binh, 'key-2');
   expect(runs).toBe(2);
+});
+
+it('leaves the key of a refused request free for the corrected one', async () => {
+  const refused = await refund(anna, 'key-4', { amount: 0 });
+  expect(refused.status).toBe(409);
+  const corrected = await refund(anna, 'key-4');
+  expect(corrected.status).toBe(201);
+  expect(corrected.body).toEqual({ run: 2, body: { amount: 1000 } });
 });
 
 it('refuses a missing key and a key used for another body', async () => {

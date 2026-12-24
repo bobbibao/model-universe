@@ -86,7 +86,7 @@ export const holds: IScenario = {
       approved: true,
       reason: 'Đã đối chiếu',
     });
-    await confirmByBank(shop, operation);
+    await confirmByBank(shop, { refund: operation, key: refund.requestKey });
     await shop.get('customer', customerView ?? '');
     await shop.get('customer', '/api/reservations');
     for (const visitor of ['staff', 'admin'] as const)

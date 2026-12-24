@@ -1,4 +1,5 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import type { IPublicAuthor } from '../../domain/public-author.policy.js';
 import type { Account, AccountRole } from '../../domain/account.entity.js';
 
 export const ACCOUNT_SORTS = ['id', 'email', 'firstName', 'lastName', 'createdAt'] as const;
@@ -45,6 +46,10 @@ export interface IAccountDirectory {
   contactsOf(userIds: readonly number[], transaction?: ITransaction): Promise<ReadonlyMap<number, IAccountContact>>;
   /** By id; an unknown id is missing, and somebody without a name has the email address instead. */
   namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>>;
+  /** How everybody may see these people, by id; an unknown id is missing. */
+  publicAuthorsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IPublicAuthor>>;
+  /** Whether this person signs in with Google. */
+  isGoogleLinked(userId: number): Promise<boolean>;
   findEmail(userId: number, transaction?: ITransaction): Promise<string | null>;
   /** Of every active admin, the owner included. */
   listAdminEmails(transaction?: ITransaction): Promise<string[]>;

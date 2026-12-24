@@ -137,7 +137,7 @@ describe('taking in goods', () => {
     const { id } = answer.body as { id: number };
     expect(answer.body).toMatchObject({
       supplier: { id: supplierId, name: 'Bandai Spirits' },
-      createdByName: 'Bảo Lê',
+      createdByName: 'Lê Bảo',
       note: 'Tháng 12',
       totalCostVnd: 1_800_000,
       items: [
@@ -249,7 +249,7 @@ describe('correcting the stock', () => {
     const { body } = (await get(`products/${productId}/stock-adjustments`)) as { body: { id: number }[] };
     expect(body).toMatchObject([
       { stockBefore: 3, stockAfter: 4, reason: 'found', note: null },
-      { stockBefore: 5, stockAfter: 3, reason: 'damaged', note: '2 hộp móp', adjustedByName: 'Bảo Lê' },
+      { stockBefore: 5, stockAfter: 3, reason: 'damaged', note: '2 hộp móp', adjustedByName: 'Lê Bảo' },
     ]);
     expect(await movements(productId)).toMatchObject([
       { change: -2, after: 3, cause: 'stock_adjustment', causeId: body[1]!.id },

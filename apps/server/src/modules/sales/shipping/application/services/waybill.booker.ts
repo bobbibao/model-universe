@@ -10,7 +10,13 @@ import { estimatedFeeVnd, type ICarrierQuote } from '../../domain/carrier-quote.
 import type { IShippingOrigin } from '../../domain/delivery-setup.js';
 import type { IPackagePlan, IParcel } from '../../domain/packing/package-plan.js';
 import { parcelShare } from '../../domain/parcel-money.js';
-import { GONE_STATUSES, type IBooking, type IShipmentRecipient, type Shipment } from '../../domain/shipment.entity.js';
+import {
+  GONE_STATUSES,
+  type IBooking,
+  isLeftBehind,
+  type IShipmentRecipient,
+  type Shipment,
+} from '../../domain/shipment.entity.js';
 import { billedWeightGram, goodsValueVnd, requireParcel, shippingRefusal } from '../../domain/shipping.policy.js';
 import { CARRIER_GATEWAY, type ICarrierGateway, type IWaybillRequest } from '../ports/carrier-gateway.interface.js';
 import { DELIVERY_SETTINGS, type IDeliverySettings } from '../ports/delivery-settings.interface.js';
@@ -122,7 +128,8 @@ export class WaybillBooker {
     const earlier = await this.shipments.findByRequestKey(requestKey, transaction);
     if (earlier?.props.orderId === orderId) return null;
     if (earlier) throw new ConflictError('This request belongs to another order.', { reason: 'REQUEST_KEY_REUSED' });
-    const refusal = shippingRefusal(order);
+    const waybills = (await this.shipments.listOfOrder(orderId, transaction)).map(({ props }) => props);
+    const refusal = shippingRefusal(order, isLeftBehind(waybills, parcelIndex));
     if (refusal) throw refusal;
     if (staffUserId !== null) await this.orders.confirm(orderId, staffUserId, transaction);
     await this.requireReleased(order, transaction);
@@ -131,7 +138,6 @@ export class WaybillBooker {
     const stored = await this.plans.current(order, transaction);
     const plan = stored?.plan ?? null;
     const parcel = requireParcel(plan, parcelIndex, measured !== null);
-    const waybills = (await this.shipments.listOfOrder(orderId, transaction)).map(({ props }) => props);
     const active = waybills.filter(({ status }) => !GONE_STATUSES.includes(status));
     if (active.some((waybill) => waybill.parcelIndex === parcelIndex))
       throw new ConflictError('This parcel has a waybill already.', { reason: 'WAYBILL_EXISTS' });

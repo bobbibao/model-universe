@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Idempotent } from '@nestjs/idempotency';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
@@ -44,6 +44,7 @@ export class AdminRefundController {
   @Get('refunds')
   @RequirePermission('refunds:manage')
   @ApiOperation({ summary: 'Refunds, the newest first' })
+  @ApiQuery({ name: 'before', required: false })
   @ApiOkResponse({ standardSchema: refundPageResponseSchema })
   list(@Query('before', { schema: beforeRefundSchema }) before?: number): Promise<IRefundPage> {
     return this.queryBus.execute(new ListRefundsQuery(before));
@@ -100,6 +101,29 @@ export class AdminRefundController {
     @CurrentActor() { userId }: IActor,
   ): Promise<IRefundView> {
     return this.commandBus.execute(new RefundToSourceCommand('purchase_refund', orderId, userId));
+  }
+
+  @Get('reservations/:reservationId/refund-to-source')
+  @RequirePermission('refunds:manage')
+  @ApiOperation({ summary: 'The same preview for the deposit of an ended hold' })
+  @ApiOkResponse({ standardSchema: refundToSourcePreviewResponseSchema })
+  previewHoldToSource(
+    @Param('reservationId', { schema: idSchema }) reservationId: number,
+  ): Promise<IRefundToSourcePreview> {
+    return this.queryBus.execute(new PreviewRefundToSourceQuery('hold_refund', reservationId));
+  }
+
+  @Post('reservations/:reservationId/refund-to-source')
+  @HttpCode(200)
+  @RequirePermission('refunds:manage')
+  @Idempotent({ required: true })
+  @ApiOperation({ summary: 'Give the deposit of an ended hold back to the account that paid, within the same limits' })
+  @ApiOkResponse({ standardSchema: refundResponseSchema })
+  refundHoldToSource(
+    @Param('reservationId', { schema: idSchema }) reservationId: number,
+    @CurrentActor() { userId }: IActor,
+  ): Promise<IRefundView> {
+    return this.commandBus.execute(new RefundToSourceCommand('hold_refund', reservationId, userId));
   }
 
   @Post('refunds/:refundId/confirmation')

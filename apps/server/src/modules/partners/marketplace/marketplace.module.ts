@@ -1,3 +1,4 @@
+import { IdentityModule } from '../../customers/identity/index.js';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
@@ -35,6 +36,7 @@ import { SHOP_RECORDS } from './application/ports/shop-records.interface.js';
 import { GetGuaranteesHandler } from './application/queries/get-guarantees/get-guarantees.handler.js';
 import { GetListingHandler } from './application/queries/get-listing/get-listing.handler.js';
 import { GetPartnerHandler } from './application/queries/get-partner/get-partner.handler.js';
+import { GetSellerHandler } from './application/queries/get-seller/get-seller.handler.js';
 import { ListListingsHandler } from './application/queries/list-listings/list-listings.handler.js';
 import { ListPartnersHandler } from './application/queries/list-partners/list-partners.handler.js';
 import { ListingContentChecker } from './application/services/listing-content.checker.js';
@@ -59,12 +61,14 @@ import { AdminPartnerController } from './presentation/admin/admin-partner.contr
 import { ListingGuaranteeController } from './presentation/customer/listing-guarantee.controller.js';
 import { PartnerListingController } from './presentation/customer/partner-listing.controller.js';
 import { PartnerController } from './presentation/customer/partner.controller.js';
+import { SellerController } from './presentation/customer/seller.controller.js';
 
 @Module({
   imports: [
     CategoriesModule,
     ConditionsModule,
     CqrsModule,
+    IdentityModule,
     MediaModule,
     OrdersModule,
     PaymentsModule,
@@ -80,6 +84,7 @@ import { PartnerController } from './presentation/customer/partner.controller.js
   ],
   controllers: [
     PartnerController,
+    SellerController,
     ListingGuaranteeController,
     PartnerListingController,
     AdminPartnerController,
@@ -124,6 +129,7 @@ import { PartnerController } from './presentation/customer/partner.controller.js
     CancelGuaranteeHandler,
     RecordGuaranteeTransferHandler,
     GetPartnerHandler,
+    GetSellerHandler,
     ListPartnersHandler,
     GetListingHandler,
     ListListingsHandler,

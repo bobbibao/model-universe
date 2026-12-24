@@ -1,11 +1,12 @@
+export type { IListing } from './application/ports/listing.repository.interface.js';
 export type { IProductPlacement } from './application/ports/product-placement.repository.interface.js';
 export type { IUnitReceipt } from './application/ports/receivable-product.repository.interface.js';
-export type { IProductCard, IProductUnitView } from './application/queries/product-card.view.js';
+export type { IProductCard, IProductPageView, IProductUnitView } from './application/queries/product-card.view.js';
 export { SHOP_SORTS } from './application/ports/product.catalog.interface.js';
 export type { IPriceCounts, IProductPrices } from './domain/product-prices.js';
 export type { ISaleItem } from './domain/sale-item.js';
 export type { ITradeProduct } from './domain/trade-product.js';
-export { productKeySchema } from './presentation/dto/product-list.dto.js';
+export { productCardResponseSchema, productKeySchema } from './presentation/dto/product-list.dto.js';
 export { ProductsFacade } from './products.facade.js';
 export { ProductsModule } from './products.module.js';
 export { SellerListingsFacade } from './seller-listings.facade.js';

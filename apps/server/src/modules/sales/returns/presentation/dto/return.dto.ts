@@ -201,3 +201,7 @@ export const saleRefundResponseSchema = z.object({
   reason: z.string(),
   createdAt: isoTime,
 });
+export const saleRefundsResponseSchema = z.object({
+  refunds: z.array(saleRefundResponseSchema),
+  left: z.object({ merchandiseVnd: vnd, shippingVnd: vnd }),
+});

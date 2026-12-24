@@ -6,6 +6,8 @@ interface IDestination {
   readonly label: string;
   /** Staff handle orders and prepare products; the rest is the admin's. The server decides again on every call. */
   readonly isForStaff?: boolean;
+  /** Where one of its records opens, when that is not below its own address. */
+  readonly recordsPath?: string;
 }
 
 interface INavigationItem extends IDestination {
@@ -28,7 +30,15 @@ const NAVIGATION: readonly INavigationGroup[] = [
     items: [
       { path: '/dashboard', label: 'Bảng điều hành', iconName: 'dashboard', isForStaff: true },
       { path: '/analytics', label: 'Thống kê & báo cáo', iconName: 'trend' },
-      { path: '/finance', label: 'Chi phí & đối soát', iconName: 'receipt' },
+      {
+        path: '/finance',
+        label: 'Chi phí & đối soát',
+        iconName: 'receipt',
+        pages: [
+          { path: '/finance', label: 'Chi phí & đối soát' },
+          { path: '/finance/refunds', label: 'Hoàn tiền' },
+        ],
+      },
     ],
   },
   {
@@ -85,7 +95,16 @@ const NAVIGATION: readonly INavigationGroup[] = [
         ],
       },
       { path: '/sales', label: 'Sự kiện sale', iconName: 'ticket' },
-      { path: '/alerts', label: 'Cảnh báo vận hành', iconName: 'bell' },
+      {
+        path: '/alerts',
+        label: 'Cảnh báo và nhật ký',
+        iconName: 'bell',
+        pages: [
+          { path: '/alerts', label: 'Cảnh báo vận hành' },
+          { path: '/incidents', label: 'Sự cố kỹ thuật' },
+          { path: '/audit', label: 'Nhật ký thao tác' },
+        ],
+      },
       {
         path: '/shipping',
         label: 'Giao hàng',
@@ -114,7 +133,7 @@ const NAVIGATION: readonly INavigationGroup[] = [
         label: 'Phê duyệt và công việc',
         iconName: 'spark',
         pages: [
-          { path: '/agent/inbox', label: 'Hộp phê duyệt' },
+          { path: '/agent/inbox', label: 'Hộp phê duyệt', recordsPath: '/agent/threads' },
           { path: '/agent/copilot', label: 'Trợ lý AI' },
           { path: '/agent/tasks', label: 'Công việc' },
           { path: '/agent/activity', label: 'Hoạt động' },
@@ -138,6 +157,7 @@ const NAVIGATION: readonly INavigationGroup[] = [
         pages: [
           { path: '/agent/knowledge', label: 'Tri thức' },
           { path: '/agent/audit', label: 'Nhật ký kiểm toán' },
+          { path: '/agent/assistant', label: 'Trợ lý khách hàng' },
           { path: '/agent/settings', label: 'Cài đặt' },
         ],
       },
@@ -154,6 +174,7 @@ export interface IListedDestination {
   readonly path: string;
   readonly label: string;
   readonly group: string;
+  readonly recordsPath?: string | undefined;
 }
 
 /** Every page this person may open, in the order of the menu. */
@@ -162,16 +183,21 @@ export const destinationsOf = (role: StaffRole): readonly IListedDestination[] =
     items
       .flatMap((item): readonly IDestination[] => item.pages ?? [item])
       .filter((destination) => mayOpen(role, destination))
-      .map(({ path, label }) => ({ path, label, group: title })),
+      .map(({ path, label, recordsPath }) => ({ path, label, group: title, recordsPath })),
   );
 
 const DESTINATIONS = destinationsOf('ADMIN');
 
 /** The page an address belongs to: `/orders/12` is part of the orders. */
 export const findDestination = (pathname: string): IListedDestination | undefined =>
-  DESTINATIONS.filter(({ path }) => pathname === path || pathname.startsWith(`${path}/`)).reduce<
-    IListedDestination | undefined
-  >((longest, next) => (longest && longest.path.length >= next.path.length ? longest : next), undefined);
+  DESTINATIONS.filter(({ path, recordsPath }) =>
+    [path, recordsPath].some(
+      (start) => start !== undefined && (pathname === start || pathname.startsWith(`${start}/`)),
+    ),
+  ).reduce<IListedDestination | undefined>(
+    (longest, next) => (longest && longest.path.length >= next.path.length ? longest : next),
+    undefined,
+  );
 
 export const mayOpenPath = (role: StaffRole, path: string): boolean =>
   destinationsOf(role).some((destination) => destination.path === path);

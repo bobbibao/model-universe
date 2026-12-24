@@ -20,17 +20,22 @@ const PAYER = {
   counterAccountNumber: '0123456789',
 };
 
+const asText = (value: unknown): string => {
+  const sorted = (item: object) => Object.fromEntries(Object.entries(item).sort(([a], [b]) => (a < b ? -1 : 1)));
+  return Array.isArray(value)
+    ? JSON.stringify((value as object[]).map(sorted))
+    : String((value as string | number | null) ?? '');
+};
+
 const signature = (data: object, checksumKey: string): string =>
   createHmac('sha256', checksumKey)
     .update(
       Object.entries(data)
         .sort(([a], [b]) => (a < b ? -1 : 1))
-        .map(([name, value]) => `${name}=${String(value ?? '')}`)
+        .map(([name, value]) => `${name}=${asText(value)}`)
         .join('&'),
     )
     .digest('hex');
-
-const envelope = (data: object) => ({ code: '00', desc: 'success', data });
 
 /** payOS as the shop sees it over HTTP: https://payos.vn/docs/api. No money moves and nothing leaves the machine. */
 export class FakePayos {
@@ -48,7 +53,7 @@ export class FakePayos {
     const link = this.links.get(Number(code));
     if (!link) return undefined;
     if (action) link.status = 'CANCELLED';
-    return envelope(this.view(link));
+    return this.signed(this.view(link));
   }
 
   /** What payOS posts to the shop when a customer pays the QR with this memo, in full unless told otherwise. */
@@ -76,7 +81,7 @@ export class FakePayos {
 
   private create({ orderCode, amount, description }: z.infer<typeof linkRequestSchema>): object {
     this.links.set(orderCode, { orderCode, amount, description, status: 'PENDING' });
-    return envelope({
+    return this.signed({
       bin: '970422',
       accountNumber: 'VQRFIXTURE1',
       accountName: 'MODEL UNIVERSE',
@@ -107,7 +112,11 @@ export class FakePayos {
     };
   }
 
+  private signed(data: object): object {
+    return { code: '00', desc: 'success', data, signature: signature(data, this.checksumKey) };
+  }
+
   private webhook(data: object): object {
-    return { ...envelope(data), success: true, signature: signature(data, this.checksumKey) };
+    return { ...this.signed(data), success: true };
   }
 }

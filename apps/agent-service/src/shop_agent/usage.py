@@ -8,7 +8,9 @@ node, subagent, fallback); `decision` records its own HTTP calls with `record`. 
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -44,6 +46,26 @@ def set_log(log: ModelCallLog) -> ModelCallLog:
     return previous
 
 
+@dataclass
+class Spent:
+    vnd: int = 0
+
+
+_spent: ContextVar[Spent | None] = ContextVar("spent", default=None)
+
+
+@contextmanager
+def spending() -> Iterator[Spent]:
+    """Adds up what the calls made inside cost, those of tasks started inside included. A call without a price in the
+    table counts as 0."""
+    spent = Spent()
+    token = _spent.set(spent)
+    try:
+        yield spent
+    finally:
+        _spent.reset(token)
+
+
 def labelled(graph: Any, name: str) -> Any:
     """`graph` with its id on every run, so the calls made inside it are recorded under that id."""
     return graph.with_config(metadata={"graph": name})
@@ -73,6 +95,8 @@ def record(
             cached_tokens=cached_tokens,
             output_tokens=output_tokens,
         )
+    if (spent := _spent.get()) is not None:
+        spent.vnd += cost
     thread_id = metadata.get("thread_id")
     call = ModelCall(
         at=datetime.now(UTC),

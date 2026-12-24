@@ -114,9 +114,12 @@ const answerTo = ({ pathname, searchParams }: URL): unknown => {
   if (resource === 'condition-types') return [];
   if (resource === 'sales')
     return key ? EVENTS.find(({ id }) => String(id) === key) : EVENTS.filter(({ status }) => status === 'running');
+  if (resource === 'sellers') return key === '4' ? { id: 4, displayName: 'Kệ Gundam An' } : undefined;
   if (resource !== 'products') return undefined;
   if (key === 'filters')
     return { brandNames: ['Bandai'], scales: ['1/100'], minListPriceVnd: 0, maxListPriceVnd: 1_000_000 };
+  if (detail === 'reviews')
+    return { items: [], page: 1, perPage: 5, total: 0, ratingCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
   if (detail === 'related') return [{ product: cardOf(ON_SALE), reason: 'brand' }];
   if (key) return pageOf(key);
   const perPage = Number(searchParams.get('perPage'));

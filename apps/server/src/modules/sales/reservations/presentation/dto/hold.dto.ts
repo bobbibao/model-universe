@@ -88,7 +88,7 @@ export const holdQuoteResponseSchema = z.object({
   discountVnd: vnd,
   voucherRefusal: z.string().nullable(),
   minimumInitialVnd: vnd,
-  ruleVersion: z.string(),
+  ruleVersion: z.literal(HOLD_RULE_VERSION),
   terms: z.string(),
   days: z.array(z.int()),
 });

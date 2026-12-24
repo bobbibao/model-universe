@@ -29,6 +29,7 @@ const stranger: IActor = { userId: 2, role: 'USER' };
 const staff: IActor = { userId: 8, role: 'STAFF', scopes: ['finance', 'compliance'] };
 const plainAdmin: IActor = { userId: 9, role: 'ADMIN' };
 const admin: IActor = { userId: 9, role: 'ADMIN', scopes: ['finance', 'compliance'] };
+const adminWithoutScopes: IActor = { userId: 9, role: 'ADMIN' };
 const recipient = { recipientName: 'Trần Lan', phone: '0912345678', address: '12 Hai Bà Trưng', city: 'Hà Nội' };
 const account = { bank: '970422', number: '0123456789', holder: 'TRAN LAN' };
 
@@ -99,6 +100,13 @@ const transfer = (id: number, amountVnd: number, externalReference = newReferenc
     `admin/reservations/${id}/payments`,
     { amountVnd, externalReference, bankEvidenceReference: 'STATEMENT-1', reason: 'Seen', moneyVerified: true },
     admin,
+    status,
+  );
+const openLink = (id: number, amountVnd: number, status = 200) =>
+  send<{ amountVnd: number; description: string; reason?: string }>(
+    `reservations/${id}/payment-link`,
+    { amountVnd },
+    customer,
     status,
   );
 const act = (id: number, action: string, body: object = { reason: 'Decided' }, status = 200) =>
@@ -293,14 +301,6 @@ describe('money staff saw at the bank', () => {
 });
 
 describe('money payOS confirmed', () => {
-  const openLink = (id: number, amountVnd: number, status = 200) =>
-    send<{ amountVnd: number; description: string; reason?: string }>(
-      `reservations/${id}/payment-link`,
-      { amountVnd },
-      customer,
-      status,
-    );
-
   it('starts the hold with a QR for the amount the customer chose', async () => {
     const { id } = await create();
     expect(await openLink(id, 250_000)).toMatchObject({ amountVnd: 250_000, description: `H${id}` });
@@ -505,7 +505,7 @@ describe('the end of a hold', () => {
     const overdue = await get<IAdminHoldView[]>('admin/reservations/expired', staff);
     expect(overdue.find((hold) => hold.id === id)).toMatchObject({
       status: 'expired',
-      customer: { name: 'Lan Trần' },
+      customer: { name: 'Trần Lan' },
     });
     await app.get(ReservationsFacade).followDeadlines();
     await app.get(ReservationsFacade).followDeadlines();
@@ -585,6 +585,22 @@ describe('a refund', () => {
     expect(await own(id)).toMatchObject({ refunds: [{ id: refund.id, status: 'requested', amountVnd: 200_000 }] });
     await ask(id, 1, 409);
   });
+
+  it('goes back to the account that paid the QR, once', async () => {
+    const { id } = await create();
+    await openLink(id, 200_000);
+    await payosReports([[newReference(), 200_000]]);
+    const path = `admin/reservations/${id}/refund-to-source`;
+    await get(path, admin, 409);
+    await send(path, {}, admin, 409);
+    await act(id, 'cancel');
+    expect(await get(path, admin)).toMatchObject({ amountVnd: 200_000, obstacle: null });
+    await get(path, adminWithoutScopes, 403);
+    await send(path, {}, adminWithoutScopes, 403);
+    expect(await send(path, {}, admin)).toMatchObject({ purpose: 'hold_refund', entityId: id, amountVnd: 200_000 });
+    await send(path, {}, admin, 409);
+    expect(await own(id)).toMatchObject({ refunds: [{ amountVnd: 200_000 }] });
+  });
 });
 
 describe('who may do what', () => {
@@ -607,7 +623,7 @@ describe('who may do what', () => {
   it('lets staff read a hold without its money, and change nothing', async () => {
     const id = await running();
     const seen = await get<IHoldDetailView>(`admin/reservations/${id}`, staff);
-    expect(seen).toMatchObject({ id, money: null, customer: { name: 'Lan Trần' } });
+    expect(seen).toMatchObject({ id, money: null, customer: { name: 'Trần Lan' } });
     expect(seen.events.map(({ action, reason }) => [action, reason])).toEqual([
       ['requested', expect.any(String)],
       ['payment_confirmed', null],

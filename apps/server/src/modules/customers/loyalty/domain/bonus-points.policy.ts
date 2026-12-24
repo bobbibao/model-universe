@@ -1,8 +1,6 @@
+import { reviewPoints } from '@mu/domain';
 import type { INewLedgerEntry } from './ledger-entry.js';
 
-/** Points for a review of a received product: more when it shows the model in photos or video. */
-const REVIEW_POINTS = 15;
-const REVIEW_WITH_MEDIA_POINTS = 40;
 const PROFILE_POINTS = 50;
 
 export interface IReviewForPoints {
@@ -35,7 +33,7 @@ export const reviewEntry = (
   { reviewId, productId, hasMedia }: IReviewForPoints,
   policyVersion: number,
 ): INewLedgerEntry => {
-  const points = hasMedia ? REVIEW_WITH_MEDIA_POINTS : REVIEW_POINTS;
+  const points = reviewPoints(hasMedia);
   return bonusEntry(userId, policyVersion, {
     points,
     sourceReference: `review:${reviewId}`,

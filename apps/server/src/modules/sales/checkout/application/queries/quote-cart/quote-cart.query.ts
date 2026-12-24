@@ -34,13 +34,21 @@ export interface ICartView extends CartBenefits {
   readonly benefitSubtotalVnd: number;
   /** Without the delivery. */
   readonly totalVnd: number;
+  /** The deposit of an order with the delivery fee of the request. */
+  readonly depositVnd: number;
+  /** Whether the customer can pay with a QR; otherwise they transfer the money by hand. */
+  readonly isOnlinePayment: boolean;
   readonly itemCount: number;
   readonly hasIssues: boolean;
 }
 
 /** What a cart costs now. Changes nothing: the cart itself lives in the browser. */
 export class QuoteCartQuery extends Query<ICartView> {
-  constructor(readonly cart: ICart) {
+  constructor(
+    readonly cart: ICart,
+    /** A courier brings the goods and collects the rest, but only up to a limit; the deposit covers what is above. */
+    readonly isCourierDelivery: boolean,
+  ) {
     super();
   }
 }

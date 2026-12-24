@@ -25,6 +25,8 @@ export const NOBODY = { isOwner: false, scopes: [], user: null };
 interface IAnswer {
   readonly status?: number;
   readonly body?: unknown;
+  /** What the Agent Server streams, in place of a body. */
+  readonly events?: readonly { readonly event: string; readonly data: unknown }[];
   readonly headers?: Record<string, string>;
 }
 
@@ -35,6 +37,10 @@ export const refusal = (status: number, reason: string, headers: Record<string, 
 });
 
 type Responder = (body: unknown) => IAnswer;
+
+/** The shell asks the Agent Server how many proposals wait, which is a POST that writes nothing. */
+export const isWrite = (call: string): boolean =>
+  call.startsWith('POST') && call !== 'POST agent/server/threads/search';
 
 interface ICall {
   readonly call: string;
@@ -66,7 +72,11 @@ export const stubAdminApi = (answers: Readonly<Record<string, Responder>>) => {
     calls.push({ call, body: sent, search, requestKey: request.headers.get('Idempotency-Key') });
     const responder = answers[call];
     if (!responder) throw new TypeError('fetch failed');
-    const { status = 200, body, headers = {} } = responder(sent);
+    const { status = 200, body, events, headers = {} } = responder(sent);
+    if (events) {
+      const text = events.map(({ event, data }) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join('');
+      return new Response(text, { status, headers: { 'Content-Type': 'text/event-stream', ...headers } });
+    }
     return new Response(status === 204 ? null : JSON.stringify(body), {
       status,
       headers: { 'Content-Type': 'application/json', ...headers },

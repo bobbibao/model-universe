@@ -3,7 +3,7 @@ import { col, fn, literal, Op, where, type WhereOptions } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IOrderRepository, IPlacedOrder } from '../../application/ports/order.repository.interface.js';
-import type { INewOrder } from '../../domain/new-order.js';
+import type { INewOrder, INewSale } from '../../domain/new-order.js';
 import type { Order } from '../../domain/order.entity.js';
 import { OrderItemModel } from './order-item.model.js';
 import { OrderModel } from './order.model.js';
@@ -25,6 +25,18 @@ const listIds = async (conditions: readonly WhereOptions[], limit: number): Prom
     limit,
   });
   return rows.map(({ id }) => id as number);
+};
+
+const NO_OPEN_REQUEST = literal(`COALESCE(cancel_request->>'status', '') <> 'PENDING'`);
+
+/** Answers with the id of the order. */
+const addLines = async (order: OrderModel, lines: INewOrder['lines'], transaction: ITransaction): Promise<number> => {
+  const orderId = order.id as number;
+  await OrderItemModel.bulkCreate(
+    lines.map(({ snapshot, ...line }) => ({ ...line, orderId, modelSnapshot: snapshot })),
+    inside(transaction),
+  );
+  return orderId;
 };
 
 @Injectable()
@@ -52,12 +64,55 @@ export class SequelizeOrderRepository implements IOrderRepository {
       },
       inside(transaction),
     );
-    const orderId = row.id as number;
-    await OrderItemModel.bulkCreate(
-      lines.map(({ snapshot, ...line }) => ({ ...line, orderId, modelSnapshot: snapshot })),
+    return addLines(row, lines, transaction);
+  }
+
+  async addSale(sale: INewSale, transaction: ITransaction): Promise<number> {
+    const { totalVnd, fulfillment, payment, recipient, lines, staffUserId } = sale;
+    const now = new Date();
+    const isHandedOver = fulfillment === 'HANDOVER';
+    const isPaidAhead = !isHandedOver && payment !== 'UNPAID';
+    const row = await OrderModel.create(
+      {
+        ...recipient,
+        note: sale.note,
+        userId: sale.customerUserId,
+        salesChannel: sale.channel,
+        createdByUserId: staffUserId,
+        directSale: { fulfillment, payment },
+        directSaleKey: sale.saleKey,
+        checkoutDigest: sale.saleDigest,
+        status: isHandedOver ? 'DELIVERED' : 'PROCESSING',
+        deliveredAt: isHandedOver ? now : null,
+        // Making the sale confirms it.
+        confirmedAt: now,
+        confirmedByUserId: staffUserId,
+        paymentStatus: 'PENDING',
+        requiresCollectionConfirmation: true,
+        paymentSource: payment === 'UNPAID' ? 'COD' : payment,
+        paymentPlan: isPaidAhead ? 'full' : null,
+        upfrontDueVnd: isPaidAhead ? totalVnd : 0,
+        prepaidVnd: 0,
+        subtotalVnd: totalVnd,
+        totalVnd,
+        discountVnd: 0,
+        shippingFeeVnd: 0,
+        shippingDiscountVnd: 0,
+        estimatedShippingFeeVnd: 0,
+        cancellationFeeVnd: 0,
+      },
       inside(transaction),
     );
-    return orderId;
+    return addLines(row, lines, transaction);
+  }
+
+  async findSale(saleKey: string, transaction?: ITransaction): Promise<IPlacedOrder | null> {
+    const row = await OrderModel.findOne({
+      attributes: ['id', 'checkoutDigest'],
+      where: { directSaleKey: saleKey },
+      ...inside(transaction),
+    });
+    return row && { orderId: row.id as number, checkoutDigest: row.checkoutDigest };
   }
 
   async findPlaced(
@@ -146,6 +201,22 @@ export class SequelizeOrderRepository implements IOrderRepository {
     // The same deadline as `Order.paymentDeadline`.
     const deadline = literal(`COALESCE(payment_due_at, created_at + interval '24 hours')`);
     return listIds([{ paymentPlan: { [Op.ne]: null } }, where(deadline, { [Op.lt]: now })], limit);
+  }
+
+  async listToConfirm(placedBefore: Date, limit: number): Promise<Order[]> {
+    const rows = await OrderModel.findAll({
+      where: {
+        status: 'PROCESSING',
+        confirmedAt: null,
+        createdAt: { [Op.lt]: placedBefore },
+        prepaidVnd: { [Op.gte]: col('upfront_due_vnd') },
+        [Op.and]: NO_OPEN_REQUEST,
+      },
+      include: [LINES],
+      order: [['createdAt', 'ASC']],
+      limit,
+    });
+    return rows.map(toOrder);
   }
 
   async listReadyToShip(limit: number): Promise<number[]> {

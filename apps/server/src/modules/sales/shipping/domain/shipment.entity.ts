@@ -223,10 +223,23 @@ export class Shipment {
   }
 }
 
-/** Whether every parcel arrived; of a parcel sent twice the latest waybill counts. */
+/** Other parcels of the order have a waybill and this one never got one that counted. One that came back did. */
+export const isLeftBehind = (
+  shipments: readonly Pick<IShipment, 'parcelIndex' | 'status'>[],
+  parcelIndex: number,
+): boolean => {
+  const sent = shipments.filter(({ status }) => status !== 'CANCELLED');
+  return sent.length > 0 && sent.every((shipment) => shipment.parcelIndex !== parcelIndex);
+};
+
+/**
+ * Whether every parcel arrived, also those that have no waybill yet; of a parcel sent twice the latest waybill counts.
+ */
 export const areAllDelivered = (shipments: readonly IShipment[]): boolean => {
   const latest = new Map<number, IShipment>();
   for (const shipment of shipments.toSorted((a, b) => a.id - b.id))
     if (shipment.status !== 'CANCELLED') latest.set(shipment.parcelIndex, shipment);
-  return latest.size > 0 && [...latest.values()].every(({ status }) => status === 'DELIVERED');
+  const parcels = [...latest.values()];
+  const parcelCount = Math.max(1, ...parcels.map((shipment) => shipment.parcelCount));
+  return parcels.length >= parcelCount && parcels.every(({ status }) => status === 'DELIVERED');
 };

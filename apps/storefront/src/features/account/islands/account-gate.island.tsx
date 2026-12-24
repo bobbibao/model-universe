@@ -16,8 +16,14 @@ export const useAccount = (): Account => {
   return account;
 };
 
+export interface IAccountGateIslandProps {
+  /** What signing in is good for on this page. */
+  readonly guestIntro?: string | undefined;
+  readonly children: ReactNode;
+}
+
 /** Shows the pages of an account to its owner, and the way to sign in to everybody else. */
-export const AccountGateIsland = ({ children }: { readonly children: ReactNode }) => {
+export const AccountGateIsland = ({ children, guestIntro }: IAccountGateIslandProps) => {
   const t = useTranslations('account');
   const pathname = usePathname();
   const { status, account, refresh } = useSession();
@@ -57,14 +63,16 @@ export const AccountGateIsland = ({ children }: { readonly children: ReactNode }
       />
     );
 
+  // Only the browser comes here: the server renders the loading state.
+  const returnPath = `${pathname}${globalThis.location.search}`;
   return (
     <EmptyState
       iconName="user"
       title={t('guestTitle')}
-      description={t('guestIntro')}
+      description={guestIntro ?? t('guestIntro')}
       action={
         <Button asChild>
-          <Link href={signInPath(pathname)}>{t('signIn')}</Link>
+          <Link href={signInPath(returnPath)}>{t('signIn')}</Link>
         </Button>
       }
       secondaryAction={

@@ -36,6 +36,7 @@ export interface IReturnEvent extends Omit<INewReturnEvent, 'actorUserId'> {
 
 export interface IReturnSearch extends IPageRequest {
   readonly status?: IReturnProps['status'] | undefined;
+  readonly customerUserId?: number | undefined;
 }
 
 export interface IReturnRepository {

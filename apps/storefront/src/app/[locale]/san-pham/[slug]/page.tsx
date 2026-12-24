@@ -4,9 +4,14 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ProductDetailView } from '@/features/catalog/components/product-detail-view';
 import { getPublicProduct, listAllProducts, listRelatedProducts, type ProductPageView } from '@/features/catalog/data';
 import { seoConditionOf } from '@/features/catalog/product-card';
+import { getProductReviews } from '@/features/reviews/data';
+import { ProductReviewsIsland } from '@/features/reviews/islands/product-reviews.island';
+import { getSeller } from '@/features/sellers/data';
 import { isEnglish, isLocale } from '@/i18n/config';
+import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
+import { unitPath } from '@/lib/product-path';
 import type { PageSearchParams } from '@/lib/search-params';
 import { breadcrumbSchema, organizationId, productSpecifications } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
@@ -35,9 +40,6 @@ const ITEM_CONDITIONS: Record<string, string> = {
   incomplete: 'https://schema.org/DamagedCondition',
   defective: 'https://schema.org/DamagedCondition',
 };
-
-const unitPath = (canonical: { readonly id: number; readonly slug: string }, unitId: number): string =>
-  `/san-pham/${canonical.slug}${unitId === canonical.id ? '' : `?tinh-trang=${String(unitId)}`}`;
 
 const toAbsoluteUrl = (base: string, url: string): string =>
   url.startsWith('http://') || url.startsWith('https://') ? url : `${base}${url.startsWith('/') ? '' : '/'}${url}`;
@@ -109,7 +111,11 @@ export default async function ProductPage(props: IProductPageProps) {
   if (!isLocale(locale)) notFound();
   const base = getSiteUrl();
   // The page is whole without these.
-  const related = await listRelatedProducts(page.slug).catch(() => []);
+  const [related, reviews, seller] = await Promise.all([
+    listRelatedProducts(page.slug).catch(() => []),
+    getProductReviews(page.id).catch(() => null),
+    product.partnerId === null ? null : getSeller(product.partnerId).catch(() => null),
+  ]);
   const description =
     [isEnglish(locale) ? product.descriptionEn : product.descriptionVi, product.description].find(Boolean) ??
     productSeoDescription(product, locale, formatVnd(product.salePriceVnd, locale));
@@ -138,6 +144,18 @@ export default async function ProductPage(props: IProductPageProps) {
             bestRating: 5,
             worstRating: 1,
           },
+        }
+      : {}),
+    ...(reviews && reviews.items.length > 0
+      ? {
+          review: reviews.items.map(({ rating, author, createdAt, title, content }) => ({
+            '@type': 'Review',
+            reviewRating: { '@type': 'Rating', ratingValue: rating, bestRating: 5, worstRating: 1 },
+            author: { '@type': 'Person', name: author },
+            datePublished: createdAt.slice(0, 10),
+            name: title,
+            ...(content === null ? {} : { reviewBody: content }),
+          })),
         }
       : {}),
     offers: page.products.map((unit) => ({
@@ -177,6 +195,7 @@ export default async function ProductPage(props: IProductPageProps) {
       <JsonLdScript data={[productSchema, breadcrumbs]} />
       <ProductDetailView
         locale={locale}
+        listingId={page.id}
         product={product}
         units={page.products.map((unit) => ({
           ...unit,
@@ -184,6 +203,18 @@ export default async function ProductPage(props: IProductPageProps) {
           conditionText: productConditionLabel({ ...unit, condition: seoConditionOf(unit) }, locale),
         }))}
         related={related}
+        sellerName={seller?.displayName}
+        reviews={
+          reviews ? (
+            <PageTexts locale={locale} namespaces={['refusals', 'requests', 'reviews']}>
+              <ProductReviewsIsland
+                product={{ productId: page.id, productName: page.name, imageUrl: page.imageUrl }}
+                rating={page.rating}
+                latest={reviews}
+              />
+            </PageTexts>
+          ) : null
+        }
       />
     </>
   );

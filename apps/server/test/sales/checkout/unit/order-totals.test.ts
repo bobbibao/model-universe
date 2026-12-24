@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type ICartAmounts, type IPaymentChoice, orderTotals } from '#modules/sales/checkout/domain/order-totals.js';
+import {
+  depositOf,
+  type ICartAmounts,
+  type IPaymentChoice,
+  orderTotals,
+} from '#modules/sales/checkout/domain/order-totals.js';
 
 const amounts: ICartAmounts = {
   subtotalVnd: 1_000_000,
@@ -28,6 +33,10 @@ describe('the totals of an order', () => {
   it('never ask for less than the fee of the carrier', () => {
     const dear = { ...amounts, shippingFeeVnd: 150_000 };
     expect(orderTotals(dear, choice({ expectedTotalVnd: 1_040_000 }), 50_000_000).upfrontDueVnd).toBe(150_000);
+  });
+
+  it.each([null, 500_000, 50_000_000])('ask for the deposit the cart shows, with a limit of %s', (limit) => {
+    expect(depositOf(amounts, limit)).toBe(orderTotals(amounts, choice(), limit).upfrontDueVnd);
   });
 
   it('ask for what the carrier cannot collect', () => {

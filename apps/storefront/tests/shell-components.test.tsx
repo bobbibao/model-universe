@@ -1,10 +1,13 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ContactFormIsland, type IContactFormLabels } from '@/features/contact/islands/contact-form.island';
 import { FaqAccordionIsland } from '@/features/guides/islands/faq-accordion.island';
 import { ServicesTabsIsland } from '@/features/services/islands/services-tabs.island';
 import { StorefrontHeaderIsland } from '@/features/shell/islands/storefront-header.island';
+import { PageTexts } from '@/i18n/page-texts';
+import { renderPage } from './render-page';
+import { fakeVisitorApi, refusal } from './visitor-api';
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams('sort=popular'),
@@ -46,10 +49,9 @@ const contactLabels: IContactFormLabels = {
   messagePlaceholder: 'Write your message',
   send: 'Send inquiry',
   privacy: 'Used only to reply.',
-  ready: 'Your message is ready',
-  readyHint: 'Choose how to send it.',
+  thanks: 'We have it',
+  reply: 'We answer by email.',
   viaMessenger: 'Send with Messenger',
-  viaEmail: 'Send by email',
   sendAnother: 'Send another',
   nameError: 'Enter your name',
   emailError: 'Enter a valid email',
@@ -67,9 +69,11 @@ describe('storefront interactive islands', () => {
           navServices: 'Dịch vụ',
           navGuides: 'Hướng dẫn',
           navSearch: 'Tìm kiếm',
+          navSaved: 'Yêu thích',
           navContact: 'Liên hệ',
           navSignIn: 'Đăng nhập',
           navAccount: 'Tài khoản',
+          navCart: 'Giỏ hàng',
           mainNav: 'Điều hướng chính',
           menuNav: 'Menu',
           menu: 'Mở menu',
@@ -133,10 +137,19 @@ describe('storefront interactive islands', () => {
     expect(screen.getByText('How fast is buyback?')).toBeInTheDocument();
   });
 
-  it('checks the contact form and hands the message to a channel the shop reads', async () => {
-    render(<ContactFormIsland labels={contactLabels} />);
+  it('sends the message to the shop, and keeps it when the shop cannot take it now', async () => {
+    let isBusy = true;
+    const api = fakeVisitorApi({
+      'POST /api/v1/contact': () => (isBusy ? refusal(429, 'TOO_MANY_REQUESTS', { 'Retry-After': '120' }) : {}),
+    });
+    renderPage(
+      <PageTexts locale="vi" namespaces={['refusals']}>
+        <ContactFormIsland labels={contactLabels} />
+      </PageTexts>,
+    );
+    const send = () => fireEvent.click(screen.getByRole('button', { name: 'Send inquiry' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Send inquiry' }));
+    send();
     expect(await screen.findByText('Enter your name')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Your name/i), { target: { value: 'Bao Le' } });
@@ -144,19 +157,20 @@ describe('storefront interactive islands', () => {
     fireEvent.change(screen.getByRole('textbox', { name: /Message/i }), {
       target: { value: 'Looking for MG Sazabi Ver.Ka in stock.' },
     });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Send inquiry' }));
-
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Your message is ready' })).toBeInTheDocument();
-    });
-    const text = '[Kit advice] Looking for MG Sazabi Ver.Ka in stock.\nBao Le · bao@example.com';
+    send();
+    expect(await screen.findByText('Có quá nhiều yêu cầu cùng lúc. Hãy thử lại sau 2 phút.')).toBeInTheDocument();
+    const message = '[Kit advice] Looking for MG Sazabi Ver.Ka in stock.';
     expect(screen.getByRole('link', { name: 'Send with Messenger' })).toHaveAttribute(
       'href',
-      `https://m.me/modeluniverse.vn?text=${encodeURIComponent(text)}`,
+      `https://m.me/modeluniverse.vn?text=${encodeURIComponent(message)}`,
     );
-    expect(screen.getByRole('link', { name: 'Send by email' }).getAttribute('href')).toContain(
-      encodeURIComponent(text),
-    );
+
+    isBusy = false;
+    send();
+    expect(await screen.findByRole('heading', { name: 'We have it' })).toBeInTheDocument();
+    expect(api.callsOf('POST /api/v1/contact').at(-1)).toEqual({
+      ...{ name: 'Bao Le', email: 'bao@example.com', phone: '', company: '', message },
+    });
+    vi.unstubAllGlobals();
   });
 });

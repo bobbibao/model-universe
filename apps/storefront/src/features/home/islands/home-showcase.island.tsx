@@ -2,13 +2,13 @@
 
 import {
   BannerCarousel,
-  ProductCard,
   SlidingShelf,
   type IBannerLinkRenderProps,
   type IBannerSlide,
   type IProductCardData,
-  type IProductCardLinkProps,
 } from '@mu/ui';
+import type { ReactNode } from 'react';
+import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 
@@ -22,6 +22,8 @@ export interface IHomeShowcaseIslandProps {
   readonly bestSellersNote: string;
   readonly seeAllLabel: string;
   readonly products: readonly IProductCardData[];
+  /** Between the banners and the best sellers. */
+  readonly children?: ReactNode;
 }
 
 export const HomeShowcaseIsland = ({
@@ -32,15 +34,10 @@ export const HomeShowcaseIsland = ({
   bestSellersNote,
   seeAllLabel,
   products,
+  children,
 }: IHomeShowcaseIslandProps) => {
   const renderBannerLink = ({ href, className, title, children }: IBannerLinkRenderProps) => (
     <Link href={href} className={className} title={title}>
-      {children}
-    </Link>
-  );
-
-  const renderCardLink = ({ href, className, 'aria-label': ariaLabel, children }: IProductCardLinkProps) => (
-    <Link href={href} className={className} aria-label={ariaLabel}>
       {children}
     </Link>
   );
@@ -50,6 +47,8 @@ export const HomeShowcaseIsland = ({
       <section className="mu-wrap pt-6 pb-2">
         <BannerCarousel slides={slides} label={bannerLabel} autoplayMs={6000} isLoop renderLink={renderBannerLink} />
       </section>
+
+      {children}
 
       <SlidingShelf
         title={bestSellersTitle}
@@ -62,13 +61,12 @@ export const HomeShowcaseIsland = ({
         className="mu-wrap pt-14"
         itemKeys={products.map((item) => item.id)}
         items={products.map((item, index) => (
-          <ProductCard
+          <ShopProductCardIsland
             key={item.id}
             product={item}
             locale={locale}
             variant="rail"
             rank={index < MAX_RANK ? index + 1 : undefined}
-            renderLink={renderCardLink}
           />
         ))}
       />

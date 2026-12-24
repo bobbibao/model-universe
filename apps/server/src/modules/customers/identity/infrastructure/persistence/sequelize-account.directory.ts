@@ -10,6 +10,7 @@ import type {
   IAccountPageRequest,
   IPage,
 } from '../../application/ports/account-directory.interface.js';
+import { type IPublicAuthor, publicAuthor } from '../../domain/public-author.policy.js';
 import type { Account } from '../../domain/account.entity.js';
 import { toAccount } from './to-account.js';
 import { UserModel } from './user.model.js';
@@ -54,6 +55,10 @@ export class SequelizeAccountDirectory implements IAccountDirectory {
     return UserModel.count({ where: toWhere(filter) });
   }
 
+  async isGoogleLinked(userId: number): Promise<boolean> {
+    return (await UserModel.count({ where: { id: userId, googleSubject: { [Op.ne]: null } } })) > 0;
+  }
+
   async findEmail(userId: number, transaction?: ITransaction): Promise<string | null> {
     const row = await UserModel.findByPk(userId, {
       attributes: ['email'],
@@ -86,9 +91,17 @@ export class SequelizeAccountDirectory implements IAccountDirectory {
     return new Map(
       rows.map(({ id, email, phone, firstName, lastName, isActive }) => [
         id as number,
-        { name: `${firstName} ${lastName}`.trim() || email, email, phone, isActive },
+        { name: `${lastName} ${firstName}`.trim() || email, email, phone, isActive },
       ]),
     );
+  }
+
+  async publicAuthorsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IPublicAuthor>> {
+    const rows = await UserModel.findAll({
+      attributes: ['id', 'firstName', 'lastName', 'avatar'],
+      where: { id: { [Op.in]: [...new Set(userIds)] } },
+    });
+    return new Map(rows.map((row) => [row.id as number, publicAuthor(row)]));
   }
 
   async namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>> {

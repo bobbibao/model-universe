@@ -3,6 +3,8 @@
 import { Icon, SiteHeader, type ISiteHeaderLinkProps, type ISiteNavItem } from '@mu/ui';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { countOf } from '@/features/bag/bag';
+import { useBag } from '@/features/bag/use-bag';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { type Locale } from '@/i18n/config';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -15,9 +17,11 @@ interface IStorefrontHeaderLabels {
   readonly navServices: string;
   readonly navGuides: string;
   readonly navSearch: string;
+  readonly navSaved: string;
   readonly navContact: string;
   readonly navSignIn: string;
   readonly navAccount: string;
+  readonly navCart: string;
   readonly mainNav: string;
   readonly menuNav: string;
   readonly menu: string;
@@ -71,6 +75,7 @@ const AccountLink = ({ labels }: Pick<IStorefrontHeaderIslandProps, 'labels'>) =
 
 export const StorefrontHeaderIsland = ({ locale, labels }: IStorefrontHeaderIslandProps) => {
   const pathname = usePathname();
+  const { items } = useBag();
 
   const routeLabels = {
     catalogShort: labels.navCatalog,
@@ -106,6 +111,9 @@ export const StorefrontHeaderIsland = ({ locale, labels }: IStorefrontHeaderIsla
       closeMenuLabel={labels.closeMenu}
       mobileMenuTitle={labels.menu}
       renderLink={renderHeaderLink}
+      cartHref="/cart"
+      cartCount={countOf(items)}
+      cartLabel={labels.navCart}
       actionsSlot={
         <div className="flex items-center gap-1.5">
           <Suspense
@@ -129,6 +137,14 @@ export const StorefrontHeaderIsland = ({ locale, labels }: IStorefrontHeaderIsla
           >
             <Icon name="search" size={19} />
           </Link>
+          <Link
+            href="/wishlist"
+            aria-label={labels.navSaved}
+            title={labels.navSaved}
+            className="hidden h-11 w-11 items-center justify-center rounded-full text-cream transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-glow sm:inline-flex"
+          >
+            <Icon name="heart" size={19} />
+          </Link>
           <AccountLink labels={labels} />
           <Link
             href="/contact"
@@ -140,13 +156,22 @@ export const StorefrontHeaderIsland = ({ locale, labels }: IStorefrontHeaderIsla
         </div>
       }
       mobileFooterSlot={
-        <Link
-          href="/contact"
-          className="flex min-h-11 items-center justify-center gap-2 rounded-control bg-brand px-4 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-deep"
-        >
-          <Icon name="phone" size={16} />
-          <span>{labels.navContact}</span>
-        </Link>
+        <div className="grid grid-cols-1 gap-2">
+          <Link
+            href="/wishlist"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-control border border-white/15 px-4 text-sm font-medium text-cream transition-colors hover:border-brand-glow hover:text-white"
+          >
+            <Icon name="heart" size={16} />
+            <span>{labels.navSaved}</span>
+          </Link>
+          <Link
+            href="/contact"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-control bg-brand px-4 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-deep"
+          >
+            <Icon name="phone" size={16} />
+            <span>{labels.navContact}</span>
+          </Link>
+        </div>
       }
     />
   );

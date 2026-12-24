@@ -7,6 +7,8 @@ import { QueueModule } from '#platform/queue/queue.module.js';
 import { EventsProcessor } from './worker/processors/events.processor.js';
 import { FulfillmentProcessor } from './worker/processors/fulfillment.processor.js';
 import { HealthServer } from './worker/health.server.js';
+import { AssistantProcessor } from './worker/processors/assistant.processor.js';
+import { CatalogProcessor } from './worker/processors/catalog.processor.js';
 import { MaintenanceProcessor } from './worker/processors/maintenance.processor.js';
 import { MarketingProcessor } from './worker/processors/marketing.processor.js';
 import { NotificationsProcessor } from './worker/processors/notifications.processor.js';
@@ -25,6 +27,8 @@ import { SchedulesService } from './worker/schedules.js';
   providers: [
     EventsProcessor,
     FulfillmentProcessor,
+    AssistantProcessor,
+    CatalogProcessor,
     MaintenanceProcessor,
     MarketingProcessor,
     NotificationsProcessor,

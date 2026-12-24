@@ -11,7 +11,7 @@ export class SequelizeStaffDirectory implements IStaffDirectory {
   async namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>> {
     if (!userIds.length) return new Map();
     const people = await this.sequelize.query<{ id: number; name: string }>(
-      `SELECT id, coalesce(nullif(trim(concat_ws(' ', first_name, last_name)), ''), email) AS name
+      `SELECT id, coalesce(nullif(trim(concat_ws(' ', last_name, first_name)), ''), email) AS name
        FROM identity."user" WHERE id IN (:userIds)`,
       { replacements: { userIds: [...new Set(userIds)] }, type: QueryTypes.SELECT },
     );

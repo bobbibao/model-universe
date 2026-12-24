@@ -159,6 +159,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/agent/actions/{key}/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back what the agent did; a second time changes nothing */
+        post: operations["AdminAgentActionsController_revert_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/agent/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the owner lets the agent do, what it aims at, and the latest changes */
+        get: operations["AdminAgentSettingsController_get_v1"];
+        /** Change one setting; more freedom for the agent has to be earned */
+        put: operations["AdminAgentSettingsController_change_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/agent/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the agent asks people to do, open tasks first */
+        get: operations["AdminAgentTasksController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/agent/tasks/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Finish a task, or open it again */
+        put: operations["AdminAgentTasksController_setStatus_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/audit/check": {
         parameters: {
             query?: never;
@@ -573,6 +642,40 @@ export interface paths {
         patch: operations["AdminConditionTypesController_update_v1"];
         trace?: never;
     };
+    "/api/v1/admin/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What people wrote to the shop, the latest first */
+        get: operations["AdminContactsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/contacts/{messageId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark a message as handled, or as new again */
+        put: operations["AdminContactsController_setStatus_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/coupons": {
         parameters: {
             query?: never;
@@ -638,6 +741,40 @@ export interface paths {
         post?: never;
         /** Delete a code nobody used */
         delete: operations["AdminCouponsController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/direct-sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sell goods at the counter or for a customer on the phone */
+        post: operations["DirectSaleController_sell_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/direct-sales/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find the account of the customer by email address, phone or name */
+        get: operations["DirectSaleController_findCustomers_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1381,6 +1518,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/marketing/products/{productId}/photo-text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The text for the photos of a product, and where it is on each */
+        get: operations["AdminPhotoTextController_get_v1"];
+        /** Change it; what was posted before stays as it is */
+        put: operations["AdminPhotoTextController_save_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/products/{productId}/photo-text/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Where a text would go by itself on one photo; saves nothing */
+        post: operations["AdminPhotoTextController_findPlace_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/products/{productId}/posted-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A photo as a post shows it: sends the browser to the photo with the saved text on it */
+        get: operations["AdminPhotoTextController_postedPhoto_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/marketing/scorecard": {
         parameters: {
             query?: never;
@@ -1780,7 +1969,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** What went back of a delivered order, and how much still can */
+        get: operations["SaleRefundController_list_v1"];
         put?: never;
         /** Record money that already went back for a delivered order */
         post: operations["SaleRefundController_record_v1"];
@@ -2509,6 +2699,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/recommendations/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What customers did with the recommendations in the last days */
+        get: operations["AdminRecommendationsController_readReport_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/recommendations/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How products are chosen */
+        get: operations["AdminRecommendationsController_getSettings_v1"];
+        /** Change how products are chosen; it applies at once */
+        put: operations["AdminRecommendationsController_saveSettings_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/refunds": {
         parameters: {
             query?: never;
@@ -2645,6 +2870,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reports/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every customer with a segment, the cohorts, and checkouts nobody paid */
+        get: operations["AdminReportsController_customerStatistics_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reports/distributions": {
         parameters: {
             query?: never;
@@ -2671,6 +2913,40 @@ export interface paths {
         };
         /** Orders placed, new customers and goods received by month, the oldest first */
         get: operations["AdminReportsController_monthly_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/placed-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visits, orders placed, discounts and handling of a period, beside the one before */
+        get: operations["AdminReportsController_placedOrders_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What sells, what is only looked at, and what lies on the shelf */
+        get: operations["AdminReportsController_productStatistics_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2843,6 +3119,24 @@ export interface paths {
         put?: never;
         /** Record a transfer that was compared with the bank statement */
         post: operations["AdminReservationController_recordPayment_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservations/{reservationId}/refund-to-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The same preview for the deposit of an ended hold */
+        get: operations["AdminRefundController_previewHoldToSource_v1"];
+        put?: never;
+        /** Give the deposit of an ended hold back to the account that paid, within the same limits */
+        post: operations["AdminRefundController_refundHoldToSource_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3398,6 +3692,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{userId}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One customer: contacts, orders, points, codes, holds, returns and messages */
+        get: operations["AdminCustomersController_read_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/{userId}/role": {
         parameters: {
             query?: never;
@@ -3444,6 +3755,58 @@ export interface paths {
         put: operations["AdminAccountController_changeStatus_v1"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the assistant; each line of the answer is one JSON event, the last one the reply */
+        post: operations["AssistantController_chat_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/memory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the assistant reads of the account, and what the customer told it */
+        get: operations["CustomerMemoryController_get_v1"];
+        put?: never;
+        post?: never;
+        /** Forget everything the customer told the assistant */
+        delete: operations["CustomerMemoryController_forgetAll_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/memory/{factId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Forget one thing the customer told the assistant */
+        delete: operations["CustomerMemoryController_forget_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3876,6 +4239,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write to the shop */
+        post: operations["ContactController_send_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/coupons/{code}/validate": {
         parameters: {
             query?: never;
@@ -4039,6 +4419,23 @@ export interface paths {
         /** What the shop told this customer, the latest first */
         get: operations["NoticesController_list_v1"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The customer read everything */
+        put: operations["NoticesController_markAllRead_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4544,6 +4941,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/{productId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What customers wrote about a model, the latest first, and how many stars they gave */
+        get: operations["ReviewsController_listOfProduct_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/promotions/checkin": {
         parameters: {
             query?: never;
@@ -4657,6 +5071,40 @@ export interface paths {
         put?: never;
         /** Spin the wheel of today */
         post: operations["PromotionsController_spin_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Products that fit this visitor and this place in the shop */
+        get: operations["RecommendationsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tell what a visitor looked at, searched for or did with a recommendation */
+        post: operations["RecommendationsController_record_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4851,6 +5299,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/restocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The products the customer waits for or was told about, the latest first */
+        get: operations["RestocksController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/restocks/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Wait for a sold-out product, or stop waiting */
+        put: operations["RestocksController_follow_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/returns": {
         parameters: {
             query?: never;
@@ -4919,6 +5401,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review a received product; it earns points, more of them with a photo or a video */
+        post: operations["ReviewsController_post_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/eligibility/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the customer can review this product now */
+        get: operations["ReviewsController_eligibility_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest good reviews of products on sale */
+        get: operations["ReviewsController_listLatest_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The reviews of the customer, the latest first */
+        get: operations["ReviewsController_listOwn_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the customer received and can still review */
+        get: operations["ReviewsController_listPending_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sales": {
         parameters: {
             query?: never;
@@ -4945,6 +5512,23 @@ export interface paths {
         };
         /** One sale: upcoming, running or ended */
         get: operations["SalesController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers/{partnerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A seller whose identity and payout account the shop checked; any other is a 404 */
+        get: operations["SellerController_get_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5203,6 +5787,41 @@ export interface paths {
         /** What each of my codes does for a cart, and the best ones */
         post: operations["VouchersController_compare_v1"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wishlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The products the customer keeps an eye on, the latest first */
+        get: operations["WishlistController_list_v1"];
+        put?: never;
+        /** Add a product; one that is there already stays as it is */
+        post: operations["WishlistController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wishlist/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a product off the list */
+        delete: operations["WishlistController_remove_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5610,6 +6229,46 @@ export interface components {
             } | null;
             userId: number;
             version: number;
+        };
+        CustomerStatistics: {
+            cancelledOrders: number;
+            cartAdds: number;
+            email: string;
+            /** Format: date-time */
+            firstOrderAt: string | null;
+            firstSource: string | null;
+            /** @enum {string|null} */
+            gender: "M" | "F" | null;
+            interests: string[];
+            /** Format: date-time */
+            joinedAt: string;
+            /** Format: date-time */
+            lastOrderAt: string | null;
+            /** Format: date-time */
+            lastSeenAt: string | null;
+            name: string;
+            orders: number;
+            periodOrders: number;
+            periodSpentVnd: number;
+            phone: string | null;
+            pointsAvailable: number;
+            pointsLifetime: number;
+            productViews: number;
+            province: string | null;
+            restockAlerts: number;
+            returns: number;
+            reviews: number;
+            searches: number;
+            /** @enum {string} */
+            segment: "new" | "active" | "at_risk" | "lapsed" | "browsing" | "dormant";
+            /** @enum {string} */
+            signup: "google" | "email";
+            spentVnd: number;
+            /** @enum {string} */
+            tier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND";
+            userId: number;
+            visits: number;
+            wishes: number;
         };
         Pawn: {
             asset: {
@@ -6564,6 +7223,43 @@ export interface components {
             }[];
             verifiedCashNetVnd: number;
         };
+        PlacedOrderTotals: {
+            aovVnd: number | null;
+            buyers: number;
+            cancelledOrders: number;
+            createdOrders: number;
+            deliveredOrders: number;
+            deliveredSalesVnd: number;
+            deliveredUnits: number;
+            discountVnd: number;
+            grossSalesVnd: number;
+            netSalesVnd: number;
+            newCustomers: number;
+            orders: number;
+            productViews: number;
+            ratingAverage: number | null;
+            returningBuyers: number;
+            reviews: number;
+            shippingDiscountVnd: number;
+            shippingFeeVnd: number;
+            units: number;
+            visitors: number;
+        };
+        RankedProduct: {
+            cartAdds: number;
+            costVnd: number | null;
+            imageUrl: string;
+            isArchived: boolean;
+            isDuplicate: boolean;
+            name: string;
+            netSalesVnd: number;
+            productId: number;
+            soldIn90Days: number;
+            stock: number;
+            units: number;
+            views: number;
+            wishes: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -7060,6 +7756,7 @@ export interface operations {
                             };
                             approvalMode: string | null;
                             approverUserId: number | null;
+                            canRevert: boolean;
                             /** Format: date-time */
                             createdAt: string;
                             endpoint: string;
@@ -7087,6 +7784,290 @@ export interface operations {
                         total: number;
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentActionsController_revert_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                        ref: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentSettingsController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        assistantSpentTodayVnd: number;
+                        history: {
+                            changedByUserId: number | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            key: string;
+                            newValue: unknown;
+                            oldValue: unknown;
+                            reason: string | null;
+                            version: number;
+                        }[];
+                        settings: {
+                            /** @enum {string} */
+                            key: "growth.enabled" | "growth.goal" | "growth.caps" | "autonomy" | "brand.approved" | "approvals.high.two_person" | "market.trend_keywords" | "assistant.budget" | "assistant.memory";
+                            /** Format: date-time */
+                            updatedAt: string | null;
+                            value: unknown;
+                            version: number;
+                        }[];
+                        targets: {
+                            /** Format: date */
+                            month: string;
+                            /** @enum {string} */
+                            monthlyAdCapSource: "owner" | "auto" | "none";
+                            monthlyAdCapVnd: number;
+                            /** @enum {string} */
+                            revenueTargetSource: "owner" | "auto_last_year" | "auto_trailing_3m" | "none";
+                            revenueTargetVnd: number | null;
+                            trailingMonthlyRevenueVnd: number | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentSettingsController_change_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    change: {
+                        /** @enum {string} */
+                        key: "growth.enabled";
+                        value: boolean;
+                    } | {
+                        /** @enum {string} */
+                        key: "growth.goal";
+                        value: {
+                            margin_floor_pct: number;
+                            max_spend_ratio_pct: number;
+                            revenue_target_vnd: number | "auto";
+                        };
+                    } | {
+                        /** @enum {string} */
+                        key: "growth.caps";
+                        value: {
+                            monthly_ad_cap_vnd: number | "auto";
+                            per_campaign_vnd: number;
+                            per_day_vnd: number;
+                        };
+                    } | {
+                        /** @enum {string} */
+                        key: "autonomy";
+                        value: {
+                            /** @enum {string} */
+                            ads_google: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            ads_meta: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            ads_tiktok: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            facebook_post: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            inventory: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            ops_tasks: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            promotion: "off" | "shadow" | "ask" | "auto_low";
+                        };
+                    } | {
+                        /** @enum {string} */
+                        key: "brand.approved";
+                        value: boolean;
+                    } | {
+                        /** @enum {string} */
+                        key: "approvals.high.two_person";
+                        value: boolean;
+                    } | {
+                        /** @enum {string} */
+                        key: "market.trend_keywords";
+                        value: {
+                            /** @default null */
+                            category?: string | null;
+                            keyword: string;
+                        }[];
+                    } | {
+                        /** @enum {string} */
+                        key: "assistant.budget";
+                        value: {
+                            daily_vnd: number | null;
+                        };
+                    } | {
+                        /** @enum {string} */
+                        key: "assistant.memory";
+                        value: {
+                            categories: {
+                                [key: string]: boolean;
+                            };
+                            enabled: boolean;
+                            retention_days: number | null;
+                        };
+                    };
+                    expectedVersion: number;
+                    /** @default false */
+                    isForced?: boolean;
+                    /** @default null */
+                    reason?: string | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentTasksController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                status?: "OPEN" | "DONE" | "CANCELLED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            assigneeRole: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            description: string | null;
+                            /** Format: date-time */
+                            dueAt: string | null;
+                            id: number;
+                            /** @enum {string} */
+                            status: "OPEN" | "DONE" | "CANCELLED";
+                            title: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentTasksController_setStatus_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "OPEN" | "DONE";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {
@@ -7961,7 +8942,9 @@ export interface operations {
     AdminCategoriesController_create_v1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -8219,7 +9202,9 @@ export interface operations {
     AdminConditionTreeController_create_v1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -8411,7 +9396,9 @@ export interface operations {
     AdminConditionTypesController_create_v1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -8537,6 +9524,103 @@ export interface operations {
                         skuSuffix: string;
                         sortOrder: number;
                         uniqueUnit: boolean;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminContactsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                q?: string;
+                status?: "NEW" | "HANDLED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            company: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            id: number;
+                            message: string;
+                            name: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            status: "NEW" | "HANDLED";
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminContactsController_setStatus_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "NEW" | "HANDLED";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        company: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        email: string;
+                        id: number;
+                        message: string;
+                        name: string;
+                        phone: string | null;
+                        /** @enum {string} */
+                        status: "NEW" | "HANDLED";
                     };
                 };
             };
@@ -9018,6 +10102,108 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DirectSaleController_sell_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    channel: "COUNTER" | "ASSISTED";
+                    /** @default null */
+                    customerUserId?: number | null;
+                    expectedTotalVnd: number;
+                    /** @enum {string} */
+                    fulfillment: "HANDOVER" | "DELIVERY";
+                    items: {
+                        productId: number;
+                        quantity: number;
+                    }[];
+                    /** @default  */
+                    note?: string;
+                    payment: {
+                        externalReference: string;
+                        /** @enum {boolean} */
+                        isMoneyVerified: true;
+                        /** @enum {string} */
+                        method: "CASH" | "BANK_TRANSFER";
+                    } | null;
+                    /** @default {} */
+                    recipient?: {
+                        /** @default  */
+                        address?: string;
+                        /** @default  */
+                        city?: string;
+                        /** @default  */
+                        phone?: string | "";
+                        /** @default  */
+                        recipientName?: string;
+                    };
+                    requestKey: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        orderId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DirectSaleController_findCustomers_v1: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        email: string;
+                        id: number;
+                        name: string;
+                        phone: string | null;
+                    }[];
+                };
             };
             /** @description Any error. */
             default: {
@@ -11894,6 +13080,184 @@ export interface operations {
             };
         };
     };
+    AdminPhotoTextController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isEnabled: boolean;
+                        photos: string[];
+                        placements: {
+                            angle: number;
+                            photoUrl: string;
+                            scale: number;
+                            x: number;
+                            y: number;
+                        }[];
+                        priceText: string;
+                        /** @enum {string} */
+                        size: "s" | "m" | "l";
+                        text: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPhotoTextController_save_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isEnabled: boolean;
+                    placements: {
+                        /** @default 0 */
+                        angle?: number;
+                        photoUrl: string;
+                        /** @default 1 */
+                        scale?: number;
+                        x: number;
+                        y: number;
+                    }[];
+                    /** @enum {string} */
+                    size: "s" | "m" | "l";
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isEnabled: boolean;
+                        photos: string[];
+                        placements: {
+                            angle: number;
+                            photoUrl: string;
+                            scale: number;
+                            x: number;
+                            y: number;
+                        }[];
+                        priceText: string;
+                        /** @enum {string} */
+                        size: "s" | "m" | "l";
+                        text: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPhotoTextController_findPlace_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    photoUrl: string;
+                    /** @enum {string} */
+                    size: "s" | "m" | "l";
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        x: number;
+                        y: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPhotoTextController_postedPhoto_v1: {
+        parameters: {
+            query: {
+                photoUrl: string;
+            };
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminMarketingController_scorecard_v1: {
         parameters: {
             query?: never;
@@ -12629,6 +13993,7 @@ export interface operations {
                             [key: string]: unknown;
                         } | null;
                         note: string | null;
+                        outstandingVnd: number;
                         /** Format: date-time */
                         paymentDueAt: string | null;
                         /** @enum {string|null} */
@@ -12640,6 +14005,7 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refundableVnd: number;
                         requiresCollectionConfirmation: boolean;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
@@ -12775,6 +14141,7 @@ export interface operations {
                             [key: string]: unknown;
                         } | null;
                         note: string | null;
+                        outstandingVnd: number;
                         /** Format: date-time */
                         paymentDueAt: string | null;
                         /** @enum {string|null} */
@@ -12786,6 +14153,7 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refundableVnd: number;
                         requiresCollectionConfirmation: boolean;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
@@ -13551,6 +14919,56 @@ export interface operations {
                         /** @enum {string} */
                         status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
                         version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SaleRefundController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        left: {
+                            merchandiseVnd: number;
+                            shippingVnd: number;
+                        };
+                        refunds: {
+                            actorUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            lineRefunds: {
+                                merchandiseVnd: number;
+                                orderItemId: number;
+                            }[] | null;
+                            merchandiseVnd: number;
+                            orderId: number;
+                            reason: string;
+                            shippingVnd: number;
+                        }[];
                     };
                 };
             };
@@ -14627,6 +16045,7 @@ export interface operations {
                             [key: string]: unknown;
                         } | null;
                         note: string | null;
+                        outstandingVnd: number;
                         /** Format: date-time */
                         paymentDueAt: string | null;
                         /** @enum {string|null} */
@@ -14638,6 +16057,7 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refundableVnd: number;
                         requiresCollectionConfirmation: boolean;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
@@ -16647,7 +18067,9 @@ export interface operations {
     PricingController_proposeCosts_v1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path: {
                 productId: number;
             };
@@ -16843,7 +18265,9 @@ export interface operations {
     AdminProductController_add_v1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17045,7 +18469,9 @@ export interface operations {
     AdminProductController_editInBulk_v1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17195,7 +18621,13 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    files: string[];
+                };
+            };
+        };
         responses: {
             201: {
                 headers: {
@@ -17614,7 +19046,9 @@ export interface operations {
     AdminProductController_addCondition_v1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path: {
                 productId: number;
             };
@@ -17958,10 +19392,187 @@ export interface operations {
             };
         };
     };
+    AdminRecommendationsController_readReport_v1: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        byStrategy: {
+                            addToCartPercent: number;
+                            addToCarts: number;
+                            clicks: number;
+                            ctrPercent: number;
+                            impressions: number;
+                            /** @enum {string} */
+                            strategy: "for_you" | "similar" | "related" | "bought_together" | "trending" | "budget_alternative" | "cart_addon";
+                        }[];
+                        bySurface: {
+                            addToCarts: number;
+                            clicks: number;
+                            ctrPercent: number;
+                            impressions: number;
+                            /** @enum {string} */
+                            surface: "home" | "product_detail" | "cart" | "catalog" | "wishlist";
+                        }[];
+                        days: number;
+                        topProducts: {
+                            addToCarts: number;
+                            brandName: string;
+                            clicks: number;
+                            ctrPercent: number;
+                            impressions: number;
+                            listPriceVnd: number;
+                            name: string;
+                            productId: number;
+                            scale: string | null;
+                            slug: string;
+                            stock: number;
+                        }[];
+                        topSearches: {
+                            count: number;
+                            query: string;
+                        }[];
+                        totals: {
+                            addToCartPercent: number;
+                            addToCarts: number;
+                            behaviorSignals: number;
+                            clicks: number;
+                            ctrPercent: number;
+                            impressions: number;
+                            sessions: number;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRecommendationsController_getSettings_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        budgetRatio: number;
+                        defaultLimit: number;
+                        enableFreeshipGapAddons: boolean;
+                        isEnabled: boolean;
+                        maxPerBrandScale: number;
+                        preferInStockPreowned: boolean;
+                        weights: {
+                            business: number;
+                            cooccurrence: number;
+                            popularity: number;
+                            preference: number;
+                            relevance: number;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRecommendationsController_saveSettings_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    budgetRatio: number;
+                    defaultLimit: number;
+                    enableFreeshipGapAddons: boolean;
+                    isEnabled: boolean;
+                    maxPerBrandScale: number;
+                    preferInStockPreowned: boolean;
+                    weights: {
+                        business: number;
+                        cooccurrence: number;
+                        popularity: number;
+                        preference: number;
+                        relevance: number;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        budgetRatio: number;
+                        defaultLimit: number;
+                        enableFreeshipGapAddons: boolean;
+                        isEnabled: boolean;
+                        maxPerBrandScale: number;
+                        preferInStockPreowned: boolean;
+                        weights: {
+                            business: number;
+                            cooccurrence: number;
+                            popularity: number;
+                            preference: number;
+                            relevance: number;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminRefundController_list_v1: {
         parameters: {
-            query: {
-                before: number;
+            query?: {
+                before?: number;
             };
             header?: never;
             path?: never;
@@ -18528,6 +20139,75 @@ export interface operations {
             };
         };
     };
+    AdminReportsController_customerStatistics_v1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        checkouts: {
+                            abandoned: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                items: string[];
+                                name: string;
+                                totalVnd: number;
+                                userId: number;
+                            }[];
+                            completed: number;
+                            started: number;
+                        };
+                        cohorts: {
+                            accounts: number;
+                            buyers: number;
+                            month: string;
+                            repeatBuyers: number;
+                            spentVnd: number;
+                        }[];
+                        customers: components["schemas"]["CustomerStatistics"][];
+                        /** Format: date */
+                        from: string;
+                        points: {
+                            earned: number;
+                            used: number;
+                        };
+                        /** Format: date */
+                        previousFrom: string;
+                        /** Format: date */
+                        previousTo: string;
+                        provinces: {
+                            name: string | null;
+                            netSalesVnd: number;
+                            orders: number;
+                        }[];
+                        /** Format: date */
+                        to: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminReportsController_distributions_v1: {
         parameters: {
             query?: never;
@@ -18597,6 +20277,290 @@ export interface operations {
                         orders: number;
                         revenueVnd: number;
                     }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReportsController_placedOrders_v1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        current: components["schemas"]["PlacedOrderTotals"];
+                        /** Format: date */
+                        from: string;
+                        funnel: {
+                            cartSessions: number;
+                            checkouts: number;
+                            deliveredOrders: number;
+                            orders: number;
+                            productViewers: number;
+                            visitors: number;
+                        };
+                        /** @enum {string} */
+                        granularity: "day" | "month";
+                        hours: {
+                            hour: number;
+                            netSalesVnd: number;
+                            orders: number;
+                            units: number;
+                            weekday: number;
+                        }[];
+                        operations: {
+                            cancelReasons: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            channels: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            confirmHours: {
+                                amountVnd: number;
+                                count: number;
+                                from: number;
+                                to: number | null;
+                            }[];
+                            confirmHoursAverage: number | null;
+                            deliveryDays: {
+                                amountVnd: number;
+                                count: number;
+                                from: number;
+                                to: number | null;
+                            }[];
+                            deliveryDaysAverage: number | null;
+                            fulfillmentMethods: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            paymentPlans: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            paymentStatuses: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            returnStatuses: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            shippingPayers: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            sources: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            statuses: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                        };
+                        orderSizes: {
+                            amountVnd: number;
+                            count: number;
+                            from: number;
+                            to: number | null;
+                        }[];
+                        orderValues: {
+                            amountVnd: number;
+                            count: number;
+                            from: number;
+                            to: number | null;
+                        }[];
+                        previous: components["schemas"]["PlacedOrderTotals"];
+                        /** Format: date */
+                        previousFrom: string;
+                        previousSeries: {
+                            buyers: number;
+                            cancelledOrders: number;
+                            cartAdds: number;
+                            key: string;
+                            netSalesVnd: number;
+                            newCustomers: number;
+                            orders: number;
+                            productViews: number;
+                            units: number;
+                            visitors: number;
+                        }[];
+                        /** Format: date */
+                        previousTo: string;
+                        promotions: {
+                            codes: {
+                                code: string | null;
+                                discountVnd: number;
+                                orders: number;
+                            }[];
+                            memberVnd: number;
+                            rankVnd: number;
+                            shippingVnd: number;
+                            unclassifiedVnd: number;
+                            voucherVnd: number;
+                            withDiscount: {
+                                netSalesVnd: number;
+                                orders: number;
+                                units: number;
+                            };
+                            withoutDiscount: {
+                                netSalesVnd: number;
+                                orders: number;
+                                units: number;
+                            };
+                        };
+                        searches: {
+                            count: number;
+                            query: string;
+                        }[];
+                        series: {
+                            buyers: number;
+                            cancelledOrders: number;
+                            cartAdds: number;
+                            key: string;
+                            netSalesVnd: number;
+                            newCustomers: number;
+                            orders: number;
+                            productViews: number;
+                            units: number;
+                            visitors: number;
+                        }[];
+                        /** Format: date */
+                        to: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReportsController_productStatistics_v1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        bestSellers: components["schemas"]["RankedProduct"][];
+                        brands: {
+                            amountVnd: number;
+                            count: number;
+                            label: string;
+                        }[];
+                        categories: {
+                            amountVnd: number;
+                            count: number;
+                            label: string;
+                        }[];
+                        categoryProfits: {
+                            amountVnd: number;
+                            count: number;
+                            label: string;
+                        }[];
+                        conditions: {
+                            amountVnd: number;
+                            count: number;
+                            label: string;
+                        }[];
+                        /** Format: date */
+                        from: string;
+                        interest: components["schemas"]["RankedProduct"][];
+                        mostWished: components["schemas"]["RankedProduct"][];
+                        /** Format: date */
+                        previousFrom: string;
+                        /** Format: date */
+                        previousTo: string;
+                        priceBands: {
+                            amountVnd: number;
+                            count: number;
+                            from: number;
+                            to: number | null;
+                        }[];
+                        profit: {
+                            costVnd: number;
+                            coveredUnits: number;
+                            grossProfitVnd: number;
+                            netSalesVnd: number;
+                            units: number;
+                        };
+                        recommendations: {
+                            cartAdds: number;
+                            clicks: number;
+                            impressions: number;
+                        };
+                        stock: {
+                            ageDays: {
+                                amountVnd: number;
+                                count: number;
+                                from: number;
+                                to: number | null;
+                            }[];
+                            byCategory: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            inStock: number;
+                            listed: number;
+                            outOfStock: number;
+                            slowMovers: number;
+                            units: number;
+                            valueAtCostVnd: number;
+                        };
+                        /** Format: date */
+                        to: string;
+                        toRestock: components["schemas"]["RankedProduct"][];
+                        viewedNotSold: components["schemas"]["RankedProduct"][];
+                    };
                 };
             };
             /** @description Any error. */
@@ -19885,6 +21849,129 @@ export interface operations {
                         status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
                         totalVnd: number;
                         unitPriceVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRefundController_previewHoldToSource_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            accountName: string | null;
+                            bankName: string | null;
+                            maskedAccount: string;
+                        } | null;
+                        amountVnd: number;
+                        dailyLeftVnd: number | null;
+                        isAutomatic: boolean;
+                        /** @enum {string|null} */
+                        obstacle: "no_source" | "missing_account" | "several_accounts" | "paid_less_than_refund" | "no_customer" | "nothing_owed" | "cancellation_fee" | "existing_refund" | null;
+                        perRefundCapVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRefundController_refundHoldToSource_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            bank: string;
+                            holder: string;
+                            number: string;
+                        };
+                        accountHash: string;
+                        amountVnd: number;
+                        approvedByUserId: number | null;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        entityId: number;
+                        externalReference: string | null;
+                        history: {
+                            action: string;
+                            /** Format: date-time */
+                            at: string;
+                            by?: number;
+                            photos?: {
+                                id: number;
+                                sha256: string;
+                            }[];
+                            reason?: string;
+                            reference?: string;
+                        }[];
+                        id: number;
+                        isAutomatic: boolean;
+                        paidFrom: {
+                            bankName: string | null;
+                            maskedAccount: string;
+                            paidVnd: number;
+                            paymentSourceIds: number[];
+                        } | null;
+                        payout: {
+                            /** Format: date-time */
+                            checkedAt?: string;
+                            providerId?: string;
+                            referenceId: string;
+                            /** @enum {string} */
+                            state: "SUBMITTING" | "RECEIVED" | "PROCESSING" | "CANCELLED" | "SUCCEEDED" | "ON_HOLD" | "REVERSED" | "FAILED";
+                            transactionId?: string;
+                        } | null;
+                        /** @enum {string} */
+                        purpose: "purchase_refund" | "hold_refund" | "pawn_credit_refund" | "pawn_disposal_surplus";
+                        reason: string;
+                        requestedByUserId: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        version: number;
                     };
                 };
             };
@@ -21408,6 +23495,7 @@ export interface operations {
                         }[];
                         ordersWithoutWaybill: {
                             address: string;
+                            isOnItsWay: boolean;
                             isPlanned: boolean;
                             missingParcels: number;
                             orderCode: string;
@@ -21762,7 +23850,9 @@ export interface operations {
     StockController_adjust_v1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -22080,7 +24170,9 @@ export interface operations {
     SupplierController_create_v1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -22356,6 +24448,161 @@ export interface operations {
             };
         };
     };
+    AdminCustomersController_read_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            address: string | null;
+                            avatar: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            firstName: string;
+                            /** @enum {string|null} */
+                            gender: "M" | "F" | null;
+                            id: number;
+                            isActive: boolean;
+                            isGoogleLinked: boolean;
+                            lastName: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
+                        };
+                        addresses: {
+                            /** Format: date-time */
+                            lastAt: string;
+                            sources: ("profile" | "order" | "address_book" | "hold" | "contact")[];
+                            uses: number;
+                            value: string;
+                        }[];
+                        holds: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            paidVnd: number;
+                            productName: string;
+                            /** @enum {string} */
+                            status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                            totalVnd: number;
+                        }[];
+                        loyalty: {
+                            available: number;
+                            history: {
+                                balanceDelta: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                id: number;
+                                /** @enum {string} */
+                                kind: "earn" | "reverse" | "redeem" | "adjust" | "historical" | "checkin" | "wheel" | "mission";
+                                lifetimeDelta: number;
+                                reason: string;
+                            }[];
+                            lifetime: number;
+                            nextTier: {
+                                name: string;
+                                points: number;
+                            } | null;
+                            tier: {
+                                name: string;
+                                points: number;
+                            };
+                        };
+                        messages: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            message: string;
+                            /** @enum {string} */
+                            status: "NEW" | "HANDLED";
+                        }[];
+                        orders: {
+                            couponCode: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            items: {
+                                productName: string;
+                                quantity: number;
+                            }[];
+                            /** @enum {string} */
+                            status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                            totalVnd: number;
+                        }[];
+                        phones: {
+                            /** Format: date-time */
+                            lastAt: string;
+                            names: string[];
+                            sources: ("profile" | "order" | "address_book" | "hold" | "contact")[];
+                            uses: number;
+                            value: string;
+                        }[];
+                        returns: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            orderId: number;
+                            /** @enum {string} */
+                            status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                        }[];
+                        stats: {
+                            averageOrderVnd: number | null;
+                            cancelled: number;
+                            delivered: number;
+                            discountVnd: number;
+                            /** Format: date-time */
+                            lastDeliveredAt: string | null;
+                            open: number;
+                            orders: number;
+                            returns: number;
+                            spentVnd: number;
+                            wishlist: number;
+                        };
+                        topProducts: {
+                            name: string;
+                            productId: number;
+                            quantity: number;
+                        }[];
+                        vouchers: {
+                            /** @enum {string} */
+                            benefitType: "product" | "freeship";
+                            code: string;
+                            discountPercent: number;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            fixedAmountVnd: number | null;
+                            title: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminAccountController_changeRole_v1: {
         parameters: {
             query?: never;
@@ -22485,6 +24732,1015 @@ export interface operations {
                         };
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AssistantController_chat_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default [] */
+                    cart?: {
+                        productId: number;
+                        quantity: number;
+                    }[];
+                    /** @default [] */
+                    history?: {
+                        /** @enum {string} */
+                        role: "user" | "assistant";
+                        text: string;
+                    }[];
+                    /**
+                     * @default vi
+                     * @enum {string}
+                     */
+                    locale?: "vi" | "en";
+                    message: string;
+                    /** @default / */
+                    path?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/x-ndjson": {
+                        kind?: string;
+                        /** @enum {string} */
+                        step: "thinking" | "analyzing" | "writing" | "cached" | "read";
+                        /** @enum {string} */
+                        type: "progress";
+                    } | {
+                        products: {
+                            /** @enum {string} */
+                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                            brandName: string;
+                            category: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            } | null;
+                            conditionLabels: string[];
+                            conditionNodeIds: number[];
+                            conditionPercent: number | null;
+                            /** Format: date-time */
+                            discountEndsAt: string | null;
+                            discountPercent: number;
+                            id: number;
+                            imageUrl: string;
+                            isFeatured: boolean;
+                            isListPriceVerified: boolean;
+                            /** @enum {string} */
+                            itemType: "new" | "preowned";
+                            listPriceVnd: number;
+                            modelCode: string | null;
+                            modelFamilyId: number | null;
+                            name: string;
+                            partnerId: number | null;
+                            rating: number;
+                            reviewCount: number;
+                            saleEventId: number | null;
+                            salePriceVnd: number;
+                            salesChannel: string;
+                            scale: string | null;
+                            slug: string;
+                            sold: number;
+                            stock: number;
+                            /** Format: uuid */
+                            uuid: string;
+                        }[];
+                        /** @enum {string} */
+                        type: "products";
+                    } | {
+                        delta: string;
+                        /** @enum {string} */
+                        type: "answer";
+                    } | {
+                        /** @enum {string} */
+                        type: "restart";
+                    } | {
+                        actions: ({
+                            /** @enum {string} */
+                            kind: "navigate";
+                            orderTotalVnd?: number;
+                            path: string;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        } | {
+                            /** @enum {string} */
+                            kind: "cart_add";
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            productId: number;
+                            quantity: number;
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        } | {
+                            /** @enum {string} */
+                            kind: "cart_update";
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            productId: number;
+                            quantity: number;
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        } | {
+                            /** @enum {string} */
+                            kind: "cart_remove";
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            productId: number;
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        } | {
+                            /** @enum {string} */
+                            kind: "cart_clear";
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        } | {
+                            /** @enum {string} */
+                            kind: "wishlist_add";
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            productId: number;
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        } | {
+                            /** @enum {string} */
+                            kind: "wishlist_remove";
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                            wishlistItemId: number;
+                        } | {
+                            code: string;
+                            /** @enum {string} */
+                            kind: "apply_coupon";
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        } | {
+                            company?: string;
+                            email?: string;
+                            /** @enum {string} */
+                            kind: "contact";
+                            message?: string;
+                            name?: string;
+                            orderTotalVnd?: number;
+                            phone?: string;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        } | {
+                            content?: string;
+                            /** @enum {string} */
+                            kind: "review";
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            productId: number;
+                            rating?: number;
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                            title?: string;
+                        } | {
+                            /** @enum {string} */
+                            kind: "cancel_order";
+                            note?: string;
+                            orderId: number;
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        } | {
+                            /** @enum {string} */
+                            kind: "return_request";
+                            note?: string;
+                            orderId: number;
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            returnItems: {
+                                orderItemId: number;
+                                quantity: number;
+                                /** @enum {string} */
+                                reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            }[];
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        } | {
+                            address?: string;
+                            firstName?: string;
+                            /** @enum {string} */
+                            kind: "update_profile";
+                            lastName?: string;
+                            orderTotalVnd?: number;
+                            phone?: string;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        } | {
+                            /** @enum {string} */
+                            kind: "checkout";
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                            shipping?: {
+                                address?: string;
+                                city?: string;
+                                district?: string;
+                                note?: string;
+                                phone?: string;
+                                recipientName?: string;
+                                ward?: string;
+                            };
+                        } | {
+                            /** @enum {string} */
+                            kind: "logout";
+                            orderTotalVnd?: number;
+                            product?: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            returnLines?: {
+                                maxQuantity: number;
+                                name: string;
+                                orderItemId: number;
+                            }[];
+                        })[];
+                        answer: string;
+                        products: {
+                            /** @enum {string} */
+                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                            brandName: string;
+                            category: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            } | null;
+                            conditionLabels: string[];
+                            conditionNodeIds: number[];
+                            conditionPercent: number | null;
+                            /** Format: date-time */
+                            discountEndsAt: string | null;
+                            discountPercent: number;
+                            id: number;
+                            imageUrl: string;
+                            isFeatured: boolean;
+                            isListPriceVerified: boolean;
+                            /** @enum {string} */
+                            itemType: "new" | "preowned";
+                            listPriceVnd: number;
+                            modelCode: string | null;
+                            modelFamilyId: number | null;
+                            name: string;
+                            partnerId: number | null;
+                            rating: number;
+                            reviewCount: number;
+                            saleEventId: number | null;
+                            salePriceVnd: number;
+                            salesChannel: string;
+                            scale: string | null;
+                            slug: string;
+                            sold: number;
+                            stock: number;
+                            /** Format: uuid */
+                            uuid: string;
+                        }[];
+                        sources: {
+                            label: string;
+                            path: string;
+                        }[];
+                        /** @enum {string} */
+                        type: "reply";
+                    } | {
+                        /** @enum {string} */
+                        code: "invalid_request" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "rate_limited" | "unavailable" | "internal";
+                        details?: {
+                            message: string;
+                            path: string;
+                        }[];
+                        /** @description What went wrong, in English. */
+                        error: string;
+                        /** @description A stable name clients can translate, such as PAYMENT_EXPIRED. */
+                        reason?: string;
+                        /** @description Of a failure the shop was told about: the person can quote it. */
+                        reference?: string;
+                        /** @description The same request can succeed later without a change. */
+                        retryable?: boolean;
+                        /** @enum {string} */
+                        type: "error";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CustomerMemoryController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        facts: {
+                            id: number;
+                            /** @enum {string} */
+                            kind: "interest" | "budget" | "goal" | "avoid";
+                            /** Format: date-time */
+                            learnedAt: string;
+                            quote: string;
+                            text: string;
+                        }[];
+                        used: ("orders" | "wishlist" | "viewed" | "points" | "addresses" | "reviews" | "returns" | "habits" | "preferences")[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CustomerMemoryController_forgetAll_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CustomerMemoryController_forget_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                factId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {
@@ -23351,6 +26607,8 @@ export interface operations {
                 "application/json": {
                     couponCode?: string | null;
                     freeshipCode?: string | null;
+                    /** @default false */
+                    isCourierDelivery?: boolean;
                     items: {
                         productId: number;
                         quantity: number;
@@ -23369,12 +26627,14 @@ export interface operations {
                     "application/json": {
                         benefitSubtotalVnd: number;
                         couponCode: string | null;
+                        depositVnd: number;
                         discountVnd: number;
                         earnedPoints: number;
                         freeshipCode: string | null;
                         /** @enum {string|null} */
                         freeshipRefusal: "SKU_INELIGIBLE" | "MISSING_DATA" | "MINIMUM_ORDER" | "CART_TYPE" | "NO_SHIPPING_FEE" | "NOT_FOR_THIS_CART" | null;
                         hasIssues: boolean;
+                        isOnlinePayment: boolean;
                         itemCount: number;
                         lines: {
                             availableStock: number;
@@ -24007,6 +27267,42 @@ export interface operations {
             };
         };
     };
+    ContactController_send_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    company?: string | null;
+                    email: string;
+                    message: string;
+                    name: string;
+                    phone?: string | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     CouponsController_preview_v1: {
         parameters: {
             query: {
@@ -24556,6 +27852,7 @@ export interface operations {
             query?: {
                 page?: number;
                 perPage?: number;
+                isRead?: string;
             };
             header?: never;
             path?: never;
@@ -24584,8 +27881,35 @@ export interface operations {
                         page: number;
                         perPage: number;
                         total: number;
+                        unreadCount: number;
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    NoticesController_markAllRead_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {
@@ -24725,6 +28049,7 @@ export interface operations {
                                 [key: string]: unknown;
                             } | null;
                             note: string | null;
+                            outstandingVnd: number;
                             /** Format: date-time */
                             paymentDueAt: string | null;
                             /** @enum {string|null} */
@@ -24736,6 +28061,7 @@ export interface operations {
                             prepaidVnd: number;
                             provinceCode: string | null;
                             recipientName: string;
+                            refundableVnd: number;
                             refunds: {
                                 amountVnd: number;
                                 /** Format: date-time */
@@ -24993,6 +28319,7 @@ export interface operations {
                             [key: string]: unknown;
                         } | null;
                         note: string | null;
+                        outstandingVnd: number;
                         /** Format: date-time */
                         paymentDueAt: string | null;
                         /** @enum {string|null} */
@@ -25004,6 +28331,7 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refundableVnd: number;
                         refunds: {
                             amountVnd: number;
                             /** Format: date-time */
@@ -25148,6 +28476,7 @@ export interface operations {
                             [key: string]: unknown;
                         } | null;
                         note: string | null;
+                        outstandingVnd: number;
                         /** Format: date-time */
                         paymentDueAt: string | null;
                         /** @enum {string|null} */
@@ -25159,6 +28488,7 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refundableVnd: number;
                         refunds: {
                             amountVnd: number;
                             /** Format: date-time */
@@ -27439,6 +30769,67 @@ export interface operations {
             };
         };
     };
+    ReviewsController_listOfProduct_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            author: string;
+                            authorAvatar: string | null;
+                            content: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            location: string | null;
+                            media: {
+                                /** @enum {string} */
+                                type: "image" | "video";
+                                url: string;
+                            }[];
+                            rating: 1 | 2 | 3 | 4 | 5;
+                            tags: string[];
+                            title: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        ratingCounts: {
+                            1: number;
+                            2: number;
+                            3: number;
+                            4: number;
+                            5: number;
+                        };
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     PromotionsController_checkIn_v1: {
         parameters: {
             query?: never;
@@ -27844,6 +31235,192 @@ export interface operations {
             };
         };
     };
+    RecommendationsController_list_v1: {
+        parameters: {
+            query?: {
+                surface?: "home" | "product_detail" | "cart" | "catalog" | "wishlist";
+                strategy?: "for_you" | "similar" | "related" | "bought_together" | "trending" | "budget_alternative" | "cart_addon";
+                sessionKey?: string;
+                productId?: number;
+                recentIds?: string;
+                recentQueries?: string;
+                cartProductIds?: string;
+                cartSubtotalVnd?: number;
+                category?: string;
+                q?: string;
+                maxPriceVnd?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isEnabled: boolean;
+                        items: {
+                            freeShippingGapVnd: number | null;
+                            hasPreownedOption: boolean;
+                            product: {
+                                /** @enum {string} */
+                                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                brandName: string;
+                                category: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                } | null;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                conditionPercent: number | null;
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                isFeatured: boolean;
+                                isListPriceVerified: boolean;
+                                /** @enum {string} */
+                                itemType: "new" | "preowned";
+                                listPriceVnd: number;
+                                modelCode: string | null;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                rating: number;
+                                reviewCount: number;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                salesChannel: string;
+                                scale: string | null;
+                                slug: string;
+                                sold: number;
+                                stock: number;
+                                /** Format: uuid */
+                                uuid: string;
+                            };
+                            /** @enum {string} */
+                            reason: "category" | "brand" | "scale" | "price" | "discover" | "bought_together" | "viewed_together" | "personalized_affinity" | "search_match" | "budget_friendly" | "trending_now" | "freeship_completer" | "preowned_deal";
+                            savingVnd: number | null;
+                            /** @enum {string} */
+                            strategy: "for_you" | "similar" | "related" | "bought_together" | "trending" | "budget_alternative" | "cart_addon";
+                        }[];
+                        sections: {
+                            items: {
+                                freeShippingGapVnd: number | null;
+                                hasPreownedOption: boolean;
+                                product: {
+                                    /** @enum {string} */
+                                    assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                                    brandName: string;
+                                    category: {
+                                        id: number;
+                                        name: string;
+                                        slug: string;
+                                    } | null;
+                                    conditionLabels: string[];
+                                    conditionNodeIds: number[];
+                                    conditionPercent: number | null;
+                                    /** Format: date-time */
+                                    discountEndsAt: string | null;
+                                    discountPercent: number;
+                                    id: number;
+                                    imageUrl: string;
+                                    isFeatured: boolean;
+                                    isListPriceVerified: boolean;
+                                    /** @enum {string} */
+                                    itemType: "new" | "preowned";
+                                    listPriceVnd: number;
+                                    modelCode: string | null;
+                                    modelFamilyId: number | null;
+                                    name: string;
+                                    partnerId: number | null;
+                                    rating: number;
+                                    reviewCount: number;
+                                    saleEventId: number | null;
+                                    salePriceVnd: number;
+                                    salesChannel: string;
+                                    scale: string | null;
+                                    slug: string;
+                                    sold: number;
+                                    stock: number;
+                                    /** Format: uuid */
+                                    uuid: string;
+                                };
+                                /** @enum {string} */
+                                reason: "category" | "brand" | "scale" | "price" | "discover" | "bought_together" | "viewed_together" | "personalized_affinity" | "search_match" | "budget_friendly" | "trending_now" | "freeship_completer" | "preowned_deal";
+                                savingVnd: number | null;
+                                /** @enum {string} */
+                                strategy: "for_you" | "similar" | "related" | "bought_together" | "trending" | "budget_alternative" | "cart_addon";
+                            }[];
+                            /** @enum {string} */
+                            strategy: "for_you" | "similar" | "related" | "bought_together" | "trending" | "budget_alternative" | "cart_addon";
+                        }[];
+                        /** @enum {string} */
+                        strategy: "for_you" | "similar" | "related" | "bought_together" | "trending" | "budget_alternative" | "cart_addon";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    RecommendationsController_record_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    categorySlug?: string | null;
+                    dwellMs?: number | null;
+                    /** @enum {string} */
+                    eventType: "product_view" | "dwell" | "search" | "category_view" | "add_to_cart" | "wishlist_add" | "rec_impression" | "rec_click" | "rec_add_to_cart";
+                    productId?: number | null;
+                    searchQuery?: string | null;
+                    sessionKey: string;
+                    sourceProductId?: number | null;
+                    /** @enum {string|null} */
+                    strategy?: "for_you" | "similar" | "related" | "bought_together" | "trending" | "budget_alternative" | "cart_addon" | null;
+                    /** @enum {string|null} */
+                    surface?: "home" | "product_detail" | "cart" | "catalog" | "wishlist" | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     ReservationController_list_v1: {
         parameters: {
             query?: never;
@@ -28099,7 +31676,8 @@ export interface operations {
                         discountVnd: number;
                         merchandiseVnd: number;
                         minimumInitialVnd: number;
-                        ruleVersion: string;
+                        /** @enum {string} */
+                        ruleVersion: "hold-deposit-2026-10-28";
                         terms: string;
                         totalVnd: number;
                         voucherRefusal: string | null;
@@ -29173,6 +32751,83 @@ export interface operations {
             };
         };
     };
+    RestocksController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isActive: boolean;
+                        /** Format: date-time */
+                        notifiedAt: string | null;
+                        product: {
+                            name: string;
+                            slug: string;
+                            stock: number;
+                        } | null;
+                        productId: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    RestocksController_follow_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isActive: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isActive: boolean;
+                        productId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     ReturnController_request_v1: {
         parameters: {
             query?: never;
@@ -29582,6 +33237,216 @@ export interface operations {
             };
         };
     };
+    ReviewsController_post_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default  */
+                    content?: string;
+                    /** @default [] */
+                    fileIds?: number[];
+                    productId: number;
+                    rating: 1 | 2 | 3 | 4 | 5;
+                    /** @default [] */
+                    tags?: string[];
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        balance: number;
+                        id: number;
+                        points: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReviewsController_eligibility_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        canReview: boolean;
+                        /** @enum {string|null} */
+                        reason: "NOT_RECEIVED" | "ALREADY_REVIEWED" | "WINDOW_CLOSED" | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReviewsController_listLatest_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        author: string;
+                        content: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        product: {
+                            brandName: string;
+                            id: number;
+                            imageUrl: string;
+                            name: string;
+                            slug: string;
+                        };
+                        rating: 1 | 2 | 3 | 4 | 5;
+                        tags: string[];
+                        title: string;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReviewsController_listOwn_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        content: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        imageUrl: string;
+                        media: {
+                            /** @enum {string} */
+                            type: "image" | "video";
+                            url: string;
+                        }[];
+                        points: number;
+                        productId: number;
+                        productIds: number[];
+                        productName: string;
+                        productSlug: string;
+                        rating: 1 | 2 | 3 | 4 | 5;
+                        title: string;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReviewsController_listPending_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        deliveredAt: string | null;
+                        imageUrl: string;
+                        orderId: number;
+                        productId: number;
+                        productIds: number[];
+                        productName: string;
+                        /** Format: date-time */
+                        reviewBy: string | null;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     SalesController_list_v1: {
         parameters: {
             query?: never;
@@ -29682,6 +33547,39 @@ export interface operations {
                         /** @enum {string} */
                         status: "upcoming" | "running" | "ended";
                         title: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SellerController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partnerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        displayName: string;
+                        id: number;
                     };
                 };
             };
@@ -30007,7 +33905,7 @@ export interface operations {
                     /** @enum {string} */
                     mimeType: "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/webm" | "video/quicktime";
                     /** @enum {string} */
-                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
+                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer" | "review";
                     sizeBytes: number;
                 };
             };
@@ -30059,7 +33957,7 @@ export interface operations {
                 "application/json": {
                     originalName: string;
                     /** @enum {string} */
-                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
+                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer" | "review";
                 };
             };
         };
@@ -30077,7 +33975,7 @@ export interface operations {
                         mimeType: "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/webm" | "video/quicktime";
                         originalName: string;
                         /** @enum {string} */
-                        purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
+                        purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer" | "review";
                         recordId: number | null;
                         sha256: string;
                         sizeBytes: number;
@@ -30467,6 +34365,115 @@ export interface operations {
                         unpricedProductIds: number[];
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    WishlistController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        isAvailable: boolean;
+                        product: {
+                            brandName: string;
+                            discountPercent: number;
+                            imageUrl: string;
+                            listPriceVnd: number;
+                            name: string;
+                            salePriceVnd: number;
+                            slug: string;
+                            stock: number;
+                        };
+                        productId: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    WishlistController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    productId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        productId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    WishlistController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {

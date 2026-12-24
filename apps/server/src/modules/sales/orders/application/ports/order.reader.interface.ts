@@ -1,13 +1,8 @@
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ICustomerPurchases } from '../../../../customers/identity/index.js';
+import type { IDirectSale } from '../../domain/new-order.js';
 import type { IOrderLine, Order, OrderStatus } from '../../domain/order.entity.js';
-
-/** A sale staff made at the counter or on the phone. */
-export interface IDirectSale {
-  readonly fulfillment: 'HANDOVER' | 'DELIVERY';
-  readonly payment: 'CASH' | 'BANK_TRANSFER' | 'UNPAID';
-}
 
 /** What people read about an order and no rule needs. */
 export interface IOrderDetails {
@@ -93,10 +88,20 @@ export interface ICancelledOrder {
   readonly awaitsAnswer: boolean;
 }
 
+/** A product somebody ordered. */
+export interface IBoughtProduct {
+  readonly productId: number;
+  readonly quantity: number;
+  readonly unitPriceVnd: number;
+  readonly orderedAt: Date;
+}
+
 export interface IOrderReader {
   read(orderId: number, transaction?: ITransaction): Promise<IReadOrder | null>;
   /** Courier orders in progress with their upfront money and no open cancellation request, the oldest first. */
   listPaidForCourier(limit: number): Promise<IReadOrder[]>;
+  /** Those of these courier orders that are on their way and whose customer does not ask to cancel. */
+  listOnTheirWay(orderIds: readonly number[]): Promise<IReadOrder[]>;
   /** What was bought, by order. */
   listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>>;
   /** `returnedOrderIds`: they belong to the tab `returns` too. */
@@ -106,10 +111,16 @@ export interface IOrderReader {
     page: IPageRequest,
     returnedOrderIds?: readonly number[],
   ): Promise<IPage<IReadOrder>>;
+  /** Every order of a customer, the newest first. */
+  listAllOfCustomer(customerUserId: number): Promise<IReadOrder[]>;
   countOfCustomer(customerUserId: number, tab: OrderTab): Promise<number>;
   listCancelled(customerUserId: number): Promise<ICancelledOrder[]>;
   search(search: IOrderSearch): Promise<IPage<IReadOrder>>;
   stats(): Promise<IOrderStats>;
+  /** What the latest orders of a customer that were not cancelled hold. */
+  listBought(customerUserId: number, orderLimit: number): Promise<IBoughtProduct[]>;
+  /** How many of each other product the latest orders with one of these also hold. */
+  countBoughtWith(productIds: readonly number[], orderLimit: number): Promise<ReadonlyMap<number, number>>;
   /** Delivered orders of these customers. */
   listPurchases(userIds: readonly number[]): Promise<ICustomerPurchases[]>;
   /** The next customers with at least `minOrders` delivered orders, in ascending order of the id. */

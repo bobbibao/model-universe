@@ -1,3 +1,5 @@
+import { holdDays } from '@mu/domain';
+
 /** The rules a customer accepts. A hold of another version is only read, and staff settle it. */
 export const HOLD_RULE_VERSION = 'hold-deposit-2026-10-28';
 /** What the customer accepts, word for word; it is kept with the hold. */
@@ -7,29 +9,6 @@ export const HOLD_TERMS =
 export const DAY_MS = 86_400_000;
 export const MAX_HOLD_QUANTITY = 100;
 export const MAX_EXTENSION_DAYS = 365;
-
-const MINIMUM_PERCENT = 20;
-/** The days a paid share buys, the largest share first. Everything paid has no deadline. */
-const TIERS = [
-  { fromPercent: 70, days: 45 },
-  { fromPercent: 60, days: 30 },
-  { fromPercent: 50, days: 25 },
-  { fromPercent: 40, days: 15 },
-  { fromPercent: MINIMUM_PERCENT, days: 10 },
-] as const;
-
-export const HOLD_DAYS: readonly number[] = TIERS.map(({ days }) => days).toReversed();
-
-/** The smallest deposit that holds the goods: a fifth, rounded up to a whole VND. */
-export const minimumHoldVnd = (totalVnd: number): number => Math.ceil((totalVnd * MINIMUM_PERCENT) / 100);
-
-/** Whole numbers are compared, never a rounded percentage. 0: nothing is held yet, or everything is paid. */
-export const holdDays = (totalVnd: number, paidVnd: number): number => {
-  const isValid = [totalVnd, paidVnd].every(Number.isSafeInteger) && totalVnd > 0 && paidVnd >= 0;
-  if (!isValid || paidVnd > totalVnd) throw new RangeError('Invalid amount of a hold.');
-  if (paidVnd === totalVnd) return 0;
-  return TIERS.find(({ fromPercent }) => paidVnd * 100 >= totalVnd * fromPercent)?.days ?? 0;
-};
 
 /** Always counted from the first day; a day has 24 hours. */
 export const holdDeadline = (startedAt: Date, totalVnd: number, paidVnd: number, extensionDays: number): Date => {

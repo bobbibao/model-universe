@@ -4,6 +4,7 @@ import { MailModule } from '#platform/mail/mail.module.js';
 import { IdentityModule } from '../../customers/identity/index.js';
 import { OrdersModule } from '../../sales/orders/index.js';
 import { RefundsModule } from '../../sales/refunds/index.js';
+import { ShippingModule } from '../../sales/shipping/index.js';
 import { AdminAlertModel } from './admin-alert.model.js';
 import { AdminNoticeModel } from './admin-notice.model.js';
 import { AdminNotificationsController } from './admin-notifications.controller.js';
@@ -13,17 +14,62 @@ import { CustomerNoticeModel } from './customer-notice.model.js';
 import { DeliveriesService } from './deliveries.service.js';
 import { DeliveryModel } from './delivery.model.js';
 import { AnnounceAdsStoppedHandler } from './event-handlers/announce-ads-stopped.handler.js';
+import { AnnounceBuybackEvidenceRequestedHandler } from './event-handlers/announce-buyback-evidence-requested.handler.js';
+import { AnnounceBuybackOfferedHandler } from './event-handlers/announce-buyback-offered.handler.js';
+import { AnnounceBuybackReceivedHandler } from './event-handlers/announce-buyback-received.handler.js';
+import { AnnounceConditionDecidedHandler } from './event-handlers/announce-condition-decided.handler.js';
+import { AnnounceGuaranteeAcceptedHandler } from './event-handlers/announce-guarantee-accepted.handler.js';
+import { AnnounceGuaranteeTransferHandler } from './event-handlers/announce-guarantee-transfer.handler.js';
 import { AnnounceIncidentHandler } from './event-handlers/announce-incident.handler.js';
+import { AnnounceListingModeratedHandler } from './event-handlers/announce-listing-moderated.handler.js';
+import { AnnounceContactReceivedHandler } from './event-handlers/announce-contact-received.handler.js';
+import { AnnounceProductRestockedHandler } from './event-handlers/announce-product-restocked.handler.js';
+import { AnnounceReviewPostedHandler } from './event-handlers/announce-review-posted.handler.js';
+import { AnnounceListingSubmittedHandler } from './event-handlers/announce-listing-submitted.handler.js';
+import { AnnounceListingWithdrawnHandler } from './event-handlers/announce-listing-withdrawn.handler.js';
+import { AnnounceMeetingChangeHandler } from './event-handlers/announce-meeting-change.handler.js';
+import { AnnounceMeetingConfirmedHandler } from './event-handlers/announce-meeting-confirmed.handler.js';
 import { AnnounceOrderCancellationRejectedHandler } from './event-handlers/announce-order-cancellation-rejected.handler.js';
 import { AnnounceOrderCancellationRequestedHandler } from './event-handlers/announce-order-cancellation-requested.handler.js';
 import { AnnounceOrderCancelledHandler } from './event-handlers/announce-order-cancelled.handler.js';
+import { AnnounceOrderDeliveredHandler } from './event-handlers/announce-order-delivered.handler.js';
+import { AnnounceOrderHandedOverHandler } from './event-handlers/announce-order-handed-over.handler.js';
 import { AnnounceOrderPlacedHandler } from './event-handlers/announce-order-placed.handler.js';
+import { AnnounceOrderShippedHandler } from './event-handlers/announce-order-shipped.handler.js';
+import { AnnounceParcelHeavierHandler } from './event-handlers/announce-parcel-heavier.handler.js';
+import { AnnouncePartnerDecidedHandler } from './event-handlers/announce-partner-decided.handler.js';
+import { AnnouncePartnerReviewHandler } from './event-handlers/announce-partner-review.handler.js';
+import { AnnouncePawnChangedHandler } from './event-handlers/announce-pawn-changed.handler.js';
+import { AnnouncePawnDueHandler } from './event-handlers/announce-pawn-due.handler.js';
+import { AnnouncePaymentConfirmedHandler } from './event-handlers/announce-payment-confirmed.handler.js';
+import { AnnouncePaymentProblemHandler } from './event-handlers/announce-payment-problem.handler.js';
 import { AnnouncePointsEarnedHandler } from './event-handlers/announce-points-earned.handler.js';
 import { AnnouncePromotionProblemsHandler } from './event-handlers/announce-promotion-problems.handler.js';
+import { AnnounceRefundCompletedHandler } from './event-handlers/announce-refund-completed.handler.js';
+import { AnnounceRefundDecidedHandler } from './event-handlers/announce-refund-decided.handler.js';
+import { AnnounceRefundNeedsAttentionHandler } from './event-handlers/announce-refund-needs-attention.handler.js';
+import { AnnounceRefundRequestedHandler } from './event-handlers/announce-refund-requested.handler.js';
+import { AnnounceReservationChangedHandler } from './event-handlers/announce-reservation-changed.handler.js';
+import { AnnounceReservationDeadlineHandler } from './event-handlers/announce-reservation-deadline.handler.js';
+import { AnnounceReservationPaidHandler } from './event-handlers/announce-reservation-paid.handler.js';
+import { AnnounceReservationPaymentUnallocatedHandler } from './event-handlers/announce-reservation-payment-unallocated.handler.js';
+import { AnnounceReturnReceivedHandler } from './event-handlers/announce-return-received.handler.js';
+import { AnnounceReturnRejectedHandler } from './event-handlers/announce-return-rejected.handler.js';
+import { AnnounceReturnRequestedHandler } from './event-handlers/announce-return-requested.handler.js';
+import { AnnounceShipmentMovedHandler } from './event-handlers/announce-shipment-moved.handler.js';
+import { AnnounceSupportAnsweredHandler } from './event-handlers/announce-support-answered.handler.js';
+import { AnnounceSupportCompletedHandler } from './event-handlers/announce-support-completed.handler.js';
+import { AnnounceSupportOfferedHandler } from './event-handlers/announce-support-offered.handler.js';
+import { AnnounceTradeInEvidenceHandler } from './event-handlers/announce-trade-in-evidence.handler.js';
+import { AnnounceTradeInRequestedHandler } from './event-handlers/announce-trade-in-requested.handler.js';
+import { AnnounceVoucherExpiringHandler } from './event-handlers/announce-voucher-expiring.handler.js';
+import { AnnounceWaybillBookedHandler } from './event-handlers/announce-waybill-booked.handler.js';
+import { AnnounceWaybillFailedHandler } from './event-handlers/announce-waybill-failed.handler.js';
 import { InboxService } from './inbox.service.js';
 import { NoticesController } from './notices.controller.js';
 import { NoticesService } from './notices.service.js';
 import { NotificationsFacade } from './notifications.facade.js';
+import { RemindersService } from './reminders.service.js';
 import { TelegramGroupModel } from './telegram-group.model.js';
 import { TelegramGroupsService } from './telegram-groups.service.js';
 import { TelegramNotifier } from './telegram.notifier.js';
@@ -34,6 +80,7 @@ import { TelegramNotifier } from './telegram.notifier.js';
     MailModule,
     OrdersModule,
     RefundsModule,
+    ShippingModule,
     SequelizeModule.forFeature([
       AdminAlertModel,
       AdminNoticeModel,
@@ -46,18 +93,63 @@ import { TelegramNotifier } from './telegram.notifier.js';
   providers: [
     { provide: CHAT_NOTIFIER, useClass: TelegramNotifier },
     AnnounceAdsStoppedHandler,
+    AnnounceBuybackEvidenceRequestedHandler,
+    AnnounceBuybackOfferedHandler,
+    AnnounceBuybackReceivedHandler,
+    AnnounceConditionDecidedHandler,
+    AnnounceGuaranteeAcceptedHandler,
+    AnnounceGuaranteeTransferHandler,
     AnnounceIncidentHandler,
+    AnnounceListingModeratedHandler,
+    AnnounceContactReceivedHandler,
+    AnnounceProductRestockedHandler,
+    AnnounceReviewPostedHandler,
+    AnnounceListingSubmittedHandler,
+    AnnounceListingWithdrawnHandler,
+    AnnounceMeetingChangeHandler,
+    AnnounceMeetingConfirmedHandler,
     AnnounceOrderCancellationRejectedHandler,
     AnnounceOrderCancellationRequestedHandler,
     AnnounceOrderCancelledHandler,
+    AnnounceOrderDeliveredHandler,
+    AnnounceOrderHandedOverHandler,
     AnnounceOrderPlacedHandler,
+    AnnounceOrderShippedHandler,
+    AnnounceParcelHeavierHandler,
+    AnnouncePartnerDecidedHandler,
+    AnnouncePartnerReviewHandler,
+    AnnouncePawnChangedHandler,
+    AnnouncePawnDueHandler,
+    AnnouncePaymentConfirmedHandler,
+    AnnouncePaymentProblemHandler,
     AnnouncePointsEarnedHandler,
     AnnouncePromotionProblemsHandler,
+    AnnounceRefundCompletedHandler,
+    AnnounceRefundDecidedHandler,
+    AnnounceRefundNeedsAttentionHandler,
+    AnnounceRefundRequestedHandler,
+    AnnounceReservationChangedHandler,
+    AnnounceReservationDeadlineHandler,
+    AnnounceReservationPaidHandler,
+    AnnounceReservationPaymentUnallocatedHandler,
+    AnnounceReturnReceivedHandler,
+    AnnounceReturnRejectedHandler,
+    AnnounceReturnRequestedHandler,
+    AnnounceShipmentMovedHandler,
+    AnnounceSupportAnsweredHandler,
+    AnnounceSupportCompletedHandler,
+    AnnounceSupportOfferedHandler,
+    AnnounceTradeInEvidenceHandler,
+    AnnounceTradeInRequestedHandler,
+    AnnounceVoucherExpiringHandler,
+    AnnounceWaybillBookedHandler,
+    AnnounceWaybillFailedHandler,
     Announcer,
     DeliveriesService,
     InboxService,
     NoticesService,
     NotificationsFacade,
+    RemindersService,
     TelegramGroupsService,
   ],
   exports: [NotificationsFacade],

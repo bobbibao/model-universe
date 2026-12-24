@@ -38,6 +38,10 @@ export class OwnOrderPresenter {
     const refunds = money.refunds.filter(({ entityId }) => entityId === id);
     return {
       ...toCustomerOrderView(read),
+      outstandingVnd: read.order.outstandingVnd,
+      refundableVnd: read.order.holdsMoneyAfterCancellation
+        ? await this.refunds.refundableVnd('purchase_refund', id)
+        : 0,
       transfers: money.transfers
         .filter(({ orderId }) => orderId === id)
         .map((transfer) => ({
@@ -52,8 +56,8 @@ export class OwnOrderPresenter {
   }
 
   private async isRefundedToSource({ order }: IReadOrder, refunds: readonly ICustomerRefund[]): Promise<boolean> {
-    const { id, status, prepaidVnd, cancellationFeeVnd } = order.props;
-    const isOwed = status === 'CANCELLED' && prepaidVnd > 0 && cancellationFeeVnd === 0 && refunds.length === 0;
+    const { id, cancellationFeeVnd } = order.props;
+    const isOwed = order.holdsMoneyAfterCancellation && cancellationFeeVnd === 0 && refunds.length === 0;
     return isOwed && (await this.refunds.canRefundToSource(id));
   }
 }

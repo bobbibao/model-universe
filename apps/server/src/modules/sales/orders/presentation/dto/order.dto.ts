@@ -138,7 +138,10 @@ const transfer = z.object({
 const pageOf = <T extends z.ZodType>(item: T) =>
   z.object({ items: z.array(item), page: z.int(), perPage: z.int(), total: z.int() });
 
+const openMoney = { outstandingVnd: z.int(), refundableVnd: z.int() };
+
 export const ownOrderResponseSchema = orderSchema.extend({
+  ...openMoney,
   transfers: z.array(transfer),
   refunds: z.array(
     z.object({
@@ -157,6 +160,7 @@ export const ownOrderPageResponseSchema = pageOf(ownOrderResponseSchema);
 export const orderCountsResponseSchema = z.record(z.enum(ORDER_TABS), z.int());
 
 export const adminOrderResponseSchema = adminOrderSchema.extend({
+  ...openMoney,
   transfers: z.array(
     transfer.extend({ externalReference: z.string(), actorUserId: z.int().nullable(), reason: z.string() }),
   ),

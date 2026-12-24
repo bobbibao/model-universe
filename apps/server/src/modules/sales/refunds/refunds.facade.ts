@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
+import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { CheckAllPayoutsCommand } from './application/commands/check-all-payouts/check-all-payouts.command.js';
 import { RefundAllToSourceCommand } from './application/commands/refund-all-to-source/refund-all-to-source.command.js';
 import {
@@ -8,6 +9,7 @@ import {
 } from './application/queries/list-customer-refunds/list-customer-refunds.query.js';
 import { PreviewRefundToSourceQuery } from './application/queries/preview-refund-to-source/preview-refund-to-source.query.js';
 import { RequestRefundCommand } from './application/commands/request-refund/request-refund.command.js';
+import { type IRefundRepository, REFUND_REPOSITORY } from './application/ports/refund.repository.interface.js';
 import type { IRefundSource } from './application/ports/refund-source.interface.js';
 import { ListRefundsOfRecordQuery } from './application/queries/list-refunds-of-record/list-refunds-of-record.query.js';
 import type { IRefundView } from './application/queries/refund.view.js';
@@ -21,6 +23,8 @@ export class RefundsFacade {
     private readonly sources: RefundSourceRegistry,
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
+    @Inject(REFUND_REPOSITORY) private readonly refunds: IRefundRepository,
   ) {}
 
   /** The module that owes a type of refund calls this once at startup. */
@@ -46,9 +50,24 @@ export class RefundsFacade {
     return this.commandBus.execute(new RequestRefundCommand(request, ownerUserId));
   }
 
+  /** What can still be asked back for a record: nothing while its module refuses, such as before a cancellation. */
+  refundableVnd(purpose: RefundPurpose, entityId: number): Promise<number> {
+    return this.unitOfWork.run(async (transaction) => {
+      const { owedVnd, refusal } = await this.sources.source(purpose).lock(entityId, transaction);
+      if (refusal) return 0;
+      return Math.max(0, owedVnd - (await this.refunds.pendingVnd(purpose, entityId, transaction)));
+    });
+  }
+
   /** The refunds of one record, the newest first. The caller made sure who may see them. */
   list(purpose: RefundPurpose, entityId: number): Promise<IRefundView[]> {
     return this.queryBus.execute(new ListRefundsOfRecordQuery(purpose, entityId));
+  }
+
+  /** Whose money it is; `null` for a sale without an account. */
+  async findCustomer(purpose: RefundPurpose, entityId: number): Promise<number | null> {
+    const source = this.sources.source(purpose);
+    return (await this.unitOfWork.run((transaction) => source.lock(entityId, transaction))).customerUserId;
   }
 
   /** The minute job: payouts whose outcome is open, then money the shop owes for cancelled records. */

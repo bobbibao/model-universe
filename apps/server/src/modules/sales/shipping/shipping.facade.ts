@@ -5,11 +5,27 @@ import { ConflictError } from '#common/domain/errors.js';
 import { BookReadyOrdersCommand } from './application/commands/book-ready-orders/book-ready-orders.command.js';
 import { SyncShipmentsCommand } from './application/commands/sync-shipments/sync-shipments.command.js';
 import { DELIVERY_SETTINGS, type IDeliverySettings } from './application/ports/delivery-settings.interface.js';
+import {
+  type IPackagePlanRepository,
+  PACKAGE_PLAN_REPOSITORY,
+} from './application/ports/package-plan.repository.interface.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from './application/ports/shipment.repository.interface.js';
 import { type IShippingOptions, SHIPPING_OPTIONS } from './application/ports/shipping-options.interface.js';
 import { AddressChecker } from './application/services/address.checker.js';
 import { type IPackItem, PackagePlanner } from './application/services/package.planner.js';
 import type { IShippingQuote } from './domain/carrier-quote.js';
 import { assertMeetingPossible, type IMeeting, Meeting } from './domain/meeting.entity.js';
+import type { IShipment } from './domain/shipment.entity.js';
+
+export interface IParcelInfo extends Pick<
+  IShipment,
+  'orderId' | 'parcelIndex' | 'parcelCount' | 'carrierName' | 'trackingUrl' | 'shippingFeeVnd' | 'codAmountVnd'
+> {
+  /** The code to give the carrier. */
+  readonly trackingCode: string | null;
+  /** As it was packed; empty when staff measured the parcel themselves. */
+  readonly productNames: readonly string[];
+}
 
 /** What other modules may ask of the delivery. Most calls ask the carriers: never make them in a transaction. */
 @Injectable()
@@ -17,6 +33,8 @@ export class ShippingFacade {
   constructor(
     @Inject(SHIPPING_OPTIONS) private readonly options: IShippingOptions,
     @Inject(DELIVERY_SETTINGS) private readonly settings: IDeliverySettings,
+    @Inject(SHIPMENT_REPOSITORY) private readonly shipments: IShipmentRepository,
+    @Inject(PACKAGE_PLAN_REPOSITORY) private readonly plans: IPackagePlanRepository,
     private readonly addresses: AddressChecker,
     private readonly planner: PackagePlanner,
     private readonly commandBus: CommandBus,
@@ -53,6 +71,25 @@ export class ShippingFacade {
   async quote(items: readonly IPackItem[], address: IDeliveryAddress): Promise<IShippingQuote> {
     const { quote } = await this.planner.plan(items, address);
     return quote;
+  }
+
+  /** What to tell people about a parcel; `null` when there is no such waybill. */
+  async findParcel(shipmentId: number): Promise<IParcelInfo | null> {
+    const shipment = (await this.shipments.find(shipmentId))?.props;
+    if (!shipment) return null;
+    const { orderId, parcelIndex, parcelCount, carrierName, trackingUrl, shippingFeeVnd, codAmountVnd } = shipment;
+    const plan = (await this.plans.list(orderId)).find(({ id }) => id === shipment.packagePlanId)?.plan;
+    return {
+      orderId,
+      parcelIndex,
+      parcelCount,
+      carrierName,
+      trackingUrl,
+      shippingFeeVnd,
+      codAmountVnd,
+      trackingCode: shipment.carrierCode ?? shipment.trackingNumber,
+      productNames: plan?.parcels.find(({ index }) => index === parcelIndex)?.items.map(({ name }) => name) ?? [],
+    };
   }
 
   /** The minute job: waybills for the orders that are ready, when the admin wants that. */

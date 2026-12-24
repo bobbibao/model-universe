@@ -1,4 +1,5 @@
 import { businessAnswer } from './business-answer.ts';
+import { nameIn } from './shared-values.ts';
 
 /** One answer of a shop, with typed access to the values the next request needs. */
 export class ApiResponse {
@@ -14,13 +15,15 @@ export class ApiResponse {
     this.answer = businessAnswer(body);
   }
 
-  /** The value at a path such as `items.0.id`, whichever way the server wraps its answers. */
+  /** The value at a path such as `items.0.id`, whichever way the server wraps its answers and names its fields. */
   at(path: string): unknown {
     return path
       .split('.')
       .reduce<unknown>(
         (value, key) =>
-          value !== null && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined,
+          value !== null && typeof value === 'object'
+            ? (value as Record<string, unknown>)[nameIn(value, key) ?? key]
+            : undefined,
         this.answer,
       );
   }

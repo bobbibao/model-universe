@@ -28,6 +28,7 @@ it('schedules its jobs and answers only its health checks', async () => {
     ['sync-shipments', 60_000],
   ]);
   expect((await queue('maintenance').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
+    ['announce-expiring-vouchers', 600_000],
     ['compare-records', 86_400_000],
     ['follow-pawn-due-dates', 60_000],
     ['link-telegram-groups', 60_000],
@@ -35,11 +36,19 @@ it('schedules its jobs and answers only its health checks', async () => {
     ['prune-expired-records', 3_600_000],
     ['run-weekly-sale', 60_000],
   ]);
+  expect((await queue('assistant').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
+    ['learn-from-customers', 60_000],
+    ['prune-customer-memory', 3_600_000],
+  ]);
+  expect((await queue('catalog').getJobSchedulers()).map(({ key, every }) => [key, every])).toEqual([
+    ['announce-restocks', 60_000],
+  ]);
   expect((await queue('marketing').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
     ['follow-up-marketing', 60_000],
     ['sync-marketing-metrics', 3_600_000],
   ]);
   expect((await queue('notifications').getJobSchedulers()).map(({ key, every }) => [key, every])).toEqual([
+    ['remind-of-late-orders', 60_000],
     ['send-due-messages', 10_000],
   ]);
   const statusOf = async (path: string) => (await fetch(`http://127.0.0.1:${HEALTH_PORT}${path}`)).status;
@@ -52,6 +61,6 @@ it('removes the schedules when background jobs are disabled', async () => {
   vi.stubEnv('WORKER_HEALTH_PORT', HEALTH_PORT);
   vi.stubEnv('DISABLE_BACKGROUND_JOBS', 'true');
   worker = await startWorker();
-  for (const name of ['payments', 'fulfillment', 'marketing', 'maintenance', 'notifications'])
+  for (const name of ['payments', 'fulfillment', 'marketing', 'maintenance', 'notifications', 'catalog', 'assistant'])
     expect(await queue(name).getJobSchedulers()).toEqual([]);
 });

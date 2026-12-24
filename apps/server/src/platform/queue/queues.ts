@@ -8,6 +8,8 @@ export const QUEUES = {
   marketing: { concurrency: 1 },
   outbox: { concurrency: 1 },
   events: { concurrency: 4 },
+  /** One at a time: each job waits for a model. */
+  assistant: { concurrency: 1 },
   maintenance: { concurrency: 1 },
 } as const;
 
