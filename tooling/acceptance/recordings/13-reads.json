@@ -4657,9 +4657,9 @@
         "newCustomers": 2,
         "orders": 79,
         "productViews": 0,
-        "ratingAverage": 5,
+        "ratingAverage": null,
         "returningBuyers": 20,
-        "reviews": 1,
+        "reviews": 0,
         "shippingDiscountVnd": 0,
         "units": 131,
         "visitors": 0
@@ -4678,7 +4678,7 @@
           { "accounts": 3, "buyers": 3, "month": "2026-01", "repeat": 3, "spentVnd": 584865541 },
           { "accounts": 2, "buyers": 2, "month": "2025-12", "repeat": 2, "spentVnd": 368638888 }
         ],
-        "points": { "earned": 180, "outstanding": 4115, "used": 1120 },
+        "points": { "earned": 165, "outstanding": 4100, "used": 1120 },
         "profiles": [
           {
             "aovVnd": null,
@@ -4732,12 +4732,12 @@
             "periodOrders": 11,
             "periodSpentVnd": 36233333,
             "phone": "0995502468",
-            "pointsAvailable": 69,
-            "pointsLifetime": 129,
+            "pointsAvailable": 54,
+            "pointsLifetime": 114,
             "province": "Hồ Chí Minh",
             "restockAlerts": 0,
             "returns": 8,
-            "reviews": 1,
+            "reviews": 0,
             "searches": 0,
             "segment": "active",
             "signup": "email",
@@ -6632,26 +6632,14 @@
     "headers": { "content-type": "application/json; charset=utf-8" },
     "response": {
       "payload": {
-        "data": [
-          {
-            "company": null,
-            "createdAt": "<now>",
-            "email": "nguoi.moi@example.com",
-            "id": "<id 1>",
-            "message": "Shop có nhận đặt trước không?",
-            "name": "Người Mới",
-            "phone": "0901234567",
-            "status": "HANDLED",
-            "updatedAt": "<now>"
-          }
-        ],
+        "data": [],
         "pagination": {
           "has_next_page": false,
           "has_previous_page": false,
           "page": 1,
           "per_page": 10,
-          "total": 1,
-          "total_pages": 1
+          "total": 0,
+          "total_pages": 0
         }
       }
     }
@@ -8635,15 +8623,6 @@
           },
           {
             "id": "<id 5>",
-            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE4YqkcVOk-krgG4DkU2d75BkaPq48xk5322OjlQovNF59ox1nVduRPuzU&s=10",
-            "images": [],
-            "name": "CD-02 - White Tiger / Bạch Hổ",
-            "price": 3222222,
-            "sku": "MU-CD-CD-02-WHITE-VERSION",
-            "socialVersion": "<version>"
-          },
-          {
-            "id": "<id 6>",
             "imageUrl": "https://down-vn.img.susercontent.com/file/vn-11134207-7qukw-lke16yy2eizgbd",
             "images": [],
             "name": "CD-02B - Nemesis Black Tiger / Hắc Hổ",
@@ -8652,16 +8631,16 @@
             "socialVersion": "<version>"
           },
           {
-            "id": "<id 7>",
-            "imageUrl": "https://placehold.co/600x600/png?text=Cangdao%20CD-03",
+            "id": "<id 6>",
+            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE4YqkcVOk-krgG4DkU2d75BkaPq48xk5322OjlQovNF59ox1nVduRPuzU&s=10",
             "images": [],
-            "name": "CD-03 - Vermilion Bird / Chu Tước (đỏ)",
-            "price": 2777778,
-            "sku": "MU-OWNER-CD-03-VERMILION-BIRD-CHU-TUOC-DO",
+            "name": "CD-02 - White Tiger / Bạch Hổ",
+            "price": 3222222,
+            "sku": "MU-CD-CD-02-WHITE-VERSION",
             "socialVersion": "<version>"
           },
           {
-            "id": "<id 8>",
+            "id": "<id 7>",
             "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTV0kAPZDD8vzRQtWrSyVR57mrsO2X5ib28AFICnUMfu2d-CUaSc9ZOt3JN&s=10",
             "images": [],
             "name": "CD-03B - Vermilion Bird / Băng Tước (Ice Blue)",
@@ -8670,12 +8649,21 @@
             "socialVersion": "<version>"
           },
           {
-            "id": "<id 9>",
+            "id": "<id 8>",
             "imageUrl": "https://placehold.co/600x600/png?text=Cangdao%20CD-03B",
             "images": [],
             "name": "CD-03B - Vermilion Bird / Kim Tước (Ice Blue)",
             "price": 3333333,
             "sku": "MU-OWNER-CD-03B-VERMILION-BIRD-KIM-TUOC-ICE-BLUE",
+            "socialVersion": "<version>"
+          },
+          {
+            "id": "<id 9>",
+            "imageUrl": "https://placehold.co/600x600/png?text=Cangdao%20CD-03",
+            "images": [],
+            "name": "CD-03 - Vermilion Bird / Chu Tước (đỏ)",
+            "price": 2777778,
+            "sku": "MU-OWNER-CD-03-VERMILION-BIRD-CHU-TUOC-DO",
             "socialVersion": "<version>"
           },
           {
@@ -8725,20 +8713,20 @@
           },
           {
             "id": "<id 15>",
-            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSi-OCy3eqiOXlengByq1nOBP-GYQHEwnFtYLqyvjCXppbZ9I81PCoQUs&s=10",
-            "images": [],
-            "name": "CD-08 - Scorpion Musha ( tím /đen)",
-            "price": 3333333,
-            "sku": "MU-CD-CD-08-SPECIAL-COLOR-LIMITED",
-            "socialVersion": "<version>"
-          },
-          {
-            "id": "<id 16>",
             "imageUrl": "https://bizweb.dktcdn.net/100/382/833/products/5-d1703032-93bb-48be-83fc-016f0d421203.jpg?v=1734532942230",
             "images": [],
             "name": "CD-08 - Scorpion Musha (đỏ/đen)",
             "price": 2444444,
             "sku": "MU-CD-CD-08-BAN-THUONG",
+            "socialVersion": "<version>"
+          },
+          {
+            "id": "<id 16>",
+            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSi-OCy3eqiOXlengByq1nOBP-GYQHEwnFtYLqyvjCXppbZ9I81PCoQUs&s=10",
+            "images": [],
+            "name": "CD-08 - Scorpion Musha ( tím /đen)",
+            "price": 3333333,
+            "sku": "MU-CD-CD-08-SPECIAL-COLOR-LIMITED",
             "socialVersion": "<version>"
           },
           {
@@ -8824,24 +8812,6 @@
           },
           {
             "id": "<id 26>",
-            "imageUrl": "https://placehold.co/600x600/png?text=MOSHOW%20MCT-J02",
-            "images": [],
-            "name": "MCT-J02 - Takeda Shingen (Black Tiger / đen)",
-            "price": 3444444,
-            "sku": "MU-OWNER-MCT-J02-TAKEDA-SHINGEN-BLACK-TIGER-DEN",
-            "socialVersion": "<version>"
-          },
-          {
-            "id": "<id 27>",
-            "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/s-l1600_fe21a2c3-3f18-45d1-80cf-052608689460.jpg?v=1722773000",
-            "images": [],
-            "name": "MCT-J02 - Takeda Shingen (màu gốc)",
-            "price": 2444444,
-            "sku": "MU-MOSHOW-MCT-J02-BAN-THUONG",
-            "socialVersion": "<version>"
-          },
-          {
-            "id": "<id 28>",
             "imageUrl": "https://placehold.co/600x600/png?text=MOSHOW%20MCT-J02C",
             "images": [],
             "name": "MCT-J02C - Takeda Shingen (White / trắng)",
@@ -8850,21 +8820,39 @@
             "socialVersion": "<version>"
           },
           {
-            "id": "<id 29>",
-            "imageUrl": "https://cdn.shopify.com/s/files/1/0834/8640/8980/files/rn-image_picker_lib_temp_cc41bb5f-8df1-4322-9f7b-b61c0c8d22d4.jpg?v=1746198398",
+            "id": "<id 27>",
+            "imageUrl": "https://placehold.co/600x600/png?text=MOSHOW%20MCT-J02",
             "images": [],
-            "name": "MCT-J03 - Date Masamune (Night Limited - màu đêm)",
+            "name": "MCT-J02 - Takeda Shingen (Black Tiger / đen)",
             "price": 3444444,
-            "sku": "MU-MOSHOW-MCT-J03-NIGHT-LIMITED-VERSION",
+            "sku": "MU-OWNER-MCT-J02-TAKEDA-SHINGEN-BLACK-TIGER-DEN",
             "socialVersion": "<version>"
           },
           {
-            "id": "<id 30>",
+            "id": "<id 28>",
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/s-l1600_fe21a2c3-3f18-45d1-80cf-052608689460.jpg?v=1722773000",
+            "images": [],
+            "name": "MCT-J02 - Takeda Shingen (màu gốc)",
+            "price": 2444444,
+            "sku": "MU-MOSHOW-MCT-J02-BAN-THUONG",
+            "socialVersion": "<version>"
+          },
+          {
+            "id": "<id 29>",
             "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1_d05218eb-8411-4cb6-91d7-17cdfc9f9346.jpg?v=1758498273",
             "images": [],
             "name": "MCT-J03 - Date Masamune (màu gốc)",
             "price": 2444444,
             "sku": "MU-MOSHOW-MCT-J03-BAN-THUONG",
+            "socialVersion": "<version>"
+          },
+          {
+            "id": "<id 30>",
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0834/8640/8980/files/rn-image_picker_lib_temp_cc41bb5f-8df1-4322-9f7b-b61c0c8d22d4.jpg?v=1746198398",
+            "images": [],
+            "name": "MCT-J03 - Date Masamune (Night Limited - màu đêm)",
+            "price": 3444444,
+            "sku": "MU-MOSHOW-MCT-J03-NIGHT-LIMITED-VERSION",
             "socialVersion": "<version>"
           },
           {
@@ -9006,20 +8994,20 @@
           },
           {
             "id": "<id 46>",
-            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmoPVV-MKkb3bDQn9WVQhvjYkTzG-ggxmEx9MHs4hJVNKHGdAxsWsQ0DZ4&s=10",
-            "images": [],
-            "name": "MNP-XH05 - Zhao Yun / Triệu Vân & Bạch Long Mã (màu gốc)",
-            "price": 1500000,
-            "sku": "MU-MN-MNP-XH05-BAN-THUONG-KEM-NGUA-BACH-LONG",
-            "socialVersion": "<version>"
-          },
-          {
-            "id": "<id 47>",
             "imageUrl": "https://placehold.co/600x600/png?text=Motor%20Nuclear%20MNP-XH05XP",
             "images": [],
             "name": "MNP-XH05XP - Zhao Yun / Triệu Vân & Ngựa (SP Color trắng/bạc)",
             "price": 2055556,
             "sku": "MU-OWNER-MNP-XH05XP-ZHAO-YUN-TRIEU-VAN-NGUA-SP-COLOR-TRANG-BAC",
+            "socialVersion": "<version>"
+          },
+          {
+            "id": "<id 47>",
+            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmoPVV-MKkb3bDQn9WVQhvjYkTzG-ggxmEx9MHs4hJVNKHGdAxsWsQ0DZ4&s=10",
+            "images": [],
+            "name": "MNP-XH05 - Zhao Yun / Triệu Vân & Bạch Long Mã (màu gốc)",
+            "price": 1500000,
+            "sku": "MU-MN-MNP-XH05-BAN-THUONG-KEM-NGUA-BACH-LONG",
             "socialVersion": "<version>"
           },
           {
@@ -9159,20 +9147,20 @@
           },
           {
             "id": "<id 63>",
-            "imageUrl": "https://down-vn.img.susercontent.com/file/<hash>",
-            "images": [],
-            "name": "MNQ-XH05 - Lu Bu / Lữ Bố (Metal Build)",
-            "price": 16666667,
-            "sku": "MU-MN-MNQ-XH05-METAL-BUILD",
-            "socialVersion": "<version>"
-          },
-          {
-            "id": "<id 64>",
             "imageUrl": "https://placehold.co/600x600/png?text=Motor%20Nuclear%20MNQ-XH05CX",
             "images": [],
             "name": "MNQ-XH05CX - Lu Bu / Lữ Bố (Star Color - màu tinh tú)",
             "price": 44444444,
             "sku": "MU-OWNER-MNQ-XH05CX-LU-BU-LU-BO-STAR-COLOR-MAU-TINH-TU",
+            "socialVersion": "<version>"
+          },
+          {
+            "id": "<id 64>",
+            "imageUrl": "https://down-vn.img.susercontent.com/file/<hash>",
+            "images": [],
+            "name": "MNQ-XH05 - Lu Bu / Lữ Bố (Metal Build)",
+            "price": 16666667,
+            "sku": "MU-MN-MNQ-XH05-METAL-BUILD",
             "socialVersion": "<version>"
           },
           {
@@ -9249,20 +9237,20 @@
           },
           {
             "id": "<id 73>",
-            "imageUrl": "https://cdn.shopify.com/s/files/1/0643/2148/7095/files/1_0edb2a69-2ea2-4d2f-a6e1-438bd3218a56.jpg?v=1789156785",
-            "images": [],
-            "name": "RT-002 - Nemesis (Mechanical Clear Color)",
-            "price": 1611111,
-            "sku": "MU-INERA-RT-002-MECHANICAL-CLEAR-VERSION",
-            "socialVersion": "<version>"
-          },
-          {
-            "id": "<id 74>",
             "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
             "images": [],
             "name": "RT-002 - Nemesis (màu gốc)",
             "price": 1333333,
             "sku": "MU-INERA-RT-002-BAN-THUONG",
+            "socialVersion": "<version>"
+          },
+          {
+            "id": "<id 74>",
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0643/2148/7095/files/1_0edb2a69-2ea2-4d2f-a6e1-438bd3218a56.jpg?v=1789156785",
+            "images": [],
+            "name": "RT-002 - Nemesis (Mechanical Clear Color)",
+            "price": 1611111,
+            "sku": "MU-INERA-RT-002-MECHANICAL-CLEAR-VERSION",
             "socialVersion": "<version>"
           },
           {
@@ -11480,37 +11468,11 @@
     "headers": { "content-type": "application/json; charset=utf-8" },
     "response": [
       {
-        "content": "Từ Người Mới. Đăng nhập quản trị để xem và phản hồi.",
-        "createdAt": "<now>",
-        "dedupeKey": "contact:1",
-        "deliveries": [],
-        "id": "<id 1>",
-        "kind": "contact_received",
-        "orderId": null,
-        "resolvedByUserId": null,
-        "status": "open",
-        "title": "Tin nhắn liên hệ mới #<id>",
-        "updatedAt": "<now>"
-      },
-      {
-        "content": "Đẹp\nKhớp chắc, sơn đều, giao đúng hẹn và đóng gói kỹ.",
-        "createdAt": "<now>",
-        "dedupeKey": "review:1:posted",
-        "deliveries": [],
-        "id": "<id 2>",
-        "kind": "review_posted",
-        "orderId": null,
-        "resolvedByUserId": null,
-        "status": "open",
-        "title": "★★★★★ Đánh giá mới · MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
-        "updatedAt": "<now>"
-      },
-      {
         "content": "Mô hình: Strike Freedom đã sơn",
         "createdAt": "<now>",
         "dedupeKey": "pawn:2:submitted",
         "deliveries": [],
-        "id": "<id 3>",
+        "id": "<id 1>",
         "kind": "pawn_requested",
         "orderId": null,
         "resolvedByUserId": null,
@@ -11523,7 +11485,7 @@
         "createdAt": "<now>",
         "dedupeKey": "buyback:2:submitted",
         "deliveries": [],
-        "id": "<id 4>",
+        "id": "<id 2>",
         "kind": "buyback_requested",
         "orderId": null,
         "resolvedByUserId": null,
@@ -11536,7 +11498,7 @@
         "createdAt": "<now>",
         "dedupeKey": "money:2:requested",
         "deliveries": [],
-        "id": "<id 5>",
+        "id": "<id 3>",
         "kind": "refund_due",
         "orderId": null,
         "resolvedByUserId": null,
@@ -11549,7 +11511,7 @@
         "createdAt": "<now>",
         "dedupeKey": "hold:2:paid:ACCEPTANCE-HOLD-SECOND",
         "deliveries": [],
-        "id": "<id 6>",
+        "id": "<id 4>",
         "kind": "reservation_placed",
         "orderId": null,
         "resolvedByUserId": null,
@@ -11562,7 +11524,7 @@
         "createdAt": "<now>",
         "dedupeKey": "hold:1:paid:ACCEPTANCE-HOLD-TOPUP",
         "deliveries": [],
-        "id": "<id 7>",
+        "id": "<id 5>",
         "kind": "reservation_placed",
         "orderId": null,
         "resolvedByUserId": null,
@@ -11575,7 +11537,7 @@
         "createdAt": "<now>",
         "dedupeKey": "hold:1:paid:<bank reference>",
         "deliveries": [],
-        "id": "<id 8>",
+        "id": "<id 6>",
         "kind": "reservation_placed",
         "orderId": null,
         "resolvedByUserId": null,
@@ -11588,7 +11550,7 @@
         "createdAt": "<now>",
         "dedupeKey": "return:73:requested",
         "deliveries": [],
-        "id": "<id 9>",
+        "id": "<id 7>",
         "kind": "return_requested",
         "orderId": "<orderId 1>",
         "resolvedByUserId": null,
@@ -11601,7 +11563,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:5:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 10>",
+        "id": "<id 8>",
         "kind": "shipment_progress",
         "orderId": "<orderId 1>",
         "resolvedByUserId": null,
@@ -11614,7 +11576,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:5:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 11>",
+        "id": "<id 9>",
         "kind": "shipment_progress",
         "orderId": "<orderId 1>",
         "resolvedByUserId": null,
@@ -11627,7 +11589,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:5:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 12>",
+        "id": "<id 10>",
         "kind": "shipment_progress",
         "orderId": "<orderId 1>",
         "resolvedByUserId": null,
@@ -11640,7 +11602,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment:5:created",
         "deliveries": [],
-        "id": "<id 13>",
+        "id": "<id 11>",
         "kind": "shipment_created",
         "orderId": "<orderId 1>",
         "resolvedByUserId": null,
@@ -11653,7 +11615,7 @@
         "createdAt": "<now>",
         "dedupeKey": "order:920:placed-alert",
         "deliveries": [],
-        "id": "<id 14>",
+        "id": "<id 12>",
         "kind": "order_placed",
         "orderId": "<orderId 1>",
         "resolvedByUserId": null,
@@ -11666,7 +11628,7 @@
         "createdAt": "<now>",
         "dedupeKey": "return:72:accepted:1",
         "deliveries": [],
-        "id": "<id 15>",
+        "id": "<id 13>",
         "kind": "return_requested",
         "orderId": "<orderId 2>",
         "resolvedByUserId": null,
@@ -11679,7 +11641,7 @@
         "createdAt": "<now>",
         "dedupeKey": "return:72:requested",
         "deliveries": [],
-        "id": "<id 16>",
+        "id": "<id 14>",
         "kind": "return_requested",
         "orderId": "<orderId 2>",
         "resolvedByUserId": null,
@@ -11692,7 +11654,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:4:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 17>",
+        "id": "<id 15>",
         "kind": "shipment_progress",
         "orderId": "<orderId 2>",
         "resolvedByUserId": null,
@@ -11705,7 +11667,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:4:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 18>",
+        "id": "<id 16>",
         "kind": "shipment_progress",
         "orderId": "<orderId 2>",
         "resolvedByUserId": null,
@@ -11718,7 +11680,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:4:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 19>",
+        "id": "<id 17>",
         "kind": "shipment_progress",
         "orderId": "<orderId 2>",
         "resolvedByUserId": null,
@@ -11731,7 +11693,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment:4:created",
         "deliveries": [],
-        "id": "<id 20>",
+        "id": "<id 18>",
         "kind": "shipment_created",
         "orderId": "<orderId 2>",
         "resolvedByUserId": null,
@@ -11744,7 +11706,7 @@
         "createdAt": "<now>",
         "dedupeKey": "order:919:placed-alert",
         "deliveries": [],
-        "id": "<id 21>",
+        "id": "<id 19>",
         "kind": "order_placed",
         "orderId": "<orderId 2>",
         "resolvedByUserId": null,
@@ -11757,7 +11719,7 @@
         "createdAt": "<now>",
         "dedupeKey": "return:71:accepted:1",
         "deliveries": [],
-        "id": "<id 22>",
+        "id": "<id 20>",
         "kind": "return_requested",
         "orderId": "<orderId 3>",
         "resolvedByUserId": null,
@@ -11770,7 +11732,7 @@
         "createdAt": "<now>",
         "dedupeKey": "return:71:requested",
         "deliveries": [],
-        "id": "<id 23>",
+        "id": "<id 21>",
         "kind": "return_requested",
         "orderId": "<orderId 3>",
         "resolvedByUserId": null,
@@ -11783,7 +11745,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:3:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 24>",
+        "id": "<id 22>",
         "kind": "shipment_progress",
         "orderId": "<orderId 3>",
         "resolvedByUserId": null,
@@ -11796,7 +11758,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:3:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 25>",
+        "id": "<id 23>",
         "kind": "shipment_progress",
         "orderId": "<orderId 3>",
         "resolvedByUserId": null,
@@ -11809,7 +11771,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:3:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 26>",
+        "id": "<id 24>",
         "kind": "shipment_progress",
         "orderId": "<orderId 3>",
         "resolvedByUserId": null,
@@ -11822,7 +11784,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment:3:created",
         "deliveries": [],
-        "id": "<id 27>",
+        "id": "<id 25>",
         "kind": "shipment_created",
         "orderId": "<orderId 3>",
         "resolvedByUserId": null,
@@ -11835,7 +11797,7 @@
         "createdAt": "<now>",
         "dedupeKey": "order:918:placed-alert",
         "deliveries": [],
-        "id": "<id 28>",
+        "id": "<id 26>",
         "kind": "order_placed",
         "orderId": "<orderId 3>",
         "resolvedByUserId": null,
@@ -11848,7 +11810,7 @@
         "createdAt": "<now>",
         "dedupeKey": "order:917:cancel-request:<now>",
         "deliveries": [],
-        "id": "<id 29>",
+        "id": "<id 27>",
         "kind": "cancel_requested",
         "orderId": "<orderId 4>",
         "resolvedByUserId": null,
@@ -11861,7 +11823,7 @@
         "createdAt": "<now>",
         "dedupeKey": "order:917:placed-alert",
         "deliveries": [],
-        "id": "<id 30>",
+        "id": "<id 28>",
         "kind": "order_placed",
         "orderId": "<orderId 4>",
         "resolvedByUserId": null,
@@ -11874,7 +11836,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:2:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 31>",
+        "id": "<id 29>",
         "kind": "shipment_progress",
         "orderId": "<orderId 5>",
         "resolvedByUserId": null,
@@ -11887,7 +11849,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:2:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 32>",
+        "id": "<id 30>",
         "kind": "shipment_progress",
         "orderId": "<orderId 5>",
         "resolvedByUserId": null,
@@ -11900,7 +11862,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:2:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 33>",
+        "id": "<id 31>",
         "kind": "shipment_progress",
         "orderId": "<orderId 5>",
         "resolvedByUserId": null,
@@ -11913,7 +11875,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment:2:created",
         "deliveries": [],
-        "id": "<id 34>",
+        "id": "<id 32>",
         "kind": "shipment_created",
         "orderId": "<orderId 5>",
         "resolvedByUserId": null,
@@ -11926,7 +11888,7 @@
         "createdAt": "<now>",
         "dedupeKey": "order:916:placed-alert",
         "deliveries": [],
-        "id": "<id 35>",
+        "id": "<id 33>",
         "kind": "order_placed",
         "orderId": "<orderId 5>",
         "resolvedByUserId": null,
@@ -11939,7 +11901,7 @@
         "createdAt": "<now>",
         "dedupeKey": "money:1:requested",
         "deliveries": [],
-        "id": "<id 36>",
+        "id": "<id 34>",
         "kind": "refund_due",
         "orderId": "<orderId 6>",
         "resolvedByUserId": null,
@@ -11952,7 +11914,7 @@
         "createdAt": "<now>",
         "dedupeKey": "order:915:refund-due",
         "deliveries": [],
-        "id": "<id 37>",
+        "id": "<id 35>",
         "kind": "refund_due",
         "orderId": "<orderId 6>",
         "resolvedByUserId": null,
@@ -11965,7 +11927,7 @@
         "createdAt": "<now>",
         "dedupeKey": "order:915:cancel-request:<now>",
         "deliveries": [],
-        "id": "<id 38>",
+        "id": "<id 36>",
         "kind": "cancel_requested",
         "orderId": "<orderId 6>",
         "resolvedByUserId": null,
@@ -11978,7 +11940,7 @@
         "createdAt": "<now>",
         "dedupeKey": "order:915:placed-alert",
         "deliveries": [],
-        "id": "<id 39>",
+        "id": "<id 37>",
         "kind": "order_placed",
         "orderId": "<orderId 6>",
         "resolvedByUserId": null,
@@ -11991,7 +11953,7 @@
         "createdAt": "<now>",
         "dedupeKey": "checkout:3:problem:PAYOS-<bank reference>",
         "deliveries": [],
-        "id": "<id 40>",
+        "id": "<id 38>",
         "kind": "payment_problem",
         "orderId": null,
         "resolvedByUserId": null,
@@ -12004,7 +11966,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 41>",
+        "id": "<id 39>",
         "kind": "shipment_progress",
         "orderId": "<orderId 7>",
         "resolvedByUserId": null,
@@ -12017,7 +11979,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 42>",
+        "id": "<id 40>",
         "kind": "shipment_progress",
         "orderId": "<orderId 7>",
         "resolvedByUserId": null,
@@ -12030,7 +11992,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment-event:staff:1:<uuid>:progress",
         "deliveries": [],
-        "id": "<id 43>",
+        "id": "<id 41>",
         "kind": "shipment_progress",
         "orderId": "<orderId 7>",
         "resolvedByUserId": null,
@@ -12043,7 +12005,7 @@
         "createdAt": "<now>",
         "dedupeKey": "shipment:1:created",
         "deliveries": [],
-        "id": "<id 44>",
+        "id": "<id 42>",
         "kind": "shipment_created",
         "orderId": "<orderId 7>",
         "resolvedByUserId": null,
@@ -12056,7 +12018,7 @@
         "createdAt": "<now>",
         "dedupeKey": "order:914:placed-alert",
         "deliveries": [],
-        "id": "<id 45>",
+        "id": "<id 43>",
         "kind": "order_placed",
         "orderId": "<orderId 7>",
         "resolvedByUserId": null,
@@ -12069,7 +12031,7 @@
         "createdAt": "<now>",
         "dedupeKey": "catalog_issue:72",
         "deliveries": [],
-        "id": "<id 46>",
+        "id": "<id 44>",
         "kind": "catalog_issue",
         "orderId": null,
         "resolvedByUserId": null,
@@ -19547,20 +19509,8 @@
     "status": 200,
     "headers": { "content-type": "application/json; charset=utf-8" },
     "response": {
-      "count": 46,
+      "count": 45,
       "rows": [
-        {
-          "availableAt": "<now>",
-          "cancelledAt": null,
-          "createdAt": "<now>",
-          "dedupeKey": "loyalty:review:1",
-          "details": { "balanceDelta": 15, "points": 15, "reason": "Thưởng +15 điểm cho đánh giá sản phẩm đã mua." },
-          "entityId": "<entityId 1>",
-          "id": "<id 1>",
-          "kind": "loyalty_earned",
-          "readAt": null,
-          "userId": "<userId 1>"
-        },
         {
           "availableAt": "<now>",
           "cancelledAt": null,
@@ -19574,8 +19524,8 @@
             "newIssueCount": 0,
             "resolvedIssueCount": 0
           },
-          "entityId": "<entityId 2>",
-          "id": "<id 2>",
+          "entityId": "<entityId 1>",
+          "id": "<id 1>",
           "kind": "buyback_final_quote",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19586,8 +19536,8 @@
           "createdAt": "<now>",
           "dedupeKey": "buyback:2:received",
           "details": { "code": "TM2", "productName": "Strike Freedom đã sơn" },
-          "entityId": "<entityId 2>",
-          "id": "<id 3>",
+          "entityId": "<entityId 1>",
+          "id": "<id 2>",
           "kind": "buyback_received",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19598,8 +19548,8 @@
           "createdAt": "<now>",
           "dedupeKey": "buyback:2:preliminary:1",
           "details": { "amountVnd": 400000, "code": "TM2" },
-          "entityId": "<entityId 2>",
-          "id": "<id 4>",
+          "entityId": "<entityId 1>",
+          "id": "<id 3>",
           "kind": "buyback_preliminary_quote",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19616,8 +19566,8 @@
             "status": "completed",
             "targetId": "<targetId 1>"
           },
-          "entityId": "<entityId 2>",
-          "id": "<id 5>",
+          "entityId": "<entityId 1>",
+          "id": "<id 4>",
           "kind": "refund_update",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19634,8 +19584,8 @@
             "status": "approved",
             "targetId": "<targetId 1>"
           },
-          "entityId": "<entityId 2>",
-          "id": "<id 6>",
+          "entityId": "<entityId 1>",
+          "id": "<id 5>",
           "kind": "refund_update",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19652,8 +19602,8 @@
             "status": "requested",
             "targetId": "<targetId 1>"
           },
-          "entityId": "<entityId 2>",
-          "id": "<id 7>",
+          "entityId": "<entityId 1>",
+          "id": "<id 6>",
           "kind": "refund_update",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19669,8 +19619,8 @@
             "productName": "RT-002 - Nemesis (màu gốc)",
             "remainingVnd": 1066666
           },
-          "entityId": "<entityId 2>",
-          "id": "<id 8>",
+          "entityId": "<entityId 1>",
+          "id": "<id 7>",
           "kind": "reservation_confirmed",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19686,8 +19636,8 @@
             "productName": "RT-002 - Nemesis (màu gốc)",
             "remainingVnd": 966666
           },
-          "entityId": "<entityId 1>",
-          "id": "<id 9>",
+          "entityId": "<entityId 2>",
+          "id": "<id 8>",
           "kind": "reservation_confirmed",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19703,8 +19653,8 @@
             "productName": "RT-002 - Nemesis (màu gốc)",
             "remainingVnd": 1066666
           },
-          "entityId": "<entityId 1>",
-          "id": "<id 10>",
+          "entityId": "<entityId 2>",
+          "id": "<id 9>",
           "kind": "reservation_confirmed",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19721,7 +19671,7 @@
             "returnId": "<returnId 1>"
           },
           "entityId": "<entityId 3>",
-          "id": "<id 11>",
+          "id": "<id 10>",
           "kind": "order_return_received",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19737,7 +19687,7 @@
             "reason": "Bạn đã tích lũy thành công +15 điểm từ đơn hàng #<id>."
           },
           "entityId": "<entityId 3>",
-          "id": "<id 12>",
+          "id": "<id 11>",
           "kind": "loyalty_earned",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19756,7 +19706,7 @@
             "trackingUrl": "<shop>/vi/order-history?order=<id>"
           },
           "entityId": "<entityId 3>",
-          "id": "<id 13>",
+          "id": "<id 12>",
           "kind": "order_shipment_delivered",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19775,7 +19725,7 @@
             "trackingUrl": "<shop>/vi/order-history?order=<id>"
           },
           "entityId": "<entityId 3>",
-          "id": "<id 14>",
+          "id": "<id 13>",
           "kind": "order_shipment_in_transit",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19794,7 +19744,7 @@
             "trackingUrl": "<shop>/vi/order-history?order=<id>"
           },
           "entityId": "<entityId 3>",
-          "id": "<id 15>",
+          "id": "<id 14>",
           "kind": "order_shipment_picked_up",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19815,7 +19765,7 @@
             "trackingUrl": "<shop>/vi/order-history?order=<id>"
           },
           "entityId": "<entityId 3>",
-          "id": "<id 16>",
+          "id": "<id 15>",
           "kind": "order_shipment_created",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19827,7 +19777,7 @@
           "dedupeKey": "order:920:placed",
           "details": { "orderCode": "MU<id>", "total": 693111 },
           "entityId": "<entityId 3>",
-          "id": "<id 17>",
+          "id": "<id 16>",
           "kind": "order_confirmed",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19839,7 +19789,7 @@
           "dedupeKey": "return:72:resolved:1",
           "details": { "orderCode": "MU<id>", "outcome": "exchange", "returnId": "<returnId 2>" },
           "entityId": "<entityId 4>",
-          "id": "<id 18>",
+          "id": "<id 17>",
           "kind": "order_support_resolved",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19851,7 +19801,7 @@
           "dedupeKey": "return:72:offered:1",
           "details": { "orderCode": "MU<id>", "outcome": "exchange", "returnId": "<returnId 2>" },
           "entityId": "<entityId 4>",
-          "id": "<id 19>",
+          "id": "<id 18>",
           "kind": "order_support_offered",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19867,7 +19817,7 @@
             "reason": "Bạn đã tích lũy thành công +15 điểm từ đơn hàng #<id>."
           },
           "entityId": "<entityId 4>",
-          "id": "<id 20>",
+          "id": "<id 19>",
           "kind": "loyalty_earned",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19886,7 +19836,7 @@
             "trackingUrl": "<shop>/vi/order-history?order=<id>"
           },
           "entityId": "<entityId 4>",
-          "id": "<id 21>",
+          "id": "<id 20>",
           "kind": "order_shipment_delivered",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19905,7 +19855,7 @@
             "trackingUrl": "<shop>/vi/order-history?order=<id>"
           },
           "entityId": "<entityId 4>",
-          "id": "<id 22>",
+          "id": "<id 21>",
           "kind": "order_shipment_in_transit",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19924,7 +19874,7 @@
             "trackingUrl": "<shop>/vi/order-history?order=<id>"
           },
           "entityId": "<entityId 4>",
-          "id": "<id 23>",
+          "id": "<id 22>",
           "kind": "order_shipment_picked_up",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19945,7 +19895,7 @@
             "trackingUrl": "<shop>/vi/order-history?order=<id>"
           },
           "entityId": "<entityId 4>",
-          "id": "<id 24>",
+          "id": "<id 23>",
           "kind": "order_shipment_created",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19957,7 +19907,7 @@
           "dedupeKey": "order:919:placed",
           "details": { "orderCode": "MU<id>", "total": 693111 },
           "entityId": "<entityId 4>",
-          "id": "<id 25>",
+          "id": "<id 24>",
           "kind": "order_confirmed",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19974,7 +19924,7 @@
             "returnId": "<returnId 3>"
           },
           "entityId": "<entityId 5>",
-          "id": "<id 26>",
+          "id": "<id 25>",
           "kind": "order_support_resolved",
           "readAt": null,
           "userId": "<userId 1>"
@@ -19991,7 +19941,7 @@
             "returnId": "<returnId 3>"
           },
           "entityId": "<entityId 5>",
-          "id": "<id 27>",
+          "id": "<id 26>",
           "kind": "order_support_offered",
           "readAt": null,
           "userId": "<userId 1>"
@@ -20007,7 +19957,7 @@
             "reason": "Bạn đã tích lũy thành công +15 điểm từ đơn hàng #<id>."
           },
           "entityId": "<entityId 5>",
-          "id": "<id 28>",
+          "id": "<id 27>",
           "kind": "loyalty_earned",
           "readAt": null,
           "userId": "<userId 1>"
@@ -20026,7 +19976,7 @@
             "trackingUrl": "<shop>/vi/order-history?order=<id>"
           },
           "entityId": "<entityId 5>",
-          "id": "<id 29>",
+          "id": "<id 28>",
           "kind": "order_shipment_delivered",
           "readAt": null,
           "userId": "<userId 1>"
@@ -20045,8 +19995,27 @@
             "trackingUrl": "<shop>/vi/order-history?order=<id>"
           },
           "entityId": "<entityId 5>",
-          "id": "<id 30>",
+          "id": "<id 29>",
           "kind": "order_shipment_in_transit",
+          "readAt": null,
+          "userId": "<userId 1>"
+        },
+        {
+          "availableAt": "<now>",
+          "cancelledAt": null,
+          "createdAt": "<now>",
+          "dedupeKey": "shipment-event:staff:3:<uuid>",
+          "details": {
+            "carrierName": "Mô phỏng",
+            "codAmountVnd": 611111,
+            "orderCode": "MU<id>",
+            "reason": null,
+            "trackingNumber": "<waybill>",
+            "trackingUrl": "<shop>/vi/order-history?order=<id>"
+          },
+          "entityId": "<entityId 5>",
+          "id": "<id 30>",
+          "kind": "order_shipment_picked_up",
           "readAt": null,
           "userId": "<userId 1>"
         }
@@ -20242,22 +20211,22 @@
         "revenue": 119166685
       },
       {
-        "name": "UBP-R02T - Falcon (Mecha BREAK, Dark Night / đen)",
+        "name": "MCT-J03 - Date Masamune (Night Limited - màu đêm)",
         "productId": "<productId 2>",
         "quantity": 53,
         "revenue": 182555532
       },
       {
-        "name": "MCT-J03 - Date Masamune (Night Limited - màu đêm)",
+        "name": "MNP-XH02A - Cao Ren / Tào Nhân (màu gốc)",
         "productId": "<productId 3>",
         "quantity": 53,
-        "revenue": 182555532
+        "revenue": 41222234
       },
       {
-        "name": "MNP-XH02A - Cao Ren / Tào Nhân (màu gốc)",
+        "name": "UBP-R02T - Falcon (Mecha BREAK, Dark Night / đen)",
         "productId": "<productId 4>",
         "quantity": 53,
-        "revenue": 41222234
+        "revenue": 182555532
       },
       {
         "name": "ZY0010 - Great Sage Sun Wukong / Tôn Ngộ Không (Honor of Kings)",
@@ -20375,9 +20344,9 @@
     "response": {
       "active": true,
       "balances": {
-        "available": 69,
+        "available": 54,
         "debt": 0,
-        "lifetime": 129,
+        "lifetime": 114,
         "nextTier": { "name": "BRONZE", "points": 150 },
         "tier": { "name": "MEMBER", "points": 0 },
         "used": 60
@@ -20403,28 +20372,8 @@
           "actorUserId": "<actorUserId 1>",
           "balanceDelta": 15,
           "createdAt": "<now>",
-          "details": {
-            "action": "review_reward",
-            "hasMedia": false,
-            "points": 15,
-            "productId": "<productId 2>",
-            "reviewId": "<reviewId 1>"
-          },
-          "id": "<id 2>",
-          "kind": "earn",
-          "lifetimeDelta": 15,
-          "policyVersion": 1,
-          "reason": "Thưởng +15 điểm cho đánh giá sản phẩm đã mua.",
-          "sourceReference": "review:1",
-          "usedDelta": 0,
-          "userId": "<userId 1>"
-        },
-        {
-          "actorUserId": "<actorUserId 2>",
-          "balanceDelta": 15,
-          "createdAt": "<now>",
           "details": { "eligibleVnd": 611111, "orderId": "<orderId 1>", "ruleVersion": "v6.2", "tier": "MEMBER" },
-          "id": "<id 3>",
+          "id": "<id 2>",
           "kind": "earn",
           "lifetimeDelta": 15,
           "policyVersion": 1,
@@ -20434,11 +20383,11 @@
           "userId": "<userId 1>"
         },
         {
-          "actorUserId": "<actorUserId 2>",
+          "actorUserId": "<actorUserId 1>",
           "balanceDelta": 15,
           "createdAt": "<now>",
           "details": { "eligibleVnd": 611111, "orderId": "<orderId 2>", "ruleVersion": "v6.2", "tier": "MEMBER" },
-          "id": "<id 4>",
+          "id": "<id 3>",
           "kind": "earn",
           "lifetimeDelta": 15,
           "policyVersion": 1,
@@ -20448,11 +20397,11 @@
           "userId": "<userId 1>"
         },
         {
-          "actorUserId": "<actorUserId 2>",
+          "actorUserId": "<actorUserId 1>",
           "balanceDelta": -1,
           "createdAt": "<now>",
           "details": { "eligibleVnd": 571111, "orderId": "<orderId 3>", "ruleVersion": "v6.2", "tier": "MEMBER" },
-          "id": "<id 5>",
+          "id": "<id 4>",
           "kind": "reverse",
           "lifetimeDelta": -1,
           "policyVersion": 1,
@@ -20462,11 +20411,11 @@
           "userId": "<userId 1>"
         },
         {
-          "actorUserId": "<actorUserId 2>",
+          "actorUserId": "<actorUserId 1>",
           "balanceDelta": 15,
           "createdAt": "<now>",
           "details": { "eligibleVnd": 611111, "orderId": "<orderId 3>", "ruleVersion": "v6.2", "tier": "MEMBER" },
-          "id": "<id 6>",
+          "id": "<id 5>",
           "kind": "earn",
           "lifetimeDelta": 15,
           "policyVersion": 1,
@@ -20476,11 +20425,11 @@
           "userId": "<userId 1>"
         },
         {
-          "actorUserId": "<actorUserId 1>",
+          "actorUserId": "<actorUserId 2>",
           "balanceDelta": -60,
           "createdAt": "<now>",
           "details": { "redemptionId": "<redemptionId 1>", "rewardKey": "fixed-60" },
-          "id": "<id 7>",
+          "id": "<id 6>",
           "kind": "redeem",
           "lifetimeDelta": 0,
           "policyVersion": 1,
@@ -20490,11 +20439,11 @@
           "userId": "<userId 1>"
         },
         {
-          "actorUserId": "<actorUserId 2>",
+          "actorUserId": "<actorUserId 1>",
           "balanceDelta": 37,
           "createdAt": "<now>",
           "details": { "eligibleVnd": 1500000, "orderId": "<orderId 4>", "ruleVersion": "v6.2", "tier": "MEMBER" },
-          "id": "<id 8>",
+          "id": "<id 7>",
           "kind": "earn",
           "lifetimeDelta": 37,
           "policyVersion": 1,
@@ -20504,7 +20453,7 @@
           "userId": "<userId 1>"
         },
         {
-          "actorUserId": "<actorUserId 2>",
+          "actorUserId": "<actorUserId 1>",
           "balanceDelta": 33,
           "createdAt": "<now>",
           "details": { "eligibleVnd": 1333334, "orderId": "<orderId 5>", "ruleVersion": "v6.2", "tier": "MEMBER" },
@@ -20695,7 +20644,7 @@
             "excludedSkus": null,
             "expirationDate": "<now+30d>",
             "fixedAmountVnd": 50000,
-            "id": "<id 2>",
+            "id": "<id 8>",
             "isActive": true,
             "isPublic": false,
             "kind": "standard",
@@ -22729,7 +22678,7 @@
     "request": "customer GET /api/orders/summary",
     "status": 200,
     "headers": { "content-type": "application/json; charset=utf-8" },
-    "response": { "all": 51, "returns": 3, "shipping": 1, "to_pay": 0, "to_review": 4, "to_ship": 5 }
+    "response": { "all": 51, "returns": 3, "shipping": 1, "to_pay": 0, "to_review": 5, "to_ship": 5 }
   },
   {
     "request": "stranger GET /api/orders/summary",
@@ -23343,26 +23292,7 @@
     "request": "guest GET /api/products/reviews/latest",
     "status": 200,
     "headers": { "content-type": "application/json; charset=utf-8" },
-    "response": {
-      "data": [
-        {
-          "author": "Trang T.",
-          "content": "Khớp chắc, sơn đều, giao đúng hẹn và đóng gói kỹ.",
-          "createdAt": "<now>",
-          "id": "<id 1>",
-          "product": {
-            "brandName": "Motor Nuclear",
-            "id": "<id 2>",
-            "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
-            "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
-            "slug": "mnp-xh04-ne-zha-na-tra-mau-goc"
-          },
-          "rating": 5,
-          "tags": [],
-          "title": "Đẹp"
-        }
-      ]
-    }
+    "response": { "data": [] }
   },
   {
     "request": "customer GET /api/products/reviews/latest",
@@ -23854,17 +23784,17 @@
       "events": [],
       "loyaltyOpen": true,
       "member": {
-        "lifetime": 129,
+        "lifetime": 114,
         "nextTier": { "name": "BRONZE", "points": 150 },
         "pending": { "orders": 6, "points": 786 },
-        "points": 69,
+        "points": 54,
         "rank": null,
         "tier": "MEMBER"
       },
       "missions": [
         { "claimed": false, "key": "complete_profile", "points": 20, "ready": true },
         { "claimed": false, "key": "first_order", "points": 30, "ready": true },
-        { "claimed": false, "key": "review", "points": 15, "ready": true },
+        { "claimed": false, "key": "review", "points": 15, "ready": false },
         { "claimed": false, "key": "share", "points": 5, "ready": true }
       ],
       "standing": [
@@ -24115,10 +24045,15 @@
     "headers": { "content-type": "application/json; charset=utf-8" },
     "response": {
       "data": {
-        "balance": 69,
+        "balance": 54,
         "latestId": "<latestId 1>",
         "rewards": [
-          { "id": "<id 1>", "kind": "earn", "points": 15, "reason": "Thưởng +15 điểm cho đánh giá sản phẩm đã mua." },
+          {
+            "id": "<id 1>",
+            "kind": "earn",
+            "points": 15,
+            "reason": "Tích điểm mua hàng thành công cho đơn đã hoàn tất."
+          },
           {
             "id": "<id 2>",
             "kind": "earn",
@@ -24134,17 +24069,11 @@
           {
             "id": "<id 4>",
             "kind": "earn",
-            "points": 15,
-            "reason": "Tích điểm mua hàng thành công cho đơn đã hoàn tất."
-          },
-          {
-            "id": "<id 5>",
-            "kind": "earn",
             "points": 37,
             "reason": "Tích điểm mua hàng thành công cho đơn đã hoàn tất."
           },
           {
-            "id": "<id 6>",
+            "id": "<id 5>",
             "kind": "earn",
             "points": 33,
             "reason": "Tích điểm mua hàng thành công cho đơn đã hoàn tất."
@@ -25713,7 +25642,7 @@
               "strategy": "budget_alternative"
             },
             {
-              "breakdown": { "business": 65, "cooccurrence": 0, "popularity": 35, "preference": 16, "relevance": 6 },
+              "breakdown": { "business": 65, "cooccurrence": 0, "popularity": 30, "preference": 16, "relevance": 6 },
               "hasPreownedOption": false,
               "product": {
                 "assemblyState": "unassembled",
@@ -25740,8 +25669,8 @@
                 "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
                 "partnerId": null,
                 "price": 666667,
-                "rating": 5,
-                "reviewCount": 1,
+                "rating": 0,
+                "reviewCount": 0,
                 "salePrice": 666667,
                 "salesChannel": "web",
                 "scale": "1/100",
@@ -25751,7 +25680,7 @@
                 "uuid": "<uuid>"
               },
               "reason": "budget_friendly",
-              "score": 17.74,
+              "score": 17.33,
               "strategy": "budget_alternative"
             },
             {
@@ -26138,48 +26067,6 @@
               "strategy": "bought_together"
             },
             {
-              "breakdown": { "business": 65, "cooccurrence": 0, "popularity": 35, "preference": 16, "relevance": 6 },
-              "hasPreownedOption": false,
-              "product": {
-                "assemblyState": "unassembled",
-                "brandName": "Motor Nuclear",
-                "catalogReviewRequired": false,
-                "category": null,
-                "condition": "new",
-                "conditionLabels": [],
-                "conditionNodeIds": [],
-                "conditionPercent": null,
-                "conditions": [
-                  { "condition": "new", "conditionPercent": null, "minSalePrice": 666667, "stock": 18, "units": 1 }
-                ],
-                "discountEndsAt": null,
-                "discountPercent": 0,
-                "groupStock": 18,
-                "id": "<id 11>",
-                "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
-                "isFeatured": false,
-                "itemTypeKey": "new",
-                "listPriceVerified": true,
-                "modelCode": "MNP-XH04",
-                "modelFamilyId": null,
-                "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
-                "partnerId": null,
-                "price": 666667,
-                "rating": 5,
-                "reviewCount": 1,
-                "salePrice": 666667,
-                "salesChannel": "web",
-                "scale": "1/100",
-                "slug": "mnp-xh04-ne-zha-na-tra-mau-goc",
-                "sold": 10,
-                "stock": 18,
-                "uuid": "<uuid>"
-              },
-              "reason": "discover",
-              "score": 12.36,
-              "strategy": "bought_together"
-            },
-            {
               "breakdown": { "business": 50, "cooccurrence": 0, "popularity": 51, "preference": 16, "relevance": 6 },
               "hasPreownedOption": false,
               "product": {
@@ -26303,6 +26190,48 @@
               },
               "reason": "discover",
               "score": 12.09,
+              "strategy": "bought_together"
+            },
+            {
+              "breakdown": { "business": 57, "cooccurrence": 0, "popularity": 40, "preference": 16, "relevance": 6 },
+              "hasPreownedOption": false,
+              "product": {
+                "assemblyState": "unassembled",
+                "brandName": "SNAA",
+                "catalogReviewRequired": false,
+                "category": null,
+                "condition": "new",
+                "conditionLabels": [],
+                "conditionNodeIds": [],
+                "conditionPercent": null,
+                "conditions": [
+                  { "condition": "new", "conditionPercent": null, "minSalePrice": 388889, "stock": 2, "units": 1 }
+                ],
+                "discountEndsAt": null,
+                "discountPercent": 0,
+                "groupStock": 2,
+                "id": "<id 6>",
+                "imageUrl": "https://www.hobbysquad.com.au/cdn/shop/files/1_d78cc386-8d34-486a-b7f7-8980ef783f87.jpg?v=1720174307&width=1946",
+                "isFeatured": false,
+                "itemTypeKey": "new",
+                "listPriceVerified": true,
+                "modelCode": "YR-02",
+                "modelFamilyId": null,
+                "name": "YR-02 - Blade King",
+                "partnerId": null,
+                "price": 388889,
+                "rating": 0,
+                "reviewCount": 0,
+                "salePrice": 388889,
+                "salesChannel": "web",
+                "scale": "1/100",
+                "slug": "yr-02-blade-king",
+                "sold": 29,
+                "stock": 2,
+                "uuid": "<uuid>"
+              },
+              "reason": "discover",
+              "score": 12.04,
               "strategy": "bought_together"
             }
           ],
@@ -28719,29 +28648,38 @@
           "reviewBy": "<now+14d>"
         },
         {
-          "deliveredAt": "2026-12-04",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0834/8640/8980/files/Image_20251013210632.jpg?v=1760404319",
+          "deliveredAt": "<now>",
+          "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
           "orderId": "<orderId 3>",
           "productId": "<productId 3>",
           "productIds": ["<productIds 3>"],
+          "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
+          "reviewBy": "<now+14d>"
+        },
+        {
+          "deliveredAt": "2026-12-04",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0834/8640/8980/files/Image_20251013210632.jpg?v=1760404319",
+          "orderId": "<orderId 4>",
+          "productId": "<productId 4>",
+          "productIds": ["<productIds 4>"],
           "productName": "MCT-AP02FA - Wu Chenghou / Vũ Thành Hầu (Full Equipment Type)",
           "reviewBy": "<now+4830min>"
         },
         {
           "deliveredAt": "2026-12-04",
           "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
-          "orderId": "<orderId 3>",
-          "productId": "<productId 4>",
-          "productIds": ["<productIds 4>"],
+          "orderId": "<orderId 4>",
+          "productId": "<productId 5>",
+          "productIds": ["<productIds 5>"],
           "productName": "RT-002 - Nemesis (màu gốc)",
           "reviewBy": "<now+4830min>"
         },
         {
           "deliveredAt": "2026-12-01",
           "imageUrl": "https://placehold.co/600x600/png?text=Motor%20Nuclear%20MNP-XH01E",
-          "orderId": "<orderId 4>",
-          "productId": "<productId 5>",
-          "productIds": ["<productIds 5>"],
+          "orderId": "<orderId 5>",
+          "productId": "<productId 6>",
+          "productIds": ["<productIds 6>"],
           "productName": "MNP-XH01E - Bai Qi / Bạch Khởi (Refined Finish)",
           "reviewBy": "<now+510min>"
         }
@@ -28824,30 +28762,13 @@
     "request": "customer GET /api/reviews/mine",
     "status": 200,
     "headers": { "content-type": "application/json; charset=utf-8" },
-    "response": {
-      "data": [
-        {
-          "content": "Khớp chắc, sơn đều, giao đúng hẹn và đóng gói kỹ.",
-          "createdAt": "<now>",
-          "id": "<id 1>",
-          "imageUrl": "https://product.hstatic.net/1000231532/product/motor_nuclear_mnp-xh04_nezha_-_na_tra_-_legend_of_star_general_5f0eccba882a45009496d20f0e364f9c_grande.jpg",
-          "media": [],
-          "points": 15,
-          "productId": "<productId 1>",
-          "productIds": ["<productIds 1>"],
-          "productName": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
-          "productSlug": "mnp-xh04-ne-zha-na-tra-mau-goc",
-          "rating": 5,
-          "title": "Đẹp"
-        }
-      ]
-    }
+    "response": { "data": [] }
   },
   {
     "request": "stranger GET /api/reviews/mine",
     "status": 200,
     "headers": { "content-type": "application/json; charset=utf-8" },
-    "response": { "data": [] }
+    "response": "<same as above>"
   },
   {
     "request": "guest GET /api/sales",
@@ -29588,28 +29509,28 @@
             "conditionNodeIds": [],
             "conditionPercent": null,
             "conditions": [
-              { "condition": "new", "conditionPercent": null, "minSalePrice": 3222222, "stock": 0, "units": 1 }
+              { "condition": "new", "conditionPercent": null, "minSalePrice": 3444444, "stock": 0, "units": 1 }
             ],
             "discountEndsAt": null,
             "discountPercent": 0,
             "groupStock": 0,
             "id": "<id 5>",
-            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE4YqkcVOk-krgG4DkU2d75BkaPq48xk5322OjlQovNF59ox1nVduRPuzU&s=10",
+            "imageUrl": "https://down-vn.img.susercontent.com/file/vn-11134207-7qukw-lke16yy2eizgbd",
             "isFeatured": false,
             "itemTypeKey": "new",
             "listPriceVerified": true,
-            "modelCode": "CD-02",
+            "modelCode": "CD-02B",
             "modelFamilyId": null,
-            "name": "CD-02 - White Tiger / Bạch Hổ",
+            "name": "CD-02B - Nemesis Black Tiger / Hắc Hổ",
             "partnerId": null,
-            "price": 3222222,
+            "price": 3444444,
             "rating": 0,
             "reviewCount": 0,
-            "salePrice": 3222222,
+            "salePrice": 3444444,
             "salesChannel": "web",
             "scale": "1/72",
-            "slug": "cd-02-white-tiger-bach-ho",
-            "sold": 10,
+            "slug": "cd-02b-nemesis-black-tiger-hac-ho",
+            "sold": 75,
             "stock": 0,
             "uuid": "<uuid>"
           }
@@ -32760,8 +32681,8 @@
             "name": "MNP-XH04 - Ne Zha / Na Tra (màu gốc)",
             "partnerId": null,
             "price": 666667,
-            "rating": 5,
-            "reviewCount": 1,
+            "rating": 0,
+            "reviewCount": 0,
             "salePrice": 666667,
             "salesChannel": "web",
             "scale": "1/100",
@@ -34295,9 +34216,9 @@
       "partnerId": null,
       "price": 666667,
       "publicationRequiresIntake": false,
-      "rating": 5,
-      "ratingDistribution": { "1": 0, "2": 0, "3": 0, "4": 0, "5": 1 },
-      "reviewCount": 1,
+      "rating": 0,
+      "ratingDistribution": { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 },
+      "reviewCount": 0,
       "salePrice": 666667,
       "salesChannel": "web",
       "scale": "1/100",
@@ -34478,27 +34399,14 @@
     "headers": { "content-type": "application/json; charset=utf-8" },
     "response": {
       "payload": {
-        "data": [
-          {
-            "author": "Trang T.",
-            "authorAvatar": null,
-            "content": "Khớp chắc, sơn đều, giao đúng hẹn và đóng gói kỹ.",
-            "createdAt": "<now>",
-            "id": "<id 1>",
-            "location": null,
-            "media": [],
-            "rating": 5,
-            "tags": [],
-            "title": "Đẹp"
-          }
-        ],
+        "data": [],
         "pagination": {
           "has_next_page": false,
           "has_previous_page": false,
           "page": 1,
           "per_page": 3,
-          "total": 1,
-          "total_pages": 1
+          "total": 0,
+          "total_pages": 0
         }
       }
     }
@@ -34531,7 +34439,7 @@
     "request": "customer GET /api/reviews/eligibility/<id>",
     "status": 200,
     "headers": { "content-type": "application/json; charset=utf-8" },
-    "response": { "canReview": false, "reason": "Bạn đã đánh giá sản phẩm này." }
+    "response": { "canReview": true }
   },
   {
     "request": "staff GET /api/admin/products/<id>",
@@ -34596,8 +34504,8 @@
       "pricingReferencePreownedVnd": 420000,
       "productionDate": "2026-04-19",
       "publicationRequiresIntake": false,
-      "rating": 5,
-      "reviewCount": 1,
+      "rating": 0,
+      "reviewCount": 0,
       "salesChannel": "web",
       "scale": "1/100",
       "serviceReferenceEnabled": true,

@@ -1,12 +1,16 @@
 import { ApiResponse } from './api-response.ts';
-import { newServerPath } from './new-server.ts';
+import { newServerRequest } from './new-server-requests.ts';
 import { type Server } from './options.ts';
 
-export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
+export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface IRequestOptions {
   readonly body?: unknown;
   readonly headers?: Readonly<Record<string, string>>;
+  /** The order of a waybill: the new server has it in the path. */
+  readonly orderId?: number;
+  /** The code of a coupon: the new server simulates by code. */
+  readonly couponCode?: string;
 }
 
 /** One visitor of the shop: keeps the cookies of its own session. */
@@ -20,11 +24,12 @@ export class ApiClient {
     this.server = server;
   }
 
-  async request(method: Method, path: string, { body, headers }: IRequestOptions = {}): Promise<ApiResponse> {
+  async request(method: Method, path: string, options: IRequestOptions = {}): Promise<ApiResponse> {
+    const request = this.server === 'new' ? newServerRequest(method, path, options) : { method, path, ...options };
+    const { body, headers } = request;
     const isForm = body instanceof FormData;
-    const target = this.server === 'new' ? newServerPath(method, path) : path;
-    const response = await fetch(`${this.baseUrl}${target}`, {
-      method,
+    const response = await fetch(`${this.baseUrl}${request.path}`, {
+      method: request.method,
       redirect: 'manual',
       headers: {
         ...(body === undefined || isForm ? {} : { 'Content-Type': 'application/json' }),
