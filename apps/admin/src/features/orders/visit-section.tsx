@@ -3,10 +3,11 @@ import { type ReactNode, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { ConfirmField, DateTimeField, SelectField, TextField } from '../../components/fields';
 import { useWrite } from '../../lib/use-write';
+import { instantOf } from '../../lib/shop-clock';
 import { awaitsUpfront, hasOpenCancelRequest, type Order, outstandingOf } from './order';
 import { confirmVisit, handOver, reportMissedVisit } from './order-writes';
 import { REFERENCE_HINT, referenceError } from './verified-money-form';
-import { instantOf, type IVisit, proposalOf, VISIT_STATUS_LABELS, visitOf, wishText } from './visit';
+import { type IVisit, proposalOf, VISIT_STATUS_LABELS, visitOf, wishText } from './visit';
 
 const ADDRESS_MIN = 4;
 const ADDRESS_MAX = 500;
