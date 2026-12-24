@@ -19,8 +19,15 @@ export class FakePayoutGateway implements IPayoutGateway {
   /** Changes what payOS reports about a transfer. */
   report: (payout: IProviderPayout) => IProviderPayout = (payout) => payout;
 
+  /** `mayPay`: what the setting `REFUND_PAYOUT_WAY` allows. */
+  constructor(private readonly mayPay: boolean) {}
+
+  get canSend(): boolean {
+    return this.isEnabled && this.mayPay;
+  }
+
   reset(): void {
-    Object.assign(this, new FakePayoutGateway());
+    Object.assign(this, new FakePayoutGateway(this.mayPay));
   }
 
   async create(request: IPayoutRequest): Promise<IProviderPayout> {

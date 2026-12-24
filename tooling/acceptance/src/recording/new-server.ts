@@ -2,6 +2,7 @@ import { type Method } from './api-client.ts';
 import { businessAnswer } from './business-answer.ts';
 import { INTENDED_DIFFERENCES } from './intended-differences.ts';
 import { isObject } from './is-object.ts';
+import { orderAnswer } from './order-answer.ts';
 import { type IStep } from './step.interface.ts';
 
 /** URLs that others call: the agent and the providers. They stay as they are, and so do the agent's answers. */
@@ -52,7 +53,8 @@ export const expectedOfNewServer = (recorded: IStep): IStep => {
   const { request, status, response } = recorded;
   if (CALLED_BY_OTHERS.test(request.replace(/^\w+ \w+ /, '')) && status < 400) return recorded;
   const intended = INTENDED_DIFFERENCES.find(
-    (difference) => difference.request.test(request) && difference.today === status,
+    ({ request: asked, today, appliesTo }) =>
+      asked.test(request) && today === status && (appliesTo === undefined || appliesTo(response)),
   );
   const owed = intended?.newServer ?? status;
   if (owed >= 400) {
@@ -65,7 +67,9 @@ export const expectedOfNewServer = (recorded: IStep): IStep => {
   return {
     ...recorded,
     status: owed,
-    response: intended ? NOT_COMPARED : (withWholeAmounts(businessAnswer(response)) ?? null),
+    response: intended
+      ? NOT_COMPARED
+      : (orderAnswer(withWholeAmounts(businessAnswer(response)), request.includes(' /api/admin/')) ?? null),
   };
 };
 

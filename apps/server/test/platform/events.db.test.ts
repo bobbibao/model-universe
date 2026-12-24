@@ -19,7 +19,7 @@ import { startApi, startWorker } from '../support/test-apps.js';
 
 type OrderCancelled = z.infer<typeof orderCancelledEvent.schema>;
 
-const cancelled = orderCancelledEvent.of({ orderId: 42, reason: 'expired' });
+const cancelled = orderCancelledEvent.of({ orderId: 42, reason: 'expired', cancelledBy: 'staff' });
 const stock = vi.fn<(requestId: string, event: IDomainEvent<OrderCancelled>) => Promise<void>>();
 const mail = vi.fn<(requestId: string) => Promise<void>>();
 
@@ -109,6 +109,7 @@ it('delivers a committed event to every handler with the id of the request', asy
   await vi.waitFor(
     () => {
       expect(mail).toHaveBeenCalledWith('request-1');
+      expect(stock).toHaveBeenCalled();
     },
     { timeout },
   );

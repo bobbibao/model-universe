@@ -4,10 +4,12 @@ import type { IBankPayout, Refund, RefundPurpose, RefundStatus } from '../../dom
 export interface IRefundRepository {
   nextId(transaction: ITransaction): Promise<number>;
   add(refund: Refund, transaction: ITransaction): Promise<void>;
-  find(id: number): Promise<Refund | null>;
+  find(id: number, transaction?: ITransaction): Promise<Refund | null>;
   findByRequestKey(requestKey: string, transaction: ITransaction): Promise<Refund | null>;
   /** The newest first, only older ones than `before`. */
   list(filter: { readonly before?: number | undefined; readonly limit: number }): Promise<Refund[]>;
+  /** Every refund of this record, the newest first. */
+  listOf(purpose: RefundPurpose, entityId: number): Promise<Refund[]>;
   /** The states of every refund of this record, whoever asked for it. */
   listStatuses(purpose: RefundPurpose, entityId: number, transaction: ITransaction): Promise<RefundStatus[]>;
   /** Those of these records that never had a refund, in the same order. */

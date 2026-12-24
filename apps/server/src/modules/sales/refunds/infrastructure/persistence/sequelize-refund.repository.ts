@@ -85,8 +85,10 @@ export class SequelizeRefundRepository implements IRefundRepository {
     );
   }
 
-  async find(id: number): Promise<Refund | null> {
-    const row = await MoneyOperationModel.findByPk(id);
+  async find(id: number, transaction?: ITransaction): Promise<Refund | null> {
+    const row = await MoneyOperationModel.findByPk(id, {
+      transaction: transaction ? toSequelizeTransaction(transaction) : null,
+    });
     return row && toRefund(row);
   }
 
@@ -104,6 +106,11 @@ export class SequelizeRefundRepository implements IRefundRepository {
       order: [['id', 'DESC']],
       limit,
     });
+    return rows.map(toRefund);
+  }
+
+  async listOf(purpose: RefundPurpose, entityId: number): Promise<Refund[]> {
+    const rows = await MoneyOperationModel.findAll({ where: { purpose, entityId }, order: [['id', 'DESC']] });
     return rows.map(toRefund);
   }
 

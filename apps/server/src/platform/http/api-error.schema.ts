@@ -16,6 +16,7 @@ export const apiErrorSchema = z
     ]),
     reason: z.string().optional().describe('A stable name clients can translate, such as PAYMENT_EXPIRED.'),
     details: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
+    reference: z.string().optional().describe('Of a failure the shop was told about: the person can quote it.'),
     retryable: z.boolean().optional().describe('The same request can succeed later without a change.'),
   })
   .meta({ id: 'ApiError' });

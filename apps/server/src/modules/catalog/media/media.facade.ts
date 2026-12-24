@@ -1,0 +1,84 @@
+import { randomUUID } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
+import { type IObjectStorage, OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
+import type { IFileReader } from './application/ports/file-reader.interface.js';
+import {
+  type IFileSubject,
+  type IPrivateFileRepository,
+  PRIVATE_FILE_REPOSITORY,
+} from './application/ports/private-file.repository.interface.js';
+import { FileReaderRegistry } from './application/services/file-reader.registry.js';
+import { EXTENSIONS, fileTypeOf, isPicture } from './domain/file-type.js';
+import type { IPrivateFile } from './domain/private-file.js';
+
+const PICTURES = 'pictures/';
+
+/** Where the shop kept its uploads before; those addresses stay. */
+const EARLIER_UPLOADS = '/uploads/';
+
+/** What other modules may ask of media. */
+@Injectable()
+export class MediaFacade {
+  constructor(
+    @Inject(PRIVATE_FILE_REPOSITORY) private readonly files: IPrivateFileRepository,
+    @Inject(OBJECT_STORAGE) private readonly storage: IObjectStorage,
+    private readonly readers: FileReaderRegistry,
+  ) {}
+
+  /**
+   * Gives files to a record for good, in the order of their ids. `NotFoundError` when one does not exist, was uploaded by
+   * somebody else or for something else, or belongs to another record. Safe to call twice.
+   */
+  async attach(
+    fileIds: readonly number[],
+    subject: IFileSubject,
+    uploaderUserId: number,
+    transaction: ITransaction,
+  ): Promise<IPrivateFile[]> {
+    const ids = [...new Set(fileIds)];
+    const attached = await this.files.attach(ids, subject, uploaderUserId, transaction);
+    if (attached.length !== ids.length) throw new NotFoundError('A file was not found or belongs to another record.');
+    return attached;
+  }
+
+  /** The files of a record, the oldest first. `uploaderUserId`: only what this person uploaded. */
+  listOf(
+    subject: IFileSubject,
+    { uploaderUserId, transaction }: { readonly uploaderUserId?: number; readonly transaction?: ITransaction } = {},
+  ): Promise<IPrivateFile[]> {
+    return this.files.listOf(subject, uploaderUserId, transaction);
+  }
+
+  /** In the order of their ids; an unknown one is missing. */
+  listByIds(fileIds: readonly number[], transaction?: ITransaction): Promise<IPrivateFile[]> {
+    return this.files.listByIds(fileIds, transaction);
+  }
+
+  /** Call it at startup. Without one, a customer reads only what they uploaded themselves. */
+  letRead(reader: IFileReader): void {
+    this.readers.register(reader);
+  }
+
+  /** Stores a JPG, PNG or WebP picture everybody may see and answers with its address. The caller checks the size. */
+  async savePublicPicture(content: Uint8Array): Promise<string> {
+    const mimeType = fileTypeOf(content);
+    if (!mimeType || !isPicture(mimeType))
+      throw new InvalidRequestError('Choose a JPG, PNG or WebP photo.', { reason: 'FILE_TYPE' });
+    const key = `${PICTURES}${randomUUID()}.${EXTENSIONS[mimeType]}`;
+    await this.storage.save('public', key, content, mimeType);
+    return this.storage.publicUrl(key);
+  }
+
+  /** Whether somebody uploaded this picture to the shop; anything else is a picture from elsewhere. */
+  isUploadedPicture(url: string): boolean {
+    return url.startsWith(EARLIER_UPLOADS) || this.storage.isPublicUrl(url);
+  }
+
+  /** Only pictures of `savePublicPicture`; any other address is left alone. */
+  async removePublicPicture(url: string): Promise<void> {
+    const prefix = this.storage.publicUrl(PICTURES);
+    if (url.startsWith(prefix)) await this.storage.remove('public', PICTURES + url.slice(prefix.length));
+  }
+}

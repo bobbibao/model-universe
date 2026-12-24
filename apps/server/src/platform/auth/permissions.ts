@@ -1,17 +1,83 @@
 import { ForbiddenError } from '#common/domain/errors.js';
 import type { AdminScope, IActor } from './actor.interface.js';
 
-export type Permission = 'payments:read' | 'payments:record' | 'refunds:manage';
+/**
+ * What a member of staff may do, today's `staff-access.ts`: they handle orders and prepare products. Money, prices,
+ * cancellations, customers' accounts, marketing, the agent, policies and settings are the admin's (owner rules of
+ * 2026-12-02).
+ */
+const STAFF_PERMISSIONS = [
+  'orders:read',
+  /** Confirm, move on and hand over an order, and make a counter sale; never cancel. */
+  'orders:process',
+  'shipping:read',
+  /** Quotes, waybills, tracking and print batches. */
+  'shipping:process',
+  'payments:read',
+  'products:read',
+  /** Add a product or condition and edit it while it waits for an admin, photos included. */
+  'products:draft',
+  'inventory:read',
+  'pricing:read-alerts',
+  'returns:read',
+  'reservations:read',
+  'contacts:read',
+  'contacts:handle',
+  'notifications:read',
+] as const;
 
-/** STAFF never handle money (owner rule 2026-12-02, today's `staff-access.ts`). */
-const STAFF_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>(['payments:read']);
+/** Only for an admin. A module adds its own here. */
+type AdminPermission =
+  | 'accounts:assign-scopes'
+  | 'accounts:manage'
+  | 'accounts:read'
+  | 'accounts:reset-second-factor'
+  | 'audit:manage'
+  | 'audit:read'
+  | 'finance:manage'
+  | 'inventory:manage'
+  | 'loyalty:manage'
+  | 'marketplace:manage'
+  | 'orders:cancel'
+  | 'payments:record'
+  | 'pricing:manage'
+  | 'products:manage'
+  | 'products:verify-ownership'
+  | 'refunds:confirm'
+  | 'refunds:manage'
+  | 'reports:read'
+  | 'trade-in:compliance'
+  | 'trade-in:finance'
+  | 'trade-in:manage';
+
+export type Permission = (typeof STAFF_PERMISSIONS)[number] | AdminPermission;
+
+const STAFF_MAY: ReadonlySet<Permission> = new Set<Permission>(STAFF_PERMISSIONS);
+
 /** An admin may do everything else, but these only with a scope the owner gave them. */
-const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = { 'refunds:manage': 'finance' };
+const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = {
+  'refunds:manage': 'finance',
+  'products:verify-ownership': 'compliance',
+  'trade-in:finance': 'finance',
+  'trade-in:compliance': 'compliance',
+};
+
+/** Nobody but the owner, whatever scopes an admin has. */
+const OWNER_ONLY: ReadonlySet<Permission> = new Set<Permission>([
+  'refunds:confirm',
+  'accounts:assign-scopes',
+  'accounts:reset-second-factor',
+]);
 
 /** Why this person may not do it; `null` when they may. */
-export const permissionRefusal = ({ role, scopes = [] }: IActor, permission: Permission): ForbiddenError | null => {
-  if (role !== 'ADMIN' && !(role === 'STAFF' && STAFF_PERMISSIONS.has(permission)))
+export const permissionRefusal = (
+  { role, isOwner = false, scopes = [] }: IActor,
+  permission: Permission,
+): ForbiddenError | null => {
+  if (role !== 'ADMIN' && !(role === 'STAFF' && STAFF_MAY.has(permission)))
     return new ForbiddenError('You are not permitted to perform this action.');
+  if (OWNER_ONLY.has(permission) && !isOwner)
+    return new ForbiddenError('Only the owner of the shop may do this.', { reason: 'OWNER_REQUIRED' });
   const scope = REQUIRED_SCOPES[permission];
   if (scope && !scopes.includes(scope))
     return new ForbiddenError(`Requires ${scope} authorization.`, { reason: `${scope.toUpperCase()}_SCOPE_REQUIRED` });

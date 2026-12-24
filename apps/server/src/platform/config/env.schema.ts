@@ -9,6 +9,13 @@ const optionalSecret = z
   .trim()
   .transform((value) => value || undefined)
   .optional();
+const optionalText = optionalSecret;
+
+/** Without a trailing slash; Compose passes an unset variable as an empty string. */
+const optionalUrl = z
+  .union([z.literal('').transform(() => undefined), z.url({ protocol: /^https?$/ })])
+  .transform((url) => url?.replace(/\/+$/, ''))
+  .optional();
 
 /** Every environment variable the server reads. A missing or wrong value stops the process at startup. */
 export const envSchema = z
@@ -24,6 +31,30 @@ export const envSchema = z
     DISABLE_BACKGROUND_JOBS: isTrue,
     /** Where customers return after paying, without a trailing slash. */
     SHOP_PUBLIC_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
+    /** The owner: the admin account with every scope, who gives scopes to the other admins. */
+    ADMIN_EMAIL: optionalSecret.transform((email) => email?.toLowerCase()),
+    /** The account that receives transfers people make by hand; without all three the shop sends it itself. */
+    SHOP_BANK_NAME: optionalText,
+    SHOP_BANK_ACCOUNT: optionalText,
+    SHOP_BANK_HOLDER: optionalText,
+    /** Of the owner's account in a new installation; read only while there is no admin. */
+    ADMIN_PASSWORD: optionalSecret,
+    /** Encrypts the secrets of the authenticator apps; without it nobody signs in at the admin site. */
+    SECOND_FACTOR_KEY: optionalSecret.refine((key) => key === undefined || Buffer.from(key, 'base64').length === 32, {
+      error: 'Use 32 random bytes in base64.',
+    }),
+    /** How long entering the password again allows what asks for it. */
+    STEP_UP_MAX_AGE_SECONDS: z.coerce.number().int().min(1).max(3600).default(300),
+    /** The mail server; without one no email is sent. */
+    SMTP_HOST: optionalSecret,
+    SMTP_PORT: port.default(587),
+    SMTP_USER: optionalSecret,
+    SMTP_PASS: optionalSecret,
+    SMTP_FROM: optionalSecret,
+    SMTP_REPLY_TO: optionalSecret,
+    /** The OAuth client for signing in with Google; its callback is `<SHOP_PUBLIC_URL>/api/auth/google/callback`. */
+    GOOGLE_CLIENT_ID: optionalSecret,
+    GOOGLE_CLIENT_SECRET: optionalSecret,
     PAYOS_CLIENT_ID: optionalSecret,
     PAYOS_API_KEY: optionalSecret,
     PAYOS_CHECKSUM_KEY: optionalSecret,
@@ -33,12 +64,32 @@ export const envSchema = z
     PAYOS_PAYOUT_CLIENT_ID: optionalSecret,
     PAYOS_PAYOUT_API_KEY: optionalSecret,
     PAYOS_PAYOUT_CHECKSUM_KEY: optionalSecret,
-    /** The owner's switch: off, a person decides and sends every refund. */
-    REFUND_TO_SOURCE_AUTO: z.stringbool().default(true),
+    /** `manual`: the owner pays refunds in the bank app and confirms them; the server never sends money. */
+    REFUND_PAYOUT_WAY: z.enum(['manual', 'payos']).default('manual'),
+    /** Only for `payos`. Off, a person decides and sends every refund. */
+    REFUND_TO_SOURCE_AUTO: isTrue,
     /** Shared with the optional bank adapter that confirms refunds. */
     BANK_EVENT_SIGNING_SECRET: optionalSecret.refine((secret) => secret === undefined || secret.length >= 32, {
       error: 'Use at least 32 characters.',
     }),
+    /** Cloudflare R2: https://<account id>.r2.cloudflarestorage.com. Each bucket has a token of its own. */
+    R2_ENDPOINT: optionalUrl,
+    R2_PRIVATE_BUCKET: z.string().min(1).default('mu-private'),
+    R2_PRIVATE_ACCESS_KEY_ID: optionalSecret,
+    R2_PRIVATE_SECRET_ACCESS_KEY: optionalSecret,
+    R2_PUBLIC_BUCKET: z.string().min(1).default('mu-media'),
+    R2_PUBLIC_ACCESS_KEY_ID: optionalSecret,
+    R2_PUBLIC_SECRET_ACCESS_KEY: optionalSecret,
+    /** The host in front of the public bucket. */
+    MEDIA_PUBLIC_URL: optionalUrl,
+  })
+  .refine((env) => areAllOrNone([env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET]), {
+    error: 'Set both GOOGLE_* credentials, or none to turn signing in with Google off.',
+    path: ['GOOGLE_CLIENT_ID'],
+  })
+  .refine((env) => areAllOrNone([env.SHOP_BANK_NAME, env.SHOP_BANK_ACCOUNT, env.SHOP_BANK_HOLDER]), {
+    error: 'Set all three SHOP_BANK_* values, or none.',
+    path: ['SHOP_BANK_NAME'],
   })
   .refine((env) => areAllOrNone([env.PAYOS_CLIENT_ID, env.PAYOS_API_KEY, env.PAYOS_CHECKSUM_KEY]), {
     error: 'Set all three PAYOS_* credentials, or none to keep the manual bank transfer.',
@@ -49,6 +100,21 @@ export const envSchema = z
     {
       error: 'Set all three PAYOS_PAYOUT_* credentials, or none to pay refunds by bank transfer.',
       path: ['PAYOS_PAYOUT_CLIENT_ID'],
+    },
+  )
+  .refine(
+    (env) =>
+      areAllOrNone([
+        env.R2_ENDPOINT,
+        env.R2_PRIVATE_ACCESS_KEY_ID,
+        env.R2_PRIVATE_SECRET_ACCESS_KEY,
+        env.R2_PUBLIC_ACCESS_KEY_ID,
+        env.R2_PUBLIC_SECRET_ACCESS_KEY,
+        env.MEDIA_PUBLIC_URL,
+      ]),
+    {
+      error: 'Set R2_ENDPOINT, the keys of both buckets and MEDIA_PUBLIC_URL, or none to run without file storage.',
+      path: ['R2_ENDPOINT'],
     },
   );
 
