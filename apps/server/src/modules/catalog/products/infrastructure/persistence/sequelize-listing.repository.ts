@@ -24,11 +24,12 @@ export class SequelizeListingRepository implements IListingRepository {
     });
     const listings = new Map(
       rows.map((row) => {
-        const { slug, name, brandName, imageUrl } = row;
+        const { slug, name, brandName, imageUrl, scale, categoryId, priceVnd: listPriceVnd } = row;
         const id = row.id as number;
         const units = rows.filter((unit) => unit.id === id || unit.parentProductId === id);
         const unitIds = units.map((unit) => unit.id as number);
-        return [id, { id, slug, name, brandName, imageUrl, isSellable: isSellable(row), unitIds }];
+        const shown = { slug, name, brandName, imageUrl, scale, categoryId, listPriceVnd };
+        return [id, { id, ...shown, isSellable: isSellable(row), unitIds }];
       }),
     );
     return new Map(

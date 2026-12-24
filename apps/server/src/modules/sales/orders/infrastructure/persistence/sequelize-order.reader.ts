@@ -7,6 +7,7 @@ import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import { containsPattern, foldedContains } from '#database/folded-search.js';
 import type { ICustomerPurchases } from '../../../../customers/identity/index.js';
 import type {
+  IBoughtProduct,
   ICancelledOrder,
   IOrderDetails,
   IOrderReader,
@@ -131,6 +132,33 @@ export class SequelizeOrderReader implements IOrderReader {
       ...(search ? [this.matches(search)] : []),
     ];
     return this.list({ [Op.and]: conditions }, page, [sort, direction]);
+  }
+
+  listBought(customerUserId: number, orderLimit: number): Promise<IBoughtProduct[]> {
+    return this.sequelize.query<IBoughtProduct>(
+      `SELECT line.product_id AS "productId", line.quantity, line.unit_price_vnd AS "unitPriceVnd",
+              sale.created_at AS "orderedAt"
+         FROM (SELECT id, created_at FROM orders."order" WHERE user_id = :customerUserId AND status <> 'CANCELLED'
+                ORDER BY created_at DESC LIMIT :orderLimit) sale
+         JOIN orders.order_item line ON line.order_id = sale.id
+        WHERE line.product_id IS NOT NULL
+        ORDER BY sale.created_at DESC, line.id`,
+      { replacements: { customerUserId, orderLimit }, type: QueryTypes.SELECT },
+    );
+  }
+
+  async countBoughtWith(productIds: readonly number[], orderLimit: number): Promise<ReadonlyMap<number, number>> {
+    if (!productIds.length) return new Map();
+    const rows = await this.sequelize.query<{ readonly productId: number; readonly count: number }>(
+      `SELECT product_id AS "productId", sum(quantity)::int AS count
+         FROM orders.order_item
+        WHERE product_id NOT IN (:productIds)
+          AND order_id IN (SELECT DISTINCT order_id FROM orders.order_item WHERE product_id IN (:productIds)
+                            ORDER BY order_id DESC LIMIT :orderLimit)
+        GROUP BY product_id`,
+      { replacements: { productIds: [...productIds], orderLimit }, type: QueryTypes.SELECT },
+    );
+    return new Map(rows.map(({ productId, count }) => [productId, count]));
   }
 
   async stats(): Promise<IOrderStats> {

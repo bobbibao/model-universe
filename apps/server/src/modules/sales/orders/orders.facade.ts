@@ -10,7 +10,12 @@ import {
   type IPlacedOrder,
   ORDER_REPOSITORY,
 } from './application/ports/order.repository.interface.js';
-import { type IOrderDelivery, type IOrderReader, ORDER_READER } from './application/ports/order.reader.interface.js';
+import {
+  type IBoughtProduct,
+  type IOrderDelivery,
+  type IOrderReader,
+  ORDER_READER,
+} from './application/ports/order.reader.interface.js';
 import type { IOrderReturns } from './application/ports/order-returns.interface.js';
 import type { IWaybills } from './application/ports/waybills.interface.js';
 import { OrderMover } from './application/services/order.mover.js';
@@ -20,6 +25,8 @@ import type { INewOrder, INewSale } from './domain/new-order.js';
 import type { IOrder, IOrderLine, Order } from './domain/order.entity.js';
 
 const DELIVERED_LIMIT = 50;
+const BOUGHT_ORDERS = 25;
+const COMPARED_ORDERS = 300;
 
 /** What other modules may ask of orders. They follow its changes through `orders.*.v1` events. */
 @Injectable()
@@ -169,6 +176,16 @@ export class OrdersFacade {
   /** What the customer received since then: the latest 50 orders, the newest first. */
   async listDelivered(customerUserId: number, since: Date): Promise<IOrder[]> {
     return (await this.orders.listDelivered(customerUserId, since, DELIVERED_LIMIT)).map(({ props }) => props);
+  }
+
+  /** What the customer bought in the latest 25 orders that were not cancelled. */
+  listBought(customerUserId: number): Promise<IBoughtProduct[]> {
+    return this.reader.listBought(customerUserId, BOUGHT_ORDERS);
+  }
+
+  /** How many of each other product were bought in one order with any of these. */
+  countBoughtWith(productIds: readonly number[]): Promise<ReadonlyMap<number, number>> {
+    return this.reader.countBoughtWith(productIds, COMPARED_ORDERS);
   }
 
   /** The minute job: unpaid orders past their deadline, and cancellation requests nobody answered. */
