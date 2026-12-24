@@ -3,6 +3,26 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 const REFRESH_MS = 60_000;
+const SEARCH_PATH = '/api/v1/admin/agent/server/threads/search';
+const SEARCH_BODY = JSON.stringify({
+  metadata: { graph: 'improvement' },
+  status: 'interrupted',
+  limit: 100,
+  select: ['thread_id'],
+});
+
+/** Reads the waiting count directly so non-agent pages never download the Agent Server SDK. */
+const countWaitingProposals = async (): Promise<number | undefined> => {
+  const request = new Request(`${globalThis.location.origin}${SEARCH_PATH}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: SEARCH_BODY,
+  });
+  const response = await globalThis.fetch(request);
+  if (!response.ok) return undefined;
+  const threads: unknown = await response.json();
+  return Array.isArray(threads) ? threads.length : undefined;
+};
 
 /** How many proposals of the agent wait for an answer. Without the AI service it says nothing, not zero. */
 export const InboxLink = () => {
@@ -12,8 +32,6 @@ export const InboxLink = () => {
     let isGone = false;
     const refresh = async (): Promise<void> => {
       if (document.visibilityState !== 'visible') return;
-      // The client of the Agent Server is large, and the first page does not wait for it.
-      const { countWaitingProposals } = await import('../agent/proposal');
       const found = await countWaitingProposals().catch(() => undefined);
       if (!isGone) setCount(found);
     };

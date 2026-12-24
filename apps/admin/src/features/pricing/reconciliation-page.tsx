@@ -1,11 +1,14 @@
 import type { operations } from '@mu/api-client';
 import { DataTable, type IDataTableColumn, ListPage, Money, StatCard, StatusBadge } from '@mu/ui';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
 import { bodyOf } from '../../lib/api-answer';
+import { slicePage } from '../../lib/page-slice';
 import { shopApi } from '../../lib/shop-api';
 import { orderCode, orderPath } from '../orders/order';
 import { dayText } from '../reports/report';
+
+const PER_PAGE = 25;
 
 type Reconciliation =
   operations['AdminLoyaltyController_listReconciliations_v1']['responses'][200]['content']['application/json'][number];
@@ -122,7 +125,9 @@ const COLUMNS: readonly IDataTableColumn<Reconciliation>[] = [
 /** What the shop gave away each day, and what does not add up. The server checks the day before each night. */
 export const Page = () => {
   const rows = useLoaderData<typeof loader>();
+  const [page, setPage] = useState(1);
   const [latest] = rows;
+  const { items, pagination } = slicePage(rows, page, PER_PAGE);
   return (
     <ListPage
       title="Đối soát khuyến mãi"
@@ -156,9 +161,11 @@ export const Page = () => {
         ) : null}
         <DataTable
           columns={COLUMNS}
-          data={rows}
+          data={items}
           rowKey={({ id }) => id}
           emptyText="Chưa có kỳ đối soát nào. Kỳ đầu tiên chạy sau nửa đêm."
+          pagination={pagination}
+          onPageChange={setPage}
           storageKey="admin-promotion-reconciliation"
           labels={{ tableRegion: 'Đối soát theo ngày', recordCount: (count) => `${count} ngày` }}
         />

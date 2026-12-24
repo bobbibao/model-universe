@@ -22,6 +22,7 @@ import {
 import { Alert } from '../../components/alert';
 import { SelectField } from '../../components/fields';
 import { bodyOf } from '../../lib/api-answer';
+import { slicePage } from '../../lib/page-slice';
 import { shopApi } from '../../lib/shop-api';
 import { orderPath } from '../orders/order';
 import type { LabelSize } from './delivery-writes';
@@ -32,6 +33,7 @@ import { useLabels } from './use-labels';
 
 /** The most labels of one batch. */
 const MAX_LABELS = 300;
+const LABELS_PER_PAGE = 50;
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const query = readPrintQuery(new URL(request.url).searchParams);
@@ -127,10 +129,12 @@ interface IQueueProps {
 const Queue = ({ labels, isLoading, onPrinted }: IQueueProps) => {
   const { print, isBusy, problem } = useLabels(onPrinted);
   const [size, setSize] = useState<LabelSize>('A6');
+  const [page, setPage] = useState(1);
   const [left, setLeft] = useState<ReadonlySet<number>>(
     () => new Set(labels.filter(({ printedAt }) => printedAt).map(({ shipmentId }) => shipmentId)),
   );
   const chosen = labels.filter(({ shipmentId }) => !left.has(shipmentId));
+  const { items: visibleLabels, pagination } = slicePage(labels, page, LABELS_PER_PAGE);
 
   const choose = (rows: readonly Label[], isChosen: boolean): void => {
     const next = new Set(left);
@@ -173,10 +177,12 @@ const Queue = ({ labels, isLoading, onPrinted }: IQueueProps) => {
       ) : null}
       <DataTable
         columns={[selection, ...COLUMNS]}
-        data={labels}
+        data={visibleLabels}
         rowKey={({ shipmentId }) => shipmentId}
         isLoading={isLoading}
         emptyText="Không có kiện nào cần in."
+        pagination={pagination}
+        onPageChange={setPage}
         storageKey="admin-print-queue"
         labels={{ tableRegion: 'Danh sách nhãn', recordCount: (count) => `${count} nhãn` }}
         actions={
