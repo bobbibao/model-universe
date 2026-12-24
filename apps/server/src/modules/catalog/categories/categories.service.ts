@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { col, fn, Op, type Transaction, where } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
 import type { AdminCategoryDto, ListedAdminCategoryDto, PublicCategoryDto, SaveCategoryDto } from './category.dto.js';
 import { CategoryModel } from './category.model.js';
@@ -53,6 +55,10 @@ export class CategoriesService {
   async byId(): Promise<ReadonlyMap<number, ICategoryLabel>> {
     const rows = await CategoryModel.findAll({ attributes: ['id', 'name', 'slug'] });
     return new Map(rows.map(({ id, name, slug }) => [id as number, { id: id as number, name, slug }]));
+  }
+
+  async exists(id: number, transaction: ITransaction): Promise<boolean> {
+    return (await CategoryModel.count({ where: { id }, transaction: toSequelizeTransaction(transaction) })) > 0;
   }
 
   /** Every category with the number of all its products, archived ones included. */

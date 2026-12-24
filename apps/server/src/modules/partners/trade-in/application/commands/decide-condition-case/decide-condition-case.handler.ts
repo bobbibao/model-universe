@@ -5,16 +5,10 @@ import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/appli
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import { conditionCaseDecidedEvent } from '#events/trade-in.events.js';
 import type { Buyback, ICaseDecision } from '../../../domain/buyback.entity.js';
-import { catalogPrices } from '../../../domain/catalog-price.policy.js';
-import {
-  combinationKey,
-  conditionPath,
-  type IConditionCase,
-  type ItemType,
-  normalizeConditions,
-} from '../../../domain/condition-case.policy.js';
+import type { IConditionCase, ItemType } from '../../../domain/condition-case.policy.js';
 import type { Pawn } from '../../../domain/pawn.entity.js';
-import { CATALOG, type ICatalog, type ICatalogProduct } from '../../ports/catalog.interface.js';
+import { ConditionsFacade } from '../../../../../catalog/conditions/index.js';
+import { type ITradeProduct, TradeProductsFacade } from '../../../../../catalog/products/index.js';
 import { BuybackChanger } from '../../services/buyback.changer.js';
 import { PawnChanger } from '../../services/pawn.changer.js';
 import type { IRequestChanger } from '../../services/request-change.interface.js';
@@ -31,7 +25,8 @@ interface ICombination {
 export class DecideConditionCaseHandler implements ICommandHandler<DecideConditionCaseCommand> {
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
-    @Inject(CATALOG) private readonly catalog: ICatalog,
+    private readonly conditions: ConditionsFacade,
+    private readonly products: TradeProductsFacade,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly buybacks: BuybackChanger,
     private readonly pawns: PawnChanger,
@@ -47,7 +42,7 @@ export class DecideConditionCaseHandler implements ICommandHandler<DecideConditi
   ): Promise<void> {
     const { requestId, expectedVersion, actorUserId } = change;
     return this.unitOfWork.run(async (transaction) => {
-      await this.catalog.lockIdentities(transaction);
+      await this.conditions.lock(transaction);
       const request = await changer.lock(change, transaction);
       request.assertVersion(expectedVersion);
       const { conditionCase: proposed, asset, userId: customerUserId } = request.props;
@@ -66,9 +61,9 @@ export class DecideConditionCaseHandler implements ICommandHandler<DecideConditi
       await changer.record(request, actorUserId, { action: `condition_case_${decision.result}`, details }, transaction);
 
       const user = { type: service, id: requestId };
-      await this.catalog.rememberConditions(proposed.conditionNodeIds, user, transaction);
+      await this.conditions.remember(proposed.conditionNodeIds, user, transaction);
       if (decision.result === 'resolved')
-        await this.catalog.rememberConditions(decision.conditionCase.conditionNodeIds, user, transaction);
+        await this.conditions.remember(decision.conditionCase.conditionNodeIds, user, transaction);
       const { version } = request.props;
       const decided = conditionCaseDecidedEvent.of({
         service,
@@ -89,17 +84,16 @@ export class DecideConditionCaseHandler implements ICommandHandler<DecideConditi
     approvedByUserId: number,
     transaction: ITransaction,
   ): Promise<IConditionCase> {
-    const nodes = await this.catalog.conditionNodes(transaction);
     const itemType = approved.itemTypeKey ?? proposed.itemTypeKey;
-    const conditionNodeIds = normalizeConditions(
-      approved.conditionNodeIds ?? proposed.conditionNodeIds,
-      nodes,
-      itemType,
+    const { nodeIds: conditionNodeIds, labels } = await this.conditions.choose(
+      { nodeIds: approved.conditionNodeIds ?? proposed.conditionNodeIds, itemType },
+      transaction,
     );
     const base = await this.findBase(approved.baseProductId, transaction);
     const familyId = approved.modelFamilyId ?? base?.modelFamilyId ?? proposed.modelFamilyId;
-    const family = familyId === null ? null : await this.catalog.findFamily(familyId, transaction);
-    if (!family) throw new InvalidRequestError('Choose a model of the catalog, or add the model there first.');
+    const family = familyId === null ? null : await this.conditions.findFamily(familyId, transaction);
+    if (family?.partnerId !== null)
+      throw new InvalidRequestError('Choose a model of the catalog, or add the model there first.');
     if (family.modelCode !== modelCode)
       throw new ConflictError('The model code is not that of the unit the customer sends.');
 
@@ -107,13 +101,13 @@ export class DecideConditionCaseHandler implements ICommandHandler<DecideConditi
     const product =
       (await this.findExisting(combination, approved.salePriceVnd, transaction)) ??
       (await this.addVariant(combination, base, approved, approvedByUserId, transaction));
-    await this.catalog.rememberConditions(conditionNodeIds, { type: 'product', id: product.id }, transaction);
+    await this.conditions.remember(conditionNodeIds, { type: 'product', id: product.id }, transaction);
     const now = new Date();
     return {
       modelFamilyId: family.id,
       itemTypeKey: itemType,
       conditionNodeIds,
-      labels: conditionNodeIds.map((id) => conditionPath(id, nodes)),
+      labels,
       otherCondition: '',
       productId: product.id,
       salePriceVnd: product.sellingPriceVnd,
@@ -122,8 +116,8 @@ export class DecideConditionCaseHandler implements ICommandHandler<DecideConditi
     };
   }
 
-  private async findBase(productId: number | undefined, transaction: ITransaction): Promise<ICatalogProduct | null> {
-    const product = productId === undefined ? null : await this.catalog.findProduct(productId, transaction);
+  private async findBase(productId: number | undefined, transaction: ITransaction): Promise<ITradeProduct | null> {
+    const product = productId === undefined ? null : await this.products.find(productId, transaction);
     return product?.partnerId === null ? product : null;
   }
 
@@ -132,9 +126,9 @@ export class DecideConditionCaseHandler implements ICommandHandler<DecideConditi
     { modelFamilyId, itemType, conditionNodeIds }: ICombination,
     salePriceVnd: number | undefined,
     transaction: ITransaction,
-  ): Promise<ICatalogProduct | null> {
-    const key = combinationKey(modelFamilyId, itemType, conditionNodeIds);
-    const product = await this.catalog.findByCombination(key, transaction);
+  ): Promise<ITradeProduct | null> {
+    const key = this.conditions.combinationKey({ partnerId: null, modelFamilyId, itemType, conditionNodeIds });
+    const product = await this.products.findByCombination(key, transaction);
     if (!product) return null;
     if (!product.isAvailable || product.needsReview || !product.priceApprovedAt || !product.isServiceReference)
       throw new ConflictError('Approve the price and the state of this product in the catalog first.');
@@ -145,23 +139,16 @@ export class DecideConditionCaseHandler implements ICommandHandler<DecideConditi
 
   private async addVariant(
     { modelFamilyId, itemType, conditionNodeIds }: ICombination,
-    chosenBase: ICatalogProduct | null,
-    { salePriceVnd = null }: { readonly salePriceVnd?: number | null | undefined },
+    chosenBase: ITradeProduct | null,
+    { salePriceVnd }: Pick<IApprovedCase, 'salePriceVnd'>,
     approvedByUserId: number,
     transaction: ITransaction,
-  ): Promise<ICatalogProduct> {
-    const base = chosenBase ?? (await this.catalog.findFirstOfFamily(modelFamilyId, transaction));
+  ): Promise<ITradeProduct> {
+    const base = chosenBase ?? (await this.products.findFirstOfModel(modelFamilyId, transaction));
     if (!base) throw new InvalidRequestError('The model has no product to start from.');
-    return this.catalog.addVariant(
-      {
-        modelFamilyId,
-        baseProductId: base.id,
-        itemType,
-        conditionNodeIds,
-        combinationKey: combinationKey(modelFamilyId, itemType, conditionNodeIds),
-        prices: catalogPrices(salePriceVnd),
-        approvedByUserId,
-      },
+    if (salePriceVnd === undefined) throw new InvalidRequestError('Enter the selling price S of this combination.');
+    return this.products.addVariant(
+      { modelFamilyId, base, itemType, conditionNodeIds, sellingPriceVnd: salePriceVnd, approvedByUserId },
       transaction,
     );
   }

@@ -20,6 +20,8 @@ export class ProductModel extends Model {
   @Column(DataType.INTEGER) declare partnerId: number | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare listingStatus: string;
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 }) declare listingVersion: number;
+  @Column(DataType.TEXT) declare listingRequestKey: string | null;
+  @Column(DataType.TEXT) declare listingRequestDigest: string | null;
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 }) declare dispatchDays: number;
   @Column({ type: DataType.TEXT, allowNull: false }) declare inventoryStatus: InventoryStatus;
   @Column({ type: DataType.BOOLEAN, allowNull: false }) declare isArchived: boolean;
@@ -45,6 +47,8 @@ export class ProductModel extends Model {
   @Column({ type: DataType.INTEGER, allowNull: false }) declare priceVnd: number;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare importPriceVnd: number;
   @Column(DataType.INTEGER) declare pricingReferenceMemberVnd: number | null;
+  /** S of a used unit of it. */
+  @Column(DataType.INTEGER) declare pricingReferencePreownedVnd: number | null;
   @Column(DataType.DATE) declare targetPriceApprovedAt: Date | null;
   @Column(DataType.INTEGER) declare targetPriceApprovedByUserId: number | null;
   @Column({ type: DataType.BOOLEAN, allowNull: false }) declare listPriceVerified: boolean;

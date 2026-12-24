@@ -4,7 +4,7 @@ import { NotFoundError } from '#common/domain/errors.js';
 import { type Buyback, buybackCode } from '../../../domain/buyback.entity.js';
 import { failedChecks, isReviewValid } from '../../../domain/listing-qc.js';
 import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../ports/buyback.repository.interface.js';
-import { CATALOG, type ICatalog, type ICatalogProduct } from '../../ports/catalog.interface.js';
+import { type ITradeProduct, TradeProductsFacade } from '../../../../../catalog/products/index.js';
 import { EVIDENCE_STORE, type IEvidenceStore } from '../../ports/evidence.store.interface.js';
 import {
   type IListingReviewRepository,
@@ -19,7 +19,7 @@ import { GetBuybackQuery } from './get-buyback.query.js';
 export class GetBuybackHandler implements IQueryHandler<GetBuybackQuery> {
   constructor(
     @Inject(BUYBACK_REPOSITORY) private readonly buybacks: IBuybackRepository,
-    @Inject(CATALOG) private readonly catalog: ICatalog,
+    private readonly products: TradeProductsFacade,
     @Inject(EVIDENCE_STORE) private readonly evidence: IEvidenceStore,
     @Inject(LISTING_REVIEW_REPOSITORY) private readonly reviews: IListingReviewRepository,
     @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
@@ -70,8 +70,8 @@ export class GetBuybackHandler implements IQueryHandler<GetBuybackQuery> {
     };
   }
 
-  private async findProduct(id: number | null): Promise<ICatalogProduct | null> {
-    return id === null ? null : this.catalog.findProduct(id);
+  private async findProduct(id: number | null): Promise<ITradeProduct | null> {
+    return id === null ? null : this.products.find(id);
   }
 
   /** A review that passed is void once the product changed; the next review records why. */
@@ -81,7 +81,7 @@ export class GetBuybackHandler implements IQueryHandler<GetBuybackQuery> {
     const isChanged =
       review?.result === 'passed' &&
       review.invalidatedAt === null &&
-      !isReviewValid(review, review.productId, await this.catalog.listingDigest(review.productId));
+      !isReviewValid(review, review.productId, await this.products.listingDigest(review.productId));
     return {
       review: review && {
         ...review,
