@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
+import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { CheckAllPayoutsCommand } from './application/commands/check-all-payouts/check-all-payouts.command.js';
 import { RefundAllToSourceCommand } from './application/commands/refund-all-to-source/refund-all-to-source.command.js';
 import {
@@ -21,6 +22,7 @@ export class RefundsFacade {
     private readonly sources: RefundSourceRegistry,
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
   ) {}
 
   /** The module that owes a type of refund calls this once at startup. */
@@ -49,6 +51,12 @@ export class RefundsFacade {
   /** The refunds of one record, the newest first. The caller made sure who may see them. */
   list(purpose: RefundPurpose, entityId: number): Promise<IRefundView[]> {
     return this.queryBus.execute(new ListRefundsOfRecordQuery(purpose, entityId));
+  }
+
+  /** Whose money it is; `null` for a sale without an account. */
+  async findCustomer(purpose: RefundPurpose, entityId: number): Promise<number | null> {
+    const source = this.sources.source(purpose);
+    return (await this.unitOfWork.run((transaction) => source.lock(entityId, transaction))).customerUserId;
   }
 
   /** The minute job: payouts whose outcome is open, then money the shop owes for cancelled records. */

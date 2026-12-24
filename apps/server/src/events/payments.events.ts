@@ -15,6 +15,8 @@ export const paymentConfirmedEvent = defineEvent(
     isSettled: z.boolean(),
     externalReference: z.string(),
     verifiedBy: z.enum(['payos', 'staff']),
+    /** It arrived with the order: `OrderPlaced` tells about it already. */
+    isAtPlacement: z.boolean().optional(),
   }),
 );
 

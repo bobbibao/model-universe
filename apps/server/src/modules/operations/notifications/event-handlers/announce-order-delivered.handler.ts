@@ -1,0 +1,31 @@
+import { ConfigService } from '@nestjs/config';
+import type { z } from 'zod';
+import { DomainEventHandler } from '#common/application/events/domain-event-handler.decorator.js';
+import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
+import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
+import { orderDeliveredEvent } from '#events/orders.events.js';
+import type { Env } from '#platform/config/env.schema.js';
+import { OrdersFacade } from '../../../sales/orders/index.js';
+import { Announcer } from '../announcer.js';
+import { orderDeliveredNotice } from '../order-messages.js';
+
+type Payload = z.infer<typeof orderDeliveredEvent.schema>;
+
+@DomainEventHandler(orderDeliveredEvent)
+export class AnnounceOrderDeliveredHandler implements IEventHandler<Payload> {
+  constructor(
+    private readonly announcer: Announcer,
+    private readonly orders: OrdersFacade,
+    private readonly config: ConfigService<Env, true>,
+  ) {}
+
+  async handle({ id, payload }: IDomainEvent<Payload>): Promise<void> {
+    await this.announcer.announce(id, 'orderDelivered', async () => {
+      const order = await this.orders.find(payload.orderId);
+      // An order with a delivery method hears it from its parcels or at the handover.
+      if (!order || order.fulfillmentMethod) return {};
+      const shopUrl = this.config.get('SHOP_PUBLIC_URL', { infer: true });
+      return { customer: orderDeliveredNotice(order, shopUrl) };
+    });
+  }
+}

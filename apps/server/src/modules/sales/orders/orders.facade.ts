@@ -90,6 +90,11 @@ export class OrdersFacade {
     return this.reader.listLines(orderIds);
   }
 
+  /** Placed before then and still waiting for the shop to confirm them, the oldest first. */
+  async listToConfirm(placedBefore: Date, limit: number): Promise<IOrder[]> {
+    return (await this.orders.listToConfirm(placedBefore, limit)).map(({ props }) => props);
+  }
+
   /** Confirmed courier orders with their upfront money and no open cancellation request, the oldest first. */
   listReadyToShip(limit: number): Promise<number[]> {
     return this.orders.listReadyToShip(limit);
