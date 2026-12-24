@@ -73,8 +73,9 @@ const OrderCard = ({ order }: { readonly order: Order }) => {
           ) : null}
         </p>
         <Button asChild variant={state === 'toPay' ? 'primary' : 'secondary'}>
-          <Link href={`/order-history?order=${String(id)}`} aria-label={t('openOrder', { code: orderCode(id) })}>
+          <Link href={`/order-history?order=${String(id)}`}>
             {t(state === 'toPay' ? 'pay' : isTracked ? 'track' : 'detail')}
+            <span className="sr-only"> {orderCode(id)}</span>
           </Link>
         </Button>
       </div>
@@ -123,26 +124,8 @@ export const OrderListIsland = ({ initialTab }: IOrderListIslandProps) => {
   const countOf = (value: Tab): number =>
     value === 'to_review' ? (ownReviews.reviews?.pending.length ?? 0) : (counts[value] ?? 0);
 
-  return (
-    <section aria-labelledby="orders-title" className="space-y-5">
-      <h2 id="orders-title" className="text-title-sm font-semibold text-navy-950">
-        {t('title')}
-      </h2>
-      <OpenCheckoutIsland checkout={checkout} />
-      <Tabs
-        listLabel={t('tabsLabel')}
-        value={tab}
-        onValueChange={(value) => {
-          if (!isTab(value)) return;
-          setTab(value);
-          setPage(1);
-        }}
-        items={TABS.map((value) => ({
-          value,
-          label: t(`tabs.${value}`),
-          badge: value !== 'all' && countOf(value) > 0 ? countOf(value) : undefined,
-        }))}
-      />
+  const list = (
+    <>
       {problem === undefined ? null : (
         <Notice tone="danger">
           <p>{problem}</p>
@@ -201,6 +184,31 @@ export const OrderListIsland = ({ initialTab }: IOrderListIslandProps) => {
           ) : null}
         </>
       ) : null}
+    </>
+  );
+
+  return (
+    <section aria-labelledby="orders-title" className="space-y-5">
+      <h2 id="orders-title" className="text-title-sm font-semibold text-navy-950">
+        {t('title')}
+      </h2>
+      <OpenCheckoutIsland checkout={checkout} />
+      <Tabs
+        listLabel={t('tabsLabel')}
+        value={tab}
+        onValueChange={(value) => {
+          if (!isTab(value)) return;
+          setTab(value);
+          setPage(1);
+        }}
+        items={TABS.map((value) => ({
+          value,
+          label: t(`tabs.${value}`),
+          badge: value !== 'all' && countOf(value) > 0 ? countOf(value) : undefined,
+          content: list,
+        }))}
+        panelClassName="mt-5 space-y-5"
+      />
     </section>
   );
 };

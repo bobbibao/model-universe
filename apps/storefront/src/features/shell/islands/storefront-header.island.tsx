@@ -49,6 +49,8 @@ const LocaleSwitchLink = ({ locale, label }: { readonly locale: Locale; readonly
   return (
     <a
       href={switchHref}
+      lang={targetLocale}
+      hrefLang={targetLocale}
       aria-label={label}
       title={label}
       className="inline-flex h-11 min-w-11 items-center justify-center rounded-control border border-white/15 px-3 text-xs font-semibold tracking-wider text-cream transition-colors hover:border-brand-glow hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-glow"

@@ -99,9 +99,7 @@ export const TabsTrigger = ({
         </span>
       )}
       <span>{children}</span>
-      {hasBadge && (
-        <span className="inline-flex shrink-0 items-center text-xs font-medium tabular-nums opacity-80">{badge}</span>
-      )}
+      {hasBadge && <span className="inline-flex shrink-0 items-center text-xs font-medium tabular-nums">{badge}</span>}
     </TabsPrimitive.Trigger>
   );
 };
@@ -163,6 +161,7 @@ export const Tabs = ({
                   icon={item.icon}
                   badge={item.badge}
                   disabled={item.isDisabled}
+                  {...(item.content === undefined && { 'aria-controls': undefined })}
                 >
                   {item.label}
                 </TabsTrigger>

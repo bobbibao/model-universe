@@ -112,9 +112,9 @@ describe('the notices of a customer', () => {
       },
     });
 
-    expect(await screen.findByRole('link', { name: 'Thông báo (2 chưa đọc)' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /^Thông báo\s*2\s*chưa đọc$/ })).toBeInTheDocument();
     fireEvent.click((await screen.findAllByRole('button', { name: 'Đánh dấu đã đọc' }))[0]!);
-    expect(await screen.findByRole('link', { name: 'Thông báo (1 chưa đọc)' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /^Thông báo\s*1\s*chưa đọc$/ })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Đánh dấu đã đọc' })).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Đánh dấu tất cả đã đọc' }));
@@ -204,7 +204,7 @@ describe('a page of notices that stays open', () => {
       EventSourceStub.send({ latestId: 2, unreadCount: 1, notices: [news] });
     });
     expect(await screen.findByText('Cập nhật hoàn tiền')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Thông báo (1 chưa đọc)' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Thông báo\s*1\s*chưa đọc$/ })).toBeInTheDocument();
     expect([...EventSourceStub.open].map(({ url }) => url)).toEqual(['/api/v1/notifications/stream']);
   });
 });

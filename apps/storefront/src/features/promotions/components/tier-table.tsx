@@ -14,7 +14,12 @@ export const TierTable = ({ current }: { readonly current: string | undefined })
   const { locale, money } = useShopFormat();
 
   return (
-    <div className="overflow-x-auto rounded-panel border border-ivory-line bg-surface shadow-mu-sm">
+    <div
+      role="group"
+      aria-label={t('tiersTitle')}
+      tabIndex={0}
+      className="overflow-x-auto rounded-panel border border-ivory-line bg-surface shadow-mu-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+    >
       <table className="w-full min-w-xl text-left text-sm">
         <thead className="border-b border-ivory-line text-muted">
           <tr>

@@ -118,7 +118,7 @@ test('a customer orders, pays by a transfer by hand, and cancels the order', asy
   await open(page, '/vi/order-history');
   await page
     .getByRole('main')
-    .getByRole('link', { name: `Mở đơn ${code}` })
+    .getByRole('link', { name: new RegExp(`${code}$`) })
     .click();
   const order = page.getByRole('main');
   await order.getByRole('button', { name: 'Hủy đơn hàng' }).click();
@@ -136,7 +136,7 @@ test('a customer asks for a return of a delivered order', async ({ page }, { pro
   await order
     .getByRole('listitem')
     .filter({ hasText: MODELS.returned.name })
-    .getByRole('link', { name: /^Mở đơn/ })
+    .getByRole('link', { name: /MU\d+$/ })
     .click();
   await order.getByRole('button', { name: 'Gửi yêu cầu', exact: true }).click();
   const form = page.getByRole('dialog');

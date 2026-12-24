@@ -259,7 +259,7 @@ const CalendarPanel = ({
               const nextMonth = new Date(visibleMonth.getFullYear(), Number(event.target.value), 1);
               setVisibleMonth(nextMonth);
             }}
-            className="min-h-9 max-w-36 rounded-control border border-stroke bg-surface px-2 py-1 text-sm font-semibold text-ink capitalize outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
+            className="min-h-9 max-w-36 rounded-control border border-field bg-surface px-2 py-1 text-sm font-semibold text-ink capitalize outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
           >
             {Array.from({ length: 12 }, (_, monthIndex) => (
               <option key={monthIndex} value={monthIndex}>
@@ -284,7 +284,7 @@ const CalendarPanel = ({
                 setVisibleMonth(new Date(parsedYear, visibleMonth.getMonth(), 1));
               }
             }}
-            className="min-h-9 w-18 rounded-control border border-stroke bg-surface px-2 py-1 text-center text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
+            className="min-h-9 w-18 rounded-control border border-field bg-surface px-2 py-1 text-center text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
           />
         </div>
 
@@ -378,7 +378,7 @@ const CalendarPanel = ({
             setVisibleMonth(todayMonth);
             setYearText(String(todayMonth.getFullYear()));
           }}
-          className="min-h-9 rounded-control px-2 text-xs font-semibold text-brand transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-40 dark:text-brand-glow dark:hover:bg-meta-4"
+          className="min-h-9 rounded-control px-2 text-xs font-semibold text-brand transition hover:bg-brand-soft hover:text-brand-deep disabled:cursor-not-allowed disabled:opacity-40 dark:text-brand-glow dark:hover:bg-meta-4"
         >
           {labels.today}
         </button>
@@ -402,7 +402,7 @@ const CalendarPanel = ({
                 onChange={(event) => {
                   setSelectedHours(event.target.value);
                 }}
-                className="min-h-10 rounded-control border border-stroke bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
+                className="min-h-10 rounded-control border border-field bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
               >
                 {HOUR_OPTIONS.map((hour) => (
                   <option key={hour} value={hour}>
@@ -419,7 +419,7 @@ const CalendarPanel = ({
                 onChange={(event) => {
                   setSelectedMinutes(event.target.value);
                 }}
-                className="min-h-10 rounded-control border border-stroke bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
+                className="min-h-10 rounded-control border border-field bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
               >
                 {MINUTE_OPTIONS.map((minute) => (
                   <option key={minute} value={minute}>

@@ -24,7 +24,7 @@ export const SaleEventSection = ({ locale, event, renderedAt, href, limit }: ISa
   const t = useTranslations('sales');
   const isUpcoming = event.status === 'upcoming';
   const titleId = `sale-${String(event.id)}`;
-  const Title = href ? 'h2' : 'h1';
+  const [Title, ProductsTitle] = href ? (['h2', 'h3'] as const) : (['h1', 'h2'] as const);
 
   return (
     <section className="mt-10" aria-labelledby={titleId}>
@@ -58,9 +58,9 @@ export const SaleEventSection = ({ locale, event, renderedAt, href, limit }: ISa
       </header>
 
       <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-4">
-        <h3 className="text-title-sm font-semibold text-navy-950">
+        <ProductsTitle className="text-title-sm font-semibold text-navy-950">
           {isUpcoming ? t('productsLater') : t('products', { count: event.products.length })}
-        </h3>
+        </ProductsTitle>
         {href && limit !== undefined && event.products.length > limit ? (
           <Link
             href={href}

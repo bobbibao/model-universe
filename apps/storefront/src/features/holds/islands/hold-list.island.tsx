@@ -43,8 +43,9 @@ const HoldCard = ({ hold }: { readonly hold: HoldSummary }) => {
       </div>
       <div className="mt-4 flex justify-end border-t border-ivory-line pt-4">
         <Button asChild variant={isWaiting ? 'primary' : 'secondary'}>
-          <Link href={holdPath(id)} aria-label={t('openHold', { id })}>
+          <Link href={holdPath(id)}>
             {t(isWaiting ? 'payDeposit' : 'detail')}
+            <span className="sr-only"> {t('holdTitle', { id })}</span>
           </Link>
         </Button>
       </div>

@@ -39,7 +39,6 @@ export const AccountNavIsland = ({ hasAssistant }: { readonly hasAssistant: bool
           <Link
             key={key}
             href={href}
-            aria-label={badge > 0 ? `${t(key)} ${t('unreadNotices', { count: badge })}` : undefined}
             aria-current={isCurrent ? 'page' : undefined}
             ref={isCurrent ? showInRow : undefined}
             className={cn(
@@ -54,6 +53,7 @@ export const AccountNavIsland = ({ hasAssistant }: { readonly hasAssistant: bool
             {badge > 0 ? (
               <span className="rounded-full bg-brand px-2 text-xs leading-5 font-semibold text-brand-ink tabular-nums">
                 {badge}
+                <span className="sr-only"> {t('unreadNotices')}</span>
               </span>
             ) : null}
           </Link>

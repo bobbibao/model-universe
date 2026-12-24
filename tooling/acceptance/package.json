@@ -21,6 +21,7 @@
     "@mu/tsconfig": "workspace:*",
     "@playwright/test": "1.63.0",
     "@types/node": "catalog:",
+    "axe-core": "^4.14.1",
     "eslint": "catalog:",
     "otplib": "^13.6.0",
     "prettier": "catalog:",
