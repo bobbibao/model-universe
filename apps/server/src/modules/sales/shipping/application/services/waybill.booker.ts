@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { isTwoLevelAddress } from '@mu/domain';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
@@ -10,7 +10,7 @@ import { estimatedFeeVnd, type ICarrierQuote } from '../../domain/carrier-quote.
 import type { IShippingOrigin } from '../../domain/delivery-setup.js';
 import type { IPackagePlan, IParcel } from '../../domain/packing/package-plan.js';
 import { parcelShare } from '../../domain/parcel-money.js';
-import { GONE_STATUSES, type IShipmentRecipient, type Shipment } from '../../domain/shipment.entity.js';
+import { GONE_STATUSES, type IBooking, type IShipmentRecipient, type Shipment } from '../../domain/shipment.entity.js';
 import { billedWeightGram, goodsValueVnd, requireParcel, shippingRefusal } from '../../domain/shipping.policy.js';
 import { CARRIER_GATEWAY, type ICarrierGateway, type IWaybillRequest } from '../ports/carrier-gateway.interface.js';
 import { DELIVERY_SETTINGS, type IDeliverySettings } from '../ports/delivery-settings.interface.js';
@@ -44,6 +44,8 @@ const PLAIN_NOTE = 'Hàng dễ vỡ, xin nhẹ tay.';
  */
 @Injectable()
 export class WaybillBooker {
+  private readonly logger = new Logger(WaybillBooker.name);
+
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(SHIPMENT_REPOSITORY) private readonly shipments: IShipmentRepository,
@@ -77,11 +79,22 @@ export class WaybillBooker {
             cause: error,
           });
     }
-    const { id: shipmentId, orderId, createdByUserId } = shipment.props;
+    try {
+      await this.record(shipment.props.id, booking);
+    } catch (error) {
+      // The parcel shows as without an answer; with this code staff find it at the carrier.
+      this.logger.error(`Waybill ${booking.trackingNumber} of ${shipment.props.shopCode} was made but not saved.`);
+      throw error;
+    }
+  }
+
+  private async record(shipmentId: number, booking: IBooking): Promise<void> {
     await this.unitOfWork.run(async (transaction) => {
+      const shipment = await this.shipments.lock(shipmentId, transaction);
+      if (!shipment) throw new Error('The reserved waybill is gone.');
       shipment.book(booking);
       await this.shipments.save(shipment, transaction);
-      const { mode, carrierId, carrierName } = shipment.props;
+      const { mode, orderId, createdByUserId, carrierId, carrierName } = shipment.props;
       const entry = {
         eventId: `created:${shipmentId}`,
         status: 'AWAITING_PICKUP',

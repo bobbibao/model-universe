@@ -15,11 +15,7 @@ export class WaybillCanceller {
   /** The carrier first: a waybill cancelled only here would still bring a courier. Never inside a transaction. */
   async cancel(shipment: Shipment, reason: string, actorUserId: number | null): Promise<void> {
     const { id, trackingNumber } = shipment.props;
-    if (shipment.isBeingBooked(new Date()))
-      throw new ConflictError('The carrier is making this waybill now. Try again in two minutes.', {
-        reason: 'WAYBILL_IN_PROGRESS',
-        isRetryable: true,
-      });
+    shipment.requireBookingDone(new Date());
     if (!shipment.isAtShop)
       throw new ConflictError('The carrier has the parcel already.', { reason: 'SHIPMENT_PICKED_UP' });
     if (shipment.isLive && trackingNumber !== null) await this.carriers.cancel(trackingNumber);

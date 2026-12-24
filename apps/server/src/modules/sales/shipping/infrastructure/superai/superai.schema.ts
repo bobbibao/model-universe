@@ -10,8 +10,9 @@ const nullableText = text.transform((value) => (value === '' ? null : value));
 const vnd = z.coerce.number().catch(0).transform(Math.round);
 
 /** Refused requests come with HTTP 200 and `error: true`. */
+/** An answer without a plain yes or no in `error` says nothing. */
 export const envelopeSchema = z.object({
-  error: z.boolean().catch(true),
+  error: z.boolean(),
   message: z.string().catch(''),
   data: z.unknown(),
 });

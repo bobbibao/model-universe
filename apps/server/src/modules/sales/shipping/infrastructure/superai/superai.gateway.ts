@@ -256,9 +256,13 @@ export class SuperAiGateway implements ICarrierGateway {
     } catch (error) {
       throw new UnavailableError('The carriers do not answer right now. Try again.', { cause: error });
     }
-    if (response.status >= 500) throw new UnavailableError('The carriers do not answer right now. Try again.');
-    const envelope = envelopeSchema.catch({ error: true, message: '', data: null }).parse(content);
-    if (response.ok && !envelope.error) return envelope.data;
+    const { success: isReadable, data: envelope } = envelopeSchema.safeParse(content);
+    // Only a plain no is a refusal. After anything else SuperAI may have done what we asked.
+    if (response.status >= 500 || !isReadable || (!response.ok && !envelope.error))
+      throw new UnavailableError('The carriers do not answer right now. Try again.', {
+        cause: new Error(`SuperAI answered HTTP ${response.status}.`),
+      });
+    if (!envelope.error) return envelope.data;
     // SuperAI's own words, field names and codes, are for staff and the log.
     const explanation = envelope.message === '' ? `HTTP ${response.status}` : envelope.message;
     throw new ConflictError(`SuperAI refused the request: ${explanation}`, { reason: 'CARRIER_REFUSED' });
