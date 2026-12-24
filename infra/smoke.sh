@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the new platform, starts it on throwaway volumes, checks it and removes it again. Used by CI and by people.
 #   infra/smoke.sh            build first
-#   infra/smoke.sh --no-build use the image model-universe/server:${SERVER_TAG:-local}
+#   infra/smoke.sh --no-build use the images model-universe/*:${SERVER_TAG:-local}
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -37,7 +37,12 @@ for check in live ready; do
     fail "worker $check"
 done
 status() { curl --silent --output /dev/null --write-out '%{http_code}' "$base$1"; }
-[[ "$(status /)" == 404 ]] || fail 'only /api may be served'
+location() { curl --silent --output /dev/null --write-out '%{redirect_url}' "$base$1"; }
+[[ "$(location /)" == "$base/vi" ]] || fail "the shop must start at /vi, not at $(location /)"
+[[ "$(status /vi)" == 200 && "$(status /vi/cua-hang)" == 200 ]] || fail 'the pages of the shop are missing'
+curl --silent "$base/vi/about" | grep -q "rel=\"canonical\" href=\"http://localhost:$port/vi/about\"" || fail 'a page has the wrong address'
+[[ "$(status /admin/)" == 200 && "$(status /admin/orders/1)" == 200 ]] || fail 'the admin site is missing'
+[[ "$(status /admin/assets/none.js)" == 404 ]] || fail 'a missing file must be 404'
 [[ "$(status /api/v1/does-not-exist)" == 404 ]] || fail 'an unknown route must be 404'
 headers=$(curl --silent --head "$base/api/health/live")
 [[ "${headers,,}" == *'x-content-type-options: nosniff'* ]] || fail 'the security headers are missing'
@@ -46,7 +51,7 @@ again=$(compose run --rm migrate 2>/dev/null) || fail 'the migrations do not run
 [[ "$again" == *none* ]] || fail "the second migration run was not empty: $again"
 
 # pino levels 50 and 60 are error and fatal.
-errors=$(compose logs --no-log-prefix api worker | grep -E '"level":(50|60)|Error:' || true)
+errors=$(compose logs --no-log-prefix api worker storefront | grep -E '"level":(50|60)|Error:' || true)
 [[ -z "$errors" ]] || fail "errors in the logs: $errors"
 
 # SIGTERM must reach Node: a clean stop exits 0 or 143 and never waits for the kill (137).

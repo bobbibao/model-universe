@@ -172,12 +172,47 @@ services:
     networks: [data, app]
     restart: unless-stopped
 
-  caddy:
-    image: caddy:2-alpine
-    ports: ['127.0.0.1:${HTTP_PORT:-8080}:8080']
-    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro]
+  storefront:
+    image: model-universe/storefront:${SERVER_TAG:-local}
+    build:
+      context: ..
+      dockerfile: apps/storefront/Dockerfile
+      args: { SHOP_PUBLIC_URL: '${SHOP_PUBLIC_URL:?set it in infra/.env.platform}' }
+    init: true
+    read_only: true
+    # What Next.js keeps of pictures and pages between requests.
+    tmpfs: [/tmp, '/app/apps/storefront/.next/cache:uid=1000,gid=1000']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    environment:
+      SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL}
+      SHOP_API_URL: http://api:3000
+      NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:-}
+      NEXT_PUBLIC_BING_SITE_VERIFICATION: ${NEXT_PUBLIC_BING_SITE_VERIFICATION:-}
     depends_on:
       api: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(process.argv[1]).then((response) => process.exit(response.ok ? 0 : 1), () => process.exit(1))'
+        - http://127.0.0.1:6050/robots.txt
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [app]
+    restart: unless-stopped
+
+  caddy:
+    image: model-universe/admin:${SERVER_TAG:-local}
+    build:
+      context: ..
+      dockerfile: apps/admin/Dockerfile
+    ports: ['127.0.0.1:${HTTP_PORT:-8080}:8080']
+    depends_on:
+      api: { condition: service_healthy }
+      storefront: { condition: service_healthy }
     healthcheck:
       test: [CMD, wget, -q, --spider, http://127.0.0.1:8080/api/health/live]
       interval: 5s
