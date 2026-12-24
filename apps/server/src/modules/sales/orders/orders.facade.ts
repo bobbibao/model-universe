@@ -13,6 +13,7 @@ import {
 } from './application/ports/order.repository.interface.js';
 import {
   type IBoughtProduct,
+  type IReadOrder,
   type IOrderDelivery,
   type IOrderReader,
   ORDER_READER,
@@ -191,6 +192,11 @@ export class OrdersFacade {
   /** What the customer received since then: the latest 50 orders, the newest first. */
   async listDelivered(customerUserId: number, since: Date): Promise<IOrder[]> {
     return (await this.orders.listDelivered(customerUserId, since, DELIVERED_LIMIT)).map(({ props }) => props);
+  }
+
+  /** Every order of a customer with where it went, the newest first, for staff. */
+  listAllOfCustomer(customerUserId: number): Promise<IReadOrder[]> {
+    return this.reader.listAllOfCustomer(customerUserId);
   }
 
   /** What the customer bought in the latest 25 orders that were not cancelled. */

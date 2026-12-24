@@ -6599,6 +6599,10 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
+                  assistantSpentTodayVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   history:
                     items:
                       additionalProperties: false
@@ -6651,6 +6655,8 @@ paths:
                             - brand.approved
                             - approvals.high.two_person
                             - market.trend_keywords
+                            - assistant.budget
+                            - assistant.memory
                           type: string
                         updatedAt:
                           format: date-time
@@ -6715,6 +6721,7 @@ paths:
                 required:
                   - settings
                   - targets
+                  - assistantSpentTodayVnd
                   - history
                 type: object
           description: ""
@@ -6929,6 +6936,64 @@ paths:
                             type: object
                           maxItems: 20
                           type: array
+                      required:
+                        - key
+                        - value
+                      type: object
+                    - properties:
+                        key:
+                          enum:
+                            - assistant.budget
+                          type: string
+                        value:
+                          additionalProperties: false
+                          properties:
+                            daily_vnd:
+                              maximum: 100000000000
+                              minimum: 1
+                              nullable: true
+                              type: integer
+                          required:
+                            - daily_vnd
+                          type: object
+                      required:
+                        - key
+                        - value
+                      type: object
+                    - properties:
+                        key:
+                          enum:
+                            - assistant.memory
+                          type: string
+                        value:
+                          additionalProperties: false
+                          properties:
+                            categories:
+                              additionalProperties:
+                                type: boolean
+                              required:
+                                - orders
+                                - wishlist
+                                - viewed
+                                - points
+                                - addresses
+                                - reviews
+                                - returns
+                                - habits
+                                - preferences
+                              type: object
+                            enabled:
+                              type: boolean
+                            retention_days:
+                              maximum: 3650
+                              minimum: 1
+                              nullable: true
+                              type: integer
+                          required:
+                            - enabled
+                            - retention_days
+                            - categories
+                          type: object
                       required:
                         - key
                         - value
@@ -48652,6 +48717,522 @@ paths:
       summary: How many customers there are, are new, have bought and came back
       tags:
         - identity
+  /api/v1/admin/users/{userId}/profile:
+    get:
+      operationId: AdminCustomersController_read_v1
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  account:
+                    additionalProperties: false
+                    properties:
+                      address:
+                        nullable: true
+                        type: string
+                      avatar:
+                        nullable: true
+                        type: string
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      email:
+                        type: string
+                      firstName:
+                        type: string
+                      gender:
+                        enum:
+                          - M
+                          - F
+                        nullable: true
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      isActive:
+                        type: boolean
+                      isGoogleLinked:
+                        type: boolean
+                      lastName:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                      role:
+                        enum:
+                          - USER
+                          - STAFF
+                          - ADMIN
+                        type: string
+                    required:
+                      - id
+                      - email
+                      - firstName
+                      - lastName
+                      - phone
+                      - address
+                      - gender
+                      - avatar
+                      - role
+                      - isActive
+                      - isGoogleLinked
+                      - createdAt
+                    type: object
+                  addresses:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        lastAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        sources:
+                          items:
+                            enum:
+                              - profile
+                              - order
+                              - address_book
+                              - hold
+                              - contact
+                            type: string
+                          type: array
+                        uses:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        value:
+                          type: string
+                      required:
+                        - value
+                        - sources
+                        - uses
+                        - lastAt
+                      type: object
+                    type: array
+                  holds:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        paidVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        status:
+                          enum:
+                            - awaiting_payment
+                            - holding
+                            - fully_paid
+                            - PAID_IN_FULL
+                            - delivery_requested
+                            - fulfilling
+                            - completed
+                            - expired
+                            - cancelled
+                            - cancel_requested
+                          type: string
+                        totalVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - productName
+                        - status
+                        - totalVnd
+                        - paidVnd
+                        - createdAt
+                      type: object
+                    type: array
+                  loyalty:
+                    additionalProperties: false
+                    properties:
+                      available:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      history:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            balanceDelta:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            createdAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            details:
+                              additionalProperties: {}
+                              type: object
+                            id:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            kind:
+                              enum:
+                                - earn
+                                - reverse
+                                - redeem
+                                - adjust
+                                - historical
+                                - checkin
+                                - wheel
+                                - mission
+                              type: string
+                            lifetimeDelta:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            reason:
+                              type: string
+                          required:
+                            - id
+                            - kind
+                            - balanceDelta
+                            - lifetimeDelta
+                            - reason
+                            - details
+                            - createdAt
+                          type: object
+                        type: array
+                      lifetime:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      nextTier:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          name:
+                            type: string
+                          points:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - name
+                          - points
+                        type: object
+                      tier:
+                        additionalProperties: false
+                        properties:
+                          name:
+                            type: string
+                          points:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - name
+                          - points
+                        type: object
+                    required:
+                      - available
+                      - lifetime
+                      - tier
+                      - nextTier
+                      - history
+                    type: object
+                  messages:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        message:
+                          type: string
+                        status:
+                          enum:
+                            - NEW
+                            - HANDLED
+                          type: string
+                      required:
+                        - id
+                        - message
+                        - status
+                        - createdAt
+                      type: object
+                    type: array
+                  orders:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        couponCode:
+                          nullable: true
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        items:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              productName:
+                                type: string
+                              quantity:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                            required:
+                              - productName
+                              - quantity
+                            type: object
+                          type: array
+                        status:
+                          enum:
+                            - PROCESSING
+                            - SHIPPED
+                            - DELIVERED
+                            - CANCELLED
+                          type: string
+                        totalVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - status
+                        - totalVnd
+                        - couponCode
+                        - createdAt
+                        - items
+                      type: object
+                    type: array
+                  phones:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        lastAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        names:
+                          items:
+                            type: string
+                          type: array
+                        sources:
+                          items:
+                            enum:
+                              - profile
+                              - order
+                              - address_book
+                              - hold
+                              - contact
+                            type: string
+                          type: array
+                        uses:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        value:
+                          type: string
+                      required:
+                        - value
+                        - sources
+                        - uses
+                        - lastAt
+                        - names
+                      type: object
+                    type: array
+                  returns:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        status:
+                          enum:
+                            - REQUESTED
+                            - RECEIVED
+                            - REJECTED
+                          type: string
+                      required:
+                        - id
+                        - orderId
+                        - status
+                        - createdAt
+                      type: object
+                    type: array
+                  stats:
+                    additionalProperties: false
+                    properties:
+                      averageOrderVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      cancelled:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      delivered:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      discountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      lastDeliveredAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      open:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orders:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      returns:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      spentVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      wishlist:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - orders
+                      - delivered
+                      - open
+                      - cancelled
+                      - spentVnd
+                      - averageOrderVnd
+                      - discountVnd
+                      - lastDeliveredAt
+                      - returns
+                      - wishlist
+                    type: object
+                  topProducts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        name:
+                          type: string
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - productId
+                        - name
+                        - quantity
+                      type: object
+                    type: array
+                  vouchers:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        benefitType:
+                          enum:
+                            - product
+                            - freeship
+                          type: string
+                        code:
+                          type: string
+                        discountPercent:
+                          type: number
+                        expiresAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fixedAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        title:
+                          type: string
+                      required:
+                        - code
+                        - title
+                        - benefitType
+                        - discountPercent
+                        - fixedAmountVnd
+                        - expiresAt
+                      type: object
+                    type: array
+                required:
+                  - account
+                  - stats
+                  - orders
+                  - topProducts
+                  - phones
+                  - addresses
+                  - loyalty
+                  - vouchers
+                  - holds
+                  - returns
+                  - messages
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "One customer: contacts, orders, points, codes, holds, returns and messages"
+      tags:
+        - profile
   /api/v1/admin/users/{userId}/role:
     put:
       operationId: AdminAccountController_changeRole_v1

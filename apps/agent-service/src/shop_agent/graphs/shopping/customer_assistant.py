@@ -33,6 +33,7 @@ class State(TypedDict, total=False):
     request: dict[str, Any]
     route: dict[str, Any]
     decision: dict[str, Any]
+    costVnd: int  # of the models each node called; the server adds them up for the owner's daily budget
 
 
 async def route(state: State, config: RunnableConfig) -> State:
@@ -44,15 +45,20 @@ async def route(state: State, config: RunnableConfig) -> State:
     learned = await reflexes.find(request, settings)
     if "reflex" in learned:
         return {"route": learned}  # no model needed
-    classified = await routing.classify(request, config.get("metadata")) if settings.runs(Step.DECISION_MODEL) else None
+    if not settings.runs(Step.DECISION_MODEL):
+        return {"route": learned} if learned else {}
+    with usage.spending() as spent:
+        classified = await routing.classify(request, config.get("metadata"))
     found = {**(classified or {}), **learned}
-    return {"route": found} if found else {}
+    return {**({"route": found} if found else {}), "costVnd": spent.vnd}
 
 
 async def plan(state: State) -> State:
     request = state.get("request", {})
     write = get_stream_writer() if request.get("stream") is True else None
-    return {"decision": await planner.plan(request, state.get("route"), write)}
+    with usage.spending() as spent:
+        decision = await planner.plan(request, state.get("route"), write)
+    return {"decision": decision, "costVnd": spent.vnd}
 
 
 builder = StateGraph(State)

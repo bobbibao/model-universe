@@ -48,6 +48,8 @@ export interface IAccountDirectory {
   namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>>;
   /** How everybody may see these people, by id; an unknown id is missing. */
   publicAuthorsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IPublicAuthor>>;
+  /** Whether this person signs in with Google. */
+  isGoogleLinked(userId: number): Promise<boolean>;
   findEmail(userId: number, transaction?: ITransaction): Promise<string | null>;
   /** Of every active admin, the owner included. */
   listAdminEmails(transaction?: ITransaction): Promise<string[]>;

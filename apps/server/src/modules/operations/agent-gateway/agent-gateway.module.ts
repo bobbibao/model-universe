@@ -25,6 +25,7 @@ import { AGENT_ACTION_REPOSITORY } from './application/ports/agent-action.reposi
 import { AGENT_SERVER } from './application/ports/agent-server.interface.js';
 import { AGENT_SETTINGS_REPOSITORY } from './application/ports/agent-settings.repository.interface.js';
 import { AGENT_TASK_REPOSITORY } from './application/ports/agent-task.repository.interface.js';
+import { ASSISTANT_SPENDING_REPOSITORY } from './application/ports/assistant-spending.repository.interface.js';
 import { CUSTOMER_PLANNER } from './application/ports/customer.planner.interface.js';
 import { GRANT_SIGNER } from './application/ports/grant.signer.interface.js';
 import { GRANT_VERIFIER } from './application/ports/grant.verifier.interface.js';
@@ -38,6 +39,7 @@ import { ListAgentTasksHandler } from './application/queries/list-agent-tasks/li
 import { ActionChecker } from './application/services/action.checker.js';
 import { ActionRecorder } from './application/services/action.recorder.js';
 import { ActionUndoer } from './application/services/action.undoer.js';
+import { AssistantMeter } from './application/services/assistant.meter.js';
 import { CustomerReader, STORE_POLICIES } from './application/services/customer.reader.js';
 import { HighRiskGate } from './application/services/high-risk.gate.js';
 import { MarketingWriter } from './application/services/marketing.writer.js';
@@ -61,6 +63,7 @@ import { AgentTaskModel } from './infrastructure/persistence/agent-task.model.js
 import { SequelizeAgentActionRepository } from './infrastructure/persistence/sequelize-agent-action.repository.js';
 import { SequelizeAgentSettingsRepository } from './infrastructure/persistence/sequelize-agent-settings.repository.js';
 import { SequelizeAgentTaskRepository } from './infrastructure/persistence/sequelize-agent-task.repository.js';
+import { SequelizeAssistantSpendingRepository } from './infrastructure/persistence/sequelize-assistant-spending.repository.js';
 import { SequelizeHighRiskApprovalRepository } from './infrastructure/persistence/sequelize-high-risk-approval.repository.js';
 import { SequelizeShopStateReader } from './infrastructure/persistence/sequelize-shop-state.reader.js';
 import { SequelizeSopChecklist } from './infrastructure/persistence/sequelize-sop.checklist.js';
@@ -129,6 +132,7 @@ import { AgentApiController } from './presentation/agent/agent-api.controller.js
     { provide: AGENT_ACTION_REPOSITORY, useClass: SequelizeAgentActionRepository },
     { provide: AGENT_SETTINGS_REPOSITORY, useClass: SequelizeAgentSettingsRepository },
     { provide: AGENT_TASK_REPOSITORY, useClass: SequelizeAgentTaskRepository },
+    { provide: ASSISTANT_SPENDING_REPOSITORY, useClass: SequelizeAssistantSpendingRepository },
     { provide: HIGH_RISK_APPROVAL_REPOSITORY, useClass: SequelizeHighRiskApprovalRepository },
     { provide: SHOP_STATE_READER, useClass: SequelizeShopStateReader },
     { provide: SOP_CHECKLIST, useClass: SequelizeSopChecklist },
@@ -145,6 +149,7 @@ import { AgentApiController } from './presentation/agent/agent-api.controller.js
     ActionChecker,
     ActionRecorder,
     ActionUndoer,
+    AssistantMeter,
     AssistantTurns,
     CustomerReader,
     HighRiskGate,

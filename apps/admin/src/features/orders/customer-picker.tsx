@@ -7,11 +7,12 @@ import { type CustomerMatch, findCustomers } from './direct-sale';
 const SEARCH_MIN = 2;
 
 interface ICustomerPickerProps {
+  readonly hint: string;
   readonly onPick: (customer: CustomerMatch) => void;
 }
 
 /** Finds the account of a customer. Somebody without one is sold to as a guest. */
-export const CustomerPicker = ({ onPick }: ICustomerPickerProps) => {
+export const CustomerPicker = ({ hint, onPick }: ICustomerPickerProps) => {
   const [text, setText] = useState('');
   const wanted = useDebouncedValue(text.trim());
   const [found, setFound] = useState<readonly CustomerMatch[]>();
@@ -40,7 +41,7 @@ export const CustomerPicker = ({ onPick }: ICustomerPickerProps) => {
     <div className="flex flex-col gap-2">
       <TextField
         label="Tìm khách đã có tài khoản"
-        hint="Theo số điện thoại, email hoặc tên. Bỏ qua để bán cho khách lẻ."
+        hint={hint}
         type="search"
         autoComplete="off"
         value={text}
