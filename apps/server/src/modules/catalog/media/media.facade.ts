@@ -15,10 +15,10 @@ import type { IPrivateFile } from './domain/private-file.js';
 
 const PICTURES = 'pictures/';
 
-/** What other modules may ask of media. */
 /** Where the shop kept its uploads before; those addresses stay. */
 const EARLIER_UPLOADS = '/uploads/';
 
+/** What other modules may ask of media. */
 @Injectable()
 export class MediaFacade {
   constructor(
