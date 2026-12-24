@@ -5,7 +5,7 @@ import { CancelPaymentLinksCommand } from './application/commands/cancel-payment
 import { CreatePaymentLinkCommand } from './application/commands/create-payment-link/create-payment-link.command.js';
 import { ReconcileAllOpenLinksCommand } from './application/commands/reconcile-all-open-links/reconcile-all-open-links.command.js';
 import { ReconcilePayableCommand } from './application/commands/reconcile-payable/reconcile-payable.command.js';
-import type { IPayableSource } from './application/ports/payable-source.interface.js';
+import type { ILedgerKeeper, IPayableSource } from './application/ports/payable-source.interface.js';
 import {
   type INewLedgerEntry,
   type IOrderTransfer,
@@ -44,6 +44,11 @@ export class PaymentsFacade {
   /** The module that owns a payable type calls this once at startup. */
   registerPayable(source: IPayableSource): void {
     this.payables.register(source);
+  }
+
+  /** The same for a module that keeps the ledger of its payments itself. */
+  registerLedgerKeeper(keeper: ILedgerKeeper): void {
+    this.payables.registerLedgerKeeper(keeper);
   }
 
   /** Locks the payable until the transaction ends; `NotFoundError` when there is none. */
@@ -86,6 +91,11 @@ export class PaymentsFacade {
     return this.ledger.add({ ...refund, kind: 'refund' }, transaction);
   }
 
+  /** Money another module already verified becomes the upfront payment of an order. */
+  recordTransferredDeposit(deposit: Omit<INewLedgerEntry, 'kind'>, transaction: ITransaction): Promise<void> {
+    return this.ledger.add({ ...deposit, kind: 'receipt' }, transaction);
+  }
+
   /** Whether customers can pay with a QR of payOS. */
   get isOnline(): boolean {
     return this.gateway.isEnabled;
@@ -94,6 +104,11 @@ export class PaymentsFacade {
   /** The QR for the upfront amount; an open one for the same amount is used again. */
   async openLink(payable: IPayableRef, ownerUserId: number, locale: Locale): Promise<void> {
     await this.commandBus.execute(new CreatePaymentLinkCommand(payable, ownerUserId, locale));
+  }
+
+  /** The QR for the part the customer chose to pay now. */
+  openLinkFor(payable: IPayableRef, ownerUserId: number, chosenVnd: number, locale: Locale): Promise<IPaymentLinkView> {
+    return this.commandBus.execute(new CreatePaymentLinkCommand(payable, ownerUserId, locale, chosenVnd));
   }
 
   /** Nothing may be paid any more. Best effort at payOS: money that still arrives is recorded or reported. */
@@ -113,9 +128,9 @@ export class PaymentsFacade {
     };
   }
 
-  /** Asks payOS once more whether the money arrived. */
-  reconcile(payable: IPayableRef): Promise<void> {
-    return this.commandBus.execute(new ReconcilePayableCommand(payable));
+  /** Asks payOS once more whether the money arrived; with an owner, only for their own payment. */
+  reconcile(payable: IPayableRef, ownerUserId?: number): Promise<void> {
+    return this.commandBus.execute(new ReconcilePayableCommand(payable, ownerUserId));
   }
 
   /** The minute job: links whose webhook may be lost. */

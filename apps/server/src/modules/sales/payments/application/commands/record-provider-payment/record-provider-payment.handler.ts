@@ -7,6 +7,7 @@ import { DomainError } from '#common/domain/domain.error.js';
 import { providerReference } from '../../../domain/external-reference.js';
 import type { PaymentLink } from '../../../domain/payment-link.entity.js';
 import { nextPrepaymentKind, prepaymentRefusal, splitTransfer } from '../../../domain/receipt.policy.js';
+import type { ILedgerKeeper } from '../../ports/payable-source.interface.js';
 import { PayableRegistry } from '../../services/payable.registry.js';
 import type { IProviderPayment, IProviderTransaction } from '../../ports/payment-gateway.interface.js';
 import { type IPaymentLedger, PAYMENT_LEDGER } from '../../ports/payment-ledger.interface.js';
@@ -51,6 +52,11 @@ export class RecordProviderPaymentHandler implements ICommandHandler<RecordProvi
     const link = await this.links.lockByProviderOrderCode(payment.providerOrderCode, transaction);
     if (!link) return false;
     const newTransactions = await this.ledger.addSources(link.props.id, payment, transaction);
+    const keeper = this.payables.ledgerKeeper(link.props.payable.type);
+    if (keeper && !refusal) {
+      await this.handOver(keeper, link, payment, newTransactions, transaction);
+      return true;
+    }
     if (link.isPaid) {
       await this.reportSecondPayment(link, newTransactions, transaction);
       return true;
@@ -66,6 +72,38 @@ export class RecordProviderPaymentHandler implements ICommandHandler<RecordProvi
     else await this.settle(link, payment.amountVnd, externalReference, transaction);
     await this.links.save(link, transaction);
     return true;
+  }
+
+  /** Every transfer goes to the module that keeps the ledger, also one that is too small or came too late. */
+  private async handOver(
+    keeper: ILedgerKeeper,
+    link: PaymentLink,
+    { providerOrderCode, amountVnd, transactions }: IProviderPayment,
+    newTransactions: readonly IProviderTransaction[],
+    transaction: ITransaction,
+  ): Promise<void> {
+    const { id: linkId, payable, amountVnd: expectedVnd } = link.props;
+    const transfers = transactions.map((source) => ({
+      source,
+      externalReference: providerReference(source.reference, providerOrderCode),
+    }));
+    const [first] = transfers;
+    // payOS names the transactions of a paid link sooner or later; the next check asks again.
+    if (!first) return;
+    // All before the record, and always in the same order.
+    for (const reference of transfers.map(({ externalReference }) => externalReference).toSorted())
+      await this.ledger.lockReference(reference, transaction);
+    for (const { source, externalReference } of transfers) {
+      const transfer = { amountVnd: source.amountVnd, externalReference, expectedVnd, linkId };
+      const isBooked = await keeper.bookTransfer(payable.id, transfer, transaction);
+      if (isBooked || !newTransactions.includes(source)) continue;
+      const { amountVnd: transferredVnd } = source;
+      const money = { transferredVnd, expectedVnd, unappliedVnd: transferredVnd, externalReference };
+      const reason = 'PAYMENT_REFERENCE_REUSED';
+      await this.report(link, { ...money, problem: 'not_applicable', reason }, transaction);
+    }
+    link.confirm(amountVnd, first.externalReference, new Date());
+    await this.links.save(link, transaction);
   }
 
   private async settle(

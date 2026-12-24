@@ -23,6 +23,7 @@ import {
 import { profileCompletedEvent } from '#events/identity.events.js';
 import { pointsEarnedEvent } from '#events/loyalty.events.js';
 import { stockReceivedEvent } from '#events/inventory.events.js';
+import { adsStoppedEvent } from '#events/marketing.events.js';
 import { paymentConfirmedEvent, paymentProblemDetectedEvent } from '#events/payments.events.js';
 import {
   refundCompletedEvent,
@@ -30,6 +31,12 @@ import {
   refundNeedsAttentionEvent,
   refundRequestedEvent,
 } from '#events/refunds.events.js';
+import {
+  reservationChangedEvent,
+  reservationDeadlineNearEvent,
+  reservationPaidEvent,
+  reservationPaymentUnallocatedEvent,
+} from '#events/reservations.events.js';
 import {
   parcelHeavierEvent,
   shipmentMovedEvent,
@@ -62,6 +69,10 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   shipmentMovedEvent,
   waybillFailedEvent,
   parcelHeavierEvent,
+  reservationChangedEvent,
+  reservationDeadlineNearEvent,
+  reservationPaidEvent,
+  reservationPaymentUnallocatedEvent,
   refundDecidedEvent,
   refundNeedsAttentionEvent,
   refundCompletedEvent,
@@ -82,6 +93,7 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   profileCompletedEvent,
   pointsEarnedEvent,
   stockReceivedEvent,
+  adsStoppedEvent,
   incidentReportedEvent,
 ];
 

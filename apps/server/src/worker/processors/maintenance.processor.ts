@@ -33,6 +33,7 @@ export class MaintenanceProcessor extends WorkerHost {
       await this.inbox.prune(INBOX_RETENTION);
       await this.identity.removeExpiredSessions();
       await this.loyalty.creditMaturedOrders();
+      await this.loyalty.renewStandingOffers();
     } else throw new Error(`Unknown maintenance job ${name}.`);
   }
 }

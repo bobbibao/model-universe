@@ -7,17 +7,12 @@ import { createPaymentsTestbed } from '#test/fakes/payments-testbed.js';
 import { ConfirmRefundCommand } from '#modules/sales/refunds/application/commands/confirm-refund/confirm-refund.command.js';
 import { RecordVerifiedTransferCommand } from '#modules/sales/payments/application/commands/record-verified-transfer/record-verified-transfer.command.js';
 import type { IBankPayout, RefundPurpose, RefundStatus } from '#modules/sales/refunds/domain/refund.entity.js';
-import {
-  type IPaidRefund,
-  type IRefundLiability,
-  type IRefundSource,
-  RefundsFacade,
-} from '#modules/sales/refunds/index.js';
+import type { IPaidRefund, IRefundLiability, IRefundSource } from '#modules/sales/refunds/index.js';
 
 const CUSTOMER = 1;
 const REVIEWER = 9;
 
-/** Holds as their own module will offer them; it can fail after the money was recorded. */
+/** Stands in for the holds; it can fail after the money was recorded. */
 class FakeHoldRefunds implements IRefundSource {
   readonly purpose = 'hold_refund';
   readonly paid: (IPaidRefund & { readonly entityId: number })[] = [];
@@ -40,8 +35,7 @@ let commandBus: CommandBus;
 const holds = new FakeHoldRefunds();
 beforeAll(async () => {
   vi.stubEnv('BANK_EVENT_SIGNING_SECRET', BANK_SIGNING_SECRET);
-  bed = await createPaymentsTestbed();
-  bed.app.get(RefundsFacade).registerSource(holds);
+  bed = await createPaymentsTestbed(holds);
   commandBus = bed.app.get(CommandBus);
 });
 afterAll(() => bed.app.close());

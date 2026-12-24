@@ -8,6 +8,8 @@ export class CreatePaymentLinkCommand extends Command<IPaymentLinkView> {
     readonly payable: IPayableRef,
     readonly ownerUserId: number,
     readonly locale: Locale,
+    /** For a payable that takes any part of what is left; without it, the QR is for the upfront amount. */
+    readonly chosenVnd?: number,
   ) {
     super();
   }
