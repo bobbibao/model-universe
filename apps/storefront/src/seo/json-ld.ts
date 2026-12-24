@@ -1,4 +1,5 @@
 import { isEnglish } from '@/i18n/config';
+import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
 import {
   BUSINESS,
@@ -36,7 +37,7 @@ export const openingHours = (hours: string): IOpeningHoursSpec => {
 };
 
 export const organizationSchema = (base: string, locale: string) => {
-  const isEn = isEnglish(locale);
+  const tService = textsFor(locale, 'shopServices');
   return {
     '@context': 'https://schema.org',
     '@type': 'HobbyShop',
@@ -51,9 +52,7 @@ export const organizationSchema = (base: string, locale: string) => {
       height: LOGO_IMAGE.height,
     },
     image: `${base}${OG_IMAGE.path}`,
-    description: isEn
-      ? 'Model Universe (Vũ Trụ Mô Hình) buys and sells model kits in Ho Chi Minh City: Gunpla, mecha and robot kits, Chinese model kits (Motor Nuclear, CangDao and more), new and pre-owned. Buyback, trade, pawn loans and assembly help, with cash-on-delivery shipping across Vietnam.'
-      : 'Model Universe (Vũ Trụ Mô Hình) là shop mô hình tại Gò Vấp, TP.HCM: mua bán mô hình lắp ráp (model kit) Gunpla, Mecha, Robot và các dòng kit Trung Quốc như Motor Nuclear, CangDao, hàng New và 2hand. Nhận thu mua, trade, cầm cố và hỗ trợ lắp ráp mô hình, giao hàng COD toàn quốc.',
+    description: textsFor(locale, 'seo')('shop'),
     slogan: SITE_SLOGAN,
     telephone: BUSINESS.phone,
     email: BUSINESS.email,
@@ -102,7 +101,7 @@ export const organizationSchema = (base: string, locale: string) => {
       '@type': 'Offer',
       itemOffered: {
         '@type': 'Service',
-        name: isEn ? service.en : service.vi,
+        name: tService(service.key),
         url: `${base}/${locale}${service.path}`,
       },
     })),
@@ -153,7 +152,7 @@ export const productItemList = (base: string, locale: string, products: readonly
 export type BreadcrumbCrumb = readonly [name: string, path: string];
 
 export const breadcrumbSchema = (base: string, locale: string, crumbs: readonly BreadcrumbCrumb[]) => {
-  const items: readonly BreadcrumbCrumb[] = [[isEnglish(locale) ? 'Home' : 'Trang chủ', ''], ...crumbs];
+  const items: readonly BreadcrumbCrumb[] = [[textsFor(locale, 'crumbs')('home'), ''], ...crumbs];
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -233,12 +232,12 @@ export const productSpecifications = (
   product: IProductSeoInput & { readonly modelCode?: string | null | undefined },
   locale: string,
 ) => {
-  const isEn = isEnglish(locale);
+  const t = textsFor(locale, 'product');
   const rows: readonly (readonly [string, string | null | undefined])[] = [
-    [isEn ? 'Brand' : 'Hãng', product.brandName],
-    [isEn ? 'Model code' : 'Mã sản phẩm', product.modelCode],
-    [isEn ? 'Scale' : 'Tỷ lệ', product.scale],
-    [isEn ? 'Condition' : 'Tình trạng', productConditionLabel(product, locale)],
+    [t('brand'), product.brandName],
+    [t('modelCode'), product.modelCode],
+    [t('scale'), product.scale],
+    [t('condition'), productConditionLabel(product, locale)],
   ];
   return rows
     .filter((row): row is readonly [string, string] => Boolean(row[1]))

@@ -17,8 +17,6 @@ export const CONTACT = {
   streetAddress: '730/126 Lê Đức Thọ',
   locality: 'An Hội Đông, Gò Vấp',
   region: 'Thành phố Hồ Chí Minh',
-  addressLine: '730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), TP. Hồ Chí Minh',
-  addressLineEn: '730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), Ho Chi Minh City',
   mapsUrl: 'https://maps.google.com/?q=730/126+Le+Duc+Tho+An+Hoi+Dong+Go+Vap+Ho+Chi+Minh',
   hours: '08:00 – 22:00',
 } as const;
@@ -27,8 +25,6 @@ const OPEN_FROM_HOUR = 8;
 const OPEN_UNTIL_HOUR = 22;
 
 export const messengerWithText = (text: string): string => `${CONTACT.messenger}?text=${encodeURIComponent(text)}`;
-
-export const addressLine = (locale: string): string => (locale === 'en' ? CONTACT.addressLineEn : CONTACT.addressLine);
 
 /** Whether the showroom is open at `now` in the shop's time zone (`Asia/Ho_Chi_Minh`), 08:00–22:00 every day. */
 export const isShopOpen = (now: Date = new Date()): boolean => {

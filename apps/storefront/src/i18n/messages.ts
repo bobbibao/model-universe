@@ -1,0 +1,20 @@
+import type { Locale } from './config';
+import enMessages from './messages/en.json';
+import viMessages from './messages/vi.json';
+
+export type StorefrontMessages = typeof viMessages;
+
+const MESSAGE_BUNDLES = {
+  vi: viMessages,
+  en: enMessages,
+} as const satisfies Record<Locale, StorefrontMessages>;
+
+export const getMessagesForLocale = (locale: Locale): StorefrontMessages => MESSAGE_BUNDLES[locale];
+
+/** What client components read; the other texts stay on the server. */
+const CLIENT_NAMESPACES = ['catalog', 'crumbs', 'deals', 'errorPage', 'notFound', 'product', 'sales'] as const;
+
+export const getClientMessages = (locale: Locale): Partial<StorefrontMessages> => {
+  const messages = getMessagesForLocale(locale);
+  return Object.fromEntries(CLIENT_NAMESPACES.map((namespace) => [namespace, messages[namespace]]));
+};

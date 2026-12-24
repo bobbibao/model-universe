@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findGuide, GUIDES } from '@/features/guides/data';
-import { FAQ_LIST, faqForService } from '@/features/services/data';
+import { faqForService, serviceQuestions } from '@/features/services/data';
 import { articleSchema, faqSchema, openingHours, organizationSchema, productSpecifications } from '@/seo/json-ld';
 import { SEARCH_DESCRIPTION_CHARS } from '@/seo/metadata';
 
@@ -52,14 +52,14 @@ describe('guides', () => {
 describe('answers on the service pages', () => {
   it('each service page shows questions from the reviewed list, word for word', () => {
     for (const service of ['sell', 'trade', 'pawn'] as const) {
-      const items = faqForService(service);
+      const items = faqForService('vi', service);
       expect(items.length).toBeGreaterThanOrEqual(2);
       for (const item of items) {
-        expect(FAQ_LIST.map((entry) => entry.id)).toContain(item.id);
+        expect(serviceQuestions('vi').map((entry) => entry.id)).toContain(item.id);
       }
       expect(faqSchema(items).mainEntity.map((entry) => entry.name)).toEqual(items.map((item) => item.question));
     }
-    expect(faqForService('pawn')[0]?.id).toBe('pawn-safety');
+    expect(faqForService('vi', 'pawn')[0]?.id).toBe('pawn-safety');
   });
 });
 

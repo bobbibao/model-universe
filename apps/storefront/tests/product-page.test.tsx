@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ProductPage, { generateMetadata } from '@/app/[locale]/san-pham/[slug]/page';
 import { stubShopApi } from './fake-shop-api';
+import { renderPage } from './render-page';
 
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -41,7 +42,7 @@ const propsOf = (slug: string, searchParams = {}) => ({
 
 describe('the page of a product', () => {
   it('offers every condition of the model at one address', async () => {
-    const { container } = render(await ProductPage(propsOf('mg-rx-78-2-new', { 'tinh-trang': '11' })));
+    const { container } = renderPage(await ProductPage(propsOf('mg-rx-78-2-new', { 'tinh-trang': '11' })));
     expect(screen.getByText('Hết hàng', { selector: '[role=status]' })).toBeInTheDocument();
     expect(screen.getByText('Beam saber')).toBeInTheDocument();
     const conditions = screen.getByRole('navigation', { name: 'Các tình trạng của mẫu này' });

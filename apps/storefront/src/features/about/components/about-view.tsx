@@ -1,7 +1,8 @@
 import { Badge, Breadcrumb, Button, Icon, Image } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
-import { isEnglish, localizePath, type Locale } from '@/i18n/config';
+import { localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
+import { textsFor } from '@/i18n/texts';
 import { OG_IMAGE } from '@/seo/metadata';
 import { ABOUT_VALUES } from '../data';
 
@@ -11,15 +12,12 @@ export interface IAboutViewProps {
 
 export const AboutView = async ({ locale }: IAboutViewProps) => {
   const t = await getTranslations({ locale, namespace: 'studioContent' });
-  const isEn = isEnglish(locale);
+  const tCrumb = textsFor(locale, 'crumbs');
 
   return (
     <section className="mu-wrap py-10">
       <Breadcrumb
-        items={[
-          { label: isEn ? 'Home' : 'Trang chủ', href: localizePath(locale, '/') },
-          { label: isEn ? 'About' : 'Giới thiệu' },
-        ]}
+        items={[{ label: tCrumb('home'), href: localizePath(locale, '/') }, { label: tCrumb('about') }]}
         className="mb-5"
       />
 

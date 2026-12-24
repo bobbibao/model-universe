@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import type { ProductCardView, ProductUnitView, PublicCategory } from '@/features/catalog/data';
+import type { SaleEvent } from '@/features/sales/data';
 
 export const CATEGORIES: readonly PublicCategory[] = [
   { id: 1, name: 'Mô hình Gunpla', slug: 'mo-hinh-gunpla', productCount: 2 },
@@ -83,10 +84,36 @@ const pageOf = (key: string) => {
   );
 };
 
+const hour = 3_600_000;
+const eventOf = (id: number, status: 'running' | 'upcoming' | 'ended', startsIn: number): SaleEvent => ({
+  id,
+  kind: 'manual',
+  title: `Sale ${String(id)}`,
+  description: '',
+  status,
+  startsAt: new Date(Date.now() + startsIn * hour).toISOString(),
+  endsAt: new Date(Date.now() + (startsIn + 50) * hour).toISOString(),
+  maximumPercent: 20,
+  products:
+    status === 'ended'
+      ? []
+      : [
+          {
+            ...{ id: 12, slug: 'motor-nuclear-ao-bing', name: 'Motor Nuclear Ao Bing', sku: 'SKU-12', stock: 3 },
+            ...{ brandName: 'Motor Nuclear', scale: '1/72', imageUrl: '/uploads/ao-bing.webp' },
+            ...{ condition: 'new', conditionLabels: [], listPriceVnd: 1_000_000, discountPercent: 20 },
+            salePriceVnd: status === 'running' ? 800_000 : 1_000_000,
+          },
+        ],
+});
+const EVENTS = [eventOf(1, 'running', -10), eventOf(2, 'upcoming', 24), eventOf(3, 'ended', -100)];
+
 const answerTo = ({ pathname, searchParams }: URL): unknown => {
   const [, , , resource, key, detail] = pathname.split('/');
   if (resource === 'categories') return CATEGORIES;
   if (resource === 'condition-types') return [];
+  if (resource === 'sales')
+    return key ? EVENTS.find(({ id }) => String(id) === key) : EVENTS.filter(({ status }) => status === 'running');
   if (resource !== 'products') return undefined;
   if (key === 'filters')
     return { brandNames: ['Bandai'], scales: ['1/100'], minListPriceVnd: 0, maxListPriceVnd: 1_000_000 };

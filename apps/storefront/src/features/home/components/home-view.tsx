@@ -1,7 +1,8 @@
 import { Badge, Icon } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
-import { isEnglish, type Locale } from '@/i18n/config';
+import { type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
+import { textsFor } from '@/i18n/texts';
 import { getPublicCategories, isIndexableCategory, listFeaturedProducts, listProducts } from '@/features/catalog/data';
 import { toProductCardData } from '@/features/catalog/product-card';
 import { GUIDES } from '@/features/guides/data';
@@ -26,7 +27,7 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
       .catch(() => []),
     getPublicCategories().catch(() => []),
   ]);
-  const isEn = isEnglish(locale);
+  const t = textsFor(locale, 'homePage');
 
   const slides = getHomeBannerSlides(
     locale,
@@ -43,11 +44,11 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
     <div className="pb-16">
       <HomeShowcaseIsland
         locale={locale}
-        bannerLabel={isEn ? 'Storefront highlights' : 'Nổi bật tại Model Universe'}
+        bannerLabel={t('highlights')}
         slides={slides}
-        bestSellersTitle={isEn ? 'Best sellers' : 'Bán chạy nhất'}
-        bestSellersNote={isEn ? 'What collectors buy most right now.' : 'Những mô hình được săn nhiều nhất lúc này.'}
-        seeAllLabel={isEn ? 'See all' : 'Xem tất cả'}
+        bestSellersTitle={t('bestSellers')}
+        bestSellersNote={t('bestSellersNote')}
+        seeAllLabel={t('seeAll')}
         products={sellers.map(toProductCardData)}
       />
 
@@ -60,7 +61,7 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
             href="/cua-hang"
             className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand hover:underline"
           >
-            <span>{isEn ? 'All categories' : 'Xem cửa hàng'}</span>
+            <span>{t('allCategories')}</span>
             <Icon name="arrow" size={16} />
           </Link>
         </div>
@@ -72,9 +73,7 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
               className="group flex flex-col justify-between rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm transition-all hover:border-brand hover:shadow-mu-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               <strong className="text-base font-semibold text-navy-950 group-hover:text-brand">{category.name}</strong>
-              <span className="mt-2 text-xs text-muted">
-                {isEn ? `${category.productCount} kits` : `${category.productCount} mẫu`}
-              </span>
+              <span className="mt-2 text-xs text-muted">{t('kitCount', { count: category.productCount })}</span>
             </Link>
           ))}
         </nav>
@@ -115,7 +114,7 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
                 </p>
               </div>
               <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-glow">
-                <span>{isEn ? 'Learn more' : 'Xem chi tiết'}</span>
+                <span>{t('learnMore')}</span>
                 <Icon name="arrow" size={15} />
               </span>
             </Link>
@@ -126,13 +125,13 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
       <section className="mu-wrap pt-16" aria-labelledby="home-guides-title">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <h2 id="home-guides-title" className="text-title-md font-semibold text-navy-950">
-            {isEn ? 'Collector guides' : 'Hướng dẫn chơi mô hình'}
+            {t('guides')}
           </h2>
           <Link
             href="/huong-dan"
             className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand hover:underline"
           >
-            <span>{isEn ? 'All guides' : 'Tất cả hướng dẫn'}</span>
+            <span>{t('allGuides')}</span>
             <Icon name="arrow" size={16} />
           </Link>
         </div>
@@ -151,7 +150,7 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
                 <p className="mt-2 line-clamp-3 text-sm text-muted">{guide.description}</p>
               </div>
               <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">
-                <span>Đọc tiếp</span>
+                <span>{t('readOn')}</span>
                 <Icon name="arrow" size={15} />
               </span>
             </Link>

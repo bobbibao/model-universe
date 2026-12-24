@@ -10,7 +10,7 @@ import {
 import { getTranslations } from 'next-intl/server';
 import { type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
-import { addressLine, CONTACT } from '@/lib/contact';
+import { CONTACT } from '@/lib/contact';
 import { BackToTopIsland } from '../islands/back-to-top.island';
 import { BrandWordmark } from './brand-wordmark';
 
@@ -77,7 +77,7 @@ export const StorefrontFooter = async ({ locale }: IStorefrontFooterProps) => {
     {
       key: 'showroom',
       label: tContact('showroomTitle'),
-      value: addressLine(locale),
+      value: tContact('addressLine'),
       href: CONTACT.mapsUrl,
       iconName: 'pin',
       isExternal: true,

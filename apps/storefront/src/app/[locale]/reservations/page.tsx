@@ -7,7 +7,7 @@ interface ILocalePageProps {
   readonly params: Promise<{ readonly locale: string }>;
 }
 
-export const generateMetadata = localizedPrivateMetadata('Giữ hàng của tôi', 'My holds');
+export const generateMetadata = localizedPrivateMetadata('holds');
 
 export default async function ReservationsPage({ params }: ILocalePageProps) {
   const { locale } = await params;

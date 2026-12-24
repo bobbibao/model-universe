@@ -1,5 +1,6 @@
 import { getPublicCategories, isIndexableCategory } from '@/features/catalog/data';
 import { GUIDES } from '@/features/guides/data';
+import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
 import { getSiteUrl } from '@/lib/env';
 import {
@@ -16,6 +17,8 @@ export const dynamic = 'force-dynamic';
 // /llms.txt: plain summary of the shop for AI assistants and answer engines built from the same schema.org facts.
 export async function GET(): Promise<Response> {
   const base = getSiteUrl();
+  const tVi = textsFor('vi', 'shopServices');
+  const tEn = textsFor('en', 'shopServices');
   const categories = (await getPublicCategories().catch(() => [])).filter(isIndexableCategory);
   const lines = [
     `# ${SITE_NAME} (${SITE_ALTERNATE_NAMES[0]})`,
@@ -32,7 +35,7 @@ export async function GET(): Promise<Response> {
     ...BUSINESS.socials.map((url) => `- ${url}`),
     '',
     '## Dịch vụ / Services',
-    ...SHOP_SERVICES.map((service) => `- [${service.vi}](${base}/vi${service.path}): ${service.en}`),
+    ...SHOP_SERVICES.map((service) => `- [${tVi(service.key)}](${base}/vi${service.path}): ${tEn(service.key)}`),
     '',
     '## Trang chính / Key pages',
     `- [Cửa hàng – tất cả mô hình](${base}/vi/cua-hang)`,

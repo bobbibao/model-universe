@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { isEnglish } from '@/i18n/config';
+import type { StorefrontMessages } from '@/i18n/messages';
+import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
 import type { IStorefrontEnv } from '@/lib/env';
+import { FREESHIP_TIERS } from '@/lib/shipping-offers';
 
 export const SITE_NAME = 'Model Universe';
 export const SITE_ALTERNATE_NAMES = [
@@ -26,24 +29,10 @@ export const BRAND_ICONS = {
   apple: brandAsset('/icons/apple-touch-icon.png'),
 } as const;
 
-export interface IFreeshipTier {
-  readonly code: string;
-  readonly minOrderVnd: number;
-  readonly maxShippingVnd: number;
-}
-
-// Same tiers as apps/web-ecommerce/src/shared/promotions.ts until the promotions API ships.
-export const FREESHIP_TIERS: readonly IFreeshipTier[] = [
-  { code: 'FREESHIP30', minOrderVnd: 500_000, maxShippingVnd: 30_000 },
-  { code: 'FREESHIP50', minOrderVnd: 2_000_000, maxShippingVnd: 50_000 },
-] as const;
-
 const FREESHIP_MAX_K = Math.max(...FREESHIP_TIERS.map((tier) => tier.maxShippingVnd)) / 1000;
 
 export const shippingOfferText = (locale: string): string =>
-  isEnglish(locale)
-    ? `free shipping up to ${FREESHIP_MAX_K}k VND on eligible orders`
-    : `freeship tới ${FREESHIP_MAX_K}k cho đơn đủ điều kiện`;
+  textsFor(locale, 'seo')('shippingOffer', { thousands: FREESHIP_MAX_K });
 
 export const BUSINESS = {
   phone: CONTACT.phone,
@@ -56,13 +45,14 @@ export const BUSINESS = {
   socials: [CONTACT.facebook, CONTACT.tiktok, CONTACT.zalo],
 } as const;
 
+/** What the shop does, for search engines and assistants; the names are the messages `shopServices`. */
 export const SHOP_SERVICES = [
-  { path: '/cua-hang', vi: 'Mua bán mô hình lắp ráp New & 2hand', en: 'New and pre-owned model kits for sale' },
-  { path: '/services/sell', vi: 'Thu mua mô hình Gunpla, Mecha, kit Trung Quốc', en: 'Model kit buyback' },
-  { path: '/services/trade', vi: 'Trade, trao đổi và thu cũ đổi mới mô hình', en: 'Model kit trade and trade-in' },
-  { path: '/services/pawn', vi: 'Cầm cố mô hình theo thỏa thuận', en: 'Model kit pawn loans' },
-  { path: '/contact', vi: 'Hỗ trợ lắp ráp và hoàn thiện mô hình', en: 'Model kit assembly and finishing help' },
-  { path: '/contact', vi: 'Tư vấn chọn mô hình theo nhu cầu và ngân sách', en: 'Kit advice for your budget' },
+  { key: 'shop', path: '/cua-hang' },
+  { key: 'sell', path: '/services/sell' },
+  { key: 'trade', path: '/services/trade' },
+  { key: 'pawn', path: '/services/pawn' },
+  { key: 'assembly', path: '/contact' },
+  { key: 'advice', path: '/contact' },
 ] as const;
 
 const SEARCH_TITLE_CHARS = 65;
@@ -142,9 +132,9 @@ export const privatePageMetadata = (title: string): Metadata => ({
 });
 
 export const localizedPrivateMetadata =
-  (vi: string, en: string, extra: Metadata = {}) =>
+  (key: keyof StorefrontMessages['privatePages'], extra: Metadata = {}) =>
   async ({ params }: { readonly params: Promise<{ readonly locale: string }> }): Promise<Metadata> => ({
-    ...privatePageMetadata(isEnglish((await params).locale) ? en : vi),
+    ...privatePageMetadata(textsFor((await params).locale, 'privatePages')(key)),
     ...extra,
   });
 
@@ -276,12 +266,7 @@ export interface IProductSeoInput {
   readonly assemblyState?: string | null | undefined;
 }
 
-const ASSEMBLY_LABELS: Record<string, { readonly vi: string; readonly en: string }> = {
-  unassembled: { vi: 'chưa ráp', en: 'unbuilt' },
-  partially_assembled: { vi: 'ráp dở', en: 'partly built' },
-  assembled: { vi: 'đã ráp', en: 'built' },
-  painted: { vi: 'đã ráp, đã sơn', en: 'built and painted' },
-};
+const ASSEMBLY_STATES = ['unassembled', 'partially_assembled', 'assembled', 'painted'] as const;
 
 const includesText = (text: string, part: string): boolean => text.toLowerCase().includes(part.toLowerCase());
 
@@ -313,32 +298,26 @@ export const successorSlug = (oldSlug: string, slugs: readonly string[]): string
     );
 };
 
-export const categoryKitName = (name: string, locale: string): string => {
-  const bare = name.replace(/^mô hình\s+/i, '');
-  return isEnglish(locale) ? bare : `Mô hình ${bare}`;
-};
+/** `Gunpla` of `Mô hình Gunpla`, for texts that say "model" themselves. */
+export const bareCategoryName = (name: string): string => name.replace(/^mô hình\s+/i, '');
+
+export const categoryKitName = (name: string, locale: string): string =>
+  textsFor(locale, 'seo')('categoryName', { name: bareCategoryName(name) });
 
 export const productConditionLabel = (product: IProductSeoInput, locale: string): string => {
-  const isEn = isEnglish(locale);
-  if (product.condition === 'new') return 'New';
+  const t = textsFor(locale, 'conditions');
+  if (product.condition === 'new') return t('new');
   const percent = product.conditionPercent ? ` ${product.conditionPercent}%` : '';
-  const assembly = product.assemblyState ? ASSEMBLY_LABELS[product.assemblyState] : undefined;
-  const flaw =
-    product.condition === 'incomplete'
-      ? isEn
-        ? 'missing parts'
-        : 'thiếu phụ kiện'
-      : product.condition === 'defective'
-        ? isEn
-          ? 'has defects'
-          : 'có lỗi'
-        : '';
-  return [`${isEn ? 'Pre-owned' : '2hand'}${percent}`, assembly?.[isEn ? 'en' : 'vi'], flaw].filter(Boolean).join(', ');
+  const assembly = ASSEMBLY_STATES.find((state) => state === product.assemblyState);
+  const flaw = (['incomplete', 'defective'] as const).find((condition) => condition === product.condition);
+  return [`${t('preowned')}${percent}`, assembly && t(assembly), flaw && t(flaw)].filter(Boolean).join(', ');
 };
 
+const nameWithKind = (name: string, locale: string): string =>
+  isEnglish(locale) || includesText(name, 'mô hình') ? name : `mô hình ${name}`;
+
 export const productSeoTitle = (product: IProductSeoInput, locale: string): string => {
-  const isEn = isEnglish(locale);
-  const name = isEn || includesText(product.name, 'mô hình') ? product.name : `Mô hình ${product.name}`;
+  const name = nameWithKind(product.name, locale).replace(/^mô hình/, 'Mô hình');
   const scale = product.scale && !includesText(product.name, product.scale) ? ` ${product.scale}` : '';
   const brand = product.brandName && !includesText(product.name, product.brandName) ? `${product.brandName} ` : '';
   return `${name}${scale} – ${brand}${productConditionLabel(product, locale)}`;
@@ -350,20 +329,17 @@ export const productSeoDescription = (
   priceText: string,
   reviews?: { readonly rating: number; readonly reviewCount: number },
 ): string => {
-  const condition = productConditionLabel(product, locale);
+  const t = textsFor(locale, 'seo');
   const brand = product.brandName && !includesText(product.name, product.brandName) ? ` ${product.brandName}` : '';
   const scale = product.scale && !includesText(product.name, product.scale) ? ` ${product.scale}` : '';
   const isRated = Boolean(reviews && reviews.reviewCount > 0 && reviews.rating > 0);
-  const stars =
-    isRated && reviews ? (Math.round(reviews.rating * 10) / 10).toLocaleString(isEnglish(locale) ? 'en' : 'vi') : '';
-  if (isEnglish(locale)) {
-    const ratingText =
+  return t('product', {
+    product: `${nameWithKind(product.name, locale)}${brand}${scale}`,
+    condition: productConditionLabel(product, locale),
+    price: priceText,
+    rating:
       isRated && reviews
-        ? ` Rated ${stars}/5 by ${reviews.reviewCount} buyer${reviews.reviewCount > 1 ? 's' : ''}.`
-        : '';
-    return `Buy ${product.name}${brand}${scale} (${condition}) for ${priceText}.${ratingText} Clear condition notes, careful packing, cash on delivery across Vietnam. Model Universe, Ho Chi Minh City.`;
-  }
-  const name = includesText(product.name, 'mô hình') ? product.name : `mô hình ${product.name}`;
-  const ratingText = isRated && reviews ? ` ★ ${stars}/5 từ ${reviews.reviewCount} người mua.` : '';
-  return `Mua ${name}${brand}${scale} (${condition}) giá ${priceText}.${ratingText} Tình trạng ghi rõ, đóng gói kỹ, ship COD toàn quốc. Model Universe – Gò Vấp, TP.HCM.`;
+        ? t('productRating', { stars: Math.round(reviews.rating * 10) / 10, count: reviews.reviewCount })
+        : '',
+  });
 };

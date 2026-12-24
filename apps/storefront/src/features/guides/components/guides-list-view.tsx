@@ -1,6 +1,7 @@
 import { Badge, Breadcrumb, Icon } from '@mu/ui';
-import { isEnglish, localizePath, type Locale } from '@/i18n/config';
+import { localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
+import { textsFor } from '@/i18n/texts';
 import type { IGuide } from '../data';
 
 export interface IGuidesListViewProps {
@@ -9,12 +10,12 @@ export interface IGuidesListViewProps {
 }
 
 export const GuidesListView = ({ locale, guides }: IGuidesListViewProps) => {
-  const isEn = isEnglish(locale);
+  const tCrumb = textsFor(locale, 'crumbs');
   return (
     <div className="mu-wrap py-10">
       <div className="mx-auto max-w-3xl">
         <Breadcrumb
-          items={[{ label: isEn ? 'Home' : 'Trang chủ', href: localizePath(locale, '/') }, { label: 'Hướng dẫn' }]}
+          items={[{ label: tCrumb('home'), href: localizePath(locale, '/') }, { label: 'Hướng dẫn' }]}
           className="mb-4"
         />
         <h1 className="text-title-lg font-semibold tracking-tight text-navy-950">Hướng dẫn mô hình lắp ráp</h1>

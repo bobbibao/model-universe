@@ -114,7 +114,8 @@
     "backToTop": "Lên đầu trang",
     "quickShortCall": "Gọi ngay",
     "quickShortZalo": "Zalo",
-    "quickShortMessenger": "Messenger"
+    "quickShortMessenger": "Messenger",
+    "addressLine": "730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), TP. Hồ Chí Minh"
   },
   "studioContent": {
     "aboutEyebrow": "Dành cho người sưu tầm",
@@ -370,5 +371,397 @@
     "body": "Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, hãy quay lại sau.",
     "retry": "Thử lại",
     "home": "Về trang chủ"
+  },
+  "crumbs": {
+    "about": "Giới thiệu",
+    "contact": "Liên hệ",
+    "store": "Cửa hàng",
+    "services": "Dịch vụ",
+    "deals": "Ưu đãi",
+    "home": "Trang chủ"
+  },
+  "pages": {
+    "about": {
+      "schemaName": "Giới thiệu Vũ Trụ Mô Hình – Model Universe",
+      "description": "Vũ Trụ Mô Hình (Model Universe) – shop mô hình lắp ráp tại Gò Vấp, TP.HCM: mua bán Gunpla, Mecha, kit Trung Quốc New & 2hand, thu mua, trade, cầm cố và hỗ trợ lắp ráp. Kết nối đam mê – Mở rộng bộ sưu tập.",
+      "title": "Giới Thiệu Vũ Trụ Mô Hình – Shop Mô Hình Gò Vấp"
+    },
+    "contact": {
+      "schemaName": "Liên hệ Model Universe",
+      "description": "Liên hệ Model Universe: hotline/Zalo 0373 725 104, 730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), TP.HCM. Tư vấn chọn mô hình, báo giá thu mua, trade, cầm cố và lắp ráp.",
+      "title": "Liên Hệ & Địa Chỉ Shop Mô Hình Gò Vấp, TP.HCM"
+    },
+    "category": {
+      "title": "{kit} New & 2hand",
+      "description": "Mua mô hình {kit} New & 2hand tại Model Universe: tình trạng ghi rõ từng món, giá minh bạch, ship COD toàn quốc từ Gò Vấp, TP.HCM.",
+      "schemaName": "Mô hình {kit}"
+    },
+    "store": {
+      "intro": "Mô hình Gunpla, Mecha và kit Trung Quốc New & 2hand với tình trạng ghi rõ từng món và giao hàng COD toàn quốc.",
+      "heading": "Cửa hàng mô hình lắp ráp",
+      "schemaName": "Mô hình lắp ráp tại Model Universe",
+      "description": "Mua mô hình lắp ráp Gunpla, Gundam, Mecha, Robot và kit Trung Quốc (Motor Nuclear, CangDao…) New & 2hand. Tình trạng ghi rõ từng món, giá minh bạch, ship COD toàn quốc từ Gò Vấp, TP.HCM.",
+      "title": "Cửa Hàng Mô Hình Lắp Ráp: Gunpla, Mecha, Kit Trung Quốc"
+    },
+    "home": {
+      "description": "Vũ Trụ Mô Hình – Model Universe: mua bán mô hình Gundam (Gunpla), Mecha, Robot, kit Trung Quốc New & 2hand. Thu mua, trade, cầm cố, hỗ trợ lắp ráp. Gò Vấp, TP.HCM, COD toàn quốc.",
+      "title": "Vũ Trụ Mô Hình (Model Universe) – Mô Hình Lắp Ráp New & 2hand"
+    },
+    "loyalty": {
+      "crumb": "Hội viên",
+      "description": "Gia nhập Collector Club của Model Universe: tích điểm mỗi đơn mô hình, chiết khấu theo hạng thành viên và ưu tiên sở hữu mô hình hiếm, số lượng giới hạn.",
+      "title": "Hội Viên Collector Club – Tích Điểm & Ưu Đãi Mô Hình"
+    },
+    "services": {
+      "schemaDescription": "Thu mua, trade, cầm cố, giữ hàng và hỗ trợ lắp ráp mô hình Gunpla, Mecha, kit Trung Quốc tại Gò Vấp, TP.HCM và toàn quốc.",
+      "schemaName": "Dịch vụ mô hình: thu mua, trade, cầm cố, lắp ráp",
+      "description": "Dịch vụ mô hình tại Model Universe (Gò Vấp, TP.HCM): thu mua mô hình Gunpla, Mecha, kit Trung Quốc, trade đổi mô hình, cầm cố theo thỏa thuận, giữ hàng và hỗ trợ lắp ráp. Báo giá nhanh qua Zalo.",
+      "title": "Dịch Vụ Mô Hình: Thu Mua, Trade, Cầm Cố, Lắp Ráp"
+    },
+    "partner": {
+      "crumb": "Đối tác",
+      "description": "Chương trình hợp tác cho cửa hàng, nhà phân phối và collector muốn ký gửi, mở rộng kênh bán mô hình lắp ráp trên Model Universe.",
+      "title": "Hợp Tác Đối Tác & Ký Gửi Mô Hình"
+    },
+    "pawn": {
+      "faqTitle": "Câu hỏi thường gặp về cầm cố mô hình",
+      "crumb": "Cầm cố mô hình",
+      "schemaDescription": "Cầm cố mô hình Gundam, Gunpla, Mecha, kit Trung Quốc theo thỏa thuận: định giá, hợp đồng rõ ràng, bảo quản tủ chống ẩm và chuộc lại trong thời hạn.",
+      "schemaName": "Cầm cố mô hình",
+      "description": "Cầm cố mô hình Gundam, Gunpla, Mecha, kit Trung Quốc theo thỏa thuận tại Model Universe, Gò Vấp, TP.HCM: định giá nhanh, hợp đồng rõ ràng, bảo quản tủ chống ẩm, chuộc lại trong thời hạn hợp đồng.",
+      "title": "Cầm Mô Hình Gundam, Gunpla, Mecha – Cầm Cố Uy Tín Gò Vấp"
+    },
+    "sell": {
+      "faqTitle": "Câu hỏi thường gặp về thu mua mô hình",
+      "crumb": "Thu mua mô hình",
+      "schemaDescription": "Thu mua mô hình lắp ráp New và 2hand, kể cả đã ráp, ráp dở, thiếu hộp hoặc thiếu phụ kiện. Báo giá qua ảnh, thanh toán chuyển khoản hoặc tiền mặt.",
+      "schemaName": "Thu mua mô hình Gundam, Gunpla, Mecha, kit Trung Quốc",
+      "description": "Thu mua mô hình lắp ráp Gundam, Gunpla, Mecha, kit Trung Quốc (Motor Nuclear, CangDao…) New & 2hand, kể cả đã ráp, thiếu hộp. Báo giá nhanh qua ảnh, thanh toán ngay. Gò Vấp, TP.HCM, nhận hàng toàn quốc.",
+      "title": "Thu Mua Mô Hình Gundam, Gunpla, Mecha Giá Tốt – TP.HCM"
+    },
+    "trade": {
+      "faqTitle": "Câu hỏi thường gặp về trade mô hình",
+      "crumb": "Trade mô hình",
+      "schemaDescription": "Định giá mô hình cũ và bù chênh lệch để đổi lấy mô hình Gunpla, Mecha, kit Trung Quốc khác tại Model Universe.",
+      "schemaName": "Trade, trao đổi mô hình lắp ráp",
+      "description": "Trade (trao đổi) mô hình lắp ráp Gunpla, Mecha, kit Trung Quốc tại Model Universe: định giá mô hình cũ của bạn, bù chênh lệch linh hoạt để lên đời bộ sưu tập. Gò Vấp, TP.HCM và toàn quốc.",
+      "title": "Trade Mô Hình – Trao Đổi, Thu Cũ Đổi Mới Gunpla & Mecha"
+    },
+    "deals": {
+      "description": "Tổng hợp voucher, mã freeship, flash sale và quà điểm danh khi mua mô hình Gunpla, Mecha, kit Trung Quốc New & 2hand tại Model Universe.",
+      "title": "Ưu Đãi Mô Hình Lắp Ráp: Voucher, Freeship, Flash Sale"
+    },
+    "saleEvent": {
+      "description": "Mô hình đang giảm giá trong sự kiện sale của Model Universe, tồn kho thực.",
+      "ended": "Sự kiện ưu đãi này đã kết thúc.",
+      "currentOffers": "Ưu đãi đang diễn ra"
+    }
+  },
+  "catalog": {
+    "emptyHint": "Thử bộ lọc khác hoặc đổi từ khóa.",
+    "emptyTitle": "Chưa có mô hình phù hợp",
+    "all": "Tất cả",
+    "categories": "Danh mục",
+    "count": "{total} sản phẩm",
+    "filters": {
+      "search": "Tên, hãng hoặc mã mô hình",
+      "sort": "Sắp xếp",
+      "sorts": {
+        "newest": "Hàng mới nhất",
+        "price_asc": "Giá tăng dần",
+        "price_desc": "Giá giảm dần",
+        "name": "Tên A–Z",
+        "best_selling": "Bán chạy",
+        "rating": "Đánh giá cao"
+      },
+      "filters": "Bộ lọc",
+      "condition": "Tình trạng",
+      "assembly": "Lắp ráp",
+      "states": {
+        "unassembled": "Chưa lắp ráp",
+        "partially_assembled": "Lắp ráp một phần",
+        "assembled": "Đã lắp ráp",
+        "painted": "Đã sơn / custom"
+      },
+      "scale": "Tỉ lệ",
+      "brand": "Hãng sản xuất",
+      "minPrice": "Giá tối thiểu",
+      "maxPrice": "Giá tối đa",
+      "inStock": "Đang có hàng",
+      "apply": "Áp dụng bộ lọc",
+      "reset": "Xóa bộ lọc"
+    },
+    "pages": "Phân trang",
+    "previousPage": "Trước",
+    "nextPage": "Sau",
+    "page": "Trang {target}"
+  },
+  "deals": {
+    "shippingTier": "Hỗ trợ phí ship tới {maxShipping} cho đơn từ {minOrder}.",
+    "title": "Voucher, freeship & ưu đãi mô hình",
+    "badge": "Ưu đãi đang áp dụng"
+  },
+  "product": {
+    "related": "Mô hình tương tự",
+    "backToStore": "Quay lại cửa hàng",
+    "askOnMessenger": "Nhắn Messenger",
+    "inquiry": "Hỏi về: {name}",
+    "orderOnZalo": "Đặt nhanh qua Zalo",
+    "weight": "Khối lượng",
+    "dimensions": "Kích thước",
+    "defects": "Lỗi đã công bố",
+    "missing": "Phụ kiện thiếu",
+    "included": "Phụ kiện đi kèm",
+    "box": "Tình trạng hộp",
+    "conditionNote": "Ghi chú tình trạng",
+    "condition": "Tình trạng",
+    "scale": "Tỷ lệ",
+    "modelCode": "Mã sản phẩm",
+    "brand": "Hãng",
+    "soldOut": "Hết hàng",
+    "conditions": "Các tình trạng của mẫu này",
+    "inStock": "Còn hàng ({stock})",
+    "rated": "{rating} trên 5 sao từ {count} người mua",
+    "salePrice": "Giá ưu đãi",
+    "listPrice": "Giá gốc",
+    "save": "Tiết kiệm {saved}"
+  },
+  "homePage": {
+    "allGuides": "Tất cả hướng dẫn",
+    "guides": "Hướng dẫn chơi mô hình",
+    "learnMore": "Xem chi tiết",
+    "kitCount": "{count} mẫu",
+    "allCategories": "Xem cửa hàng",
+    "seeAll": "Xem tất cả",
+    "bestSellersNote": "Những mô hình được săn nhiều nhất lúc này.",
+    "bestSellers": "Bán chạy nhất",
+    "highlights": "Nổi bật tại Model Universe",
+    "dealsAction": "Xem ưu đãi hôm nay",
+    "dealsText": "Ghi rõ tình trạng từng món 2hand, đóng gói chống sốc cẩn thận và giao hàng COD toàn quốc từ Gò Vấp, TP.HCM.",
+    "dealsTitle": "Freeship tới {maxShipping}",
+    "dealsKicker": "Ưu đãi vận chuyển & thành viên",
+    "readOn": "Đọc tiếp"
+  },
+  "serviceDetails": {
+    "sell": {
+      "headline": "Thu mua mô hình lắp ráp",
+      "lead": "Nhận thu mua Gunpla, Mecha và kit Trung Quốc New & 2hand, kể cả đã ráp, ráp dở, thiếu hộp hoặc thiếu phụ kiện.",
+      "highlight": "Lên tới {sellMaxPercent}% giá bán lại · Giải ngân trong 15–30 phút",
+      "steps": {
+        "1": {
+          "title": "Gửi ảnh & tình trạng",
+          "description": "Nhắn Zalo hoặc gửi danh sách kit, ảnh chụp phụ kiện và hộp."
+        },
+        "2": {
+          "title": "Nhận báo giá sơ bộ",
+          "description": "Chuyên viên báo mức giá dự kiến trong vòng 2–4 giờ làm việc."
+        },
+        "3": {
+          "title": "Kiểm tra & chốt giá",
+          "description": "Mang trực tiếp đến showroom Gò Vấp hoặc gửi bưu điện có quay video mở hộp."
+        },
+        "4": {
+          "title": "Thanh toán ngay",
+          "description": "Chuyển khoản VietQR 24/7 hoặc tiền mặt trong 15–30 phút."
+        }
+      }
+    },
+    "trade": {
+      "headline": "Trade & thu cũ đổi mới mô hình",
+      "lead": "Định giá mô hình cũ minh bạch và bù chênh lệch linh hoạt để nâng cấp sang mẫu bạn đang săn tìm.",
+      "highlight": "Định giá minh bạch · Bù chênh lệch linh hoạt",
+      "steps": {
+        "1": {
+          "title": "Chọn mẫu muốn đổi",
+          "description": "Chọn sản phẩm trong cửa hàng và gửi ảnh mô hình bạn muốn trao đổi."
+        },
+        "2": {
+          "title": "Báo chênh lệch rõ ràng",
+          "description": "Shop định giá mô hình cũ và tính chính xác phần bù hoặc hoàn chênh lệch."
+        },
+        "3": {
+          "title": "Giao đổi & nhận kit mới",
+          "description": "Hoàn tất tại showroom hoặc gửi chuyển phát hai chiều toàn quốc."
+        }
+      }
+    },
+    "pawn": {
+      "headline": "Cầm cố mô hình theo thỏa thuận",
+      "lead": "Giải ngân theo thỏa thuận hợp đồng rõ ràng, lưu giữ mô hình trong tủ chống ẩm có camera giám sát 24/7.",
+      "highlight": "Định mức {pawnPercent}% giá bán lại · Phí 0.3%/ngày",
+      "steps": {
+        "1": {
+          "title": "Định giá & đề xuất hạn mức",
+          "description": "Gửi ảnh mô hình để nhận hạn mức dự kiến theo giá thị trường."
+        },
+        "2": {
+          "title": "Niêm phong & ký hợp đồng",
+          "description": "Kiểm tra chi tiết, ký niêm phong hai bên và lưu tủ chống ẩm."
+        },
+        "3": {
+          "title": "Chuộc lại bất cứ lúc nào",
+          "description": "Nhận lại nguyên vẹn mô hình khi thanh toán trong thời hạn hợp đồng."
+        }
+      }
+    },
+    "reserve": {
+      "headline": "Giữ hàng mô hình (Hold / Reservation)",
+      "lead": "Đặt cọc giữ riêng mẫu hiếm hoặc 2hand độc bản để không lo bị bán mất trước ngày nhận lương.",
+      "highlight": "Cọc từ {holdMinPercent}% · Giữ {holdMinDays}–{holdMaxDays} ngày",
+      "steps": {
+        "1": {
+          "title": "Chọn mẫu cần giữ",
+          "description": "Chọn sản phẩm còn hàng và mức cọc phù hợp với thời hạn giữ mong muốn."
+        },
+        "2": {
+          "title": "Chuyển khoản tiền cọc",
+          "description": "Hệ thống khóa tồn kho riêng cho bạn ngay khi xác nhận cọc."
+        },
+        "3": {
+          "title": "Thanh toán phần còn lại",
+          "description": "Chốt đơn giao COD hoặc ghé showroom nhận hàng bất kỳ lúc nào trong hạn."
+        }
+      }
+    },
+    "loyalty": {
+      "headline": "Hội viên Collector Club",
+      "lead": "Tích điểm trên mỗi đơn hàng hoàn tất, đổi voucher và nhận thêm chiết khấu theo hạng thành viên.",
+      "highlight": "1 điểm mỗi 40.000 ₫ · Chiết khấu thêm tới 2% theo hạng",
+      "steps": {
+        "1": {
+          "title": "Tích điểm tự động",
+          "description": "Điểm được cộng sau mỗi đơn hàng hoàn tất và nhiệm vụ thành viên."
+        },
+        "2": {
+          "title": "Nâng hạng thành viên",
+          "description": "Điểm tích lũy trọn đời mở khóa thêm ưu đãi khi dùng cùng voucher đủ điều kiện."
+        },
+        "3": {
+          "title": "Đổi điểm lấy voucher",
+          "description": "Đổi điểm sang mã giảm giá dùng trực tiếp tại trang thanh toán."
+        }
+      }
+    },
+    "partner": {
+      "headline": "Hợp tác đối tác & ký gửi mô hình",
+      "lead": "Dành cho cửa hàng, nhà phân phối và collector muốn ký gửi hoặc mở gian hàng trên Model Universe.",
+      "highlight": "Đối soát minh bạch · Tiếp cận cộng đồng collector toàn quốc",
+      "steps": {
+        "1": {
+          "title": "Gửi hồ sơ hợp tác",
+          "description": "Liên hệ qua email hoặc Zalo kèm danh mục sản phẩm dự kiến."
+        },
+        "2": {
+          "title": "Kiểm định & lên kệ",
+          "description": "Chụp ảnh thực tế, mô tả tình trạng chuẩn và đăng bán trên hệ thống."
+        },
+        "3": {
+          "title": "Đối soát định kỳ",
+          "description": "Theo dõi tồn kho, đơn hàng và nhận thanh toán đối soát rõ ràng."
+        }
+      }
+    }
+  },
+  "serviceFacts": {
+    "loyalty": "Tích điểm & ưu đãi hạng",
+    "reserve": "Cọc từ {percent}% · {minDays}–{maxDays} ngày",
+    "partner": "Ký gửi & đồng bán",
+    "pawn": "{percent}% · 0.3%/ngày",
+    "trade": "Bù chênh lệch linh hoạt",
+    "sell": "Tới {percent}%"
+  },
+  "shell": {
+    "closeMenu": "Đóng menu",
+    "promises": "Cam kết của shop",
+    "skipToContent": "Chuyển tới nội dung chính"
+  },
+  "promises": {
+    "showroom": "Xem hàng tại shop · Hotline {phone}",
+    "photos": "Ảnh chụp thực tế đúng mô hình bạn nhận",
+    "tiers": "Hạng thành viên giảm thêm tới 2% cùng một mã đủ điều kiện",
+    "points": "Tích 1 điểm mỗi {amount}, đổi điểm lấy voucher",
+    "freeship": "Freeship tới {maxShipping} cho đơn từ {minOrder}"
+  },
+  "serviceQuestions": {
+    "buyback-flow": {
+      "badge": "Thu mua",
+      "question": "Quy trình gửi yêu cầu thu mua mô hình diễn ra như thế nào?",
+      "answer": "Quy trình gồm 4 bước: 1) Điền thông tin và tải ảnh chụp mô hình qua form online; 2) Nhận Báo giá sơ bộ trong vòng 2-4 giờ; 3) Mang mô hình đến showroom hoặc gửi qua bưu điện/shipper; 4) Chuyên viên kiểm tra thực tế và chuyển khoản thanh toán trong 15-30 phút sau khi chốt giá."
+    },
+    "valuation-criteria": {
+      "badge": "Định giá",
+      "question": "Định giá thu mua mô hình dựa trên những tiêu chí nào?",
+      "answer": "Định giá dựa trên 5 tiêu chí rõ ràng: Độ nguyên vẹn của phụ kiện & vũ khí; Tình trạng khớp và nhựa (khớp lỏng, gãy chốt, dán keo); Tình trạng hộp & sách hướng dẫn; Mức độ hoàn thiện (nguyên bản, ráp chay, kẻ lằn, sơn dặm hay sơn toàn phần); và giá thị trường thực tế của kit."
+    },
+    "hold-policy": {
+      "badge": "Giữ hàng",
+      "question": "Dịch vụ Giữ mô hình (Hold / Reservation) hoạt động ra sao? Cọc bao nhiêu?",
+      "answer": "Bạn cọc từ {holdMinPercent}% tiền hàng để giữ mô hình; thời hạn giữ từ {holdMinDays} đến {holdMaxDays} ngày tuỳ mức cọc (cọc càng cao, giữ càng lâu). Sản phẩm được giữ riêng cho bạn và không bán cho khách hàng khác trong thời hạn giữ. Bạn có thể thanh toán phần còn lại bất kỳ lúc nào để nhận hàng; shop không tự tịch thu cọc."
+    },
+    "pawn-safety": {
+      "badge": "Cầm cố",
+      "question": "Dịch vụ Cầm đồ mô hình có bảo quản an toàn không? Biểu phí ra sao?",
+      "answer": "Mô hình được lưu giữ trong tủ chống ẩm chuyên dụng với camera giám sát 24/7 và niêm phong có chữ ký hai bên. Phí dịch vụ 0.3%/ngày, minh bạch, không phụ phí ẩn. Bạn có thể chuộc lại mô hình bất cứ lúc nào trong thời hạn hợp đồng."
+    },
+    "imperfect-models": {
+      "badge": "Thu mua",
+      "question": "Mô hình bị gãy, dán keo, thiếu phụ kiện hoặc mất hộp shop có nhận không?",
+      "answer": "Có. Model Universe nhận thu mua cả mô hình 2hand, ráp dở, thiếu part hoặc không hộp. Hệ thống có bảng đối chiếu khấu trừ cụ thể theo từng lỗi thực tế để đưa ra mức giá hợp lý nhất."
+    },
+    "payout-speed": {
+      "badge": "Thanh toán",
+      "question": "Thời gian giải ngân tiền thu mua là bao lâu? Nhận tiền qua đâu?",
+      "answer": "Sau khi bạn xác nhận đồng ý với báo giá kiểm tra thực tế, tiền sẽ được chuyển khoản nhanh 24/7 qua VietQR trong 15-30 phút hoặc nhận tiền mặt trực tiếp tại showroom."
+    },
+    "cancel-policy": {
+      "badge": "Hủy yêu cầu",
+      "question": "Tôi có thể hủy yêu cầu thu mua giữa chừng được không?",
+      "answer": "Có. Bạn có quyền hủy yêu cầu bất kỳ lúc nào trước khi ký biên bản chuyển quyền sở hữu. Nếu mô hình đã gửi đến showroom mà bạn đổi ý, shop sẽ hoàn trả nguyên vẹn mô hình cho bạn."
+    },
+    "remote-shipping": {
+      "badge": "Giao nhận",
+      "question": "Shop có hỗ trợ nhận mô hình từ xa qua bưu điện hoặc shipper không?",
+      "answer": "Có. Khách hàng ngoài TP.HCM có thể gửi bưu kiện qua Viettel Post, GHTK, VNPost hoặc các đơn vị chuyển phát nhanh. Kỹ thuật viên sẽ quay video khui hộp đối chiếu và cập nhật hình ảnh kiểm tra trực tiếp lên trang tra cứu."
+    }
+  },
+  "seo": {
+    "shippingOffer": "freeship tới {thousands}k cho đơn đủ điều kiện",
+    "categoryName": "Mô hình {name}",
+    "product": "Mua {product} ({condition}) giá {price}.{rating} Tình trạng ghi rõ, đóng gói kỹ, ship COD toàn quốc. Model Universe – Gò Vấp, TP.HCM.",
+    "productRating": " ★ {stars, number}/5 từ {count, plural, other {#}} người mua.",
+    "shop": "Model Universe (Vũ Trụ Mô Hình) là shop mô hình tại Gò Vấp, TP.HCM: mua bán mô hình lắp ráp (model kit) Gunpla, Mecha, Robot và các dòng kit Trung Quốc như Motor Nuclear, CangDao, hàng New và 2hand. Nhận thu mua, trade, cầm cố và hỗ trợ lắp ráp mô hình, giao hàng COD toàn quốc."
+  },
+  "shopServices": {
+    "shop": "Mua bán mô hình lắp ráp New & 2hand",
+    "sell": "Thu mua mô hình Gunpla, Mecha, kit Trung Quốc",
+    "trade": "Trade, trao đổi và thu cũ đổi mới mô hình",
+    "pawn": "Cầm cố mô hình theo thỏa thuận",
+    "assembly": "Hỗ trợ lắp ráp và hoàn thiện mô hình",
+    "advice": "Tư vấn chọn mô hình theo nhu cầu và ngân sách"
+  },
+  "privatePages": {
+    "holds": "Giữ hàng của tôi"
+  },
+  "conditions": {
+    "new": "New",
+    "preowned": "2hand",
+    "unassembled": "chưa ráp",
+    "partially_assembled": "ráp dở",
+    "assembled": "đã ráp",
+    "painted": "đã ráp, đã sơn",
+    "incomplete": "thiếu phụ kiện",
+    "defective": "có lỗi"
+  },
+  "sales": {
+    "running": "Sự kiện sale",
+    "upcoming": "Sắp diễn ra",
+    "endsIn": "Kết thúc sau",
+    "startsIn": "Bắt đầu sau",
+    "remaining": "{days, plural, =0 {} other {# ngày }}{hours} giờ {minutes} phút",
+    "upTo": "Giảm đến",
+    "open": "Xem trang sự kiện",
+    "products": "{count} mô hình đang ưu đãi",
+    "productsLater": "Giảm giá khi sự kiện bắt đầu",
+    "soldOut": "Các mô hình của sự kiện đã bán hết."
   }
 }

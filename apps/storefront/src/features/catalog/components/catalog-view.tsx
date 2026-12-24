@@ -9,7 +9,8 @@ import {
   Pagination,
   ProductCard,
 } from '@mu/ui';
-import { isEnglish, localizePath, type Locale } from '@/i18n/config';
+import { useTranslations } from 'next-intl';
+import { localizePath, type Locale } from '@/i18n/config';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { IFilterChoices, ProductList, PublicCategory } from '../data';
 import { CatalogFiltersIsland } from '../islands/catalog-filters.island';
@@ -39,14 +40,15 @@ export const CatalogView = ({
 }: ICatalogViewProps) => {
   const router = useRouter();
   const path = activeCategorySlug ? `/cua-hang/${activeCategorySlug}` : '/cua-hang';
-  const isEn = isEnglish(locale);
+  const t = useTranslations('catalog');
+  const tCrumb = useTranslations('crumbs');
   const breadcrumbs: readonly IBreadcrumbItem[] = activeCategorySlug
     ? [
-        { label: isEn ? 'Home' : 'Trang chủ', href: localizePath(locale, '/') },
-        { label: isEn ? 'Store' : 'Cửa hàng', href: localizePath(locale, '/cua-hang') },
+        { label: tCrumb('home'), href: localizePath(locale, '/') },
+        { label: tCrumb('store'), href: localizePath(locale, '/cua-hang') },
         { label: title },
       ]
-    : [{ label: isEn ? 'Home' : 'Trang chủ', href: localizePath(locale, '/') }, { label: isEn ? 'Store' : 'Cửa hàng' }];
+    : [{ label: tCrumb('home'), href: localizePath(locale, '/') }, { label: tCrumb('store') }];
 
   const renderCardLink = ({ href, className, 'aria-label': ariaLabel, children }: IProductCardLinkProps) => (
     <Link href={href} className={className} aria-label={ariaLabel}>
@@ -61,13 +63,13 @@ export const CatalogView = ({
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-title-lg font-semibold text-navy-950">{title}</h1>
           <Badge tone="navy" appearance="soft">
-            {isEn ? `${String(total)} items` : `${String(total)} sản phẩm`}
+            {t('count', { total })}
           </Badge>
         </div>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">{description}</p>
       </header>
 
-      <nav aria-label={isEn ? 'Categories' : 'Danh mục'} className="mb-6 flex flex-wrap gap-2">
+      <nav aria-label={t('categories')} className="mb-6 flex flex-wrap gap-2">
         <Link
           href="/cua-hang"
           aria-current={!activeCategorySlug ? 'page' : undefined}
@@ -77,7 +79,7 @@ export const CatalogView = ({
               : 'border border-ivory-line bg-surface text-ink hover:border-brand'
           }`}
         >
-          {isEn ? 'All kits' : 'Tất cả'}
+          {t('all')}
         </Link>
         {categories.map((category) => {
           const isCurrent = category.slug === activeCategorySlug;
@@ -99,11 +101,7 @@ export const CatalogView = ({
       <CatalogFiltersIsland locale={locale} path={path} search={search} choices={choices} />
 
       {items.length === 0 ? (
-        <EmptyState
-          iconName="box"
-          title={isEn ? 'No matching kits' : 'Chưa có mô hình phù hợp'}
-          description={isEn ? 'Try other filters or another keyword.' : 'Thử bộ lọc khác hoặc đổi từ khóa.'}
-        />
+        <EmptyState iconName="box" title={t('emptyTitle')} description={t('emptyHint')} />
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((product) => (
@@ -125,16 +123,12 @@ export const CatalogView = ({
           const query = catalogQueryString({ ...search, page: next });
           router.push(query ? `${path}?${query}` : path);
         }}
-        labels={
-          isEn
-            ? {
-                navigationLabel: 'Pages',
-                previousLabel: 'Previous',
-                nextLabel: 'Next',
-                pageLabel: (target) => `Page ${String(target)}`,
-              }
-            : undefined
-        }
+        labels={{
+          navigationLabel: t('pages'),
+          previousLabel: t('previousPage'),
+          nextLabel: t('nextPage'),
+          pageLabel: (target) => t('page', { target }),
+        }}
       />
     </div>
   );

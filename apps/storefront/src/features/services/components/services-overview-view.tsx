@@ -1,8 +1,9 @@
 import { Badge, Breadcrumb, Button, Icon } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
-import { isEnglish, localizePath, type Locale } from '@/i18n/config';
-import { addressLine, CONTACT } from '@/lib/contact';
-import { ALL_SERVICES, FAQ_LIST, localizeFaq, SERVICE_FACTS } from '../data';
+import { localizePath, type Locale } from '@/i18n/config';
+import { textsFor } from '@/i18n/texts';
+import { CONTACT } from '@/lib/contact';
+import { ALL_SERVICES, SERVICE_FACTS, serviceQuestions } from '../data';
 import { ServicesTabsIsland, type IServiceSummaryCardItem } from '../islands/services-tabs.island';
 
 export interface IServicesOverviewViewProps {
@@ -16,18 +17,20 @@ export const ServicesOverviewView = async ({ locale }: IServicesOverviewViewProp
     getTranslations({ locale, namespace: 'serviceGuide' }),
     getTranslations({ locale, namespace: 'contactHub' }),
   ]);
-  const isEn = isEnglish(locale);
-  const localizedFaq = localizeFaq(FAQ_LIST, isEn);
+  const t = textsFor(locale, 'serviceFacts');
+  const tCrumb = textsFor(locale, 'crumbs');
 
   const factsByKey = {
-    sell: isEn ? `Up to ${SERVICE_FACTS.sellMaxPercent}%` : `Tới ${SERVICE_FACTS.sellMaxPercent}%`,
-    trade: isEn ? 'Flexible top-up' : 'Bù chênh lệch linh hoạt',
-    pawn: isEn ? `${SERVICE_FACTS.pawnPercent}% · 0.3%/day` : `${SERVICE_FACTS.pawnPercent}% · 0.3%/ngày`,
-    partner: isEn ? 'Consign & list' : 'Ký gửi & đồng bán',
-    reserve: isEn
-      ? `From ${SERVICE_FACTS.holdMinPercent}% · ${SERVICE_FACTS.holdMinDays}–${SERVICE_FACTS.holdMaxDays}d`
-      : `Cọc từ ${SERVICE_FACTS.holdMinPercent}% · ${SERVICE_FACTS.holdMinDays}–${SERVICE_FACTS.holdMaxDays} ngày`,
-    loyalty: isEn ? 'Points & tier perks' : 'Tích điểm & ưu đãi hạng',
+    sell: t('sell', { percent: SERVICE_FACTS.sellMaxPercent }),
+    trade: t('trade'),
+    pawn: t('pawn', { percent: SERVICE_FACTS.pawnPercent }),
+    partner: t('partner'),
+    reserve: t('reserve', {
+      percent: SERVICE_FACTS.holdMinPercent,
+      minDays: SERVICE_FACTS.holdMinDays,
+      maxDays: SERVICE_FACTS.holdMaxDays,
+    }),
+    loyalty: t('loyalty'),
   } as const;
 
   const serviceCards: readonly IServiceSummaryCardItem[] = ALL_SERVICES.map((service, index) => ({
@@ -44,7 +47,7 @@ export const ServicesOverviewView = async ({ locale }: IServicesOverviewViewProp
   return (
     <div className="mu-wrap py-10">
       <Breadcrumb
-        items={[{ label: isEn ? 'Home' : 'Trang chủ', href: localizePath(locale, '/') }, { label: tServices('title') }]}
+        items={[{ label: tCrumb('home'), href: localizePath(locale, '/') }, { label: tServices('title') }]}
         className="mb-5"
       />
 
@@ -80,14 +83,14 @@ export const ServicesOverviewView = async ({ locale }: IServicesOverviewViewProp
           servicesTabLabel={tGuide('tabServices')}
           faqTabLabel={tGuide('tabFaq')}
           services={serviceCards}
-          faqItems={localizedFaq}
+          faqItems={serviceQuestions(locale)}
         />
       </section>
 
       <section className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-card border border-ivory-line bg-surface p-6 shadow-mu-sm">
           <h2 className="text-title-sm font-semibold text-navy-950">{tContact('showroomTitle')}</h2>
-          <p className="mt-2 text-sm text-ink">{addressLine(locale)}</p>
+          <p className="mt-2 text-sm text-ink">{tContact('addressLine')}</p>
           <p className="mt-1.5 flex items-center gap-2 text-sm text-muted">
             <Icon name="clock" size={15} />
             <span>{tContact('hoursValue', { hours: CONTACT.hours })}</span>

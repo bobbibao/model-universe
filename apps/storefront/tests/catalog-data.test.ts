@@ -3,7 +3,6 @@ import {
   findPublicCategory,
   getPublicProduct,
   isIndexableCategory,
-  listDiscountedProducts,
   listFeaturedProducts,
   listProducts,
 } from '@/features/catalog/data';
@@ -26,10 +25,6 @@ describe('the catalog over the API', () => {
 
   it('fills the featured kits with best sellers, none twice', async () => {
     expect((await listFeaturedProducts()).map(({ id }) => id)).toEqual([RX_78.id, RX_78_USED.id, ON_SALE.id]);
-  });
-
-  it('knows what costs less today', async () => {
-    expect((await listDiscountedProducts()).map(({ id }) => id)).toEqual([ON_SALE.id]);
   });
 
   it('tells a product the shop does not sell from a failure', async () => {

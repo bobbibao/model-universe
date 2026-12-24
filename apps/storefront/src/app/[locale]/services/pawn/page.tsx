@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ServiceDetailView } from '@/features/services/components/service-detail-view';
 import { faqForService } from '@/features/services/data';
-import { isEnglish, isLocale } from '@/i18n/config';
+import { isLocale } from '@/i18n/config';
+import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
 import { breadcrumbSchema, faqSchema, serviceSchema } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
+import { searchKeywords } from '@/seo/keywords';
 import { pageMetadata } from '@/seo/metadata';
 
 interface ILocalePageProps {
@@ -14,28 +16,23 @@ interface ILocalePageProps {
 
 export async function generateMetadata({ params }: ILocalePageProps): Promise<Metadata> {
   const { locale } = await params;
-  const isEn = isEnglish(locale);
+  const t = textsFor(locale, 'pages.pawn');
   return pageMetadata(getSiteUrl(), {
     locale,
     path: '/services/pawn',
-    title: isEn
-      ? 'Pawn Loans on Model Kits – Gunpla and Mecha'
-      : 'Cầm Mô Hình Gundam, Gunpla, Mecha – Cầm Cố Uy Tín Gò Vấp',
-    description: isEn
-      ? 'Pawn loans on Gundam, Gunpla, mecha and Chinese model kits at Model Universe, Go Vap, Ho Chi Minh City: quick valuation, a clear written contract, dry-cabinet storage, redeem within the term.'
-      : 'Cầm cố mô hình Gundam, Gunpla, Mecha, kit Trung Quốc theo thỏa thuận tại Model Universe, Gò Vấp, TP.HCM: định giá nhanh, hợp đồng rõ ràng, bảo quản tủ chống ẩm, chuộc lại trong thời hạn hợp đồng.',
-    keywords: isEn
-      ? undefined
-      : ['cầm mô hình', 'cầm đồ mô hình', 'cầm gundam', 'cầm cố mô hình', 'cầm figure', 'cầm mô hình gò vấp'],
+    title: t('title'),
+    description: t('description'),
+    keywords: searchKeywords(locale, 'pawn'),
   });
 }
 
 export default async function PawnModelsPage({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const isEn = isEnglish(locale);
+  const t = textsFor(locale, 'pages.pawn');
+  const tCrumb = textsFor(locale, 'crumbs');
   const base = getSiteUrl();
-  const questions = faqForService('pawn', isEn);
+  const questions = faqForService(locale, 'pawn');
 
   return (
     <>
@@ -43,25 +40,18 @@ export default async function PawnModelsPage({ params }: ILocalePageProps) {
         data={[
           serviceSchema(base, locale, {
             path: '/services/pawn',
-            name: isEn ? 'Pawn loans on model kits' : 'Cầm cố mô hình',
+            name: t('schemaName'),
             serviceType: 'Pawn loan on collectibles',
-            description: isEn
-              ? 'Pawn loans on Gundam, Gunpla, mecha and Chinese kits by agreement: valuation, a written contract, dry-cabinet storage and redemption within the term.'
-              : 'Cầm cố mô hình Gundam, Gunpla, Mecha, kit Trung Quốc theo thỏa thuận: định giá, hợp đồng rõ ràng, bảo quản tủ chống ẩm và chuộc lại trong thời hạn.',
+            description: t('schemaDescription'),
           }),
           breadcrumbSchema(base, locale, [
-            [isEn ? 'Services' : 'Dịch vụ', '/services'],
-            [isEn ? 'Pawn loans' : 'Cầm cố mô hình', '/services/pawn'],
+            [tCrumb('services'), '/services'],
+            [t('crumb'), '/services/pawn'],
           ]),
           faqSchema(questions),
         ]}
       />
-      <ServiceDetailView
-        locale={locale}
-        serviceKey="pawn"
-        faqTitle={isEn ? 'Questions about pawn loans' : 'Câu hỏi thường gặp về cầm cố mô hình'}
-        faqItems={questions}
-      />
+      <ServiceDetailView locale={locale} serviceKey="pawn" faqTitle={t('faqTitle')} faqItems={questions} />
     </>
   );
 }

@@ -114,7 +114,8 @@
     "backToTop": "Back to top",
     "quickShortCall": "Call",
     "quickShortZalo": "Zalo",
-    "quickShortMessenger": "Messenger"
+    "quickShortMessenger": "Messenger",
+    "addressLine": "730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), Ho Chi Minh City"
   },
   "studioContent": {
     "aboutEyebrow": "For the collectors",
@@ -370,5 +371,397 @@
     "body": "Please try again. If it keeps happening, come back a little later.",
     "retry": "Try again",
     "home": "Back to home"
+  },
+  "crumbs": {
+    "about": "About",
+    "contact": "Contact",
+    "store": "Store",
+    "services": "Services",
+    "deals": "Deals",
+    "home": "Home"
+  },
+  "pages": {
+    "about": {
+      "schemaName": "About Model Universe",
+      "description": "Model Universe (Vũ Trụ Mô Hình) is a model kit shop in Ho Chi Minh City: new and pre-owned Gunpla, mecha and Chinese kits, buyback, trades, pawn loans and assembly help.",
+      "title": "About Model Universe (Vũ Trụ Mô Hình) – Model Kit Shop"
+    },
+    "contact": {
+      "schemaName": "Contact Model Universe",
+      "description": "Contact Model Universe: hotline/Zalo 0373 725 104, 730/126 Le Duc Tho, An Hoi Dong (Go Vap), Ho Chi Minh City. Kit advice and quotes for buyback, trades, pawn loans and assembly.",
+      "title": "Contact and Directions – Model Universe, Ho Chi Minh City"
+    },
+    "category": {
+      "title": "{kit} – New and Pre-owned Model Kits",
+      "description": "Shop {kit} at Model Universe: new and pre-owned model kits with clear condition notes, fair prices and cash on delivery across Vietnam.",
+      "schemaName": "{kit} model kits"
+    },
+    "store": {
+      "intro": "New and pre-owned Gunpla, mecha, and Chinese model kits with transparent condition notes and nationwide COD shipping.",
+      "heading": "Model kit store",
+      "schemaName": "Model kits at Model Universe",
+      "description": "Shop new and pre-owned model kits: Gunpla, Gundam, mecha, robot and Chinese kits such as Motor Nuclear and CangDao. Clear condition notes, fair prices, cash on delivery across Vietnam.",
+      "title": "Shop Model Kits: Gunpla, Mecha and Chinese Kits"
+    },
+    "home": {
+      "description": "Model Universe (Vũ Trụ Mô Hình): new and pre-owned model kits – Gunpla, mecha, robot and Chinese kits. Buyback, trade, pawn loans and assembly help. Ho Chi Minh City, COD across Vietnam.",
+      "title": "Model Universe – Model Kits, Gunpla & Mecha, New and Pre-owned"
+    },
+    "loyalty": {
+      "crumb": "Membership",
+      "description": "Join the Model Universe Collector Club: earn points on every order, tier discounts and early access to rare, limited model kits.",
+      "title": "Collector Club Membership – Points and Perks"
+    },
+    "services": {
+      "schemaDescription": "Buyback, trades, pawn loans, holds and assembly help for Gunpla, mecha and Chinese model kits in Ho Chi Minh City and across Vietnam.",
+      "schemaName": "Model kit services: buyback, trade, pawn and assembly",
+      "description": "Model kit services at Model Universe, Ho Chi Minh City: buyback of Gunpla, mecha and Chinese kits, trades, pawn loans, holds and assembly help. Quick quotes on Zalo.",
+      "title": "Model Kit Services: Buyback, Trade, Pawn and Assembly"
+    },
+    "partner": {
+      "crumb": "Partners",
+      "description": "Partner program for shops, distributors and collectors who want to list or consign model kits on Model Universe.",
+      "title": "Partner Program for Model Kit Sellers"
+    },
+    "pawn": {
+      "faqTitle": "Questions about pawn loans",
+      "crumb": "Pawn loans",
+      "schemaDescription": "Pawn loans on Gundam, Gunpla, mecha and Chinese kits by agreement: valuation, a written contract, dry-cabinet storage and redemption within the term.",
+      "schemaName": "Pawn loans on model kits",
+      "description": "Pawn loans on Gundam, Gunpla, mecha and Chinese model kits at Model Universe, Go Vap, Ho Chi Minh City: quick valuation, a clear written contract, dry-cabinet storage, redeem within the term.",
+      "title": "Pawn Loans on Model Kits – Gunpla and Mecha"
+    },
+    "sell": {
+      "faqTitle": "Questions about selling your kits",
+      "crumb": "Sell your kits",
+      "schemaDescription": "Buyback of new and pre-owned model kits, including built, part-built, boxless or incomplete kits. Quotes from photos, paid by bank transfer or cash.",
+      "schemaName": "Model kit buyback: Gundam, Gunpla, mecha and Chinese kits",
+      "description": "We buy model kits: Gundam, Gunpla, mecha and Chinese kits, new or pre-owned, built or without the box. Quote from photos, fast payment. Ho Chi Minh City, kits accepted from all of Vietnam.",
+      "title": "Sell Your Model Kits – Gunpla and Mecha Buyback"
+    },
+    "trade": {
+      "faqTitle": "Questions about trading kits",
+      "crumb": "Trade",
+      "schemaDescription": "We value your kit and you top up the difference for another Gunpla, mecha or Chinese kit at Model Universe.",
+      "schemaName": "Model kit trade and trade-in",
+      "description": "Trade your model kits at Model Universe: we value your Gunpla, mecha or Chinese kit and you top up the difference for the kit you want. Ho Chi Minh City and nationwide.",
+      "title": "Trade Model Kits – Swap and Trade-in Gunpla and Mecha"
+    },
+    "deals": {
+      "description": "Vouchers, shipping offers, flash sales and daily check-in rewards on new and pre-owned Gunpla, mecha and Chinese model kits at Model Universe.",
+      "title": "Model Kit Deals: Vouchers, Shipping Offers and Flash Sales"
+    },
+    "saleEvent": {
+      "description": "Model kits on sale in a Model Universe sale event, from real stock.",
+      "ended": "This sale event has ended.",
+      "currentOffers": "Current offers"
+    }
+  },
+  "catalog": {
+    "emptyHint": "Try other filters or another keyword.",
+    "emptyTitle": "No matching kits",
+    "all": "All kits",
+    "categories": "Categories",
+    "count": "{total} items",
+    "pages": "Pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "page": "Page {target}",
+    "filters": {
+      "search": "Name, brand or model code",
+      "sort": "Sort by",
+      "sorts": {
+        "newest": "Newest",
+        "price_asc": "Price, low to high",
+        "price_desc": "Price, high to low",
+        "name": "Name A–Z",
+        "best_selling": "Best selling",
+        "rating": "Top rated"
+      },
+      "filters": "Filters",
+      "condition": "Condition",
+      "assembly": "Assembly",
+      "states": {
+        "unassembled": "Unbuilt",
+        "partially_assembled": "Partly built",
+        "assembled": "Built",
+        "painted": "Painted / custom"
+      },
+      "scale": "Scale",
+      "brand": "Brand",
+      "minPrice": "Lowest price",
+      "maxPrice": "Highest price",
+      "inStock": "In stock",
+      "apply": "Apply filters",
+      "reset": "Clear filters"
+    }
+  },
+  "deals": {
+    "shippingTier": "Shipping support up to {maxShipping} for orders from {minOrder}.",
+    "title": "Vouchers, free shipping & deals",
+    "badge": "Current offers"
+  },
+  "product": {
+    "related": "Similar kits",
+    "backToStore": "Back to store",
+    "askOnMessenger": "Ask on Messenger",
+    "inquiry": "Inquiry about {name}",
+    "orderOnZalo": "Order via Zalo",
+    "weight": "Weight",
+    "dimensions": "Dimensions",
+    "defects": "Known defects",
+    "missing": "Missing",
+    "included": "Included",
+    "box": "Box",
+    "conditionNote": "Condition note",
+    "condition": "Condition",
+    "scale": "Scale",
+    "modelCode": "Model code",
+    "brand": "Brand",
+    "soldOut": "Sold out",
+    "conditions": "Conditions of this model",
+    "inStock": "In stock ({stock})",
+    "rated": "Rated {rating} out of 5 by {count} buyers",
+    "salePrice": "Sale price",
+    "listPrice": "List",
+    "save": "Save {saved}"
+  },
+  "homePage": {
+    "allGuides": "All guides",
+    "guides": "Collector guides",
+    "learnMore": "Learn more",
+    "kitCount": "{count} kits",
+    "allCategories": "All categories",
+    "seeAll": "See all",
+    "bestSellersNote": "What collectors buy most right now.",
+    "bestSellers": "Best sellers",
+    "highlights": "Storefront highlights",
+    "dealsAction": "Explore deals",
+    "dealsText": "Clear condition notes on every pre-owned kit, shockproof packing and nationwide cash-on-delivery shipping.",
+    "dealsTitle": "Free shipping up to {maxShipping}",
+    "dealsKicker": "Shipping & Member Deals",
+    "readOn": "Read on"
+  },
+  "serviceDetails": {
+    "sell": {
+      "headline": "Sell your model kits",
+      "lead": "We buy new and pre-owned Gunpla, mecha and Chinese model kits, including built, part-built, boxless or incomplete kits.",
+      "highlight": "Up to {sellMaxPercent}% of resale price · Paid in 15–30 minutes",
+      "steps": {
+        "1": {
+          "title": "Share photos & condition",
+          "description": "Message Zalo with your kit list, photos of accessories and box."
+        },
+        "2": {
+          "title": "Receive initial quote",
+          "description": "Our specialist sends an estimated offer within 2–4 hours."
+        },
+        "3": {
+          "title": "Inspect & confirm",
+          "description": "Visit our Go Vap showroom or ship by courier with filmed unboxing."
+        },
+        "4": {
+          "title": "Fast payout",
+          "description": "24/7 VietQR bank transfer or cash within 15–30 minutes."
+        }
+      }
+    },
+    "trade": {
+      "headline": "Trade and swap model kits",
+      "lead": "Transparent valuation for your current kit so you only top up the difference for your next build.",
+      "highlight": "Clear valuation · Flexible top-up",
+      "steps": {
+        "1": {
+          "title": "Pick your target kit",
+          "description": "Choose a kit from our catalog and send photos of the kit you want to trade."
+        },
+        "2": {
+          "title": "Clear difference quote",
+          "description": "We value your kit and calculate the exact top-up or balance."
+        },
+        "3": {
+          "title": "Swap & collect",
+          "description": "Complete at the showroom or via two-way courier nationwide."
+        }
+      }
+    },
+    "pawn": {
+      "headline": "Pawn loans on model kits",
+      "lead": "Clear written contract and 24/7 monitored dry-cabinet storage while you keep ownership of your collection.",
+      "highlight": "{pawnPercent}% of resale value · 0.3%/day fee",
+      "steps": {
+        "1": {
+          "title": "Valuation & loan offer",
+          "description": "Share kit photos to receive a clear valuation and loan limit."
+        },
+        "2": {
+          "title": "Seal & sign agreement",
+          "description": "Joint inspection, dual-signed seal and dry-cabinet storage."
+        },
+        "3": {
+          "title": "Redeem anytime in term",
+          "description": "Retrieve your kit intact whenever you settle within the term."
+        }
+      }
+    },
+    "reserve": {
+      "headline": "Hold a model kit",
+      "lead": "Reserve a rare or one-of-a-kind pre-owned kit with a deposit so nobody else buys it.",
+      "highlight": "Deposit from {holdMinPercent}% · Held {holdMinDays}–{holdMaxDays} days",
+      "steps": {
+        "1": {
+          "title": "Choose a kit to hold",
+          "description": "Select an in-stock kit and the deposit tier matching your hold window."
+        },
+        "2": {
+          "title": "Transfer the deposit",
+          "description": "The kit is locked exclusively for you as soon as the deposit is confirmed."
+        },
+        "3": {
+          "title": "Pay the balance & collect",
+          "description": "Complete the balance for delivery or showroom pickup anytime before expiry."
+        }
+      }
+    },
+    "loyalty": {
+      "headline": "Collector Club Membership",
+      "lead": "Earn points on every completed order, trade points for vouchers and unlock tier discounts.",
+      "highlight": "1 point per 40,000 VND · Up to 2% extra tier perk",
+      "steps": {
+        "1": {
+          "title": "Automatic points",
+          "description": "Points accrue automatically on completed orders and member milestones."
+        },
+        "2": {
+          "title": "Climb member tiers",
+          "description": "Lifetime points unlock extra savings alongside eligible vouchers."
+        },
+        "3": {
+          "title": "Redeem for vouchers",
+          "description": "Convert points into discount vouchers at checkout."
+        }
+      }
+    },
+    "partner": {
+      "headline": "Partner & consignment program",
+      "lead": "For model shops, distributors and collectors looking to consign or sell through Model Universe.",
+      "highlight": "Transparent settlement · Nationwide collector reach",
+      "steps": {
+        "1": {
+          "title": "Submit partner inquiry",
+          "description": "Reach out by email or Zalo with your catalog overview."
+        },
+        "2": {
+          "title": "Verify & publish listings",
+          "description": "Standardized photos, clear condition notes and storefront listing."
+        },
+        "3": {
+          "title": "Scheduled settlement",
+          "description": "Track stock, orders and receive transparent periodic payouts."
+        }
+      }
+    }
+  },
+  "serviceFacts": {
+    "loyalty": "Points & tier perks",
+    "reserve": "From {percent}% · {minDays}–{maxDays}d",
+    "partner": "Consign & list",
+    "pawn": "{percent}% · 0.3%/day",
+    "trade": "Flexible top-up",
+    "sell": "Up to {percent}%"
+  },
+  "shell": {
+    "closeMenu": "Close menu",
+    "promises": "Shop promises",
+    "skipToContent": "Skip to main content"
+  },
+  "promises": {
+    "showroom": "Visit the showroom or call {phone}",
+    "photos": "Real photos of the exact model you receive",
+    "tiers": "Member tiers take up to 2% more off an eligible voucher",
+    "points": "1 point for every {amount} spent, traded for vouchers",
+    "freeship": "Free shipping up to {maxShipping} on orders from {minOrder}"
+  },
+  "serviceQuestions": {
+    "buyback-flow": {
+      "badge": "Buyback",
+      "question": "How does a buyback request work?",
+      "answer": "There are 4 steps: 1) Fill in the details and upload photos of the model with the online form; 2) Get a first quote within 2-4 hours; 3) Bring the model to the showroom or send it by post or courier; 4) Our specialist inspects it in person and pays by bank transfer within 15-30 minutes once the price is agreed."
+    },
+    "valuation-criteria": {
+      "badge": "Valuation",
+      "question": "How is a model's buyback price set?",
+      "answer": "The price follows 5 clear criteria: whether parts and weapons are complete; the state of joints and plastic (loose joints, broken pegs, glue); the box and manual; the level of finish (original, snap-built, panel-lined, touched-up or fully painted); and the kit's real market price."
+    },
+    "hold-policy": {
+      "badge": "Holds",
+      "question": "How do model holds (reservations) work? How much is the deposit?",
+      "answer": "You pay a deposit from {holdMinPercent}% of the price to hold a model; the hold lasts {holdMinDays} to {holdMaxDays} days depending on the deposit (the higher the deposit, the longer the hold). The item is kept for you alone and not sold to anyone else during the hold. You can pay the rest at any time to collect it; the shop never keeps the deposit on its own."
+    },
+    "pawn-safety": {
+      "badge": "Pawn",
+      "question": "Are pawned models stored safely? What are the fees?",
+      "answer": "Models are kept in dedicated dry cabinets under 24/7 camera surveillance, with a seal signed by both sides. The service fee is 0.3% per day, clear and with no hidden charges. You can redeem your model at any time within the contract term."
+    },
+    "imperfect-models": {
+      "badge": "Buyback",
+      "question": "Do you buy models that are broken, glued, missing parts or boxless?",
+      "answer": "Yes. Model Universe buys pre-owned, part-built, incomplete or boxless models. We use a set deduction table for each actual flaw to reach the fairest price."
+    },
+    "payout-speed": {
+      "badge": "Payment",
+      "question": "How soon am I paid for a buyback, and how?",
+      "answer": "Once you accept the price from the in-person inspection, we pay by fast 24/7 VietQR bank transfer within 15-30 minutes, or in cash at the showroom."
+    },
+    "cancel-policy": {
+      "badge": "Cancelling",
+      "question": "Can I cancel a buyback request part-way?",
+      "answer": "Yes. You can cancel at any time before signing the transfer of ownership. If the model has already reached the showroom and you change your mind, the shop returns it to you intact."
+    },
+    "remote-shipping": {
+      "badge": "Shipping",
+      "question": "Can I send my model from afar by post or courier?",
+      "answer": "Yes. Customers outside Ho Chi Minh City can send a parcel with Viettel Post, GHTK, VNPost or any express courier. Our technician films the unboxing for comparison and posts the inspection photos straight to your tracking page."
+    }
+  },
+  "seo": {
+    "shippingOffer": "free shipping up to {thousands}k VND on eligible orders",
+    "categoryName": "{name}",
+    "product": "Buy {product} ({condition}) for {price}.{rating} Clear condition notes, careful packing, cash on delivery across Vietnam. Model Universe, Ho Chi Minh City.",
+    "productRating": " Rated {stars, number}/5 by {count, plural, one {# buyer} other {# buyers}}.",
+    "shop": "Model Universe (Vũ Trụ Mô Hình) buys and sells model kits in Ho Chi Minh City: Gunpla, mecha and robot kits, Chinese model kits (Motor Nuclear, CangDao and more), new and pre-owned. Buyback, trade, pawn loans and assembly help, with cash-on-delivery shipping across Vietnam."
+  },
+  "shopServices": {
+    "shop": "New and pre-owned model kits for sale",
+    "sell": "Model kit buyback",
+    "trade": "Model kit trade and trade-in",
+    "pawn": "Model kit pawn loans",
+    "assembly": "Model kit assembly and finishing help",
+    "advice": "Kit advice for your budget"
+  },
+  "privatePages": {
+    "holds": "My holds"
+  },
+  "conditions": {
+    "new": "New",
+    "preowned": "Pre-owned",
+    "unassembled": "unbuilt",
+    "partially_assembled": "partly built",
+    "assembled": "built",
+    "painted": "built and painted",
+    "incomplete": "missing parts",
+    "defective": "has defects"
+  },
+  "sales": {
+    "running": "Sale event",
+    "upcoming": "Coming soon",
+    "endsIn": "Ends in",
+    "startsIn": "Starts in",
+    "remaining": "{days, plural, =0 {} one {# day } other {# days }}{hours} h {minutes} min",
+    "upTo": "Save up to",
+    "open": "See the event page",
+    "products": "{count, plural, one {# model} other {# models}} on offer",
+    "productsLater": "On sale when the event starts",
+    "soldOut": "The models of this event are sold out."
   }
 }

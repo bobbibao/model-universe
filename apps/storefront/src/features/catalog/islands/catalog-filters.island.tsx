@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Checkbox, Input, Select } from '@mu/ui';
+import { useTranslations } from 'next-intl';
 import type { SubmitEvent } from 'react';
 import { isEnglish, type Locale } from '@/i18n/config';
 import { useRouter } from '@/i18n/navigation';
@@ -19,65 +20,6 @@ interface IChoice {
   readonly value: string;
   readonly label: string;
 }
-
-const TEXTS = {
-  vi: {
-    search: 'Tên, hãng hoặc mã mô hình',
-    sort: 'Sắp xếp',
-    sorts: {
-      newest: 'Hàng mới nhất',
-      price_asc: 'Giá tăng dần',
-      price_desc: 'Giá giảm dần',
-      name: 'Tên A–Z',
-      best_selling: 'Bán chạy',
-      rating: 'Đánh giá cao',
-    },
-    filters: 'Bộ lọc',
-    condition: 'Tình trạng',
-    assembly: 'Lắp ráp',
-    states: {
-      unassembled: 'Chưa lắp ráp',
-      partially_assembled: 'Lắp ráp một phần',
-      assembled: 'Đã lắp ráp',
-      painted: 'Đã sơn / custom',
-    },
-    scale: 'Tỉ lệ',
-    brand: 'Hãng sản xuất',
-    minPrice: 'Giá tối thiểu',
-    maxPrice: 'Giá tối đa',
-    inStock: 'Đang có hàng',
-    apply: 'Áp dụng bộ lọc',
-    reset: 'Xóa bộ lọc',
-  },
-  en: {
-    search: 'Name, brand or model code',
-    sort: 'Sort by',
-    sorts: {
-      newest: 'Newest',
-      price_asc: 'Price, low to high',
-      price_desc: 'Price, high to low',
-      name: 'Name A–Z',
-      best_selling: 'Best selling',
-      rating: 'Top rated',
-    },
-    filters: 'Filters',
-    condition: 'Condition',
-    assembly: 'Assembly',
-    states: {
-      unassembled: 'Unbuilt',
-      partially_assembled: 'Partly built',
-      assembled: 'Built',
-      painted: 'Painted / custom',
-    },
-    scale: 'Scale',
-    brand: 'Brand',
-    minPrice: 'Lowest price',
-    maxPrice: 'Highest price',
-    inStock: 'In stock',
-    apply: 'Apply filters',
-    reset: 'Clear filters',
-  },
-} as const;
 
 const FilterGroup = ({
   name,
@@ -107,8 +49,7 @@ const toChoices = (values: readonly string[]): IChoice[] => values.map((value) =
 
 export const CatalogFiltersIsland = ({ locale, path, search, choices }: ICatalogFiltersIslandProps) => {
   const router = useRouter();
-  const isEn = isEnglish(locale);
-  const texts = TEXTS[isEn ? 'en' : 'vi'];
+  const t = useTranslations('catalog.filters');
   const currentQuery = catalogQueryString({ ...search, page: 1 });
 
   const applyFilters = (event: SubmitEvent<HTMLFormElement>): void => {
@@ -138,41 +79,41 @@ export const CatalogFiltersIsland = ({ locale, path, search, choices }: ICatalog
           name="q"
           defaultValue={search.q}
           maxLength={200}
-          aria-label={texts.search}
-          placeholder={texts.search}
+          aria-label={t('search')}
+          placeholder={t('search')}
         />
         <Select
           name="sort"
           defaultValue={search.sort}
-          aria-label={texts.sort}
-          options={PRODUCT_SORTS.map((value) => ({ value, label: texts.sorts[value] }))}
+          aria-label={t('sort')}
+          options={PRODUCT_SORTS.map((value) => ({ value, label: t(`sorts.${value}`) }))}
         />
         <Button type="submit" variant="primary">
-          {texts.apply}
+          {t('apply')}
         </Button>
       </div>
       <details className="mt-3" open={currentQuery !== '' && !/^(q|sort)=[^&]*$/.test(currentQuery)}>
         <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand">
-          {texts.filters}
+          {t('filters')}
         </summary>
         <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <FilterGroup
             name="condition"
-            title={texts.condition}
+            title={t('condition')}
             chosen={search.condition}
             choices={choices.conditionTypes.map(({ key, nameEn, nameVi }) => ({
               value: key,
-              label: isEn ? nameEn : nameVi,
+              label: isEnglish(locale) ? nameEn : nameVi,
             }))}
           />
           <FilterGroup
             name="assemblyState"
-            title={texts.assembly}
+            title={t('assembly')}
             chosen={search.assemblyState}
-            choices={ASSEMBLY_STATES.map((value) => ({ value, label: texts.states[value] }))}
+            choices={ASSEMBLY_STATES.map((value) => ({ value, label: t(`states.${value}`) }))}
           />
-          <FilterGroup name="scale" title={texts.scale} chosen={search.scale} choices={toChoices(choices.scales)} />
-          <FilterGroup name="brand" title={texts.brand} chosen={search.brand} choices={toChoices(choices.brandNames)} />
+          <FilterGroup name="scale" title={t('scale')} chosen={search.scale} choices={toChoices(choices.scales)} />
+          <FilterGroup name="brand" title={t('brand')} chosen={search.brand} choices={toChoices(choices.brandNames)} />
         </div>
         <div className="mt-5 grid grid-cols-1 items-center gap-3 sm:grid-cols-3">
           <Input
@@ -180,18 +121,18 @@ export const CatalogFiltersIsland = ({ locale, path, search, choices }: ICatalog
             name="minPrice"
             min={0}
             defaultValue={search.minPrice}
-            aria-label={`${texts.minPrice} (VND)`}
-            placeholder={`${texts.minPrice} (VND)`}
+            aria-label={`${t('minPrice')} (VND)`}
+            placeholder={`${t('minPrice')} (VND)`}
           />
           <Input
             type="number"
             name="maxPrice"
             min={0}
             defaultValue={search.maxPrice}
-            aria-label={`${texts.maxPrice} (VND)`}
-            placeholder={`${texts.maxPrice} (VND)`}
+            aria-label={`${t('maxPrice')} (VND)`}
+            placeholder={`${t('maxPrice')} (VND)`}
           />
-          <Checkbox name="inStock" value="true" label={texts.inStock} defaultChecked={search.inStock} />
+          <Checkbox name="inStock" value="true" label={t('inStock')} defaultChecked={search.inStock} />
         </div>
       </details>
       {currentQuery !== '' ? (
@@ -203,7 +144,7 @@ export const CatalogFiltersIsland = ({ locale, path, search, choices }: ICatalog
             router.push(path);
           }}
         >
-          {texts.reset}
+          {t('reset')}
         </Button>
       ) : null}
     </form>

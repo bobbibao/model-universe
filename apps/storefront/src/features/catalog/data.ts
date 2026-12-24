@@ -80,9 +80,3 @@ export const listFeaturedProducts = async (): Promise<readonly ProductCardView[]
   const ids = new Set(featured.map(({ id }) => id));
   return [...featured, ...sellers.filter(({ id }) => !ids.has(id))].slice(0, FEATURED);
 };
-
-/** Until the server has a public list of sale events: the best sellers in stock that cost less today. */
-export const listDiscountedProducts = async (): Promise<readonly ProductCardView[]> => {
-  const { items } = await listProducts({ isInStock: 'true', sort: 'best_selling', perPage: PAGE_OF_ALL });
-  return items.filter(({ listPriceVnd, salePriceVnd }) => salePriceVnd < listPriceVnd);
-};

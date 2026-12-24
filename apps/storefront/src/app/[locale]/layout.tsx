@@ -6,7 +6,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { StorefrontShell } from '@/features/shell/components/storefront-shell';
 import { isLocale, LOCALES } from '@/i18n/config';
-import { getMessagesForLocale } from '@/i18n/request';
+import { getClientMessages } from '@/i18n/messages';
 import { getStorefrontEnv } from '@/lib/env';
 import { buildRootMetadata } from '@/seo/metadata';
 import '../globals.css';
@@ -42,12 +42,11 @@ export default async function LocaleRootLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const messages = getMessagesForLocale(locale);
 
   return (
     <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth" className={uiFont.variable}>
       <body suppressHydrationWarning className="min-h-screen bg-paper font-sans text-ink antialiased">
-        <NextIntlClientProvider locale={locale} messages={messages} timeZone={SHOP_TIME_ZONE}>
+        <NextIntlClientProvider locale={locale} messages={getClientMessages(locale)} timeZone={SHOP_TIME_ZONE}>
           <ToastProvider>
             <StorefrontShell locale={locale}>{children}</StorefrontShell>
           </ToastProvider>

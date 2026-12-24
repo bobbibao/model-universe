@@ -13,19 +13,19 @@ import {
   ProductGallery,
   Rating,
 } from '@mu/ui';
+import { useTranslations } from 'next-intl';
 import { isEnglish, localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { CONTACT, messengerWithText } from '@/lib/contact';
-import { productConditionLabel } from '@/seo/metadata';
 import type { ProductCardView, ProductPageView, ProductUnitView } from '../data';
-import { seoConditionOf, toPrices, toProductCardData } from '../product-card';
+import { toPrices, toProductCardData } from '../product-card';
 
 export interface IProductDetailViewProps {
   readonly locale: Locale;
   /** The condition the visitor looks at, with what the shop says about the model. */
   readonly product: Omit<ProductPageView, 'products'>;
   /** The model in every condition, this one included. */
-  readonly units: readonly (ProductUnitView & { readonly href: string })[];
+  readonly units: readonly (ProductUnitView & { readonly href: string; readonly conditionText: string })[];
   readonly related: readonly ProductCardView[];
 }
 
@@ -49,20 +49,18 @@ const Facts = ({ rows }: { readonly rows: readonly (readonly [string, string | n
 );
 
 export const ProductDetailView = ({ locale, product, units, related }: IProductDetailViewProps) => {
-  const isEn = isEnglish(locale);
-  const conditionOf = (unit: ProductUnitView): string =>
-    productConditionLabel({ ...unit, condition: seoConditionOf(unit) }, locale);
-  const chosen = units.find(({ id }) => id === product.id);
-  const conditionText = chosen ? conditionOf(chosen) : '';
-  const description = (isEn ? product.descriptionEn : product.descriptionVi) ?? product.description;
+  const t = useTranslations('product');
+  const tCrumb = useTranslations('crumbs');
+  const conditionText = units.find(({ id }) => id === product.id)?.conditionText;
+  const description = (isEnglish(locale) ? product.descriptionEn : product.descriptionVi) ?? product.description;
   const images = [...new Set([product.imageUrl, ...product.images].filter(Boolean))];
 
   return (
     <div className="mu-wrap py-10">
       <Breadcrumb
         items={[
-          { label: isEn ? 'Home' : 'Trang chủ', href: localizePath(locale, '/') },
-          { label: isEn ? 'Store' : 'Cửa hàng', href: localizePath(locale, '/cua-hang') },
+          { label: tCrumb('home'), href: localizePath(locale, '/') },
+          { label: tCrumb('store'), href: localizePath(locale, '/cua-hang') },
           ...(product.category
             ? [{ label: product.category.name, href: localizePath(locale, `/cua-hang/${product.category.slug}`) }]
             : []),
@@ -102,11 +100,7 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
                   reviewCount={product.reviewCount}
                   locale={locale}
                   shouldShowValue
-                  label={
-                    isEn
-                      ? `Rated ${String(product.rating)} out of 5 by ${String(product.reviewCount)} buyers`
-                      : `${String(product.rating)} trên 5 sao từ ${String(product.reviewCount)} người mua`
-                  }
+                  label={t('rated', { rating: product.rating, count: product.reviewCount })}
                 />
               </div>
             ) : null}
@@ -116,24 +110,18 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
             {...toPrices(product)}
             locale={locale}
             size="detail"
-            labels={
-              isEn
-                ? { saleLabel: 'Sale price', listLabel: 'List', saveLabel: (saved) => `Save ${saved}` }
-                : { saleLabel: 'Giá ưu đãi', listLabel: 'Giá gốc', saveLabel: (saved) => `Tiết kiệm ${saved}` }
-            }
+            labels={{
+              saleLabel: t('salePrice'),
+              listLabel: t('listPrice'),
+              saveLabel: (saved) => t('save', { saved }),
+            }}
           />
           <p className="text-sm font-medium text-ink" role="status">
-            {product.stock > 0
-              ? isEn
-                ? `In stock (${String(product.stock)})`
-                : `Còn hàng (${String(product.stock)})`
-              : isEn
-                ? 'Sold out'
-                : 'Hết hàng'}
+            {product.stock > 0 ? t('inStock', { stock: product.stock }) : t('soldOut')}
           </p>
 
           {units.length > 1 ? (
-            <nav aria-label={isEn ? 'Conditions of this model' : 'Các tình trạng của mẫu này'}>
+            <nav aria-label={t('conditions')}>
               <ul className="flex flex-wrap gap-2">
                 {units.map((unit) => (
                   <li key={unit.id}>
@@ -145,9 +133,9 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
                         unit.id === product.id ? 'border-navy-950 bg-paper' : 'border-ivory-line bg-surface'
                       }`}
                     >
-                      <span className="font-medium text-ink">{conditionOf(unit)}</span>
+                      <span className="font-medium text-ink">{unit.conditionText}</span>
                       <span className="text-xs text-muted">
-                        {unit.stock > 0 ? formatVnd(unit.salePriceVnd, locale) : isEn ? 'Sold out' : 'Hết hàng'}
+                        {unit.stock > 0 ? formatVnd(unit.salePriceVnd, locale) : t('soldOut')}
                       </span>
                     </Link>
                   </li>
@@ -164,17 +152,17 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
 
           <Facts
             rows={[
-              [isEn ? 'Brand' : 'Hãng', product.brandName],
-              [isEn ? 'Model code' : 'Mã sản phẩm', product.modelCode],
-              [isEn ? 'Scale' : 'Tỷ lệ', product.scale],
-              [isEn ? 'Condition' : 'Tình trạng', conditionText],
-              [isEn ? 'Condition note' : 'Ghi chú tình trạng', product.conditionNote],
-              [isEn ? 'Box' : 'Tình trạng hộp', product.boxCondition],
-              [isEn ? 'Included' : 'Phụ kiện đi kèm', product.includedAccessories.join(', ')],
-              [isEn ? 'Missing' : 'Phụ kiện thiếu', product.missingAccessories.join(', ')],
-              [isEn ? 'Known defects' : 'Lỗi đã công bố', product.defects.join(', ')],
-              [isEn ? 'Dimensions' : 'Kích thước', product.dimensions],
-              [isEn ? 'Weight' : 'Khối lượng', product.weight],
+              [t('brand'), product.brandName],
+              [t('modelCode'), product.modelCode],
+              [t('scale'), product.scale],
+              [t('condition'), conditionText],
+              [t('conditionNote'), product.conditionNote],
+              [t('box'), product.boxCondition],
+              [t('included'), product.includedAccessories.join(', ')],
+              [t('missing'), product.missingAccessories.join(', ')],
+              [t('defects'), product.defects.join(', ')],
+              [t('dimensions'), product.dimensions],
+              [t('weight'), product.weight],
             ]}
           />
 
@@ -182,20 +170,20 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
             <Button asChild variant="primary">
               <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
                 <Icon name="phone" size={16} />
-                {isEn ? 'Order via Zalo' : 'Đặt nhanh qua Zalo'}
+                {t('orderOnZalo')}
               </a>
             </Button>
             <Button asChild variant="secondary">
               <a
-                href={messengerWithText(isEn ? `Inquiry about ${product.name}` : `Hỏi về: ${product.name}`)}
+                href={messengerWithText(t('inquiry', { name: product.name }))}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {isEn ? 'Ask on Messenger' : 'Nhắn Messenger'}
+                {t('askOnMessenger')}
               </a>
             </Button>
             <Button asChild variant="ghost">
-              <Link href="/cua-hang">{isEn ? 'Back to store' : 'Quay lại cửa hàng'}</Link>
+              <Link href="/cua-hang">{t('backToStore')}</Link>
             </Button>
           </div>
         </div>
@@ -204,7 +192,7 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
       {related.length > 0 ? (
         <section className="mt-12" aria-labelledby="related-products-heading">
           <h2 id="related-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
-            {isEn ? 'Similar kits' : 'Mô hình tương tự'}
+            {t('related')}
           </h2>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((item) => (

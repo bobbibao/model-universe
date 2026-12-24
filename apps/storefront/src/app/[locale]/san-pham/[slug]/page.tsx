@@ -6,12 +6,14 @@ import { getPublicProduct, listAllProducts, listRelatedProducts, type ProductPag
 import { seoConditionOf } from '@/features/catalog/product-card';
 import type { PageSearchParams } from '@/features/catalog/search';
 import { isEnglish, isLocale } from '@/i18n/config';
+import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
 import { breadcrumbSchema, organizationId, productSpecifications } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import {
   canonicalOption,
   pageMetadata,
+  productConditionLabel,
   productSeoDescription,
   productSeoTitle,
   SITE_NAME,
@@ -106,11 +108,10 @@ export default async function ProductPage(props: IProductPageProps) {
   const { locale, page, product, canonical } = await productForSeo(props);
   if (!isLocale(locale)) notFound();
   const base = getSiteUrl();
-  const isEn = isEnglish(locale);
   // The page is whole without these.
   const related = await listRelatedProducts(page.slug).catch(() => []);
   const description =
-    [isEn ? product.descriptionEn : product.descriptionVi, product.description].find(Boolean) ??
+    [isEnglish(locale) ? product.descriptionEn : product.descriptionVi, product.description].find(Boolean) ??
     productSeoDescription(product, locale, formatVnd(product.salePriceVnd, locale));
 
   const productSchema = {
@@ -166,7 +167,7 @@ export default async function ProductPage(props: IProductPageProps) {
   };
 
   const breadcrumbs = breadcrumbSchema(base, locale, [
-    [isEn ? 'Store' : 'Cửa hàng', '/cua-hang'],
+    [textsFor(locale, 'crumbs')('store'), '/cua-hang'],
     ...(product.category ? [[product.category.name, `/cua-hang/${product.category.slug}`] as const] : []),
     [product.name, `/san-pham/${canonical.slug}`],
   ]);
@@ -177,7 +178,11 @@ export default async function ProductPage(props: IProductPageProps) {
       <ProductDetailView
         locale={locale}
         product={product}
-        units={page.products.map((unit) => ({ ...unit, href: unitPath(canonical, unit.id) }))}
+        units={page.products.map((unit) => ({
+          ...unit,
+          href: unitPath(canonical, unit.id),
+          conditionText: productConditionLabel({ ...unit, condition: seoConditionOf(unit) }, locale),
+        }))}
         related={related}
       />
     </>

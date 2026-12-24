@@ -1,8 +1,9 @@
 import { AnnouncementTicker, Icon, StoreLayout } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import { isEnglish, type Locale } from '@/i18n/config';
+import { type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
+import { textsFor } from '@/i18n/texts';
 import { getAnnouncementItems, MOBILE_QUICK_NAV_ITEMS } from '../data';
 import { StorefrontHeaderIsland } from '../islands/storefront-header.island';
 import { StorefrontFooter } from './storefront-footer';
@@ -18,7 +19,7 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
     getTranslations({ locale, namespace: 'contactHub' }),
   ]);
 
-  const isEn = isEnglish(locale);
+  const t = textsFor(locale, 'shell');
   const tickerItems = getAnnouncementItems(locale);
 
   const mobileLabels = {
@@ -30,10 +31,8 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
 
   return (
     <StoreLayout
-      skipToContentLabel={isEn ? 'Skip to main content' : 'Chuyển tới nội dung chính'}
-      announcementBar={
-        <AnnouncementTicker items={tickerItems} ariaLabel={isEn ? 'Shop promises' : 'Cam kết của shop'} />
-      }
+      skipToContentLabel={t('skipToContent')}
+      announcementBar={<AnnouncementTicker items={tickerItems} ariaLabel={t('promises')} />}
       header={
         <StorefrontHeaderIsland
           locale={locale}
@@ -47,7 +46,7 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
             mainNav: tNav('mainNav'),
             menuNav: tNav('menuNav'),
             menu: tNav('menu'),
-            closeMenu: isEn ? 'Close menu' : 'Đóng menu',
+            closeMenu: t('closeMenu'),
             languageSwitch: locale === 'vi' ? 'Switch to English' : 'Chuyển sang tiếng Việt',
           }}
         />

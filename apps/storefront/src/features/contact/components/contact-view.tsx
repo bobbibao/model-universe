@@ -1,8 +1,9 @@
 import { Badge, Breadcrumb, Button, Icon } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
-import { isEnglish, localizePath, type Locale } from '@/i18n/config';
+import { localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
-import { addressLine, CONTACT } from '@/lib/contact';
+import { textsFor } from '@/i18n/texts';
+import { CONTACT } from '@/lib/contact';
 import { OTHER_CHANNELS, QUICK_CHANNELS } from '../data';
 import { ContactFormIsland, ShopStatusBadgeIsland } from '../islands/contact-form.island';
 
@@ -15,15 +16,12 @@ export const ContactView = async ({ locale }: IContactViewProps) => {
     getTranslations({ locale, namespace: 'studioContent' }),
     getTranslations({ locale, namespace: 'contactHub' }),
   ]);
-  const isEn = isEnglish(locale);
+  const tCrumb = textsFor(locale, 'crumbs');
 
   return (
     <div className="mu-wrap py-10">
       <Breadcrumb
-        items={[
-          { label: isEn ? 'Home' : 'Trang chủ', href: localizePath(locale, '/') },
-          { label: isEn ? 'Contact' : 'Liên hệ' },
-        ]}
+        items={[{ label: tCrumb('home'), href: localizePath(locale, '/') }, { label: tCrumb('contact') }]}
         className="mb-5"
       />
 
@@ -155,7 +153,7 @@ export const ContactView = async ({ locale }: IContactViewProps) => {
               rel="noopener noreferrer"
               className="mt-2 inline-block text-base font-medium text-ink hover:text-brand hover:underline"
             >
-              {addressLine(locale)}
+              {tContact('addressLine')}
             </a>
             <p className="mt-2 flex items-center gap-2 text-sm text-muted">
               <Icon name="clock" size={16} />
