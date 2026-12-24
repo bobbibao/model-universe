@@ -10,6 +10,7 @@ import type {
   IAccountPageRequest,
   IPage,
 } from '../../application/ports/account-directory.interface.js';
+import { type IPublicAuthor, publicAuthor } from '../../domain/public-author.policy.js';
 import type { Account } from '../../domain/account.entity.js';
 import { toAccount } from './to-account.js';
 import { UserModel } from './user.model.js';
@@ -89,6 +90,14 @@ export class SequelizeAccountDirectory implements IAccountDirectory {
         { name: `${firstName} ${lastName}`.trim() || email, email, phone, isActive },
       ]),
     );
+  }
+
+  async publicAuthorsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IPublicAuthor>> {
+    const rows = await UserModel.findAll({
+      attributes: ['id', 'firstName', 'lastName', 'avatar'],
+      where: { id: { [Op.in]: [...new Set(userIds)] } },
+    });
+    return new Map(rows.map((row) => [row.id as number, publicAuthor(row)]));
   }
 
   async namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>> {
