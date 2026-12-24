@@ -1,0 +1,190 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Order } from '../src/features/orders/order';
+import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
+import { CANCEL_REQUEST, meetingOf, orderOf, orderRow } from './order-fixtures';
+import { openAdmin } from './render-admin';
+
+type Answers = Parameters<typeof stubAdminApi>[0];
+
+const openPage = (path: string, answers: Answers, role: 'ADMIN' | 'STAFF' = 'ADMIN') => {
+  const calls = stubAdminApi({ 'GET me': () => ({ body: { ...signedIn(role), scopes: ['finance'] } }), ...answers });
+  const sentTo = (call: string) => calls.filter((made) => made.call === call);
+  return { sentTo, user: userEvent.setup(), ...openAdmin(path) };
+};
+const openOrder = (order: Order, answers: Answers = {}, role?: 'ADMIN' | 'STAFF') =>
+  openPage('/orders/21', { 'GET orders/21': () => ({ body: order }), ...answers }, role);
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('the orders', () => {
+  const rows = [orderRow(2), orderRow(1, { cancelRequest: CANCEL_REQUEST })];
+  const LIST: Answers = {
+    'GET orders': () => ({ body: { items: rows, page: 1, perPage: 20, total: 2 } }),
+    'GET orders/stats': () => ({
+      body: {
+        ...{ toConfirm: 1, processing: 2, shipping: 0 },
+        ...{ unpaidOrders: 2, receivableVnd: 1_634_000, cancellationRequests: 1 },
+      },
+    }),
+  };
+
+  it('shows what waits for the shop and opens each kind', async () => {
+    const { sentTo, user, address } = openPage('/orders?q=an&status=SHIPPED&page=3', LIST);
+    expect(await screen.findByRole('link', { name: 'MU2' })).toHaveAttribute('href', '/orders/2');
+    expect(screen.getAllByText('Khách yêu cầu hủy').length).toBeGreaterThan(0);
+    expect(sentTo('GET orders')[0]?.search).toContain(
+      'page=3&perPage=20&sort=createdAt&direction=desc&q=an&status=SHIPPED',
+    );
+    await user.click(screen.getByRole('link', { name: /Còn phải thu/ }));
+    await waitFor(() => {
+      expect(address()).toBe('/orders?attention=unpaid');
+    });
+  });
+
+  it('accepts the orders of the page that wait, and names those the server refused', async () => {
+    const { sentTo, user } = openPage('/orders?attention=to_confirm', {
+      ...LIST,
+      'POST orders/confirm': () => ({ body: { confirmed: [], refused: [{ id: 2, reason: 'PREPAYMENT_REQUIRED' }] } }),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận 1 đơn trên trang' }));
+    expect(await screen.findByText(/Chưa xác nhận được: MU2/)).toBeInTheDocument();
+    expect(sentTo('POST orders/confirm')[0]?.body).toEqual({ orderIds: [2] });
+  });
+});
+
+describe('one order', () => {
+  it('says why it cannot be accepted', async () => {
+    const { user } = openOrder(orderOf(), {
+      'POST orders/confirm': () => ({
+        body: { confirmed: [], refused: [{ id: 21, reason: 'CANCEL_REQUEST_PENDING' }] },
+      }),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận đơn' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Hãy xử lý yêu cầu hủy trước.');
+  });
+
+  it('waits for the upfront transfer and takes one that arrived outside the QR payment once', async () => {
+    let failures = 1;
+    const { sentTo, user } = openOrder(orderOf({ prepaidVnd: 0 }), {
+      'POST orders/21/prepayments': () =>
+        failures-- > 0 ? refusal(409, 'PAYMENT_REFERENCE_REUSED') : { body: { prepaidVnd: 90_000 } },
+    });
+    expect(await screen.findByRole('button', { name: 'Xác nhận đơn' })).toBeDisabled();
+    await user.click(screen.getByText('Ghi nhận khoản trả trước'));
+    await user.type(screen.getByLabelText(/^Mã giao dịch ngân hàng/), 'FT-MADE-UP-1');
+    await user.type(screen.getByLabelText(/^Thông tin đối chiếu/), 'Sao kê');
+    const send = screen.getByRole('button', { name: 'Xác nhận đã nhận chuyển khoản' });
+    await user.click(send);
+    expect(sentTo('POST orders/21/prepayments')).toHaveLength(0);
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(send);
+    expect(await screen.findByRole('alert')).toHaveTextContent('đã được ghi nhận cho một khoản khác');
+    await user.click(send);
+    expect(await screen.findByText('Đã ghi nhận khoản tiền.')).toBeInTheDocument();
+    const [first, second] = sentTo('POST orders/21/prepayments');
+    expect(first?.body).toEqual({
+      ...{ kind: 'receipt', amountVnd: 90_000, externalReference: 'FT-MADE-UP-1', reason: 'Sao kê' },
+      moneyVerified: true,
+    });
+    expect(first?.requestKey).toBeTruthy();
+    expect(second?.requestKey).toBe(first?.requestKey);
+  });
+
+  it('answers a customer who wants to cancel', async () => {
+    const { sentTo, user } = openOrder(orderOf({ cancelRequest: CANCEL_REQUEST }), {
+      'POST orders/21/cancel-request/reject': () => ({ body: orderOf() }),
+      'PUT orders/21/status': () => refusal(409, 'ORDER_IN_TRANSIT'),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Từ chối yêu cầu' }));
+    expect(screen.getByText('Ghi ít nhất 10 ký tự.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Lý do từ chối (gửi cho khách)'), 'Đơn đã được đóng gói');
+    await user.click(screen.getByRole('button', { name: 'Từ chối yêu cầu' }));
+    expect(await screen.findByText('Đã từ chối và báo khách.')).toBeInTheDocument();
+    expect(sentTo('POST orders/21/cancel-request/reject')[0]?.body).toEqual({ note: 'Đơn đã được đóng gói' });
+
+    await user.click(screen.getByRole('button', { name: 'Chấp nhận và hủy đơn' }));
+    const dialog = within(screen.getByRole('dialog'));
+    await user.click(dialog.getByRole('button', { name: 'Hủy đơn' }));
+    expect(await dialog.findByRole('alert')).toHaveTextContent('Đơn vị vận chuyển đã nhận hàng');
+    expect(sentTo('PUT orders/21/status')[0]?.body).toEqual({
+      ...{ status: 'CANCELLED', reason: 'customer_request', note: '' },
+    });
+  });
+
+  it('lets staff work on the order, not on its money or its end', async () => {
+    openOrder(orderOf({ cancelRequest: CANCEL_REQUEST }), {}, 'STAFF');
+    expect(await screen.findByText(/Quản trị viên cần xử lý yêu cầu này/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /[Hh]ủy đơn/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Ghi nhận khoản trả thêm')).not.toBeInTheDocument();
+  });
+
+  it('moves an order without a carrier on by hand', async () => {
+    const { sentTo, user } = openOrder(orderOf({ fulfillmentMethod: null, paymentPlan: null, upfrontDueVnd: 0 }), {
+      'PUT orders/21/status': () => ({ body: orderOf({ status: 'SHIPPED' }) }),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Chuyển sang Đang giao' }));
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Chuyển' }));
+    await waitFor(() => {
+      expect(sentTo('PUT orders/21/status')[0]?.body).toEqual({ status: 'SHIPPED' });
+    });
+  });
+
+  it('confirms the cash of a delivered order at the exact amount', async () => {
+    const order = orderOf({ status: 'DELIVERED', requiresCollectionConfirmation: true });
+    const { sentTo, user } = openOrder(order, {
+      'POST orders/21/collection': () => ({ body: { prepaidVnd: 90_000 } }),
+    });
+    expect(await screen.findByLabelText(/^Số tiền thực nhận/)).toBeDisabled();
+    await user.type(screen.getByLabelText(/^Mã phiếu thu/), 'COD-MADE-UP-1');
+    await user.type(screen.getByLabelText(/^Thông tin đối chiếu/), 'Phiếu của đơn vị vận chuyển');
+    await user.click(screen.getByRole('checkbox', { name: /thực nhận đúng số tiền/ }));
+    await user.click(screen.getByRole('button', { name: 'Xác nhận đã thu tiền' }));
+    expect(await screen.findByText('Đã ghi nhận khoản tiền.')).toBeInTheDocument();
+    const [sent] = sentTo('POST orders/21/collection');
+    expect(sent?.body).toEqual({
+      ...{ amountVnd: 817_000, externalReference: 'COD-MADE-UP-1', reason: 'Phiếu của đơn vị vận chuyển' },
+      moneyVerified: true,
+    });
+    expect(sent?.requestKey).toBeTruthy();
+  });
+});
+
+describe('an order the customer collects', () => {
+  it('agrees on the time the customer asked for last, on the clock of the shop', async () => {
+    const changeRequest = { address: '9 Đường Mẫu', city: 'Hà Nội', date: '2026-12-28', slot: '09-12' };
+    const { sentTo, user } = openOrder(
+      orderOf({ fulfillmentMethod: 'DIRECT_MEETING', meeting: meetingOf('CHANGE_REQUESTED', { changeRequest }) }),
+      { 'POST orders/21/meeting/confirm': () => ({ status: 204 }) },
+    );
+    expect(await screen.findByText('28/12/2026, 9h – 12h')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Xác nhận lịch hẹn và báo khách' }));
+    await waitFor(() => {
+      expect(sentTo('POST orders/21/meeting/confirm')[0]?.body).toEqual({
+        ...{ address: '9 Đường Mẫu, Hà Nội', at: '2026-12-28T02:00:00.000Z' },
+      });
+    });
+  });
+
+  it('hands the goods over for the code and the rest of the money', async () => {
+    const meeting = meetingOf('APPOINTMENT_CONFIRMED', { confirmedAt: '2026-12-26T08:00:00.000Z' });
+    const { sentTo, user } = openOrder(orderOf({ fulfillmentMethod: 'DIRECT_MEETING', meeting }), {
+      'POST orders/21/handover': () => refusal(409, 'HANDOVER_CODE'),
+    });
+    const send = await screen.findByRole('button', { name: 'Hoàn tất bàn giao' });
+    await user.type(screen.getByLabelText(/^Mã nhận hàng của khách/), '123456');
+    await user.click(screen.getByRole('checkbox', { name: /Khách đã kiểm tra/ }));
+    await user.click(send);
+    expect(sentTo('POST orders/21/handover')).toHaveLength(0);
+    await user.click(screen.getByRole('checkbox', { name: /Tôi đã nhận đủ 817\.000/ }));
+    await user.click(send);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Mã nhận hàng không đúng');
+    expect(sentTo('POST orders/21/handover')[0]?.body).toEqual({
+      ...{ handoverCode: '123456', itemsChecked: true, note: null },
+      ...{ amountVnd: 817_000, moneyVerified: true, paymentMethod: 'cash', externalReference: null },
+    });
+  });
+});

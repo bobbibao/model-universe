@@ -1,0 +1,102 @@
+import { Button, Modal, useToast } from '@mu/ui';
+import { useId, useState } from 'react';
+import { Alert } from '../../components/alert';
+import { SelectField, TextAreaField } from '../../components/fields';
+import { useWrite } from '../../lib/use-write';
+import { CANCEL_REASON_LABELS, type Order, orderCode } from './order';
+import { changeStatus } from './order-writes';
+
+const REASONS = [
+  'customer_request',
+  'out_of_stock',
+  'customer_unreachable',
+  'payment_not_received',
+  'address_unserviceable',
+  'suspected_fraud',
+  'other',
+] as const;
+type StaffReason = (typeof REASONS)[number];
+const REASON_OPTIONS = REASONS.map((value) => ({ value, label: CANCEL_REASON_LABELS[value] }));
+
+export const NOTE_MIN = 10;
+export const NOTE_MAX = 500;
+
+interface ICancelOrderModalProps {
+  readonly order: Order;
+  /** The customer asked for it, so the reason is known. */
+  readonly isAccepting: boolean;
+  readonly onClose: () => void;
+  readonly onCancelled: () => Promise<void>;
+}
+
+export const CancelOrderModal = ({ order, isAccepting, onClose, onCancelled }: ICancelOrderModalProps) => {
+  const formId = useId();
+  const { notify } = useToast();
+  const { write, isBusy, problem } = useWrite();
+  const [reason, setReason] = useState<StaffReason | ''>(isAccepting ? 'customer_request' : '');
+  const [note, setNote] = useState((isAccepting ? order.cancelRequest?.note : null) ?? '');
+  const [isChecked, setIsChecked] = useState(false);
+  const errors = {
+    reason: reason ? undefined : 'Chọn lý do.',
+    note: reason === 'other' && note.trim().length < NOTE_MIN ? `Ghi ít nhất ${NOTE_MIN} ký tự.` : undefined,
+  };
+  const shown = isChecked ? errors : undefined;
+
+  const save = async (): Promise<void> => {
+    setIsChecked(true);
+    if (errors.reason || errors.note) return;
+    const { isDone } = await write(async () => {
+      await changeStatus(order.id, { status: 'CANCELLED', reason, note: note.trim() });
+      await onCancelled();
+      notify({ tone: 'success', title: `Đã hủy đơn ${orderCode(order.id)}.` });
+    });
+    if (isDone) onClose();
+  };
+
+  return (
+    <Modal
+      isOpen
+      onOpenChange={() => {
+        if (!isBusy) onClose();
+      }}
+      title={`Hủy đơn ${orderCode(order.id)}`}
+      description="Vận đơn đang chờ lấy hàng được hủy cùng đơn. Tiền khách đã trả được hoàn qua bước duyệt hoàn tiền, không tự giữ lại cọc."
+      footer={
+        <Button type="submit" form={formId} variant="danger" isLoading={isBusy}>
+          Hủy đơn
+        </Button>
+      }
+    >
+      <form
+        id={formId}
+        noValidate
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        <SelectField
+          label="Lý do"
+          isRequired
+          placeholder="Chọn lý do"
+          options={REASON_OPTIONS}
+          value={reason}
+          error={shown?.reason}
+          onValueChange={setReason}
+        />
+        <TextAreaField
+          label="Ghi chú"
+          hint="Khách thấy ghi chú này trong đơn của họ."
+          isRequired={reason === 'other'}
+          rows={3}
+          maxLength={NOTE_MAX}
+          value={note}
+          error={shown?.note}
+          onValueChange={setNote}
+        />
+        {problem ? <Alert>{problem}</Alert> : null}
+      </form>
+    </Modal>
+  );
+};

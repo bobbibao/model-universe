@@ -25,6 +25,11 @@ const pages: readonly IPage[] = [
   { path: '/products/:productId', load: () => import('../features/products/product-edit-page') },
   { path: '/categories', load: () => import('../features/categories/category-list-page') },
   { path: '/stock', load: () => import('../features/stock/stock-page') },
+  { path: '/orders', load: () => import('../features/orders/order-list-page') },
+  { path: '/orders/:orderId', load: () => import('../features/orders/order-page') },
+  { path: '/returns', load: () => import('../features/returns/return-list-page') },
+  { path: '/returns/:returnId', load: () => import('../features/returns/return-page') },
+  { path: '/finance/refunds', load: () => import('../features/refunds/refund-list-page') },
 ];
 
 /** `*` answers for the pages that have not moved here yet. */
