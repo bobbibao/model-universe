@@ -90,10 +90,15 @@ export class SequelizePaymentLinkRepository implements IPaymentLinkRepository {
     return row && toLink(row);
   }
 
-  async listByStatus(payable: IPayableRef, statuses: readonly PaymentLinkStatus[]): Promise<PaymentLink[]> {
+  async listByStatus(
+    payable: IPayableRef,
+    statuses: readonly PaymentLinkStatus[],
+    transaction?: ITransaction,
+  ): Promise<PaymentLink[]> {
     const rows = await PaymentLinkModel.findAll({
       where: { ...ofPayable(payable), status: { [Op.in]: [...statuses] } },
       order: [['id', 'ASC']],
+      transaction: transaction ? toSequelizeTransaction(transaction) : null,
     });
     return rows.map(toLink);
   }
