@@ -29,7 +29,7 @@ beforeEach(() => bed.reset());
 
 const writeOf = (route: AgentMarketingRoute, body: object, ref = AD) => AGENT_MARKETING_ROUTES[route](ref).parse(body);
 const apply = async (route: AgentMarketingRoute, body: object = {}, { isGranted = true, ref = AD } = {}) =>
-  bed.facade.applyAgentWrite(writeOf(route, body, ref), isGranted, await bed.addAction());
+  bed.facade.applyAgentWrite(writeOf(route, body, ref), isGranted, await bed.addRecord());
 /** The way back of a write that has to go through. */
 const applied = async (route: AgentMarketingRoute, body: object = {}): Promise<AgentUndo | null> => {
   const result = await apply(route, body);
