@@ -20,13 +20,12 @@ const toPhoto = ({ id, name, slug, imageUrl }: IBannerProduct): IBannerPhoto => 
   ...{ id, name, imageUrl, href: `/san-pham/${slug}` },
 });
 
-/** A photo of the shop itself, not a picture of the maker or another shop. */
-const isShopPhoto = (url: string): boolean =>
-  URL.canParse(url, 'https://shop.invalid') &&
-  /^\/(?:mu-media\/)?(?:uploads|pictures)\//.test(new URL(url, 'https://shop.invalid').pathname);
-
-/** What the first banner shows: photos of the shop only, the fourth product as the large one when it has one. */
-export const shopPhotos = (products: readonly IBannerProduct[]): readonly IBannerPhoto[] => {
+/** What the first banner shows: only photos the shop took itself, that of the fourth product as the large one. */
+export const shopPhotos = (
+  products: readonly IBannerProduct[],
+  mediaUrl: string | undefined,
+): readonly IBannerPhoto[] => {
+  const isShopPhoto = (url: string): boolean => mediaUrl !== undefined && url.startsWith(`${mediaUrl}/`);
   const own = products.filter(({ imageUrl }) => isShopPhoto(imageUrl));
   const fourth = products[LEAD];
   const lead = fourth && isShopPhoto(fourth.imageUrl) ? fourth : own.find(({ stock }) => stock > 0);

@@ -196,16 +196,15 @@ export const VoucherTerms = ({ terms, reason, failing }: IVoucherTermsProps) => 
 };
 
 export interface IVoucherTermsModalProps extends IVoucherTermsProps {
-  readonly isOpen: boolean;
   readonly title: string;
   readonly code: string | null;
   readonly onClose: () => void;
 }
 
-export const VoucherTermsModal = ({ isOpen, title, code, onClose, ...terms }: IVoucherTermsModalProps) => {
+export const VoucherTermsModal = ({ title, code, onClose, ...terms }: IVoucherTermsModalProps) => {
   const t = useTranslations('voucherTerms');
   return (
-    <Modal isOpen={isOpen} variant="sheet" title={t('title', { name: title })} onClose={onClose}>
+    <Modal variant="sheet" title={t('title', { name: title })} onClose={onClose}>
       {code === null ? null : <p className="terms-code">{t('code', { code })}</p>}
       <VoucherTerms {...terms} />
     </Modal>

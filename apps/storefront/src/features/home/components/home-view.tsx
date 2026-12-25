@@ -7,11 +7,12 @@ import { listLatestReviews } from '@/features/reviews/data';
 import { listSaleEvents } from '@/features/sales/data';
 import { SaleShelfIsland } from '@/features/sales/islands/sale-shelf.island';
 import { ServiceIndex } from '@/features/services/components/service-index';
-import { COLLECTOR_SERVICES } from '@/features/services/data';
+import { COLLECTOR_SERVICES } from '@/features/services/services';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
+import { getStorefrontEnv } from '@/lib/env';
 import { bannerPhotos, salePhotos, shopPhotos, vouchersOfToday } from '../data';
 import { HomeBannersIsland } from '../islands/home-banners.island';
 import { HomeOffersIsland } from '../islands/home-offers.island';
@@ -64,7 +65,7 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
           <HomeBannersIsland
             sale={event && saleHref !== undefined ? { ...event, href: saleHref } : undefined}
             photos={{
-              shop: shopPhotos(featured),
+              shop: shopPhotos(featured, getStorefrontEnv().mediaUrl),
               sale: salePhotos(event?.products ?? [], featured),
               vouchers: bannerPhotos(featured, 3),
               freeship: bannerPhotos(featured, 6),

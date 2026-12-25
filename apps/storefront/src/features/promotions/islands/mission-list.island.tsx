@@ -1,7 +1,7 @@
 'use client';
 
-import { Button, Icon } from '@mu/ui';
 import { useTranslations } from 'next-intl';
+import { PromoIcon } from '@/components/promo-icon';
 import type { MyPromotions, Promotions } from '../promotions';
 
 type Mission = Promotions['missions'][number];
@@ -17,47 +17,56 @@ export interface IMissionListIslandProps {
   readonly onClaim: (mission: Mission) => void;
 }
 
+/** What brings points once each, and how many of them this member has. */
 export const MissionListIsland = ({ missions, mine, isOpen, isBusy, onClaim }: IMissionListIslandProps) => {
   const t = useTranslations('promotions');
+  const claimedCount = mine?.filter(({ claimed: isClaimed }) => isClaimed).length ?? 0;
 
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {missions.map((mission) => {
-        const { key, points } = mission;
-        const state = mine?.find((own) => own.key === key);
-        const isClaimed = state?.claimed ?? false;
-        // A guest is asked to sign in; the server knows whether a member did it.
-        const isReady = state?.ready ?? true;
-        const label = isClaimed ? 'claimed' : isReady ? 'claim' : 'notYet';
-        return (
-          <li
-            key={key}
-            className="flex items-center gap-4 rounded-panel border border-ivory-line bg-surface p-4 shadow-mu-sm"
-          >
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-soft/70 text-brand">
-              <Icon name={isClaimed ? 'check' : ICONS[key]} size={20} />
-            </span>
-            <div className="min-w-0 grow text-sm leading-6">
-              <h3 className="font-semibold text-navy-950">{t(`missions.${key}.title`)}</h3>
-              <p className="text-muted">{t(`missions.${key}.text`)}</p>
-              <p className="font-semibold text-brand">{t('missionPoints', { points })}</p>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant={isReady && !isClaimed ? 'primary' : 'secondary'}
-              disabled={!isOpen || isClaimed || !isReady || isBusy}
-              aria-label={`${t(label)}: ${t(`missions.${key}.title`)}`}
-              onClick={() => {
-                onClaim(mission);
-              }}
-              className="shrink-0"
-            >
-              {t(label)}
-            </Button>
-          </li>
-        );
-      })}
-    </ul>
+    <section id="missions" className="promo-section">
+      <header className="promo-section-head">
+        <div>
+          <h2>{t('missionsTitle')}</h2>
+          <p>{t('missionsText')}</p>
+        </div>
+        <span className="mission-progress">
+          <b>
+            {claimedCount}/{missions.length}
+          </b>
+          <i>
+            <em style={{ width: `${String((claimedCount / Math.max(1, missions.length)) * 100)}%` }} />
+          </i>
+        </span>
+      </header>
+      <ul className="mission-grid">
+        {missions.map((mission) => {
+          const { key, points } = mission;
+          const state = mine?.find((own) => own.key === key);
+          const isClaimed = state?.claimed ?? false;
+          const isReady = (state?.ready ?? false) || key === 'share';
+          return (
+            <li key={key} className={isClaimed ? 'is-done' : isReady ? 'is-ready' : ''}>
+              <span className="mission-icon" aria-hidden="true">
+                <PromoIcon name={isClaimed ? 'check' : ICONS[key]} size={22} />
+              </span>
+              <span className="mission-points">+{points}</span>
+              <span className="mission-copy">
+                <strong>{t(`missions.${key}.title`)}</strong>
+                <small>{t(`missions.${key}.text`)}</small>
+              </span>
+              <button
+                type="button"
+                disabled={isBusy || isClaimed || !isOpen || !isReady}
+                onClick={() => {
+                  onClaim(mission);
+                }}
+              >
+                {t(isClaimed ? 'claimed' : isReady ? 'claim' : 'notYet')}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 };

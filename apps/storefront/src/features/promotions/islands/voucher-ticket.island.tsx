@@ -159,15 +159,16 @@ export const VoucherTicketIsland = ({ voucher, savedCode, isBusy, onSave }: IVou
         </p>
       </div>
       <div className="voucher-action">{action()}</div>
-      <VoucherTermsModal
-        isOpen={isOpen}
-        title={title}
-        code={code}
-        terms={voucher}
-        onClose={() => {
-          setIsOpen(false);
-        }}
-      />
+      {isOpen ? (
+        <VoucherTermsModal
+          title={title}
+          code={code}
+          terms={voucher}
+          onClose={() => {
+            setIsOpen(false);
+          }}
+        />
+      ) : null}
     </article>
   );
 };
