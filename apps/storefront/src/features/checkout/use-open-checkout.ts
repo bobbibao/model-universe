@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useBag } from '@/features/bag/use-bag';
+import { useTakeOrdered } from '@/features/bag/use-take-ordered';
 import { useRouter } from '@/i18n/navigation';
 import { usePolling } from '@/lib/use-polling';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
@@ -17,7 +17,7 @@ const WAITING: ReadonlySet<CheckoutSession['status']> = new Set(['OPEN', 'PAID']
 /** The checkout of the customer that waits for its payment: the shop allows one at a time. */
 export const useOpenCheckout = () => {
   const router = useRouter();
-  const { clear } = useBag();
+  const takeOrdered = useTakeOrdered();
   const [session, setSession] = useState<CheckoutSession>();
   const [isShown, setIsShown] = useState(false);
   const id = session?.id;
@@ -27,10 +27,10 @@ export const useOpenCheckout = () => {
     (next: CheckoutSession): void => {
       setSession(next);
       if (next.status !== 'COMPLETED' || next.orderId === null) return;
-      clear();
+      void takeOrdered(next.orderId);
       router.push(thankYouPath(next.orderId));
     },
-    [clear, router],
+    [takeOrdered, router],
   );
 
   useEffect(() => {

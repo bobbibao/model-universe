@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { Notice } from '@/features/session/components/notice';
 import { PasswordField } from '@/features/session/components/password-field';
 import { stopBrowserPush } from '@/features/notices/browser-push';
+import { PASSWORD_MIN } from '@/features/session/fields';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { newPasswordSchema } from '@/features/session/new-password.schema';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
@@ -32,7 +33,7 @@ const PasswordForm = ({ onClose }: { readonly onClose: () => void }) => {
 
   const schema = useMemo(
     () =>
-      z.object({ oldPassword: z.string().min(1, tSignIn('passwordMissing')) }).and(
+      z.object({ oldPassword: z.string().min(PASSWORD_MIN, tSignIn('passwordLength', { min: PASSWORD_MIN })) }).and(
         newPasswordSchema({
           length: (limits) => tReset('passwordLength', limits),
           mismatch: tReset('passwordMismatch'),
@@ -40,7 +41,7 @@ const PasswordForm = ({ onClose }: { readonly onClose: () => void }) => {
       ),
     [tSignIn, tReset],
   );
-  const { control, handleSubmit, formState } = useForm<IPasswordValues>({
+  const { register, handleSubmit, formState } = useForm<IPasswordValues>({
     resolver: zodResolver(schema),
     defaultValues: { oldPassword: '', newPassword: '', repeatPassword: '' },
   });
@@ -66,25 +67,25 @@ const PasswordForm = ({ onClose }: { readonly onClose: () => void }) => {
       }}
     >
       <PasswordField
-        control={control}
-        name="oldPassword"
+        {...register('oldPassword')}
         label={t('oldPassword')}
         autoComplete="current-password"
         required
+        error={formState.errors.oldPassword?.message}
       />
       <PasswordField
-        control={control}
-        name="newPassword"
+        {...register('newPassword')}
         label={tReset('newPassword')}
         autoComplete="new-password"
         required
+        error={formState.errors.newPassword?.message}
       />
       <PasswordField
-        control={control}
-        name="repeatPassword"
+        {...register('repeatPassword')}
         label={tReset('repeatPassword')}
         autoComplete="new-password"
         required
+        error={formState.errors.repeatPassword?.message}
       />
       {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
       <div className="flex justify-end gap-3">

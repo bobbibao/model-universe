@@ -21,6 +21,16 @@ describe('Next.js 16 locale proxy', () => {
     expect(response.headers.get('link')).toBeNull();
   });
 
+  it('sends a guest from the pages of a customer to sign in and back', () => {
+    const at = 'https://modeluniverse.vn/en/account/addresses?new=1';
+    const response = proxy(new NextRequest(at));
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe(
+      'https://modeluniverse.vn/en/auth/signin?redirect=%2Fen%2Faccount%2Faddresses%3Fnew%3D1',
+    );
+    expect(proxy(new NextRequest(at, { headers: { cookie: 'access_token=x' } })).status).toBe(200);
+  });
+
   it('excludes static files, sitemap, robots, manifest, and llms.txt from matcher', () => {
     expect(config.matcher[0]).toContain('sitemap\\.xml');
     expect(config.matcher[0]).toContain('robots\\.txt');

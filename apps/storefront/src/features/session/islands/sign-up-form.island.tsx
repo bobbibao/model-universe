@@ -1,17 +1,18 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, cn, ControlledFormField, Select } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { SelectField } from '@/components/select-field';
+import { Stepper } from '@/components/stepper';
+import { TextField } from '@/components/text-field';
+import { useToast } from '@/components/toast';
+import { useSending } from '../use-sending';
 import { Link, useRouter } from '@/i18n/navigation';
-import { useRefusalText } from '@/lib/use-refusal-text';
 import { answerOf, ApiProblem, visitorApi } from '@/lib/visitor-api';
-import { Notice } from '../components/notice';
-import { PasswordField } from '../components/password-field';
-import { TextField } from '../components/text-field';
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '../components/auth-card';
 import {
   CODE_LENGTH,
   EMAIL_MAX,
@@ -27,28 +28,6 @@ import { useGuestsOnly } from '../use-guests-only';
 
 const STEPS = ['email', 'code', 'profile'] as const;
 type Step = (typeof STEPS)[number];
-const STEP_LABELS = { email: 'stepEmail', code: 'stepOtp', profile: 'stepProfile' } as const;
-
-const StepBar = ({ step }: { readonly step: Step }) => {
-  const t = useTranslations('signUp');
-  const current = STEPS.indexOf(step);
-  return (
-    <ol className="mb-8 grid grid-cols-3 gap-2 text-center text-xs">
-      {STEPS.map((name, index) => (
-        <li
-          key={name}
-          aria-current={name === step ? 'step' : undefined}
-          className={cn(
-            'border-t-4 pt-2',
-            index <= current ? 'border-brand font-medium text-ink' : 'border-ivory-line text-muted',
-          )}
-        >
-          {t(STEP_LABELS[name])}
-        </li>
-      ))}
-    </ol>
-  );
-};
 
 const EmailStep = ({
   email,
@@ -58,30 +37,43 @@ const EmailStep = ({
   readonly onSend: (email: string) => Promise<void>;
 }) => {
   const t = useTranslations('signUp');
-  const schema = useMemo(() => z.object({ email: z.email(t('errors.email')) }), [t]);
-  const { control, handleSubmit, formState } = useForm({ resolver: zodResolver(schema), defaultValues: { email } });
+  const schema = useMemo(
+    () =>
+      z.object({
+        email: z
+          .string()
+          .trim()
+          .pipe(z.email(t('errors.email'))),
+      }),
+    [t],
+  );
+  const { register, handleSubmit, formState } = useForm({
+    resolver: zodResolver(schema),
+    shouldFocusError: false,
+    defaultValues: { email },
+  });
+  const { isSubmitting: isSending, errors } = formState;
 
   return (
     <form
       noValidate
-      className="space-y-5"
+      className="flex flex-col gap-5"
       onSubmit={(event) => {
         void handleSubmit((values) => onSend(values.email))(event);
       }}
     >
       <TextField
-        control={control}
-        name="email"
-        label={t('email')}
+        {...register('email')}
+        label="Email"
         type="email"
         autoComplete="email"
         maxLength={EMAIL_MAX}
         placeholder={t('emailPlaceholder')}
-        required
+        error={errors.email?.message}
       />
-      <Button type="submit" size="lg" isFullWidth isLoading={formState.isSubmitting}>
-        {t('sendCode')}
-      </Button>
+      <button type="submit" className={PRIMARY_BUTTON} disabled={isSending}>
+        {t(isSending ? 'sendingCode' : 'sendCode')}
+      </button>
     </form>
   );
 };
@@ -89,14 +81,17 @@ const EmailStep = ({
 const CodeStep = ({
   email,
   secondsLeft,
+  isBusy,
   onVerify,
   onResend,
   onChangeEmail,
 }: {
   readonly email: string;
   readonly secondsLeft: number;
+  /** Something is being sent, a new code too. */
+  readonly isBusy: boolean;
   readonly onVerify: (code: string) => Promise<void>;
-  readonly onResend: () => Promise<void>;
+  readonly onResend: () => void;
   readonly onChangeEmail: () => void;
 }) => {
   const t = useTranslations('signUp');
@@ -110,49 +105,53 @@ const CodeStep = ({
       }),
     [t],
   );
-  const { control, handleSubmit, formState } = useForm({ resolver: zodResolver(schema), defaultValues: { code: '' } });
+  const { register, handleSubmit, formState } = useForm({
+    resolver: zodResolver(schema),
+    shouldFocusError: false,
+    defaultValues: { code: '' },
+  });
+  const { isSubmitting: isVerifying, errors } = formState;
 
   return (
     <form
       noValidate
-      className="space-y-5"
+      className="flex flex-col gap-5"
       onSubmit={(event) => {
         void handleSubmit((values) => onVerify(values.code))(event);
       }}
     >
-      <p className="text-sm leading-6 text-muted" role="status">
+      <p className="text-body dark:text-store-muted">
         {t.rich('codeSentTo', {
-          email,
-          strong: (chunks) => <strong className="font-semibold break-words text-ink">{chunks}</strong>,
+          email: () => <span className="font-medium text-black [overflow-wrap:anywhere] dark:text-white">{email}</span>,
         })}
       </p>
       <TextField
-        control={control}
-        name="code"
+        {...register('code')}
+        onInput={(event) => {
+          event.currentTarget.value = event.currentTarget.value.replace(/\D/g, '');
+        }}
         label={t('otpLabel')}
         inputMode="numeric"
         autoComplete="one-time-code"
         maxLength={CODE_LENGTH}
         placeholder={t('otpPlaceholder')}
-        required
+        error={errors.code?.message}
       />
-      <Button type="submit" size="lg" isFullWidth isLoading={formState.isSubmitting}>
-        {t('verify')}
-      </Button>
-      <div className="flex flex-wrap justify-between gap-2">
-        <Button type="button" variant="ghost" onClick={onChangeEmail}>
+      <button type="submit" className={PRIMARY_BUTTON} disabled={isBusy}>
+        {t(isVerifying ? 'verifying' : 'verify')}
+      </button>
+      <div className="flex justify-between text-sm">
+        <button type="button" className="text-body hover:underline dark:text-store-muted" onClick={onChangeEmail}>
           {t('changeEmail')}
-        </Button>
-        <Button
+        </button>
+        <button
           type="button"
-          variant="link"
-          disabled={secondsLeft > 0 || formState.isSubmitting}
-          onClick={() => {
-            void onResend();
-          }}
+          className="font-medium text-brand-hover hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={secondsLeft > 0 || isBusy}
+          onClick={onResend}
         >
           {secondsLeft > 0 ? t('resendIn', { seconds: secondsLeft }) : t('resend')}
-        </Button>
+        </button>
       </div>
     </form>
   );
@@ -200,8 +199,9 @@ const ProfileStep = ({
         }),
     [t],
   );
-  const { control, handleSubmit, formState } = useForm<IProfileFields, unknown, IProfileValues>({
+  const { register, handleSubmit, formState } = useForm<IProfileFields, unknown, IProfileValues>({
     resolver: zodResolver(schema),
+    shouldFocusError: false,
     defaultValues: {
       firstName: '',
       lastName: '',
@@ -212,6 +212,7 @@ const ProfileStep = ({
       confirmPassword: '',
     },
   });
+  const { errors, isSubmitting } = formState;
 
   return (
     <form
@@ -222,52 +223,64 @@ const ProfileStep = ({
         void handleSubmit(onRegister)(event);
       }}
     >
-      <TextField control={control} name="lastName" label={t('lastName')} autoComplete="family-name" required />
-      <TextField control={control} name="firstName" label={t('firstName')} autoComplete="given-name" required />
-      <ControlledFormField
-        control={control}
-        name="gender"
-        label={t('gender')}
-        isRequired
-        render={({ field, controlAttrs }) => (
-          <Select
-            id={controlAttrs.id}
-            aria-describedby={controlAttrs['aria-describedby']}
-            hasError={controlAttrs.hasError}
-            selectSize="lg"
-            value={field.value}
-            onValueChange={field.onChange}
-            placeholder={t('genderPlaceholder')}
-            options={[
-              { value: 'M', label: t('male') },
-              { value: 'F', label: t('female') },
-            ]}
-          />
-        )}
-      />
-      <TextField control={control} name="phone" label={t('phone')} type="tel" autoComplete="tel" required />
       <TextField
-        control={control}
-        name="address"
+        {...register('firstName')}
+        label={t('firstName')}
+        autoComplete="given-name"
+        error={errors.firstName?.message}
+      />
+      <TextField
+        {...register('lastName')}
+        label={t('lastName')}
+        autoComplete="family-name"
+        error={errors.lastName?.message}
+      />
+      <SelectField
+        {...register('gender')}
+        label={t('gender')}
+        placeholder={t('genderPlaceholder')}
+        options={[
+          { value: 'M', label: t('male') },
+          { value: 'F', label: t('female') },
+        ]}
+        error={errors.gender?.message}
+      />
+      <TextField
+        {...register('phone')}
+        label={t('phone')}
+        type="tel"
+        autoComplete="tel"
+        error={errors.phone?.message}
+      />
+      <TextField
+        {...register('address')}
         label={t('address')}
         autoComplete="street-address"
-        fieldClassName="sm:col-span-2"
-        required
+        className="sm:col-span-2"
+        error={errors.address?.message}
       />
-      <PasswordField control={control} name="password" label={t('password')} autoComplete="new-password" required />
-      <PasswordField
-        control={control}
-        name="confirmPassword"
-        label={t('confirmPassword')}
+      <TextField
+        {...register('password')}
+        label={t('password')}
+        type="password"
         autoComplete="new-password"
-        required
+        error={errors.password?.message}
       />
-      <Button type="submit" size="lg" isFullWidth isLoading={formState.isSubmitting} className="sm:col-span-2">
-        {t('submit')}
-      </Button>
-      <Button type="button" variant="ghost" isFullWidth onClick={onBack} className="sm:col-span-2">
-        {t('back')}
-      </Button>
+      <TextField
+        {...register('confirmPassword')}
+        label={t('confirmPassword')}
+        type="password"
+        autoComplete="new-password"
+        error={errors.confirmPassword?.message}
+      />
+      <div className="flex flex-col gap-3 sm:col-span-2">
+        <button type="submit" className={PRIMARY_BUTTON} disabled={isSubmitting}>
+          {t(isSubmitting ? 'submitting' : 'submit')}
+        </button>
+        <button type="button" className={SECONDARY_BUTTON} onClick={onBack} disabled={isSubmitting}>
+          {t('back')}
+        </button>
+      </div>
     </form>
   );
 };
@@ -276,84 +289,80 @@ export const SignUpFormIsland = () => {
   const t = useTranslations('signUp');
   const router = useRouter();
   useGuestsOnly('/');
-  const refusalText = useRefusalText();
+  const { notify } = useToast();
+  const { isSending, send } = useSending();
   const { secondsLeft, start } = useCooldown();
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const [registrationToken, setRegistrationToken] = useState('');
-  const [refusal, setRefusal] = useState<string>();
 
-  const goTo = (next: Step): void => {
-    setRefusal(undefined);
-    setStep(next);
-  };
-
-  const attempt = async (work: () => Promise<void>): Promise<void> => {
-    setRefusal(undefined);
-    try {
-      await work();
-    } catch (error) {
-      if (error instanceof ApiProblem && error.reason === 'REGISTRATION_EXPIRED') setStep('email');
-      setRefusal(refusalText(error));
-    }
-  };
-
-  const sendCode = (address: string): Promise<void> =>
-    attempt(async () => {
-      await answerOf(visitorApi().POST('/api/v1/auth/register/request-otp', { body: { email: address } }));
+  const sendCode = async (address: string): Promise<void> => {
+    await send(async () => {
+      try {
+        await answerOf(visitorApi().POST('/api/v1/auth/register/request-otp', { body: { email: address } }));
+        notify({ tone: 'success', title: t('codeSent') });
+      } catch (error) {
+        // The page was loaded again, often while the person looked for the mail: its code still works.
+        if (!(error instanceof ApiProblem && error.reason === 'CODE_JUST_SENT')) throw error;
+      }
       setEmail(address);
       start(RESEND_SECONDS);
-      goTo('code');
+      setStep('code');
     });
+  };
 
-  const verifyCode = (otp: string): Promise<void> =>
-    attempt(async () => {
+  const verifyCode = async (otp: string): Promise<void> => {
+    await send(async () => {
       const answer = await answerOf(visitorApi().POST('/api/v1/auth/register/verify-otp', { body: { email, otp } }));
+      notify({ tone: 'success', title: t('emailVerified') });
       setRegistrationToken(answer.registrationToken);
-      goTo('profile');
+      setStep('profile');
     });
+  };
 
-  const register = (values: IProfileValues): Promise<void> =>
-    attempt(async () => {
+  const createAccount = async (values: IProfileValues): Promise<void> => {
+    await send(async () => {
       const { firstName, lastName, gender, phone, address, password } = values;
       const body = { registrationToken, firstName, lastName, gender, phone, address, password };
-      const { user } = await answerOf(visitorApi().POST('/api/v1/auth/register', { body }));
-      router.push(`/auth/signin?${new URLSearchParams({ email: user.email, created: '1' }).toString()}`);
+      try {
+        const { user } = await answerOf(visitorApi().POST('/api/v1/auth/register', { body }));
+        notify({ tone: 'success', title: t('done') });
+        router.push(`/auth/signin?${new URLSearchParams({ email: user.email }).toString()}`);
+      } catch (error) {
+        if (error instanceof ApiProblem && error.reason === 'REGISTRATION_EXPIRED') setStep('email');
+        throw error;
+      }
     });
+  };
+
+  const backToEmail = (): void => {
+    setStep('email');
+  };
 
   return (
     <>
-      <StepBar step={step} />
-      {refusal === undefined ? null : (
-        <Notice tone="danger" className="mb-6">
-          {refusal}
-        </Notice>
-      )}
+      <div className="mb-8">
+        <Stepper steps={[t('stepEmail'), t('stepOtp'), t('stepProfile')]} currentStep={STEPS.indexOf(step)} />
+      </div>
       {step === 'email' ? <EmailStep email={email} onSend={sendCode} /> : null}
       {step === 'code' ? (
         <CodeStep
           email={email}
           secondsLeft={secondsLeft}
+          isBusy={isSending}
           onVerify={verifyCode}
-          onResend={() => sendCode(email)}
-          onChangeEmail={() => {
-            goTo('email');
+          onResend={() => {
+            void sendCode(email);
           }}
+          onChangeEmail={backToEmail}
         />
       ) : null}
-      {step === 'profile' ? (
-        <ProfileStep
-          onRegister={register}
-          onBack={() => {
-            goTo('email');
-          }}
-        />
-      ) : null}
-      <p className="mt-6 text-center text-sm text-muted">
+      {step === 'profile' ? <ProfileStep onRegister={createAccount} onBack={backToEmail} /> : null}
+      <p className="mt-6 text-center text-body dark:text-store-muted">
         {t('haveAccount')}{' '}
-        <Button asChild variant="link">
-          <Link href="/auth/signin">{t('signIn')}</Link>
-        </Button>
+        <Link href="/auth/signin" className="-my-3 inline-block py-3 font-medium text-brand-hover hover:underline">
+          {t('signIn')}
+        </Link>
       </p>
     </>
   );

@@ -13,8 +13,12 @@ export const useCopy = (): ((text: string, done: string, failed: string) => void
       Promise.resolve()
         .then(() => navigator.clipboard.writeText(text))
         .then(
-          () => notify({ tone: 'success', title: done }),
-          () => notify({ tone: 'warning', title: failed }),
+          () => {
+            notify({ tone: 'success', title: done });
+          },
+          () => {
+            notify({ tone: 'warning', title: failed });
+          },
         );
     },
     [notify],

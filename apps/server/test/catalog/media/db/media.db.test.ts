@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Sequelize } from 'sequelize-typescript';
+import sharp from 'sharp';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
@@ -202,5 +203,19 @@ describe('public pictures', () => {
     await media.removePublicPicture(url);
     expect(storage.has('public', key)).toBe(false);
     await expect(media.savePublicPicture(Buffer.from('<svg/>'))).rejects.toMatchObject({ reason: 'FILE_TYPE' });
+  });
+
+  it('do not tell where they were taken, also not those of a review', async () => {
+    const photo = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#c33' } })
+      .withExif({ IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '10/1 50/1 30/1' } })
+      .jpeg()
+      .toBuffer();
+    const { answer } = await upload(customer, 'review', photo);
+    const [file] = await attach([(answer.body as IPrivateFile).id], { purpose: 'review', recordId: 71 });
+    await media.publish({ purpose: 'review', recordId: 71 });
+    for (const url of [media.publicAddressOf(file!).url, await media.savePublicPicture(photo)]) {
+      const shown = storage.objects.get(`public/${new URL(url).pathname.slice(1)}`);
+      expect((await sharp(shown).metadata()).exif).toBeUndefined();
+    }
   });
 });

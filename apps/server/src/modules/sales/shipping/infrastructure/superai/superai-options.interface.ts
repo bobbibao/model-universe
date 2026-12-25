@@ -8,4 +8,6 @@ export interface ISuperAiOptions {
   readonly mode: 'live' | 'simulate';
 }
 
+export const SUPERAI_URL = 'https://api.superai.vn';
+
 export const SUPERAI_OPTIONS = Symbol('SUPERAI_OPTIONS');

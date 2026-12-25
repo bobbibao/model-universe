@@ -9,7 +9,7 @@ import { ReviewReminderIsland } from '@/features/reviews/islands/review-reminder
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { AttributionIsland } from '@/features/shell/islands/attribution.island';
 import { PageTexts } from '@/i18n/page-texts';
-import { ON_SALE, productOf, RX_78 } from './fake-shop-api';
+import { ON_SALE, RX_78 } from './fake-shop-api';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi } from './visitor-api';
 
@@ -28,6 +28,7 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 
+const CARD = toProductCardData(RX_78);
 const LIST = 'GET /api/v1/recommendations';
 const EVENTS = 'POST /api/v1/recommendations/events';
 const itemOf = (product: typeof RX_78, strategy: string) => ({
@@ -74,8 +75,6 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
-
-const CARD = toProductCardData(productOf({ id: 10 }));
 
 describe('the recommendations', () => {
   it('go by what this browser did, and tell what was shown and followed', async () => {
@@ -139,7 +138,7 @@ describe('the recommendations', () => {
     ['are switched off', { body: { ...ANSWER, isEnabled: false } }],
     ['are empty', { body: { ...ANSWER, sections: [] } }],
     ['cannot be read', { status: 500, body: { error: 'No.', code: 'internal' } }],
-  ])('leave the related products in place when they %s', async (_, answer) => {
+  ])('give way to the related products when they %s', async (_, answer) => {
     const { queriesOf } = fakeVisitorApi({ [LIST]: answer });
     show(<RecommendationsIsland surface="product_detail" productId={10} related={[CARD]} />);
     await waitFor(() => {

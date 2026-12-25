@@ -34,8 +34,8 @@ export const PaymentQr = ({ payment, waiting }: IPaymentQrProps) => {
   const save = (): void => {
     if (!code.current) return;
     saveQr(code.current, `${description}.png`).then(
-      () => notify({ tone: 'success', title: t('qrSaved') }),
-      () => notify({ tone: 'warning', title: t('qrNotSaved') }),
+      () => { notify({ tone: 'success', title: t('qrSaved') }); },
+      () => { notify({ tone: 'warning', title: t('qrNotSaved') }); },
     );
   };
 

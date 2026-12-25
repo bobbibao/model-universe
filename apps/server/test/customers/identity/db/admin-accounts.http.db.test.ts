@@ -223,6 +223,26 @@ describe('the status', () => {
   });
 });
 
+describe('the account of the owner', () => {
+  it('is taken from them by no admin, whatever scopes they have', async () => {
+    const before = await stored(owner.id);
+    for (const [field, body] of [
+      ['role', { role: 'USER' }],
+      ['role', { role: 'STAFF' }],
+      ['status', { isActive: false }],
+    ] as const) {
+      const refused = await change(owner.id, field, body);
+      expect(refused.status).toBe(403);
+      expect(refused.body).toMatchObject({ reason: 'OWNER_REQUIRED' });
+    }
+    expect(await stored(owner.id)).toEqual(before);
+    expect((await get(USERS, owner.cookie)).status).toBe(200);
+    expect((await change(owner.id, 'status', { isActive: false }, owner.cookie)).body).toMatchObject({
+      reason: 'OWN_ACCOUNT',
+    });
+  });
+});
+
 describe('the scopes', () => {
   it('shows the admins, and who may assign', async () => {
     const asOwner = await get(`${ACCESS}?perPage=1`, owner.cookie);

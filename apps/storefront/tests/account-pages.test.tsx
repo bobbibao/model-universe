@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastProvider } from '@mu/ui';
+import { ToastHost } from '@/components/toast';
 import AddressBookPage from '@/app/[locale]/account/addresses/page';
 import ForgotPasswordPage from '@/app/[locale]/auth/forgot-password/page';
 import ResetPasswordPage from '@/app/[locale]/auth/reset-password/page';
@@ -78,9 +78,10 @@ const TYPED_AREAS = { 'GET /api/v1/shipping/config': { body: { hasAreas: false, 
 const localeOf = (locale: 'vi' | 'en') => ({ params: Promise.resolve({ locale }) });
 const show = (page: ReactNode, locale: 'vi' | 'en' = 'vi') =>
   renderPage(
-    <ToastProvider>
-      <SessionProvider>{page}</SessionProvider>
-    </ToastProvider>,
+    <SessionProvider>
+      {page}
+      <ToastHost closeLabel="Đóng" />
+    </SessionProvider>,
     locale,
   );
 const showSignIn = async (search: Record<string, string> = {}) =>
@@ -162,7 +163,10 @@ describe('sign-in page', () => {
     type(/^Mật khẩu/, 'wrong-password');
     press('Đăng nhập');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Đăng nhập sai quá nhiều lần. Hãy thử lại sau 14 phút.');
+    expect(
+      await screen.findByText('Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 14 phút.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Chưa thể đăng nhập. Vui lòng kiểm tra thông tin và thử lại.')).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
   });
 
@@ -174,7 +178,7 @@ describe('sign-in page', () => {
     type(/^Email/, 'khach');
     press('Đăng nhập');
     expect(await screen.findByText('Vui lòng nhập email hợp lệ.')).toBeInTheDocument();
-    expect(screen.getByText('Vui lòng nhập mật khẩu.')).toBeInTheDocument();
+    expect(screen.getByText('Mật khẩu phải có ít nhất 6 ký tự.')).toBeInTheDocument();
     expect(api.callsOf('POST /api/v1/auth/login')).toEqual([]);
   });
 
@@ -208,14 +212,28 @@ describe('sign-up page', () => {
 
     type(/^Mã OTP/, '000000');
     press('Xác thực');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Mã xác thực không đúng.');
+    expect(await screen.findByText('Mã OTP không chính xác.')).toBeInTheDocument();
     type(/^Mã OTP/, '123456');
     press('Xác thực');
 
-    expect(await screen.findByLabelText(/^Họ/)).toBeInTheDocument();
+    expect(await screen.findByLabelText('Họ')).toBeInTheDocument();
     press('Hoàn tất đăng ký');
     expect(await screen.findByText('Vui lòng chọn giới tính.')).toBeInTheDocument();
     expect(api.callsOf('POST /api/v1/auth/register')).toEqual([]);
+  });
+});
+
+describe('sign-up page after it was loaded again', () => {
+  it('takes the code of the mail that was sent a moment ago', async () => {
+    fakeVisitorApi({
+      ...GUEST,
+      'POST /api/v1/auth/register/request-otp': refusal(429, 'CODE_JUST_SENT', { 'Retry-After': '40' }),
+    });
+    show(await SignUpPage(localeOf('vi')));
+    type(/^Email/, 'khach@shop.example');
+    press('Gửi mã OTP');
+    expect(await screen.findByLabelText(/^Mã OTP/)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
 
@@ -301,11 +319,11 @@ describe('account page', () => {
     });
     await showAccount();
     fireEvent.click(await screen.findByRole('button', { name: 'Đổi mật khẩu' }));
-    type(/^Mật khẩu hiện tại/, 'wrong');
+    type(/^Mật khẩu hiện tại/, 'wrong-password');
     type(/^Mật khẩu mới/, 'made-up-password-2');
     type(/^Nhập lại mật khẩu mới/, 'made-up-password-2');
     press('Lưu');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Mật khẩu hiện tại không đúng.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Mật khẩu cũ không chính xác.');
   });
 
   it('asks to sign in again when the session ended elsewhere', async () => {
@@ -388,7 +406,7 @@ describe('address book', () => {
     type(/^Phường\/Xã/, 'Phường Bến Nghé');
     type(/^Tỉnh\/Thành phố/, 'TP. Hồ Chí Minh');
     press('Lưu địa chỉ');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được với shop.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Chưa kết nối được cửa hàng.');
     press('Lưu địa chỉ');
     await waitFor(() => {
       expect(api.callsOf('POST /api/v1/addresses')).toHaveLength(2);

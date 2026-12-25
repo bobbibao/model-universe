@@ -549,6 +549,11 @@ Before the switch:
 - [ ] Both R2 buckets have a CORS rule that allows `PUT` from the address of the shop, and the public one its own domain.
 - [ ] Every value of `infra/platform.env.example` is set or left empty on purpose. A copy of `SECOND_FACTOR_KEY` is kept
       outside the server: without it no employee can sign in.
+- [ ] The settings are tried out, before the start and again once the shop runs:
+      `docker compose -f infra/compose.yaml --env-file infra/.env.platform run --rm --no-deps api node dist/src/check-setup.js`.
+      It writes one line for each part in Vietnamese (`ĐẠT`, `LỖI`, `BỎ TRỐNG` or `LƯU Ý`, and what to do) and exits 1 when
+      something is wrong. It signs in to each outside system and only reads; R2 gets one tiny object in `setup-check/`,
+      which it deletes. It cannot prove `PAYOS_CHECKSUM_KEY` (pay one small order) or the keys of the backup (section 16).
 - [ ] Every employee has an authenticator app at hand; the first sign-in sets it up.
 - [ ] `admin.<shop>` leads to the same Caddy as the shop. `/vi/admin/*` already goes to the new pages.
 - [ ] Refunds are paid by hand (`REFUND_PAYOUT_WAY=manual`). Only for `payos`: the payout keys (`PAYOS_PAYOUT_*`) are

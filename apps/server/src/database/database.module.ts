@@ -15,6 +15,8 @@ import { SequelizeUnitOfWork } from './sequelize-unit-of-work.js';
         dialect: 'postgres' as const,
         uri: config.get('DATABASE_URL', { infer: true }),
         pool: { max: config.get('DATABASE_POOL_MAX', { infer: true }) },
+        // Compiling a report took PostgreSQL longer than running it: up to a second for 20 ms of work.
+        dialectOptions: { options: '-c jit=off' },
         autoLoadModels: true,
         synchronize: false,
         logging: false,

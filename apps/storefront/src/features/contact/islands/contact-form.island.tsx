@@ -1,327 +1,174 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Badge, Button, ControlledFormField, Icon, Input, PhoneInput, Textarea } from '@mu/ui';
-import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Notice } from '@/features/session/components/notice';
+import { SuccessSignal } from '@/components/success-signal';
+import { fieldAttributes, TextField } from '@/components/text-field';
+import { useToast } from '@/components/toast';
+import { useSending } from '@/features/session/use-sending';
 import { useSession } from '@/features/session/islands/session-provider.island';
-import { isShopOpen, messengerWithText } from '@/lib/contact';
-import { useRefusalText } from '@/lib/use-refusal-text';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import { CONTACT_TOPIC_KEYS, type ContactTopicKey } from '../data';
 
-export interface IContactFormLabels {
-  readonly openNow: string;
-  readonly closedNow: string;
-  readonly openHours: string;
-  readonly formTitle: string;
-  readonly formIntro: string;
-  readonly formTopic: string;
-  readonly topicLabels: Readonly<Record<ContactTopicKey, string>>;
-  readonly name: string;
-  readonly email: string;
-  readonly phone: string;
-  readonly company: string;
-  readonly optional: string;
-  readonly message: string;
-  readonly messagePlaceholder: string;
-  readonly send: string;
-  readonly privacy: string;
-  readonly thanks: string;
-  readonly reply: string;
-  readonly viaMessenger: string;
-  readonly sendAnother: string;
-  readonly nameError: string;
-  readonly emailError: string;
-  readonly messageError: string;
-}
+const TOPICS = ['topicAdviceTitle', 'topicOrderTitle', 'topicServiceTitle', 'topicPartnerTitle', 'topicOther'] as const;
+type Topic = (typeof TOPICS)[number];
 
-export interface IContactFormIslandProps {
-  readonly labels: IContactFormLabels;
-}
+const MESSAGE_MIN = 10;
+/** The limit of the server, with the topic at the start of the message. */
+const MESSAGE_MAX = 2000;
+const EMPTY = { name: '', email: '', phone: '', company: '', message: '' };
 
-interface IContactFormValues {
-  readonly name: string;
-  readonly email: string;
-  readonly phone: string;
-  readonly company: string;
-  readonly message: string;
-}
-
-export const ShopStatusBadgeIsland = ({
-  openNowLabel,
-  closedNowLabel,
-  hoursLabel,
-}: {
-  readonly openNowLabel: string;
-  readonly closedNowLabel: string;
-  readonly hoursLabel: string;
-}) => {
-  const [isOpenNow, setIsOpenNow] = useState<boolean | undefined>(undefined);
-
-  useEffect(() => {
-    const sync = (): void => {
-      setIsOpenNow(isShopOpen());
-    };
-    sync();
-    const timer = window.setInterval(sync, 60_000);
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, []);
-
+const TopicPicker = ({ topic, onChange }: { readonly topic: Topic; readonly onChange: (topic: Topic) => void }) => {
+  const t = useTranslations('contactHub');
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3">
-      {isOpenNow !== undefined ? (
-        <Badge tone={isOpenNow ? 'success' : 'warning'} appearance="soft" hasDot className="whitespace-normal">
-          {isOpenNow ? openNowLabel : closedNowLabel}
-        </Badge>
-      ) : null}
-      <span className="inline-flex items-center gap-1.5 text-sm text-navy-300">
-        <Icon name="clock" size={15} />
-        <span>{hoursLabel}</span>
-      </span>
+    <fieldset className="ch-topic-picker">
+      <legend>{t('formTopic')}</legend>
+      <div>
+        {TOPICS.map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={topic === value}
+            onClick={() => {
+              onChange(value);
+            }}
+          >
+            {t(value)}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+};
+
+const SentNote = ({ onAgain }: { readonly onAgain: () => void }) => {
+  const t = useTranslations('studioContent');
+  return (
+    <div className="py-10 text-center">
+      <SuccessSignal />
+      <h3 className="mb-2 mt-4 text-xl font-bold text-slate-900" role="status">
+        {t('thanks')}
+      </h3>
+      <p className="mb-6 text-sm text-slate-500">{t('reply')}</p>
+      <button type="button" onClick={onAgain} className="ch-submit">
+        {t('sendAnother')}
+      </button>
     </div>
   );
 };
 
-export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
-  const [selectedTopic, setSelectedTopic] = useState<ContactTopicKey>('topicAdviceTitle');
-  const [isSent, setIsSent] = useState(false);
-  const [failure, setFailure] = useState<{ readonly text: string; readonly message: string }>();
-  const refusalText = useRefusalText();
+/** A form that starts with what the account knows; the account may arrive after the visitor began to write. */
+const useContactForm = () => {
+  const t = useTranslations('studioContent');
   const { account } = useSession();
+  const schema = useMemo(
+    () =>
+      z.object({
+        name: z.string().trim().min(1, t('nameError')),
+        email: z
+          .string()
+          .trim()
+          .pipe(z.email(t('emailError'))),
+        phone: z.string().trim(),
+        company: z.string().trim(),
+        message: z
+          .string()
+          .trim()
+          .min(MESSAGE_MIN, t('messageError', { count: MESSAGE_MIN })),
+      }),
+    [t],
+  );
+  const form = useForm({ resolver: zodResolver(schema), shouldFocusError: false, defaultValues: EMPTY });
+  const { getValues, setValue } = form;
 
-  const schema = z.object({
-    name: z.string().trim().min(1, labels.nameError),
-    email: z.email(labels.emailError),
-    phone: z.string().trim(),
-    company: z.string().trim(),
-    message: z.string().trim().min(10, labels.messageError).max(1900),
+  useEffect(() => {
+    if (!account) return;
+    const known = {
+      name: `${account.lastName} ${account.firstName}`.trim(),
+      email: account.email,
+      phone: account.phone ?? '',
+    };
+    for (const key of ['name', 'email', 'phone'] as const) if (getValues(key) === '') setValue(key, known[key]);
+  }, [account, getValues, setValue]);
+
+  return form;
+};
+
+export const ContactFormIsland = () => {
+  const t = useTranslations('studioContent');
+  const tContact = useTranslations('contactHub');
+  const [topic, setTopic] = useState<Topic>('topicAdviceTitle');
+  const [isSent, setIsSent] = useState(false);
+  const { notify } = useToast();
+  const { isSending, send } = useSending();
+  const { register, handleSubmit, reset, formState } = useContactForm();
+  const { errors } = formState;
+  // Staff read the topic at the start of the message.
+  const topicPrefix = `[${tContact(topic)}] `;
+
+  if (isSent)
+    return (
+      <SentNote
+        onAgain={() => {
+          setIsSent(false);
+        }}
+      />
+    );
+
+  const submit = handleSubmit(async (values) => {
+    const body = { ...values, message: `${topicPrefix}${values.message}` };
+    if (!(await send(() => answerOf(visitorApi().POST('/api/v1/contact', { body }))))) return;
+    notify({ tone: 'success', title: tContact('sent') });
+    setIsSent(true);
+    reset(EMPTY);
   });
-
-  const {
-    control,
-    handleSubmit,
-    resetField,
-    formState: { isSubmitting },
-  } = useForm<IContactFormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      name: '',
-      email: '',
-      phone: '',
-      company: '',
-      message: '',
-    },
-    ...(account && {
-      values: {
-        name: `${account.lastName} ${account.firstName}`.trim(),
-        email: account.email,
-        phone: account.phone ?? '',
-        company: '',
-        message: '',
-      },
-    }),
-    // The account may arrive after the visitor has begun to write.
-    resetOptions: { keepDirtyValues: true },
-  });
-
-  const handleValidSubmit = async (values: IContactFormValues): Promise<void> => {
-    // Staff read the topic at the start of the message.
-    const message = `[${labels.topicLabels[selectedTopic]}] ${values.message}`;
-    setFailure(undefined);
-    try {
-      await answerOf(visitorApi().POST('/api/v1/contact', { body: { ...values, message } }));
-      setIsSent(true);
-      resetField('message');
-    } catch (error) {
-      setFailure({ text: refusalText(error), message });
-    }
-  };
 
   return (
-    <section
-      className="rounded-panel border border-ivory-line bg-surface p-6 shadow-mu-sm sm:p-8"
-      aria-labelledby="contact-form-heading"
+    <form
+      onSubmit={(event) => {
+        void submit(event);
+      }}
+      className="ch-form"
+      noValidate
     >
-      <h2 id="contact-form-heading" className="text-title-sm font-semibold text-navy-950">
-        {labels.formTitle}
-      </h2>
-      <p className="mt-2 text-sm text-muted">{labels.formIntro}</p>
-
-      {isSent ? (
-        <div className="mt-6 rounded-card border border-brand/25 bg-brand-soft/60 p-6 text-center" role="status">
-          <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand text-brand-ink">
-            <Icon name="check" size={22} />
-          </span>
-          <h3 className="mt-4 text-title-xsm font-semibold text-navy-950">{labels.thanks}</h3>
-          <p className="mt-2 text-sm text-muted">{labels.reply}</p>
-          <Button
-            type="button"
-            variant="secondary"
-            className="mt-6"
-            onClick={() => {
-              setIsSent(false);
-            }}
-          >
-            {labels.sendAnother}
-          </Button>
-        </div>
-      ) : (
-        <form
-          onSubmit={(event) => {
-            void handleSubmit(handleValidSubmit)(event);
-          }}
-          noValidate
-          className="mt-6 space-y-5"
-        >
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium text-ink">{labels.formTopic}</legend>
-            <div className="flex flex-wrap gap-2">
-              {CONTACT_TOPIC_KEYS.map((topicKey) => {
-                const isSelected = selectedTopic === topicKey;
-                return (
-                  <button
-                    key={topicKey}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => {
-                      setSelectedTopic(topicKey);
-                    }}
-                    className={`inline-flex min-h-11 cursor-pointer items-center rounded-control border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-                      isSelected
-                        ? 'border-navy-950 bg-navy-950 text-white'
-                        : 'border-ivory-line bg-paper/60 text-ink hover:border-brand'
-                    }`}
-                  >
-                    {labels.topicLabels[topicKey]}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <ControlledFormField
-              control={control}
-              name="name"
-              label={labels.name}
-              isRequired
-              render={({ field, controlAttrs }) => (
-                <Input
-                  id={controlAttrs.id}
-                  name={field.name}
-                  value={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  autoComplete="name"
-                  hasError={controlAttrs.hasError}
-                  aria-describedby={controlAttrs['aria-describedby']}
-                />
-              )}
-            />
-
-            <ControlledFormField
-              control={control}
-              name="email"
-              label={labels.email}
-              isRequired
-              render={({ field, controlAttrs }) => (
-                <Input
-                  id={controlAttrs.id}
-                  name={field.name}
-                  type="email"
-                  value={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  autoComplete="email"
-                  hasError={controlAttrs.hasError}
-                  aria-describedby={controlAttrs['aria-describedby']}
-                />
-              )}
-            />
-
-            <ControlledFormField
-              control={control}
-              name="phone"
-              label={labels.phone}
-              render={({ field, controlAttrs }) => (
-                <PhoneInput
-                  id={controlAttrs.id}
-                  name={field.name}
-                  value={field.value}
-                  placeholder={labels.optional}
-                  hasError={controlAttrs.hasError}
-                  aria-describedby={controlAttrs['aria-describedby']}
-                  onValueChange={(normalized) => {
-                    field.onChange(normalized);
-                  }}
-                />
-              )}
-            />
-
-            <ControlledFormField
-              control={control}
-              name="company"
-              label={labels.company}
-              render={({ field, controlAttrs }) => (
-                <Input
-                  id={controlAttrs.id}
-                  name={field.name}
-                  value={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  placeholder={labels.optional}
-                  autoComplete="organization"
-                  hasError={controlAttrs.hasError}
-                  aria-describedby={controlAttrs['aria-describedby']}
-                />
-              )}
-            />
-          </div>
-
-          <ControlledFormField
-            control={control}
-            name="message"
-            label={labels.message}
-            isRequired
-            render={({ field, controlAttrs }) => (
-              <Textarea
-                id={controlAttrs.id}
-                name={field.name}
-                rows={5}
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                placeholder={labels.messagePlaceholder}
-                hasError={controlAttrs.hasError}
-                aria-describedby={controlAttrs['aria-describedby']}
-              />
-            )}
-          />
-
-          {failure === undefined ? null : (
-            <Notice tone="danger">
-              <p>{failure.text}</p>
-              <a
-                href={messengerWithText(failure.message)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center font-semibold underline"
-              >
-                {labels.viaMessenger}
-              </a>
-            </Notice>
-          )}
-          <Button type="submit" variant="primary" isFullWidth isLoading={isSubmitting}>
-            {labels.send}
-          </Button>
-          <p className="text-xs text-muted">{labels.privacy}</p>
-        </form>
-      )}
-    </section>
+      <TopicPicker topic={topic} onChange={setTopic} />
+      <TextField {...register('name')} label={t('name')} autoComplete="name" error={errors.name?.message} />
+      <TextField {...register('email')} label="Email" type="email" autoComplete="email" error={errors.email?.message} />
+      <TextField {...register('phone')} label={t('phone')} type="tel" placeholder={t('optional')} autoComplete="tel" />
+      <TextField
+        {...register('company')}
+        label={t('company')}
+        placeholder={t('optional')}
+        autoComplete="organization"
+      />
+      <div className="ch-form-wide">
+        <label htmlFor="message" className="mb-1.5 block text-sm font-semibold text-slate-800">
+          {t('message')}
+        </label>
+        <textarea
+          {...register('message')}
+          id="message"
+          rows={5}
+          maxLength={MESSAGE_MAX - topicPrefix.length}
+          className={`${fieldAttributes('message', { error: errors.message?.message }).className} text-sm leading-relaxed`}
+          placeholder={tContact('messagePlaceholder')}
+          aria-invalid={errors.message ? true : undefined}
+        />
+        {errors.message ? <p className="mt-1 text-xs text-rose-600">{errors.message.message}</p> : null}
+      </div>
+      <button type="submit" disabled={isSending} className="ch-submit ch-form-wide">
+        {isSending ? (
+          <>
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            <span>{t('sending')}</span>
+          </>
+        ) : (
+          <span>{t('send')}</span>
+        )}
+      </button>
+      <p className="ch-privacy ch-form-wide">{tContact('privacy')}</p>
+    </form>
   );
 };

@@ -47,7 +47,7 @@ export default async function GuidePage({ params }: IGuidePageProps) {
           ]),
         ]}
       />
-      <GuideDetailView locale={locale} guide={guide} />
+      <GuideDetailView guide={guide} />
     </>
   );
 }

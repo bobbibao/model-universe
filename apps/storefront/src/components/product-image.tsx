@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
 export const PRODUCT_IMAGE_PLACEHOLDER = '/images/store/product-placeholder.svg';
@@ -48,8 +48,8 @@ export const ProductImage = ({ src, alt, className = 'object-cover', sizes, prio
       alt={alt}
       fill
       unoptimized
-      sizes={sizes || '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw'}
-      priority={priority}
+      sizes={sizes ?? '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw'}
+      preload={priority}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       className={className}

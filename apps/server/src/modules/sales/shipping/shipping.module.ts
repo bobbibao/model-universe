@@ -19,7 +19,11 @@ import { GEOCODER_OPTIONS, type IGeocoderOptions } from './infrastructure/geocod
 import { MapGeocoder } from './infrastructure/geocoding/map.geocoder.js';
 import { SequelizeDeliverySettings } from './infrastructure/persistence/sequelize-delivery.settings.js';
 import { ShippingCartonModel } from './infrastructure/persistence/shipping-carton.model.js';
-import { type ISuperAiOptions, SUPERAI_OPTIONS } from './infrastructure/superai/superai-options.interface.js';
+import {
+  type ISuperAiOptions,
+  SUPERAI_OPTIONS,
+  SUPERAI_URL,
+} from './infrastructure/superai/superai-options.interface.js';
 import { SuperAiGateway } from './infrastructure/superai/superai.gateway.js';
 import { DeliverySetupController } from './presentation/admin/delivery-setup.controller.js';
 import { ShippingController } from './presentation/customer/shipping.controller.js';
@@ -127,7 +131,7 @@ import { SequelizeSopChecklist } from './infrastructure/persistence/sequelize-so
       useFactory: (config: ConfigService<Env, true>): ISuperAiOptions => ({
         token: config.get('SUPERAI_TOKEN', { infer: true }),
         previousToken: config.get('SUPERAI_PREVIOUS_TOKEN', { infer: true }),
-        baseUrl: 'https://api.superai.vn',
+        baseUrl: SUPERAI_URL,
         mode: config.get('SUPERAI_ORDER_MODE', { infer: true }),
       }),
     },

@@ -5,6 +5,7 @@ import type { ITransaction } from '#common/application/unit-of-work.interface.js
 import { InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
 import { type IObjectStorage, OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
 import type { IFileReader } from './application/ports/file-reader.interface.js';
+import { type IPhotoCleaner, PHOTO_CLEANER } from './application/ports/photo-cleaner.interface.js';
 import {
   type IFileSubject,
   type IPrivateFileRepository,
@@ -31,6 +32,7 @@ export class MediaFacade {
   constructor(
     @Inject(PRIVATE_FILE_REPOSITORY) private readonly files: IPrivateFileRepository,
     @Inject(OBJECT_STORAGE) private readonly storage: IObjectStorage,
+    @Inject(PHOTO_CLEANER) private readonly photos: IPhotoCleaner,
     private readonly readers: FileReaderRegistry,
   ) {}
 
@@ -73,7 +75,7 @@ export class MediaFacade {
     const mimeType = fileTypeOf(content);
     if (!mimeType || !isPicture(mimeType))
       throw new InvalidRequestError('Choose a JPG, PNG or WebP photo.', { reason: 'FILE_TYPE' });
-    return this.savePublic(PICTURES, content, mimeType);
+    return this.savePublic(PICTURES, await this.photos.clean(content), mimeType);
   }
 
   /** The same for a post or an ad, which can also show an MP4 video. */
@@ -96,8 +98,10 @@ export class MediaFacade {
       const found = await this.files.findWithKey(id);
       const stored = found && (await this.storage.read('private', found.key));
       if (!stored) throw new Error(`The storage has no content of file ${id}.`);
-      const content = await buffer(stored.content);
-      await this.storage.save('public', copyKey(found.file), content, found.file.mimeType);
+      const { mimeType } = found.file;
+      const original = await buffer(stored.content);
+      const content = isPicture(mimeType) ? await this.photos.clean(original) : original;
+      await this.storage.save('public', copyKey(found.file), content, mimeType);
     }
   }
 

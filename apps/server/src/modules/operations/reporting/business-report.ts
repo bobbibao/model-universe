@@ -138,7 +138,9 @@ const countPromotions = (delivered: readonly IReportedOrder[]) => {
  * day. What cannot be known is `null`, never 0: a profit needs every cost.
  */
 export const summarize = (facts: IReportFacts, { startsAt, endsAt }: Pick<IPeriod, 'startsAt' | 'endsAt'>) => {
-  const within = (at: Date | null): boolean => at !== null && at >= startsAt && at < endsAt;
+  // Numbers: a chart asks this for every record and every day, and comparing two dates is much slower.
+  const [start, end] = [startsAt.getTime(), endsAt.getTime()];
+  const within = (at: Date | null): boolean => at !== null && at.getTime() >= start && at.getTime() < end;
   const delivered = facts.orders.filter(({ status, deliveredAt }) => status === 'DELIVERED' && within(deliveredAt));
   const refunds = facts.refunds.filter(({ createdAt }) => within(createdAt));
   const restocks = facts.restocks.filter(({ restockedAt }) => within(restockedAt));

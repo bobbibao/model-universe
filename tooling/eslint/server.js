@@ -66,6 +66,7 @@ export const serverConfig = (tsconfigRootDir) =>
           { type: 'database', pattern: 'src/database' },
           { type: 'events', pattern: 'src/events' },
           { type: 'worker', pattern: 'src/worker' },
+          { type: 'check-setup', pattern: 'src/check-setup' },
           layer('domain'),
           layer('application'),
           layer('infrastructure'),
@@ -93,6 +94,11 @@ export const serverConfig = (tsconfigRootDir) =>
               {
                 from: { element: { type: 'worker' } },
                 allow: shared('common', 'platform', 'database', 'events', 'worker', 'module'),
+              },
+              // It tries the clients of the outside systems one by one, without the modules around them.
+              {
+                from: { element: { type: 'check-setup' } },
+                allow: shared('common', 'platform', 'database', 'check-setup', 'infrastructure', 'module'),
               },
               { from: { element: { type: 'common' } }, allow: shared('common') },
               { from: { element: { type: 'events' } }, allow: shared('common', 'events') },

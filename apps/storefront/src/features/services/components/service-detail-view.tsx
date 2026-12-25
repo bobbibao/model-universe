@@ -6,7 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
-import { FaqAccordionIsland } from '@/features/guides/islands/faq-accordion.island';
+import { FaqList } from '@/components/faq-list';
 import { type IServiceQuestion, serviceDetail } from '../data';
 import { ALL_SERVICES, type CollectorServiceKey } from '../services';
 import { ServiceHelp } from './service-help';
@@ -124,7 +124,7 @@ export const ServiceDetailView = async ({
             <h2 id="service-faq-heading" className="mb-4 text-title-md font-semibold text-navy-950">
               {faqTitle}
             </h2>
-            <FaqAccordionIsland items={faqItems} />
+            <FaqList items={faqItems} />
           </section>
         ) : null}
         <div className="mt-6">

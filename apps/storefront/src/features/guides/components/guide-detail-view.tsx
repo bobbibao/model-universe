@@ -1,51 +1,43 @@
-import { Breadcrumb, formatDate, Icon } from '@mu/ui';
-import { localizePath, type Locale } from '@/i18n/config';
+import { FaqList } from '@/components/faq-list';
 import { Link } from '@/i18n/navigation';
+import { getStorefrontEnv } from '@/lib/env';
 import type { IGuide } from '../data';
-import { FaqAccordionIsland } from '../islands/faq-accordion.island';
 
-export interface IGuideDetailViewProps {
-  readonly locale: Locale;
-  readonly guide: IGuide;
-}
+const CRUMB = 'hover:underline max-[640px]:-my-3 max-[640px]:inline-block max-[640px]:py-3';
 
-export const GuideDetailView = ({ locale, guide }: IGuideDetailViewProps) => (
-  <article className="mu-wrap py-10">
-    <div className="mx-auto max-w-3xl">
-      <Breadcrumb
-        items={[
-          { label: 'Trang chủ', href: localizePath(locale, '/') },
-          { label: 'Hướng dẫn', href: localizePath(locale, '/huong-dan') },
-          { label: guide.title },
-        ]}
-        className="mb-4"
-      />
-      <h1 className="text-title-lg font-semibold leading-tight text-navy-950">{guide.title}</h1>
-      <p className="mt-2 text-sm text-muted">
-        Model Universe · Đăng <time dateTime={guide.published}>{formatDate(guide.published)}</time>
-        {guide.updated === guide.published ? null : (
-          <>
-            {' '}
-            · Cập nhật <time dateTime={guide.updated}>{formatDate(guide.updated)}</time>
-          </>
-        )}
+/** The direct answer first, which a search or an AI answer quotes; then the sections, the questions and what to see. */
+export const GuideDetailView = ({ guide }: { readonly guide: IGuide }) => {
+  const { hasAssistant } = getStorefrontEnv();
+
+  return (
+    <article className="mx-auto max-w-3xl px-4 py-10 text-slate-800">
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-slate-500">
+        <Link href="/" className={CRUMB}>
+          Trang chủ
+        </Link>
+        {' / '}
+        <Link href="/huong-dan" className={CRUMB}>
+          Hướng dẫn
+        </Link>
+      </nav>
+      <h1 className="text-3xl font-bold leading-tight text-slate-900">{guide.title}</h1>
+      <p className="mt-2 text-sm text-slate-500">
+        Model Universe · Cập nhật{' '}
+        <time dateTime={guide.updated}>{guide.updated.split('-').toReversed().join('/')}</time>
       </p>
+      <p className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5 text-lg leading-relaxed">{guide.answer}</p>
 
-      <p className="mt-6 rounded-card border border-ivory-line bg-surface p-5 text-base leading-relaxed text-ink shadow-mu-sm">
-        {guide.answer}
-      </p>
-
-      {guide.sections.map((section) => (
-        <section key={section.heading} className="mt-8">
-          <h2 className="text-title-sm font-semibold text-navy-950">{section.heading}</h2>
-          {section.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="mt-3 text-base leading-relaxed text-ink-muted">
+      {guide.sections.map(({ heading, paragraphs, list }) => (
+        <section key={heading} className="mt-8">
+          <h2 className="text-xl font-semibold text-slate-900">{heading}</h2>
+          {paragraphs.map((paragraph) => (
+            <p key={paragraph} className="mt-3 leading-relaxed">
               {paragraph}
             </p>
           ))}
-          {section.list && section.list.length > 0 ? (
-            <ul className="mt-3 list-disc space-y-2 pl-6 text-base leading-relaxed text-ink-muted">
-              {section.list.map((item) => (
+          {list ? (
+            <ul className="mt-3 list-disc space-y-2 pl-6 leading-relaxed">
+              {list.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
@@ -54,34 +46,29 @@ export const GuideDetailView = ({ locale, guide }: IGuideDetailViewProps) => (
       ))}
 
       <section className="mt-12" aria-labelledby="guide-questions">
-        <h2 id="guide-questions" className="mb-4 text-title-md font-semibold tracking-tight text-navy-950">
+        <h2 id="guide-questions" className="mb-4 text-2xl font-medium tracking-tight text-slate-900">
           Câu hỏi thường gặp
         </h2>
-        <FaqAccordionIsland
-          items={guide.questions.map((item, index) => ({
-            id: `${guide.slug}-q-${index + 1}`,
-            question: item.question,
-            answer: item.answer,
-          }))}
-        />
+        <FaqList items={guide.questions.map((item, index) => ({ id: String(index + 1), ...item }))} />
       </section>
 
-      <section className="mt-10 rounded-card border border-ivory-line bg-surface p-6 shadow-mu-sm">
-        <h2 className="text-title-xsm font-semibold text-navy-950">Xem tiếp</h2>
-        <ul className="mt-3 space-y-1">
-          {guide.related.map((related) => (
-            <li key={related.path}>
-              <Link
-                href={related.path}
-                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                <span>{related.label}</span>
-                <Icon name="arrow" size={16} />
-              </Link>
-            </li>
-          ))}
+      <section className="mt-10 rounded-xl border border-slate-200 p-5">
+        <h2 className="text-lg font-semibold text-slate-900">Xem tiếp</h2>
+        <ul className="mt-3 space-y-2">
+          {guide.related
+            .filter(({ path }) => hasAssistant || path !== '/assistant')
+            .map(({ label, path }) => (
+              <li key={path}>
+                <Link
+                  href={path}
+                  className="font-medium text-primary hover:underline max-[640px]:text-brand max-[640px]:-my-3 max-[640px]:inline-block max-[640px]:py-3"
+                >
+                  {label} →
+                </Link>
+              </li>
+            ))}
         </ul>
       </section>
-    </div>
-  </article>
-);
+    </article>
+  );
+};

@@ -1,18 +1,18 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button } from '@mu/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { TextField } from '@/components/text-field';
+import { useToast } from '@/components/toast';
+import { useSending } from '../use-sending';
 import { Link, useRouter } from '@/i18n/navigation';
-import { useRefusalText } from '@/lib/use-refusal-text';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import { Notice } from '../components/notice';
+import { PRIMARY_BUTTON } from '../components/auth-card';
 import { PasswordField } from '../components/password-field';
-import { TextField } from '../components/text-field';
-import { EMAIL_MAX } from '../fields';
+import { EMAIL_MAX, PASSWORD_MIN } from '../fields';
 import { withoutLocale } from '../return-path';
 import { useGuestsOnly } from '../use-guests-only';
 import { useSession } from './session-provider.island';
@@ -22,7 +22,6 @@ export interface ISignInFormIslandProps {
   /** A page of this site, with or without the language. */
   readonly returnPath: string;
   readonly isGoogleRefused: boolean;
-  readonly isNewAccount: boolean;
 }
 
 interface ISignInValues {
@@ -68,107 +67,121 @@ const GoogleSignIn = ({ returnPath }: Pick<ISignInFormIslandProps, 'returnPath'>
   const query = new URLSearchParams({ locale, redirect: `/${locale}${withoutLocale(returnPath)}` });
   return (
     <>
-      <Button asChild variant="secondary" size="lg" isFullWidth>
-        <a href={`/api/auth/google?${query.toString()}`}>
-          <GoogleMark />
-          {t('google')}
-        </a>
-      </Button>
-      <p className="my-6 flex items-center gap-4 text-xs text-muted before:h-px before:flex-1 before:bg-ivory-line after:h-px after:flex-1 after:bg-ivory-line">
+      <a
+        href={`/api/auth/google?${query.toString()}`}
+        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-stroke bg-white px-4 py-3 font-semibold text-black transition hover:bg-gray focus-visible:outline focus-visible:outline-brand-hover"
+      >
+        <GoogleMark />
+        {t('google')}
+      </a>
+      <div className="my-6 flex items-center gap-4 text-xs text-body dark:text-store-muted">
+        <span className="h-px flex-1 bg-stroke dark:bg-store-card" />
         {t('orEmail')}
-      </p>
+        <span className="h-px flex-1 bg-stroke dark:bg-store-card" />
+      </div>
     </>
   );
 };
 
-export const SignInFormIsland = ({ email, returnPath, isGoogleRefused, isNewAccount }: ISignInFormIslandProps) => {
+export const SignInFormIsland = ({ email, returnPath, isGoogleRefused }: ISignInFormIslandProps) => {
   const t = useTranslations('signIn');
   const router = useRouter();
   useGuestsOnly(withoutLocale(returnPath));
   const { setAccount } = useSession();
-  const refusalText = useRefusalText();
-  const [refusal, setRefusal] = useState<string>();
+  const { notify } = useToast();
+  const { isSending, send } = useSending();
+  const [hasFailed, setHasFailed] = useState(false);
 
   const schema = useMemo(
-    () => z.object({ email: z.email(t('emailInvalid')), password: z.string().min(1, t('passwordMissing')) }),
+    () =>
+      z.object({
+        email: z
+          .string()
+          .trim()
+          .pipe(z.email(t('emailInvalid'))),
+        password: z.string().min(PASSWORD_MIN, t('passwordLength', { min: PASSWORD_MIN })),
+      }),
     [t],
   );
-  const { control, handleSubmit, watch, formState } = useForm<ISignInValues>({
+  const { register, handleSubmit, watch, formState } = useForm<ISignInValues>({
     resolver: zodResolver(schema),
+    shouldFocusError: false,
     defaultValues: { email, password: '' },
   });
 
   const signIn = async (values: ISignInValues): Promise<void> => {
-    setRefusal(undefined);
-    try {
+    setHasFailed(false);
+    const isIn = await send(async () => {
       const { user } = await answerOf(visitorApi().POST('/api/v1/auth/login', { body: values }));
       setAccount(user);
+      notify({ tone: 'success', title: t('done') });
       router.push(withoutLocale(returnPath));
-    } catch (error) {
-      setRefusal(refusalText(error));
-    }
+    });
+    setHasFailed(!isIn);
   };
 
   const typedEmail = watch('email').trim();
+  const { errors } = formState;
 
   return (
     <>
-      {isNewAccount ? (
-        <Notice tone="success" className="mb-6">
-          {t('created')}
-        </Notice>
-      ) : null}
-      {isGoogleRefused ? (
-        <Notice tone="danger" className="mb-6">
+      {isGoogleRefused && (
+        <p role="alert" className="mb-5 rounded-xl bg-danger/10 p-4 text-sm text-danger">
           {t('googleFailed')}
-        </Notice>
-      ) : null}
+        </p>
+      )}
       <GoogleSignIn returnPath={returnPath} />
+      {hasFailed && (
+        <p role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-sm text-danger">
+          {t('failed')}
+        </p>
+      )}
       {/* POST: without the script of the page, the browser must not put the password into the address. */}
       <form
         method="post"
         noValidate
-        className="space-y-5"
+        aria-busy={isSending}
+        className="flex flex-col gap-5"
         onSubmit={(event) => {
           void handleSubmit(signIn)(event);
         }}
       >
         <TextField
-          control={control}
-          name="email"
+          {...register('email')}
           label={t('email')}
           type="email"
           autoComplete="email"
           maxLength={EMAIL_MAX}
           placeholder="you@example.com"
           required
+          className="[&_input]:rounded-xl"
+          error={errors.email?.message}
         />
         <PasswordField
-          control={control}
-          name="password"
+          {...register('password')}
           label={t('password')}
           autoComplete="current-password"
+          placeholder={t('passwordPlaceholder')}
           required
+          error={errors.password?.message}
         />
-        {refusal === undefined ? null : <Notice tone="danger">{refusal}</Notice>}
-        <Button type="submit" size="lg" isFullWidth isLoading={formState.isSubmitting}>
-          {t('submit')}
-        </Button>
-      </form>
-      <p className="mt-3 text-center">
-        <Button asChild variant="link">
+        <div className="-mt-2 text-right">
           <Link
             href={`/auth/forgot-password${typedEmail ? `?${new URLSearchParams({ email: typedEmail }).toString()}` : ''}`}
+            className="-my-3 inline-block rounded py-3 text-sm font-medium text-brand-hover hover:underline focus-visible:outline focus-visible:outline-brand-hover"
           >
             {t('forgot')}
           </Link>
-        </Button>
-      </p>
-      <p className="text-center text-sm text-muted">
+        </div>
+        <button type="submit" className={PRIMARY_BUTTON} disabled={isSending}>
+          {t(isSending ? 'submitting' : 'submit')}
+        </button>
+      </form>
+      <p className="mt-6 text-center text-body dark:text-store-muted">
         {t('noAccount')}{' '}
-        <Button asChild variant="link">
-          <Link href="/auth/signup">{t('signUp')}</Link>
-        </Button>
+        <Link href="/auth/signup" className="-my-3 inline-block py-3 font-medium text-brand-hover hover:underline">
+          {t('signUp')}
+        </Link>
       </p>
     </>
   );

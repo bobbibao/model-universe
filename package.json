@@ -53,6 +53,7 @@
           "src/main.ts",
           "src/worker.ts",
           "src/openapi.ts",
+          "src/check-setup.ts",
           "src/database/migrate.ts",
           "src/database/migrations/*.ts"
         ],
@@ -61,6 +62,9 @@
         ],
         "ignoreDependencies": [
           "pg-hstore"
+        ],
+        "ignoreBinaries": [
+          "openssl"
         ]
       },
       "apps/storefront": {
