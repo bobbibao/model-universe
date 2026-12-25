@@ -48,7 +48,7 @@ export const SellerView = ({ locale, seller, products: { items, page, perPage, t
       ) : (
         <>
           <h2 className="mb-4 text-title-sm font-semibold text-navy-950">{t('listings', { count: total })}</h2>
-          <ProductGrid locale={locale} products={items} />
+          <ProductGrid products={items} />
         </>
       )}
       {total > perPage ? (

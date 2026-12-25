@@ -596,7 +596,9 @@
     "reviewVerified": "Đã mua hàng",
     "closePreview": "Đóng xem trước",
     "reviewMedia": "Ảnh chi tiết",
-    "ratingOutOfFive": "{rating} trên 5 sao"
+    "ratingOutOfFive": "{rating} trên 5 sao",
+    "itemType": "Loại hàng",
+    "conditions": "Tình trạng"
   },
   "product": {
     "related": "Mô hình tương tự",

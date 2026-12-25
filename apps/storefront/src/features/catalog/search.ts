@@ -11,7 +11,7 @@ type ProductSort = (typeof PRODUCT_SORTS)[number];
 export const ASSEMBLY_STATES: readonly AssemblyState[] = ['unassembled', 'partially_assembled', 'assembled', 'painted'];
 
 const DEFAULT_SORT: ProductSort = 'newest';
-const PRODUCTS_PER_PAGE = 12;
+export const PRODUCTS_PER_PAGE = 12;
 const MAX_CHOICES = 50;
 const MAX_TEXT = 200;
 const MAX_INTEGER = 2_147_483_647;
@@ -34,7 +34,7 @@ export interface ICatalogSearch {
 }
 
 /** Reads the address leniently: a value nobody can choose is left out. */
-export const parseCatalogSearch = (params: PageSearchParams): ICatalogSearch => {
+export const parseCatalogSearch = (params: PageSearchParams, categorySlug = ''): ICatalogSearch => {
   const listOf = (name: string): string[] => {
     const values = [params[name] ?? []].flat().map((value) => value.trim().slice(0, MAX_TEXT));
     return [...new Set(values.filter(Boolean))].slice(0, MAX_CHOICES);
@@ -48,7 +48,7 @@ export const parseCatalogSearch = (params: PageSearchParams): ICatalogSearch => 
   const maxPrice = integerOf(textOf('maxPrice'), 0);
   return {
     q: textOf('q'),
-    category: textOf('category'),
+    category: categorySlug || textOf('category'),
     brand: listOf('brand'),
     scale: listOf('scale'),
     condition: listOf('condition'),
@@ -63,34 +63,30 @@ export const parseCatalogSearch = (params: PageSearchParams): ICatalogSearch => 
   };
 };
 
-export const toProductListQuery = (search: ICatalogSearch, categorySlug?: string): ProductListQuery => {
-  const category = categorySlug ?? search.category;
-  return {
-    page: search.page,
-    perPage: PRODUCTS_PER_PAGE,
-    sort: search.sort,
-    brandName: [...search.brand],
-    scale: [...search.scale],
-    conditionType: [...search.condition],
-    conditionNodeId: [...search.conditionNodeIds],
-    assemblyState: [...search.assemblyState],
-    ...(search.q && { q: search.q }),
-    ...(category && { category }),
-    ...(search.minPrice !== undefined && { minListPriceVnd: search.minPrice }),
-    ...(search.maxPrice !== undefined && { maxListPriceVnd: search.maxPrice }),
-    ...(search.inStock && { isInStock: 'true' }),
-    ...(search.isOutletOnly && { salesChannel: 'outlet' }),
-  };
-};
+export const toProductListQuery = (search: ICatalogSearch, perPage = PRODUCTS_PER_PAGE): ProductListQuery => ({
+  page: search.page,
+  perPage,
+  sort: search.sort,
+  brandName: [...search.brand],
+  scale: [...search.scale],
+  conditionType: [...search.condition],
+  conditionNodeId: [...search.conditionNodeIds],
+  assemblyState: [...search.assemblyState],
+  ...(search.q && { q: search.q }),
+  ...(search.category && { category: search.category }),
+  ...(search.minPrice !== undefined && { minListPriceVnd: search.minPrice }),
+  ...(search.maxPrice !== undefined && { maxListPriceVnd: search.maxPrice }),
+  ...(search.inStock && { isInStock: 'true' }),
+  ...(search.isOutletOnly && { salesChannel: 'outlet' }),
+});
 
-/** The query of the address, without what is the default. */
+/** The query of the address, without what is the default. The category is in the path. */
 export const catalogQueryString = (search: ICatalogSearch): string => {
   const query = new URLSearchParams();
   const addAll = (name: string, values: readonly (number | string)[]): void => {
     for (const value of values) query.append(name, String(value));
   };
   addAll('q', search.q ? [search.q] : []);
-  addAll('category', search.category ? [search.category] : []);
   addAll('brand', search.brand);
   addAll('scale', search.scale);
   addAll('condition', search.condition);
@@ -103,4 +99,11 @@ export const catalogQueryString = (search: ICatalogSearch): string => {
   addAll('sort', search.sort === DEFAULT_SORT ? [] : [search.sort]);
   addAll('page', search.page > 1 ? [search.page] : []);
   return query.toString();
+};
+
+/** Each category has a page of its own. */
+export const catalogAddress = (search: ICatalogSearch): string => {
+  const path = search.category ? `/cua-hang/${encodeURIComponent(search.category)}` : '/cua-hang';
+  const query = catalogQueryString(search);
+  return query ? `${path}?${query}` : path;
 };

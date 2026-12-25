@@ -596,7 +596,9 @@
     "reviewVerified": "Verified buyer",
     "closePreview": "Close preview",
     "reviewMedia": "Review photo",
-    "ratingOutOfFive": "{rating} out of 5 stars"
+    "ratingOutOfFive": "{rating} out of 5 stars",
+    "itemType": "Item type",
+    "conditions": "Conditions"
   },
   "product": {
     "related": "Similar kits",
