@@ -43,7 +43,7 @@ export const AddGiftForm = () => {
   return (
     <form
       noValidate
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         void add();
@@ -63,30 +63,32 @@ export const AddGiftForm = () => {
         }}
       />
       {isChecked && !product ? <Alert>Chọn sản phẩm làm quà.</Alert> : null}
-      <WholeFields
-        fields={COST_FIELD}
-        values={values}
-        isChecked={isChecked}
-        onChange={(key, value) => {
-          setValues({ [key]: value });
-        }}
-      />
-      <TextField
-        label="Tên quà tiếng Việt"
-        isRequired
-        maxLength={TITLE_MAX}
-        value={titleVi}
-        error={isChecked ? titleError(titleVi) : undefined}
-        onValueChange={setTitleVi}
-      />
-      <TextField
-        label="Tên quà tiếng Anh"
-        isRequired
-        maxLength={TITLE_MAX}
-        value={titleEn}
-        error={isChecked ? titleError(titleEn) : undefined}
-        onValueChange={setTitleEn}
-      />
+      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-3">
+        <WholeFields
+          fields={COST_FIELD}
+          values={values}
+          isChecked={isChecked}
+          onChange={(key, value) => {
+            setValues({ [key]: value });
+          }}
+        />
+        <TextField
+          label="Tên quà tiếng Việt"
+          isRequired
+          maxLength={TITLE_MAX}
+          value={titleVi}
+          error={isChecked ? titleError(titleVi) : undefined}
+          onValueChange={setTitleVi}
+        />
+        <TextField
+          label="Tên quà tiếng Anh"
+          isRequired
+          maxLength={TITLE_MAX}
+          value={titleEn}
+          error={isChecked ? titleError(titleEn) : undefined}
+          onValueChange={setTitleEn}
+        />
+      </div>
       {problem ? <Alert>{problem}</Alert> : null}
       <Button type="submit" className="self-start" isLoading={isBusy}>
         Thêm quà

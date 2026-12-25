@@ -29,7 +29,7 @@ export const SaleList = ({ campaigns, onSaved }: ISaleListProps) => {
     copy(briefOf(campaign, globalThis.location.origin), 'Đã sao chép thông tin để viết bài.');
 
   return (
-    <FormPageSection title="Các sự kiện">
+    <FormPageSection title="Các sự kiện" className="p-4 sm:p-5">
       {problem ? <Alert>{problem}</Alert> : null}
       {campaigns.length === 0 ? <p className="text-sm">Chưa có sự kiện nào.</p> : null}
       <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
@@ -37,15 +37,15 @@ export const SaleList = ({ campaigns, onSaved }: ISaleListProps) => {
           const { id, title, startsAt, endsAt, kind, products } = campaign;
           const state = stateOf(campaign);
           return (
-            <li key={id} className="flex flex-wrap items-start justify-between gap-3 py-4">
-              <div className="min-w-0 space-y-1">
-                <StatusBadge status={STATE_LABELS[state].look} label={STATE_LABELS[state].label} />
-                <h3 className="font-semibold wrap-anywhere">{title}</h3>
-                <p className="text-muted dark:text-bodydark">
-                  {formatDateTime(startsAt)} đến {formatDateTime(endsAt)}
-                </p>
-                <p className="text-muted dark:text-bodydark">
-                  {products.length} sản phẩm · {kind === 'weekly' ? 'tự chọn hàng tuần' : 'cửa hàng chọn'}
+            <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge status={STATE_LABELS[state].look} label={STATE_LABELS[state].label} />
+                  <h3 className="font-semibold wrap-anywhere">{title}</h3>
+                </div>
+                <p className="text-xs text-muted dark:text-bodydark">
+                  {formatDateTime(startsAt)} đến {formatDateTime(endsAt)} · {products.length} sản phẩm ·{' '}
+                  {kind === 'weekly' ? 'tự chọn hàng tuần' : 'cửa hàng chọn'}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

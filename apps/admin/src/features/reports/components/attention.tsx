@@ -70,6 +70,15 @@ const tilesOf = ({ stats, soldOut, openAlerts, openRefunds }: Attention): readon
   },
 ];
 
+const QUICK_LINKS = [
+  { to: '/orders/new', label: 'Tạo đơn bán' },
+  { to: '/products/create', label: 'Thêm mô hình' },
+  { to: '/stock', label: 'Nhập kho' },
+  { to: '/sales', label: 'Khuyến mãi' },
+  { to: '/buyback', label: 'Thu mua' },
+  { to: '/reservations', label: 'Giữ hàng' },
+] as const;
+
 interface IAttentionBoardProps {
   readonly attention: Attention;
   readonly role: IAdminSession['role'];
@@ -81,33 +90,63 @@ export const AttentionBoard = ({ attention, role }: IAttentionBoardProps) => {
     ({ to, count }) => count !== null && mayOpenPath(role, to.split('?')[0] ?? to),
   );
   const { stats } = attention;
+  const waitingCount = tiles.reduce((sum, tile) => sum + (tile.isWork && tile.count ? tile.count : 0), 0);
+  const quickLinks = QUICK_LINKS.filter(({ to }) => mayOpenPath(role, to));
+
   return (
-    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {tiles.map(({ to, label, detail, count, iconName, isWork = false }) => (
-        <li key={to}>
-          <Link to={to} className="block h-full rounded-card">
+    <section
+      aria-labelledby="attention"
+      className="rounded-card border border-ivory-line bg-surface p-4 dark:border-strokedark dark:bg-boxdark"
+    >
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="attention" className="text-base font-semibold">
+          Việc cần xử lý
+        </h2>
+        <p className="text-xs text-muted dark:text-bodydark">
+          {waitingCount > 0 ? `${waitingCount} đầu việc đang chờ xử lý` : 'Mọi đầu việc đang gọn gàng'}
+        </p>
+      </div>
+      <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        {tiles.map(({ to, label, detail, count, iconName, isWork = false }) => (
+          <li key={to}>
+            <Link to={to} className="block h-full rounded-card">
+              <StatCard
+                label={label}
+                value={count}
+                detail={detail}
+                iconName={iconName}
+                tone={isWork && count ? 'warning' : 'default'}
+                className={`h-full p-3.5 ${count === 0 ? 'border-dashed' : ''}`}
+              />
+            </Link>
+          </li>
+        ))}
+        <li>
+          <Link to="/orders?attention=unpaid" className="block h-full rounded-card">
             <StatCard
-              label={label}
-              value={count}
-              detail={detail}
-              iconName={iconName}
-              tone={isWork && count ? 'warning' : 'default'}
-              className="h-full"
+              label="Còn phải thu"
+              amountVnd={stats.receivableVnd}
+              detail={`${stats.unpaidOrders} đơn chưa thu đủ`}
+              iconName="receipt"
+              className={`h-full p-3.5 ${stats.receivableVnd === 0 ? 'border-dashed' : ''}`}
             />
           </Link>
         </li>
-      ))}
-      <li>
-        <Link to="/orders?attention=unpaid" className="block h-full rounded-card">
-          <StatCard
-            label="Còn phải thu"
-            amountVnd={stats.receivableVnd}
-            detail={`${stats.unpaidOrders} đơn chưa thu đủ`}
-            iconName="receipt"
-            className="h-full"
-          />
-        </Link>
-      </li>
-    </ul>
+      </ul>
+      {quickLinks.length > 0 ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-dashed border-ivory-line pt-3 text-xs dark:border-strokedark">
+          <span className="font-medium text-muted dark:text-bodydark">Lối tắt:</span>
+          {quickLinks.map(({ to, label }) => (
+            <Link
+              key={to}
+              to={to}
+              className="rounded-full border border-ivory-line bg-ivory-tint px-2.5 py-1 font-medium text-ink transition-colors hover:border-brand hover:text-brand dark:border-strokedark dark:bg-boxdark-2 dark:text-white"
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+    </section>
   );
 };

@@ -1,5 +1,4 @@
 import { FormPageSection, Money, StatCard } from '@mu/ui';
-import { downloadCsv } from '../../../lib/utils/csv';
 import {
   bandSlices,
   CONDITIONS,
@@ -11,8 +10,7 @@ import {
   type RankedProduct,
   shareOf,
 } from '../utils/statistics';
-import { productStatisticsRows } from '../utils/statistics-file';
-import { PeriodLine, ProductList, SliceList } from './statistics-parts';
+import { ProductList, SliceList } from './statistics-parts';
 
 const interestText = ({ views, cartAdds, wishes }: RankedProduct): string =>
   `${views} lượt xem · ${cartAdds} vào giỏ · ${wishes} yêu thích`;
@@ -20,17 +18,12 @@ const interestText = ({ views, cartAdds, wishes }: RankedProduct): string =>
 export const ProductsTab = ({ report }: { readonly report: ProductStatistics }) => {
   const { profit, stock, recommendations } = report;
   return (
-    <div className="space-y-6">
-      <PeriodLine
-        report={report}
-        onDownload={() => {
-          downloadCsv(`san-pham_${report.from}_${report.to}.csv`, productStatisticsRows(report));
-        }}
-      />
+    <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Lãi gộp ước tính"
           amountVnd={profit.grossProfitVnd}
+          tone="lead"
           detail={`Theo giá vốn hiện tại của ${profit.coveredUnits}/${profit.units} sản phẩm đã đặt`}
         />
         <StatCard
@@ -49,7 +42,7 @@ export const ProductsTab = ({ report }: { readonly report: ProductStatistics }) 
           detail={`${stock.inStock} mô hình còn hàng, ${stock.outOfStock} hết hàng`}
         />
       </div>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <ProductList
           title="Bán chạy"
           description="Theo tiền hàng đã đặt trong kỳ"
@@ -85,6 +78,8 @@ export const ProductsTab = ({ report }: { readonly report: ProductStatistics }) 
           products={report.mostWished}
           detailOf={({ wishes, stock: units }) => `${wishes} lượt · còn ${units} chiếc`}
         />
+      </div>
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
         <SliceList title="Theo nhóm hàng" slices={named(report.categories)} unit="chiếc" />
         <SliceList title="Theo hãng" slices={named(report.brands)} unit="chiếc" />
         <SliceList title="Theo tình trạng" slices={named(report.conditions, CONDITIONS)} unit="chiếc" />
@@ -95,13 +90,6 @@ export const ProductsTab = ({ report }: { readonly report: ProductStatistics }) 
           slices={named(report.categoryProfits)}
           unit="chiếc"
         />
-        <FormPageSection title="Gợi ý sản phẩm">
-          <p className="text-sm">
-            Hiện {recommendations.impressions} lần · khách bấm {recommendations.clicks} lần (
-            {percentText(shareOf(recommendations.clicks, recommendations.impressions))}) · thêm vào giỏ{' '}
-            {recommendations.cartAdds} lần
-          </p>
-        </FormPageSection>
         <SliceList
           title="Hàng tồn theo thời gian đăng"
           description="Lúc này, theo giá vốn"
@@ -114,6 +102,13 @@ export const ProductsTab = ({ report }: { readonly report: ProductStatistics }) 
           slices={named(stock.byCategory)}
           unit="chiếc"
         />
+        <FormPageSection title="Gợi ý sản phẩm" className="p-4 sm:p-5">
+          <p className="text-sm">
+            Hiện {recommendations.impressions} lần · khách bấm {recommendations.clicks} lần (
+            {percentText(shareOf(recommendations.clicks, recommendations.impressions))}) · thêm vào giỏ{' '}
+            {recommendations.cartAdds} lần
+          </p>
+        </FormPageSection>
       </div>
     </div>
   );

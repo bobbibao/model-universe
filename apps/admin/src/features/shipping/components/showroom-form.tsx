@@ -90,31 +90,33 @@ export const ShowroomForm = ({ showroom, onSaved }: IShowroomFormProps) => {
     <FormPageSection
       title="Nơi khách đến nhận hàng"
       description="Khách chọn nhận tại cửa hàng sẽ thấy địa chỉ này khi đặt và trong đơn của họ."
+      className="p-4 sm:p-5"
     >
       <form
         noValidate
-        className="space-y-5"
+        className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
           void save();
         }}
       >
-        <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-3.5 sm:grid-cols-2">
           {TEXT_FIELDS.map(({ key, label, maxLength, min }) => (
-            <TextField
-              key={key}
-              label={label}
-              isRequired={min > 0}
-              maxLength={maxLength}
-              value={texts[key]}
-              error={isChecked ? textError(key, min) : undefined}
-              onValueChange={(value) => {
-                setTexts((current) => ({ ...current, [key]: value }));
-              }}
-            />
+            <div key={key} className={key === 'address' || key === 'directions' ? 'sm:col-span-2' : undefined}>
+              <TextField
+                label={label}
+                isRequired={min > 0}
+                maxLength={maxLength}
+                value={texts[key]}
+                error={isChecked ? textError(key, min) : undefined}
+                onValueChange={(value) => {
+                  setTexts((current) => ({ ...current, [key]: value }));
+                }}
+              />
+            </div>
           ))}
         </div>
-        <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-3.5 sm:grid-cols-3">
           <WholeFields
             fields={LEAD_FIELDS}
             values={lead}

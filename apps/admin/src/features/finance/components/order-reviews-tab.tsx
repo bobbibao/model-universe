@@ -1,5 +1,5 @@
 import { Button, DataTable, formatDate, type IDataTableColumn, Money, StatusBadge } from '@mu/ui';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
 import { CHANNEL_LABELS, orderCode, orderPath, STATUS_LABELS } from '../../orders/utils/order';
 import { type BookedOrder, type BookedOrderPage, PER_PAGE } from '../utils/finance-query';
@@ -55,12 +55,13 @@ const COLUMNS: readonly IDataTableColumn<BookedOrder>[] = [
 interface IOrderReviewsTabProps {
   readonly orders: BookedOrderPage;
   readonly isLoading: boolean;
+  readonly toolbar?: ReactNode;
   readonly onPageChange: (page: number) => void;
   readonly onSaved: () => Promise<void>;
 }
 
 /** The orders placed in the period, and whether their costs are known. */
-export const OrderReviewsTab = ({ orders, isLoading, onPageChange, onSaved }: IOrderReviewsTabProps) => {
+export const OrderReviewsTab = ({ orders, isLoading, toolbar, onPageChange, onSaved }: IOrderReviewsTabProps) => {
   const [reviewedId, setReviewedId] = useState<number>();
   const { items, page, total } = orders;
   const actions: IDataTableColumn<BookedOrder> = {
@@ -86,6 +87,7 @@ export const OrderReviewsTab = ({ orders, isLoading, onPageChange, onSaved }: IO
         data={items}
         rowKey={({ id }) => id}
         isLoading={isLoading}
+        actions={toolbar}
         emptyText="Không có đơn nào đặt trong kỳ này."
         pagination={{ page, total, totalPages: Math.max(1, Math.ceil(total / PER_PAGE)) }}
         onPageChange={onPageChange}

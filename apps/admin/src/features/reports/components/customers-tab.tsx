@@ -23,7 +23,7 @@ import {
   shareOf,
 } from '../utils/statistics';
 import { customerRows } from '../utils/statistics-file';
-import { PeriodLine, SliceList } from './statistics-parts';
+import { SliceList } from './statistics-parts';
 
 const PER_PAGE = 20;
 
@@ -101,35 +101,37 @@ const Directory = ({ report }: { readonly report: CustomerStatistics }) => {
           Tải {found.length} khách (CSV)
         </Button>
       </div>
-      <div role="group" aria-label="Lọc theo nhóm khách" className="flex flex-wrap gap-2">
-        {choices.map((choice) => (
-          <Button
-            key={choice.label}
-            size="sm"
-            variant={choice.segment === segment ? 'primary' : 'secondary'}
-            aria-pressed={choice.segment === segment}
-            title={choice.hint}
-            onClick={show(() => {
-              setSegment(choice.segment);
-            })}
-          >
-            {choice.label} ({choice.count})
-          </Button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label="Lọc theo nhóm khách" className="flex flex-wrap gap-1.5">
+          {choices.map((choice) => (
+            <Button
+              key={choice.label}
+              size="sm"
+              variant={choice.segment === segment ? 'primary' : 'secondary'}
+              aria-pressed={choice.segment === segment}
+              title={choice.hint}
+              onClick={show(() => {
+                setSegment(choice.segment);
+              })}
+            >
+              {choice.label} ({choice.count})
+            </Button>
+          ))}
+        </div>
+        <SearchBox
+          className="w-full sm:w-72"
+          aria-label="Tìm khách"
+          placeholder="Tên, email, điện thoại hoặc tỉnh thành"
+          onSearchSubmit={(next) => {
+            show(() => {
+              setWords(next);
+            })();
+          }}
+          onClear={show(() => {
+            setWords('');
+          })}
+        />
       </div>
-      <SearchBox
-        className="max-w-sm"
-        aria-label="Tìm khách"
-        placeholder="Tên, email, điện thoại hoặc tỉnh thành"
-        onSearchSubmit={(next) => {
-          show(() => {
-            setWords(next);
-          })();
-        }}
-        onClear={show(() => {
-          setWords('');
-        })}
-      />
       <DataTable
         columns={COLUMNS}
         data={sorted(found, sort).slice((page - 1) * PER_PAGE, page * PER_PAGE)}
@@ -175,11 +177,12 @@ const Abandoned = ({ checkouts }: Pick<CustomerStatistics, 'checkouts'>) => (
   <FormPageSection
     title="Thanh toán bỏ dở"
     description={`${checkouts.started} khách vào thanh toán, ${checkouts.completed} khách hoàn tất`}
+    className="p-4 sm:p-5"
   >
     {checkouts.abandoned.length === 0 ? <p className="text-sm">Không có khách nào bỏ dở.</p> : null}
     <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
       {checkouts.abandoned.map(({ userId, name, items, totalVnd, createdAt }) => (
-        <li key={userId} className="flex justify-between gap-4 py-2.5">
+        <li key={userId} className="flex justify-between gap-4 py-1.5">
           <span className="min-w-0 wrap-anywhere">
             {name}
             <span className="block text-xs text-muted dark:text-bodydark">{items.join(', ')}</span>
@@ -200,15 +203,9 @@ export const CustomersTab = ({ report }: { readonly report: CustomerStatistics }
   const repeatBuyers = buyers.filter(({ orders }) => orders > 1).length;
   const spentVnd = buyers.reduce((sum, customer) => sum + customer.spentVnd, 0);
   return (
-    <div className="space-y-6">
-      <PeriodLine
-        report={report}
-        onDownload={() => {
-          downloadCsv(`khach-hang_${report.from}_${report.to}.csv`, customerRows(report, customers));
-        }}
-      />
+    <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Tài khoản khách" value={customers.length} detail="Đến ngày cuối của kỳ" />
+        <StatCard label="Tài khoản khách" value={customers.length} tone="lead" detail="Đến ngày cuối của kỳ" />
         <StatCard
           label="Đã từng mua"
           value={buyers.length}
@@ -225,7 +222,7 @@ export const CustomersTab = ({ report }: { readonly report: CustomerStatistics }
           detail={`Trong kỳ: tích ${points.earned} điểm, dùng ${points.used} điểm`}
         />
       </div>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <SliceList
           title="Nhóm khách"
           description="Tiền là tổng đã chi từ trước đến nay"

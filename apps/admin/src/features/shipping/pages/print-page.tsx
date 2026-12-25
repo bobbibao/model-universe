@@ -10,6 +10,7 @@ import {
   ListPage,
   Money,
   Select,
+  Tabs,
 } from '@mu/ui';
 import { useRef, useState } from 'react';
 import {
@@ -21,7 +22,6 @@ import {
   useSearchParams,
 } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
-import { SelectField } from '../../../components/forms/fields';
 import { useRescueFocus } from '../../../lib/focus/focus-management';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { slicePage } from '../../../lib/utils/page-slice';
@@ -261,8 +261,8 @@ export const Page = () => {
       subtitle="Chọn các kiện còn ở cửa hàng và in một lần. PDF mở ở thẻ mới: in với tỉ lệ 100% và đúng khổ giấy đã chọn."
       banner={<OrdersToBook orders={ordersWithoutWaybill} onChanged={revalidate} />}
       filters={
-        <div className="flex flex-wrap items-end gap-4">
-          <FormField label="Ngày tạo vận đơn" className="w-full sm:w-48">
+        <div className="flex flex-wrap items-end gap-3">
+          <FormField label="Ngày tạo vận đơn" className="w-full sm:w-44">
             {(attrs) => (
               <DateTimeInput
                 {...attrs}
@@ -275,6 +275,7 @@ export const Page = () => {
             )}
           </FormField>
           <Button
+            size="sm"
             variant={query.day === null ? 'primary' : 'secondary'}
             aria-pressed={query.day === null}
             onClick={() => {
@@ -283,17 +284,17 @@ export const Page = () => {
           >
             Mọi ngày
           </Button>
-          <SelectField
-            label="Trạng thái in"
-            className="w-full sm:w-48"
+          <Tabs
+            listLabel="Trạng thái in"
+            variant="pill"
             value={query.state}
-            options={(Object.keys(PRINT_STATES) as PrintState[]).map((value) => ({
+            onValueChange={(state) => {
+              show({ state: state as PrintState });
+            }}
+            items={(Object.keys(PRINT_STATES) as PrintState[]).map((value) => ({
               value,
               label: value === 'all' ? PRINT_STATES.all : `${PRINT_STATES[value]} (${counts[value]})`,
             }))}
-            onValueChange={(state) => {
-              show({ state: state || 'unprinted' });
-            }}
           />
         </div>
       }
@@ -301,7 +302,7 @@ export const Page = () => {
       {elsewhere > 0 ? (
         <Alert tone="info">Còn {elsewhere} nhãn chưa in của những ngày khác. Bấm “Mọi ngày” để xem.</Alert>
       ) : null}
-      <div className="space-y-6">
+      <div className="space-y-4">
         <Queue
           key={labels.map(({ shipmentId, printCount }) => `${shipmentId}:${printCount}`).join()}
           labels={labels}
@@ -312,6 +313,7 @@ export const Page = () => {
           <FormPageSection
             title={`Đợt in #${currentBatch.id} · ${currentBatch.labelCount} nhãn`}
             description='Hộp thoại in mở ra: chọn máy in nhãn (hoặc "Lưu dưới dạng PDF"), khổ giấy đúng với khổ nhãn đã chọn, tỉ lệ 100%. Tải CSV để đối chiếu danh sách khi đóng gói.'
+            className="p-4 sm:p-5"
           >
             {currentActions.problem ? <Alert>{currentActions.problem}</Alert> : null}
             <BatchActions

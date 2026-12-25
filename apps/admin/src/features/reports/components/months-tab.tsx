@@ -45,39 +45,41 @@ export const MonthsTab = ({ months, monthly, products, customers, distributions,
   const [measure, setMeasure] = useState<Measure>('revenueVnd');
   const { orderStatus, categoryShare, stockAvailability, userRoles } = distributions;
   return (
-    <div className="space-y-6">
-      <Select
-        aria-label="Khoảng thời gian"
-        className="w-44"
-        value={String(months)}
-        options={MONTHS.map((count) => ({ value: String(count), label: `${count} tháng gần đây` }))}
-        onValueChange={onMonthsChange}
-      />
+    <div className="space-y-4">
       <LineChartCard
         title={`${MEASURES[measure]} theo tháng`}
         headerAction={
-          <Select
-            aria-label="Chỉ số của biểu đồ"
-            className="w-44"
-            value={measure}
-            options={(Object.keys(MEASURES) as Measure[]).map((value) => ({ value, label: MEASURES[value] }))}
-            onValueChange={(next) => {
-              setMeasure(next as Measure);
-            }}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              aria-label="Khoảng thời gian"
+              className="w-40"
+              value={String(months)}
+              options={MONTHS.map((count) => ({ value: String(count), label: `${count} tháng gần đây` }))}
+              onValueChange={onMonthsChange}
+            />
+            <Select
+              aria-label="Chỉ số của biểu đồ"
+              className="w-40"
+              value={measure}
+              options={(Object.keys(MEASURES) as Measure[]).map((value) => ({ value, label: MEASURES[value] }))}
+              onValueChange={(next) => {
+                setMeasure(next as Measure);
+              }}
+            />
+          </div>
         }
         categories={monthly.map(({ month }) => month.split('-').toReversed().join('/'))}
         seriesName={MEASURES[measure]}
         values={monthly.map((figures) => figures[measure])}
         formatValue={(value) => (isMoney(measure) ? formatCompactVnd(value) : countText(value))}
-        height={300}
+        height={280}
       />
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-        <FormPageSection title="Mô hình bán nhiều nhất" description="Từ trước đến nay">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+        <FormPageSection title="Mô hình bán nhiều nhất" description="Từ trước đến nay" className="p-4 sm:p-5">
           {products.length === 0 ? <p className="text-sm">Chưa bán mô hình nào.</p> : null}
           <ol className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
             {products.map(({ productId, name, quantity, revenueVnd }) => (
-              <li key={productId} className="flex justify-between gap-4 py-2.5">
+              <li key={productId} className="flex justify-between gap-4 py-1.5">
                 <Link to={`/products/${productId}`} className="wrap-anywhere hover:underline">
                   {name}
                 </Link>
@@ -88,11 +90,11 @@ export const MonthsTab = ({ months, monthly, products, customers, distributions,
             ))}
           </ol>
         </FormPageSection>
-        <FormPageSection title="Khách mua nhiều nhất" description="Từ trước đến nay">
+        <FormPageSection title="Khách mua nhiều nhất" description="Từ trước đến nay" className="p-4 sm:p-5">
           {customers.length === 0 ? <p className="text-sm">Chưa có khách mua hàng bằng tài khoản.</p> : null}
           <ol className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
             {customers.map(({ userId, name, email, orders, spentVnd }) => (
-              <li key={userId} className="flex justify-between gap-4 py-2.5">
+              <li key={userId} className="flex justify-between gap-4 py-1.5">
                 <span className="min-w-0 wrap-anywhere">
                   {name}
                   <span className="block text-xs text-muted dark:text-bodydark">{email}</span>
