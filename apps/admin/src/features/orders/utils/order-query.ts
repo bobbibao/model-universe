@@ -1,12 +1,11 @@
 import type { operations } from '@mu/api-client';
 import type { IDataTableSortState, ISelectOption } from '@mu/ui';
 import { CHANNEL_LABELS, type OrderStatus, type SalesChannel, STATUS_LABELS } from './order';
+import { FIGURES_PX, rowsInWindow } from '../../../lib/utils/list-size';
 
 type ListQuery = NonNullable<operations['AdminOrderController_list_v1']['parameters']['query']>;
 type SortKey = NonNullable<ListQuery['sort']>;
 type Attention = NonNullable<ListQuery['attention']>;
-
-export const PER_PAGE = 20;
 
 const SORT_KEYS: readonly SortKey[] = ['id', 'totalVnd', 'status', 'createdAt', 'updatedAt'];
 
@@ -73,7 +72,7 @@ export const orderSearch = ({
 
 export const requestOf = ({ page, q, status, channel, attention, sort, direction }: IOrderQuery): ListQuery => ({
   page,
-  perPage: PER_PAGE,
+  perPage: rowsInWindow(FIGURES_PX),
   sort,
   direction,
   ...(q && { q }),

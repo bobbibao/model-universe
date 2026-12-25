@@ -34,7 +34,7 @@ describe('the menu of the admin site', () => {
     expect(findDestination('/orders/12')?.path).toBe('/orders');
     expect(findDestination('/products/report')?.path).toBe('/products/report');
     expect(findDestination('/shipping/print/3')?.path).toBe('/shipping/print');
-    expect(findDestination('/agent/threads/t1')?.path).toBe('/agent/inbox');
+    expect(findDestination('/ai/threads/t1')?.path).toBe('/ai/inbox');
     expect(findDestination('/ordersx')).toBeUndefined();
     const active = menuOf('ADMIN', '/products/report')
       .flatMap(({ items }) => items.flatMap(({ children = [] }) => children))

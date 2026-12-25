@@ -2,7 +2,7 @@ import type { operations } from '@mu/api-client';
 import type { LoaderFunctionArgs } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
-import { loadSettings, settingOf } from '../../agent/utils/agent-settings';
+import { loadSettings, settingOf } from '../utils/agent-settings';
 
 type AnswerOf<TName extends keyof operations> = operations[TName] extends {
   readonly responses: { readonly 200: { readonly content: { readonly 'application/json': infer TBody } } };

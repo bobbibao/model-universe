@@ -22,6 +22,7 @@ import {
   useSearchParams,
 } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
@@ -31,7 +32,6 @@ import { proposalPath } from '../utils/proposal';
 type Actions = operations['AdminAgentActionsController_list_v1']['responses'][200]['content']['application/json'];
 type Action = Actions['items'][number];
 
-const PER_PAGE = 20;
 const SEARCH_DELAY_MS = 400;
 const ALL = 'all';
 
@@ -65,7 +65,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const text = search.get('q')?.trim().slice(0, 100) ?? '';
   const writeClass = WRITE_CLASSES.find(({ value }) => value === search.get('class'))?.value;
   const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
-  const query = { page, perPage: PER_PAGE, ...(text && { text }), ...(writeClass && { writeClass }) };
+  const query = { page, perPage: rowsInWindow(), ...(text && { text }), ...(writeClass && { writeClass }) };
   const actions = bodyOf(await shopApi.GET('/api/v1/admin/agent/actions', { params: { query } }));
   return { text, writeClass, actions };
 };
@@ -195,6 +195,7 @@ export const Page = () => {
 
   return (
     <ListPage
+      isFitted
       title="Nhật ký của Agent"
       banner={problem ? <Alert>{problem}</Alert> : undefined}
       filters={
@@ -221,11 +222,7 @@ export const Page = () => {
         rowKey={({ id }) => id}
         isLoading={isLoading}
         emptyText="Chưa có thao tác nào."
-        pagination={{
-          page: actions.page,
-          total: actions.total,
-          totalPages: Math.max(1, Math.ceil(actions.total / PER_PAGE)),
-        }}
+        pagination={paginationOf(actions)}
         onPageChange={(page) => {
           show({ page });
         }}

@@ -32,7 +32,7 @@ describe('AdminLayout', () => {
     expect(screen.getByRole('heading', { name: 'Danh sách đơn hàng' })).toBeInTheDocument();
 
     const sidebarAside = container.querySelector('[data-slot="admin-sidebar"]');
-    expect(sidebarAside).toHaveClass('lg:w-64', 'lg:shrink-0');
+    expect(sidebarAside).toHaveClass('lg:w-60', 'lg:shrink-0');
 
     const menuButton = screen.getByRole('button', { name: 'Mở menu điều hướng' });
     expect(menuButton).toHaveAttribute('aria-expanded', 'false');

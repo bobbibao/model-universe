@@ -9,7 +9,7 @@ export const loader = loadChats;
 const chatLabel = ({ isBriefing, isWaiting, updatedAt }: IChat): string =>
   `${isBriefing ? 'Bản tin hằng ngày' : 'Trò chuyện'} · ${formatDateTime(updatedAt)}${isWaiting ? ' · Chờ duyệt' : ''}`;
 
-const PATH = '/agent/copilot';
+const PATH = '/ai/copilot';
 const chatPath = (id: string): string => `${PATH}?chat=${encodeURIComponent(id)}`;
 
 export const Page = () => {

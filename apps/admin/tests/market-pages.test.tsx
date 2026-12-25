@@ -28,7 +28,7 @@ afterEach(() => {
 
 describe('market data', () => {
   it('takes a competitor with a full address only', async () => {
-    const { sent, user } = openPage('/agent/market', {
+    const { sent, user } = openPage('/ai/market', {
       'GET market/competitors': () => ({ body: [] }),
       'POST market/competitors': () => ({ status: 201, body: ABC }),
     });
@@ -60,7 +60,7 @@ describe('market data', () => {
       observedAt: AT,
       confidence: 1,
     };
-    const { sent, user } = openPage('/agent/market?tab=prices', {
+    const { sent, user } = openPage('/ai/market?tab=prices', {
       'GET market/competitors': () => ({ body: [ABC] }),
       'GET market/prices': () => ({ body: { ...NOTHING, items: [price], total: 1 } }),
       'POST market/prices': () => ({ status: 201, body: price }),
@@ -83,7 +83,7 @@ describe('market data', () => {
   });
 
   it('names the rows of a file that are wrong', async () => {
-    const { user } = openPage('/agent/market?tab=prices', {
+    const { user } = openPage('/ai/market?tab=prices', {
       'GET market/competitors': () => ({ body: [ABC] }),
       'GET market/prices': () => ({ body: NOTHING }),
       'POST market/prices/import': () => ({
@@ -106,7 +106,7 @@ describe('market data', () => {
 
 describe('the campaigns of the agent', () => {
   it('can all be stopped at once, and what is not confirmed is said', async () => {
-    const { sent, user } = openPage('/agent/campaigns', {
+    const { sent, user } = openPage('/ai/campaigns', {
       'GET marketing/campaigns': () => ({ body: { ...NOTHING, activeAds: 2 } }),
       'POST marketing/ads/pause': () => ({ body: { stoppedAds: 1, unconfirmedAds: 1 } }),
     });

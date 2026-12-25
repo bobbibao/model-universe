@@ -15,9 +15,7 @@ import { Divider } from '../../atoms/divider';
 import { Icon, type IconName } from '../../atoms/icon';
 import { IconButton } from '../../atoms/icon-button';
 import { cn } from '../../lib/cn';
-
-const COMBINING_DIACRITICS_PATTERN = /[\u0300-\u036f]/g;
-const VIETNAMESE_D_PATTERN = /đ/g;
+import { normalizeSearchText } from '../../lib/search-text';
 
 export interface ICommandMenuItem {
   readonly key: string;
@@ -65,14 +63,6 @@ interface ICommandMenuGroup {
     readonly flatIndex: number;
   }[];
 }
-
-export const normalizeSearchText = (value: string): string =>
-  value
-    .toLocaleLowerCase()
-    .normalize('NFD')
-    .replace(VIETNAMESE_D_PATTERN, 'd')
-    .replace(COMBINING_DIACRITICS_PATTERN, '')
-    .trim();
 
 export const filterCommandItems = (items: readonly ICommandMenuItem[], query: string): readonly ICommandMenuItem[] => {
   const normalizedQuery = normalizeSearchText(query);

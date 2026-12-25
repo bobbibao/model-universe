@@ -2,6 +2,7 @@ import type { operations } from '@mu/api-client';
 import { Badge, Button, DataTable, formatDateTime, type IDataTableColumn, ListPage, Tabs, useToast } from '@mu/ui';
 import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { paginationOf, rowsInWindow, TABS_PX } from '../../../lib/utils/list-size';
 import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
@@ -10,7 +11,6 @@ import { roleLabel } from '../utils/agent-labels';
 type Tasks = operations['AdminAgentTasksController_list_v1']['responses'][200]['content']['application/json'];
 type Task = Tasks['items'][number];
 
-const PER_PAGE = 20;
 const STATUSES = {
   OPEN: { label: 'Cần làm', tone: 'warning' },
   DONE: { label: 'Hoàn thành', tone: 'success' },
@@ -27,7 +27,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const search = new URL(request.url).searchParams;
   const filter = FILTERS.find(({ value }) => value === search.get('status'))?.value ?? 'OPEN';
   const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
-  const query = { page, perPage: PER_PAGE, ...(filter !== 'ALL' && { status: filter }) };
+  const query = { page, perPage: rowsInWindow(TABS_PX), ...(filter !== 'ALL' && { status: filter }) };
   return { filter, tasks: bodyOf(await shopApi.GET('/api/v1/admin/agent/tasks', { params: { query } })) };
 };
 
@@ -106,11 +106,7 @@ export const Page = () => {
       rowKey={({ id }) => id}
       isLoading={isLoading}
       emptyText="Không có công việc nào."
-      pagination={{
-        page: tasks.page,
-        total: tasks.total,
-        totalPages: Math.max(1, Math.ceil(tasks.total / PER_PAGE)),
-      }}
+      pagination={paginationOf(tasks)}
       onPageChange={(page) => {
         show(filter, page);
       }}
@@ -120,6 +116,7 @@ export const Page = () => {
 
   return (
     <ListPage
+      isFitted
       title="Công việc từ Agent"
       subtitle="Việc Agent nhờ mọi người làm sau khi một đề xuất được duyệt."
       banner={problem ? <Alert>{problem}</Alert> : undefined}

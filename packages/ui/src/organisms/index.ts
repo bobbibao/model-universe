@@ -25,7 +25,6 @@ export {
 export {
   CommandMenu,
   filterCommandItems,
-  normalizeSearchText,
   type ICommandMenuItem,
   type ICommandMenuLabels,
   type ICommandMenuProps,

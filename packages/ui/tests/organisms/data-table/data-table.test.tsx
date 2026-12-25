@@ -94,12 +94,12 @@ describe('DataTable', () => {
       <DataTable columns={COLUMNS} data={ROWS} rowKey={(row) => row.id} storageKey="test-kits-table" />,
     );
 
-    const compactButton = screen.getByRole('button', { name: 'Hàng gọn' });
-    expect(compactButton).toHaveAttribute('aria-pressed', 'false');
-    await user.click(compactButton);
-    expect(compactButton).toHaveAttribute('aria-pressed', 'true');
-
     await user.click(screen.getByRole('button', { name: 'Cột' }));
+    const compactItem = screen.getByRole('menuitemcheckbox', { name: 'Hàng gọn' });
+    expect(compactItem).toHaveAttribute('aria-checked', 'false');
+    await user.click(compactItem);
+    expect(compactItem).toHaveAttribute('aria-checked', 'true');
+
     const stockItem = screen.getByRole('menuitemcheckbox', { name: 'Stock' });
     const essentialItem = screen.getByRole('menuitemcheckbox', { name: 'Kit name' });
     expect(essentialItem).toHaveAttribute('data-disabled');
@@ -112,10 +112,10 @@ describe('DataTable', () => {
     // Re-mounting with the same storageKey restores compact density and hidden columns.
     render(<DataTable columns={COLUMNS} data={ROWS} rowKey={(row) => row.id} storageKey="test-kits-table" />);
 
-    expect(screen.getByRole('button', { name: 'Hàng gọn' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('columnheader', { name: /Stock/ })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Cột' }));
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Hàng gọn' })).toHaveAttribute('aria-checked', 'true');
     await user.click(screen.getByRole('menuitem', { name: 'Khôi phục cột mặc định' }));
     expect(screen.getByRole('columnheader', { name: /Stock/ })).toBeInTheDocument();
   });

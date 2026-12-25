@@ -29,3 +29,4 @@ export {
   type ISplitVnd,
   type UiLocale,
 } from './format-vnd';
+export { normalizeSearchText } from './search-text';

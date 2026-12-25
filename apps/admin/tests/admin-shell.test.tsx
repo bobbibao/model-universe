@@ -67,6 +67,44 @@ describe('the frame of the admin site', () => {
     expect(await screen.findByText('Không tìm thấy trang')).toBeInTheDocument();
   });
 
+  it('gives the AI an area with a menu of its own, and a way back', async () => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
+    const { address } = openAdmin('/agent/settings?tab=1');
+    await waitFor(() => {
+      expect(address()).toBe('/ai/settings?tab=1');
+    });
+    const back = await screen.findByRole('link', { name: 'Về quản trị cửa hàng' });
+    const links = within(await menu());
+    expect(links.getByRole('link', { name: 'Cài đặt' })).toHaveAttribute('aria-current', 'page');
+    expect(links.queryByRole('link', { name: 'Bảng điều hành' })).not.toBeInTheDocument();
+    await userEvent.click(back);
+    expect(await screen.findByRole('link', { name: 'Vận hành AI' })).toBeInTheDocument();
+    expect(address()).toBe('/dashboard');
+    expect(within(await menu()).queryByRole('link', { name: 'Hộp phê duyệt' })).not.toBeInTheDocument();
+  });
+
+  it('keeps staff out of the area of the AI', async () => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('STAFF') }) });
+    const { address } = openAdmin('/ai');
+    await menu();
+    await waitFor(() => {
+      expect(address()).toBe('/orders');
+    });
+    expect(screen.queryByRole('link', { name: 'Vận hành AI' })).not.toBeInTheDocument();
+  });
+
+  it('finds a page in the menu by its name, without its signs', async () => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
+    openAdmin('/');
+    const user = userEvent.setup();
+    await user.type(await screen.findByRole('searchbox', { name: 'Tìm chức năng…' }), 'ho tro');
+    expect(
+      within(await menu())
+        .getAllByRole('link')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Đơn hàng', 'Hỗ trợ mô hình']);
+  });
+
   it('signs out', async () => {
     let isSignedIn = true;
     stubAdminApi({
@@ -78,8 +116,8 @@ describe('the frame of the admin site', () => {
     });
     const { address } = openAdmin('/');
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Tài khoản của bạn' }));
-    expect(await screen.findByText('Chủ cửa hàng')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /^Tài khoản của bạn/ }));
+    expect(within(await screen.findByRole('menu')).getByText('Chủ cửa hàng')).toBeInTheDocument();
     await user.click(screen.getByRole('menuitem', { name: 'Đăng xuất' }));
     expect(await screen.findByRole('heading', { name: 'Đăng nhập quản trị' })).toBeInTheDocument();
     expect(address()).toBe('/login');

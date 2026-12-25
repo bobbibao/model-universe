@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { useRevalidator } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { useWrite } from '../../../hooks/use-write';
-import { saveSetting, type ValueOf } from '../../agent/utils/agent-settings';
+import { saveSetting, type ValueOf } from '../utils/agent-settings';
 import { type loadMarket, type MarketSource } from '../utils/market';
 
 type TrendData = Extract<Awaited<ReturnType<typeof loadMarket>>, { readonly tab: 'trends' }>;

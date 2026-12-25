@@ -160,7 +160,7 @@ export const Page = () => {
       }
       actions={
         <Button asChild variant="ghost">
-          <Link to="/agent/inbox">Về hộp phê duyệt</Link>
+          <Link to="/ai/inbox">Về hộp phê duyệt</Link>
         </Button>
       }
       asideAriaLabel="Quyết định và tóm tắt"

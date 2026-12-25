@@ -145,6 +145,7 @@ export const Tabs = ({
   return (
     <TabsVariantContext.Provider value={variant}>
       <TabsPrimitive.Root
+        data-slot="tabs"
         value={value}
         defaultValue={resolvedDefaultValue}
         className={cn('flex min-w-0 flex-col', className)}

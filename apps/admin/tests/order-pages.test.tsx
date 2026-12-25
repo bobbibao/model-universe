@@ -47,7 +47,7 @@ describe('the orders', () => {
     expect(await screen.findByRole('link', { name: 'MU2' })).toHaveAttribute('href', '/orders/2');
     expect(screen.getAllByText('Khách yêu cầu hủy').length).toBeGreaterThan(0);
     expect(sentTo('GET orders')[0]?.search).toContain(
-      'page=3&perPage=20&sort=createdAt&direction=desc&q=an&status=SHIPPED',
+      'page=3&perPage=7&sort=createdAt&direction=desc&q=an&status=SHIPPED',
     );
     await user.click(screen.getByRole('link', { name: /Còn phải thu/ }));
     await waitFor(() => {

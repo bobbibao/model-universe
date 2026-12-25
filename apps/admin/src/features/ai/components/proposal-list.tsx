@@ -9,6 +9,7 @@ import {
   useSearchParams,
 } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { rowsInWindow, TABS_PX } from '../../../lib/utils/list-size';
 import { slicePage } from '../../../lib/utils/page-slice';
 import { useWrite } from '../../../hooks/use-write';
 import { kindLabel, OUTCOMES, severityOf, STAGES } from '../utils/agent-labels';
@@ -23,7 +24,6 @@ import {
 
 /** The agent works on what it found in the background. */
 const REFRESH_MS = 10_000;
-const PER_PAGE = 25;
 
 const FILTER_LABELS: Readonly<Record<ProposalFilter, string>> = {
   reviewing: 'Chờ duyệt',
@@ -92,7 +92,7 @@ export const ProposalList = ({ title, usual }: { readonly title: string; readonl
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const [page, setPage] = useState(1);
-  const { items, pagination } = slicePage(proposals, page, PER_PAGE);
+  const { items, pagination } = slicePage(proposals, page, rowsInWindow(TABS_PX));
 
   const refresh = useEffectEvent(() => {
     if (document.visibilityState === 'visible' && state === 'idle') void revalidate();
@@ -129,6 +129,7 @@ export const ProposalList = ({ title, usual }: { readonly title: string; readonl
 
   return (
     <ListPage
+      isFitted
       title={title}
       actions={
         <Button variant="secondary" isLoading={isBusy} onClick={() => void detect()}>

@@ -86,6 +86,24 @@ describe('dashboard', () => {
     expect(screen.queryByText(/còn điểm cần đối chiếu/)).not.toBeInTheDocument();
   });
 
+  it('shows which period it is, also after a click and at an address of its own', async () => {
+    stubAdminApi(ownerWork);
+    openAdmin('/dashboard');
+    const user = userEvent.setup();
+    const buttons = within(await screen.findByRole('group', { name: 'Khoảng thời gian' }));
+    const pressed = () => buttons.getAllByRole('button', { pressed: true }).map(({ textContent }) => textContent);
+    expect(pressed()).toContain('Tháng này');
+    await user.click(buttons.getByRole('button', { name: 'Hôm qua' }));
+    await waitFor(() => {
+      expect(
+        within(screen.getByRole('group', { name: 'Khoảng thời gian' })).getByRole('button', { name: 'Hôm qua' }),
+      ).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(
+      within(screen.getByRole('group', { name: 'Khoảng thời gian' })).getByRole('button', { name: 'Tháng này' }),
+    ).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('asks for the chosen days, and refuses a period that ends before it starts', async () => {
     const calls = stubAdminApi(ownerWork);
     const { address } = openAdmin('/dashboard?from=2026-12-01&to=2026-12-24');

@@ -1,9 +1,10 @@
 'use client';
 
-import { type ComponentPropsWithRef, type JSX, type ReactNode } from 'react';
+import { type ComponentPropsWithRef, type JSX, type ReactNode, useContext } from 'react';
 import { Button } from '../../atoms/button';
 import { Icon } from '../../atoms/icon';
 import { cn } from '../../lib/cn';
+import { ListToolbarContext } from '../../lib/list-toolbar';
 import { SearchBox } from '../../molecules/search-box';
 
 export interface IActiveFilterChip {
@@ -66,6 +67,7 @@ export const FilterBar = ({
     removeFilterLabel: labels?.removeFilterLabel ?? DEFAULT_FILTER_BAR_LABELS.removeFilterLabel,
   };
 
+  const isInToolbar = useContext(ListToolbarContext) !== null;
   const hasSearch = searchValue !== undefined || onSearchChange !== undefined || onSearchSubmit !== undefined;
   const hasChildren = children !== undefined && children !== null && children !== false;
   const hasSortControl = sortControl !== undefined && sortControl !== null && sortControl !== false;
@@ -80,7 +82,9 @@ export const FilterBar = ({
       aria-label={resolvedLabels.regionLabel}
       data-slot="filter-bar"
       className={cn(
-        'rounded-card border border-ivory-line bg-surface p-3.5 shadow-mu-sm dark:border-strokedark dark:bg-boxdark',
+        isInToolbar
+          ? ''
+          : 'rounded-card border border-ivory-line bg-surface p-2.5 shadow-mu-sm dark:border-strokedark dark:bg-boxdark',
         className,
       )}
       {...restProps}
@@ -95,7 +99,7 @@ export const FilterBar = ({
               placeholder={searchPlaceholder}
               clearLabel={resolvedLabels.clearSearchLabel}
               isLoading={isSearchLoading}
-              className="min-w-[220px] flex-1 sm:max-w-sm"
+              className={cn('flex-1 sm:max-w-sm', isInToolbar ? 'min-w-40 max-sm:basis-full' : 'min-w-[220px]')}
             />
           ) : null}
 
@@ -121,7 +125,7 @@ export const FilterBar = ({
           data-slot="filter-bar-chips"
           className={cn(
             'flex flex-wrap items-center gap-2',
-            hasTopRow ? 'mt-3 border-t border-ivory-line pt-3 dark:border-strokedark' : '',
+            hasTopRow ? (isInToolbar ? 'mt-2' : 'mt-3 border-t border-ivory-line pt-3 dark:border-strokedark') : '',
           )}
         >
           {activeFilters.map((chip) => (

@@ -1,5 +1,11 @@
 import type { ComponentType } from 'react';
-import { type LoaderFunction, Navigate, type RouteObject, type ShouldRevalidateFunction } from 'react-router';
+import {
+  type LoaderFunction,
+  Navigate,
+  type RouteObject,
+  type ShouldRevalidateFunction,
+  useLocation,
+} from 'react-router';
 import { loadSession } from '../features/session/utils/session';
 import { HomeRedirect } from '../features/shell/components/home-redirect';
 import { UnknownPage } from '../features/shell/pages/unknown-page';
@@ -18,6 +24,12 @@ interface IPage {
   }>;
 }
 
+/** Where the pages of the agent were in the shop before; bookmarks and old messages lead there. */
+const MovedToAi = () => {
+  const { pathname, search } = useLocation();
+  return <Navigate to={`${pathname.replace(/^\/agent/, '/ai')}${search}`} replace />;
+};
+
 /** The pages with a screen of their own here. */
 const pages: readonly IPage[] = [
   { path: '/products', load: () => import('../features/products/pages/product-list-page') },
@@ -29,19 +41,20 @@ const pages: readonly IPage[] = [
   { path: '/categories', load: () => import('../features/categories/pages/category-list-page') },
   { path: '/stock', load: () => import('../features/stock/pages/stock-page') },
   { path: '/suppliers', load: () => import('../features/suppliers/pages/supplier-list-page') },
-  { path: '/agent/inbox', load: () => import('../features/agent/pages/inbox-page') },
-  { path: '/agent/threads/:proposalId', load: () => import('../features/agent/pages/proposal-page') },
-  { path: '/agent/copilot', load: () => import('../features/agent/pages/copilot-page') },
-  { path: '/agent/tasks', load: () => import('../features/agent/pages/task-list-page') },
-  { path: '/agent/activity', load: () => import('../features/agent/pages/activity-page') },
-  { path: '/agent/impact', load: () => import('../features/agent/pages/impact-page') },
-  { path: '/agent/knowledge', load: () => import('../features/agent/pages/case-library-page') },
-  { path: '/agent/audit', load: () => import('../features/agent/pages/action-log-page') },
-  { path: '/agent/settings', load: () => import('../features/agent/pages/settings-page') },
-  { path: '/agent/assistant', load: () => import('../features/agent/pages/assistant-page') },
-  { path: '/agent/growth', load: () => import('../features/marketing/pages/growth-page') },
-  { path: '/agent/campaigns', load: () => import('../features/marketing/pages/agent-campaign-page') },
-  { path: '/agent/market', load: () => import('../features/market/pages/market-page') },
+  { path: '/ai', load: () => import('../features/ai/pages/overview-page') },
+  { path: '/ai/inbox', load: () => import('../features/ai/pages/inbox-page') },
+  { path: '/ai/threads/:proposalId', load: () => import('../features/ai/pages/proposal-page') },
+  { path: '/ai/copilot', load: () => import('../features/ai/pages/copilot-page') },
+  { path: '/ai/tasks', load: () => import('../features/ai/pages/task-list-page') },
+  { path: '/ai/activity', load: () => import('../features/ai/pages/activity-page') },
+  { path: '/ai/impact', load: () => import('../features/ai/pages/impact-page') },
+  { path: '/ai/knowledge', load: () => import('../features/ai/pages/case-library-page') },
+  { path: '/ai/audit', load: () => import('../features/ai/pages/action-log-page') },
+  { path: '/ai/settings', load: () => import('../features/ai/pages/settings-page') },
+  { path: '/ai/assistant', load: () => import('../features/ai/pages/assistant-page') },
+  { path: '/ai/growth', load: () => import('../features/ai/pages/growth-page') },
+  { path: '/ai/campaigns', load: () => import('../features/ai/pages/agent-campaign-page') },
+  { path: '/ai/market', load: () => import('../features/ai/pages/market-page') },
   { path: '/coupons', load: () => import('../features/coupons/pages/coupon-list-page') },
   { path: '/loyalty', load: () => import('../features/loyalty/pages/loyalty-page') },
   { path: '/loyalty/claims/:claimId', load: () => import('../features/loyalty/pages/claim-page') },
@@ -108,6 +121,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomeRedirect /> },
       { path: '/products/new', element: <Navigate to="/products/create" replace /> },
+      { path: '/agent/*', element: <MovedToAi /> },
       ...pages.map(({ path, load }) => ({
         path,
         lazy: async () => {

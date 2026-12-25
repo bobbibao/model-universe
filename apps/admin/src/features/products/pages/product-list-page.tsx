@@ -7,6 +7,7 @@ import {
   Image,
   ListPage,
   Money,
+  StatCard,
   useToast,
 } from '@mu/ui';
 import { useState } from 'react';
@@ -21,6 +22,7 @@ import {
 } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
+import { paginationOf } from '../../../lib/utils/list-size';
 import { loadCategories } from '../../categories/utils/categories';
 import { loadConditionNodes } from '../../conditions/utils/condition-tree';
 import type { IAdminSession } from '../../session/utils/session';
@@ -30,7 +32,6 @@ import { ProductFilters } from '../components/product-filters';
 import {
   type IProductQuery,
   isSortKey,
-  PER_PAGE,
   productSearch,
   readProductQuery,
   requestOf,
@@ -44,12 +45,14 @@ const MAX_SELECTED = 50;
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const query = readProductQuery(new URL(request.url).searchParams);
-  const [found, categories, nodes] = await Promise.all([
+  const [found, categories, nodes, figures] = await Promise.all([
     shopApi.GET('/api/v1/admin/products', { params: { query: requestOf(query) } }),
     loadCategories(),
     loadConditionNodes(),
+    // Only for an admin: what the stock is worth is not for staff.
+    shopApi.GET('/api/v1/admin/products/stats').catch(() => undefined),
   ]);
-  return { query, categories, nodes, products: bodyOf(found) };
+  return { query, categories, nodes, products: bodyOf(found), totals: figures?.data?.totals };
 };
 
 const COLUMNS: readonly IDataTableColumn<ProductRow>[] = [
@@ -63,7 +66,7 @@ const COLUMNS: readonly IDataTableColumn<ProductRow>[] = [
         alt=""
         fit="contain"
         className="size-full"
-        containerClassName="size-14 rounded-control bg-fill"
+        containerClassName="size-10 rounded-control bg-fill"
       />
     ),
   },
@@ -75,10 +78,10 @@ const COLUMNS: readonly IDataTableColumn<ProductRow>[] = [
     className: 'min-w-56',
     render: ({ id, name, sku }) => (
       <>
-        <Link to={productPath(id)} className="font-medium hover:underline">
+        <Link to={productPath(id)} className="line-clamp-1 font-medium hover:underline" title={name}>
           {name}
         </Link>
-        <span className="block text-xs text-muted dark:text-bodydark">
+        <span className="line-clamp-1 text-xs break-all text-muted dark:text-bodydark">
           #{id} · {sku}
         </span>
       </>
@@ -118,8 +121,8 @@ const COLUMNS: readonly IDataTableColumn<ProductRow>[] = [
 ];
 
 export const Page = () => {
-  const { query, categories, nodes, products } = useLoaderData<typeof loader>();
-  const { items, summary, total, page } = products;
+  const { query, categories, nodes, products, totals } = useLoaderData<typeof loader>();
+  const { items, summary } = products;
   const { role } = useOutletContext<IAdminSession>();
   const [, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
@@ -183,8 +186,40 @@ export const Page = () => {
 
   return (
     <ListPage
+      isFitted
       title="Danh mục mô hình"
-      subtitle={`${summary.products} sản phẩm · ${summary.models} mẫu · ${summary.stock} chiếc sẵn bán`}
+      stats={
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <StatCard
+            label="Số lượng tồn kho"
+            value={summary.stock}
+            detail={`${summary.models} mẫu · ${summary.products} sản phẩm`}
+            iconName="box"
+          />
+          {totals ? (
+            <>
+              <StatCard
+                label="Giá trị bán dự kiến"
+                amountVnd={totals.sellingValueVnd}
+                detail="Theo giá bán hiện tại"
+                iconName="coin"
+              />
+              <StatCard
+                label="Vốn hàng tồn"
+                amountVnd={totals.costVnd}
+                detail="Theo giá vốn đã nhập"
+                iconName="shield"
+              />
+              <StatCard
+                label="Lãi gộp dự kiến"
+                amountVnd={totals.sellingValueVnd - totals.costVnd}
+                detail="Chưa trừ ưu đãi và chi phí"
+                iconName="trend"
+              />
+            </>
+          ) : null}
+        </div>
+      }
       actions={
         <Button asChild>
           <Link to="/products/create">Thêm sản phẩm</Link>
@@ -210,7 +245,7 @@ export const Page = () => {
         onSortChange={({ key, direction }) => {
           if (isSortKey(key)) show({ sort: key, direction });
         }}
-        pagination={{ page, total, totalPages: Math.max(1, Math.ceil(total / PER_PAGE)) }}
+        pagination={paginationOf(products)}
         onPageChange={(next) => {
           show({ page: next });
         }}

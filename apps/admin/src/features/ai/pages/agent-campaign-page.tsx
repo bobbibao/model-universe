@@ -17,9 +17,9 @@ import { Alert } from '../../../components/feedback/alert';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
-import { proposalPath } from '../../agent/utils/proposal';
-import { AD_PLATFORMS, type AgentCampaign, loadAgentCampaigns, PER_PAGE } from '../utils/marketing';
-import { MarketingStatusBadge } from '../components/marketing-status';
+import { proposalPath } from '../utils/proposal';
+import { AD_PLATFORMS, type AgentCampaign, loadAgentCampaigns, PER_PAGE } from '../../marketing/utils/marketing';
+import { MarketingStatusBadge } from '../../marketing/components/marketing-status';
 
 export { loadAgentCampaigns as loader };
 

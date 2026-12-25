@@ -1,7 +1,7 @@
 import { DataTable, formatVnd, type IDataTableColumn, ListPage, StatCard } from '@mu/ui';
 import { useLoaderData } from 'react-router';
-import { VERDICTS } from '../../agent/utils/agent-labels';
-import { AD_PLATFORMS, loadScorecard, type Scorecard } from '../utils/marketing';
+import { VERDICTS } from '../utils/agent-labels';
+import { AD_PLATFORMS, loadScorecard, type Scorecard } from '../../marketing/utils/marketing';
 
 export { loadScorecard as loader };
 

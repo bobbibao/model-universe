@@ -139,7 +139,7 @@ const HISTORY_LIMIT = 50;
 export const PROPOSAL_FILTERS = ['reviewing', 'active', 'closed', 'all'] as const;
 export type ProposalFilter = (typeof PROPOSAL_FILTERS)[number];
 
-export const proposalPath = (id: string): string => `/agent/threads/${id}`;
+export const proposalPath = (id: string): string => `/ai/threads/${id}`;
 
 interface IThread {
   readonly thread_id: string;

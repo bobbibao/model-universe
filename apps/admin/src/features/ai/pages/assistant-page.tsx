@@ -1,16 +1,12 @@
 import { FormPage, Switch, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { type LoaderFunctionArgs, useLoaderData, useRevalidator, useSearchParams } from 'react-router';
+import { useLoaderData, useRevalidator } from 'react-router';
 import { MoneyField, TextField } from '../../../components/forms/fields';
 import { loadSettings, settingOf, type Settings, type ValueOf } from '../utils/agent-settings';
-import { AssistantOverview, loadOverview } from '../components/assistant-overview';
 import { ReflexList } from '../components/reflex-list';
 import { SettingForm } from '../components/setting-form';
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const [settings, overview] = await Promise.all([loadSettings(), loadOverview(new URL(request.url).searchParams)]);
-  return { ...settings, overview };
-};
+export const loader = loadSettings;
 
 type Memory = ValueOf<'assistant.memory'>;
 
@@ -127,10 +123,9 @@ const ReflexForm = ({ settings, onSaved }: IFormProps) => {
   );
 };
 
-/** What the shopping assistant does and costs, what it may know about a customer, and what it learned about a customer to answer. */
+/** What the shopping assistant may know, cost and learn. What it did is on the overview of the AI area. */
 export const Page = () => {
-  const { settings, overview } = useLoaderData<typeof loader>();
-  const [, setSearch] = useSearchParams();
+  const { settings } = useLoaderData<typeof loader>();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const onSaved = async (): Promise<void> => {
@@ -142,12 +137,6 @@ export const Page = () => {
     settingOf(settings, key).version;
   return (
     <FormPage title="Trợ lý khách hàng">
-      <AssistantOverview
-        overview={overview}
-        onDaysChange={(days) => {
-          setSearch(days === null ? {} : { days: String(days) });
-        }}
-      />
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <ReflexForm key={`reflexes-${versionOf('assistant.reflexes')}`} settings={settings} onSaved={onSaved} />
         <ReflexList />
