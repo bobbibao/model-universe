@@ -1,0 +1,1361 @@
+/* Collector services on the storefront: the /services hero, the service index (also on the home page), the page head
+   and signed-out guide of each service, and the FAQ. Editorial and quiet: ink on paper, hairline rules instead of
+   cards, numbers instead of icon tiles, in the logo's colours (brand-tokens.css): navy ink, emerald links and focus. */
+:root {
+  --sv-ink: var(--mu-ink);
+  --sv-muted: var(--mu-muted);
+  --sv-faint: #7d8494;
+  --sv-line: var(--mu-line);
+  --sv-accent: var(--mu-emerald-deep);
+  --sv-hover: #ffffff;
+}
+
+/* Buttons */
+.sg-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #d6d3cb;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--sv-ink);
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.sg-button:hover {
+  border-color: var(--sv-ink);
+}
+.sg-button.is-primary {
+  border-color: var(--sv-ink);
+  background: var(--sv-ink);
+  color: #fff;
+}
+.sg-button.is-primary:hover {
+  background: var(--mu-emerald-deep);
+}
+.sg-button.is-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--sv-muted);
+}
+.sg-button.is-quiet:hover {
+  color: var(--sv-ink);
+}
+.sg-button.is-large {
+  min-height: 50px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+.sg-button:focus-visible,
+.sv-row:focus-visible,
+.sg-tabs button:focus-visible,
+.sv-switcher a:focus-visible {
+  outline: 2px solid var(--sv-accent);
+  outline-offset: 2px;
+}
+
+/* Section head shared by the hub, the home page and the FAQ */
+.sv-section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 24px;
+  margin-bottom: 18px;
+}
+.sv-section-head h2 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--sv-ink);
+}
+.sv-section-head p {
+  grid-column: 1 / -1;
+  max-width: 64ch;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--sv-muted);
+}
+.sv-more {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sv-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--sv-line);
+  text-underline-offset: 4px;
+}
+.sv-more:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Step numbers (service guest panel) */
+.sv-step {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sv-accent);
+}
+
+/* Tabs: text with an underline, not a segmented pill */
+.sv-body {
+  padding-top: 8px;
+}
+.sg-tabs {
+  display: flex;
+  gap: 28px;
+  margin: 18px 0 32px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--sv-line);
+  scrollbar-width: none;
+}
+.sg-tabs button {
+  flex-shrink: 0;
+  margin-bottom: -1px;
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sv-muted);
+}
+.sg-tabs button:hover {
+  color: var(--sv-ink);
+}
+.sg-tabs button[aria-pressed='true'] {
+  border-bottom-color: var(--sv-ink);
+  font-weight: 600;
+  color: var(--sv-ink);
+}
+
+/* Service index: one ruled row per service */
+.sv-hub {
+  margin-bottom: 28px;
+}
+.sv-index {
+  border-top: 2px solid var(--sv-ink);
+  color: var(--sv-ink);
+}
+.sv-index li {
+  border-bottom: 1px solid var(--sv-line);
+}
+.sv-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1.5fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 12px 22px 0;
+  transition: background 0.15s;
+}
+.sv-row:hover {
+  background: var(--sv-hover);
+}
+.sv-num {
+  padding-left: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sv-faint);
+}
+.sv-name {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.sv-name strong {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sv-name span {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--sv-muted);
+}
+.sv-fact {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.sv-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sv-go svg {
+  transition: transform 0.15s;
+}
+.sv-row:hover .sv-go {
+  color: var(--sv-accent);
+}
+.sv-row:hover .sv-go svg {
+  transform: translateX(3px);
+}
+.sv-home {
+  padding-top: 8px;
+}
+
+/* Terms (a plain disclosure under the index) */
+.mu-shell .sv-body .service-terms,
+.mu-shell .service-workspace .service-terms {
+  margin-block: 0 28px;
+  border: 0;
+  border-bottom: 1px solid var(--sv-line);
+  border-radius: 0;
+  background: transparent;
+}
+.mu-shell .sv-body .service-terms > summary,
+.mu-shell .service-workspace .service-terms > summary {
+  padding: 16px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mu-shell .sv-body .service-terms-content,
+.mu-shell .service-workspace .service-terms-content {
+  max-width: 76ch;
+  padding: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.mu-shell .service-terms-toggle {
+  color: var(--sv-ink);
+  transition: transform 0.15s;
+}
+.sg-faq-divider {
+  margin-top: 56px;
+}
+
+/* Page head of each service (/services/sell, trade, pawn, reserve, partner, loyalty) */
+.sv-page-head {
+  padding-bottom: 0;
+  color: var(--sv-ink);
+}
+.sv-back {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sv-muted);
+}
+.sv-back:hover {
+  color: var(--sv-ink);
+}
+.sv-page-head h1 {
+  margin-top: 14px;
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.sv-page-head > p {
+  max-width: 62ch;
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--sv-muted);
+}
+.sv-switcher {
+  display: flex;
+  gap: 24px;
+  margin-top: 26px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--sv-line);
+  scrollbar-width: none;
+}
+.sv-switcher a {
+  flex-shrink: 0;
+  margin-bottom: -1px;
+  padding: 10px 0;
+  border-bottom: 2px solid transparent;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--sv-muted);
+}
+.sv-switcher a:hover {
+  color: var(--sv-ink);
+}
+.sv-switcher a[aria-current='page'] {
+  border-bottom-color: var(--sv-ink);
+  font-weight: 600;
+  color: var(--sv-ink);
+}
+
+/* Signed-out guide on a service page */
+.sg-guest {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+  gap: 56px;
+  margin-block: 32px 16px;
+  color: var(--sv-ink);
+}
+.sg-guest h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sv-muted);
+}
+.sg-guest .sg-steps {
+  margin-top: 10px;
+  border-top: 2px solid var(--sv-ink);
+}
+.sg-guest .sg-steps li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--sv-line);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.sg-guest .sv-step {
+  padding-top: 2px;
+}
+.sg-guest-side {
+  align-self: start;
+  padding: 22px;
+  border: 1px solid var(--sv-line);
+  border-radius: 12px;
+  background: #fff;
+}
+.sg-facts {
+  display: grid;
+  gap: 10px;
+}
+.sg-facts li {
+  padding-left: 14px;
+  border-left: 2px solid var(--sv-accent);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.sg-guest-side p {
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--sv-muted);
+}
+.sg-guest-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* FAQ on the services hub: the title with the search across from it; under them the topics and the navy "still
+   looking?" card in a sticky column beside the questions, which sit on one white card (faq.css draws the rows). */
+.sg-faq {
+  color: var(--sv-ink);
+}
+.sg-faq-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 48px;
+  padding-bottom: 28px;
+}
+.sg-faq-head > div {
+  max-width: 600px;
+}
+.sg-faq h2 {
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--mu-navy-950);
+}
+.sg-faq-intro {
+  margin-top: 10px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--sv-muted);
+}
+.sg-faq-search {
+  position: relative;
+  display: flex;
+  flex: 0 1 420px;
+  align-items: center;
+  color: var(--sv-faint);
+}
+.sg-faq-search > svg {
+  position: absolute;
+  left: 16px;
+  pointer-events: none;
+}
+.sg-faq-search input {
+  width: 100%;
+  height: 52px;
+  padding: 0 48px;
+  border: 1px solid var(--mu-line-strong);
+  border-radius: 12px;
+  font-size: 15.5px;
+  color: var(--sv-ink);
+  background: var(--mu-surface);
+  box-shadow: 0 1px 2px rgb(16 42 67 / 0.04);
+  transition:
+    border-color var(--mu-hover) var(--mu-ease),
+    box-shadow var(--mu-hover) var(--mu-ease);
+}
+.sg-faq-search input::placeholder {
+  color: var(--sv-faint);
+}
+.sg-faq-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.sg-faq-search input:hover {
+  border-color: #b9bfcb;
+}
+.sg-faq-search input:focus {
+  border-color: var(--mu-navy-900);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(16 42 67 / 0.08);
+}
+.sg-faq-search button {
+  position: absolute;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--sv-muted);
+  transition: background-color var(--mu-hover) var(--mu-ease);
+}
+.sg-faq-search button:hover {
+  color: var(--sv-ink);
+  background: var(--mu-fill);
+}
+.sg-faq-body {
+  display: grid;
+  grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+.sg-faq-side {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 24px;
+}
+.sg-faq-topics {
+  display: grid;
+  gap: 2px;
+}
+.sg-faq-topics button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 14px 0 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--sv-ink);
+  transition:
+    background-color var(--mu-hover) var(--mu-ease),
+    color var(--mu-hover) var(--mu-ease);
+}
+.sg-faq-topics button span {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--sv-muted);
+  background: var(--mu-fill);
+  transition:
+    background-color var(--mu-hover) var(--mu-ease),
+    color var(--mu-hover) var(--mu-ease);
+}
+@media (hover: hover) {
+  .sg-faq-topics button:hover:not([aria-pressed='true']) {
+    background: rgb(16 42 67 / 0.05);
+  }
+}
+.sg-faq-topics button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--mu-navy-950);
+}
+.sg-faq-topics button[aria-pressed='true'] span {
+  color: #fff;
+  background: rgb(255 255 255 / 0.16);
+}
+.sg-faq-topics button:focus-visible,
+.sg-faq-search button:focus-visible,
+.sg-faq-empty button:focus-visible {
+  outline: 2px solid var(--mu-emerald);
+  outline-offset: 2px;
+}
+.sg-faq-list {
+  min-width: 0;
+}
+/* The questions on one white card, on the hub and on each service page. */
+.sg-faq-list .faq-list,
+.sv-questions .faq-list {
+  padding: 4px 32px;
+  border: 1px solid var(--mu-line);
+  border-radius: 16px;
+  background: var(--mu-surface);
+  box-shadow: 0 1px 2px rgb(16 42 67 / 0.04);
+}
+.sg-faq-list .faq-item:last-child,
+.sv-questions .faq-item:last-child {
+  border-bottom: 0;
+}
+.sg-faq-list .faq-trigger,
+.sv-questions .faq-item summary {
+  padding-block: 22px;
+}
+.sg-faq-tag {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--mu-emerald-deep);
+}
+.sg-faq-empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 32px;
+  border: 1px dashed var(--mu-line-strong);
+  border-radius: 16px;
+  color: var(--sv-muted);
+}
+.sg-faq-empty button {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--mu-r-control);
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--mu-navy-950);
+}
+
+/* Questions of one service (/services/sell, trade, pawn): the title and where to ask beside the list. */
+.sv-questions {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+  margin-top: 72px;
+  padding-bottom: 80px;
+  color: var(--sv-ink);
+}
+.sv-questions-side {
+  position: sticky;
+  top: 96px;
+}
+.sv-questions h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--mu-navy-950);
+}
+.sv-questions .faq-help {
+  margin-top: 24px;
+}
+
+@media (max-width: 1000px) {
+  .sg-guest,
+  .sv-questions {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  /* Phone and tablet: the topics slide in one row (edge to edge), then the questions, then where to ask. */
+  .sg-faq-head {
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 20px;
+  }
+  .sg-faq-search {
+    flex: none;
+  }
+  .sg-faq-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .sg-faq-side {
+    display: contents;
+  }
+  .sg-faq-topics {
+    display: flex;
+    gap: 8px;
+    margin-inline: -24px;
+    padding: 2px 24px;
+    overflow-x: auto;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+  }
+  .sg-faq-topics::-webkit-scrollbar {
+    display: none;
+  }
+  .sg-faq-topics button {
+    flex: none;
+    min-height: 40px;
+    padding: 0 8px 0 14px;
+    border: 1px solid var(--mu-line-strong);
+    border-radius: 999px;
+    font-size: 14px;
+    background: var(--mu-surface);
+  }
+  .sg-faq-topics button[aria-pressed='true'] {
+    border-color: var(--mu-navy-950);
+  }
+  .sg-faq-topics button span {
+    min-width: 22px;
+    padding: 1px 6px;
+    font-size: 12px;
+  }
+  .sg-faq-list {
+    order: 1;
+  }
+  .sg-faq-help {
+    order: 2;
+    margin-top: 8px;
+  }
+  .sv-questions {
+    gap: 24px;
+    margin-top: 56px;
+    padding-bottom: 56px;
+  }
+  .sv-questions-side {
+    display: contents;
+  }
+  .sv-questions .faq-help {
+    order: 1;
+    margin-top: 0;
+  }
+}
+@media (max-width: 760px) {
+  .sv-row {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 6px 12px;
+    padding: 18px 0;
+  }
+  .sv-num {
+    grid-row: span 3;
+    align-self: start;
+    padding: 4px 0 0;
+  }
+  .sv-name strong {
+    font-size: 17px;
+  }
+  .sv-fact,
+  .sv-go {
+    grid-column: 2;
+  }
+  .sv-fact {
+    font-size: 13.5px;
+  }
+  .sv-go {
+    margin-top: 4px;
+    color: var(--sv-accent);
+  }
+}
+@media (max-width: 640px) {
+  .sg-tabs {
+    gap: 22px;
+  }
+  .sg-faq-topics {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
+  .sg-faq-list .faq-list,
+  .sv-questions .faq-list {
+    padding: 0 18px;
+    border-radius: 14px;
+  }
+  .sg-faq-list .faq-trigger,
+  .sv-questions .faq-item summary {
+    padding-block: 18px;
+  }
+  .faq-help {
+    padding: 20px;
+  }
+  .sg-guest-side {
+    padding: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-button,
+  .sv-row,
+  .sv-go svg,
+  .sg-faq-search input,
+  .sg-faq-topics button,
+  .sg-faq-topics button span {
+    transition: none;
+  }
+}
+
+/* --- Services hub (/services) -----------------------------------------------------------------------------------
+   Paper ground, white cards with one hairline, navy ink and buttons. The kit photos are the colour (three in the hero);
+   navy marks the chosen service and its numbers. Only the hero moves on load. */
+.svx-hero {
+  padding-top: 56px;
+  color: var(--mu-ink);
+}
+.svx-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  gap: 64px;
+  align-items: center;
+}
+.svx-hero-copy {
+  animation: mu-enter 0.5s var(--mu-ease) both;
+}
+.svx-where {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--mu-muted);
+}
+.svx-where svg {
+  flex: none;
+}
+.svx-hero h1 {
+  max-width: 15ch;
+  text-wrap: balance;
+  margin-top: 20px;
+  font-size: clamp(40px, 4.4vw, 60px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--mu-navy-950);
+}
+.svx-lead {
+  max-width: 36rem;
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--mu-muted);
+}
+.svx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.svx-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--mu-r-control);
+  font-size: 16px;
+  font-weight: 500;
+  transition:
+    background-color var(--mu-hover) var(--mu-ease),
+    border-color var(--mu-hover) var(--mu-ease),
+    transform var(--mu-hover) var(--mu-ease);
+}
+.svx-button:hover {
+  transform: translateY(-1px);
+}
+.svx-button:active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: var(--mu-press);
+}
+.svx-button.is-primary {
+  color: #fff;
+  background: var(--mu-emerald);
+}
+.svx-button.is-primary:hover {
+  background: var(--mu-emerald-deep);
+}
+.svx-button.is-primary svg {
+  transition: transform var(--mu-hover) var(--mu-ease);
+}
+.svx-button.is-primary:hover svg,
+.svx-button.is-light:hover svg {
+  transform: translateX(3px);
+}
+.svx-button.is-outline {
+  border-color: var(--mu-line-strong);
+  color: var(--mu-ink);
+  background: var(--mu-surface);
+}
+.svx-button.is-outline:hover {
+  border-color: var(--mu-navy-900);
+}
+.svx-button.is-light {
+  color: var(--mu-navy-950);
+  background: #fff;
+}
+.svx-button.is-light:hover {
+  background: var(--mu-fill);
+}
+.svx-button.is-light svg {
+  transition: transform var(--mu-hover) var(--mu-ease);
+}
+.svx-button:focus-visible,
+.svx-shot:focus-visible {
+  outline: 2px solid var(--mu-emerald);
+  outline-offset: 2px;
+}
+/* Three kits photographed in the shop. */
+.svx-stage {
+  position: relative;
+}
+.svx-gallery {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+  height: 520px;
+}
+.svx-shot {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--mu-r-panel);
+  background: var(--mu-navy-950);
+}
+.svx-shot.is-0 {
+  grid-row: span 2;
+}
+/* The photo settles from a slight zoom on load. */
+.svx-shot img {
+  transform-origin: 50% 0;
+  transition: transform 600ms var(--mu-ease);
+  animation: svx-settle 1s var(--mu-ease) backwards;
+}
+@keyframes svx-settle {
+  from {
+    transform: scale(1.04);
+  }
+}
+.svx-shot:hover img {
+  transform: scale(1.025);
+}
+
+/* Tabs on this page: plain words, a 2px bar under the open one. */
+.sv-body .sg-tabs {
+  margin: 56px 0 40px;
+}
+
+/* Sections under the tabs: generous air, the heading first. */
+.sv-body .sv-hub {
+  margin: 0;
+}
+.sv-body .sv-hub > .sv-section-head {
+  margin-bottom: 28px;
+}
+.sv-body .sv-section-head h2 {
+  font-size: clamp(28px, 2.6vw, 36px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--mu-navy-950);
+}
+.sv-body .sv-section-head p {
+  max-width: 60ch;
+  margin-top: 8px;
+  font-size: 16px;
+  color: var(--mu-muted);
+}
+
+/* The services hub: five tiles choose a service, one card shows it. Every service's card is rendered in the same grid
+   cell, so the card keeps its height when the choice changes and nothing under it moves. */
+.svc-explorer {
+  scroll-margin-top: 96px;
+}
+.svc-picker {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.svc-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 20px;
+  border: 1px solid var(--mu-line);
+  border-radius: var(--mu-r-card);
+  text-align: left;
+  color: var(--mu-ink);
+  background: var(--mu-surface);
+  transition:
+    background-color var(--mu-hover) var(--mu-ease),
+    border-color var(--mu-hover) var(--mu-ease),
+    box-shadow var(--mu-hover) var(--mu-ease),
+    transform var(--mu-hover) var(--mu-ease);
+}
+@media (hover: hover) {
+  .svc-tile:hover {
+    border-color: var(--mu-line-strong);
+    box-shadow: var(--mu-shadow-md);
+    transform: translateY(-2px);
+  }
+}
+.svc-tile:active {
+  transform: scale(0.985);
+  transition-duration: var(--mu-press);
+}
+.svc-tile[aria-selected='true'] {
+  border-color: var(--mu-navy-950);
+  color: #fff;
+  background: var(--mu-navy-950);
+  box-shadow: none;
+  transform: none;
+}
+.svc-tile:focus-visible {
+  outline: 2px solid var(--mu-emerald);
+  outline-offset: 2px;
+}
+.svc-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  border-radius: var(--mu-r-control);
+  color: var(--mu-navy-900);
+  background: var(--mu-fill);
+  transition:
+    background-color var(--mu-hover) var(--mu-ease),
+    color var(--mu-hover) var(--mu-ease);
+}
+.svc-tile[aria-selected='true'] .svc-tile-icon {
+  color: var(--mu-navy-950);
+  background: var(--mu-emerald-glow);
+}
+.svc-tile-name {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.svc-tile-fact {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mu-muted);
+  transition: color var(--mu-hover) var(--mu-ease);
+}
+.svc-tile[aria-selected='true'] .svc-tile-fact {
+  color: rgb(255 255 255 / 0.74);
+}
+
+/* The card: what the service does, its four steps and the way in; beside them a navy card with the number it is
+   chosen for and its promise, and the shop's rules under that. */
+.svc-stage {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--mu-line);
+  border-radius: var(--mu-r-panel);
+  background: var(--mu-surface);
+}
+.svc-panel {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: 56px;
+  padding: 48px 56px;
+  visibility: hidden;
+}
+.svc-panel[data-active='true'] {
+  visibility: visible;
+}
+.svc-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.svc-main h3 {
+  font-size: clamp(28px, 2.6vw, 36px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--mu-navy-950);
+}
+.svc-summary {
+  max-width: 54ch;
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--mu-muted);
+}
+.svc-label {
+  margin-top: 36px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mu-ink);
+}
+.svc-steps {
+  display: grid;
+  margin-top: 18px;
+}
+.svc-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 18px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--mu-ink);
+}
+.svc-steps li:last-child {
+  padding-bottom: 0;
+}
+/* The thread from one step to the next. */
+.svc-steps li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  bottom: 4px;
+  left: 15.5px;
+  width: 1px;
+  background: var(--mu-line-strong);
+}
+.svc-step-num {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--mu-line-strong);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--mu-navy-900);
+}
+.svc-steps li > span:last-child {
+  padding-top: 4px;
+}
+.svc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 36px;
+}
+.svc-aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.svc-card {
+  padding: 32px;
+  border-radius: var(--mu-r-card);
+  color: #fff;
+  background: var(--mu-navy-950);
+}
+.svc-figure strong {
+  display: block;
+  font-size: clamp(52px, 4.6vw, 72px);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.svc-figure span {
+  display: block;
+  max-width: 26ch;
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.74);
+}
+.svc-statement {
+  max-width: 20ch;
+  font-size: clamp(24px, 2.1vw, 30px);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+.svc-promise {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.svc-promise svg,
+.svc-trust svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--mu-emerald-glow);
+}
+.svc-trust {
+  margin-top: auto;
+  padding-top: 32px;
+}
+.svc-trust h4 {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mu-muted);
+}
+.svc-trust ul {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.svc-trust li {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mu-ink);
+}
+.svc-trust svg {
+  color: var(--mu-emerald-deep);
+}
+/* Once the visitor picks a service, its words rise in one after another (the card itself never moves). */
+.svc-explorer[data-moved] .svc-panel[data-active='true'] .svc-in {
+  animation: svc-in 380ms var(--mu-ease) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+@keyframes svc-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Where to bring a kit: one card, the address and its facts beside the three ways there. */
+.svc-visit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px 28px;
+  margin: 72px 0 56px;
+  padding: 28px 32px;
+  border: 1px solid var(--mu-line);
+  border-radius: var(--mu-r-panel);
+  background: var(--mu-surface);
+}
+.svc-visit-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--mu-r-card);
+  color: var(--mu-navy-900);
+  background: var(--mu-fill);
+}
+.svc-visit h2 {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mu-muted);
+}
+.svc-visit-address {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--mu-navy-950);
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--mu-hover) var(--mu-ease);
+}
+.svc-visit-address:hover {
+  text-decoration-color: currentColor;
+}
+.svc-visit-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin-top: 8px;
+}
+.svc-visit-facts > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.svc-visit-facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mu-muted);
+}
+.svc-visit-facts dd {
+  font-variant-numeric: tabular-nums;
+  color: var(--mu-ink);
+}
+.svc-visit-facts dd a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.svc-visit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 1100px) {
+  .svx-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+  .svx-gallery {
+    height: 480px;
+  }
+  .svc-tile {
+    padding: 16px;
+  }
+  .svc-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    gap: 40px;
+    padding: 40px;
+  }
+  .svc-visit {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .svc-visit-actions {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 900px) {
+  /* The tiles become one sideways row of chips; the card stacks, its navy part last. */
+  .svc-picker {
+    display: flex;
+    gap: 8px;
+    margin-inline: -24px;
+    padding: 2px 24px 6px;
+    overflow-x: auto;
+    scroll-padding-inline: 24px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .svc-picker::-webkit-scrollbar {
+    display: none;
+  }
+  .svc-tile {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 16px 7px 7px;
+    border-radius: 12px;
+    scroll-snap-align: start;
+  }
+  .svc-tile-icon {
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    border-radius: 8px;
+  }
+  .svc-tile-name {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .svc-tile-fact {
+    display: none;
+  }
+  .svc-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 32px;
+    padding: 32px 28px;
+  }
+  .svc-trust {
+    padding-top: 24px;
+  }
+}
+@media (max-width: 640px) {
+  .svx-hero {
+    padding-top: 32px;
+  }
+  .svx-hero h1 {
+    font-size: 36px;
+  }
+  .svx-lead {
+    font-size: 16px;
+  }
+  .svx-button {
+    flex: 1 1 100%;
+  }
+  .svx-gallery {
+    height: 320px;
+    gap: 8px;
+  }
+  .svx-shot {
+    border-radius: var(--mu-r-card);
+  }
+  .sv-body .sg-tabs {
+    margin: 48px 0 32px;
+  }
+  .svc-picker {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
+  .svc-panel {
+    gap: 28px;
+    padding: 24px 20px 28px;
+  }
+  .svc-main h3 {
+    font-size: 26px;
+  }
+  .svc-summary {
+    font-size: 16px;
+  }
+  .svc-steps li {
+    font-size: 15px;
+  }
+  .svc-card {
+    padding: 24px 20px;
+  }
+  .svc-figure strong {
+    font-size: 52px;
+  }
+  .svc-visit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin: 56px 0 40px;
+    padding: 24px 20px;
+  }
+  .svc-visit-icon {
+    display: none;
+  }
+  .svc-visit-address {
+    font-size: 19px;
+  }
+  .svc-visit-facts {
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svx-hero-copy,
+  .svx-shot img,
+  .svc-explorer[data-moved] .svc-panel[data-active='true'] .svc-in {
+    animation: none;
+  }
+  .svx-button,
+  .svx-button svg,
+  .svx-shot img,
+  .svc-tile,
+  .svc-tile-icon,
+  .svc-tile-fact,
+  .svc-visit-address {
+    transition: none;
+  }
+}

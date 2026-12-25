@@ -1,4 +1,5 @@
 import { Icon } from '@mu/ui';
+import { evidencePath } from '../evidence';
 
 export interface IEvidenceLinksProps {
   readonly files: readonly { readonly id: number; readonly originalName: string }[];
@@ -11,7 +12,7 @@ export const EvidenceLinks = ({ files }: IEvidenceLinksProps) =>
       {files.map(({ id, originalName }) => (
         <li key={id} className="max-w-full">
           <a
-            href={`/api/v1/files/${String(id)}`}
+            href={evidencePath(id)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-control border border-ivory-line px-3 text-sm text-ink hover:border-brand"

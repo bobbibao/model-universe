@@ -15,6 +15,15 @@ afterEach(() => {
 Object.defineProperty(globalThis, 'EventSource', { value: EventSourceStub, writable: true, configurable: true });
 
 if (typeof window !== 'undefined') {
+  // jsdom has no layout, so nothing scrolls.
+  Element.prototype.scrollIntoView = vi.fn();
+  // jsdom knows the element of a dialog, not how it opens.
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    this.open = false;
+  };
   if (!('matchMedia' in window)) {
     Object.defineProperty(window, 'matchMedia', {
       writable: true,

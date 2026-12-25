@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ServicesOverviewView } from '@/features/services/components/services-overview-view';
 import { serviceQuestions } from '@/features/services/data';
+import { getShowcasePhotos } from '@/features/showcase/showcase-photos';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
@@ -10,6 +11,8 @@ import { breadcrumbSchema, faqSchema, serviceSchema } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { searchKeywords } from '@/seo/keywords';
 import { pageMetadata } from '@/seo/metadata';
+
+const HERO_PHOTOS = 3;
 
 interface ILocalePageProps {
   readonly params: Promise<{ readonly locale: string }>;
@@ -36,6 +39,7 @@ export default async function ServicesPage({
   const t = textsFor(locale, 'pages.services');
   const tCrumb = textsFor(locale, 'crumbs');
   const base = getSiteUrl();
+  const photos = await getShowcasePhotos(HERO_PHOTOS);
 
   return (
     <>
@@ -51,7 +55,7 @@ export default async function ServicesPage({
           breadcrumbSchema(base, locale, [[tCrumb('services'), '/services']]),
         ]}
       />
-      <ServicesOverviewView locale={locale} initialTab={typeof tab === 'string' ? tab : undefined} />
+      <ServicesOverviewView locale={locale} photos={photos} initialTab={typeof tab === 'string' ? tab : undefined} />
     </>
   );
 }
