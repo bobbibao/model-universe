@@ -16,10 +16,19 @@ export const PageProblem = () => {
   const isCrash = isPageCrash(error);
 
   if (status === 401) return <Navigate to={signInPath(`${pathname}${search}`)} replace />;
+  const isForbidden = status === 403;
   return (
     <EmptyState
       iconName="alert"
-      title={status === 404 ? 'Không tìm thấy' : isCrash ? 'Đã có lỗi xảy ra' : 'Chưa tải được trang này'}
+      title={
+        status === 404
+          ? 'Không tìm thấy'
+          : isForbidden
+            ? 'Không có quyền truy cập'
+            : isCrash
+              ? 'Đã có lỗi xảy ra'
+              : 'Chưa tải được trang này'
+      }
       description={
         <>
           <span>{isCrash ? CRASH_DESCRIPTION : problemMessage(error)}</span>
@@ -29,14 +38,22 @@ export const PageProblem = () => {
         </>
       }
       action={
-        <Button isLoading={state === 'loading'} onClick={() => void revalidate()}>
-          Thử lại
-        </Button>
+        isForbidden ? (
+          <Button asChild>
+            <Link to="/">Về trang chủ</Link>
+          </Button>
+        ) : (
+          <Button isLoading={state === 'loading'} onClick={() => void revalidate()}>
+            Thử lại
+          </Button>
+        )
       }
       secondaryAction={
-        <Button asChild variant="secondary">
-          <Link to="/">Về trang chủ</Link>
-        </Button>
+        isForbidden ? undefined : (
+          <Button asChild variant="secondary">
+            <Link to="/">Về trang chủ</Link>
+          </Button>
+        )
       }
     />
   );
