@@ -24,6 +24,9 @@ if (typeof window !== 'undefined') {
   HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
     this.open = false;
   };
+  // Nor does it know popovers.
+  HTMLElement.prototype.showPopover = vi.fn();
+  HTMLElement.prototype.hidePopover = vi.fn();
   if (!('matchMedia' in window)) {
     Object.defineProperty(window, 'matchMedia', {
       writable: true,

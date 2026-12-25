@@ -37,7 +37,8 @@ export const useAwayRewards = (): void => {
       const points = fresh.reduce((sum, reward) => sum + reward.points, 0);
       const [only] = fresh;
       // The server words where points come from in Vietnamese.
-      const subtitle = fresh.length === 1 && only && !isInEnglish ? only.reason : t('awayMany', { count: fresh.length });
+      const subtitle =
+        fresh.length === 1 && only && !isInEnglish ? only.reason : t('awayMany', { count: fresh.length });
       celebrateReward({ points, balance, title: t('awayTitle'), subtitle });
     };
     const timer = setTimeout(() => {
