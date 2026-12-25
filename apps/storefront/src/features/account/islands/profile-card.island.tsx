@@ -1,18 +1,16 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Modal } from '@mu/ui';
-import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { useToast } from '@/components/toast';
 import { Notice } from '@/features/session/components/notice';
 import { TextField } from '@/features/session/components/text-field';
 import { HOME_ADDRESS_MIN, PHONE_PATTERN } from '@/features/session/fields';
 import { useSession, type Account } from '@/features/session/islands/session-provider.island';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import { AccountCard } from '../components/account-card';
 import { useAccountProblem } from '../use-account-problem';
 import { useAccount } from './account-gate.island';
 
@@ -97,60 +95,13 @@ export const ProfileFormIsland = ({ proposed, onClose, onSaved }: IProfileFormIs
       <TextField control={control} name="address" label={t('address')} autoComplete="street-address" />
       {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="ghost" onClick={onClose}>
+        <button type="button" className="mu-button-secondary" onClick={onClose}>
           {t('cancel')}
-        </Button>
-        <Button type="submit" isLoading={formState.isSubmitting}>
+        </button>
+        <button type="submit" className="mu-button" disabled={formState.isSubmitting}>
           {t('save')}
-        </Button>
+        </button>
       </div>
     </form>
-  );
-};
-
-export const ProfileCardIsland = () => {
-  const t = useTranslations('account');
-  const account = useAccount();
-  const [isEditing, setIsEditing] = useState(false);
-  const rows = [
-    { key: 'fullName', value: `${account.lastName} ${account.firstName}` },
-    { key: 'email', value: account.email },
-    { key: 'phone', value: account.phone },
-    { key: 'address', value: account.address },
-    { key: 'gender', value: account.gender && t(account.gender === 'M' ? 'male' : 'female') },
-  ] as const;
-
-  return (
-    <AccountCard
-      title={t('profileTitle')}
-      iconName="user"
-      action={
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => {
-            setIsEditing(true);
-          }}
-        >
-          {t('edit')}
-        </Button>
-      }
-    >
-      <dl className="space-y-3">
-        {rows.map(({ key, value }) => (
-          <div key={key} className="grid gap-0.5 sm:grid-cols-[9rem_1fr] sm:gap-4">
-            <dt className="text-sm text-muted">{t(key)}</dt>
-            <dd className="text-sm font-medium wrap-anywhere text-ink">{value ?? t('unknown')}</dd>
-          </div>
-        ))}
-      </dl>
-      <Modal isOpen={isEditing} onOpenChange={setIsEditing} title={t('edit')} closeLabel={t('cancel')}>
-        <ProfileFormIsland
-          onClose={() => {
-            setIsEditing(false);
-          }}
-        />
-      </Modal>
-    </AccountCard>
   );
 };

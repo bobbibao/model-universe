@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, type IAddressDraft } from '@mu/ui';
+import type { IAddressDraft } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -219,15 +219,15 @@ export const AddressFormIsland = ({ hasAreas, saved, onSaved, onCancel }: IAddre
         placeholder={t('optional')}
       />
       {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
-      <div className="flex justify-end gap-3">
-        {onCancel ? (
-          <Button type="button" variant="ghost" onClick={onCancel}>
-            {t('cancel')}
-          </Button>
-        ) : null}
-        <Button type="submit" isLoading={formState.isSubmitting}>
+      <div className="address-book-form-actions flex justify-end gap-3">
+        <button type="submit" className="mu-button" disabled={formState.isSubmitting}>
           {t('save')}
-        </Button>
+        </button>
+        {onCancel ? (
+          <button type="button" className="mu-button-secondary" onClick={onCancel}>
+            {t('cancel')}
+          </button>
+        ) : null}
       </div>
     </form>
   );

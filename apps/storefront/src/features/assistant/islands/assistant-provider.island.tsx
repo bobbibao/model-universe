@@ -144,6 +144,8 @@ export const AssistantProvider = ({ children }: { readonly children: ReactNode }
   return <AssistantContext value={assistant}>{children}</AssistantContext>;
 };
 
+export const useOptionalAssistant = (): IAssistant | undefined => useContext(AssistantContext);
+
 export const useAssistant = (): IAssistant => {
   const assistant = useContext(AssistantContext);
   if (!assistant) throw new Error('AssistantProvider is missing.');

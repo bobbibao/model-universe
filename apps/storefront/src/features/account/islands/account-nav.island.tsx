@@ -1,21 +1,22 @@
 'use client';
 
-import { cn, Icon, type IconName } from '@mu/ui';
+import { cn } from '@mu/ui';
 import { useTranslations } from 'next-intl';
+import { LineIcon, type LineIconName } from '@/components/line-icon';
 import { useUnreadNotices } from '@/features/notices/islands/unread-notices.island';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { Link, usePathname } from '@/i18n/navigation';
 
 const ACCOUNT_PAGES = [
-  { key: 'overview', href: '/user-profile', iconName: 'user' },
+  { key: 'overview', href: '/user-profile', iconName: 'users' },
   { key: 'orders', href: '/order-history', iconName: 'box' },
   { key: 'holds', href: '/reservations', iconName: 'calendar' },
   { key: 'services', href: '/services?tab=history', iconName: 'exchange' },
   { key: 'saved', href: '/wishlist', iconName: 'heart' },
-  { key: 'notices', href: '/account/notifications', iconName: 'bell' },
+  { key: 'notices', href: '/account/notifications', iconName: 'megaphone' },
   { key: 'addresses', href: '/account/addresses', iconName: 'truck' },
   { key: 'assistant', href: '/account/assistant', iconName: 'spark' },
-] as const satisfies readonly { readonly key: string; readonly href: string; readonly iconName: IconName }[];
+] as const satisfies readonly { readonly key: string; readonly href: string; readonly iconName: LineIconName }[];
 
 /** On a phone the row is wider than the page. */
 const showInRow = (link: HTMLAnchorElement | null): void => {
@@ -48,7 +49,7 @@ export const AccountNavIsland = ({ hasAssistant }: { readonly hasAssistant: bool
                 : 'border-ivory-line bg-surface text-ink hover:border-brand',
             )}
           >
-            <Icon name={iconName} size={17} />
+            <LineIcon name={iconName} size={17} />
             {t(key)}
             {badge > 0 ? (
               <span className="rounded-full bg-brand px-2 text-xs leading-5 font-semibold text-brand-ink tabular-nums">
