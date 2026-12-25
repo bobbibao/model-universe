@@ -11,7 +11,9 @@ import { useOptionalAssistant } from '@/features/assistant/islands/assistant-pro
 import { MembershipIsland } from '@/features/loyalty/islands/membership.island';
 import type { Membership } from '@/features/loyalty/membership';
 import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
+import { NoticePreferencesIsland } from '@/features/notices/islands/notice-preferences.island';
 import { OrderListIsland } from '@/features/orders/islands/order-list.island';
+import { RestockListIsland } from '@/features/saved/islands/restock-list.island';
 import { type Account, useSession } from '@/features/session/islands/session-provider.island';
 import { Link } from '@/i18n/navigation';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
@@ -553,7 +555,17 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
                 {key === 'membership' ? <MembershipIsland /> : null}
                 {key === 'orders' ? <OrderListIsland /> : null}
                 {key === 'addresses' ? <AddressBookIsland embedded /> : null}
-                {key === 'inbox' ? <NoticeListIsland /> : null}
+                {key === 'inbox' ? (
+                  <NoticeListIsland
+                    embedded
+                    aside={
+                      <>
+                        <RestockListIsland />
+                        <NoticePreferencesIsland />
+                      </>
+                    }
+                  />
+                ) : null}
               </section>
             ) : null,
           )}

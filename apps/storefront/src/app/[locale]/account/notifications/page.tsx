@@ -1,9 +1,10 @@
 import { notFound } from 'next/navigation';
-import { AccountPageView } from '@/features/account/components/account-page-view';
 import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
 import { NoticePreferencesIsland } from '@/features/notices/islands/notice-preferences.island';
+import { UnreadNoticesProvider } from '@/features/notices/islands/unread-notices.island';
 import { RestockListIsland } from '@/features/saved/islands/restock-list.island';
 import { isLocale } from '@/i18n/config';
+import { PageTexts } from '@/i18n/page-texts';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface ILocalePageProps {
@@ -17,10 +18,17 @@ export default async function NoticesPage({ params }: ILocalePageProps) {
   if (!isLocale(locale)) notFound();
 
   return (
-    <AccountPageView locale={locale} namespaces={['notices']}>
-      <NoticeListIsland />
-      <RestockListIsland />
-      <NoticePreferencesIsland />
-    </AccountPageView>
+    <PageTexts locale={locale} namespaces={['account', 'common', 'customerTools', 'notices', 'refusals', 'saved']}>
+      <UnreadNoticesProvider>
+        <NoticeListIsland
+          aside={
+            <>
+              <RestockListIsland />
+              <NoticePreferencesIsland />
+            </>
+          }
+        />
+      </UnreadNoticesProvider>
+    </PageTexts>
   );
 }
