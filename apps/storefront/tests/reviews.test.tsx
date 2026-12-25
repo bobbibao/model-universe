@@ -236,7 +236,8 @@ describe('the reviews on the home page', () => {
   it('quote the longer words and lead to the model', () => {
     renderPage(<HomeReviews locale="en" reviews={[REVIEW]} />, 'en');
     expect(screen.getByText('Đóng gói kỹ, khớp chắc.')).toBeInTheDocument();
-    expect(screen.getByText('Great value · lạ')).toBeInTheDocument();
+    expect(screen.getByText('Great value')).toBeInTheDocument();
+    expect(screen.getByText('lạ')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /HG Aerial/ })).toHaveAttribute('href', '/san-pham/hg-aerial');
   });
 

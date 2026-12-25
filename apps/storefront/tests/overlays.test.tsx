@@ -7,7 +7,7 @@ import { MarketingTagsIsland } from '@/features/consent/islands/marketing-tags.i
 import { hasTags } from '@/features/consent/tags';
 import { trackAdd, trackPurchase, trackView } from '@/features/consent/tracking';
 import { QuickContactIsland } from '@/features/contact/islands/quick-contact.island';
-import { AwayRewardsIsland } from '@/features/loyalty/islands/away-rewards.island';
+import { RewardCelebrationIsland } from '@/features/loyalty/islands/reward-celebration.island';
 import { SaleSplashIsland } from '@/features/sales/islands/sale-splash.island';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { getStorefrontEnv } from '@/lib/env';
@@ -51,8 +51,19 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   document.cookie = 'consent=; Max-Age=0; Path=/';
+  // Without motion numbers and dialogs are there, or gone, at once.
+  vi.spyOn(globalThis, 'matchMedia').mockImplementation(
+    (media) =>
+      ({
+        matches: true,
+        media,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }) as Partial<MediaQueryList> as MediaQueryList,
+  );
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -97,9 +108,10 @@ describe('the announcement of a sale', () => {
     expect(callsOf(SALES)).toHaveLength(0);
     await afterAWhile();
     expect(screen.getByRole('dialog', { name: 'Đợt lớn' })).toBeInTheDocument();
-    expect(screen.getByText('40%')).toBeInTheDocument();
+    expect(screen.getByLabelText('-40%')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Săn sale ngay' })).toHaveAttribute('href', '/su-kien/4');
     fireEvent.click(screen.getByRole('button', { name: 'Để sau' }));
+    await afterAWhile();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     unmount();
 
@@ -157,7 +169,7 @@ describe('points that came while a customer was away', () => {
     });
     renderPage(
       <SessionProvider>
-        <AwayRewardsIsland />
+        <RewardCelebrationIsland />
       </SessionProvider>,
       locale,
     );
@@ -175,17 +187,20 @@ describe('points that came while a customer was away', () => {
     localStorage.setItem('mu-reward-seen:7', '10');
     await open(recentOf(18));
     expect(screen.getByRole('dialog', { name: 'Điểm thưởng đã về ví' })).toBeInTheDocument();
-    expect(screen.getByText('+18 điểm')).toBeInTheDocument();
+    expect(screen.getByText('điểm', { selector: 'span' }).parentElement).toHaveTextContent('+18điểm');
     expect(screen.getByText('Đơn hàng #20')).toBeInTheDocument();
     expect(screen.getByText('Số dư 120 điểm')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Xem ví điểm' })).toHaveAttribute('href', '/services/loyalty');
+    expect(screen.getByRole('link', { name: 'Xem ví điểm' })).toHaveAttribute(
+      'href',
+      '/user-profile?section=membership',
+    );
   });
 
   it('is told in English without the Vietnamese words of the server', async () => {
     localStorage.setItem('mu-reward-seen:7', '10');
     await open(recentOf(18, 5), 'en');
-    expect(screen.getByText('+23 points')).toBeInTheDocument();
-    expect(screen.getByText('From 2 recent transactions')).toBeInTheDocument();
+    expect(screen.getByText('points', { selector: 'span' }).parentElement).toHaveTextContent('+23points');
+    expect(screen.getByText('From 2 recent purchases')).toBeInTheDocument();
   });
 
   it('says nothing when points were taken back', async () => {

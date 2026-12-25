@@ -8,6 +8,7 @@ import { ReviewReminderIsland } from '@/features/reviews/islands/review-reminder
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { AttributionIsland } from '@/features/shell/islands/attribution.island';
 import { PageTexts } from '@/i18n/page-texts';
+import { toProductCardData } from '@/features/catalog/product-card';
 import { ON_SALE, RX_78 } from './fake-shop-api';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi } from './visitor-api';
@@ -27,6 +28,7 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 
+const CARD = toProductCardData(RX_78);
 const LIST = 'GET /api/v1/recommendations';
 const EVENTS = 'POST /api/v1/recommendations/events';
 const itemOf = (product: typeof RX_78, strategy: string) => ({
@@ -93,7 +95,7 @@ describe('the recommendations', () => {
       expect(callsOf(EVENTS)).toEqual([{ ...first, eventType: 'rec_impression' }]);
     });
     fireEvent.click(screen.getAllByRole('link', { name: /MG RX-78-2/ })[0]!);
-    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Xu hướng' }), { button: 0 });
+    fireEvent.click(screen.getByRole('tab', { name: 'Xu hướng' }));
     expect(await screen.findByRole('heading', { name: 'Đang được săn đón nhiều nhất' })).toBeInTheDocument();
     await waitFor(() => {
       expect(callsOf(EVENTS).slice(1)).toEqual([
@@ -136,14 +138,16 @@ describe('the recommendations', () => {
     ['are switched off', { body: { ...ANSWER, isEnabled: false } }],
     ['are empty', { body: { ...ANSWER, sections: [] } }],
     ['cannot be read', { status: 500, body: { error: 'No.', code: 'internal' } }],
-  ])('leave the related products in place when they %s', async (_, answer) => {
+  ])('are left out when they %s', async (_, answer) => {
     const { queriesOf } = fakeVisitorApi({ [LIST]: answer });
-    show(<RecommendationsIsland surface="product_detail" productId={10} fallback={<p>Liên quan</p>} />);
+    show(<RecommendationsIsland surface="product_detail" productId={10} />);
     await waitFor(() => {
       expect(queriesOf(LIST)).toHaveLength(1);
     });
     expect(queriesOf(LIST)[0]).toMatchObject({ productId: '10' });
-    expect(screen.getByText('Liên quan')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    });
   });
 });
 
@@ -151,7 +155,7 @@ describe('what a visitor does', () => {
   it('is told of a product: the view, and the time when it was long enough', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const { callsOf } = fakeVisitorApi({ [EVENTS]: { status: 204 } });
-    const { unmount } = render(<ProductVisitIsland productId={10} name="RG Hi-Nu" priceVnd={850_000} />);
+    const { unmount } = render(<ProductVisitIsland productId={10} name="RG Hi-Nu" card={CARD} priceVnd={850_000} />);
     vi.advanceTimersByTime(3000);
     leave();
     vi.advanceTimersByTime(3000);
@@ -163,7 +167,7 @@ describe('what a visitor does', () => {
         { eventType: 'dwell', productId: 10, dwellMs: 6000 },
       ]);
     });
-    expect(localStorage.getItem('model-universe.recently-viewed.v1')).toBe('[{"id":10}]');
+    expect(localStorage.getItem('model-universe.recently-viewed.v1')).toBe(JSON.stringify([{ id: 10, card: CARD }]));
   });
 
   it('is told of a search or a category, and searches are kept once', async () => {

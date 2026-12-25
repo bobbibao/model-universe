@@ -40,9 +40,10 @@ const eventPage = (id: string) => SaleEventPage({ params: Promise.resolve({ loca
 describe('sale events', () => {
   it('shows what is on sale now, until when, with the way to its page', async () => {
     renderPage(await deals('vi'));
-    const event = within(screen.getByRole('region', { name: 'Sale 1' }));
-    expect(event.getByText(/^1 ngày 1[56] giờ \d+ phút$/)).toBeInTheDocument();
-    expect(event.getByRole('link', { name: 'Xem trang sự kiện' })).toHaveAttribute('href', '/su-kien/1');
+    const event = within(screen.getByRole('region', { name: 'Sự kiện ưu đãi' }));
+    expect(event.getByRole('heading', { name: 'Sale 1' })).toBeInTheDocument();
+    expect(event.getByLabelText('Thời gian còn lại')).toHaveTextContent(/^Kết thúc sau1 ngày1[56] giờ\d+ phút$/);
+    expect(event.getByRole('link', { name: /Xem tất cả 1 mẫu/ })).toHaveAttribute('href', '/su-kien/1');
     expect(event.getByText('800.000')).toBeInTheDocument();
     expect(screen.queryByText('Sale 2')).not.toBeInTheDocument();
   });
@@ -55,9 +56,10 @@ describe('sale events', () => {
 
   it('announces a sale with the price a customer still pays today', async () => {
     renderPage(await eventPage('2'));
-    expect(screen.getByText('Sắp diễn ra')).toBeInTheDocument();
-    expect(screen.getByText('-20%')).toBeInTheDocument();
-    expect(screen.getByText('1.000.000')).toBeInTheDocument();
+    expect(screen.getByText('SẮP DIỄN RA')).toBeInTheDocument();
+    expect(screen.getByText('−20%')).toBeInTheDocument();
+    expect(screen.getByText(/^1\.000\.000/)).toBeInTheDocument();
+    expect(screen.queryByText(/800\.000/)).not.toBeInTheDocument();
   });
 
   it('says that a sale is over', async () => {
