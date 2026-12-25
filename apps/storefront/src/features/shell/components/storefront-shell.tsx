@@ -5,7 +5,7 @@ import { ConsentBannerIsland } from '@/features/consent/islands/consent-banner.i
 import { MarketingTagsIsland } from '@/features/consent/islands/marketing-tags.island';
 import { hasTags } from '@/features/consent/tags';
 import { QuickContactIsland } from '@/features/contact/islands/quick-contact.island';
-import { AwayRewardsIsland } from '@/features/loyalty/islands/away-rewards.island';
+import { RewardCelebrationIsland } from '@/features/loyalty/islands/reward-celebration.island';
 import { ReviewReminderIsland } from '@/features/reviews/islands/review-reminder.island';
 import { SaleSplashIsland } from '@/features/sales/islands/sale-splash.island';
 import type { Locale } from '@/i18n/config';
@@ -41,7 +41,7 @@ export const StorefrontShell = ({ locale, children }: IStorefrontShellProps) => 
           <QuickContactIsland />
         </PageTexts>
         <ReviewReminderIsland />
-        <AwayRewardsIsland />
+        <RewardCelebrationIsland />
         <SaleSplashIsland />
         {hasTags(tagIds) ? (
           <>

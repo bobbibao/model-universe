@@ -1,87 +1,32 @@
 'use client';
 
-import { Button, cn, Icon } from '@mu/ui';
-import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useId, useState } from 'react';
+import { useToast } from '@/components/toast';
 import { useSession } from '@/features/session/islands/session-provider.island';
-import { signInPath } from '@/features/session/return-path';
-import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
+import type { IShowcasePhoto } from '@/features/showcase/showcase-photos';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { MemberCard } from '../components/member-card';
+import { JoinCard, PromotionsHero, TodayList } from '../components/promotions-hero';
 import { TierTable } from '../components/tier-table';
-import { type MyPromotions, type Promotions, prizeTextOf, type Spin } from '../promotions';
+import { type Promotions, prizeTextOf, type Spin } from '../promotions';
 import { useMyPromotions } from '../use-my-promotions';
 import { CheckInCardIsland } from './check-in-card.island';
 import { LuckyWheelIsland } from './lucky-wheel.island';
 import { MissionListIsland } from './mission-list.island';
-import { RewardDialogIsland } from './reward-dialog.island';
-import { VoucherTicketIsland } from './voucher-ticket.island';
-
-const FILTERS = ['all', 'discount', 'freeship'] as const;
-
-interface ISectionProps {
-  readonly id: string;
-  readonly title: string;
-  readonly intro: string;
-  readonly action?: ReactNode;
-  readonly children: ReactNode;
-}
-
-const Section = ({ id, title, intro, action, children }: ISectionProps) => {
-  const headingId = useId();
-  return (
-    <section id={id} aria-labelledby={headingId} className="mt-12 scroll-mt-8">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <h2 id={headingId} className="text-title-md font-semibold text-navy-950">
-            {title}
-          </h2>
-          <p className="mt-1 text-sm leading-6 text-muted">{intro}</p>
-        </div>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-};
-
-const MemberSummary = ({ member }: Pick<MyPromotions, 'member'>) => {
-  const t = useTranslations('promotions');
-  const tTiers = useTranslations('tiers');
-  const { locale } = useShopFormat();
-  const { available, tier, pending } = member;
-  return (
-    <div className="flex flex-wrap items-center gap-x-10 gap-y-3">
-      <p className="text-sm text-muted">
-        {t('tierColumn')}
-        <strong className="block text-title-sm font-semibold text-navy-950">{tTiers(tier.name)}</strong>
-      </p>
-      <p className="text-sm text-muted">
-        {t('available')}
-        <strong className="block text-title-sm font-semibold text-navy-950 tabular-nums">
-          {available.toLocaleString(locale)}
-        </strong>
-      </p>
-      {pending.orders > 0 ? <p className="max-w-sm text-sm text-muted">{t('pending', { ...pending })}</p> : null}
-      <Button asChild variant="secondary" className="sm:ml-auto">
-        <Link href="/services/loyalty">{t('openWallet')}</Link>
-      </Button>
-    </div>
-  );
-};
+import { VoucherListIsland } from './voucher-list.island';
 
 export interface IPromotionsIslandProps {
   readonly promotions: Promotions;
+  readonly photo: IShowcasePhoto | undefined;
 }
 
 /** The offers of the shop with what the signed-in member did, saved and can still get today. */
-export const PromotionsIsland = ({ promotions }: IPromotionsIslandProps) => {
+export const PromotionsIsland = ({ promotions, photo }: IPromotionsIslandProps) => {
   const t = useTranslations('promotions');
+  const tReward = useTranslations('rewardCelebration');
   const { notify } = useToast();
   const { account, status } = useSession();
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
-  const { mine, isBusy, take, give, save, savedCodeOf, reload, reward, clearReward } = useMyPromotions();
+  const { mine, isBusy, take, give, save, savedCodeOf, reload } = useMyPromotions();
   const { loyaltyOpen: isOpen, standing, drops, wheelPrizes, missions } = promotions;
 
   const prizeText = (label: string): string => {
@@ -92,93 +37,63 @@ export const PromotionsIsland = ({ promotions }: IPromotionsIslandProps) => {
   const checkIn = async (): Promise<void> => {
     const result = await take(() => answerOf(visitorApi().POST('/api/v1/promotions/checkin')));
     if (!result) return;
-    const { day, points, couponCode: code } = result;
-    await give({ title: t(code === null ? 'checkedInDay' : 'checkinGift', { day }), points, code });
+    const { day, points, couponCode } = result;
+    give({
+      title: tReward(couponCode === null ? 'checkinTitle' : 'checkinGiftTitle', { day }),
+      points,
+      voucher: couponCode === null ? undefined : { code: couponCode, label: 'Freeship' },
+    });
   };
 
   const showPrize = ({ prize, label, couponCode }: Spin): void => {
-    if (couponCode !== null) void give({ title: t('wheelWon', { prize: prizeText(label) }), code: couponCode });
-    else if (prize.kind === 'points') void give({ title: t('wheelTitle'), points: prize.points });
+    const text = prizeText(label);
+    if (couponCode !== null)
+      give({ title: tReward('wheelVoucher', { prize: text }), voucher: { code: couponCode, label: text } });
+    else if (prize.kind === 'points') give({ title: tReward('wheelPoints'), points: prize.points });
     else {
-      notify({ title: prizeText(label) });
+      notify({ title: t('wheelWon', { prize: text }) });
       void reload();
     }
   };
 
   const claimMission = async (mission: Promotions['missions'][number]['key']): Promise<void> => {
-    if (mission === 'share' && account && 'share' in navigator)
-      await navigator.share({ title: 'Model Universe', url: globalThis.location.origin }).catch(() => undefined);
+    if (mission === 'share' && 'share' in navigator)
+      navigator.share({ title: 'Model Universe', url: globalThis.location.origin }).catch(() => undefined);
     const path = { mission };
     const result = await take(() =>
       answerOf(visitorApi().POST('/api/v1/promotions/missions/{mission}', { params: { path } })),
     );
-    if (result) await give({ title: t('missionDone'), points: result.points });
+    if (result) give({ title: tReward('missionTitle'), points: result.points });
   };
 
-  const shown = [...standing, ...drops].filter(({ benefitType }) => filter === 'all' || benefitType === filter);
-  const claimedCount = mine?.missions.filter(({ claimed: isClaimed }) => isClaimed).length ?? 0;
+  const aside = () => {
+    if (mine)
+      return (
+        <div className="promo-hero-aside">
+          <MemberCard member={mine.member} />
+        </div>
+      );
+    if (account || status === 'loading') return <div className="promo-hero-aside promo-skeleton" aria-hidden="true" />;
+    return <JoinCard photo={photo} />;
+  };
+  const openCount = drops.filter(
+    (drop) => Date.parse(drop.startsAt) <= Date.now() && savedCodeOf(drop) === undefined,
+  ).length;
 
   return (
-    <>
-      <div className="mt-6 rounded-panel border border-ivory-line bg-surface p-5 shadow-mu-sm sm:p-6">
-        {mine ? (
-          <MemberSummary member={mine.member} />
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="font-semibold text-navy-950">{t(status === 'signed-in' ? 'loading' : 'joinTitle')}</p>
-              <p className="mt-1 text-sm leading-6 text-muted">{t('joinText')}</p>
-            </div>
-            {status === 'guest' ? (
-              <Button asChild>
-                <Link href={signInPath('/uu-dai')}>{t('signIn')}</Link>
-              </Button>
-            ) : null}
-          </div>
-        )}
-      </div>
-
-      <Section
-        id="vouchers"
-        title={t('dropsTitle')}
-        intro={t('dropsText')}
-        action={
-          <div role="group" aria-label={t('filterLabel')} className="flex gap-1 rounded-control bg-fill p-1">
-            {FILTERS.map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                aria-pressed={filter === kind}
-                onClick={() => {
-                  setFilter(kind);
-                }}
-                className={cn(
-                  'min-h-11 cursor-pointer rounded-[8px] px-3.5 text-sm font-medium transition-colors',
-                  filter === kind ? 'bg-surface font-semibold text-ink shadow-mu-sm' : 'text-ink-muted hover:text-ink',
-                )}
-              >
-                {t(`filter.${kind}`)}
-              </button>
-            ))}
-          </div>
-        }
-      >
-        {shown.length === 0 ? <p className="text-sm text-muted">{t('noDrops')}</p> : null}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {shown.map((voucher) => (
-            <VoucherTicketIsland
-              key={voucher.id}
-              voucher={voucher}
-              savedCode={savedCodeOf(voucher)}
-              isBusy={isBusy}
-              onSave={({ id }) => void save(id)}
-            />
-          ))}
-        </div>
-      </Section>
-
-      <Section id="daily" title={t('dailyTitle')} intro={t('dailyText')}>
-        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+    <div className="promo-screen">
+      <PromotionsHero aside={aside()}>
+        <TodayList mine={mine} openCount={openCount} />
+      </PromotionsHero>
+      <div className="promo-page">
+        <VoucherListIsland
+          standing={standing}
+          drops={drops}
+          savedCodeOf={savedCodeOf}
+          isBusy={isBusy}
+          onSave={(drop) => void save(drop)}
+        />
+        <section id="daily" className="promo-section promo-daily">
           <CheckInCardIsland checkIn={mine?.checkIn} isOpen={isOpen} isBusy={isBusy} onCheckIn={() => void checkIn()} />
           <LuckyWheelIsland
             prizes={wheelPrizes.map(prizeText)}
@@ -188,22 +103,7 @@ export const PromotionsIsland = ({ promotions }: IPromotionsIslandProps) => {
             onSpin={() => take(() => answerOf(visitorApi().POST('/api/v1/promotions/wheel')))}
             onLanded={showPrize}
           />
-        </div>
-      </Section>
-
-      <Section
-        id="missions"
-        title={t('missionsTitle')}
-        intro={t('missionsText')}
-        action={
-          mine ? (
-            <p className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-              <Icon name="check" size={16} className="text-brand" />
-              {t('missionsDone', { done: claimedCount, total: missions.length })}
-            </p>
-          ) : null
-        }
-      >
+        </section>
         <MissionListIsland
           missions={missions}
           mine={mine?.missions}
@@ -211,14 +111,17 @@ export const PromotionsIsland = ({ promotions }: IPromotionsIslandProps) => {
           isBusy={isBusy}
           onClaim={({ key }) => void claimMission(key)}
         />
-      </Section>
-
-      <Section id="tiers" title={t('tiersTitle')} intro={t('tiersText')}>
-        <TierTable current={mine?.member.tier.name} />
-        <p className="mt-4 text-sm leading-6 text-muted">{t('rules')}</p>
-      </Section>
-
-      <RewardDialogIsland reward={reward} balance={mine?.member.available} onClose={clearReward} />
-    </>
+        <section id="tiers" className="promo-section">
+          <header className="promo-section-head">
+            <div>
+              <h2>{t('tiersTitle')}</h2>
+              <p>{t('tiersText')}</p>
+            </div>
+          </header>
+          <TierTable current={mine?.member.tier.name} />
+          <p className="promo-footnote">{t('rules')}</p>
+        </section>
+      </div>
+    </div>
   );
 };

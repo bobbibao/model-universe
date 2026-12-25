@@ -458,9 +458,7 @@
       "title": "Ưu Đãi Mô Hình Lắp Ráp: Voucher, Freeship, Flash Sale"
     },
     "saleEvent": {
-      "description": "Mô hình đang giảm giá trong sự kiện sale của Model Universe, tồn kho thực.",
-      "ended": "Sự kiện ưu đãi này đã kết thúc.",
-      "currentOffers": "Ưu đãi đang diễn ra"
+      "description": "Mô hình đang giảm giá trong sự kiện sale của Model Universe, tồn kho thực."
     },
     "assistant": {
       "title": "Trợ Lý AI Tư Vấn Mô Hình: Tìm Kit, So Sánh Mẫu",
@@ -602,10 +600,6 @@
     "itemType": "Loại hàng",
     "conditions": "Tình trạng"
   },
-  "deals": {
-    "title": "Ưu đãi hôm nay",
-    "badge": "Ưu đãi đang áp dụng"
-  },
   "product": {
     "addedToBag": "Đã thêm vào giỏ hàng",
     "viewBag": "Xem giỏ hàng",
@@ -654,19 +648,16 @@
     }
   },
   "homePage": {
-    "allGuides": "Tất cả hướng dẫn",
-    "guides": "Hướng dẫn chơi mô hình",
-    "learnMore": "Xem chi tiết",
-    "seeAll": "Xem tất cả",
     "bestSellersNote": "Những mô hình được săn nhiều nhất lúc này.",
     "bestSellers": "Bán chạy nhất",
-    "highlights": "Nổi bật tại Model Universe",
-    "readOn": "Đọc tiếp",
     "newest": "Hàng mới về",
     "newestNote": "Vừa lên kệ, xem trước khi hết.",
     "under": "Giá tốt dưới 1 triệu",
     "underNote": "Dễ bắt đầu, hợp làm quà.",
-    "browseBrand": "Xem mô hình"
+    "browseBrand": "Xem mô hình",
+    "recent": "Bạn vừa xem",
+    "recentNote": "Tiếp tục từ chỗ bạn dừng lại.",
+    "promises": "Cam kết của shop"
   },
   "serviceDetails": {
     "sell": {
@@ -889,17 +880,35 @@
     "defective": "có lỗi"
   },
   "sales": {
-    "running": "Sự kiện sale",
-    "upcoming": "Sắp diễn ra",
+    "running": "SỰ KIỆN SALE",
     "endsIn": "Kết thúc sau",
     "startsIn": "Bắt đầu sau",
-    "remaining": "{days, plural, =0 {} other {# ngày }}{hours} giờ {minutes} phút",
-    "upTo": "Giảm đến",
-    "open": "Xem trang sự kiện",
-    "products": "{count} mô hình đang ưu đãi",
+    "upTo": "GIẢM ĐẾN",
     "productsLater": "Giảm giá khi sự kiện bắt đầu",
     "soldOut": "Các mô hình của sự kiện đã bán hết.",
-    "seeEvent": "Xem tất cả {count} mẫu"
+    "seeEvent": "Xem tất cả {count} mẫu",
+    "onOffer": "{count} mô hình đang ưu đãi",
+    "maximum": "Mức ưu đãi cao nhất",
+    "current": "Ưu đãi đang diễn ra",
+    "choose": "Chọn sự kiện",
+    "allProducts": "Tất cả mô hình trong sự kiện",
+    "other": "Ưu đãi khác",
+    "memberText": "Mã thành viên 10% hợp lệ có thể áp dụng cùng giá sale khi đáp ứng điều kiện. Kiểm tra ưu đãi cuối cùng tại giỏ hàng.",
+    "notFound": "Không tìm thấy sự kiện",
+    "count": "{count} mô hình",
+    "explore": "Khám phá tất cả mô hình",
+    "event": "Sự kiện ưu đãi",
+    "minutes": "{count} phút",
+    "lessTitle": "Chốt kit yêu thích, giá tốt hơn",
+    "events": "Sự kiện ưu đãi",
+    "memberTitle": "Thêm quyền lợi cho thành viên",
+    "realStock": "Mô hình tuyển chọn · Tồn kho thực",
+    "remainingLabel": "Thời gian còn lại",
+    "soon": "SẮP DIỄN RA",
+    "ended": "Sự kiện ưu đãi này đã kết thúc.",
+    "days": "{count} ngày",
+    "memberLink": "Quyền lợi thành viên",
+    "hours": "{count} giờ"
   },
   "signUp": {
     "title": "Đăng ký tài khoản",
@@ -2807,37 +2816,16 @@
     "wheelPrizeNone": "Chúc may mắn",
     "intro": "Mã giảm giá, miễn phí vận chuyển và ưu đãi theo hạng thành viên.",
     "savedTitle": "Đã lưu mã vào ví",
-    "missionDone": "Hoàn thành nhiệm vụ: +{points} điểm.",
-    "checkedInDay": "Điểm danh ngày {day}",
-    "checkinGift": "Hoàn thành chuỗi 7 ngày! Mã freeship {code} đã vào ví.",
-    "openWallet": "Xem ví điểm",
-    "close": "Đóng",
     "available": "Điểm có thể dùng",
     "pending": "{orders} đơn đang chờ sẽ cộng khoảng {points} điểm khi hoàn tất và hết thời gian kiểm soát đổi trả.",
-    "copyFailed": "Chưa sao chép được. Hãy chọn và sao chép mã bằng tay.",
-    "daysAndClock": "{days} ngày {clock}",
-    "saveNamed": "Lưu mã {title}",
-    "termsNamed": "Chi tiết {title}",
-    "dayDone": "Ngày {day}, đã điểm danh",
-    "missionPoints": "+{points} điểm",
-    "missionsDone": "Đã nhận {done}/{total}",
-    "filterLabel": "Loại mã",
-    "dailyTitle": "Quà mỗi ngày",
-    "dailyText": "Điểm danh và quay một lần mỗi ngày.",
-    "loading": "Đang tải ưu đãi của bạn…",
     "memberCardLabel": "Thẻ thành viên",
-    "kicker": "Ưu đãi",
     "title": "Ưu đãi hôm nay",
     "todayTitle": "Việc nên làm hôm nay",
     "checkedInStreak": "Đã điểm danh · chuỗi {streak} ngày",
     "wheelReady": "Bạn còn 1 lượt quay hôm nay",
     "openVouchers": "{count} mã đang chờ bạn lưu",
-    "points": "điểm",
-    "checkinDone": "Điểm danh thành công: +{points} điểm.",
-    "wheelWonCode": "Bạn nhận được {prize}. Mã {code} đã vào ví.",
     "saved": "Đã lưu",
     "useNow": "Dùng ngay",
-    "savedCode": "Đã lưu mã {code} vào ví.",
     "copiedShort": "Đã chép"
   },
   "voucherTerms": {
@@ -3244,34 +3232,6 @@
       "preferences": "Điều bạn đã nói với trợ lý"
     }
   },
-  "homeOffers": {
-    "endsIn": "Kết thúc sau",
-    "flashUpTo": "Giảm tới {percent}%, số lượng có hạn.",
-    "shopNow": "Mua ngay",
-    "vouchersKicker": "Săn mã mỗi ngày",
-    "vouchersTitle": "Ưu đãi dành cho bộ sưu tập của bạn",
-    "vouchersText": "Chọn mã phù hợp và lưu ưu đãi cho đơn hàng của bạn.",
-    "collect": "Lưu mã ngay",
-    "freeshipKicker": "Miễn phí vận chuyển",
-    "freeshipTitle": "Freeship tới {amount} cho đơn đủ điều kiện",
-    "fromOrder": "Đơn từ {amount}",
-    "seeCodes": "Xem mã freeship",
-    "memberKicker": "Thành viên Model Universe",
-    "memberTitle": "Mua sắm tích điểm, lên hạng nhận thêm quyền lợi",
-    "memberText": "Tích điểm mỗi đơn, đổi điểm lấy voucher; hạng càng cao càng được giảm thêm cùng mã giảm giá.",
-    "memberCta": "Xem quyền lợi",
-    "doors": "Lối tắt ưu đãi",
-    "doorVouchers": "Mã giảm giá",
-    "doorFreeship": "Freeship",
-    "doorCheckin": "Điểm danh",
-    "doorCheckedIn": "Đã điểm danh",
-    "doorWheel": "Vòng quay",
-    "doorFlash": "Flash Sale",
-    "doorMember": "Hạng thành viên",
-    "todayVouchers": "Mã giảm giá hôm nay",
-    "seeAll": "Xem tất cả",
-    "flashSale": "Flash Sale"
-  },
   "quickContact": {
     "open": "Liên hệ nhanh",
     "close": "Đóng liên hệ nhanh",
@@ -3283,7 +3243,6 @@
   },
   "saleSplash": {
     "more": "+{count} mẫu khác đang giảm giá",
-    "open": "Săn sale ngay",
     "later": "Để sau",
     "close": "Đóng",
     "kicker": "Đang sale",
@@ -3295,18 +3254,6 @@
     "minutes": "phút",
     "seconds": "giây",
     "cta": "Săn sale ngay"
-  },
-  "reward": {
-    "close": "Đóng",
-    "points": "+{points} điểm",
-    "balance": "Số dư {points} điểm",
-    "copy": "Sao chép mã",
-    "copied": "Đã sao chép mã {code}.",
-    "copyFailed": "Chưa sao chép được. Hãy chọn và sao chép mã bằng tay.",
-    "useNow": "Dùng ngay",
-    "openWallet": "Xem ví điểm",
-    "awayTitle": "Điểm thưởng đã về ví",
-    "awayMany": "Từ {count} giao dịch gần đây"
   },
   "cookieConsent": {
     "label": "Cài đặt cookie",
@@ -4953,7 +4900,8 @@
     "doorFlash": "Flash Sale",
     "doorMember": "Hạng thành viên",
     "todayVouchers": "Mã giảm giá hôm nay",
-    "seeAll": "Xem tất cả"
+    "seeAll": "Xem tất cả",
+    "flashSale": "Flash Sale"
   },
   "member": {
     "tier": "Hạng hiện tại",
