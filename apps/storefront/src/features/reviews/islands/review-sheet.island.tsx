@@ -8,7 +8,7 @@ import { lockPageScroll } from '@/lib/scroll-lock';
 import { reviewDay } from '../review-day';
 import { type IReviewDraft, ReviewFormIsland } from './review-form.island';
 
-export interface IReviewedProduct {
+interface IReviewedProduct {
   readonly productId: number;
   readonly productName: string;
   readonly imageUrl: string;

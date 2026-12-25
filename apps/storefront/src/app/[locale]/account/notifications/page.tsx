@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
 import { NoticePreferencesIsland } from '@/features/notices/islands/notice-preferences.island';
-import { UnreadNoticesProvider } from '@/features/notices/islands/unread-notices.island';
 import { RestockListIsland } from '@/features/saved/islands/restock-list.island';
 import { isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
@@ -25,16 +24,14 @@ export default async function NoticesPage({ params }: ILocalePageProps) {
         ...(['refusals', 'saved', 'supportResolution'] as const),
       ]}
     >
-      <UnreadNoticesProvider>
-        <NoticeListIsland
-          aside={
-            <>
-              <RestockListIsland />
-              <NoticePreferencesIsland />
-            </>
-          }
-        />
-      </UnreadNoticesProvider>
+      <NoticeListIsland
+        aside={
+          <>
+            <RestockListIsland />
+            <NoticePreferencesIsland />
+          </>
+        }
+      />
     </PageTexts>
   );
 }

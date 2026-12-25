@@ -1,14 +1,13 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type SyntheticEvent, useState } from 'react';
+import { type SyntheticEvent, useEffect, useState } from 'react';
 import { DateTimeInput } from '@/components/date-time-input/date-time-input';
 import { PromoIcon } from '@/components/promo-icon';
 import { useToast } from '@/components/toast';
-import { useSending } from '@/features/account/use-sending';
-import { EvidenceField } from '@/features/requests/components/evidence-field';
+import { evidenceTypes } from '@/features/requests/evidence';
 import { useEvidence } from '@/features/requests/use-evidence';
-import { Notice } from '@/features/session/components/notice';
+import { useSending } from '@/features/session/use-sending';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import type { Membership } from '../membership';
@@ -16,6 +15,7 @@ import type { Membership } from '../membership';
 const REFERENCE_MIN = 8;
 const REFERENCE_MAX = 128;
 const NOTE_MAX = 1000;
+const MAX_FILES = 12;
 
 export interface IOldPurchaseIslandProps {
   readonly claims: Membership['claims'];
@@ -25,10 +25,18 @@ export interface IOldPurchaseIslandProps {
 /** Points for something bought before the account was there, matching today's membership-claim details block. */
 export const OldPurchaseIsland = ({ claims, onSent }: IOldPurchaseIslandProps) => {
   const t = useTranslations('loyalty');
+  const common = useTranslations('common');
   const { money } = useShopFormat();
   const { notify } = useToast();
   const evidence = useEvidence('loyalty_claim');
-  const { isSending, problem, setProblem, send } = useSending();
+  const { isSending, send } = useSending();
+  const { files, isUploading, problem } = evidence;
+  const isBusy = isSending || isUploading;
+
+  useEffect(() => {
+    if (problem !== undefined) notify({ tone: 'danger', title: problem });
+  }, [problem, notify]);
+
   const [reference, setReference] = useState('');
   const [day, setDay] = useState('');
   const [amountText, setAmountText] = useState('');
@@ -38,10 +46,6 @@ export const OldPurchaseIsland = ({ claims, onSent }: IOldPurchaseIslandProps) =
     event.preventDefault();
     const transactionReference = reference.trim();
     const claimedVnd = Number(amountText);
-    if (transactionReference.length < REFERENCE_MIN || day === '' || !Number.isFinite(claimedVnd) || claimedVnd < 1) {
-      setProblem(t('claimIncomplete', { min: REFERENCE_MIN }));
-      return;
-    }
     await send(async () => {
       const body = {
         ...{ transactionReference, transactionDate: day, claimedVnd, evidenceIds: evidence.ids },
@@ -67,7 +71,6 @@ export const OldPurchaseIsland = ({ claims, onSent }: IOldPurchaseIslandProps) =
       <p>{t('historicalNote')}</p>
       <form
         className="mt-4 space-y-3"
-        noValidate
         onSubmit={(event) => {
           void submit(event);
         }}
@@ -116,10 +119,38 @@ export const OldPurchaseIsland = ({ claims, onSent }: IOldPurchaseIslandProps) =
             }}
           />
         </label>
-        <EvidenceField evidence={evidence} label={t('evidence')} hint={t('evidenceNeeded')} />
-        {evidence.ids.length === 0 ? <p className="mu-note">{t('evidenceNeeded')}</p> : null}
-        {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
-        <button type="submit" className="mu-button" disabled={isSending || evidence.ids.length === 0}>
+        <label className="mu-field">
+          {t('evidence')}
+          <input
+            disabled={isBusy || files.length >= MAX_FILES}
+            type="file"
+            accept={evidenceTypes('loyalty_claim').join(',')}
+            onChange={({ target }) => {
+              const file = target.files?.[0];
+              if (file)
+                void evidence.add(file).finally(() => {
+                  // The same file can be chosen again.
+                  target.value = '';
+                });
+            }}
+          />
+        </label>
+        {files.map(({ id, name }) => (
+          <p key={id} className="mu-note flex items-center justify-between gap-3">
+            <span className="min-w-0 break-all">{name}</span>
+            <button
+              type="button"
+              className="underline"
+              onClick={() => {
+                evidence.remove(id);
+              }}
+            >
+              {common('remove')}
+            </button>
+          </p>
+        ))}
+        {files.length === 0 ? <p className="mu-note">{t('evidenceNeeded')}</p> : null}
+        <button type="submit" className="mu-button" disabled={isBusy || files.length === 0}>
           {t('submitClaim')}
         </button>
       </form>

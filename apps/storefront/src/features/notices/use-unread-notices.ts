@@ -1,7 +1,7 @@
 'use client';
 
 import { openLiveStream, type operations } from '@mu/api-client';
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSession } from '@/features/session/islands/session-provider.island';
 
 type LiveNotices = operations['NoticesController_stream_v1']['responses'][200]['content']['text/event-stream'];
@@ -13,14 +13,8 @@ interface IUnreadNotices {
   readonly setCount: (count: number) => void;
 }
 
-const UnreadNoticesContext = createContext<IUnreadNotices>({
-  count: 0,
-  latestId: undefined,
-  setCount: () => undefined,
-});
-
-/** How many notices the customer has not read, for the menu of the account and the list itself, as they arrive. */
-export const UnreadNoticesProvider = ({ children }: { readonly children: ReactNode }) => {
+/** How many notices the customer has not read, as they arrive. */
+export const useUnreadNotices = (): IUnreadNotices => {
   const { account } = useSession();
   const [count, setCount] = useState(0);
   const [latestId, setLatestId] = useState<number>();
@@ -40,8 +34,5 @@ export const UnreadNoticesProvider = ({ children }: { readonly children: ReactNo
     });
   }, [memberId]);
 
-  const unread = useMemo(() => ({ count, latestId, setCount }), [count, latestId]);
-  return <UnreadNoticesContext value={unread}>{children}</UnreadNoticesContext>;
+  return { count, latestId, setCount };
 };
-
-export const useUnreadNotices = (): IUnreadNotices => useContext(UnreadNoticesContext);

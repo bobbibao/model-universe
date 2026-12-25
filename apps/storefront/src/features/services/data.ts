@@ -1,9 +1,6 @@
 import type { Locale } from '@/i18n/config';
-import { getMessagesForLocale } from '@/i18n/messages';
 import { textsFor } from '@/i18n/texts';
 import { type CollectorServiceKey, SERVICE_FACTS } from './services';
-
-export { COLLECTOR_SERVICES } from './services';
 
 const FACT_KEYS = {
   sell: 'factSell',
@@ -69,20 +66,3 @@ export const faqForService = (
   locale: string,
   service: keyof typeof QUESTIONS_OF_SERVICE,
 ): readonly IServiceQuestion[] => serviceQuestions(locale, QUESTIONS_OF_SERVICE[service]);
-
-export interface IServiceDetail {
-  readonly headline: string;
-  readonly lead: string;
-  readonly highlight: string;
-  readonly steps: readonly { readonly title: string; readonly description: string }[];
-}
-
-export const serviceDetail = (locale: Locale, service: CollectorServiceKey): IServiceDetail => {
-  const t = textsFor(locale, 'serviceDetails');
-  return {
-    headline: t(`${service}.headline`),
-    lead: t(`${service}.lead`, SERVICE_FACTS),
-    highlight: t(`${service}.highlight`, SERVICE_FACTS),
-    steps: Object.values(getMessagesForLocale(locale).serviceDetails[service].steps),
-  };
-};

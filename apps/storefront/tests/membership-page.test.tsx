@@ -85,7 +85,7 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0], embedded = true) =>
             'loyalty',
             'member',
           ] as const),
-          ...(['membership', 'refusals', 'requests', 'tiers'] as const),
+          ...(['refusals', 'requests', 'tiers'] as const),
         ]}
       >
         <MembershipIsland embedded={embedded} />
@@ -160,30 +160,30 @@ describe('the points of a member', () => {
     expect(screen.getByText('Cộng điểm ngày 24/12/2026')).toBeInTheDocument();
   });
 
-  it('sends a gift to an address of the account', async () => {
-    const shipping = {
-      ...{ recipientName: 'An Nguyễn', phone: '0900000001', address: '1 Đường Thử', ward: 'Phường Bến Nghé' },
-      ...{ district: null, city: 'Thành phố Hồ Chí Minh', note: null },
-    };
+  it('sends a gift where the member asks, starting from the name and phone of the account', async () => {
     const delivery = 'POST /api/v1/loyalty/gifts/2/delivery';
     const { callsOf } = open({
       [MEMBERSHIP]: { body: membershipOf({ wallet: [GIFT] }) },
-      'GET /api/v1/addresses': { body: [{ id: 3, label: 'Nhà', version: 1, delivery: null, shipping }] },
-      'GET /api/v1/shipping/config': { body: { hasAreas: false, codLimitVnd: 1, mapStyleUrl: null } },
-      'GET /api/v1/shipping/showroom': { body: { showroom: null } },
       [delivery]: { body: { ...GIFT, status: 'requested' } },
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Đăng ký giao quà' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Gửi địa chỉ cho shop' }));
+    expect(screen.getByLabelText('Họ tên người nhận')).toHaveValue(`${ACCOUNT.lastName} ${ACCOUNT.firstName}`);
+    fireEvent.change(screen.getByLabelText('Số điện thoại'), { target: { value: '0900000001' } });
+    fireEvent.change(screen.getByLabelText('Địa chỉ'), { target: { value: '1 Đường Thử, Phường Bến Nghé' } });
+    fireEvent.change(screen.getByLabelText('Tỉnh / thành phố'), { target: { value: 'Thành phố Hồ Chí Minh' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận' }));
     await waitFor(() => {
       expect(callsOf(delivery)).toEqual([
         {
           shipping: {
-            ...{ recipientName: 'An Nguyễn', phone: '0900000001', address: '1 Đường Thử' },
-            ...{ ward: 'Phường Bến Nghé', city: 'Thành phố Hồ Chí Minh' },
+            ...{ recipientName: `${ACCOUNT.lastName} ${ACCOUNT.firstName}`, phone: '0900000001' },
+            ...{ address: '1 Đường Thử, Phường Bến Nghé', city: 'Thành phố Hồ Chí Minh' },
           },
         },
       ]);
+    });
+    await waitFor(() => {
+      expect(screen.queryByLabelText('Địa chỉ')).toBeNull();
     });
   });
 

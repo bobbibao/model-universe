@@ -2,10 +2,8 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import UserProfilePage from '@/app/[locale]/user-profile/page';
-import { AccountNavIsland } from '@/features/account/islands/account-nav.island';
 import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
 import { NoticePreferencesIsland } from '@/features/notices/islands/notice-preferences.island';
-import { UnreadNoticesProvider } from '@/features/notices/islands/unread-notices.island';
 import { type Notice, pathOf } from '@/features/notices/notice';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { PageTexts } from '@/i18n/page-texts';
@@ -53,10 +51,7 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0]) => {
       ]}
     >
       <SessionProvider>
-        <UnreadNoticesProvider>
-          <AccountNavIsland hasAssistant={false} />
-          <NoticeListIsland />
-        </UnreadNoticesProvider>
+        <NoticeListIsland />
       </SessionProvider>
     </PageTexts>,
   );
@@ -118,13 +113,15 @@ describe('the notices of a customer', () => {
       },
     });
 
-    expect(await screen.findByRole('link', { name: /^Thông báo\s*2\s*chưa đọc$/ })).toBeInTheDocument();
+    expect(await screen.findByText('2 chưa đọc')).toBeInTheDocument();
     fireEvent.click((await screen.findAllByRole('button', { name: 'Đánh dấu đã đọc' }))[0]!);
-    expect(await screen.findByRole('link', { name: /^Thông báo\s*1\s*chưa đọc$/ })).toBeInTheDocument();
+    expect(await screen.findByText('1 chưa đọc')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Đánh dấu đã đọc' })).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Đánh dấu tất cả đã đọc' }));
-    expect(await screen.findByRole('link', { name: 'Thông báo' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/^\d+ chưa đọc$/)).toBeNull();
+    });
     expect(screen.queryByRole('button', { name: /^Đánh dấu/ })).toBeNull();
     expect(api.callsOf('PUT /api/v1/notifications/read')).toHaveLength(1);
   });
@@ -208,7 +205,7 @@ describe('a page of notices that stays open', () => {
       EventSourceStub.send({ latestId: 2, unreadCount: 1, notices: [news] });
     });
     expect(await screen.findByText('Cập nhật hoàn tiền')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Thông báo\s*1\s*chưa đọc$/ })).toBeInTheDocument();
+    expect(screen.getByText('1 chưa đọc')).toBeInTheDocument();
     expect([...EventSourceStub.open].map(({ url }) => url)).toEqual(['/api/v1/notifications/stream']);
   });
 });

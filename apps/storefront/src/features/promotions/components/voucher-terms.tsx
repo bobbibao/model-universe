@@ -8,10 +8,10 @@ import { useShopFormat } from '@/lib/use-shop-format';
 import type { Voucher } from '../promotions';
 
 /** The condition of the code that a bag does not meet. */
-export type FailingTerm = 'minimum' | 'cart' | 'scope' | 'partner' | 'tier' | 'validity' | 'uses' | 'sale' | 'price';
+type FailingTerm = 'minimum' | 'cart' | 'scope' | 'partner' | 'tier' | 'validity' | 'uses' | 'sale' | 'price';
 
 /** What the terms of a code are made of; a code saved by a member has them too. */
-export type VoucherConditions = Omit<Voucher, 'id' | 'code' | 'title'>;
+type VoucherConditions = Omit<Voucher, 'id' | 'code' | 'title'>;
 
 const ICONS = {
   minimum: 'M4 7h16M4 12h10M4 17h6',
@@ -134,7 +134,7 @@ const failingKeyOf = (
   return excludedProducts && excludedProducts.items.length > 0 ? 'excluded' : 'partner';
 };
 
-export interface IVoucherTermsProps {
+interface IVoucherTermsProps {
   readonly terms: VoucherConditions;
   /** Why the code does not work for this bag, and which condition is not met. */
   readonly reason?: string | undefined;
@@ -142,7 +142,7 @@ export interface IVoucherTermsProps {
 }
 
 /** What a code gives, then its conditions; the one a bag does not meet comes first. */
-export const VoucherTerms = ({ terms, reason, failing }: IVoucherTermsProps) => {
+const VoucherTerms = ({ terms, reason, failing }: IVoucherTermsProps) => {
   const t = useTranslations('voucherTerms');
   const benefitOf = useBenefit();
   const rows = useTerms(terms, failing);

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
-export const PRODUCT_IMAGE_PLACEHOLDER = '/images/store/product-placeholder.svg';
+const PRODUCT_IMAGE_PLACEHOLDER = '/images/store/product-placeholder.svg';
 
 export interface IProductImageProps {
   readonly src?: string | null | undefined;

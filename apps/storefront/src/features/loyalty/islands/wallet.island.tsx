@@ -3,22 +3,20 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { PromoIcon } from '@/components/promo-icon';
 import { isEnglish } from '@/i18n/config';
-import { useCopy } from '@/lib/use-copy';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { textIn, type WalletItem, walletStateOf } from '../membership';
-import { GiftDeliveryIsland } from './gift-delivery.island';
 
 export interface IWalletIslandProps {
   readonly items: readonly WalletItem[];
-  readonly onChange: () => Promise<void>;
+  /** Asks where this gift goes. */
+  readonly onGift: (gift: WalletItem) => void;
 }
 
 /** The vouchers and gifts somebody has for their points, matching today's membership-wallet layout. */
-export const WalletIsland = ({ items, onChange }: IWalletIslandProps) => {
+export const WalletIsland = ({ items, onGift }: IWalletIslandProps) => {
   const t = useTranslations('loyalty');
   const isInEnglish = isEnglish(useLocale());
   const { money, date } = useShopFormat();
-  const copy = useCopy();
 
   return (
     <section className="membership-block">
@@ -55,19 +53,16 @@ export const WalletIsland = ({ items, onChange }: IWalletIslandProps) => {
                   {coupon?.expirationDate ? ` · ${t('validUntil', { date: date(coupon.expirationDate) })}` : null}
                 </small>
               </span>
-              {coupon && state === 'issued' ? (
+              {giftProductId !== null && state !== 'fulfilled' ? (
                 <button
                   type="button"
                   className="promo-button is-ghost"
                   onClick={() => {
-                    copy(coupon.code, t('codeCopied'), t('copyFailed'));
+                    onGift(item);
                   }}
                 >
-                  {t('copyCode')}
+                  {t(state === 'requested' ? 'editGiftDelivery' : 'requestGift')}
                 </button>
-              ) : null}
-              {giftProductId !== null && state !== 'fulfilled' ? (
-                <GiftDeliveryIsland gift={item} onSent={onChange} />
               ) : null}
             </article>
           );

@@ -56,7 +56,6 @@ export default async function MembershipPage({ params }: ILocalePageProps) {
           'experience',
           'loyalty',
           'member',
-          'membership',
           'refusals',
           'requests',
           'tiers',

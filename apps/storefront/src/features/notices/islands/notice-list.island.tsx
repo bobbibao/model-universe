@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { NoticeCard } from '../components/notice-card';
 import type { Notice, NoticePage } from '../notice';
-import { useUnreadNotices } from './unread-notices.island';
+import { useUnreadNotices } from '../use-unread-notices';
 
 const PER_PAGE = 30;
 type InboxCategory = 'all' | 'unread' | 'services' | 'orders' | 'promos';

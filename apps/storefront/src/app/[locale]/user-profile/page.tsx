@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import { AccountHubIsland } from '@/features/account/islands/account-hub.island';
 import { ORDER_TEXTS } from '@/features/orders/order-texts';
-import { UnreadNoticesProvider } from '@/features/notices/islands/unread-notices.island';
 import { isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
 import { getStorefrontEnv } from '@/lib/env';
@@ -34,7 +33,6 @@ export default async function UserProfilePage({ params, searchParams }: IUserPro
         'experience',
         'loyalty',
         'member',
-        'membership',
         'nav',
         'notices',
         'passwordReset',
@@ -43,9 +41,7 @@ export default async function UserProfilePage({ params, searchParams }: IUserPro
         'signIn',
       ]}
     >
-      <UnreadNoticesProvider>
-        <AccountHubIsland requestedSection={requestedSection} hasAssistant={getStorefrontEnv().hasAssistant} />
-      </UnreadNoticesProvider>
+      <AccountHubIsland requestedSection={requestedSection} hasAssistant={getStorefrontEnv().hasAssistant} />
     </PageTexts>
   );
 }
