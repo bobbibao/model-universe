@@ -174,7 +174,7 @@ it('keeps customers from staff, who still answer the messages', async () => {
     'STAFF',
   );
   await user.click(await screen.findByRole('button', { name: 'An' }));
-  expect(screen.getByText('1 tin nhắn · 1 tin mới')).toBeInTheDocument();
+  expect(screen.getByText('1 tin mới')).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Khách hàng' })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Đánh dấu đã xử lý' }));
   expect(await screen.findByText('Đã đánh dấu là đã xử lý.')).toBeInTheDocument();

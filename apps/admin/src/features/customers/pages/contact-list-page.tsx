@@ -15,11 +15,11 @@ import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, 
 import { Alert } from '../../../components/feedback/alert';
 import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
+import { paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
 import { useSearchText } from '../../../hooks/use-search-text';
 import { useWrite } from '../../../hooks/use-write';
 import { CONTACT_LABELS, CONTACT_LOOKS, CONTACT_STATUSES, type ContactMessage } from '../utils/contact';
 
-const PER_PAGE = 20;
 const ALL = 'all';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -27,7 +27,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const q = search.get('q')?.trim() ?? '';
   const status = CONTACT_STATUSES.find((known) => known === search.get('status'));
   const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
-  const query = { page, perPage: PER_PAGE, ...(q && { q }), ...(status && { status }) };
+  const query = { page, perPage: rowsInWindow(), ...(q && { q }), ...(status && { status }) };
   const isAllWaiting = status === 'NEW' && !q;
   const [messages, waiting] = await Promise.all([
     shopApi.GET('/api/v1/admin/contacts', { params: { query } }),
@@ -53,11 +53,14 @@ export const Page = () => {
 
   const show = (next: { readonly q?: string; readonly status?: string | undefined; readonly page?: number }): void => {
     const wanted = { q, status, ...next };
-    setSearch({
-      ...(wanted.q && { q: wanted.q }),
-      ...(wanted.status && { status: wanted.status }),
-      ...(wanted.page && { page: String(wanted.page) }),
-    });
+    setSearch(
+      {
+        ...(wanted.q && { q: wanted.q }),
+        ...(wanted.status && { status: wanted.status }),
+        ...(wanted.page && { page: String(wanted.page) }),
+      },
+      { replace: 'q' in next },
+    );
   };
   const [text, setText] = useSearchText(q, (wanted) => {
     show({ q: wanted });
@@ -77,14 +80,14 @@ export const Page = () => {
         <>
           <button
             type="button"
-            className="text-left font-medium hover:underline"
+            className="line-clamp-1 text-left font-medium hover:underline"
             onClick={() => {
               open(message);
             }}
           >
             {message.name}
           </button>
-          <span className="block text-xs text-muted dark:text-bodydark">{message.email}</span>
+          <span className="line-clamp-1 text-xs break-all text-muted dark:text-bodydark">{message.email}</span>
         </>
       ),
     },
@@ -124,8 +127,9 @@ export const Page = () => {
 
   return (
     <ListPage
+      isFitted
       title="Tin nhắn liên hệ"
-      subtitle={`${messages.total} tin nhắn · ${waitingCount} tin mới`}
+      subtitle={`${waitingCount} tin mới`}
       filters={
         <FilterBar
           className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent"
@@ -155,11 +159,7 @@ export const Page = () => {
         rowKey={({ id }) => id}
         isLoading={isLoading}
         emptyText="Không có tin nhắn phù hợp."
-        pagination={{
-          page: messages.page,
-          total: messages.total,
-          totalPages: Math.max(1, Math.ceil(messages.total / PER_PAGE)),
-        }}
+        pagination={paginationOf(messages)}
         onPageChange={(page) => {
           show({ page });
         }}

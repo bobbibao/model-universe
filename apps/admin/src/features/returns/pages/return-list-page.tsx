@@ -2,6 +2,7 @@ import { DataTable, FilterBar, formatDateTime, type IDataTableColumn, ListPage, 
 import { Link, type LoaderFunctionArgs, useLoaderData, useNavigation, useSearchParams } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
+import { paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
 import { orderCode, orderPath } from '../../orders/utils/order';
 import {
   REASON_LABELS,
@@ -12,7 +13,6 @@ import {
   STATUS_LOOKS,
 } from '../utils/return';
 
-const PER_PAGE = 20;
 const ALL = 'all';
 const STATUSES = Object.keys(STATUS_LABELS) as ReturnStatus[];
 
@@ -20,7 +20,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const search = new URL(request.url).searchParams;
   const status = STATUSES.find((known) => known === search.get('status'));
   const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
-  const query = { page, perPage: PER_PAGE, ...(status && { status }) };
+  const query = { page, perPage: rowsInWindow(), ...(status && { status }) };
   return { status, returns: bodyOf(await shopApi.GET('/api/v1/admin/returns', { params: { query } })) };
 };
 
@@ -48,21 +48,31 @@ const COLUMNS: readonly IDataTableColumn<ReturnRow>[] = [
       </Link>
     ),
   },
-  { key: 'customer', header: 'Khách hàng', render: ({ customer }) => customer?.name ?? '—' },
+  {
+    key: 'customer',
+    header: 'Khách hàng',
+    className: 'whitespace-nowrap',
+    render: ({ customer }) => customer?.name ?? '—',
+  },
   {
     key: 'lines',
     header: 'Mô hình cần hỗ trợ',
     isEssential: true,
     className: 'min-w-56',
-    render: ({ lines }) => (
-      <ul>
-        {lines.map(({ id, productName, quantity, reason }) => (
-          <li key={id}>
-            {productName} × {quantity} · {REASON_LABELS[reason]}
-          </li>
-        ))}
-      </ul>
-    ),
+    render: ({ lines: [first, ...others] }) =>
+      first ? (
+        <>
+          <span className="line-clamp-1">
+            {first.productName} × {first.quantity}
+          </span>
+          <span className="line-clamp-1 text-xs text-muted dark:text-bodydark">
+            {REASON_LABELS[first.reason]}
+            {others.length > 0 ? ` · và ${others.length} mô hình khác` : null}
+          </span>
+        </>
+      ) : (
+        '—'
+      ),
   },
   {
     key: 'status',
@@ -73,13 +83,13 @@ const COLUMNS: readonly IDataTableColumn<ReturnRow>[] = [
   {
     key: 'resolution',
     header: 'Phương án',
+    className: 'whitespace-nowrap',
     render: ({ resolutionStatus }) => (resolutionStatus ? RESOLUTION_LABELS[resolutionStatus] : '—'),
   },
 ];
 
 export const Page = () => {
   const { status, returns } = useLoaderData<typeof loader>();
-  const { items, page, total } = returns;
   const [, setSearch] = useSearchParams();
   const isLoading = useNavigation().state === 'loading';
 
@@ -92,8 +102,8 @@ export const Page = () => {
 
   return (
     <ListPage
+      isFitted
       title="Trả hàng và hỗ trợ mô hình"
-      subtitle={`${total} yêu cầu`}
       filters={
         <FilterBar className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent">
           <Select
@@ -113,11 +123,11 @@ export const Page = () => {
     >
       <DataTable
         columns={COLUMNS}
-        data={items}
+        data={returns.items}
         rowKey={({ id }) => id}
         isLoading={isLoading}
         emptyText="Chưa có yêu cầu hỗ trợ."
-        pagination={{ page, total, totalPages: Math.max(1, Math.ceil(total / PER_PAGE)) }}
+        pagination={paginationOf(returns)}
         onPageChange={(next) => {
           show({ status, page: next });
         }}

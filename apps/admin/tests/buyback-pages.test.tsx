@@ -128,6 +128,23 @@ describe('buyback list and access', () => {
     expect(screen.queryByRole('link', { name: 'BB-000012' })).not.toBeInTheDocument();
   });
 
+  it('shows as many requests as fit in the window, and the next page in the address', async () => {
+    const rows = Array.from({ length: 12 }, (_, index) => summaryOf({ id: index + 1, code: `BB-${index + 1}` }));
+    stubAdminApi({
+      'GET me': () => ({ body: signedIn('ADMIN') }),
+      'GET buyback': () => ({ body: rows }),
+      'POST agent/server/threads/search': () => ({ body: [] }),
+    });
+    const { address } = openAdmin('/buyback');
+    const user = userEvent.setup();
+    expect(await screen.findByRole('link', { name: 'BB-9' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'BB-10' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Trang 2' }));
+    expect(await screen.findByRole('link', { name: 'BB-10' })).toBeInTheDocument();
+    expect(address()).toBe('/buyback?page=2');
+  });
+
   it('redirects staff away from buyback pages', async () => {
     stubAdminApi({
       'GET me': () => ({ body: signedIn('STAFF') }),

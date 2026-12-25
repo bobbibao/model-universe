@@ -231,7 +231,7 @@ describe('the returns', () => {
       'GET returns': () => ({ body: { items: [returnOf()], page: 1, perPage: 20, total: 1 } }),
     });
     expect(await screen.findByRole('link', { name: '#5' })).toHaveAttribute('href', '/returns/5');
-    expect(sentTo('GET returns')[0]?.search).toBe('?page=1&perPage=20&status=REQUESTED');
+    expect(sentTo('GET returns')[0]?.search).toBe('?page=1&perPage=9&status=REQUESTED');
   });
 
   it('takes the goods in at a condition and an amount', async () => {
