@@ -66885,10 +66885,18 @@ paths:
                                 type: integer
                               name:
                                 type: string
+                              rating:
+                                type: number
+                              reviewCount:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
                               salePriceVnd:
                                 maximum: 9007199254740991
                                 minimum: -9007199254740991
                                 type: integer
+                              salesChannel:
+                                type: string
                               scale:
                                 nullable: true
                                 type: string
@@ -66909,6 +66917,9 @@ paths:
                               - imageUrl
                               - scale
                               - stock
+                              - salesChannel
+                              - rating
+                              - reviewCount
                               - condition
                               - conditionLabels
                               - listPriceVnd
@@ -73888,10 +73899,18 @@ paths:
                             type: integer
                           name:
                             type: string
+                          rating:
+                            type: number
+                          reviewCount:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
                           salePriceVnd:
                             maximum: 9007199254740991
                             minimum: -9007199254740991
                             type: integer
+                          salesChannel:
+                            type: string
                           scale:
                             nullable: true
                             type: string
@@ -73912,6 +73931,9 @@ paths:
                           - imageUrl
                           - scale
                           - stock
+                          - salesChannel
+                          - rating
+                          - reviewCount
                           - condition
                           - conditionLabels
                           - listPriceVnd
@@ -74020,10 +74042,18 @@ paths:
                           type: integer
                         name:
                           type: string
+                        rating:
+                          type: number
+                        reviewCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         salePriceVnd:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        salesChannel:
+                          type: string
                         scale:
                           nullable: true
                           type: string
@@ -74044,6 +74074,9 @@ paths:
                         - imageUrl
                         - scale
                         - stock
+                        - salesChannel
+                        - rating
+                        - reviewCount
                         - condition
                         - conditionLabels
                         - listPriceVnd

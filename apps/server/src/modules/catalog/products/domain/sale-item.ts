@@ -49,6 +49,10 @@ export interface ISaleItem extends IUnitCondition {
   /** The price of the latest receipt. The cost profit is computed from comes from `PricingFacade`. */
   readonly importPriceVnd: number;
   readonly stock: number;
+  /** `web`, or `outlet` for goods that have to go. */
+  readonly salesChannel: string;
+  readonly rating: number;
+  readonly reviewCount: number;
   /** Published, not archived and not set aside. It says nothing about the stock. */
   readonly isSellable: boolean;
   /** Staff set the goods aside: nothing of them may leave the shop. */

@@ -31519,7 +31519,10 @@ export interface operations {
                                 imageUrl: string;
                                 listPriceVnd: number;
                                 name: string;
+                                rating: number;
+                                reviewCount: number;
                                 salePriceVnd: number;
+                                salesChannel: string;
                                 scale: string | null;
                                 sku: string;
                                 slug: string;
@@ -34064,7 +34067,10 @@ export interface operations {
                             imageUrl: string;
                             listPriceVnd: number;
                             name: string;
+                            rating: number;
+                            reviewCount: number;
                             salePriceVnd: number;
+                            salesChannel: string;
                             scale: string | null;
                             sku: string;
                             slug: string;
@@ -34122,7 +34128,10 @@ export interface operations {
                             imageUrl: string;
                             listPriceVnd: number;
                             name: string;
+                            rating: number;
+                            reviewCount: number;
                             salePriceVnd: number;
+                            salesChannel: string;
                             scale: string | null;
                             sku: string;
                             slug: string;

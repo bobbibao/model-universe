@@ -101,8 +101,21 @@ export const saleEventOf = (id: number, status: 'running' | 'upcoming' | 'ended'
       ? []
       : [
           {
-            ...{ id: 12, slug: 'motor-nuclear-ao-bing', name: 'Motor Nuclear Ao Bing', sku: 'SKU-12', stock: 3 },
-            ...{ brandName: 'Motor Nuclear', scale: '1/72', imageUrl: '/uploads/ao-bing.webp' },
+            ...{
+              id: 12,
+              slug: 'motor-nuclear-ao-bing',
+              name: 'Motor Nuclear Ao Bing',
+              sku: 'SKU-12',
+              stock: 3,
+              salesChannel: 'web',
+            },
+            ...{
+              brandName: 'Motor Nuclear',
+              scale: '1/72',
+              rating: 0,
+              reviewCount: 0,
+              imageUrl: '/uploads/ao-bing.webp',
+            },
             ...{ condition: 'new', conditionLabels: [], listPriceVnd: 1_000_000, discountPercent: 20 },
             salePriceVnd: status === 'running' ? 800_000 : 1_000_000,
           },
