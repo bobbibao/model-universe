@@ -8,7 +8,7 @@ import { OUTSIDE_URL } from './targets.ts';
 
 export const pathOf = (model: keyof typeof MODELS): string => `/vi/san-pham/${MODELS[model].slug}`;
 
-export const lastMailTo = async (request: APIRequestContext, address: string): Promise<string> => {
+const lastMailTo = async (request: APIRequestContext, address: string): Promise<string> => {
   const mails = async () =>
     (await (await request.get(`${OUTSIDE_URL}/mail`, { params: { to: address } })).json()) as { text: string }[];
   await expect.poll(async () => (await mails()).length, `a mail to ${address}`).toBeGreaterThan(0);
