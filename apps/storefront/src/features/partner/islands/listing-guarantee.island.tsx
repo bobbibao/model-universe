@@ -1,62 +1,81 @@
 'use client';
 
-import { Button, Checkbox } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { useSending } from '@/features/account/use-sending';
-import { AmountList } from '@/features/checkout/components/amount-list';
-import { SectionCard } from '@/features/checkout/components/section-card';
-import { TransferDetails } from '@/features/payment/components/transfer-details';
-import { ConfirmActionIsland } from '@/features/requests/islands/confirm-action.island';
-import { Notice } from '@/features/session/components/notice';
+import { type SyntheticEvent, useCallback, useEffect, useState } from 'react';
+import { useToast } from '@/components/toast';
+import { useAccountProblem } from '@/features/account/use-account-problem';
+import { useRequest } from '@/features/requests/use-request';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { type Guarantee, type Guarantees, isOpenGuarantee, type Listing } from '../listing';
+import { useShownTime } from '@/lib/use-shown-time';
+import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { type Guarantee, type Guarantees, type GuaranteeStep, isOpenGuarantee, type Listing } from '../listing';
 import { maskedAccount } from '../partner';
 
-const useRounding = (): ((settings: Readonly<Record<string, unknown>>) => string | null) => {
+type Quote = NonNullable<Guarantees['quote']>;
+
+const useRoundingText = () => {
   const t = useTranslations('partnerGuarantee');
-  return ({ guaranteeRounding: rounding }) =>
-    typeof rounding === 'string' && t.has(`rounding.${rounding}`) ? t(`rounding.${rounding}`) : null;
+  return ({ guaranteeRounding: rounding }: Quote['settings']): string =>
+    typeof rounding === 'string' && t.has(`rounding.${rounding}`) ? t(`rounding.${rounding}`) : '';
 };
 
-interface ITermsProps {
-  readonly quote: NonNullable<Guarantees['quote']>;
-  readonly onAccept: () => Promise<void>;
+interface IOfferProps {
+  readonly quote: Quote;
+  readonly isBusy: boolean;
+  readonly onAccept: () => void;
 }
 
 /** The money the shop keeps aside for these goods, before the seller agrees to it. */
-const Terms = ({ quote, onAccept }: ITermsProps) => {
+const Offer = ({ quote, isBusy, onAccept }: IOfferProps) => {
   const t = useTranslations('partnerGuarantee');
   const { money } = useShopFormat();
-  const roundingOf = useRounding();
-  const { isSending, problem, send } = useSending();
-  const [isAgreed, setIsAgreed] = useState(false);
-  const rounding = roundingOf(quote.settings);
-
+  const roundingText = useRoundingText();
+  const { productValueVnd, requiredVnd, policyVersion, settings } = quote;
+  const submit = (event: SyntheticEvent): void => {
+    event.preventDefault();
+    onAccept();
+  };
   return (
-    <div className="space-y-4">
-      <AmountList
-        rows={[
-          { key: 'value', label: t('value'), value: money(quote.productValueVnd) },
-          { key: 'required', label: t('required'), value: money(quote.requiredVnd), tone: 'total' },
-        ]}
-      />
-      <p className="text-muted">
-        {t('policyVersion', { version: quote.policyVersion })}
-        {rounding === null ? null : ` · ${rounding}`}
-      </p>
-      <p>{t('refundTerms')}</p>
-      <Checkbox
-        checked={isAgreed}
-        onCheckedChange={(checked) => {
-          setIsAgreed(checked === true);
-        }}
-        label={t('consent')}
-      />
-      {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
-      <Button type="button" isLoading={isSending} disabled={!isAgreed} onClick={() => void send(onAccept)}>
+    <form className="space-y-4" onSubmit={submit}>
+      <dl className="mu-note space-y-2">
+        <div>
+          <dt>{t('value')}</dt>
+          <dd className="font-semibold">{money(productValueVnd)}</dd>
+        </div>
+        <div>
+          <dt>{t('required')}</dt>
+          <dd className="font-semibold">{money(requiredVnd)}</dd>
+        </div>
+        <div>
+          <dt>{t('policyVersion', { version: policyVersion })}</dt>
+          <dd>{roundingText(settings)}</dd>
+        </div>
+      </dl>
+      <p className="mu-note">{t('refundTerms')}</p>
+      <label className="flex gap-3">
+        <input type="checkbox" name="termsAccepted" required />
+        {t('consent')}
+      </label>
+      <button type="submit" className="mu-button" disabled={isBusy}>
         {t('accept')}
-      </Button>
+      </button>
+    </form>
+  );
+};
+
+const Transfer = ({ transfer }: { readonly transfer: NonNullable<Guarantees['transfer']> }) => {
+  const t = useTranslations('partnerGuarantee');
+  const { money } = useShopFormat();
+  const { amountVnd, memo, account } = transfer;
+  return (
+    <div className="space-y-1 rounded border border-store-muted/30 p-3">
+      <p className="font-semibold">{t('awaitingTransfer')}</p>
+      <p className="mu-note">
+        {t('transferAmount')}: <strong>{money(amountVnd)}</strong> · {t('transferMemo')}: <strong>{memo}</strong>
+      </p>
+      <p className="mu-note">
+        {account ? `${account.bankName} · ${account.accountNumber} · ${account.accountHolder}` : t('accountPending')}
+      </p>
     </div>
   );
 };
@@ -64,91 +83,138 @@ const Terms = ({ quote, onAccept }: ITermsProps) => {
 interface IRecordProps {
   readonly guarantee: Guarantee;
   readonly transfer: Guarantees['transfer'];
-  readonly onCancel: () => Promise<void>;
+  readonly isBusy: boolean;
+  readonly onCancel: () => void;
 }
 
-const GuaranteeRecord = ({ guarantee, transfer, onCancel }: IRecordProps) => {
+const GuaranteeRecord = ({ guarantee, transfer, isBusy, onCancel }: IRecordProps) => {
   const t = useTranslations('partnerGuarantee');
-  const { money, time } = useShopFormat();
+  const { money } = useShopFormat();
+  const { dateTime } = useShownTime();
+  const roundingText = useRoundingText();
   const { id, listingVersion, terms, heldVnd, isCancelled, transfers } = guarantee;
-
+  const { bank, policyVersion, requiredVnd, settings } = terms;
   return (
-    <li className="space-y-3 border-t border-ivory-line pt-4 first:border-t-0 first:pt-0">
-      <h3 className="font-semibold text-navy-950">{t('record', { id, version: listingVersion })}</h3>
-      <AmountList
-        rows={[
-          { key: 'required', label: t('required'), value: money(terms.requiredVnd) },
-          { key: 'held', label: t('held'), value: money(heldVnd), tone: 'total' },
-        ]}
-      />
-      <p className="wrap-anywhere text-muted">
-        {t('bank')}: {terms.bank.bankName} · {maskedAccount(terms.bank.bankAccount)} · {terms.bank.accountHolder}
+    <section className="space-y-3 border-t border-store-muted/20 pt-4">
+      <h3 className="font-semibold">{t('record', { id, version: listingVersion })}</h3>
+      <p className="mu-note">
+        {t('required')}: {money(requiredVnd)} · {t('held')}: <strong>{money(heldVnd)}</strong>
       </p>
-      {isCancelled ? <p>{t('cancelled')}</p> : null}
-      {transfer?.guaranteeId === id ? (
-        <div className="space-y-2">
-          <p className="font-semibold">{t('awaitingTransfer')}</p>
-          <TransferDetails transfer={transfer} />
+      <p className="mu-note">
+        {t('policyVersion', { version: policyVersion })} · {roundingText(settings)}
+      </p>
+      <p className="mu-note break-words">
+        {t('bank')}: {bank.bankName} · {maskedAccount(bank.bankAccount)} · {bank.accountHolder}
+      </p>
+      {isCancelled && <p role="status">{t('cancelled')}</p>}
+      {transfer?.guaranteeId === id && <Transfer transfer={transfer} />}
+      {!isCancelled && transfers.length === 0 && (
+        <button type="button" className="mu-button-secondary" disabled={isBusy} onClick={onCancel}>
+          {t('cancel')}
+        </button>
+      )}
+      {transfers.map((payment) => (
+        <div key={payment.id} className="mu-note border-l border-store-muted/30 pl-3">
+          <strong>
+            {t(payment.kind)} · {money(payment.amountVnd)}
+          </strong>
+          <p>{dateTime(payment.createdAt)}</p>
+          <p className="break-all">{payment.externalReference}</p>
+          <p>{payment.reason}</p>
         </div>
-      ) : null}
-      {transfers.length > 0 ? (
-        <ul className="space-y-1">
-          {transfers.map(({ id: transferId, kind, amountVnd, externalReference, createdAt }) => (
-            <li key={transferId} className="wrap-anywhere">
-              <span className="font-semibold">
-                {t(kind)} · {money(amountVnd)}
-              </span>{' '}
-              · {time(createdAt)} · {externalReference}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {!isCancelled && transfers.length === 0 ? (
-        <ConfirmActionIsland
-          label={t('cancel')}
-          title={t('cancelTitle')}
-          description={t('cancelNote')}
-          isDanger
-          onSend={onCancel}
-        />
-      ) : null}
-    </li>
+      ))}
+    </section>
   );
 };
 
 export interface IListingGuaranteeIslandProps {
   readonly listing: Listing;
-  readonly guarantees: Guarantees;
-  readonly onAccept: (quote: NonNullable<Guarantees['quote']>) => Promise<void>;
-  readonly onCancel: (guaranteeId: number) => Promise<void>;
+  /** The goods cannot change while the shop holds money for them, or waits for it. */
+  readonly onLock: (isLocked: boolean) => void;
 }
 
 /** The guarantee a seller leaves with the shop for one listing. Staff confirm the money at the bank. */
-export const ListingGuaranteeIsland = ({ listing, guarantees, onAccept, onCancel }: IListingGuaranteeIslandProps) => {
+export const ListingGuaranteeIsland = ({ listing, onLock }: IListingGuaranteeIslandProps) => {
   const t = useTranslations('partnerGuarantee');
-  const { quote, isPolicyRequired, guarantees: records, transfer } = guarantees;
-  const isOffered = quote !== null && listing.status === 'approved' && !records.some(isOpenGuarantee);
+  const tCommon = useTranslations('common');
+  const { notify } = useToast();
+  const problemText = useAccountProblem();
+  const [isBusy, setIsBusy] = useState(false);
+  const { id: listingId, version: expectedVersion } = listing;
+  const ask = useCallback(
+    () =>
+      answerOf(
+        visitorApi().GET('/api/v1/partners/listings/{listingId}/guarantee', { params: { path: { listingId } } }),
+      ),
+    [listingId],
+  );
+  const { request: detail, error, reload, step } = useRequest(ask);
+
+  const isHeld = detail?.guarantees.some(isOpenGuarantee) ?? true;
+  useEffect(() => {
+    onLock(isHeld);
+  }, [isHeld, onLock]);
+
+  const send = async (body: GuaranteeStep): Promise<void> => {
+    setIsBusy(true);
+    try {
+      const params = { path: { listingId } };
+      await step(() =>
+        answerOf(visitorApi().POST('/api/v1/partners/listings/{listingId}/guarantee', { params, body })),
+      );
+      notify({ tone: 'success', title: t(body.action === 'accept' ? 'accepted' : 'withdrawn') });
+    } catch (failure) {
+      notify({ tone: 'danger', title: problemText(failure) });
+    } finally {
+      setIsBusy(false);
+    }
+  };
+  const recordsOf = ({ quote, isPolicyRequired, guarantees, transfer }: Guarantees) => (
+    <>
+      {isPolicyRequired && (
+        <p role="status" className="mu-note">
+          {t('policyPending')}
+        </p>
+      )}
+      {!isHeld && quote && listing.status === 'approved' ? (
+        <Offer
+          quote={quote}
+          isBusy={isBusy}
+          onAccept={() => {
+            const { policyVersion, requiredVnd } = quote;
+            void send({ action: 'accept', expectedVersion, policyVersion, requiredVnd, termsAccepted: true });
+          }}
+        />
+      ) : null}
+      {guarantees.length === 0 && !quote && !isPolicyRequired ? <p className="mu-note">{t('empty')}</p> : null}
+      {guarantees.map((guarantee) => (
+        <GuaranteeRecord
+          key={guarantee.id}
+          guarantee={guarantee}
+          transfer={transfer}
+          isBusy={isBusy}
+          onCancel={() => void send({ action: 'cancel', guaranteeId: guarantee.id })}
+        />
+      ))}
+    </>
+  );
 
   return (
-    <SectionCard title={t('title')}>
-      <div className="space-y-5 text-sm leading-6 text-ink">
-        <p className="text-muted">{t('intro')}</p>
-        {isPolicyRequired ? <Notice tone="success">{t('policyPending')}</Notice> : null}
-        {isOffered ? <Terms key={quote.policyVersion} quote={quote} onAccept={() => onAccept(quote)} /> : null}
-        {records.length === 0 && quote === null && !isPolicyRequired ? <p>{t('empty')}</p> : null}
-        {records.length > 0 ? (
-          <ul className="space-y-4">
-            {records.map((guarantee) => (
-              <GuaranteeRecord
-                key={guarantee.id}
-                guarantee={guarantee}
-                transfer={transfer}
-                onCancel={() => onCancel(guarantee.id)}
-              />
-            ))}
-          </ul>
-        ) : null}
+    <article className="mu-panel space-y-5 p-6" aria-label={t('title')}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="mu-heading text-2xl">{t('title')}</h2>
+        <button type="button" className="mu-button-secondary" disabled={isBusy} onClick={() => void reload()}>
+          {tCommon('refresh')}
+        </button>
       </div>
-    </SectionCard>
+      <p className="mu-note">{t('intro')}</p>
+      {error === undefined ? null : (
+        <button type="button" className="mu-button-secondary" onClick={() => void reload()}>
+          {tCommon('refresh')}
+        </button>
+      )}
+      {error === undefined && !detail ? <p role="status">{tCommon('loading')}</p> : null}
+      {error === undefined && detail ? recordsOf(detail) : null}
+    </article>
   );
 };
