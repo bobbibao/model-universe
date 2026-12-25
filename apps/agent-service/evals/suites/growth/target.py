@@ -109,7 +109,7 @@ async def run_case(case: dict[str, Any], profile: str) -> CaseOutput:
         get_kind(opportunity.kind), message, context=deps, script_key=f"improvement.investigate.{opportunity.kind}"
     )
     options, ids = validate_options(proposal, opportunity, deps, facts, state_from_snapshot(facts.growth))
-    await brand_review(options, facts)
+    refused = await brand_review(options, facts)
     viable = [o for o in options if o.viable]
     shown = []
     for o in viable:
@@ -123,6 +123,7 @@ async def run_case(case: dict[str, Any], profile: str) -> CaseOutput:
             "tier": o.tier.value,
             "copy": bool(texts),
             "brand_passed": bool(o.brand.get("passed", not texts)) and not o.needs_human,
+            "brand_problems": refused.get(o.option_id, []),
             "min_margin_pct": min(discounts, default=100.0),
         })  # fmt: skip
     recommended = next((o for o in shown if o["option_id"] == ids.get(proposal.recommended_option_id)), None)

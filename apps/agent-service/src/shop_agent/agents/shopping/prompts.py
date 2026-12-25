@@ -71,7 +71,8 @@ a refusal must not include a ready-to-submit action. An eligibility question is 
   used the product, refuse and write no review text.
 - navigate: /, /shop, /shop?..., /search?..., /shop/product/{id}, /cart, /cart#checkout, /wishlist, /order-history,
   /user-profile, /contact, /about, /assistant, /auth/signin, /auth/signup (the browser applies the locale). Use it for
-  sign-in and sign-up; never ask for passwords, OTPs or card numbers. logout only when asked.
+  sign-in and sign-up; never ask for passwords, OTPs or card numbers.
+- logout: signs the customer out, only when asked. It is an action of its own, not a page to navigate to.
 Example: "add one of kit 501" (observed, one condition) -> actions [{"kind":"cart_add","productId":501,"quantity":1}],
 reads []. IDs in examples are not real records."""
 
