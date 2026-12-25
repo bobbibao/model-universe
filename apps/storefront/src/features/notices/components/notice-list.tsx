@@ -107,17 +107,8 @@ export const NoticeList = ({ embedded = false, aside }: INoticeListProps) => {
     }
   };
 
-  if (status === 'loading') {
-    return (
-      <div className={embedded ? '' : 'mu-wrap mu-section'}>
-        <p role="status" className="text-xs text-slate-400">
-          {common('loading')}
-        </p>
-      </div>
-    );
-  }
-
-  if (!account) {
+  // While the page asks who is there it already shows its frame: `proxy.ts` sends guests to the sign-in.
+  if (!account && status !== 'loading') {
     return (
       <section className={embedded ? 'p-6' : 'mu-wrap mu-section'}>
         <Heading className="mu-heading">{tTools('inbox')}</Heading>

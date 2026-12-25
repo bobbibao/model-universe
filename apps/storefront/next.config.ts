@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@mu/ui'],
   // Render metadata (title, canonical, hreflang) in <head> for every visitor instead of streaming into <body>.
   htmlLimitedBots: /.*/,
+  // `app/global-not-found.tsx`: the only way to a 404 page from the server while the root layout is in `[locale]`.
+  experimental: { globalNotFound: true },
   images: {
     formats: ['image/avif', 'image/webp'],
     // A changed photo gets a new address. The cache lives in the memory of the container, so it has a limit.

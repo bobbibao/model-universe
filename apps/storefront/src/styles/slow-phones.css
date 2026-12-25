@@ -1,0 +1,19 @@
+/*
+ * Ours, not of today's shop: for its first second a page on a phone lays out only what is on the screen, so the first
+ * text comes sooner. Afterwards nothing of this is left, and everything stands to the pixel where it stands today.
+ */
+@media (max-width: 767px) {
+  .product-rail,
+  .promo-section,
+  .mu-footer {
+    animation: lay-out-later 1s;
+  }
+}
+
+@keyframes lay-out-later {
+  from,
+  to {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 740px;
+  }
+}
