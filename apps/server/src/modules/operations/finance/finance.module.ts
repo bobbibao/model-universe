@@ -1,18 +1,18 @@
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { OrdersModule } from '../../sales/orders/index.js';
-import { AdminCostTypesController } from './admin-cost-types.controller.js';
-import { AdminExpensesController } from './admin-expenses.controller.js';
-import { AdminOrderReviewsController } from './admin-order-reviews.controller.js';
-import { CostTypeChangeModel } from './cost-type-change.model.js';
-import { CostTypeModel } from './cost-type.model.js';
-import { CostTypesService } from './cost-types.service.js';
-import { ExpenseModel } from './expense.model.js';
-import { ExpensesService } from './expenses.service.js';
-import { ORDER_RECORDS } from './order-records.interface.js';
-import { OrderReviewModel } from './order-review.model.js';
-import { OrderReviewsService } from './order-reviews.service.js';
-import { SequelizeOrderRecords } from './sequelize-order.records.js';
+import { AdminCostTypesController } from './controllers/admin-cost-types.controller.js';
+import { AdminExpensesController } from './controllers/admin-expenses.controller.js';
+import { AdminOrderReviewsController } from './controllers/admin-order-reviews.controller.js';
+import { CostTypeChangeModel } from './models/cost-type-change.model.js';
+import { CostTypeModel } from './models/cost-type.model.js';
+import { CostTypesService } from './services/cost-types.service.js';
+import { ExpenseModel } from './models/expense.model.js';
+import { ExpensesService } from './services/expenses.service.js';
+import { ORDER_RECORDS } from './interfaces/order-records.interface.js';
+import { OrderReviewModel } from './models/order-review.model.js';
+import { OrderReviewsService } from './services/order-reviews.service.js';
+import { SequelizeOrderRecords } from './repositories/sequelize-order.records.js';
 
 @Module({
   imports: [

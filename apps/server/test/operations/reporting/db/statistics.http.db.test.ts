@@ -5,7 +5,7 @@ import type {
   CustomerStatisticsDto,
   PlacedOrdersDto,
   ProductStatisticsDto,
-} from '#modules/operations/reporting/statistics.dto.js';
+} from '#modules/operations/reporting/dto/statistics.dto.js';
 import { addOrder } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';

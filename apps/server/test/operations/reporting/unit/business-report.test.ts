@@ -9,7 +9,7 @@ import {
   type PeriodSummary,
   seriesOf,
   summarize,
-} from '#modules/operations/reporting/business-report.js';
+} from '#modules/operations/reporting/reports/business-report.js';
 
 // The report of the live shop, which keeps its own copy until cutover: a change on one side only fails the tests here.
 // Its file follows other compiler settings, so it is loaded without its types.

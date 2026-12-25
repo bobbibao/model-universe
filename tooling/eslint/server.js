@@ -42,12 +42,26 @@ export const serverConfig = (tsconfigRootDir) =>
       },
     },
     {
-      files: ['src/modules/*/*/domain/**/*.ts', 'src/common/domain/**/*.ts'],
+      // The rules of a simple module are as pure as a `domain/`.
+      files: ['src/modules/*/*/{domain,policies}/**/*.ts', 'src/common/domain/**/*.ts'],
       rules: { 'no-restricted-imports': ['error', { patterns: [...frameworks, '@nestjs/*'] }] },
     },
     {
       files: ['src/modules/*/*/application/**/*.ts', 'src/common/application/**/*.ts'],
       rules: { 'no-restricted-imports': ['error', { patterns: frameworks }] },
+    },
+    {
+      files: ['src/modules/*/*/*.ts'],
+      ignores: ['src/modules/*/*/{index,*.module,*.facade}.ts'],
+      rules: {
+        'no-restricted-syntax': [
+          'error',
+          {
+            selector: 'Program',
+            message: 'Only index.ts, the module and its facade lie outside a folder (AGENTS.md).',
+          },
+        ],
+      },
     },
     {
       files: ['src/**/*.ts'],

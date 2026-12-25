@@ -5,8 +5,8 @@ import type { IDomainEvent } from '#common/application/events/domain-event.inter
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { partnerDecidedEvent } from '#events/marketplace.events.js';
 import type { Env } from '#platform/config/env.schema.js';
-import { Announcer } from '../announcer.js';
-import { partnerDecidedNotice } from '../partner-messages.js';
+import { Announcer } from '../services/announcer.js';
+import { partnerDecidedNotice } from '../messages/partner-messages.js';
 
 type Payload = z.infer<typeof partnerDecidedEvent.schema>;
 

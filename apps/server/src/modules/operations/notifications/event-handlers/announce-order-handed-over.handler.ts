@@ -6,8 +6,8 @@ import type { IEventHandler } from '#common/application/events/event-handler.int
 import { orderHandedOverEvent } from '#events/shipping.events.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { OrdersFacade } from '../../../sales/orders/index.js';
-import { Announcer } from '../announcer.js';
-import { handoverAlert, handoverNotice } from '../meeting-messages.js';
+import { Announcer } from '../services/announcer.js';
+import { handoverAlert, handoverNotice } from '../messages/meeting-messages.js';
 
 type Payload = z.infer<typeof orderHandedOverEvent.schema>;
 

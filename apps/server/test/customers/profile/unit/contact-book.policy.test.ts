@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contactBook, type ISeenContact } from '#modules/customers/profile/contact-book.policy.js';
+import { contactBook, type ISeenContact } from '#modules/customers/profile/policies/contact-book.policy.js';
 
 const day = (number: number) => new Date(Date.UTC(2026, 0, number));
 const place = { address: '12 Lê Lợi', ward: 'Bến Nghé', district: null, city: 'TP.HCM' };

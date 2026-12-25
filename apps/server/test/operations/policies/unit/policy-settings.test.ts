@@ -5,7 +5,7 @@ import {
   POLICY_NAMES,
   type PolicyName,
   type PolicySettings,
-} from '#modules/operations/policies/policy-settings.policy.js';
+} from '#modules/operations/policies/policies/policy-settings.policy.js';
 
 const PAWN = {
   dailyRateBasisPoints: 0,

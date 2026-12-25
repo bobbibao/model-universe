@@ -6,8 +6,8 @@ import {
   type IRecommendationContext,
   recommend,
   recommendFor,
-} from '#modules/customers/engagement/recommendation.policy.js';
-import { type IInterests, tasteOf } from '#modules/customers/engagement/taste.policy.js';
+} from '#modules/customers/engagement/policies/recommendation.policy.js';
+import { type IInterests, tasteOf } from '#modules/customers/engagement/policies/taste.policy.js';
 
 const NOTHING: IInterests = { cart: [], wishlist: [], bought: [], viewed: [], searches: [] };
 const category = (id: number) => ({ id, name: `C${id}`, slug: `c-${id}` });

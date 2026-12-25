@@ -4,15 +4,15 @@ import {
   depositAlert,
   depositNotice,
   paymentProblemAlert,
-} from '#modules/operations/notifications/payment-messages.js';
-import { refundNotice, refundProblemAlert } from '#modules/operations/notifications/refund-messages.js';
+} from '#modules/operations/notifications/messages/payment-messages.js';
+import { refundNotice, refundProblemAlert } from '#modules/operations/notifications/messages/refund-messages.js';
 import {
   parcelHeavierAlert,
   parcelMovedAlert,
   parcelMovedNotice,
   waybillFailedAlert,
   waybillNotice,
-} from '#modules/operations/notifications/shipment-messages.js';
+} from '#modules/operations/notifications/messages/shipment-messages.js';
 import type { IOrderDelivery } from '#modules/sales/orders/index.js';
 import { order } from '#test/fakes/order.js';
 

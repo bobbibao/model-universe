@@ -4,7 +4,7 @@ import {
   conditionPath,
   type IConditionNode,
   normalizeConditions,
-} from '#modules/catalog/conditions/condition-tree.policy.js';
+} from '#modules/catalog/conditions/policies/condition-tree.policy.js';
 
 const node = (id: number, parentId: number | null, changed: Partial<IConditionNode> = {}): IConditionNode => ({
   id,

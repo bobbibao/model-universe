@@ -73,7 +73,20 @@ modules/<area>/<module>/
   `apps/admin` keep theirs in `tests/`.
 - Read another module's data: its facade. React to a change in another module: a domain event through the outbox.
   Change several modules atomically: the owning use case passes its transaction along.
-- Simple modules use `controller + service + model + index.ts` only.
+- A simple module keeps what it reads and writes in one place and has few rules of its own. It has no layers, but every
+  file has its folder; only `index.ts`, `<module>.module.ts` and a facade lie outside one:
+
+  ```
+  modules/<area>/<module>/
+    controllers/   dto/   services/   models/
+    policies/      pure rules: no Nest, Sequelize or fetch
+    interfaces/    what another module implements for this one
+    event-handlers/, repositories/, reports/, messages/, channels/ when the module has them
+  ```
+
+- Take the layers above instead when money, stock or permissions depend on the module, when it talks to an outside
+  system, or when it changes several things in one transaction. `sales/payments` shows them, `catalog/categories` the
+  simple shape.
 - `sales/payments` is the reference module: copy its shape for a new one.
 
 ## Types, interfaces and classes

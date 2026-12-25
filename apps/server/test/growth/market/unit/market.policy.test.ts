@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { priceErrors } from '#modules/growth/market/market.policy.js';
+import { priceErrors } from '#modules/growth/market/policies/market.policy.js';
 
 const NOW = new Date('2026-10-25T05:00:00Z');
 const price = {

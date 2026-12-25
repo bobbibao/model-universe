@@ -5,8 +5,8 @@ import type { IDomainEvent } from '#common/application/events/domain-event.inter
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { reservationPaidEvent } from '#events/reservations.events.js';
 import type { Env } from '#platform/config/env.schema.js';
-import { Announcer } from '../announcer.js';
-import { holdPaidAlert, holdPaidNotice } from '../hold-messages.js';
+import { Announcer } from '../services/announcer.js';
+import { holdPaidAlert, holdPaidNotice } from '../messages/hold-messages.js';
 
 type Payload = z.infer<typeof reservationPaidEvent.schema>;
 

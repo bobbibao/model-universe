@@ -3,14 +3,14 @@ import type { Transaction } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError } from '#common/domain/errors.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import { CompetitorCampaignModel } from './competitor-campaign.model.js';
-import { CompetitorPriceModel } from './competitor-price.model.js';
-import type { CompetitorDto } from './competitor.dto.js';
-import { CompetitorsService } from './competitors.service.js';
-import { MarketSourceModel } from './market-source.model.js';
-import type { IFieldError, PriceSource } from './market.policy.js';
-import type { MarketObservationsDto } from './observations.dto.js';
-import { TrendPointModel } from './trend-point.model.js';
+import { CompetitorCampaignModel } from './models/competitor-campaign.model.js';
+import { CompetitorPriceModel } from './models/competitor-price.model.js';
+import type { CompetitorDto } from './dto/competitor.dto.js';
+import { CompetitorsService } from './services/competitors.service.js';
+import { MarketSourceModel } from './models/market-source.model.js';
+import type { IFieldError, PriceSource } from './policies/market.policy.js';
+import type { MarketObservationsDto } from './dto/observations.dto.js';
+import { TrendPointModel } from './models/trend-point.model.js';
 import { ProductsFacade } from '../../catalog/products/index.js';
 
 /** Trends know nothing about prices. */

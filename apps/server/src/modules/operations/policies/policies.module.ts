@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { AdminPoliciesController } from './admin-policies.controller.js';
+import { AdminPoliciesController } from './controllers/admin-policies.controller.js';
 import { PoliciesFacade } from './policies.facade.js';
-import { PoliciesService } from './policies.service.js';
-import { PolicyModel } from './policy.model.js';
+import { PoliciesService } from './services/policies.service.js';
+import { PolicyModel } from './models/policy.model.js';
 
 @Module({
   imports: [SequelizeModule.forFeature([PolicyModel])],

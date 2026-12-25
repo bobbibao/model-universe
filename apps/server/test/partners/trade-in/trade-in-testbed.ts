@@ -8,7 +8,7 @@ import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js'
 import type { IBuybackView } from '#modules/partners/trade-in/application/queries/buyback.view.js';
 import type { IPawnView } from '#modules/partners/trade-in/application/queries/pawn.view.js';
 import type { TradeInEvidencePurpose } from '#modules/partners/trade-in/application/ports/evidence.store.interface.js';
-import { combinationKey } from '#modules/catalog/conditions/condition-tree.policy.js';
+import { combinationKey } from '#modules/catalog/conditions/policies/condition-tree.policy.js';
 import type { ItemType } from '#modules/partners/trade-in/domain/condition-case.policy.js';
 import { DAY_MS, type IPawnPolicy } from '#modules/partners/trade-in/domain/pawn-interest.policy.js';
 import type { IPawnProps } from '#modules/partners/trade-in/domain/pawn.entity.js';

@@ -1,4 +1,4 @@
-import { customerPageResponseSchema } from '#modules/customers/profile/customer-page.dto.js';
+import { customerPageResponseSchema } from '#modules/customers/profile/dto/customer-page.dto.js';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

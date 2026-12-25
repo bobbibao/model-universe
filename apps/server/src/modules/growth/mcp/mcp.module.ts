@@ -4,8 +4,8 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { Public } from '#platform/auth/access.decorator.js';
 import { CategoriesModule } from '../../catalog/categories/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
-import { McpLimitGuard } from './mcp-limit.guard.js';
-import { ShopTools } from './shop.tools.js';
+import { McpLimitGuard } from './http/mcp-limit.guard.js';
+import { ShopTools } from './tools/shop.tools.js';
 
 const INSTRUCTIONS =
   'Model Universe is a model kit shop in Ho Chi Minh City, Vietnam. These tools read what its site shows every visitor. ' +

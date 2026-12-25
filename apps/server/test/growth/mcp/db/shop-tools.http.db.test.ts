@@ -3,7 +3,7 @@ import type { CallToolResult, Tool } from '@modelcontextprotocol/server';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { ProductAnswer } from '#modules/growth/mcp/shop-tools.schema.js';
+import type { ProductAnswer } from '#modules/growth/mcp/tools/shop-tools.schema.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { insertRow } from '#test/support/insert-row.js';
 import { startApi } from '#test/support/test-apps.js';

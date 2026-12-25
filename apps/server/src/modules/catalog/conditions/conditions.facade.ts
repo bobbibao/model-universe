@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError } from '#common/domain/errors.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import { CatalogLock } from './catalog.lock.js';
+import { CatalogLock } from './services/catalog.lock.js';
 import {
   combinationKey,
   type ConditionNodes,
@@ -11,14 +11,14 @@ import {
   isInBranch,
   type ItemType,
   normalizeConditions,
-} from './condition-tree.policy.js';
-import { ConditionTreeService } from './condition-tree.service.js';
-import type { IConditionType } from './condition-type.js';
-import { ConditionTypesService } from './condition-types.service.js';
-import { ConditionUsageModel } from './condition-usage.model.js';
-import { type IModelFamily, type INewModelFamily, ModelFamiliesService } from './model-families.service.js';
-import type { IProductConditions } from './product-conditions.interface.js';
-import { ProductConditionsRegistry } from './product-conditions.registry.js';
+} from './policies/condition-tree.policy.js';
+import { ConditionTreeService } from './services/condition-tree.service.js';
+import type { IConditionType } from './policies/condition-type.js';
+import { ConditionTypesService } from './services/condition-types.service.js';
+import { ConditionUsageModel } from './models/condition-usage.model.js';
+import { type IModelFamily, type INewModelFamily, ModelFamiliesService } from './services/model-families.service.js';
+import type { IProductConditions } from './interfaces/product-conditions.interface.js';
+import { ProductConditionsRegistry } from './services/product-conditions.registry.js';
 
 /** What a product or a unit somebody offers can be: its model, its condition and what identifies it. */
 @Injectable()

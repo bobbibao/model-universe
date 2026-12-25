@@ -5,8 +5,8 @@ import type { IDomainEvent } from '#common/application/events/domain-event.inter
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { guaranteeTransferRecordedEvent } from '#events/marketplace.events.js';
 import type { Env } from '#platform/config/env.schema.js';
-import { Announcer } from '../announcer.js';
-import { guaranteeTransferNotice } from '../partner-messages.js';
+import { Announcer } from '../services/announcer.js';
+import { guaranteeTransferNotice } from '../messages/partner-messages.js';
 
 type Payload = z.infer<typeof guaranteeTransferRecordedEvent.schema>;
 
