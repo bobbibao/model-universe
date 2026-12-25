@@ -1,16 +1,14 @@
-import { ToastProvider } from '@mu/ui';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PartnerWorkspaceIsland } from '@/features/partner/islands/partner-workspace.island';
+import { ToastHost } from '@/components/toast';
+import { PartnerView } from '@/features/partner/components/partner-view';
 import type { Partner } from '@/features/partner/partner';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
-import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
 vi.mock('@/i18n/navigation', () => ({
-  usePathname: () => '/services/partner',
   Link: ({
     href,
     children,
@@ -57,18 +55,22 @@ const UPLOAD = {
 const open = (answers: Parameters<typeof fakeVisitorApi>[0]) => {
   const api = fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: ACCOUNT } }, ...answers });
   renderPage(
-    <ToastProvider>
-      <SessionProvider>
-        <PageTexts locale="vi" namespaces={['account', 'partner', 'refusals', 'requests']}>
-          <PartnerWorkspaceIsland />
-        </PageTexts>
-      </SessionProvider>
-    </ToastProvider>,
+    <SessionProvider>
+      <PartnerView locale="vi" />
+      <ToastHost closeLabel="Đóng" />
+    </SessionProvider>,
   );
   return api;
 };
 const write = (label: RegExp, value: string): void => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
+};
+const press = async (name: string): Promise<void> => {
+  const button = await screen.findByRole('button', { name });
+  await waitFor(() => {
+    expect(button).toBeEnabled();
+  });
+  fireEvent.click(button);
 };
 const attach = async (label: RegExp, name: string): Promise<void> => {
   fireEvent.change(screen.getByLabelText(label), { target: { files: [new File(['x'], name, { type: 'image/png' })] } });
@@ -80,6 +82,14 @@ afterEach(() => {
 });
 
 describe('applying to sell', () => {
+  it('shows who is not signed in how it works', async () => {
+    open({ 'GET /api/v1/auth/me': refusal(401, 'signed_out') });
+    expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toHaveAttribute(
+      'href',
+      '/auth/signin?redirect=%2Fservices%2Fpartner',
+    );
+  });
+
   it('starts with what the account knows and sends a complete application', async () => {
     const { callsOf } = open({
       ...UPLOAD,
@@ -87,22 +97,23 @@ describe('applying to sell', () => {
       [APPLY]: { status: 201, body: { partner: partnerOf() } },
     });
     expect(await screen.findByLabelText(/^Tên pháp lý/)).toHaveValue('Nguyễn An');
-    const submit = screen.getByRole('button', { name: 'Gửi hồ sơ' });
-    expect(submit).toBeDisabled();
+    expect(screen.getByLabelText(/^Số điện thoại/)).toHaveValue('0900000001');
+    expect(screen.getByRole('button', { name: 'Gửi' })).toBeDisabled();
     write(/^Tên gian hàng/, ' Kệ Gundam ');
     write(/^Địa chỉ gửi/, '1 Đường Thử');
     write(/^Kinh nghiệm/, 'Bán 2 năm.');
     write(/^Số tài khoản/, '0000 111 222');
     await attach(/^Ảnh giấy tờ/, 'moi.png');
     fireEvent.click(screen.getByRole('checkbox', { name: /Tôi đồng ý xác minh/ }));
-    fireEvent.click(submit);
-    expect(await screen.findByText(/Hãy điền đủ thông tin/)).toBeInTheDocument();
-    write(/^Ngân hàng nhận/, 'Vietcombank');
-    fireEvent.click(submit);
-    expect(await screen.findByText(/Shop đang xác minh hồ sơ và/)).toBeInTheDocument();
+    // The browser asks for the name of the bank first.
+    await press('Gửi');
+    expect(callsOf(APPLY)).toHaveLength(0);
+    write(/^Tên ngân hàng/, 'Vietcombank');
+    await press('Gửi');
+    expect(await screen.findByText(/^Shop đang xác minh hồ sơ/)).toBeInTheDocument();
     expect(callsOf(APPLY)).toEqual([{ application: APPLICATION, evidenceIds: [40], termsAccepted: true }]);
     // Only the last digits of the account stay on the page.
-    expect(screen.getByText('Vietcombank · •••• 1222 · Nguyễn An')).toBeInTheDocument();
+    expect(screen.getByText('•••• 1222')).toBeInTheDocument();
   });
 
   it('shows what the shop asks for, with the form and its files ready', async () => {
@@ -114,10 +125,12 @@ describe('applying to sell', () => {
       [PROFILE]: { body: { partner: partnerOf({ status: 'changes_requested', events }) } },
       [ACTION]: { body: { partner: partnerOf({ version: 3 }) } },
     });
-    expect(await screen.findByText('Ảnh bị mờ.')).toBeInTheDocument();
+    expect(await screen.findByRole('note')).toHaveTextContent('Ảnh bị mờ.');
     fireEvent.click(screen.getByRole('checkbox', { name: /Tôi đồng ý xác minh/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Gửi hồ sơ đã sửa' }));
-    expect(await screen.findByRole('button', { name: 'Sửa hồ sơ' })).toBeInTheDocument();
+    await press('Gửi');
+    // Until the shop answers, the form is out of the way.
+    await press('Sửa hồ sơ');
+    expect(await screen.findByRole('form', { name: 'Hồ sơ đăng ký đối tác' })).toBeInTheDocument();
     expect(callsOf(ACTION)).toEqual([
       {
         ...{ action: 'revise', expectedVersion: 2, application: APPLICATION, evidenceIds: [30] },
@@ -130,32 +143,23 @@ describe('applying to sell', () => {
 describe('a verified seller', () => {
   it('asks for another payout account with proof', async () => {
     const bank = { bankName: 'ACB', bankAccount: '999888777', accountHolder: 'NGUYEN AN' };
+    const pendingBankChange = {
+      ...{ bank, evidenceIds: [40], previousVerifiedAt: SENT_AT, reason: 'Đổi ngân hàng.', requestedAt: SENT_AT },
+    };
     const { callsOf } = open({
       ...UPLOAD,
       [PROFILE]: { body: { partner: VERIFIED } },
-      [ACTION]: {
-        body: {
-          partner: {
-            ...VERIFIED,
-            pendingBankChange: {
-              ...{ bank, evidenceIds: [40], previousVerifiedAt: SENT_AT, reason: 'Đổi ngân hàng.' },
-              requestedAt: SENT_AT,
-            },
-          },
-        },
-      },
+      [ACTION]: { body: { partner: { ...VERIFIED, pendingBankChange } } },
     });
     expect(await screen.findByRole('link', { name: 'Quản lý hàng đăng bán' })).toBeInTheDocument();
-    expect(screen.getByText(/10 tin đăng, tối đa 5\.000\.000/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Đổi tài khoản nhận tiền' }));
-    await screen.findByRole('dialog');
-    write(/^Ngân hàng nhận/, 'ACB');
-    write(/^Số tài khoản/, '999 888 777');
-    write(/^Tên chủ tài khoản/, 'NGUYEN AN');
-    write(/^Lý do đổi/, 'Đổi ngân hàng.');
+    expect(screen.getByText(/^Hạn mức: 10 tin đăng.*5\.000\.000/)).toBeInTheDocument();
+    write(/^Tên ngân hàng mới/, 'ACB');
+    write(/^Số tài khoản ngân hàng mới/, '999 888 777');
+    write(/^Chủ tài khoản mới/, 'NGUYEN AN');
+    write(/^Lý do yêu cầu/, 'Đổi ngân hàng.');
     await attach(/^Ảnh xác minh/, 'so-tk.png');
     fireEvent.click(screen.getByRole('checkbox', { name: /Tôi yêu cầu thay đổi/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu đổi tài khoản' }));
+    await press('Gửi');
     expect(await screen.findByText('ACB · •••• 8777 · NGUYEN AN')).toBeInTheDocument();
     expect(callsOf(ACTION)).toEqual([
       {
@@ -166,13 +170,17 @@ describe('a verified seller', () => {
   });
 
   it('cannot close the store while a sale is open', async () => {
-    open({ [PROFILE]: { body: { partner: VERIFIED } }, [ACTION]: refusal(409, 'PARTNER_OBLIGATIONS_OPEN') });
-    fireEvent.click(await screen.findByRole('button', { name: 'Đóng gian hàng' }));
-    const dialog = await screen.findByRole('alertdialog');
-    fireEvent.change(within(dialog).getByLabelText(/^Lý do đóng/), { target: { value: 'Nghỉ bán' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Đóng gian hàng' }));
-    await waitFor(() => {
-      expect(screen.getByText(/Hãy hoàn tất các đơn bán/)).toBeInTheDocument();
+    const { callsOf } = open({
+      [PROFILE]: { body: { partner: VERIFIED } },
+      [ACTION]: refusal(409, 'PARTNER_OBLIGATIONS_OPEN'),
     });
+    fireEvent.change(await screen.findByLabelText('Thao tác tài khoản'), { target: { value: 'request_close' } });
+    write(/^Lý do đóng/, 'Nghỉ bán');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Tôi yêu cầu thay đổi/ }));
+    await press('Gửi');
+    expect(await screen.findByText(/Hãy hoàn tất các đơn bán/)).toBeInTheDocument();
+    expect(callsOf(ACTION)).toEqual([
+      { action: 'request_close', expectedVersion: 2, reason: 'Nghỉ bán', termsAccepted: true },
+    ]);
   });
 });

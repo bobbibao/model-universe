@@ -8,7 +8,7 @@ import { type EvidencePurpose, evidenceTypeOf, type IEvidence, takesVideo, uploa
 type Files = readonly IEvidence[];
 
 /** Uploads each file as soon as it is chosen; `change` keeps the list. `onAdd`: somebody chose another file. */
-export const useEvidenceIn = (
+const useEvidenceIn = (
   purpose: EvidencePurpose,
   files: Files,
   change: (next: (current: Files) => Files) => void,

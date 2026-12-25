@@ -8,35 +8,48 @@ import { type EvidencePurpose, evidenceTypeOf, type IEvidence, uploadEvidence } 
 
 const MAX_FILES = 12;
 
-/** Private photos of papers, one at a time from a plain file field; each is uploaded as soon as it is chosen. */
-export const usePhotoInput = (purpose: EvidencePurpose) => {
+export interface IPhotoInputOptions {
+  readonly max?: number;
+  /** Photos sent before, to keep or to take off. */
+  readonly sent?: readonly IEvidence[];
+}
+
+/** Private photos of papers from a plain file field; each is uploaded as soon as it is chosen. */
+export const usePhotoInput = (purpose: EvidencePurpose, { max = MAX_FILES, sent = [] }: IPhotoInputOptions = {}) => {
   const t = useTranslations('requests');
   const { notify } = useToast();
   const problemText = useAccountProblem();
-  const [files, setFiles] = useState<readonly IEvidence[]>([]);
+  const [files, setFiles] = useState(sent);
   const [isUploading, setIsUploading] = useState(false);
 
-  const add = async (file: File): Promise<void> => {
+  const upload = async (file: File): Promise<void> => {
     const mimeType = evidenceTypeOf(purpose, file);
     if (!mimeType) {
       notify({ tone: 'danger', title: t('photoOnly') });
       return;
     }
+    const saved = await uploadEvidence(purpose, file, mimeType);
+    setFiles((current) => [...current, saved]);
+  };
+  const add = async (chosen: readonly File[]): Promise<void> => {
     setIsUploading(true);
     try {
-      const saved = await uploadEvidence(purpose, file, mimeType);
-      setFiles((current) => [...current, saved]);
+      for (const file of chosen) await upload(file);
     } catch (error) {
+      // What was uploaded before stays.
       notify({ tone: 'danger', title: problemText(error) });
     } finally {
       setIsUploading(false);
     }
   };
   const onChange = ({ target }: ChangeEvent<HTMLInputElement>): void => {
-    const file = target.files?.[0];
+    const chosen = [...(target.files ?? [])].slice(0, max - files.length);
     target.value = '';
-    if (file) void add(file);
+    if (chosen.length > 0) void add(chosen);
+  };
+  const remove = (id: number): void => {
+    setFiles((current) => current.filter((file) => file.id !== id));
   };
 
-  return { files, isUploading, isFull: files.length >= MAX_FILES, onChange };
+  return { files, isUploading, isFull: files.length >= max, onChange, remove };
 };
