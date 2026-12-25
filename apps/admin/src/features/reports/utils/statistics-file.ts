@@ -1,4 +1,5 @@
-import { formatDate } from '@mu/ui';
+import { formatDateTime } from '@mu/ui';
+import { roundOne } from '../../../lib/utils/percent';
 import { tierText } from '../../pricing/utils/price';
 import { changePercent, dayText } from './report';
 import {
@@ -27,13 +28,18 @@ import {
 
 type Row = readonly (string | number | null)[];
 
+const genderText = (gender: Customer['gender']): string | null => {
+  if (gender === null) return null;
+  return gender === 'M' ? 'Nam' : 'Nữ';
+};
+
 const titleRows = (title: string, { from, to }: { readonly from: string; readonly to: string }): Row[] => [
   [title, `${dayText(from)} - ${dayText(to)}`],
 ];
 const sliceRows = (title: string, slices: readonly Slice[], amount = 'Tiền hàng'): Row[] =>
   slices.length === 0 ? [] : [[], [title, 'Số lượng', amount], ...slices.map((slice): Row => rowOf(slice))];
 const rowOf = ({ label, count, amountVnd }: Slice): Row => [label, count, amountVnd];
-const dateOf = (at: string | null): string | null => (at === null ? null : formatDate(at));
+const dateOf = (at: string | null): string | null => (at === null ? null : formatDateTime(at));
 
 const TOTALS = [
   ['netSalesVnd', 'Tiền hàng sau giảm giá'],
@@ -66,7 +72,7 @@ export const placedOrderRows = (report: PlacedOrders): readonly Row[] => {
     ['Chỉ số', 'Kỳ này', `Kỳ trước (${dayText(report.previousFrom)} - ${dayText(report.previousTo)})`, 'Thay đổi (%)'],
     ...TOTALS.map(([key, label]): Row => {
       const percent = changePercent(current[key], previous[key]);
-      return [label, current[key], previous[key], percent === null ? null : Math.round(percent)];
+      return [label, current[key], previous[key], percent === null ? null : roundOne(percent)];
     }),
     [],
     ['Phễu mua hàng', 'Số lượng'],
@@ -102,6 +108,10 @@ export const placedOrderRows = (report: PlacedOrders): readonly Row[] => {
       },
     ]),
     ...OPERATIONS.flatMap(({ key, title, labels }) => sliceRows(title, named(operations[key], labels))),
+    [],
+    ['Thời gian xử lý trung bình', 'Giá trị'],
+    ['Xác nhận trung bình (giờ)', operations.confirmHoursAverage],
+    ['Giao hàng trung bình (ngày)', operations.deliveryDaysAverage],
     ...sliceRows('Thời gian xác nhận', bandSlices(operations.confirmHours, hoursText)),
     ...sliceRows('Thời gian đến khi giao xong', bandSlices(operations.deliveryDays, daysText)),
     [],
@@ -166,34 +176,41 @@ export const customerRows = (report: CustomerStatistics, customers: readonly Cus
   ...titleRows('Khách hàng', report),
   [],
   [
-    ...['Khách', 'Email', 'Điện thoại', 'Phân nhóm', 'Hạng', 'Tỉnh thành', 'Ngày tạo tài khoản', 'Đơn đã mua'],
-    ...['Đã chi (VND)', 'Đơn đầu tiên', 'Đơn gần nhất', 'Đơn đã hủy', 'Yêu cầu trả hàng', 'Đánh giá', 'Yêu thích'],
-    ...['Chờ hàng về', 'Điểm còn lại', 'Điểm tích lũy', 'Nguồn đơn đầu', 'Lần ghé cuối', 'Đơn trong kỳ'],
-    ...[
-      'Đã chi trong kỳ (VND)',
-      'Lượt ghé trong kỳ',
-      'Lượt xem trong kỳ',
-      'Thêm vào giỏ trong kỳ',
-      'Tìm kiếm trong kỳ',
-    ],
-    'Quan tâm trong kỳ',
+    ...['Mã', 'Khách', 'Email', 'Điện thoại', 'Giới tính', 'Đăng ký bằng', 'Phân nhóm', 'Hạng', 'Tỉnh thành'],
+    ...['Ngày tạo tài khoản', 'Đơn đã mua', 'Đã chi (VND)', 'Đơn đầu tiên', 'Đơn gần nhất', 'Đơn đã hủy'],
+    ...['Yêu cầu trả hàng', 'Đánh giá', 'Yêu thích', 'Chờ hàng về', 'Điểm còn lại', 'Điểm tích lũy'],
+    ...['Nguồn đơn đầu', 'Lần ghé cuối', 'Đơn trong kỳ', 'Đã chi trong kỳ (VND)', 'Lượt ghé trong kỳ'],
+    ...['Lượt xem trong kỳ', 'Thêm vào giỏ trong kỳ', 'Tìm kiếm trong kỳ', 'Quan tâm trong kỳ'],
   ],
   ...customers.map((customer): Row => [
-    ...[customer.name, customer.email, customer.phone, SEGMENTS[customer.segment].label, tierText(customer.tier)],
-    ...[customer.province, dateOf(customer.joinedAt), customer.orders, customer.spentVnd],
-    ...[dateOf(customer.firstOrderAt), dateOf(customer.lastOrderAt), customer.cancelledOrders, customer.returns],
-    ...[customer.reviews, customer.wishes, customer.restockAlerts, customer.pointsAvailable, customer.pointsLifetime],
+    ...[customer.userId, customer.name, customer.email, customer.phone, genderText(customer.gender)],
+    ...[customer.signup === 'google' ? 'Google' : 'Email'],
+    ...[SEGMENTS[customer.segment].label, tierText(customer.tier), customer.province, dateOf(customer.joinedAt)],
+    ...[customer.orders, customer.spentVnd, dateOf(customer.firstOrderAt), dateOf(customer.lastOrderAt)],
+    ...[customer.cancelledOrders, customer.returns, customer.reviews, customer.wishes, customer.restockAlerts],
+    ...[customer.pointsAvailable, customer.pointsLifetime],
     ...[customer.firstSource === null ? null : sourceText(customer.firstSource), dateOf(customer.lastSeenAt)],
     ...[customer.periodOrders, customer.periodSpentVnd, customer.visits, customer.productViews, customer.cartAdds],
     ...[customer.searches, customer.interests.join(', ')],
   ]),
+  [],
+  ['Điểm thành viên trong kỳ', 'Điểm'],
+  ['Tích lũy', report.points.earned],
+  ['Đã dùng', report.points.used],
+  ...(report.provinces.length > 0
+    ? [
+        [],
+        ['Khu vực đặt hàng', 'Số đơn', 'Tiền hàng (VND)'],
+        ...report.provinces.map(({ name, orders, netSalesVnd }): Row => [name ?? 'Chưa rõ', orders, netSalesVnd]),
+      ]
+    : []),
   [],
   ['Tháng tạo tài khoản', 'Tài khoản', 'Đã mua', 'Mua lại', 'Đã chi (VND)'],
   ...report.cohorts.map(({ month, accounts, buyers, repeatBuyers, spentVnd }): Row => [
     ...[dayText(month), accounts, buyers, repeatBuyers, spentVnd],
   ]),
   [],
-  ['Thanh toán bỏ dở', 'Sản phẩm', 'Tổng tiền (VND)', 'Ngày'],
+  ['Thanh toán bỏ dở', 'Sản phẩm', 'Tổng tiền (VND)', 'Thời gian'],
   ...report.checkouts.abandoned.map(({ name, items, totalVnd, createdAt }): Row => [
     ...[name, items.join(', '), totalVnd, dateOf(createdAt)],
   ]),

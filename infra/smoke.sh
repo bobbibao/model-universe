@@ -63,6 +63,9 @@ posted() { head -c 2000000 /dev/zero | curl --silent --output /dev/null --write-
 [[ "$(posted /api/v1/contact)" == 413 ]] || fail 'any address takes large files'
 headers=$(curl --silent --head "$base/api/health/live")
 [[ "${headers,,}" == *'x-content-type-options: nosniff'* ]] || fail 'the security headers are missing'
+frames() { curl --silent --head "$base$1" | tr -d '\r' | grep -i '^x-frame-options:' | cut -d' ' -f2; }
+[[ "$(frames /admin/)" == DENY && "$(frames /api/v1/admin/shipping/print-batches/1/labels.pdf)" == SAMEORIGIN ]] ||
+  fail 'only the labels may lie in a frame, and only in one of the shop'
 
 picture=/uploads/products/a%20b.webp
 [[ "$(status $picture)" == 404 ]] || fail 'without a media host an old picture must be 404'

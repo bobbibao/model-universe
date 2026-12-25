@@ -1,5 +1,6 @@
 import { Button, formatDateTime, Money, StatusBadge, useToast } from '@mu/ui';
 import { useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { SelectField, TextField } from '../../../components/forms/fields';
 import { focusFirstError } from '../../../lib/focus/focus-first-error';
@@ -183,7 +184,7 @@ export const WaybillCard = ({ canManage, ...props }: IWaybillProps & { readonly 
                 disabled={labels.isBusy}
                 onClick={() => void labels.showCarrierLabels(() => carrierLabelOf(waybill.id))}
               >
-                In tem của hãng
+                In tem {waybill.carrierName ?? 'hãng vận chuyển'}
               </Button>
             ) : null}
             <Button
@@ -192,7 +193,7 @@ export const WaybillCard = ({ canManage, ...props }: IWaybillProps & { readonly 
               disabled={labels.isBusy}
               onClick={() => void labels.print([waybill.id], 'A6')}
             >
-              {isLive ? 'In phiếu đóng gói' : 'In phiếu giao hàng'}
+              {isLive ? 'In phiếu đóng gói' : waybill.printedAt ? 'In lại phiếu giao hàng' : 'In phiếu giao hàng'}
             </Button>
           </>
         ) : null}
@@ -204,9 +205,14 @@ export const WaybillCard = ({ canManage, ...props }: IWaybillProps & { readonly 
           </Button>
         ) : null}
       </div>
-      {isLive && isAtShop(waybill) ? (
+      {isAtShop(waybill) ? (
         <p className="text-muted dark:text-bodydark">
-          Dán tem của hãng lên kiện để người lấy hàng quét mã. Phiếu đóng gói để trong thùng.
+          {isLive
+            ? 'Dán tem của hãng lên kiện để người lấy hàng quét mã. Phiếu đóng gói để trong thùng.'
+            : 'Dán tem lên kiện trước khi shipper tới lấy.'}{' '}
+          <Link to="/shipping/print" className="font-medium underline">
+            In nhiều đơn cùng lúc
+          </Link>
         </p>
       ) : null}
       {labels.problem ? <Alert>{labels.problem}</Alert> : null}

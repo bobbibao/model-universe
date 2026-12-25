@@ -1,4 +1,5 @@
 import { formatDate } from '@mu/ui';
+import { roundOne } from '../../../lib/utils/percent';
 import { CATEGORY_LABELS } from '../../finance/utils/cost';
 import { benefitsOf, type BusinessReport, changePercent, dayText, gapsOf, stepsToProfit } from './report';
 
@@ -6,7 +7,7 @@ type Row = readonly (string | number | null)[];
 
 const compared = (label: string, now: number | null, before: number | null): Row => {
   const percent = changePercent(now, before);
-  return [label, now, before, percent === null ? null : Math.round(percent)];
+  return [label, now, before, percent === null ? null : roundOne(percent)];
 };
 
 /** The report as rows of a spreadsheet. An empty cell is a figure nobody can know yet. */
@@ -32,6 +33,7 @@ export const reportRows = (report: BusinessReport): readonly Row[] => {
     [],
     ['Ưu đãi đã dùng', 'Số tiền'],
     ...benefitsOf(current).map(({ label, amountVnd }): Row => [label, amountVnd]),
+    ['Shop tài trợ (xác nhận từ snapshot)', current.promotions.confirmedShopFundedVnd],
     [],
     ['Chi phí', 'Số tiền'],
     ...current.expenseGroups.map(({ category, amountVnd }): Row => [CATEGORY_LABELS[category], amountVnd]),
@@ -49,9 +51,15 @@ export const reportRows = (report: BusinessReport): readonly Row[] => {
     ['Giá trị tham chiếu (VND)', stock.referenceValueVnd],
     ['Sản phẩm thiếu giá vốn', stock.uncostedUnits],
     ['Sản phẩm chưa có ngày nhập', stock.undatedUnits],
-    ...stock.aging.map(({ name, stock: units, lastReceivedAt }): Row => [
-      ...[`Lâu chưa nhập thêm: ${name}`, units, formatDate(lastReceivedAt)],
-    ]),
+    ...(stock.aging.length > 0
+      ? [
+          [],
+          ['Lâu chưa nhập thêm', 'Tồn kho', 'Lần nhập gần nhất'],
+          ...stock.aging.map(({ name, stock: units, lastReceivedAt }): Row => [
+            ...[name, units, formatDate(lastReceivedAt)],
+          ]),
+        ]
+      : []),
     [],
     ['Cần đối soát'],
     ...gapsOf(current).map((gap): Row => [gap]),
