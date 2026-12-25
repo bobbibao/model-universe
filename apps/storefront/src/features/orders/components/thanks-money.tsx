@@ -1,7 +1,5 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { Order } from '../utils/order';
 import type { ShownPrices } from '../utils/order-prices';
 import { useSavingNames } from '../hooks/use-saving-names';

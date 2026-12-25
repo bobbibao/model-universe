@@ -1,5 +1,3 @@
-'use client';
-
 import { MEETING_SLOTS } from '@mu/domain';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect } from 'react';

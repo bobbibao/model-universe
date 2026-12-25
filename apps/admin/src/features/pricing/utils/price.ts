@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
 import type { MemberTierName, VoucherRefusal } from '@mu/domain';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 
 const TIER_LABELS: Readonly<Record<MemberTierName, string>> = {
   MEMBER: 'Thành viên',

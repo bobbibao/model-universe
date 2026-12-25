@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useTakeOrdered } from '@/features/bag/hooks/use-take-ordered';
 import type { CheckoutSession } from '@/features/checkout/utils/checkout';
@@ -10,8 +10,8 @@ import { thankYouPath } from '@/features/checkout/hooks/use-open-checkout';
 import { trackPurchase } from '@/features/consent/utils/tracking';
 import { useRequiredAccount } from '@/features/session/hooks/use-required-account';
 import { Link, useRouter } from '@/i18n/navigation';
-import { usePolling } from '@/lib/use-polling';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { usePolling } from '@/hooks/use-polling';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { IOrderView } from '../utils/order';
 import { readOrder } from '../utils/read-order';
 import { PlacedOrderPanel } from './placed-order-panel';

@@ -1,6 +1,6 @@
 import type { operations } from '@mu/api-client';
-import { ApiProblem } from '../../../lib/api-problem';
-import { shopApi } from '../../../lib/shop-api';
+import { ApiProblem } from '../../../lib/api/api-problem';
+import { shopApi } from '../../../lib/api/shop-api';
 
 type CurrentAdmin = operations['AdminSessionController_me_v1']['responses'][200]['content']['application/json'];
 

@@ -14,10 +14,10 @@ import {
 } from '@mu/ui';
 import { type ReactNode, useState } from 'react';
 import { Link, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { assertDone } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { assertDone } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import { orderPath } from '../../orders/utils/order';
 import {
   ALERT_STATUSES,

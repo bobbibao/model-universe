@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from '@/i18n/navigation';
-import { hasOpenDialog } from '@/lib/open-dialog';
-import { isMotionReduced } from '@/lib/use-count-up';
-import { useOverlay } from '@/lib/use-overlay';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { hasOpenDialog } from '@/lib/dom/open-dialog';
+import { isMotionReduced } from '@/hooks/use-count-up';
+import { useOverlay } from '@/hooks/use-overlay';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { SaleEvent } from '../utils/data';
 
 /** Pages where somebody is busy, or where the sale is in front of them already. */

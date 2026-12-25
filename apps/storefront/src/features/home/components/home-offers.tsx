@@ -1,8 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Carousel } from '@/components/carousel';
-import { PromoIcon, type PromoIconName } from '@/components/promo-icon';
+import { Carousel } from '@/components/layout/carousel';
+import { PromoIcon, type PromoIconName } from '@/components/icons/promo-icon';
 import { VoucherTicket } from '@/features/promotions/components/voucher-ticket';
 import type { Voucher } from '@/features/promotions/utils/promotions';
 import { useMyPromotions } from '@/features/promotions/hooks/use-my-promotions';

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ToastHost } from '@/components/toast';
+import { ToastHost } from '@/components/feedback/toast';
 import { AssistantLauncher } from '@/features/assistant/components/assistant-launcher';
 import { ConsentBanner } from '@/features/consent/components/consent-banner';
 import { MarketingTags } from '@/features/consent/components/marketing-tags';
@@ -11,7 +11,7 @@ import { SaleSplash } from '@/features/sales/components/sale-splash';
 import type { Locale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
-import { getStorefrontEnv } from '@/lib/env';
+import { getStorefrontEnv } from '@/lib/shop/env';
 import { BrandedScrollbar } from './branded-scrollbar';
 import { StoreHeader } from './store-header';
 import { StoreFooter } from './store-footer';

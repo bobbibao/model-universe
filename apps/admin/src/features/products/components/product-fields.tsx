@@ -1,10 +1,10 @@
 import type { operations } from '@mu/api-client';
 import { Checkbox, FormPageSection, Switch } from '@mu/ui';
 import type { ReactNode } from 'react';
-import { Alert } from '../../../components/alert';
-import { MoneyField, SelectField, TextAreaField, TextField } from '../../../components/fields';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { Alert } from '../../../components/feedback/alert';
+import { MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { type Category, loadCategories } from '../../categories/utils/categories';
 import { ConditionPicker } from '../../conditions/components/condition-picker';
 import { type ConditionNode, ITEM_TYPE_OPTIONS, loadConditionNodes } from '../../conditions/utils/condition-tree';

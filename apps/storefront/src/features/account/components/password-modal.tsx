@@ -1,12 +1,10 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
-import { Modal } from '@/components/modal';
-import { TextField } from '@/components/text-field';
-import { useToast } from '@/components/toast';
+import { Modal } from '@/components/dialogs/modal';
+import { TextField } from '@/components/forms/text-field';
+import { useToast } from '@/components/feedback/toast';
 import { PASSWORD_MIN } from '@/features/session/utils/fields';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { useAccountProblem } from '../hooks/use-account-problem';
 
 const EMPTY_FORM = { oldPassword: '', newPassword: '', confirmPassword: '' };

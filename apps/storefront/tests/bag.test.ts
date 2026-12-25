@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addToBag, countOf, parseBag, setQuantity, takeOutOfBag } from '@/features/bag/utils/bag';
 import { shownTotalVnd } from '@/features/checkout/utils/checkout';
 import { isSlotPossible, meetingDays } from '@/features/checkout/utils/meeting';
-import { idParam } from '@/lib/search-params';
+import { idParam } from '@/lib/utils/search-params';
 
 describe('the bag of a browser', () => {
   it('reads one that the shop kept before, without its names and prices', () => {

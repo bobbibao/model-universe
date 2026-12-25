@@ -1,10 +1,8 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { PaymentQr } from '@/features/payment/components/payment-qr';
 import { clockOf, useSecondsLeft } from '@/features/payment/hooks/use-seconds-left';
-import { usePolling } from '@/lib/use-polling';
-import { useShownTime } from '@/lib/use-shown-time';
+import { usePolling } from '@/hooks/use-polling';
+import { useShownTime } from '@/hooks/use-shown-time';
 import { TransferInstructions } from './transfer-instructions';
 import type { Order, OrderPayment } from '../utils/order';
 import { useOrderPayment } from '../hooks/use-order-payment';

@@ -1,12 +1,10 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { ProductImage } from '@/components/product-image';
+import { ProductImage } from '@/components/product/product-image';
 import { Link } from '@/i18n/navigation';
-import { cssVariables } from '@/lib/css-variables';
-import { useCountUp } from '@/lib/use-count-up';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { cssVariables } from '@/lib/dom/css-variables';
+import { useCountUp } from '@/hooks/use-count-up';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { SaleEvent } from '../utils/data';
 
 const SHOWN_PRODUCTS = 3;

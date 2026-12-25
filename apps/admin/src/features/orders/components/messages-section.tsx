@@ -1,10 +1,10 @@
 import type { operations } from '@mu/api-client';
 import { Button, formatDateTime, FormPageSection, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import { MessageStates } from '../../alerts/components/message-states';
 
 type OrderMessages =

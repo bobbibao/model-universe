@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useLoaderData, useNavigate, useSearchParams } from 'react-router';
-import { problemMessage } from '../../../lib/api-problem';
+import { problemMessage } from '../../../lib/api/api-problem';
 import { returnPathOf } from '../../session/utils/return-path';
 import type { IAdminSession } from '../../session/utils/session';
 import { CodeForm } from '../components/code-form';

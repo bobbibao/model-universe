@@ -1,18 +1,16 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
 import './service-form.css';
 import './quick-valuation.css';
-import { ProductImage } from '@/components/product-image';
-import { TextField } from '@/components/text-field';
-import { useToast } from '@/components/toast';
+import { ProductImage } from '@/components/product/product-image';
+import { TextField } from '@/components/forms/text-field';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { EvidenceUploader } from '@/features/requests/components/evidence-uploader';
 import { Link } from '@/i18n/navigation';
-import { useRequestKey } from '@/lib/use-request-key';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useRequestKey } from '@/hooks/use-request-key';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { type IItemChoice, searchItems, searchModels, unitOfProduct } from '../utils/catalog-choices';
 import { ServiceIcon } from './service-icon';
 import { scrollBehavior } from '../utils/scroll-behavior';

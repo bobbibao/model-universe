@@ -1,4 +1,4 @@
-import type { IWholeFieldSpec } from '../../../components/whole-fields';
+import type { IWholeFieldSpec } from '../../../components/forms/whole-fields';
 
 export const BOX_FIELDS = [
   { key: 'weightGram', label: 'Cân nặng (g)', min: 1, max: 50_000 },

@@ -12,8 +12,8 @@ import {
 } from '@mu/ui';
 import type { ReactNode } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { HOLD_STATUSES, holdPath } from '../../holds/utils/hold';
 import { orderCode, orderPath, STATUS_LABELS } from '../../orders/utils/order';
 import { STATUS_LABELS as RETURN_LABELS } from '../../returns/utils/return';

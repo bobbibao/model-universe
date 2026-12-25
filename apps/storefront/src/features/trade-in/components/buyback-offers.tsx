@@ -1,9 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
 import type { Buyback } from '../utils/trade-in';
 
 const Line = ({ label, children }: { readonly label: string; readonly children: ReactNode }) => (

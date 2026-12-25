@@ -1,10 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useSession } from '@/features/session/components/session-provider';
 import type { IShowcasePhoto } from '@/features/showcase/utils/showcase-photos';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { MemberCard } from './member-card';
 import { JoinCard, PromotionsHero, TodayList } from './promotions-hero';
 import { TierTable } from './tier-table';

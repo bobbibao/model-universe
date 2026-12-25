@@ -1,13 +1,11 @@
-'use client';
-
 import { earnedPoints, memberPriceVnd } from '@mu/domain';
 import { useCountdown } from '@mu/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { compactCount, PriceTag } from '@/components/price-tag';
-import { PromoIcon, type PromoIconName } from '@/components/promo-icon';
+import { compactCount, PriceTag } from '@/components/product/price-tag';
+import { PromoIcon, type PromoIconName } from '@/components/icons/promo-icon';
 import { Link } from '@/i18n/navigation';
-import { freeshipTierFor } from '@/lib/shipping-offers';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { freeshipTierFor } from '@/lib/shop/shipping-offers';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { ProductUnitView } from '../utils/data';
 
 const SCARCE_FROM = 3;

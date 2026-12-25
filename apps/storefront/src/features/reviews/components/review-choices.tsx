@@ -1,5 +1,3 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { QUICK_TAG_KEYS, STARS, type Stars, tagWords } from '../utils/review';

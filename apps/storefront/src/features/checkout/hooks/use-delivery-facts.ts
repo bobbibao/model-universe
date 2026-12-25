@@ -1,7 +1,5 @@
-'use client';
-
 import { useEffect, useState } from 'react';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { Showroom } from '../utils/checkout';
 
 /** The most a carrier collects for the shop; 0 while it is not known or has no limit. */

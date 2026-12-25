@@ -11,7 +11,7 @@ import { StorefrontShell } from '@/features/shell/components/storefront-shell';
 import { Attribution } from '@/features/shell/components/attribution';
 import { isLocale, LOCALES } from '@/i18n/config';
 import { getClientMessages } from '@/i18n/messages';
-import { getStorefrontEnv } from '@/lib/env';
+import { getStorefrontEnv } from '@/lib/shop/env';
 import { buildRootMetadata } from '@/seo/metadata';
 import '@/styles/satoshi.css';
 import '@/styles/brand-tokens.css';

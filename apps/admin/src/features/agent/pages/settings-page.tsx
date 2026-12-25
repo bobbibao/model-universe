@@ -1,9 +1,9 @@
 import { formatDateTime, FormPage, FormPageSection, formatVnd, Switch, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { useLoaderData, useRevalidator } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { MoneyField, TextField } from '../../../components/fields';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { MoneyField, TextField } from '../../../components/forms/fields';
+import { useWrite } from '../../../hooks/use-write';
 import {
   loadSettings,
   saveSetting,

@@ -1,7 +1,5 @@
-'use client';
-
 import { useCallback, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 
 /** Sends something and says in a message what the server refused; `true` when it was accepted. */

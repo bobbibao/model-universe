@@ -2,14 +2,14 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Carousel } from '@/components/carousel';
-import { PromoIcon } from '@/components/promo-icon';
+import { Carousel } from '@/components/layout/carousel';
+import { PromoIcon } from '@/components/icons/promo-icon';
 import { ShopProductCard } from '@/features/catalog/components/shop-product-card';
 import { type IShopProductCardData, toProductCardData } from '@/features/catalog/utils/product-card';
 import { ProductShelf } from '@/features/home/components/product-shelf';
 import { Link } from '@/i18n/navigation';
-import type { AnswerOf } from '@/lib/api-answer';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import type { AnswerOf } from '@/lib/api/api-answer';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { readBehavior, recordEvent, type Surface } from '../utils/behavior';
 
 type Recommendations = AnswerOf<'/api/v1/recommendations'>;

@@ -1,5 +1,5 @@
 import { DateTimeInput, FormField, formatIsoDateInTimeZone, getVietnamClockParts } from '@mu/ui';
-import { MoneyField, TextAreaField, TextField } from '../../../components/fields';
+import { MoneyField, TextAreaField, TextField } from '../../../components/forms/fields';
 
 const LABELS: Readonly<Record<string, string>> = {
   percent: 'Mức giảm (%)',

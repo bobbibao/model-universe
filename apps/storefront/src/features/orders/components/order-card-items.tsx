@@ -1,6 +1,6 @@
 import { REVIEW_POINTS, REVIEW_WITH_MEDIA_POINTS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
-import { ProductImage } from '@/components/product-image';
+import { ProductImage } from '@/components/product/product-image';
 import { Link } from '@/i18n/navigation';
 import type { Order } from '../utils/order';
 import type { ShownPrices } from '../utils/order-prices';

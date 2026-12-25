@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
 import type { CustomerRefund } from '../utils/refund';
 
 /** An order also names the account that paid and gets its money back. */

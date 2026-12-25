@@ -1,8 +1,8 @@
 import { Button, DataTable, FilterBar, type IDataTableColumn, ListPage, Money, Select, StatusBadge } from '@mu/ui';
 import { useMemo, useRef, useState } from 'react';
 import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
-import { useReturnFocus } from '../../../components/focus-management';
-import { useSearchText } from '../../../lib/use-search-text';
+import { useReturnFocus } from '../../../lib/focus/focus-management';
+import { useSearchText } from '../../../hooks/use-search-text';
 import { loadSession } from '../../session/utils/session';
 import {
   FILTER_LABELS,

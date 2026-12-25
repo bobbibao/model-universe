@@ -1,6 +1,6 @@
 import { formatVnd } from '@mu/ui';
 import { Link } from 'react-router';
-import { Alert } from '../../../components/alert';
+import { Alert } from '../../../components/feedback/alert';
 import { orderCode, orderPath } from '../../orders/utils/order';
 import type { Difference } from '../utils/finance-query';
 

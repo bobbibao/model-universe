@@ -1,11 +1,11 @@
 import { Button, DataTable, formatDate, type IDataTableColumn, Modal, useToast } from '@mu/ui';
 import { useId, useState } from 'react';
 import { useRevalidator, useSearchParams } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { DateField, SelectField, TextField } from '../../../components/fields';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { DateField, SelectField, TextField } from '../../../components/forms/fields';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import {
   type CampaignDraft,
   type CampaignPage,

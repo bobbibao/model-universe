@@ -1,5 +1,3 @@
-'use client';
-
 import { useLocale, useTranslations } from 'next-intl';
 import { type ProductReview as Review, quickTagOf, type ReviewMedia } from '../utils/review';
 import { reviewDay } from '../utils/review-day';

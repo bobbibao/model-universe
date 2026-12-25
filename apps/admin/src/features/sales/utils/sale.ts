@@ -1,8 +1,8 @@
 import type { operations } from '@mu/api-client';
 import { discountedPriceVnd } from '@mu/domain';
 import { formatDateTime, formatVnd, type StatusKey } from '@mu/ui';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 
 type SaleList = operations['AdminSalesController_list_v1']['responses'][200]['content']['application/json'];
 export type SaleCampaign = SaleList['campaigns'][number];

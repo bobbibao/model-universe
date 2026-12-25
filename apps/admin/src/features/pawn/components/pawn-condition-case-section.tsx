@@ -1,10 +1,10 @@
 import { Button, FormField, FormPageSection, Input, Money, StatusBadge, useDebouncedValue } from '@mu/ui';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { MoneyField, SelectField, TextAreaField } from '../../../components/fields';
-import { problemMessage } from '../../../lib/api-problem';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { MoneyField, SelectField, TextAreaField } from '../../../components/forms/fields';
+import { problemMessage } from '../../../lib/api/api-problem';
+import { useWrite } from '../../../hooks/use-write';
 import { ConditionPicker } from '../../conditions/components/condition-picker';
 import {
   type ConditionNode,

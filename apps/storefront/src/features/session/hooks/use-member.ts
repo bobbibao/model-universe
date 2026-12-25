@@ -1,6 +1,4 @@
-'use client';
-
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { useSession } from '../components/session-provider';

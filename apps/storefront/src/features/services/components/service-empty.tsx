@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { LineIcon } from '@/components/line-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 
 /** In place of a list without a request. */
 export const ServiceEmpty = ({ children }: { readonly children: ReactNode }) => {

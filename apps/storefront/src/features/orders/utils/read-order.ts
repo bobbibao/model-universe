@@ -1,4 +1,4 @@
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { IOrderView, Order } from './order';
 
 /** Adds what the answer of an order leaves out: its waybills, and its returns, which only an order that is over has. */

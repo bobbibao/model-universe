@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { useCopy } from '@/lib/use-copy';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useCopy } from '@/hooks/use-copy';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { type Order, orderCode, type OrderPayment } from '../utils/order';
 
 interface IRowProps {

@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
-import { bodyOf } from '../../../lib/api-answer';
-import type { IPeriod } from '../../../lib/period';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import type { IPeriod } from '../../../lib/dates/period';
+import { shopApi } from '../../../lib/api/shop-api';
 
 export type BusinessReport =
   operations['AdminReportsController_business_v1']['responses'][200]['content']['application/json'];

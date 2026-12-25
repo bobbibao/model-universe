@@ -1,5 +1,5 @@
-import { ApiProblem } from '../../../lib/api-problem';
-import { shopApi } from '../../../lib/shop-api';
+import { ApiProblem } from '../../../lib/api/api-problem';
+import { shopApi } from '../../../lib/api/shop-api';
 
 export interface ICredentials {
   readonly email: string;

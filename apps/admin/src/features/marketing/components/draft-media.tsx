@@ -1,7 +1,7 @@
 import { Button, FormPageSection, Icon, IconButton, Image } from '@mu/ui';
 import { useRef, useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { problemMessage } from '../../../lib/api-problem';
+import { Alert } from '../../../components/feedback/alert';
+import { problemMessage } from '../../../lib/api/api-problem';
 import { type Asset, type IMediaChoice, uploadAsset } from '../utils/draft';
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;

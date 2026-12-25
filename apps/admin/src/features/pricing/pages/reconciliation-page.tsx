@@ -2,9 +2,9 @@ import type { operations } from '@mu/api-client';
 import { DataTable, type IDataTableColumn, ListPage, Money, StatCard, StatusBadge } from '@mu/ui';
 import { type ReactNode, useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { slicePage } from '../../../lib/page-slice';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { slicePage } from '../../../lib/utils/page-slice';
+import { shopApi } from '../../../lib/api/shop-api';
 import { orderCode, orderPath } from '../../orders/utils/order';
 import { dayText } from '../../reports/utils/report';
 

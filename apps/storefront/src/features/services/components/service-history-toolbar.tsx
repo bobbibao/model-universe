@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
-import { LineIcon } from '@/components/line-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 import type { RequestGroup } from '@/features/trade-in/utils/request-groups';
 
 const TABS = [

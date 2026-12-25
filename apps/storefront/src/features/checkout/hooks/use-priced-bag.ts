@@ -1,8 +1,6 @@
-'use client';
-
 import type { SavedAddress } from '@/features/account/utils/address';
 import type { IBagItem } from '@/features/bag/utils/bag';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { useAsked } from './use-asked';
 
 export interface IChosenCodes {

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { FaqList } from '@/components/faq-list';
-import { ToastHost } from '@/components/toast';
+import { FaqList } from '@/components/faq/faq-list';
+import { ToastHost } from '@/components/feedback/toast';
 import { ContactForm } from '@/features/contact/components/contact-form';
 import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';

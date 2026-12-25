@@ -1,8 +1,6 @@
-'use client';
-
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { idParam } from '@/lib/search-params';
+import { idParam } from '@/lib/utils/search-params';
 import { OrderHistory } from './order-history';
 
 /** The orders inside the page of the account; `?order=` opens one, as on their own page. */

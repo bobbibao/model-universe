@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { LineIcon } from '@/components/line-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 import { useBag } from '@/features/bag/hooks/use-bag';
 import { useSession } from '@/features/session/components/session-provider';
 import { signInPath } from '@/features/session/utils/return-path';

@@ -1,9 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type RefObject, useState } from 'react';
-import { LineIcon } from '@/components/line-icon';
-import { PromoIcon } from '@/components/promo-icon';
+import { LineIcon } from '@/components/icons/line-icon';
+import { PromoIcon } from '@/components/icons/promo-icon';
 import { useAddToBag } from '@/features/bag/hooks/use-add-to-bag';
 import { recordEvent } from '@/features/recommendations/utils/behavior';
 import { RestockButton } from '@/features/saved/components/restock-button';

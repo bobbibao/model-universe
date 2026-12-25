@@ -1,5 +1,3 @@
-'use client';
-
 import type { AddressMode, IAddressDraft, IAddressUnit } from '@mu/ui';
 import { useEffect, useMemo, useState } from 'react';
 import type { IAreaLists } from '../utils/areas';

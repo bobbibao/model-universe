@@ -1,11 +1,9 @@
-'use client';
-
 import { useLocale } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { isEnglish } from '@/i18n/config';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { isAwaitingPayment, type Order, type OrderPayment } from '../utils/order';
 
 export type PaymentLink = NonNullable<OrderPayment['link']>;

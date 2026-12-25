@@ -1,12 +1,10 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { IRefundRequest } from '@/features/requests/utils/refund';
 import { ServiceStatusBadge } from '@/features/services/components/service-status-badge';
 import { MediaGallery } from '@/features/services/components/media-gallery';
 import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
 import { ConditionCase } from './condition-case';
 import { PawnGovernance } from './pawn-governance';
 import { PawnHistory, PawnPayments } from './pawn-history';

@@ -1,6 +1,6 @@
 import { Button, formatDateTime, FormPageSection } from '@mu/ui';
 import { useRef, useState } from 'react';
-import { useReturnFocus } from '../../../components/focus-management';
+import { useReturnFocus } from '../../../lib/focus/focus-management';
 import type { Product } from '../utils/product';
 import { ADJUSTMENT_REASON_LABELS, type StockAdjustment } from '../utils/stock-adjustment';
 import { StockAdjustmentModal } from './stock-adjustment-modal';

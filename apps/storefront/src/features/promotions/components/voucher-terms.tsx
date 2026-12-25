@@ -1,10 +1,8 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { Modal } from '@/components/modal';
+import { Modal } from '@/components/dialogs/modal';
 import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { Voucher } from '../utils/promotions';
 
 /** The condition of the code that a bag does not meet. */

@@ -1,7 +1,5 @@
-'use client';
-
 import { useCallback, useEffect, useState } from 'react';
-import { ApiProblem } from '@/lib/visitor-api';
+import { ApiProblem } from '@/lib/api/visitor-api';
 
 /** Somebody at the shop took a step in the meantime. */
 const CHANGED: ReadonlySet<string | undefined> = new Set([

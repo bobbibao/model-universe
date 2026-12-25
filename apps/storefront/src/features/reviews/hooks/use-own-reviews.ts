@@ -1,7 +1,5 @@
-'use client';
-
 import { useRequest } from '@/features/requests/hooks/use-request';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { OwnReview, PendingReview } from '../utils/review';
 
 interface IOwnReviews {

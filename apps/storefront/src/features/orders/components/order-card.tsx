@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { DeliveryEta } from '@/components/delivery-eta';
-import { LineIcon } from '@/components/line-icon';
+import { DeliveryEta } from '@/components/product/delivery-eta';
+import { LineIcon } from '@/components/icons/line-icon';
 import { OrderReturnsPanel } from '@/features/returns/components/order-returns-panel';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
 import { OrderCardItems, type ReviewChance } from './order-card-items';
 import { OrderNotices } from './order-notices';
 import { OrderProgress } from './order-progress';

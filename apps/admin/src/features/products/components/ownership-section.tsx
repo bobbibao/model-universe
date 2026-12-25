@@ -1,10 +1,10 @@
 import { Button, Checkbox, formatDateTime, FormPageSection, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { TextField } from '../../../components/fields';
-import { assertDone } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { TextField } from '../../../components/forms/fields';
+import { assertDone } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import type { Product } from '../utils/product';
 
 const MIN_REFERENCE_LENGTH = 8;

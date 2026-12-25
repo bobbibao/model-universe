@@ -1,9 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { DeliveryEta } from '@/components/delivery-eta';
-import { useCopy } from '@/lib/use-copy';
+import { DeliveryEta } from '@/components/product/delivery-eta';
+import { useCopy } from '@/hooks/use-copy';
 import { meetingOf, type Order, orderCode, visitDay } from '../utils/order';
 import { OrderStatusBadge } from './order-status-badge';
 

@@ -1,5 +1,3 @@
-'use client';
-
 import type { paths } from '@mu/api-client';
 import { useTranslations } from 'next-intl';
 import type { SyntheticEvent } from 'react';

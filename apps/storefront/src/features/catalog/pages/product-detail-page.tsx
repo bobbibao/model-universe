@@ -8,7 +8,7 @@ import { ProductVisit } from '@/features/recommendations/components/visit';
 import { RatingStars } from '@/features/reviews/components/rating-stars';
 import { isEnglish, type Locale } from '@/i18n/config';
 import { Link, useRouter } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { itemTypeLabel } from '../utils/condition-label';
 import type { ProductCardView, ProductPageView, ProductUnitView } from '../utils/data';
 import { ProductDescription } from '../components/product-description';

@@ -1,10 +1,8 @@
-'use client';
-
 import { MEMBER_TIERS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { ProductImage } from '@/components/product-image';
-import { PromoIcon, type PromoIconName } from '@/components/promo-icon';
+import { ProductImage } from '@/components/product/product-image';
+import { PromoIcon, type PromoIconName } from '@/components/icons/promo-icon';
 import type { IShowcasePhoto } from '@/features/showcase/utils/showcase-photos';
 import { Link } from '@/i18n/navigation';
 import { CHECK_IN_POINTS, type MyPromotions } from '../utils/promotions';

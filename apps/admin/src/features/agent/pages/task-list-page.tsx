@@ -1,10 +1,10 @@
 import type { operations } from '@mu/api-client';
 import { Badge, Button, DataTable, formatDateTime, type IDataTableColumn, ListPage, Tabs, useToast } from '@mu/ui';
 import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { assertDone, bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { assertDone, bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import { roleLabel } from '../utils/agent-labels';
 
 type Tasks = operations['AdminAgentTasksController_list_v1']['responses'][200]['content']['application/json'];

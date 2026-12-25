@@ -1,10 +1,8 @@
-'use client';
-
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { Link } from '@/i18n/navigation';
-import { useCountUp } from '@/lib/use-count-up';
+import { useCountUp } from '@/hooks/use-count-up';
 import type { IReward, IRewardVoucher } from '../utils/celebrate';
 import { Motes, Sparkles } from './reward-effects';
 

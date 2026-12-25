@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { BrandLogo } from '@/components/brand-logo';
-import { LineIcon } from '@/components/line-icon';
+import { BrandLogo } from '@/components/brand/brand-logo';
+import { LineIcon } from '@/components/icons/line-icon';
 import { useOptionalAssistant } from '@/features/assistant/components/assistant-provider';
 import { countOf } from '@/features/bag/utils/bag';
 import { useBag } from '@/features/bag/hooks/use-bag';

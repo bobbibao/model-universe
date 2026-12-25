@@ -1,4 +1,4 @@
-import type { AnswerOf } from '@/lib/api-answer';
+import type { AnswerOf } from '@/lib/api/api-answer';
 
 export type OrderReturns = AnswerOf<'/api/v1/returns/orders/{orderId}'>;
 export type ReturnSummary = OrderReturns['returns'][number];

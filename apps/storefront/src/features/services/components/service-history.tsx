@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { LineIcon } from '@/components/line-icon';
-import { Modal } from '@/components/modal';
+import { LineIcon } from '@/components/icons/line-icon';
+import { Modal } from '@/components/dialogs/modal';
 import { useSession } from '@/features/session/components/session-provider';
 import {
   type Buyback,
@@ -16,9 +16,9 @@ import {
 import { buybackGroupOf, type RequestGroup, pawnGroupOf } from '@/features/trade-in/utils/request-groups';
 import { useBuybackStatusText } from '@/features/trade-in/hooks/use-buyback-status-text';
 import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { ServiceStatusBadge } from './service-status-badge';
 import { ServiceTimeline } from './service-timeline';
 import type { ServiceStatus } from '../utils/service-status';

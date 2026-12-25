@@ -2,11 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect } from 'react';
-import { EmptyState } from '@/components/empty-state';
-import { LineIcon } from '@/components/line-icon';
-import { PriceTag } from '@/components/price-tag';
-import { ProductImage } from '@/components/product-image';
-import { WorkspaceHeader } from '@/components/workspace-header';
+import { EmptyState } from '@/components/feedback/empty-state';
+import { LineIcon } from '@/components/icons/line-icon';
+import { PriceTag } from '@/components/product/price-tag';
+import { ProductImage } from '@/components/product/product-image';
+import { WorkspaceHeader } from '@/components/layout/workspace-header';
 import { useAddToBag } from '@/features/bag/hooks/use-add-to-bag';
 import { useSession } from '@/features/session/components/session-provider';
 import { signInPath } from '@/features/session/utils/return-path';

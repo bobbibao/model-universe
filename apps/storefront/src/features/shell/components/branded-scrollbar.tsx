@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from '@/i18n/navigation';
-import { isPageScrollLocked } from '@/lib/scroll-lock';
+import { isPageScrollLocked } from '@/lib/dom/scroll-lock';
 
 /** A handle that floats over the page for the browser's own scrolling, only where there is a mouse. */
 export const BrandedScrollbar = ({ label }: { readonly label: string }) => {

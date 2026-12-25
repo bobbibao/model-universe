@@ -1,7 +1,7 @@
 import { DataTable, formatDateTime, type IDataTableColumn, ListPage, Modal, Money } from '@mu/ui';
 import { useRef, useState } from 'react';
 import { useLoaderData, useNavigation, useOutletContext, useRevalidator, useSearchParams } from 'react-router';
-import { useReturnFocus } from '../../../components/focus-management';
+import { useReturnFocus } from '../../../lib/focus/focus-management';
 import type { IAdminSession } from '../../session/utils/session';
 import { IMPORTS_PER_PAGE, loadStockPage, type StockImport } from '../utils/stock-import';
 import { StockImportForm } from '../components/stock-import-form';

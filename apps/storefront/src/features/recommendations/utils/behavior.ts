@@ -1,6 +1,6 @@
 import type { paths } from '@mu/api-client';
 import type { IShopProductCardData } from '@/features/catalog/utils/product-card';
-import { visitorApi } from '@/lib/visitor-api';
+import { visitorApi } from '@/lib/api/visitor-api';
 
 type RecommendationEvent =
   paths['/api/v1/recommendations/events']['post']['requestBody']['content']['application/json'];

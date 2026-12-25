@@ -12,9 +12,9 @@ import {
 } from '@mu/ui';
 import { useState } from 'react';
 import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { useSearchText } from '../../../lib/use-search-text';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { useSearchText } from '../../../hooks/use-search-text';
+import { useWrite } from '../../../hooks/use-write';
 import {
   type ISupplierQuery,
   isSortKey,

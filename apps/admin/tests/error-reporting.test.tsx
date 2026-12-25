@@ -3,7 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ErrorPage } from '../src/app/error-page';
 import { PageProblem } from '../src/app/page-problem';
-import { ApiProblem } from '../src/lib/api-problem';
+import { ApiProblem } from '../src/lib/api/api-problem';
 
 const Crash = ({ error }: { readonly error: unknown }): never => {
   throw error;

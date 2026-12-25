@@ -1,8 +1,8 @@
 import { formatDate, FormPageSection, ListPage, Money } from '@mu/ui';
 import type { ReactNode } from 'react';
 import { Link, useLoaderData, useRevalidator } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { orderCode, orderPath } from '../../orders/utils/order';
 import { AddGiftForm } from '../components/add-gift-form';
 import { AdjustPointsForm } from '../components/adjust-points-form';

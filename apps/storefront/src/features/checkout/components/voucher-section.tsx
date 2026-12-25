@@ -1,13 +1,11 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { PromoIcon } from '@/components/promo-icon';
-import { useToast } from '@/components/toast';
+import { PromoIcon } from '@/components/icons/promo-icon';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import type { IBagItem } from '@/features/bag/utils/bag';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { tierOfBenefit, type VoucherKind, type VoucherOption } from '../utils/checkout';
 import type { IChosenCodes, PricedBag } from '../hooks/use-priced-bag';
 import { useVoucherReason } from '../hooks/use-voucher-reason';

@@ -1,4 +1,4 @@
-import type { AnswerOf, PostAnswerOf } from '@/lib/api-answer';
+import type { AnswerOf, PostAnswerOf } from '@/lib/api/api-answer';
 
 type Answer = AnswerOf<'/api/v1/promotions/hub'>;
 /** The code of a drop is `null` for everybody; whoever saved it finds the code in `MyPromotions`. */

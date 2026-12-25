@@ -1,14 +1,12 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
-import { Modal } from '@/components/modal';
-import { useToast } from '@/components/toast';
+import { Modal } from '@/components/dialogs/modal';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { type Order, orderCode } from '@/features/orders/utils/order';
 import { evidenceTypes, isVideo } from '@/features/requests/utils/evidence';
 import { type Evidence, useEvidence } from '@/features/requests/hooks/use-evidence';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { type OrderReturns, RETURN_REASONS, type ReturnReason } from '../utils/return';
 
 const NOTE_MAX = 1000;

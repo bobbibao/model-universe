@@ -1,4 +1,4 @@
-import type { AnswerOf } from '@/lib/api-answer';
+import type { AnswerOf } from '@/lib/api/api-answer';
 
 export type CustomerRefund = AnswerOf<'/api/v1/reservations/{reservationId}'>['refunds'][number];
 

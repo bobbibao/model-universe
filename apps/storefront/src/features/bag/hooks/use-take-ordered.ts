@@ -1,7 +1,5 @@
-'use client';
-
 import { useCallback } from 'react';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { useBag } from './use-bag';
 
 /** Takes the goods of a placed order out of the bag. */

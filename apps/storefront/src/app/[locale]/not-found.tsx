@@ -1,7 +1,5 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { Mascot } from '@/components/mascot';
+import { Mascot } from '@/components/brand/mascot';
 import { Link } from '@/i18n/navigation';
 
 export default function NotFound() {

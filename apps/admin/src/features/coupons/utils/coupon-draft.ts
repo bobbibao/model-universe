@@ -1,4 +1,4 @@
-import { instantOf, shopClock } from '../../../lib/shop-clock';
+import { instantOf, shopClock } from '../../../lib/dates/shop-clock';
 import type { CouponRow, CouponTerms } from './coupon';
 
 const MONTH_MS = 30 * 86_400_000;

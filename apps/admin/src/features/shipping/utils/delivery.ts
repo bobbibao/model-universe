@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
 import type { StatusKey } from '@mu/ui';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 
 /** How an order is packed, its waybills and where the parcels are. */
 export type Delivery = operations['OrderShipmentController_get_v1']['responses'][200]['content']['application/json'];

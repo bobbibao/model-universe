@@ -1,9 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { ProductImage } from '@/components/product-image';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
+import { ProductImage } from '@/components/product/product-image';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
 import { canSubmit, canWithdraw, type Listing, shopNoteOf } from '../utils/listing';
 
 const FACTS = ['modelCode', 'scale', 'boxCondition'] as const;

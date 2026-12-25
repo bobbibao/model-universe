@@ -1,7 +1,7 @@
 import type { components, operations } from '@mu/api-client';
 import type { StatusBadgeTone } from '@mu/ui';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 
 export type BuybackRow =
   operations['AdminBuybackController_list_v1']['responses'][200]['content']['application/json'][number];

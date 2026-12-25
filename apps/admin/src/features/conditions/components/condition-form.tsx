@@ -1,7 +1,7 @@
 import { isInConditionBranch } from '@mu/domain';
 import { Button, Checkbox, FormField } from '@mu/ui';
-import { Alert } from '../../../components/alert';
-import { SelectField, TextAreaField, TextField } from '../../../components/fields';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
 import { type ConditionNode, ITEM_TYPE_OPTIONS, pathLabel } from '../utils/condition-tree';
 import type { ConditionDraft } from '../utils/condition-writes';
 

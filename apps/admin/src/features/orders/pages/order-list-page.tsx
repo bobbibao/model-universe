@@ -19,11 +19,11 @@ import {
   useRevalidator,
   useSearchParams,
 } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { focusWhenLost } from '../../../components/focus-management';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { focusWhenLost } from '../../../lib/focus/focus-management';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import { CHANNEL_LABELS, isConfirmable, orderCode, orderPath, type OrderRow } from '../utils/order';
 import { confirmOrders } from '../utils/order-writes';
 import { OrderFilters } from '../components/order-filters';

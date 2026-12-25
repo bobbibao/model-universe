@@ -1,4 +1,4 @@
-import type { AnswerOf } from '@/lib/api-answer';
+import type { AnswerOf } from '@/lib/api/api-answer';
 
 export type ProductReviews = AnswerOf<'/api/v1/products/{productId}/reviews'>;
 export type ProductReview = ProductReviews['items'][number];

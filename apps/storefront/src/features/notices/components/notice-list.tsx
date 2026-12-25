@@ -5,7 +5,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useSession } from '@/features/session/components/session-provider';
 import { Link } from '@/i18n/navigation';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { NoticeCard } from './notice-card';
 import type { Notice, NoticePage } from '../utils/notice';
 import { useUnreadNotices } from '../hooks/use-unread-notices';

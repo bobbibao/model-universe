@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { AssistantPage } from '@/features/assistant/pages/assistant-page';
 import { isLocale, localizePath } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { getSiteUrl, getStorefrontEnv } from '@/lib/env';
+import { getSiteUrl, getStorefrontEnv } from '@/lib/shop/env';
 import { breadcrumbSchema } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { pageMetadata } from '@/seo/metadata';

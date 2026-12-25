@@ -1,5 +1,3 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useSession } from '@/features/session/components/session-provider';
 import { Link } from '@/i18n/navigation';

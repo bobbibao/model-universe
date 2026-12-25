@@ -1,7 +1,5 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { PromoIcon } from '@/components/promo-icon';
+import { PromoIcon } from '@/components/icons/promo-icon';
 import { signInPath } from '@/features/session/utils/return-path';
 import { useSession } from '@/features/session/components/session-provider';
 import { Link } from '@/i18n/navigation';

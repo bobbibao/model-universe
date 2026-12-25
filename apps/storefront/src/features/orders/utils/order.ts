@@ -1,6 +1,6 @@
 import { MEETING_SLOTS } from '@mu/domain';
 import * as z from 'zod/mini';
-import type { AnswerOf } from '@/lib/api-answer';
+import type { AnswerOf } from '@/lib/api/api-answer';
 
 export type Order = AnswerOf<'/api/v1/orders/{orderId}'>;
 export type Shipment = AnswerOf<'/api/v1/orders/{orderId}/shipments'>[number];

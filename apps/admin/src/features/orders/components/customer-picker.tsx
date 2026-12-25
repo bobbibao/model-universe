@@ -1,7 +1,7 @@
 import { useDebouncedValue } from '@mu/ui';
 import { useEffect, useState } from 'react';
-import { TextField } from '../../../components/fields';
-import { problemMessage } from '../../../lib/api-problem';
+import { TextField } from '../../../components/forms/fields';
+import { problemMessage } from '../../../lib/api/api-problem';
 import { type CustomerMatch, findCustomers } from '../utils/direct-sale';
 
 const SEARCH_MIN = 2;

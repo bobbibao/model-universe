@@ -1,12 +1,12 @@
 import type { operations } from '@mu/api-client';
 import { Button, FormPageSection, Money } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { TextField } from '../../../components/fields';
-import { bodyOf } from '../../../lib/api-answer';
-import { percentText } from '../../../lib/percent';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { TextField } from '../../../components/forms/fields';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { percentText } from '../../../lib/utils/percent';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import { refusalText } from '../utils/price';
 
 type Simulation = operations['AdminCouponsController_simulate_v1']['responses'][200]['content']['application/json'];

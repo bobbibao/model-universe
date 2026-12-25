@@ -1,10 +1,10 @@
 import { Button, FormPageSection, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { TextField } from '../../../components/fields';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { TextField } from '../../../components/forms/fields';
+import { useWrite } from '../../../hooks/use-write';
 import { type DeliverySetup, saveShowroom } from '../utils/setup';
-import { completeValues, type IWholeFieldSpec, WholeFields } from '../../../components/whole-fields';
+import { completeValues, type IWholeFieldSpec, WholeFields } from '../../../components/forms/whole-fields';
 
 const TEXT_FIELDS = [
   { key: 'name', label: 'Tên hiển thị', maxLength: 120, min: 1 },

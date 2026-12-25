@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { evidenceTypeOf, type IEvidence, uploadEvidence } from '@/features/requests/utils/evidence';
 
 export const MAX_FILES = 6;

@@ -1,6 +1,6 @@
 import { Button } from '@mu/ui';
 import { useId, useState } from 'react';
-import { TextField } from '../../../components/fields';
+import { TextField } from '../../../components/forms/fields';
 import { ActionFields, changesOf, type Edits, type Fields } from './action-fields';
 import { ActionView } from './action-view';
 import { EDITABLE_FIELDS, type IToolReview, type ToolDecision } from '../utils/copilot';

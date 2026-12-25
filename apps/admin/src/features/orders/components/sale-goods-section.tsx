@@ -1,5 +1,5 @@
 import { Button, formatVnd, FormPageSection, Icon, IconButton, Image, Money, QuantityStepper } from '@mu/ui';
-import { Alert } from '../../../components/alert';
+import { Alert } from '../../../components/feedback/alert';
 import type { ProductRow } from '../../products/utils/product';
 import { ProductPicker } from '../../products/components/product-picker';
 import { conditionText } from '../../products/components/product-status';

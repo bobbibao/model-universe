@@ -1,9 +1,9 @@
 import { Button, FormPageSection, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { ConfirmField, MoneyField, SelectField, TextAreaField } from '../../../components/fields';
-import { completeValues, type IWholeFieldSpec, WholeFields } from '../../../components/whole-fields';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { ConfirmField, MoneyField, SelectField, TextAreaField } from '../../../components/forms/fields';
+import { completeValues, type IWholeFieldSpec, WholeFields } from '../../../components/forms/whole-fields';
+import { useWrite } from '../../../hooks/use-write';
 import type { Partner } from '../utils/partner';
 import { decidePartner, type PartnerDecisionBody } from '../utils/partner-writes';
 

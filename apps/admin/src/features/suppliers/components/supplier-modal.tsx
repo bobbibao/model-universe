@@ -1,8 +1,8 @@
 import { Button, Checkbox, Modal, useToast } from '@mu/ui';
 import { useId, useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { TextField } from '../../../components/fields';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { TextField } from '../../../components/forms/fields';
+import { useWrite } from '../../../hooks/use-write';
 import type { Supplier } from '../utils/supplier';
 import { createSupplier, type SaveSupplierBody, updateSupplier } from '../utils/supplier-writes';
 

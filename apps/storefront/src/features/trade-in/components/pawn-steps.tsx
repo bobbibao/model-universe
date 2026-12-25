@@ -1,10 +1,8 @@
-'use client';
-
 import type { paths } from '@mu/api-client';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
-import { DateTimeInput } from '@/components/date-time-input/date-time-input';
-import { parseDateValue } from '@/components/date-time-input/date-values';
+import { DateTimeInput } from '@/components/forms/date-time-input/date-time-input';
+import { parseDateValue } from '@/components/forms/date-time-input/date-values';
 import { NoteForm } from './note-form';
 import { canCancelPawn, type Pawn } from '../utils/trade-in';
 import { usePhotoInput } from '../hooks/use-photo-input';

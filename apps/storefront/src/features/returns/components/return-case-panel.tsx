@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
-import { useShownTime } from '@/lib/use-shown-time';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useShownTime } from '@/hooks/use-shown-time';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { ReturnTerms } from './return-terms';
 import type { ReturnCase } from '../utils/return';
 

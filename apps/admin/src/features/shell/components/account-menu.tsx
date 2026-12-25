@@ -1,6 +1,6 @@
 import { DropdownMenu, Icon, IconButton, useToast } from '@mu/ui';
 import { useNavigate } from 'react-router';
-import { problemMessage } from '../../../lib/api-problem';
+import { problemMessage } from '../../../lib/api/api-problem';
 import { type IAdminSession, signOut } from '../../session/utils/session';
 
 const roleLabel = ({ role, isOwner }: IAdminSession): string => {

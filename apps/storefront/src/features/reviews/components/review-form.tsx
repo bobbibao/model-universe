@@ -1,13 +1,11 @@
-'use client';
-
 import { REVIEW_WITH_MEDIA_POINTS, reviewPoints } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
-import { TextAreaField, TextField } from '@/components/text-field';
-import { useToast } from '@/components/toast';
+import { TextAreaField, TextField } from '@/components/forms/text-field';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { celebrateReward } from '@/features/loyalty/utils/celebrate';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { StarChoice, TagChoice } from './review-choices';
 import { ReviewFiles } from './review-files';
 import { QUICK_TAG_KEYS, type Stars, tagWords } from '../utils/review';

@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Modal } from '@/components/modal';
+import { Modal } from '@/components/dialogs/modal';
 import { PaymentQr } from '@/features/payment/components/payment-qr';
 import { clockOf, useSecondsLeft } from '@/features/payment/hooks/use-seconds-left';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { CheckoutSession } from '../utils/checkout';
 import type { OpenCheckout } from '../hooks/use-open-checkout';
 

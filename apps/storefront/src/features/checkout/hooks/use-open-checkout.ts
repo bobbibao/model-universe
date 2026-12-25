@@ -1,13 +1,11 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useTakeOrdered } from '@/features/bag/hooks/use-take-ordered';
 import { useRouter } from '@/i18n/navigation';
-import { usePolling } from '@/lib/use-polling';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { usePolling } from '@/hooks/use-polling';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { CheckoutSession } from '../utils/checkout';
 
 const SHOWN_INTERVAL_MS = 3000;

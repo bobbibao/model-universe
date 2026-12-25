@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type InputHTMLAttributes, type SyntheticEvent, useState } from 'react';
-import { BankNameOptions } from '@/components/bank-name-options';
+import { BankNameOptions } from '@/components/forms/bank-name-options';
 import { useSession } from '@/features/session/components/session-provider';
 import { usePhotoInput } from '@/features/trade-in/hooks/use-photo-input';
 import { accountNumberOf, MAX_FILES, type Partner, type PartnerApplication, PROFILE_FIELDS } from '../utils/partner';

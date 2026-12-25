@@ -1,9 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { IBagItem } from '@/features/bag/utils/bag';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { VoucherOption } from '../utils/checkout';
 
 /** What the page of the bag calls the codes of a link to it. */

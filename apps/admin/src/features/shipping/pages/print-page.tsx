@@ -19,12 +19,12 @@ import {
   useRevalidator,
   useSearchParams,
 } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { SelectField } from '../../../components/fields';
-import { useRescueFocus } from '../../../components/focus-management';
-import { bodyOf } from '../../../lib/api-answer';
-import { slicePage } from '../../../lib/page-slice';
-import { shopApi } from '../../../lib/shop-api';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField } from '../../../components/forms/fields';
+import { useRescueFocus } from '../../../lib/focus/focus-management';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { slicePage } from '../../../lib/utils/page-slice';
+import { shopApi } from '../../../lib/api/shop-api';
 import { orderPath } from '../../orders/utils/order';
 import type { LabelSize } from '../utils/delivery-writes';
 import { OrdersToBook } from '../components/orders-to-book';

@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { type AnchorHTMLAttributes, createRef, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastHost } from '@/components/toast';
+import { ToastHost } from '@/components/feedback/toast';
 import ProductPage, { generateMetadata } from '@/app/[locale]/san-pham/[slug]/page';
 import { ProductDock } from '@/features/catalog/components/product-dock';
 import { shortConditionLabel, toProductCardData } from '@/features/catalog/utils/product-card';

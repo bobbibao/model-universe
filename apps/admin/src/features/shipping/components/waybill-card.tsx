@@ -1,9 +1,9 @@
 import { Button, formatDateTime, Money, StatusBadge, useToast } from '@mu/ui';
 import { useRef, useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { SelectField, TextField } from '../../../components/fields';
-import { focusFirstError } from '../../../components/focus-first-error';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField, TextField } from '../../../components/forms/fields';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
+import { useWrite } from '../../../hooks/use-write';
 import { isAtShop, type NextStatus, type Waybill, WAYBILL_STATUSES } from '../utils/delivery';
 import { cancelWaybill, carrierLabelOf, correctWaybill } from '../utils/delivery-writes';
 import { useLabels } from '../hooks/use-labels';

@@ -1,11 +1,9 @@
-'use client';
-
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useSession } from '@/features/session/components/session-provider';
 import { isEnglish } from '@/i18n/config';
-import { hasOpenDialog } from '@/lib/open-dialog';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { hasOpenDialog } from '@/lib/dom/open-dialog';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { celebrateReward } from '../utils/celebrate';
 
 const SHOW_AFTER_MS = 1500;

@@ -1,9 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useEffect, useState } from 'react';
-import { Modal } from '@/components/modal';
-import { TextField } from '@/components/text-field';
+import { Modal } from '@/components/dialogs/modal';
+import { TextField } from '@/components/forms/text-field';
 
 export interface IFieldModalProps {
   readonly isOpen: boolean;

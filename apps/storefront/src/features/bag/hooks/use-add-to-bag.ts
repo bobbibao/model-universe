@@ -1,7 +1,5 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { trackAdd } from '@/features/consent/utils/tracking';
 import { useRouter } from '@/i18n/navigation';
 import { useBag } from './use-bag';

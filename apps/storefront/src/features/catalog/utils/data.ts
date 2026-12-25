@@ -1,7 +1,7 @@
 import type { paths } from '@mu/api-client';
 import { cache } from 'react';
-import type { AnswerOf } from '@/lib/api-answer';
-import { bodyOf, publicShopApi } from '@/lib/shop-api';
+import type { AnswerOf } from '@/lib/api/api-answer';
+import { bodyOf, publicShopApi } from '@/lib/api/shop-api';
 
 export type PublicCategory = AnswerOf<'/api/v1/categories'>[number];
 export type ProductList = AnswerOf<'/api/v1/products'>;

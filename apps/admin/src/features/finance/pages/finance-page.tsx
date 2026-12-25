@@ -7,7 +7,7 @@ import {
   useRevalidator,
   useSearchParams,
 } from 'react-router';
-import { PeriodFilter } from '../../../components/period-filter';
+import { PeriodFilter } from '../../../components/filters/period-filter';
 import { CostTypesTab } from '../components/cost-types-tab';
 import { DifferencesTab } from '../components/differences-tab';
 import { ExpensesTab } from '../components/expenses-tab';

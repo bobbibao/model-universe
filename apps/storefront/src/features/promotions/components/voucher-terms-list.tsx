@@ -1,9 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { Voucher } from '../utils/promotions';
 
 /** One small line icon for each condition, so that the list can be scanned without reading every label. */

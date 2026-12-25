@@ -1,14 +1,14 @@
-import { ContactIcon } from '@/components/contact-icon';
-import { LineIcon } from '@/components/line-icon';
+import { ContactIcon } from '@/components/icons/contact-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT } from '@/lib/contact';
+import { CONTACT } from '@/lib/shop/contact';
 import { ContactForm } from '../components/contact-form';
 import { ShopStatus } from '../components/shop-status';
 import { NEW_TAB, OtherChannels, QuickChannels } from '../components/contact-channels';
-import '@/components/contact.css';
+import '@/features/contact/components/contact.css';
 
 interface IContactPartProps {
   readonly locale: Locale;

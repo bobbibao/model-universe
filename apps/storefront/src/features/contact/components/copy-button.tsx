@@ -1,8 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { ContactIcon } from '@/components/contact-icon';
-import { useToast } from '@/components/toast';
+import { ContactIcon } from '@/components/icons/contact-icon';
+import { useToast } from '@/components/feedback/toast';
 
 /** Beside an address that a phone would otherwise only open in its mail program. */
 export const CopyButton = ({ value }: { readonly value: string }) => {

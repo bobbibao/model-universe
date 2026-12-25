@@ -1,17 +1,15 @@
-'use client';
-
 import { nextHoldPaymentVnd } from '@mu/domain';
 import { useLocale, useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import { type SyntheticEvent, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { isEnglish } from '@/i18n/config';
-import type { PostAnswerOf } from '@/lib/api-answer';
-import { usePolling } from '@/lib/use-polling';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import type { PostAnswerOf } from '@/lib/api/api-answer';
+import { usePolling } from '@/hooks/use-polling';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { Hold } from '../utils/hold';
 
 const ASK_INTERVAL_MS = 5000;

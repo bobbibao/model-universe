@@ -4,7 +4,7 @@ import { faqForService } from '@/features/services/utils/data';
 import { PawnPage } from '@/features/trade-in/pages/pawn-page';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl } from '@/lib/shop/env';
 import { breadcrumbSchema, faqSchema, serviceSchema } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { searchKeywords } from '@/seo/keywords';

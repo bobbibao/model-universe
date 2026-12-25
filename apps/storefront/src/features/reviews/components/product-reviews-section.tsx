@@ -3,11 +3,11 @@
 import { REVIEW_POINTS, REVIEW_WITH_MEDIA_POINTS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useSession } from '@/features/session/components/session-provider';
 import { Link, useRouter } from '@/i18n/navigation';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { MediaButtons, ProductReview } from './product-review';
 import { RatingStars } from './rating-stars';
 import { RatingSummary } from './rating-summary';

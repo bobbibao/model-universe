@@ -1,9 +1,7 @@
-'use client';
-
 import { useCallback, useEffect, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { Listing, ListingList } from '../utils/listing';
 import { askPartner, type Partner } from '../utils/partner';
 

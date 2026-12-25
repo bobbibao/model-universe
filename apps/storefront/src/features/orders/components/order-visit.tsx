@@ -1,16 +1,14 @@
-'use client';
-
 import { MEETING_SLOTS, type MeetingSlot } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
-import { DateTimeInput } from '@/components/date-time-input/date-time-input';
-import { useToast } from '@/components/toast';
+import { DateTimeInput } from '@/components/forms/date-time-input/date-time-input';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { ShowroomCard } from '@/features/checkout/components/showroom-card';
 import { shopDay } from '@/features/checkout/utils/meeting';
 import { useShowroom } from '@/features/checkout/hooks/use-delivery-facts';
-import { useShownTime } from '@/lib/use-shown-time';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useShownTime } from '@/hooks/use-shown-time';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { type Meeting, meetingOf, type Order, visitDay } from '../utils/order';
 
 const NOTE_MAX = 500;

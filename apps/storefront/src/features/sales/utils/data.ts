@@ -1,6 +1,6 @@
 import type { paths } from '@mu/api-client';
 import { cache } from 'react';
-import { bodyOf, publicShopApi } from '@/lib/shop-api';
+import { bodyOf, publicShopApi } from '@/lib/api/shop-api';
 
 type SaleEventAnswers = paths['/api/v1/sales/{eventId}']['get']['responses'];
 export type SaleEvent = SaleEventAnswers[200]['content']['application/json'];

@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ProductImage } from '@/components/product-image';
+import { ProductImage } from '@/components/product/product-image';
 import { ServiceIcon } from './service-icon';
 
 const TYPING_PAUSE_MS = 200;

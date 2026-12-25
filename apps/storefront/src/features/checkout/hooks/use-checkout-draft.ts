@@ -1,5 +1,3 @@
-'use client';
-
 import { useCallback, useState } from 'react';
 import type { Account } from '@/features/session/components/session-provider';
 import type { ICheckoutDraft } from '../utils/checkout';

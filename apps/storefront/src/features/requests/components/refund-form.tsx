@@ -1,12 +1,10 @@
-'use client';
-
 import { BANKS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
-import { SelectField } from '@/components/select-field';
-import { useToast } from '@/components/toast';
+import { SelectField } from '@/components/forms/select-field';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
-import { useRequestKey } from '@/lib/use-request-key';
+import { useRequestKey } from '@/hooks/use-request-key';
 import type { IRefundRequest } from '../utils/refund';
 
 const NUMBER_MAX = 64;

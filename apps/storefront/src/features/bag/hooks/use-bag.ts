@@ -1,5 +1,3 @@
-'use client';
-
 import { useMemo, useSyncExternalStore } from 'react';
 import { addToBag, type IBagItem, parseBag, setQuantity, takeOutOfBag } from '../utils/bag';
 

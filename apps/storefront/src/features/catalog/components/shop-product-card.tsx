@@ -3,9 +3,9 @@
 import { useCountdown } from '@mu/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { compactCount, PriceTag } from '@/components/price-tag';
-import { ProductStage } from '@/components/product-stage';
-import { PromoIcon } from '@/components/promo-icon';
+import { compactCount, PriceTag } from '@/components/product/price-tag';
+import { ProductStage } from '@/components/product/product-stage';
+import { PromoIcon } from '@/components/icons/promo-icon';
 import { useAddToBag } from '@/features/bag/hooks/use-add-to-bag';
 import { RestockButton } from '@/features/saved/components/restock-button';
 import { useWishlist } from '@/features/saved/components/saved-products';

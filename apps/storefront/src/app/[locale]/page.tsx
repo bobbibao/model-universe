@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { HomePage } from '@/features/home/pages/home-page';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl } from '@/lib/shop/env';
 import { organizationSchema, websiteSchema } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { searchKeywords } from '@/seo/keywords';

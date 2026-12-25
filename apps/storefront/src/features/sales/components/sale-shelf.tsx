@@ -6,6 +6,7 @@ import { ShopProductCard } from '@/features/catalog/components/shop-product-card
 import { Link } from '@/i18n/navigation';
 import type { SaleEvent } from '../utils/data';
 import { toSaleCard } from '../utils/sale-card';
+import { SaleMark } from './sale-mark';
 import './sales.css';
 
 const MINUTE_MS = 60_000;
@@ -39,21 +40,6 @@ const SaleHero = ({ event, minutesLeft }: ISaleHeroProps) => {
         </div>
       </div>
       <SaleMark percent={event.maximumPercent} />
-    </div>
-  );
-};
-
-/** The highest discount, large beside the words. */
-export const SaleMark = ({ percent }: { readonly percent: number }) => {
-  const t = useTranslations('sales');
-  return (
-    <div className="sale-hero-mark" aria-label={t('maximum')}>
-      <span>{t('upTo')}</span>
-      <strong>
-        {percent}
-        <small>%</small>
-      </strong>
-      <span>{t('realStock')}</span>
     </div>
   );
 };

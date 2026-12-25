@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { isMotionReduced } from '@/lib/use-count-up';
+import { isMotionReduced } from '@/hooks/use-count-up';
 import type { Spin } from '../utils/promotions';
 
 const TURNS = 5;

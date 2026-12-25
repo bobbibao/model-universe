@@ -1,10 +1,8 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { RefundHistory } from '@/features/requests/components/refund-history';
 import { RefundForm } from '@/features/requests/components/refund-form';
 import { type IRefundRequest, refundableVnd } from '@/features/requests/utils/refund';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { isPawnRunning, NOTE_MAX, type Pawn } from '../utils/trade-in';
 import { NoteForm } from './note-form';
 

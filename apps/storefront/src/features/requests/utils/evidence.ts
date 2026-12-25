@@ -1,5 +1,5 @@
 import type { paths } from '@mu/api-client';
-import { ApiProblem, answerOf, visitorApi } from '@/lib/visitor-api';
+import { ApiProblem, answerOf, visitorApi } from '@/lib/api/visitor-api';
 
 type UploadPurpose = NonNullable<
   paths['/api/v1/uploads']['post']['requestBody']

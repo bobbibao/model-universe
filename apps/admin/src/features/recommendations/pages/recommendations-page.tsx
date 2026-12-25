@@ -1,7 +1,7 @@
 import { DataTable, FormPageSection, type IDataTableColumn, ListPage, Money, Select, StatCard } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useNavigation, useSearchParams } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { percentText, type RecommendationReport, STRATEGY_LABELS, SURFACE_LABELS } from '../utils/recommendation';
 import { SettingsForm } from '../components/settings-form';
 

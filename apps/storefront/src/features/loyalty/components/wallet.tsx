@@ -1,9 +1,7 @@
-'use client';
-
 import { useLocale, useTranslations } from 'next-intl';
-import { PromoIcon } from '@/components/promo-icon';
+import { PromoIcon } from '@/components/icons/promo-icon';
 import { isEnglish } from '@/i18n/config';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { textIn, type WalletItem, walletStateOf } from '../utils/membership';
 
 export interface IWalletProps {

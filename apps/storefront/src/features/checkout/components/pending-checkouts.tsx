@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { clockOf, useSecondsLeft } from '@/features/payment/hooks/use-seconds-left';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { OpenCheckout } from '../hooks/use-open-checkout';
 import { PaymentModal } from './open-checkout';
 

@@ -1,9 +1,9 @@
 import { Button, Checkbox, FormPageSection } from '@mu/ui';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { ConfirmField, TextAreaField } from '../../../components/fields';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { ConfirmField, TextAreaField } from '../../../components/forms/fields';
+import { useWrite } from '../../../hooks/use-write';
 import type { ProductRow } from '../../products/utils/product';
 import { ProductPicker } from '../../products/components/product-picker';
 import {

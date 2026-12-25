@@ -1,7 +1,5 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { PromoIcon } from '@/components/promo-icon';
+import { PromoIcon } from '@/components/icons/promo-icon';
 import { CHECK_IN_DAYS, CHECK_IN_POINTS, daysDone, type MyPromotions } from '../utils/promotions';
 
 export interface ICheckInCardProps {

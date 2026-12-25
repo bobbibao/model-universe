@@ -10,7 +10,7 @@ import { QuickContact } from '@/features/contact/components/quick-contact';
 import { RewardCelebration } from '@/features/loyalty/components/reward-celebration';
 import { SaleSplash } from '@/features/sales/components/sale-splash';
 import { SessionProvider } from '@/features/session/components/session-provider';
-import { getStorefrontEnv } from '@/lib/env';
+import { getStorefrontEnv } from '@/lib/shop/env';
 import { orderOf } from './checkout-fixtures';
 import { saleEventOf } from './fake-shop-api';
 import { PageTexts } from '@/i18n/page-texts';

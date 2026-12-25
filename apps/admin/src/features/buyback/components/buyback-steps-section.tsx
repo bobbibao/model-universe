@@ -1,12 +1,12 @@
 import { Button, Checkbox, FormField, FormPageSection, Input, Money, Select, useToast } from '@mu/ui';
 import { type ReactNode, useRef, useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { ConfirmField, MoneyField, TextAreaField, TextField } from '../../../components/fields';
-import { focusFirstError } from '../../../components/focus-first-error';
-import { useRescueFocus } from '../../../components/focus-management';
-import { problemMessage } from '../../../lib/api-problem';
-import { EVIDENCE_ACCEPT, isEvidenceFile, uploadPrivateEvidence } from '../../../lib/private-upload';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { ConfirmField, MoneyField, TextAreaField, TextField } from '../../../components/forms/fields';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
+import { useRescueFocus } from '../../../lib/focus/focus-management';
+import { problemMessage } from '../../../lib/api/api-problem';
+import { EVIDENCE_ACCEPT, isEvidenceFile, uploadPrivateEvidence } from '../../../lib/api/private-upload';
+import { useWrite } from '../../../hooks/use-write';
 import {
   type Buyback,
   type BuybackIssue,

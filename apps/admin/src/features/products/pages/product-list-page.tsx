@@ -19,8 +19,8 @@ import {
   useRevalidator,
   useSearchParams,
 } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { loadCategories } from '../../categories/utils/categories';
 import { loadConditionNodes } from '../../conditions/utils/condition-tree';
 import type { IAdminSession } from '../../session/utils/session';

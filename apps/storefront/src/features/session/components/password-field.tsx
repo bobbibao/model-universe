@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type InputHTMLAttributes, type Ref, useId, useState } from 'react';
-import { fieldAttributes, FieldFrame, type IFieldTexts } from '@/components/text-field';
+import { fieldAttributes, FieldFrame, type IFieldTexts } from '@/components/forms/text-field';
 
 export interface IPasswordFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'className'>, Omit<IFieldTexts, 'hint'> {

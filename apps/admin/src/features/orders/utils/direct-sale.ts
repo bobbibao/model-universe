@@ -1,6 +1,6 @@
 import type { operations } from '@mu/api-client';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { referenceError } from '../components/verified-money-form';
 
 type Sale = operations['DirectSaleController_sell_v1']['requestBody']['content']['application/json'];

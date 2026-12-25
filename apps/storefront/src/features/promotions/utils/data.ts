@@ -1,4 +1,4 @@
-import { bodyOf, publicShopApi } from '@/lib/shop-api';
+import { bodyOf, publicShopApi } from '@/lib/api/shop-api';
 import type { Promotions } from './promotions';
 
 /** The vouchers, prizes and missions everybody sees. */

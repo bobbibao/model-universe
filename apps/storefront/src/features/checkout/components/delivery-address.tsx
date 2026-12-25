@@ -1,13 +1,11 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
-import { LineIcon } from '@/components/line-icon';
-import { TextField } from '@/components/text-field';
+import { LineIcon } from '@/components/icons/line-icon';
+import { TextField } from '@/components/forms/text-field';
 import { draftOf, placeOf, type SavedAddress } from '@/features/account/utils/address';
 import { DeliveryAddressPicker } from '@/features/delivery/components/delivery-address-picker';
 import { Link } from '@/i18n/navigation';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { ICheckoutDraft } from '../utils/checkout';
 import { ContactFields } from './contact-fields';
 import { MESSAGE_MAX } from './meeting-section';

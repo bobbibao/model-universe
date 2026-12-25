@@ -1,7 +1,5 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { TextField } from '@/components/text-field';
+import { TextField } from '@/components/forms/text-field';
 import type { IContact } from '../utils/checkout';
 import type { ContactErrors } from '../utils/shipping-errors';
 

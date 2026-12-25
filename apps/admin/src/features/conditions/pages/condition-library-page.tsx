@@ -1,7 +1,7 @@
 import { Button, ConfirmDialog, EmptyState, ListPage, SearchBox, Switch, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { useLoaderData, useRevalidator } from 'react-router';
-import { useWrite } from '../../../lib/use-write';
+import { useWrite } from '../../../hooks/use-write';
 import { ConditionForm } from '../components/condition-form';
 import { type ConditionNode, loadConditionNodes, pathLabel, searchRows, treeRows } from '../utils/condition-tree';
 import { addCondition, changeCondition, type ConditionDraft, removeCondition } from '../utils/condition-writes';

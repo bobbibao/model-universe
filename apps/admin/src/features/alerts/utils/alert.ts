@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
 import type { LoaderFunctionArgs } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 
 type AlertPage =
   operations['AdminNotificationsController_listAlerts_v1']['responses'][200]['content']['application/json'];

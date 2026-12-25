@@ -1,10 +1,10 @@
 import { discountedPriceVnd, MAX_SALE_PERCENT, slugify } from '@mu/domain';
 import { Badge, Button, Checkbox, FormPageSection, formatVnd, Image, SearchBox, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { DateTimeField, TextAreaField, TextField } from '../../../components/fields';
-import { instantOf, shopClock } from '../../../lib/shop-clock';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { DateTimeField, TextAreaField, TextField } from '../../../components/forms/fields';
+import { instantOf, shopClock } from '../../../lib/dates/shop-clock';
+import { useWrite } from '../../../hooks/use-write';
 import { type SaleCandidate, startSale } from '../utils/sale';
 
 const TITLE_MAX = 120;

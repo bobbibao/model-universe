@@ -17,7 +17,7 @@ import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
-import { getStorefrontEnv } from '@/lib/env';
+import { getStorefrontEnv } from '@/lib/shop/env';
 import { bannerPhotos, salePhotos, shopPhotos, vouchersOfToday } from '../utils/data';
 import { HomeBanners } from '../components/home-banners';
 import { HomeOffers } from '../components/home-offers';

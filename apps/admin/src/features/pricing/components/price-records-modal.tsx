@@ -1,11 +1,11 @@
 import { Button, formatDate, formatVnd, Modal, Money, type StatusKey, StatusBadge, useToast } from '@mu/ui';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { MoneyField, TextAreaField } from '../../../components/fields';
-import { focusFirstError } from '../../../components/focus-first-error';
-import { focusWhenLost } from '../../../components/focus-management';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { MoneyField, TextAreaField } from '../../../components/forms/fields';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
+import { focusWhenLost } from '../../../lib/focus/focus-management';
+import { useWrite } from '../../../hooks/use-write';
 import { COST_KEYS, COST_LABELS, type CostKey, type CostRecord, type ProductPrices } from '../utils/price';
 import { approveCosts, approveSellingPrice, proposeCosts, withdrawCosts } from '../utils/price-writes';
 

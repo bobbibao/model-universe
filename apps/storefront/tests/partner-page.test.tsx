@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ToastHost } from '@/components/toast';
+import { ToastHost } from '@/components/feedback/toast';
 import { PartnerPage } from '@/features/partner/pages/partner-page';
 import type { Partner } from '@/features/partner/utils/partner';
 import { SessionProvider } from '@/features/session/components/session-provider';

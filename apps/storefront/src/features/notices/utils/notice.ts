@@ -1,4 +1,4 @@
-import type { AnswerOf } from '@/lib/api-answer';
+import type { AnswerOf } from '@/lib/api/api-answer';
 
 export type NoticePage = AnswerOf<'/api/v1/notifications'>;
 export type Notice = NoticePage['items'][number];

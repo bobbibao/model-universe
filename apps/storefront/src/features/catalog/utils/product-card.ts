@@ -1,4 +1,4 @@
-import { FREESHIP_TIERS } from '@/lib/shipping-offers';
+import { FREESHIP_TIERS } from '@/lib/shop/shipping-offers';
 import type { ProductCardView, ProductUnitView } from './data';
 
 export interface IShopProductCardData {

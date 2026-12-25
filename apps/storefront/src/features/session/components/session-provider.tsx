@@ -1,8 +1,8 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { AnswerOf } from '@/lib/api-answer';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import type { AnswerOf } from '@/lib/api/api-answer';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 
 export type Account = NonNullable<AnswerOf<'/api/v1/auth/me'>['user']>;
 

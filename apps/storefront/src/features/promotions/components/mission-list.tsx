@@ -1,7 +1,5 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { PromoIcon } from '@/components/promo-icon';
+import { PromoIcon } from '@/components/icons/promo-icon';
 import type { MyPromotions, Promotions } from '../utils/promotions';
 
 type Mission = Promotions['missions'][number];

@@ -8,9 +8,9 @@ import {
   useRevalidator,
   useSearchParams,
 } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { slicePage } from '../../../lib/page-slice';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { slicePage } from '../../../lib/utils/page-slice';
+import { useWrite } from '../../../hooks/use-write';
 import { kindLabel, OUTCOMES, severityOf, STAGES } from '../utils/agent-labels';
 import {
   detectNow,

@@ -1,7 +1,7 @@
 import { type IStatCardProps, StatCard } from '@mu/ui';
 import { Link } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { OPEN_REFUNDS } from '../../refunds/utils/refund';
 import { type IAdminSession, mayManageRefunds } from '../../session/utils/session';
 import { mayOpenPath } from '../../shell/utils/navigation';

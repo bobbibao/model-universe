@@ -3,8 +3,8 @@ import { AccountPage } from '@/features/account/pages/account-page';
 import { ORDER_TEXTS } from '@/features/orders/utils/order-texts';
 import { isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
-import { getStorefrontEnv } from '@/lib/env';
-import type { PageSearchParams } from '@/lib/search-params';
+import { getStorefrontEnv } from '@/lib/shop/env';
+import type { PageSearchParams } from '@/lib/utils/search-params';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface IUserProfilePageProps {

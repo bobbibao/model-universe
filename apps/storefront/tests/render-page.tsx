@@ -1,7 +1,7 @@
 import { render, type RenderResult } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
-import { ToastHost } from '@/components/toast';
+import { ToastHost } from '@/components/feedback/toast';
 import { SavedProductsProvider } from '@/features/saved/components/saved-products';
 import { getClientMessages } from '@/i18n/messages';
 

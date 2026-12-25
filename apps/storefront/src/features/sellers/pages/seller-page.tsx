@@ -1,10 +1,8 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { ProductList } from '@/features/catalog/utils/data';
 import { ShopProductCard } from '@/features/catalog/components/shop-product-card';
 import { toProductCardData } from '@/features/catalog/utils/product-card';
-import { useRouter } from '@/i18n/navigation';
+import { SellerPager } from '../components/seller-pager';
 import type { Seller } from '../utils/data';
 
 export interface ISellerPageProps {
@@ -15,20 +13,6 @@ export interface ISellerPageProps {
 /** What a partner sells in the shop. The server shows a seller only once the shop has verified them. */
 export const SellerPage = ({ seller, products: { items, page, perPage, total } }: ISellerPageProps) => {
   const t = useTranslations('sellerStore');
-  const tCommon = useTranslations('common');
-  const router = useRouter();
-  const pageButton = (target: number, label: string, isDisabled: boolean) => (
-    <button
-      type="button"
-      className="mu-button mu-button-secondary"
-      disabled={isDisabled}
-      onClick={() => {
-        router.push(`/sellers/${String(seller.id)}${target > 1 ? `?page=${String(target)}` : ''}`, { scroll: false });
-      }}
-    >
-      {label}
-    </button>
-  );
 
   return (
     <section className="mu-wrap mu-section">
@@ -49,12 +33,7 @@ export const SellerPage = ({ seller, products: { items, page, perPage, total } }
           ))}
         </div>
       )}
-      {total > perPage ? (
-        <div className="mt-6 flex gap-3">
-          {pageButton(page - 1, tCommon('previous'), page <= 1)}
-          {pageButton(page + 1, tCommon('next'), page * perPage >= total)}
-        </div>
-      ) : null}
+      {total > perPage ? <SellerPager sellerId={seller.id} page={page} pageCount={Math.ceil(total / perPage)} /> : null}
     </section>
   );
 };

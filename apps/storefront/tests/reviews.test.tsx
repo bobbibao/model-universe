@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import OrderHistoryPage from '@/app/[locale]/order-history/page';
-import { ToastHost } from '@/components/toast';
+import { ToastHost } from '@/components/feedback/toast';
 import { HomeReviews } from '@/features/reviews/components/home-reviews';
 import { ProductReviewsSection } from '@/features/reviews/components/product-reviews-section';
 import type { OwnReview, PendingReview, ProductReview, ProductReviews } from '@/features/reviews/utils/review';

@@ -1,11 +1,11 @@
 import { Button, DetailPage, formatDate, FormPageSection, Icon, Money, StatusBadge, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { ConfirmField, MoneyField, SelectField, TextAreaField, TextField } from '../../../components/fields';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { ConfirmField, MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import { type Claim, REASON_MAX, reasonError, REFERENCE_MAX, referenceError } from '../utils/loyalty';
 
 export const loader = async ({ params }: LoaderFunctionArgs): Promise<Claim> =>

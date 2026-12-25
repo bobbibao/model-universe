@@ -1,5 +1,3 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { IBagItem } from '@/features/bag/utils/bag';
 import { useBag } from '@/features/bag/hooks/use-bag';

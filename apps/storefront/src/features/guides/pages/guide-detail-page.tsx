@@ -1,6 +1,6 @@
-import { FaqList } from '@/components/faq-list';
+import { FaqList } from '@/components/faq/faq-list';
 import { Link } from '@/i18n/navigation';
-import { getStorefrontEnv } from '@/lib/env';
+import { getStorefrontEnv } from '@/lib/shop/env';
 import type { IGuide } from '../utils/data';
 
 const CRUMB = 'hover:underline max-[640px]:-my-3 max-[640px]:inline-block max-[640px]:py-3';

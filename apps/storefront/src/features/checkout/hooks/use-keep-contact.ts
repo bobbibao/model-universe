@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { toDelivery } from '@/features/delivery/utils/areas';
 import type { Account } from '@/features/session/components/session-provider';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { ICheckoutDraft } from '../utils/checkout';
 
 const TYPING_MS = 1000;

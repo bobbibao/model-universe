@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { GuideListPage } from '@/features/guides/pages/guide-list-page';
 import { GUIDES } from '@/features/guides/utils/data';
 import { isLocale } from '@/i18n/config';
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl } from '@/lib/shop/env';
 import { breadcrumbSchema } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { pageMetadata } from '@/seo/metadata';

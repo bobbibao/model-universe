@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
 import { conditionPath } from '@mu/domain';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 
 export type ConditionNode =
   operations['AdminConditionTreeController_list_v1']['responses'][200]['content']['application/json'][number];

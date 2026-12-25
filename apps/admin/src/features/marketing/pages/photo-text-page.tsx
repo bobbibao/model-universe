@@ -1,10 +1,10 @@
 import { Button, FormPage, FormPageSection, Image, Switch, useToast } from '@mu/ui';
 import { useEffect, useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { SelectField, TextAreaField } from '../../../components/fields';
-import { useUnsavedGuard } from '../../../components/use-unsaved-guard';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField, TextAreaField } from '../../../components/forms/fields';
+import { useUnsavedGuard } from '../../../hooks/use-unsaved-guard';
+import { useWrite } from '../../../hooks/use-write';
 import {
   AUTOMATIC,
   findPlace,

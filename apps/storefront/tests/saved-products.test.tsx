@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ToastHost } from '@/components/toast';
+import { ToastHost } from '@/components/feedback/toast';
 import NoticesPage from '@/app/[locale]/account/notifications/page';
 import WishlistPage from '@/app/[locale]/wishlist/page';
 import { ShopProductCard } from '@/features/catalog/components/shop-product-card';

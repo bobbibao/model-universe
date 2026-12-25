@@ -1,12 +1,10 @@
-'use client';
-
 import { useSearchParams } from 'next/navigation';
 import { NextIntlClientProvider, useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { Locale } from '@/i18n/config';
 import type { StorefrontMessages } from '@/i18n/messages';
 import { Link, usePathname } from '@/i18n/navigation';
-import { lockPageScroll } from '@/lib/scroll-lock';
+import { lockPageScroll } from '@/lib/dom/scroll-lock';
 import { AssistantChat } from './assistant-chat';
 
 const PanelDrawer = ({ onClose }: Pick<IAssistantPanelProps, 'onClose'>) => {

@@ -12,11 +12,11 @@ import {
 } from '@mu/ui';
 import { useState } from 'react';
 import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { assertDone, bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useSearchText } from '../../../lib/use-search-text';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { assertDone, bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useSearchText } from '../../../hooks/use-search-text';
+import { useWrite } from '../../../hooks/use-write';
 import { CONTACT_LABELS, CONTACT_LOOKS, CONTACT_STATUSES, type ContactMessage } from '../utils/contact';
 
 const PER_PAGE = 20;

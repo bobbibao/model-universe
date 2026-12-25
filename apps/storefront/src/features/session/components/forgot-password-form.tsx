@@ -5,15 +5,15 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod/mini';
-import { TextField } from '@/components/text-field';
-import { useToast } from '@/components/toast';
+import { TextField } from '@/components/forms/text-field';
+import { useToast } from '@/components/feedback/toast';
 import { useSending } from '../hooks/use-sending';
 import { isEnglish } from '@/i18n/config';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './auth-card';
 import { EMAIL_MAX, RESEND_SECONDS } from '../utils/fields';
 import { useCooldown } from '../hooks/use-cooldown';
-import { emailField } from '@/lib/form-fields';
+import { emailField } from '@/lib/utils/form-fields';
 
 const SentNote = () => {
   const t = useTranslations('passwordReset');

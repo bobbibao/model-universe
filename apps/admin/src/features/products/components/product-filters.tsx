@@ -1,5 +1,5 @@
 import { FilterBar, type IActiveFilterChip, Select } from '@mu/ui';
-import { useSearchText } from '../../../lib/use-search-text';
+import { useSearchText } from '../../../hooks/use-search-text';
 import type { Category } from '../../categories/utils/categories';
 import { type IProductQuery, STATE_OPTIONS } from '../utils/product-query';
 

@@ -1,5 +1,5 @@
 import { Button, FormPageSection } from '@mu/ui';
-import { SelectField, TextAreaField, TextField } from '../../../components/fields';
+import { SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
 import { CustomerPicker } from './customer-picker';
 import type { ISaleDraft, SaleErrors } from '../utils/direct-sale';
 import { CHANNEL_LABELS } from '../utils/order';

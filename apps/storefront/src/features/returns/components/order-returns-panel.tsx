@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import type { Order } from '@/features/orders/utils/order';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { OrderReturns, ReturnSummary } from '../utils/return';
 import { ReturnCasePanel } from './return-case-panel';
 import { ReturnRequest } from './return-request';

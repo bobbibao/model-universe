@@ -1,13 +1,11 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
-import { ProductImage } from '@/components/product-image';
+import { ProductImage } from '@/components/product/product-image';
 import { ShowroomCard } from '@/features/checkout/components/showroom-card';
 import { useShowroom } from '@/features/checkout/hooks/use-delivery-facts';
 import { useSession } from '@/features/session/components/session-provider';
 import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { OrderLinePrice } from './order-line-price';
 import { OrderProgress } from './order-progress';
 import { ThanksBanner } from './thanks-banner';

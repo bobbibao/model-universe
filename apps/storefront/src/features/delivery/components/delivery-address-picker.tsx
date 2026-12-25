@@ -1,11 +1,9 @@
-'use client';
-
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { AddressMode, IAddressDraft, IAddressUnit } from '@mu/ui';
 import { stripAreaPrefix } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { CLEAR_AREAS, createAreaLists, findAreas, keepHouseNumber, levelOf, modeOf, type Place } from '../utils/areas';
 import { makeRoomFor } from '../utils/make-room';
 import { type IPosition, useAddressMap } from '../hooks/use-address-map';

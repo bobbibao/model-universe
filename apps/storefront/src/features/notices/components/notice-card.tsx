@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
 import { type Notice, pathOf, topicOf } from '../utils/notice';
 
 const AMOUNTS = ['amountVnd', 'proposedRefundVnd', 'confirmedPaidVnd', 'remainingVnd', 'codAmountVnd'] as const;

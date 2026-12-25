@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useSession } from '@/features/session/components/session-provider';
-import type { AnswerOf } from '@/lib/api-answer';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import type { AnswerOf } from '@/lib/api/api-answer';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { type BrowserPushState, readBrowserPush, startBrowserPush, stopBrowserPush } from '../utils/browser-push';
 
 type Preferences = AnswerOf<'/api/v1/notifications/preferences'>;

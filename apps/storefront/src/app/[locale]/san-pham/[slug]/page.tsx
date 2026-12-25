@@ -1,4 +1,4 @@
-import { SITE_NAME } from '@/lib/contact';
+import { SITE_NAME } from '@/lib/shop/contact';
 import { formatVnd } from '@mu/ui';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -15,9 +15,9 @@ import { ProductReviewsSection } from '@/features/reviews/components/product-rev
 import { isEnglish, isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
-import { getSiteUrl, getStorefrontEnv } from '@/lib/env';
-import { unitPath } from '@/lib/product-path';
-import type { PageSearchParams } from '@/lib/search-params';
+import { getSiteUrl, getStorefrontEnv } from '@/lib/shop/env';
+import { unitPath } from '@/lib/shop/product-path';
+import type { PageSearchParams } from '@/lib/utils/search-params';
 import { breadcrumbSchema, organizationId, productSpecifications, RETURN_POLICY } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { canonicalOption, pageMetadata, productSeoDescription, productSeoTitle, successorSlug } from '@/seo/metadata';

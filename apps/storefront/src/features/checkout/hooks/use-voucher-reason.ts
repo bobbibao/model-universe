@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { TermKey } from '@/features/promotions/components/voucher-terms-list';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { CartLineView, VoucherOption } from '../utils/checkout';
 
 const TERM_OF_REFUSAL: Readonly<Record<string, TermKey>> = {

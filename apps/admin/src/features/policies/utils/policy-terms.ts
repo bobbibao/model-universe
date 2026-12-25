@@ -1,6 +1,6 @@
 import { DEFAULT_VOUCHER_POLICY, RETURN_WINDOW_DAYS } from '@mu/domain';
 import { formatVnd } from '@mu/ui';
-import { percentText } from '../../../lib/percent';
+import { percentText } from '../../../lib/utils/percent';
 import type { PolicyName } from './policy';
 
 type Value = string | number;

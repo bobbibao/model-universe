@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { Link } from '@/i18n/navigation';
-import { ApiProblem } from '@/lib/visitor-api';
+import { ApiProblem } from '@/lib/api/visitor-api';
 import { AssistantFailure, type AssistantReply, type IDraftAnswer } from '../utils/assistant';
 import { AssistantAnswer } from './assistant-answer';
 import { ActionCard } from './action-card';

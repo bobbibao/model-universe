@@ -2,15 +2,15 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { PromoIcon, type PromoIconName } from '@/components/promo-icon';
+import { PromoIcon, type PromoIconName } from '@/components/icons/promo-icon';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { MemberCard } from '@/features/promotions/components/member-card';
 import { useSession } from '@/features/session/components/session-provider';
 import { ServiceHeader } from '@/features/services/components/service-header';
 import { ServiceTerms } from '@/features/services/components/service-terms';
 import { Link, useRouter } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { Membership, WalletItem } from '../utils/membership';
 import { useEntryText } from '../hooks/use-entry-text';
 import { GiftDelivery } from '../components/gift-delivery';

@@ -1,6 +1,6 @@
 'use client';
 
-import { PromoIcon } from '@/components/promo-icon';
+import { PromoIcon } from '@/components/icons/promo-icon';
 import { useAssistant } from './assistant-provider';
 
 /** Opens the assistant with a question in its field, to be changed or sent. */

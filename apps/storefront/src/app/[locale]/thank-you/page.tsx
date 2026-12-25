@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { ThankYouPage } from '@/features/orders/pages/thank-you-page';
 import { isLocale } from '@/i18n/config';
-import { idParam, type PageSearchParams } from '@/lib/search-params';
+import { idParam, type PageSearchParams } from '@/lib/utils/search-params';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface IThankYouPageProps {

@@ -1,5 +1,5 @@
 import { Button, formatDateTime, FormPageSection } from '@mu/ui';
-import { Alert } from '../../../components/alert';
+import { Alert } from '../../../components/feedback/alert';
 import { carrierLabelsOf, type LabelSize, labelsPath, listPath } from '../utils/delivery-writes';
 import { useLabels } from '../hooks/use-labels';
 

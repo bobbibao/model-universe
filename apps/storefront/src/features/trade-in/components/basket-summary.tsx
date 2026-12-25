@@ -1,9 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 import { shortConditionLabel } from '@/features/catalog/utils/product-card';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { IItemChoice } from '../utils/catalog-choices';
 import { ServiceIcon } from './service-icon';
 import { scrollBehavior } from '../utils/scroll-behavior';

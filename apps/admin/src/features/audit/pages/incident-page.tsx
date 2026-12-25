@@ -14,11 +14,11 @@ import {
 } from '@mu/ui';
 import { useEffect, useState } from 'react';
 import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { assertDone, bodyOf } from '../../../lib/api-answer';
-import { problemMessage } from '../../../lib/api-problem';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { assertDone, bodyOf } from '../../../lib/api/api-answer';
+import { problemMessage } from '../../../lib/api/api-problem';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 
 type Groups = operations['AdminIncidentsController_list_v1']['responses'][200]['content']['application/json'];
 type Group = Groups['items'][number];

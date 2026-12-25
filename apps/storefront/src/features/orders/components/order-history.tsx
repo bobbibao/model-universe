@@ -3,8 +3,8 @@
 import { REVIEW_WINDOW_DAYS } from '@mu/domain';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { LineIcon } from '@/components/line-icon';
-import { StorePagination } from '@/components/store-pagination';
+import { LineIcon } from '@/components/icons/line-icon';
+import { StorePagination } from '@/components/layout/store-pagination';
 import { PendingCheckouts } from '@/features/checkout/components/pending-checkouts';
 import { useOpenCheckout } from '@/features/checkout/hooks/use-open-checkout';
 import { MyReviews } from '@/features/reviews/components/my-reviews';

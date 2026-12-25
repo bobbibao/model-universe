@@ -2,7 +2,7 @@ import { MEMBER_TIERS, type MeetingSlot, memberPriceVnd } from '@mu/domain';
 import type { IAddressDraft } from '@mu/ui';
 import type { IBagItem } from '@/features/bag/utils/bag';
 import { toDelivery } from '@/features/delivery/utils/areas';
-import type { AnswerOf, PostAnswerOf } from '@/lib/api-answer';
+import type { AnswerOf, PostAnswerOf } from '@/lib/api/api-answer';
 
 export type CartQuote = PostAnswerOf<'/api/v1/cart/quote'>;
 export type CartLineView = CartQuote['lines'][number];

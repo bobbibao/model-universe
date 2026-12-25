@@ -1,14 +1,12 @@
-'use client';
-
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useBag } from '@/features/bag/hooks/use-bag';
 import { isEnglish } from '@/i18n/config';
 import { useRouter } from '@/i18n/navigation';
-import { useRequestKey } from '@/lib/use-request-key';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useRequestKey } from '@/hooks/use-request-key';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { CheckoutOrder } from '../utils/checkout';
 import { type OpenCheckout, thankYouPath } from './use-open-checkout';
 

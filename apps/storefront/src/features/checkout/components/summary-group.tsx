@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { LineIcon } from '@/components/line-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 
 export interface ISummaryRowProps {
   readonly label: string;

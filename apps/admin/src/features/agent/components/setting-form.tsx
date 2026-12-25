@@ -1,7 +1,7 @@
 import { Button, FormPageSection } from '@mu/ui';
 import { type ReactNode, useId, useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { useWrite } from '../../../hooks/use-write';
 import { saveSetting, type SettingChange } from '../utils/agent-settings';
 
 interface ISettingFormProps {

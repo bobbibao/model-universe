@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useAddToBag } from '@/features/bag/hooks/use-add-to-bag';
 import { useRouter } from '@/i18n/navigation';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { Order } from '../utils/order';
 
 /** Puts the goods of an order in the bag once more, at today's price and as far as the shop has them. */

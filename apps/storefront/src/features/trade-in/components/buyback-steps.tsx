@@ -1,12 +1,10 @@
-'use client';
-
 import type { paths } from '@mu/api-client';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { evidenceTypeOf, evidenceTypes, uploadEvidence } from '@/features/requests/utils/evidence';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { NoteForm } from './note-form';
 import { type Buyback, canCancelBuyback, sideOf } from '../utils/trade-in';
 

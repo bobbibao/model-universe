@@ -1,4 +1,4 @@
-import { FaqList } from '@/components/faq-list';
+import { FaqList } from '@/components/faq/faq-list';
 import type { IServiceQuestion } from '../utils/data';
 import { ServiceHelp } from './service-help';
 

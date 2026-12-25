@@ -1,10 +1,10 @@
 import { Button, Modal, useToast } from '@mu/ui';
 import { useId, useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { SelectField, TextAreaField, TextField } from '../../../components/fields';
-import { assertDone } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
+import { assertDone } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import type { ModelProduct } from './model-products';
 import type { Product } from '../utils/product';
 import { conditionText } from './product-status';

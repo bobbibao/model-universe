@@ -4,11 +4,11 @@ import '../components/address-book.css';
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ConfirmModal } from '@/components/confirm-modal';
-import { LineIcon } from '@/components/line-icon';
-import { useToast } from '@/components/toast';
+import { ConfirmModal } from '@/components/dialogs/confirm-modal';
+import { LineIcon } from '@/components/icons/line-icon';
+import { useToast } from '@/components/feedback/toast';
 import { useRequiredAccount } from '@/features/session/hooks/use-required-account';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { placeOf, type SavedAddress } from '../utils/address';
 import { useAccountProblem } from '../hooks/use-account-problem';
 import { AddressForm } from '../components/address-form';

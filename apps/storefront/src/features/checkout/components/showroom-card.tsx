@@ -1,7 +1,5 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { LineIcon } from '@/components/line-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 import type { Showroom } from '../utils/checkout';
 
 export const showroomMapUrl = ({ latitude, longitude, address, city }: Showroom): string => {

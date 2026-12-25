@@ -1,12 +1,10 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type ChangeEvent, type SyntheticEvent, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { ASSEMBLY_STATES } from '@/features/catalog/utils/search';
-import type { AnswerOf } from '@/lib/api-answer';
-import { useShopFormat } from '@/lib/use-shop-format';
+import type { AnswerOf } from '@/lib/api/api-answer';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { linesOf, type Listing, type ListingContent, MAX_PHOTOS, PHOTO_TYPES, uploadPhotos } from '../utils/listing';
 
 const TEXT_FIELDS = ['name', 'brandName', 'modelCode', 'scale', 'boxCondition'] as const;

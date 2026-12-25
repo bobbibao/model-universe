@@ -1,6 +1,6 @@
 import { useDebouncedValue } from '@mu/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { problemMessage } from '../../../lib/api-problem';
+import { problemMessage } from '../../../lib/api/api-problem';
 import { quoteSale, type SaleItem, type SaleQuote } from '../utils/direct-sale';
 
 const PAUSE_MS = 250;

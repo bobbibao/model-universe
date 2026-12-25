@@ -1,9 +1,9 @@
-import { ContactIcon } from '@/components/contact-icon';
-import { LineIcon } from '@/components/line-icon';
-import { ProductImage } from '@/components/product-image';
+import { ContactIcon } from '@/components/icons/contact-icon';
+import { LineIcon } from '@/components/icons/line-icon';
+import { ProductImage } from '@/components/product/product-image';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT } from '@/lib/contact';
+import { CONTACT } from '@/lib/shop/contact';
 import type { IShowcasePhoto } from '@/features/showcase/utils/showcase-photos';
 
 const PHOTOS = 3;

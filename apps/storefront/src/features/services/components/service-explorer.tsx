@@ -2,10 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { ContactIcon } from '@/components/contact-icon';
-import { LineIcon } from '@/components/line-icon';
+import { ContactIcon } from '@/components/icons/contact-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 import { Link } from '@/i18n/navigation';
-import { CONTACT } from '@/lib/contact';
+import { CONTACT } from '@/lib/shop/contact';
 import { COLLECTOR_SERVICES, type GuideServiceKey, SERVICE_FACTS } from '../utils/services';
 import { useServiceFact } from '../hooks/use-service-fact';
 

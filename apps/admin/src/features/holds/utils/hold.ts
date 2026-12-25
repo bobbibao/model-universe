@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
 import type { StatusKey } from '@mu/ui';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 
 type JsonOf<TName extends keyof operations> = operations[TName] extends {
   responses: { 200: { content: { 'application/json': infer TBody } } };

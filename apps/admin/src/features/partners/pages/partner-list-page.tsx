@@ -11,7 +11,7 @@ import {
   StatusBadge,
 } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useNavigation, useSearchParams } from 'react-router';
-import { useSearchText } from '../../../lib/use-search-text';
+import { useSearchText } from '../../../hooks/use-search-text';
 import {
   type IPartnerQuery,
   loadPartners,

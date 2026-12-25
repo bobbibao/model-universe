@@ -1,9 +1,9 @@
 import { Button, FormPageSection } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { SelectField, TextField } from '../../../components/fields';
-import { ApiProblem } from '../../../lib/api-problem';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField, TextField } from '../../../components/forms/fields';
+import { ApiProblem } from '../../../lib/api/api-problem';
+import { useWrite } from '../../../hooks/use-write';
 import { type AutonomyMode, type AutonomyModes, type Capability, saveSetting } from '../utils/agent-settings';
 
 const CAPABILITIES: readonly { readonly name: Capability; readonly label: string }[] = [

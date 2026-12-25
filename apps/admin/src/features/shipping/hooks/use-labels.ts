@@ -1,6 +1,6 @@
 import { useToast } from '@mu/ui';
-import { openTab } from '../../../lib/new-tab';
-import { useWrite } from '../../../lib/use-write';
+import { openTab } from '../../../lib/utils/new-tab';
+import { useWrite } from '../../../hooks/use-write';
 import { type LabelSize, labelsPath, printLabels } from '../utils/delivery-writes';
 
 type PrintedBatch = Awaited<ReturnType<typeof printLabels>>;

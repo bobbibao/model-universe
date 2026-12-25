@@ -1,7 +1,5 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { LineIcon } from '@/components/line-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 import { PRODUCT_SORTS, SEARCH_FIELD_ID } from '../utils/search';
 import type { useCatalogFilters } from '../hooks/use-catalog-filters';
 

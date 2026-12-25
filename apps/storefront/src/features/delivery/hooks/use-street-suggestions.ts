@@ -1,8 +1,6 @@
-'use client';
-
 import { type AddressMode, type IAddressDraft, stripAreaPrefix, useDebouncedValue } from '@mu/ui';
 import { useEffect, useState } from 'react';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { levelOf, type Place } from '../utils/areas';
 
 const SEARCH_MIN = 5;

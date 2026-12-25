@@ -1,6 +1,6 @@
 import type { paths } from '@mu/api-client';
-import type { AnswerOf } from '@/lib/api-answer';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import type { AnswerOf } from '@/lib/api/api-answer';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 
 export type Partner = NonNullable<AnswerOf<'/api/v1/partners/application'>['partner']>;
 export type PartnerApplication = Partner['application'];

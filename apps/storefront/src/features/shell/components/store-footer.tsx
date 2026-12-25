@@ -1,12 +1,12 @@
-import { BrandLogo } from '@/components/brand-logo';
-import { ContactIcon } from '@/components/contact-icon';
-import { Mascot } from '@/components/mascot';
+import { BrandLogo } from '@/components/brand/brand-logo';
+import { ContactIcon } from '@/components/icons/contact-icon';
+import { Mascot } from '@/components/brand/mascot';
 import { hasTags } from '@/features/consent/utils/tags';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT } from '@/lib/contact';
-import { getStorefrontEnv } from '@/lib/env';
+import { CONTACT } from '@/lib/shop/contact';
+import { getStorefrontEnv } from '@/lib/shop/env';
 import { BackToTop, ConsentSettings } from './footer-buttons';
 import './store-footer.css';
 

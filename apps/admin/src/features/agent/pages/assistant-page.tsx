@@ -1,7 +1,7 @@
 import { FormPage, Switch, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { type LoaderFunctionArgs, useLoaderData, useRevalidator, useSearchParams } from 'react-router';
-import { MoneyField, TextField } from '../../../components/fields';
+import { MoneyField, TextField } from '../../../components/forms/fields';
 import { loadSettings, settingOf, type Settings, type ValueOf } from '../utils/agent-settings';
 import { AssistantOverview, loadOverview } from '../components/assistant-overview';
 import { ReflexList } from '../components/reflex-list';

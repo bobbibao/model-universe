@@ -1,12 +1,12 @@
 import { Button, Checkbox, FormPageSection, Skeleton, useToast } from '@mu/ui';
 import { useEffect, useRef, useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { TextAreaField, TextField } from '../../../components/fields';
-import { focusFirstError } from '../../../components/focus-first-error';
-import { assertDone, bodyOf } from '../../../lib/api-answer';
-import { problemMessage } from '../../../lib/api-problem';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { TextAreaField, TextField } from '../../../components/forms/fields';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
+import { assertDone, bodyOf } from '../../../lib/api/api-answer';
+import { problemMessage } from '../../../lib/api/api-problem';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import type { Customer } from '../utils/customer';
 
 const SCOPES = [

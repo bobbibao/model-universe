@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
 import type { LoaderFunctionArgs } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { loadSettings, settingOf } from '../../agent/utils/agent-settings';
 
 type AnswerOf<TName extends keyof operations> = operations[TName] extends {

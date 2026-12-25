@@ -1,13 +1,11 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import type { CheckoutSession } from '@/features/checkout/utils/checkout';
 import { useSession } from '@/features/session/components/session-provider';
-import { useCopy } from '@/lib/use-copy';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useCopy } from '@/hooks/use-copy';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { drawQrCard } from '../utils/draw-qr-card';
 import { savePicture } from '../utils/save-picture';
 import { clockOf } from '../hooks/use-seconds-left';

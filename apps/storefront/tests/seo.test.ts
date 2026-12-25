@@ -1,4 +1,4 @@
-import { getStorefrontEnv } from '@/lib/env';
+import { getStorefrontEnv } from '@/lib/shop/env';
 import { describe, expect, it } from 'vitest';
 import { breadcrumbSchema, jsonLd } from '@/seo/json-ld';
 import {

@@ -1,7 +1,5 @@
-'use client';
-
 import { useLocale, useTranslations } from 'next-intl';
-import { ProductImage } from '@/components/product-image';
+import { ProductImage } from '@/components/product/product-image';
 import { Link } from '@/i18n/navigation';
 import type { OwnReview } from '../utils/review';
 import { reviewDay } from '../utils/review-day';

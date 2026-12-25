@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { catalogAddress, type ICatalogSearch, parseCatalogSearch } from '../utils/search';

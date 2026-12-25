@@ -1,13 +1,13 @@
 'use client';
 
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useTranslations } from 'next-intl';
 import { createContext, useContext, type ReactNode } from 'react';
 import { recordEvent, surfaceOf } from '@/features/recommendations/utils/behavior';
 import { useMember } from '@/features/session/hooks/use-member';
 import { usePathname, useRouter } from '@/i18n/navigation';
-import type { AnswerOf } from '@/lib/api-answer';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import type { AnswerOf } from '@/lib/api/api-answer';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { type IOwnList, useOwnList } from '../hooks/use-own-list';
 
 export type SavedProduct = AnswerOf<'/api/v1/wishlist'>[number];

@@ -1,5 +1,5 @@
-import type { AnswerOf } from '@/lib/api-answer';
-import { bodyOf, publicShopApi } from '@/lib/shop-api';
+import type { AnswerOf } from '@/lib/api/api-answer';
+import { bodyOf, publicShopApi } from '@/lib/api/shop-api';
 
 export type Seller = AnswerOf<'/api/v1/sellers/{partnerId}'>;
 

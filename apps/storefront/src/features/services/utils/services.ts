@@ -1,4 +1,4 @@
-import type { LineIconName } from '@/components/line-icon';
+import type { LineIconName } from '@/components/icons/line-icon';
 
 // Exact service facts from apps/web-ecommerce rules (buyback-pricing, pawn-rules, reservation).
 export const SERVICE_FACTS = {

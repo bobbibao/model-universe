@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useRequest } from '@/features/requests/hooks/use-request';
 import { useSession } from '@/features/session/components/session-provider';
-import { useRequestKey } from '@/lib/use-request-key';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useRequestKey } from '@/hooks/use-request-key';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { PartnerHistory, PartnerProfile } from './partner-profile';
 import { askPartner, canRevise, hasSellerAccount, type Partner, type PartnerApplication } from '../utils/partner';
 import type { PartnerStep } from '../utils/partner';

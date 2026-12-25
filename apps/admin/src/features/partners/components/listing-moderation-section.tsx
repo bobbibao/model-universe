@@ -1,8 +1,8 @@
 import { Button, FormPageSection, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { ConfirmField, SelectField, TextAreaField } from '../../../components/fields';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { ConfirmField, SelectField, TextAreaField } from '../../../components/forms/fields';
+import { useWrite } from '../../../hooks/use-write';
 import type { Listing } from '../utils/partner';
 import { type ListingModerationBody, moderateListing } from '../utils/partner-writes';
 

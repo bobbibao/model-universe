@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { EvidenceUploader } from '@/features/requests/components/evidence-uploader';
 import type { IUploadedFile } from '@/features/requests/utils/evidence';
 import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { Buyback, Pawn } from '../utils/trade-in';
 
 const TONES = {

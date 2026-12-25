@@ -101,7 +101,11 @@ src/features/<feature>/
 
 - No file lies directly in a feature. A route (`src/app/`) reads the address, loads the data, sets the metadata and
   shows one page.
-- What several features share: `src/components/` and `src/lib/`.
+- What several features share: `src/components/<group>/` (`forms`, `icons`, `feedback`...), `src/hooks/` and
+  `src/lib/<group>/` (`api`, `utils`...). What only one feature uses lies in that feature.
+- Storefront: components are drawn on the server. `'use client'` stands only in the file where the server hands over to
+  the browser, because of a state, an effect or an event; everything that file imports belongs to the browser anyway.
+  Hand over as low as possible: the clock of a sale, not its page. `useTranslations` and `Link` work on both sides.
 
 ## Types, interfaces and classes
 

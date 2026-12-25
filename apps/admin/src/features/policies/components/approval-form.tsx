@@ -1,8 +1,8 @@
 import { Button, FormPageSection, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { ConfirmField, MoneyField, SelectField, TextAreaField, TextField } from '../../../components/fields';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { ConfirmField, MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
+import { useWrite } from '../../../hooks/use-write';
 import { approvePolicy, type Policy, type PolicyName } from '../utils/policy';
 import { type ITerm, POLICIES, rangeText, typedOf, valueOf } from '../utils/policy-terms';
 

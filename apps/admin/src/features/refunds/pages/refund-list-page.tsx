@@ -2,10 +2,10 @@ import { Button, formatDateTime, ListPage, Money, StatusBadge, Tabs } from '@mu/
 import { type ReactNode, useRef, useState } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
 import { bankNameOf } from '@mu/domain';
-import { Alert } from '../../../components/alert';
-import { focusWhenLost } from '../../../components/focus-management';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { Alert } from '../../../components/feedback/alert';
+import { focusWhenLost } from '../../../lib/focus/focus-management';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { OPEN_REFUNDS, type Refund, REFUND_STATUSES, type RefundPage } from '../utils/refund';
 import { RefundWork } from '../components/refund-work';
 

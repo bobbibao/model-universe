@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
-import { EmptyState } from '@/components/empty-state';
+import { EmptyState } from '@/components/feedback/empty-state';
 import { useSession } from '@/features/session/components/session-provider';
 import { signInPath } from '@/features/session/utils/return-path';
 import { Link, usePathname } from '@/i18n/navigation';

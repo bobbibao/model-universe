@@ -1,9 +1,9 @@
 import { formatVnd } from '@mu/ui';
-import type { PromoIconName } from '@/components/promo-icon';
+import type { PromoIconName } from '@/components/icons/promo-icon';
 import { type Locale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT } from '@/lib/contact';
-import { FREESHIP_TIERS } from '@/lib/shipping-offers';
+import { CONTACT } from '@/lib/shop/contact';
+import { FREESHIP_TIERS } from '@/lib/shop/shipping-offers';
 
 export interface IAnnouncement {
   readonly icon: PromoIconName;

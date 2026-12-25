@@ -1,10 +1,10 @@
 import { Button, FormPageSection, formatVnd, Icon, IconButton, Money, useToast } from '@mu/ui';
 import { useRef, useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { MoneyField, SelectField, TextAreaField, TextField } from '../../../components/fields';
-import { focusFirstError } from '../../../components/focus-first-error';
-import { focusHeading, focusWhenLost } from '../../../components/focus-management';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
+import { focusHeading, focusWhenLost } from '../../../lib/focus/focus-management';
+import { useWrite } from '../../../hooks/use-write';
 import type { ProductRow } from '../../products/utils/product';
 import type { Supplier } from '../../products/components/product-fields';
 import { ProductPicker } from '../../products/components/product-picker';

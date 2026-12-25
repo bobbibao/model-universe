@@ -1,7 +1,5 @@
-'use client';
-
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { ProductList } from '../utils/data';
 import { type ICatalogSearch, PRODUCTS_PER_PAGE, toProductListQuery } from '../utils/search';
 

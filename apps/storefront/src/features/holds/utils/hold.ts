@@ -1,4 +1,4 @@
-import type { AnswerOf, PostAnswerOf } from '@/lib/api-answer';
+import type { AnswerOf, PostAnswerOf } from '@/lib/api/api-answer';
 
 export type Hold = AnswerOf<'/api/v1/reservations/{reservationId}'>;
 export type HoldSummary = AnswerOf<'/api/v1/reservations'>[number];

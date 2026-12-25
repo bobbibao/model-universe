@@ -1,9 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { ContactIcon } from '@/components/contact-icon';
+import { ContactIcon } from '@/components/icons/contact-icon';
 import { Link } from '@/i18n/navigation';
-import { CONTACT } from '@/lib/contact';
+import { CONTACT } from '@/lib/shop/contact';
 import { type GuideServiceKey, SERVICE_FACTS } from '../utils/services';
 import { useServiceFact } from '../hooks/use-service-fact';
 

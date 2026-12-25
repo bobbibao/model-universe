@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Modal } from '@/components/modal';
-import { useToast } from '@/components/toast';
+import { Modal } from '@/components/dialogs/modal';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { type IOrderView, needsCancelRequest, type Order, orderCode } from '../utils/order';
 
 const REASONS = [

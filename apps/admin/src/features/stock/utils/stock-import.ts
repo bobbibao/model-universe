@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
 import type { LoaderFunctionArgs } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { loadSuppliers } from '../../products/components/product-fields';
 
 type StockImportPage = operations['StockController_listImports_v1']['responses'][200]['content']['application/json'];

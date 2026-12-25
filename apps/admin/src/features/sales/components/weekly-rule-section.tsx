@@ -1,9 +1,14 @@
 import { MAX_SALE_PERCENT } from '@mu/domain';
 import { Button, FormPageSection, Switch, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { completeValues, type IWholeFieldSpec, WholeFields, type WholeValues } from '../../../components/whole-fields';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import {
+  completeValues,
+  type IWholeFieldSpec,
+  WholeFields,
+  type WholeValues,
+} from '../../../components/forms/whole-fields';
+import { useWrite } from '../../../hooks/use-write';
 import { saveWeeklyRule, type WeeklyRule } from '../utils/sale';
 
 const FIELDS = [

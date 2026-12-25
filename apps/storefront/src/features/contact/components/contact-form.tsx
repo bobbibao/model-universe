@@ -5,13 +5,13 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod/mini';
-import { SuccessSignal } from '@/components/success-signal';
-import { fieldAttributes, TextField } from '@/components/text-field';
-import { useToast } from '@/components/toast';
+import { SuccessSignal } from '@/components/feedback/success-signal';
+import { fieldAttributes, TextField } from '@/components/forms/text-field';
+import { useToast } from '@/components/feedback/toast';
 import { useSending } from '@/features/session/hooks/use-sending';
 import { useSession } from '@/features/session/components/session-provider';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
-import { emailField, textField } from '@/lib/form-fields';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
+import { emailField, textField } from '@/lib/utils/form-fields';
 
 const TOPICS = ['topicAdviceTitle', 'topicOrderTitle', 'topicServiceTitle', 'topicPartnerTitle', 'topicOther'] as const;
 type Topic = (typeof TOPICS)[number];

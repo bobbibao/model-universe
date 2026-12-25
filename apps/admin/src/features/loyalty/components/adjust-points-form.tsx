@@ -1,11 +1,11 @@
 import { Button, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { SelectField, TextAreaField } from '../../../components/fields';
-import { completeValues, WholeFields } from '../../../components/whole-fields';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField, TextAreaField } from '../../../components/forms/fields';
+import { completeValues, WholeFields } from '../../../components/forms/whole-fields';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import { CustomerPicker } from '../../orders/components/customer-picker';
 import type { CustomerMatch } from '../../orders/utils/direct-sale';
 import { REASON_MAX, reasonError } from '../utils/loyalty';

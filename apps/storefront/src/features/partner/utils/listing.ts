@@ -1,6 +1,6 @@
 import type { components, paths } from '@mu/api-client';
-import type { AnswerOf } from '@/lib/api-answer';
-import { ApiProblem } from '@/lib/visitor-api';
+import type { AnswerOf } from '@/lib/api/api-answer';
+import { ApiProblem } from '@/lib/api/visitor-api';
 
 export type ListingList = AnswerOf<'/api/v1/partners/listings'>;
 export type Listing = AnswerOf<'/api/v1/partners/listings/{listingId}'>;

@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { ProductImage } from '@/components/product-image';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { ProductImage } from '@/components/product/product-image';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { type ListingList, PER_PAGE } from '../utils/listing';
 
 export interface IListingQueueProps {

@@ -1,5 +1,3 @@
-'use client';
-
 import { type ChangeEvent, type SyntheticEvent, useState } from 'react';
 
 const DETAILS_MAX = 1500;

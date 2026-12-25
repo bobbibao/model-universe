@@ -1,5 +1,5 @@
 import type { IAddressDraft } from '@mu/ui';
-import type { AnswerOf } from '@/lib/api-answer';
+import type { AnswerOf } from '@/lib/api/api-answer';
 
 export type SavedAddress = AnswerOf<'/api/v1/addresses'>[number];
 

@@ -9,9 +9,9 @@ import {
   StatusBadge,
 } from '@mu/ui';
 import { Link, type ShouldRevalidateFunction, useLoaderData, useNavigation, useSearchParams } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { slicePage } from '../../../lib/page-slice';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { slicePage } from '../../../lib/utils/page-slice';
+import { shopApi } from '../../../lib/api/shop-api';
 import { HOLD_STATUSES, holdPath, type HoldRow, type HoldStatus } from '../utils/hold';
 
 const ALL = 'all';

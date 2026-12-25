@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
-import { bodyOf } from '../../../lib/api-answer';
-import { type IPeriod, readPeriod } from '../../../lib/period';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { type IPeriod, readPeriod } from '../../../lib/dates/period';
+import { shopApi } from '../../../lib/api/shop-api';
 
 export const FINANCE_TABS = {
   expenses: 'Sổ chi phí',

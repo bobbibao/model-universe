@@ -1,7 +1,7 @@
 import type { paths } from '@mu/api-client';
 import { buybackPriceVnd } from '@mu/domain';
 import { isVideo, type IUploadedFile } from '@/features/requests/utils/evidence';
-import type { AnswerOf, PostAnswerOf } from '@/lib/api-answer';
+import type { AnswerOf, PostAnswerOf } from '@/lib/api/api-answer';
 
 export type Buyback = AnswerOf<'/api/v1/buyback/{requestId}'>;
 export type BuybackSummary = AnswerOf<'/api/v1/buyback'>[number];

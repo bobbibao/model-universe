@@ -4,12 +4,12 @@ import { MEMBER_TIERS } from '@mu/domain';
 import { useCountdown } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { Carousel } from '@/components/carousel';
-import { ProductImage } from '@/components/product-image';
-import { PromoIcon, type PromoIconName } from '@/components/promo-icon';
+import { Carousel } from '@/components/layout/carousel';
+import { ProductImage } from '@/components/product/product-image';
+import { PromoIcon, type PromoIconName } from '@/components/icons/promo-icon';
 import { Link } from '@/i18n/navigation';
-import { FREESHIP_TIERS } from '@/lib/shipping-offers';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { FREESHIP_TIERS } from '@/lib/shop/shipping-offers';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { IBannerPhoto } from '../utils/data';
 
 const AUTOPLAY_MS = 6000;

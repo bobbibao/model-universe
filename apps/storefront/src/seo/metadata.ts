@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { isEnglish } from '@/i18n/config';
 import type { StorefrontMessages } from '@/i18n/messages';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT, SITE_NAME } from '@/lib/contact';
-import type { IStorefrontEnv } from '@/lib/env';
-import { FREESHIP_TIERS } from '@/lib/shipping-offers';
+import { CONTACT, SITE_NAME } from '@/lib/shop/contact';
+import type { IStorefrontEnv } from '@/lib/shop/env';
+import { FREESHIP_TIERS } from '@/lib/shop/shipping-offers';
 
 export const SITE_ALTERNATE_NAMES = [
   'Vũ Trụ Mô Hình',

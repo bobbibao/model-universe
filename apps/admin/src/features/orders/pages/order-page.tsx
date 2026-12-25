@@ -1,7 +1,7 @@
 import { Button, DetailPage, formatDateTime, FormPageSection, Icon, Image, Money } from '@mu/ui';
 import type { ReactNode } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
-import { CopyButton } from '../../../components/copy-button';
+import { CopyButton } from '../../../components/feedback/copy-button';
 import { RefundSection } from '../../refunds/components/refund-section';
 import { SaleRefundSection } from '../../refunds/components/sale-refund-section';
 import { type IAdminSession, mayManageRefunds } from '../../session/utils/session';

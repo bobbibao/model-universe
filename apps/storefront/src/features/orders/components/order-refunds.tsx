@@ -1,10 +1,8 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { RefundHistory } from '@/features/requests/components/refund-history';
 import { RefundForm } from '@/features/requests/components/refund-form';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { Order } from '../utils/order';
 
 export interface IOrderRefundsProps {

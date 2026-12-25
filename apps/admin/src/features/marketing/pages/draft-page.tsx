@@ -1,12 +1,12 @@
 import { Badge, Button, ConfirmDialog, FormPage, FormPageSection, formatDateTime, formatVnd, useToast } from '@mu/ui';
 import { useRef, useState } from 'react';
 import { Link, useLoaderData, useLocation, useNavigate, useRevalidator } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { DateTimeField, MoneyField, SelectField, TextField } from '../../../components/fields';
-import { focusFirstError } from '../../../components/focus-first-error';
-import { useUnsavedGuard } from '../../../components/use-unsaved-guard';
-import { problemMessage } from '../../../lib/api-problem';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { DateTimeField, MoneyField, SelectField, TextField } from '../../../components/forms/fields';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
+import { useUnsavedGuard } from '../../../hooks/use-unsaved-guard';
+import { problemMessage } from '../../../lib/api/api-problem';
+import { useWrite } from '../../../hooks/use-write';
 import { CopySuggestionModal } from '../components/copy-suggestion-modal';
 import {
   type Asset,

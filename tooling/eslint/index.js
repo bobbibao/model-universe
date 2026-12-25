@@ -42,15 +42,6 @@ export const baseConfig = (tsconfigRootDir) =>
       },
     },
     {
-      files: ['src/features/*/*.{ts,tsx}'],
-      rules: {
-        'no-restricted-syntax': [
-          'error',
-          { selector: 'Program', message: 'Use pages/, components/, hooks/ or utils/ of the feature (AGENTS.md).' },
-        ],
-      },
-    },
-    {
       files: ['**/*.{test,stories}.{ts,tsx}', 'test/**/*.ts', '**/*.config.{ts,js}', '.storybook/**'],
       rules: {
         '@typescript-eslint/no-non-null-assertion': 'off',
@@ -60,3 +51,14 @@ export const baseConfig = (tsconfigRootDir) =>
       },
     },
   );
+
+/** apps/admin and apps/storefront: every file has a folder. */
+export const frontEndFolders = {
+  files: ['src/features/*/*.{ts,tsx}', 'src/{components,lib}/*.{ts,tsx}'],
+  rules: {
+    'no-restricted-syntax': [
+      'error',
+      { selector: 'Program', message: 'Every file has a folder: see "Inside a front end" in AGENTS.md.' },
+    ],
+  },
+};

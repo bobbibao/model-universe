@@ -1,8 +1,8 @@
 import { BarChartCard, DonutChartCard, formatCompactVnd, FormPageSection, LineChartCard, Money, Select } from '@mu/ui';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { STATUS_LABELS } from '../../orders/utils/order';
 import { countText } from '../utils/report';
 

@@ -4,7 +4,7 @@ import { SaleEventPage } from '@/features/sales/pages/sale-event-page';
 import { getSaleEvent } from '@/features/sales/utils/data';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl } from '@/lib/shop/env';
 import { pageMetadata } from '@/seo/metadata';
 
 /** Prices and stock are those of the moment. */

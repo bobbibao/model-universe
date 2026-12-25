@@ -1,14 +1,12 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { celebrateReward, type IReward } from '@/features/loyalty/utils/celebrate';
 import { useRequest } from '@/features/requests/hooks/use-request';
 import { useSession } from '@/features/session/components/session-provider';
 import { useMember } from '@/features/session/hooks/use-member';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { Drop, MyPromotions, Voucher } from '../utils/promotions';
 
 /** What the signed-in member did and saved, and the one way to take something more. */

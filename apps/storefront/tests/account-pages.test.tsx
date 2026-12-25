@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastHost } from '@/components/toast';
+import { ToastHost } from '@/components/feedback/toast';
 import AddressBookPage from '@/app/[locale]/account/addresses/page';
 import ForgotPasswordPage from '@/app/[locale]/auth/forgot-password/page';
 import ResetPasswordPage from '@/app/[locale]/auth/reset-password/page';

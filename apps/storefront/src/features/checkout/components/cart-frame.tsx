@@ -1,16 +1,14 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { EmptyState } from '@/components/empty-state';
-import { LineIcon } from '@/components/line-icon';
-import { PromoIcon } from '@/components/promo-icon';
-import { WorkspaceHeader } from '@/components/workspace-header';
+import { EmptyState } from '@/components/feedback/empty-state';
+import { LineIcon } from '@/components/icons/line-icon';
+import { PromoIcon } from '@/components/icons/promo-icon';
+import { WorkspaceHeader } from '@/components/layout/workspace-header';
 import { countOf, type IBagItem } from '@/features/bag/utils/bag';
 import { CartContactHelp } from '@/features/contact/components/cart-contact-help';
 import { signInPath } from '@/features/session/utils/return-path';
 import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { type DeliveryMethod, isMemberCode, memberSavingVnd } from '../utils/checkout';
 import type { IChosenCodes, PricedBag } from '../hooks/use-priced-bag';
 import { VoucherSection } from './voucher-section';

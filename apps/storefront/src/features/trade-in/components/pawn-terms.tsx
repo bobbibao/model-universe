@@ -1,7 +1,5 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { Pawn } from '../utils/trade-in';
 
 export type PawnTerms = NonNullable<Pawn['terms']>;

@@ -1,5 +1,3 @@
-'use client';
-
 import { useDebouncedValue } from '@mu/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 

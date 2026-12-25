@@ -1,5 +1,3 @@
-'use client';
-
 import { openLiveStream, type operations } from '@mu/api-client';
 import { useEffect, useState } from 'react';
 import { useSession } from '@/features/session/components/session-provider';

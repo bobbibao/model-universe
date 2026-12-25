@@ -1,8 +1,8 @@
 import { Button, formatDateTime, formatVnd, FormPageSection, Money, useToast } from '@mu/ui';
 import { useRef } from 'react';
-import { Alert } from '../../../components/alert';
-import { focusWhenLost } from '../../../components/focus-management';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { focusWhenLost } from '../../../lib/focus/focus-management';
+import { useWrite } from '../../../hooks/use-write';
 import { awaitsUpfront, type Order, orderCode } from '../utils/order';
 import { askPaymentProvider, type MoneyRecord, recordCollection, recordPrepayment } from '../utils/order-writes';
 import { VerifiedMoneyForm } from './verified-money-form';

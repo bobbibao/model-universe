@@ -1,8 +1,8 @@
 import type { operations } from '@mu/api-client';
 import { Button, DataTable, type IDataTableColumn, ListPage, Money, StatCard } from '@mu/ui';
 import { Link, useLoaderData } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { ITEM_TYPE_OPTIONS } from '../../conditions/utils/condition-tree';
 
 type StockStats = operations['ProductShelfController_stats_v1']['responses'][200]['content']['application/json'];

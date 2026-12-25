@@ -1,11 +1,9 @@
-'use client';
-
 import { MEMBER_TIERS, memberTier, POINT_UNIT_VND } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
-import { PromoIcon } from '@/components/promo-icon';
-import { useCountUp } from '@/lib/use-count-up';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { PromoIcon } from '@/components/icons/promo-icon';
+import { useCountUp } from '@/hooks/use-count-up';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { MyPromotions } from '../utils/promotions';
 import '@/styles/tier-pass.css';
 

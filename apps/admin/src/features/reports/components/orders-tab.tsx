@@ -10,7 +10,7 @@ import {
   StatCard,
 } from '@mu/ui';
 import { useState } from 'react';
-import { downloadCsv } from '../../../lib/csv';
+import { downloadCsv } from '../../../lib/utils/csv';
 import { HourMap } from './hour-map';
 import { changePercent, countText, dayText } from '../utils/report';
 import {

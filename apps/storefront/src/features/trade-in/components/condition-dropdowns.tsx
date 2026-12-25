@@ -1,9 +1,7 @@
-'use client';
-
 import { conditionChoices, conditionPath, isInConditionBranch, toggleCondition } from '@mu/domain';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { FilterMultiSelect } from '@/components/filter-multi-select';
+import { FilterMultiSelect } from '@/components/forms/filter-multi-select';
 import { shortConditionLabel } from '@/features/catalog/utils/product-card';
 import { isEnglish } from '@/i18n/config';
 import type { ConditionNode, ItemType } from '../utils/trade-in';

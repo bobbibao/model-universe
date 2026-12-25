@@ -1,4 +1,4 @@
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 
 const WORKER_URL = '/sw.js';
 const ADDRESS = '/api/v1/notifications/push-subscription';

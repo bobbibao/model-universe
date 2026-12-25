@@ -1,7 +1,7 @@
 import { Badge, Button, ConfirmDialog, FormPageSection, formatVnd } from '@mu/ui';
 import { useId, useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { MoneyField, TextAreaField, TextField } from '../../../components/fields';
+import { Alert } from '../../../components/feedback/alert';
+import { MoneyField, TextAreaField, TextField } from '../../../components/forms/fields';
 import { ActionFields, changesOf, type Edits, type Fields, fieldLabel, fieldText } from './action-fields';
 import { TIERS } from '../utils/agent-labels';
 import type { IProposalDecision, IProposalOption, IProposalReview } from '../utils/proposal';

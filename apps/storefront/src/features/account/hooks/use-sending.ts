@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { useAccountProblem } from './use-account-problem';
 

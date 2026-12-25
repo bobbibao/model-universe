@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
 import { FormPageSection, Select, StatCard } from '@mu/ui';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 
 type Overview = operations['AdminAssistantController_getOverview_v1']['responses'][200]['content']['application/json'];
 type Tier = Overview['tiers'][number]['tier'];

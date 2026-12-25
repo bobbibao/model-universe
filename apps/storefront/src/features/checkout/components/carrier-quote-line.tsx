@@ -1,10 +1,8 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { DeliveryEta } from '@/components/delivery-eta';
-import { LineIcon } from '@/components/line-icon';
+import { DeliveryEta } from '@/components/product/delivery-eta';
+import { LineIcon } from '@/components/icons/line-icon';
 import { useSession } from '@/features/session/components/session-provider';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { DeliveryOffer } from '../utils/checkout';
 
 /** The prices of the other carriers, for the staff to check the choice. */

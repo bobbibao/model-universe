@@ -1,6 +1,6 @@
 import { memberPriceVnd } from '@mu/domain';
 import { shortConditionLabel } from '@/features/catalog/utils/product-card';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { ICatalogChoice } from '../components/catalog-combobox';
 import type { ItemType, IUnitModel } from './trade-in';
 

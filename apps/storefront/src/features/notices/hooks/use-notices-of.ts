@@ -1,8 +1,6 @@
-'use client';
-
 import { useCallback, useEffect, useState } from 'react';
-import type { AnswerOf } from '@/lib/api-answer';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import type { AnswerOf } from '@/lib/api/api-answer';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 
 const MOST = 50;
 

@@ -1,8 +1,8 @@
 import { Button } from '@mu/ui';
 import { type ReactNode, useRef, useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { TextAreaField } from '../../../components/fields';
-import { focusFirstError } from '../../../components/focus-first-error';
+import { Alert } from '../../../components/feedback/alert';
+import { TextAreaField } from '../../../components/forms/fields';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
 
 const REASON_MAX = 1000;
 

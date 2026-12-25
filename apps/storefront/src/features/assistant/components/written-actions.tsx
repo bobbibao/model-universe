@@ -1,10 +1,8 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { celebrateReward } from '@/features/loyalty/utils/celebrate';
 import { useSession } from '@/features/session/components/session-provider';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { ActionOf } from '../utils/assistant';
 import { ActionField, ActionForm, ActionInput, ActionText } from './action-form';
 

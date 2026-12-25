@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { CONTACT } from '@/lib/contact';
+import { CONTACT } from '@/lib/shop/contact';
 
 /** For a question that the page does not answer. */
 export const ServiceHelp = ({ className = '' }: { readonly className?: string }) => {

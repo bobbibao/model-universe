@@ -1,9 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { toPrices } from '@/features/catalog/utils/product-card';
 import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { AssistantProduct } from '../utils/assistant';
 import { useAssistant } from './assistant-provider';
 

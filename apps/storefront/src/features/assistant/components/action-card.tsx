@@ -1,5 +1,3 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { countOf } from '@/features/bag/utils/bag';
@@ -11,7 +9,7 @@ import { useWishlist } from '@/features/saved/components/saved-products';
 import { type Account, useSession } from '@/features/session/components/session-provider';
 import { signInPath } from '@/features/session/utils/return-path';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { ActionOf, AssistantAction } from '../utils/assistant';
 import { ActionForm, ActionInput } from './action-form';
 import { useAssistant } from './assistant-provider';

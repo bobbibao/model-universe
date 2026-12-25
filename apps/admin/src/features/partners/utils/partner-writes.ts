@@ -1,6 +1,6 @@
 import type { operations } from '@mu/api-client';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 
 type BodyOf<TName extends keyof operations> = operations[TName] extends {
   requestBody: { content: { 'application/json': infer TBody } };

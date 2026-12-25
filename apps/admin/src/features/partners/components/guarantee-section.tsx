@@ -1,9 +1,9 @@
 import { Button, formatDateTime, FormPageSection, Money, StatusBadge, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { ConfirmField, MoneyField, TextAreaField, TextField } from '../../../components/fields';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { ConfirmField, MoneyField, TextAreaField, TextField } from '../../../components/forms/fields';
+import { useWrite } from '../../../hooks/use-write';
 import { type Guarantee, type Listing, type ListingGuarantees, TRANSFER_KIND_LABELS } from '../utils/partner';
 import { recordGuaranteeTransfer } from '../utils/partner-writes';
 

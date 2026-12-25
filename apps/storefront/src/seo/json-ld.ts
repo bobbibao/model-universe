@@ -1,7 +1,7 @@
 import { RETURN_WINDOW_DAYS } from '@mu/domain';
 import { isEnglish } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT, SITE_NAME } from '@/lib/contact';
+import { CONTACT, SITE_NAME } from '@/lib/shop/contact';
 import {
   BUSINESS,
   LOGO_IMAGE,

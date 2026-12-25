@@ -1,9 +1,9 @@
 import type { operations } from '@mu/api-client';
 import type { LoaderFunctionArgs } from 'react-router';
-import { bodyOf } from '../../../lib/api-answer';
-import { ApiProblem } from '../../../lib/api-problem';
-import { shopApi } from '../../../lib/shop-api';
-import { instantOf, shopClock } from '../../../lib/shop-clock';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { ApiProblem } from '../../../lib/api/api-problem';
+import { shopApi } from '../../../lib/api/shop-api';
+import { instantOf, shopClock } from '../../../lib/dates/shop-clock';
 import { type MarketingStatus, pageQueryOf } from './marketing';
 import { postedPhotoUrl } from './photo-text';
 

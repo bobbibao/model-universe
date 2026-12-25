@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { ForgotPasswordPage } from '@/features/session/pages/forgot-password-page';
 import { isLocale } from '@/i18n/config';
-import { firstOf, type PageSearchParams } from '@/lib/search-params';
+import { firstOf, type PageSearchParams } from '@/lib/utils/search-params';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface IForgotPasswordPageProps {

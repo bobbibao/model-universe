@@ -1,10 +1,8 @@
-'use client';
-
 import { useCallback, useEffect, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import type { PendingReview } from '@/features/reviews/utils/review';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { IOrderView } from '../utils/order';
 import type { OrderTab } from '../utils/order-tabs';
 import { readOrder, toOrderView } from '../utils/read-order';

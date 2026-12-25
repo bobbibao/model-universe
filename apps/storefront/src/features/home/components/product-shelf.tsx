@@ -1,9 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { Carousel } from '@/components/carousel';
-import { PromoIcon } from '@/components/promo-icon';
+import { Carousel } from '@/components/layout/carousel';
+import { PromoIcon } from '@/components/icons/promo-icon';
 import { ShopProductCard } from '@/features/catalog/components/shop-product-card';
 import type { IShopProductCardData } from '@/features/catalog/utils/product-card';
 import { Link } from '@/i18n/navigation';

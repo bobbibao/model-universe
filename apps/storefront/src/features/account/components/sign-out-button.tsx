@@ -1,10 +1,8 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { stopBrowserPush } from '@/features/notices/utils/browser-push';
 import { useSession } from '@/features/session/components/session-provider';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 
 export interface ISignOutButtonProps {
   readonly className?: string;

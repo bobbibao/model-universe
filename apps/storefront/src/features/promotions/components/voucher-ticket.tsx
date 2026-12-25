@@ -1,12 +1,10 @@
-'use client';
-
 import { SHOP_TIME_ZONE, useCountdown } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { PromoIcon } from '@/components/promo-icon';
-import { useToast } from '@/components/toast';
+import { PromoIcon } from '@/components/icons/promo-icon';
+import { useToast } from '@/components/feedback/toast';
 import { useRouter } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { VoucherTermsModal } from './voucher-terms';
 import { type Drop, isDrop, takenPercent, type Voucher } from '../utils/promotions';
 

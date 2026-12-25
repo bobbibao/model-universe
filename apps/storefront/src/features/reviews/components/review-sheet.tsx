@@ -1,10 +1,8 @@
-'use client';
-
 import { REVIEW_POINTS, REVIEW_WITH_MEDIA_POINTS } from '@mu/domain';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { ProductImage } from '@/components/product-image';
-import { lockPageScroll } from '@/lib/scroll-lock';
+import { ProductImage } from '@/components/product/product-image';
+import { lockPageScroll } from '@/lib/dom/scroll-lock';
 import { reviewDay } from '../utils/review-day';
 import { ReviewForm } from './review-form';
 

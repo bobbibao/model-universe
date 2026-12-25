@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
-import { Modal } from '@/components/modal';
-import { PromoIcon } from '@/components/promo-icon';
+import { Modal } from '@/components/dialogs/modal';
+import { PromoIcon } from '@/components/icons/promo-icon';
 import { VoucherTermsList } from '@/features/promotions/components/voucher-terms-list';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { VoucherKind, VoucherOption } from '../utils/checkout';
 import type { IVoucherReason } from '../hooks/use-voucher-reason';
 

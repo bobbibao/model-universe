@@ -1,10 +1,10 @@
 import { Button, Checkbox, FormPageSection, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { SelectField, TextField } from '../../../components/fields';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField, TextField } from '../../../components/forms/fields';
+import { useWrite } from '../../../hooks/use-write';
 import { type DeliverySetup, type OriginRequest, saveOrigin } from '../utils/setup';
-import { completeValues, WholeFields, type WholeValues } from '../../../components/whole-fields';
+import { completeValues, WholeFields, type WholeValues } from '../../../components/forms/whole-fields';
 import { BOX_FIELDS, type BoxKey } from '../utils/box-fields';
 
 type ViewConfig = NonNullable<OriginRequest['viewConfig']>;

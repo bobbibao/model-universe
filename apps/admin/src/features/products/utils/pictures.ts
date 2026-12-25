@@ -1,5 +1,5 @@
 import type { components } from '@mu/api-client';
-import { bodyOf } from '../../../lib/api-answer';
+import { bodyOf } from '../../../lib/api/api-answer';
 
 /** One the server has, or a file that waits for the product to be saved. */
 export interface IPicture {

@@ -1,13 +1,11 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { DeliveryEta } from '@/components/delivery-eta';
-import { useToast } from '@/components/toast';
+import { DeliveryEta } from '@/components/product/delivery-eta';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
-import { useCopy } from '@/lib/use-copy';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useCopy } from '@/hooks/use-copy';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { arrivalOf, type IOrderView, parcelsOf, type Shipment } from '../utils/order';
 import { type TimelineEntry, timelineOf } from '../utils/tracking';
 import { useStepTime } from '../hooks/use-step-time';

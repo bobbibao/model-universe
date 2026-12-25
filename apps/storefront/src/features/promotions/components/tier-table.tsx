@@ -1,8 +1,6 @@
-'use client';
-
 import { MEMBER_TIERS, POINT_UNIT_VND } from '@mu/domain';
 import { useTranslations } from 'next-intl';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 
 const BPS_PER_PERCENT = 100;
 

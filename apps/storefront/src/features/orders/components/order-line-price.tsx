@@ -1,4 +1,4 @@
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import type { IShownLine } from '../utils/order-prices';
 
 export interface IOrderLinePriceProps {

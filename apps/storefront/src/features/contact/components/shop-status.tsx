@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { ContactIcon } from '@/components/contact-icon';
-import { CONTACT, isShopOpen } from '@/lib/contact';
+import { ContactIcon } from '@/components/icons/contact-icon';
+import { CONTACT, isShopOpen } from '@/lib/shop/contact';
 
 const CHECK_MS = 60_000;
 

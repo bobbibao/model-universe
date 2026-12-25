@@ -1,9 +1,7 @@
-'use client';
-
 import type { MapOptions, Map as ShopMap, Marker, StyleSpecification } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 
 export interface IPosition {
   readonly latitude: number;

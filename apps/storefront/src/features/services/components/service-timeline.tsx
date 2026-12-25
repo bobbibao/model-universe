@@ -1,10 +1,8 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { Buyback } from '@/features/trade-in/utils/trade-in';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
 
 const STEPS = ['submitted', 'quoted', 'awaiting_item', 'inspecting', 'awaiting_acceptance', 'completed'] as const;
 const LAST_STEP = STEPS.length - 1;

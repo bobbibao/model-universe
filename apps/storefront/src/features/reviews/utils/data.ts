@@ -1,4 +1,4 @@
-import { bodyOf, publicShopApi } from '@/lib/shop-api';
+import { bodyOf, publicShopApi } from '@/lib/api/shop-api';
 import { type LatestReview, type ProductReviews, REVIEWS_PER_PAGE } from './review';
 
 /** The latest reviews of a model; any condition of it will do as the id. */

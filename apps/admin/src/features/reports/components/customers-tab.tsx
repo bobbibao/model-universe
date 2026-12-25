@@ -9,7 +9,7 @@ import {
   StatCard,
 } from '@mu/ui';
 import { useState } from 'react';
-import { downloadCsv } from '../../../lib/csv';
+import { downloadCsv } from '../../../lib/utils/csv';
 import { tierText } from '../../pricing/utils/price';
 import { dayText } from '../utils/report';
 import {

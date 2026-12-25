@@ -22,12 +22,12 @@ import {
   useRevalidator,
   useSearchParams,
 } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { useReturnFocus } from '../../../components/focus-management';
-import { assertDone, bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useSearchText } from '../../../lib/use-search-text';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { useReturnFocus } from '../../../lib/focus/focus-management';
+import { assertDone, bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useSearchText } from '../../../hooks/use-search-text';
+import { useWrite } from '../../../hooks/use-write';
 import type { IAdminSession } from '../../session/utils/session';
 import { type AccountRow, customerName, customerPath, ROLE_LABELS, ROLES } from '../utils/customer';
 

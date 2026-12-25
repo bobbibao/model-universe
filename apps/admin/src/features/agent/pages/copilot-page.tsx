@@ -1,6 +1,6 @@
 import { Button, cn, formatDateTime, ListPage } from '@mu/ui';
 import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router';
-import { SelectField } from '../../../components/fields';
+import { SelectField } from '../../../components/forms/fields';
 import { type IChat, loadChats } from '../utils/copilot';
 import { CopilotChat } from '../components/copilot-chat';
 

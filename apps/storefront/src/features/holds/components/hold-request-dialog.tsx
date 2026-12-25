@@ -1,16 +1,14 @@
-'use client';
-
 import { holdSteps } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useCallback, useEffect, useState } from 'react';
-import { LineIcon } from '@/components/line-icon';
-import { StoreDialog } from '@/components/store-dialog';
-import { useToast } from '@/components/toast';
+import { LineIcon } from '@/components/icons/line-icon';
+import { StoreDialog } from '@/components/dialogs/store-dialog';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useRouter } from '@/i18n/navigation';
-import { useRequestKey } from '@/lib/use-request-key';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useRequestKey } from '@/hooks/use-request-key';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { type HoldQuote, holdPath } from '../utils/hold';
 import './hold-dialog.css';
 

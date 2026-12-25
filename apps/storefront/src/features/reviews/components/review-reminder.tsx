@@ -3,10 +3,10 @@
 import { REVIEW_WITH_MEDIA_POINTS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { ProductImage } from '@/components/product-image';
+import { ProductImage } from '@/components/product/product-image';
 import { useSession } from '@/features/session/components/session-provider';
 import { usePathname } from '@/i18n/navigation';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { PendingReview } from '../utils/review';
 import type { ReviewSheet } from './review-sheet';
 

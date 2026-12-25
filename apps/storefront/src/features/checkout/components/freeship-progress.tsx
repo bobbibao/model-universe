@@ -1,12 +1,10 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { PromoIcon } from '@/components/promo-icon';
+import { PromoIcon } from '@/components/icons/promo-icon';
 import { signInPath } from '@/features/session/utils/return-path';
 import { Link } from '@/i18n/navigation';
-import { FREESHIP_TIERS } from '@/lib/shipping-offers';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { FREESHIP_TIERS } from '@/lib/shop/shipping-offers';
+import { useShopFormat } from '@/hooks/use-shop-format';
 
 const TOP_ORDER_VND = Math.max(...FREESHIP_TIERS.map(({ minOrderVnd }) => minOrderVnd));
 const TOP_SHIPPING_VND = Math.max(...FREESHIP_TIERS.map(({ maxShippingVnd }) => maxShippingVnd));

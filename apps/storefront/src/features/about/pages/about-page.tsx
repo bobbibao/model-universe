@@ -1,5 +1,5 @@
-import { LineIcon } from '@/components/line-icon';
-import { ProductStage } from '@/components/product-stage';
+import { LineIcon } from '@/components/icons/line-icon';
+import { ProductStage } from '@/components/product/product-stage';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';

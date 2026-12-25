@@ -1,13 +1,11 @@
-'use client';
-
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
-import { TextAreaField } from '@/components/text-field';
+import { TextAreaField } from '@/components/forms/text-field';
 import { shortConditionLabel } from '@/features/catalog/utils/product-card';
 import { isEnglish } from '@/i18n/config';
-import type { AnswerOf } from '@/lib/api-answer';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import type { AnswerOf } from '@/lib/api/api-answer';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { ConditionDropdowns, conditionLabel } from './condition-dropdowns';
 import { ServiceIcon } from './service-icon';
 import {

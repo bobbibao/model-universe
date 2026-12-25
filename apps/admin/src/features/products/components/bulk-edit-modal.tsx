@@ -1,11 +1,11 @@
 import type { operations } from '@mu/api-client';
 import { Button, Checkbox, Modal, useToast } from '@mu/ui';
 import { useId, useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { SelectField } from '../../../components/fields';
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField } from '../../../components/forms/fields';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import { ConditionPicker } from '../../conditions/components/condition-picker';
 import { type ConditionNode, ITEM_TYPE_OPTIONS, type ItemType } from '../../conditions/utils/condition-tree';
 import type { ProductRow } from '../utils/product';

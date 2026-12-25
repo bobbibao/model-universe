@@ -1,5 +1,3 @@
-'use client';
-
 import { formatVnd } from '@mu/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { type CSSProperties, useState } from 'react';

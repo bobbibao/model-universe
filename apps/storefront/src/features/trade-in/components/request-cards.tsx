@@ -1,5 +1,3 @@
-'use client';
-
 import { Fragment, type ReactNode } from 'react';
 import { ServiceStatusBadge } from '@/features/services/components/service-status-badge';
 import type { ServiceStatus } from '@/features/services/utils/service-status';

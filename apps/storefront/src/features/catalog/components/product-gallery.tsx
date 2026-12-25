@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type TouchEvent, useEffect, useRef, useState } from 'react';
-import { LineIcon } from '@/components/line-icon';
-import { Modal } from '@/components/modal';
-import { ProductImage } from '@/components/product-image';
-import { ProductStage } from '@/components/product-stage';
+import { LineIcon } from '@/components/icons/line-icon';
+import { Modal } from '@/components/dialogs/modal';
+import { ProductImage } from '@/components/product/product-image';
+import { ProductStage } from '@/components/product/product-stage';
 
 const MIN_SWIPE_PX = 40;
 /** Below this a finger that moves sideways means to scroll. */

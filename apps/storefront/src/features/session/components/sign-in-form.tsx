@@ -5,18 +5,18 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod/mini';
-import { TextField } from '@/components/text-field';
-import { useToast } from '@/components/toast';
+import { TextField } from '@/components/forms/text-field';
+import { useToast } from '@/components/feedback/toast';
 import { useSending } from '../hooks/use-sending';
 import { Link, useRouter } from '@/i18n/navigation';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { PRIMARY_BUTTON } from './auth-card';
 import { PasswordField } from './password-field';
 import { EMAIL_MAX, PASSWORD_MIN } from '../utils/fields';
 import { withoutLocale } from '../utils/return-path';
 import { useGuestsOnly } from '../hooks/use-guests-only';
 import { useSession } from './session-provider';
-import { emailField } from '@/lib/form-fields';
+import { emailField } from '@/lib/utils/form-fields';
 
 export interface ISignInFormProps {
   readonly email: string;

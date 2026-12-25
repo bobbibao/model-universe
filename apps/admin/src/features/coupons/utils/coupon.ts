@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
 import type { StatusKey } from '@mu/ui';
-import { assertDone, bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { assertDone, bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 
 type CouponPage = operations['AdminCouponsController_list_v1']['responses'][200]['content']['application/json'];
 export type CouponRow = CouponPage['items'][number];

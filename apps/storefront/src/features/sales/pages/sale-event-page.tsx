@@ -1,11 +1,9 @@
-'use client';
-
-import { useCountdown } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { ShopProductCard } from '@/features/catalog/components/shop-product-card';
 import { Link } from '@/i18n/navigation';
 import type { SaleEvent } from '../utils/data';
-import { SaleMark } from '../components/sale-shelf';
+import { SaleClock } from '../components/sale-clock';
+import { SaleMark } from '../components/sale-mark';
 import { toSaleCard } from '../utils/sale-card';
 import '../components/sales.css';
 
@@ -27,20 +25,6 @@ export const SaleEventOver = ({ title }: { readonly title?: string | undefined }
         </div>
       </div>
     </section>
-  );
-};
-
-const Clock = ({ event: { status, startsAt, endsAt } }: ISaleEventProps) => {
-  const t = useTranslations('sales');
-  const isUpcoming = status === 'upcoming';
-  const countdown = useCountdown(isUpcoming ? startsAt : endsAt);
-  if (!countdown) return null;
-  return (
-    <div className="sale-time" aria-label={t('remainingLabel')}>
-      <span>{t(isUpcoming ? 'startsIn' : 'endsIn')}</span>
-      {countdown.days > 0 ? <strong>{t('days', { count: countdown.days })}</strong> : null}
-      <strong>{countdown.clock}</strong>
-    </div>
   );
 };
 
@@ -83,7 +67,7 @@ export const SaleEventPage = ({ event }: ISaleEventProps) => {
           </span>
           <h1 className="text-3xl font-bold">{title}</h1>
           {description ? <p>{description}</p> : null}
-          <Clock event={event} />
+          <SaleClock event={event} />
           <div className="sale-hero-links">
             <Link href="/cua-hang">{t('explore')} ↗</Link>
             <Link href="/uu-dai">{t('other')} →</Link>

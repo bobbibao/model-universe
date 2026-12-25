@@ -1,5 +1,3 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type BuybackSummary, sideOf } from '../utils/trade-in';
 

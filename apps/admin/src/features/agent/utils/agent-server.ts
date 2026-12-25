@@ -1,5 +1,5 @@
 import { Client } from '@langchain/langgraph-sdk';
-import { ApiProblem } from '../../../lib/api-problem';
+import { ApiProblem } from '../../../lib/api/api-problem';
 
 const askAgent: typeof fetch = async (input, init) => {
   const response = await globalThis.fetch(new Request(input, init));

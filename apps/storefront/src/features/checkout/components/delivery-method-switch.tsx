@@ -1,7 +1,5 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { LineIcon } from '@/components/line-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 import { DELIVERY_METHODS, type DeliveryMethod } from '../utils/checkout';
 
 export interface IDeliveryMethodSwitchProps {

@@ -1,5 +1,5 @@
-import { bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import { agentClient } from '../../agent/utils/agent-server';
 import type { IDraftForm, MarketedProduct } from './draft';
 

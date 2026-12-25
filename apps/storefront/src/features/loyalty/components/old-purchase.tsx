@@ -1,15 +1,13 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useEffect, useState } from 'react';
-import { DateTimeInput } from '@/components/date-time-input/date-time-input';
-import { PromoIcon } from '@/components/promo-icon';
-import { useToast } from '@/components/toast';
+import { DateTimeInput } from '@/components/forms/date-time-input/date-time-input';
+import { PromoIcon } from '@/components/icons/promo-icon';
+import { useToast } from '@/components/feedback/toast';
 import { evidenceTypes } from '@/features/requests/utils/evidence';
 import { useEvidence } from '@/features/requests/hooks/use-evidence';
 import { useSending } from '@/features/session/hooks/use-sending';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { Membership } from '../utils/membership';
 
 const REFERENCE_MIN = 8;

@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
 import { OrderAmounts } from './order-amounts';
 import { OrderContact } from './order-contact';
 import { type IOrderView, type Prepayment, prepaymentsOf } from '../utils/order';

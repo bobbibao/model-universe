@@ -1,7 +1,5 @@
-'use client';
-
 import { useSyncExternalStore } from 'react';
-import { visitorApi } from '@/lib/visitor-api';
+import { visitorApi } from '@/lib/api/visitor-api';
 
 /** The name and the form of today's shop, so that nobody is asked again. */
 const COOKIE_NAME = 'consent';

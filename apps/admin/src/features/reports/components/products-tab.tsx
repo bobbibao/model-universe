@@ -1,5 +1,5 @@
 import { FormPageSection, Money, StatCard } from '@mu/ui';
-import { downloadCsv } from '../../../lib/csv';
+import { downloadCsv } from '../../../lib/utils/csv';
 import {
   bandSlices,
   CONDITIONS,

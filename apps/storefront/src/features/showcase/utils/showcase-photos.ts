@@ -4,7 +4,7 @@ import {
   listProducts,
   type ProductCardView,
 } from '@/features/catalog/utils/data';
-import { getStorefrontEnv } from '@/lib/env';
+import { getStorefrontEnv } from '@/lib/shop/env';
 import { readPhotoFacts } from './photo-facts';
 
 const MAX_PHOTOS = 12;

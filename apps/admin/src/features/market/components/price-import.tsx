@@ -1,11 +1,11 @@
 import { Button, useToast } from '@mu/ui';
 import { useRef, useState } from 'react';
 import { useRevalidator } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { bodyOf } from '../../../lib/api-answer';
-import { ApiProblem } from '../../../lib/api-problem';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { ApiProblem } from '../../../lib/api/api-problem';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 
 const PATH = '/api/v1/admin/market/prices';
 const MAX_SHOWN = 20;

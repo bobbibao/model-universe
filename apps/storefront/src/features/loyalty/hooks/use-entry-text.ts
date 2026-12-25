@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { prizeTextOf } from '@/features/promotions/utils/promotions';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { type Membership, numberIn, type PointsEntry, textIn } from '../utils/membership';
 
 interface IEntryText {

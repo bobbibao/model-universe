@@ -5,13 +5,13 @@ import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod/mini';
-import { SelectField } from '@/components/select-field';
-import { Stepper } from '@/components/stepper';
-import { TextField } from '@/components/text-field';
-import { useToast } from '@/components/toast';
+import { SelectField } from '@/components/forms/select-field';
+import { Stepper } from '@/components/forms/stepper';
+import { TextField } from '@/components/forms/text-field';
+import { useToast } from '@/components/feedback/toast';
 import { useSending } from '../hooks/use-sending';
 import { Link, useRouter } from '@/i18n/navigation';
-import { answerOf, ApiProblem, visitorApi } from '@/lib/visitor-api';
+import { answerOf, ApiProblem, visitorApi } from '@/lib/api/visitor-api';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './auth-card';
 import {
   CODE_LENGTH,
@@ -25,7 +25,7 @@ import {
 import { newPasswordField } from '../utils/new-password.schema';
 import { useCooldown } from '../hooks/use-cooldown';
 import { useGuestsOnly } from '../hooks/use-guests-only';
-import { emailField, textField } from '@/lib/form-fields';
+import { emailField, textField } from '@/lib/utils/form-fields';
 
 const STEPS = ['email', 'code', 'profile'] as const;
 type Step = (typeof STEPS)[number];

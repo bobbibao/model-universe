@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { LineIcon } from '@/components/line-icon';
-import { StorePagination } from '@/components/store-pagination';
+import { LineIcon } from '@/components/icons/line-icon';
+import { StorePagination } from '@/components/layout/store-pagination';
 import { CatalogVisit } from '@/features/recommendations/components/visit';
 import { AppliedFilters } from '../components/applied-filters';
 import { CatalogFilters } from '../components/catalog-filters';

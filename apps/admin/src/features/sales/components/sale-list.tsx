@@ -1,8 +1,8 @@
 import { Button, ConfirmDialog, formatDateTime, FormPageSection, StatusBadge, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { useCopy } from '../../../lib/use-copy';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { useCopy } from '../../../hooks/use-copy';
+import { useWrite } from '../../../hooks/use-write';
 import { briefOf, cancelSale, type SaleCampaign, salePath, STATE_LABELS, stateOf } from '../utils/sale';
 
 interface ISaleListProps {

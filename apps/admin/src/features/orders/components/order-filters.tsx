@@ -1,6 +1,6 @@
 import { FilterBar, type ISelectOption, Select } from '@mu/ui';
-import { MultiFilter } from '../../../components/multi-filter';
-import { useSearchText } from '../../../lib/use-search-text';
+import { MultiFilter } from '../../../components/filters/multi-filter';
+import { useSearchText } from '../../../hooks/use-search-text';
 import { ATTENTION_OPTIONS, CHANNEL_OPTIONS, type IOrderQuery, NO_FILTERS, STATUS_OPTIONS } from '../utils/order-query';
 
 const ALL = 'all';

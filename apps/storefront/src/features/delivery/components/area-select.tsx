@@ -1,5 +1,3 @@
-'use client';
-
 import { type IAddressUnit, normalizeAreaName, stripAreaPrefix } from '@mu/ui';
 import { useMemo, useState } from 'react';
 import { makeRoomFor } from '../utils/make-room';

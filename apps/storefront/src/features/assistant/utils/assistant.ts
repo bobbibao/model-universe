@@ -1,6 +1,6 @@
 import type { paths } from '@mu/api-client';
 import type { IBagItem } from '@/features/bag/utils/bag';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 
 type AssistantEvent = paths['/api/v1/assistant/chat']['post']['responses'][200]['content']['application/x-ndjson'];
 type EventOf<TType extends AssistantEvent['type']> = Extract<AssistantEvent, { type: TType }>;

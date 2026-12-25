@@ -12,8 +12,8 @@ import {
 } from '@mu/ui';
 import { useState } from 'react';
 import { useRevalidator } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { useWrite } from '../../../hooks/use-write';
 import { saveSetting, type ValueOf } from '../../agent/utils/agent-settings';
 import { type loadMarket, type MarketSource } from '../utils/market';
 

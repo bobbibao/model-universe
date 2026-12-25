@@ -1,6 +1,6 @@
 import { Badge, Button, DetailPage, formatDateTime, FormPageSection, Icon, Money, StatusBadge } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
-import { Alert } from '../../../components/alert';
+import { Alert } from '../../../components/feedback/alert';
 import { type IAdminSession, mayManageRefunds, maySettleDisputes } from '../../session/utils/session';
 import {
   ASSEMBLY_STATE_LABELS,

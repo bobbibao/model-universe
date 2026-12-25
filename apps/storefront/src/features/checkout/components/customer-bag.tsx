@@ -1,15 +1,13 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { ConfirmModal } from '@/components/confirm-modal';
-import { LineIcon } from '@/components/line-icon';
-import { useToast } from '@/components/toast';
+import { ConfirmModal } from '@/components/dialogs/confirm-modal';
+import { LineIcon } from '@/components/icons/line-icon';
+import { useToast } from '@/components/feedback/toast';
 import { countOf } from '@/features/bag/utils/bag';
 import { useBag } from '@/features/bag/hooks/use-bag';
 import { toDelivery } from '@/features/delivery/utils/areas';
 import type { Account } from '@/features/session/components/session-provider';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { type CheckoutOrder, orderOf, shownTotalVnd, type Showroom } from '../utils/checkout';
 import { CarrierQuoteLine } from './carrier-quote-line';
 import { CartFrame, EmptyCart } from './cart-frame';

@@ -1,7 +1,7 @@
 import { ListPage, Tabs } from '@mu/ui';
 import { type LoaderFunctionArgs, useLoaderData, useSearchParams } from 'react-router';
-import { PeriodFilter } from '../../../components/period-filter';
-import { type IPeriod, readPeriod } from '../../../lib/period';
+import { PeriodFilter } from '../../../components/filters/period-filter';
+import { type IPeriod, readPeriod } from '../../../lib/dates/period';
 import { CustomersTab } from '../components/customers-tab';
 import { loadMonths, MonthsTab } from '../components/months-tab';
 import { OrdersTab } from '../components/orders-tab';

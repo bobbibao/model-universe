@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cssVariables } from '@/lib/css-variables';
+import { cssVariables } from '@/lib/dom/css-variables';
 
 const PIECES = 72;
 const COLORS = ['#ff3d5a', '#ff7a1a', '#ffd23f', '#ffffff', '#ff4fa3', '#ffe08a'];

@@ -1,8 +1,8 @@
-import { ContactIcon } from '@/components/contact-icon';
-import { LineIcon } from '@/components/line-icon';
+import { ContactIcon } from '@/components/icons/contact-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 import type { Locale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT } from '@/lib/contact';
+import { CONTACT } from '@/lib/shop/contact';
 import { CopyButton } from './copy-button';
 
 export const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const;

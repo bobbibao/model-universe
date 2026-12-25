@@ -1,6 +1,6 @@
 import { Button, FormPageSection } from '@mu/ui';
 import type { ReactNode } from 'react';
-import { TextAreaField, TextField } from '../../../components/fields';
+import { TextAreaField, TextField } from '../../../components/forms/fields';
 import { type DraftErrors, type IDraftForm, LIMITS } from '../utils/draft';
 
 interface IDraftTextsProps {

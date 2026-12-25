@@ -1,7 +1,7 @@
-import { ContactIcon } from '@/components/contact-icon';
-import { LineIcon } from '@/components/line-icon';
+import { ContactIcon } from '@/components/icons/contact-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT } from '@/lib/contact';
+import { CONTACT } from '@/lib/shop/contact';
 
 /** Where to bring a kit: the showroom, its hours, and the ways there. */
 export const ServiceVisit = ({ locale }: { readonly locale: string }) => {

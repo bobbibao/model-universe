@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type TouchEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { LineIcon } from '@/components/line-icon';
+import { LineIcon } from '@/components/icons/line-icon';
 import { evidencePath, isVideo } from '@/features/requests/utils/evidence';
-import { lockPageScroll } from '@/lib/scroll-lock';
+import { lockPageScroll } from '@/lib/dom/scroll-lock';
 
 interface IGalleryFile {
   readonly id: number;

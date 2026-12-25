@@ -4,7 +4,7 @@ import { getSeller } from '@/features/sellers/utils/data';
 import { SellerPage } from '@/features/sellers/pages/seller-page';
 import { isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
-import { idParam, type PageSearchParams } from '@/lib/search-params';
+import { idParam, type PageSearchParams } from '@/lib/utils/search-params';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 const PER_PAGE = 12;

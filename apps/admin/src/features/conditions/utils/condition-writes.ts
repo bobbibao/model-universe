@@ -1,6 +1,6 @@
 import type { operations } from '@mu/api-client';
-import { assertDone, bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
+import { assertDone, bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
 import type { ConditionNode } from './condition-tree';
 
 export type ConditionDraft = Pick<

@@ -1,11 +1,16 @@
 import { Button, Checkbox, FormPageSection, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { SelectField } from '../../../components/fields';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField } from '../../../components/forms/fields';
+import { useWrite } from '../../../hooks/use-write';
 import { CARRIER_NAMES, carrierNameOf } from '../utils/carrier';
 import { type Packing, savePacking } from '../utils/setup';
-import { completeValues, type IWholeFieldSpec, WholeFields, type WholeValues } from '../../../components/whole-fields';
+import {
+  completeValues,
+  type IWholeFieldSpec,
+  WholeFields,
+  type WholeValues,
+} from '../../../components/forms/whole-fields';
 import { BOX_FIELDS, type BoxKey } from '../utils/box-fields';
 
 const RULE_FIELDS = [

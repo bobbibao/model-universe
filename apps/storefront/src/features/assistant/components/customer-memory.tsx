@@ -3,13 +3,13 @@
 import type { operations } from '@mu/api-client';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { EmptyState } from '@/components/empty-state';
-import { LineIcon } from '@/components/line-icon';
-import { Modal } from '@/components/modal';
-import { useToast } from '@/components/toast';
+import { EmptyState } from '@/components/feedback/empty-state';
+import { LineIcon } from '@/components/icons/line-icon';
+import { Modal } from '@/components/dialogs/modal';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { Notice } from '@/features/session/components/notice';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 
 type Memory = operations['CustomerMemoryController_get_v1']['responses'][200]['content']['application/json'];
 type Fact = Memory['facts'][number];

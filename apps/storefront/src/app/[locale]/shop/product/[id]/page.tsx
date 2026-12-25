@@ -1,7 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getPublicProduct } from '@/features/catalog/utils/data';
 import { isLocale, localizePath } from '@/i18n/config';
-import { unitPath } from '@/lib/product-path';
+import { unitPath } from '@/lib/shop/product-path';
 import { canonicalOption } from '@/seo/metadata';
 
 interface IOldProductPageProps {

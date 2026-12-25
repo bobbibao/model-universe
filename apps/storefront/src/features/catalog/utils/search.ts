@@ -1,4 +1,4 @@
-import type { PageSearchParams } from '@/lib/search-params';
+import type { PageSearchParams } from '@/lib/utils/search-params';
 import type { ProductListQuery } from './data';
 
 type AssemblyState = 'assembled' | 'painted' | 'partially_assembled' | 'unassembled';

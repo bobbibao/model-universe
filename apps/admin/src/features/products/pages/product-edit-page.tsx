@@ -8,13 +8,13 @@ import {
   useOutletContext,
   useRevalidator,
 } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { focusFirstError } from '../../../components/focus-first-error';
-import { useRescueFocus, useReturnFocus } from '../../../components/focus-management';
-import { useUnsavedGuard } from '../../../components/use-unsaved-guard';
-import { assertDone, bodyOf } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
+import { useRescueFocus, useReturnFocus } from '../../../lib/focus/focus-management';
+import { useUnsavedGuard } from '../../../hooks/use-unsaved-guard';
+import { assertDone, bodyOf } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import { type IAdminSession, maySettleDisputes } from '../../session/utils/session';
 import { ModelProducts } from '../components/model-products';
 import { OwnershipSection } from '../components/ownership-section';

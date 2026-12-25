@@ -1,7 +1,5 @@
-'use client';
-
 import { useLocale, useTranslations } from 'next-intl';
-import { FilterMultiSelect } from '@/components/filter-multi-select';
+import { FilterMultiSelect } from '@/components/forms/filter-multi-select';
 import { isEnglish } from '@/i18n/config';
 import { conditionLabel } from '../utils/condition-label';
 import type { IFilterChoices } from '../utils/data';

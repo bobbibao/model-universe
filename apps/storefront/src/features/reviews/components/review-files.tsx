@@ -1,5 +1,3 @@
-'use client';
-
 import { REVIEW_POINTS, REVIEW_WITH_MEDIA_POINTS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';

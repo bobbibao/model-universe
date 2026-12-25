@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { HTMLInputAutoCompleteAttribute, SyntheticEvent } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import { useSession } from '@/features/session/components/session-provider';
 import { useSending } from '@/features/session/hooks/use-sending';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { WalletItem } from '../utils/membership';
 
 const FIELDS = {

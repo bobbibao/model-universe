@@ -1,16 +1,14 @@
-'use client';
-
 import type { IAddressDraft } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
-import { TextField } from '@/components/text-field';
-import { useToast } from '@/components/toast';
+import { TextField } from '@/components/forms/text-field';
+import { useToast } from '@/components/feedback/toast';
 import type { IContact } from '@/features/checkout/utils/checkout';
 import { type ContactErrors, contactErrors } from '@/features/checkout/utils/shipping-errors';
 import { toDelivery } from '@/features/delivery/utils/areas';
 import { DeliveryAddressPicker } from '@/features/delivery/components/delivery-address-picker';
-import { useRequestKey } from '@/lib/use-request-key';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useRequestKey } from '@/hooks/use-request-key';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { draftOf, type SavedAddress } from '../utils/address';
 import { useAccountProblem } from '../hooks/use-account-problem';
 

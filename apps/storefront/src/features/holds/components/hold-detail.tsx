@@ -1,5 +1,3 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import type { ChangeEvent } from 'react';
 import { RefundHistory } from '@/features/requests/components/refund-history';
@@ -8,8 +6,8 @@ import { RefundForm } from '@/features/requests/components/refund-form';
 import { type IRefundRequest, refundableVnd } from '@/features/requests/utils/refund';
 import { NoteForm } from '@/features/trade-in/components/note-form';
 import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
 import { HoldHistory } from './hold-history';
 import { acceptedTermsOf, canAskDelivery, canCancel, deadlineTextOf, type Hold } from '../utils/hold';
 import { isPayable, isUnderReview, mainAmountOf, takesEvidence } from '../utils/hold';

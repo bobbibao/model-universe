@@ -1,11 +1,9 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { type ComponentProps, useState } from 'react';
 import { ReturnRequest } from '@/features/returns/components/return-request';
 import { RETURN_REASONS } from '@/features/returns/utils/return';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { ActionOf } from '../utils/assistant';
 import { ActionField, ActionForm, ActionInput, ActionText } from './action-form';
 

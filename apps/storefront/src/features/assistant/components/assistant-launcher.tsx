@@ -1,12 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/feedback/toast';
 import type { Locale } from '@/i18n/config';
 import { loadMessages } from '@/i18n/load-messages';
 import type { StorefrontMessages } from '@/i18n/messages';
 import { usePathname } from '@/i18n/navigation';
-import { useRefusalText } from '@/lib/use-refusal-text';
+import { useRefusalText } from '@/hooks/use-refusal-text';
 import type { AssistantPanel } from './assistant-panel';
 import { useAssistant } from './assistant-provider';
 

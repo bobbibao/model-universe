@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { isMotionReduced } from '@/lib/use-count-up';
-import { useOverlay } from '@/lib/use-overlay';
+import { isMotionReduced } from '@/hooks/use-count-up';
+import { useOverlay } from '@/hooks/use-overlay';
 import { type IReward, onReward } from '../utils/celebrate';
 import { useAwayRewards } from '../hooks/use-away-rewards';
 

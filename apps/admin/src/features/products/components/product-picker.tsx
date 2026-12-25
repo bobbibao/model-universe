@@ -1,8 +1,8 @@
 import { FormField, Input, useDebouncedValue } from '@mu/ui';
 import { type ReactNode, useEffect, useState } from 'react';
-import { bodyOf } from '../../../lib/api-answer';
-import { problemMessage } from '../../../lib/api-problem';
-import { shopApi } from '../../../lib/shop-api';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { problemMessage } from '../../../lib/api/api-problem';
+import { shopApi } from '../../../lib/api/shop-api';
 import type { ProductRow } from '../utils/product';
 
 const RESULTS = 10;

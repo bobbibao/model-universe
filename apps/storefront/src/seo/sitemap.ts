@@ -6,7 +6,7 @@ import {
 } from '@/features/catalog/utils/data';
 import { GUIDES } from '@/features/guides/utils/data';
 import { LOCALES } from '@/i18n/config';
-import { getStorefrontEnv } from '@/lib/env';
+import { getStorefrontEnv } from '@/lib/shop/env';
 import { familyKey, sitemapXmlUrl } from './metadata';
 
 /** One sitemap for each kind of page, so that a search engine shows which kind it does not take up. */

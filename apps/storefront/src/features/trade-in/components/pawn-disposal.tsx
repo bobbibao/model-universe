@@ -1,11 +1,9 @@
-'use client';
-
 import type { paths } from '@mu/api-client';
 import { BANKS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { useShownTime } from '@/lib/use-shown-time';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { useShownTime } from '@/hooks/use-shown-time';
 import { NoteForm } from './note-form';
 import { PawnLedger } from './pawn-ledger';
 import { type DisposalStatement, PayoutAccount, SignedCopies, StatementAmounts } from './pawn-statement';

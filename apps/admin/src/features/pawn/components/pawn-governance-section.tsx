@@ -1,11 +1,11 @@
 import { Button, formatDateTime, FormField, FormPageSection } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { ConfirmField, DateTimeField, SelectField, TextAreaField } from '../../../components/fields';
-import { problemMessage } from '../../../lib/api-problem';
-import { isPicture, PICTURE_ACCEPT, uploadPrivatePicture } from '../../../lib/private-upload';
-import { instantOf } from '../../../lib/shop-clock';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { ConfirmField, DateTimeField, SelectField, TextAreaField } from '../../../components/forms/fields';
+import { problemMessage } from '../../../lib/api/api-problem';
+import { isPicture, PICTURE_ACCEPT, uploadPrivatePicture } from '../../../lib/api/private-upload';
+import { instantOf } from '../../../lib/dates/shop-clock';
+import { useWrite } from '../../../hooks/use-write';
 import type { Pawn } from '../utils/pawn';
 import { actOnPawn } from '../utils/pawn-writes';
 

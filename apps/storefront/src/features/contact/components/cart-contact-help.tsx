@@ -1,8 +1,6 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { ContactIcon } from '@/components/contact-icon';
-import { CONTACT } from '@/lib/contact';
+import { ContactIcon } from '@/components/icons/contact-icon';
+import { CONTACT } from '@/lib/shop/contact';
 
 /** Whom to call when the checkout gets stuck: the floating button is hidden beside the bag. */
 export const CartContactHelp = () => {

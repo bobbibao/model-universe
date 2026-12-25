@@ -1,10 +1,10 @@
 import { Badge, Button, DetailPage, formatDateTime, FormPageSection, formatVnd, useToast } from '@mu/ui';
 import { type ReactNode, useState } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
-import { Alert } from '../../../components/alert';
-import { assertDone } from '../../../lib/api-answer';
-import { shopApi } from '../../../lib/shop-api';
-import { useWrite } from '../../../lib/use-write';
+import { Alert } from '../../../components/feedback/alert';
+import { assertDone } from '../../../lib/api/api-answer';
+import { shopApi } from '../../../lib/api/shop-api';
+import { useWrite } from '../../../hooks/use-write';
 import { ActionView } from '../components/action-view';
 import { kindLabel, OUTCOMES, severityOf, STAGES, TIERS, VERDICTS } from '../utils/agent-labels';
 import {

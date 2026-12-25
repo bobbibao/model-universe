@@ -1,15 +1,13 @@
-'use client';
-
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Carousel } from '@/components/carousel';
-import { PromoIcon } from '@/components/promo-icon';
-import { useToast } from '@/components/toast';
+import { Carousel } from '@/components/layout/carousel';
+import { PromoIcon } from '@/components/icons/promo-icon';
+import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { isEnglish } from '@/i18n/config';
-import { useRequestKey } from '@/lib/use-request-key';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { useRequestKey } from '@/hooks/use-request-key';
+import { useShopFormat } from '@/hooks/use-shop-format';
+import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { Membership } from '../utils/membership';
 
 const KINDS = ['fixed', 'percent', 'gift'] as const;

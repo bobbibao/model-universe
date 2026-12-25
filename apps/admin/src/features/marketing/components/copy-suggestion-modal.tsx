@@ -1,8 +1,8 @@
 import { Button, Modal } from '@mu/ui';
 import { useState } from 'react';
-import { Alert } from '../../../components/alert';
-import { SelectField, TextAreaField, TextField } from '../../../components/fields';
-import { problemMessage } from '../../../lib/api-problem';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
+import { problemMessage } from '../../../lib/api/api-problem';
 import { type CopyTexts, MAX_READ_PRODUCTS, suggestCopy } from '../utils/copy-suggestion';
 import { type Channel, type IDraftForm, LIMITS, type MarketedProduct } from '../utils/draft';
 

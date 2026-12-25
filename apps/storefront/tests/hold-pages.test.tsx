@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastHost } from '@/components/toast';
+import { ToastHost } from '@/components/feedback/toast';
 import { ProductHold } from '@/features/catalog/components/product-hold';
 import { HoldsPage } from '@/features/holds/pages/holds-page';
 import { deadlineTextOf, mainAmountOf } from '@/features/holds/utils/hold';

@@ -1,9 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { LineIcon } from '@/components/line-icon';
-import { ProductImage } from '@/components/product-image';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { LineIcon } from '@/components/icons/line-icon';
+import { ProductImage } from '@/components/product/product-image';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { type CartQuote, type DeliveryOffer, isMemberCode, tierOfBenefit } from '../utils/checkout';
 
 const MOST_THUMBS = 4;

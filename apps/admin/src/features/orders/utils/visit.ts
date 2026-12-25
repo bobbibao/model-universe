@@ -1,4 +1,4 @@
-import { shopClock } from '../../../lib/shop-clock';
+import { shopClock } from '../../../lib/dates/shop-clock';
 import type { Order } from './order';
 
 const STATUS_LABELS = {
