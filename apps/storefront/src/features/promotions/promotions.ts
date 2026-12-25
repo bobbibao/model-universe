@@ -11,7 +11,9 @@ export type Drop = Promotions['drops'][number];
 export type Voucher = Promotions['standing'][number] | Drop;
 export type Spin = PostAnswerOf<'/api/v1/promotions/wheel'>;
 
-export const CHECK_IN_DAYS = 7;
+/** The points of each day of a week; the last day also brings a code with free shipping. */
+export const CHECK_IN_POINTS = [1, 1, 2, 2, 3, 3, 5] as const;
+export const CHECK_IN_DAYS = CHECK_IN_POINTS.length;
 
 /** The days of this week of the streak that are done; the eighth day starts a new week. */
 export const daysDone = ({ doneToday, streak }: MyPromotions['checkIn']): number => {
@@ -38,12 +40,3 @@ export const prizeTextOf = (label: string): PrizeText | null => {
   if (percent !== undefined) return { key: 'wheelPrizePercent', values: { percent } };
   return label === 'Chúc may mắn' ? { key: 'wheelPrizeNone', values: {} } : null;
 };
-
-/** What somebody just got, in the words of the page. */
-export interface IReward {
-  readonly title: string;
-  readonly points?: number | undefined;
-  readonly code?: string | null | undefined;
-  /** Where the points come from, for who was not there when they came. */
-  readonly from?: string | undefined;
-}

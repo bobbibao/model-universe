@@ -7,6 +7,7 @@ import { PromoIcon } from '@/components/promo-icon';
 import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
 import type { IShopProductCardData } from '@/features/catalog/product-card';
 import { Link } from '@/i18n/navigation';
+import '../product-card-hover.css';
 
 const MAX_RANK = 10;
 const LOOPS_FROM = 6;

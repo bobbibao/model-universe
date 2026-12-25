@@ -15,6 +15,7 @@ import { BuyBarIsland } from '../islands/buy-bar.island';
 import { toPrices } from '../product-card';
 import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { ProductVisitIsland } from '@/features/recommendations/islands/visit.island';
+import { toProductCardData } from '../product-card';
 import { ProductGrid } from './product-grid';
 import { ProductOffers } from './product-offers';
 import { OwnModelLinks, ShoppingPromises } from './product-services';
@@ -273,7 +274,12 @@ export const ProductDetailView = ({
           ) : null
         }
       />
-      <ProductVisitIsland productId={listingId} name={product.name} priceVnd={product.salePriceVnd} />
+      <ProductVisitIsland
+        productId={listingId}
+        name={product.name}
+        priceVnd={product.salePriceVnd}
+        card={toProductCardData(product)}
+      />
     </div>
   );
 };

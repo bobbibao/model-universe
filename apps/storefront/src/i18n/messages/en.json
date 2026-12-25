@@ -458,9 +458,7 @@
       "title": "Model Kit Deals: Vouchers, Shipping Offers and Flash Sales"
     },
     "saleEvent": {
-      "description": "Model kits on sale in a Model Universe sale event, from real stock.",
-      "ended": "This sale event has ended.",
-      "currentOffers": "Current offers"
+      "description": "Model kits on sale in a Model Universe sale event, from real stock."
     },
     "assistant": {
       "title": "AI Kit Assistant: Find and Compare Model Kits",
@@ -600,10 +598,6 @@
     "reviewMedia": "Review photo",
     "ratingOutOfFive": "{rating} out of 5 stars"
   },
-  "deals": {
-    "title": "Today's offers",
-    "badge": "Current offers"
-  },
   "product": {
     "related": "Similar kits",
     "backToStore": "Back to store",
@@ -688,19 +682,16 @@
     }
   },
   "homePage": {
-    "allGuides": "All guides",
-    "guides": "Collector guides",
-    "learnMore": "Learn more",
-    "seeAll": "See all",
     "bestSellersNote": "What collectors buy most right now.",
     "bestSellers": "Best sellers",
-    "highlights": "Storefront highlights",
-    "readOn": "Read on",
     "newest": "New arrivals",
     "newestNote": "Fresh on the shelves this week.",
     "under": "Great kits under 1,000,000 VND",
     "underNote": "Easy first builds and gifts.",
-    "browseBrand": "Browse models"
+    "browseBrand": "Browse models",
+    "recent": "Recently viewed",
+    "recentNote": "Pick up where you left off.",
+    "promises": "Shop promises"
   },
   "serviceDetails": {
     "sell": {
@@ -923,17 +914,35 @@
     "defective": "has defects"
   },
   "sales": {
-    "running": "Sale event",
-    "upcoming": "Coming soon",
+    "running": "SALE EVENT",
     "endsIn": "Ends in",
     "startsIn": "Starts in",
-    "remaining": "{days, plural, =0 {} one {# day } other {# days }}{hours} h {minutes} min",
-    "upTo": "Save up to",
-    "open": "See the event page",
-    "products": "{count, plural, one {# model} other {# models}} on offer",
+    "upTo": "SAVE UP TO",
     "productsLater": "On sale when the event starts",
     "soldOut": "The models of this event are sold out.",
-    "seeEvent": "See all {count} models"
+    "seeEvent": "All {count} models",
+    "onOffer": "{count} models on offer",
+    "maximum": "Maximum discount",
+    "current": "Current offers",
+    "choose": "Choose an event",
+    "allProducts": "Every model in this event",
+    "other": "Other offers",
+    "memberText": "A valid 10% member code may combine with sale items when its terms allow. Check the final saving in your cart.",
+    "notFound": "Event not found",
+    "count": "{count, plural, one {# model} other {# models}}",
+    "explore": "Explore all models",
+    "event": "Sale event",
+    "minutes": "{count}m",
+    "lessTitle": "Your next favourite, for less",
+    "events": "Sale events",
+    "memberTitle": "Your member benefit, separately",
+    "realStock": "Selected models · real stock",
+    "remainingLabel": "Time remaining",
+    "soon": "COMING SOON",
+    "ended": "This sale event has ended.",
+    "days": "{count}d",
+    "memberLink": "Member benefits",
+    "hours": "{count}h"
   },
   "signUp": {
     "title": "Create an account",
@@ -2841,37 +2850,16 @@
     "wheelPrizeNone": "Better luck",
     "intro": "Vouchers, free shipping and member rank benefits.",
     "savedTitle": "Code saved to your wallet",
-    "missionDone": "Mission complete: +{points} points.",
-    "checkedInDay": "Day {day} check-in",
-    "checkinGift": "7-day streak! Free-shipping code {code} is in your wallet.",
-    "openWallet": "View points wallet",
-    "close": "Close",
     "available": "Points to spend",
     "pending": "{orders} pending orders will add about {points} points once completed and the return-control period has passed.",
-    "copyFailed": "Could not copy. Select the code and copy it by hand.",
-    "daysAndClock": "{days, plural, one {# day} other {# days}} {clock}",
-    "saveNamed": "Save {title}",
-    "termsNamed": "Details of {title}",
-    "dayDone": "Day {day}, checked in",
-    "missionPoints": "+{points} points",
-    "missionsDone": "{done}/{total} claimed",
-    "filterLabel": "Kind of voucher",
-    "dailyTitle": "Every day",
-    "dailyText": "Check in and spin once a day.",
-    "loading": "Loading your offers…",
     "memberCardLabel": "Member card",
-    "kicker": "Offers",
     "title": "Today's offers",
     "todayTitle": "To do today",
     "checkedInStreak": "Checked in · {streak}-day streak",
     "wheelReady": "You have 1 spin left today",
     "openVouchers": "{count, plural, =0 {No vouchers waiting to be saved} one {# voucher waiting to be saved} other {# vouchers waiting to be saved}}",
-    "points": "points",
-    "checkinDone": "Checked in: +{points, plural, one {# point} other {# points}}.",
-    "wheelWonCode": "You won {prize}. Code {code} is in your wallet.",
     "saved": "Saved",
     "useNow": "Use now",
-    "savedCode": "Saved {code} to your wallet.",
     "copiedShort": "Copied"
   },
   "voucherTerms": {
@@ -2981,7 +2969,7 @@
     "reviewedOn": "Reviewed on {date}",
     "points": "+{points} points",
     "homeTitle": "What buyers say",
-    "homeText": "Real reviews from customers who received their models.",
+    "homeText": "Reviews from customers who received their models.",
     "topRated": "Top rated"
   },
   "assistant": {
@@ -3229,7 +3217,9 @@
         "title": "Smart add-ons for Free Shipping",
         "note": "Right-sized kits that pair with your bag and help unlock free delivery."
       }
-    }
+    },
+    "title": "Recommended for you",
+    "note": "Personalized based on your browsing style & favorite kits."
   },
   "reviewReminder": {
     "label": "Review for points",
@@ -3276,34 +3266,6 @@
       "preferences": "What you told the assistant"
     }
   },
-  "homeOffers": {
-    "endsIn": "Ends in",
-    "flashUpTo": "Up to {percent}% off, while stocks last.",
-    "shopNow": "Shop now",
-    "vouchersKicker": "Daily voucher drops",
-    "vouchersTitle": "Offers for your next build",
-    "vouchersText": "Find the right voucher and save an offer for your order.",
-    "collect": "Save vouchers",
-    "freeshipKicker": "Free shipping",
-    "freeshipTitle": "Free shipping up to {amount} on eligible orders",
-    "fromOrder": "Orders from {amount}",
-    "seeCodes": "See shipping codes",
-    "memberKicker": "Model Universe membership",
-    "memberTitle": "Earn points, move up, unlock more",
-    "memberText": "Earn points on every order and trade them for vouchers; higher tiers take more off with a voucher.",
-    "memberCta": "See benefits",
-    "doors": "Offer shortcuts",
-    "doorVouchers": "Vouchers",
-    "doorFreeship": "Free shipping",
-    "doorCheckin": "Check in",
-    "doorCheckedIn": "Checked in",
-    "doorWheel": "Lucky wheel",
-    "doorFlash": "Flash sale",
-    "doorMember": "Membership",
-    "todayVouchers": "Today's vouchers",
-    "seeAll": "See all",
-    "flashSale": "Flash sale"
-  },
   "quickContact": {
     "open": "Quick contact",
     "close": "Close quick contact",
@@ -3315,7 +3277,6 @@
   },
   "saleSplash": {
     "more": "+{count} more models on sale",
-    "open": "Shop the sale",
     "later": "Maybe later",
     "close": "Close",
     "kicker": "Sale is on",
@@ -3327,18 +3288,6 @@
     "minutes": "min",
     "seconds": "sec",
     "cta": "Shop the sale"
-  },
-  "reward": {
-    "close": "Close",
-    "points": "+{points} points",
-    "balance": "Balance {points} points",
-    "copy": "Copy code",
-    "copied": "Copied {code}.",
-    "copyFailed": "Could not copy. Select the code and copy it by hand.",
-    "useNow": "Use now",
-    "openWallet": "View my points",
-    "awayTitle": "Points added to your wallet",
-    "awayMany": "From {count, plural, one {# recent transaction} other {# recent transactions}}"
   },
   "cookieConsent": {
     "label": "Cookie settings",
@@ -4985,7 +4934,8 @@
     "doorFlash": "Flash sale",
     "doorMember": "Membership",
     "todayVouchers": "Today's vouchers",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "flashSale": "Flash Sale"
   },
   "member": {
     "tier": "Current tier",

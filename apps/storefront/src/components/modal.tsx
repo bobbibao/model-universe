@@ -34,10 +34,21 @@ export interface IModalProps {
   readonly footer?: ReactNode;
   readonly size?: 'md' | 'lg';
   readonly returnFocusRef?: RefObject<HTMLElement | null>;
+  /** `sheet`: from the foot of a phone, a card in the middle of a wider screen. */
+  readonly variant?: 'dialog' | 'sheet';
 }
 
 /** A card over the page. It stands at the end of the document, so nothing sticky or moved can trap it. */
-export const Modal = ({ title, onClose, children, footer, size = 'md', returnFocusRef }: IModalProps) => {
+export const Modal = ({
+  title,
+  onClose,
+  children,
+  footer,
+  size = 'md',
+  returnFocusRef,
+  variant = 'dialog',
+}: IModalProps) => {
+  const sheet = variant === 'sheet' ? ' is-sheet' : '';
   const t = useTranslations('common');
   const titleId = useId();
   const dialog = useRef<HTMLDivElement>(null);
@@ -70,7 +81,7 @@ export const Modal = ({ title, onClose, children, footer, size = 'md', returnFoc
   if (!isMounted) return null;
   return createPortal(
     <div
-      className="admin-modal-overlay fixed inset-0 z-999999 flex items-center justify-center bg-black/60 px-4 py-6"
+      className={`admin-modal-overlay${sheet} fixed inset-0 z-999999 flex items-center justify-center bg-black/60 px-4 py-6`}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -81,7 +92,7 @@ export const Modal = ({ title, onClose, children, footer, size = 'md', returnFoc
         aria-labelledby={titleId}
         ref={dialog}
         tabIndex={-1}
-        className={`admin-modal flex max-h-[calc(100dvh-3rem)] w-full flex-col overflow-hidden rounded-md bg-white shadow-default dark:bg-boxdark ${
+        className={`admin-modal${sheet} flex max-h-[calc(100dvh-3rem)] w-full flex-col overflow-hidden rounded-md bg-white shadow-default dark:bg-boxdark ${
           size === 'lg' ? 'max-w-3xl' : 'max-w-lg'
         }`}
       >

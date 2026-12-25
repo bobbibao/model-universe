@@ -9,7 +9,7 @@ export const getProductReviews = async (productId: number): Promise<ProductRevie
     }),
   );
 
-const LATEST = 6;
+const LATEST = 8;
 
 export const listLatestReviews = async (): Promise<readonly LatestReview[]> =>
   bodyOf(await publicShopApi().GET('/api/v1/reviews/latest', { params: { query: { limit: LATEST } } }));
