@@ -1,7 +1,7 @@
 import { QueryTypes, Sequelize, Transaction } from 'sequelize';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createDatabase } from '#test/support/test-environment.js';
-import { up } from '#database/migrations/0040-audit-log.js';
+import { up } from '#database/migrations/0010-audit-log.js';
 
 // Its own database: append-only rows cannot be cleaned up for the other tests.
 let sequelize: Sequelize;

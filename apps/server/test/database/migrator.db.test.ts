@@ -11,7 +11,7 @@ afterAll(() => sequelize.close());
 it('applies every migration once', async () => {
   // The global setup already migrated this database.
   expect(await createMigrator(sequelize).pending()).toEqual([]);
-  expect((await createMigrator(sequelize).executed()).map(({ name }) => name)).toContain('0001-extensions');
+  expect((await createMigrator(sequelize).executed()).map(({ name }) => name)).toContain('0001-platform');
 });
 
 it('can run every migration again without an error', async () => {

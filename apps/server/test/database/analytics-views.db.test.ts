@@ -1,7 +1,7 @@
 import { QueryTypes, Sequelize } from 'sequelize';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase } from '#test/support/test-environment.js';
-import { up } from '#database/migrations/0050-analytics-views.js';
+import { up } from '#database/migrations/0011-views.js';
 
 /** The contract with the agent service: names, order and types of the columns. */
 const COLUMNS: Readonly<Record<string, string>> = {
