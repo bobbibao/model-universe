@@ -12,6 +12,7 @@ export interface INoteFormProps {
   readonly formLabel?: string | undefined;
   readonly className?: string;
   readonly buttonClassName?: 'mu-button' | 'mu-button-secondary';
+  readonly maxLength?: number;
 }
 
 /** A step that needs a few words of the customer. */
@@ -23,6 +24,7 @@ export const NoteForm = ({
   formLabel,
   className = 'space-y-3',
   buttonClassName = 'mu-button-secondary',
+  maxLength = DETAILS_MAX,
 }: INoteFormProps) => {
   const [details, setDetails] = useState('');
   const submit = (event: SyntheticEvent): void => {
@@ -36,7 +38,7 @@ export const NoteForm = ({
         <textarea
           name="details"
           required
-          maxLength={DETAILS_MAX}
+          maxLength={maxLength}
           value={details}
           onChange={(event) => {
             setDetails(event.target.value);

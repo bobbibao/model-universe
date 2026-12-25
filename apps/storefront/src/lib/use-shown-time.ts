@@ -9,6 +9,8 @@ export interface IShownTime {
   readonly date: (at: string | Date) => string;
   /** `08:05:00 25/12/2026` */
   readonly dateTime: (at: string | Date) => string;
+  /** `08:05 25/12/26` */
+  readonly short: (at: string | Date) => string;
   /** `08:05:00` */
   readonly clock: (at: string | Date) => string;
 }
@@ -20,6 +22,7 @@ export const useShownTime = (): IShownTime => {
     () => ({
       date: (at) => new Date(at).toLocaleDateString(locale, SHOP_TIME),
       dateTime: (at) => new Date(at).toLocaleString(locale, SHOP_TIME),
+      short: (at) => new Date(at).toLocaleString(locale, { ...SHOP_TIME, dateStyle: 'short', timeStyle: 'short' }),
       clock: (at) => new Date(at).toLocaleTimeString(locale, SHOP_TIME),
     }),
     [locale],

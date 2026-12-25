@@ -127,13 +127,6 @@ const BUYBACK_CANCELLABLE: ReadonlySet<BuybackSummary['status']> = new Set([
 ]);
 export const canCancelBuyback = ({ status }: BuybackSummary): boolean => BUYBACK_CANCELLABLE.has(status);
 
-/** The photos the shop asked for: for the request itself, or to decide about its condition. */
-export const needsEvidence = ({
-  status,
-  conditionCaseStatus,
-}: Pick<BuybackSummary, 'conditionCaseStatus'> & { readonly status: string }): boolean =>
-  status === 'need_more_evidence' || conditionCaseStatus === 'needs_evidence';
-
 const PAWN_CANCELLABLE: ReadonlySet<PawnSummary['status']> = new Set([
   'submitted',
   'quoted',

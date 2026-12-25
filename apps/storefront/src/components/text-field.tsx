@@ -3,7 +3,7 @@ import { type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAt
 const INPUT_CLASS =
   'w-full rounded border-[1.5px] border-stroke bg-transparent px-4 py-3 text-black outline-none transition focus:border-brand-hover disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-brand-hover';
 
-interface IFieldTexts {
+export interface IFieldTexts {
   readonly label: string;
   readonly hint?: ReactNode;
   readonly error?: string | undefined;
@@ -16,7 +16,7 @@ interface IFieldFrameProps extends IFieldTexts {
   readonly children: ReactNode;
 }
 
-const FieldFrame = ({ fieldId, className, label, isRequired, hint, error, children }: IFieldFrameProps) => (
+export const FieldFrame = ({ fieldId, className, label, isRequired, hint, error, children }: IFieldFrameProps) => (
   <div className={className}>
     <label htmlFor={fieldId} className="mb-2 block text-sm font-medium text-black dark:text-white">
       {label}
@@ -41,7 +41,7 @@ const FieldFrame = ({ fieldId, className, label, isRequired, hint, error, childr
   </div>
 );
 
-const attributesOf = (fieldId: string, { hint, error }: Pick<IFieldTexts, 'hint' | 'error'>) => ({
+export const fieldAttributes = (fieldId: string, { hint, error }: Pick<IFieldTexts, 'hint' | 'error'>) => ({
   id: fieldId,
   className: `${INPUT_CLASS} ${error ? 'border-danger' : ''}`,
   'aria-invalid': error ? true : undefined,
@@ -57,7 +57,7 @@ export const TextField = ({ label, hint, error, id, className = '', ...input }: 
   const fieldId = id ?? `${input.name ?? 'field'}-${ownId}`;
   return (
     <FieldFrame {...{ fieldId, className, label, hint, error }} isRequired={input.required === true}>
-      <input {...input} {...attributesOf(fieldId, { hint, error })} />
+      <input {...input} {...fieldAttributes(fieldId, { hint, error })} />
     </FieldFrame>
   );
 };
@@ -71,7 +71,7 @@ export const TextAreaField = ({ label, hint, error, id, className = '', ref, ...
   const fieldId = id ?? `${input.name ?? 'field'}-${ownId}`;
   return (
     <FieldFrame {...{ fieldId, className, label, hint, error }} isRequired={input.required === true}>
-      <textarea rows={3} {...input} {...attributesOf(fieldId, { hint, error })} ref={ref} />
+      <textarea rows={3} {...input} {...fieldAttributes(fieldId, { hint, error })} ref={ref} />
     </FieldFrame>
   );
 };

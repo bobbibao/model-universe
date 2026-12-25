@@ -59,24 +59,42 @@ export const useRequests = <TSummary extends IKnownRequest, TRequest extends IKn
     if (isLinkedKnown && linkedId !== null) void open(linkedId);
   }, [isLinkedKnown, linkedId, open]);
 
-  /** Takes a step of the open request. After a refusal it shows the request as it is now. */
-  const step = async (send: () => Promise<TRequest>, doneText: (request: TRequest) => string): Promise<void> => {
-    if (!selected) return;
+  /** Reads the open request again without a word, unless another one was opened meanwhile. */
+  const refresh = useCallback(
+    async (id: number): Promise<void> => {
+      try {
+        const next = await read(id);
+        setSelected((current) => (current?.id === id ? next : current));
+      } catch {
+        setHasFailed(true);
+      }
+    },
+    [read],
+  );
+
+  /**
+   * Takes a step of the open request; `false`: the shop refused it, and the request is shown as it is now. Without a
+   * `doneText` nothing is said about a success.
+   */
+  const step = async (send: () => Promise<TRequest>, doneText?: (request: TRequest) => string): Promise<boolean> => {
+    if (!selected) return false;
     setIsBusy(true);
     try {
       const next = await send();
       setSelected(next);
-      notify({ tone: 'success', title: doneText(next) });
+      if (doneText) notify({ tone: 'success', title: doneText(next) });
       await load();
+      return true;
     } catch (error) {
       notify({ tone: 'danger', title: problemText(error) });
       await open(selected.id);
+      return false;
     } finally {
       setIsBusy(false);
     }
   };
 
-  return { rows, selected, setSelected, isBusy, setIsBusy, hasFailed, load, open, step };
+  return { rows, selected, isBusy, hasFailed, load, open, refresh, step };
 };
 
 /** The pages of a list, which follow the request that is open. */
