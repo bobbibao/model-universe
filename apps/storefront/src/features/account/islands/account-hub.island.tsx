@@ -199,11 +199,7 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
                 <TierPass
                   tier={overview?.balances.tier.name ?? null}
                   tierLabel={
-                    overview
-                      ? tierNames(overview.balances.tier.name)
-                      : isFailed
-                        ? t('unavailable')
-                        : common('loading')
+                    overview ? tierNames(overview.balances.tier.name) : isFailed ? t('unavailable') : common('loading')
                   }
                   kicker={t('memberPass')}
                   wordmarkNote={t('passNote')}
@@ -675,5 +671,12 @@ export const AccountHubIsland = ({ requestedSection, hasAssistant }: IAccountHub
     );
   }
 
-  return <AccountWorkspace key={account.id} user={account} section={normalizeSection(requestedSection)} hasAssistant={hasAssistant} />;
+  return (
+    <AccountWorkspace
+      key={account.id}
+      user={account}
+      section={normalizeSection(requestedSection)}
+      hasAssistant={hasAssistant}
+    />
+  );
 };

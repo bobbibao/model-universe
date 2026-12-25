@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useState } from 'react';
+import { type SyntheticEvent, useState } from 'react';
 import { Modal } from '@/components/modal';
 import { TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
@@ -34,7 +34,7 @@ export const PasswordModalIsland = ({ isOpen, onClose }: IPasswordModalProps) =>
     onClose();
   };
 
-  const handleSubmit = async (event: FormEvent): Promise<void> => {
+  const handleSubmit = async (event: SyntheticEvent): Promise<void> => {
     event.preventDefault();
     if (!form.oldPassword || !form.newPassword || !form.confirmPassword) {
       setError(t('completeFields'));
@@ -107,11 +107,7 @@ export const PasswordModalIsland = ({ isOpen, onClose }: IPasswordModalProps) =>
           error={error}
         />
         <div className="flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={close}
-            className="rounded-md px-4 py-2 font-medium text-body hover:underline"
-          >
+          <button type="button" onClick={close} className="rounded-md px-4 py-2 font-medium text-body hover:underline">
             {t('cancel')}
           </button>
           <button

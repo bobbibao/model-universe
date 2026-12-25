@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useToast } from '@/components/toast';
 import { useBag } from '@/features/bag/use-bag';
+import { toPrices } from '@/features/catalog/product-card';
 import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
 import type { AssistantProduct } from '../assistant';
@@ -15,14 +16,14 @@ const ProductRow = ({ product }: { readonly product: AssistantProduct }) => {
   const { notify } = useToast();
   const { items, add } = useBag();
   const { answer, setQuestion } = useAssistant();
-  const { id, name, brandName, slug, imageUrl, stock, priceVnd, salePriceVnd, rating, reviewCount } = product;
+  const { id, name, brandName, slug, imageUrl, stock, rating, reviewCount } = product;
+  const { salePriceVnd, priceVnd } = toPrices(product);
   const inBag = items.find(({ productId }) => productId === id)?.quantity ?? 0;
   const isBusy = answer !== undefined;
 
   return (
     <article className="agent-product-card">
       <Link href={`/san-pham/${slug}`} className="agent-product-link">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl} alt={name} loading="lazy" />
         <span>
           <small>{brandName}</small>
@@ -30,7 +31,7 @@ const ProductRow = ({ product }: { readonly product: AssistantProduct }) => {
           <b>{money(salePriceVnd ?? priceVnd)}</b>
           <small>
             {stock > 0 ? catalog('inStock') : catalog('soldOut')}
-            {reviewCount > 0 ? ` · ${Number(rating).toFixed(1)} ★ (${String(reviewCount)})` : null}
+            {reviewCount > 0 ? ` · ${rating.toFixed(1)} ★ (${String(reviewCount)})` : null}
           </small>
         </span>
       </Link>

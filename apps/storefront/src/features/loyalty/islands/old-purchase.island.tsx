@@ -38,12 +38,7 @@ export const OldPurchaseIsland = ({ claims, onSent }: IOldPurchaseIslandProps) =
     event.preventDefault();
     const transactionReference = reference.trim();
     const claimedVnd = Number(amountText);
-    if (
-      transactionReference.length < REFERENCE_MIN ||
-      day === '' ||
-      !Number.isFinite(claimedVnd) ||
-      claimedVnd < 1
-    ) {
+    if (transactionReference.length < REFERENCE_MIN || day === '' || !Number.isFinite(claimedVnd) || claimedVnd < 1) {
       setProblem(t('claimIncomplete', { min: REFERENCE_MIN }));
       return;
     }
@@ -93,15 +88,7 @@ export const OldPurchaseIsland = ({ claims, onSent }: IOldPurchaseIslandProps) =
         </label>
         <label className="mu-field">
           {t('transactionDate')}
-          <DateTimeInput
-            type="date"
-            name="transactionDate"
-            required
-            value={day}
-            onChange={(event) => {
-              setDay(event.target.value);
-            }}
-          />
+          <DateTimeInput name="transactionDate" required value={day} onValue={setDay} />
         </label>
         <label className="mu-field">
           {t('claimedAmount')}
@@ -129,7 +116,7 @@ export const OldPurchaseIsland = ({ claims, onSent }: IOldPurchaseIslandProps) =
             }}
           />
         </label>
-        <EvidenceField evidence={evidence} label={t('evidence')} />
+        <EvidenceField evidence={evidence} label={t('evidence')} hint={t('evidenceNeeded')} />
         {evidence.ids.length === 0 ? <p className="mu-note">{t('evidenceNeeded')}</p> : null}
         {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
         <button type="submit" className="mu-button" disabled={isSending || evidence.ids.length === 0}>

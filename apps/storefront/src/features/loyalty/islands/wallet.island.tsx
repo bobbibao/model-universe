@@ -43,12 +43,10 @@ export const WalletIsland = ({ items, onChange }: IWalletIslandProps) => {
                     {coupon.fixedAmountVnd
                       ? t('walletFixed', { amount: money(coupon.fixedAmountVnd) })
                       : t('walletPercent', {
-                          percent: coupon.discountPercent ?? 0,
+                          percent: coupon.discountPercent,
                           cap: money(coupon.maxDiscountVnd ?? 0),
                         })}
-                    {(coupon.minOrderVnd ?? 0) > 0
-                      ? ` · ${t('walletMinimum', { amount: money(coupon.minOrderVnd ?? 0) })}`
-                      : null}
+                    {coupon.minOrderVnd > 0 ? ` · ${t('walletMinimum', { amount: money(coupon.minOrderVnd) })}` : null}
                   </b>
                 ) : null}
                 <strong className="break-all">{coupon?.code ?? giftName}</strong>

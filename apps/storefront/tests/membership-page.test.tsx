@@ -71,7 +71,16 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0]) => {
       <PageTexts
         locale="vi"
         namespaces={[
-          ...(['account', 'addressPicker', 'addresses', 'calendar', 'checkout', 'common', 'loyalty', 'member'] as const),
+          ...([
+            'account',
+            'addressPicker',
+            'addresses',
+            'calendar',
+            'checkout',
+            'common',
+            'loyalty',
+            'member',
+          ] as const),
           ...(['membership', 'refusals', 'requests', 'tiers'] as const),
         ]}
       >

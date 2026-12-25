@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type SyntheticEvent, useEffect, useState } from 'react';
 import { Modal } from '@/components/modal';
 import { TextField } from '@/components/text-field';
 
@@ -40,7 +40,7 @@ export const FieldModalIsland = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (event: FormEvent): Promise<void> => {
+  const handleSubmit = async (event: SyntheticEvent): Promise<void> => {
     event.preventDefault();
     if (!value.trim()) {
       setError(t('required', { field: label }));

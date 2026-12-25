@@ -35,7 +35,10 @@ export const ContactActionIsland = ({ action, onDone }: IContactActionIslandProp
         email: z.email(tForm('emailError')),
         phone: z.string().trim(),
         company: z.string().trim(),
-        message: z.string().trim().min(MESSAGE_MIN, tForm('messageError', { count: MESSAGE_MIN })),
+        message: z
+          .string()
+          .trim()
+          .min(MESSAGE_MIN, tForm('messageError', { count: MESSAGE_MIN })),
       }),
     [tForm],
   );

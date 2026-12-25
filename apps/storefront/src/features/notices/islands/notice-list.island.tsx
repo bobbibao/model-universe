@@ -12,8 +12,7 @@ import { useNoticeFacts } from '../use-notice-facts';
 import { useUnreadNotices } from './unread-notices.island';
 
 const PER_PAGE = 20;
-const CATEGORIES = ['all', 'unread', 'services', 'orders', 'promos'] as const;
-type InboxCategory = (typeof CATEGORIES)[number];
+type InboxCategory = 'all' | 'unread' | 'services' | 'orders' | 'promos';
 
 const markRead = ({ id }: Notice): Promise<Notice> =>
   answerOf(visitorApi().PUT('/api/v1/notifications/{noticeId}/read', { params: { path: { noticeId: id } } }));

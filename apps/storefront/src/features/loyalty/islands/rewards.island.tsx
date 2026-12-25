@@ -51,9 +51,7 @@ export const RewardsIsland = ({ membership, onRedeemed }: IRewardsIslandProps) =
         points,
         title: kind === 'fixed' ? money(amount) : `${String(amount)}%`,
         text:
-          minOrderVnd > 0
-            ? t('minimum', { amount: money(minOrderVnd) })
-            : t('cap', { amount: money(maxDiscountVnd) }),
+          minOrderVnd > 0 ? t('minimum', { amount: money(minOrderVnd) }) : t('cap', { amount: money(maxDiscountVnd) }),
         isAvailable: true,
       })),
     ...(rewardKind === 'gift'

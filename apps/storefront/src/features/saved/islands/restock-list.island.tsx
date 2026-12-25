@@ -21,9 +21,7 @@ export const RestockListIsland = () => {
       </div>
 
       <div className="mt-3 space-y-2.5">
-        {items !== undefined && items.length === 0 ? (
-          <p className="py-4 text-center text-xs text-slate-400">{t('noAlerts')}</p>
-        ) : null}
+        {items?.length === 0 ? <p className="py-4 text-center text-xs text-slate-400">{t('noAlerts')}</p> : null}
 
         {items?.map((row) => (
           <div

@@ -150,7 +150,9 @@ export const AddressBookIsland = ({ embedded = false }: IAddressBookIslandProps)
 
       <div className={`address-book-layout ${isEditorOpen ? 'is-editing' : ''}`}>
         <div className="address-book-list">
-          {isLoaded ? <p className="address-book-count">{tTools('addressCount', { count: addresses.length })}</p> : null}
+          {isLoaded ? (
+            <p className="address-book-count">{tTools('addressCount', { count: addresses.length })}</p>
+          ) : null}
           {isLoaded && addresses.length === 0 ? (
             <div className="address-book-empty">
               <LineIcon name="truck" size={30} />
