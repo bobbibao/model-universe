@@ -3,7 +3,7 @@ import { LineIcon } from '@/components/line-icon';
 import type { Locale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
-import { CopyButtonIsland } from '../islands/copy-button.island';
+import { CopyButton } from './copy-button';
 
 export const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
@@ -70,7 +70,7 @@ export const OtherChannels = ({ locale }: { readonly locale: Locale }) => {
               <strong>{CONTACT[key]}</strong>
               <span>{t(`${key}Note`)}</span>
             </a>
-            <CopyButtonIsland value={CONTACT[key]} />
+            <CopyButton value={CONTACT[key]} />
           </li>
         ))}
       </ul>

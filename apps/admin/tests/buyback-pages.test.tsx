@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Buyback, BuybackRow } from '../src/features/buyback/buyback';
+import type { Buyback, BuybackRow } from '../src/features/buyback/utils/buyback';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
 

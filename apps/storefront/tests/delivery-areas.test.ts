@@ -6,7 +6,7 @@ import {
   modeOf,
   toDelivery,
   type IAreaLists,
-} from '@/features/delivery/areas';
+} from '@/features/delivery/utils/areas';
 import { fakeVisitorApi } from './visitor-api';
 
 const LISTS: IAreaLists = {

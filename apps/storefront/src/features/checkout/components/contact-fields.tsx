@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { TextField } from '@/components/text-field';
-import type { IContact } from '../checkout';
-import type { ContactErrors } from '../shipping-errors';
+import type { IContact } from '../utils/checkout';
+import type { ContactErrors } from '../utils/shipping-errors';
 
 export interface IContactFieldsProps {
   readonly nameLabel: string;

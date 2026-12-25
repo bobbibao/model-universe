@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useShopFormat } from '@/lib/use-shop-format';
-import type { Order } from '../order';
-import type { ShownPrices } from '../order-prices';
-import { useSavingNames } from '../use-saving-names';
+import type { Order } from '../utils/order';
+import type { ShownPrices } from '../utils/order-prices';
+import { useSavingNames } from '../hooks/use-saving-names';
 
 interface IRowProps {
   readonly label: string;

@@ -4,12 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import OrderHistoryPage from '@/app/[locale]/order-history/page';
 import { ToastHost } from '@/components/toast';
 import { HomeReviews } from '@/features/reviews/components/home-reviews';
-import { ProductReviewsIsland } from '@/features/reviews/islands/product-reviews.island';
-import type { OwnReview, PendingReview, ProductReview, ProductReviews } from '@/features/reviews/review';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { ProductReviewsSection } from '@/features/reviews/components/product-reviews-section';
+import type { OwnReview, PendingReview, ProductReview, ProductReviews } from '@/features/reviews/utils/review';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { PageTexts } from '@/i18n/page-texts';
 import { orderOf, ordersOf } from './checkout-fixtures';
-import { onReward } from '@/features/loyalty/celebrate';
+import { onReward } from '@/features/loyalty/utils/celebrate';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
@@ -99,7 +99,7 @@ describe('the reviews of a product', () => {
       { total: 6, ratingCounts: { 1: 0, 2: 0, 3: 0, 4: 3, 5: 3 } },
     );
     show(
-      <ProductReviewsIsland productId={3} rating={4.5} latest={latest} />,
+      <ProductReviewsSection productId={3} rating={4.5} latest={latest} />,
       // The fifth comes twice: somebody wrote one in the meantime.
       { 'GET /api/v1/products/3/reviews': { body: pageOf([reviewOf(5), reviewOf(6)], { page: 2, total: 7 }) } },
       null,
@@ -128,7 +128,7 @@ describe('the reviews of a product', () => {
     let canReview = true;
     const celebrated = vi.fn();
     onTestFinished(onReward(celebrated));
-    const api = show(<ProductReviewsIsland productId={3} rating={0} latest={pageOf([])} />, {
+    const api = show(<ProductReviewsSection productId={3} rating={0} latest={pageOf([])} />, {
       [ELIGIBILITY]: () => ({ body: { canReview, reason: canReview ? null : 'ALREADY_REVIEWED' } }),
       [POST]: () => {
         canReview = false;
@@ -158,7 +158,7 @@ describe('the reviews of a product', () => {
 
   it('promises more points once a photo is there, and sends it with the review', async () => {
     const stored = { uploadId: 'u1', url: 'https://files.shop.example/put', headers: {}, expiresAt: '' };
-    const api = show(<ProductReviewsIsland productId={3} rating={0} latest={pageOf([])} />, {
+    const api = show(<ProductReviewsSection productId={3} rating={0} latest={pageOf([])} />, {
       [ELIGIBILITY]: { body: { canReview: true, reason: null } },
       'POST /api/v1/uploads': { body: stored },
       'PUT /put': {},
@@ -181,7 +181,7 @@ describe('the reviews of a product', () => {
   });
 
   it('keeps the words when the shop refuses', async () => {
-    show(<ProductReviewsIsland productId={3} rating={0} latest={pageOf([])} />, {
+    show(<ProductReviewsSection productId={3} rating={0} latest={pageOf([])} />, {
       [ELIGIBILITY]: { body: { canReview: true, reason: null } },
       [POST]: refusal(409, 'WINDOW_CLOSED'),
     });

@@ -2,9 +2,9 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/toast';
-import { InventoryView } from '@/features/partner/components/inventory-view';
-import type { Guarantee, Guarantees, Listing } from '@/features/partner/listing';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { InventoryPage } from '@/features/partner/pages/inventory-page';
+import type { Guarantee, Guarantees, Listing } from '@/features/partner/utils/listing';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
@@ -87,7 +87,7 @@ const open = (search: string, answers: Parameters<typeof fakeVisitorApi>[0]) => 
   });
   renderPage(
     <SessionProvider>
-      <InventoryView locale="vi" />
+      <InventoryPage locale="vi" />
       <ToastHost closeLabel="Đóng" />
     </SessionProvider>,
   );

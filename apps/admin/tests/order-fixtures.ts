@@ -1,6 +1,6 @@
-import type { Order, OrderRow } from '../src/features/orders/order';
-import type { Refund, RefundPage } from '../src/features/refunds/refund';
-import type { ReturnCase } from '../src/features/returns/return';
+import type { Order, OrderRow } from '../src/features/orders/utils/order';
+import type { Refund, RefundPage } from '../src/features/refunds/utils/refund';
+import type { ReturnCase } from '../src/features/returns/utils/return';
 
 const AT = '2026-12-24T03:00:00.000Z';
 

@@ -1,5 +1,5 @@
 import { FaqList } from '@/components/faq-list';
-import type { IServiceQuestion } from '../data';
+import type { IServiceQuestion } from '../utils/data';
 import { ServiceHelp } from './service-help';
 
 export interface IServiceQuestionsProps {

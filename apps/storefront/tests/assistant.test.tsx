@@ -2,11 +2,11 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AssistantPage from '@/app/[locale]/assistant/page';
-import { AskAboutIsland } from '@/features/assistant/islands/ask-about.island';
-import { AssistantLauncherIsland } from '@/features/assistant/islands/assistant-launcher.island';
-import { AssistantProvider } from '@/features/assistant/islands/assistant-provider.island';
-import { SavedProductsProvider } from '@/features/saved/islands/saved-products.island';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { AskAbout } from '@/features/assistant/components/ask-about';
+import { AssistantLauncher } from '@/features/assistant/components/assistant-launcher';
+import { AssistantProvider } from '@/features/assistant/components/assistant-provider';
+import { SavedProductsProvider } from '@/features/saved/components/saved-products';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { orderOf } from './checkout-fixtures';
 import { RX_78 } from './fake-shop-api';
 import { renderPage } from './render-page';
@@ -371,7 +371,7 @@ describe('what the assistant proposes', () => {
 });
 
 describe('the button of the assistant', () => {
-  const button = <AssistantLauncherIsland locale="vi" label="Trợ lý chọn kit" openLabel="Mở trợ lý chọn kit" />;
+  const button = <AssistantLauncher locale="vi" label="Trợ lý chọn kit" openLabel="Mở trợ lý chọn kit" />;
 
   it('opens the conversation on any page, which goes on when it was closed', async () => {
     page.path = '/cua-hang';
@@ -395,7 +395,7 @@ describe('the button of the assistant', () => {
     renderPage(
       wrap(
         <>
-          <AskAboutIsland label="Hỏi về mẫu này" question="Mẫu này thế nào?" />
+          <AskAbout label="Hỏi về mẫu này" question="Mẫu này thế nào?" />
           {button}
         </>,
       ),

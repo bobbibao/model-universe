@@ -2,8 +2,8 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/toast';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
-import { BuybackView } from '@/features/trade-in/components/buyback-view';
+import { SessionProvider } from '@/features/session/components/session-provider';
+import { BuybackPage } from '@/features/trade-in/pages/buyback-page';
 import { renderPage } from './render-page';
 import { buybackOf, DECIDED_TRADE } from './trade-in-fixtures';
 import { chooseFiles, fakeUploads } from './uploads';
@@ -68,7 +68,7 @@ const open = (service: 'sell' | 'trade', search: string, answers: Parameters<typ
   const api = fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: ACCOUNT } }, [LIST]: { body: [] }, ...answers });
   renderPage(
     <SessionProvider>
-      <BuybackView locale="vi" service={service} faqTitle="Câu hỏi" questions={[]} />
+      <BuybackPage locale="vi" service={service} faqTitle="Câu hỏi" questions={[]} />
       <ToastHost closeLabel="Đóng" />
     </SessionProvider>,
   );

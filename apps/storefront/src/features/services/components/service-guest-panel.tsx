@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 import { ContactIcon } from '@/components/contact-icon';
 import { Link } from '@/i18n/navigation';
 import { CONTACT } from '@/lib/contact';
-import { type GuideServiceKey, SERVICE_FACTS } from '../services';
-import { useServiceFact } from '../use-service-fact';
+import { type GuideServiceKey, SERVICE_FACTS } from '../utils/services';
+import { useServiceFact } from '../hooks/use-service-fact';
 
 const STEPS = [1, 2, 3, 4] as const;
 const NUMBERS = {

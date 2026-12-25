@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 import { LineIcon } from '@/components/line-icon';
-import type { RequestGroup } from '@/features/trade-in/request-groups';
+import type { RequestGroup } from '@/features/trade-in/utils/request-groups';
 
 const TABS = [
   { key: 'all', label: 'all' },

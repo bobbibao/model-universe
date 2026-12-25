@@ -3,7 +3,7 @@ import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AssistantMemoryPage from '@/app/[locale]/account/assistant/page';
 import NoticesPage from '@/app/[locale]/account/notifications/page';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 

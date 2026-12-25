@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { type Order, placeOf } from '../order';
+import { type Order, placeOf } from '../utils/order';
 
 const usePaymentText = ({ paymentSource, paymentStatus }: Order): string => {
   const t = useTranslations('checkout');

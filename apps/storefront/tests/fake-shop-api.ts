@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
-import type { ProductCardView, ProductUnitView, PublicCategory } from '@/features/catalog/data';
-import type { SaleEvent } from '@/features/sales/data';
+import type { ProductCardView, ProductUnitView, PublicCategory } from '@/features/catalog/utils/data';
+import type { SaleEvent } from '@/features/sales/utils/data';
 
 export const CATEGORIES: readonly PublicCategory[] = [
   { id: 1, name: 'Mô hình Gunpla', slug: 'mo-hinh-gunpla', productCount: 2 },

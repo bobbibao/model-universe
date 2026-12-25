@@ -1,19 +1,19 @@
 import type { ReactNode } from 'react';
 import { ToastHost } from '@/components/toast';
-import { AssistantLauncherIsland } from '@/features/assistant/islands/assistant-launcher.island';
-import { ConsentBannerIsland } from '@/features/consent/islands/consent-banner.island';
-import { MarketingTagsIsland } from '@/features/consent/islands/marketing-tags.island';
-import { hasTags } from '@/features/consent/tags';
-import { QuickContactIsland } from '@/features/contact/islands/quick-contact.island';
-import { RewardCelebrationIsland } from '@/features/loyalty/islands/reward-celebration.island';
-import { ReviewReminderIsland } from '@/features/reviews/islands/review-reminder.island';
-import { SaleSplashIsland } from '@/features/sales/islands/sale-splash.island';
+import { AssistantLauncher } from '@/features/assistant/components/assistant-launcher';
+import { ConsentBanner } from '@/features/consent/components/consent-banner';
+import { MarketingTags } from '@/features/consent/components/marketing-tags';
+import { hasTags } from '@/features/consent/utils/tags';
+import { QuickContact } from '@/features/contact/components/quick-contact';
+import { RewardCelebration } from '@/features/loyalty/components/reward-celebration';
+import { ReviewReminder } from '@/features/reviews/components/review-reminder';
+import { SaleSplash } from '@/features/sales/components/sale-splash';
 import type { Locale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
 import { getStorefrontEnv } from '@/lib/env';
-import { BrandedScrollbarIsland } from '../islands/branded-scrollbar.island';
-import { StoreHeaderIsland } from '../islands/store-header.island';
+import { BrandedScrollbar } from './branded-scrollbar';
+import { StoreHeader } from './store-header';
 import { StoreFooter } from './store-footer';
 
 export interface IStorefrontShellProps {
@@ -31,29 +31,29 @@ export const StorefrontShell = ({ locale, children }: IStorefrontShellProps) => 
     <>
       <div className="mu-shell flex min-h-screen flex-col">
         <PageTexts locale={locale} namespaces={['nav']}>
-          <StoreHeaderIsland locale={locale} hasAssistant={hasAssistant} />
+          <StoreHeader locale={locale} hasAssistant={hasAssistant} />
         </PageTexts>
         <main id="main" className="flex-1">
           {children}
         </main>
         <StoreFooter locale={locale} />
         <PageTexts locale={locale} namespaces={['contactHub']}>
-          <QuickContactIsland />
+          <QuickContact />
         </PageTexts>
         <PageTexts locale={locale} namespaces={['refusals', 'reviewForm', 'reviewRewards']}>
-          <ReviewReminderIsland />
+          <ReviewReminder />
         </PageTexts>
-        <RewardCelebrationIsland />
-        <SaleSplashIsland />
+        <RewardCelebration />
+        <SaleSplash />
         {hasTags(tagIds) ? (
           <>
-            <MarketingTagsIsland ids={tagIds} />
-            <ConsentBannerIsland />
+            <MarketingTags ids={tagIds} />
+            <ConsentBanner />
           </>
         ) : null}
       </div>
       {hasAssistant ? (
-        <AssistantLauncherIsland
+        <AssistantLauncher
           locale={locale}
           label={tAssistant('launcher')}
           note={tAssistant('launcherNote')}
@@ -61,7 +61,7 @@ export const StorefrontShell = ({ locale, children }: IStorefrontShellProps) => 
         />
       ) : null}
       <ToastHost closeLabel={t('closeToast')} />
-      <BrandedScrollbarIsland label={t('scrollPage')} />
+      <BrandedScrollbar label={t('scrollPage')} />
     </>
   );
 };

@@ -1,5 +1,5 @@
 import { PromoIcon } from '@/components/promo-icon';
-import { getAnnouncementItems } from '@/features/shell/data';
+import { getAnnouncementItems } from '@/features/shell/utils/data';
 import type { Locale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 

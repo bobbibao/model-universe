@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { errorsOf, EMPTY_FORM, missingOf, requestOf } from '../src/features/marketing/draft';
+import { errorsOf, EMPTY_FORM, missingOf, requestOf } from '../src/features/marketing/utils/draft';
 import { product } from './catalog-fixtures';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';

@@ -2,11 +2,16 @@ import { SITE_NAME } from '@/lib/contact';
 import { formatVnd } from '@mu/ui';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { ProductDetailView } from '@/features/catalog/components/product-detail-view';
-import { getPublicProduct, listAllProducts, listRelatedProducts, type ProductPageView } from '@/features/catalog/data';
-import { seoConditionOf } from '@/features/catalog/product-card';
-import { getProductReviews } from '@/features/reviews/data';
-import { ProductReviewsIsland } from '@/features/reviews/islands/product-reviews.island';
+import { ProductDetailPage } from '@/features/catalog/pages/product-detail-page';
+import {
+  getPublicProduct,
+  listAllProducts,
+  listRelatedProducts,
+  type ProductPageView,
+} from '@/features/catalog/utils/data';
+import { seoConditionOf } from '@/features/catalog/utils/product-card';
+import { getProductReviews } from '@/features/reviews/utils/data';
+import { ProductReviewsSection } from '@/features/reviews/components/product-reviews-section';
 import { isEnglish, isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
@@ -98,7 +103,7 @@ export async function generateMetadata(props: IProductPageProps): Promise<Metada
   });
 }
 
-export default async function ProductPage(props: IProductPageProps) {
+export default async function Page(props: IProductPageProps) {
   const { locale, page, product, canonical } = await productForSeo(props);
   if (!isLocale(locale)) notFound();
   const base = getSiteUrl();
@@ -189,7 +194,7 @@ export default async function ProductPage(props: IProductPageProps) {
           'sellerStore',
         ]}
       >
-        <ProductDetailView
+        <ProductDetailPage
           locale={locale}
           listingId={page.id}
           product={product}
@@ -198,7 +203,7 @@ export default async function ProductPage(props: IProductPageProps) {
             .map((unit) => ({ ...unit, href: unitPath(canonical, unit.id) }))}
           related={related}
           hasAssistant={getStorefrontEnv().hasAssistant}
-          reviews={reviews ? <ProductReviewsIsland productId={page.id} rating={page.rating} latest={reviews} /> : null}
+          reviews={reviews ? <ProductReviewsSection productId={page.id} rating={page.rating} latest={reviews} /> : null}
         />
       </PageTexts>
     </>

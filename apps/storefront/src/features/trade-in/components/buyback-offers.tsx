@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { useShownTime } from '@/lib/use-shown-time';
-import type { Buyback } from '../trade-in';
+import type { Buyback } from '../utils/trade-in';
 
 const Line = ({ label, children }: { readonly label: string; readonly children: ReactNode }) => (
   <div className="grid gap-1 p-3 text-sm sm:grid-cols-[160px_1fr]">

@@ -1,8 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ServicesOverviewView } from '@/features/services/components/services-overview-view';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { ServicesPage } from '@/features/services/pages/services-page';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { renderPage } from './render-page';
 import { buybackOf, DECIDED_TRADE, pawnOf } from './trade-in-fixtures';
 import { ACCOUNT, fakeVisitorApi } from './visitor-api';
@@ -23,7 +23,7 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0], initialTab?: string
   const api = fakeVisitorApi(answers);
   renderPage(
     <SessionProvider>
-      <ServicesOverviewView locale="vi" photos={[]} initialTab={initialTab} />
+      <ServicesPage locale="vi" photos={[]} initialTab={initialTab} />
     </SessionProvider>,
   );
   return api;

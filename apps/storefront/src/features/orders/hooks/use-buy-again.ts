@@ -1,0 +1,46 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useToast } from '@/components/toast';
+import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
+import { useAddToBag } from '@/features/bag/hooks/use-add-to-bag';
+import { useRouter } from '@/i18n/navigation';
+import { answerOf, visitorApi } from '@/lib/visitor-api';
+import type { Order } from '../utils/order';
+
+/** Puts the goods of an order in the bag once more, at today's price and as far as the shop has them. */
+export const useBuyAgain = (): ((order: Order) => Promise<void>) => {
+  const t = useTranslations('purchases');
+  const router = useRouter();
+  const { notify } = useToast();
+  const problemText = useAccountProblem();
+  const addToBag = useAddToBag();
+
+  return async (order) => {
+    try {
+      const items = order.items.map(({ productId, quantity }) => ({ productId, quantity }));
+      const { lines } = await answerOf(visitorApi().POST('/api/v1/cart/quote', { body: { items } }));
+      const added = lines.filter(({ product, productId, quantity, availableStock: stock }) => {
+        if (!product || stock < 1) return false;
+        const { name, salePriceVnd: priceVnd } = product;
+        return addToBag({ productId, name, priceVnd, stock }, Math.min(quantity, stock));
+      });
+      if (added.length > 0) {
+        router.push('/cart');
+        return;
+      }
+      notify({
+        tone: 'info',
+        title: t('buyAgainUnavailable'),
+        action: {
+          label: t('browseModels'),
+          onClick: () => {
+            router.push('/cua-hang');
+          },
+        },
+      });
+    } catch (error) {
+      notify({ tone: 'danger', title: problemText(error) });
+    }
+  };
+};

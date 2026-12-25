@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type ProductReviews, STARS } from '../review';
+import { type ProductReviews, STARS } from '../utils/review';
 import { RatingStars } from './rating-stars';
 
 export interface IRatingSummaryProps {

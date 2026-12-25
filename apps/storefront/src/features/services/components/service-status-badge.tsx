@@ -1,4 +1,4 @@
-import { type ServiceStatus, STATUS_TONES } from '../service-status';
+import { type ServiceStatus, STATUS_TONES } from '../utils/service-status';
 
 export interface IServiceStatusBadgeProps {
   readonly status: ServiceStatus;

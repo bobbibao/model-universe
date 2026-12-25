@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { HoldView } from '@/features/holds/components/hold-view';
+import { HoldsPage } from '@/features/holds/pages/holds-page';
 import { isLocale } from '@/i18n/config';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
@@ -10,8 +10,8 @@ interface IReservationsPageProps {
 export const generateMetadata = localizedPrivateMetadata('holds');
 
 /** Emails and notices of the shop link to one hold with `?hold=`. */
-export default async function ReservationsPage({ params }: IReservationsPageProps) {
+export default async function Page({ params }: IReservationsPageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return <HoldView locale={locale} />;
+  return <HoldsPage locale={locale} />;
 }

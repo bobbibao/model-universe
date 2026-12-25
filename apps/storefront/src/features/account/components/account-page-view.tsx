@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Locale } from '@/i18n/config';
 import { type IPageTextsProps, PageTexts } from '@/i18n/page-texts';
-import { AccountGateIsland } from '../islands/account-gate.island';
+import { AccountGate } from './account-gate';
 
 export interface IAccountPageViewProps {
   readonly locale: Locale;
@@ -14,7 +14,7 @@ export interface IAccountPageViewProps {
 export const AccountPageView = ({ locale, namespaces = [], children }: IAccountPageViewProps) => {
   return (
     <PageTexts locale={locale} namespaces={['account', 'passwordReset', 'refusals', 'signIn', 'tiers', ...namespaces]}>
-      <AccountGateIsland>{children}</AccountGateIsland>
+      <AccountGate>{children}</AccountGate>
     </PageTexts>
   );
 };

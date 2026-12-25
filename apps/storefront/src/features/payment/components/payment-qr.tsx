@@ -4,14 +4,14 @@ import { useTranslations } from 'next-intl';
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/toast';
-import type { CheckoutSession } from '@/features/checkout/checkout';
-import { useSession } from '@/features/session/islands/session-provider.island';
+import type { CheckoutSession } from '@/features/checkout/utils/checkout';
+import { useSession } from '@/features/session/components/session-provider';
 import { useCopy } from '@/lib/use-copy';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { drawQrCard } from '../draw-qr-card';
-import { savePicture } from '../save-picture';
-import { clockOf } from '../use-seconds-left';
-import { bankLogoOf, bankOf, type IBank, V_MARK, VIETQR, WORDMARK } from '../vietqr';
+import { drawQrCard } from '../utils/draw-qr-card';
+import { savePicture } from '../utils/save-picture';
+import { clockOf } from '../hooks/use-seconds-left';
+import { bankLogoOf, bankOf, type IBank, V_MARK, VIETQR, WORDMARK } from '../utils/vietqr';
 
 type Payment = NonNullable<CheckoutSession['payment']>;
 

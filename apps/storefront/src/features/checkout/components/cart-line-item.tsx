@@ -4,11 +4,11 @@ import { memberPriceVnd } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { LineIcon } from '@/components/line-icon';
 import { ProductImage } from '@/components/product-image';
-import { type IBagItem, MAX_LINE_QUANTITY } from '@/features/bag/bag';
-import { useBag } from '@/features/bag/use-bag';
+import { type IBagItem, MAX_LINE_QUANTITY } from '@/features/bag/utils/bag';
+import { useBag } from '@/features/bag/hooks/use-bag';
 import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { type CartLineView, hasMemberPrice } from '../checkout';
+import { type CartLineView, hasMemberPrice } from '../utils/checkout';
 
 type LineProduct = NonNullable<CartLineView['product']>;
 

@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { PromoIcon } from '@/components/promo-icon';
-import { signInPath } from '@/features/session/return-path';
-import { useSession } from '@/features/session/islands/session-provider.island';
+import { signInPath } from '@/features/session/utils/return-path';
+import { useSession } from '@/features/session/components/session-provider';
 import { Link } from '@/i18n/navigation';
 
 const OWN_SERVICES = [

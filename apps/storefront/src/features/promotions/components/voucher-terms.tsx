@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { Modal } from '@/components/modal';
 import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
-import type { Voucher } from '../promotions';
+import type { Voucher } from '../utils/promotions';
 
 /** The condition of the code that a bag does not meet. */
 type FailingTerm = 'minimum' | 'cart' | 'scope' | 'partner' | 'tier' | 'validity' | 'uses' | 'sale' | 'price';

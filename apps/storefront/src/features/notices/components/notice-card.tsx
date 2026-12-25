@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { useShownTime } from '@/lib/use-shown-time';
-import { type Notice, pathOf, topicOf } from '../notice';
+import { type Notice, pathOf, topicOf } from '../utils/notice';
 
 const AMOUNTS = ['amountVnd', 'proposedRefundVnd', 'confirmedPaidVnd', 'remainingVnd', 'codAmountVnd'] as const;
 /** What the shop wrote to this customer. */

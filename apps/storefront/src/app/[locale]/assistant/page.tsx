@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import { AssistantView } from '@/features/assistant/components/assistant-view';
+import { AssistantPage } from '@/features/assistant/pages/assistant-page';
 import { isLocale, localizePath } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl, getStorefrontEnv } from '@/lib/env';
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function AssistantPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   if (!getStorefrontEnv().hasAssistant) redirect(localizePath(locale, '/cua-hang'));
@@ -32,7 +32,7 @@ export default async function AssistantPage({ params }: ILocalePageProps) {
   return (
     <>
       <JsonLdScript data={[breadcrumbSchema(getSiteUrl(), locale, [crumb])]} />
-      <AssistantView locale={locale} />
+      <AssistantPage locale={locale} />
     </>
   );
 }

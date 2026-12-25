@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Product } from '../src/features/products/product';
+import type { Product } from '../src/features/products/utils/product';
 import { product, row, supplier } from './catalog-fixtures';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ITagIds } from '@/features/consent/tags';
+import type { ITagIds } from '@/features/consent/utils/tags';
 
 const DEFAULT_SITE_URL = 'http://localhost:6050';
 /** The api process of `apps/server` on a developer's machine. */

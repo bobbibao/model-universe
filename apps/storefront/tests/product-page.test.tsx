@@ -3,9 +3,9 @@ import { type AnchorHTMLAttributes, createRef, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/toast';
 import ProductPage, { generateMetadata } from '@/app/[locale]/san-pham/[slug]/page';
-import { ProductDockIsland } from '@/features/catalog/islands/product-dock.island';
-import { shortConditionLabel, toProductCardData } from '@/features/catalog/product-card';
-import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
+import { ProductDock } from '@/features/catalog/components/product-dock';
+import { shortConditionLabel, toProductCardData } from '@/features/catalog/utils/product-card';
+import { ShopProductCard } from '@/features/catalog/components/shop-product-card';
 import { productOf, stubShopApi } from './fake-shop-api';
 import { renderPage } from './render-page';
 
@@ -134,7 +134,7 @@ describe('the page of a product', () => {
     renderPage(
       <>
         <div ref={place} role="group" tabIndex={-1} />
-        <ProductDockIsland name="MG RX-78-2" condition="New" price="900.000 ₫" isInStock place={place} />
+        <ProductDock name="MG RX-78-2" condition="New" price="900.000 ₫" isInStock place={place} />
       </>,
     );
     const purchase = screen.getByRole('group');
@@ -178,7 +178,7 @@ describe('the card of a product', () => {
     );
     expect(card).toMatchObject({ conditionBadge: '2hand / 90%', isShopOwned: true, isOutlet: true, scale: '1/100' });
     expect(card.conditions.map(shortConditionLabel)).toEqual(['Lỏng khớp · Tay trái', 'Thiếu súng']);
-    renderPage(<ShopProductCardIsland product={card} />);
+    renderPage(<ShopProductCard product={card} />);
     expect(screen.getByText('Freeship')).toBeInTheDocument();
     expect(screen.getByText('Lỏng khớp · Tay trái')).toBeInTheDocument();
     expect(screen.getByText('+1')).toBeInTheDocument();
@@ -187,8 +187,8 @@ describe('the card of a product', () => {
   it('promises no free shipping of the shop for goods of a partner or below the first code', () => {
     renderPage(
       <>
-        <ShopProductCardIsland product={toProductCardData(productOf({ id: 1, partnerId: 4 }))} />
-        <ShopProductCardIsland
+        <ShopProductCard product={toProductCardData(productOf({ id: 1, partnerId: 4 }))} />
+        <ShopProductCard
           product={toProductCardData(productOf({ id: 2, listPriceVnd: 499_999, salePriceVnd: 499_999 }))}
         />
       </>,

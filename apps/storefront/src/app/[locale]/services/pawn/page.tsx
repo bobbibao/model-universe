@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { faqForService } from '@/features/services/data';
-import { PawnView } from '@/features/trade-in/components/pawn-view';
+import { faqForService } from '@/features/services/utils/data';
+import { PawnPage } from '@/features/trade-in/pages/pawn-page';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function PawnModelsPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = textsFor(locale, 'pages.pawn');
@@ -51,7 +51,7 @@ export default async function PawnModelsPage({ params }: ILocalePageProps) {
           faqSchema(questions),
         ]}
       />
-      <PawnView locale={locale} faqTitle={t('faqTitle')} questions={questions} />
+      <PawnPage locale={locale} faqTitle={t('faqTitle')} questions={questions} />
     </>
   );
 }

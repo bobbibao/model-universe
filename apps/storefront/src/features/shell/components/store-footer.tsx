@@ -1,14 +1,14 @@
 import { BrandLogo } from '@/components/brand-logo';
 import { ContactIcon } from '@/components/contact-icon';
 import { Mascot } from '@/components/mascot';
-import { hasTags } from '@/features/consent/tags';
+import { hasTags } from '@/features/consent/utils/tags';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
 import { getStorefrontEnv } from '@/lib/env';
-import { BackToTopIsland, ConsentSettingsIsland } from '../islands/footer-buttons.island';
-import '../store-footer.css';
+import { BackToTop, ConsentSettings } from './footer-buttons';
+import './store-footer.css';
 
 const OUTSIDE = { target: '_blank', rel: 'noopener noreferrer' } as const;
 const SOCIALS = [
@@ -112,8 +112,8 @@ export const StoreFooter = ({ locale }: { readonly locale: Locale }) => {
             <span>
               © {new Date().getFullYear()} {t('copyright')}
             </span>
-            {hasTags(tagIds) ? <ConsentSettingsIsland label={t('cookies')} /> : null}
-            <BackToTopIsland label={tContact('backToTop')} />
+            {hasTags(tagIds) ? <ConsentSettings label={t('cookies')} /> : null}
+            <BackToTop label={tContact('backToTop')} />
           </div>
         </div>
       </div>

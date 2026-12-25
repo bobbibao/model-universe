@@ -8,7 +8,7 @@ import { PromoIcon, type PromoIconName } from '@/components/promo-icon';
 import { Link } from '@/i18n/navigation';
 import { freeshipTierFor } from '@/lib/shipping-offers';
 import { useShopFormat } from '@/lib/use-shop-format';
-import type { ProductUnitView } from '../data';
+import type { ProductUnitView } from '../utils/data';
 
 const SCARCE_FROM = 3;
 

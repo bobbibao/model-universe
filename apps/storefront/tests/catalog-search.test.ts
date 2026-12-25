@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { catalogAddress, catalogQueryString, parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
+import {
+  catalogAddress,
+  catalogQueryString,
+  parseCatalogSearch,
+  toProductListQuery,
+} from '@/features/catalog/utils/search';
 
 describe('the filters in the address', () => {
   it('are read, asked for and written back', () => {

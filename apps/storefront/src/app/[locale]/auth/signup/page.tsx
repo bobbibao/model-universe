@@ -1,9 +1,6 @@
 import { notFound } from 'next/navigation';
-import { AuthCard } from '@/features/session/components/auth-card';
-import { SignUpFormIsland } from '@/features/session/islands/sign-up-form.island';
+import { SignUpPage } from '@/features/session/pages/sign-up-page';
 import { isLocale } from '@/i18n/config';
-import { PageTexts } from '@/i18n/page-texts';
-import { textsFor } from '@/i18n/texts';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface ILocalePageProps {
@@ -12,15 +9,9 @@ interface ILocalePageProps {
 
 export const generateMetadata = localizedPrivateMetadata('signUp');
 
-export default async function SignUpPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  return (
-    <PageTexts locale={locale} namespaces={['refusals', 'signIn', 'signUp']}>
-      <AuthCard title={textsFor(locale, 'signUp')('title')}>
-        <SignUpFormIsland />
-      </AuthCard>
-    </PageTexts>
-  );
+  return <SignUpPage locale={locale} />;
 }

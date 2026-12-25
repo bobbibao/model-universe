@@ -42,6 +42,15 @@ export const baseConfig = (tsconfigRootDir) =>
       },
     },
     {
+      files: ['src/features/*/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-syntax': [
+          'error',
+          { selector: 'Program', message: 'Use pages/, components/, hooks/ or utils/ of the feature (AGENTS.md).' },
+        ],
+      },
+    },
+    {
       files: ['**/*.{test,stories}.{ts,tsx}', 'test/**/*.ts', '**/*.config.{ts,js}', '.storybook/**'],
       rules: {
         '@typescript-eslint/no-non-null-assertion': 'off',

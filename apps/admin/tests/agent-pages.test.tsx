@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { EDITABLE_FIELDS } from '../src/features/agent/copilot';
+import { EDITABLE_FIELDS } from '../src/features/agent/utils/copilot';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
 

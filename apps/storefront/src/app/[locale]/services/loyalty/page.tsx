@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { MembershipIsland } from '@/features/loyalty/islands/membership.island';
+import { MembershipPage } from '@/features/loyalty/pages/membership-page';
 import { isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function MembershipPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = textsFor(locale, 'pages.loyalty');
@@ -60,7 +60,7 @@ export default async function MembershipPage({ params }: ILocalePageProps) {
           'tiers',
         ]}
       >
-        <MembershipIsland />
+        <MembershipPage />
       </PageTexts>
     </>
   );

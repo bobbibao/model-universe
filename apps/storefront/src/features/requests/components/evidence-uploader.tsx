@@ -3,8 +3,15 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useToast } from '@/components/toast';
-import { useAccountProblem } from '@/features/account/use-account-problem';
-import { evidenceTypeOf, evidenceTypes, isVideo, type IUploadedFile, takesVideo, uploadEvidence } from '../evidence';
+import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
+import {
+  evidenceTypeOf,
+  evidenceTypes,
+  isVideo,
+  type IUploadedFile,
+  takesVideo,
+  uploadEvidence,
+} from '../utils/evidence';
 
 const MAX_FILES = 12;
 const USUAL_MIN_PHOTOS = 3;

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import type { Buyback } from '@/features/trade-in/trade-in';
+import type { Buyback } from '@/features/trade-in/utils/trade-in';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { useShownTime } from '@/lib/use-shown-time';
 

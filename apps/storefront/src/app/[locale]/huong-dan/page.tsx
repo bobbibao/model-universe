@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { GuidesListView } from '@/features/guides/components/guides-list-view';
-import { GUIDES } from '@/features/guides/data';
+import { GuideListPage } from '@/features/guides/pages/guide-list-page';
+import { GUIDES } from '@/features/guides/utils/data';
 import { isLocale } from '@/i18n/config';
 import { getSiteUrl } from '@/lib/env';
 import { breadcrumbSchema } from '@/seo/json-ld';
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function GuidesPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const base = getSiteUrl();
@@ -50,7 +50,7 @@ export default async function GuidesPage({ params }: ILocalePageProps) {
           breadcrumbSchema(base, locale, [['Hướng dẫn', '/huong-dan']]),
         ]}
       />
-      <GuidesListView guides={GUIDES} />
+      <GuideListPage guides={GUIDES} />
     </>
   );
 }

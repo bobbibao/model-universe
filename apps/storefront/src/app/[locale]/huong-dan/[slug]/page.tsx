@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { GuideDetailView } from '@/features/guides/components/guide-detail-view';
-import { findGuide, GUIDES } from '@/features/guides/data';
+import { GuideDetailPage } from '@/features/guides/pages/guide-detail-page';
+import { findGuide, GUIDES } from '@/features/guides/utils/data';
 import { isLocale } from '@/i18n/config';
 import { getSiteUrl } from '@/lib/env';
 import { articleSchema, breadcrumbSchema, faqSchema } from '@/seo/json-ld';
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: IGuidePageProps): Promise<Met
   });
 }
 
-export default async function GuidePage({ params }: IGuidePageProps) {
+export default async function Page({ params }: IGuidePageProps) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const guide = findGuide(slug);
@@ -47,7 +47,7 @@ export default async function GuidePage({ params }: IGuidePageProps) {
           ]),
         ]}
       />
-      <GuideDetailView guide={guide} />
+      <GuideDetailPage guide={guide} />
     </>
   );
 }

@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { LineIcon } from '@/components/line-icon';
-import { PRODUCT_SORTS, SEARCH_FIELD_ID } from '../search';
-import type { useCatalogFilters } from '../use-catalog-filters';
+import { PRODUCT_SORTS, SEARCH_FIELD_ID } from '../utils/search';
+import type { useCatalogFilters } from '../hooks/use-catalog-filters';
 
 export interface ICatalogToolbarProps {
   readonly filters: ReturnType<typeof useCatalogFilters>;

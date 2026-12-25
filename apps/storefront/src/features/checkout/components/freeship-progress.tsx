@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { PromoIcon } from '@/components/promo-icon';
-import { signInPath } from '@/features/session/return-path';
+import { signInPath } from '@/features/session/utils/return-path';
 import { Link } from '@/i18n/navigation';
 import { FREESHIP_TIERS } from '@/lib/shipping-offers';
 import { useShopFormat } from '@/lib/use-shop-format';

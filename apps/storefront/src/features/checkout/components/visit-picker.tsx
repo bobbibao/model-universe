@@ -3,8 +3,8 @@
 import { MEETING_SLOTS } from '@mu/domain';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
-import type { IVisit } from '../checkout';
-import { isSlotPossible, openDays, openSlots, shopDay } from '../meeting';
+import type { IVisit } from '../utils/checkout';
+import { isSlotPossible, openDays, openSlots, shopDay } from '../utils/meeting';
 
 const DAY_CHIPS = 7;
 const DAY_MS = 86_400_000;

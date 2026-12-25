@@ -1,8 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Delivery } from '../src/features/shipping/delivery';
-import { readPrintQuery } from '../src/features/shipping/print-query';
+import type { Delivery } from '../src/features/shipping/utils/delivery';
+import { readPrintQuery } from '../src/features/shipping/utils/print-query';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { orderOf } from './order-fixtures';
 import { openAdmin } from './render-admin';

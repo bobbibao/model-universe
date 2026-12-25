@@ -5,8 +5,8 @@ import {
   isIndexableCategory,
   listFeaturedProducts,
   listProducts,
-} from '@/features/catalog/data';
-import { seoConditionOf, toProductCardData } from '@/features/catalog/product-card';
+} from '@/features/catalog/utils/data';
+import { seoConditionOf, toProductCardData } from '@/features/catalog/utils/product-card';
 import { CATEGORIES, ON_SALE, productOf, RX_78, RX_78_USED, stubShopApi, stubShopApiFailure } from './fake-shop-api';
 
 let askedFor: () => string[];

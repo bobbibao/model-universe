@@ -3,8 +3,8 @@ import {
   isIndexableCategory,
   listAllProducts,
   type ProductCardView,
-} from '@/features/catalog/data';
-import { GUIDES } from '@/features/guides/data';
+} from '@/features/catalog/utils/data';
+import { GUIDES } from '@/features/guides/utils/data';
 import { LOCALES } from '@/i18n/config';
 import { getStorefrontEnv } from '@/lib/env';
 import { familyKey, sitemapXmlUrl } from './metadata';

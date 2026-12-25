@@ -4,9 +4,9 @@ import { conditionChoices, conditionPath, isInConditionBranch, toggleCondition }
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { FilterMultiSelect } from '@/components/filter-multi-select';
-import { shortConditionLabel } from '@/features/catalog/product-card';
+import { shortConditionLabel } from '@/features/catalog/utils/product-card';
 import { isEnglish } from '@/i18n/config';
-import type { ConditionNode, ItemType } from '../trade-in';
+import type { ConditionNode, ItemType } from '../utils/trade-in';
 
 const nameOf = (node: ConditionNode, isInEnglish: boolean): string =>
   (isInEnglish ? node.nameEn : node.nameVi) || node.nameVi;

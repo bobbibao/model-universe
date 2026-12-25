@@ -2,10 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { RefundHistory } from '@/features/requests/components/refund-history';
-import { RefundFormIsland } from '@/features/requests/islands/refund-form.island';
-import { type IRefundRequest, refundableVnd } from '@/features/requests/refund';
+import { RefundForm } from '@/features/requests/components/refund-form';
+import { type IRefundRequest, refundableVnd } from '@/features/requests/utils/refund';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { isPawnRunning, NOTE_MAX, type Pawn } from '../trade-in';
+import { isPawnRunning, NOTE_MAX, type Pawn } from '../utils/trade-in';
 import { NoteForm } from './note-form';
 
 interface IContractProps {
@@ -122,7 +122,7 @@ export const PawnGovernance = ({ contract, isBusy, onRefund, onDispute }: IPawnG
         <Extension contractId={id} extension={extensionRequest} account={redeemTransfer?.account ?? null} />
       )}
       <RefundHistory refunds={refunds} />
-      <RefundFormIsland key={`credit-${String(id)}`} maxVnd={surplusOf(contract)} onSend={onRefund} />
+      <RefundForm key={`credit-${String(id)}`} maxVnd={surplusOf(contract)} onSend={onRefund} />
       <details className="rounded-xl border border-slate-200 p-4">
         <summary className="cursor-pointer font-semibold">{t('supportTitle')}</summary>
         <NoteForm

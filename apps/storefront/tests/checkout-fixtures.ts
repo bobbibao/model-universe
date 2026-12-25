@@ -1,6 +1,6 @@
-import type { CartQuote, CheckoutSession } from '@/features/checkout/checkout';
-import type { Order, Shipment } from '@/features/orders/order';
-import type { ReturnSummary } from '@/features/returns/return';
+import type { CartQuote, CheckoutSession } from '@/features/checkout/utils/checkout';
+import type { Order, Shipment } from '@/features/orders/utils/order';
+import type { ReturnSummary } from '@/features/returns/utils/return';
 import { ACCOUNT } from './visitor-api';
 
 const product = (id: number, name: string, salePriceVnd: number) => ({

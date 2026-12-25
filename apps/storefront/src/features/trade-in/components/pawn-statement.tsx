@@ -1,9 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { evidencePath } from '@/features/requests/evidence';
+import { evidencePath } from '@/features/requests/utils/evidence';
 import { useShopFormat } from '@/lib/use-shop-format';
-import type { Pawn } from '../trade-in';
+import type { Pawn } from '../utils/trade-in';
 
 export type DisposalStatement = NonNullable<Pawn['disposalStatement']>;
 

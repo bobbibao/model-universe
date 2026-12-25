@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { HomeView } from '@/features/home/components/home-view';
+import { HomePage } from '@/features/home/pages/home-page';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function HomePage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const base = getSiteUrl();
@@ -37,7 +37,7 @@ export default async function HomePage({ params }: ILocalePageProps) {
   return (
     <>
       <JsonLdScript data={[websiteSchema(base, locale), organizationSchema(base, locale)]} />
-      <HomeView locale={locale} />
+      <HomePage locale={locale} />
     </>
   );
 }

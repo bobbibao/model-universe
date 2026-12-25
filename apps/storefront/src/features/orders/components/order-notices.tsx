@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import type { Order } from '../order';
+import type { Order } from '../utils/order';
 
 const useCancelReason = ({ cancelReason, cancelledBy, cancelNote }: Order): string | null => {
   const t = useTranslations('cancellation');

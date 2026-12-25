@@ -1,8 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Buyback } from '../src/features/buyback/buyback';
-import type { Hold } from '../src/features/holds/hold';
+import type { Buyback } from '../src/features/buyback/utils/buyback';
+import type { Hold } from '../src/features/holds/utils/hold';
 import { product, row } from './catalog-fixtures';
 import { signedIn, stubAdminApi } from './fake-admin-api';
 import { orderOf, refundOf, refundPage, returnOf } from './order-fixtures';

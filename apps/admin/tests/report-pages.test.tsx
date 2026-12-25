@@ -1,9 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { reportRows } from '../src/features/reports/report-file';
-import { findCustomers } from '../src/features/reports/statistics';
-import { customerRows, placedOrderRows, productStatisticsRows } from '../src/features/reports/statistics-file';
+import { reportRows } from '../src/features/reports/utils/report-file';
+import { findCustomers } from '../src/features/reports/utils/statistics';
+import { customerRows, placedOrderRows, productStatisticsRows } from '../src/features/reports/utils/statistics-file';
 import { toCsv } from '../src/lib/csv';
 import { isPeriod, lastDays, lastMonth, readPeriod, thisYear, yesterday } from '../src/lib/period';
 import { signedIn, stubAdminApi } from './fake-admin-api';

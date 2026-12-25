@@ -1,7 +1,7 @@
 # Code guidelines
 
-For `apps/server`, `apps/admin`, `packages/*` and `tooling/*`. `apps/web-ecommerce` and `apps/agent-service` keep the
-conventions in `CLAUDE.md` and their own docs. New to the server? Start with `apps/server/README.md`.
+For `apps/server`, `apps/admin`, `apps/storefront`, `packages/*` and `tooling/*`. `apps/web-ecommerce` and
+`apps/agent-service` keep the conventions in `CLAUDE.md` and their own docs. New to the server? Start with `apps/server/README.md`.
 
 These are defaults, not laws: follow them unless the situation calls for something else, and then say why in the pull
 request. Judgement beats blind rule-following.
@@ -36,8 +36,8 @@ pnpm contracts      # writes the OpenAPI document and the typed client; commit t
    real adapters implement the same small interface.
 8. Share behaviour through a base class only when several modules really repeat it; otherwise compose.
 9. Folders go by business area, then layer, then feature: `modules/sales/payments/application/commands/`.
-10. Frontend: Atomic Design. Build screens from `packages/ui` atoms, molecules, organisms and templates; add a variant
-    instead of copying a component.
+10. The admin builds its screens from the atoms, molecules, organisms and templates of `packages/ui`; add a variant
+    instead of copying a component. The storefront keeps the look of today's shop with components of its own.
 
 ## Inside a server module
 
@@ -88,6 +88,20 @@ modules/<area>/<module>/
   system, or when it changes several things in one transaction. `sales/payments` shows them, `catalog/categories` the
   simple shape.
 - `sales/payments` is the reference module: copy its shape for a new one.
+
+## Inside a front end
+
+```
+src/features/<feature>/
+  pages/        <name>-page.tsx: one component per page of the site
+  components/   the parts of these pages, with their CSS
+  hooks/        use-<name>.ts
+  utils/        the rest: types, calls to the server, rules, texts
+```
+
+- No file lies directly in a feature. A route (`src/app/`) reads the address, loads the data, sets the metadata and
+  shows one page.
+- What several features share: `src/components/` and `src/lib/`.
 
 ## Types, interfaces and classes
 

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { bodyOfDraft, changedFields, draftOf, EMPTY_DRAFT, errorsOf } from '../src/features/products/product-draft';
-import { readProductQuery, requestOf } from '../src/features/products/product-query';
+import {
+  bodyOfDraft,
+  changedFields,
+  draftOf,
+  EMPTY_DRAFT,
+  errorsOf,
+} from '../src/features/products/utils/product-draft';
+import { readProductQuery, requestOf } from '../src/features/products/utils/product-query';
 import { product } from './catalog-fixtures';
 
 describe('the form of a product', () => {

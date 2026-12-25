@@ -4,7 +4,7 @@ import manifest from '@/app/manifest';
 import robots from '@/app/robots';
 import { GET as getSitemapIndex } from '@/app/sitemap.xml/route';
 import { GET as getSitemapFile } from '@/app/sitemaps/[file]/route';
-import { GUIDES } from '@/features/guides/data';
+import { GUIDES } from '@/features/guides/utils/data';
 import { SITEMAP_KINDS, type SitemapKind } from '@/seo/sitemap';
 import { stubShopApi, stubShopApiFailure } from './fake-shop-api';
 

@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/toast';
 import NoticesPage from '@/app/[locale]/account/notifications/page';
 import WishlistPage from '@/app/[locale]/wishlist/page';
-import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
-import { type Restock, type SavedProduct, SavedProductsProvider } from '@/features/saved/islands/saved-products.island';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
-import { toProductCardData } from '@/features/catalog/product-card';
+import { ShopProductCard } from '@/features/catalog/components/shop-product-card';
+import { type Restock, type SavedProduct, SavedProductsProvider } from '@/features/saved/components/saved-products';
+import { SessionProvider } from '@/features/session/components/session-provider';
+import { toProductCardData } from '@/features/catalog/utils/product-card';
 import { productOf } from './fake-shop-api';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
@@ -61,9 +61,7 @@ const open = (page: ReactNode, answers: Parameters<typeof fakeVisitorApi>[0]) =>
   return api;
 };
 const card = (isSoldOut: boolean) => (
-  <ShopProductCardIsland
-    product={toProductCardData(productOf({ id: 40, name: 'MG Zaku', stock: isSoldOut ? 0 : 3 }))}
-  />
+  <ShopProductCard product={toProductCardData(productOf({ id: 40, name: 'MG Zaku', stock: isSoldOut ? 0 : 3 }))} />
 );
 const paramsOf = { params: Promise.resolve({ locale: 'vi' }) };
 

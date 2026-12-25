@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { DeliveryEta } from '@/components/delivery-eta';
 import { LineIcon } from '@/components/line-icon';
-import { useSession } from '@/features/session/islands/session-provider.island';
+import { useSession } from '@/features/session/components/session-provider';
 import { useShopFormat } from '@/lib/use-shop-format';
-import type { DeliveryOffer } from '../checkout';
+import type { DeliveryOffer } from '../utils/checkout';
 
 /** The prices of the other carriers, for the staff to check the choice. */
 const StaffOffers = ({ offer: { options, carrier } }: { readonly offer: DeliveryOffer }) => {

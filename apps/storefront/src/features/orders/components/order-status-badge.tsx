@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { isAwaitingPayment, type Order } from '../order';
+import { isAwaitingPayment, type Order } from '../utils/order';
 
 const BADGE = 'inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold';
 const TO_PAY = 'inline-block whitespace-nowrap rounded-full bg-warning/10 px-3 py-1 text-xs font-semibold text-warning';

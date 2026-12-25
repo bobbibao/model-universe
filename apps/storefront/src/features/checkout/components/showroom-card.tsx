@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { LineIcon } from '@/components/line-icon';
-import type { Showroom } from '../checkout';
+import type { Showroom } from '../utils/checkout';
 
 export const showroomMapUrl = ({ latitude, longitude, address, city }: Showroom): string => {
   const place = latitude && longitude ? `${String(latitude)},${String(longitude)}` : `${address}, ${city}`;

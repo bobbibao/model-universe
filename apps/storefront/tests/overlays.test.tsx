@@ -1,15 +1,15 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ConsentBannerIsland } from '@/features/consent/islands/consent-banner.island';
-import { ConsentSettingsIsland } from '@/features/shell/islands/footer-buttons.island';
-import { MarketingTagsIsland } from '@/features/consent/islands/marketing-tags.island';
-import { hasTags } from '@/features/consent/tags';
-import { trackAdd, trackPurchase, trackView } from '@/features/consent/tracking';
-import { QuickContactIsland } from '@/features/contact/islands/quick-contact.island';
-import { RewardCelebrationIsland } from '@/features/loyalty/islands/reward-celebration.island';
-import { SaleSplashIsland } from '@/features/sales/islands/sale-splash.island';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { ConsentBanner } from '@/features/consent/components/consent-banner';
+import { ConsentSettings } from '@/features/shell/components/footer-buttons';
+import { MarketingTags } from '@/features/consent/components/marketing-tags';
+import { hasTags } from '@/features/consent/utils/tags';
+import { trackAdd, trackPurchase, trackView } from '@/features/consent/utils/tracking';
+import { QuickContact } from '@/features/contact/components/quick-contact';
+import { RewardCelebration } from '@/features/loyalty/components/reward-celebration';
+import { SaleSplash } from '@/features/sales/components/sale-splash';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { getStorefrontEnv } from '@/lib/env';
 import { orderOf } from './checkout-fixtures';
 import { saleEventOf } from './fake-shop-api';
@@ -74,7 +74,7 @@ describe('the button to reach the shop', () => {
   it('opens the channels, and closes with Escape or a press beside it', () => {
     renderPage(
       <PageTexts locale="vi" namespaces={['contactHub']}>
-        <QuickContactIsland />
+        <QuickContact />
       </PageTexts>,
     );
     const open = (): void => {
@@ -93,7 +93,7 @@ describe('the button to reach the shop', () => {
 
   it.each(['/contact', '/cart', '/assistant', '/thank-you'])('stays away from %s', (pathname) => {
     place.pathname = pathname;
-    renderPage(<QuickContactIsland />);
+    renderPage(<QuickContact />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });
@@ -106,7 +106,7 @@ describe('the announcement of a sale', () => {
   it('shows the running sale with the highest discount once a day', async () => {
     vi.useFakeTimers();
     const { callsOf } = fakeVisitorApi({ [SALES]: { body: [small, upcoming, big] } });
-    const { unmount } = renderPage(<SaleSplashIsland />);
+    const { unmount } = renderPage(<SaleSplash />);
     expect(callsOf(SALES)).toHaveLength(0);
     await afterAWhile();
     expect(screen.getByRole('dialog', { name: 'Đợt lớn' })).toBeInTheDocument();
@@ -118,11 +118,11 @@ describe('the announcement of a sale', () => {
     unmount();
 
     // The next page load that day: the other sale has its turn, then none.
-    const second = renderPage(<SaleSplashIsland />);
+    const second = renderPage(<SaleSplash />);
     await afterAWhile();
     expect(screen.getByRole('dialog', { name: small.title })).toBeInTheDocument();
     second.unmount();
-    renderPage(<SaleSplashIsland />);
+    renderPage(<SaleSplash />);
     await afterAWhile();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -133,7 +133,7 @@ describe('the announcement of a sale', () => {
       vi.useFakeTimers();
       place.pathname = pathname;
       const { callsOf } = fakeVisitorApi({ [SALES]: { body: [big] } });
-      renderPage(<SaleSplashIsland />);
+      renderPage(<SaleSplash />);
       await afterAWhile();
       expect(callsOf(SALES)).toHaveLength(0);
     },
@@ -145,7 +145,7 @@ describe('the announcement of a sale', () => {
     renderPage(
       <>
         <div role="dialog" aria-label="Menu" />
-        <SaleSplashIsland />
+        <SaleSplash />
       </>,
     );
     await afterAWhile();
@@ -171,7 +171,7 @@ describe('points that came while a customer was away', () => {
     });
     renderPage(
       <SessionProvider>
-        <RewardCelebrationIsland />
+        <RewardCelebration />
       </SessionProvider>,
       locale,
     );
@@ -226,9 +226,9 @@ describe('the consent to measure ads', () => {
     const api = fakeVisitorApi({ [CONSENT]: { status: 201 }, [ME]: { body: { user: null } } });
     renderPage(
       <>
-        <MarketingTagsIsland ids={tagIds} />
-        <ConsentBannerIsland />
-        <ConsentSettingsIsland label="Tùy chọn cookie" />
+        <MarketingTags ids={tagIds} />
+        <ConsentBanner />
+        <ConsentSettings label="Tùy chọn cookie" />
       </>,
     );
     return api;

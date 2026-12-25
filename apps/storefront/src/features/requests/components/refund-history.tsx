@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { useShownTime } from '@/lib/use-shown-time';
-import type { CustomerRefund } from '../refund';
+import type { CustomerRefund } from '../utils/refund';
 
 /** An order also names the account that paid and gets its money back. */
 export interface IShownRefund extends Pick<CustomerRefund, 'id' | 'amountVnd' | 'status' | 'createdAt'> {

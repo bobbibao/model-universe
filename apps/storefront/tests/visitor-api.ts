@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Account } from '@/features/session/islands/session-provider.island';
+import type { Account } from '@/features/session/components/session-provider';
 
 export const ACCOUNT: Account = {
   id: 7,

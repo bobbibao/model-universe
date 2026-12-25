@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation, useOutletContext } from 'react-router';
-import type { IAdminSession } from '../features/session/session';
-import { findDestination, homeOf, mayOpenPath } from '../features/shell/navigation';
+import type { IAdminSession } from '../features/session/utils/session';
+import { findDestination, homeOf, mayOpenPath } from '../features/shell/utils/navigation';
 
 const isAdminOnlySubpage = (pathname: string): boolean => /^\/products\/[^/]+\/photo-text(?:\/|$)/.test(pathname);
 

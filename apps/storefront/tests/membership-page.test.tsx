@@ -2,9 +2,9 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/toast';
-import { MembershipIsland } from '@/features/loyalty/islands/membership.island';
-import { type Membership, type WalletItem, walletStateOf } from '@/features/loyalty/membership';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { MembershipPage } from '@/features/loyalty/pages/membership-page';
+import { type Membership, type WalletItem, walletStateOf } from '@/features/loyalty/utils/membership';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
@@ -87,7 +87,7 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0], embedded = true) =>
           ...(['refusals', 'requests', 'tiers'] as const),
         ]}
       >
-        <MembershipIsland embedded={embedded} />
+        <MembershipPage embedded={embedded} />
       </PageTexts>
       <ToastHost closeLabel="Đóng" />
     </SessionProvider>,

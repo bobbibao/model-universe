@@ -2,9 +2,9 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/toast';
-import { PartnerView } from '@/features/partner/components/partner-view';
-import type { Partner } from '@/features/partner/partner';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { PartnerPage } from '@/features/partner/pages/partner-page';
+import type { Partner } from '@/features/partner/utils/partner';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
@@ -56,7 +56,7 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0]) => {
   const api = fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: ACCOUNT } }, ...answers });
   renderPage(
     <SessionProvider>
-      <PartnerView locale="vi" />
+      <PartnerPage locale="vi" />
       <ToastHost closeLabel="Đóng" />
     </SessionProvider>,
   );

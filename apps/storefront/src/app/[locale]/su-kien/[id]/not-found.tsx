@@ -1,4 +1,4 @@
-import { SaleEventOver } from '@/features/sales/components/sale-event-view';
+import { SaleEventOver } from '@/features/sales/pages/sale-event-page';
 
 export default function SaleEventNotFound() {
   return <SaleEventOver />;

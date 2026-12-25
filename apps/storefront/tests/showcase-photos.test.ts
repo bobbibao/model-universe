@@ -1,8 +1,8 @@
 // @vitest-environment node
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { factsOf } from '@/features/showcase/photo-facts';
-import { getShowcasePhotos } from '@/features/showcase/showcase-photos';
+import { factsOf } from '@/features/showcase/utils/photo-facts';
+import { getShowcasePhotos } from '@/features/showcase/utils/showcase-photos';
 import { productOf } from './fake-shop-api';
 
 const MEDIA = 'https://media.example';

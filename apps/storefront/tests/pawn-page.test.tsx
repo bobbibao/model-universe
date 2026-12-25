@@ -2,8 +2,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/toast';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
-import { PawnView } from '@/features/trade-in/components/pawn-view';
+import { SessionProvider } from '@/features/session/components/session-provider';
+import { PawnPage } from '@/features/trade-in/pages/pawn-page';
 import { renderPage } from './render-page';
 import { pawnOf, QUOTED_PAWN, RUNNING_PAWN } from './trade-in-fixtures';
 import { chooseFiles, fakeUploads } from './uploads';
@@ -43,7 +43,7 @@ const open = (contract: ReturnType<typeof pawnOf> | null, answers: Parameters<ty
   });
   renderPage(
     <SessionProvider>
-      <PawnView locale="vi" faqTitle="Câu hỏi" questions={[]} />
+      <PawnPage locale="vi" faqTitle="Câu hỏi" questions={[]} />
       <ToastHost closeLabel="Đóng" />
     </SessionProvider>,
   );

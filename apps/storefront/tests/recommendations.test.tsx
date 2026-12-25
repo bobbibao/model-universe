@@ -1,13 +1,13 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type AnchorHTMLAttributes, type ReactNode, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { toProductCardData } from '@/features/catalog/product-card';
-import { recordSearch } from '@/features/recommendations/behavior';
-import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
-import { CatalogVisitIsland, ProductVisitIsland } from '@/features/recommendations/islands/visit.island';
-import { ReviewReminderIsland } from '@/features/reviews/islands/review-reminder.island';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
-import { AttributionIsland } from '@/features/shell/islands/attribution.island';
+import { toProductCardData } from '@/features/catalog/utils/product-card';
+import { recordSearch } from '@/features/recommendations/utils/behavior';
+import { RecommendationShelf } from '@/features/recommendations/components/recommendation-shelf';
+import { CatalogVisit, ProductVisit } from '@/features/recommendations/components/visit';
+import { ReviewReminder } from '@/features/reviews/components/review-reminder';
+import { SessionProvider } from '@/features/session/components/session-provider';
+import { Attribution } from '@/features/shell/components/attribution';
 import { PageTexts } from '@/i18n/page-texts';
 import { ON_SALE, RX_78 } from './fake-shop-api';
 import { renderPage } from './render-page';
@@ -81,7 +81,7 @@ describe('the recommendations', () => {
     localStorage.setItem('model-universe.recently-viewed.v1', JSON.stringify([{ id: 7, name: 'x' }, { id: 'y' }, 3]));
     localStorage.setItem('model-universe.recent-searches.v1', JSON.stringify(['sazabi', 4, 'mg']));
     const { callsOf, queriesOf } = fakeVisitorApi({ [LIST]: { body: ANSWER }, [EVENTS]: { status: 204 } });
-    show(<RecommendationsIsland surface="home" />);
+    show(<RecommendationShelf surface="home" />);
 
     await screen.findByRole('tab', { name: 'Dành cho bạn' });
     expect(screen.getByRole('heading', { name: 'Hợp gu sưu tầm của bạn' })).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe('the recommendations', () => {
           >
             Cộng
           </button>
-          <RecommendationsIsland surface="cart" bag={{ productIds: [3, 4], subtotalVnd }} />
+          <RecommendationShelf surface="cart" bag={{ productIds: [3, 4], subtotalVnd }} />
         </>
       );
     };
@@ -140,7 +140,7 @@ describe('the recommendations', () => {
     ['cannot be read', { status: 500, body: { error: 'No.', code: 'internal' } }],
   ])('give way to the related products when they %s', async (_, answer) => {
     const { queriesOf } = fakeVisitorApi({ [LIST]: answer });
-    show(<RecommendationsIsland surface="product_detail" productId={10} related={[CARD]} />);
+    show(<RecommendationShelf surface="product_detail" productId={10} related={[CARD]} />);
     await waitFor(() => {
       expect(queriesOf(LIST)).toHaveLength(1);
     });
@@ -153,7 +153,7 @@ describe('what a visitor does', () => {
   it('is told of a product: the view, and the time when it was long enough', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const { callsOf } = fakeVisitorApi({ [EVENTS]: { status: 204 } });
-    const { unmount } = render(<ProductVisitIsland productId={10} name="RG Hi-Nu" priceVnd={850_000} card={CARD} />);
+    const { unmount } = render(<ProductVisit productId={10} name="RG Hi-Nu" priceVnd={850_000} card={CARD} />);
     vi.advanceTimersByTime(3000);
     leave();
     vi.advanceTimersByTime(3000);
@@ -170,9 +170,9 @@ describe('what a visitor does', () => {
 
   it('is told of a search or a category, and searches are kept once', async () => {
     const { callsOf } = fakeVisitorApi({ [EVENTS]: { status: 204 } });
-    const { rerender } = render(<CatalogVisitIsland search="Sazabi" categorySlug={null} />);
-    rerender(<CatalogVisitIsland search="" categorySlug="mo-hinh-gunpla" />);
-    rerender(<CatalogVisitIsland search="" categorySlug={null} />);
+    const { rerender } = render(<CatalogVisit search="Sazabi" categorySlug={null} />);
+    rerender(<CatalogVisit search="" categorySlug="mo-hinh-gunpla" />);
+    rerender(<CatalogVisit search="" categorySlug={null} />);
     recordSearch('x', null);
     recordSearch(' sazabi ', null);
     await waitFor(() => {
@@ -190,7 +190,7 @@ describe('the campaign that brought a visitor', () => {
   const COOKIE = /(?:^|; )attribution=([^;]*)/;
   const visit = (address: string): unknown => {
     globalThis.history.replaceState(null, '', address);
-    render(<AttributionIsland />).unmount();
+    render(<Attribution />).unmount();
     const value = COOKIE.exec(document.cookie)?.[1];
     return value === undefined ? undefined : JSON.parse(decodeURIComponent(value));
   };
@@ -227,7 +227,7 @@ describe('the reminder to review', () => {
     const shown = renderPage(
       <PageTexts locale="vi" namespaces={['refusals', 'reviewForm', 'reviewRewards']}>
         <SessionProvider>
-          <ReviewReminderIsland />
+          <ReviewReminder />
         </SessionProvider>
       </PageTexts>,
     );

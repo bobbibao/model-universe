@@ -8,8 +8,8 @@ import {
   returnStateOf,
   stateOf,
   stepsOf,
-} from '@/features/orders/order';
-import { shownPricesOf } from '@/features/orders/order-prices';
+} from '@/features/orders/utils/order';
+import { shownPricesOf } from '@/features/orders/utils/order-prices';
 import { CANCEL_REQUEST, orderOf, returnOf, shipmentOf } from './checkout-fixtures';
 
 const VISIT = { address: '9 Đường Mẫu', city: 'Thành phố Hồ Chí Minh', date: '2026-12-26', slot: '09-12', note: null };

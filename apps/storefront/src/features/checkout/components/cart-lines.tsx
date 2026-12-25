@@ -1,9 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import type { IBagItem } from '@/features/bag/bag';
-import { useBag } from '@/features/bag/use-bag';
-import type { CartQuote } from '../checkout';
+import type { IBagItem } from '@/features/bag/utils/bag';
+import { useBag } from '@/features/bag/hooks/use-bag';
+import type { CartQuote } from '../utils/checkout';
 import { CartLineItem } from './cart-line-item';
 
 export interface ICartLinesProps {

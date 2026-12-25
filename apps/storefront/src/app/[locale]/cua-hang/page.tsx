@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getFilterChoices, getPublicCategories, listProducts } from '@/features/catalog/data';
-import { CatalogIsland } from '@/features/catalog/islands/catalog.island';
-import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
+import { getFilterChoices, getPublicCategories, listProducts } from '@/features/catalog/utils/data';
+import { CatalogPage } from '@/features/catalog/pages/catalog-page';
+import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/utils/search';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function ShopPage({ params, searchParams }: IShopPageProps) {
+export default async function Page({ params, searchParams }: IShopPageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = textsFor(locale, 'pages.store');
@@ -67,7 +67,7 @@ export default async function ShopPage({ params, searchParams }: IShopPageProps)
           breadcrumbSchema(base, locale, [[tCrumb('store'), '/cua-hang']]),
         ]}
       />
-      <CatalogIsland
+      <CatalogPage
         title={categories.find(({ slug }) => slug === search.category)?.name ?? t('heading')}
         categories={categories}
         choices={choices}

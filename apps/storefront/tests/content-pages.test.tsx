@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FaqList } from '@/components/faq-list';
 import { ToastHost } from '@/components/toast';
-import { ContactFormIsland } from '@/features/contact/islands/contact-form.island';
+import { ContactForm } from '@/features/contact/components/contact-form';
 import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
 import { fakeVisitorApi, refusal } from './visitor-api';
@@ -30,7 +30,7 @@ describe('pages of the shop about itself', () => {
     });
     renderPage(
       <PageTexts locale="vi" namespaces={['contactHub', 'refusals', 'studioContent']}>
-        <ContactFormIsland />
+        <ContactForm />
         <ToastHost closeLabel="Đóng" />
       </PageTexts>,
     );

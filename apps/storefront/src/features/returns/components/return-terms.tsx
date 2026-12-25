@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { ProductImage } from '@/components/product-image';
 import { useShopFormat } from '@/lib/use-shop-format';
-import type { ReturnCase } from '../return';
+import type { ReturnCase } from '../utils/return';
 
 type Terms = NonNullable<ReturnCase['resolutionTerms']>;
 type ReplacementTerms = NonNullable<Terms['replacement']>;

@@ -3,8 +3,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { ProductImage } from '@/components/product-image';
 import { Link } from '@/i18n/navigation';
-import type { OwnReview } from '../review';
-import { reviewDay } from '../review-day';
+import type { OwnReview } from '../utils/review';
+import { reviewDay } from '../utils/review-day';
 
 const PLACES = [1, 2, 3, 4, 5] as const;
 const SHOWN_MEDIA = 4;

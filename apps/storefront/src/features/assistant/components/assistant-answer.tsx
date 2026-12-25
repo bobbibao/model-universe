@@ -1,4 +1,4 @@
-import { safeReturnPath, withoutLocale } from '@/features/session/return-path';
+import { safeReturnPath, withoutLocale } from '@/features/session/utils/return-path';
 import { Link } from '@/i18n/navigation';
 
 const MARKUP = /(\[[^\]]+\]\([^\s)]+\)|\*\*[^*]+\*\*)/;

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { InventoryView } from '@/features/partner/components/inventory-view';
+import { InventoryPage } from '@/features/partner/pages/inventory-page';
 import { isLocale } from '@/i18n/config';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
@@ -9,8 +9,8 @@ interface ILocalePageProps {
 
 export const generateMetadata = localizedPrivateMetadata('partnerListings');
 
-export default async function PartnerInventoryPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return <InventoryView locale={locale} />;
+  return <InventoryPage locale={locale} />;
 }

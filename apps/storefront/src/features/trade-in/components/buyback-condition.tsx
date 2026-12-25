@@ -4,7 +4,7 @@ import { buybackMarginOf } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useShopFormat } from '@/lib/use-shop-format';
-import type { Buyback } from '../trade-in';
+import type { Buyback } from '../utils/trade-in';
 
 type Issues = Buyback['declaredIssues'];
 

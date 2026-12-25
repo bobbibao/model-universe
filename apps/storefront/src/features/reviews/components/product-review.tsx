@@ -1,8 +1,8 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type ProductReview as Review, quickTagOf, type ReviewMedia } from '../review';
-import { reviewDay } from '../review-day';
+import { type ProductReview as Review, quickTagOf, type ReviewMedia } from '../utils/review';
+import { reviewDay } from '../utils/review-day';
 import { RatingStars } from './rating-stars';
 
 const AVATAR_PX = 40;

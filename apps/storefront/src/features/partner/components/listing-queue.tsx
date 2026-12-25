@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { ProductImage } from '@/components/product-image';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { type ListingList, PER_PAGE } from '../listing';
+import { type ListingList, PER_PAGE } from '../utils/listing';
 
 export interface IListingQueueProps {
   /** `null` until the first page is here. */

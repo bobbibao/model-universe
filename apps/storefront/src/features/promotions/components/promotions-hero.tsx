@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { ProductImage } from '@/components/product-image';
 import { PromoIcon, type PromoIconName } from '@/components/promo-icon';
-import type { IShowcasePhoto } from '@/features/showcase/showcase-photos';
+import type { IShowcasePhoto } from '@/features/showcase/utils/showcase-photos';
 import { Link } from '@/i18n/navigation';
-import { CHECK_IN_POINTS, type MyPromotions } from '../promotions';
+import { CHECK_IN_POINTS, type MyPromotions } from '../utils/promotions';
 
 const SECTIONS = ['vouchers', 'daily', 'missions', 'tiers'] as const;
 

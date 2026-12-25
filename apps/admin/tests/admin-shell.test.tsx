@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { matchRoutes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '../src/app/routes';
-import { destinationsOf } from '../src/features/shell/navigation';
+import { destinationsOf } from '../src/features/shell/utils/navigation';
 import { NOBODY, signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
 

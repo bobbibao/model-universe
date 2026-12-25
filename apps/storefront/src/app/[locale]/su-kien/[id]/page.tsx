@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { SaleEventView } from '@/features/sales/components/sale-event-view';
-import { getSaleEvent } from '@/features/sales/data';
+import { SaleEventPage } from '@/features/sales/pages/sale-event-page';
+import { getSaleEvent } from '@/features/sales/utils/data';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
@@ -29,10 +29,10 @@ export async function generateMetadata({ params }: ISaleEventPageProps): Promise
   });
 }
 
-export default async function SaleEventPage({ params }: ISaleEventPageProps) {
+export default async function Page({ params }: ISaleEventPageProps) {
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
   const event = await getSaleEvent(id);
   if (!event) notFound();
-  return <SaleEventView event={event} />;
+  return <SaleEventPage event={event} />;
 }

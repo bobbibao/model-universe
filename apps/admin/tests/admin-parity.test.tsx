@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readFinanceQuery } from '../src/features/finance/finance-query';
+import { readFinanceQuery } from '../src/features/finance/utils/finance-query';
 import { product } from './catalog-fixtures';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';

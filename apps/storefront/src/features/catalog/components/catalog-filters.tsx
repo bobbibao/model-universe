@@ -3,9 +3,9 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { FilterMultiSelect } from '@/components/filter-multi-select';
 import { isEnglish } from '@/i18n/config';
-import { conditionLabel } from '../condition-label';
-import type { IFilterChoices } from '../data';
-import { ASSEMBLY_STATES, type ICatalogSearch } from '../search';
+import { conditionLabel } from '../utils/condition-label';
+import type { IFilterChoices } from '../utils/data';
+import { ASSEMBLY_STATES, type ICatalogSearch } from '../utils/search';
 import { PriceRange } from './price-range';
 
 const ITEM_TYPES = [

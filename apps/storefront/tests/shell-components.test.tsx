@@ -1,10 +1,10 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { serviceQuestions } from '@/features/services/data';
-import { ServiceFaqIsland } from '@/features/services/islands/service-faq.island';
-import { ServicesTabsIsland } from '@/features/services/islands/services-tabs.island';
-import { StoreHeaderIsland } from '@/features/shell/islands/store-header.island';
+import { serviceQuestions } from '@/features/services/utils/data';
+import { ServiceFaq } from '@/features/services/components/service-faq';
+import { ServicesTabs } from '@/features/services/components/services-tabs';
+import { StoreHeader } from '@/features/shell/components/store-header';
 import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
 
@@ -25,11 +25,11 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 
-describe('storefront interactive islands', () => {
+describe('interactive parts of the frame', () => {
   const renderHeader = (hasAssistant = false) =>
     renderPage(
       <PageTexts locale="vi" namespaces={['nav']}>
-        <StoreHeaderIsland locale="vi" hasAssistant={hasAssistant} />
+        <StoreHeader locale="vi" hasAssistant={hasAssistant} />
       </PageTexts>,
     );
 
@@ -61,10 +61,10 @@ describe('storefront interactive islands', () => {
     const renderTabs = (initialTab?: string) =>
       renderPage(
         <PageTexts locale="vi" namespaces={['serviceGuide', 'services', 'contactHub']}>
-          <ServicesTabsIsland
+          <ServicesTabs
             services={<p>Thu mua</p>}
             history={<p>Lịch sử</p>}
-            faq={<ServiceFaqIsland items={serviceQuestions('vi')} />}
+            faq={<ServiceFaq items={serviceQuestions('vi')} />}
             initialTab={initialTab}
           />
         </PageTexts>,

@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
-import { type Order, type Shipment, stepsOf } from '../order';
-import { useStepTime } from '../use-step-time';
+import { type Order, type Shipment, stepsOf } from '../utils/order';
+import { useStepTime } from '../hooks/use-step-time';
 
 const stepStyle = (index: number): CSSProperties & Readonly<Record<'--step', number>> => ({ '--step': index });
 

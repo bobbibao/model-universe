@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
-import type { Voucher } from '../promotions';
+import type { Voucher } from '../utils/promotions';
 
 /** One small line icon for each condition, so that the list can be scanned without reading every label. */
 const TERM_ICONS = {

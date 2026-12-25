@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { useShownTime } from '@/lib/use-shown-time';
-import type { Pawn } from '../trade-in';
+import type { Pawn } from '../utils/trade-in';
 import { type DisposalStatement, FileLink, PayoutAccount, SignedCopies } from './pawn-statement';
 
 const AcceptedStatement = ({ statement }: { readonly statement: DisposalStatement }) => {

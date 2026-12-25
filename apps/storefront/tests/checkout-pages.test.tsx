@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CartPage from '@/app/[locale]/cart/page';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { orderOf, quoteOf, sessionOf } from './checkout-fixtures';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';

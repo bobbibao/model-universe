@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useShopFormat } from '@/lib/use-shop-format';
-import type { PaymentPlan } from '../checkout';
+import type { PaymentPlan } from '../utils/checkout';
 
 export interface IPaymentPlanPickerProps {
   readonly plan: PaymentPlan;

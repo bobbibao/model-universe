@@ -1,16 +1,16 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DealsView } from '@/features/promotions/components/deals-view';
+import { DealsPage } from '@/features/promotions/pages/deals-page';
 import {
   daysDone,
   type MyPromotions,
   prizeTextOf,
   type Promotions,
   takenPercent,
-} from '@/features/promotions/promotions';
-import { RewardCelebrationIsland } from '@/features/loyalty/islands/reward-celebration.island';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+} from '@/features/promotions/utils/promotions';
+import { RewardCelebration } from '@/features/loyalty/components/reward-celebration';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
@@ -77,8 +77,8 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0], locale: 'vi' | 'en'
   const api = fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user } }, ...LISTS, ...answers });
   renderPage(
     <SessionProvider>
-      <DealsView locale={locale} promotions={PROMOTIONS} events={[]} renderedAt="2026-12-24T03:00:00.000Z" />
-      <RewardCelebrationIsland />
+      <DealsPage locale={locale} promotions={PROMOTIONS} events={[]} renderedAt="2026-12-24T03:00:00.000Z" />
+      <RewardCelebration />
     </SessionProvider>,
     locale,
   );

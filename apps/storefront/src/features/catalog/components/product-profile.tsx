@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { itemTypeLabel } from '../condition-label';
-import type { ProductUnitView } from '../data';
+import { itemTypeLabel } from '../utils/condition-label';
+import type { ProductUnitView } from '../utils/data';
 
 interface IFactProps {
   readonly label: string;

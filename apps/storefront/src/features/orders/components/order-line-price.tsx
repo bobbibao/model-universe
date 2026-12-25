@@ -1,5 +1,5 @@
 import { useShopFormat } from '@/lib/use-shop-format';
-import type { IShownLine } from '../order-prices';
+import type { IShownLine } from '../utils/order-prices';
 
 export interface IOrderLinePriceProps {
   readonly line: IShownLine;

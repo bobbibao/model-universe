@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { ProductImage } from '@/components/product-image';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { useShownTime } from '@/lib/use-shown-time';
-import { canSubmit, canWithdraw, type Listing, shopNoteOf } from '../listing';
+import { canSubmit, canWithdraw, type Listing, shopNoteOf } from '../utils/listing';
 
 const FACTS = ['modelCode', 'scale', 'boxCondition'] as const;
 const DECLARED = ['includedAccessories', 'defects'] as const;

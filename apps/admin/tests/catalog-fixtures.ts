@@ -1,5 +1,5 @@
-import type { ConditionNode } from '../src/features/conditions/condition-tree';
-import type { Product, ProductRow } from '../src/features/products/product';
+import type { ConditionNode } from '../src/features/conditions/utils/condition-tree';
+import type { Product, ProductRow } from '../src/features/products/utils/product';
 
 export const node = (id: number, nameVi: string, more: Partial<ConditionNode> = {}): ConditionNode => ({
   id,

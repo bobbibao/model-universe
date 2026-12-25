@@ -1,13 +1,13 @@
-import { ShopProductCardIsland } from '../islands/shop-product-card.island';
-import type { ProductCardView } from '../data';
-import { toProductCardData } from '../product-card';
+import { ShopProductCard } from './shop-product-card';
+import type { ProductCardView } from '../utils/data';
+import { toProductCardData } from '../utils/product-card';
 
 const GRID = 'catalog-product-grid grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4';
 
 export const ProductGrid = ({ products }: { readonly products: readonly ProductCardView[] }) => (
   <div className={GRID}>
     {products.map((product) => (
-      <ShopProductCardIsland key={product.id} product={toProductCardData(product)} />
+      <ShopProductCard key={product.id} product={toProductCardData(product)} />
     ))}
   </div>
 );

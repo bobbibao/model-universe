@@ -1,9 +1,6 @@
 import { notFound } from 'next/navigation';
-import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
-import { NoticePreferencesIsland } from '@/features/notices/islands/notice-preferences.island';
-import { RestockListIsland } from '@/features/saved/islands/restock-list.island';
+import { NoticesPage } from '@/features/notices/pages/notices-page';
 import { isLocale } from '@/i18n/config';
-import { PageTexts } from '@/i18n/page-texts';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface ILocalePageProps {
@@ -12,26 +9,9 @@ interface ILocalePageProps {
 
 export const generateMetadata = localizedPrivateMetadata('notices');
 
-export default async function NoticesPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  return (
-    <PageTexts
-      locale={locale}
-      namespaces={[
-        ...(['account', 'cancellation', 'common', 'customerTools', 'notices', 'refundRequest'] as const),
-        ...(['refusals', 'saved', 'supportResolution'] as const),
-      ]}
-    >
-      <NoticeListIsland
-        aside={
-          <>
-            <RestockListIsland />
-            <NoticePreferencesIsland />
-          </>
-        }
-      />
-    </PageTexts>
-  );
+  return <NoticesPage locale={locale} />;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addToBag, countOf, parseBag, setQuantity, takeOutOfBag } from '@/features/bag/bag';
-import { shownTotalVnd } from '@/features/checkout/checkout';
-import { isSlotPossible, meetingDays } from '@/features/checkout/meeting';
+import { addToBag, countOf, parseBag, setQuantity, takeOutOfBag } from '@/features/bag/utils/bag';
+import { shownTotalVnd } from '@/features/checkout/utils/checkout';
+import { isSlotPossible, meetingDays } from '@/features/checkout/utils/meeting';
 import { idParam } from '@/lib/search-params';
 
 describe('the bag of a browser', () => {

@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { type DeliveryMethod, isMemberCode, tierOfBenefit } from '../checkout';
-import type { PricedBag } from '../use-priced-bag';
+import { type DeliveryMethod, isMemberCode, tierOfBenefit } from '../utils/checkout';
+import type { PricedBag } from '../hooks/use-priced-bag';
 import { SummaryGroup, SummaryRow } from './summary-group';
 
 const HUNDRED = 100;

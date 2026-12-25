@@ -4,7 +4,7 @@ import { ProductImage } from '@/components/product-image';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
-import type { IShowcasePhoto } from '@/features/showcase/showcase-photos';
+import type { IShowcasePhoto } from '@/features/showcase/utils/showcase-photos';
 
 const PHOTOS = 3;
 

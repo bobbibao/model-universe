@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { DealsView } from '@/features/promotions/components/deals-view';
-import { getPromotions } from '@/features/promotions/data';
-import { listSaleEvents } from '@/features/sales/data';
-import { getShowcasePhotos } from '@/features/showcase/showcase-photos';
+import { DealsPage } from '@/features/promotions/pages/deals-page';
+import { getPromotions } from '@/features/promotions/utils/data';
+import { listSaleEvents } from '@/features/sales/utils/data';
+import { getShowcasePhotos } from '@/features/showcase/utils/showcase-photos';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function PromotionsPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const tCrumb = textsFor(locale, 'crumbs');
@@ -46,7 +46,7 @@ export default async function PromotionsPage({ params }: ILocalePageProps) {
   return (
     <>
       <JsonLdScript data={[breadcrumbSchema(base, locale, [[tCrumb('deals'), '/uu-dai']])]} />
-      <DealsView
+      <DealsPage
         locale={locale}
         promotions={promotions}
         events={events}

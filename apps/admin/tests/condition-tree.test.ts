@@ -1,6 +1,6 @@
 import { conditionChoices, toggleCondition } from '@mu/domain';
 import { describe, expect, it } from 'vitest';
-import { pathLabel, searchRows, treeRows } from '../src/features/conditions/condition-tree';
+import { pathLabel, searchRows, treeRows } from '../src/features/conditions/utils/condition-tree';
 import { node } from './catalog-fixtures';
 
 const NODES = [

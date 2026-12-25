@@ -8,8 +8,8 @@ import ResetPasswordPage from '@/app/[locale]/auth/reset-password/page';
 import SignInPage from '@/app/[locale]/auth/signin/page';
 import SignUpPage from '@/app/[locale]/auth/signup/page';
 import UserProfilePage from '@/app/[locale]/user-profile/page';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
-import { safeReturnPath, withoutLocale } from '@/features/session/return-path';
+import { SessionProvider } from '@/features/session/components/session-provider';
+import { safeReturnPath, withoutLocale } from '@/features/session/utils/return-path';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 

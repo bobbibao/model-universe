@@ -1,5 +1,5 @@
 import { notFound, permanentRedirect } from 'next/navigation';
-import { getPublicProduct } from '@/features/catalog/data';
+import { getPublicProduct } from '@/features/catalog/utils/data';
 import { isLocale, localizePath } from '@/i18n/config';
 import { unitPath } from '@/lib/product-path';
 import { canonicalOption } from '@/seo/metadata';
@@ -9,7 +9,7 @@ interface IOldProductPageProps {
 }
 
 /** Links of the time before the names of the models were in the address, also in old emails and notices. */
-export default async function OldProductPage({ params }: IOldProductPageProps) {
+export default async function Page({ params }: IOldProductPageProps) {
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
   const page = await getPublicProduct(id);

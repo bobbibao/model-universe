@@ -1,5 +1,5 @@
-import type { Delivery, PackagePlan, StoredPlan, Waybill } from '../src/features/shipping/delivery';
-import type { DeliverySetup } from '../src/features/shipping/setup';
+import type { Delivery, PackagePlan, StoredPlan, Waybill } from '../src/features/shipping/utils/delivery';
+import type { DeliverySetup } from '../src/features/shipping/utils/setup';
 
 const AT = '2026-12-24T03:00:00.000Z';
 

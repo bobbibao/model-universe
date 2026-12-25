@@ -2,7 +2,7 @@ import { render, type RenderResult } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { ToastHost } from '@/components/toast';
-import { SavedProductsProvider } from '@/features/saved/islands/saved-products.island';
+import { SavedProductsProvider } from '@/features/saved/components/saved-products';
 import { getClientMessages } from '@/i18n/messages';
 
 /** Renders what a page returns, with the texts the layout gives to client components. */

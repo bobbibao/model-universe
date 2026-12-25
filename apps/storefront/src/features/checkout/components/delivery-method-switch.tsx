@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { LineIcon } from '@/components/line-icon';
-import { DELIVERY_METHODS, type DeliveryMethod } from '../checkout';
+import { DELIVERY_METHODS, type DeliveryMethod } from '../utils/checkout';
 
 export interface IDeliveryMethodSwitchProps {
   readonly method: DeliveryMethod;

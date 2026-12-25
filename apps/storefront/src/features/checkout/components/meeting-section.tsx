@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { TextField } from '@/components/text-field';
-import type { ICheckoutDraft, Showroom } from '../checkout';
-import type { ContactErrors } from '../shipping-errors';
-import type { ChangeDraft } from '../use-checkout-draft';
+import type { ICheckoutDraft, Showroom } from '../utils/checkout';
+import type { ContactErrors } from '../utils/shipping-errors';
+import type { ChangeDraft } from '../hooks/use-checkout-draft';
 import { ContactFields } from './contact-fields';
 import { ShowroomCard, showroomMapUrl } from './showroom-card';
 import { VisitPicker } from './visit-picker';

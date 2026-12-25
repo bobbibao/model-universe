@@ -1,4 +1,4 @@
-import type { Hold, HoldQuote } from '@/features/holds/hold';
+import type { Hold, HoldQuote } from '@/features/holds/utils/hold';
 
 export const holdOf = (values: Partial<Hold> = {}): Hold => ({
   ...{ id: 5, customerUserId: 7, policyVersion: 1, status: 'awaiting_payment', paymentState: 'NOT_ACTIVATED' },

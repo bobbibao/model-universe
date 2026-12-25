@@ -1,10 +1,10 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { HomeView } from '@/features/home/components/home-view';
-import { bannerPhotos, shopPhotos, vouchersOfToday } from '@/features/home/data';
-import type { Promotions } from '@/features/promotions/promotions';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { HomePage } from '@/features/home/pages/home-page';
+import { bannerPhotos, shopPhotos, vouchersOfToday } from '@/features/home/utils/data';
+import type { Promotions } from '@/features/promotions/utils/promotions';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { RX_78, RX_78_USED, stubShopApi, stubShopApiFailure } from './fake-shop-api';
 import { renderPage } from './render-page';
 import { fakeVisitorApi } from './visitor-api';
@@ -25,7 +25,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 const openHome = async (locale: 'vi' | 'en' = 'vi') => {
-  const view = await HomeView({ locale });
+  const view = await HomePage({ locale });
   fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: null } } });
   return renderPage(<SessionProvider>{view}</SessionProvider>, locale);
 };

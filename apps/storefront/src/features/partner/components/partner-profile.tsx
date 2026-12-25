@@ -1,11 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { evidencePath } from '@/features/requests/evidence';
+import { evidencePath } from '@/features/requests/utils/evidence';
 import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { useShownTime } from '@/lib/use-shown-time';
-import { canSell, maskedAccount, type Partner, PROFILE_FIELDS, shopNoteOf } from '../partner';
+import { canSell, maskedAccount, type Partner, PROFILE_FIELDS, shopNoteOf } from '../utils/partner';
 
 export interface IPartnerProfileProps {
   readonly partner: Partner;

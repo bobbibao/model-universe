@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { PromoIcon } from '@/components/promo-icon';
 import { useCountUp } from '@/lib/use-count-up';
 import { useShopFormat } from '@/lib/use-shop-format';
-import type { MyPromotions } from '../promotions';
+import type { MyPromotions } from '../utils/promotions';
 import '@/styles/tier-pass.css';
 
 const BPS_PER_PERCENT = 100;

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { useShownTime } from '@/lib/use-shown-time';
-import type { Hold } from '../hold';
+import type { Hold } from '../utils/hold';
 
 /** Only their own words: what staff and the system wrote down is for the shop. */
 const OWN_WORDS: ReadonlySet<string> = new Set(['customer_dispute', 'cancel_requested']);

@@ -2,8 +2,8 @@ import { PromoIcon } from '@/components/promo-icon';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
-import { type LatestReview, quickTagOf } from '../review';
-import { reviewDay } from '../review-day';
+import { type LatestReview, quickTagOf } from '../utils/review';
+import { reviewDay } from '../utils/review-day';
 
 const TAGS = 2;
 const STARS = [1, 2, 3, 4, 5] as const;

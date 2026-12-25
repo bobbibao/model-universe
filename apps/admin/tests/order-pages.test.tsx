@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Order } from '../src/features/orders/order';
+import type { Order } from '../src/features/orders/utils/order';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { CANCEL_REQUEST, meetingOf, orderOf, orderRow } from './order-fixtures';
 import { deliveryOf } from './shipping-fixtures';

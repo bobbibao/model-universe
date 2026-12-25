@@ -2,10 +2,10 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import UserProfilePage from '@/app/[locale]/user-profile/page';
-import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
-import { NoticePreferencesIsland } from '@/features/notices/islands/notice-preferences.island';
-import { type Notice, pathOf } from '@/features/notices/notice';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { NoticeList } from '@/features/notices/components/notice-list';
+import { NoticePreferences } from '@/features/notices/components/notice-preferences';
+import { type Notice, pathOf } from '@/features/notices/utils/notice';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { PageTexts } from '@/i18n/page-texts';
 import { EventSourceStub } from './event-source-stub';
 import { renderPage } from './render-page';
@@ -51,7 +51,7 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0]) => {
       ]}
     >
       <SessionProvider>
-        <NoticeListIsland />
+        <NoticeList />
       </SessionProvider>
     </PageTexts>,
   );
@@ -232,7 +232,7 @@ describe('how a customer hears from the shop', () => {
     renderPage(
       <PageTexts locale="vi" namespaces={['account', 'notices', 'refusals']}>
         <SessionProvider>
-          <NoticePreferencesIsland />
+          <NoticePreferences />
         </SessionProvider>
       </PageTexts>,
     );

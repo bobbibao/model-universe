@@ -6,9 +6,9 @@ import {
   getPublicCategories,
   isIndexableCategory,
   listProducts,
-} from '@/features/catalog/data';
-import { CatalogIsland } from '@/features/catalog/islands/catalog.island';
-import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
+} from '@/features/catalog/utils/data';
+import { CatalogPage } from '@/features/catalog/pages/catalog-page';
+import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/utils/search';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: ICategoryPageProps): Promise<
   });
 }
 
-export default async function CategoryPage({ params, searchParams }: ICategoryProductsPageProps) {
+export default async function Page({ params, searchParams }: ICategoryProductsPageProps) {
   const { locale, category } = await params;
   if (!isLocale(locale)) notFound();
   const found = await findPublicCategory(category);
@@ -92,7 +92,7 @@ export default async function CategoryPage({ params, searchParams }: ICategoryPr
           ]),
         ]}
       />
-      <CatalogIsland title={found.name} categories={categories} choices={choices} search={search} products={products} />
+      <CatalogPage title={found.name} categories={categories} choices={choices} search={search} products={products} />
     </>
   );
 }

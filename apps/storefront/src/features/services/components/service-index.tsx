@@ -2,9 +2,9 @@ import { LineIcon } from '@/components/line-icon';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
-import { serviceFact } from '../data';
-import { COLLECTOR_SERVICES } from '../services';
-import '../service-guide.css';
+import { serviceFact } from '../utils/data';
+import { COLLECTOR_SERVICES } from '../utils/services';
+import './service-guide.css';
 
 export interface IServiceIndexProps {
   readonly locale: Locale;

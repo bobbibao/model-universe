@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
-import { ThankYouIsland } from '@/features/orders/islands/thank-you.island';
+import { ThankYouPage } from '@/features/orders/pages/thank-you-page';
 import { isLocale } from '@/i18n/config';
-import { PageTexts } from '@/i18n/page-texts';
 import { idParam, type PageSearchParams } from '@/lib/search-params';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
@@ -13,22 +12,16 @@ interface IThankYouPageProps {
 export const generateMetadata = localizedPrivateMetadata('thankYou');
 
 /** Where a placed order and the payment page lead; the server names it in the payment link. */
-export default async function ThankYouPage({ params, searchParams }: IThankYouPageProps) {
+export default async function Page({ params, searchParams }: IThankYouPageProps) {
   const [{ locale }, { orderId, session, payment }] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) notFound();
 
   return (
-    <PageTexts
+    <ThankYouPage
       locale={locale}
-      namespaces={['checkout', 'checkoutPayment', 'fulfillment', 'meeting', 'purchases', 'refusals', 'tiers']}
-    >
-      <div className="thanks-page">
-        <ThankYouIsland
-          orderId={idParam(orderId)}
-          sessionId={idParam(session)}
-          outcome={typeof payment === 'string' ? payment : undefined}
-        />
-      </div>
-    </PageTexts>
+      orderId={idParam(orderId)}
+      sessionId={idParam(session)}
+      outcome={typeof payment === 'string' ? payment : undefined}
+    />
   );
 }

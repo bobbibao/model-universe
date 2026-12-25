@@ -2,12 +2,12 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/toast';
-import { ProductHoldIsland } from '@/features/catalog/islands/product-hold.island';
-import { HoldView } from '@/features/holds/components/hold-view';
-import { deadlineTextOf, mainAmountOf } from '@/features/holds/hold';
-import { HoldRequestDialogIsland } from '@/features/holds/islands/hold-request-dialog.island';
-import { refundableVnd } from '@/features/requests/refund';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { ProductHold } from '@/features/catalog/components/product-hold';
+import { HoldsPage } from '@/features/holds/pages/holds-page';
+import { deadlineTextOf, mainAmountOf } from '@/features/holds/utils/hold';
+import { HoldRequestDialog } from '@/features/holds/components/hold-request-dialog';
+import { refundableVnd } from '@/features/requests/utils/refund';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { PageTexts } from '@/i18n/page-texts';
 import { productOf } from './fake-shop-api';
 import { holdOf, holdQuoteOf, RUNNING_HOLD } from './hold-fixtures';
@@ -64,7 +64,7 @@ const show = (page: ReactNode, answers: Answers) => {
 };
 const open = (hold: ReturnType<typeof holdOf> | null, answers: Answers = {}) => {
   address.search = hold ? 'hold=5' : '';
-  return show(<HoldView locale="vi" />, { [LIST]: { body: hold ? [hold] : [] }, [HOLD]: { body: hold }, ...answers });
+  return show(<HoldsPage locale="vi" />, { [LIST]: { body: hold ? [hold] : [] }, [HOLD]: { body: hold }, ...answers });
 };
 const press = async (name: string | RegExp): Promise<void> => {
   const button = await screen.findByRole('button', { name });
@@ -90,7 +90,7 @@ afterEach(() => {
 describe('the button that asks for a hold', () => {
   const button = (
     <PageTexts locale="vi" namespaces={['holdDialog', 'refusals']}>
-      <ProductHoldIsland unit={productOf({ id: 10, name: 'HG Aerial' })} quantity={1} path="/san-pham/hg-aerial" />
+      <ProductHold unit={productOf({ id: 10, name: 'HG Aerial' })} quantity={1} path="/san-pham/hg-aerial" />
     </PageTexts>
   );
   const answers = { ...VOUCHERS, [QUOTE]: { body: holdQuoteOf() } };
@@ -114,7 +114,7 @@ describe('the dialog that asks for a hold', () => {
   const openDialog = (answers: Answers) =>
     show(
       <PageTexts locale="vi" namespaces={['holdDialog', 'refusals']}>
-        <HoldRequestDialogIsland
+        <HoldRequestDialog
           productId={10}
           quantity={2}
           productName="HG Aerial"
