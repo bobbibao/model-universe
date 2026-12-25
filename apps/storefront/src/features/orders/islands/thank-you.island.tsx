@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import type { CheckoutSession } from '@/features/checkout/checkout';
 import { SectionCard } from '@/features/checkout/components/section-card';
 import { trackPurchase } from '@/features/consent/tracking';
-import { useBag } from '@/features/bag/use-bag';
+import { useTakeOrdered } from '@/features/bag/use-take-ordered';
 import { Link, useRouter } from '@/i18n/navigation';
 import { usePolling } from '@/lib/use-polling';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
@@ -87,7 +87,7 @@ interface IReturnedCheckoutProps {
 const ReturnedCheckout = ({ sessionId, hasGivenUp }: IReturnedCheckoutProps) => {
   const t = useTranslations('orders');
   const router = useRouter();
-  const { clear } = useBag();
+  const takeOrdered = useTakeOrdered();
   const [session, setSession] = useState<CheckoutSession>();
   const [error, setError] = useState<unknown>();
   const isWaiting = !session || session.status === 'OPEN' || session.status === 'PAID';
@@ -97,7 +97,7 @@ const ReturnedCheckout = ({ sessionId, hasGivenUp }: IReturnedCheckoutProps) => 
     const answer = await answerOf(visitorApi().GET('/api/v1/checkout/sessions/{sessionId}', { params }));
     setSession(answer);
     if (answer.orderId === null) return;
-    clear();
+    void takeOrdered(answer.orderId);
     router.replace(thankYouPath(answer.orderId));
   };
   useEffect(() => {

@@ -47,6 +47,27 @@ export const SessionProvider = ({ children }: { readonly children: ReactNode }) 
     void refresh();
   }, [refresh]);
 
+  useEffect(() => {
+    // Another tab may have signed out or changed the account; without an answer the page stays as it is.
+    const askAgain = (): void => {
+      if (document.visibilityState !== 'visible') return;
+      loadAccount().then(
+        (account) => {
+          setState((current) =>
+            current.status !== 'loading' && current.account?.id === account?.id
+              ? current
+              : { status: account ? 'signed-in' : 'guest', account },
+          );
+        },
+        () => undefined,
+      );
+    };
+    document.addEventListener('visibilitychange', askAgain);
+    return () => {
+      document.removeEventListener('visibilitychange', askAgain);
+    };
+  }, []);
+
   const session = useMemo(() => ({ ...state, setAccount, refresh }), [state, setAccount, refresh]);
 
   return <SessionContext value={session}>{children}</SessionContext>;

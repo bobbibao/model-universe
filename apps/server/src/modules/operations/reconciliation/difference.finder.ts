@@ -68,13 +68,15 @@ const CHECKS: Readonly<Record<DifferenceKind, string>> = {
   // Money payOS confirmed, and what a ledger took of it: the rest belongs to the customer. Nothing records that staff
   // gave it back by hand, so it is shown for 30 days.
   unbooked_transfer: `
+    WITH booked AS (
+      SELECT upper(external_reference) AS reference, sum(amount_vnd) AS amount_vnd
+        FROM payments.recorded_transfer GROUP BY 1)
     SELECT source.id AS record_id, NULL::int AS product_id, source.amount_vnd AS expected,
-           coalesce(sum(entry.amount_vnd), 0) AS actual
+           coalesce(plain.amount_vnd, 0) + coalesce(prefixed.amount_vnd, 0) AS actual
       FROM payments.payment_source source
-      LEFT JOIN payments.recorded_transfer entry
-        ON upper(entry.external_reference) IN (upper(source.reference), 'PAYOS-' || upper(source.reference))
-     WHERE source.created_at > now() - interval '30 days'
-     GROUP BY source.id`,
+      LEFT JOIN booked plain ON plain.reference = upper(source.reference)
+      LEFT JOIN booked prefixed ON prefixed.reference = 'PAYOS-' || upper(source.reference)
+     WHERE source.created_at > now() - interval '30 days'`,
   // A refund that was paid out, and the ledger of what it refunds.
   unbooked_refund: `
     SELECT refund.id AS record_id, NULL::int AS product_id, refund.amount_vnd AS expected,

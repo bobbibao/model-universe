@@ -1,31 +1,11 @@
-import { createHmac } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PayosPayoutGateway } from '#modules/sales/refunds/infrastructure/payos/payos-payout.gateway.js';
+import { signPayouts } from '#test/fakes/payos-signature.js';
 
 const CHECKSUM_KEY = 'fake-checksum-key';
 type Fields = Record<string, unknown>;
-
-const sorted = (value: unknown): unknown => {
-  if (Array.isArray(value)) return value.map(sorted);
-  if (typeof value !== 'object' || value === null) return value;
-  return Object.fromEntries(
-    Object.entries(value)
-      .toSorted(([left], [right]) => (left < right ? -1 : 1))
-      .map(([key, field]) => [key, sorted(field)]),
-  );
-};
-/** The `x-signature` of payOS payouts: HMAC-SHA256 of the sorted, URL-encoded fields. */
-const sign = (data: Fields): string => {
-  const text = Object.entries(sorted(data) as Fields)
-    .map(([key, field]) => {
-      const written = typeof field === 'object' && field !== null ? JSON.stringify(field) : (field ?? '');
-      return `${encodeURIComponent(key)}=${encodeURIComponent(written as string | number)}`;
-    })
-    .join('&');
-  return createHmac('sha256', CHECKSUM_KEY).update(text).digest('hex');
-};
 
 const request = {
   referenceId: 'MU-RF-12-0123456789abcdef',
@@ -88,7 +68,7 @@ beforeAll(async () => {
     incoming.on('end', () => {
       const { method = '', url = '', headers } = incoming;
       requests.push({ method, url, headers, body: (text ? JSON.parse(text) : {}) as Fields });
-      const { status = 200, data, signature = data ? sign(data) : null } = reply(method, url);
+      const { status = 200, data, signature = data ? signPayouts(data, CHECKSUM_KEY) : null } = reply(method, url);
       response.writeHead(status, {
         'content-type': 'application/json',
         ...(signature && { 'x-signature': signature }),
@@ -129,7 +109,7 @@ describe('create', () => {
     ]);
     expect(requests[0]).toMatchObject({
       body,
-      headers: { 'x-idempotency-key': request.referenceId, 'x-signature': sign(body) },
+      headers: { 'x-idempotency-key': request.referenceId, 'x-signature': signPayouts(body, CHECKSUM_KEY) },
     });
   });
 

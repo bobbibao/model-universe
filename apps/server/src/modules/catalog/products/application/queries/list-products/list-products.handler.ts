@@ -31,9 +31,10 @@ export class ListProductsHandler implements IQueryHandler<ListProductsQuery> {
       const found = await this.catalog.list(filter, sort ?? 'newest', page);
       return { ...found, items: await this.cards.of(found.items) };
     }
-    const ranked = rankBySearch(await this.catalog.listAll(filter), rest.text);
+    const ranked = rankBySearch(await this.catalog.listToRank(filter), rest.text);
     const start = (page.page - 1) * page.perPage;
-    return { ...page, items: await this.cards.of(ranked.slice(start, start + page.perPage)), total: ranked.length };
+    const products = await this.catalog.listByIds(ranked.slice(start, start + page.perPage).map(({ id }) => id));
+    return { ...page, items: await this.cards.of(products), total: ranked.length };
   }
 
   private async categoryIdOf(slug: string): Promise<number | null> {

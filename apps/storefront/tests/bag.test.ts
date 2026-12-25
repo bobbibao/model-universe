@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addToBag, countOf, parseBag, setQuantity } from '@/features/bag/bag';
+import { addToBag, countOf, parseBag, setQuantity, takeOutOfBag } from '@/features/bag/bag';
 import { shownTotalVnd } from '@/features/checkout/checkout';
 import { isSlotPossible, meetingDays } from '@/features/checkout/meeting';
 import { idParam } from '@/lib/search-params';
@@ -29,6 +29,23 @@ describe('the bag of a browser', () => {
     expect(bag).toEqual([{ productId: 1, quantity: 999 }]);
     expect(countOf(addToBag(bag, [{ productId: 2, quantity: 3 }]))).toBe(1002);
     expect(setQuantity(bag, 1, 0)).toEqual([]);
+  });
+
+  it('gives an order what it took and keeps the rest', () => {
+    const bag = [
+      { productId: 1, quantity: 3 },
+      { productId: 2, quantity: 1 },
+      { productId: 3, quantity: 1 },
+    ];
+    const taken = [
+      { productId: 1, quantity: 2 },
+      { productId: 2, quantity: 1 },
+      { productId: 9, quantity: 1 },
+    ];
+    expect(takeOutOfBag(bag, taken)).toEqual([
+      { productId: 1, quantity: 1 },
+      { productId: 3, quantity: 1 },
+    ]);
   });
 });
 

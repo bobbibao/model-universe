@@ -300,7 +300,12 @@ export const SignUpFormIsland = () => {
 
   const sendCode = (address: string): Promise<void> =>
     attempt(async () => {
-      await answerOf(visitorApi().POST('/api/v1/auth/register/request-otp', { body: { email: address } }));
+      try {
+        await answerOf(visitorApi().POST('/api/v1/auth/register/request-otp', { body: { email: address } }));
+      } catch (error) {
+        // The page was loaded again, often while the person looked for the mail: its code still works.
+        if (!(error instanceof ApiProblem && error.reason === 'CODE_JUST_SENT')) throw error;
+      }
       setEmail(address);
       start(RESEND_SECONDS);
       goTo('code');

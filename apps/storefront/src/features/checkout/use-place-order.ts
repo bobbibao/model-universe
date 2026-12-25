@@ -20,7 +20,7 @@ interface IPlaceOrderOptions {
 export const usePlaceOrder = ({ checkout, onRefused }: IPlaceOrderOptions) => {
   const locale = isEnglish(useLocale()) ? 'en' : 'vi';
   const router = useRouter();
-  const { clear } = useBag();
+  const { takeOut } = useBag();
   const problemText = useAccountProblem();
   const [isSending, setIsSending] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -47,7 +47,7 @@ export const usePlaceOrder = ({ checkout, onRefused }: IPlaceOrderOptions) => {
     try {
       if (isByHand) {
         const { orderId } = await answerOf(visitorApi().POST('/api/v1/orders', { body }));
-        clear();
+        takeOut(order.items);
         router.push(thankYouPath(orderId));
       } else {
         checkout.open(await answerOf(visitorApi().POST('/api/v1/checkout/sessions', { body: { ...body, locale } })));
