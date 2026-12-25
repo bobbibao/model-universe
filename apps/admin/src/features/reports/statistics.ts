@@ -99,6 +99,11 @@ export const pointText = (key: string): string =>
 export const WEEKDAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'] as const;
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
+/** For each weekday the orders of its 24 hours. */
+export const ordersByWeekdayAndHour = ({ hours }: Pick<PlacedOrders, 'hours'>): number[][] =>
+  WEEKDAYS.map((_, day) =>
+    HOURS.map((of) => hours.find(({ weekday, hour }) => weekday === day && hour === of)?.orders ?? 0),
+  );
 export const ordersByWeekday = ({ hours }: Pick<PlacedOrders, 'hours'>): number[] =>
   WEEKDAYS.map((_, day) => hours.reduce((sum, { weekday, orders }) => sum + (weekday === day ? orders : 0), 0));
 export const ordersByHour = ({ hours }: Pick<PlacedOrders, 'hours'>): number[] =>

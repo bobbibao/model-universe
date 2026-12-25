@@ -3,7 +3,7 @@ import type { IAdDay, IAdDelivery, IAdPlatform, IAdSpec } from '../../applicatio
 import type { AdObjective } from '../../domain/ad-content.js';
 import type { IPlatformIds } from '../../domain/ad.entity.js';
 import { PlatformError } from '../../domain/platform.error.js';
-import { JsonHttpClient } from '../json-http.client.js';
+import { TiktokHttpClient } from './tiktok-http.client.js';
 
 export interface ITiktokAdsOptions {
   readonly accessToken: string;
@@ -16,13 +16,8 @@ export interface ITiktokAdsOptions {
   readonly baseUrl?: string | undefined;
 }
 
-const API_URL = 'https://business-api.tiktok.com/open_api/v1.3';
 const VIETNAM = '1562822';
-/** Too many requests, and errors of the system. */
-const RETRYABLE_CODES = new Set([40_100, 50_000, 50_002]);
 
-/** TikTok answers 200 for everything; `code` 0 is success. */
-const answerSchema = z.object({ code: z.number(), message: z.string().default(''), data: z.unknown() });
 const campaignSchema = z.object({ campaign_id: z.string() });
 const adGroupSchema = z.object({ adgroup_id: z.string() });
 const adsSchema = z.object({ ad_ids: z.array(z.string()).min(1) });
@@ -62,15 +57,10 @@ const utc = (at: Date): string => at.toISOString().slice(0, 19).replace('T', ' '
 /** Video ads on TikTok: a disabled campaign, an ad group (budget, Vietnam, dates) and one ad. */
 export class TiktokAdsPlatform implements IAdPlatform {
   readonly mode = 'live';
-  private readonly http: JsonHttpClient;
+  private readonly http: TiktokHttpClient;
 
   constructor(private readonly options: ITiktokAdsOptions) {
-    this.http = new JsonHttpClient({
-      platform: 'TikTok',
-      baseUrl: options.baseUrl ?? API_URL,
-      headers: () => Promise.resolve({ 'Access-Token': options.accessToken }),
-      explain: (answer) => ({ message: answerSchema.safeParse(answer).data?.message }),
-    });
+    this.http = new TiktokHttpClient(options.accessToken, options.baseUrl);
   }
 
   async createPaused(ad: IAdSpec): Promise<IPlatformIds> {
@@ -156,7 +146,7 @@ export class TiktokAdsPlatform implements IAdPlatform {
         page_size: '1000',
       },
     });
-    return this.unwrap(answer, reportSchema).list;
+    return reportSchema.parse(answer).list;
   }
 
   private optimizationFor(objective: AdObjective): object {
@@ -202,15 +192,6 @@ export class TiktokAdsPlatform implements IAdPlatform {
   ): Promise<z.output<TSchema>> {
     const { advertiserId } = this.options;
     const answer = await this.http.send(path, { method: 'POST', body: { advertiser_id: advertiserId, ...body } });
-    return this.unwrap(answer, schema);
-  }
-
-  private unwrap<TSchema extends z.ZodType>(answer: unknown, schema: TSchema): z.output<TSchema> {
-    const { code, message, data } = answerSchema.parse(answer);
-    if (code !== 0) {
-      const isRetryable = RETRYABLE_CODES.has(code);
-      throw new PlatformError('TikTok', message, { isRefused: true, isRetryable });
-    }
-    return schema.parse(data);
+    return schema.parse(answer);
   }
 }

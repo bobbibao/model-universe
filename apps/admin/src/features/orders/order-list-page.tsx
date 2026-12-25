@@ -10,6 +10,7 @@ import {
   useToast,
 } from '@mu/ui';
 import {
+  createSearchParams,
   Link,
   type LoaderFunctionArgs,
   useLoaderData,
@@ -115,11 +116,11 @@ const COLUMNS: readonly IDataTableColumn<OrderRow>[] = [
 
 type Shortcut = Pick<IOrderQuery, 'status' | 'attention'>;
 const SHORTCUTS = {
-  toConfirm: { status: undefined, attention: 'to_confirm' },
-  processing: { status: 'PROCESSING', attention: undefined },
-  shipping: { status: 'SHIPPED', attention: undefined },
-  unpaid: { status: undefined, attention: 'unpaid' },
-  cancellation: { status: undefined, attention: 'cancellation' },
+  toConfirm: { status: [], attention: 'to_confirm' },
+  processing: { status: ['PROCESSING'], attention: undefined },
+  shipping: { status: ['SHIPPED'], attention: undefined },
+  unpaid: { status: [], attention: 'unpaid' },
+  cancellation: { status: [], attention: 'cancellation' },
 } as const satisfies Readonly<Record<string, Shortcut>>;
 
 export const Page = () => {
@@ -151,11 +152,11 @@ export const Page = () => {
   };
 
   const cardOf = (shortcut: Shortcut, card: IStatCardProps & { readonly label: string }) => {
-    const isShown = query.status === shortcut.status && query.attention === shortcut.attention;
+    const isShown = query.status.join() === shortcut.status.join() && query.attention === shortcut.attention;
     return (
       <Link
         key={card.label}
-        to={{ search: new URLSearchParams(orderSearch({ ...query, ...NO_FILTERS, ...shortcut, page: 1 })).toString() }}
+        to={{ search: createSearchParams(orderSearch({ ...query, ...NO_FILTERS, ...shortcut, page: 1 })).toString() }}
         aria-current={isShown ? 'true' : undefined}
         className="block rounded-card"
       >

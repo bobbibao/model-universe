@@ -16,6 +16,7 @@ import {
   type IReadOrder,
   type IOrderDelivery,
   type IOrderReader,
+  type IPurchaseFacts,
   ORDER_READER,
 } from './application/ports/order.reader.interface.js';
 import type { IOrderReturns } from './application/ports/order-returns.interface.js';
@@ -126,6 +127,11 @@ export class OrdersFacade {
   /** The same for one; somebody else's is "not found". */
   getForCustomer(orderId: number, customerUserId: number): Promise<IOwnOrderView> {
     return this.queryBus.execute(new GetOwnOrderQuery(orderId, customerUserId));
+  }
+
+  /** For the ad platforms: what was bought, and whether they may learn by whom. */
+  findPurchase(orderId: number): Promise<IPurchaseFacts | null> {
+    return this.reader.findPurchase(orderId);
   }
 
   /** What was bought, by order. */

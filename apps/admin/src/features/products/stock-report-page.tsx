@@ -1,6 +1,6 @@
 import type { operations } from '@mu/api-client';
-import { DataTable, type IDataTableColumn, ListPage, Money, StatCard } from '@mu/ui';
-import { useLoaderData } from 'react-router';
+import { Button, DataTable, type IDataTableColumn, ListPage, Money, StatCard } from '@mu/ui';
+import { Link, useLoaderData } from 'react-router';
 import { bodyOf } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
 import { ITEM_TYPE_OPTIONS } from '../conditions/condition-tree';
@@ -46,6 +46,11 @@ export const Page = () => {
     <ListPage
       title="Phân tích tồn kho"
       subtitle="Hàng của cửa hàng đang bán, không gồm hàng tạm ngưng và hàng của đối tác. Giá trị ở đây không phải doanh thu."
+      actions={
+        <Button asChild variant="secondary">
+          <Link to="/products">Danh sách mô hình</Link>
+        </Button>
+      }
       stats={
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Tổng số lượng tồn" value={totals.stock} detail="Tổng số chiếc đang có" iconName="box" />

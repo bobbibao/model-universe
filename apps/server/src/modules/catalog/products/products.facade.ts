@@ -20,6 +20,7 @@ import {
   RECEIVABLE_PRODUCT_REPOSITORY,
 } from './application/ports/receivable-product.repository.interface.js';
 import {
+  type IProductName,
   type ISaleItemRepository,
   type IStockChange,
   SALE_ITEM_REPOSITORY,
@@ -84,12 +85,22 @@ export class ProductsFacade {
     return byId(await this.items.find(productIds, transaction));
   }
 
-  /** The same, and nobody else changes price, state or stock of these products until the transaction ends. */
+  /** Everything of the shop itself, not of partners, that customers can buy now. */
+  listOwnOnSale(): Promise<ISaleItem[]> {
+    return this.items.listOwnOnSale();
+  }
+
+  /** Like `findSaleItems`, and nobody else changes price, state or stock of these products until the transaction ends. */
   async lockSaleItems(
     productIds: readonly number[],
     transaction: ITransaction,
   ): Promise<ReadonlyMap<number, ISaleItem>> {
     return byId(await this.items.lock(productIds, transaction));
+  }
+
+  /** The id and name behind each SKU, whatever the state of the product; an unknown one is missing. */
+  findNamesBySku(skus: readonly string[], transaction?: ITransaction): Promise<ReadonlyMap<string, IProductName>> {
+    return this.items.findNames(skus, transaction);
   }
 
   /** What customers review, by the id of any of its products; an unknown id is missing. */

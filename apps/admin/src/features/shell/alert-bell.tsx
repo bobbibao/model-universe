@@ -69,7 +69,7 @@ export const AlertBell = ({ isAdmin }: { readonly isAdmin: boolean }) => {
     <Link
       to="/alerts"
       aria-label={openCount > 0 ? `${openCount} cảnh báo chưa xử lý` : 'Cảnh báo'}
-      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-control px-2 hover:bg-fill dark:hover:bg-boxdark-2"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-control px-2 hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:hover:bg-boxdark-2"
     >
       <Icon name="bell" size={18} />
       {openCount > 0 ? <Badge tone="danger">{openCount}</Badge> : null}

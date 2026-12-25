@@ -14,7 +14,7 @@ import { useUnsavedGuard } from '../../components/use-unsaved-guard';
 import { assertDone, bodyOf } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
 import { useWrite } from '../../lib/use-write';
-import type { IAdminSession } from '../session/session';
+import { type IAdminSession, maySettleDisputes } from '../session/session';
 import { ModelProducts } from './model-products';
 import { OwnershipSection } from './ownership-section';
 import { picturesOf, uploadPictures } from './pictures';
@@ -41,9 +41,9 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 
 export const Page = () => {
   const { product, choices, adjustments } = useLoaderData<typeof loader>();
-  const { role } = useOutletContext<IAdminSession>();
+  const session = useOutletContext<IAdminSession>();
   const { revalidate } = useRevalidator();
-  const isAdmin = role === 'ADMIN';
+  const isAdmin = session.role === 'ADMIN';
   const isOfShop = product.partnerId === null;
   return (
     <div className="flex flex-col gap-6">
@@ -58,7 +58,7 @@ export const Page = () => {
             isAdmin={isAdmin}
             onChanged={revalidate}
           />
-          <OwnershipSection product={product} canVerify={isAdmin} onChanged={revalidate} />
+          <OwnershipSection product={product} canVerify={maySettleDisputes(session)} onChanged={revalidate} />
         </>
       ) : null}
     </div>

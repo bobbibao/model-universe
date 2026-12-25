@@ -1,7 +1,18 @@
-import { BarChartCard, formatCompactVnd, FormPageSection, LineChartCard, Money, Select, StatCard } from '@mu/ui';
+import {
+  BarChartCard,
+  DataTable,
+  formatCompactVnd,
+  FormPageSection,
+  type IDataTableColumn,
+  LineChartCard,
+  Money,
+  Select,
+  StatCard,
+} from '@mu/ui';
 import { useState } from 'react';
 import { downloadCsv } from '../../lib/csv';
-import { changePercent, countText } from './report';
+import { HourMap } from './hour-map';
+import { changePercent, countText, dayText } from './report';
 import {
   bandSlices,
   daysText,
@@ -97,8 +108,10 @@ const MEASURES = {
 } as const;
 type Measure = keyof typeof MEASURES;
 
-const Trend = ({ report: { series, granularity } }: { readonly report: PlacedOrders }) => {
+const Trend = ({ report: { series, previousSeries, granularity } }: { readonly report: PlacedOrders }) => {
   const [measure, setMeasure] = useState<Measure>('netSalesVnd');
+  // Point by point from the first day; the period before can have one more or less.
+  const before = series.map((_, index) => previousSeries[index]?.[measure] ?? null);
   return (
     <LineChartCard
       title={`${MEASURES[measure]} theo ${granularity === 'day' ? 'ngày' : 'tháng'}`}
@@ -116,6 +129,7 @@ const Trend = ({ report: { series, granularity } }: { readonly report: PlacedOrd
       categories={series.map(({ key }) => pointText(key))}
       seriesName={MEASURES[measure]}
       values={series.map((point) => point[measure])}
+      {...(previousSeries.length > 0 && { comparison: { name: 'Kỳ trước', values: before } })}
       formatValue={(value) => (measure === 'netSalesVnd' ? formatCompactVnd(value) : countText(value))}
       height={290}
     />
@@ -138,13 +152,54 @@ const Funnel = ({ report }: { readonly report: PlacedOrders }) => {
   );
 };
 
+type DiscountGroup = PlacedOrders['promotions']['withDiscount'];
+const PER_ORDER = { maximumFractionDigits: 1 };
+
+/** Whether orders with a discount are larger or only cheaper. */
+const DiscountComparison = ({ groups }: { readonly groups: Readonly<Record<string, DiscountGroup>> }) => (
+  <div
+    role="region"
+    aria-label="Đơn có ưu đãi và đơn trả đủ giá"
+    tabIndex={0}
+    className="relative mb-4 overflow-x-auto"
+  >
+    <table className="w-full min-w-md text-right text-sm tabular-nums">
+      <thead className="text-muted dark:text-bodydark">
+        <tr>
+          <td />
+          {['Đơn', 'Tiền hàng', 'Trung bình một đơn', 'Sản phẩm mỗi đơn'].map((name) => (
+            <th key={name} scope="col" className="py-2 pl-3 font-normal">
+              {name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {Object.entries(groups).map(([name, { orders, units, netSalesVnd }]) => (
+          <tr key={name} className="border-t border-ivory-line dark:border-strokedark">
+            <th scope="row" className="py-2 text-left font-medium">
+              {name}
+            </th>
+            <td className="pl-3">{countText(orders)}</td>
+            <td className="pl-3">
+              <Money amountVnd={netSalesVnd} size="sm" />
+            </td>
+            <td className="pl-3">
+              {orders === 0 ? '—' : <Money amountVnd={Math.round(netSalesVnd / orders)} size="sm" />}
+            </td>
+            <td className="pl-3">{orders === 0 ? '—' : (units / orders).toLocaleString('vi-VN', PER_ORDER)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
 const Promotions = ({ report }: { readonly report: PlacedOrders }) => {
   const { codes, withDiscount, withoutDiscount } = report.promotions;
   return (
-    <FormPageSection
-      title="Giảm giá trong đơn đặt"
-      description={`${withDiscount.orders} đơn có ưu đãi, ${withoutDiscount.orders} đơn trả đủ giá`}
-    >
+    <FormPageSection title="Giảm giá trong đơn đặt">
+      <DiscountComparison groups={{ 'Có ưu đãi': withDiscount, 'Trả đủ giá': withoutDiscount }} />
       <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
         {discountsOf(report).map(({ label, amountVnd }) => (
           <li key={label} className="flex justify-between gap-4 py-2.5">
@@ -164,6 +219,33 @@ const Promotions = ({ report }: { readonly report: PlacedOrders }) => {
         ))}
       </ul>
     </FormPageSection>
+  );
+};
+
+type Point = PlacedOrders['series'][number];
+const COUNTS = Object.keys(MEASURES).filter((key) => key !== 'netSalesVnd') as Exclude<Measure, 'netSalesVnd'>[];
+const POINT_COLUMNS: readonly IDataTableColumn<Point>[] = [
+  { key: 'key', header: 'Thời gian', isEssential: true, render: ({ key }) => dayText(key) },
+  {
+    ...{ key: 'netSalesVnd', header: MEASURES.netSalesVnd, isEssential: true },
+    render: ({ netSalesVnd }) => <Money amountVnd={netSalesVnd} size="sm" />,
+  },
+  ...COUNTS.map((key) => ({ key, header: MEASURES[key], render: (point: Point) => countText(point[key]) })),
+];
+
+const PointTable = ({ report: { series, granularity } }: { readonly report: PlacedOrders }) => {
+  const unit = granularity === 'day' ? 'ngày' : 'tháng';
+  return (
+    <details>
+      <summary className="cursor-pointer py-2 font-medium">Số liệu từng {unit}</summary>
+      <DataTable
+        columns={POINT_COLUMNS}
+        data={series.toReversed()}
+        rowKey={({ key }) => key}
+        storageKey="admin-statistics-points"
+        labels={{ tableRegion: `Số liệu từng ${unit}`, recordCount: (count) => `${count} ${unit}` }}
+      />
+    </details>
   );
 };
 
@@ -201,6 +283,7 @@ export const OrdersTab = ({ report }: { readonly report: PlacedOrders }) => {
           formatValue={countText}
           height={240}
         />
+        <HourMap report={report} />
         <SliceList title="Giá trị đơn" slices={bandSlices(report.orderValues, priceText)} unit="đơn" />
         <SliceList title="Số sản phẩm mỗi đơn" slices={sizeSlices(report.orderSizes)} unit="đơn" />
         <Promotions report={report} />
@@ -239,6 +322,7 @@ export const OrdersTab = ({ report }: { readonly report: PlacedOrders }) => {
           />
         ))}
       </div>
+      <PointTable report={report} />
     </div>
   );
 };

@@ -1,20 +1,8 @@
-import { type Page } from '@playwright/test';
-import axe from 'axe-core';
 import { ACCOUNTS } from '../../src/shop/environment.ts';
+import { ADMIN_PAGES, continueAs } from './admin-session.ts';
 import { expect, expectToFit, open, test } from '../test.ts';
+import { expectAccess } from './expect-access.ts';
 import { customerOf, MODELS } from './made-up-shop.ts';
-
-/** What a machine can tell about WCAG 2.2 AA. The order of the keyboard and the words are checked by people. */
-const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
-const FIND_BARRIERS = `axe.run(document, { runOnly: ${JSON.stringify(RULES)}, resultTypes: ['violations'] }).then(
-  ({ violations }) => violations.flatMap(({ id, nodes }) =>
-    nodes.map(({ target, failureSummary }) => [id, target.join(' '), failureSummary].join(' | '))))`;
-
-/** Every barrier of a run is listed, not only the first. */
-const expectAccess = async (page: Page, place: string): Promise<void> => {
-  await page.evaluate(axe.source);
-  expect.soft(await page.evaluate<string[]>(FIND_BARRIERS), place).toEqual([]);
-};
 
 const PUBLIC_PAGES = [
   ...['', '/cua-hang', '/cua-hang?q=khong-co', `/san-pham/${MODELS.bought.slug}`, '/uu-dai', '/huong-dan'],
@@ -80,6 +68,28 @@ test('forms say what is wrong without a barrier', async ({ page }) => {
     await expect(page.getByRole('main').getByRole('alert').first()).toBeVisible();
     await expectAccess(page, `${path} with mistakes`);
   }
+});
+
+test.describe('the admin site', () => {
+  test.beforeEach(({ context }) => continueAs(context, 'finance'));
+
+  for (const mode of ['light', 'dark'] as const)
+    test(`has no barrier either, ${mode}`, async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.addInitScript(`localStorage.setItem('color-theme', JSON.stringify('${mode}'))`);
+      for (const path of ADMIN_PAGES) {
+        await open(page, `/admin/${path}`);
+        await expectAccess(page, `/admin/${path}, ${mode}`);
+      }
+      // One record of a kind, behind the first link of its list.
+      for (const path of ['products', 'customers']) {
+        await open(page, `/admin/${path}`);
+        await page.getByRole('main').getByRole('table').getByRole('link').first().click();
+        await expect(page).toHaveURL(new RegExp(`/admin/${path}/\\d+`));
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expectAccess(page, `one of /admin/${path}, ${mode}`);
+      }
+    });
 });
 
 test('a visitor stops everything that moves by itself, for good', async ({ browser }, { project }) => {

@@ -129,6 +129,8 @@ const createValueFormatter =
     return formatValue?.(value) ?? value.toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN');
   };
 
+const COMPARISON_COLOR = '#7b8794';
+
 /** More dates than this on the axis of a line run into each other. */
 const MAX_AXIS_STEPS = 12;
 
@@ -199,6 +201,8 @@ export interface ILineChartCardProps {
   readonly seriesName: string;
   /** `null` leaves a gap: nobody knows the value, which is not the same as 0. */
   readonly values: readonly (number | null)[];
+  /** The same measure at another time, as a dashed line without points; one value for each category. */
+  readonly comparison?: { readonly name: string; readonly values: readonly (number | null)[] } | undefined;
   readonly color?: string | undefined;
   readonly isLoading?: boolean | undefined;
   readonly locale?: UiLocale | undefined;
@@ -217,6 +221,7 @@ export const LineChartCard = ({
   categories,
   seriesName,
   values,
+  comparison,
   color = CHART_COLORS[0],
   isLoading = false,
   locale = 'vi',
@@ -229,6 +234,7 @@ export const LineChartCard = ({
 }: ILineChartCardProps): JSX.Element => {
   const formatter = useMemo(() => createValueFormatter(locale, formatValue), [formatValue, locale]);
 
+  const hasComparison = comparison !== undefined;
   const options = useMemo<ApexOptions>(
     () => ({
       chart: {
@@ -242,14 +248,30 @@ export const LineChartCard = ({
       fill: { type: 'gradient', gradient: { opacityFrom: 0.45, opacityTo: 0.05 } },
       dataLabels: { enabled: false },
       markers: { size: 4 },
+      ...(hasComparison && {
+        colors: [color, COMPARISON_COLOR],
+        stroke: { curve: 'smooth', width: [3, 2], dashArray: [0, 6] },
+        // Nothing is filled below the line of the other time.
+        fill: {
+          ...{ type: ['gradient', 'solid'], opacity: [1, 0] },
+          gradient: { opacityFrom: 0.45, opacityTo: 0.05 },
+        },
+        markers: { size: [4, 0] },
+      }),
       xaxis: { categories: [...categories], tickAmount: Math.min(categories.length - 1, MAX_AXIS_STEPS) },
       yaxis: { labels: { formatter } },
       tooltip: { y: { formatter } },
     }),
-    [categories, color, formatter],
+    [categories, color, formatter, hasComparison],
   );
 
-  const series = useMemo(() => [{ name: seriesName, data: [...values] }], [seriesName, values]);
+  const series = useMemo(
+    () => [
+      { name: seriesName, data: [...values] },
+      ...(comparison ? [{ name: comparison.name, data: [...comparison.values] }] : []),
+    ],
+    [comparison, seriesName, values],
+  );
 
   return (
     <ChartCard

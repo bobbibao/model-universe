@@ -7,7 +7,6 @@ import { ReceiveStockHandler } from './application/commands/receive-stock/receiv
 import { RemoveSupplierHandler } from './application/commands/remove-supplier/remove-supplier.handler.js';
 import { SaveSupplierHandler } from './application/commands/save-supplier/save-supplier.handler.js';
 import { TransferStockHandler } from './application/commands/transfer-stock/transfer-stock.handler.js';
-import { STAFF_DIRECTORY } from './application/ports/staff-directory.interface.js';
 import { STOCK_ADJUSTMENT_REPOSITORY } from './application/ports/stock-adjustment.repository.interface.js';
 import { STOCK_IMPORT_REPOSITORY } from './application/ports/stock-import.repository.interface.js';
 import { STOCK_TRANSFER_REPOSITORY } from './application/ports/stock-transfer.repository.interface.js';
@@ -20,7 +19,6 @@ import { ListSupplierOptionsHandler } from './application/queries/list-supplier-
 import { ListSuppliersHandler } from './application/queries/list-suppliers/list-suppliers.handler.js';
 import { StockImportPresenter } from './application/services/stock-import.presenter.js';
 import { StockMover } from './application/services/stock.mover.js';
-import { SequelizeStaffDirectory } from './infrastructure/persistence/sequelize-staff.directory.js';
 import { SequelizeStockAdjustmentRepository } from './infrastructure/persistence/sequelize-stock-adjustment.repository.js';
 import { SequelizeStockImportRepository } from './infrastructure/persistence/sequelize-stock-import.repository.js';
 import { SequelizeStockTransferRepository } from './infrastructure/persistence/sequelize-stock-transfer.repository.js';
@@ -35,6 +33,7 @@ import { SupplierModel } from './infrastructure/persistence/supplier.model.js';
 import { StockController } from './presentation/admin/stock.controller.js';
 import { SupplierController } from './presentation/admin/supplier.controller.js';
 import { StockFacade } from './stock.facade.js';
+import { IdentityModule } from '../../customers/identity/index.js';
 
 const HANDLERS = [
   SaveSupplierHandler,
@@ -52,6 +51,7 @@ const HANDLERS = [
 @Module({
   imports: [
     CqrsModule,
+    IdentityModule,
     ProductsModule,
     SequelizeModule.forFeature([
       StockMovementModel,
@@ -69,7 +69,6 @@ const HANDLERS = [
     { provide: STOCK_IMPORT_REPOSITORY, useClass: SequelizeStockImportRepository },
     { provide: STOCK_ADJUSTMENT_REPOSITORY, useClass: SequelizeStockAdjustmentRepository },
     { provide: STOCK_TRANSFER_REPOSITORY, useClass: SequelizeStockTransferRepository },
-    { provide: STAFF_DIRECTORY, useClass: SequelizeStaffDirectory },
     StockMover,
     StockImportPresenter,
     ...HANDLERS,

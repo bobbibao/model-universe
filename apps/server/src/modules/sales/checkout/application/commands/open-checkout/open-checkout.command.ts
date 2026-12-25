@@ -12,7 +12,7 @@ export class OpenCheckoutCommand extends Command<number> {
     readonly options: {
       readonly quoteId: string | null;
       readonly locale: Locale;
-      readonly attribution: INewOrder['attribution'];
+      readonly visit: Pick<INewOrder, 'attribution' | 'hasMarketingConsent'>;
     },
   ) {
     super();

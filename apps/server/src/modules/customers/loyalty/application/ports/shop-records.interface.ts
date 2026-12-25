@@ -12,10 +12,6 @@ export interface IShopRecords {
   ): Promise<ReadonlyMap<number, Pick<IPriceEvidence, 'isListPriceVerified' | 'approvedPriceVnd'>>>;
   /** The shop's own goods that are for sale and in stock, by product id, with the day of their last receipt. */
   findStockedGoods(): Promise<ReadonlyMap<number, Date>>;
-  /** By SKU. */
-  findProductNames(
-    skus: readonly string[],
-  ): Promise<ReadonlyMap<string, { readonly id: number; readonly name: string }>>;
 }
 
 export interface IVoucherPolicyRecord {

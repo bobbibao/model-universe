@@ -57,7 +57,7 @@ export class CheckoutPayableSource implements IPayableSource {
   async applyReceipt(id: number, receipt: IAppliedReceipt, transaction: ITransaction): Promise<number> {
     const session = await this.sessions.lock(id, transaction);
     if (!session) throw new NotFoundError('The requested record was not found.');
-    const { customerUserId, request, plan, shippingQuote, attribution, totalVnd } = session.props;
+    const { customerUserId, request, plan, shippingQuote, attribution, hasMarketingConsent, totalVnd } = session.props;
     // The order takes over what the checkout held. After the countdown it takes what is still there, or nothing.
     await this.closer.giveBackHold(session, transaction);
     const isFull = receipt.agreedUpfrontVnd >= totalVnd;
@@ -75,6 +75,7 @@ export class CheckoutPayableSource implements IPayableSource {
       },
       {
         attribution: attribution as INewOrder['attribution'],
+        hasMarketingConsent,
         // The slash keeps it apart from the keys customers send, which may not contain one.
         checkoutKey: `checkout-session/${id}`,
         checkoutDigest: null,

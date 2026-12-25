@@ -3,7 +3,11 @@ import { type LOCK, Op, QueryTypes, type Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { ISaleItemRepository, IStockChange } from '../../application/ports/sale-item.repository.interface.js';
+import type {
+  IProductName,
+  ISaleItemRepository,
+  IStockChange,
+} from '../../application/ports/sale-item.repository.interface.js';
 import { type ConditionNodes, ConditionsFacade } from '../../../conditions/index.js';
 import { itemTypeOf } from '../../domain/item-type.policy.js';
 import { isSellable } from '../../domain/listing.policy.js';
@@ -56,9 +60,31 @@ export class SequelizeSaleItemRepository implements ISaleItemRepository {
     return this.read(productIds, transaction ? { transaction: toSequelizeTransaction(transaction) } : {});
   }
 
+  async listOwnOnSale(): Promise<ISaleItem[]> {
+    const rows = await ProductModel.findAll({
+      attributes: ['id'],
+      where: { isArchived: false, partnerId: null, stock: { [Op.gt]: 0 } },
+    });
+    const items = await this.read(
+      rows.map(({ id }) => id as number),
+      {},
+    );
+    return items.filter((item) => item.isSellable);
+  }
+
   lock(productIds: readonly number[], transaction: ITransaction): Promise<ISaleItem[]> {
     const inTransaction = toSequelizeTransaction(transaction);
     return this.read(productIds, { transaction: inTransaction, lock: inTransaction.LOCK.UPDATE });
+  }
+
+  async findNames(skus: readonly string[], transaction?: ITransaction): Promise<ReadonlyMap<string, IProductName>> {
+    if (skus.length === 0) return new Map();
+    const rows = await ProductModel.findAll({
+      attributes: ['id', 'sku', 'name'],
+      where: { sku: [...new Set(skus)] },
+      ...(transaction && { transaction: toSequelizeTransaction(transaction) }),
+    });
+    return new Map(rows.map(({ id, sku, name }) => [sku, { id: id as number, name }]));
   }
 
   async findMergedInto(productId: number, transaction: ITransaction): Promise<number | null> {

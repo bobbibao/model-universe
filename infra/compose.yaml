@@ -85,6 +85,9 @@ x-server-env: &server-env
   TIKTOK_ACCESS_TOKEN: ${TIKTOK_ACCESS_TOKEN:-}
   TIKTOK_ADVERTISER_ID: ${TIKTOK_ADVERTISER_ID:-}
   TIKTOK_IDENTITY_ID: ${TIKTOK_IDENTITY_ID:-}
+  META_CAPI_TOKEN: ${META_CAPI_TOKEN:-}
+  TIKTOK_EVENTS_TOKEN: ${TIKTOK_EVENTS_TOKEN:-}
+  GOOGLE_ADS_CONVERSION_ACTION_ID: ${GOOGLE_ADS_CONVERSION_ACTION_ID:-}
   TIKTOK_PIXEL_ID: ${TIKTOK_PIXEL_ID:-}
   AGENT_API_TOKEN: ${AGENT_API_TOKEN:-}
   AGENT_APPROVAL_SECRET: ${AGENT_APPROVAL_SECRET:-}
@@ -338,6 +341,13 @@ services:
     build:
       context: ..
       dockerfile: apps/admin/Dockerfile
+    user: '1000:1000'
+    read_only: true
+    tmpfs: ['/config:uid=1000,gid=1000', '/data:uid=1000,gid=1000']
+    cap_drop: [ALL]
+    # Its program is marked for ports below 1024, and does not start where that right cannot be had.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ['no-new-privileges:true']
     environment:
       MEDIA_PUBLIC_URL: ${MEDIA_PUBLIC_URL:-}
     ports: ['127.0.0.1:${HTTP_PORT:-8080}:8080']

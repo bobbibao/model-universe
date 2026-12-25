@@ -1,13 +1,13 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { IWalletCoupon } from '../ports/coupon.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../ports/shop-records.interface.js';
 import type { INamedProducts, IVoucherView } from '../queries/voucher.view.js';
+import { ProductsFacade } from '../../../../catalog/products/index.js';
 
 const NAMED_PRODUCTS = 12;
 
 @Injectable()
 export class VoucherPresenter {
-  constructor(@Inject(SHOP_RECORDS) private readonly records: IShopRecords) {}
+  constructor(private readonly products: ProductsFacade) {}
 
   /** In the order of `coupons`. */
   async present(coupons: readonly IWalletCoupon[]): Promise<IVoucherView[]> {
@@ -15,7 +15,7 @@ export class VoucherPresenter {
       ...(props.eligibleSkus ?? []),
       ...(props.excludedSkus ?? []),
     ]);
-    const products = await this.records.findProductNames([...new Set(skus)]);
+    const products = await this.products.findNamesBySku(skus);
     const named = (list: readonly string[] | null): INamedProducts | null => {
       if (!list?.length) return null;
       const known = list.flatMap((sku) => products.get(sku) ?? []);

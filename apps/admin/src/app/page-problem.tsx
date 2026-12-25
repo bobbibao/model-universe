@@ -1,24 +1,41 @@
 import { Button, EmptyState } from '@mu/ui';
-import { Navigate, useLocation, useRevalidator, useRouteError } from 'react-router';
+import { Link, Navigate, useLocation, useRevalidator, useRouteError } from 'react-router';
 import { signInPath } from '../features/session/return-path';
 import { ApiProblem, problemMessage } from '../lib/api-problem';
+import { isPageCrash, useReportedError } from './use-reported-error';
 
-/** In place of one page, inside the frame, when its data did not load. */
+const CRASH_DESCRIPTION = 'Trang vừa gặp sự cố bất ngờ. Hãy thử lại hoặc quay về trang chủ.';
+
+/** In place of one page, inside the frame, when its data did not load or it failed to draw. */
 export const PageProblem = () => {
   const error = useRouteError();
   const { pathname, search } = useLocation();
   const { state, revalidate } = useRevalidator();
+  const reference = useReportedError(error);
   const status = error instanceof ApiProblem ? error.status : undefined;
+  const isCrash = isPageCrash(error);
 
   if (status === 401) return <Navigate to={signInPath(`${pathname}${search}`)} replace />;
   return (
     <EmptyState
       iconName="alert"
-      title={status === 404 ? 'Không tìm thấy' : 'Chưa tải được trang này'}
-      description={problemMessage(error)}
+      title={status === 404 ? 'Không tìm thấy' : isCrash ? 'Đã có lỗi xảy ra' : 'Chưa tải được trang này'}
+      description={
+        <>
+          <span>{isCrash ? CRASH_DESCRIPTION : problemMessage(error)}</span>
+          {reference ? (
+            <span className="mt-2 block text-xs text-muted dark:text-bodydark">Mã lỗi: {reference}</span>
+          ) : null}
+        </>
+      }
       action={
         <Button isLoading={state === 'loading'} onClick={() => void revalidate()}>
           Thử lại
+        </Button>
+      }
+      secondaryAction={
+        <Button asChild variant="secondary">
+          <Link to="/">Về trang chủ</Link>
         </Button>
       }
     />

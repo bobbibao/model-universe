@@ -75,7 +75,7 @@
   --color-body: #64748b;
   --color-bodydark: #aeb7c0;
   --color-bodydark1: #dee4ee;
-  --color-bodydark2: #8a99af;
+  --color-bodydark2: #97a5b9;
   --color-primary: #3c50e0;
   --color-secondary: #80caee;
   --color-stroke: #e2e8f0;
@@ -211,9 +211,9 @@
 
 /* On the dark ground of the admin site the lighter tones are the readable ones. */
 .dark {
-  --text-color-brand: var(--color-brand);
-  --text-color-danger: var(--color-danger);
-  --text-color-success: var(--color-success);
+  --text-color-brand: var(--color-brand-glow);
+  --text-color-danger: #fda4af;
+  --text-color-success: var(--color-brand-glow);
 }
 
 :root {

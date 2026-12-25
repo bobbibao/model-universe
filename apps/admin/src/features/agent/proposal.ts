@@ -178,16 +178,6 @@ export const loadProposals = async (filter: ProposalFilter): Promise<readonly IP
   return proposals.filter((proposal) => isShown(proposal, filter));
 };
 
-export const countWaitingProposals = async (): Promise<number> => {
-  const threads = await agentClient.threads.search({
-    metadata: { graph: GRAPH },
-    status: 'interrupted',
-    limit: LIST_LIMIT,
-    select: ['thread_id'],
-  });
-  return threads.length;
-};
-
 const isReview = (value: unknown): value is IProposalReview =>
   typeof value === 'object' && value !== null && 'type' in value && value.type === 'proposal_review';
 

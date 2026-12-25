@@ -52,7 +52,7 @@ describe('DateTimeInput', () => {
 
     await user.click(screen.getByRole('button', { name: 'Apply' }));
     expect(handleChange).toHaveBeenCalledWith('2026-12-15');
-    expect(screen.getByRole('textbox', { name: 'Order date' })).toHaveValue('2026-12-15');
+    expect(screen.getByRole('textbox', { name: 'Order date' })).toHaveValue('15/12/2026');
     expect(screen.queryByRole('region', { name: 'Calendar' })).not.toBeInTheDocument();
   });
 
@@ -77,7 +77,26 @@ describe('DateTimeInput', () => {
     await user.click(screen.getByRole('button', { name: 'Apply' }));
 
     expect(handleChange).toHaveBeenCalledWith('2026-12-10T16:45');
-    expect(screen.getByRole('textbox', { name: 'Appointment' })).toHaveValue('2026-12-10T16:45');
+    expect(screen.getByRole('textbox', { name: 'Appointment' })).toHaveValue('10/12/2026 16:45');
+  });
+
+  it('takes a date as people write it, and leaves alone what is none', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    render(<DateTimeInput aria-label="Ngày" onValueChange={handleChange} />);
+    const field = screen.getByRole('textbox', { name: 'Ngày' });
+    for (const [typed, value, shown] of [
+      ['5/1/2026', '2026-01-05', '05/01/2026'],
+      ['2026-12-25', '2026-12-25', '25/12/2026'],
+      ['31/02/2026', '31/02/2026', '31/02/2026'],
+    ] as const) {
+      await user.clear(field);
+      await user.type(field, typed);
+      expect(field).toHaveValue(typed);
+      expect(handleChange).toHaveBeenLastCalledWith(value);
+      await user.tab();
+      expect(field).toHaveValue(shown);
+    }
   });
 
   it('closes on Escape without emitting changes', async () => {

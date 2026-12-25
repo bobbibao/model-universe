@@ -2,7 +2,7 @@ import type { ICancellation, ICancelRequest } from '../../domain/cancellation.po
 import type { IOrder } from '../../domain/order.entity.js';
 import type { ICustomerRefund } from '../../../refunds/index.js';
 import type { IOrderTransfer } from '../../../payments/index.js';
-import type { ICustomerName } from '../ports/shop-records.interface.js';
+import type { ICustomerName } from '../../../../customers/identity/index.js';
 import type { IOrderDetails, IReadOrder } from '../ports/order.reader.interface.js';
 
 type OrderFacts = Omit<

@@ -50,6 +50,7 @@ const toAsset = ({ id, kind, title, url }: MarketingAssetModel): IMarketingAsset
 /** `IN ()` is no SQL. */
 const listOf = (skus: readonly string[]) => (skus.length ? [...skus] : ['']);
 
+/** Also reads, and never writes, the products with all their photos in the one query a post needs. */
 @Injectable()
 export class SequelizeMarketingRecords implements IMarketingRecords {
   constructor(private readonly sequelize: Sequelize) {}

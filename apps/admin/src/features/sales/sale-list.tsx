@@ -1,6 +1,7 @@
 import { Button, ConfirmDialog, formatDateTime, FormPageSection, StatusBadge, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { Alert } from '../../components/alert';
+import { useCopy } from '../../lib/use-copy';
 import { useWrite } from '../../lib/use-write';
 import { briefOf, cancelSale, type SaleCampaign, salePath, STATE_LABELS, stateOf } from './sale';
 
@@ -13,6 +14,7 @@ interface ISaleListProps {
 export const SaleList = ({ campaigns, onSaved }: ISaleListProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const copy = useCopy();
   const [stopping, setStopping] = useState<SaleCampaign>();
 
   const stop = async ({ id, title }: SaleCampaign): Promise<void> => {
@@ -23,14 +25,8 @@ export const SaleList = ({ campaigns, onSaved }: ISaleListProps) => {
     });
     setStopping(undefined);
   };
-  const copyBrief = async (campaign: SaleCampaign): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(briefOf(campaign, globalThis.location.origin));
-      notify({ tone: 'success', title: 'Đã sao chép thông tin để viết bài.' });
-    } catch {
-      notify({ tone: 'danger', title: 'Trình duyệt chưa cho phép sao chép.' });
-    }
-  };
+  const copyBrief = (campaign: SaleCampaign): Promise<void> =>
+    copy(briefOf(campaign, globalThis.location.origin), 'Đã sao chép thông tin để viết bài.');
 
   return (
     <FormPageSection title="Các sự kiện">

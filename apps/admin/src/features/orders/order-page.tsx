@@ -1,6 +1,7 @@
 import { Button, DetailPage, formatDateTime, FormPageSection, Icon, Image, Money } from '@mu/ui';
 import type { ReactNode } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
+import { CopyButton } from '../../components/copy-button';
 import { RefundSection } from '../refunds/refund-section';
 import { SaleRefundSection } from '../refunds/sale-refund-section';
 import { type IAdminSession, mayManageRefunds } from '../session/session';
@@ -89,11 +90,21 @@ const Recipient = ({ order }: { readonly order: Order }) => {
     ['Người nhận', order.recipientName],
     [
       'Số điện thoại',
-      <a href={`tel:${order.phone}`} className="underline">
-        {order.phone}
-      </a>,
+      <>
+        <a href={`tel:${order.phone}`} className="underline">
+          {order.phone}
+        </a>
+        <CopyButton name="số điện thoại" text={order.phone} />
+      </>,
     ],
-    ['Địa chỉ', place],
+    [
+      'Địa chỉ',
+      place && (
+        <>
+          {place} <CopyButton name="địa chỉ" text={place} />
+        </>
+      ),
+    ],
     ['Lời nhắn của khách', order.note],
     ['Kênh bán', CHANNEL_LABELS[order.salesChannel]],
     ['Giao nhận', order.directSale && SALE_DELIVERIES[order.directSale.fulfillment]],

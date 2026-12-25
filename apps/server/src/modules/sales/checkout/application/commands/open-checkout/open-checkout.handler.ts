@@ -67,6 +67,7 @@ export class OpenCheckoutHandler implements ICommandHandler<OpenCheckoutCommand>
     if ((await this.sessions.listOpen(customerUserId, transaction)).length > 0)
       throw new ConflictError('Resume or cancel your existing checkout.', { reason: 'CHECKOUT_PENDING' });
 
+    const { attribution, hasMarketingConsent } = options.visit;
     const draft = { customerUserId, request, plan, shippingQuote: quote };
     const { lines, totals } = await this.maker.check(draft, transaction, options.quoteId);
     const id = await this.sessions.nextId(transaction);
@@ -78,7 +79,8 @@ export class OpenCheckoutHandler implements ICommandHandler<OpenCheckoutCommand>
       request,
       plan,
       shippingQuote: quote,
-      attribution: options.attribution && { ...options.attribution },
+      attribution: attribution && { ...attribution },
+      hasMarketingConsent,
       expiresAt: new Date(Date.now() + this.options.sessionMinutes * MINUTE_MS),
       heldItems: lines.map(({ productId, quantity }) => ({ productId, quantity })),
     };

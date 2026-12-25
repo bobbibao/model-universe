@@ -8,10 +8,19 @@ export interface IStockChange {
   readonly sold?: number;
 }
 
+export interface IProductName {
+  readonly id: number;
+  readonly name: string;
+}
+
 export interface ISaleItemRepository {
   find(productIds: readonly number[], transaction?: ITransaction): Promise<ISaleItem[]>;
+  /** Everything of the shop itself that customers can buy now. */
+  listOwnOnSale(): Promise<ISaleItem[]>;
   /** Locks the products until the transaction ends, always in the order of their ids. */
   lock(productIds: readonly number[], transaction: ITransaction): Promise<ISaleItem[]>;
+  /** By SKU, whatever their state; an unknown one is missing. */
+  findNames(skus: readonly string[], transaction?: ITransaction): Promise<ReadonlyMap<string, IProductName>>;
   /** The product that took the place of this one when two entries of the same goods were merged. */
   findMergedInto(productId: number, transaction: ITransaction): Promise<number | null>;
   /** The stock after the change; `null`, and no change, when it would fall below zero. */

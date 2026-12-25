@@ -3,7 +3,7 @@ import { type ComponentPropsWithRef, type JSX } from 'react';
 import { cn } from '../../lib/cn';
 
 export const textareaVariants = cva(
-  'min-h-24 w-full rounded-control border border-field bg-surface px-3.5 py-2.5 text-sm text-ink transition placeholder:text-muted focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-whiter dark:disabled:bg-boxdark-2 dark:border-form-strokedark dark:bg-form-input dark:text-white',
+  'min-h-24 w-full rounded-control border border-field bg-surface px-3.5 py-2.5 text-sm text-ink transition placeholder:text-muted dark:placeholder:text-bodydark2 focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-whiter dark:disabled:bg-boxdark-2 dark:border-form-strokedark dark:bg-form-input dark:text-white',
   {
     variants: {
       hasError: {

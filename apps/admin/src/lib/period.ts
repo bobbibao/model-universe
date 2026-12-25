@@ -23,6 +23,21 @@ export const lastDays = (days: number, now = new Date()): IPeriod => {
   return { from: addDays(today, 1 - days), to: today };
 };
 
+export const yesterday = (now = new Date()): IPeriod => {
+  const day = addDays(formatIsoDateInTimeZone(now), -1);
+  return { from: day, to: day };
+};
+
+export const lastMonth = (now = new Date()): IPeriod => {
+  const to = addDays(thisMonth(now).from, -1);
+  return { from: `${to.slice(0, 'YYYY-MM-'.length)}01`, to };
+};
+
+export const thisYear = (now = new Date()): IPeriod => {
+  const today = formatIsoDateInTimeZone(now);
+  return { from: `${today.slice(0, 'YYYY-'.length)}01-01`, to: today };
+};
+
 export const isPeriod = ({ from, to }: IPeriod): boolean => {
   if (!DAY.test(from) || !DAY.test(to)) return false;
   const days = (Date.parse(to) - Date.parse(from)) / DAY_MS + 1;
