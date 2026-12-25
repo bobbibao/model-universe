@@ -18,7 +18,7 @@ interface IPromisedDelivery {
   readonly parcelCount: number;
 }
 
-export interface IOrderView extends OrderFacts, Omit<IOrderDetails, 'createdByUserId' | 'shippingQuote'> {
+interface IOrderView extends OrderFacts, Omit<IOrderDetails, 'createdByUserId' | 'shippingQuote'> {
   readonly userId: number | null;
   readonly items: readonly (Omit<IOrder['lines'][number], 'snapshot'> & {
     readonly modelSnapshot: Readonly<Record<string, unknown>> | null;

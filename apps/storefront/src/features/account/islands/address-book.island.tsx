@@ -1,5 +1,7 @@
 'use client';
 
+import '../address-book.css';
+
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfirmModal } from '@/components/confirm-modal';

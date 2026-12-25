@@ -20,7 +20,7 @@ interface ICollectorServiceMeta<TKey extends CollectorServiceKey = CollectorServ
   readonly route: string;
 }
 
-export const ALL_SERVICES: readonly ICollectorServiceMeta[] = [
+const ALL_SERVICES: readonly ICollectorServiceMeta[] = [
   { key: 'sell', iconName: 'bag', route: '/services/sell' },
   { key: 'trade', iconName: 'exchange', route: '/services/trade' },
   { key: 'pawn', iconName: 'shield', route: '/services/pawn' },

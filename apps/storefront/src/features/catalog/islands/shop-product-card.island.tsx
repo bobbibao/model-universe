@@ -108,6 +108,7 @@ const Brand = ({ product: { brandName, rating, reviewCount } }: ICardPartProps) 
       <span className="product-tile-brand-name">{brandName}</span>
       {reviewCount > 0 && rating > 0 ? (
         <span
+          role="img"
           className={`product-tile-rating${rating >= 4.5 ? ' is-top' : ''}`}
           aria-label={t('rating', { rating: String(rating), count: reviewCount })}
         >

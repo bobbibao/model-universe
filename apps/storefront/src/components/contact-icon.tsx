@@ -3,7 +3,7 @@ import { useId } from 'react';
 // Icons for contact channels. Brand marks (Zalo, Messenger, Facebook, TikTok) keep their own colors and are
 // drawn from their official glyphs, centred in a 28px disc; line icons use currentColor.
 type Brand = 'zalo' | 'messenger' | 'facebook' | 'tiktok';
-export type ContactIconName = Brand | 'phone' | 'mail' | 'pin' | 'clock' | 'copy' | 'chat' | 'close';
+type ContactIconName = Brand | 'phone' | 'mail' | 'pin' | 'clock' | 'copy' | 'chat' | 'close';
 
 const LINE: Record<Exclude<ContactIconName, Brand>, string> = {
   phone:

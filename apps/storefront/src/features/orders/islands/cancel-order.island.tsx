@@ -51,21 +51,19 @@ const Reasons = ({ reason, onPick }: IReasonsProps) => {
 
 export interface ICancelOrderModalProps {
   readonly order: Pick<IOrderView, 'id' | 'prepaidVnd' | 'shipments'>;
-  /** What the customer said already. */
-  readonly initialNote?: string | undefined;
   readonly onCancelled: (order: Order) => void;
   readonly onClose: () => void;
 }
 
 /** Asks why. An order nobody paid for is cancelled at once; with money or a waybill the shop is asked to do it. */
-export const CancelOrderModal = ({ order, initialNote = '', onCancelled, onClose }: ICancelOrderModalProps) => {
+export const CancelOrderModal = ({ order, onCancelled, onClose }: ICancelOrderModalProps) => {
   const t = useTranslations('cancellation');
   const tCheckout = useTranslations('checkout');
   const tCommon = useTranslations('common');
   const { notify } = useToast();
   const problemText = useAccountProblem();
   const [reason, setReason] = useState<Reason>();
-  const [note, setNote] = useState(initialNote);
+  const [note, setNote] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const isRequest = needsCancelRequest(order);
   const isNoteNeeded = reason === 'other';

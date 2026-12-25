@@ -1,8 +1,6 @@
-import { Image } from '@mu/ui';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { ResizedImages } from '@/features/shell/islands/resized-images.island';
 import { serviceQuestions } from '@/features/services/data';
 import { ServiceFaqIsland } from '@/features/services/islands/service-faq.island';
 import { ServicesTabsIsland } from '@/features/services/islands/services-tabs.island';
@@ -28,19 +26,6 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 describe('storefront interactive islands', () => {
-  it('asks for a picture in the width of its place, but not for one that is only on this device', () => {
-    render(
-      <ResizedImages>
-        <Image src="https://cdn.example.com/sazabi.jpg" alt="Sazabi" sizes="50vw" isPriority />
-        <Image src="blob:http://localhost/1" alt="Preview" />
-      </ResizedImages>,
-    );
-    const photo = screen.getByRole('img', { name: 'Sazabi' });
-    expect(photo.getAttribute('srcset')).toMatch(/url=https%3A%2F%2Fcdn\.example\.com%2Fsazabi\.jpg&w=640&q=75 640w/);
-    expect(photo).toHaveAttribute('fetchpriority', 'high');
-    expect(screen.getByRole('img', { name: 'Preview' })).toHaveAttribute('src', 'blob:http://localhost/1');
-  });
-
   const renderHeader = (hasAssistant = false) =>
     renderPage(
       <PageTexts locale="vi" namespaces={['nav']}>
@@ -53,7 +38,7 @@ describe('storefront interactive islands', () => {
     const nav = within(screen.getByRole('navigation', { name: 'Điều hướng chính' }));
     expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['Mô hình', 'Ưu đãi', 'Dịch vụ']);
     expect(nav.getByRole('link', { name: 'Mô hình' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Switch to English' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'EN, Switch to English' })).toHaveAttribute(
       'href',
       '/en/cua-hang?sort=popular',
     );

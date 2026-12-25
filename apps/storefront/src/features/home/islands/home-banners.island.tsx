@@ -131,7 +131,7 @@ const TierNames = () => {
   );
 };
 
-export interface IBannerSale {
+interface IBannerSale {
   readonly href: string;
   readonly title: string;
   readonly maximumPercent: number;

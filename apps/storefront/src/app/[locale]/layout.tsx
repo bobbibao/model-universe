@@ -9,7 +9,6 @@ import { SavedProductsProvider } from '@/features/saved/islands/saved-products.i
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { StorefrontShell } from '@/features/shell/components/storefront-shell';
 import { AttributionIsland } from '@/features/shell/islands/attribution.island';
-import { ResizedImages } from '@/features/shell/islands/resized-images.island';
 import { isLocale, LOCALES } from '@/i18n/config';
 import { getClientMessages } from '@/i18n/messages';
 import { getStorefrontEnv } from '@/lib/env';
@@ -76,9 +75,7 @@ export default async function LocaleRootLayout({
           <SessionProvider>
             <SavedProductsProvider>
               <AssistantProvider>
-                <ResizedImages>
-                  <StorefrontShell locale={locale}>{children}</StorefrontShell>
-                </ResizedImages>
+                <StorefrontShell locale={locale}>{children}</StorefrontShell>
               </AssistantProvider>
             </SavedProductsProvider>
           </SessionProvider>

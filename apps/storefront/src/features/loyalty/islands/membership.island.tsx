@@ -11,8 +11,9 @@ import { ServiceTerms } from '@/features/services/components/service-terms';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import type { Membership } from '../membership';
+import type { Membership, WalletItem } from '../membership';
 import { useEntryText } from '../use-entry-text';
+import { GiftDeliveryIsland } from './gift-delivery.island';
 import { OldPurchaseIsland } from './old-purchase.island';
 import { RewardsIsland } from './rewards.island';
 import { WalletIsland } from './wallet.island';
@@ -90,6 +91,7 @@ export const MembershipIsland = ({ embedded = false, onChange }: IMembershipIsla
   const isElsewhere = account !== null && !embedded;
   const [overview, setOverview] = useState<Membership>();
   const [problem, setProblem] = useState<string>();
+  const [gift, setGift] = useState<WalletItem>();
 
   const load = useCallback(async (): Promise<void> => {
     if (!account || !embedded) return;
@@ -246,7 +248,17 @@ export const MembershipIsland = ({ embedded = false, onChange }: IMembershipIsla
           </details>
 
           <RewardsIsland membership={overview} onRedeemed={load} />
-          <WalletIsland items={overview.wallet} onChange={load} />
+          <WalletIsland items={overview.wallet} onGift={setGift} />
+          {gift ? (
+            <GiftDeliveryIsland
+              key={gift.id}
+              gift={gift}
+              onSent={load}
+              onClose={() => {
+                setGift(undefined);
+              }}
+            />
+          ) : null}
           <PointsHistory history={overview.history} rewards={overview.rewards} />
           <OldPurchaseIsland claims={overview.claims} onSent={load} />
         </div>

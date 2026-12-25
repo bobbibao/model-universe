@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { BrandLogo } from '@/components/brand-logo';
 import { LineIcon } from '@/components/line-icon';
+import { useOptionalAssistant } from '@/features/assistant/islands/assistant-provider.island';
 import { countOf } from '@/features/bag/bag';
 import { useBag } from '@/features/bag/use-bag';
 import { SEARCH_FIELD_ID } from '@/features/catalog/search';
@@ -40,7 +41,12 @@ const LanguageLink = ({ locale, query = '' }: { readonly locale: Locale; readonl
   const other = locale === 'vi' ? 'en' : 'vi';
   const label = locale === 'vi' ? 'Switch to English' : 'Chuyển sang tiếng Việt';
   return (
-    <a className="store-language" href={`/${other}${pathname}${query && `?${query}`}`} aria-label={label} title={label}>
+    <a
+      className="store-language"
+      href={`/${other}${pathname}${query && `?${query}`}`}
+      aria-label={`${other.toUpperCase()}, ${label}`}
+      title={label}
+    >
       {other.toUpperCase()}
     </a>
   );
@@ -76,7 +82,8 @@ const BagLink = () => {
 };
 
 /** The bars that float above the tabs of a phone read the real height of these, which grows with the phone's own bar. */
-const MobileNav = () => {
+const MobileNav = ({ hasAssistant }: Pick<IStoreHeaderIslandProps, 'hasAssistant'>) => {
+  const assistant = useOptionalAssistant();
   const t = useTranslations('nav');
   const pathname = usePathname();
   const isActive = useIsActive();
@@ -116,6 +123,18 @@ const MobileNav = () => {
         <LineIcon name="calendar" size={20} />
         {t('holds')}
       </Link>
+      {hasAssistant ? (
+        <button
+          type="button"
+          aria-label={t('assistant')}
+          onClick={() => {
+            assistant?.setIsPanelOpen(true);
+          }}
+        >
+          <LineIcon name="spark" size={20} />
+          {t('mobileAssistant')}
+        </button>
+      ) : null}
       <Link href={account.href}>
         <LineIcon name="users" size={20} />
         {t('account')}
@@ -254,7 +273,7 @@ export const StoreHeaderIsland = ({ locale, hasAssistant }: IStoreHeaderIslandPr
           </nav>
         ) : null}
       </header>
-      <MobileNav />
+      <MobileNav hasAssistant={hasAssistant} />
     </>
   );
 };

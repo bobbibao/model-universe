@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
 import { NoticePreferencesIsland } from '@/features/notices/islands/notice-preferences.island';
-import { UnreadNoticesProvider } from '@/features/notices/islands/unread-notices.island';
 import { RestockListIsland } from '@/features/saved/islands/restock-list.island';
 import { isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
@@ -18,17 +17,21 @@ export default async function NoticesPage({ params }: ILocalePageProps) {
   if (!isLocale(locale)) notFound();
 
   return (
-    <PageTexts locale={locale} namespaces={['account', 'common', 'customerTools', 'notices', 'refusals', 'saved']}>
-      <UnreadNoticesProvider>
-        <NoticeListIsland
-          aside={
-            <>
-              <RestockListIsland />
-              <NoticePreferencesIsland />
-            </>
-          }
-        />
-      </UnreadNoticesProvider>
+    <PageTexts
+      locale={locale}
+      namespaces={[
+        ...(['account', 'cancellation', 'common', 'customerTools', 'notices', 'refundRequest'] as const),
+        ...(['refusals', 'saved', 'supportResolution'] as const),
+      ]}
+    >
+      <NoticeListIsland
+        aside={
+          <>
+            <RestockListIsland />
+            <NoticePreferencesIsland />
+          </>
+        }
+      />
     </PageTexts>
   );
 }

@@ -32,7 +32,7 @@ const TopicRow = ({ choice, channels, isBusy, onChange }: ITopicRowProps) => {
     <li className="py-3 first:pt-0 last:pb-0">
       <fieldset>
         <legend className="text-xs font-semibold text-slate-800 dark:text-slate-200">{t(`topics.${topic}`)}</legend>
-        <p className="mt-0.5 text-[11px] leading-5 text-slate-400">{t(`hints.${topic}`)}</p>
+        <p className="mt-0.5 text-[11px] leading-5 text-slate-500">{t(`hints.${topic}`)}</p>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
           {channels.map(({ key, text }) => {
             const isFixed = key === 'hasPush' ? !choice.hasInbox : isRequired;
@@ -179,7 +179,7 @@ export const NoticePreferencesIsland = () => {
           </div>
         )}
         {!preferences && problem === undefined ? (
-          <p role="status" className="py-4 text-center text-xs text-slate-400">
+          <p role="status" className="py-4 text-center text-xs text-slate-500">
             …
           </p>
         ) : null}

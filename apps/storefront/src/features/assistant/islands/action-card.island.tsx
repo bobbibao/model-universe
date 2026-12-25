@@ -1,27 +1,24 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type ReactNode, type SyntheticEvent, useState } from 'react';
-import { TextField } from '@/components/text-field';
-import { AccountGateIsland } from '@/features/account/islands/account-gate.island';
-import { ProfileFormIsland } from '@/features/account/islands/profile-card.island';
-import { useSending } from '@/features/account/use-sending';
-import { countOf, MAX_LINE_QUANTITY } from '@/features/bag/bag';
+import { useState } from 'react';
+import { countOf } from '@/features/bag/bag';
 import { useBag } from '@/features/bag/use-bag';
+import { useCheckoutDraft } from '@/features/checkout/use-checkout-draft';
 import { bagPathWith, useVoucherCheck } from '@/features/checkout/use-voucher-check';
-import { ReviewDialogIsland } from '@/features/reviews/islands/review-sheet.island';
-import { useWishlist } from '@/features/saved/islands/saved-products.island';
-import { Notice } from '@/features/session/components/notice';
 import { stopBrowserPush } from '@/features/notices/browser-push';
-import { useSession } from '@/features/session/islands/session-provider.island';
+import { useWishlist } from '@/features/saved/islands/saved-products.island';
+import { type Account, useSession } from '@/features/session/islands/session-provider.island';
 import { signInPath } from '@/features/session/return-path';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import type { ActionOf, AssistantAction } from '../assistant';
+import { ActionForm, ActionInput } from './action-form.island';
 import { useAssistant } from './assistant-provider.island';
-import { ContactActionIsland } from './contact-action.island';
 import { CancelOrderActionIsland, ReturnActionIsland } from './order-actions.island';
+import { ContactActionIsland, ProfileActionIsland, ReviewActionIsland } from './written-actions.island';
 
+const QUANTITY_MAX = 999;
 const CODE_MAX = 80;
 
 const NEEDS_ACCOUNT: ReadonlySet<AssistantAction['kind']> = new Set([
@@ -38,370 +35,233 @@ const NEEDS_ACCOUNT: ReadonlySet<AssistantAction['kind']> = new Set([
 
 interface IActionProps<TKind extends AssistantAction['kind']> {
   readonly action: ActionOf<TKind>;
-  readonly onDone: (text: string) => void;
-}
-
-interface IConfirmProps {
   readonly label: string;
-  readonly isDisabled?: boolean | undefined;
-  /** Does it, and answers what the conversation says about it; `undefined` when it did not happen. */
-  readonly run: () => Promise<string | undefined> | string | undefined;
+  /** What the conversation says about it. */
   readonly onDone: (text: string) => void;
-  readonly children?: ReactNode;
 }
 
-/** A proposal that one press confirms. */
-const Confirm = ({ label, isDisabled = false, run, onDone, children }: IConfirmProps) => {
-  const { isSending, problem, send } = useSending();
-  const submit = (event: SyntheticEvent): void => {
-    event.preventDefault();
-    void send(async () => {
-      const text = await run();
-      if (text !== undefined) onDone(text);
-    });
-  };
+const Navigation = ({ action: { path }, label, onDone }: IActionProps<'navigate'>) => {
+  const t = useTranslations('assistantActions');
+  const router = useRouter();
+  const { setIsPanelOpen } = useAssistant();
   return (
-    <form onSubmit={submit} noValidate className="space-y-3">
-      {children}
-      {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
-      <div>
-        <button type="submit" className="agent-primary" disabled={isDisabled || isSending}>
-          {label}
-        </button>
-      </div>
-    </form>
+    <ActionForm
+      label={label}
+      onDone={onDone}
+      run={() => {
+        router.push(path);
+        setIsPanelOpen(false);
+        return { text: t('opened') };
+      }}
+    >
+      <p className="agent-muted">{path}</p>
+    </ActionForm>
   );
 };
 
-const BagQuantity = ({ action, onDone }: IActionProps<'cart_add' | 'cart_update'>) => {
-  const t = useTranslations('assistant');
-  const { items, isReady, add, setQuantity: setInBag } = useBag();
-  const [wanted, setWanted] = useState(action.quantity);
+const BagQuantity = ({ action, label, onDone }: IActionProps<'cart_add' | 'cart_update'>) => {
+  const t = useTranslations('assistantActions');
+  const { items, add, setQuantity: setInBag } = useBag();
+  const [quantity, setQuantity] = useState(action.quantity);
   const { kind, productId, product } = action;
-  const name = product?.name ?? t('productNumber', { id: productId });
-  const inBag = items.find((item) => item.productId === productId)?.quantity ?? 0;
-  const isAdding = kind === 'cart_add';
-  const max = Math.min(MAX_LINE_QUANTITY, (product?.stock ?? 0) - (isAdding ? inBag : 0));
-  const quantity = Math.min(wanted, Math.max(1, max));
-
-  if (isReady && (max < 1 || (!isAdding && inBag === 0)))
-    return (
-      <p className="text-sm text-muted">
-        {name}. {t(isAdding || inBag > 0 ? 'noneLeft' : 'notInBag')}
-      </p>
-    );
+  const name = product?.name ?? t('product', { id: productId });
   return (
-    <Confirm
-      label={t(`actions.${kind}`)}
-      isDisabled={!isReady}
+    <ActionForm
+      label={label}
       onDone={onDone}
       run={() => {
+        const isAdding = kind === 'cart_add';
+        const inBag = items.find((item) => item.productId === productId)?.quantity ?? 0;
+        if (product && quantity + (isAdding ? inBag : 0) > product.stock)
+          return { problem: t('stockExceeded', { stock: product.stock }) };
+        if (!isAdding && inBag === 0) return { problem: t('notInBag') };
         if (isAdding) add({ productId, quantity });
         else setInBag(productId, quantity);
-        return t(isAdding ? 'done.added' : 'done.updated', { quantity, name });
+        return { text: t(isAdding ? 'added' : 'updated', { quantity, name }) };
       }}
     >
-      <p className="text-sm font-medium wrap-anywhere text-ink">{name}</p>
-      <div className="inline-flex items-center gap-2" role="group" aria-label={t('quantity')}>
-        <button
-          type="button"
-          className="mu-button-secondary min-h-11 min-w-11 px-3"
-          aria-label={t('decrease')}
-          disabled={quantity <= 1}
-          onClick={() => {
-            setWanted(Math.max(1, quantity - 1));
-          }}
-        >
-          −
-        </button>
-        <input
+      <p className="agent-action-product">{name}</p>
+      <div className="agent-fields-row">
+        <ActionInput
+          label={t('quantity')}
           type="number"
-          aria-label={t('quantity')}
+          inputMode="numeric"
           min={1}
-          max={Math.max(1, max)}
+          max={Math.min(QUANTITY_MAX, product?.stock ?? QUANTITY_MAX)}
+          required
           value={quantity}
-          onChange={(event) => {
-            const next = Number(event.target.value);
-            if (Number.isFinite(next) && next >= 1) setWanted(Math.min(Math.max(1, max), Math.trunc(next)));
+          onText={(value) => {
+            setQuantity(Number(value));
           }}
-          className="w-16 rounded border border-stroke px-2 py-2 text-center text-sm tabular-nums"
         />
-        <button
-          type="button"
-          className="mu-button-secondary min-h-11 min-w-11 px-3"
-          aria-label={t('increase')}
-          disabled={quantity >= Math.max(1, max)}
-          onClick={() => {
-            setWanted(Math.min(Math.max(1, max), quantity + 1));
-          }}
-        >
-          +
-        </button>
       </div>
-    </Confirm>
+    </ActionForm>
   );
 };
 
-const BagRemoval = ({ action, onDone }: IActionProps<'cart_remove'>) => {
-  const t = useTranslations('assistant');
+const BagRemoval = ({ action: { productId }, label, onDone }: IActionProps<'cart_remove'>) => {
+  const t = useTranslations('assistantActions');
   const { items, setQuantity } = useBag();
-  const { productId } = action;
-  if (!items.some((item) => item.productId === productId)) return <p className="text-sm text-muted">{t('notInBag')}</p>;
   return (
-    <Confirm
-      label={t('actions.cart_remove')}
+    <ActionForm
+      label={label}
       onDone={onDone}
       run={() => {
+        if (!items.some((item) => item.productId === productId)) return { problem: t('notInBag') };
         setQuantity(productId, 0);
-        return t('done.removed');
+        return { text: t('removed') };
       }}
     >
-      <p className="text-sm">{t('productNumber', { id: productId })}</p>
-    </Confirm>
+      <p>{t('product', { id: productId })}</p>
+    </ActionForm>
   );
 };
 
-const BagClearing = ({ onDone }: Pick<IActionProps<'cart_clear'>, 'onDone'>) => {
-  const t = useTranslations('assistant');
+const BagClearing = ({ label, onDone }: Omit<IActionProps<'cart_clear'>, 'action'>) => {
+  const t = useTranslations('assistantActions');
   const { items, clear } = useBag();
   return (
-    <Confirm
-      label={t('actions.cart_clear')}
-      isDisabled={items.length === 0}
+    <ActionForm
+      label={label}
       onDone={onDone}
       run={() => {
         clear();
-        return t('done.cleared');
+        return { text: t('cleared') };
       }}
     >
-      <p className="text-sm">{t('clearNote', { count: countOf(items) })}</p>
-    </Confirm>
+      <p>{t('clearNote', { count: countOf(items) })}</p>
+    </ActionForm>
   );
 };
 
-const Saving = ({ action, onDone }: IActionProps<'wishlist_add'>) => {
-  const t = useTranslations('assistant');
+const Saving = ({ action: { productId, product }, label, onDone }: IActionProps<'wishlist_add'>) => {
+  const t = useTranslations('assistantActions');
   const { isSaved, change } = useWishlist();
-  const { productId, product } = action;
   const save = () => answerOf(visitorApi().POST('/api/v1/wishlist', { body: { productId } }));
   return (
-    <Confirm
-      label={t('actions.wishlist_add')}
+    <ActionForm
+      label={label}
       onDone={onDone}
-      run={async () => (isSaved(productId) || (await change(productId, save)) ? t('done.saved') : undefined)}
+      run={async () =>
+        isSaved(productId) || (await change(productId, save)) ? { text: t('wishlistAdded') } : undefined
+      }
     >
-      <p className="text-sm font-medium wrap-anywhere text-ink">{product?.name}</p>
-    </Confirm>
+      {product ? <p className="agent-action-product">{product.name}</p> : null}
+      <div className="agent-fields-row" />
+    </ActionForm>
   );
 };
 
-const Unsaving = ({ action, onDone }: IActionProps<'wishlist_remove'>) => {
-  const t = useTranslations('assistant');
+const Unsaving = ({ action: { wishlistItemId }, label, onDone }: IActionProps<'wishlist_remove'>) => {
+  const t = useTranslations('assistantActions');
   const { items, remove } = useWishlist();
-  const saved = items?.find(({ id }) => id === action.wishlistItemId);
-  if (items && !saved) return <p className="text-sm text-muted">{t('notSaved')}</p>;
   return (
-    <Confirm
-      label={t('actions.wishlist_remove')}
-      isDisabled={!saved}
+    <ActionForm
+      label={label}
       onDone={onDone}
-      run={async () => (saved && (await remove(saved)) ? t('done.unsaved') : undefined)}
-    >
-      <p className="text-sm font-medium wrap-anywhere text-ink">{saved?.product.name}</p>
-    </Confirm>
+      run={async () => {
+        const saved = items?.find(({ id }) => id === wishlistItemId);
+        if (!saved) return { problem: t('notInWishlist') };
+        return (await remove(saved)) ? { text: t('wishlistRemoved') } : undefined;
+      }}
+    />
   );
 };
 
-const VoucherCode = ({ action, onDone }: IActionProps<'apply_coupon'>) => {
-  const t = useTranslations('assistant');
+const VoucherCode = ({ action, label, onDone }: IActionProps<'apply_coupon'>) => {
+  const t = useTranslations('assistantActions');
   const router = useRouter();
   const { items } = useBag();
   const { check } = useVoucherCheck();
   const [code, setCode] = useState(action.code);
-  const [refusal, setRefusal] = useState<string>();
-
-  const run = async (): Promise<string | undefined> => {
-    setRefusal(undefined);
-    const answer = await check(code, items, 0);
-    if (!answer.option) {
-      setRefusal(answer.refusal);
-      return undefined;
-    }
-    router.push(bagPathWith(answer.option));
-    return t('done.couponApplied', { code: answer.option.code });
-  };
   return (
-    <Confirm
-      label={t('actions.apply_coupon')}
-      isDisabled={items.length === 0 || code.trim() === ''}
-      {...{ onDone, run }}
+    <ActionForm
+      label={label}
+      onDone={onDone}
+      run={async () => {
+        if (items.length === 0) return { problem: t('checkBag') };
+        const { option, refusal } = await check(code, items, 0);
+        if (!option) return { problem: refusal };
+        router.push(bagPathWith(option));
+        return { text: t('couponApplied', { code: option.code }) };
+      }}
     >
-      <TextField
-        label={t('code')}
-        name="code"
-        error={refusal}
-        hint={items.length === 0 ? t('emptyBag') : undefined}
-        maxLength={CODE_MAX}
-        autoCapitalize="characters"
-        autoComplete="off"
-        value={code}
-        onChange={(event) => {
-          setCode(event.target.value);
-        }}
-      />
-    </Confirm>
-  );
-};
-
-const Reviewing = ({ action, onDone }: IActionProps<'review'>) => {
-  const t = useTranslations('assistant');
-  const [isOpen, setIsOpen] = useState(false);
-  const { product } = action;
-  if (!product) return null;
-  return (
-    <div className="space-y-3">
-      <p className="text-sm font-medium wrap-anywhere text-ink">{product.name}</p>
-      <button
-        type="button"
-        className="agent-primary"
-        onClick={() => {
-          setIsOpen(true);
-        }}
-      >
-        {t('actions.review')}
-      </button>
-      <ReviewDialogIsland
-        product={isOpen ? { productId: product.id, productName: product.name, imageUrl: product.imageUrl } : undefined}
-        draft={action}
-        onClose={() => {
-          setIsOpen(false);
-        }}
-        onPosted={() => {
-          onDone(t('done.reviewed'));
-        }}
-      />
-    </div>
-  );
-};
-
-const Profile = ({ action, onDone }: IActionProps<'update_profile'>) => {
-  const t = useTranslations('assistant');
-  const [isOpen, setIsOpen] = useState(true);
-  const { firstName, lastName, phone, address } = action;
-  const proposed = {
-    ...(firstName !== undefined && { firstName }),
-    ...(lastName !== undefined && { lastName }),
-    ...(phone !== undefined && { phone }),
-    ...(address !== undefined && { address }),
-  };
-  if (!isOpen)
-    return (
-      <button
-        type="button"
-        className="mu-button-secondary"
-        onClick={() => {
-          setIsOpen(true);
-        }}
-      >
-        {t('actions.update_profile')}
-      </button>
-    );
-  return (
-    <AccountGateIsland>
-      <ProfileFormIsland
-        proposed={proposed}
-        onClose={() => {
-          setIsOpen(false);
-        }}
-        onSaved={() => {
-          onDone(t('done.profileUpdated'));
-        }}
-      />
-    </AccountGateIsland>
+      <ActionInput label={t('coupon')} maxLength={CODE_MAX} required value={code} onText={setCode} />
+    </ActionForm>
   );
 };
 
 /** The order is placed on the page of the bag, where its total, vouchers and payment are. */
-const Checkout = ({ action }: Pick<IActionProps<'checkout'>, 'action'>) => {
-  const t = useTranslations('assistant');
+const Checkout = ({
+  action: { shipping = {} },
+  label,
+  onDone,
+  account,
+}: IActionProps<'checkout'> & { readonly account: Account }) => {
+  const t = useTranslations('assistantActions');
+  const router = useRouter();
   const { items } = useBag();
-  const { recipientName, phone, address, ward, district, city, note } = action.shipping ?? {};
-  const given = [
-    [recipientName, phone].filter(Boolean).join(' · '),
-    [address, ward, district, city].filter(Boolean).join(', '),
-    note,
-  ].filter(Boolean);
+  const { setIsPanelOpen } = useAssistant();
+  const [{ contact, note }, change] = useCheckoutDraft(account);
+  const { recipientName = contact.recipientName, phone = contact.phone } = shipping;
   return (
-    <div className="space-y-3 text-sm">
-      <p>{t(items.length === 0 ? 'emptyBag' : 'checkoutNote', { count: countOf(items) })}</p>
-      {given.length > 0 ? (
-        <ul className="text-muted">
-          {given.map((line) => (
-            <li key={line} className="wrap-anywhere">
-              {line}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <Link href="/cart" className="agent-primary inline-flex">
-        {t('actions.checkout')}
-      </Link>
-    </div>
+    <ActionForm
+      label={label}
+      onDone={onDone}
+      run={() => {
+        if (items.length === 0) return { problem: t('checkBag') };
+        change({ contact: { recipientName, phone }, note: shipping.note ?? note });
+        router.push('/cart#checkout');
+        setIsPanelOpen(false);
+        return { text: t('opened') };
+      }}
+    >
+      <p>{[recipientName, phone].filter(Boolean).join(' · ')}</p>
+      <p className="agent-muted">
+        {[shipping.address, shipping.ward, shipping.district, shipping.city].filter(Boolean).join(', ')}
+      </p>
+    </ActionForm>
   );
 };
 
-const ActionBody = ({ action, onDone }: Pick<IActionCardIslandProps, 'action'> & Pick<IConfirmProps, 'onDone'>) => {
-  const t = useTranslations('assistant');
+const SignOut = ({ label, onDone }: Omit<IActionProps<'logout'>, 'action'>) => {
   const router = useRouter();
   const { setAccount } = useSession();
+  return (
+    <ActionForm
+      label={label}
+      onDone={onDone}
+      run={async () => {
+        await stopBrowserPush().catch(() => undefined);
+        await answerOf(visitorApi().POST('/api/v1/auth/logout'));
+        // The conversation belongs to the account: it ends here.
+        setAccount(null);
+        router.push('/');
+        return undefined;
+      }}
+    />
+  );
+};
 
-  switch (action.kind) {
-    case 'navigate':
-      return (
-        <Link href={action.path} className="mu-button-secondary inline-flex">
-          {t('actions.navigate')}
-        </Link>
-      );
-    case 'cart_add':
-    case 'cart_update':
-      return <BagQuantity {...{ action, onDone }} />;
-    case 'cart_remove':
-      return <BagRemoval {...{ action, onDone }} />;
-    case 'cart_clear':
-      return <BagClearing onDone={onDone} />;
-    case 'wishlist_add':
-      return <Saving {...{ action, onDone }} />;
-    case 'wishlist_remove':
-      return <Unsaving {...{ action, onDone }} />;
-    case 'apply_coupon':
-      return <VoucherCode {...{ action, onDone }} />;
-    case 'contact':
-      return <ContactActionIsland {...{ action, onDone }} />;
-    case 'review':
-      return <Reviewing {...{ action, onDone }} />;
-    case 'cancel_order':
-      return <CancelOrderActionIsland {...{ action, onDone }} />;
-    case 'return_request':
-      return <ReturnActionIsland {...{ action, onDone }} />;
-    case 'update_profile':
-      return <Profile {...{ action, onDone }} />;
-    case 'checkout':
-      return <Checkout action={action} />;
-    case 'logout':
-      return (
-        <Confirm
-          label={t('actions.logout')}
-          onDone={onDone}
-          run={async () => {
-            await stopBrowserPush().catch(() => undefined);
-            await answerOf(visitorApi().POST('/api/v1/auth/logout'));
-            setAccount(null);
-            router.push('/');
-            return undefined;
-          }}
-        />
-      );
-  }
+const SignInFirst = ({ label }: { readonly label: string }) => {
+  const t = useTranslations('assistantActions');
+  const pathname = usePathname();
+  const { setIsPanelOpen } = useAssistant();
+  return (
+    <div className="agent-action">
+      <strong>{label}</strong>
+      <p>{t('signInRequired')}</p>
+      <Link
+        className="agent-primary"
+        href={signInPath(pathname)}
+        onClick={() => {
+          setIsPanelOpen(false);
+        }}
+      >
+        {t('signIn')}
+      </Link>
+    </div>
+  );
 };
 
 export interface IActionCardIslandProps {
@@ -414,38 +274,52 @@ export interface IActionCardIslandProps {
 
 /** Something the assistant prepared. Nothing happens until the customer confirms it, on the ordinary way of the shop. */
 export const ActionCardIsland = ({ actionId, action, isDone, isOutdated }: IActionCardIslandProps) => {
-  const t = useTranslations('assistant');
-  const pathname = usePathname();
-  const { status } = useSession();
+  const t = useTranslations('assistantActions');
+  const { account } = useSession();
   const { finishAction } = useAssistant();
-  const label = t(`actions.${action.kind}`);
-
-  const bodyOf = (): ReactNode => {
-    if (isDone) return <p className="text-sm text-muted">{t('actionDone')}</p>;
-    if (isOutdated) return <p className="text-sm text-muted">{t('actionOutdated')}</p>;
-    if (NEEDS_ACCOUNT.has(action.kind) && status !== 'signed-in')
-      return (
-        <div className="space-y-3">
-          <p className="text-sm">{t('signInFirst')}</p>
-          <Link href={signInPath(pathname)} className="agent-primary inline-flex">
-            {t('signIn')}
-          </Link>
-        </div>
-      );
-    return (
-      <ActionBody
-        action={action}
-        onDone={(text) => {
-          finishAction(actionId, text);
-        }}
-      />
-    );
+  const label = t(`labels.${action.kind}`);
+  const onDone = (text: string): void => {
+    finishAction(actionId, text);
   };
 
-  return (
-    <section aria-label={label} className="agent-action-card">
-      <h3 className="mb-2 text-sm font-semibold text-navy-950">{label}</h3>
-      {bodyOf()}
-    </section>
-  );
+  if (isDone)
+    return (
+      <div className="agent-action-done" role="status">
+        ✓ {t('done', { label })}
+      </div>
+    );
+  if (isOutdated) return <div className="agent-action-done">{t('obsolete')}</div>;
+  if (NEEDS_ACCOUNT.has(action.kind) && !account) return <SignInFirst label={label} />;
+
+  switch (action.kind) {
+    case 'navigate':
+      return <Navigation {...{ action, label, onDone }} />;
+    case 'cart_add':
+    case 'cart_update':
+      return <BagQuantity {...{ action, label, onDone }} />;
+    case 'cart_remove':
+      return <BagRemoval {...{ action, label, onDone }} />;
+    case 'cart_clear':
+      return <BagClearing {...{ label, onDone }} />;
+    case 'wishlist_add':
+      return <Saving {...{ action, label, onDone }} />;
+    case 'wishlist_remove':
+      return <Unsaving {...{ action, label, onDone }} />;
+    case 'apply_coupon':
+      return <VoucherCode {...{ action, label, onDone }} />;
+    case 'contact':
+      return <ContactActionIsland {...{ action, label, onDone }} />;
+    case 'review':
+      return <ReviewActionIsland {...{ action, label, onDone }} />;
+    case 'cancel_order':
+      return <CancelOrderActionIsland {...{ action, label, onDone }} />;
+    case 'return_request':
+      return <ReturnActionIsland {...{ action, label, onDone }} />;
+    case 'update_profile':
+      return <ProfileActionIsland {...{ action, label, onDone }} />;
+    case 'checkout':
+      return account ? <Checkout {...{ action, label, onDone, account }} /> : null;
+    case 'logout':
+      return <SignOut {...{ label, onDone }} />;
+  }
 };

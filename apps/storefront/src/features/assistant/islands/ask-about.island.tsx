@@ -20,3 +20,19 @@ export const AskAboutIsland = ({ label, question }: { readonly label: string; re
     </button>
   );
 };
+
+/** Puts a question into the field of the conversation beside it. */
+export const SuggestQuestionIsland = ({ label, question }: { readonly label: string; readonly question: string }) => {
+  const { setQuestion } = useAssistant();
+  return (
+    <button
+      type="button"
+      className="agent-primary"
+      onClick={() => {
+        setQuestion(question);
+      }}
+    >
+      {label}
+    </button>
+  );
+};

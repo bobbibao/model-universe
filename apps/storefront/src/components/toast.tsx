@@ -7,12 +7,12 @@ const MAX_VISIBLE = 3;
 const DURATION_MS = 3000;
 type ToastTone = 'success' | 'danger' | 'warning' | 'info' | 'plain';
 
-export interface IToastAction {
+interface IToastAction {
   readonly label: string;
   readonly onClick: () => void;
 }
 
-export interface IToastInput {
+interface IToastInput {
   /** The same id again takes the place of the first. */
   readonly id?: string | undefined;
   readonly title?: ReactNode;

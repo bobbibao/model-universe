@@ -2,10 +2,8 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import UserProfilePage from '@/app/[locale]/user-profile/page';
-import { AccountNavIsland } from '@/features/account/islands/account-nav.island';
 import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
 import { NoticePreferencesIsland } from '@/features/notices/islands/notice-preferences.island';
-import { UnreadNoticesProvider } from '@/features/notices/islands/unread-notices.island';
 import { type Notice, pathOf } from '@/features/notices/notice';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { PageTexts } from '@/i18n/page-texts';
@@ -38,19 +36,22 @@ const noticeOf = (values: Partial<Notice>): Notice => ({
   ...values,
 });
 const pageOf = (items: readonly Notice[], total = items.length) => ({
-  body: { items, page: 1, perPage: 20, total, unreadCount: items.filter(({ readAt }) => readAt === null).length },
+  body: { items, page: 1, perPage: 30, total, unreadCount: items.filter(({ readAt }) => readAt === null).length },
 });
 const readAnswer = (notice: Notice) => ({ body: { ...notice, readAt: SENT_AT } });
 
 const open = (answers: Parameters<typeof fakeVisitorApi>[0]) => {
   const api = fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: ACCOUNT } }, ...answers });
   renderPage(
-    <PageTexts locale="vi" namespaces={['account', 'common', 'customerTools', 'notices', 'refusals']}>
+    <PageTexts
+      locale="vi"
+      namespaces={[
+        ...(['account', 'cancellation', 'common', 'customerTools', 'notices'] as const),
+        ...(['refundRequest', 'refusals', 'supportResolution'] as const),
+      ]}
+    >
       <SessionProvider>
-        <UnreadNoticesProvider>
-          <AccountNavIsland hasAssistant={false} />
-          <NoticeListIsland />
-        </UnreadNoticesProvider>
+        <NoticeListIsland />
       </SessionProvider>
     </PageTexts>,
   );
@@ -72,7 +73,7 @@ describe('the notices of a customer', () => {
         noticeOf({
           id: 2,
           kind: 'order_cancelled',
-          details: { orderCode: 'DH41', refundVnd: 0, reason: 'wrong_item' },
+          details: { orderCode: 'DH41', reason: 'wrong_item' },
         }),
         noticeOf({
           id: 3,
@@ -80,20 +81,24 @@ describe('the notices of a customer', () => {
           details: { action: 'reject', listingId: 9, reason: 'Chụp mặt sau.' },
         }),
         noticeOf({ id: 5, kind: 'order_support_offered', details: { orderCode: 'DH42', outcome: 'repair' } }),
-        noticeOf({ id: 4, kind: 'a_kind_of_tomorrow', details: { note: 'Shop mở cửa ngày lễ.' } }),
+        noticeOf({ id: 4, kind: 'a_kind_of_tomorrow', details: { description: 'Shop mở cửa ngày lễ.' } }),
       ]),
     });
 
     const [refund, order, listing, support, unknown] = await screen.findAllByRole('heading', { level: 3 });
-    const cardOf = (heading: HTMLElement | undefined) => within(heading?.closest('li') as HTMLElement);
+    const cardOf = (heading: HTMLElement | undefined) => {
+      const card = heading?.closest('article');
+      if (!card) throw new Error('A notice has a card.');
+      return within(card);
+    };
     cardOf(refund).getByText('Chuyển tiền chưa thành công · shop xử lý lại');
     cardOf(refund).getByText(/Số tiền: 350\.000/);
-    cardOf(order).getByText('Đặt nhầm sản phẩm hoặc số lượng');
-    expect(cardOf(order).queryByText(/Hoàn lại/)).toBeNull();
+    cardOf(order).getByText('Lý do huỷ: Đặt nhầm sản phẩm hoặc số lượng');
     cardOf(listing).getByText('Shop cần bạn chỉnh sửa tin #9.');
     cardOf(listing).getByText('Chụp mặt sau.');
     cardOf(support).getByText('Sửa chữa');
-    expect(unknown?.textContent).toContain('Thông báo từ shop');
+    expect(unknown?.textContent).toBe('Cập nhật tài khoản');
+    cardOf(unknown).getByText('Shop mở cửa ngày lễ.');
     expect(cardOf(unknown).queryByRole('link')).toBeNull();
   });
 
@@ -112,13 +117,15 @@ describe('the notices of a customer', () => {
       },
     });
 
-    expect(await screen.findByRole('link', { name: /^Thông báo\s*2\s*chưa đọc$/ })).toBeInTheDocument();
+    expect(await screen.findByText('2 chưa đọc')).toBeInTheDocument();
     fireEvent.click((await screen.findAllByRole('button', { name: 'Đánh dấu đã đọc' }))[0]!);
-    expect(await screen.findByRole('link', { name: /^Thông báo\s*1\s*chưa đọc$/ })).toBeInTheDocument();
+    expect(await screen.findByText('1 chưa đọc')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Đánh dấu đã đọc' })).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Đánh dấu tất cả đã đọc' }));
-    expect(await screen.findByRole('link', { name: 'Thông báo' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/^\d+ chưa đọc$/)).toBeNull();
+    });
     expect(screen.queryByRole('button', { name: /^Đánh dấu/ })).toBeNull();
     expect(api.callsOf('PUT /api/v1/notifications/read')).toHaveLength(1);
   });
@@ -135,7 +142,7 @@ describe('the notices of a customer', () => {
     const tab = await screen.findByRole('tab', { name: /^Chưa đọc/ });
     fireEvent.click(tab);
     await waitFor(() => {
-      expect(asked).toContain('?page=1&perPage=20&isRead=false');
+      expect(asked).toContain('?page=1&perPage=30&isRead=false');
     });
   });
 
@@ -157,7 +164,7 @@ describe('what a notice opens', () => {
     [{ kind: 'buyback_final_quote' }, '/services/sell?yeucau=40'],
     [{ kind: 'pawn_due' }, '/services/pawn?yeucau=40'],
     [{ kind: 'restock' }, '/shop/product/40'],
-    [{ kind: 'loyalty_earned' }, '/services/loyalty'],
+    [{ kind: 'loyalty_earned' }, null],
     [{ kind: 'voucher_expiring' }, '/cart'],
     [{ kind: 'partner_update' }, '/services/partner'],
     [{ kind: 'partner_listing_update', details: { listingId: 9 } }, '/partner/inventory?tin=9'],
@@ -202,7 +209,7 @@ describe('a page of notices that stays open', () => {
       EventSourceStub.send({ latestId: 2, unreadCount: 1, notices: [news] });
     });
     expect(await screen.findByText('Cập nhật hoàn tiền')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Thông báo\s*1\s*chưa đọc$/ })).toBeInTheDocument();
+    expect(screen.getByText('1 chưa đọc')).toBeInTheDocument();
     expect([...EventSourceStub.open].map(({ url }) => url)).toEqual(['/api/v1/notifications/stream']);
   });
 });

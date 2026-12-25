@@ -39,7 +39,6 @@ export const RewardsIsland = ({ membership, onRedeemed }: IRewardsIslandProps) =
   const withKey = useRequestKey();
   const [rewardKind, setRewardKind] = useState<RewardKind>('fixed');
   const [isBusy, setIsBusy] = useState(false);
-  const [problem, setProblem] = useState<string>();
   const { balances, rewards, gifts, active: isOpen } = membership;
 
   const choices: readonly IRewardChoice[] = [
@@ -69,7 +68,6 @@ export const RewardsIsland = ({ membership, onRedeemed }: IRewardsIslandProps) =
   const redeem = async ({ key, kind }: IRewardChoice): Promise<void> => {
     if (isBusy) return;
     setIsBusy(true);
-    setProblem(undefined);
     try {
       await withKey(key, (requestKey) =>
         answerOf(visitorApi().POST('/api/v1/loyalty/redeem', { body: { rewardKey: key, requestKey } })),
@@ -77,7 +75,7 @@ export const RewardsIsland = ({ membership, onRedeemed }: IRewardsIslandProps) =
       notify({ tone: 'success', title: t(kind === 'gift' ? 'redeemedGift' : 'redeemedVoucher') });
       await onRedeemed();
     } catch (error) {
-      setProblem(problemText(error));
+      notify({ tone: 'danger', title: problemText(error) });
     } finally {
       setIsBusy(false);
     }
@@ -107,11 +105,6 @@ export const RewardsIsland = ({ membership, onRedeemed }: IRewardsIslandProps) =
           ))}
         </div>
       </header>
-      {problem === undefined ? null : (
-        <p role="alert" className="membership-notice">
-          {problem}
-        </p>
-      )}
       {rewardKind === 'gift' && gifts.length === 0 ? <p className="promo-empty">{t('noGifts')}</p> : null}
       <Carousel label={t('rewards')} className="reward-carousel" hasDots={false} key={rewardKind}>
         {choices.map((reward) => {

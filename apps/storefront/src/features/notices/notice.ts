@@ -3,18 +3,8 @@ import type { AnswerOf } from '@/lib/api-answer';
 export type NoticePage = AnswerOf<'/api/v1/notifications'>;
 export type Notice = NoticePage['items'][number];
 
-const NOTICE_TOPICS = [
-  'order',
-  'refund',
-  'reservation',
-  'buyback',
-  'pawn',
-  'partner',
-  'loyalty',
-  'voucher',
-  'restock',
-] as const;
-export type NoticeTopic = (typeof NOTICE_TOPICS)[number] | 'other';
+const NOTICE_TOPICS = ['order', 'refund', 'reservation', 'buyback', 'pawn', 'partner', 'voucher', 'restock'] as const;
+type NoticeTopic = (typeof NOTICE_TOPICS)[number] | 'other';
 
 /** `order_shipment_created` is about an order. */
 export const topicOf = ({ kind }: Pick<Notice, 'kind'>): NoticeTopic =>
@@ -24,7 +14,7 @@ const refundPath = ({ purpose, targetId }: Readonly<Record<string, unknown>>): s
   if (typeof targetId !== 'number') return null;
   if (purpose === 'purchase_refund') return `/order-history?order=${String(targetId)}`;
   if (purpose === 'hold_refund') return `/reservations?hold=${String(targetId)}`;
-  return `/services/pawn?yeucau=${String(targetId)}`;
+  return String(purpose).startsWith('pawn_') ? `/services/pawn?yeucau=${String(targetId)}` : null;
 };
 
 /** Where the customer can act on a notice; `null` when there is nothing to open. */
@@ -47,8 +37,6 @@ export const pathOf = (notice: Notice): string | null => {
       return typeof details.listingId === 'number'
         ? `/partner/inventory?tin=${String(details.listingId)}`
         : '/partner/inventory';
-    case 'loyalty':
-      return '/services/loyalty';
     case 'voucher':
       return '/cart';
     case 'restock':
