@@ -97,20 +97,22 @@ export const Page = () => {
         />
       }
       stats={
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          <StatCard label="Lượt hiển thị" value={totals.impressions.toLocaleString('vi-VN')} />
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
+          <StatCard label="Lượt hiển thị" value={totals.impressions.toLocaleString('vi-VN')} className="p-3.5" />
           <StatCard
             label="Lượt nhấp"
             value={totals.clicks.toLocaleString('vi-VN')}
             detail={`${percentText(totals.ctrPercent)} lượt hiển thị`}
+            className="p-3.5"
           />
-          <StatCard label="Thêm vào giỏ" value={totals.addToCarts.toLocaleString('vi-VN')} />
+          <StatCard label="Thêm vào giỏ" value={totals.addToCarts.toLocaleString('vi-VN')} className="p-3.5" />
           <StatCard
             label="Tín hiệu khác"
             value={totals.behaviorSignals.toLocaleString('vi-VN')}
             detail="Xem, tìm kiếm, thêm giỏ ngoài gợi ý"
+            className="p-3.5"
           />
-          <StatCard label="Phiên truy cập" value={totals.sessions.toLocaleString('vi-VN')} />
+          <StatCard label="Phiên truy cập" value={totals.sessions.toLocaleString('vi-VN')} className="p-3.5" />
         </div>
       }
     >
@@ -134,18 +136,22 @@ export const Page = () => {
             emptyText="Chưa có tương tác nào trong kỳ."
             labels={{ tableRegion: 'Sản phẩm được quan tâm nhất' }}
           />
-          <FormPageSection title="Từ khóa khách hay tìm">
+          <FormPageSection title="Từ khóa khách hay tìm" className="p-4 sm:p-5">
             {topSearches.length === 0 ? <p className="text-sm">Chưa có lượt tìm nào trong kỳ.</p> : null}
             <ul className="flex flex-wrap gap-2 text-sm">
               {topSearches.map(({ query, count }) => (
-                <li key={query} className="rounded-control bg-fill px-3 py-1.5 wrap-anywhere dark:bg-meta-4">
+                <li key={query} className="rounded-control bg-fill px-3 py-1 wrap-anywhere dark:bg-meta-4">
                   {query} <b>×{count}</b>
                 </li>
               ))}
             </ul>
           </FormPageSection>
         </div>
-        <FormPageSection title="Cách xếp hạng" description="Thay đổi có hiệu lực ngay trên cửa hàng.">
+        <FormPageSection
+          title="Cách xếp hạng"
+          description="Thay đổi có hiệu lực ngay trên cửa hàng."
+          className="p-4 sm:p-5"
+        >
           <SettingsForm settings={settings} />
         </FormPageSection>
       </div>

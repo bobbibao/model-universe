@@ -18,6 +18,7 @@ import { Alert } from '../../../components/feedback/alert';
 import { assertDone } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
+import { paginationOf } from '../../../lib/utils/list-size';
 import { orderPath } from '../../orders/utils/order';
 import { productPath } from '../../products/utils/product';
 import {
@@ -56,8 +57,8 @@ interface ICardProps {
 
 const Card = ({ title, at, text, children }: ICardProps) => (
   <li>
-    <FormPageSection title={title} description={formatDateTime(at)}>
-      <div className="flex flex-col gap-4">
+    <FormPageSection title={title} description={formatDateTime(at)} className="p-4 sm:p-5">
+      <div className="flex flex-col gap-3">
         <p className="text-sm break-words whitespace-pre-line">{text}</p>
         {children}
       </div>
@@ -115,7 +116,7 @@ export const Page = () => {
       className: 'min-w-64',
       render: ({ subject, recipient }) => (
         <>
-          <span className="font-medium">{subject}</span>
+          <span className="line-clamp-1 font-medium">{subject}</span>
           <span className="block text-xs break-all text-muted dark:text-bodydark">{recipient}</span>
         </>
       ),
@@ -148,17 +149,19 @@ export const Page = () => {
       <EmptyState title={empty} />
     ) : (
       <>
-        <ul className="flex flex-col gap-4">{cards}</ul>
+        <ul className="flex flex-col gap-3">{cards}</ul>
         <Pagination page={shown.page} totalPages={pagesOf(shown).totalPages} onPageChange={turnPage} />
       </>
     );
 
   const statuses = data.tab === 'alerts' ? ALERT_STATUSES : DELIVERY_STATUSES;
+  const isDeliveries = data.tab === 'deliveries';
   return (
     <ListPage
+      isFitted={isDeliveries}
       title="Cảnh báo vận hành"
-      subtitle="Mỗi cảnh báo cũng được gửi vào nhóm Telegram theo chủ đề."
-      contentClassName="flex flex-col gap-6"
+      subtitle={isDeliveries ? undefined : 'Mỗi cảnh báo cũng được gửi vào nhóm Telegram theo chủ đề.'}
+      contentClassName={isDeliveries ? undefined : 'flex flex-col gap-4'}
       banner={problem ? <Alert>{problem}</Alert> : undefined}
       tabs={
         <Tabs
@@ -170,18 +173,20 @@ export const Page = () => {
           }}
         />
       }
+      filters={
+        data.tab === 'notices' ? undefined : (
+          <Select
+            aria-label="Trạng thái"
+            className="sm:w-52"
+            options={[{ value: ALL, label: 'Tất cả' }, ...statuses]}
+            value={data.status ?? ALL}
+            onValueChange={(status) => {
+              change({ status, page: '1' });
+            }}
+          />
+        )
+      }
     >
-      {data.tab === 'notices' ? null : (
-        <Select
-          aria-label="Trạng thái"
-          className="sm:max-w-60"
-          options={[{ value: ALL, label: 'Tất cả' }, ...statuses]}
-          value={data.status ?? ALL}
-          onValueChange={(status) => {
-            change({ status, page: '1' });
-          }}
-        />
-      )}
       {data.tab === 'alerts'
         ? listOf(
             data.alerts,
@@ -189,7 +194,7 @@ export const Page = () => {
             data.alerts.items.map(({ id, title, createdAt, content, orderId, productId, status, deliveries }) => (
               <Card key={id} title={title} at={createdAt} text={content}>
                 <MessageStates messages={deliveries} busyId={busyId} onRetry={retry} />
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {orderId === null ? null : (
                     <Button variant="secondary" size="sm" asChild>
                       <Link to={orderPath(orderId)}>Mở đơn #{orderId}</Link>
@@ -246,7 +251,7 @@ export const Page = () => {
           rowKey={({ id }) => id}
           isLoading={isLoading}
           emptyText="Không có tin nào."
-          pagination={pagesOf(data.deliveries)}
+          pagination={paginationOf(data.deliveries)}
           onPageChange={turnPage}
           labels={{ tableRegion: 'Tin đã gửi', recordCount: (count) => `${count} tin` }}
         />

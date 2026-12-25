@@ -7,12 +7,12 @@ import { DateField, SelectField, TextField } from '../../../components/forms/fie
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
+import { FIGURES_PX, paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
 
 type Events = operations['AdminAuditEventsController_list_v1']['responses'][200]['content']['application/json'];
 type AuditEvent = Events['items'][number];
 type Check = operations['AdminAuditEventsController_check_v1']['responses'][200]['content']['application/json'];
 
-const PER_PAGE = 50;
 const MAX_TEXT_LENGTH = 100;
 
 const OUTCOMES = [
@@ -43,7 +43,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { action, entityType, entityId, from, to } = filters;
   const query = {
     page: Math.max(1, Math.trunc(Number(search.get('page'))) || 1),
-    perPage: PER_PAGE,
+    perPage: rowsInWindow(FIGURES_PX),
     ...(action && { action }),
     ...(entityType && { entityType }),
     ...(entityId && { entityId }),
@@ -68,7 +68,7 @@ const COLUMNS: readonly IDataTableColumn<AuditEvent>[] = [
     className: 'min-w-40',
     render: ({ actorName, actorType, actorUserId }) => (
       <>
-        {actorName ?? ACTORS[actorType]}
+        <span className="line-clamp-1">{actorName ?? ACTORS[actorType]}</span>
         {actorUserId === null ? null : (
           <span className="block text-xs text-muted dark:text-bodydark">
             {ACTORS[actorType]} #{actorUserId}
@@ -84,7 +84,7 @@ const COLUMNS: readonly IDataTableColumn<AuditEvent>[] = [
     className: 'min-w-64',
     render: ({ action, entityType, entityId, reason, details }) => (
       <>
-        <span className="font-medium break-words">{action}</span>
+        <span className="line-clamp-1 font-medium break-words">{action}</span>
         {entityType ? (
           <span className="block text-xs text-muted dark:text-bodydark">
             {entityType} {entityId ? `#${entityId}` : null}
@@ -125,7 +125,7 @@ const FilterForm = ({ filters }: { readonly filters: Filters }) => {
     if (!isOutOfOrder) setSearch(Object.fromEntries(Object.entries(form).filter(([, value]) => value.trim())));
   };
   return (
-    <form aria-label="Lọc nhật ký" className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-4" onSubmit={apply}>
+    <form aria-label="Lọc nhật ký" className="grid items-start gap-2.5 sm:grid-cols-2 xl:grid-cols-4" onSubmit={apply}>
       <TextField
         label="Thao tác"
         placeholder="Ví dụ: refunds. hoặc price"
@@ -185,9 +185,12 @@ const FilterForm = ({ filters }: { readonly filters: Filters }) => {
           change({ to });
         }}
       />
-      <div className="flex gap-3 self-end">
-        <Button type="submit">Lọc</Button>
+      <div className="flex gap-2 self-end">
+        <Button size="sm" type="submit">
+          Lọc
+        </Button>
         <Button
+          size="sm"
           variant="ghost"
           onClick={() => {
             setSearch({});
@@ -220,11 +223,10 @@ export const Page = () => {
 
   return (
     <ListPage
+      isFitted
       title="Nhật ký thao tác"
-      subtitle="Mọi thay đổi quan trọng: ai làm, lúc nào, kết quả ra sao."
-      contentClassName="flex flex-col gap-6"
       actions={
-        <Button variant="secondary" isLoading={isBusy} onClick={() => void check()}>
+        <Button size="sm" variant="secondary" isLoading={isBusy} onClick={() => void check()}>
           Kiểm tra nhật ký có bị sửa
         </Button>
       }
@@ -239,19 +241,15 @@ export const Page = () => {
           </>
         ) : undefined
       }
+      filters={<FilterForm key={JSON.stringify(filters)} filters={filters} />}
     >
-      <FilterForm key={JSON.stringify(filters)} filters={filters} />
       <DataTable
         columns={COLUMNS}
         data={events.items}
         rowKey={({ id }) => id}
         isLoading={useNavigation().state === 'loading'}
         emptyText="Không có dòng nào khớp."
-        pagination={{
-          page: events.page,
-          total: events.total,
-          totalPages: Math.max(1, Math.ceil(events.total / PER_PAGE)),
-        }}
+        pagination={paginationOf(events)}
         onPageChange={(page) => {
           setSearch({ ...Object.fromEntries(search), page: String(page) });
         }}

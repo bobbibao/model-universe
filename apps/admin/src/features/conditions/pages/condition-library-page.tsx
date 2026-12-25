@@ -111,10 +111,10 @@ export const Page = () => {
         </Button>
       }
     >
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <section
           aria-label="Thư viện tình trạng"
-          className="flex flex-col gap-4 rounded-card border border-ivory-line bg-surface p-4 shadow-mu-sm dark:border-strokedark dark:bg-boxdark"
+          className="flex flex-col gap-3 rounded-card border border-ivory-line bg-surface p-4 shadow-mu-sm dark:border-strokedark dark:bg-boxdark"
         >
           <SearchBox
             value={text}
@@ -124,7 +124,7 @@ export const Page = () => {
           />
           <Switch label="Hiện nhánh ngừng dùng" checked={hasRetired} onCheckedChange={setHasRetired} />
           {rows.length > 0 ? (
-            <ul className="max-h-[60vh] overflow-y-auto">
+            <ul className="max-h-[68vh] overflow-y-auto">
               {rows.map((row) => (
                 <TreeLine
                   key={row.node.id}

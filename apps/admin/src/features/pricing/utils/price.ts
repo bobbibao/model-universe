@@ -2,6 +2,7 @@ import type { operations } from '@mu/api-client';
 import type { MemberTierName, VoucherRefusal } from '@mu/domain';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
+import { FIGURES_PX, rowsInWindow } from '../../../lib/utils/list-size';
 
 const TIER_LABELS: Readonly<Record<MemberTierName, string>> = {
   MEMBER: 'Thành viên',
@@ -33,7 +34,6 @@ export type ProductPrices = PricePage['items'][number];
 export type CostRecord = ProductPrices['costs'][number];
 type Filter = NonNullable<NonNullable<PriceList['parameters']['query']>['filter']>;
 
-export const PER_PAGE = 30;
 export const FILTER_LABELS: Readonly<Record<Filter, string>> = {
   pending: 'Giá vốn chờ duyệt',
   sellingPriceUnapproved: 'Giá S chờ duyệt',
@@ -61,7 +61,7 @@ export const priceSearch = ({ page, q, filter }: IPriceQuery): Record<string, st
 });
 
 export const loadPrices = async ({ page, q, filter }: IPriceQuery): Promise<PricePage> => {
-  const query = { page, perPage: PER_PAGE, ...(q && { q }), ...(filter && { filter }) };
+  const query = { page, perPage: rowsInWindow(FIGURES_PX), ...(q && { q }), ...(filter && { filter }) };
   return bodyOf(await shopApi.GET('/api/v1/admin/pricing/products', { params: { query } }));
 };
 

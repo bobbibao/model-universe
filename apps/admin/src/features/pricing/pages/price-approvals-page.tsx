@@ -1,15 +1,22 @@
-import { Button, DataTable, FilterBar, type IDataTableColumn, ListPage, Money, Select, StatusBadge } from '@mu/ui';
+import { Button, DataTable, FilterBar, type IDataTableColumn, ListPage, Money, StatCard, StatusBadge } from '@mu/ui';
 import { useMemo, useRef, useState } from 'react';
-import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
+import {
+  Link,
+  type LoaderFunctionArgs,
+  useLoaderData,
+  useNavigation,
+  useRevalidator,
+  useSearchParams,
+} from 'react-router';
 import { useReturnFocus } from '../../../lib/focus/focus-management';
 import { useSearchText } from '../../../hooks/use-search-text';
+import { paginationOf } from '../../../lib/utils/list-size';
 import { loadSession } from '../../session/utils/session';
 import {
   FILTER_LABELS,
   FILTERS,
   type IPriceQuery,
   loadPrices,
-  PER_PAGE,
   priceSearch,
   type ProductPrices,
   readPriceQuery,
@@ -22,8 +29,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   return { query, prices, userId: session?.id ?? 0 };
 };
 
-const ALL = 'all';
-
 const COLUMNS: readonly IDataTableColumn<ProductPrices>[] = [
   {
     key: 'name',
@@ -32,7 +37,7 @@ const COLUMNS: readonly IDataTableColumn<ProductPrices>[] = [
     className: 'min-w-52',
     render: ({ name, sku }) => (
       <>
-        <span className="font-medium">{name}</span>
+        <span className="line-clamp-1 font-medium">{name}</span>
         <span className="block text-xs text-muted dark:text-bodydark">{sku}</span>
       </>
     ),
@@ -41,38 +46,35 @@ const COLUMNS: readonly IDataTableColumn<ProductPrices>[] = [
     key: 'sellingPriceVnd',
     header: 'Giá bán thực S',
     isEssential: true,
+    className: 'whitespace-nowrap',
     render: ({ sellingPriceVnd, sellingPriceApprovedAt }) =>
       sellingPriceVnd === null ? (
         'Chưa có'
       ) : (
-        <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Money amountVnd={sellingPriceVnd} size="sm" />
-          <div>
-            <StatusBadge
-              status={sellingPriceApprovedAt ? 'settled' : 'warning'}
-              label={sellingPriceApprovedAt ? 'Đã duyệt' : 'Chờ duyệt'}
-            />
-          </div>
+          <StatusBadge
+            status={sellingPriceApprovedAt ? 'settled' : 'warning'}
+            label={sellingPriceApprovedAt ? 'Đã duyệt' : 'Chờ duyệt'}
+          />
         </div>
       ),
   },
   {
     key: 'listPriceVnd',
     header: 'Giá web R',
+    className: 'whitespace-nowrap',
     render: ({ listPriceVnd, isMismatched }) => (
-      <div className="space-y-1">
+      <div className="flex flex-wrap items-center gap-1.5">
         <Money amountVnd={listPriceVnd} size="sm" />
-        {isMismatched ? (
-          <div>
-            <StatusBadge status="danger" label="Lệch S" />
-          </div>
-        ) : null}
+        {isMismatched ? <StatusBadge status="danger" label="Lệch S" /> : null}
       </div>
     ),
   },
   {
     key: 'unitCostVnd',
     header: 'Giá vốn kiểm tra',
+    className: 'whitespace-nowrap',
     render: ({ unitCostVnd, importPriceVnd, costs }) => {
       const approved = costs.find(({ status }) => status === 'APPROVED');
       return (
@@ -88,12 +90,30 @@ const COLUMNS: readonly IDataTableColumn<ProductPrices>[] = [
   {
     key: 'costs',
     header: 'Chờ duyệt',
+    className: 'whitespace-nowrap',
     render: ({ costs }) => {
       const count = costs.filter(({ status }) => status === 'DRAFT').length;
       return count > 0 ? <StatusBadge status="warning" label={`${count} đề xuất`} /> : '—';
     },
   },
 ];
+
+/** The other filters show prices that somebody has to look at. */
+const isWork = (filter: IPriceQuery['filter']): boolean => filter !== undefined && filter !== 'soldAtSellingPrice';
+
+const FIGURES = [
+  { filter: undefined, label: 'Tất cả sản phẩm', iconName: 'box' },
+  ...FILTERS.map((filter) => ({
+    filter,
+    label: FILTER_LABELS[filter],
+    iconName: isWork(filter) ? ('alert' as const) : ('check' as const),
+  })),
+] as const;
+
+const figureTone = (isShown: boolean, isWaiting: boolean) => {
+  if (isShown) return 'lead';
+  return isWaiting ? 'warning' : 'default';
+};
 
 export const Page = () => {
   const { query, prices, userId } = useLoaderData<typeof loader>();
@@ -102,7 +122,7 @@ export const Page = () => {
   const isLoading = useNavigation().state === 'loading';
   const pageContainer = useRef<HTMLDivElement>(null);
   const [openId, setOpenId] = useState<number>();
-  const { items, page, total, summary } = prices;
+  const { items, summary } = prices;
   const opened = items.find(({ id }) => id === openId);
 
   useReturnFocus(opened !== undefined, pageContainer);
@@ -123,7 +143,7 @@ export const Page = () => {
         render: ({ id, name }) => (
           <Button
             size="sm"
-            variant="secondary"
+            variant="ghost"
             aria-label={`Xem và duyệt ${name}`}
             onClick={() => {
               setOpenId(id);
@@ -140,47 +160,39 @@ export const Page = () => {
   return (
     <ListPage
       ref={pageContainer}
+      isFitted
       title="Duyệt giá và giá vốn"
-      subtitle="Chủ cửa hàng nhập giá bán thực S; giá web, giá thu và giá cầm tính từ S. Giá vốn cần hai người: một người đề xuất, người khác duyệt."
+      stats={
+        <nav aria-label="Cần xem" className="grid grid-cols-2 gap-2 lg:grid-cols-5">
+          {FIGURES.map(({ filter, label, iconName }) => {
+            const isShown = query.filter === filter;
+            const count = summary[filter ?? 'products'];
+            return (
+              <Link
+                key={label}
+                to={{ search: new URLSearchParams(priceSearch({ ...query, page: 1, filter })).toString() }}
+                aria-current={isShown ? 'true' : undefined}
+                className="block rounded-card"
+              >
+                <StatCard
+                  label={label}
+                  value={count}
+                  iconName={iconName}
+                  tone={figureTone(isShown, isWork(filter) && count > 0)}
+                  className="h-full"
+                />
+              </Link>
+            );
+          })}
+        </nav>
+      }
       filters={
         <FilterBar
-          className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent"
           searchValue={text}
           onSearchChange={setText}
           searchPlaceholder="Tên hoặc SKU"
           isSearchLoading={isLoading}
-          activeFilters={
-            query.filter
-              ? [
-                  {
-                    id: 'filter',
-                    group: 'Cần xem',
-                    label: FILTER_LABELS[query.filter],
-                    onRemove: () => {
-                      show({ filter: undefined });
-                    },
-                  },
-                ]
-              : []
-          }
-          onClearAll={() => {
-            setText('');
-            show({ q: '', filter: undefined });
-          }}
-        >
-          <Select
-            aria-label="Cần xem"
-            className="sm:w-60"
-            value={query.filter ?? ALL}
-            options={[
-              { value: ALL, label: `Tất cả sản phẩm (${summary.products})` },
-              ...FILTERS.map((filter) => ({ value: filter, label: `${FILTER_LABELS[filter]} (${summary[filter]})` })),
-            ]}
-            onValueChange={(value) => {
-              show({ filter: FILTERS.find((filter) => filter === value) });
-            }}
-          />
-        </FilterBar>
+        />
       }
     >
       <DataTable
@@ -189,7 +201,7 @@ export const Page = () => {
         rowKey={({ id }) => id}
         isLoading={isLoading}
         emptyText="Không có sản phẩm nào khớp."
-        pagination={{ page, total, totalPages: Math.max(1, Math.ceil(total / PER_PAGE)) }}
+        pagination={paginationOf(prices)}
         onPageChange={(next) => {
           show({ page: next });
         }}
