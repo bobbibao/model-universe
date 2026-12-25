@@ -49,7 +49,9 @@ export const fieldAttributes = (fieldId: string, { hint, error }: Pick<IFieldTex
     [hint ? `${fieldId}-hint` : '', error ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined,
 });
 
-export interface ITextFieldProps extends InputHTMLAttributes<HTMLInputElement>, IFieldTexts {}
+export interface ITextFieldProps extends InputHTMLAttributes<HTMLInputElement>, IFieldTexts {
+  readonly ref?: Ref<HTMLInputElement>;
+}
 
 /** A line of text with its label above it. */
 export const TextField = ({ label, hint, error, id, className = '', ...input }: ITextFieldProps) => {

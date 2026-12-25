@@ -1,25 +1,30 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useToast } from '@/components/toast';
 import { useAccountProblem } from './use-account-problem';
 
-/** Sends one thing at a time and words what the server refuses. */
+/** Sends something and says in a message what the server refused; `true` when it was accepted. */
 export const useSending = () => {
   const problemText = useAccountProblem();
+  const { notify } = useToast();
   const [isSending, setIsSending] = useState(false);
-  const [problem, setProblem] = useState<string>();
 
-  const send = async (work: () => Promise<void>): Promise<void> => {
-    setProblem(undefined);
-    setIsSending(true);
-    try {
-      await work();
-    } catch (error) {
-      setProblem(problemText(error));
-    } finally {
-      setIsSending(false);
-    }
-  };
+  const send = useCallback(
+    async (work: () => Promise<unknown>): Promise<boolean> => {
+      setIsSending(true);
+      try {
+        await work();
+        return true;
+      } catch (error) {
+        notify({ tone: 'danger', title: problemText(error) });
+        return false;
+      } finally {
+        setIsSending(false);
+      }
+    },
+    [notify, problemText],
+  );
 
-  return { isSending, problem, setProblem, send };
+  return { isSending, send };
 };

@@ -210,8 +210,8 @@ select:not([multiple]) {
     padding-left: 8px;
     padding-right: 14px;
     top: 50%;
+    /* Without `transform: none` after it, for which the CSS build would drop this line. */
     translate: 0 -50%;
-    transform: none;
     flex: 0 0 auto;
     background: var(--control-surface);
     margin-left: 0;

@@ -1,0 +1,4 @@
+- <p class="rounded-xl bg-danger/10 p-4 text-sm text-danger" role="alert">
+- T Liên kết không hợp lệ. Vui lòng yêu cầu liên kết mới.
++ <p role="status">
++ T Đang kiểm tra liên kết…

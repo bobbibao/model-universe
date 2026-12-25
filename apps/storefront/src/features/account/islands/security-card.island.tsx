@@ -32,7 +32,7 @@ const PasswordForm = ({ onClose }: { readonly onClose: () => void }) => {
 
   const schema = useMemo(
     () =>
-      z.object({ oldPassword: z.string().min(1, tSignIn('passwordMissing')) }).and(
+      z.object({ oldPassword: z.string().min(1) }).and(
         newPasswordSchema({
           length: (limits) => tReset('passwordLength', limits),
           mismatch: tReset('passwordMismatch'),
