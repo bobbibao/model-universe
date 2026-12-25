@@ -56,7 +56,9 @@ export class SequelizeProductCatalog implements IProductCatalog {
     const attributes = ['id', 'name', 'brandName', 'modelCode', 'sku', 'stock', 'sold', 'assemblyState'];
     // Raw rows: thousands of models would take longer than the query.
     const rows = await ProductModel.findAll({ attributes, where: sellable(filter), raw: true });
-    return rows.map((row) => ({ ...row, id: row.id as number }));
+    return rows.map(({ id, name, brandName, modelCode, sku, stock, sold, assemblyState }) => ({
+      ...{ id: id as number, name, brandName, modelCode, sku, stock, sold, assemblyState },
+    }));
   }
 
   async listByIds(ids: readonly number[]): Promise<ICatalogProduct[]> {
