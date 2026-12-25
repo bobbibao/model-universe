@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFinanceQuery } from '../src/features/finance/utils/finance-query';
 import { product } from './catalog-fixtures';
@@ -80,6 +81,7 @@ describe('admin parity with today site', () => {
   it('hides ownership verification from admins without compliance scope', async () => {
     stubAdminApi(productAnswers([]));
     openAdmin('/products/5');
+    await userEvent.click(await screen.findByRole('tab', { name: 'Nhận cọc giữ hàng' }));
     expect(await screen.findByRole('heading', { name: 'Nhận cọc giữ hàng' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Lưu xác minh' })).not.toBeInTheDocument();
   });
@@ -87,6 +89,7 @@ describe('admin parity with today site', () => {
   it('shows ownership verification to admins with compliance scope', async () => {
     stubAdminApi(productAnswers(['compliance']));
     openAdmin('/products/5');
+    await userEvent.click(await screen.findByRole('tab', { name: 'Nhận cọc giữ hàng' }));
     expect(await screen.findByRole('button', { name: 'Lưu xác minh' })).toBeInTheDocument();
   });
 

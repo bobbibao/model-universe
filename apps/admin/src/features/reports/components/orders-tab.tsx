@@ -10,7 +10,6 @@ import {
   StatCard,
 } from '@mu/ui';
 import { useState } from 'react';
-import { downloadCsv } from '../../../lib/utils/csv';
 import { HourMap } from './hour-map';
 import { changePercent, countText, dayText } from '../utils/report';
 import {
@@ -31,8 +30,7 @@ import {
   sizeSlices,
   WEEKDAYS,
 } from '../utils/statistics';
-import { placedOrderRows } from '../utils/statistics-file';
-import { PeriodLine, SliceList } from './statistics-parts';
+import { SliceList } from './statistics-parts';
 
 const COMPARISON = { comparisonLabel: 'so với kỳ trước', emptyComparisonLabel: 'Chưa có kỳ trước để so sánh' };
 
@@ -43,6 +41,7 @@ interface IHeadline {
   readonly detail: string;
   readonly isMoney?: boolean;
   readonly isLowerBetter?: boolean;
+  readonly isLead?: boolean;
 }
 
 const Headlines = ({ report: { current, previous } }: { readonly report: PlacedOrders }) => {
@@ -52,6 +51,7 @@ const Headlines = ({ report: { current, previous } }: { readonly report: PlacedO
     {
       ...{ label: 'Tiền hàng đã đặt', now: current.netSalesVnd, before: previous.netSalesVnd, isMoney: true },
       detail: 'Sau giảm giá, chưa gồm phí giao và đơn hủy',
+      isLead: true,
     },
     {
       ...{ label: 'Đơn đặt', now: current.orders, before: previous.orders },
@@ -80,13 +80,14 @@ const Headlines = ({ report: { current, previous } }: { readonly report: PlacedO
   ];
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {cards.map(({ label, now, before, detail, isMoney = false, isLowerBetter = false }) => (
+      {cards.map(({ label, now, before, detail, isMoney = false, isLowerBetter = false, isLead = false }) => (
         <StatCard
           key={label}
           label={label}
           {...(isMoney && now !== null ? { amountVnd: now } : { value: now === null ? '—' : countText(now) })}
           changePercent={changePercent(now, before)}
           isLowerBetter={isLowerBetter}
+          tone={isLead ? 'lead' : 'default'}
           detail={detail}
           {...COMPARISON}
         />
@@ -256,24 +257,20 @@ const averageText = (value: number | null, unit: string) =>
 export const OrdersTab = ({ report }: { readonly report: PlacedOrders }) => {
   const { operations, searches } = report;
   return (
-    <div className="space-y-6">
-      <PeriodLine
-        report={report}
-        onDownload={() => {
-          downloadCsv(`don-dat_${report.from}_${report.to}.csv`, placedOrderRows(report));
-        }}
-      />
+    <div className="space-y-4">
       <Headlines report={report} />
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <Trend report={report} />
         <Funnel report={report} />
+      </div>
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <BarChartCard
           title="Đơn đặt theo thứ"
           categories={WEEKDAYS}
           seriesName="Đơn đặt"
           values={ordersByWeekday(report)}
           formatValue={countText}
-          height={240}
+          height={210}
         />
         <BarChartCard
           title="Đơn đặt theo giờ"
@@ -281,23 +278,27 @@ export const OrdersTab = ({ report }: { readonly report: PlacedOrders }) => {
           seriesName="Đơn đặt"
           values={ordersByHour(report)}
           formatValue={countText}
-          height={240}
+          height={210}
         />
-        <HourMap report={report} />
-        <SliceList title="Giá trị đơn" slices={bandSlices(report.orderValues, priceText)} unit="đơn" />
-        <SliceList title="Số sản phẩm mỗi đơn" slices={sizeSlices(report.orderSizes)} unit="đơn" />
+      </div>
+      <HourMap report={report} />
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <Promotions report={report} />
-        <FormPageSection title="Khách tìm gì nhiều nhất">
+        <FormPageSection title="Khách tìm gì nhiều nhất" className="p-4 sm:p-5">
           {searches.length === 0 ? <p className="text-sm">Chưa có lượt tìm nào trong kỳ.</p> : null}
           <ol className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
             {searches.map(({ query, count }) => (
-              <li key={query} className="flex justify-between gap-4 py-2.5">
+              <li key={query} className="flex justify-between gap-4 py-1.5">
                 <span className="min-w-0 wrap-anywhere">{query}</span>
                 <span className="shrink-0">{count} lần</span>
               </li>
             ))}
           </ol>
         </FormPageSection>
+      </div>
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <SliceList title="Giá trị đơn" slices={bandSlices(report.orderValues, priceText)} unit="đơn" />
+        <SliceList title="Số sản phẩm mỗi đơn" slices={sizeSlices(report.orderSizes)} unit="đơn" />
         <SliceList
           title="Thời gian xác nhận đơn"
           description={averageText(operations.confirmHoursAverage, 'giờ')}

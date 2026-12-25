@@ -48,6 +48,7 @@ export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
   return (
     <FormPageSection
       ref={section}
+      className="border-l-4 border-l-warning p-4 sm:p-5"
       title={`${orders.length} đơn đã trả trước nhưng chưa đủ vận đơn`}
       description="Hệ thống tự thử lại với đơn đã xác nhận mà chưa gửi kiện nào. Bạn cũng có thể tạo ngay tại đây."
     >
@@ -56,7 +57,7 @@ export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
         {orders.map((order) => {
           const { orderId, orderCode, isPlanned, isOnItsWay, missingParcels, recipientName, address } = order;
           return (
-            <li key={orderId} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+            <li key={orderId} className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
               <div className="min-w-0 grow basis-48">
                 <Link to={orderPath(orderId)} className="font-medium underline">
                   {orderCode}

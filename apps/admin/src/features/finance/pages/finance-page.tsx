@@ -48,57 +48,60 @@ export const Page = () => {
         return <CostTypesTab types={data.types} onSaved={revalidate} />;
       case 'orders':
         return (
-          <OrderReviewsTab orders={data.orders} isLoading={isLoading} onPageChange={changePage} onSaved={revalidate} />
+          <OrderReviewsTab
+            orders={data.orders}
+            isLoading={isLoading}
+            onPageChange={changePage}
+            onSaved={revalidate}
+            toolbar={
+              <SearchBox
+                className="w-full sm:w-64"
+                aria-label="Tìm đơn để đối soát"
+                placeholder="Mã đơn hoặc tên người nhận"
+                key={query.q}
+                defaultValue={query.q}
+                onSearchSubmit={(q) => {
+                  show({ q: q.trim() });
+                }}
+                onClear={() => {
+                  if (query.q) show({ q: '' });
+                }}
+              />
+            }
+          />
         );
       case 'differences':
         return <DifferencesTab differences={data.differences} />;
     }
   };
 
+  const hasPeriod = tab === 'expenses' || tab === 'orders';
+
   return (
     <ListPage
       title="Chi phí và đối soát"
       subtitle="Ghi chi phí, đối soát giá vốn của từng đơn và xem nơi sổ sách chưa khớp."
       actions={
-        <Button asChild variant="secondary">
+        <Button asChild size="sm" variant="secondary">
           <Link to="/dashboard">Xem báo cáo</Link>
         </Button>
       }
     >
-      <Tabs
-        listLabel="Mục tài chính"
-        value={tab}
-        onValueChange={(next) => {
-          show({ tab: next as FinanceTab, q: '' });
-        }}
-        items={(Object.keys(FINANCE_TABS) as FinanceTab[]).map((key) => ({
-          value: key,
-          label: FINANCE_TABS[key],
-          content: (
-            <div className="space-y-5">
-              {key === 'expenses' || key === 'orders' ? (
-                <PeriodFilter key={`${from} ${to}`} period={{ from, to }} onChange={show} />
-              ) : null}
-              {key === 'orders' ? (
-                <SearchBox
-                  className="max-w-sm"
-                  aria-label="Tìm đơn để đối soát"
-                  placeholder="Mã đơn hoặc tên người nhận"
-                  key={query.q}
-                  defaultValue={query.q}
-                  onSearchSubmit={(q) => {
-                    show({ q: q.trim() });
-                  }}
-                  onClear={() => {
-                    if (query.q) show({ q: '' });
-                  }}
-                />
-              ) : null}
-              {contentOf()}
-            </div>
-          ),
-        }))}
-      />
+      <div className="space-y-4">
+        {hasPeriod ? <PeriodFilter key={`${from} ${to}`} period={{ from, to }} onChange={show} /> : null}
+        <Tabs
+          listLabel="Mục tài chính"
+          value={tab}
+          onValueChange={(next) => {
+            show({ tab: next as FinanceTab, q: '' });
+          }}
+          items={(Object.keys(FINANCE_TABS) as FinanceTab[]).map((key) => ({
+            value: key,
+            label: FINANCE_TABS[key],
+            content: contentOf(),
+          }))}
+        />
+      </div>
     </ListPage>
   );
 };

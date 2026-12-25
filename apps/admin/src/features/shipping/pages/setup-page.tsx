@@ -49,6 +49,7 @@ export const Page = () => {
   return (
     <FormPage
       title="Cài đặt giao hàng"
+      contentClassName="space-y-4"
       banner={<Alert tone={carrier.isEnabled ? 'info' : 'warning'}>{statusText(carrier)}</Alert>}
     >
       <OriginForm key={`origin ${JSON.stringify(origin)}`} setup={setup} onSaved={revalidate} />

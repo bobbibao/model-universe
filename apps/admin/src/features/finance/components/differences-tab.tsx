@@ -47,52 +47,57 @@ export const DifferencesTab = ({ differences }: { readonly differences: readonly
     .map((kind) => ({ kind, found: differences.filter((difference) => difference.kind === kind) }))
     .filter(({ found }) => found.length > 0);
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <p className="text-sm text-muted dark:text-bodydark">
         Số liệu lúc này, không theo kỳ. Mỗi loại hiện tối đa 100 dòng, cũ nhất trước. Hãy kiểm tra chứng từ rồi sửa ở
         trang tương ứng.
       </p>
-      {kinds.map(({ kind, found }) => {
-        const { title, expected, actual, isStock = false, linkOf } = KINDS[kind];
-        const textOf = (value: number) => (isStock ? `${value} chiếc` : formatVnd(value));
-        return (
-          <section key={kind} aria-label={title} className="space-y-2">
-            <h2 className="font-semibold">
-              {title} ({found.length})
-            </h2>
-            <ul className="divide-y divide-ivory-line rounded-card border border-ivory-line bg-surface px-5 text-sm dark:divide-strokedark dark:border-strokedark dark:bg-boxdark">
-              {found.map((difference) => {
-                const { text, to: rawTo } = linkOf(difference);
-                const to = rawTo === '/finance/refunds' && !canOpenRefunds ? null : rawTo;
-                const { recordId, productId } = difference;
-                return (
-                  <li key={`${recordId} ${productId}`} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
-                    <span>
-                      {to ? (
-                        <Link to={to} className="font-medium underline">
-                          {text}
-                        </Link>
-                      ) : (
-                        <span className="font-medium">{text}</span>
-                      )}
-                      {productId !== null && kind === 'order_stock' ? (
-                        <>
-                          {' '}
-                          · <Link to={`/products/${productId}`}>sản phẩm #{productId}</Link>
-                        </>
-                      ) : null}
-                    </span>
-                    <span>
-                      {expected} <strong>{textOf(difference.expected)}</strong> · {actual}{' '}
-                      <strong className="text-danger">{textOf(difference.actual)}</strong>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+      <div className={`grid grid-cols-1 items-start gap-4 ${kinds.length > 1 ? 'xl:grid-cols-2' : ''}`}>
+        {kinds.map(({ kind, found }) => {
+          const { title, expected, actual, isStock = false, linkOf } = KINDS[kind];
+          const textOf = (value: number) => (isStock ? `${value} chiếc` : formatVnd(value));
+          return (
+            <section key={kind} aria-label={title} className="space-y-2">
+              <h2 className="text-sm font-semibold">
+                {title} ({found.length})
+              </h2>
+              <ul className="divide-y divide-ivory-line rounded-card border border-ivory-line bg-surface px-4 text-sm dark:divide-strokedark dark:border-strokedark dark:bg-boxdark">
+                {found.map((difference) => {
+                  const { text, to: rawTo } = linkOf(difference);
+                  const to = rawTo === '/finance/refunds' && !canOpenRefunds ? null : rawTo;
+                  const { recordId, productId } = difference;
+                  return (
+                    <li
+                      key={`${recordId} ${productId}`}
+                      className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2"
+                    >
+                      <span>
+                        {to ? (
+                          <Link to={to} className="font-medium underline">
+                            {text}
+                          </Link>
+                        ) : (
+                          <span className="font-medium">{text}</span>
+                        )}
+                        {productId !== null && kind === 'order_stock' ? (
+                          <>
+                            {' '}
+                            · <Link to={`/products/${productId}`}>sản phẩm #{productId}</Link>
+                          </>
+                        ) : null}
+                      </span>
+                      <span>
+                        {expected} <strong>{textOf(difference.expected)}</strong> · {actual}{' '}
+                        <strong className="text-danger">{textOf(difference.actual)}</strong>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 };

@@ -39,9 +39,9 @@ interface ILineProps {
 const GoodsLine = ({ goods: { product, quantity }, line, onChange, onRemove }: ILineProps) => {
   const issue = line && issueOf(line);
   return (
-    <li className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 gap-y-3 py-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto_8rem_auto] sm:items-center">
-      <span className="relative size-14 overflow-hidden rounded-control bg-fill dark:bg-meta-4">
-        <Image src={product.imageUrl} alt="" fit="contain" isFill sizes="56px" />
+    <li className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-2.5 gap-y-2 py-2.5 sm:grid-cols-[3rem_minmax(0,1fr)_auto_7rem_auto] sm:items-center">
+      <span className="relative size-12 overflow-hidden rounded-control bg-fill dark:bg-meta-4">
+        <Image src={product.imageUrl} alt="" fit="contain" isFill sizes="48px" />
       </span>
       <div className="min-w-0 text-sm">
         <p className="font-medium wrap-anywhere">{product.name}</p>
@@ -89,6 +89,7 @@ export const SaleGoodsSection = ({ goods, quote, problem, onAskAgain, onChange }
   <FormPageSection
     title="Hàng bán"
     description="Chọn đúng tình trạng và SKU. Giá và tồn kho được kiểm tra lại khi tạo đơn."
+    className="p-4 sm:p-5"
     actions={
       goods.length > 0 ? (
         <Button type="button" variant="secondary" size="sm" onClick={onAskAgain}>

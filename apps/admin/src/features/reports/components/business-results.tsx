@@ -217,12 +217,18 @@ const Stock = ({ stock }: Pick<BusinessReport, 'stock'>) => (
 );
 
 /** What the shop earned in a period. Every figure comes from the server; what nobody can know yet says so. */
-export const BusinessResults = ({ report }: { readonly report: BusinessReport }) => {
+export const BusinessResults = ({
+  report,
+  isSummarised = false,
+}: {
+  readonly report: BusinessReport;
+  readonly isSummarised?: boolean;
+}) => {
   const { current, from, to } = report;
   const gaps = gapsOf(current);
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <p className="text-muted dark:text-bodydark">
           {dayText(from)} đến {dayText(to)}, so với {dayText(report.previousFrom)} đến {dayText(report.previousTo)}
         </p>
@@ -236,15 +242,19 @@ export const BusinessResults = ({ report }: { readonly report: BusinessReport })
           Tải báo cáo (CSV)
         </Button>
       </div>
-      <Headlines report={report} />
-      <p className="text-sm">
-        {current.orders} đơn đã giao · giá trị đơn trung bình{' '}
-        {current.aovVnd === null ? '—' : <Money amountVnd={current.aovVnd} size="sm" />} · biên lợi nhuận{' '}
-        {current.marginPercent === null
-          ? '—'
-          : `${current.marginPercent.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`}{' '}
-        · {current.cancelledOrders} đơn tạo trong kỳ đã hủy · {current.refundedOrders} đơn có hoàn tiền
-      </p>
+      {isSummarised ? null : (
+        <>
+          <Headlines report={report} />
+          <p className="text-sm">
+            {current.orders} đơn đã giao · giá trị đơn trung bình{' '}
+            {current.aovVnd === null ? '—' : <Money amountVnd={current.aovVnd} size="sm" />} · biên lợi nhuận{' '}
+            {current.marginPercent === null
+              ? '—'
+              : `${current.marginPercent.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`}{' '}
+            · {current.cancelledOrders} đơn tạo trong kỳ đã hủy · {current.refundedOrders} đơn có hoàn tiền
+          </p>
+        </>
+      )}
       {gaps.length > 0 ? (
         <Alert tone="warning">
           Báo cáo còn điểm cần đối chiếu: {gaps.join(' · ')}.{' '}
@@ -253,16 +263,15 @@ export const BusinessResults = ({ report }: { readonly report: BusinessReport })
           </Link>
         </Alert>
       ) : null}
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Trend report={report} />
-        <FormPageSection title="Từ hàng bán đến lợi nhuận">
+        <FormPageSection title="Từ hàng bán đến lợi nhuận" className="p-4 sm:p-5">
           <Amounts rows={stepsToProfit(current)} />
           <Note>Giảm thẳng trên sản phẩm đã nằm trong tiền hàng, không trừ thêm lần nữa.</Note>
         </FormPageSection>
       </div>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-        <Expenses report={report} />
-        <FormPageSection title="Ưu đãi đã dùng" description="Theo đơn đã giao">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+        <FormPageSection title="Ưu đãi đã dùng" description="Theo đơn đã giao" className="p-4 sm:p-5">
           <Amounts rows={benefitsOf(current)} />
           <Note>
             {current.quality.missingListUnits > 0
@@ -271,11 +280,12 @@ export const BusinessResults = ({ report }: { readonly report: BusinessReport })
             Cửa hàng chịu {formatVnd(current.promotions.confirmedShopFundedVnd)} theo các đơn có ghi nguồn ưu đãi.
           </Note>
         </FormPageSection>
+        <Expenses report={report} />
         <BestSellers report={report} />
         <Stock stock={report.stock} />
       </div>
       <details className="text-sm">
-        <summary className="min-h-11 cursor-pointer py-3 font-medium">Cách tính</summary>
+        <summary className="min-h-11 cursor-pointer py-2 font-medium">Cách tính</summary>
         <div className="space-y-2 text-muted dark:text-bodydark">
           <p>
             Doanh thu ghi vào ngày giao hàng, tiền hoàn và chi phí ghi vào ngày phát sinh. Tiền thu ròng chỉ gồm khoản

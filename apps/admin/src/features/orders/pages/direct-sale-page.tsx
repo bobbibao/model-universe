@@ -105,6 +105,7 @@ export const Page = () => {
       <FormPage
         title="Tạo đơn bán trực tiếp"
         subtitle="Bán tại cửa hàng hoặc cho khách đặt qua chat, điện thoại."
+        contentClassName="space-y-4"
         isSubmitting={isBusy}
         onSubmit={(event) => {
           event.preventDefault();
@@ -130,7 +131,11 @@ export const Page = () => {
           </>
         }
       >
-        <fieldset ref={fields} disabled={isBusy} className="flex min-w-0 flex-col gap-6">
+        <fieldset
+          ref={fields}
+          disabled={isBusy}
+          className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,1fr)] xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.9fr)]"
+        >
           <SaleGoodsSection
             goods={goods}
             quote={quote}
@@ -142,8 +147,9 @@ export const Page = () => {
           <FormPageSection
             title="Thanh toán"
             description="Theo giá bán hiện hành, chưa áp dụng voucher, sửa giá hay phí giao hàng."
+            className="p-4 sm:p-5 lg:col-span-2 xl:sticky xl:top-4 xl:col-span-1"
           >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-1">
               <SelectField
                 label="Tiền thực nhận"
                 options={draft.fulfillment === 'HANDOVER' ? PAID : [...PAID, ON_DELIVERY]}

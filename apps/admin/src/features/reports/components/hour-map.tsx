@@ -15,12 +15,7 @@ export const HourMap = ({ report }: { readonly report: Pick<PlacedOrders, 'hours
   const days = ordersByWeekdayAndHour(report);
   const most = Math.max(...days.flat());
   return (
-    <ChartCard
-      title="Bản đồ giờ đặt đơn"
-      subtitle="Số đơn theo thứ và giờ, càng đậm càng nhiều"
-      isEmpty={most === 0}
-      className="xl:col-span-2"
-    >
+    <ChartCard title="Bản đồ giờ đặt đơn" subtitle="Số đơn theo thứ và giờ, càng đậm càng nhiều" isEmpty={most === 0}>
       <div
         role="region"
         aria-label="Bản đồ giờ đặt đơn"
@@ -45,11 +40,11 @@ export const HourMap = ({ report }: { readonly report: Pick<PlacedOrders, 'hours
                   {WEEKDAYS[day]}
                 </th>
                 {hours.map((orders, hour) => (
-                  <td key={hour} className="h-8 min-w-7 rounded-sm bg-fill p-0 dark:bg-boxdark-2">
+                  <td key={hour} className="h-6 min-w-7 rounded-sm bg-fill p-0 dark:bg-boxdark-2">
                     {orders > 0 ? (
                       <span
                         className={cn(
-                          'flex h-8 items-center justify-center rounded-sm font-semibold text-navy-950',
+                          'flex h-6 items-center justify-center rounded-sm font-semibold text-navy-950',
                           toneOf(orders, most),
                         )}
                       >

@@ -47,17 +47,18 @@ export const WeeklyRuleSection = ({ rule, onSaved }: IWeeklyRuleSectionProps) =>
     <FormPageSection
       title="Tự chọn hàng tồn lâu để sale mỗi tuần"
       description="Bắt đầu từ thứ Hai. Hàng nằm kho càng lâu được giảm càng sâu, miễn còn đủ lợi nhuận. Tuổi tồn tính từ lần nhập gần nhất."
+      className="p-4 sm:p-5"
+      actions={<Switch label="Bật sale hàng tuần" checked={isEnabled} onCheckedChange={setIsEnabled} />}
     >
       <form
         noValidate
-        className="space-y-4"
+        className="space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
           void save();
         }}
       >
-        <Switch label="Bật sale hàng tuần" checked={isEnabled} onCheckedChange={setIsEnabled} />
-        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
           <WholeFields
             fields={FIELDS}
             values={values}
@@ -66,11 +67,11 @@ export const WeeklyRuleSection = ({ rule, onSaved }: IWeeklyRuleSectionProps) =>
               setValues((current) => ({ ...current, [key]: value }));
             }}
           />
+          <Button type="submit" variant="secondary" isLoading={isBusy}>
+            Lưu lịch hàng tuần
+          </Button>
         </div>
         {problem ? <Alert>{problem}</Alert> : null}
-        <Button type="submit" variant="secondary" isLoading={isBusy}>
-          Lưu lịch hàng tuần
-        </Button>
       </form>
     </FormPageSection>
   );
