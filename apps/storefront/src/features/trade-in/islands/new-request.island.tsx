@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Checkbox, Icon, useToast } from '@mu/ui';
+import { Button, Checkbox, Icon } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';

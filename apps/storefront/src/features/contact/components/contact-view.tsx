@@ -2,7 +2,7 @@ import { Badge, Breadcrumb, Button, Icon } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
 import { localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
-import { ChannelMark } from '@/features/shell/components/channel-mark';
+import { ContactIcon } from '@/components/contact-icon';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
@@ -58,7 +58,7 @@ export const ContactView = async ({ locale }: IContactViewProps) => {
               >
                 <span className="flex items-center gap-3.5">
                   {channel.mark ? (
-                    <ChannelMark name={channel.mark} size={40} />
+                    <ContactIcon name={channel.mark} size={40} />
                   ) : (
                     <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-brand-ink">
                       <Icon name="phone" size={18} />
@@ -201,7 +201,7 @@ export const ContactView = async ({ locale }: IContactViewProps) => {
                       className="flex min-h-11 min-w-0 items-start gap-3 rounded-control transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                     >
                       {channel.mark ? (
-                        <ChannelMark name={channel.mark} size={20} />
+                        <ContactIcon name={channel.mark} size={20} />
                       ) : (
                         <Icon name="mail" size={18} className="mt-1 shrink-0 text-navy-700" />
                       )}

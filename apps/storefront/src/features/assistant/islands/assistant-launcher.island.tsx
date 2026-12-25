@@ -1,6 +1,7 @@
 'use client';
 
-import { Icon, useToast } from '@mu/ui';
+import { Icon } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
 import type { Locale } from '@/i18n/config';
 import { loadMessages } from '@/i18n/load-messages';

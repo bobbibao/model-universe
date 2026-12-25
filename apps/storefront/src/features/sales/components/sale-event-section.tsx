@@ -73,7 +73,7 @@ export const SaleEventSection = ({ locale, event, renderedAt, href, limit }: ISa
       {event.products.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {event.products.slice(0, limit).map((product) => (
-            <ShopProductCardIsland key={product.id} product={toSaleCard(product, event)} locale={locale} />
+            <ShopProductCardIsland key={product.id} product={toSaleCard(product, event)} />
           ))}
         </div>
       ) : (

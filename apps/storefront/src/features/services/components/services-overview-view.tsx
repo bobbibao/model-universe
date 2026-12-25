@@ -2,7 +2,7 @@ import { Badge, Breadcrumb, Button, Icon } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
 import { localizePath, type Locale } from '@/i18n/config';
 import { AllRequestsIsland } from '@/features/trade-in/islands/all-requests.island';
-import { ChannelMark } from '@/features/shell/components/channel-mark';
+import { ContactIcon } from '@/components/contact-icon';
 import { Link } from '@/i18n/navigation';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
@@ -58,7 +58,7 @@ export const ServicesOverviewView = async ({ locale, initialTab }: IServicesOver
           </Button>
           <Button asChild variant="secondary" className="border-white/25 bg-navy-900 text-white hover:bg-navy-800">
             <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
-              <ChannelMark name="zalo" size={22} />
+              <ContactIcon name="zalo" size={22} />
               {tGuide('heroSecondary')}
             </a>
           </Button>

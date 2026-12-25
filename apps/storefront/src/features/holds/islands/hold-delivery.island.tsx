@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, FormField, Skeleton, Textarea, useToast } from '@mu/ui';
+import { Button, FormField, Skeleton, Textarea } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useAccount } from '@/features/account/islands/account-gate.island';

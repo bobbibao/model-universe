@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, useToast } from '@mu/ui';
+import { Button } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useSending } from '@/features/account/use-sending';
 import { EvidenceField } from '@/features/requests/components/evidence-field';

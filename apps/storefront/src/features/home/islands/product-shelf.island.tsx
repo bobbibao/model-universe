@@ -1,49 +1,70 @@
 'use client';
 
-import { type IBannerLinkRenderProps, SlidingShelf } from '@mu/ui';
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import { Carousel } from '@/components/carousel';
+import { PromoIcon } from '@/components/promo-icon';
 import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
 import type { IShopProductCardData } from '@/features/catalog/product-card';
-import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 
 const MAX_RANK = 10;
+const LOOPS_FROM = 6;
 
 export interface IProductShelfIslandProps {
-  readonly locale: Locale;
   readonly title: string;
-  readonly note: string;
-  readonly moreLabel: string;
-  readonly moreHref: string;
+  readonly note?: string | undefined;
+  readonly tone?: 'hot' | 'new' | 'deal' | 'plain';
+  readonly moreHref?: string | undefined;
   readonly products: readonly IShopProductCardData[];
   /** The first ones carry their place. */
   readonly isRanked?: boolean | undefined;
+  readonly aside?: ReactNode;
 }
 
-export const renderShelfLink = ({ href, className, title, children }: IBannerLinkRenderProps) => (
-  <Link href={href} className={className} title={title}>
-    {children}
-  </Link>
-);
-
 /** A row of products that slides by itself. Without products there is none. */
-export const ProductShelfIsland = ({ locale, products, isRanked = false, ...texts }: IProductShelfIslandProps) =>
-  products.length === 0 ? null : (
-    <SlidingShelf
-      {...texts}
-      renderLink={renderShelfLink}
-      autoplayMs={4200}
-      locale={locale}
-      isLoop={products.length > 4}
-      className="mu-wrap pt-14"
-      itemKeys={products.map(({ id }) => id)}
-      items={products.map((product, index) => (
-        <ShopProductCardIsland
-          key={product.id}
-          product={product}
-          locale={locale}
-          variant="rail"
-          rank={isRanked && index < MAX_RANK ? index + 1 : undefined}
-        />
-      ))}
-    />
+export const ProductShelfIsland = ({
+  title,
+  note,
+  tone = 'plain',
+  moreHref,
+  products,
+  isRanked = false,
+  aside,
+}: IProductShelfIslandProps) => {
+  const t = useTranslations('productTile');
+  if (products.length === 0) return null;
+  return (
+    <section className={`product-rail mu-wrap is-${tone}`}>
+      <header className="product-rail-head">
+        <div>
+          <h2>{title}</h2>
+          {note ? <p>{note}</p> : null}
+        </div>
+        {aside}
+        {moreHref ? (
+          <Link href={moreHref} className="product-rail-more">
+            {t('seeAll')} <PromoIcon name="arrow" size={14} />
+          </Link>
+        ) : null}
+      </header>
+      <Carousel
+        label={title}
+        className="product-rail-carousel"
+        autoplayMs={4200}
+        hasDots={false}
+        isLoop={products.length >= LOOPS_FROM}
+      >
+        {products.map((product, index) => {
+          const isPlaced = isRanked && index < MAX_RANK;
+          return (
+            <div key={product.id} className={`product-rail-item${isPlaced ? ' is-ranked' : ''}`}>
+              {isPlaced ? <span className="rail-rank">{String(index + 1).padStart(2, '0')}</span> : null}
+              <ShopProductCardIsland product={product} />
+            </div>
+          );
+        })}
+      </Carousel>
+    </section>
   );
+};

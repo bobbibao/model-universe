@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Icon, QuantityStepper, useToast } from '@mu/ui';
+import { Button, Icon, QuantityStepper } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { trackAdd } from '@/features/consent/tracking';

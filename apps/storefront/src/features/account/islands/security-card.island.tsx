@@ -1,7 +1,8 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Modal, useToast } from '@mu/ui';
+import { Button, Modal } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';

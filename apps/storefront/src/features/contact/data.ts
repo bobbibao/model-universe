@@ -1,4 +1,4 @@
-import type { ChannelName } from '@/features/shell/components/channel-mark';
+import type { ContactIconName } from '@/components/contact-icon';
 import { CONTACT } from '@/lib/contact';
 
 export const CONTACT_TOPIC_KEYS = [
@@ -15,7 +15,7 @@ export interface IContactQuickChannel {
   readonly key: 'phone' | 'zalo' | 'messenger';
   readonly href: string;
   /** Without the mark of a messenger, a plain icon. */
-  readonly mark?: ChannelName | undefined;
+  readonly mark?: ContactIconName | undefined;
   readonly titleKey: 'callHotline' | 'chatZalo' | 'chatMessenger';
   readonly noteText?: string | undefined;
   readonly noteKey?: 'fastestReply' | undefined;
@@ -50,7 +50,7 @@ export const QUICK_CHANNELS: readonly IContactQuickChannel[] = [
 
 export interface IOtherChannel {
   readonly key: 'tiktok' | 'supportEmail' | 'email';
-  readonly mark?: ChannelName | undefined;
+  readonly mark?: ContactIconName | undefined;
   readonly labelKey: 'tiktok' | 'supportEmail' | 'email';
   readonly noteKey: 'tiktokNote' | 'supportEmailNote' | 'emailNote';
   readonly value: string;

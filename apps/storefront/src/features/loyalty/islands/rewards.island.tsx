@@ -1,6 +1,7 @@
 'use client';
 
-import { Tabs, useToast } from '@mu/ui';
+import { Tabs } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useLocale, useTranslations } from 'next-intl';
 import { ConfirmActionIsland } from '@/features/requests/islands/confirm-action.island';
 import { isEnglish } from '@/i18n/config';

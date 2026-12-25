@@ -1,7 +1,8 @@
 'use client';
 
 import type { paths } from '@mu/api-client';
-import { Button, Checkbox, StatusBadge, useToast } from '@mu/ui';
+import { Button, Checkbox, StatusBadge } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import { useSending } from '@/features/account/use-sending';

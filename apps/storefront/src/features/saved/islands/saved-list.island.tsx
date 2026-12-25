@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, EmptyState, Icon, Skeleton, useToast } from '@mu/ui';
+import { Button, EmptyState, Icon, Skeleton } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useShownProblem } from '@/features/account/use-account-problem';
 import { useBag } from '@/features/bag/use-bag';

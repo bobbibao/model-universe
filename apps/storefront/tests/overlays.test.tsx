@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConsentBannerIsland } from '@/features/consent/islands/consent-banner.island';
-import { ConsentSettingsIsland } from '@/features/consent/islands/consent-settings.island';
+import { ConsentSettingsIsland } from '@/features/shell/islands/footer-buttons.island';
 import { MarketingTagsIsland } from '@/features/consent/islands/marketing-tags.island';
 import { hasTags } from '@/features/consent/tags';
 import { trackAdd, trackPurchase, trackView } from '@/features/consent/tracking';

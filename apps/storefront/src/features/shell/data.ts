@@ -1,10 +1,17 @@
-import { formatVnd, type IAnnouncementTickerItem } from '@mu/ui';
+import { formatVnd } from '@mu/ui';
+import type { PromoIconName } from '@/components/promo-icon';
 import { type Locale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
 import { FREESHIP_TIERS } from '@/lib/shipping-offers';
 
-export const getAnnouncementItems = (locale: Locale): readonly IAnnouncementTickerItem[] => {
+export interface IAnnouncement {
+  readonly icon: PromoIconName;
+  readonly text: string;
+}
+
+/** The standing promises of the shop. */
+export const getAnnouncementItems = (locale: Locale): readonly IAnnouncement[] => {
   const t = textsFor(locale, 'promises');
   const topTier = FREESHIP_TIERS[FREESHIP_TIERS.length - 1];
   const maxShip = topTier ? formatVnd(topTier.maxShippingVnd, locale) : formatVnd(50_000, locale);
@@ -13,28 +20,23 @@ export const getAnnouncementItems = (locale: Locale): readonly IAnnouncementTick
 
   return [
     {
-      id: 'freeship',
-      iconName: 'truck',
+      icon: 'truck',
       text: t('freeship', { maxShipping: maxShip, minOrder }),
     },
     {
-      id: 'points',
-      iconName: 'coin',
+      icon: 'coin',
       text: t('points', { amount: pointUnit }),
     },
     {
-      id: 'tiers',
-      iconName: 'crown',
+      icon: 'crown',
       text: t('tiers'),
     },
     {
-      id: 'photos',
-      iconName: 'package',
+      icon: 'package',
       text: t('photos'),
     },
     {
-      id: 'showroom',
-      iconName: 'user',
+      icon: 'user',
       text: t('showroom', { phone: CONTACT.phoneDisplay }),
     },
   ];

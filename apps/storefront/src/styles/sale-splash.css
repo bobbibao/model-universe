@@ -1,0 +1,786 @@
+/* Sale splash (src/core/client/features/sales/SaleSplash.tsx): the first visit of the day during a sale event.
+   Louder than the reward celebration on purpose: a hot crimson-to-amber stage with the mascot artwork washed in its
+   colours, spinning rays, two SALE ribbons crossing it, the deepest discount slamming in, the best deals fanning out
+   and a live countdown. */
+
+.sale-fx {
+  --sx-red: #ff2e4d;
+  --sx-orange: #ff7a1a;
+  --sx-gold: #ffd23f;
+  --sx-pink: #ff4fa3;
+  --sx-ink: #1a0a14;
+  --sx-navy: #102a43;
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
+  padding: 20px 14px;
+}
+
+.sale-fx-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 38%, rgb(255 61 90 / 0.38), transparent 55%),
+    radial-gradient(circle at 50% 50%, rgb(40 6 22 / 0.72), rgb(10 4 12 / 0.9) 75%);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  animation: sale-fx-fade 0.35s ease both;
+}
+.sale-fx.is-closing .sale-fx-backdrop,
+.sale-fx.is-closing .sale-fx-burst {
+  animation: sale-fx-fade-out 0.26s ease both;
+}
+.sale-fx.is-closing .sale-fx-card {
+  animation: sale-fx-out 0.26s ease both;
+}
+
+/* ---------- Card ---------- */
+.sale-fx-card {
+  position: relative;
+  width: min(420px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-radius: 28px;
+  background: #fffaf5;
+  box-shadow:
+    0 0 0 2px rgb(255 210 63 / 0.55),
+    0 30px 90px rgb(0 0 0 / 0.5),
+    0 0 140px rgb(255 61 90 / 0.35);
+  text-align: center;
+  animation: sale-fx-in 0.7s cubic-bezier(0.18, 0.9, 0.22, 1.25) both;
+}
+.sale-fx-card:focus {
+  outline: none;
+}
+.sale-fx-card::-webkit-scrollbar {
+  display: none;
+}
+/* a gold border that keeps travelling round the card */
+.sale-fx-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--sx-angle, 0deg),
+    transparent 0 70%,
+    var(--sx-gold) 80%,
+    #fff 84%,
+    transparent 92%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  pointer-events: none;
+  animation: sale-fx-orbit 3.2s linear infinite;
+}
+@property --sx-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.sale-fx-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(26 10 20 / 0.35);
+  color: #ffffff;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition:
+    background-color 0.16s ease,
+    transform 0.16s ease;
+}
+.sale-fx-close:hover {
+  background: rgb(26 10 20 / 0.55);
+  transform: rotate(90deg);
+}
+.sale-fx-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Stage ---------- */
+.sale-fx-stage {
+  position: relative;
+  height: 268px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(150deg, #ff2e4d 0%, #ff5a2a 45%, #ff9a1a 100%);
+}
+.sale-fx-mascot {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url('/brand/mascot/mascot-color-640.webp') center 22% / cover no-repeat;
+  mix-blend-mode: luminosity;
+  opacity: 0.42;
+  animation: sale-fx-zoom 7s ease-out both;
+}
+.sale-fx-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 58%, transparent 30%, rgb(120 8 40 / 0.45) 100%),
+    linear-gradient(to bottom, transparent 70%, rgb(255 250 245 / 0.12));
+  pointer-events: none;
+}
+.sale-fx-rays {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 720px;
+  height: 720px;
+  margin: -360px 0 0 -360px;
+  z-index: 1;
+  background: repeating-conic-gradient(from 0deg, rgb(255 236 150 / 0.34) 0deg 6deg, transparent 6deg 18deg);
+  mask: radial-gradient(circle, #000 0, transparent 60%);
+  -webkit-mask: radial-gradient(circle, #000 0, transparent 60%);
+  animation: sale-fx-spin 14s linear infinite;
+}
+.sale-fx-glow {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 240px;
+  height: 240px;
+  margin: -120px 0 0 -120px;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 240 170 / 0.75), rgb(255 200 60 / 0.25) 45%, transparent 70%);
+  animation: sale-fx-breathe 2.2s ease-in-out infinite;
+}
+
+/* Two marquee ribbons crossing the stage */
+.sale-fx-ribbon {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  z-index: 2;
+  overflow: hidden;
+  padding: 6px 0;
+  background: var(--sx-ink);
+  color: var(--sx-gold);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
+  top: 30px;
+  transform: rotate(-7deg);
+  animation: sale-fx-ribbon-in 0.6s 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+.sale-fx-ribbon.is-reverse {
+  top: auto;
+  bottom: 22px;
+  background: var(--sx-gold);
+  color: var(--sx-ink);
+  transform: rotate(5deg);
+  animation-delay: 0.4s;
+}
+.sale-fx-ribbon > div {
+  display: flex;
+  width: max-content;
+  animation: sale-fx-marquee 16s linear infinite;
+}
+.sale-fx-ribbon.is-reverse > div {
+  animation-direction: reverse;
+}
+
+.sale-fx-logo {
+  position: absolute;
+  left: 16px;
+  top: 58px;
+  z-index: 3;
+  width: 52px;
+  height: auto;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.35));
+  animation: sale-fx-pop 0.5s 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.sale-fx-hero {
+  position: absolute;
+  inset: 62px 0 52px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+.sale-fx-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 9px;
+  border-radius: 999px;
+  background: rgb(26 10 20 / 0.55);
+  color: var(--sx-gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(4px);
+  animation: sale-fx-pop 0.45s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+.sale-fx-kicker svg {
+  width: 14px;
+  height: 14px;
+  animation: sale-fx-flicker 1.6s 1s infinite;
+}
+.sale-fx-upto {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 8px rgb(120 8 40 / 0.5);
+  animation: sale-fx-rise 0.4s 0.45s ease both;
+}
+.sale-fx-percent {
+  position: relative;
+  margin: -4px 0 0;
+  display: inline-flex;
+  align-items: flex-start;
+  padding: 0 6px;
+  font-size: 104px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  background:
+    linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.95) 50%, transparent 58%) 250% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #ffffff 0%, #fff3b0 48%, #ffc21a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 #b3123a) drop-shadow(0 10px 22px rgb(90 0 30 / 0.55));
+  animation:
+    sale-fx-slam 0.65s 0.45s cubic-bezier(0.2, 1.4, 0.3, 1) both,
+    sale-fx-glint 3s 1.4s ease-in-out infinite;
+}
+.sale-fx-minus {
+  margin-right: 2px;
+}
+.sale-fx-sign {
+  margin-top: 10px;
+  font-size: 0.5em;
+}
+
+/* ---------- Body ---------- */
+.sale-fx-body {
+  position: relative;
+  padding: 18px 20px 20px;
+}
+.sale-fx-title {
+  margin: 0;
+  color: var(--sx-ink);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  animation: sale-fx-rise 0.45s 0.7s ease both;
+}
+.sale-fx-description {
+  margin: 6px auto 0;
+  max-width: 34ch;
+  color: #6b4b5a;
+  font-size: 14px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  animation: sale-fx-rise 0.45s 0.8s ease both;
+}
+
+/* The best deals fan in like dealt cards */
+.sale-fx-products {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sale-fx-products li {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 124px;
+  --rot: calc((var(--i) - 1) * 5deg);
+  animation: sale-fx-deal 0.6s calc(0.9s + var(--i) * 0.12s) cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.sale-fx-products[data-count='1'] li {
+  --rot: 0deg;
+  max-width: 160px;
+}
+.sale-fx-products[data-count='2'] li {
+  --rot: calc((var(--i) - 0.5) * 6deg);
+}
+.sale-fx-product {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 6px 6px 8px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(255 46 77 / 0.14),
+    0 8px 20px rgb(120 8 40 / 0.12);
+  color: var(--sx-ink);
+  text-decoration: none;
+  transform: rotate(var(--rot));
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.sale-fx-product:hover,
+.sale-fx-product:focus-visible {
+  transform: rotate(0deg) translateY(-4px) scale(1.04);
+  box-shadow:
+    0 0 0 2px var(--sx-orange),
+    0 14px 28px rgb(120 8 40 / 0.22);
+}
+.sale-fx-product-image {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #fff4ec;
+}
+.sale-fx-tag {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 1;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--sx-red), var(--sx-orange));
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgb(255 46 77 / 0.4);
+  animation: sale-fx-wiggle 2.4s calc(1.8s + var(--i, 0) * 0.3s) ease-in-out infinite;
+}
+.sale-fx-product-name {
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sale-fx-product-price {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+.sale-fx-product-price strong {
+  color: var(--sx-red);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.sale-fx-product-price s {
+  color: #a08a95;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.sale-fx-more {
+  margin: 10px 0 0;
+  color: #8a5a6e;
+  font-size: 12.5px;
+  font-weight: 600;
+  animation: sale-fx-rise 0.4s 1.3s ease both;
+}
+
+/* Live countdown */
+.sale-fx-timer {
+  margin: 14px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  animation: sale-fx-rise 0.45s 1.2s ease both;
+}
+.sale-fx-timer-label {
+  color: var(--sx-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.sale-fx-timer-units {
+  display: flex;
+  gap: 6px;
+}
+.sale-fx-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  padding: 5px 4px 4px;
+  border-radius: 10px;
+  background: var(--sx-ink);
+  color: #ffffff;
+  overflow: hidden;
+}
+.sale-fx-unit b {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--sx-gold);
+  animation: sale-fx-tick 0.35s ease both;
+}
+.sale-fx-unit small {
+  font-size: 10px;
+  color: rgb(255 255 255 / 0.7);
+}
+
+/* Actions */
+.sale-fx-actions {
+  margin-top: 16px;
+  display: grid;
+  gap: 6px;
+  animation: sale-fx-rise 0.45s 1.35s ease both;
+}
+.sale-fx-primary {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  border-radius: 999px;
+  background: linear-gradient(
+    100deg,
+    var(--sx-red),
+    var(--sx-orange) 25%,
+    #ffb31a 50%,
+    var(--sx-orange) 75%,
+    var(--sx-red)
+  );
+  background-size: 200% 100%;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  box-shadow: 0 10px 26px rgb(255 46 77 / 0.42);
+  animation:
+    sale-fx-pulse 1.8s 2s ease-in-out infinite,
+    sale-fx-flow 4s linear infinite;
+  transition: transform 0.15s ease;
+}
+.sale-fx-primary svg {
+  width: 18px;
+  height: 18px;
+}
+.sale-fx-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -50%;
+  width: 35%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  transform: skewX(-18deg);
+  animation: sale-fx-sweep 2.6s 1.6s ease-in-out infinite;
+}
+.sale-fx-primary:hover {
+  transform: translateY(-1px) scale(1.02);
+}
+.sale-fx-primary:active {
+  transform: scale(0.98);
+}
+.sale-fx-primary:focus-visible,
+.sale-fx-secondary:focus-visible,
+.sale-fx-close:focus-visible {
+  outline: 3px solid var(--sx-gold);
+  outline-offset: 2px;
+}
+.sale-fx-secondary {
+  min-height: 40px;
+  border: 0;
+  background: none;
+  color: #8a5a6e;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sale-fx-secondary:hover {
+  color: var(--sx-ink);
+}
+
+/* ---------- Confetti ---------- */
+.sale-fx-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sale-fx-burst i {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  animation: sale-fx-confetti var(--t) var(--d) cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+.sale-fx-burst i.is-rain {
+  left: var(--sx);
+  top: -20px;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px 2px 2px 2px;
+  clip-path: polygon(0 25%, 50% 0, 100% 25%, 100% 100%, 0 100%);
+  animation-name: sale-fx-rain;
+  animation-timing-function: linear;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes sale-fx-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sale-fx-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sale-fx-in {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.7) rotate(-3deg);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes sale-fx-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+}
+@keyframes sale-fx-orbit {
+  to {
+    --sx-angle: 360deg;
+  }
+}
+@keyframes sale-fx-zoom {
+  from {
+    transform: scale(1.18);
+  }
+}
+@keyframes sale-fx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sale-fx-breathe {
+  50% {
+    transform: scale(1.25);
+    opacity: 0.7;
+  }
+}
+@keyframes sale-fx-ribbon-in {
+  from {
+    opacity: 0;
+    translate: -30% 0;
+  }
+}
+@keyframes sale-fx-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes sale-fx-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes sale-fx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes sale-fx-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-8deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.9) rotate(2deg);
+  }
+  75% {
+    transform: scale(1.06) rotate(-1deg);
+  }
+}
+@keyframes sale-fx-sweep {
+  0% {
+    left: -60%;
+  }
+  45%,
+  100% {
+    left: 130%;
+  }
+}
+@keyframes sale-fx-glint {
+  0% {
+    background-position:
+      250% 0,
+      0 0;
+  }
+  50%,
+  100% {
+    background-position:
+      -150% 0,
+      0 0;
+  }
+}
+@keyframes sale-fx-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0.3;
+  }
+  12% {
+    opacity: 1;
+  }
+  16% {
+    opacity: 0.5;
+  }
+}
+@keyframes sale-fx-deal {
+  from {
+    opacity: 0;
+    transform: translateY(60px) rotate(calc(var(--rot) * 4)) scale(0.6);
+  }
+}
+@keyframes sale-fx-wiggle {
+  0%,
+  80%,
+  100% {
+    transform: rotate(0);
+  }
+  85% {
+    transform: rotate(-10deg) scale(1.1);
+  }
+  90% {
+    transform: rotate(8deg) scale(1.1);
+  }
+  95% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes sale-fx-tick {
+  from {
+    transform: translateY(-60%);
+    opacity: 0;
+  }
+}
+@keyframes sale-fx-pulse {
+  0%,
+  100% {
+    box-shadow: 0 10px 26px rgb(255 46 77 / 0.42);
+  }
+  50% {
+    box-shadow:
+      0 10px 26px rgb(255 46 77 / 0.42),
+      0 0 0 8px rgb(255 122 26 / 0.18);
+  }
+}
+@keyframes sale-fx-flow {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes sale-fx-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y) + 260px)) rotate(var(--r));
+  }
+}
+@keyframes sale-fx-rain {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(0);
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(105vh) rotate(var(--r));
+  }
+}
+
+@media (max-width: 380px) {
+  .sale-fx-stage {
+    height: 236px;
+  }
+  .sale-fx-percent {
+    font-size: 88px;
+  }
+  .sale-fx-unit {
+    min-width: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sale-fx *,
+  .sale-fx *::before,
+  .sale-fx *::after,
+  .sale-fx-backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

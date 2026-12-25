@@ -1,6 +1,6 @@
 'use client';
 
-import { useToast } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { createContext, useContext, type ReactNode } from 'react';
 import { recordEvent, surfaceOf } from '@/features/recommendations/behavior';

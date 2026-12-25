@@ -1,7 +1,8 @@
 'use client';
 
 import type { operations } from '@mu/api-client';
-import { Button, ConfirmDialog, EmptyState, Icon, useToast } from '@mu/ui';
+import { Button, ConfirmDialog, EmptyState, Icon } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';

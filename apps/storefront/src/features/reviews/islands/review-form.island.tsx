@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, cn, FormField, Icon, Image, Input, Modal, Rating, Textarea, useToast } from '@mu/ui';
+import { Button, cn, FormField, Icon, Image, Input, Modal, Rating, Textarea } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { REVIEW_POINTS, REVIEW_WITH_MEDIA_POINTS, reviewPoints } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';

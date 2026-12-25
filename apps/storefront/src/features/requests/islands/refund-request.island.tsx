@@ -1,7 +1,8 @@
 'use client';
 
 import { BANKS } from '@mu/domain';
-import { Button, FormField, Input, Modal, MoneyInput, Select, Textarea, useToast } from '@mu/ui';
+import { Button, FormField, Input, Modal, MoneyInput, Select, Textarea } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
 import { useSending } from '@/features/account/use-sending';

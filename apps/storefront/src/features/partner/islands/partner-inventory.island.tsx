@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, EmptyState, Icon, Image, Pagination, Skeleton, StatusBadge, useToast } from '@mu/ui';
+import { Button, EmptyState, Icon, Image, Pagination, Skeleton, StatusBadge } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';

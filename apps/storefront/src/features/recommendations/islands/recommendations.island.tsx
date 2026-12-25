@@ -146,7 +146,7 @@ export const RecommendationsIsland = ({
             if (isLink) recordEvent({ eventType: 'rec_click', ...eventOf(item) });
           }}
         >
-          <ShopProductCardIsland locale={locale} product={toProductCardData(item.product)} />
+          <ShopProductCardIsland product={toProductCardData(item.product)} />
         </div>
       ))}
     />

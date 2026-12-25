@@ -1,6 +1,6 @@
 'use client';
 
-import { useToast } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';

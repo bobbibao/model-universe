@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, EmptyState, Skeleton, StatusBadge, Timeline, useToast } from '@mu/ui';
+import { Button, EmptyState, Skeleton, StatusBadge, Timeline } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { AccountGateIsland } from '@/features/account/islands/account-gate.island';

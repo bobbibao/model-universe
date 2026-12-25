@@ -1,7 +1,8 @@
 'use client';
 
 import { bankNameOf } from '@mu/domain';
-import { Button, Icon, useCountdown, useToast } from '@mu/ui';
+import { Button, Icon, useCountdown } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import { type ReactNode, useRef } from 'react';

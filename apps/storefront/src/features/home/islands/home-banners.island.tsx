@@ -2,7 +2,7 @@
 
 import { BannerCarousel, type IBannerSlide } from '@mu/ui';
 import type { Locale } from '@/i18n/config';
-import { renderShelfLink } from './product-shelf.island';
+import { renderShelfLink } from '../render-link';
 
 export interface IHomeBannersIslandProps {
   readonly locale: Locale;

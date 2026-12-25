@@ -1,6 +1,6 @@
 'use client';
 
-import { useToast } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useCallback } from 'react';
 
 /** Copies a text; `done` and `failed` are what the visitor reads. */

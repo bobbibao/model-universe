@@ -1,0 +1,17 @@
+/* An order line's price (src/components/Order/OrderLinePrice.tsx): the paid price, the list price struck under it. */
+.order-line-price {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.order-line-price b {
+  font-weight: 700;
+}
+.order-line-price s {
+  color: #8a99a8;
+  font-size: 0.82em;
+  font-weight: 500;
+}

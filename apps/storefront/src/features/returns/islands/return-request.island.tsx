@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, FormField, Modal, QuantityStepper, Select, Textarea, useToast } from '@mu/ui';
+import { Button, FormField, Modal, QuantityStepper, Select, Textarea } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';

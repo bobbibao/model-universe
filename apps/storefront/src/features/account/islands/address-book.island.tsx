@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, ConfirmDialog, EmptyState, Icon, Modal, useToast } from '@mu/ui';
+import { Button, ConfirmDialog, EmptyState, Icon, Modal } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Notice } from '@/features/session/components/notice';

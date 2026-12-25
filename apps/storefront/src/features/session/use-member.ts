@@ -1,6 +1,6 @@
 'use client';
 
-import { useToast } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { useSession } from './islands/session-provider.island';

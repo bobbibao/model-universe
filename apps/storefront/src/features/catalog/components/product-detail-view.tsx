@@ -167,7 +167,9 @@ export const ProductDetailView = ({
             summary={[conditionText, formatVnd(product.salePriceVnd, locale)].filter(Boolean).join(' · ')}
             isInStock={product.stock > 0}
           >
-            {product.stock <= 0 ? <RestockButtonIsland productId={product.id} name={product.name} /> : null}
+            {product.stock <= 0 ? (
+              <RestockButtonIsland productId={product.id} returnTo={`/san-pham/${product.slug}`} />
+            ) : null}
             {isShopOwned && product.stock > 0 ? (
               <AddToBagIsland
                 key={product.id}

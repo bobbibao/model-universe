@@ -8,7 +8,7 @@ import type { Voucher } from '@/features/promotions/promotions';
 import { useMyPromotions } from '@/features/promotions/use-my-promotions';
 import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { renderShelfLink } from './product-shelf.island';
+import { renderShelfLink } from '../render-link';
 
 export interface IHomeOffersIslandProps {
   readonly vouchers: readonly Voucher[];

@@ -1,10 +1,28 @@
-import type { IProductCardData } from '@mu/ui';
 import { FREESHIP_TIERS } from '@/lib/shipping-offers';
 import type { ProductCardView, ProductUnitView } from './data';
 
-export interface IShopProductCardData extends IProductCardData {
-  /** Goods of a partner are bought from the partner, not with the bag. */
-  readonly isShopOwned?: boolean | undefined;
+export interface IShopProductCardData {
+  readonly id: string;
+  readonly name: string;
+  readonly href: string;
+  readonly imageUrl: string | null;
+  readonly brandName: string | null;
+  readonly scale: string | null;
+  readonly isOutlet: boolean;
+  readonly isNew: boolean;
+  readonly conditionBadge: string;
+  /** What is wrong with it: the first in short, all of them for the pointer. */
+  readonly conditions: readonly string[];
+  readonly listPriceVnd: number;
+  readonly salePriceVnd: number;
+  readonly discountPercent: number;
+  readonly discountEndsAt: string | null;
+  readonly rating: number;
+  readonly reviewCount: number;
+  readonly sold: number;
+  readonly stock: number;
+  /** Goods of a partner have no member price and no code of the shop. */
+  readonly isShopOwned: boolean;
 }
 
 /** Whether one of them alone is enough for a code with free shipping. */
@@ -24,43 +42,38 @@ const PLACE = /^(tay|chân|vai|khuỷu|đầu|thân|phần|left|right|head|torso
 const ISSUE = /^(lỏng|gãy|thiếu|trầy|nứt|vết|loose|broken|missing|scratches|cracked|nub)(\s|$)/i;
 
 /** The last part of a path of conditions; a place on the model also says what is wrong there. */
-const shortConditionLabel = (path: string): string => {
+export const shortConditionLabel = (path: string): string => {
   const parts = path.split(' / ').map((part) => part.trim());
   const last = parts.at(-1) ?? path;
   const issue = PLACE.test(last) ? parts.slice(0, -1).findLast((part) => ISSUE.test(part)) : undefined;
   return issue === undefined ? last : `${issue} · ${last}`;
 };
 
-/** The first condition beside the percentage, which the badge says already, and how many more there are. */
-export const conditionTags = (labels: readonly string[]): readonly string[] => {
-  const [first, ...others] = labels.filter((label) => !label.includes('%') && !label.toLowerCase().includes('độ mới'));
-  if (first === undefined) return [];
-  return [shortConditionLabel(first), ...(others.length > 0 ? [`+${String(others.length)}`] : [])];
-};
+/** Without the percentage, which the badge says already. */
+const faultsOf = (labels: readonly string[]): readonly string[] =>
+  labels.filter((label) => !label.includes('%') && !label.toLowerCase().includes('độ mới'));
 
-/** What a card of the component library shows of a product. */
+/** What the card of a product shows. */
 export const toProductCardData = (product: ProductCardView): IShopProductCardData => ({
   id: String(product.id),
   name: product.name,
   href: `/san-pham/${product.slug}`,
   imageUrl: product.imageUrl,
   brandName: product.brandName,
-  ...toPrices(product),
+  scale: product.scale,
+  isOutlet: product.salesChannel === 'outlet',
+  isNew: product.itemType === 'new',
+  conditionBadge: toConditionBadge(product),
+  conditions: faultsOf(product.conditionLabels),
+  listPriceVnd: product.listPriceVnd,
+  salePriceVnd: product.salePriceVnd,
+  discountPercent: product.discountPercent,
   discountEndsAt: product.discountEndsAt,
   rating: product.rating,
   reviewCount: product.reviewCount,
-  soldCount: product.sold,
+  sold: product.sold,
   stock: product.stock,
-  isSoldOut: product.stock <= 0,
-  conditionBadge: toConditionBadge(product),
-  conditionTone: product.itemType === 'new' ? 'brand' : 'gold',
   isShopOwned: product.partnerId === null,
-  isFreeShipping: product.partnerId === null && isFreeShipping(product.salePriceVnd),
-  tags: [
-    ...(product.scale ? [product.scale] : []),
-    ...(product.salesChannel === 'outlet' ? ['Outlet'] : []),
-    ...conditionTags(product.conditionLabels),
-  ],
 });
 
 /** The condition in the words of search engines: one with faults or missing parts is offered as damaged. */

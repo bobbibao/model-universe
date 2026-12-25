@@ -50,7 +50,6 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
   const tExperience = textsFor(locale, 'experience');
   const t = textsFor(locale, 'homePage');
   const saleHref = sale && `/su-kien/${String(sale.id)}`;
-  const shelf = { locale, moreLabel: t('seeAll') };
 
   return (
     <div className="pb-16">
@@ -73,7 +72,6 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
         <RecommendationsIsland surface="home" className="mu-wrap pt-14" />
       </PageTexts>
       <ProductShelfIsland
-        {...shelf}
         title={t('bestSellers')}
         note={t('bestSellersNote')}
         moreHref="/cua-hang?sort=best_selling"
@@ -103,14 +101,12 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
       ) : null}
 
       <ProductShelfIsland
-        {...shelf}
         title={t('newest')}
         note={t('newestNote')}
         moreHref="/cua-hang?sort=newest"
         products={newest}
       />
       <ProductShelfIsland
-        {...shelf}
         title={t('under')}
         note={t('underNote')}
         moreHref={`/cua-hang?maxPrice=${String(GOOD_PRICE_VND)}`}

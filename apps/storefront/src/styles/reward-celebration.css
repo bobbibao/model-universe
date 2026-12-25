@@ -1,0 +1,759 @@
+/* Reward celebration (src/core/client/features/loyalty/PointsReward.tsx): a full-screen moment for points and vouchers.
+   A dark trophy card: the mascot artwork melts into a night-navy body, a gold coin carrying the logo flips in, a light
+   keeps circling the gold rim, the amount is set in gold and a voucher is a holographic foil ticket. */
+
+.reward-fx {
+  --fx-gold: #e3b341;
+  --fx-gold-light: #ffe9a8;
+  --fx-gold-deep: #a8761a;
+  --fx-emerald: #2fd49a;
+  --fx-navy: #102a43;
+  --fx-night: #081627;
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  perspective: 1200px;
+}
+
+.reward-fx-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 40%, rgb(227 179 65 / 0.22), transparent 45%),
+    radial-gradient(circle at 50% 45%, rgb(16 42 67 / 0.7), rgb(3 9 18 / 0.92) 72%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: reward-fx-fade 0.3s ease both;
+}
+
+.reward-fx.is-closing .reward-fx-backdrop,
+.reward-fx.is-closing .reward-fx-confetti {
+  animation: reward-fx-fade-out 0.22s ease both;
+}
+.reward-fx.is-closing .reward-fx-card {
+  animation: reward-fx-out 0.22s ease both;
+}
+
+/* ---------- Card ---------- */
+.reward-fx-card {
+  position: relative;
+  z-index: 1;
+  width: min(384px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  border-radius: 30px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(47 212 154 / 0.1), transparent 60%),
+    linear-gradient(180deg, #0d2340 0%, var(--fx-night) 70%);
+  color: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(255 233 168 / 0.12),
+    0 40px 90px rgb(0 0 0 / 0.6),
+    0 0 160px rgb(227 179 65 / 0.22);
+  text-align: center;
+  transform-origin: 50% 60%;
+  animation: reward-fx-in 0.8s cubic-bezier(0.18, 0.9, 0.22, 1.15) both;
+}
+.reward-fx-card:focus {
+  outline: none;
+}
+.reward-fx-card::-webkit-scrollbar {
+  display: none;
+}
+/* a light that keeps circling the gold rim */
+.reward-fx-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--fx-angle, 0deg),
+    rgb(227 179 65 / 0.35) 0 62%,
+    var(--fx-gold-light) 74%,
+    #ffffff 78%,
+    var(--fx-gold) 84%,
+    rgb(227 179 65 / 0.35) 96%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  pointer-events: none;
+  animation: reward-fx-orbit 4s linear infinite;
+}
+@property --fx-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.reward-fx-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 6;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(8 22 39 / 0.45);
+  color: #ffffff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition:
+    background-color 0.16s ease,
+    transform 0.2s ease;
+}
+.reward-fx-close:hover {
+  background: rgb(8 22 39 / 0.7);
+  transform: rotate(90deg);
+}
+.reward-fx-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Stage: the mascot artwork ---------- */
+.reward-fx-stage {
+  position: relative;
+  height: 232px;
+  overflow: hidden;
+  background: var(--fx-navy);
+  isolation: isolate;
+}
+.reward-fx-art {
+  position: absolute;
+  inset: 0;
+  background: url('/brand/mascot/mascot-color-640.webp') center 22% / cover no-repeat;
+  animation: reward-fx-zoom 7s ease-out both;
+}
+.reward-fx-stage::after {
+  /* the artwork melts into the night-navy body */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(80% 70% at 50% 30%, transparent 40%, rgb(8 22 39 / 0.45)),
+    linear-gradient(to bottom, rgb(13 35 64 / 0) 35%, rgb(13 35 64 / 0.7) 72%, #0d2340 100%);
+}
+.reward-fx-rays {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
+  z-index: 2;
+  background: repeating-conic-gradient(from 0deg, rgb(255 233 168 / 0.26) 0deg 5deg, transparent 5deg 17deg);
+  mask: radial-gradient(circle, #000 0, transparent 58%);
+  -webkit-mask: radial-gradient(circle, #000 0, transparent 58%);
+  mix-blend-mode: screen;
+  animation: reward-fx-spin 20s linear infinite;
+}
+.reward-fx-shine {
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 40%;
+  z-index: 2;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  transform: skewX(-18deg);
+  animation: reward-fx-sweep 1.4s 0.5s ease-in-out both;
+}
+.reward-fx-sparkle {
+  position: absolute;
+  z-index: 3;
+  width: var(--s);
+  height: var(--s);
+  fill: #fff4d1;
+  filter: drop-shadow(0 0 6px rgb(244 210 122 / 0.9));
+  animation: reward-fx-twinkle 1.8s var(--d) ease-in-out infinite both;
+}
+
+/* ---------- Medal: a gold coin carrying the logo ---------- */
+.reward-fx-medal {
+  position: relative;
+  z-index: 4;
+  width: 136px;
+  height: 136px;
+  margin: -84px auto 0;
+  perspective: 600px;
+}
+.reward-fx-medal-halo {
+  position: absolute;
+  inset: -46px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgb(255 233 168 / 0.55), rgb(227 179 65 / 0.18) 40%, transparent 66%),
+    repeating-conic-gradient(from 10deg, rgb(255 233 168 / 0.3) 0deg 4deg, transparent 4deg 20deg);
+  mask: radial-gradient(circle, #000 30%, transparent 70%);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%);
+  animation:
+    reward-fx-spin 12s linear infinite reverse,
+    reward-fx-fade 0.6s 0.6s ease both;
+}
+.reward-fx-medal-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgb(255 233 168 / 0.6);
+  animation: reward-fx-ring 1.8s 1.1s ease-out infinite both;
+}
+.reward-fx-medal-coin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #183a5e 0, #0f2a48 84%, transparent 85%),
+    conic-gradient(
+      from 210deg,
+      #fff3c4,
+      var(--fx-gold) 18%,
+      var(--fx-gold-deep) 34%,
+      #ffe9a8 50%,
+      var(--fx-gold) 66%,
+      var(--fx-gold-deep) 84%,
+      #fff3c4
+    );
+  box-shadow:
+    inset 0 0 0 3px rgb(255 255 255 / 0.25),
+    inset 0 -6px 14px rgb(90 55 0 / 0.45),
+    0 0 0 4px rgb(8 22 39 / 0.85),
+    0 16px 36px rgb(0 0 0 / 0.55),
+    0 0 46px rgb(227 179 65 / 0.45);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  animation: reward-fx-flip 1.25s 0.2s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+/* a glint crossing the coin face */
+.reward-fx-medal-coin::after {
+  content: '';
+  position: absolute;
+  inset: -30% auto -30% -80%;
+  width: 50%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  transform: skewX(-20deg);
+  animation: reward-fx-glint 3.2s 1.6s ease-in-out infinite;
+}
+.reward-fx-medal-coin img {
+  width: 60%;
+  height: auto;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.5));
+}
+.reward-fx-medal-badge {
+  position: absolute;
+  right: -8px;
+  bottom: -2px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff3c4, var(--fx-gold) 50%, var(--fx-gold-deep));
+  color: #4a3100;
+  box-shadow:
+    0 0 0 3px var(--fx-night),
+    0 6px 14px rgb(0 0 0 / 0.45);
+  animation: reward-fx-pop 0.5s 1.25s cubic-bezier(0.2, 0.9, 0.3, 1.6) both;
+}
+.reward-fx-medal-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Gold motes rising through the body */
+.reward-fx-motes {
+  position: absolute;
+  inset: 232px 0 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.reward-fx-motes i {
+  position: absolute;
+  bottom: -8px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--fx-gold-light);
+  box-shadow: 0 0 8px var(--fx-gold);
+  opacity: 0;
+  animation: reward-fx-mote var(--t) var(--d) ease-in infinite;
+}
+
+/* ---------- Body ---------- */
+.reward-fx-body {
+  position: relative;
+  z-index: 1;
+  padding: 16px 26px 24px;
+}
+.reward-fx-eyebrow {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.82);
+  animation: reward-fx-rise 0.5s 0.75s ease both;
+}
+.reward-fx-amount {
+  margin: 2px 0 0;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  background:
+    linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.95) 50%, transparent 58%) 250% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #fff8dc 0%, var(--fx-gold-light) 40%, var(--fx-gold) 75%, var(--fx-gold-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 18px rgb(227 179 65 / 0.35));
+  animation:
+    reward-fx-slam 0.7s 0.7s cubic-bezier(0.2, 1.4, 0.3, 1) both,
+    reward-fx-text-glint 3.2s 2s ease-in-out infinite;
+}
+.reward-fx-amount span {
+  margin-left: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.reward-fx-subtitle {
+  margin: 8px auto 0;
+  max-width: 300px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.66);
+  animation: reward-fx-rise 0.5s 0.9s ease both;
+}
+.reward-fx-balance {
+  display: inline-block;
+  margin: 12px 0 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgb(47 212 154 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(47 212 154 / 0.35);
+  color: #8ff0c8;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  animation: reward-fx-rise 0.5s 1s ease both;
+}
+
+/* ---------- Voucher: a holographic foil ticket ---------- */
+.reward-fx-ticket {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 18px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 16px 22px;
+  border-radius: 16px;
+  background: #0f2a48;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 233 168 / 0.35),
+    0 12px 30px rgb(0 0 0 / 0.35);
+  text-align: left;
+  animation: reward-fx-ticket 0.75s 0.85s cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+}
+.reward-fx-ticket-foil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgb(255 120 200 / 0.22) 32%,
+    rgb(120 200 255 / 0.24) 42%,
+    rgb(140 255 200 / 0.22) 52%,
+    rgb(255 233 140 / 0.26) 62%,
+    transparent 76%
+  );
+  background-size: 260% 100%;
+  mix-blend-mode: screen;
+  animation: reward-fx-foil 3.6s ease-in-out infinite;
+}
+.reward-fx-ticket::before,
+.reward-fx-ticket::after {
+  /* the ticket's punched notches, in the card's colour */
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #0a1b31;
+  box-shadow: inset 0 0 0 1px rgb(255 233 168 / 0.35);
+}
+.reward-fx-ticket::before {
+  left: -10px;
+}
+.reward-fx-ticket::after {
+  right: -10px;
+}
+.reward-fx-ticket > div {
+  min-width: 0;
+  padding-right: 14px;
+  border-right: 1.5px dashed rgb(255 233 168 / 0.35);
+  flex: 1 1 auto;
+}
+.reward-fx-ticket strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.reward-fx-ticket code {
+  display: block;
+  margin-top: 3px;
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--fx-gold-light);
+  word-break: break-all;
+}
+.reward-fx-ticket button {
+  flex-shrink: 0;
+  padding: 9px 13px;
+  border: 1px solid rgb(255 233 168 / 0.5);
+  border-radius: 11px;
+  background: rgb(255 233 168 / 0.08);
+  color: var(--fx-gold-light);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+.reward-fx-ticket button:hover {
+  background: rgb(255 233 168 / 0.18);
+}
+.reward-fx-ticket button.is-copied {
+  border-color: rgb(47 212 154 / 0.6);
+  background: rgb(47 212 154 / 0.16);
+  color: #8ff0c8;
+}
+
+/* ---------- Actions ---------- */
+.reward-fx-actions {
+  margin-top: 22px;
+  display: grid;
+  gap: 6px;
+  animation: reward-fx-rise 0.5s 1.05s ease both;
+}
+.reward-fx-primary {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  padding: 15px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe9a8 0%, var(--fx-gold) 55%, #c9952b 100%);
+  color: #2a1c00 !important;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-decoration: none !important;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 10px 26px rgb(227 179 65 / 0.35);
+  transition: transform 0.16s ease;
+  animation: reward-fx-pulse 2s 2.2s ease-in-out infinite;
+}
+.reward-fx-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 36%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  transform: skewX(-18deg);
+  animation: reward-fx-glint 2.8s 1.8s ease-in-out infinite;
+}
+.reward-fx-primary:hover {
+  transform: translateY(-1px) scale(1.015);
+}
+.reward-fx-primary:active {
+  transform: scale(0.98);
+}
+.reward-fx-primary:focus-visible,
+.reward-fx-secondary:focus-visible,
+.reward-fx-close:focus-visible {
+  outline: 2px solid var(--fx-gold-light);
+  outline-offset: 3px;
+}
+.reward-fx-secondary {
+  padding: 10px 8px 4px;
+  color: rgb(255 255 255 / 0.66) !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+.reward-fx-secondary:hover {
+  color: #ffffff !important;
+}
+
+/* ---------- Confetti ---------- */
+.reward-fx-confetti {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 2;
+  pointer-events: none;
+}
+.reward-fx-confetti i {
+  position: absolute;
+  width: var(--w);
+  height: var(--h);
+  border-radius: var(--br);
+  background: var(--c);
+  opacity: 0;
+  animation: reward-fx-confetti var(--t) var(--d) cubic-bezier(0.15, 0.7, 0.35, 1) both;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes reward-fx-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes reward-fx-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes reward-fx-in {
+  0% {
+    opacity: 0;
+    transform: translateY(60px) rotateX(28deg) scale(0.78);
+    filter: blur(6px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes reward-fx-out {
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+}
+@keyframes reward-fx-orbit {
+  to {
+    --fx-angle: 360deg;
+  }
+}
+@keyframes reward-fx-zoom {
+  from {
+    transform: scale(1.2);
+  }
+}
+@keyframes reward-fx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes reward-fx-sweep {
+  from {
+    left: -60%;
+  }
+  to {
+    left: 130%;
+  }
+}
+@keyframes reward-fx-glint {
+  0% {
+    left: -80%;
+  }
+  40%,
+  100% {
+    left: 140%;
+  }
+}
+@keyframes reward-fx-text-glint {
+  0% {
+    background-position:
+      250% 0,
+      0 0;
+  }
+  45%,
+  100% {
+    background-position:
+      -150% 0,
+      0 0;
+  }
+}
+@keyframes reward-fx-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes reward-fx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes reward-fx-flip {
+  0% {
+    opacity: 0;
+    transform: translateY(-120px) rotateY(-900deg) scale(0.4);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(8px) rotateY(-20deg) scale(1.08);
+  }
+  75% {
+    transform: translateY(-4px) rotateY(8deg) scale(0.98);
+  }
+}
+@keyframes reward-fx-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92);
+  }
+  78% {
+    transform: scale(1.04);
+  }
+}
+@keyframes reward-fx-ticket {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) rotate(-6deg) scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(1.5deg) scale(1.03);
+  }
+}
+@keyframes reward-fx-foil {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0% 0;
+  }
+}
+@keyframes reward-fx-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+@keyframes reward-fx-pulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      0 10px 26px rgb(227 179 65 / 0.35);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      0 10px 26px rgb(227 179 65 / 0.35),
+      0 0 0 8px rgb(227 179 65 / 0.14);
+  }
+}
+@keyframes reward-fx-mote {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-340px) scale(1);
+  }
+}
+@keyframes reward-fx-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+@keyframes reward-fx-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 260px)) rotate(var(--r));
+  }
+}
+
+@media (max-width: 420px) {
+  .reward-fx-stage {
+    height: 204px;
+  }
+  .reward-fx-motes {
+    inset: 204px 0 0;
+  }
+  .reward-fx-medal {
+    width: 120px;
+    height: 120px;
+    margin-top: -74px;
+  }
+  .reward-fx-amount {
+    font-size: 54px;
+  }
+  .reward-fx-body {
+    padding: 14px 20px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reward-fx *,
+  .reward-fx *::before,
+  .reward-fx *::after {
+    animation: none !important;
+  }
+}

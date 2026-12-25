@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, cn, Icon, useToast } from '@mu/ui';
+import { Button, cn, Icon } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useId, useState } from 'react';
 import { useSession } from '@/features/session/islands/session-provider.island';

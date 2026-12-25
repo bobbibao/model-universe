@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, EmptyState, Icon, Image, Skeleton, useToast } from '@mu/ui';
+import { Button, EmptyState, Icon, Image, Skeleton } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useShownProblem } from '@/features/account/use-account-problem';

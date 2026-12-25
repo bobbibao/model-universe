@@ -2,7 +2,7 @@
 
 import { Button } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { ChannelMark } from '@/features/shell/components/channel-mark';
+import { ContactIcon } from '@/components/contact-icon';
 import { Link } from '@/i18n/navigation';
 import { CONTACT } from '@/lib/contact';
 
@@ -16,7 +16,7 @@ export const ServiceHelp = () => {
       <div className="mt-4 flex flex-wrap gap-3">
         <Button asChild size="sm" variant="secondary">
           <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
-            <ChannelMark name="zalo" size={20} />
+            <ContactIcon name="zalo" size={20} />
             {t('guestZalo')}
           </a>
         </Button>

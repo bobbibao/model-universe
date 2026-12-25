@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, FormField, Input, Modal, useToast } from '@mu/ui';
+import { Button, FormField, Input, Modal } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useEffect, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';

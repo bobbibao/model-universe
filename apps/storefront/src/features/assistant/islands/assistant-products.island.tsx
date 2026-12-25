@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Image, PriceTag, useToast } from '@mu/ui';
+import { Button, Image, PriceTag } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useBag } from '@/features/bag/use-bag';
 import { toPrices } from '@/features/catalog/product-card';

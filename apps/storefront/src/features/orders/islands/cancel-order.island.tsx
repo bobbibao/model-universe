@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, ConfirmDialog, FormField, Textarea, useToast } from '@mu/ui';
+import { Button, ConfirmDialog, FormField, Textarea } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';
