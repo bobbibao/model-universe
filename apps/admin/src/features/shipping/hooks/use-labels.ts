@@ -5,6 +5,29 @@ import { type LabelSize, labelsPath, printLabels } from '../utils/delivery-write
 
 type PrintedBatch = Awaited<ReturnType<typeof printLabels>>;
 
+/** The frame has to stay while the print dialog is open; nobody can tell when it closes. */
+const PRINTING_MS = 60_000;
+
+/** Opens the print dialog of the browser over this page. The proxy lets these files into a frame of the shop. */
+const printInFrame = (url: string): void => {
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position: fixed; right: 0; bottom: 0; width: 0; height: 0; border: 0;';
+  frame.src = url;
+  frame.onload = () => {
+    try {
+      frame.contentWindow?.focus();
+      frame.contentWindow?.print();
+      setTimeout(() => {
+        frame.remove();
+      }, PRINTING_MS);
+    } catch {
+      frame.remove();
+      openTab().show(url);
+    }
+  };
+  document.body.append(frame);
+};
+
 /** Prints labels and shows them in a tab of their own. */
 export const useLabels = (onChanged: () => Promise<void>) => {
   const { notify } = useToast();
@@ -23,6 +46,10 @@ export const useLabels = (onChanged: () => Promise<void>) => {
     return batch;
   };
 
+  const printPdf = (batchId: number): void => {
+    printInFrame(labelsPath(batchId));
+  };
+
   /** The carriers draw their own labels, on their own site. */
   const showCarrierLabels = async (find: () => Promise<string | null>): Promise<void> => {
     const tab = openTab();
@@ -33,10 +60,10 @@ export const useLabels = (onChanged: () => Promise<void>) => {
         return;
       }
       tab.close();
-      notify({ tone: 'info', title: 'Chưa có tem của hãng: chỉ vận đơn thật qua SuperAI mới có.' });
+      notify({ tone: 'info', title: 'Đợt in này không có vận đơn thật (chế độ mô phỏng).' });
     });
     if (!isDone) tab.close();
   };
 
-  return { print, showCarrierLabels, isBusy, problem };
+  return { print, printPdf, showCarrierLabels, isBusy, problem };
 };

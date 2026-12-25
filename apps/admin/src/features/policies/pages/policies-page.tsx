@@ -1,5 +1,6 @@
 import { cn, formatDateTime, FormPageSection, ListPage, StatusBadge } from '@mu/ui';
-import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
+import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
+import { type IAdminSession, maySettleDisputes } from '../../session/utils/session';
 import { ApprovalForm } from '../components/approval-form';
 import { loadPolicies, type Policy, POLICY_NAMES, type PolicyName } from '../utils/policy';
 import { POLICIES, shownOf } from '../utils/policy-terms';
@@ -68,6 +69,7 @@ const History = ({ name, versions }: { readonly name: PolicyName; readonly versi
 /** The rules of money the shop follows. Each approval is a new version with who and why. */
 export const Page = () => {
   const { opened, policies } = useLoaderData<typeof loader>();
+  const session = useOutletContext<IAdminSession>();
   const { revalidate } = useRevalidator();
   const versions = policies.find(({ name }) => name === opened)?.versions ?? [];
   const [current] = versions;
@@ -104,6 +106,7 @@ export const Page = () => {
             key={`${opened} ${current?.version ?? 0}`}
             name={opened}
             current={current}
+            canApprove={opened !== 'pawn' || maySettleDisputes(session)}
             onSaved={revalidate}
           />
           <History name={opened} versions={versions} />

@@ -1,14 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  COLOR_MODES,
-  useColorMode,
-  useCountdown,
-  useDebouncedValue,
-  useLocalStorage,
-  usePrefersReducedMotion,
-} from '../../src/hooks/index';
+import { COLOR_MODES, useColorMode, useCountdown, useDebouncedValue, useLocalStorage } from '../../src/hooks/index';
 
 describe('hooks', () => {
   beforeEach(() => {
@@ -89,58 +82,6 @@ describe('hooks', () => {
       unmount();
       expect(document.body.classList.contains('dark')).toBe(false);
       expect(document.documentElement.classList.contains('dark')).toBe(false);
-    });
-  });
-
-  describe('usePrefersReducedMotion', () => {
-    it('reads initial matchMedia state, reacts to change events, and cleans up listeners', () => {
-      const listeners = new Set<EventListener>();
-      const addListenerSpy = vi.fn((_type: string, listener: EventListenerOrEventListenerObject) => {
-        if (typeof listener === 'function') {
-          listeners.add(listener);
-        }
-      });
-      const removeListenerSpy = vi.fn((_type: string, listener: EventListenerOrEventListenerObject) => {
-        if (typeof listener === 'function') {
-          listeners.delete(listener);
-        }
-      });
-
-      const originalMatchMedia = window.matchMedia.bind(window);
-      vi.spyOn(window, 'matchMedia').mockImplementation(
-        (query: string): MediaQueryList =>
-          Object.create(originalMatchMedia(query), {
-            matches: { value: true, configurable: true },
-            addEventListener: { value: addListenerSpy, configurable: true },
-            removeEventListener: { value: removeListenerSpy, configurable: true },
-          }) as MediaQueryList,
-      );
-
-      const { result, unmount } = renderHook(() => usePrefersReducedMotion());
-      expect(result.current).toBe(true);
-      expect(addListenerSpy).toHaveBeenCalledTimes(1);
-
-      act(() => {
-        const changeEvent = Object.assign(new Event('change'), {
-          matches: false,
-          media: '(prefers-reduced-motion: reduce)',
-        });
-        for (const listener of listeners) {
-          listener(changeEvent);
-        }
-      });
-      expect(result.current).toBe(false);
-
-      unmount();
-      expect(removeListenerSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('returns false during SSR renderToString', () => {
-      const SsrMotionProbe = () => {
-        const isReduced = usePrefersReducedMotion();
-        return <span>{isReduced ? 'reduced' : 'full'}</span>;
-      };
-      expect(renderToString(<SsrMotionProbe />)).toContain('full');
     });
   });
 

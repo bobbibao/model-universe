@@ -3,22 +3,17 @@
 import '../components/account-hub.css';
 
 import { useLocale, useTranslations } from 'next-intl';
+import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 import { LineIcon, type LineIconName } from '@/components/icons/line-icon';
 import { TierPass } from '@/features/loyalty/components/tier-pass';
 import { useToast } from '@/components/feedback/toast';
 import { useOptionalAssistant } from '@/features/assistant/components/assistant-provider';
-import { MembershipPage } from '@/features/loyalty/pages/membership-page';
 import type { Membership } from '@/features/loyalty/utils/membership';
-import { NoticeList } from '@/features/notices/components/notice-list';
-import { NoticePreferences } from '@/features/notices/components/notice-preferences';
-import { EmbeddedOrders } from '@/features/orders/components/embedded-orders';
-import { RestockList } from '@/features/saved/components/restock-list';
 import { type Account, useSession } from '@/features/session/components/session-provider';
 import { Link } from '@/i18n/navigation';
 import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { useAccountProblem } from '../hooks/use-account-problem';
-import { AddressBookPage } from './address-book-page';
 import { FieldModal } from '../components/field-modal';
 import { PasswordModal } from '../components/password-modal';
 import { SignOutButton } from '../components/sign-out-button';
@@ -61,6 +56,24 @@ const PanelLoading = () => {
     </p>
   );
 };
+
+/** Loaded with their section: most visitors look at one or two. */
+const MembershipPage = dynamic(
+  () => import('@/features/loyalty/pages/membership-page').then((panel) => panel.MembershipPage),
+  { loading: PanelLoading, ssr: false },
+);
+const EmbeddedOrders = dynamic(
+  () => import('@/features/orders/components/embedded-orders').then((panel) => panel.EmbeddedOrders),
+  { loading: PanelLoading, ssr: false },
+);
+const AddressBookPage = dynamic(() => import('./address-book-page').then((panel) => panel.AddressBookPage), {
+  loading: PanelLoading,
+  ssr: false,
+});
+const NoticesPanel = dynamic(() => import('../components/notices-panel').then((panel) => panel.NoticesPanel), {
+  loading: PanelLoading,
+  ssr: false,
+});
 
 const iconOf = (sectionKey: AccountSection): LineIconName =>
   SECTIONS.find(([name]) => name === sectionKey)?.[1] ?? 'dashboard';
@@ -551,17 +564,7 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
                 {key === 'membership' ? <MembershipPage embedded onChange={setOverview} /> : null}
                 {key === 'orders' ? <EmbeddedOrders /> : null}
                 {key === 'addresses' ? <AddressBookPage isEmbedded /> : null}
-                {key === 'inbox' ? (
-                  <NoticeList
-                    embedded
-                    aside={
-                      <>
-                        <RestockList />
-                        <NoticePreferences />
-                      </>
-                    }
-                  />
-                ) : null}
+                {key === 'inbox' ? <NoticesPanel /> : null}
               </section>
             ) : null,
           )}

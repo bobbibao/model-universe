@@ -1,7 +1,8 @@
 import { formatVnd } from '@mu/ui';
-import { Link } from 'react-router';
+import { Link, useOutletContext } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { orderCode, orderPath } from '../../orders/utils/order';
+import { type IAdminSession, mayManageRefunds } from '../../session/utils/session';
 import type { Difference } from '../utils/finance-query';
 
 interface IKind {
@@ -38,6 +39,8 @@ const KINDS: Readonly<Record<Difference['kind'], IKind>> = {
 
 /** Where two records of the shop do not say the same right now. Nothing is corrected by itself. */
 export const DifferencesTab = ({ differences }: { readonly differences: readonly Difference[] }) => {
+  const session = useOutletContext<IAdminSession>();
+  const canOpenRefunds = mayManageRefunds(session);
   if (differences.length === 0)
     return <Alert tone="info">Đơn hàng, thanh toán và tồn kho đang khớp nhau. Không có gì cần xử lý.</Alert>;
   const kinds = (Object.keys(KINDS) as Difference['kind'][])
@@ -59,7 +62,8 @@ export const DifferencesTab = ({ differences }: { readonly differences: readonly
             </h2>
             <ul className="divide-y divide-ivory-line rounded-card border border-ivory-line bg-surface px-5 text-sm dark:divide-strokedark dark:border-strokedark dark:bg-boxdark">
               {found.map((difference) => {
-                const { text, to } = linkOf(difference);
+                const { text, to: rawTo } = linkOf(difference);
+                const to = rawTo === '/finance/refunds' && !canOpenRefunds ? null : rawTo;
                 const { recordId, productId } = difference;
                 return (
                   <li key={`${recordId} ${productId}`} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">

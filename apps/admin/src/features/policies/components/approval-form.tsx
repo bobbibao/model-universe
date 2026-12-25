@@ -55,11 +55,12 @@ const TermField = ({ term, typed, isChecked, onChange }: ITermFieldProps) => {
 interface IApprovalFormProps {
   readonly name: PolicyName;
   readonly current: Policy | undefined;
+  readonly canApprove?: boolean;
   readonly onSaved: () => Promise<void>;
 }
 
 /** Every rule of a policy, approved together as its next version. Deals already made keep theirs. */
-export const ApprovalForm = ({ name, current, onSaved }: IApprovalFormProps) => {
+export const ApprovalForm = ({ name, current, canApprove = true, onSaved }: IApprovalFormProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const { title, about, terms, start } = POLICIES[name];
@@ -87,6 +88,7 @@ export const ApprovalForm = ({ name, current, onSaved }: IApprovalFormProps) => 
 
   return (
     <FormPageSection title={title} description={about}>
+      {!canApprove ? <Alert tone="info">Duyệt chính sách cầm cố cần quyền pháp lý do chủ cửa hàng cấp.</Alert> : null}
       <form
         noValidate
         className="space-y-5"

@@ -1,11 +1,15 @@
 import type { IAdminNavGroup, IAdminNavItem, IconName } from '@mu/ui';
-import type { StaffRole } from '../../session/utils/session';
+import type { IAdminSession, StaffRole } from '../../session/utils/session';
+
+type NavAccess = StaffRole | Pick<IAdminSession, 'role' | 'isOwner' | 'scopes'>;
 
 interface IDestination {
   readonly path: string;
   readonly label: string;
   /** Staff handle orders and prepare products; the rest is the admin's. The server decides again on every call. */
   readonly isForStaff?: boolean;
+  /** Additional scope an admin needs to open this page. */
+  readonly requiredScope?: 'finance' | 'compliance';
   /** Where one of its records opens, when that is not below its own address. */
   readonly recordsPath?: string;
 }
@@ -36,7 +40,7 @@ const NAVIGATION: readonly INavigationGroup[] = [
         iconName: 'receipt',
         pages: [
           { path: '/finance', label: 'Chi phí & đối soát' },
-          { path: '/finance/refunds', label: 'Hoàn tiền' },
+          { path: '/finance/refunds', label: 'Hoàn tiền', requiredScope: 'finance' },
         ],
       },
     ],
@@ -165,7 +169,11 @@ const NAVIGATION: readonly INavigationGroup[] = [
   },
 ];
 
-const mayOpen = (role: StaffRole, { isForStaff = false }: IDestination): boolean => role === 'ADMIN' || isForStaff;
+const mayOpen = (access: NavAccess, { isForStaff = false, requiredScope }: IDestination): boolean => {
+  if (typeof access === 'string') return access === 'ADMIN' || isForStaff;
+  if (access.role !== 'ADMIN') return isForStaff;
+  return requiredScope === undefined || access.isOwner || access.scopes.includes(requiredScope);
+};
 
 /** The first page of the day: orders for staff. */
 export const homeOf = (role: StaffRole): string => (role === 'STAFF' ? '/orders' : '/dashboard');
@@ -178,11 +186,11 @@ export interface IListedDestination {
 }
 
 /** Every page this person may open, in the order of the menu. */
-export const destinationsOf = (role: StaffRole): readonly IListedDestination[] =>
+export const destinationsOf = (access: NavAccess): readonly IListedDestination[] =>
   NAVIGATION.flatMap(({ title, items }) =>
     items
       .flatMap((item): readonly IDestination[] => item.pages ?? [item])
-      .filter((destination) => mayOpen(role, destination))
+      .filter((destination) => mayOpen(access, destination))
       .map(({ path, label, recordsPath }) => ({ path, label, group: title, recordsPath })),
   );
 
@@ -199,11 +207,11 @@ export const findDestination = (pathname: string): IListedDestination | undefine
     undefined,
   );
 
-export const mayOpenPath = (role: StaffRole, path: string): boolean =>
-  destinationsOf(role).some((destination) => destination.path === path);
+export const mayOpenPath = (access: NavAccess, path: string): boolean =>
+  destinationsOf(access).some((destination) => destination.path === path);
 
 /** The menu of this person; `currentPath` is the page they are on. */
-export const menuOf = (role: StaffRole, currentPath: string | undefined): readonly IAdminNavGroup[] => {
+export const menuOf = (access: NavAccess, currentPath: string | undefined): readonly IAdminNavGroup[] => {
   const toLink = ({ path, label }: IDestination) => ({
     key: path,
     label,
@@ -215,8 +223,8 @@ export const menuOf = (role: StaffRole, currentPath: string | undefined): readon
     title,
     items: items.flatMap((item): readonly IAdminNavItem[] => {
       const { iconName, label, path } = item;
-      if (!item.pages) return mayOpen(role, item) ? [{ ...toLink(item), iconName }] : [];
-      const children = item.pages.filter((page) => mayOpen(role, page)).map(toLink);
+      if (!item.pages) return mayOpen(access, item) ? [{ ...toLink(item), iconName }] : [];
+      const children = item.pages.filter((page) => mayOpen(access, page)).map(toLink);
       return children.length > 0 ? [{ key: `${path}-pages`, label, href: path, iconName, children }] : [];
     }),
   })).filter(({ items }) => items.length > 0);

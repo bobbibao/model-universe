@@ -35,6 +35,7 @@ describe('alerts and messages', () => {
       id: 4,
       kind: 'order_placed',
       orderId: 12,
+      productId: null,
       title: 'Đơn mới #12',
       content: 'Khách đặt hàng',
       status: 'open',
@@ -60,6 +61,24 @@ describe('alerts and messages', () => {
     expect(sent('PUT notifications/alerts/4/resolution')).toHaveLength(1);
   });
 
+  it('links a product alert directly to the product from the server productId', async () => {
+    const productAlert = {
+      id: 9,
+      kind: 'catalog_issue',
+      orderId: null,
+      productId: 42,
+      title: 'Sản phẩm thiếu giá vốn',
+      content: 'SKU #42 chưa có giá vốn',
+      status: 'open',
+      resolvedByUserId: null,
+      createdAt: AT,
+      deliveries: [],
+    };
+    openPage('/alerts', { 'GET notifications/alerts': () => ({ body: pageOf(productAlert) }) });
+    expect(await screen.findByRole('link', { name: 'Mở sản phẩm #42' })).toHaveAttribute('href', '/products/42');
+    expect(screen.queryByRole('link', { name: /^Mở đơn/ })).not.toBeInTheDocument();
+  });
+
   it('pops up new orders for staff, who have no page of alerts to open', async () => {
     const order = {
       id: 6,
@@ -83,6 +102,10 @@ describe('alerts and messages', () => {
   it('counts the open alerts on the bell of an admin, and forgets those that were settled', async () => {
     openPage('/audit', {});
     expect(await screen.findByRole('link', { name: 'Cảnh báo' })).toHaveAttribute('href', '/alerts');
+    // The bell stands before its stream is open.
+    await waitFor(() => {
+      expect(EventSourceStub.open.size).toBe(1);
+    });
     act(() => {
       EventSourceStub.send({ latestId: 5, alerts: [], openCount: 2 });
     });

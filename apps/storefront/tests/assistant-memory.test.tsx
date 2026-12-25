@@ -118,9 +118,20 @@ describe('what the assistant remembers', () => {
     await expect(AssistantMemoryPage(params)).rejects.toMatchObject({
       digest: expect.stringContaining('/vi/user-profile') as unknown,
     });
-    fakeVisitorApi(SIGNED_IN);
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      'GET /api/v1/notifications/preferences': {
+        body: {
+          topics: [{ topic: 'voucher', isRequired: false, hasEmail: true, hasInbox: true, hasPush: true }],
+          pushKey: null,
+        },
+      },
+    });
     renderPage(<SessionProvider>{await NoticesPage(params)}</SessionProvider>);
     expect(await screen.findByRole('heading', { name: 'Thông báo của bạn' })).toBeInTheDocument();
+    // The links are looked for once everything is there.
+    expect(await screen.findByText('Chưa có thông báo.')).toBeInTheDocument();
+    expect((await screen.findAllByRole('checkbox')).length).toBeGreaterThan(0);
     expect(screen.queryByRole('link', { name: 'Trợ lý' })).not.toBeInTheDocument();
   });
 });

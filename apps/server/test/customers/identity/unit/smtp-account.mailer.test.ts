@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { expect, it } from 'vitest';
 import { SmtpAccountMailer } from '#modules/customers/identity/infrastructure/smtp/smtp-account.mailer.js';
-import { renderEmail } from '#platform/mail/email-layout.js';
+import { renderEmail } from '#common/application/email-layout.js';
 import { SmtpMailer } from '#platform/mail/smtp.mailer.js';
 import type { Env } from '#platform/config/env.schema.js';
 

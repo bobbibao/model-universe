@@ -169,7 +169,13 @@ export const AccessSection = ({ account: { id, role }, isOwn }: IAccessSectionPr
   if (role !== 'ADMIN' && isOwn) return null;
   return (
     <FormPageSection title="Quyền và xác thực" description="Chỉ chủ cửa hàng thấy phần này.">
-      {role === 'ADMIN' ? <ScopesForm userId={id} /> : null}
+      {role === 'ADMIN' ? (
+        isOwn ? (
+          <Alert tone="info">Chủ cửa hàng luôn có đủ quyền tài chính và pháp lý.</Alert>
+        ) : (
+          <ScopesForm userId={id} />
+        )
+      ) : null}
       {isOwn ? null : <SecondFactorForm userId={id} />}
     </FormPageSection>
   );

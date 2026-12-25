@@ -47,16 +47,7 @@ export {
   type IPaginationProps,
   type PaginationRangeItem,
 } from './pagination';
-export {
-  PhoneInput,
-  formatVnPhoneDisplay,
-  isValidVnPhone,
-  normalizePhoneDigits,
-  type IPhoneInputProps,
-} from './phone-input';
-export { PriceTag, priceTagVariants, type IPriceTagLabels, type IPriceTagProps } from './price-tag';
 export { QuantityStepper, type IQuantityStepperProps } from './quantity-stepper';
-export { Rating, ratingVariants, type IRatingProps } from './rating';
 export { SearchBox, type ISearchBoxProps } from './search-box';
 export { StatCard, computePercentChange, statCardVariants, type IStatCardProps } from './stat-card';
 export {
@@ -98,13 +89,3 @@ export {
   type ToastTone,
   type ToastViewportProps,
 } from './toast';
-export {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-  type ITooltipContentProps,
-  type ITooltipProps,
-  type TooltipProviderProps,
-  type TooltipTriggerProps,
-} from './tooltip';

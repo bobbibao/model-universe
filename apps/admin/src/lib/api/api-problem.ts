@@ -191,6 +191,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   SALE_PRODUCT_UNAVAILABLE: 'Có sản phẩm đã hết hàng hoặc không còn bán. Hãy tải lại và chọn lại.',
   SECOND_ADMIN_REQUIRED: 'Đã ghi nhận phê duyệt của bạn. Cần thêm một quản trị viên khác duyệt phương án này.',
   SECOND_APPROVER_REQUIRED: 'Người duyệt phải khác người lập yêu cầu.',
+  PAWN_TWO_APPROVERS_REQUIRED: 'Tuân thủ duyệt trước, rồi một người khác duyệt tài chính.',
   SECOND_FACTOR_NOT_CONFIGURED: 'Máy chủ chưa cài đặt xác thực hai lớp. Hãy báo người quản lý hệ thống.',
   SECOND_FACTOR_SETUP_NOT_STARTED: 'Phiên cài đặt không còn hiệu lực. Hãy đăng nhập lại từ đầu.',
   SEPARATE_APPROVER: 'Người đề xuất không tự duyệt được. Hãy nhờ quản trị viên khác.',

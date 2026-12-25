@@ -7,12 +7,13 @@ const isAdminOnlySubpage = (pathname: string): boolean => /^\/products\/[^/]+\/p
 
 /** Sends staff away from a page that is not in their menu, also when the server would answer them. */
 export const PageAccess = ({ children }: { readonly children: ReactNode }) => {
-  const { role } = useOutletContext<IAdminSession>();
+  const session = useOutletContext<IAdminSession>();
+  const { role } = session;
   const { pathname } = useLocation();
   const destination = findDestination(pathname);
   const canOpen =
     destination !== undefined &&
-    mayOpenPath(role, destination.path) &&
+    mayOpenPath(session, destination.path) &&
     (role === 'ADMIN' || !isAdminOnlySubpage(pathname));
   return canOpen ? children : <Navigate to={homeOf(role)} replace />;
 };

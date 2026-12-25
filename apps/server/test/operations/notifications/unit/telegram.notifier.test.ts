@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { afterEach, expect, it, vi } from 'vitest';
-import { TelegramNotifier } from '#modules/operations/notifications/channels/telegram.notifier.js';
+import { TelegramNotifier } from '#modules/operations/notifications/infrastructure/telegram/telegram.notifier.js';
 import type { Env } from '#platform/config/env.schema.js';
 
 const TOKEN = '123:secret';

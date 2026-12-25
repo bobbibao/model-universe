@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { type IMailer, MAILER } from '#common/application/mailer.interface.js';
 import type { Env } from '#platform/config/env.schema.js';
-import { escapeHtml, MUTED, NAVY, PANEL, paragraph, renderEmail } from '#platform/mail/email-layout.js';
+import { escapeHtml, MUTED, NAVY, PANEL, paragraph, renderEmail } from '#common/application/email-layout.js';
 import type { IAccountMailer, MailLocale } from '../../application/ports/account-mailer.interface.js';
 
 @Injectable()

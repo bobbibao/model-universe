@@ -6,7 +6,7 @@ import { useLabels } from '../hooks/use-labels';
 export const LABEL_SIZES: Readonly<Record<LabelSize, string>> = {
   A6: 'A6 (105 × 148 mm)',
   '100x150': 'Nhiệt 100 × 150 mm',
-  A4: 'A4 (4 nhãn mỗi trang)',
+  A4: 'A4 (4 nhãn/trang)',
 };
 
 interface IBatch {
@@ -18,9 +18,59 @@ interface IBatch {
   readonly createdBy: string | null;
 }
 
+interface IBatchActionsProps {
+  readonly batchId: number;
+  readonly isBusy: boolean;
+  readonly onPrint: (batchId: number) => void;
+  readonly onCarrierLabels: (batchId: number) => void;
+}
+
+/** The 5 actions of a print batch: direct print, download PDF, view PDF, CSV list, and carrier labels. */
+export const BatchActions = ({ batchId, isBusy, onPrint, onCarrierLabels }: IBatchActionsProps) => (
+  <div className="flex flex-wrap gap-2">
+    <Button
+      size="sm"
+      variant="primary"
+      aria-label={`In đợt ${batchId}`}
+      disabled={isBusy}
+      onClick={() => {
+        onPrint(batchId);
+      }}
+    >
+      In
+    </Button>
+    <Button asChild size="sm" variant="secondary">
+      <a href={labelsPath(batchId)} download aria-label={`Tải PDF của đợt ${batchId}`}>
+        Tải PDF
+      </a>
+    </Button>
+    <Button asChild size="sm" variant="secondary">
+      <a href={labelsPath(batchId)} target="_blank" rel="noreferrer" aria-label={`Xem PDF của đợt ${batchId}`}>
+        Xem PDF
+      </a>
+    </Button>
+    <Button asChild size="sm" variant="secondary">
+      <a href={listPath(batchId)} download aria-label={`Tải danh sách của đợt ${batchId}`}>
+        Tải danh sách (CSV)
+      </a>
+    </Button>
+    <Button
+      size="sm"
+      variant="ghost"
+      aria-label={`Nhãn gốc nhà vận chuyển cho đợt ${batchId}`}
+      disabled={isBusy}
+      onClick={() => {
+        onCarrierLabels(batchId);
+      }}
+    >
+      Nhãn gốc nhà vận chuyển
+    </Button>
+  </div>
+);
+
 /** What was printed lately, to open or download again. */
 export const PrintBatches = ({ batches }: { readonly batches: readonly IBatch[] }) => {
-  const { showCarrierLabels, isBusy, problem } = useLabels(() => Promise.resolve());
+  const { printPdf, showCarrierLabels, isBusy, problem } = useLabels(() => Promise.resolve());
   return (
     <FormPageSection title="Các đợt in gần đây">
       {problem ? <Alert>{problem}</Alert> : null}
@@ -43,27 +93,12 @@ export const PrintBatches = ({ batches }: { readonly batches: readonly IBatch[] 
                   .join(' · ')}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Button asChild size="sm" variant="secondary">
-                <a href={labelsPath(id)} target="_blank" rel="noreferrer" aria-label={`Mở PDF của đợt ${id}`}>
-                  Mở PDF
-                </a>
-              </Button>
-              <Button asChild size="sm" variant="secondary">
-                <a href={listPath(id)} download aria-label={`Tải danh sách của đợt ${id}`}>
-                  Danh sách CSV
-                </a>
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={`Tem của hãng cho đợt ${id}`}
-                disabled={isBusy}
-                onClick={() => void showCarrierLabels(() => carrierLabelsOf(id))}
-              >
-                Tem của hãng
-              </Button>
-            </div>
+            <BatchActions
+              batchId={id}
+              isBusy={isBusy}
+              onPrint={printPdf}
+              onCarrierLabels={(batchId) => void showCarrierLabels(() => carrierLabelsOf(batchId))}
+            />
           </li>
         ))}
       </ul>

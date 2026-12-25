@@ -46,9 +46,17 @@ export const signOut = async (): Promise<void> => {
 };
 
 /** Refunds and money of holds are for admins the owner trusts with money. The server decides again on every call. */
-export const mayManageRefunds = ({ role, scopes }: IAdminSession): boolean =>
-  role === 'ADMIN' && scopes.includes('finance');
+export const mayManageRefunds = ({
+  role,
+  isOwner,
+  scopes,
+}: Pick<IAdminSession, 'role' | 'isOwner' | 'scopes'>): boolean =>
+  role === 'ADMIN' && (isOwner || scopes.includes('finance'));
 
 /** Who settles a dispute about money, apart from those who move it. */
-export const maySettleDisputes = ({ role, scopes }: IAdminSession): boolean =>
-  role === 'ADMIN' && scopes.includes('compliance');
+export const maySettleDisputes = ({
+  role,
+  isOwner,
+  scopes,
+}: Pick<IAdminSession, 'role' | 'isOwner' | 'scopes'>): boolean =>
+  role === 'ADMIN' && (isOwner || scopes.includes('compliance'));

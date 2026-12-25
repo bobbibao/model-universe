@@ -49,6 +49,17 @@ test('every public page opens, in both languages', async ({ page }) => {
   for (const locale of ['vi', 'en']) for (const path of PUBLIC_PAGES) await open(page, `/${locale}${path}`);
 });
 
+test('the server itself says that a page is not there', async ({ request }) => {
+  for (const [path, title] of [
+    ['/vi/khong-co-trang-nay', 'Không tìm thấy trang'],
+    ['/en/services/nothing', 'Page not found'],
+  ] as const) {
+    const answer = await request.get(path);
+    expect(answer.status(), path).toBe(404);
+    expect(await answer.text(), path).toMatch(new RegExp(`<h1[^>]*>${title}</h1>`));
+  }
+});
+
 test('a visitor finds a model and puts it into the bag', async ({ page }) => {
   const { name, priceVnd } = MODELS.bought;
   await open(page, '/vi/cua-hang');

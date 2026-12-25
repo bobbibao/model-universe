@@ -4,6 +4,7 @@ import {
   DataTable,
   DateTimeInput,
   FormField,
+  FormPageSection,
   formatDateTime,
   type IDataTableColumn,
   ListPage,
@@ -26,9 +27,9 @@ import { bodyOf } from '../../../lib/api/api-answer';
 import { slicePage } from '../../../lib/utils/page-slice';
 import { shopApi } from '../../../lib/api/shop-api';
 import { orderPath } from '../../orders/utils/order';
-import type { LabelSize } from '../utils/delivery-writes';
+import { carrierLabelsOf, type LabelSize } from '../utils/delivery-writes';
 import { OrdersToBook } from '../components/orders-to-book';
-import { LABEL_SIZES, PrintBatches } from '../components/print-batches';
+import { BatchActions, LABEL_SIZES, PrintBatches } from '../components/print-batches';
 import { type IPrintQuery, PRINT_STATES, printSearch, type PrintState, readPrintQuery } from '../utils/print-query';
 import { useLabels } from '../hooks/use-labels';
 
@@ -67,18 +68,6 @@ const COLUMNS: readonly IDataTableColumn<Label>[] = [
     ),
   },
   {
-    key: 'recipient',
-    header: 'Người nhận',
-    isEssential: true,
-    className: 'min-w-44',
-    render: ({ recipientName, phone, address }) => (
-      <>
-        <span className="font-medium">{recipientName}</span> · {phone}
-        <span className="block text-xs text-muted wrap-anywhere dark:text-bodydark">{address}</span>
-      </>
-    ),
-  },
-  {
     key: 'carrier',
     header: 'Vận chuyển',
     render: ({ carrierName, carrierCode, trackingNumber, mode }) => (
@@ -87,6 +76,18 @@ const COLUMNS: readonly IDataTableColumn<Label>[] = [
         <span className="block text-xs text-muted wrap-anywhere dark:text-bodydark">
           {[carrierCode || trackingNumber, mode === 'simulate' && 'mô phỏng'].filter(Boolean).join(' · ')}
         </span>
+      </>
+    ),
+  },
+  {
+    key: 'recipient',
+    header: 'Người nhận',
+    isEssential: true,
+    className: 'min-w-44',
+    render: ({ recipientName, phone, address }) => (
+      <>
+        <span className="font-medium">{recipientName}</span> · {phone}
+        <span className="block text-xs text-muted wrap-anywhere dark:text-bodydark">{address}</span>
       </>
     ),
   },
@@ -114,21 +115,27 @@ const COLUMNS: readonly IDataTableColumn<Label>[] = [
     key: 'printed',
     header: 'Đã in',
     className: 'whitespace-nowrap',
-    render: ({ printedAt, printCount }) => (printedAt ? `${printCount} lần · ${formatDateTime(printedAt)}` : 'Chưa in'),
+    render: ({ printedAt, printCount }) =>
+      printedAt ? `In ${printCount} lần · ${formatDateTime(printedAt)}` : 'Chưa in',
   },
 ];
 
 const SIZE_OPTIONS = (Object.keys(LABEL_SIZES) as LabelSize[]).map((value) => ({ value, label: LABEL_SIZES[value] }));
 
+interface ICreatedBatch {
+  readonly id: number;
+  readonly labelCount: number;
+}
+
 interface IQueueProps {
   readonly labels: readonly Label[];
   readonly isLoading: boolean;
-  readonly onPrinted: () => Promise<void>;
+  readonly onPrinted: (batch: ICreatedBatch) => Promise<void>;
 }
 
 /** The labels to print now. Those never printed are chosen to begin with. */
 const Queue = ({ labels, isLoading, onPrinted }: IQueueProps) => {
-  const { print, isBusy, problem } = useLabels(onPrinted);
+  const { print, isBusy, problem } = useLabels(() => Promise.resolve());
   const [size, setSize] = useState<LabelSize>('A6');
   const [page, setPage] = useState(1);
   const [left, setLeft] = useState<ReadonlySet<number>>(
@@ -204,12 +211,14 @@ const Queue = ({ labels, isLoading, onPrinted }: IQueueProps) => {
               size="sm"
               isLoading={isBusy}
               disabled={chosen.length === 0 || chosen.length > MAX_LABELS}
-              onClick={() =>
+              onClick={() => {
                 void print(
                   chosen.map(({ shipmentId }) => shipmentId),
                   size,
-                )
-              }
+                ).then((batch) => {
+                  if (batch) void onPrinted({ id: batch.id, labelCount: batch.labelCount });
+                });
+              }}
             >
               In {chosen.length} nhãn
             </Button>
@@ -227,6 +236,8 @@ export const Page = () => {
   const { revalidate } = useRevalidator();
   const page = useRef<HTMLDivElement>(null);
   const isLoading = useNavigation().state === 'loading';
+  const [currentBatch, setCurrentBatch] = useState<ICreatedBatch>();
+  const currentActions = useLabels(() => Promise.resolve());
 
   const elsewhere = query.day !== null && query.state === 'unprinted' ? counts.unprinted - labels.length : 0;
 
@@ -237,7 +248,8 @@ export const Page = () => {
   const queueKey = labels.map(({ shipmentId, printCount }) => `${shipmentId}:${printCount}`).join();
   const armFocus = useRescueFocus(page, queueKey);
 
-  const handlePrinted = async (): Promise<void> => {
+  const handlePrinted = async (batch: ICreatedBatch): Promise<void> => {
+    setCurrentBatch(batch);
     armFocus();
     await revalidate();
   };
@@ -296,6 +308,20 @@ export const Page = () => {
           isLoading={isLoading}
           onPrinted={handlePrinted}
         />
+        {currentBatch ? (
+          <FormPageSection
+            title={`Đợt in #${currentBatch.id} · ${currentBatch.labelCount} nhãn`}
+            description='Hộp thoại in mở ra: chọn máy in nhãn (hoặc "Lưu dưới dạng PDF"), khổ giấy đúng với khổ nhãn đã chọn, tỉ lệ 100%. Tải CSV để đối chiếu danh sách khi đóng gói.'
+          >
+            {currentActions.problem ? <Alert>{currentActions.problem}</Alert> : null}
+            <BatchActions
+              batchId={currentBatch.id}
+              isBusy={currentActions.isBusy}
+              onPrint={currentActions.printPdf}
+              onCarrierLabels={(batchId) => void currentActions.showCarrierLabels(() => carrierLabelsOf(batchId))}
+            />
+          </FormPageSection>
+        ) : null}
         <PrintBatches batches={batches} />
       </div>
     </ListPage>
