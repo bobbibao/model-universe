@@ -40,7 +40,12 @@ const LanguageLink = ({ locale, query = '' }: { readonly locale: Locale; readonl
   const other = locale === 'vi' ? 'en' : 'vi';
   const label = locale === 'vi' ? 'Switch to English' : 'Chuyển sang tiếng Việt';
   return (
-    <a className="store-language" href={`/${other}${pathname}${query && `?${query}`}`} aria-label={label} title={label}>
+    <a
+      className="store-language"
+      href={`/${other}${pathname}${query && `?${query}`}`}
+      aria-label={`${other.toUpperCase()}, ${label}`}
+      title={label}
+    >
       {other.toUpperCase()}
     </a>
   );

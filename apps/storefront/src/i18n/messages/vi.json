@@ -471,38 +471,6 @@
     "recentNote": "Tiếp tục từ chỗ bạn dừng lại.",
     "promises": "Cam kết của shop"
   },
-  "serviceDetails": {
-    "sell": {
-      "headline": "Thu mua mô hình",
-      "lead": "Model Universe thu mua Gunpla, Mecha và kit Trung Quốc, New lẫn 2hand, với giá tới {sellMaxPercent}% giá bán lại, kể cả mô hình đã ráp, thiếu hộp hoặc thiếu phụ kiện. Bạn xem giá dự kiến ngay trên web, mang tới showroom Gò Vấp hoặc gửi bưu điện để shop kiểm tra, rồi nhận tiền trong 15–30 phút sau khi chốt giá.",
-      "highlight": "Lên tới {sellMaxPercent}% giá bán lại · Giải ngân trong 15–30 phút"
-    },
-    "trade": {
-      "headline": "Trade (đổi mô hình)",
-      "lead": "Trade là đổi mô hình của bạn lấy một mô hình shop đang bán. Shop định giá món cũ theo tình trạng; bạn bù phần chênh lệch, hoặc nhận lại nếu món của bạn có giá cao hơn. Đổi tại showroom Gò Vấp hoặc gửi hai chiều toàn quốc.",
-      "highlight": "Định giá minh bạch · Bù chênh lệch linh hoạt"
-    },
-    "pawn": {
-      "headline": "Cầm cố mô hình",
-      "lead": "Cầm mô hình để nhận {pawnPercent}% giá bán lại và chuộc lại bất cứ lúc nào trong thời hạn hợp đồng, với phí 0.3% mỗi ngày. Mô hình được niêm phong có chữ ký hai bên và giữ trong tủ chống ẩm có camera giám sát 24/7.",
-      "highlight": "Định mức {pawnPercent}% giá bán lại · Phí 0.3%/ngày"
-    },
-    "reserve": {
-      "headline": "Giữ hàng mô hình (Hold / Reservation)",
-      "lead": "Đặt cọc giữ riêng mẫu hiếm hoặc 2hand độc bản để không lo bị bán mất trước ngày nhận lương.",
-      "highlight": "Cọc từ {holdMinPercent}% · Giữ {holdMinDays}–{holdMaxDays} ngày"
-    },
-    "loyalty": {
-      "headline": "Thành viên và điểm thưởng",
-      "lead": "Mỗi 40.000 ₫ tiền hàng được 1 điểm sau khi đơn hoàn tất. Điểm đổi lấy voucher; hạng thành viên càng cao càng được giảm thêm, tới 2%, khi dùng cùng một mã đủ điều kiện.",
-      "highlight": "1 điểm mỗi 40.000 ₫ · Chiết khấu thêm tới 2% theo hạng"
-    },
-    "partner": {
-      "headline": "Bán mô hình trên Model Universe",
-      "lead": "Cửa hàng, nhà phân phối và người sưu tầm có thể bán mô hình của mình trên Model Universe sau khi shop xác minh hồ sơ. Bạn đăng từng món kèm ảnh và tình trạng, shop duyệt rồi mới bán, và tiền hàng được đối soát rõ ràng.",
-      "highlight": "Đối soát minh bạch · Tiếp cận cộng đồng collector toàn quốc"
-    }
-  },
   "shell": {
     "closeToast": "Đóng thông báo",
     "scrollPage": "Cuộn trang"
@@ -737,9 +705,6 @@
     "doneMessage": "Đã đặt lại mật khẩu. Vui lòng đăng nhập bằng mật khẩu mới."
   },
   "account": {
-    "navigation": "Điều hướng tài khoản",
-    "overview": "Tổng quan",
-    "addresses": "Sổ địa chỉ",
     "loading": "Đang tải tài khoản…",
     "loadFailed": "Chưa tải được tài khoản.",
     "retry": "Thử lại",
@@ -758,18 +723,7 @@
     "firstNameMissing": "Vui lòng nhập tên.",
     "phoneInvalid": "Số điện thoại không hợp lệ.",
     "addressShort": "Địa chỉ phải có ít nhất {min} ký tự.",
-    "passwordChanged": "Đã đổi mật khẩu.",
-    "orders": "Đơn hàng",
-    "holds": "Giữ hàng",
-    "notices": "Thông báo",
-    "unreadNotices": "chưa đọc",
-    "assistant": "Trợ lý",
-    "services": "Yêu cầu dịch vụ"
-  },
-  "addresses": {
-    "add": "Thêm địa chỉ",
-    "edit": "Sửa địa chỉ",
-    "cancel": "Hủy"
+    "passwordChanged": "Đã đổi mật khẩu."
   },
   "refusals": {
     "INVALID_CREDENTIALS": "Email hoặc mật khẩu không chính xác.",
@@ -884,10 +838,6 @@
     "free": "Miễn phí",
     "total": "Tổng cần thanh toán",
     "signIn": "Đăng nhập để đặt hàng",
-    "chooseAddress": "Địa chỉ nhận hàng",
-    "firstAddress": "Nhập địa chỉ nhận hàng. Địa chỉ được lưu vào sổ để lần sau chỉ cần chọn lại.",
-    "editAddress": "Sửa địa chỉ đang chọn",
-    "addressNeedsAreas": "Địa chỉ này cần chọn lại tỉnh/thành và phường/xã. Bấm Sửa địa chỉ đang chọn.",
     "messagePlaceholder": "Không bắt buộc, ví dụ: gọi trước khi giao",
     "payment": {
       "title": "Thanh toán trước",
@@ -1052,6 +1002,7 @@
       "copied": "Đã sao chép mã đơn.",
       "deliveryTitle": "Giao đến",
       "collectTitle": "Nhận hàng tại shop",
+      "parcels": "{count} kiện",
       "itemsTitle": "{count} mô hình",
       "paymentTitle": "Thanh toán",
       "subtotal": "Tiền mô hình",
@@ -1143,10 +1094,6 @@
     "removeEvidence": "Bỏ tệp {name} khỏi yêu cầu"
   },
   "requests": {
-    "uploading": "Đang tải tệp lên…",
-    "video": "Video",
-    "photo": "Ảnh",
-    "removeFile": "Bỏ tệp {name}",
     "photoOnly": "Hãy chọn ảnh JPG, PNG hoặc WebP.",
     "photoOrVideoOnly": "Hãy chọn video MP4, MOV, WebM hoặc ảnh JPG, PNG, WebP."
   },
@@ -1235,11 +1182,6 @@
     "wallet": "Ví phần thưởng",
     "walletEmpty": "Phần thưởng đã đổi sẽ xuất hiện tại đây.",
     "validUntil": "Có hiệu lực đến {date}",
-    "copyCode": "Sao chép mã",
-    "codeCopied": "Đã sao chép mã.",
-    "copyFailed": "Chưa sao chép được. Hãy chọn và sao chép mã bằng tay.",
-    "giftDeliveryNote": "Ghi chú",
-    "sendGiftDelivery": "Gửi địa chỉ cho shop",
     "giftDeliverySent": "Đã gửi thông tin giao quà. Shop sẽ chuẩn bị và gửi quà cho bạn.",
     "history": "Lịch sử điểm",
     "historyEmpty": "Chưa có giao dịch điểm.",
@@ -1271,7 +1213,6 @@
       "prize": "Trúng {prize}",
       "purchase": "Giao dịch {amount} được shop xác minh"
     },
-    "claimIncomplete": "Hãy nhập mã giao dịch từ {min} ký tự, ngày và giá trị giao dịch.",
     "claimSent": "Đã gửi giao dịch để shop xác minh. Điểm được cộng sau khi nhân viên duyệt.",
     "wheelPrizePoints": "+{points} điểm",
     "wheelPrizePercent": "Giảm {percent}%",
@@ -1496,20 +1437,9 @@
   "saved": {
     "signInForAlert": "Đăng nhập để nhận báo có hàng",
     "signIn": "Đăng nhập",
-    "startAlert": "Nhận thông báo khi có hàng",
-    "startAlertShort": "Báo khi có hàng",
-    "stopAlert": "Tắt báo",
-    "alertsTitle": "Tùy chọn báo hàng có lại",
-    "alertWaiting": "Đang chờ mô hình này có hàng trở lại.",
-    "alertSent": "Đã gửi thông báo vào hộp thông báo của bạn.",
-    "alertOff": "Đã dừng thông báo tồn kho.",
     "signInHint": "Danh sách được lưu trong tài khoản của bạn.",
     "alertStarted": "Đã bật thông báo. Bạn sẽ nhận tin khi mô hình có hàng trở lại.",
     "alertStopped": "Đã tắt thông báo có hàng.",
-    "startAlertOf": "Báo khi có hàng: {name}",
-    "stopAlertOf": "Tắt báo: {name}",
-    "alertNote": "Shop báo một lần khi mô hình có hàng trở lại. Thông báo không giữ hàng cho bạn.",
-    "alertGone": "Mô hình không còn bán",
     "refusals": {
       "signedOut": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
       "offline": "Không kết nối được với shop. Hãy kiểm tra mạng rồi thử lại.",
@@ -1667,34 +1597,8 @@
     "whyNot": "Vì sao chưa dùng được cho đơn này"
   },
   "reviews": {
-    "title": "Đánh giá từ người mua",
-    "intro": "Từ khách đã mua và nhận mô hình tại Model Universe.",
-    "loading": "Đang tải đánh giá…",
-    "retry": "Thử lại",
-    "close": "Đóng",
-    "count": "{count} đánh giá",
-    "stars": "{count} sao",
     "outOfFive": "{rating} trên 5 sao",
     "verified": "Đã mua hàng",
-    "more": "Xem thêm đánh giá",
-    "photos": "Ảnh từ người mua",
-    "photoOf": "Ảnh {name} của người mua",
-    "write": "Viết đánh giá",
-    "none": "Mô hình này chưa có đánh giá.",
-    "beFirst": "Hãy là người đầu tiên đánh giá, nhận đến {points} điểm khi kèm ảnh thật.",
-    "whoCan": "Khách đã nhận hàng có thể đánh giá, nhận {plain} điểm hoặc {media} điểm khi kèm ảnh, video.",
-    "signIn": "Đăng nhập",
-    "formTitle": "Viết đánh giá của bạn",
-    "rule": "Chỉ khách đã nhận hàng mới đánh giá được, mỗi mô hình một lần.",
-    "overall": "Chất lượng chung",
-    "ratings": {
-      "1": "Rất không hài lòng",
-      "2": "Không hài lòng",
-      "3": "Bình thường",
-      "4": "Hài lòng",
-      "5": "Rất hài lòng"
-    },
-    "highlights": "Điểm nổi bật",
     "tags": {
       "quality": "Chất lượng tuyệt vời",
       "packing": "Đóng gói rất cẩn thận",
@@ -1704,26 +1608,6 @@
       "described": "Đúng như mô tả",
       "value": "Rất đáng tiền"
     },
-    "titleLabel": "Tiêu đề đánh giá",
-    "titlePlaceholder": "Ví dụ: Mô hình rất đẹp, đóng gói kỹ",
-    "titleMissing": "Hãy nhập tiêu đề đánh giá.",
-    "contentLabel": "Chia sẻ chi tiết",
-    "contentPlaceholder": "Độ chi tiết, khớp, phụ kiện, thời gian giao hàng và sự hỗ trợ của shop thế nào?",
-    "filesLabel": "Ảnh và video thật",
-    "filesHint": "Tối đa 6 tệp. Ảnh JPG, PNG, WebP đến 10 MB; video MP4, WebM, MOV đến 50 MB.",
-    "pointsNote": "Bạn nhận {plain} điểm, hoặc {media} điểm khi kèm ảnh hay video. Điểm vào ví thành viên ngay khi gửi.",
-    "send": "Gửi đánh giá, nhận {points} điểm",
-    "thanks": "Cảm ơn bạn đã đánh giá",
-    "earned": "Đã cộng {points} điểm. Số dư: {balance} điểm.",
-    "posted": "Đánh giá của bạn đã được đăng.",
-    "pendingTitle": "Chờ đánh giá",
-    "pendingNote": "Bạn có {days} ngày sau khi nhận hàng để đánh giá: {plain} điểm mỗi mô hình, {media} điểm khi kèm ảnh hoặc video thật.",
-    "deliveredOn": "Đã nhận {date}",
-    "reviewBy": "Đánh giá trước {date} để nhận điểm.",
-    "review": "Đánh giá",
-    "reviewed": "Đã đánh giá",
-    "reviewedOn": "Đánh giá ngày {date}",
-    "points": "+{points} điểm",
     "homeTitle": "Người mua nói gì",
     "homeText": "Đánh giá thật từ khách đã nhận hàng.",
     "topRated": "Đánh giá cao"
@@ -2753,13 +2637,11 @@
     "confirmPassword": "Nhập lại mật khẩu mới"
   },
   "sellerStore": {
-    "title": "Gian hàng đối tác",
     "verified": "Danh tính và tài khoản nhận tiền đã được Model Universe kiểm tra",
     "verificationNote": "Xác minh phản ánh các bước kiểm tra đã hoàn tất. Đây không phải điểm uy tín, xếp hạng bán hàng hay bảo đảm nguồn gốc sản phẩm.",
     "separateSeller": "Các mô hình này thuộc đối tác. Voucher và ưu đãi thành viên Model Universe chỉ áp dụng cho hàng của shop.",
     "listings": "Mô hình đã công khai ({count})",
     "empty": "Đối tác chưa có mô hình đang được công khai.",
-    "unavailable": "Gian hàng hiện không khả dụng.",
     "view": "Xem gian hàng đối tác"
   },
   "assistantActions": {
@@ -3266,14 +3148,9 @@
     "removedHint": "Mô hình đã được bỏ khỏi danh sách.",
     "signInTitle": "Đăng nhập để lưu mô hình",
     "signInHint": "Danh sách yêu thích được lưu trong tài khoản của bạn.",
-    "viewSaved": "Xem danh sách",
-    "signIn": "Đăng nhập"
+    "viewSaved": "Xem danh sách"
   },
   "reviewRewards": {
-    "earnedTitle": "Đã cộng điểm thưởng",
-    "pointsUnit": "điểm",
-    "balance": "Số dư {points} điểm",
-    "openWallet": "Xem ví điểm",
     "close": "Đóng",
     "promptTitle": "{count, plural, other {# sản phẩm chờ đánh giá}}",
     "promptBody": "Nhận đến +{points} điểm khi đánh giá kèm ảnh",
@@ -3320,7 +3197,6 @@
     "titleRequired": "Vui lòng nhập tiêu đề đánh giá.",
     "thanks": "Cảm ơn bạn đã đánh giá",
     "posted": "Đánh giá của bạn đã được đăng.",
-    "failed": "Không thể đăng đánh giá. Vui lòng kiểm tra lại thông tin.",
     "heading": "Viết đánh giá của bạn",
     "points": "+{points} điểm",
     "withMedia": "kèm ảnh +{points}",

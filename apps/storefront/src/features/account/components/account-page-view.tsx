@@ -15,7 +15,7 @@ export const AccountPageView = ({ locale, namespaces = [], children }: IAccountP
   return (
     <PageTexts
       locale={locale}
-      namespaces={['account', 'addresses', 'passwordReset', 'refusals', 'signIn', 'tiers', ...namespaces]}
+      namespaces={['account', 'passwordReset', 'refusals', 'signIn', 'tiers', ...namespaces]}
     >
       <AccountGateIsland>{children}</AccountGateIsland>
     </PageTexts>

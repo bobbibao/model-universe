@@ -471,38 +471,6 @@
     "recentNote": "Pick up where you left off.",
     "promises": "Shop promises"
   },
-  "serviceDetails": {
-    "sell": {
-      "headline": "Sell your model kits",
-      "lead": "Model Universe buys new and pre-owned Gunpla, mecha and Chinese kits for up to {sellMaxPercent}% of the resale price, also when they are built, boxless or incomplete. You see the expected price on the site, bring the kit to the Go Vap showroom or post it for inspection, and are paid within 15–30 minutes once the price is agreed.",
-      "highlight": "Up to {sellMaxPercent}% of resale price · Paid in 15–30 minutes"
-    },
-    "trade": {
-      "headline": "Trade a model kit",
-      "lead": "A trade swaps your model for one the shop sells. The shop values yours by its condition; you pay the difference, or get it back when yours is worth more. Swap at the Go Vap showroom, or by post in both directions anywhere in Vietnam.",
-      "highlight": "Clear valuation · Flexible top-up"
-    },
-    "pawn": {
-      "headline": "Pawn a model kit",
-      "lead": "Pawn a model for {pawnPercent}% of its resale value and take it back at any time within the contract, for a fee of 0.3% a day. It is sealed with the signature of both sides and kept in a dry cabinet under 24/7 cameras.",
-      "highlight": "{pawnPercent}% of resale value · 0.3%/day fee"
-    },
-    "reserve": {
-      "headline": "Hold a model kit",
-      "lead": "Reserve a rare or one-of-a-kind pre-owned kit with a deposit so nobody else buys it.",
-      "highlight": "Deposit from {holdMinPercent}% · Held {holdMinDays}–{holdMaxDays} days"
-    },
-    "loyalty": {
-      "headline": "Membership and points",
-      "lead": "Every 40,000 VND paid for goods earns 1 point once the order is complete. Points buy vouchers, and a higher tier takes up to 2% more off together with an eligible code.",
-      "highlight": "1 point per 40,000 VND · Up to 2% extra tier perk"
-    },
-    "partner": {
-      "headline": "Sell on Model Universe",
-      "lead": "Shops, distributors and collectors can sell their own models on Model Universe once the shop has verified them. You list each item with photos and its condition, the shop approves it before it goes on sale, and payouts are settled transparently.",
-      "highlight": "Transparent settlement · Nationwide collector reach"
-    }
-  },
   "shell": {
     "closeToast": "Đóng thông báo",
     "scrollPage": "Scroll page"
@@ -737,9 +705,6 @@
     "doneMessage": "Your password is reset. Sign in with your new password."
   },
   "account": {
-    "navigation": "Account navigation",
-    "overview": "Overview",
-    "addresses": "Address book",
     "loading": "Loading your account…",
     "loadFailed": "Your account could not be loaded.",
     "retry": "Try again",
@@ -758,18 +723,7 @@
     "firstNameMissing": "Enter your first name.",
     "phoneInvalid": "Enter a valid phone number.",
     "addressShort": "The address needs at least {min} characters.",
-    "passwordChanged": "Your password is changed.",
-    "orders": "Orders",
-    "holds": "Holds",
-    "notices": "Notifications",
-    "unreadNotices": "unread",
-    "assistant": "Assistant",
-    "services": "Service requests"
-  },
-  "addresses": {
-    "add": "Add an address",
-    "edit": "Edit address",
-    "cancel": "Cancel"
+    "passwordChanged": "Your password is changed."
   },
   "refusals": {
     "INVALID_CREDENTIALS": "The email or password is incorrect.",
@@ -884,10 +838,6 @@
     "free": "Free",
     "total": "Total to pay",
     "signIn": "Sign in to place your order",
-    "chooseAddress": "Delivery address",
-    "firstAddress": "Enter a delivery address. It joins your address book, so next time you only pick it.",
-    "editAddress": "Edit the chosen address",
-    "addressNeedsAreas": "This address needs its province and ward chosen again. Edit the chosen address.",
     "messagePlaceholder": "Optional, e.g. call before delivery",
     "payment": {
       "title": "Upfront payment",
@@ -1052,6 +1002,7 @@
       "copied": "Order code copied.",
       "deliveryTitle": "Delivering to",
       "collectTitle": "Collect at the shop",
+      "parcels": "{count} parcels",
       "itemsTitle": "{count} model(s)",
       "paymentTitle": "Payment",
       "subtotal": "Models",
@@ -1143,10 +1094,6 @@
     "removeEvidence": "Remove {name} from the request"
   },
   "requests": {
-    "uploading": "Uploading the file…",
-    "video": "Video",
-    "photo": "Photo",
-    "removeFile": "Remove {name}",
     "photoOnly": "Choose a JPG, PNG or WebP photo.",
     "photoOrVideoOnly": "Choose an MP4, MOV or WebM video, or a JPG, PNG or WebP photo."
   },
@@ -1235,11 +1182,6 @@
     "wallet": "Your reward wallet",
     "walletEmpty": "Your redeemed rewards will appear here.",
     "validUntil": "Valid until {date}",
-    "copyCode": "Copy code",
-    "codeCopied": "Code copied.",
-    "copyFailed": "Could not copy. Select the code and copy it by hand.",
-    "giftDeliveryNote": "Note",
-    "sendGiftDelivery": "Send the address",
     "giftDeliverySent": "Delivery details sent. The shop will prepare and send your gift.",
     "history": "Points history",
     "historyEmpty": "No points activity yet.",
@@ -1271,7 +1213,6 @@
       "prize": "You won {prize}",
       "purchase": "Purchase of {amount} confirmed by the shop"
     },
-    "claimIncomplete": "Enter the transaction code with at least {min} characters, the date and the amount.",
     "claimSent": "Sent for the shop to verify. Points are added once staff approve it.",
     "wheelPrizePoints": "+{points} pts",
     "wheelPrizePercent": "{percent}% off",
@@ -1496,20 +1437,9 @@
   "saved": {
     "signInForAlert": "Sign in for a stock alert",
     "signIn": "Sign in",
-    "startAlert": "Notify me when available",
-    "startAlertShort": "Notify me",
-    "stopAlert": "Stop alert",
-    "alertsTitle": "Stock alert preferences",
-    "alertWaiting": "Waiting for this item to be available.",
-    "alertSent": "Notification delivered to your inbox.",
-    "alertOff": "Stock alert stopped.",
     "signInHint": "The list is kept in your account.",
     "alertStarted": "Stock alert on. We will tell you when the model is back.",
     "alertStopped": "Stock alert stopped.",
-    "startAlertOf": "Notify me: {name}",
-    "stopAlertOf": "Stop alert: {name}",
-    "alertNote": "The shop tells you once when the model is back. The alert does not hold stock for you.",
-    "alertGone": "Model no longer sold",
     "refusals": {
       "signedOut": "Your session has ended. Please sign in again.",
       "offline": "The shop cannot be reached. Check your connection and try again.",
@@ -1667,34 +1597,8 @@
     "whyNot": "Why it does not apply to this order"
   },
   "reviews": {
-    "title": "Reviews from buyers",
-    "intro": "From customers who bought and received the model at Model Universe.",
-    "loading": "Loading reviews…",
-    "retry": "Try again",
-    "close": "Close",
-    "count": "{count, plural, one {# review} other {# reviews}}",
-    "stars": "{count, plural, one {# star} other {# stars}}",
     "outOfFive": "{rating} out of 5 stars",
     "verified": "Verified buyer",
-    "more": "More reviews",
-    "photos": "Photos from buyers",
-    "photoOf": "Photo of {name} by a buyer",
-    "write": "Write a review",
-    "none": "Nobody has reviewed this model yet.",
-    "beFirst": "Be the first and earn up to {points} points with real photos.",
-    "whoCan": "Customers who received this model can review it for {plain} points, or {media} points with a photo or video.",
-    "signIn": "Sign in",
-    "formTitle": "Write your review",
-    "rule": "Only customers who received the model can review it, once per model.",
-    "overall": "Overall quality",
-    "ratings": {
-      "1": "Very unhappy",
-      "2": "Unhappy",
-      "3": "Okay",
-      "4": "Happy",
-      "5": "Very happy"
-    },
-    "highlights": "Highlights",
     "tags": {
       "quality": "Excellent quality",
       "packing": "Carefully packed",
@@ -1704,26 +1608,6 @@
       "described": "As described",
       "value": "Great value"
     },
-    "titleLabel": "Review title",
-    "titlePlaceholder": "For example: Beautiful kit, carefully packed",
-    "titleMissing": "Please enter a title.",
-    "contentLabel": "Share more details",
-    "contentPlaceholder": "How were the detail, the joints, the accessories, the delivery and the shop's help?",
-    "filesLabel": "Real photos and videos",
-    "filesHint": "Up to 6 files. JPG, PNG or WebP photos up to 10 MB; MP4, WebM or MOV videos up to 50 MB.",
-    "pointsNote": "You get {plain} points, or {media} points with a photo or video. They reach your wallet as soon as you send the review.",
-    "send": "Send for {points} points",
-    "thanks": "Thank you for your review",
-    "earned": "{points} points added. Balance: {balance} points.",
-    "posted": "Your review is posted.",
-    "pendingTitle": "To review",
-    "pendingNote": "You have {days} days after the delivery: {plain} points per model, {media} points with real photos or a video.",
-    "deliveredOn": "Received {date}",
-    "reviewBy": "Review by {date} to earn points.",
-    "review": "Review",
-    "reviewed": "Reviewed",
-    "reviewedOn": "Reviewed on {date}",
-    "points": "+{points} points",
     "homeTitle": "What buyers say",
     "homeText": "Reviews from customers who received their models.",
     "topRated": "Top rated"
@@ -2753,13 +2637,11 @@
     "confirmPassword": "Confirm new password"
   },
   "sellerStore": {
-    "title": "Seller storefront",
     "verified": "Identity and payout account reviewed by Model Universe",
     "verificationNote": "Verification reports completed checks. It is not a trust score, sales ranking or product authenticity guarantee.",
     "separateSeller": "These models belong to this partner. Model Universe vouchers and membership discounts apply only to shop-owned merchandise.",
     "listings": "Published models ({count})",
     "empty": "This seller has no publicly available listings.",
-    "unavailable": "This storefront is currently unavailable.",
     "view": "View seller storefront"
   },
   "assistantActions": {
@@ -3266,14 +3148,9 @@
     "removedHint": "The kit is no longer in your list.",
     "signInTitle": "Sign in to save kits",
     "signInHint": "Your saved kits are kept in your account.",
-    "viewSaved": "View saved",
-    "signIn": "Sign in"
+    "viewSaved": "View saved"
   },
   "reviewRewards": {
-    "earnedTitle": "Points added",
-    "pointsUnit": "points",
-    "balance": "Balance {points} points",
-    "openWallet": "View points",
     "close": "Close",
     "promptTitle": "{count, plural, one {# product to review} other {# products to review}}",
     "promptBody": "Earn up to +{points} points with photo reviews",
@@ -3320,7 +3197,6 @@
     "titleRequired": "Please enter a review title.",
     "thanks": "Thanks for your review",
     "posted": "Your review is posted.",
-    "failed": "Your review couldn't be posted. Please check the details.",
     "heading": "Write your review",
     "points": "+{points} points",
     "withMedia": "with a photo +{points}",

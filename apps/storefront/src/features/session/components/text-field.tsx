@@ -1,38 +1,20 @@
 'use client';
 
-import { ControlledFormField, Input, type IInputProps } from '@mu/ui';
-import type { Control, FieldPath, FieldValues } from 'react-hook-form';
+import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form';
+import { type ITextFieldProps as IPlainProps, TextField as PlainField } from '@/components/text-field';
 
-export interface ITextFieldProps<TValues extends FieldValues> extends Omit<
-  IInputProps,
-  'name' | 'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'ref' | 'hasError' | 'inputSize'
-> {
+type OwnedByForm = 'name' | 'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'ref' | 'error';
+
+export interface ITextFieldProps<TValues extends FieldValues> extends Omit<IPlainProps, OwnedByForm> {
   readonly control: Control<TValues>;
   readonly name: FieldPath<TValues>;
-  readonly label: string;
-  readonly hint?: string | undefined;
-  readonly fieldClassName?: string | undefined;
 }
 
-/** A line of text of a form, with its label, hint and error. */
-export const TextField = <TValues extends FieldValues>({
-  control,
-  name,
-  label,
-  hint,
-  fieldClassName,
-  required: isRequired = false,
-  ...inputProps
-}: ITextFieldProps<TValues>) => (
-  <ControlledFormField
+/** A line of text of a form that `react-hook-form` holds. */
+export const TextField = <TValues extends FieldValues>({ control, name, ...input }: ITextFieldProps<TValues>) => (
+  <Controller
     control={control}
     name={name}
-    label={label}
-    hint={hint}
-    isRequired={isRequired}
-    className={fieldClassName}
-    render={({ field, controlAttrs }) => (
-      <Input {...inputProps} {...controlAttrs} {...field} aria-required={isRequired} inputSize="lg" />
-    )}
+    render={({ field, fieldState }) => <PlainField {...input} {...field} error={fieldState.error?.message} />}
   />
 );

@@ -23,7 +23,7 @@ export const TierTable = ({ current }: { readonly current: string | undefined })
   ];
 
   return (
-    <div className="tier-table-wrap">
+    <div className="tier-table-wrap" tabIndex={0}>
       <table className="tier-table">
         <thead>
           <tr>

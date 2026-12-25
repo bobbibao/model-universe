@@ -40,7 +40,10 @@ export const GiftDeliveryIsland = ({ gift, onSent, onClose }: IGiftDeliveryIslan
   const ask = (event: SyntheticEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const valueOf = (name: keyof typeof FIELDS): string => String(form.get(name) ?? '').trim();
+    const valueOf = (name: keyof typeof FIELDS): string => {
+      const value = form.get(name);
+      return typeof value === 'string' ? value.trim() : '';
+    };
     const note = valueOf('note');
     const shipping = {
       ...{ recipientName: valueOf('recipientName'), phone: valueOf('phone') },

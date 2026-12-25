@@ -38,7 +38,7 @@ describe('storefront interactive islands', () => {
     const nav = within(screen.getByRole('navigation', { name: 'Điều hướng chính' }));
     expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['Mô hình', 'Ưu đãi', 'Dịch vụ']);
     expect(nav.getByRole('link', { name: 'Mô hình' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Switch to English' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'EN, Switch to English' })).toHaveAttribute(
       'href',
       '/en/cua-hang?sort=popular',
     );

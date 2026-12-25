@@ -27,7 +27,6 @@ export default async function UserProfilePage({ params, searchParams }: IUserPro
         'account',
         'accountHub',
         'address',
-        'addresses',
         'common',
         'customerTools',
         'experience',

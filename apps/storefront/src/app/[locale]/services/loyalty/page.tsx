@@ -48,7 +48,6 @@ export default async function MembershipPage({ params }: ILocalePageProps) {
         namespaces={[
           'account',
           'address',
-          'addresses',
           'calendar',
           'checkout',
           'common',

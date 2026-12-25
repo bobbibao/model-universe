@@ -76,7 +76,6 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0], embedded = true) =>
           ...([
             'account',
             'address',
-            'addresses',
             'calendar',
             'checkout',
             'common',

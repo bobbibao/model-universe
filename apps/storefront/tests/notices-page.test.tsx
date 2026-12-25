@@ -86,7 +86,11 @@ describe('the notices of a customer', () => {
     });
 
     const [refund, order, listing, support, unknown] = await screen.findAllByRole('heading', { level: 3 });
-    const cardOf = (heading: HTMLElement | undefined) => within(heading?.closest('article') as HTMLElement);
+    const cardOf = (heading: HTMLElement | undefined) => {
+      const card = heading?.closest('article');
+      if (!card) throw new Error('A notice has a card.');
+      return within(card);
+    };
     cardOf(refund).getByText('Chuyển tiền chưa thành công · shop xử lý lại');
     cardOf(refund).getByText(/Số tiền: 350\.000/);
     cardOf(order).getByText('Lý do huỷ: Đặt nhầm sản phẩm hoặc số lượng');
