@@ -1,5 +1,5 @@
-import { CHAT_OF_TOPIC } from '../../modules/operations/notifications/services/telegram-groups.service.js';
-import { TelegramNotifier } from '../../modules/operations/notifications/channels/telegram.notifier.js';
+import { CHAT_OF_TOPIC } from '../../modules/operations/notifications/application/services/telegram-groups.service.js';
+import { TelegramNotifier } from '../../modules/operations/notifications/infrastructure/telegram/telegram.notifier.js';
 import { checkOf, empty, ok, wrong } from '../check.js';
 import { configOf } from '../config-of.js';
 
