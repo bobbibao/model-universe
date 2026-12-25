@@ -16,10 +16,11 @@ export class ChangeAccountRoleHandler implements ICommandHandler<ChangeAccountRo
   ) {}
 
   /** The same role again changes nothing, so a repeated request takes away neither new scopes nor new sessions. */
-  execute({ userId, role, actorUserId }: ChangeAccountRoleCommand): Promise<Account> {
+  execute({ userId, role, actorUserId, ownerEmail }: ChangeAccountRoleCommand): Promise<Account> {
     return this.unitOfWork.run(async (transaction) => {
       const account = await this.accounts.lockById(userId, transaction);
       if (!account) throw new NotFoundError('The account was not found.');
+      account.assertMayBeChangedBy(actorUserId, ownerEmail);
       const { role: previousRole, commerceScopes: previousScopes } = account.props;
       if (!account.changeRole(role, actorUserId)) return account;
       await this.accounts.endSessions(userId, transaction);

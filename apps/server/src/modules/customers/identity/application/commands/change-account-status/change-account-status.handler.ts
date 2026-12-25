@@ -15,10 +15,11 @@ export class ChangeAccountStatusHandler implements ICommandHandler<ChangeAccount
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
   ) {}
 
-  execute({ userId, isActive, actorUserId }: ChangeAccountStatusCommand): Promise<Account> {
+  execute({ userId, isActive, actorUserId, ownerEmail }: ChangeAccountStatusCommand): Promise<Account> {
     return this.unitOfWork.run(async (transaction) => {
       const account = await this.accounts.lockById(userId, transaction);
       if (!account) throw new NotFoundError('The account was not found.');
+      account.assertMayBeChangedBy(actorUserId, ownerEmail);
       if (!account.changeStatus(isActive, actorUserId)) return account;
       const saved = await this.accounts.save(account, transaction);
       await this.auditLog.record(
