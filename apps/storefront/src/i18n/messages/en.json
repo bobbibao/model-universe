@@ -3350,12 +3350,9 @@
   },
   "cookieConsent": {
     "label": "Cookie settings",
-    "text": "We use the cookies the shop needs to work. If you agree, we also use analytics and advertising cookies (Meta, Google, TikTok) to measure our ads. You can change your choice at any time at the bottom of the page.",
     "analytics": "Analytics",
     "marketing": "Advertising",
     "save": "Save choices",
-    "refuse": "Decline",
-    "choose": "Customize",
     "acceptAll": "Accept all",
     "body": "We use the cookies the shop needs to work. If you agree, we also use analytics and advertising cookies (Meta, Google, TikTok) to measure our ads. You can change your choice at any time at the bottom of the page.",
     "decline": "Decline",

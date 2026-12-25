@@ -9,7 +9,6 @@ import { ResizedImages } from '@/features/shell/islands/resized-images.island';
 import { StorefrontHeaderIsland } from '@/features/shell/islands/storefront-header.island';
 import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
-import { fakeVisitorApi, refusal } from './visitor-api';
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams('sort=popular'),

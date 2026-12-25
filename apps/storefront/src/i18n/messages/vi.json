@@ -3350,12 +3350,9 @@
   },
   "cookieConsent": {
     "label": "Cài đặt cookie",
-    "text": "Chúng tôi dùng cookie cần thiết để cửa hàng hoạt động. Nếu bạn đồng ý, chúng tôi dùng thêm cookie phân tích và quảng cáo (Meta, Google, TikTok) để đo hiệu quả quảng cáo. Bạn có thể đổi lựa chọn bất cứ lúc nào ở cuối trang.",
     "analytics": "Phân tích",
     "marketing": "Quảng cáo",
     "save": "Lưu lựa chọn",
-    "refuse": "Từ chối",
-    "choose": "Tùy chỉnh",
     "acceptAll": "Chấp nhận tất cả",
     "body": "Chúng tôi dùng cookie cần thiết để cửa hàng hoạt động. Nếu bạn đồng ý, chúng tôi dùng thêm cookie phân tích và quảng cáo (Meta, Google, TikTok) để đo hiệu quả quảng cáo. Bạn có thể đổi lựa chọn bất cứ lúc nào ở cuối trang.",
     "decline": "Từ chối",

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useToast } from '@/components/toast';
-import { useSending } from '@/features/account/use-sending';
+import { useSending } from '../use-sending';
 import { Link } from '@/i18n/navigation';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { AuthCard, PRIMARY_BUTTON } from '../components/auth-card';

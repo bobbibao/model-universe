@@ -305,11 +305,11 @@ describe('account page', () => {
     });
     await showAccount();
     fireEvent.click(await screen.findByRole('button', { name: 'Đổi mật khẩu' }));
-    type(/^Mật khẩu hiện tại/, 'wrong');
+    type(/^Mật khẩu hiện tại/, 'wrong-password');
     type(/^Mật khẩu mới/, 'made-up-password-2');
     type(/^Nhập lại mật khẩu mới/, 'made-up-password-2');
     press('Lưu');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Mật khẩu hiện tại không đúng.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Mật khẩu cũ không chính xác.');
   });
 
   it('asks to sign in again when the session ended elsewhere', async () => {
@@ -392,7 +392,7 @@ describe('address book', () => {
     type(/^Phường\/Xã/, 'Phường Bến Nghé');
     type(/^Tỉnh\/Thành phố/, 'TP. Hồ Chí Minh');
     press('Lưu địa chỉ');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được với shop.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Chưa kết nối được cửa hàng.');
     press('Lưu địa chỉ');
     await waitFor(() => {
       expect(api.callsOf('POST /api/v1/addresses')).toHaveLength(2);
