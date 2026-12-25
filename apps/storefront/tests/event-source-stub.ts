@@ -13,6 +13,7 @@ export class EventSourceStub {
 
   /** The server tells every open page. */
   static send(news: object): void {
+    if (EventSourceStub.open.size === 0) throw new Error('No page listens yet: wait for its stream first.');
     for (const stream of EventSourceStub.open) stream.onmessage?.({ data: JSON.stringify(news) });
   }
 

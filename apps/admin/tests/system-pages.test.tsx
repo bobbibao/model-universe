@@ -102,6 +102,10 @@ describe('alerts and messages', () => {
   it('counts the open alerts on the bell of an admin, and forgets those that were settled', async () => {
     openPage('/audit', {});
     expect(await screen.findByRole('link', { name: 'Cảnh báo' })).toHaveAttribute('href', '/alerts');
+    // The bell stands before its stream is open.
+    await waitFor(() => {
+      expect(EventSourceStub.open.size).toBe(1);
+    });
     act(() => {
       EventSourceStub.send({ latestId: 5, alerts: [], openCount: 2 });
     });
