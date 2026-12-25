@@ -140,7 +140,7 @@ describe('price approvals', () => {
       expect(address()).toBe('/pricing/approvals?q=aerial&filter=pending');
     });
     expect(calls.findLast(({ call }) => call === 'GET pricing/products')?.search).toBe(
-      '?page=1&perPage=30&q=aerial&filter=pending',
+      '?page=1&perPage=9&q=aerial&filter=pending',
     );
   });
 });

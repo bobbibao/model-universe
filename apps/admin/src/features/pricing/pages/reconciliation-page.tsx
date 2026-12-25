@@ -3,12 +3,11 @@ import { DataTable, type IDataTableColumn, ListPage, Money, StatCard, StatusBadg
 import { type ReactNode, useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
+import { FIGURES_PX, rowsInWindow } from '../../../lib/utils/list-size';
 import { slicePage } from '../../../lib/utils/page-slice';
 import { shopApi } from '../../../lib/api/shop-api';
 import { orderCode, orderPath } from '../../orders/utils/order';
 import { dayText } from '../../reports/utils/report';
-
-const PER_PAGE = 25;
 
 type Reconciliation =
   operations['AdminLoyaltyController_listReconciliations_v1']['responses'][200]['content']['application/json'][number];
@@ -34,7 +33,7 @@ const OrderLinks = ({ label, ids }: { readonly label: string; readonly ids: read
   );
 
 const Problems = ({ problems }: Pick<Reconciliation['report'], 'problems'>) => (
-  <ul className="mt-1 space-y-1 text-xs">
+  <ul className="mt-1 space-y-0.5 text-xs">
     <OrderLinks label="Đơn bị lỗ" ids={problems.negativeProfitOrderIds} />
     <OrderLinks label="Cộng điểm hai lần" ids={problems.doubleEarnedOrderIds} />
     {problems.changedPriceProductIds.length > 0 ? (
@@ -89,13 +88,9 @@ const COLUMNS: readonly IDataTableColumn<Reconciliation>[] = [
       <>
         <Money amountVnd={givenVnd(orders)} size="sm" />
         <Small>
-          Voucher <Money amountVnd={orders.voucherDiscountVnd} size="sm" />
-        </Small>
-        <Small>
-          Hạng <Money amountVnd={orders.rankDiscountVnd} size="sm" />
-        </Small>
-        <Small>
-          Phí giao <Money amountVnd={orders.shippingDiscountVnd} size="sm" />
+          Voucher <Money amountVnd={orders.voucherDiscountVnd} size="sm" /> · Hạng{' '}
+          <Money amountVnd={orders.rankDiscountVnd} size="sm" /> · Ship{' '}
+          <Money amountVnd={orders.shippingDiscountVnd} size="sm" />
         </Small>
       </>
     ),
@@ -127,15 +122,14 @@ export const Page = () => {
   const rows = useLoaderData<typeof loader>();
   const [page, setPage] = useState(1);
   const [latest] = rows;
-  const { items, pagination } = slicePage(rows, page, PER_PAGE);
+  const { items, pagination } = slicePage(rows, page, rowsInWindow(latest ? FIGURES_PX : 0));
   return (
     <ListPage
+      isFitted
       title="Đối soát khuyến mãi"
-      subtitle="Mỗi đêm hệ thống kiểm tra ngày hôm trước: voucher, ưu đãi hạng, phí giao được hỗ trợ và điểm của khách."
-    >
-      <div className="space-y-6">
-        {latest ? (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      stats={
+        latest ? (
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
             <StatCard
               label="Đã giảm"
               amountVnd={givenVnd(latest.report.orders)}
@@ -158,18 +152,19 @@ export const Page = () => {
               tone={latest.problemCount > 0 ? 'warning' : 'default'}
             />
           </div>
-        ) : null}
-        <DataTable
-          columns={COLUMNS}
-          data={items}
-          rowKey={({ id }) => id}
-          emptyText="Chưa có kỳ đối soát nào. Kỳ đầu tiên chạy sau nửa đêm."
-          pagination={pagination}
-          onPageChange={setPage}
-          storageKey="admin-promotion-reconciliation"
-          labels={{ tableRegion: 'Đối soát theo ngày', recordCount: (count) => `${count} ngày` }}
-        />
-      </div>
+        ) : undefined
+      }
+    >
+      <DataTable
+        columns={COLUMNS}
+        data={items}
+        rowKey={({ id }) => id}
+        emptyText="Chưa có kỳ đối soát nào. Kỳ đầu tiên chạy sau nửa đêm."
+        pagination={pagination}
+        onPageChange={setPage}
+        storageKey="admin-promotion-reconciliation"
+        labels={{ tableRegion: 'Đối soát theo ngày', recordCount: (count) => `${count} ngày` }}
+      />
     </ListPage>
   );
 };
