@@ -2,11 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo } from 'react';
 import type { IRefundRequest } from '@/features/requests/refund';
+import { useNoticesOf } from '@/features/notices/use-notices-of';
 import { ServiceEmpty } from '@/features/services/components/service-empty';
 import { useSession } from '@/features/session/islands/session-provider.island';
-import type { AnswerOf } from '@/lib/api-answer';
 import { idParam } from '@/lib/search-params';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { useShownTime } from '@/lib/use-shown-time';
@@ -23,9 +23,7 @@ import { ServiceBasketIsland } from './service-basket.island';
 const PAGE_SIZE = 6;
 /** What is owed grows while the page is open. */
 const REFRESH_MS = 60_000;
-const NOTICES = 50;
-
-type Notice = AnswerOf<'/api/v1/notifications'>['items'][number];
+const DUE_KINDS: ReadonlySet<string> = new Set(['pawn_due', 'pawn_overdue']);
 
 const CALLS: IRequestCalls<PawnSummary, Pawn> = {
   list: () => answerOf(visitorApi().GET('/api/v1/pawn')),
@@ -51,28 +49,11 @@ const useCards = (rows: readonly PawnSummary[]): readonly IRequestCard[] => {
   }));
 };
 
-/** What the shop wrote about due dates. The page works without them. */
-const useDueNotices = () => {
-  const [notices, setNotices] = useState<readonly Notice[]>([]);
-  const load = useCallback(async (): Promise<void> => {
-    try {
-      const query = { perPage: NOTICES };
-      const { items } = await answerOf(visitorApi().GET('/api/v1/notifications', { params: { query } }));
-      setNotices(items.filter(({ kind }) => kind === 'pawn_due' || kind === 'pawn_overdue'));
-    } catch {
-      setNotices([]);
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
-  return notices;
-};
-
+/** What the shop wrote about due dates. */
 const DueNotices = ({ onOpen }: { readonly onOpen: (id: number) => void }) => {
   const t = useTranslations('pawn');
   const { short } = useShownTime();
-  return useDueNotices().map(({ id, entityId, kind, details: { days, dueAt } }) =>
+  return useNoticesOf(DUE_KINDS).map(({ id, entityId, kind, details: { days, dueAt } }) =>
     typeof dueAt === 'string' ? (
       <button
         key={id}

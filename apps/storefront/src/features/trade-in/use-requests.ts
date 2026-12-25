@@ -94,7 +94,7 @@ export const useRequests = <TSummary extends IKnownRequest, TRequest extends IKn
     }
   };
 
-  return { rows, selected, isBusy, hasFailed, load, open, refresh, step };
+  return { rows, selected, isBusy, hasFailed, load, open, refresh, show: setSelected, step };
 };
 
 /** The pages of a list, which follow the request that is open. */
