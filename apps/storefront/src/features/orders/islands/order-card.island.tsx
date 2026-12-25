@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { DeliveryEta } from '@/components/delivery-eta';
 import { LineIcon } from '@/components/line-icon';
 import { OrderReturnsIsland } from '@/features/returns/islands/order-returns.island';
 import { useShopFormat } from '@/lib/use-shop-format';
@@ -9,6 +10,7 @@ import { OrderCardItems, type ReviewChance } from '../components/order-card-item
 import { OrderNotices } from '../components/order-notices';
 import { OrderProgress } from '../components/order-progress';
 import {
+  arrivalOf,
   canCancel,
   type IOrderView,
   liveShipmentsOf,
@@ -152,6 +154,7 @@ export const OrderCardIsland = ({ reviewBy, chanceOf, onReview, onChanged, ...ac
   const { order, isOpen } = actions;
   const state = stateOf(order);
   const next = useNextText({ order, state });
+  const arrival = state === 'toPay' ? null : arrivalOf(order, order.shipments);
   const prices = shownPricesOf(order);
   return (
     <article className={`order-card is-${state}`} aria-labelledby={`order-${String(order.id)}`}>
@@ -162,6 +165,7 @@ export const OrderCardIsland = ({ reviewBy, chanceOf, onReview, onChanged, ...ac
           {next}
         </p>
       )}
+      {arrival && <DeliveryEta {...arrival} className="order-card-eta" />}
       {state === 'delivered' && reviewBy !== null && (
         <p className="order-card-review-by">{t('reviewBy', { date: reviewBy })}</p>
       )}

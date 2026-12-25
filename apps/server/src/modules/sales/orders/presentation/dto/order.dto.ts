@@ -141,6 +141,7 @@ const pageOf = <T extends z.ZodType>(item: T) =>
 const openMoney = { outstandingVnd: z.int(), refundableVnd: z.int() };
 
 export const ownOrderResponseSchema = orderSchema.extend({
+  delivery: z.object({ carrierName: z.string(), estimatedDelivery: text, parcelCount: z.int() }).nullable(),
   ...openMoney,
   transfers: z.array(transfer),
   refunds: z.array(

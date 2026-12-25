@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  arrivalOf,
   canCancel,
   type IOrderView,
   meetingOf,
@@ -21,6 +22,23 @@ const viewOf = ({ shipments = [], returns = [], ...values }: Partial<IOrderView>
   ...orderOf(values),
   shipments,
   returns,
+});
+
+describe('when an order comes', () => {
+  const delivery = { carrierName: 'GHN', estimatedDelivery: 'Khoảng 2 - 3 ngày', parcelCount: 1 };
+
+  it('counts from the pickup, and from today before it', () => {
+    const order = orderOf({ delivery });
+    expect(arrivalOf(order, [])).toEqual({ estimate: delivery.estimatedDelivery, from: null });
+    expect(arrivalOf(order, [shipmentOf()])?.from).toBe('2026-12-24T05:00:00.000Z');
+  });
+
+  it('says nothing when it came, came back or no carrier named a day', () => {
+    expect(arrivalOf(orderOf({ delivery, status: 'DELIVERED' }), [])).toBeNull();
+    expect(arrivalOf(orderOf({ delivery }), [shipmentOf({ status: 'RETURNED' })])).toBeNull();
+    expect(arrivalOf(orderOf({ delivery: { ...delivery, estimatedDelivery: null } }), [])).toBeNull();
+    expect(arrivalOf(orderOf(), [])).toBeNull();
+  });
 });
 
 describe('where an order is', () => {

@@ -36,6 +36,12 @@ const Destination = ({ order }: IPlacedOrderProps) => {
             {order.recipientName} · {order.phone}
           </strong>
           <span>{placeOf(order)}</span>
+          {order.delivery && (
+            <small>
+              {order.delivery.carrierName}
+              {order.delivery.parcelCount > 1 ? ` · ${t('parcels', { count: order.delivery.parcelCount })}` : ''}
+            </small>
+          )}
         </div>
       )}
     </section>

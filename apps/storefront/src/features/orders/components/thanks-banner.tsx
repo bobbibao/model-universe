@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { DeliveryEta } from '@/components/delivery-eta';
 import { useCopy } from '@/lib/use-copy';
 import { meetingOf, type Order, orderCode, visitDay } from '../order';
 import { OrderStatusBadge } from './order-status-badge';
@@ -17,11 +18,11 @@ const useNextStep = (order: Order) => {
   const t = useTranslations('checkout.thanks');
   const tFulfillment = useTranslations('fulfillment');
   if (order.fulfillmentMethod !== 'DIRECT_MEETING')
-    return { text: t(order.prepaidVnd > 0 ? 'nextCourier' : 'nextCourierUnpaid'), arrival: '—' };
+    return { text: t(order.prepaidVnd > 0 ? 'nextCourier' : 'nextCourierUnpaid'), visit: null };
   const visit = meetingOf(order)?.requested;
   const date = visit ? visitDay(visit.date) : '';
   const slot = visit ? tFulfillment(`slots.${visit.slot}`) : '';
-  return { text: t('nextInPerson', { date, slot }), arrival: `${date} · ${slot}` };
+  return { text: t('nextInPerson', { date, slot }), visit: `${date} · ${slot}` };
 };
 
 export interface IThanksBannerProps {
@@ -34,7 +35,8 @@ export const ThanksBanner = ({ order, firstName }: IThanksBannerProps) => {
   const t = useTranslations('checkout.thanks');
   const tCommon = useTranslations('common');
   const copy = useCopy();
-  const { text, arrival } = useNextStep(order);
+  const { text, visit } = useNextStep(order);
+  const estimate = order.delivery?.estimatedDelivery;
   const code = orderCode(order.id);
   return (
     <header className="thanks-banner">
@@ -63,7 +65,11 @@ export const ThanksBanner = ({ order, firstName }: IThanksBannerProps) => {
           </button>
         </Fact>
         <Fact label={t(order.fulfillmentMethod === 'DIRECT_MEETING' ? 'visit' : 'eta')}>
-          <strong>{arrival}</strong>
+          {visit === null && estimate ? (
+            <DeliveryEta estimate={estimate} className="is-inline" />
+          ) : (
+            <strong>{visit ?? '—'}</strong>
+          )}
         </Fact>
         <Fact label={t('status')}>
           <OrderStatusBadge order={order} />
