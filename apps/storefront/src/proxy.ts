@@ -4,10 +4,23 @@ import { routing } from './i18n/routing';
 
 const localize = createMiddleware(routing);
 
+/** The session of the shop. Whether it still counts is for the api to say; without it nobody is signed in. */
+const SESSION_COOKIE = 'access_token';
+/** Pages of one customer. A guest signs in first and comes back. */
+const ACCOUNT_PAGE = /^\/(vi|en)\/(?:user-profile|order-history|wishlist|thank-you|account|partner)(?:\/|$)/;
+
 export function proxy(request: NextRequest): NextResponse {
   // Bare root always redirects permanently (308) to /vi so search engines pass domain signals to /vi.
   if (request.nextUrl.pathname === '/') {
     return NextResponse.redirect(new URL(`/vi${request.nextUrl.search}`, request.url), 308);
+  }
+
+  const { pathname, search } = request.nextUrl;
+  const locale = ACCOUNT_PAGE.exec(pathname)?.[1];
+  if (locale !== undefined && !request.cookies.has(SESSION_COOKIE)) {
+    const signIn = new URL(`/${locale}/auth/signin`, request.url);
+    signIn.searchParams.set('redirect', `${pathname}${search}`);
+    return NextResponse.redirect(signIn);
   }
 
   const response = localize(request);
