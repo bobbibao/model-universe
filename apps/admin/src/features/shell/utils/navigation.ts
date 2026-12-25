@@ -203,8 +203,11 @@ export const findDestination = (pathname: string): IListedDestination | undefine
     undefined,
   );
 
-export const mayOpenPath = (access: NavAccess, path: string): boolean =>
-  destinationsOf(access).some((destination) => destination.path === path);
+/** Also for a page that is not in the menu: `/orders/new` is part of the orders. */
+export const mayOpenPath = (access: NavAccess, path: string): boolean => {
+  const page = findDestination(path);
+  return page !== undefined && destinationsOf(access).some((destination) => destination.path === page.path);
+};
 
 export const isInAiArea = (path: string | undefined): boolean => path === '/ai' || path?.startsWith('/ai/') === true;
 

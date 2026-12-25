@@ -1,6 +1,6 @@
 'use client';
 
-import { type JSX, type ReactNode, useEffect, useId, useState } from 'react';
+import { type JSX, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Divider } from '../../atoms/divider';
 import { Icon, type IconName } from '../../atoms/icon';
 import { IconButton } from '../../atoms/icon-button';
@@ -231,6 +231,18 @@ export const AdminSidebar = ({
   };
   const shownGroups = findInMenu(groups, searchText);
 
+  // The menu is longer than the window, and the page may have been opened by an address.
+  const menu = useRef<HTMLDivElement>(null);
+  const activeHref = groups
+    .flatMap(({ items }) => items.flatMap((item) => [item, ...(item.children ?? [])]))
+    .find((item) => item.isActive === true)?.href;
+  useEffect(() => {
+    const [area, link] = [menu.current, menu.current?.querySelector('[aria-current="page"]')];
+    if (!area || !link) return;
+    const [seen, row] = [area.getBoundingClientRect(), link.getBoundingClientRect()];
+    if (row.top < seen.top || row.bottom > seen.bottom) area.scrollTop += row.top - seen.top - seen.height / 2;
+  }, [activeHref]);
+
   useEffect(() => {
     if (!isOpen || onOpenChange === undefined) {
       return;
@@ -308,7 +320,7 @@ export const AdminSidebar = ({
           </label>
         ) : null}
 
-        <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3">
+        <div ref={menu} className="flex-1 overflow-y-auto overscroll-contain px-3 py-3">
           <nav aria-label={navigationLabel} className="flex flex-col gap-4">
             {shownGroups.length === 0 ? <p className="px-3 text-sm text-navy-300">{emptySearchMessage}</p> : null}
             {shownGroups.map((group) => (
