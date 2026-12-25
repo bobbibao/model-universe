@@ -52,3 +52,11 @@ it('lists every rate from 8 to 25% with the tiers that fit on top', () => {
   expect(percents.filter(({ isAllowed }) => isAllowed).at(-1)).toMatchObject({ percent: 17, discountVnd: 170_000 });
   expect(percents.find(({ percent }) => percent === 18)).toMatchObject({ discountVnd: 180_000, stacksWith: [] });
 });
+
+it('keeps 78% of standard profit for a basket of two or more products', () => {
+  const single = voucherLimits(1_000_000, 500_000, POLICY, false);
+  const basket = voucherLimits(1_000_000, 500_000, POLICY, true);
+  expect(basket.standardProfitVnd).toBe(single.standardProfitVnd);
+  expect(basket.minimumProfitVnd).toBe(292_781);
+  expect(basket.maximumDiscountVnd).toBeGreaterThan(single.maximumDiscountVnd);
+});

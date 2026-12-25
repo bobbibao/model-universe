@@ -11099,6 +11099,11 @@ paths:
           schema:
             pattern: ^[1-9]\d{0,9}$
             type: string
+        - in: query
+          name: isBasket
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           content:
@@ -18795,6 +18800,11 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
                         resolvedByUserId:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -18811,6 +18821,7 @@ paths:
                         - id
                         - kind
                         - orderId
+                        - productId
                         - title
                         - content
                         - status
@@ -19081,6 +19092,11 @@ paths:
                     minimum: -9007199254740991
                     nullable: true
                     type: integer
+                  productId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
                   resolvedByUserId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -19097,6 +19113,7 @@ paths:
                   - id
                   - kind
                   - orderId
+                  - productId
                   - title
                   - content
                   - status
@@ -19535,6 +19552,11 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
                         resolvedByUserId:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -19551,6 +19573,7 @@ paths:
                         - id
                         - kind
                         - orderId
+                        - productId
                         - title
                         - content
                         - status

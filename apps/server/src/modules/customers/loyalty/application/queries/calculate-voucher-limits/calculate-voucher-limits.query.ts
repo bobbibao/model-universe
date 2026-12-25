@@ -6,6 +6,7 @@ interface IKnownAmounts {
   readonly buybackVnd?: number | undefined;
   readonly targetMemberVnd?: number | undefined;
   readonly unitCostVnd?: number | undefined;
+  readonly isBasket?: boolean | undefined;
 }
 
 export interface ICalculatorView {

@@ -110,6 +110,7 @@ export const alertResponseSchema = z.object({
   id,
   kind: z.string(),
   orderId: id.nullable(),
+  productId: id.nullable(),
   title: z.string(),
   content: z.string(),
   status: z.enum(ALERT_STATUSES),

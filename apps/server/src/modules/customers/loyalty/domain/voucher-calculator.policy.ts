@@ -3,6 +3,7 @@ import {
   type IVoucher,
   type IVoucherLine,
   type IVoucherPolicy,
+  KEPT_PROFIT_BPS,
   listPriceVnd,
   MEMBER_TIERS,
   type MemberTierName,
@@ -53,12 +54,20 @@ export interface IVoucherLimits {
   readonly percents: readonly IPercentLimit[];
 }
 
-export const voucherLimits = (listVnd: number, unitCostVnd: number, policy: IVoucherPolicy): IVoucherLimits => {
+export const voucherLimits = (
+  listVnd: number,
+  unitCostVnd: number,
+  policy: IVoucherPolicy,
+  isBasket = false,
+): IVoucherLimits => {
+  const effectivePolicy: IVoucherPolicy = isBasket
+    ? { ...policy, keepPlainBps: Math.min(policy.keepPlainBps, KEPT_PROFIT_BPS.basket) }
+    : policy;
   const lines = [
     { sku: '-', quantity: 1, listPriceVnd: listVnd, regularPriceVnd: listVnd, unitCostVnd, isShopOwned: true },
   ];
   const evaluate = (terms: Partial<IVoucher>, rank: typeof BEST_RANK = null) =>
-    evaluateVoucher({ lines, voucher: voucherOf(terms), rank, giftVnd: 0, policy });
+    evaluateVoucher({ lines, voucher: voucherOf(terms), rank, giftVnd: 0, policy: effectivePolicy });
   const { standardProfitVnd } = evaluate({ fixedVnd: 0 });
 
   // Profit falls as the discount grows, so the largest discount that passes is found by halving.
@@ -75,7 +84,10 @@ export const voucherLimits = (listVnd: number, unitCostVnd: number, policy: IVou
     listPriceVnd: listVnd,
     memberPriceVnd: memberPriceVnd(listVnd),
     standardProfitVnd,
-    minimumProfitVnd: Math.max(Math.ceil((standardProfitVnd * policy.keepPlainBps) / 10_000), policy.minimumProfitVnd),
+    minimumProfitVnd: Math.max(
+      Math.ceil((standardProfitVnd * effectivePolicy.keepPlainBps) / 10_000),
+      effectivePolicy.minimumProfitVnd,
+    ),
     minimumPaymentVnd: listVnd - maximumDiscountVnd,
     maximumDiscountVnd,
     maximumDiscountBps: Math.floor((maximumDiscountVnd * 10_000) / listVnd),

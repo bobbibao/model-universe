@@ -43,6 +43,30 @@ describe('price tools', () => {
     );
   });
 
+  it('sends isBasket=true when the basket checkbox is ticked and shows resale candidates', async () => {
+    const calls = stubAdminApi({
+      ...me,
+      'GET coupons/calculator': () => ({
+        body: {
+          resaleCandidates: [{ sellingPriceVnd: 1_200_000, marginVnd: 400_000 }],
+          memberPrice: { listPriceVnd: 1_111_111, memberPriceVnd: 1_000_000 },
+          limits: LIMITS,
+        },
+      }),
+    });
+    openAdmin('/pricing');
+    await userEvent.type(await screen.findByLabelText(/Giá thu B/), '800000');
+    await userEvent.type(screen.getByLabelText(/Giá bán thực S/), '1000000');
+    await userEvent.type(screen.getByLabelText(/Giá vốn C/), '700000');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Giỏ từ hai sản phẩm/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Tính' }));
+
+    expect(await screen.findByText('Giá bán thực S cho giá thu này')).toBeInTheDocument();
+    expect(calls.find(({ call }) => call === 'GET coupons/calculator')?.search).toBe(
+      '?buybackVnd=800000&targetMemberVnd=1000000&unitCostVnd=700000&isBasket=true',
+    );
+  });
+
   it('tries a code on the goods in stock and says why some refuse it', async () => {
     stubAdminApi({
       ...me,

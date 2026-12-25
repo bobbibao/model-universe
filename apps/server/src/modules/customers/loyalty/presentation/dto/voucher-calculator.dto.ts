@@ -8,7 +8,12 @@ const amount = z
   .refine((vnd) => vnd <= 2_000_000_000, 'Enter at most 2,000,000,000 VND.')
   .optional();
 
-export const calculatorSchema = z.object({ buybackVnd: amount, targetMemberVnd: amount, unitCostVnd: amount });
+export const calculatorSchema = z.object({
+  buybackVnd: amount,
+  targetMemberVnd: amount,
+  unitCostVnd: amount,
+  isBasket: z.stringbool().optional(),
+});
 export type CalculatorDto = z.output<typeof calculatorSchema>;
 
 export const calculatorResponseSchema = z.object({

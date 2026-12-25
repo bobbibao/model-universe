@@ -1,5 +1,5 @@
 import type { operations } from '@mu/api-client';
-import { Badge, Button, FormPageSection, Money } from '@mu/ui';
+import { Badge, Button, Checkbox, FormPageSection, Money } from '@mu/ui';
 import { useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { MoneyField } from '../../../components/forms/fields';
@@ -72,6 +72,7 @@ export const CalculatorSection = () => {
   const [buybackVnd, setBuybackVnd] = useState<number | null>(null);
   const [targetMemberVnd, setTargetMemberVnd] = useState<number | null>(null);
   const [unitCostVnd, setUnitCostVnd] = useState<number | null>(null);
+  const [isBasket, setIsBasket] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
   const [result, setResult] = useState<Calculation>();
   const isEmpty = !buybackVnd && !targetMemberVnd;
@@ -83,6 +84,7 @@ export const CalculatorSection = () => {
       ...(buybackVnd && { buybackVnd: String(buybackVnd) }),
       ...(targetMemberVnd && { targetMemberVnd: String(targetMemberVnd) }),
       ...(unitCostVnd && { unitCostVnd: String(unitCostVnd) }),
+      ...(isBasket && { isBasket: 'true' }),
     };
     await write(async () => {
       setResult(bodyOf(await shopApi.GET('/api/v1/admin/coupons/calculator', { params: { query } })));
@@ -117,6 +119,13 @@ export const CalculatorSection = () => {
           hint="Nhập cùng S để xem voucher giảm được bao nhiêu."
           valueVnd={unitCostVnd}
           onValueVndChange={setUnitCostVnd}
+        />
+        <Checkbox
+          label="Giỏ từ hai sản phẩm (giữ ít nhất 78% lợi nhuận chuẩn thay vì 80%)"
+          checked={isBasket}
+          onCheckedChange={(checked) => {
+            setIsBasket(checked === true);
+          }}
         />
         {problem ? <Alert>{problem}</Alert> : null}
         <Button type="submit" isLoading={isBusy}>

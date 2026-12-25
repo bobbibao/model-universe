@@ -4,7 +4,7 @@ import type { IPage, IPageRequest } from '#common/application/page.interface.js'
 import { NotFoundError } from '#common/domain/errors.js';
 import { AdminAlertModel } from '../models/admin-alert.model.js';
 import { AdminNoticeModel } from '../models/admin-notice.model.js';
-import { LIVE_KINDS } from '../policies/alert.policy.js';
+import { LIVE_KINDS, productIdOfAlert } from '../policies/alert.policy.js';
 import { CustomerNoticeModel } from '../models/customer-notice.model.js';
 import { DeliveriesService } from './deliveries.service.js';
 import { LiveNoticesService } from './live-notices.service.js';
@@ -44,6 +44,7 @@ const toAlert = (row: AdminAlertModel, deliveries: MessageStateDto[] = []): Aler
   id: row.id as number,
   kind: row.kind,
   orderId: row.orderId,
+  productId: productIdOfAlert(row.kind, row.dedupeKey),
   title: row.title,
   content: row.content,
   status: row.status,

@@ -19,6 +19,7 @@ import { assertDone } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
 import { orderPath } from '../../orders/utils/order';
+import { productPath } from '../../products/utils/product';
 import {
   ALERT_STATUSES,
   ALL,
@@ -185,13 +186,18 @@ export const Page = () => {
         ? listOf(
             data.alerts,
             'Không có cảnh báo.',
-            data.alerts.items.map(({ id, title, createdAt, content, orderId, status, deliveries }) => (
+            data.alerts.items.map(({ id, title, createdAt, content, orderId, productId, status, deliveries }) => (
               <Card key={id} title={title} at={createdAt} text={content}>
                 <MessageStates messages={deliveries} busyId={busyId} onRetry={retry} />
                 <div className="flex flex-wrap items-center gap-3">
                   {orderId === null ? null : (
                     <Button variant="secondary" size="sm" asChild>
                       <Link to={orderPath(orderId)}>Mở đơn #{orderId}</Link>
+                    </Button>
+                  )}
+                  {productId === null ? null : (
+                    <Button variant="secondary" size="sm" asChild>
+                      <Link to={productPath(productId)}>Mở sản phẩm #{productId}</Link>
                     </Button>
                   )}
                   {status === 'open' ? (

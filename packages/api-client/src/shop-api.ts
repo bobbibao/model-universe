@@ -10109,6 +10109,7 @@ export interface operations {
                 buybackVnd?: string;
                 targetMemberVnd?: string;
                 unitCostVnd?: string;
+                isBasket?: string;
             };
             header?: never;
             path?: never;
@@ -13607,6 +13608,7 @@ export interface operations {
                             id: number;
                             kind: string;
                             orderId: number | null;
+                            productId: number | null;
                             resolvedByUserId: number | null;
                             /** @enum {string} */
                             status: "open" | "resolved";
@@ -13746,6 +13748,7 @@ export interface operations {
                         id: number;
                         kind: string;
                         orderId: number | null;
+                        productId: number | null;
                         resolvedByUserId: number | null;
                         /** @enum {string} */
                         status: "open" | "resolved";
@@ -13949,6 +13952,7 @@ export interface operations {
                             id: number;
                             kind: string;
                             orderId: number | null;
+                            productId: number | null;
                             resolvedByUserId: number | null;
                             /** @enum {string} */
                             status: "open" | "resolved";

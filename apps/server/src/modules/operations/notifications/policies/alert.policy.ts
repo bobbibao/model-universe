@@ -67,5 +67,12 @@ const NOT_EMAILED: ReadonlySet<AlertKind> = new Set<AlertKind>([
   'catalog_issue',
 ]);
 
+const CATALOG_ISSUE_KEY = /^catalog_issue:(\d+)$/;
+
 export const topicOf = (kind: AlertKind): Topic => TOPIC_OF[kind];
 export const isEmailed = (kind: AlertKind): boolean => !NOT_EMAILED.has(kind);
+export const productIdOfAlert = (kind: AlertKind, dedupeKey: string): number | null => {
+  if (kind !== 'catalog_issue') return null;
+  const match = CATALOG_ISSUE_KEY.exec(dedupeKey);
+  return match ? Number(match[1]) : null;
+};

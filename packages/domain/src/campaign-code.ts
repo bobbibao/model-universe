@@ -4,7 +4,7 @@ import { memberPriceVnd } from './sale-price.js';
 
 /** Decree 81/2018, amended by 128/2024: a sale and a code together take at most half of the list price. */
 const LEGAL_MAX_PERCENT = 50;
-const KEPT_PROFIT_BPS = { single: 8000, basket: 7800 } as const;
+export const KEPT_PROFIT_BPS = { single: 8000, basket: 7800 } as const;
 
 export interface ICampaignLine {
   readonly productId: number;
