@@ -75,6 +75,8 @@ const door = createServer((request, response) => {
     answer.pipe(response);
   });
   inner.on('error', () => response.writeHead(502).end());
+  // A page that is gone must not keep its live notices open.
+  response.on('close', () => inner.destroy());
   request.pipe(inner);
 });
 // First of all: where a shop already runs, this stops here and leaves its database alone.
