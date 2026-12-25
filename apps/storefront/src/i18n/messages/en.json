@@ -241,7 +241,8 @@
     "deals": "Offers",
     "home": "Home",
     "assistant": "AI assistant",
-    "guides": "Guides"
+    "guides": "Guides",
+    "label": "Breadcrumb"
   },
   "pages": {
     "about": {
@@ -326,6 +327,10 @@
     "guides": {
       "title": "Model Kit Guides: Choosing, Building and Care",
       "description": "Guides for people who build model kits: what Gunpla is, HG/RG/MG/PG explained, your first model, tools, buying pre-owned, Chinese kits and how to look after them."
+    },
+    "root": {
+      "title": "Model Universe (Vũ Trụ Mô Hình) – New and Pre-owned Model Kits",
+      "description": "Model Universe buys and sells model kits in Ho Chi Minh City: Gunpla, mecha and Chinese kits, new and pre-owned. Buyback, trade and pawn loans. Delivered across Vietnam."
     }
   },
   "catalog": {
@@ -595,7 +600,9 @@
     "promises": "Shop promises",
     "pauseMotion": "Pause motion",
     "playMotion": "Resume motion",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "notices": "Messages of this page",
+    "closeNotice": "Close message"
   },
   "promises": {
     "showroom": "See the models at the showroom · Hotline {phone}",

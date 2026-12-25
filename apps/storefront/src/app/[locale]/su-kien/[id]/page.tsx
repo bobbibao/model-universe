@@ -42,6 +42,7 @@ export default async function SaleEventPage({ params }: ISaleEventPageProps) {
   return (
     <div className="mu-wrap py-10">
       <Breadcrumb
+        ariaLabel={tCrumb('label')}
         items={[
           { label: tCrumb('home'), href: localizePath(locale, '/') },
           { label: tCrumb('deals'), href: localizePath(locale, '/uu-dai') },

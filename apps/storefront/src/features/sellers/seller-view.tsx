@@ -25,6 +25,7 @@ export const SellerView = ({ locale, seller, products: { items, page, perPage, t
   return (
     <div className="mu-wrap py-10">
       <Breadcrumb
+        ariaLabel={tCrumb('label')}
         items={[
           { label: tCrumb('home'), href: localizePath(locale, '/') },
           { label: tCrumb('store'), href: localizePath(locale, '/cua-hang') },

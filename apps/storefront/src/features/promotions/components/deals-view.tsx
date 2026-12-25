@@ -26,6 +26,7 @@ export const DealsView = ({ locale, promotions, events, renderedAt }: IDealsView
   return (
     <div className="mu-wrap py-10">
       <Breadcrumb
+        ariaLabel={tCrumb('label')}
         items={[{ label: tCrumb('home'), href: localizePath(locale, '/') }, { label: tCrumb('deals') }]}
         className="mb-5"
       />

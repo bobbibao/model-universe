@@ -17,6 +17,7 @@ export const AboutView = async ({ locale }: IAboutViewProps) => {
   return (
     <section className="mu-wrap py-10">
       <Breadcrumb
+        ariaLabel={tCrumb('label')}
         items={[{ label: tCrumb('home'), href: localizePath(locale, '/') }, { label: tCrumb('about') }]}
         className="mb-5"
       />

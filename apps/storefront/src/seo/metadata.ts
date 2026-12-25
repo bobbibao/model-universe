@@ -175,11 +175,11 @@ export const pageMetadata = (base: string, page: IPageSeo): Metadata => {
   };
 };
 
-export const buildRootMetadata = (env: IStorefrontEnv): Metadata => {
+export const buildRootMetadata = (env: IStorefrontEnv, locale: string): Metadata => {
   const base = env.siteUrl;
-  const title = 'Vũ Trụ Mô Hình (Model Universe) – Mô Hình Lắp Ráp New & 2hand';
-  const description =
-    'Model Universe – Vũ Trụ Mô Hình: mua bán mô hình lắp ráp Gunpla, Mecha, kit Trung Quốc New & 2hand. Thu mua, trade, cầm cố. Gò Vấp, TP.HCM, giao toàn quốc.';
+  const t = textsFor(locale, 'pages.root');
+  const title = t('title');
+  const description = t('description');
 
   return {
     metadataBase: new URL(base),
@@ -204,7 +204,7 @@ export const buildRootMetadata = (env: IStorefrontEnv): Metadata => {
       description,
       url: base,
       images: [{ url: `${base}${OG_IMAGE.path}`, width: OG_IMAGE.width, height: OG_IMAGE.height, alt: title }],
-      locale: 'vi_VN',
+      locale: isEnglish(locale) ? 'en_US' : 'vi_VN',
     },
     twitter: {
       card: 'summary_large_image',

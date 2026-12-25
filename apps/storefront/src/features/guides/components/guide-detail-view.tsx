@@ -17,6 +17,7 @@ export const GuideDetailView = ({ locale, guide }: IGuideDetailViewProps) => {
     <article className="mu-wrap py-10">
       <div className="mx-auto max-w-3xl">
         <Breadcrumb
+          ariaLabel={tCrumb('label')}
           items={[
             { label: tCrumb('home'), href: localizePath(locale, '/') },
             { label: tCrumb('guides'), href: localizePath(locale, '/huong-dan') },

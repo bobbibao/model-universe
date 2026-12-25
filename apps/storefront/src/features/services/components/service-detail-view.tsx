@@ -62,6 +62,7 @@ export const ServiceDetailView = async ({
     <div className="mu-wrap py-10">
       <div className="mx-auto max-w-4xl">
         <Breadcrumb
+          ariaLabel={tCrumb('label')}
           items={[
             { label: tCrumb('home'), href: localizePath(locale, '/') },
             { label: tCrumb('services'), href: localizePath(locale, '/services') },

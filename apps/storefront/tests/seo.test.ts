@@ -147,13 +147,20 @@ describe('storefront SEO', () => {
   });
 
   it('builds root metadata with metadataBase, icons, and optional verification tags', () => {
-    const root = buildRootMetadata({
-      siteUrl: base,
-      apiUrl: 'https://api.example',
-      hasAssistant: false,
-      tagIds: getStorefrontEnv({ NODE_ENV: 'test' }).tagIds,
-      googleSiteVerification: 'google-token',
-      bingSiteVerification: 'bing-token',
+    const root = buildRootMetadata(
+      {
+        siteUrl: base,
+        apiUrl: 'https://api.example',
+        hasAssistant: false,
+        tagIds: getStorefrontEnv({ NODE_ENV: 'test' }).tagIds,
+        googleSiteVerification: 'google-token',
+        bingSiteVerification: 'bing-token',
+      },
+      'en',
+    );
+    expect(root.openGraph).toMatchObject({
+      locale: 'en_US',
+      title: 'Model Universe (Vũ Trụ Mô Hình) – New and Pre-owned Model Kits',
     });
     expect(root.metadataBase?.toString()).toBe(`${base}/`);
     expect(root.applicationName).toBe('Model Universe');

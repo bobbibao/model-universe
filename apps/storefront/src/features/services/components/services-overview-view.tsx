@@ -39,6 +39,7 @@ export const ServicesOverviewView = async ({ locale, initialTab }: IServicesOver
   return (
     <div className="mu-wrap py-10">
       <Breadcrumb
+        ariaLabel={tCrumb('label')}
         items={[{ label: tCrumb('home'), href: localizePath(locale, '/') }, { label: tServices('title') }]}
         className="mb-5"
       />

@@ -65,7 +65,7 @@ const getDefaultLabels = (locale: UiLocale): ICartLineLabels =>
       }
     : {
         brandPrefix: 'Hãng',
-        listPriceAriaLabel: 'Giá gốc',
+        listPriceAriaLabel: 'Giá niêm yết',
         memberPricePrefix: 'Giá thành viên',
         decreaseQuantity: (name) => `Giảm số lượng ${name}`,
         increaseQuantity: (name) => `Tăng số lượng ${name}`,

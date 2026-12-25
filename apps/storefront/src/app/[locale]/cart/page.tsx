@@ -36,6 +36,7 @@ export default async function CartPage({ params }: ILocalePageProps) {
         header={
           <>
             <Breadcrumb
+              ariaLabel={textsFor(locale, 'crumbs')('label')}
               items={[
                 { label: textsFor(locale, 'crumbs')('home'), href: localizePath(locale, '/') },
                 { label: t('title') },

@@ -16,6 +16,7 @@ export const GuidesListView = ({ locale, guides }: IGuidesListViewProps) => {
     <div className="mu-wrap py-10">
       <div className="mx-auto max-w-3xl">
         <Breadcrumb
+          ariaLabel={tCrumb('label')}
           items={[{ label: tCrumb('home'), href: localizePath(locale, '/') }, { label: tCrumb('guides') }]}
           className="mb-4"
         />

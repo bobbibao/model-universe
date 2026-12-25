@@ -241,7 +241,8 @@
     "deals": "Ưu đãi",
     "home": "Trang chủ",
     "assistant": "Trợ lý AI",
-    "guides": "Hướng dẫn"
+    "guides": "Hướng dẫn",
+    "label": "Đường dẫn trang"
   },
   "pages": {
     "about": {
@@ -326,6 +327,10 @@
     "guides": {
       "title": "Hướng Dẫn Mô Hình Lắp Ráp: Chọn Kit, Lắp, Bảo Quản",
       "description": "Hướng dẫn cho người chơi mô hình lắp ráp: Gunpla là gì, phân biệt HG/RG/MG/PG, chọn kit đầu tiên, dụng cụ, mua hàng 2hand, kit Trung Quốc và cách bảo quản."
+    },
+    "root": {
+      "title": "Vũ Trụ Mô Hình (Model Universe) – Mô Hình Lắp Ráp New & 2hand",
+      "description": "Model Universe – Vũ Trụ Mô Hình: mua bán mô hình lắp ráp Gunpla, Mecha, kit Trung Quốc New & 2hand. Thu mua, trade, cầm cố. Gò Vấp, TP.HCM, giao toàn quốc."
     }
   },
   "catalog": {
@@ -595,7 +600,9 @@
     "promises": "Cam kết của shop",
     "pauseMotion": "Dừng chuyển động",
     "playMotion": "Cho chuyển động tiếp",
-    "skipToContent": "Chuyển tới nội dung chính"
+    "skipToContent": "Chuyển tới nội dung chính",
+    "notices": "Thông báo của trang",
+    "closeNotice": "Đóng thông báo"
   },
   "promises": {
     "showroom": "Xem hàng tại showroom · Hotline {phone}",

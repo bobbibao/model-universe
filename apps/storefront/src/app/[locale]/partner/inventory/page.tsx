@@ -22,6 +22,7 @@ export default async function PartnerInventoryPage({ params }: ILocalePageProps)
   return (
     <div className="mu-wrap py-8 sm:py-12">
       <Breadcrumb
+        ariaLabel={tCrumb('label')}
         items={[
           { label: tCrumb('home'), href: localizePath(locale, '/') },
           { label: t('verification'), href: localizePath(locale, '/services/partner') },

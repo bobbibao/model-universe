@@ -46,7 +46,7 @@ export const CatalogView = ({
   return (
     <div className="mu-wrap py-10">
       <CatalogVisitIsland search={search.q} categorySlug={activeCategorySlug ?? null} />
-      <Breadcrumb items={breadcrumbs} className="mb-4" />
+      <Breadcrumb ariaLabel={tCrumb('label')} items={breadcrumbs} className="mb-4" />
       <header className="mb-6">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-title-lg font-semibold text-navy-950">{title}</h1>
