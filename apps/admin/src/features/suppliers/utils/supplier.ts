@@ -2,6 +2,7 @@ import type { operations } from '@mu/api-client';
 import type { IDataTableSortState } from '@mu/ui';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
+import { rowsInWindow } from '../../../lib/utils/list-size';
 
 type ListQuery = NonNullable<operations['SupplierController_list_v1']['parameters']['query']>;
 type ListResponse = operations['SupplierController_list_v1']['responses'][200]['content']['application/json'];
@@ -9,8 +10,6 @@ type ListResponse = operations['SupplierController_list_v1']['responses'][200]['
 export type Supplier = ListResponse['items'][number];
 export type SupplierSortKey = NonNullable<ListQuery['sort']>;
 export type SupplierStatusFilter = NonNullable<ListQuery['status']>;
-
-export const PER_PAGE = 10;
 
 const SORT_KEYS: readonly SupplierSortKey[] = ['id', 'name', 'contactName', 'createdAt'];
 
@@ -48,7 +47,7 @@ export const supplierSearch = ({ page, q, status, sort, direction }: ISupplierQu
 
 const requestOf = ({ page, q, status, sort, direction }: ISupplierQuery): ListQuery => ({
   page,
-  perPage: PER_PAGE,
+  perPage: rowsInWindow(),
   sort,
   direction,
   status,

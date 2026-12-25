@@ -226,12 +226,18 @@ describe('the list of refunds', () => {
 });
 
 describe('the returns', () => {
-  it('lists them and opens one', async () => {
-    const { sentTo } = openPage('/returns?status=REQUESTED', {
+  it('lists those that wait, and all of them when asked', async () => {
+    const { sentTo, user, address } = openPage('/returns', {
       'GET returns': () => ({ body: { items: [returnOf()], page: 1, perPage: 20, total: 1 } }),
     });
     expect(await screen.findByRole('link', { name: '#5' })).toHaveAttribute('href', '/returns/5');
-    expect(sentTo('GET returns')[0]?.search).toBe('?page=1&perPage=20&status=REQUESTED');
+    expect(sentTo('GET returns')[0]?.search).toBe('?page=1&perPage=9&status=REQUESTED');
+    await user.click(screen.getByRole('combobox', { name: 'Trạng thái' }));
+    await user.click(await screen.findByRole('option', { name: 'Tất cả trạng thái' }));
+    await waitFor(() => {
+      expect(address()).toBe('/returns?status=all');
+    });
+    expect(sentTo('GET returns').at(-1)?.search).toBe('?page=1&perPage=9');
   });
 
   it('takes the goods in at a condition and an amount', async () => {

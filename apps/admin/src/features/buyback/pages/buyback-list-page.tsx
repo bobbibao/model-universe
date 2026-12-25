@@ -6,11 +6,13 @@ import {
   type IDataTableColumn,
   ListPage,
   Money,
-  SearchBox,
   Select,
   StatusBadge,
 } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useNavigation, useSearchParams } from 'react-router';
+import { useSearchText } from '../../../hooks/use-search-text';
+import { rowsInWindow } from '../../../lib/utils/list-size';
+import { slicePage } from '../../../lib/utils/page-slice';
 import {
   BUYBACK_STATUS_LABELS,
   BUYBACK_STATUS_LOOKS,
@@ -32,6 +34,13 @@ const KIND_LABELS: Readonly<Record<RequestKind, string>> = {
   trade: 'Đổi hàng (Trade)',
 };
 
+interface IBuybackQuery {
+  readonly status: BuybackStatus | undefined;
+  readonly kind: RequestKind;
+  readonly q: string;
+  readonly page: number;
+}
+
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const search = new URL(request.url).searchParams;
   const status = STATUSES.find((known) => known === search.get('status'));
@@ -39,7 +48,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const queryText = search.get('q')?.trim() ?? '';
   const all = await loadBuybacks();
   const needle = queryText.toLocaleLowerCase('vi');
-  const items = all.filter((row) => {
+  const found = all.filter((row) => {
     if (status && row.status !== status) return false;
     if (kind === 'trade' && row.tradeProductId === null) return false;
     if (kind === 'buyback' && row.tradeProductId !== null) return false;
@@ -49,7 +58,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       .toLocaleLowerCase('vi');
     return haystack.includes(needle);
   });
-  return { status, kind, queryText, items, total: all.length };
+  return { status, kind, queryText, ...slicePage(found, Number(search.get('page')), rowsInWindow()) };
 };
 
 const COLUMNS: readonly IDataTableColumn<BuybackRow>[] = [
@@ -79,8 +88,8 @@ const COLUMNS: readonly IDataTableColumn<BuybackRow>[] = [
     className: 'min-w-52',
     render: ({ asset, inboundReference }) => (
       <div>
-        <span className="font-medium">{asset.name}</span>
-        <span className="block text-xs text-muted dark:text-bodydark">
+        <span className="line-clamp-1 font-medium">{asset.name}</span>
+        <span className="line-clamp-1 text-xs text-muted dark:text-bodydark">
           {asset.modelCode}
           {inboundReference ? ` · Vận đơn ${inboundReference}` : ''}
         </span>
@@ -92,7 +101,7 @@ const COLUMNS: readonly IDataTableColumn<BuybackRow>[] = [
     header: 'Trạng thái',
     isEssential: true,
     render: (row) => (
-      <div className="flex flex-col items-start gap-1">
+      <div className="flex flex-wrap items-center gap-1">
         <StatusBadge status={BUYBACK_STATUS_LOOKS[row.status]} label={BUYBACK_STATUS_LABELS[row.status]} />
         {isConditionCasePending(row) && row.conditionCaseStatus ? (
           <Badge tone="warning">{CONDITION_CASE_STATUS_LABELS[row.conditionCaseStatus]}</Badge>
@@ -135,44 +144,45 @@ const COLUMNS: readonly IDataTableColumn<BuybackRow>[] = [
 ];
 
 export const Page = () => {
-  const { status, kind, queryText, items, total } = useLoaderData<typeof loader>();
+  const { status, kind, queryText, items, pagination } = useLoaderData<typeof loader>();
   const [, setSearch] = useSearchParams();
   const isLoading = useNavigation().state === 'loading';
 
-  const show = (next: {
-    readonly status: BuybackStatus | undefined;
-    readonly kind: RequestKind;
-    readonly q: string;
-  }): void => {
-    setSearch({
-      ...(next.status && { status: next.status }),
-      ...(next.kind !== 'all' && { kind: next.kind }),
-      ...(next.q.trim() && { q: next.q.trim() }),
-    });
+  const show = (change: Partial<IBuybackQuery>): void => {
+    const next = { status, kind, q: queryText, page: 1, ...change };
+    setSearch(
+      {
+        ...(next.status && { status: next.status }),
+        ...(next.kind !== 'all' && { kind: next.kind }),
+        ...(next.q && { q: next.q }),
+        ...(next.page > 1 && { page: String(next.page) }),
+      },
+      { replace: 'q' in change },
+    );
   };
+  const [text, setText] = useSearchText(queryText, (q) => {
+    show({ q });
+  });
 
   return (
     <ListPage
+      isFitted
       title="Thu mua & đổi hàng"
-      subtitle={`${items.length} / ${total} yêu cầu`}
       filters={
-        <FilterBar className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent">
-          <SearchBox
-            value={queryText}
-            onValueChange={(value) => {
-              show({ status, kind, q: value });
-            }}
-            placeholder="Tìm mã hồ sơ, tên mô hình, vận đơn…"
-            aria-label="Tìm yêu cầu thu mua"
-            className="sm:w-72"
-          />
+        <FilterBar
+          className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent"
+          searchValue={text}
+          onSearchChange={setText}
+          searchPlaceholder="Tìm mã hồ sơ, tên mô hình, vận đơn…"
+          isSearchLoading={isLoading}
+        >
           <Select
             aria-label="Loại yêu cầu"
             className="sm:w-44"
             value={kind}
             options={KINDS.map((value) => ({ value, label: KIND_LABELS[value] }))}
             onValueChange={(value) => {
-              show({ status, kind: KINDS.find((known) => known === value) ?? 'all', q: queryText });
+              show({ kind: KINDS.find((known) => known === value) ?? 'all' });
             }}
           />
           <Select
@@ -184,7 +194,7 @@ export const Page = () => {
               ...STATUSES.map((value) => ({ value, label: BUYBACK_STATUS_LABELS[value] })),
             ]}
             onValueChange={(value) => {
-              show({ status: STATUSES.find((known) => known === value), kind, q: queryText });
+              show({ status: STATUSES.find((known) => known === value) });
             }}
           />
         </FilterBar>
@@ -196,6 +206,10 @@ export const Page = () => {
         rowKey={({ id }) => id}
         isLoading={isLoading}
         emptyText="Không có yêu cầu thu mua nào phù hợp."
+        pagination={pagination}
+        onPageChange={(page) => {
+          show({ page });
+        }}
         storageKey="admin-buyback"
         labels={{ tableRegion: 'Danh sách yêu cầu thu mua', recordCount: (count) => `${count} yêu cầu` }}
       />

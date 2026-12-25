@@ -8,8 +8,13 @@ import { StockImportForm } from '../components/stock-import-form';
 
 const COLUMNS: readonly IDataTableColumn<StockImport>[] = [
   { key: 'id', header: 'Mã phiếu', render: ({ id }) => `#${id}` },
-  { key: 'createdAt', header: 'Ngày nhập', render: ({ createdAt }) => formatDateTime(createdAt) },
-  { key: 'supplier', header: 'Nhà cung cấp', render: ({ supplier }) => supplier.name },
+  {
+    key: 'createdAt',
+    header: 'Ngày nhập',
+    className: 'whitespace-nowrap',
+    render: ({ createdAt }) => formatDateTime(createdAt),
+  },
+  { key: 'supplier', header: 'Nhà cung cấp', className: 'whitespace-nowrap', render: ({ supplier }) => supplier.name },
   {
     key: 'items',
     header: 'Sản phẩm / Số lượng',
@@ -20,7 +25,12 @@ const COLUMNS: readonly IDataTableColumn<StockImport>[] = [
     header: 'Tổng giá trị',
     render: ({ totalCostVnd }) => <Money amountVnd={totalCostVnd} size="sm" />,
   },
-  { key: 'createdByName', header: 'Người nhập', render: ({ createdByName }) => createdByName ?? 'Không rõ' },
+  {
+    key: 'createdByName',
+    header: 'Người nhập',
+    className: 'whitespace-nowrap',
+    render: ({ createdByName }) => createdByName ?? 'Không rõ',
+  },
 ];
 
 export { loadStockPage as loader };

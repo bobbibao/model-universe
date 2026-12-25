@@ -5,7 +5,6 @@ import {
   FilterBar,
   type IDataTableColumn,
   ListPage,
-  SearchBox,
   Select,
   StatusBadge,
   useToast,
@@ -15,11 +14,11 @@ import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, 
 import { Alert } from '../../../components/feedback/alert';
 import { useSearchText } from '../../../hooks/use-search-text';
 import { useWrite } from '../../../hooks/use-write';
+import { paginationOf } from '../../../lib/utils/list-size';
 import {
   type ISupplierQuery,
   isSortKey,
   loadSuppliers,
-  PER_PAGE,
   STATUS_OPTIONS,
   type Supplier,
   supplierSearch,
@@ -42,7 +41,7 @@ export const Page = () => {
   const [removed, setRemoved] = useState<Supplier>();
 
   const show = (changes: Partial<ISupplierQuery>): void => {
-    setSearch(supplierSearch({ ...query, page: 1, ...changes }));
+    setSearch(supplierSearch({ ...query, page: 1, ...changes }), { replace: 'q' in changes });
   };
 
   const [text, setText] = useSearchText(query.q, (q) => {
@@ -122,12 +121,10 @@ export const Page = () => {
     },
   ];
 
-  const { items, page, total } = suppliers;
-
   return (
     <ListPage
+      isFitted
       title="Nhà cung cấp"
-      subtitle={`${total} nhà cung cấp`}
       actions={
         <Button
           onClick={() => {
@@ -140,14 +137,13 @@ export const Page = () => {
       }
       banner={problem ? <Alert>{problem}</Alert> : undefined}
       filters={
-        <FilterBar className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent">
-          <SearchBox
-            aria-label="Tìm nhà cung cấp"
-            placeholder="Tìm theo tên, người liên hệ..."
-            className="sm:w-64"
-            value={text}
-            onValueChange={setText}
-          />
+        <FilterBar
+          className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent"
+          searchValue={text}
+          onSearchChange={setText}
+          searchPlaceholder="Tìm theo tên, người liên hệ…"
+          isSearchLoading={isLoading}
+        >
           <Select
             aria-label="Trạng thái"
             className="sm:w-48"
@@ -162,7 +158,7 @@ export const Page = () => {
     >
       <DataTable
         columns={columns}
-        data={items}
+        data={suppliers.items}
         rowKey={({ id }) => id}
         isLoading={isLoading}
         emptyText="Chưa có nhà cung cấp nào."
@@ -170,7 +166,7 @@ export const Page = () => {
         onSortChange={({ key, direction }) => {
           if (isSortKey(key)) show({ sort: key, direction });
         }}
-        pagination={{ page, total, totalPages: Math.max(1, Math.ceil(total / PER_PAGE)) }}
+        pagination={paginationOf(suppliers)}
         onPageChange={(next) => {
           show({ page: next });
         }}

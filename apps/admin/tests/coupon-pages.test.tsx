@@ -160,6 +160,6 @@ it('asks for the codes the address describes', async () => {
   await screen.findByRole('button', { name: 'Sửa mã ZAKU15' });
   const search = calls.find(({ call }) => call === 'GET coupons')?.search;
   expect(Object.fromEntries(new URLSearchParams(search))).toEqual({
-    ...{ search: 'zaku', status: 'inactive', sort: 'code', direction: 'asc', page: '2', perPage: '20' },
+    ...{ search: 'zaku', status: 'inactive', sort: 'code', direction: 'asc', page: '2', perPage: '9' },
   });
 });

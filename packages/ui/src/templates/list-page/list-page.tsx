@@ -86,7 +86,7 @@ export const ListPage = ({
             {hasFilters ? (
               <div
                 className={cn(
-                  'min-w-0 max-lg:order-last max-lg:basis-full lg:flex-1 lg:[&_[data-slot=filter-bar-controls]]:flex-nowrap lg:[&_[data-slot=filter-bar-controls]>*]:w-38',
+                  'min-w-0 max-lg:order-last max-lg:basis-full lg:flex-1 lg:[&_[data-slot=filter-bar-controls]]:flex-nowrap lg:[&_[data-slot=filter-bar-controls]>*]:w-auto lg:[&_[data-slot=filter-bar-controls]>*]:max-w-56',
                   filtersClassName,
                 )}
               >
