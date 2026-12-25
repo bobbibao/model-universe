@@ -42,6 +42,7 @@ const setUp = (credentials: ICredentials | null = { account, passwordHash: 'hash
     add: vi.fn(() => Promise.resolve()),
     find: vi.fn(),
     stepUp: vi.fn(),
+    keepWhenOthersEnd: vi.fn(),
     remove: vi.fn(),
     removeExpired: vi.fn(),
   };

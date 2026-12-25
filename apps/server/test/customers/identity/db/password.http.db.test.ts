@@ -1,5 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { hashSessionToken } from '#modules/customers/identity/domain/session.policy.js';
 import { cookieOf, createIdentityTestbed, PASSWORD } from '#test/fakes/identity-testbed.js';
 
 const NEW_PASSWORD = 'mat-khau-moi';
@@ -17,11 +18,11 @@ const forgot = (email: string, locale?: string, address = testbed.nextAddress())
   testbed.http().post('/api/v1/auth/forgot-password').set('X-Forwarded-For', address).send({ email, locale });
 const reset = (token: string, password = NEW_PASSWORD, address = testbed.nextAddress()) =>
   testbed.http().post('/api/v1/auth/reset-password').set('X-Forwarded-For', address).send({ token, password });
-const change = (body: object, cookie?: string) =>
+const change = (body: object, cookie?: string, address = testbed.nextAddress()) =>
   testbed
     .http()
     .post('/api/v1/auth/change-password')
-    .set(cookie === undefined ? {} : { Cookie: cookie })
+    .set({ 'X-Forwarded-For': address, ...(cookie !== undefined && { Cookie: cookie }) })
     .send(body);
 const links = (email: string) => testbed.mailer.sent.filter((message) => message.email === email);
 const storedLinks = (email: string) =>
@@ -135,5 +136,38 @@ describe('changing the password', () => {
     expect((await testbed.http().get('/api/v1/auth/me').set('Cookie', cookie)).body).toMatchObject({ user: { email } });
     expect((await testbed.signIn(email)).status).toBe(400);
     expect((await testbed.signIn(email, NEW_PASSWORD)).status).toBe(200);
+  });
+
+  it('ends the sessions of every other browser, and brings none back', async () => {
+    const { id, email } = await testbed.addUser();
+    const [mine, stolen] = [cookieOf(await testbed.signIn(email)), cookieOf(await testbed.signIn(email))];
+    const ended = await testbed.openSession(id, 'admin');
+    await testbed.sequelize.query('UPDATE identity.session SET session_version = -1 WHERE token_hash = :hash', {
+      replacements: { hash: hashSessionToken(ended.split('=')[1]!) },
+    });
+    const body = { oldPassword: PASSWORD, newPassword: NEW_PASSWORD };
+    expect((await change(body, `${mine}; ${ended}`)).status).toBe(204);
+    const whoIs = async (cookie: string) =>
+      (await testbed.http().get('/api/v1/auth/me').set('Cookie', cookie)).body as object;
+    expect(await whoIs(mine)).toMatchObject({ user: { email } });
+    expect(await whoIs(stolen)).toEqual({ user: null });
+    expect(
+      await testbed.sequelize.query('SELECT session_version FROM identity.session WHERE token_hash = :hash', {
+        type: QueryTypes.SELECT,
+        replacements: { hash: hashSessionToken(ended.split('=')[1]!) },
+      }),
+    ).toEqual([{ session_version: -1 }]);
+  });
+
+  it('is no way to guess the password with a stolen session', async () => {
+    const { email } = await testbed.addUser();
+    const cookie = cookieOf(await testbed.signIn(email));
+    const address = testbed.nextAddress();
+    const guess = (oldPassword: string) => change({ oldPassword, newPassword: NEW_PASSWORD }, cookie, address);
+    for (let index = 0; index < 5; index++) expect((await guess(`sai-${index}`)).status).toBe(400);
+    const refused = await guess(PASSWORD);
+    expect(refused.status).toBe(429);
+    expect(refused.body).toMatchObject({ reason: 'TOO_MANY_SIGN_INS' });
+    expect((await testbed.signIn(email)).status).toBe(200);
   });
 });

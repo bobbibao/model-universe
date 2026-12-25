@@ -7,6 +7,7 @@ export class ChangeAccountStatusCommand extends Command<Account> {
     readonly userId: number,
     readonly isActive: boolean,
     readonly actorUserId: number,
+    readonly ownerEmail: string | undefined,
   ) {
     super();
   }

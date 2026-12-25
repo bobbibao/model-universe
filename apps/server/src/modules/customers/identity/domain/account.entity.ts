@@ -69,6 +69,13 @@ export class Account {
     return this.props.role === 'ADMIN' && this.props.email === ownerEmail;
   }
 
+  /** Without the owner nobody confirms refunds or gives scopes, so no other admin can lock or demote them. */
+  assertMayBeChangedBy(actorUserId: number, ownerEmail: string | undefined): void {
+    this.assertNotOwn(actorUserId);
+    if (this.isOwner(ownerEmail))
+      throw new ForbiddenError('Nobody changes the role or status of the owner.', { reason: 'OWNER_REQUIRED' });
+  }
+
   /** The owner holds every scope. */
   grantedScopes(ownerEmail: string | undefined): readonly CommerceScope[] {
     if (this.isOwner(ownerEmail)) return COMMERCE_SCOPES;

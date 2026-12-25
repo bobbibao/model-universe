@@ -3889,7 +3889,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Replace the password of the signed-in person */
+        /** Replace the password of the signed-in person and sign them out in every other browser */
         post: operations["PasswordController_change_v1"];
         delete?: never;
         options?: never;

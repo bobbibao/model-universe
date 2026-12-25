@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Op } from 'sequelize';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
   IActiveSession,
   INewSession,
@@ -27,6 +29,20 @@ export class SequelizeSessionRepository implements ISessionRepository {
 
   async stepUp(tokenHash: string, steppedUpAt: Date): Promise<void> {
     await SessionModel.update({ stepUpAt: steppedUpAt }, { where: { tokenHash } });
+  }
+
+  async keepWhenOthersEnd(
+    tokenHashes: readonly string[],
+    { userId, sessionVersion }: Pick<INewSession, 'sessionVersion' | 'userId'>,
+    transaction: ITransaction,
+  ): Promise<void> {
+    await SessionModel.update(
+      { sessionVersion: sessionVersion + 1 },
+      {
+        where: { tokenHash: { [Op.in]: [...tokenHashes] }, userId, sessionVersion },
+        transaction: toSequelizeTransaction(transaction),
+      },
+    );
   }
 
   async remove(tokenHash: string): Promise<void> {
