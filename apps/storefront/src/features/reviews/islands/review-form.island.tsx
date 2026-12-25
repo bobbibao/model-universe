@@ -10,21 +10,12 @@ import { celebrateReward } from '@/features/loyalty/celebrate';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { StarChoice, TagChoice } from '../components/review-choices';
 import { ReviewFiles } from '../components/review-files';
-import { QUICK_TAG_KEYS, STARS, type Stars, tagWords } from '../review';
+import { QUICK_TAG_KEYS, type Stars, tagWords } from '../review';
 import { useReviewFiles } from '../use-review-files';
 
 const TITLE_MAX = 120;
 const CONTENT_MAX = 2000;
 const LIKELY_TAGS = QUICK_TAG_KEYS.slice(0, 2).map(tagWords);
-
-/** What the customer said already. */
-export interface IReviewDraft {
-  readonly rating?: number | undefined;
-  readonly title?: string | undefined;
-  readonly content?: string | undefined;
-}
-
-const starsOf = (rating: number | undefined): Stars => STARS.find((stars) => stars === rating) ?? 5;
 
 const SubmitFace = ({ isSending }: { readonly isSending: boolean }) => {
   const t = useTranslations('reviewForm');
@@ -45,21 +36,20 @@ const SubmitFace = ({ isSending }: { readonly isSending: boolean }) => {
 
 export interface IReviewFormIslandProps {
   readonly productId: number;
-  readonly draft?: IReviewDraft | undefined;
   /** In a sheet the form has no frame of its own. */
   readonly variant?: 'page' | 'sheet';
   readonly onPosted: () => void;
 }
 
-export const ReviewFormIsland = ({ productId, draft, variant = 'page', onPosted }: IReviewFormIslandProps) => {
+export const ReviewFormIsland = ({ productId, variant = 'page', onPosted }: IReviewFormIslandProps) => {
   const t = useTranslations('reviewForm');
   const { notify } = useToast();
   const problemText = useAccountProblem();
   const media = useReviewFiles();
-  const [rating, setRating] = useState(() => starsOf(draft?.rating));
+  const [rating, setRating] = useState<Stars>(5);
   const [tags, setTags] = useState<readonly string[]>(LIKELY_TAGS);
-  const [title, setTitle] = useState(draft?.title ?? '');
-  const [content, setContent] = useState(draft?.content ?? '');
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
   const [isTitleMissing, setIsTitleMissing] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const fileIds = media.files.map(({ id }) => id);

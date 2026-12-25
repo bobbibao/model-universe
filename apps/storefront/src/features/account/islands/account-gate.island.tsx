@@ -1,20 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { createContext, useContext, type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { EmptyState } from '@/components/empty-state';
-import { useSession, type Account } from '@/features/session/islands/session-provider.island';
+import { useSession } from '@/features/session/islands/session-provider.island';
 import { signInPath } from '@/features/session/return-path';
 import { Link, usePathname } from '@/i18n/navigation';
-
-const AccountContext = createContext<Account | undefined>(undefined);
-
-/** The signed-in person; only inside of `AccountGateIsland`. */
-export const useAccount = (): Account => {
-  const account = useContext(AccountContext);
-  if (!account) throw new Error('This part of the page needs a signed-in person.');
-  return account;
-};
 
 export interface IAccountGateIslandProps {
   /** What signing in is good for on this page. */
@@ -29,12 +20,7 @@ export const AccountGateIsland = ({ children, guestIntro }: IAccountGateIslandPr
   const { status, account, refresh } = useSession();
 
   // Another person in the same tab starts with empty forms.
-  if (account)
-    return (
-      <AccountContext key={account.id} value={account}>
-        {children}
-      </AccountContext>
-    );
+  if (account) return <Fragment key={account.id}>{children}</Fragment>;
 
   if (status === 'loading')
     return (

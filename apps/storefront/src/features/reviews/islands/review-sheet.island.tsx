@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ProductImage } from '@/components/product-image';
 import { lockPageScroll } from '@/lib/scroll-lock';
 import { reviewDay } from '../review-day';
-import { type IReviewDraft, ReviewFormIsland } from './review-form.island';
+import { ReviewFormIsland } from './review-form.island';
 
 interface IReviewedProduct {
   readonly productId: number;
@@ -72,13 +72,12 @@ export interface IReviewSheetIslandProps {
   readonly items: readonly IReviewedProduct[];
   /** Opens straight on the form of this one. */
   readonly initialProductId?: number | undefined;
-  readonly draft?: IReviewDraft | undefined;
   readonly onReviewed: (productId: number) => void;
   readonly onClose: () => void;
 }
 
 /** The received products that wait for a review, each worth points; picking one opens its form in place. */
-export const ReviewSheetIsland = ({ items, initialProductId, draft, onReviewed, onClose }: IReviewSheetIslandProps) => {
+export const ReviewSheetIsland = ({ items, initialProductId, onReviewed, onClose }: IReviewSheetIslandProps) => {
   const t = useTranslations('reviewRewards');
   const [activeId, setActiveId] = useState(initialProductId);
   const close = useRef(onClose);
@@ -144,7 +143,6 @@ export const ReviewSheetIsland = ({ items, initialProductId, draft, onReviewed, 
             <ReviewFormIsland
               variant="sheet"
               productId={active.productId}
-              draft={draft}
               onPosted={() => {
                 onReviewed(active.productId);
                 setActiveId(undefined);
@@ -158,26 +156,3 @@ export const ReviewSheetIsland = ({ items, initialProductId, draft, onReviewed, 
     </div>
   );
 };
-
-export interface IReviewDialogIslandProps {
-  /** The sheet is open as long as there is a product to review. */
-  readonly product: IReviewedProduct | undefined;
-  readonly draft?: IReviewDraft | undefined;
-  readonly onClose: () => void;
-  readonly onPosted: () => void;
-}
-
-/** The sheet for one product. The page needs the texts `refusals`, `reviewForm` and `reviewRewards`. */
-export const ReviewDialogIsland = ({ product, draft, onClose, onPosted }: IReviewDialogIslandProps) =>
-  product ? (
-    <ReviewSheetIsland
-      items={[product]}
-      initialProductId={product.productId}
-      draft={draft}
-      onClose={onClose}
-      onReviewed={() => {
-        onClose();
-        onPosted();
-      }}
-    />
-  ) : null;

@@ -13,10 +13,7 @@ export interface IAccountPageViewProps {
 /** What the pages of an account share: their texts and the check that somebody is signed in. */
 export const AccountPageView = ({ locale, namespaces = [], children }: IAccountPageViewProps) => {
   return (
-    <PageTexts
-      locale={locale}
-      namespaces={['account', 'passwordReset', 'refusals', 'signIn', 'tiers', ...namespaces]}
-    >
+    <PageTexts locale={locale} namespaces={['account', 'passwordReset', 'refusals', 'signIn', 'tiers', ...namespaces]}>
       <AccountGateIsland>{children}</AccountGateIsland>
     </PageTexts>
   );

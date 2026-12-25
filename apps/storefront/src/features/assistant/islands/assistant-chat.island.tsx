@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';
-import { useSession } from '@/features/session/islands/session-provider.island';
 import { Link } from '@/i18n/navigation';
+import { ApiProblem } from '@/lib/visitor-api';
 import { AssistantFailure, type AssistantReply, type IDraftAnswer } from '../assistant';
 import { AssistantAnswer } from '../components/assistant-answer';
 import { ActionCardIsland } from './action-card.island';
@@ -15,9 +15,9 @@ const QUESTION_MAX = 3000;
 /** As long as the reader is this close to the end, new words scroll into view. */
 const NEAR_END_PX = 90;
 const STARTERS = [
-  { icon: '⌕', key: 'find' },
-  { icon: '▤', key: 'orders' },
-  { icon: '✎', key: 'draft' },
+  { icon: '⌕', title: 'findTitle', prompt: 'findPrompt' },
+  { icon: '▤', title: 'ordersTitle', prompt: 'ordersPrompt' },
+  { icon: '✎', title: 'draftTitle', prompt: 'draftPrompt' },
 ] as const;
 
 const useChatProblem = (): ((error: unknown) => string) => {
@@ -27,8 +27,8 @@ const useChatProblem = (): ((error: unknown) => string) => {
     const isLate =
       (error instanceof DOMException && error.name === 'TimeoutError') ||
       (error instanceof AssistantFailure && error.reason === 'ASSISTANT_TIMED_OUT');
-    if (isLate) return t('timedOut');
-    return error instanceof AssistantFailure ? t('unavailable') : problemText(error);
+    if (isLate) return t('timeout');
+    return error instanceof ApiProblem ? problemText(error) : t('unavailable');
   };
 };
 
@@ -40,24 +40,24 @@ const Welcome = ({ onChoose }: { readonly onChoose: (question: string) => void }
         ✦
       </span>
       <span className="agent-eyebrow">{t('welcomeEyebrow')}</span>
-      <h2>{t('welcome')}</h2>
+      <h2>{t('welcomeTitle')}</h2>
       <p>{t('welcomeNote')}</p>
       <div className="agent-starters">
-        {STARTERS.map(({ icon, key }) => (
+        {STARTERS.map(({ icon, title, prompt }) => (
           <button
-            key={key}
+            key={title}
             type="button"
             onClick={() => {
-              onChoose(t(`starters.${key}.question`));
+              onChoose(t(prompt));
             }}
           >
             <span aria-hidden="true">{icon}</span>
-            <strong>{t(`starters.${key}.title`)}</strong>
+            <strong>{t(title)}</strong>
             <span aria-hidden="true">↗</span>
           </button>
         ))}
       </div>
-      <p className="agent-welcome-note">{t('example')}</p>
+      <p className="agent-welcome-note">{t('welcomeExample')}</p>
     </div>
   );
 };
@@ -66,20 +66,20 @@ const Welcome = ({ onChoose }: { readonly onChoose: (question: string) => void }
 const Progress = ({ steps }: Pick<IDraftAnswer, 'steps'>) => {
   const t = useTranslations('assistant');
   const textOf = ({ step, kind }: IDraftAnswer['steps'][number]): string => {
-    if (step !== 'read') return t(`steps.${step}`);
-    return t(kind !== undefined && t.has(`reads.${kind}`) ? `reads.${kind}` : 'reads.other');
+    if (step !== 'read') return t(`progress.${step}`);
+    return t(kind !== undefined && t.has(`progress.read.${kind}`) ? `progress.read.${kind}` : 'progress.read.other');
   };
   const last = steps.at(-1);
-  const now = last ? textOf(last) : t('steps.thinking');
+  const now = last ? textOf(last) : undefined;
   const read = new Set(steps.filter(({ step }) => step === 'read').map(textOf));
-  read.delete(now);
+  if (now !== undefined) read.delete(now);
 
   return (
     <div className="agent-thinking" role="status">
       <span className="agent-thinking-dots" aria-hidden="true">
         ● ● ●
       </span>
-      <strong>{now}…</strong>
+      <strong>{now === undefined ? t('thinking') : `${now}…`}</strong>
       {read.size > 0 ? (
         <ol className="agent-steps">
           {[...read].map((text) => (
@@ -97,7 +97,7 @@ const Sources = ({ sources }: Pick<AssistantReply, 'sources'>) => {
   const t = useTranslations('assistant');
   if (sources.length === 0) return null;
   return (
-    <details className="agent-sources" open>
+    <details className="agent-sources">
       <summary>{t('sources', { count: sources.length })}</summary>
       <div>
         {sources.map(({ label, path }) => (
@@ -134,7 +134,7 @@ const Problem = ({ text, onRetry }: { readonly text: string; readonly onRetry: (
             setIsPanelOpen(false);
           }}
         >
-          {t('contactShop')}
+          {t('contact')}
         </Link>
       </div>
     </div>
@@ -143,11 +143,11 @@ const Problem = ({ text, onRetry }: { readonly text: string; readonly onRetry: (
 
 const Composer = ({ onSend }: { readonly onSend: () => void }) => {
   const t = useTranslations('assistant');
-  const { account } = useSession();
   const { messages, answer, question, setQuestion, send, startAgain } = useAssistant();
   const field = useRef<HTMLTextAreaElement>(null);
   const isAnswering = answer !== undefined;
   const hasQuestion = question !== '';
+  const [isAsking, setIsAsking] = useState(false);
 
   // A question chosen for the customer waits in the field, to be changed or sent.
   useEffect(() => {
@@ -162,18 +162,45 @@ const Composer = ({ onSend }: { readonly onSend: () => void }) => {
 
   return (
     <div className="agent-composer">
-      {messages.length > 0 ? (
-        <div className="agent-composer-tools">
-          <button type="button" className="agent-text-button" disabled={isAnswering} onClick={startAgain}>
-            {t('startAgain')}
+      <div className="agent-composer-tools">
+        <button
+          type="button"
+          className="agent-text-button"
+          disabled={isAnswering || messages.length === 0}
+          onClick={() => {
+            setIsAsking(true);
+          }}
+        >
+          {t('newChat')}
+        </button>
+      </div>
+      {isAsking ? (
+        <div className="agent-reset-confirm">
+          <span>{t('clearQuestion')}</span>
+          <button
+            type="button"
+            onClick={() => {
+              startAgain();
+              setIsAsking(false);
+            }}
+          >
+            {t('clearChat')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsAsking(false);
+            }}
+          >
+            {t('keepChat')}
           </button>
         </div>
       ) : null}
       <form onSubmit={submit} className="agent-input-wrap">
         <textarea
           ref={field}
-          aria-label={t('question')}
-          placeholder={t('placeholder')}
+          aria-label={t('messageLabel')}
+          placeholder={t('messagePlaceholder')}
           rows={2}
           maxLength={QUESTION_MAX}
           value={question}
@@ -188,24 +215,13 @@ const Composer = ({ onSend }: { readonly onSend: () => void }) => {
         <button
           type="submit"
           className="agent-send"
-          aria-label={t('send')}
+          aria-label={t('sendMessage')}
           disabled={isAnswering || question.trim() === ''}
         >
           ↑
         </button>
       </form>
-      <p className="agent-composer-note">
-        {t('note')}
-        {account ? (
-          <>
-            {' '}
-            {t('memoryNote')}{' '}
-            <Link href="/account/assistant" className="font-semibold underline underline-offset-2">
-              {t('memoryLink')}
-            </Link>
-          </>
-        ) : null}
-      </p>
+      <p className="agent-composer-note">{t('composerNote')}</p>
     </div>
   );
 };
@@ -240,24 +256,14 @@ export const AssistantChatIsland = ({ isFull = false }: IAssistantChatIslandProp
         <div
           className="agent-messages"
           role="log"
-          aria-label={t('conversation')}
+          aria-label={t('conversationLabel')}
           aria-live="polite"
           aria-relevant="additions"
         >
           {messages.map(({ id, role, text, reply }, index) => (
-            <article
-              key={id}
-              aria-label={t(role === 'user' ? 'you' : 'name')}
-              className={`agent-message agent-message-${role}`}
-            >
+            <article key={id} className={`agent-message agent-message-${role}`}>
               <div className="agent-message-label">{role === 'user' ? t('you') : `✦ ${t('name')}`}</div>
-              {role === 'user' ? (
-                <div className="agent-answer">
-                  <p>{text}</p>
-                </div>
-              ) : (
-                <AssistantAnswer text={text} />
-              )}
+              <AssistantAnswer text={text} />
               {reply ? (
                 <>
                   <AssistantProductsIsland products={reply.products} />
@@ -279,11 +285,16 @@ export const AssistantChatIsland = ({ isFull = false }: IAssistantChatIslandProp
           ))}
         </div>
         {answer ? (
-          <div className="space-y-3">
-            {answer.text === '' ? null : <AssistantAnswer text={answer.text} />}
-            <AssistantProductsIsland products={answer.products} />
+          <>
+            {answer.text === '' && answer.products.length === 0 ? null : (
+              <article className="agent-message agent-message-assistant">
+                <div className="agent-message-label">✦ {t('name')}</div>
+                {answer.text === '' ? null : <AssistantAnswer text={answer.text} />}
+                <AssistantProductsIsland products={answer.products} />
+              </article>
+            )}
             <Progress steps={answer.steps} />
-          </div>
+          </>
         ) : null}
         {error === undefined ? null : (
           <Problem

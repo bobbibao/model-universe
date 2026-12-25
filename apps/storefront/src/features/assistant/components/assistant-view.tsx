@@ -2,13 +2,11 @@ import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
+import { SuggestQuestionIsland } from '../islands/ask-about.island';
 import { AssistantChatIsland } from '../islands/assistant-chat.island';
 
-/** The texts of the forms that a proposal may open. */
-const NAMESPACES = [
-  ...(['account', 'assistant', 'assistantActions', 'cancellation', 'catalog', 'checkout', 'refusals'] as const),
-  ...(['requests', 'returns', 'reviewForm', 'reviewRewards', 'reviews', 'studioContent'] as const),
-];
+/** With those of the bag and of a return, which a proposal may need. */
+const NAMESPACES = ['assistant', 'assistantActions', 'checkout', 'refusals', 'requests', 'returns'] as const;
 
 export const AssistantView = ({ locale }: { readonly locale: Locale }) => {
   const t = textsFor(locale, 'assistant');
@@ -35,6 +33,7 @@ export const AssistantView = ({ locale }: { readonly locale: Locale }) => {
             <p>{t('featureActNote')}</p>
           </div>
         </div>
+        <SuggestQuestionIsland label={t('findTitle')} question={t('findPrompt')} />
         <Link className="agent-text-button" href="/cua-hang">
           {t('explore')}
         </Link>
