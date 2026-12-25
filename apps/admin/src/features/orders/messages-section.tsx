@@ -102,7 +102,7 @@ export const MessagesSection = ({ messages, canRetry, onChanged }: IMessagesSect
             </p>
             {content ? (
               <details>
-                <summary className="cursor-pointer">Nội dung</summary>
+                <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-control">Nội dung</summary>
                 <p className="mt-1 wrap-anywhere whitespace-pre-line">{content}</p>
               </details>
             ) : null}

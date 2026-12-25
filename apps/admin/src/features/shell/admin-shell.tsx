@@ -60,7 +60,8 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
           </MobileMenu>
         ) : null
       }
-      headerStart={<strong className="truncate font-semibold text-ink dark:text-white">{title}</strong>}
+      headerClassName="px-3 sm:px-6"
+      headerStart={<strong className="hidden truncate font-semibold text-ink sm:block dark:text-white">{title}</strong>}
       headerEnd={
         <>
           <CommandMenu

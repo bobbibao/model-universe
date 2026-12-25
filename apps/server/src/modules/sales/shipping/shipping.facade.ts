@@ -76,6 +76,11 @@ export class ShippingFacade {
     return quote;
   }
 
+  /** Whether these can be packed at all, and whose size is only a guess. Asks no carrier. */
+  checkPackaging(items: Parameters<PackagePlanner['checkSizes']>[0]): ReturnType<PackagePlanner['checkSizes']> {
+    return this.planner.checkSizes(items);
+  }
+
   /** What to tell people about a parcel; `null` when there is no such waybill. */
   async findParcel(shipmentId: number): Promise<IParcelInfo | null> {
     const shipment = (await this.shipments.find(shipmentId))?.props;

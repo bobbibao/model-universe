@@ -15,6 +15,8 @@ export interface IProductName {
 
 export interface ISaleItemRepository {
   find(productIds: readonly number[], transaction?: ITransaction): Promise<ISaleItem[]>;
+  /** Everything of the shop itself that customers can buy now. */
+  listOwnOnSale(): Promise<ISaleItem[]>;
   /** Locks the products until the transaction ends, always in the order of their ids. */
   lock(productIds: readonly number[], transaction: ITransaction): Promise<ISaleItem[]>;
   /** By SKU, whatever their state; an unknown one is missing. */

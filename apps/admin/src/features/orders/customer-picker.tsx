@@ -49,28 +49,35 @@ export const CustomerPicker = ({ hint, onPick }: ICustomerPickerProps) => {
         onValueChange={setText}
       />
       {text.trim().length >= SEARCH_MIN && found ? (
-        <ul
-          aria-label="Khách hàng tìm thấy"
-          className="max-h-72 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
-        >
-          {found.length === 0 ? <li className="px-4 py-3 text-sm text-muted">Không tìm thấy khách hàng.</li> : null}
-          {found.map((customer) => (
-            <li key={customer.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  onPick(customer);
-                }}
-                className="flex min-h-11 w-full cursor-pointer flex-col px-4 py-2 text-left text-sm hover:bg-fill dark:hover:bg-meta-4"
-              >
-                <span className="font-medium">{customer.name}</span>
-                <span className="text-xs wrap-anywhere text-muted dark:text-bodydark">
-                  {[customer.phone, customer.email].filter(Boolean).join(' · ')}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <p role="status" className="sr-only">
+            {found.length === 0 ? 'Không tìm thấy khách hàng.' : `Tìm thấy ${found.length} khách hàng.`}
+          </p>
+          <ul
+            aria-label="Khách hàng tìm thấy"
+            className="max-h-72 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
+          >
+            {found.length === 0 ? (
+              <li className="px-4 py-3 text-sm text-muted dark:text-bodydark">Không tìm thấy khách hàng.</li>
+            ) : null}
+            {found.map((customer) => (
+              <li key={customer.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onPick(customer);
+                  }}
+                  className="flex min-h-11 w-full cursor-pointer flex-col px-4 py-2 text-left text-sm hover:bg-fill dark:hover:bg-meta-4"
+                >
+                  <span className="font-medium">{customer.name}</span>
+                  <span className="text-xs wrap-anywhere text-muted dark:text-bodydark">
+                    {[customer.phone, customer.email].filter(Boolean).join(' · ')}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : null}
     </div>
   );

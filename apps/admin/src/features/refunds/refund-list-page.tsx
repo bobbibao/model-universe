@@ -1,8 +1,9 @@
 import { Button, formatDateTime, ListPage, Money, StatusBadge, Tabs } from '@mu/ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
 import { bankNameOf } from '@mu/domain';
 import { Alert } from '../../components/alert';
+import { focusWhenLost } from '../../components/focus-management';
 import { bodyOf } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
 import { OPEN_REFUNDS, type Refund, REFUND_STATUSES, type RefundPage } from './refund';
@@ -138,14 +139,21 @@ const RefundCard = ({ refund, page, onChanged }: IRefundCardProps) => {
 export const Page = () => {
   const page = useLoaderData<typeof loader>();
   const { revalidate } = useRevalidator();
+  const pageContainer = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<Filter>('open');
   const listOf = (key: Filter): readonly Refund[] => {
     const statuses: readonly Refund['status'][] = FILTERS[key].statuses;
     return page.refunds.filter(({ status }) => statuses.includes(status));
   };
 
+  const handleChanged = async (): Promise<void> => {
+    await revalidate();
+    focusWhenLost(pageContainer);
+  };
+
   return (
     <ListPage
+      ref={pageContainer}
       title="Hoàn tiền"
       subtitle="Mỗi khoản hoàn được duyệt bởi người khác người lập, và chỉ xong khi ngân hàng xác nhận đã chuyển."
       banner={<Alert tone={page.isManual || page.isPayoutEnabled ? 'info' : 'warning'}>{wayText(page)}</Alert>}
@@ -174,7 +182,7 @@ export const Page = () => {
                       key={`${refund.id} ${refund.version}`}
                       refund={refund}
                       page={page}
-                      onChanged={revalidate}
+                      onChanged={handleChanged}
                     />
                   ))}
                 </ul>

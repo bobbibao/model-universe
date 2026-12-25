@@ -60,7 +60,6 @@ export const Page = () => {
         </>
       }
       asideAriaLabel="Kiểm duyệt và tiền đảm bảo"
-      asideClassName="max-lg:order-first"
     >
       <FormPageSection title="Người bán và thông tin mô hình">
         <p className="text-sm text-muted dark:text-bodydark">

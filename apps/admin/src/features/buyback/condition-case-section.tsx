@@ -96,32 +96,39 @@ const ModelFamilyPicker = ({
         )}
       </FormField>
       {text.trim() && found ? (
-        <ul
-          aria-label="Mẫu tìm thấy"
-          className="max-h-60 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
-        >
-          {found.length === 0 ? <li className="px-4 py-3 text-sm text-muted">Không tìm thấy mẫu phù hợp.</li> : null}
-          {found.map((family) => (
-            <li key={family.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setText('');
-                  setFound(undefined);
-                  onPick(family);
-                }}
-                className="flex min-h-11 w-full cursor-pointer flex-col px-4 py-2 text-left text-sm hover:bg-fill dark:hover:bg-meta-4"
-              >
-                <span className="font-medium">{family.name}</span>
-                <span className="text-xs text-muted dark:text-bodydark">
-                  {family.brandName}
-                  {family.modelCode ? ` · ${family.modelCode}` : ''}
-                  {family.scale ? ` · ${family.scale}` : ''}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <p role="status" className="sr-only">
+            {found.length === 0 ? 'Không tìm thấy mẫu phù hợp.' : `Tìm thấy ${found.length} mẫu phù hợp.`}
+          </p>
+          <ul
+            aria-label="Mẫu tìm thấy"
+            className="max-h-60 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
+          >
+            {found.length === 0 ? (
+              <li className="px-4 py-3 text-sm text-muted dark:text-bodydark">Không tìm thấy mẫu phù hợp.</li>
+            ) : null}
+            {found.map((family) => (
+              <li key={family.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setText('');
+                    setFound(undefined);
+                    onPick(family);
+                  }}
+                  className="flex min-h-11 w-full cursor-pointer flex-col px-4 py-2 text-left text-sm hover:bg-fill dark:hover:bg-meta-4"
+                >
+                  <span className="font-medium">{family.name}</span>
+                  <span className="text-xs text-muted dark:text-bodydark">
+                    {family.brandName}
+                    {family.modelCode ? ` · ${family.modelCode}` : ''}
+                    {family.scale ? ` · ${family.scale}` : ''}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : null}
     </div>
   );

@@ -35,6 +35,7 @@ export const PeriodFilter = ({ period, onChange }: IPeriodFilterProps) => {
   return (
     <form
       noValidate
+      aria-label="Lọc theo thời gian"
       className="flex flex-wrap items-start gap-4"
       onSubmit={(event) => {
         event.preventDefault();

@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { DeliveriesService } from './deliveries.service.js';
 import { incidentAlert, type ReportedIncident } from './incident-message.js';
-import { type IAdminNotice, NoticesService, type NoticeOutcome } from './notices.service.js';
+import { type IAdminNotice, type IAlertList, NoticesService, type NoticeOutcome } from './notices.service.js';
 import { RemindersService } from './reminders.service.js';
 import { TelegramGroupsService } from './telegram-groups.service.js';
 
@@ -25,6 +25,11 @@ export class NotificationsFacade {
   /** Without the event, for a problem of the way events take. The event that comes later finds it told already. */
   tellIncident(incident: ReportedIncident): Promise<void> {
     return this.unitOfWork.run((transaction) => this.notices.alertAdmins(incidentAlert(incident), transaction));
+  }
+
+  /** Exactly these of the kind are open afterwards, and nobody gets a message about them. */
+  keepAlerts(list: IAlertList, transaction: ITransaction): Promise<void> {
+    return this.notices.keepAlerts(list, transaction);
   }
 
   /** The job every few seconds. */

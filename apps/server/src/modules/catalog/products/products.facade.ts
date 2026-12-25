@@ -85,7 +85,12 @@ export class ProductsFacade {
     return byId(await this.items.find(productIds, transaction));
   }
 
-  /** The same, and nobody else changes price, state or stock of these products until the transaction ends. */
+  /** Everything of the shop itself, not of partners, that customers can buy now. */
+  listOwnOnSale(): Promise<ISaleItem[]> {
+    return this.items.listOwnOnSale();
+  }
+
+  /** Like `findSaleItems`, and nobody else changes price, state or stock of these products until the transaction ends. */
   async lockSaleItems(
     productIds: readonly number[],
     transaction: ITransaction,

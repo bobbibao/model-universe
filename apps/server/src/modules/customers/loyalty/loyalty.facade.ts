@@ -41,6 +41,11 @@ export class LoyaltyFacade {
     return Math.max(0, await this.ledger.availablePoints(userId));
   }
 
+  /** Products whose price no code of the shop may lower, by id, because nobody approved it. */
+  listUntrustedPrices(items: Parameters<BenefitCalculator['listUntrustedPrices']>[0]): Promise<ReadonlySet<number>> {
+    return this.calculator.listUntrustedPrices(items);
+  }
+
   /** For the cart: a code that does not fit the cart comes back with its refusal, an unusable one throws. */
   quote(request: ICartRequest): Promise<ICartBenefits> {
     return this.calculator.calculate(request);

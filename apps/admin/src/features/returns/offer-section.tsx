@@ -1,7 +1,9 @@
 import { Button, formatDateTime, formatVnd, FormPageSection, Image, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { ConfirmField, MoneyField, SelectField, TextAreaField, TextField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
+import { focusWhenLost } from '../../components/focus-management';
 import { useWrite } from '../../lib/use-write';
 import { REFERENCE_HINT, referenceError } from '../orders/verified-money-form';
 import type { ProductRow } from '../products/product';
@@ -57,6 +59,7 @@ const suggestedVnd = (outcome: Outcome, { lines, refundLimits }: ReturnCase): nu
 const OfferForm = ({ value, onChanged }: IOfferProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const form = useRef<HTMLFormElement>(null);
   const [outcome, setOutcome] = useState<Outcome | ''>('');
   const [details, setDetails] = useState('');
   const [refundVnd, setRefundVnd] = useState<number | null>(null);
@@ -65,13 +68,14 @@ const OfferForm = ({ value, onChanged }: IOfferProps) => {
   const [isChecked, setIsChecked] = useState(false);
   const isGoods = outcome === 'parts' || outcome === 'exchange';
   const isMoney = outcome === 'partial_refund' || outcome === 'full_refund' || outcome === 'compensation';
+  const isValidQuantity = /^\d+$/.test(quantity.trim()) && Number(quantity) >= 1;
   const { refundLimits, resolutionVersion } = value;
 
   const offerOf = (): Offer | null => {
     const terms = { expectedVersion: resolutionVersion, details: details.trim() };
     if (!terms.details) return null;
     if (outcome === 'repair') return { ...terms, outcome };
-    if (isGoods && product && Number(quantity) >= 1)
+    if (isGoods && product && isValidQuantity)
       return { ...terms, outcome, productId: product.id, quantity: Math.trunc(Number(quantity)) };
     if (isMoney && refundVnd !== null && refundVnd > 0) return { ...terms, outcome, refundVnd };
     return null;
@@ -80,7 +84,10 @@ const OfferForm = ({ value, onChanged }: IOfferProps) => {
   const send = async (): Promise<void> => {
     setIsChecked(true);
     const offer = offerOf();
-    if (!offer) return;
+    if (!offer) {
+      focusFirstError(form);
+      return;
+    }
     await write(async () => {
       await offerSupport(value.id, offer);
       await onChanged();
@@ -90,6 +97,7 @@ const OfferForm = ({ value, onChanged }: IOfferProps) => {
 
   return (
     <form
+      ref={form}
       noValidate
       className="flex flex-col gap-4"
       onSubmit={(event) => {
@@ -132,13 +140,16 @@ const OfferForm = ({ value, onChanged }: IOfferProps) => {
       ) : null}
       {isGoods ? (
         <>
-          <ProductPicker label="Tìm mô hình hoặc phụ kiện thay thế" onPick={setProduct} />
+          <ProductPicker
+            label="Tìm mô hình hoặc phụ kiện thay thế"
+            error={isChecked && !product ? 'Chọn hàng thay thế.' : undefined}
+            onPick={setProduct}
+          />
           {product ? (
             <p className="text-sm font-medium wrap-anywhere">
               Đã chọn: {product.name} ({product.sku}), còn {product.stock}
             </p>
           ) : null}
-          {isChecked && !product ? <p className="text-sm text-danger">Chọn hàng thay thế.</p> : null}
           <TextField
             label="Số lượng"
             isRequired
@@ -146,6 +157,7 @@ const OfferForm = ({ value, onChanged }: IOfferProps) => {
             min={1}
             step={1}
             value={quantity}
+            error={isChecked && !isValidQuantity ? 'Nhập số lượng từ 1.' : undefined}
             onValueChange={setQuantity}
           />
         </>
@@ -162,6 +174,7 @@ const OfferForm = ({ value, onChanged }: IOfferProps) => {
 const FulfillmentForm = ({ value, terms, onChanged }: IOfferProps & { readonly terms: Terms }) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const form = useRef<HTMLFormElement>(null);
   const [reference, setReference] = useState('');
   const [details, setDetails] = useState('');
   const [isVerified, setIsVerified] = useState(false);
@@ -171,7 +184,10 @@ const FulfillmentForm = ({ value, terms, onChanged }: IOfferProps & { readonly t
 
   const save = async (): Promise<void> => {
     setIsChecked(true);
-    if (errors.reference || errors.details || !isVerified) return;
+    if (errors.reference || errors.details || !isVerified) {
+      focusFirstError(form);
+      return;
+    }
     await write(async () => {
       await fulfillOffer(value.id, {
         expectedVersion: value.resolutionVersion,
@@ -187,6 +203,7 @@ const FulfillmentForm = ({ value, terms, onChanged }: IOfferProps & { readonly t
 
   return (
     <form
+      ref={form}
       noValidate
       className="flex flex-col gap-4"
       onSubmit={(event) => {
@@ -239,10 +256,18 @@ const EVENT_LABELS = {
 
 /** What the shop offers the customer, what they answered, and how it ended. */
 export const OfferSection = ({ value, canManage, onChanged }: IOfferProps & { readonly canManage: boolean }) => {
+  const section = useRef<HTMLElement>(null);
   const { status, resolutionStatus, resolutionTerms: terms, resolutionVersion, events } = value;
   const isOpen = status !== 'REJECTED' && resolutionStatus !== 'accepted' && resolutionStatus !== 'resolved';
+
+  const handleChanged = async (): Promise<void> => {
+    await onChanged();
+    focusWhenLost(section);
+  };
+
   return (
     <FormPageSection
+      ref={section}
       title="Phương án xử lý"
       description={status === 'REJECTED' ? 'Yêu cầu đã bị từ chối.' : RESOLUTION_LABELS[resolutionStatus ?? 'pending']}
     >
@@ -252,11 +277,11 @@ export const OfferSection = ({ value, canManage, onChanged }: IOfferProps & { re
           <summary className="min-h-11 cursor-pointer py-3 font-semibold">
             {terms ? 'Gửi phương án khác' : 'Đề xuất phương án'}
           </summary>
-          <OfferForm key={resolutionVersion} value={value} onChanged={onChanged} />
+          <OfferForm key={resolutionVersion} value={value} onChanged={handleChanged} />
         </details>
       ) : null}
       {canManage && resolutionStatus === 'accepted' && terms ? (
-        <FulfillmentForm value={value} terms={terms} onChanged={onChanged} />
+        <FulfillmentForm value={value} terms={terms} onChanged={handleChanged} />
       ) : null}
       {events.length > 0 ? (
         <ul className="space-y-2 border-t border-ivory-line pt-4 text-sm dark:border-strokedark">

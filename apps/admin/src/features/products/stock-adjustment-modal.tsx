@@ -1,7 +1,8 @@
 import { Button, Modal, useToast } from '@mu/ui';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { SelectField, TextAreaField, TextField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
 import { useWrite } from '../../lib/use-write';
 import { ADJUSTMENT_REASON_LABELS, type AdjustmentReason, adjustStock } from './stock-adjustment';
 
@@ -39,6 +40,7 @@ interface IStockAdjustmentModalProps {
 /** Corrects the stock without a receipt or an order: after a count, for damage, for goods found again. */
 export const StockAdjustmentModal = ({ products, onClose, onAdjusted }: IStockAdjustmentModalProps) => {
   const formId = useId();
+  const form = useRef<HTMLFormElement>(null);
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
   const [mode, setMode] = useState<'set' | 'add'>('set');
@@ -57,7 +59,10 @@ export const StockAdjustmentModal = ({ products, onClose, onAdjusted }: IStockAd
 
   const save = async (): Promise<void> => {
     setIsChecked(true);
-    if (!reason || errors.value || errors.note) return;
+    if (!reason || errors.value || errors.note) {
+      focusFirstError(form);
+      return;
+    }
     const { isDone } = await write(async () => {
       const request = {
         items: products.map(({ id, stock }) => ({ productId: id, expectedStock: stock })),
@@ -88,6 +93,7 @@ export const StockAdjustmentModal = ({ products, onClose, onAdjusted }: IStockAd
       }
     >
       <form
+        ref={form}
         id={formId}
         noValidate
         className="flex flex-col gap-5"
@@ -98,8 +104,8 @@ export const StockAdjustmentModal = ({ products, onClose, onAdjusted }: IStockAd
       >
         <ul className="max-h-40 overflow-y-auto rounded-control bg-fill px-4 py-2 text-sm dark:bg-boxdark-2">
           {products.map(({ id, sku, stock }) => (
-            <li key={id} className="flex justify-between gap-4 py-1">
-              <span className="truncate">{sku}</span>
+            <li key={id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-1">
+              <span className="min-w-0 wrap-anywhere">{sku}</span>
               <span className="shrink-0 tabular-nums">Tồn hiện tại: {stock}</span>
             </li>
           ))}

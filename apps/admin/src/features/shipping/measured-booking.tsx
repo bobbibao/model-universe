@@ -1,12 +1,13 @@
 import { Button, Checkbox, formatVnd, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { SelectField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
+import { completeValues, WholeFields, type WholeValues } from '../../components/whole-fields';
 import { useWrite } from '../../lib/use-write';
+import { BOX_FIELDS, type BoxKey } from './box-fields';
 import type { Parcel } from './delivery';
 import { bookWaybill, type MeasuredPackage, quoteParcel } from './delivery-writes';
-import { completeValues, WholeFields, type WholeValues } from '../../components/whole-fields';
-import { BOX_FIELDS, type BoxKey } from './box-fields';
 
 type Quotes = Awaited<ReturnType<typeof quoteParcel>>;
 
@@ -27,6 +28,7 @@ const boxOf = (parcel: Parcel | undefined): WholeValues<BoxKey> => {
 export const MeasuredBooking = ({ orderId, parcelIndex, parcel, onChanged }: IMeasuredBookingProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
+  const container = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState(() => boxOf(parcel));
   const [isFragile, setIsFragile] = useState(true);
   const [isChecked, setIsChecked] = useState(false);
@@ -36,7 +38,11 @@ export const MeasuredBooking = ({ orderId, parcelIndex, parcel, onChanged }: IMe
   const measured = (): MeasuredPackage | null => {
     setIsChecked(true);
     const sizes = completeValues(BOX_FIELDS, box);
-    return sizes && { ...sizes, fragile: isFragile };
+    if (!sizes) {
+      focusFirstError(container);
+      return null;
+    }
+    return { ...sizes, fragile: isFragile };
   };
 
   const compare = async (): Promise<void> => {
@@ -62,7 +68,7 @@ export const MeasuredBooking = ({ orderId, parcelIndex, parcel, onChanged }: IMe
   };
 
   return (
-    <div className="space-y-4 text-sm">
+    <div ref={container} className="space-y-4 text-sm">
       <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-4">
         <WholeFields
           fields={BOX_FIELDS}
@@ -81,6 +87,11 @@ export const MeasuredBooking = ({ orderId, parcelIndex, parcel, onChanged }: IMe
           setIsFragile(checked === true);
         }}
       />
+      {quotes ? (
+        <p role="status" className="sr-only">
+          {quotes.length === 0 ? 'Chưa có báo giá của hãng nào.' : `Đã tìm thấy ${quotes.length} báo giá vận chuyển.`}
+        </p>
+      ) : null}
       {quotes && quotes.length > 0 ? (
         <SelectField
           label="Đơn vị vận chuyển"

@@ -1,7 +1,8 @@
 import { Button, Checkbox, FormPageSection, Skeleton, useToast } from '@mu/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { TextAreaField, TextField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
 import { assertDone, bodyOf } from '../../lib/api-answer';
 import { problemMessage } from '../../lib/api-problem';
 import { shopApi } from '../../lib/shop-api';
@@ -25,6 +26,7 @@ const loadScopes = async (userId: number): Promise<readonly Scope[]> => {
 const ScopesForm = ({ userId }: { readonly userId: number }) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const form = useRef<HTMLFormElement>(null);
   const [scopes, setScopes] = useState<readonly Scope[]>();
   const [loadProblem, setLoadProblem] = useState<string>();
   const [reason, setReason] = useState('');
@@ -50,7 +52,10 @@ const ScopesForm = ({ userId }: { readonly userId: number }) => {
 
   const save = async (): Promise<void> => {
     setIsChecked(true);
-    if (!reason.trim()) return;
+    if (!reason.trim()) {
+      focusFirstError(form);
+      return;
+    }
     const { isDone } = await write(async () => {
       const body = { scopes: [...scopes], reason: reason.trim() };
       bodyOf(await shopApi.POST('/api/v1/admin/commerce/access/{userId}', { params: { path: { userId } }, body }));
@@ -63,6 +68,7 @@ const ScopesForm = ({ userId }: { readonly userId: number }) => {
 
   return (
     <form
+      ref={form}
       noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
@@ -101,24 +107,30 @@ const ScopesForm = ({ userId }: { readonly userId: number }) => {
 const SecondFactorForm = ({ userId }: { readonly userId: number }) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const form = useRef<HTMLFormElement>(null);
   const [password, setPassword] = useState('');
   const [isChecked, setIsChecked] = useState(false);
 
   const reset = async (): Promise<void> => {
     setIsChecked(true);
-    if (!password) return;
+    if (!password) {
+      focusFirstError(form);
+      return;
+    }
     const { isDone } = await write(async () => {
       assertDone(await shopApi.POST('/api/v1/admin/auth/step-up', { body: { password } }));
       const params = { path: { userId } };
       assertDone(await shopApi.DELETE('/api/v1/admin/users/{userId}/second-factor', { params }));
     });
+    if (!isDone) return;
     setPassword('');
     setIsChecked(false);
-    if (isDone) notify({ tone: 'success', title: 'Đã đặt lại. Người này phải đăng nhập và quét mã mới.' });
+    notify({ tone: 'success', title: 'Đã đặt lại. Người này phải đăng nhập và quét mã mới.' });
   };
 
   return (
     <form
+      ref={form}
       noValidate
       className="flex flex-col gap-3 border-t border-ivory-line pt-4 dark:border-strokedark"
       onSubmit={(event) => {

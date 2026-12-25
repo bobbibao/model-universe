@@ -52,6 +52,22 @@ export class PackagePlanner {
     private readonly pricer: ParcelPricer,
   ) {}
 
+  /** Asks no carrier. `oversize`: no carton holds one of it. `estimated`: its size is a guess. By product id. */
+  async checkSizes(items: readonly (Pick<IPackItem, 'packaging' | 'name'> & { readonly id: number })[]) {
+    const [config, cartons] = await Promise.all([this.settings.getPacking(), this.settings.listCartons()]);
+    const usable = cartons.filter(({ isActive }) => isActive);
+    const isOversize = ({ id, name, packaging }: (typeof items)[number]): boolean => {
+      const units = toUnits([{ productId: id, name, quantity: 1, lineTotalVnd: 0, packaging }], config);
+      const { problem } = candidatePlans(units, usable, carrierRule(config, 'default'), config.settings);
+      return problem?.code === 'OVERSIZE';
+    };
+    return {
+      // Without a carton none would fit, which the delivery settings say already.
+      oversize: new Set(usable.length === 0 ? [] : items.filter(isOversize).map(({ id }) => id)),
+      estimated: new Set(items.filter(({ packaging }) => !packaging).map(({ id }) => id)),
+    };
+  }
+
   /** Never inside a transaction: it asks the carriers. */
   async plan(items: readonly IPackItem[], address: IDeliveryAddress): Promise<IPlannedDelivery> {
     const [config, cartons, origin] = await Promise.all([

@@ -60,6 +60,18 @@ export class SequelizeSaleItemRepository implements ISaleItemRepository {
     return this.read(productIds, transaction ? { transaction: toSequelizeTransaction(transaction) } : {});
   }
 
+  async listOwnOnSale(): Promise<ISaleItem[]> {
+    const rows = await ProductModel.findAll({
+      attributes: ['id'],
+      where: { isArchived: false, partnerId: null, stock: { [Op.gt]: 0 } },
+    });
+    const items = await this.read(
+      rows.map(({ id }) => id as number),
+      {},
+    );
+    return items.filter((item) => item.isSellable);
+  }
+
   lock(productIds: readonly number[], transaction: ITransaction): Promise<ISaleItem[]> {
     const inTransaction = toSequelizeTransaction(transaction);
     return this.read(productIds, { transaction: inTransaction, lock: inTransaction.LOCK.UPDATE });

@@ -1,7 +1,8 @@
 import { Button } from '@mu/ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { TextAreaField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
 
 const REASON_MAX = 1000;
 
@@ -12,7 +13,8 @@ interface IReasonFormProps {
   readonly problem: string | undefined;
   /** Fields before the reason. */
   readonly children?: (isChecked: boolean) => ReactNode;
-  readonly onSubmit: (reason: string) => void;
+  /** Returns true when saved so typed input is preserved on validation or server errors. */
+  readonly onSubmit: (reason: string) => Promise<boolean> | boolean;
 }
 
 /** Every decision about a hold is written down with why it was made. */
@@ -24,17 +26,33 @@ export const ReasonForm = ({
   children,
   onSubmit,
 }: IReasonFormProps) => {
+  const form = useRef<HTMLFormElement>(null);
   const [reason, setReason] = useState('');
   const [isChecked, setIsChecked] = useState(false);
 
+  const submit = async (): Promise<void> => {
+    setIsChecked(true);
+    if (!reason.trim()) {
+      focusFirstError(form);
+      return;
+    }
+    const isDone = await onSubmit(reason.trim());
+    if (isDone) {
+      setReason('');
+      setIsChecked(false);
+    } else {
+      focusFirstError(form);
+    }
+  };
+
   return (
     <form
+      ref={form}
       noValidate
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        setIsChecked(true);
-        if (reason.trim()) onSubmit(reason.trim());
+        void submit();
       }}
     >
       {children?.(isChecked)}

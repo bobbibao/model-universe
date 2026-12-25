@@ -1,6 +1,7 @@
 import { DataTable, formatDateTime, type IDataTableColumn, ListPage, Modal, Money } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLoaderData, useNavigation, useOutletContext, useRevalidator, useSearchParams } from 'react-router';
+import { useReturnFocus } from '../../components/focus-management';
 import type { IAdminSession } from '../session/session';
 import { IMPORTS_PER_PAGE, loadStockPage, type StockImport } from './stock-import';
 import { StockImportForm } from './stock-import-form';
@@ -30,12 +31,15 @@ export const Page = () => {
   const { role } = useOutletContext<IAdminSession>();
   const [, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
+  const pageContainer = useRef<HTMLDivElement>(null);
   const isLoading = useNavigation().state === 'loading';
   const [opened, setOpened] = useState<StockImport>();
   const { items, page, total } = imports;
 
+  useReturnFocus(opened !== undefined, pageContainer);
+
   return (
-    <ListPage title="Nhập kho" contentClassName="flex flex-col gap-6">
+    <ListPage ref={pageContainer} title="Nhập kho" contentClassName="flex flex-col gap-6">
       {role === 'ADMIN' ? <StockImportForm suppliers={suppliers} onReceived={revalidate} /> : null}
       <DataTable
         title="Lịch sử nhập kho"

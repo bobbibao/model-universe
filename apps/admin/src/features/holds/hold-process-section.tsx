@@ -1,7 +1,8 @@
 import { Button, FormPageSection, useToast } from '@mu/ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/alert';
+import { focusWhenLost } from '../../components/focus-management';
 import { completeValues, WholeFields } from '../../components/whole-fields';
 import { useWrite } from '../../lib/use-write';
 import { orderCode, orderPath } from '../orders/order';
@@ -60,19 +61,21 @@ const ExtendForm = ({ hold, onChanged }: IWorkProps) => {
   const { write, headersFor, isBusy, problem } = useWrite();
   const [values, setValues] = useState<{ readonly days: number | null }>({ days: null });
 
-  const extend = async (reason: string): Promise<void> => {
+  const extend = async (reason: string): Promise<boolean> => {
     const complete = completeValues(DAYS_FIELD, values);
-    if (!complete) return;
-    await write(async () => {
+    if (!complete) return false;
+    const { isDone } = await write(async () => {
       const body = { days: complete.days, reason };
       await extendHold(hold.id, body, headersFor(body));
       await onChanged();
+      setValues({ days: null });
       notify({ tone: 'success', title: 'Đã gia hạn giữ hàng.' });
     });
+    return isDone;
   };
 
   return (
-    <ReasonForm submitLabel="Gia hạn" isBusy={isBusy} problem={problem} onSubmit={(reason) => void extend(reason)}>
+    <ReasonForm submitLabel="Gia hạn" isBusy={isBusy} problem={problem} onSubmit={extend}>
       {(isChecked) => (
         <WholeFields
           fields={DAYS_FIELD}
@@ -91,24 +94,19 @@ const CancelForm = ({ hold, onChanged }: IWorkProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
 
-  const cancel = async (reason: string): Promise<void> => {
-    await write(async () => {
+  const cancel = async (reason: string): Promise<boolean> => {
+    const { isDone } = await write(async () => {
       await cancelHold(hold.id, reason);
       await onChanged();
       notify({ tone: 'success', title: 'Đã hủy giữ hàng.' });
     });
+    return isDone;
   };
 
   return (
     <div className="space-y-3">
       <p>Hàng quay lại kho bán. Tiền khách đã trả không tự hoàn: lập yêu cầu hoàn tiền sau khi hủy.</p>
-      <ReasonForm
-        submitLabel="Hủy giữ hàng"
-        isDangerous
-        isBusy={isBusy}
-        problem={problem}
-        onSubmit={(reason) => void cancel(reason)}
-      />
+      <ReasonForm submitLabel="Hủy giữ hàng" isDangerous isBusy={isBusy} problem={problem} onSubmit={cancel} />
     </div>
   );
 };
@@ -118,13 +116,20 @@ interface IHoldProcessSectionProps extends IWorkProps {
 }
 
 /** What can be done with the goods now. */
-export const HoldProcessSection = ({ canManage, ...work }: IHoldProcessSectionProps) => {
-  const { hold } = work;
+export const HoldProcessSection = ({ canManage, hold, onChanged }: IHoldProcessSectionProps) => {
+  const section = useRef<HTMLElement>(null);
   const { status, orderId } = hold;
   const isChangeable = canManage && isOpen(hold);
 
+  const handleChanged = async (): Promise<void> => {
+    await onChanged();
+    focusWhenLost(section);
+  };
+
+  const work = { hold, onChanged: handleChanged };
+
   return (
-    <FormPageSection title="Xử lý">
+    <FormPageSection ref={section} title="Xử lý">
       {orderId !== null ? (
         <p className="text-sm">
           Đã chuyển thành đơn{' '}

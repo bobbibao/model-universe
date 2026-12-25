@@ -9,6 +9,7 @@ const RESULTS = 10;
 
 interface IProductPickerProps {
   readonly label: ReactNode;
+  readonly error?: string | undefined;
   readonly takenIds?: readonly number[];
   /** What else tells the products apart here. */
   readonly detailOf?: (product: ProductRow) => string;
@@ -18,7 +19,7 @@ interface IProductPickerProps {
 }
 
 /** Finds one product by its name, brand or SKU. */
-export const ProductPicker = ({ label, takenIds = [], detailOf, isBlocked, onPick }: IProductPickerProps) => {
+export const ProductPicker = ({ label, error, takenIds = [], detailOf, isBlocked, onPick }: IProductPickerProps) => {
   const [text, setText] = useState('');
   const wanted = useDebouncedValue(text.trim());
   const [found, setFound] = useState<readonly ProductRow[]>();
@@ -44,9 +45,11 @@ export const ProductPicker = ({ label, takenIds = [], detailOf, isBlocked, onPic
     };
   }, [wanted]);
 
+  const hasResults = Boolean(text.trim() && found);
+
   return (
     <div className="flex flex-col gap-2">
-      <FormField label={label} error={problem}>
+      <FormField label={label} error={problem ?? error}>
         {(attrs) => (
           <Input
             {...attrs}
@@ -60,38 +63,45 @@ export const ProductPicker = ({ label, takenIds = [], detailOf, isBlocked, onPic
           />
         )}
       </FormField>
-      {text.trim() && found ? (
-        <ul
-          aria-label="Sản phẩm tìm thấy"
-          className="max-h-72 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
-        >
-          {found.length === 0 ? <li className="px-4 py-3 text-sm text-muted">Không tìm thấy sản phẩm.</li> : null}
-          {found.map((product) => {
-            const isTaken = takenIds.includes(product.id);
-            return (
-              <li key={product.id}>
-                <button
-                  type="button"
-                  disabled={isTaken || isBlocked?.(product)}
-                  onClick={() => {
-                    setText('');
-                    setFound(undefined);
-                    onPick(product);
-                  }}
-                  className="flex min-h-11 w-full cursor-pointer flex-col px-4 py-2 text-left text-sm hover:bg-fill disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-meta-4"
-                >
-                  <span className="font-medium">{product.name}</span>
-                  <span className="text-xs text-muted dark:text-bodydark">
-                    {product.sku} · Tồn {product.stock}
-                    {product.isArchived ? ' · Tạm ngưng' : ''}
-                    {isTaken ? ' · Đã chọn' : ''}
-                    {detailOf ? ` · ${detailOf(product)}` : ''}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+      {hasResults && found ? (
+        <>
+          <p role="status" className="sr-only">
+            {found.length === 0 ? 'Không tìm thấy sản phẩm.' : `Tìm thấy ${found.length} sản phẩm.`}
+          </p>
+          <ul
+            aria-label="Sản phẩm tìm thấy"
+            className="max-h-72 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
+          >
+            {found.length === 0 ? (
+              <li className="px-4 py-3 text-sm text-muted dark:text-bodydark">Không tìm thấy sản phẩm.</li>
+            ) : null}
+            {found.map((product) => {
+              const isTaken = takenIds.includes(product.id);
+              return (
+                <li key={product.id}>
+                  <button
+                    type="button"
+                    disabled={isTaken || isBlocked?.(product)}
+                    onClick={() => {
+                      setText('');
+                      setFound(undefined);
+                      onPick(product);
+                    }}
+                    className="flex min-h-11 w-full cursor-pointer flex-col px-4 py-2 text-left text-sm hover:bg-fill disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-meta-4"
+                  >
+                    <span className="font-medium">{product.name}</span>
+                    <span className="text-xs text-muted dark:text-bodydark">
+                      {product.sku} · Tồn {product.stock}
+                      {product.isArchived ? ' · Tạm ngưng' : ''}
+                      {isTaken ? ' · Đã chọn' : ''}
+                      {detailOf ? ` · ${detailOf(product)}` : ''}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       ) : null}
     </div>
   );

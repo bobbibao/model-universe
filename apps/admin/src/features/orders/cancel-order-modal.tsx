@@ -1,7 +1,8 @@
 import { Button, Modal, useToast } from '@mu/ui';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { SelectField, TextAreaField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
 import { useWrite } from '../../lib/use-write';
 import { CANCEL_REASON_LABELS, type Order, orderCode } from './order';
 import { changeStatus } from './order-writes';
@@ -31,6 +32,7 @@ interface ICancelOrderModalProps {
 
 export const CancelOrderModal = ({ order, isAccepting, onClose, onCancelled }: ICancelOrderModalProps) => {
   const formId = useId();
+  const form = useRef<HTMLFormElement>(null);
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const [reason, setReason] = useState<StaffReason | ''>(isAccepting ? 'customer_request' : '');
@@ -44,7 +46,10 @@ export const CancelOrderModal = ({ order, isAccepting, onClose, onCancelled }: I
 
   const save = async (): Promise<void> => {
     setIsChecked(true);
-    if (errors.reason || errors.note) return;
+    if (errors.reason || errors.note) {
+      focusFirstError(form);
+      return;
+    }
     const { isDone } = await write(async () => {
       await changeStatus(order.id, { status: 'CANCELLED', reason, note: note.trim() });
       await onCancelled();
@@ -68,6 +73,7 @@ export const CancelOrderModal = ({ order, isAccepting, onClose, onCancelled }: I
       }
     >
       <form
+        ref={form}
         id={formId}
         noValidate
         className="flex flex-col gap-5"

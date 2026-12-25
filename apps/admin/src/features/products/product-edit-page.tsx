@@ -10,6 +10,7 @@ import {
 } from 'react-router';
 import { Alert } from '../../components/alert';
 import { focusFirstError } from '../../components/focus-first-error';
+import { useRescueFocus, useReturnFocus } from '../../components/focus-management';
 import { useUnsavedGuard } from '../../components/use-unsaved-guard';
 import { assertDone, bodyOf } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
@@ -91,15 +92,19 @@ const ProductEditor = ({ product, choices, isAdmin }: IProductEditorProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const fields = useRef<HTMLFieldSetElement>(null);
+  const page = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState(() => draftOf(product));
   const [pictures, setPictures] = useState(() => picturesOf(product));
   const [isChecked, setIsChecked] = useState(false);
   const [question, setQuestion] = useState<'publish' | 'archive'>();
 
+  useReturnFocus(question !== undefined, page);
+
   const lock = lockOf(product, isAdmin);
   const before = savedBody(draftOf(product), picturesOf(product));
   const changes = changedFields(before, savedBody(draft, pictures));
   const hasChanges = Object.keys(changes).length > 0;
+  const armFocus = useRescueFocus(page, `${product.updatedAt}:${String(hasChanges)}`);
   const guard = useUnsavedGuard(hasChanges);
   const errors = errorsOf(draft);
   const { importPriceVnd } = product;
@@ -126,6 +131,7 @@ const ProductEditor = ({ product, choices, isAdmin }: IProductEditorProps) => {
           },
         }),
       );
+      armFocus();
       await revalidate();
       reset(saved);
       notify({ tone: 'success', title: 'Đã lưu thay đổi.' });
@@ -151,6 +157,7 @@ const ProductEditor = ({ product, choices, isAdmin }: IProductEditorProps) => {
   return (
     <>
       <FormPage
+        ref={page}
         title={product.name}
         subtitle={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
