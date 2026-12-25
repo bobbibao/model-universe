@@ -46,7 +46,8 @@ export const printLabels = async (shipmentIds: number[], size: LabelSize) =>
   bodyOf(await shopApi.POST('/api/v1/admin/shipping/print-batches', { body: { shipmentIds, size } }));
 
 /** Where the browser reads the files of a batch. */
-export const labelsPath = (batchId: number): string => `/api/v1/admin/shipping/print-batches/${batchId}/labels.pdf`;
+export const labelsPath = (batchId: number, { download = false }: { readonly download?: boolean } = {}): string =>
+  `/api/v1/admin/shipping/print-batches/${batchId}/labels.pdf${download ? '?download=1' : ''}`;
 export const listPath = (batchId: number): string => `/api/v1/admin/shipping/print-batches/${batchId}/orders.csv`;
 
 /** Where the carriers print their own labels; `null` without a real waybill. */
