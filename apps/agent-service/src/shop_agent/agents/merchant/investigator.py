@@ -61,7 +61,10 @@ class OptionChoice(BaseModel):
     # Growth levers: leave a field out to take the menu's default.
     skus: list[str] | None = Field(default=None, description="growth: a subset of the opportunity's SKUs to feature")
     min_order_vnd: int | None = Field(default=None, description="coupon: minimum order (VND)")
-    platform: Literal["meta", "google", "tiktok"] | None = Field(default=None, description="ads: the platform")
+    platform: Literal["meta", "google", "tiktok"] | None = Field(
+        default=None,
+        description="ads: everything on one platform. Leave out to keep the split of the menu's `platforms`.",
+    )
     daily_budget_vnd: int | None = Field(default=None, description="ads: daily budget (VND), inside the limits")
     message: str | None = Field(default=None, description="post: the Facebook post text")
     scheduled_at: str | None = Field(default=None, description="post: ISO time to publish (default: now)")

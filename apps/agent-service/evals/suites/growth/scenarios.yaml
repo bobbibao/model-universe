@@ -74,7 +74,8 @@
   skus: sellers
   evidence: {event_code: black_friday, event_name: "Black Friday - Cyber Monday"}
   now: "2026-11-15T02:00:00+00:00"
-  expect: {levers_present: [discount, post], recommended_valid: true, do_nothing: true}
+  # The playbook allows both the full campaign and the lighter one.
+  expect: {recommended: [discount+post+ads, coupon+post], recommended_valid: true, do_nothing: true}
 
 - id: campaign-scaling-raises-the-budget-within-the-cap
   kind: campaign_scaling
@@ -87,6 +88,9 @@
   kind: bidding_upgrade
   skus: none
   live_ad: true
+  # What the detector sends: without the purchases there is no reason to switch.
+  summary: "meta: 55 đơn trong 7 ngày, 210 đơn trong 30 ngày, đủ để tối ưu theo đơn hàng."
+  evidence: {platform: meta, purchases_7d: 55, purchases_30d: 210}
   expect: {recommended: [switch_bidding], recommended_valid: true}
 
 - id: rising-demand-gets-reach-not-discounts

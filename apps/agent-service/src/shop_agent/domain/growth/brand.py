@@ -147,6 +147,8 @@ def lint_copy(
             own = list((prices or {})[named[max(before)]]) if before else []
             allowed = [*allowed_amounts, *own]
             hint = _exact(claim.value, allowed)
+            if not hint and prices is not None and not before:
+                hint = "; a price follows the full name of its product as the shop lists it, or write IB"
         if not any(abs(claim.value - value) < 0.5 for value in allowed):
             problems.append(f"states {claim.text!r}, which is not a value of the actions{hint}")
     for domain in _URL.findall(text):

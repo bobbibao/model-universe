@@ -194,6 +194,7 @@ def test_a_post_may_state_the_exact_price_of_the_product_it_names() -> None:
 
     assert problems("Lâm Phong - 1.595K (NEW)") == [] == problems("🔹 Lâm Phong\n💰 1.435.500đ/box")
     assert problems("Lâm Phong Hầu - 800.100đ") == []
+    assert "full name" in problems("Mẫu mới giá 2.000.000đ")[0]
     # Rounded, the price of another product, before any product, or of none.
     assert problems("Lâm Phong - 1.436K") == ["states '1.436K', which is not a value of the actions; write 1.435.500đ"]
     assert problems("Lâm Phong Hầu - 1.595K") and problems("1.595K cho Lâm Phong") and problems("Bạch Long - 1.595K")
