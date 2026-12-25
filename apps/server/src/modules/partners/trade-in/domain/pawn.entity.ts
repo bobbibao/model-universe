@@ -408,7 +408,9 @@ export class Pawn {
     if (scope === 'compliance') this.govern({ complianceApproval: approval, financeApproval: null });
     else {
       if (!governance.complianceApproval || governance.complianceApproval.by === approval.by)
-        throw new ForbiddenError('Finance and compliance must be two people.');
+        throw new ForbiddenError('Finance and compliance must be two people.', {
+          reason: 'PAWN_TWO_APPROVERS_REQUIRED',
+        });
       this.govern({ financeApproval: approval });
     }
     return { approval };

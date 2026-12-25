@@ -368,7 +368,11 @@ describe('an overdue unit', () => {
     const noticed = await bed.pawnStaff(waiting, await notice(daysAgo(2), daysAgo(1)), compliance);
     expect((await attempt(finance, noticed, financeApproval)).status).toBe(403);
     const checked = await bed.pawnStaff(noticed, complianceApproval, owner);
-    expect((await attempt(owner, checked, financeApproval)).status).toBe(403);
+    const alone = await attempt(owner, checked, financeApproval);
+    expect([alone.status, alone.body]).toEqual([
+      403,
+      expect.objectContaining({ reason: 'PAWN_TWO_APPROVERS_REQUIRED' }),
+    ]);
     expect((await attempt(admin, checked, disposal)).status).toBe(409);
     const approved = await bed.pawnStaff(checked, financeApproval, finance);
     const disposed = await bed.pawnStaff(approved, disposal);
