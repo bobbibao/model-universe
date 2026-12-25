@@ -114,10 +114,9 @@
     "quickShortZalo": "Zalo",
     "quickShortMessenger": "Messenger",
     "addressLine": "730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), Ho Chi Minh City",
-    "copyNamed": "Copy {value}",
-    "copyFailed": "Could not copy. Select the text and copy it by hand.",
     "floatingOpen": "Quick contact",
-    "floatingClose": "Close quick contact"
+    "floatingClose": "Close quick contact",
+    "sent": "Thank you for your message. We will reply as soon as we can."
   },
   "studioContent": {
     "aboutEyebrow": "For the collectors",
@@ -144,7 +143,6 @@
     "optional": "Optional",
     "message": "Your message",
     "send": "Send message",
-    "viaMessenger": "Send with Messenger",
     "sendAnother": "Send another message",
     "nameError": "Please enter your full name.",
     "emailError": "Please enter a valid email.",
@@ -373,7 +371,6 @@
     "badge": "Error",
     "title": "Something went wrong",
     "body": "Please try again. If it keeps happening, come back a little later.",
-    "reference": "Reference: {reference}",
     "retry": "Try again",
     "home": "Back to home"
   },

@@ -1,8 +1,0 @@
-- <div>
-+ <div class="">
-- <input aria-invalid="false" autocomplete="new-password" class="w-full rounded border-[1.5px] border-stroke bg-transparent px-4 py-3 text-black outline-none transition focus:border-brand-hover disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-brand-hover !rounded-xl !pr-20" maxlength="128" minlength="6" name="password" required="" type="password">
-+ <input autocomplete="new-password" class="w-full rounded border-[1.5px] border-stroke bg-transparent px-4 py-3 text-black outline-none transition focus:border-brand-hover disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-brand-hover !rounded-xl !pr-20" maxlength="128" name="newPassword" required="" type="password">
-- <div>
-+ <div class="">
-- <input aria-invalid="false" autocomplete="new-password" class="w-full rounded border-[1.5px] border-stroke bg-transparent px-4 py-3 text-black outline-none transition focus:border-brand-hover disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-brand-hover !rounded-xl !pr-20" maxlength="128" name="confirmPassword" required="" type="password">
-+ <input autocomplete="new-password" class="w-full rounded border-[1.5px] border-stroke bg-transparent px-4 py-3 text-black outline-none transition focus:border-brand-hover disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-brand-hover !rounded-xl !pr-20" maxlength="128" name="repeatPassword" required="" type="password">

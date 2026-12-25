@@ -1,4 +1,0 @@
-- <div>
-+ <div class="">
-- <input aria-invalid="false" autocomplete="current-password" class="w-full rounded border-[1.5px] border-stroke bg-transparent px-4 py-3 text-black outline-none transition focus:border-brand-hover disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-brand-hover !rounded-xl !pr-20" name="password" placeholder="Enter your password" required="" type="text">
-+ <input autocomplete="current-password" class="w-full rounded border-[1.5px] border-stroke bg-transparent px-4 py-3 text-black outline-none transition focus:border-brand-hover disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-brand-hover !rounded-xl !pr-20" name="password" placeholder="Enter your password" required="" type="text">

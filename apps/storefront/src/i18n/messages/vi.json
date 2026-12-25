@@ -114,10 +114,9 @@
     "quickShortZalo": "Zalo",
     "quickShortMessenger": "Messenger",
     "addressLine": "730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), TP. Hồ Chí Minh",
-    "copyNamed": "Sao chép {value}",
-    "copyFailed": "Chưa sao chép được. Hãy chọn và sao chép bằng tay.",
     "floatingOpen": "Liên hệ nhanh",
-    "floatingClose": "Đóng liên hệ nhanh"
+    "floatingClose": "Đóng liên hệ nhanh",
+    "sent": "Cảm ơn bạn đã liên hệ, chúng tôi sẽ phản hồi sớm nhất."
   },
   "studioContent": {
     "aboutEyebrow": "Dành cho người sưu tầm",
@@ -144,7 +143,6 @@
     "optional": "Không bắt buộc",
     "message": "Nội dung",
     "send": "Gửi tin nhắn",
-    "viaMessenger": "Gửi qua Messenger",
     "sendAnother": "Gửi tin nhắn khác",
     "nameError": "Vui lòng nhập họ tên.",
     "emailError": "Email không hợp lệ.",
@@ -373,7 +371,6 @@
     "badge": "Lỗi",
     "title": "Đã có lỗi xảy ra",
     "body": "Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, hãy quay lại sau.",
-    "reference": "Mã lỗi: {reference}",
     "retry": "Thử lại",
     "home": "Về trang chủ"
   },
