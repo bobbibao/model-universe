@@ -68,6 +68,7 @@ export const ForgotPasswordForm = ({ email }: { readonly email: string }) => {
     <>
       {isSent ? <SentNote /> : null}
       <form
+        method="post"
         noValidate
         aria-busy={isSending}
         className="flex flex-col gap-5"

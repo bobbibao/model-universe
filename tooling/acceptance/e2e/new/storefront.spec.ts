@@ -79,6 +79,37 @@ test('a visitor finds a model and puts it into the bag', async ({ page }) => {
   await expect(bag.getByRole('link', { name: 'Đăng nhập để đặt hàng' })).toBeVisible();
 });
 
+/** On a slow phone the page can be read and typed in before its scripts are there. */
+test('what a visitor types before the page is awake is not lost, and stays out of the address', async ({ page }) => {
+  let wake = (): void => undefined;
+  const awake = new Promise<void>((resolve) => {
+    wake = resolve;
+  });
+  await page.route('**/_next/static/**/*.js*', async (route) => {
+    await awake;
+    await route.continue();
+  });
+  const words = page.getByRole('search').getByRole('searchbox');
+  await page.goto('/vi/cua-hang', { waitUntil: 'commit' });
+  await words.fill('sao bang');
+  await words.press('Enter');
+  await expect(page).toHaveURL(/[?&]q=sao/);
+
+  await page.goto('/vi/contact', { waitUntil: 'commit' });
+  const email = page.getByRole('main').locator('input[type=email]');
+  await email.fill('khach@example.com');
+  const sent = page.waitForRequest((request) => request.isNavigationRequest());
+  await email.press('Enter');
+  expect((await sent).url()).not.toContain('khach');
+
+  await page.goto('/vi/cua-hang', { waitUntil: 'commit' });
+  await words.fill('sao bang');
+  wake();
+  await page.waitForLoadState('networkidle');
+  await words.press('Enter');
+  await expect(page).toHaveURL(/[?&]q=sao/);
+});
+
 test('a visitor signs up with the code of the mail and signs in', async ({ page }, { project }) => {
   const email = `moi-${project.name}@test.example`;
   await open(page, '/vi/auth/signup');

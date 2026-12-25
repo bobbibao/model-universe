@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { LineIcon } from '@/components/icons/line-icon';
 import { PRODUCT_SORTS, SEARCH_FIELD_ID } from '../utils/search';
 import type { useCatalogFilters } from '../hooks/use-catalog-filters';
@@ -7,14 +8,22 @@ export interface ICatalogToolbarProps {
   readonly filters: ReturnType<typeof useCatalogFilters>;
 }
 
-/** The magnifier of the header leads to the field, ready to type in. */
-const focusWhenAsked = (field: HTMLInputElement | null): void => {
-  if (location.hash === `#${SEARCH_FIELD_ID}`) field?.focus();
-};
-
 /** The words are sent with Enter or the arrow, another order works at once. */
 export const CatalogToolbar = ({ filters: { draft, type, change, open } }: ICatalogToolbarProps) => {
   const t = useTranslations('catalog');
+  const field = useRef<HTMLInputElement>(null);
+
+  // On a slow phone a visitor types before the scripts are there. The words are taken over; before that, the browser
+  // sends the form by itself, which is why the field has a name.
+  const takeOver = useEffectEvent((): void => {
+    if (!field.current) return;
+    if (field.current.value !== draft.q) type(field.current.value);
+    if (location.hash === `#${SEARCH_FIELD_ID}`) field.current.focus();
+  });
+  useEffect(() => {
+    takeOver();
+  }, []);
+
   return (
     <div className="catalog-toolbar">
       <form
@@ -30,9 +39,10 @@ export const CatalogToolbar = ({ filters: { draft, type, change, open } }: ICata
           {t('search')}
         </label>
         <input
-          ref={focusWhenAsked}
+          ref={field}
           id={SEARCH_FIELD_ID}
           type="search"
+          name="q"
           className="mu-input"
           placeholder={t('search')}
           maxLength={200}
