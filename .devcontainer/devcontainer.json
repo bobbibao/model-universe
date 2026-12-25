@@ -1,0 +1,16 @@
+// GitHub Codespaces: a machine that shows the new shop with made-up data (infra/staging/start.sh).
+{
+  "name": "Model Universe - staging",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
+  "hostRequirements": { "cpus": 4, "memory": "16gb", "storage": "32gb" },
+  "secrets": {
+    "TUNNEL_TOKEN": {
+      "description": "Khóa của Cloudflare Tunnel model-universe-staging (chuỗi bắt đầu bằng eyJ). Bỏ trống: chỉ mình bạn xem được, qua địa chỉ riêng của GitHub."
+    }
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "Shop", "onAutoForward": "silent" } },
+  // In a terminal that the owner sees, each time they open the machine.
+  "postAttachCommand": "bash infra/staging/start.sh"
+}

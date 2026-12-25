@@ -172,6 +172,13 @@ infra/smoke.sh       # builds the image, starts the whole stack on throwaway vol
 
 `.github/workflows/ci.yml` runs the same commands on every pull request.
 
+### Show it online with made-up data
+
+`infra/staging/start.sh` builds the platform, fills it from the development seed of today's shop and opens it. It is made
+for a GitHub codespace of this repository (`.devcontainer`), which runs it by itself. With the secret `TUNNEL_TOKEN` the
+shop is at `https://staging.modeluniverse.vn`, for everybody (route of the tunnel: `http://caddy:8080`); without it only
+the owner of the codespace sees it. It sends no mail and takes no money. The admin account is printed at the end.
+
 ### Compare with today's shop
 
 `tooling/acceptance` keeps what today's shop answered to 1,380 requests and asks another server the same. A difference is
