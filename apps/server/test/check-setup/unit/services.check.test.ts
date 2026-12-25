@@ -184,10 +184,16 @@ describe('the addresses', () => {
     expect(await look(agentServerCheck)).toMatch(/^BỎ TRỐNG /);
   });
 
+  it('is content with the admin site inside the shop, and says that its own host is still to come', async () => {
+    internet.answer('GET admin.shop.example/', {});
+    internet.answer('GET shop.example/admin/', {});
+    expect(await look(adminAddressCheck)).toMatch(/^LƯU Ý .*shop\.example\/admin\//);
+  });
+
   it('tells a shop that is down, is not https, or whose admin host shows the shop', async () => {
     internet.answer('GET admin.shop.example/', {});
     expect(await look(shopAddressCheck)).toMatch(/^LỖI .*404/);
-    expect(await look(adminAddressCheck)).toMatch(/^LỖI .*trang khác/);
+    expect(await look(adminAddressCheck)).toMatch(/^LỖI .*đều chưa mở/);
     expect(await look(shopAddressCheck, { SHOP_PUBLIC_URL: 'http://shop.example' })).toMatch(/^LỖI .*https/);
     expect(await look(agentServerCheck, { AGENT_SERVER_URL: 'http://agent:2026' })).toMatch(/^LỖI .*404/);
   });

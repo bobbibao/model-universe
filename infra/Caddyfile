@@ -27,6 +27,10 @@
 	header @labels >X-Frame-Options "SAMEORIGIN"
 	header @not_labels >X-Frame-Options "DENY"
 
+	# A shop to try things out on, such as staging.example.com, must not stand beside the real one in a search engine.
+	@staging header_regexp Host ^staging\.
+	header @staging X-Robots-Tag "noindex, nofollow"
+
 	# Pictures of the old shop moved to the media host under the same paths; without one there is nowhere to send them.
 	@moved {
 		path /uploads/* /images/catalog/*

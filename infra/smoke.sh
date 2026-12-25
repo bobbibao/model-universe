@@ -67,6 +67,8 @@ headers=$(curl --silent --head "$base/api/health/live")
 frames() { curl --silent --head "$base$1" | tr -d '\r' | grep -i '^x-frame-options:' | cut -d' ' -f2; }
 [[ "$(frames /admin/)" == DENY && "$(frames /api/v1/admin/shipping/print-batches/1/labels.pdf)" == SAMEORIGIN ]] ||
   fail 'only the labels may lie in a frame, and only in one of the shop'
+robots() { curl --silent --head --header "Host: $1" "$base/vi" | grep -ic '^x-robots-tag: noindex'; }
+[[ "$(robots staging.example.com)" == 1 && "$(robots www.example.com)" == 0 ]] || fail 'search engines may show staging, or not the shop'
 
 picture=/uploads/products/a%20b.webp
 [[ "$(status $picture)" == 404 ]] || fail 'without a media host an old picture must be 404'
