@@ -268,7 +268,7 @@ export const ProductDetailView = ({
               <h2 id="related-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
                 {t('related')}
               </h2>
-              <ProductGrid locale={locale} products={related} />
+              <ProductGrid products={related} />
             </section>
           ) : null
         }
