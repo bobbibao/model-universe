@@ -34,7 +34,13 @@ export default async function OrderHistoryPage({ params, searchParams }: IOrderH
         'visit',
       ]}
     >
-      {orderId === null ? <OrderListIsland initialTab={tab} /> : <OrderDetailIsland key={orderId} orderId={orderId} />}
+      <div className="mu-wrap mu-section">
+        {orderId === null ? (
+          <OrderListIsland initialTab={tab} />
+        ) : (
+          <OrderDetailIsland key={orderId} orderId={orderId} />
+        )}
+      </div>
     </AccountPageView>
   );
 }

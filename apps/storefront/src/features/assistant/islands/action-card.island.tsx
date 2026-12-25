@@ -1,8 +1,8 @@
 'use client';
 
-import { Button, FormField, Input, QuantityStepper } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, type SyntheticEvent, useState } from 'react';
+import { TextField } from '@/components/text-field';
 import { AccountGateIsland } from '@/features/account/islands/account-gate.island';
 import { ProfileFormIsland } from '@/features/account/islands/profile-card.island';
 import { useSending } from '@/features/account/use-sending';
@@ -65,9 +65,9 @@ const Confirm = ({ label, isDisabled = false, run, onDone, children }: IConfirmP
       {children}
       {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
       <div>
-        <Button type="submit" isLoading={isSending} disabled={isDisabled}>
+        <button type="submit" className="agent-primary" disabled={isDisabled || isSending}>
           {label}
-        </Button>
+        </button>
       </div>
     </form>
   );
@@ -102,15 +102,42 @@ const BagQuantity = ({ action, onDone }: IActionProps<'cart_add' | 'cart_update'
       }}
     >
       <p className="text-sm font-medium wrap-anywhere text-ink">{name}</p>
-      <QuantityStepper
-        value={quantity}
-        min={1}
-        max={Math.max(1, max)}
-        quantityLabel={t('quantity')}
-        decreaseLabel={t('decrease')}
-        increaseLabel={t('increase')}
-        onValueChange={setWanted}
-      />
+      <div className="inline-flex items-center gap-2" role="group" aria-label={t('quantity')}>
+        <button
+          type="button"
+          className="mu-button-secondary min-h-11 min-w-11 px-3"
+          aria-label={t('decrease')}
+          disabled={quantity <= 1}
+          onClick={() => {
+            setWanted(Math.max(1, quantity - 1));
+          }}
+        >
+          −
+        </button>
+        <input
+          type="number"
+          aria-label={t('quantity')}
+          min={1}
+          max={Math.max(1, max)}
+          value={quantity}
+          onChange={(event) => {
+            const next = Number(event.target.value);
+            if (Number.isFinite(next) && next >= 1) setWanted(Math.min(Math.max(1, max), Math.trunc(next)));
+          }}
+          className="w-16 rounded border border-stroke px-2 py-2 text-center text-sm tabular-nums"
+        />
+        <button
+          type="button"
+          className="mu-button-secondary min-h-11 min-w-11 px-3"
+          aria-label={t('increase')}
+          disabled={quantity >= Math.max(1, max)}
+          onClick={() => {
+            setWanted(Math.min(Math.max(1, max), quantity + 1));
+          }}
+        >
+          +
+        </button>
+      </div>
     </Confirm>
   );
 };
@@ -209,21 +236,19 @@ const VoucherCode = ({ action, onDone }: IActionProps<'apply_coupon'>) => {
       isDisabled={items.length === 0 || code.trim() === ''}
       {...{ onDone, run }}
     >
-      <FormField label={t('code')} error={refusal} hint={items.length === 0 ? t('emptyBag') : undefined}>
-        {({ hasError, ...attrs }) => (
-          <Input
-            {...attrs}
-            hasError={hasError}
-            maxLength={CODE_MAX}
-            autoCapitalize="characters"
-            autoComplete="off"
-            value={code}
-            onChange={(event) => {
-              setCode(event.target.value);
-            }}
-          />
-        )}
-      </FormField>
+      <TextField
+        label={t('code')}
+        name="code"
+        error={refusal}
+        hint={items.length === 0 ? t('emptyBag') : undefined}
+        maxLength={CODE_MAX}
+        autoCapitalize="characters"
+        autoComplete="off"
+        value={code}
+        onChange={(event) => {
+          setCode(event.target.value);
+        }}
+      />
     </Confirm>
   );
 };
@@ -236,14 +261,15 @@ const Reviewing = ({ action, onDone }: IActionProps<'review'>) => {
   return (
     <div className="space-y-3">
       <p className="text-sm font-medium wrap-anywhere text-ink">{product.name}</p>
-      <Button
+      <button
         type="button"
+        className="agent-primary"
         onClick={() => {
           setIsOpen(true);
         }}
       >
         {t('actions.review')}
-      </Button>
+      </button>
       <ReviewDialogIsland
         product={isOpen ? { productId: product.id, productName: product.name, imageUrl: product.imageUrl } : undefined}
         draft={action}
@@ -270,15 +296,15 @@ const Profile = ({ action, onDone }: IActionProps<'update_profile'>) => {
   };
   if (!isOpen)
     return (
-      <Button
+      <button
         type="button"
-        variant="secondary"
+        className="mu-button-secondary"
         onClick={() => {
           setIsOpen(true);
         }}
       >
         {t('actions.update_profile')}
-      </Button>
+      </button>
     );
   return (
     <AccountGateIsland>
@@ -317,9 +343,9 @@ const Checkout = ({ action }: Pick<IActionProps<'checkout'>, 'action'>) => {
           ))}
         </ul>
       ) : null}
-      <Button asChild>
-        <Link href="/cart">{t('actions.checkout')}</Link>
-      </Button>
+      <Link href="/cart" className="agent-primary inline-flex">
+        {t('actions.checkout')}
+      </Link>
     </div>
   );
 };
@@ -332,9 +358,9 @@ const ActionBody = ({ action, onDone }: Pick<IActionCardIslandProps, 'action'> &
   switch (action.kind) {
     case 'navigate':
       return (
-        <Button asChild variant="secondary">
-          <Link href={action.path}>{t('actions.navigate')}</Link>
-        </Button>
+        <Link href={action.path} className="mu-button-secondary inline-flex">
+          {t('actions.navigate')}
+        </Link>
       );
     case 'cart_add':
     case 'cart_update':
@@ -401,9 +427,9 @@ export const ActionCardIsland = ({ actionId, action, isDone, isOutdated }: IActi
       return (
         <div className="space-y-3">
           <p className="text-sm">{t('signInFirst')}</p>
-          <Button asChild>
-            <Link href={signInPath(pathname)}>{t('signIn')}</Link>
-          </Button>
+          <Link href={signInPath(pathname)} className="agent-primary inline-flex">
+            {t('signIn')}
+          </Link>
         </div>
       );
     return (
@@ -417,7 +443,7 @@ export const ActionCardIsland = ({ actionId, action, isDone, isOutdated }: IActi
   };
 
   return (
-    <section aria-label={label} className="rounded-card border border-brand/30 bg-brand-soft/30 p-4">
+    <section aria-label={label} className="agent-action-card">
       <h3 className="mb-2 text-sm font-semibold text-navy-950">{label}</h3>
       {bodyOf()}
     </section>

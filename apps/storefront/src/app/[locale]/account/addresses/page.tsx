@@ -15,7 +15,7 @@ export default async function AddressBookPage({ params }: ILocalePageProps) {
   if (!isLocale(locale)) notFound();
 
   return (
-    <AccountPageView locale={locale}>
+    <AccountPageView locale={locale} namespaces={['customerTools', 'common']}>
       <AddressBookIsland />
     </AccountPageView>
   );

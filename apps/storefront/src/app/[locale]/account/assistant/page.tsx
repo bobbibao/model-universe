@@ -18,7 +18,9 @@ export default async function AssistantMemoryPage({ params }: ILocalePageProps) 
 
   return (
     <AccountPageView locale={locale} namespaces={['assistantMemory']}>
-      <CustomerMemoryIsland />
+      <div className="mu-wrap mu-section">
+        <CustomerMemoryIsland />
+      </div>
     </AccountPageView>
   );
 }

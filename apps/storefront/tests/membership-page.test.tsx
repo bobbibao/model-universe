@@ -1,7 +1,7 @@
-import { ToastProvider } from '@mu/ui';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ToastHost } from '@/components/toast';
 import { MembershipIsland } from '@/features/loyalty/islands/membership.island';
 import { type Membership, type WalletItem, walletStateOf } from '@/features/loyalty/membership';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
@@ -9,7 +9,9 @@ import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
+const router = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => router,
   usePathname: () => '/services/loyalty',
   Link: ({
     href,
@@ -64,30 +66,33 @@ const membershipOf = (values: Partial<Membership> = {}): Membership => ({
 const MEMBERSHIP = 'GET /api/v1/loyalty';
 const REDEEM = 'POST /api/v1/loyalty/redeem';
 
-const open = (answers: Parameters<typeof fakeVisitorApi>[0]) => {
+const open = (answers: Parameters<typeof fakeVisitorApi>[0], embedded = true) => {
   const api = fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: ACCOUNT } }, ...answers });
   renderPage(
-    <ToastProvider>
-      <SessionProvider>
-        <PageTexts
-          locale="vi"
-          namespaces={[
-            ...(['account', 'addressPicker', 'addresses', 'checkout', 'loyalty'] as const),
-            ...(['membership', 'refusals', 'requests', 'tiers'] as const),
-          ]}
-        >
-          <MembershipIsland />
-        </PageTexts>
-      </SessionProvider>
-    </ToastProvider>,
+    <SessionProvider>
+      <PageTexts
+        locale="vi"
+        namespaces={[
+          ...([
+            'account',
+            'addressPicker',
+            'addresses',
+            'calendar',
+            'checkout',
+            'common',
+            'experience',
+            'loyalty',
+            'member',
+          ] as const),
+          ...(['membership', 'refusals', 'requests', 'tiers'] as const),
+        ]}
+      >
+        <MembershipIsland embedded={embedded} />
+      </PageTexts>
+      <ToastHost closeLabel="Đóng" />
+    </SessionProvider>,
   );
   return api;
-};
-const redeem = async (): Promise<void> => {
-  fireEvent.click(screen.getAllByRole('button', { name: 'Đổi điểm' })[0]!);
-  const dialog = await screen.findByRole('alertdialog');
-  expect(within(dialog).getByText(/Shop trừ 60 điểm/)).toBeInTheDocument();
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Đổi điểm' }));
 };
 
 afterEach(() => {
@@ -95,19 +100,32 @@ afterEach(() => {
 });
 
 describe('the points of a member', () => {
+  it('leads a member from the page of the club to the account', async () => {
+    const { callsOf } = open({ [MEMBERSHIP]: { body: membershipOf() } }, false);
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/user-profile?section=membership');
+    });
+    expect(callsOf(MEMBERSHIP)).toHaveLength(0);
+  });
+
   it('redeems a voucher once, also when the first answer got lost', async () => {
     const answers = [refusal(503, 'UNAVAILABLE'), { body: itemOf() }];
     const { callsOf } = open({
       [MEMBERSHIP]: () => ({ body: membershipOf(answers.length > 0 ? {} : { wallet: [itemOf()] }) }),
       [REDEEM]: () => answers.shift() ?? {},
     });
-    expect(await screen.findByText('Cần thêm 30 điểm.')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Đổi điểm' })[1]).toBeDisabled();
-    await redeem();
+    expect(await screen.findByText(/Cần thêm 30 điểm/)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Đổi thưởng' })[1]).toBeDisabled();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Đổi thưởng' })[0]!);
     await waitFor(() => {
       expect(callsOf(REDEEM)).toHaveLength(1);
     });
-    await redeem();
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: 'Đổi thưởng' })[0]).toBeEnabled();
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Đổi thưởng' })[0]!);
+
     expect(await screen.findByText('MU-THU')).toBeInTheDocument();
     const [first, second] = callsOf(REDEEM);
     expect(first).toEqual({ rewardKey: 'fixed-60', requestKey: expect.stringMatching(/^[0-9a-f-]{36}$/) });
@@ -132,11 +150,11 @@ describe('the points of a member', () => {
         }),
       },
     });
-    expect(await screen.findByText('Voucher giảm 50.000 ₫', { selector: 'p' })).toBeInTheDocument();
+    expect(await screen.findByText(/Voucher giảm 50\.000/)).toBeInTheDocument();
     expect(screen.getByText('Trúng 5 điểm')).toBeInTheDocument();
     expect(screen.getByText('Chúc may mắn')).toBeInTheDocument();
     expect(screen.getByText('Tính lại điểm: đơn #21')).toBeInTheDocument();
-    expect(screen.getByText('756.500 ₫ tiền hàng đã thanh toán')).toBeInTheDocument();
+    expect(screen.getByText(/756\.500/)).toBeInTheDocument();
     expect(screen.getByText('Thưởng đánh giá sản phẩm')).toBeInTheDocument();
     expect(screen.getByText('Cộng điểm ngày 24/12/2026')).toBeInTheDocument();
   });

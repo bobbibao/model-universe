@@ -160,10 +160,10 @@ describe('a conversation with the assistant', () => {
 
     const sources = [{ label: 'MG RX-78-2', path: '/shop/product/10' }];
     await answer.send(replyOf({ answer: 'Bạn xem **MG RX-78-2** nhé.', products: [RX_78], sources }));
-    expect(await screen.findByText('Xem thêm:')).toBeInTheDocument();
+    expect(await screen.findByText('Nguồn trong cửa hàng · 1')).toBeInTheDocument();
     expect(screen.queryByText('Mẫu khác')).not.toBeInTheDocument();
     expect(screen.queryByText(/…$/)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'MG RX-78-2' })).toHaveAttribute('href', '/shop/product/10');
+    expect(screen.getByRole('link', { name: 'MG RX-78-2 ↗' })).toHaveAttribute('href', '/shop/product/10');
 
     press('Thêm MG RX-78-2 vào giỏ');
     expect(inBag()).toEqual([
@@ -204,7 +204,7 @@ describe('a conversation with the assistant', () => {
 
     press('Gửi tin nhắn');
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('Có quá nhiều yêu cầu cùng lúc.');
+      expect(screen.getByRole('alert')).toHaveTextContent('Bạn thao tác quá nhiều lần.');
     });
     // An answer that breaks off is no answer.
     press('Gửi tin nhắn');
@@ -291,7 +291,7 @@ describe('what the assistant proposes', () => {
     );
     expect(screen.getByRole('textbox', { name: /Họ tên/ })).toHaveValue('Nguyễn An');
     press('Gửi liên hệ');
-    expect(await screen.findByText('Hãy viết ít nhất 10 ký tự.')).toBeInTheDocument();
+    expect(await screen.findByText('Nội dung phải có ít nhất 10 ký tự.')).toBeInTheDocument();
     fireEvent.change(screen.getByRole('textbox', { name: /Nội dung gửi cửa hàng/ }), {
       target: { value: 'Shop ơi, còn MG Exia không?' },
     });
