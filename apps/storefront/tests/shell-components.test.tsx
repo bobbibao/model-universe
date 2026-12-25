@@ -9,7 +9,6 @@ import { ServicesTabsIsland } from '@/features/services/islands/services-tabs.is
 import { StoreHeaderIsland } from '@/features/shell/islands/store-header.island';
 import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
-import { fakeVisitorApi, refusal } from './visitor-api';
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams('sort=popular'),
