@@ -30,7 +30,7 @@ export interface IAccountRepository {
   linkGoogleSubject(id: number, googleSubject: string): Promise<void>;
   hasAdmin(): Promise<boolean>;
   endSessions(id: number, transaction: ITransaction): Promise<void>;
-  changePassword(id: number, passwordHash: string): Promise<void>;
+  changePassword(id: number, passwordHash: string, transaction: ITransaction): Promise<void>;
   /** Also ends every session of the account; `false` when it is locked or gone. */
   resetPassword(email: string, passwordHash: string, transaction: ITransaction): Promise<boolean>;
   /** Stays locked until the transaction ends. */

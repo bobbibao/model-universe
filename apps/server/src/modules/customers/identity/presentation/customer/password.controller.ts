@@ -1,7 +1,7 @@
-import { Body, Controller, HttpCode, Post, Res } from '@nestjs/common';
+import { Body, Controller, HttpCode, Ip, Post, Req, Res } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { Public, SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
@@ -54,12 +54,17 @@ export class PasswordController {
   @SignedIn()
   @Post('change-password')
   @HttpCode(204)
-  @ApiOperation({ summary: 'Replace the password of the signed-in person' })
+  @ApiOperation({ summary: 'Replace the password of the signed-in person and sign them out in every other browser' })
   @ApiNoContentResponse()
   change(
     @CurrentActor() { userId }: IActor,
     @Body({ schema: changePasswordSchema }) { oldPassword, newPassword }: ChangePasswordDto,
+    @Req() request: Request,
+    @Ip() sourceIp: string,
   ): Promise<void> {
-    return this.commandBus.execute(new ChangePasswordCommand(userId, oldPassword, newPassword));
+    const own = [this.cookies.read(request, 'shop'), this.cookies.read(request, 'admin')].filter(
+      (token) => token !== undefined,
+    );
+    return this.commandBus.execute(new ChangePasswordCommand(userId, oldPassword, newPassword, own, sourceIp));
   }
 }

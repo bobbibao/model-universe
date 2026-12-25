@@ -53571,7 +53571,7 @@ paths:
       security:
         - access_token: []
         - __Host-mu_admin: []
-      summary: Replace the password of the signed-in person
+      summary: Replace the password of the signed-in person and sign them out in every other browser
       tags:
         - identity
   /api/v1/auth/forgot-password:
