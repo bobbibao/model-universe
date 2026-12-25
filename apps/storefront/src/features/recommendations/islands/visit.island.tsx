@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import type { IShopProductCardData } from '@/features/catalog/product-card';
 import { trackView } from '@/features/consent/tracking';
 import { recordEvent, recordSearch, recordView } from '../behavior';
 
@@ -11,16 +12,20 @@ export interface IProductVisitIslandProps {
   readonly productId: number;
   readonly name: string;
   readonly priceVnd: number;
+  /** What the home page shows of it later. */
+  readonly card: IShopProductCardData;
 }
 
 /** The page of a product was opened, and how long somebody stayed. */
-export const ProductVisitIsland = ({ productId, name, priceVnd }: IProductVisitIslandProps) => {
+export const ProductVisitIsland = ({ productId, name, priceVnd, card }: IProductVisitIslandProps) => {
+  const opened = useRef(card);
+
   useEffect(() => {
     trackView({ id: productId, name, priceVnd });
   }, [productId, name, priceVnd]);
 
   useEffect(() => {
-    recordView(productId);
+    recordView(productId, opened.current);
     const openedAt = Date.now();
     let isTold = false;
     const tell = (): void => {

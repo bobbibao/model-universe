@@ -1,24 +1,25 @@
 'use client';
 
-import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
+import { useToast } from '@/components/toast';
 import { useAccountProblem } from '@/features/account/use-account-problem';
+import { celebrateReward, type IReward } from '@/features/loyalty/celebrate';
 import { useRequest } from '@/features/requests/use-request';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { useMember } from '@/features/session/use-member';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import type { IReward, MyPromotions, Promotions } from './promotions';
+import type { Drop, MyPromotions, Voucher } from './promotions';
 
-/** What the signed-in member did, saved and just got, and the one way to take something more. */
+/** What the signed-in member did and saved, and the one way to take something more. */
 export const useMyPromotions = () => {
   const t = useTranslations('promotions');
+  const tReward = useTranslations('rewardCelebration');
   const { notify } = useToast();
   const { account } = useSession();
   const isMember = useMember();
   const problemText = useAccountProblem();
   const [isBusy, setIsBusy] = useState(false);
-  const [reward, setReward] = useState<IReward>();
   const memberId = account?.id;
 
   const ask = useCallback(
@@ -43,25 +44,23 @@ export const useMyPromotions = () => {
     }
   };
 
-  const give = async (got: IReward): Promise<void> => {
-    setReward(got);
-    await reload();
+  const give = (reward: IReward): void => {
+    const { points } = reward;
+    const balance = mine && points !== undefined ? mine.member.available + points : undefined;
+    celebrateReward({ ...reward, balance });
+    void reload();
   };
 
-  const save = async (couponId: number): Promise<void> => {
-    const path = { couponId };
+  const save = async ({ id, title }: Drop): Promise<void> => {
+    const path = { couponId: id };
     const result = await take(() =>
       answerOf(visitorApi().POST('/api/v1/promotions/vouchers/{couponId}/claim', { params: { path } })),
     );
-    if (result) await give({ title: t('savedTitle'), code: result.code });
+    if (result) give({ title: tReward('savedTitle'), voucher: { code: result.code, label: title } });
   };
 
   return {
-    ...{ mine, isBusy, take, give, save, reload, reward },
-    savedCodeOf: ({ id }: Pick<Promotions['drops'][number], 'id'>) =>
-      mine?.saved.find(({ couponId }) => couponId === id)?.code,
-    clearReward: (): void => {
-      setReward(undefined);
-    },
+    ...{ mine, isBusy, take, give, save, reload },
+    savedCodeOf: ({ id }: Pick<Voucher, 'id'>) => mine?.saved.find(({ couponId }) => couponId === id)?.code,
   };
 };

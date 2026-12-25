@@ -273,7 +273,12 @@ export const ProductDetailView = ({
           ) : null
         }
       />
-      <ProductVisitIsland productId={listingId} name={product.name} priceVnd={product.salePriceVnd} />
+      <ProductVisitIsland
+        productId={listingId}
+        name={product.name}
+        priceVnd={product.salePriceVnd}
+        card={toProductCardData(product)}
+      />
     </div>
   );
 };

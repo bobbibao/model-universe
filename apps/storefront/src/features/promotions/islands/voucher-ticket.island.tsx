@@ -1,14 +1,78 @@
 'use client';
 
-import { Badge, Button, cn, Icon, Modal, useCountdown } from '@mu/ui';
+import { SHOP_TIME_ZONE, useCountdown } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { useCopy } from '@/lib/use-copy';
+import { useEffect, useState } from 'react';
+import { PromoIcon } from '@/components/promo-icon';
+import { useToast } from '@/components/toast';
+import { useRouter } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { VoucherTerms } from '../components/voucher-terms';
+import { VoucherTermsModal } from '../components/voucher-terms';
 import { type Drop, isDrop, takenPercent, type Voucher } from '../promotions';
 
 const HOT_PERCENT = 70;
+const COPIED_FOR_MS = 2000;
+const MILLION = 1_000_000;
+
+/** 30.000 ₫ is `30K` and 2.000.000 ₫ is `2TR` on the stub. */
+const shortAmount = (amountVnd: number): string =>
+  amountVnd >= MILLION ? `${String(amountVnd / MILLION)}TR` : `${String(Math.round(amountVnd / 1000))}K`;
+
+const stubValue = ({ benefitType, maxShippingVnd, fixedAmountVnd, discountPercent }: Voucher): string => {
+  if (benefitType === 'freeship') return shortAmount(maxShippingVnd ?? 0);
+  return fixedAmountVnd > 0 ? shortAmount(fixedAmountVnd) : `${String(discountPercent)}%`;
+};
+
+const yearOf = (at: Date): string => at.toLocaleDateString('en-GB', { year: 'numeric', timeZone: SHOP_TIME_ZONE });
+
+/** Another year than this one is told, so that nobody reads 20/10 as today. */
+const expiryDate = (expiresAt: string, isInEnglish: boolean): string => {
+  const at = new Date(expiresAt);
+  return at.toLocaleDateString(isInEnglish ? 'en-GB' : 'vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    ...(yearOf(at) !== yearOf(new Date()) && { year: 'numeric' }),
+    timeZone: SHOP_TIME_ZONE,
+  });
+};
+
+const CopyCode = ({ code, isSaved }: { readonly code: string; readonly isSaved: boolean }) => {
+  const t = useTranslations('promotions');
+  const { notify } = useToast();
+  const router = useRouter();
+  const [isCopied, setIsCopied] = useState(false);
+
+  useEffect(() => {
+    if (!isCopied) return undefined;
+    const timer = setTimeout(() => {
+      setIsCopied(false);
+    }, COPIED_FOR_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isCopied]);
+
+  const copy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setIsCopied(true);
+      const useNow = (): void => {
+        router.push('/cart');
+      };
+      notify({ tone: 'success', title: t('copied', { code }), action: { label: t('useNow'), onClick: useNow } });
+    } catch {
+      // Without a clipboard the code itself is shown, to copy it by hand.
+      notify({ title: code });
+    }
+  };
+
+  return (
+    <button type="button" className="is-ghost" onClick={() => void copy()} title={code}>
+      <PromoIcon name={isCopied || isSaved ? 'check' : 'ticket'} size={15} />
+      {isCopied ? t('copiedShort') : t(isSaved ? 'saved' : 'copy')}
+    </button>
+  );
+};
 
 export interface IVoucherTicketIslandProps {
   readonly voucher: Voucher;
@@ -18,116 +82,92 @@ export interface IVoucherTicketIslandProps {
   readonly onSave: (drop: Drop) => void;
 }
 
-/** One voucher: what it gives, its main conditions, and the way to save it or to copy its code. */
+/** One voucher: what it gives on the stub, its main conditions, and the way to save it or to copy its code. */
 export const VoucherTicketIsland = ({ voucher, savedCode, isBusy, onSave }: IVoucherTicketIslandProps) => {
   const t = useTranslations('promotions');
   const tTiers = useTranslations('tiers');
-  const { money, date } = useShopFormat();
-  const copy = useCopy();
+  const { locale, money } = useShopFormat();
   const [isOpen, setIsOpen] = useState(false);
   const opensIn = useCountdown(voucher.startsAt);
-  const { title, benefitType, discountPercent, fixedAmountVnd, maxDiscountVnd, maxShippingVnd, minOrderVnd } = voucher;
-  const isShipping = benefitType === 'freeship';
+  const { title, maxDiscountVnd, minOrderVnd, minTier } = voucher;
+  const isShipping = voucher.benefitType === 'freeship';
+  const isSaved = savedCode !== undefined;
   const drop = isDrop(voucher) ? voucher : null;
   const code = savedCode ?? (isDrop(voucher) ? null : voucher.code);
   const percentTaken = drop && opensIn === null ? takenPercent(drop) : null;
 
-  const value = (): string => {
-    if (isShipping) return money(maxShippingVnd ?? 0);
-    return fixedAmountVnd > 0 ? money(fixedAmountVnd) : `${String(discountPercent)}%`;
-  };
-
   const action = () => {
-    if (code !== null)
-      return (
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          onClick={() => {
-            copy(code, t('copied', { code }), t('copyFailed'));
-          }}
-        >
-          <Icon name="copy" size={15} />
-          {t('copy')}
-        </Button>
-      );
+    if (code !== null) return <CopyCode code={code} isSaved={isSaved} />;
     if (opensIn !== null)
       return (
-        <p className="text-sm text-muted">
-          {t('opensIn')}{' '}
-          <strong className="font-semibold text-ink tabular-nums">
-            {opensIn.days > 0 ? t('daysAndClock', { days: opensIn.days, clock: opensIn.clock }) : opensIn.clock}
-          </strong>
-        </p>
+        <span className="voucher-soon">
+          <small>{t('opensIn')}</small>
+          <b>{opensIn.clock}</b>
+        </span>
       );
-    if (drop?.remaining === 0) return <p className="text-sm font-semibold text-muted">{t('soldOut')}</p>;
+    if (drop?.remaining === 0) return <span className="voucher-soldout">{t('soldOut')}</span>;
     return drop ? (
-      <Button
+      <button
         type="button"
-        size="sm"
         disabled={isBusy}
-        aria-label={t('saveNamed', { title })}
         onClick={() => {
           onSave(drop);
         }}
       >
         {t('save')}
-      </Button>
+      </button>
     ) : null;
   };
 
   return (
-    <article className="flex h-full overflow-hidden rounded-panel border border-ivory-line bg-surface shadow-mu-sm">
-      <div
-        className={cn(
-          'flex w-28 shrink-0 flex-col items-center justify-center gap-1 border-r border-dashed border-ivory-line p-3 text-center',
-          isShipping ? 'bg-brand-soft/70 text-brand' : 'bg-paper text-navy-950',
-        )}
-      >
-        <Icon name={isShipping ? 'truck' : 'percent'} size={18} />
-        <span className="text-xs">{t(isShipping ? 'freeship' : 'discount')}</span>
-        <strong className="text-lg leading-tight font-semibold">{value()}</strong>
+    <article
+      className={`voucher-ticket${isShipping ? ' is-ship' : ''}${isSaved ? ' is-claimed' : ''}${opensIn ? ' is-upcoming' : ''}`}
+    >
+      <div className="voucher-stub">
+        <PromoIcon name={isShipping ? 'truck' : 'percent'} size={18} />
+        <strong>{stubValue(voucher)}</strong>
+        <small>{t(isShipping ? 'freeship' : 'discount')}</small>
       </div>
-      <div className="flex min-w-0 grow flex-col gap-1.5 p-4 text-sm">
-        <h3 className="font-semibold wrap-anywhere text-navy-950">
+      <div className="voucher-body">
+        <p className="voucher-title">
           {title}
-          {voucher.minTier === null ? null : (
-            <Badge tone="gold" appearance="soft" size="sm" className="ml-2">
-              {tTiers(voucher.minTier)}+
-            </Badge>
-          )}
-        </h3>
-        {code === null ? null : <p className="font-mono font-semibold wrap-anywhere text-ink">{code}</p>}
-        <p className="text-muted">
+          {minTier === null ? null : <span className="voucher-tier">{tTiers(minTier)}+</span>}
+        </p>
+        <p className="voucher-terms">
           {minOrderVnd > 0 ? t('minOrder', { amount: money(minOrderVnd) }) : t('noMinimum')}
-          {!isShipping && maxDiscountVnd !== null ? ` · ${t('cap', { amount: money(maxDiscountVnd) })}` : null}
+          {!isShipping && maxDiscountVnd ? ` · ${t('cap', { amount: money(maxDiscountVnd) })}` : ''}
         </p>
-        <p className="text-muted">
-          {t('expires', { date: date(voucher.expiresAt) })}
+        {percentTaken === null ? null : (
+          <span className="voucher-meter" aria-label={t('used', { percent: percentTaken })}>
+            <i style={{ width: `${String(percentTaken)}%` }} />
+          </span>
+        )}
+        <p className="voucher-foot">
           {percentTaken === null ? null : (
-            <span className={percentTaken >= HOT_PERCENT ? 'font-semibold text-sale' : undefined}>
-              {` · ${t('used', { percent: percentTaken })}`}
-            </span>
+            <span className={percentTaken >= HOT_PERCENT ? 'is-hot' : ''}>{t('used', { percent: percentTaken })}</span>
           )}
-        </p>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
-          {action()}
+          <span>{t('expires', { date: expiryDate(voucher.expiresAt, locale === 'en') })}</span>
           <button
             type="button"
-            aria-label={t('termsNamed', { title })}
+            className="voucher-terms-link"
             onClick={() => {
               setIsOpen(true);
             }}
-            className="min-h-11 cursor-pointer px-1 font-medium text-brand hover:underline"
           >
             {t('terms')}
           </button>
-        </div>
+        </p>
       </div>
-      <Modal isOpen={isOpen} onOpenChange={setIsOpen} title={title} closeLabel={t('close')} variant="sheet">
-        <VoucherTerms voucher={voucher} />
-      </Modal>
+      <div className="voucher-action">{action()}</div>
+      <VoucherTermsModal
+        isOpen={isOpen}
+        title={title}
+        code={code}
+        terms={voucher}
+        onClose={() => {
+          setIsOpen(false);
+        }}
+      />
     </article>
   );
 };

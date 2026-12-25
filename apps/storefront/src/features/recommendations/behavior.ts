@@ -1,4 +1,5 @@
 import type { paths } from '@mu/api-client';
+import type { IShopProductCardData } from '@/features/catalog/product-card';
 import { visitorApi } from '@/lib/visitor-api';
 
 type RecommendationEvent =
@@ -50,10 +51,20 @@ const browserKey = (): string => {
   return made;
 };
 
+interface IViewed {
+  readonly id: number;
+  /** As it was then; without one only the id is known. */
+  readonly card?: IShopProductCardData;
+}
+const isViewed = (item: unknown): item is IViewed =>
+  typeof item === 'object' && item !== null && 'id' in item && Number.isSafeInteger(item.id);
+const viewed = (): readonly IViewed[] => readList(KEYS.viewed).filter(isViewed);
+
+/** The cards of what this browser opened, the latest first. */
+export const viewedCards = (): readonly IShopProductCardData[] => viewed().flatMap(({ card }) => card ?? []);
+
 const viewedIds = (): readonly number[] =>
-  readList(KEYS.viewed).flatMap((item) =>
-    typeof item === 'object' && item !== null && 'id' in item && Number.isSafeInteger(item.id) ? [Number(item.id)] : [],
-  );
+  viewed().map(({ id }) => id);
 const searches = (): readonly string[] =>
   readList(KEYS.searches).filter((item): item is string => typeof item === 'string' && item.length >= MIN_SEARCH);
 
@@ -71,9 +82,9 @@ export const recordEvent = (event: Omit<RecommendationEvent, 'sessionKey'>): voi
     .catch(() => undefined);
 };
 
-export const recordView = (productId: number): void => {
-  const viewed = [productId, ...viewedIds().filter((id) => id !== productId)].slice(0, MAX_VIEWED);
-  write(KEYS.viewed, JSON.stringify(viewed.map((id) => ({ id }))));
+export const recordView = (productId: number, card: IShopProductCardData): void => {
+  const others = viewed().filter(({ id }) => id !== productId);
+  write(KEYS.viewed, JSON.stringify([{ id: productId, card }, ...others].slice(0, MAX_VIEWED)));
   recordEvent({ eventType: 'product_view', productId, surface: 'product_detail' });
 };
 
