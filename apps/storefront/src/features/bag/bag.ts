@@ -46,5 +46,13 @@ export const setQuantity = (items: readonly IBagItem[], productId: number, quant
         item.productId === productId ? { productId, quantity: Math.min(MAX_LINE_QUANTITY, quantity) } : item,
       );
 
+/** What an order took goes; what was put in meanwhile, in another tab, stays. */
+export const takeOutOfBag = (items: readonly IBagItem[], taken: readonly IBagItem[]): readonly IBagItem[] =>
+  taken.reduce(
+    (left, { productId, quantity }) =>
+      setQuantity(left, productId, (left.find((item) => item.productId === productId)?.quantity ?? 0) - quantity),
+    items,
+  );
+
 export const countOf = (items: readonly IBagItem[]): number =>
   items.reduce((count, { quantity }) => count + quantity, 0);

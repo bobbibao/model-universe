@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useSyncExternalStore } from 'react';
-import { addToBag, type IBagItem, parseBag, setQuantity } from './bag';
+import { addToBag, type IBagItem, parseBag, setQuantity, takeOutOfBag } from './bag';
 
 const STORAGE_KEY = 'cart';
 const EMPTY: readonly IBagItem[] = [];
@@ -47,6 +47,9 @@ const ACTIONS = {
   /** 0 takes the product out. */
   setQuantity: (productId: number, quantity: number): void => {
     writeBag(setQuantity(readBag(), productId, quantity));
+  },
+  takeOut: (taken: readonly IBagItem[]): void => {
+    writeBag(takeOutOfBag(readBag(), taken));
   },
   clear: (): void => {
     writeBag(EMPTY);

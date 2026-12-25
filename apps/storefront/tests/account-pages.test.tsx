@@ -219,6 +219,20 @@ describe('sign-up page', () => {
   });
 });
 
+describe('sign-up page after it was loaded again', () => {
+  it('takes the code of the mail that was sent a moment ago', async () => {
+    fakeVisitorApi({
+      ...GUEST,
+      'POST /api/v1/auth/register/request-otp': refusal(429, 'CODE_JUST_SENT', { 'Retry-After': '40' }),
+    });
+    show(await SignUpPage(localeOf('vi')));
+    type(/^Email/, 'khach@shop.example');
+    press('Gửi mã OTP');
+    expect(await screen.findByLabelText(/^Mã OTP/)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
 describe('forgotten password', () => {
   it('asks for the link in the language of the page and then waits', async () => {
     const api = fakeVisitorApi({ ...GUEST, 'POST /api/v1/auth/forgot-password': {} });

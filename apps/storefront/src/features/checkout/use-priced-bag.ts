@@ -38,8 +38,13 @@ export const usePricedBag = ({ items, customerId, delivery, codes, isReady }: IP
       : null,
     ({ body }) => answerOf(visitorApi().POST('/api/v1/vouchers/evaluate', { body })),
   );
-  const couponCode = codes.coupon === undefined ? (vouchers.answer?.bestCode ?? null) : codes.coupon;
-  const freeshipCode = codes.freeship === undefined ? (vouchers.answer?.bestFreeshipCode ?? null) : codes.freeship;
+  // A chosen code that stopped fitting, for example after goods left the bag, gives way to the choice of the shop.
+  const isRefused = (chosen: string): boolean =>
+    vouchers.answer?.options.some(({ code, refusal }) => refusal !== null && code === chosen.toUpperCase()) ?? false;
+  const codeOf = (chosen: string | null | undefined, best: string | null | undefined): string | null =>
+    chosen === undefined || (chosen !== null && isRefused(chosen)) ? (best ?? null) : chosen;
+  const couponCode = codeOf(codes.coupon, vouchers.answer?.bestCode);
+  const freeshipCode = codeOf(codes.freeship, vouchers.answer?.bestFreeshipCode);
 
   const quote = useAsked(
     hasItems
@@ -57,6 +62,8 @@ export const usePricedBag = ({ items, customerId, delivery, codes, isReady }: IP
     ({ body }) => answerOf(visitorApi().POST('/api/v1/cart/quote', { body })),
   );
 
+  const isAsking = offer.isAsking || vouchers.isAsking || quote.isAsking;
+
   return {
     offer: offer.answer,
     shippingFeeVnd,
@@ -64,9 +71,10 @@ export const usePricedBag = ({ items, customerId, delivery, codes, isReady }: IP
     couponCode,
     freeshipCode: delivery ? freeshipCode : null,
     quote: quote.answer,
-    isAsking: offer.isAsking || vouchers.isAsking || quote.isAsking,
+    isAsking,
     offerError: offer.isAsking ? undefined : offer.error,
-    quoteError: quote.isAsking ? undefined : quote.error,
+    // Until the vouchers are known, the price was asked with a code of the bag before.
+    quoteError: isAsking ? undefined : quote.error,
     askAgain: (): void => {
       if (offer.error !== undefined) offer.askAgain();
       vouchers.askAgain();
