@@ -1,12 +1,14 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { ToastProvider } from '@mu/ui';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ToastHost } from '@/components/toast';
 import NoticesPage from '@/app/[locale]/account/notifications/page';
 import WishlistPage from '@/app/[locale]/wishlist/page';
 import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
 import { type Restock, type SavedProduct, SavedProductsProvider } from '@/features/saved/islands/saved-products.island';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { toProductCardData } from '@/features/catalog/product-card';
+import { productOf } from './fake-shop-api';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
@@ -52,15 +54,16 @@ const open = (page: ReactNode, answers: Parameters<typeof fakeVisitorApi>[0]) =>
   const api = fakeVisitorApi(answers);
   renderPage(
     <SessionProvider>
-      <ToastProvider>
-        <SavedProductsProvider>{page}</SavedProductsProvider>
-      </ToastProvider>
+      <SavedProductsProvider>{page}</SavedProductsProvider>
+      <ToastHost closeLabel="Đóng thông báo" />
     </SessionProvider>,
   );
   return api;
 };
 const card = (isSoldOut: boolean) => (
-  <ShopProductCardIsland product={{ id: '40', name: 'MG Zaku', priceVnd: 900_000, isSoldOut }} />
+  <ShopProductCardIsland
+    product={toProductCardData(productOf({ id: 40, name: 'MG Zaku', stock: isSoldOut ? 0 : 3 }))}
+  />
 );
 const paramsOf = { params: Promise.resolve({ locale: 'vi' }) };
 
@@ -89,20 +92,22 @@ describe('saving a product', () => {
       expect(api.callsOf(LIST)).toHaveLength(1);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu MG Zaku' }));
-    const saved = await screen.findByRole('button', { name: 'Bỏ lưu MG Zaku', pressed: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu MG Zaku vào yêu thích' }));
+    const saved = await screen.findByRole('button', { name: 'Bỏ MG Zaku khỏi yêu thích', pressed: true });
     expect(api.callsOf('POST /api/v1/wishlist')).toEqual([{ productId: 40 }]);
     await waitFor(() => {
       expect(saved).toBeEnabled();
     });
     fireEvent.click(saved);
-    expect(await screen.findByRole('button', { name: 'Lưu MG Zaku', pressed: false })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Lưu MG Zaku vào yêu thích', pressed: false }),
+    ).toBeInTheDocument();
   });
 
   it('asks a guest to sign in and to come back', async () => {
     const api = open(card(false), { 'GET /api/v1/auth/me': { body: { user: null } } });
     await waitFor(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Lưu MG Zaku' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Lưu MG Zaku vào yêu thích' }));
       expect(screen.getAllByText('Đăng nhập để lưu mô hình').length).toBeGreaterThan(0);
     });
     fireEvent.click(screen.getAllByRole('button', { name: 'Đăng nhập' })[0]!);
@@ -118,7 +123,7 @@ describe('saving a product', () => {
     await waitFor(() => {
       expect(api.callsOf(RESTOCKS)).toHaveLength(1);
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Báo khi có hàng: MG Zaku' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nhận thông báo khi có hàng' }));
     expect(await screen.findByText('Mô hình vừa có hàng trở lại. Hãy tải lại trang để mua.')).toBeInTheDocument();
     expect(api.callsOf('PUT /api/v1/restocks/40')).toEqual([{ isActive: true }]);
   });
@@ -142,10 +147,12 @@ describe('the pages of saved products', () => {
 
     expect(await screen.findByText('3 mô hình đã lưu')).toBeInTheDocument();
     const cardOf = (name: string) => within(screen.getByRole('heading', { name }).closest('article')!);
-    expect(cardOf('HG Barbatos').getByRole('button', { name: 'Báo khi có hàng: HG Barbatos' })).toBeInTheDocument();
+    expect(cardOf('HG Barbatos').getByRole('button', { name: 'Nhận thông báo khi có hàng' })).toBeInTheDocument();
     expect(cardOf('PG Unleashed').getAllByText('Ngừng kinh doanh').length).toBeGreaterThan(0);
     expect(cardOf('PG Unleashed').queryByRole('link')).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Chuyển vào giỏ' })).toHaveLength(1);
+    const moves = screen.getAllByRole('button', { name: 'Chuyển vào giỏ' });
+    expect(moves).toHaveLength(2);
+    expect(cardOf('PG Unleashed').getByRole('button', { name: 'Chuyển vào giỏ' })).toBeDisabled();
 
     fireEvent.click(cardOf('RG Sazabi').getByRole('button', { name: 'Chuyển vào giỏ' }));
     expect(await screen.findByText('2 mô hình đã lưu')).toBeInTheDocument();

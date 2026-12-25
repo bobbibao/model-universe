@@ -1,7 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { OrderListIsland } from '@/features/orders/islands/order-list.island';
+import { ToastHost } from '@/components/toast';
 import { HomeReviews } from '@/features/reviews/components/home-reviews';
 import { OrderReviewsIsland } from '@/features/reviews/islands/order-reviews.island';
 import { ProductReviewsIsland } from '@/features/reviews/islands/product-reviews.island';
@@ -9,6 +10,7 @@ import type { OwnReview, PendingReview, ProductReview, ProductReviews } from '@/
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { PageTexts } from '@/i18n/page-texts';
 import { orderOf } from './checkout-fixtures';
+import { onReward } from '@/features/loyalty/celebrate';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
@@ -55,6 +57,8 @@ const POSTED: OwnReview = {
   ...{ media: [PHOTO], points: 40 },
 };
 
+/** Chosen from the start. */
+const LIKELY_TAGS = ['Chất lượng tuyệt vời', 'Đóng gói rất cẩn thận'];
 const POST = 'POST /api/v1/reviews';
 const ELIGIBILITY = 'GET /api/v1/reviews/eligibility/3';
 const PENDING_LIST = 'GET /api/v1/reviews/pending';
@@ -65,16 +69,17 @@ const EARNED = { body: { id: 10, points: 15, balance: 1215 } };
 const show = (page: ReactNode, answers: Parameters<typeof fakeVisitorApi>[0], user: unknown = ACCOUNT) => {
   const api = fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user } }, ...LISTS, ...answers });
   renderPage(
-    <PageTexts locale="vi" namespaces={['orders', 'refusals', 'requests', 'reviews']}>
+    <PageTexts locale="vi" namespaces={['orders', 'refusals', 'requests', 'reviewForm', 'reviewRewards', 'reviews']}>
       <SessionProvider>{page}</SessionProvider>
+      <ToastHost closeLabel="Đóng thông báo" />
     </PageTexts>,
   );
   return api;
 };
 const write = (title: string): HTMLElement => {
-  const dialog = screen.getByRole('dialog', { name: 'Viết đánh giá của bạn' });
-  fireEvent.change(within(dialog).getByLabelText(/^Tiêu đề/), { target: { value: title } });
-  return dialog;
+  const form = screen.getByRole('heading', { name: 'Viết đánh giá của bạn' }).closest('form')!;
+  fireEvent.change(within(form).getByLabelText(/^Tiêu đề/), { target: { value: title } });
+  return form;
 };
 const send = (): void => {
   fireEvent.click(screen.getByRole('button', { name: /^Gửi đánh giá/ }));
@@ -95,72 +100,81 @@ describe('the reviews of a product', () => {
       { total: 6, ratingCounts: { 1: 0, 2: 0, 3: 0, 4: 3, 5: 3 } },
     );
     show(
-      <ProductReviewsIsland product={PRODUCT} rating={4.5} latest={latest} />,
+      <ProductReviewsIsland productId={3} rating={4.5} latest={latest} />,
       // The fifth comes twice: somebody wrote one in the meantime.
       { 'GET /api/v1/products/3/reviews': { body: pageOf([reviewOf(5), reviewOf(6)], { page: 2, total: 7 }) } },
       null,
     );
-    expect(screen.getByText('4,5')).toBeInTheDocument();
+    expect(screen.getByText('4.5')).toBeInTheDocument();
     expect(screen.getAllByText('50%')).toHaveLength(2);
     expect(screen.getByText('hộp đẹp')).toBeInTheDocument();
-    expect(screen.getByText('Huế · 20/12/2026')).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toHaveAttribute(
-      'href',
-      '/auth/signin?redirect=%2Fsan-pham%2Fhg-aerial',
-    );
-    expect(screen.queryByRole('button', { name: 'Viết đánh giá' })).toBeNull();
+    expect(
+      screen.getByText(
+        (_, element) => element?.tagName === 'SMALL' && element.textContent.endsWith('Huế · 20/12/2026'),
+      ),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/auth/signin');
+    expect(screen.queryByRole('button', { name: /^Viết đánh giá/ })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Xem thêm đánh giá' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Xem thêm' }));
     expect(await screen.findByText('Đánh giá số 6')).toBeInTheDocument();
     expect(screen.getAllByText('Đánh giá số 5')).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: 'Xem thêm đánh giá' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Xem thêm' })).toBeNull();
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Xem ảnh 1 của người mua' })[0]!);
-    expect(await screen.findByRole('img', { name: 'Ảnh HG Aerial của người mua' })).toHaveAttribute('src', PHOTO.url);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Xem ảnh của người mua 1' })[0]!);
+    expect(await screen.findByRole('img', { name: 'Ảnh của người mua' })).toHaveAttribute('src', PHOTO.url);
   });
 
   it('takes a review of somebody who received it', async () => {
     let canReview = true;
-    const api = show(<ProductReviewsIsland product={PRODUCT} rating={0} latest={pageOf([])} />, {
+    const celebrated = vi.fn();
+    onTestFinished(onReward(celebrated));
+    const api = show(<ProductReviewsIsland productId={3} rating={0} latest={pageOf([])} />, {
       [ELIGIBILITY]: () => ({ body: { canReview, reason: canReview ? null : 'ALREADY_REVIEWED' } }),
       [POST]: () => {
         canReview = false;
         return EARNED;
       },
     });
-    fireEvent.click(await screen.findByRole('button', { name: 'Viết đánh giá' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Viết đánh giá/ }));
     send();
-    expect(await screen.findByText('Hãy nhập tiêu đề đánh giá.')).toBeInTheDocument();
+    expect(await screen.findByText('Vui lòng nhập tiêu đề đánh giá.')).toBeInTheDocument();
     expect(api.callsOf(POST)).toEqual([]);
 
     const dialog = write('  Rất đẹp ');
-    fireEvent.click(within(dialog).getByRole('radio', { name: '4 sao' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: '4 sao' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Đúng như mô tả' }));
     send();
-    expect(await screen.findByText('Đã cộng 15 điểm. Số dư: 1.215 điểm.')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(celebrated).toHaveBeenCalledWith({ points: 15, balance: 1215, title: 'Cảm ơn bạn đã đánh giá' });
+    });
     expect(api.callsOf(POST)).toEqual([
-      { productId: 3, rating: 4, title: 'Rất đẹp', content: '', fileIds: [], tags: ['Đúng như mô tả'] },
+      { productId: 3, rating: 4, title: 'Rất đẹp', content: '', fileIds: [], tags: [...LIKELY_TAGS, 'Đúng như mô tả'] },
     ]);
     expect(router.refresh).toHaveBeenCalledOnce();
     await waitFor(() => {
-      expect(screen.queryByRole('button', { name: 'Viết đánh giá' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /^Viết đánh giá/ })).toBeNull();
     });
   });
 
   it('promises more points once a photo is there, and sends it with the review', async () => {
     const stored = { uploadId: 'u1', url: 'https://files.shop.example/put', headers: {}, expiresAt: '' };
-    const api = show(<ProductReviewsIsland product={PRODUCT} rating={0} latest={pageOf([])} />, {
+    const api = show(<ProductReviewsIsland productId={3} rating={0} latest={pageOf([])} />, {
       [ELIGIBILITY]: { body: { canReview: true, reason: null } },
       'POST /api/v1/uploads': { body: stored },
       'PUT /put': {},
       'POST /api/v1/uploads/u1/complete': { body: { id: 77 } },
       [POST]: EARNED,
     });
-    fireEvent.click(await screen.findByRole('button', { name: 'Viết đánh giá' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Viết đánh giá/ }));
     const dialog = write('Có ảnh');
     const photo = new File(['x'], 'kit.webp', { type: 'image/webp' });
     fireEvent.change(within(dialog).getByLabelText(/^Ảnh và video thật/), { target: { files: [photo] } });
-    fireEvent.click(await within(dialog).findByRole('button', { name: 'Gửi đánh giá, nhận 40 điểm' }));
+    expect(await within(dialog).findByText('+40 điểm')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(within(dialog).getByRole('button', { name: 'Gửi đánh giá' })).toBeEnabled();
+    });
+    send();
     await waitFor(() => {
       expect(api.callsOf(POST)).toMatchObject([{ fileIds: [77] }]);
     });
@@ -168,11 +182,11 @@ describe('the reviews of a product', () => {
   });
 
   it('keeps the words when the shop refuses', async () => {
-    show(<ProductReviewsIsland product={PRODUCT} rating={0} latest={pageOf([])} />, {
+    show(<ProductReviewsIsland productId={3} rating={0} latest={pageOf([])} />, {
       [ELIGIBILITY]: { body: { canReview: true, reason: null } },
       [POST]: refusal(409, 'WINDOW_CLOSED'),
     });
-    fireEvent.click(await screen.findByRole('button', { name: 'Viết đánh giá' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Viết đánh giá/ }));
     write('Quá muộn');
     send();
     expect(await screen.findByText('Đã hết hạn đánh giá mô hình này.')).toBeInTheDocument();

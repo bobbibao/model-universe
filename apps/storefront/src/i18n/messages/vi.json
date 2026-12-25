@@ -463,17 +463,9 @@
     }
   },
   "catalog": {
-    "emptyHint": "Thử bộ lọc khác hoặc đổi từ khóa.",
-    "emptyTitle": "Chưa có mô hình phù hợp",
     "all": "Tất cả",
-    "categories": "Danh mục",
     "results": "{count} mô hình",
-    "count": "{total} sản phẩm",
     "filters": "Bộ lọc",
-    "pages": "Phân trang",
-    "previousPage": "Trước",
-    "nextPage": "Sau",
-    "page": "Trang {target}",
     "selectedModels": "Đã chọn {count} / 3 mô hình",
     "emptyCompareTitle": "Chọn bộ kit phù hợp cho lần build tiếp theo",
     "differencesOnly": "Chỉ xem điểm khác nhau",

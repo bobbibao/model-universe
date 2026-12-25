@@ -463,16 +463,8 @@
     }
   },
   "catalog": {
-    "emptyHint": "Try other filters or another keyword.",
-    "emptyTitle": "No matching kits",
     "all": "All",
-    "categories": "Categories",
     "results": "{count, plural, one {# model} other {# models}}",
-    "count": "{total} items",
-    "pages": "Pages",
-    "previousPage": "Previous",
-    "nextPage": "Next",
-    "page": "Page {target}",
     "filters": "Filters",
     "selectedModels": "{count} / 3 models selected",
     "emptyCompareTitle": "Find the right kit for your next build",
