@@ -1,24 +1,19 @@
 import { discountedPriceVnd, MEMBER_TIERS } from '@mu/domain';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import type { Order } from './order';
 
-const amount = z.number().nullish().catch(null);
-const words = z.string().nullish().catch(null);
-const part = <TShape extends z.ZodRawShape>(shape: TShape) => z.object(shape).nullish().catch(null);
+/** What cannot be read counts as not there. */
+const readable = <TSchema extends z.ZodMiniType>(schema: TSchema) => z.catch(z.nullish(schema), null);
+const amount = readable(z.number());
+const words = readable(z.string());
 
 /** The benefits as the order was placed with them. Orders from before the vouchers have none. */
 const snapshotSchema = z.object({
-  voucher: part({ source: words, couponCode: words, discountVnd: amount, discountPercent: amount }),
-  rank: part({
-    tier: z
-      .enum(MEMBER_TIERS.map(({ name }) => name))
-      .nullish()
-      .catch(null),
-    discountVnd: amount,
-  }),
-  freeship: part({ couponCode: words, shippingDiscountVnd: amount }),
+  voucher: readable(z.object({ source: words, couponCode: words, discountVnd: amount, discountPercent: amount })),
+  rank: readable(z.object({ tier: readable(z.enum(MEMBER_TIERS.map(({ name }) => name))), discountVnd: amount })),
+  freeship: readable(z.object({ couponCode: words, shippingDiscountVnd: amount })),
   earnedPoints: amount,
-  eligibleProductIds: z.array(z.number()).nullish().catch(null),
+  eligibleProductIds: readable(z.array(z.number())),
 });
 type Snapshot = z.output<typeof snapshotSchema>;
 
@@ -52,7 +47,7 @@ const voucherOf = ({ discountVnd, couponCode }: Order, { voucher, rank }: Snapsh
  * items, so its code is no discount of its own; the total stays that of the order.
  */
 export const shownPricesOf = (order: Order) => {
-  const snapshot = snapshotSchema.catch(snapshotSchema.parse({})).parse(order.benefitSnapshot ?? {});
+  const snapshot = snapshotSchema.safeParse(order.benefitSnapshot ?? {}).data ?? snapshotSchema.parse({});
   const memberPercent = memberPercentOf(snapshot);
   const eligible = new Set(snapshot.eligibleProductIds);
   const isMemberPrice = (productId: number): boolean => memberPercent > 0 && eligible.has(productId);

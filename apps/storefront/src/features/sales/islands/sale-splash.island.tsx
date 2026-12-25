@@ -6,9 +6,7 @@ import { hasOpenDialog } from '@/lib/open-dialog';
 import { isMotionReduced } from '@/lib/use-count-up';
 import { useOverlay } from '@/lib/use-overlay';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import { SaleBurst } from '../components/sale-burst';
 import type { SaleEvent } from '../data';
-import { SaleCardIsland } from './sale-card.island';
 
 /** Pages where somebody is busy, or where the sale is in front of them already. */
 const HIDDEN_ON = /^\/(?:cart|thank-you|user-profile)(?:\/|$)|^\/(?:auth|su-kien)\//;
@@ -27,6 +25,19 @@ const isSeen = (eventId: number): boolean => {
   }
 };
 
+/** Loaded only for who has not seen the sale today. */
+const loadParts = async () => {
+  const [{ SaleBurst: Burst }, { SaleCardIsland: Card }] = await Promise.all([
+    import('../components/sale-burst'),
+    import('./sale-card.island'),
+  ]);
+  return { Burst, Card };
+};
+
+interface IAnnouncement extends Awaited<ReturnType<typeof loadParts>> {
+  readonly event: SaleEvent;
+}
+
 /** The sale with the highest discount among those that run, have goods and were not announced today. */
 const saleToAnnounce = (events: readonly SaleEvent[]): SaleEvent | undefined =>
   events
@@ -40,7 +51,7 @@ const saleToAnnounce = (events: readonly SaleEvent[]): SaleEvent | undefined =>
 export const SaleSplashIsland = () => {
   const isHidden = HIDDEN_ON.test(usePathname());
   const isAsked = useRef(false);
-  const { content: event, isClosing, show, close } = useOverlay<SaleEvent>(LEAVE_MS);
+  const { content, isClosing, show, close } = useOverlay<IAnnouncement>(LEAVE_MS);
 
   useEffect(() => {
     if (isHidden || isAsked.current) return undefined;
@@ -48,9 +59,11 @@ export const SaleSplashIsland = () => {
     const announce = async (): Promise<void> => {
       isAsked.current = true;
       const next = saleToAnnounce(await answerOf(visitorApi().GET('/api/v1/sales')));
-      if (!isCurrent || !next || hasOpenDialog()) return;
+      if (!next) return;
+      const parts = await loadParts();
+      if (!isCurrent || hasOpenDialog()) return;
       localStorage.setItem(seenKey(next.id), today());
-      show(next);
+      show({ ...parts, event: next });
     };
     const timer = setTimeout(() => {
       // Nobody misses an announcement.
@@ -62,7 +75,8 @@ export const SaleSplashIsland = () => {
     };
   }, [isHidden, show]);
 
-  if (!event) return null;
+  if (!content) return null;
+  const { event, Burst, Card } = content;
   return (
     <div
       className={`sale-fx${isClosing ? ' is-closing' : ''}`}
@@ -71,8 +85,8 @@ export const SaleSplashIsland = () => {
       aria-labelledby="sale-fx-title"
     >
       <div className="sale-fx-backdrop" onClick={close} />
-      {isMotionReduced() ? null : <SaleBurst />}
-      <SaleCardIsland event={event} onClose={close} />
+      {isMotionReduced() ? null : <Burst />}
+      <Card event={event} onClose={close} />
     </div>
   );
 };

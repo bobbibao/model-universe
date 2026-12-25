@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
 import { useSending } from '../use-sending';
@@ -13,6 +13,7 @@ import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '../components/auth-card';
 import { EMAIL_MAX, RESEND_SECONDS } from '../fields';
 import { useCooldown } from '../use-cooldown';
+import { emailField } from '@/lib/form-fields';
 
 const SentNote = () => {
   const t = useTranslations('passwordReset');
@@ -37,7 +38,7 @@ export const ForgotPasswordFormIsland = ({ email }: { readonly email: string }) 
   const [isSent, setIsSent] = useState(false);
 
   const emailInvalid = tSignIn('emailInvalid');
-  const schema = useMemo(() => z.object({ email: z.string().trim().pipe(z.email(emailInvalid)) }), [emailInvalid]);
+  const schema = useMemo(() => z.object({ email: emailField(emailInvalid) }), [emailInvalid]);
   const { register, handleSubmit, setFocus, setError, clearErrors, formState } = useForm({
     resolver: zodResolver(schema),
     shouldFocusError: false,

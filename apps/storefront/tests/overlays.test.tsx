@@ -44,6 +44,8 @@ const CONSENT = 'POST /api/v1/consent';
 const afterAWhile = (): Promise<void> =>
   act(async () => {
     await vi.advanceTimersByTimeAsync(3000);
+    // The announcement is loaded when there is one.
+    await vi.dynamicImportSettled();
   });
 
 beforeEach(() => {

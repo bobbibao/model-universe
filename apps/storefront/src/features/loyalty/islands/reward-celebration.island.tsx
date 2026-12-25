@@ -4,15 +4,27 @@ import { useEffect, useRef } from 'react';
 import { isMotionReduced } from '@/lib/use-count-up';
 import { useOverlay } from '@/lib/use-overlay';
 import { type IReward, onReward } from '../celebrate';
-import { Confetti } from '../components/reward-effects';
 import { useAwayRewards } from '../use-away-rewards';
-import { RewardCardIsland } from './reward-card.island';
 
 const LEAVE_MS = 220;
 
+/** Every page can celebrate, so none of them loads this before there is a reason. */
+const loadParts = async () => {
+  const [{ Confetti }, { RewardCardIsland: Card }] = await Promise.all([
+    import('../components/reward-effects'),
+    import('./reward-card.island'),
+  ]);
+  return { Confetti, Card };
+};
+
+interface ICelebration extends Awaited<ReturnType<typeof loadParts>> {
+  readonly reward: IReward;
+  readonly run: number;
+}
+
 /** Once in the frame of every page: celebrates points and codes over the whole screen. */
 export const RewardCelebrationIsland = () => {
-  const { content, isClosing, show, close } = useOverlay<{ readonly reward: IReward; readonly run: number }>(LEAVE_MS);
+  const { content, isClosing, show, close } = useOverlay<ICelebration>(LEAVE_MS);
   const run = useRef(0);
   useAwayRewards();
 
@@ -20,7 +32,14 @@ export const RewardCelebrationIsland = () => {
     () =>
       onReward((reward) => {
         run.current += 1;
-        show({ reward, run: run.current });
+        const celebration = { reward, run: run.current };
+        loadParts().then(
+          (parts) => {
+            show({ ...parts, ...celebration });
+          },
+          // The points are there without it.
+          () => undefined,
+        );
       }),
     [show],
   );
@@ -34,8 +53,8 @@ export const RewardCelebrationIsland = () => {
       aria-labelledby="reward-fx-title"
     >
       <div className="reward-fx-backdrop" onClick={close} />
-      {isMotionReduced() ? null : <Confetti key={`confetti-${String(content.run)}`} />}
-      <RewardCardIsland key={content.run} reward={content.reward} onClose={close} />
+      {isMotionReduced() ? null : <content.Confetti key={`confetti-${String(content.run)}`} />}
+      <content.Card key={content.run} reward={content.reward} onClose={close} />
     </div>
   );
 };

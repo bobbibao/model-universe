@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
 import { useSending } from '../use-sending';
@@ -16,6 +16,7 @@ import { EMAIL_MAX, PASSWORD_MIN } from '../fields';
 import { withoutLocale } from '../return-path';
 import { useGuestsOnly } from '../use-guests-only';
 import { useSession } from './session-provider.island';
+import { emailField } from '@/lib/form-fields';
 
 export interface ISignInFormIslandProps {
   readonly email: string;
@@ -95,11 +96,8 @@ export const SignInFormIsland = ({ email, returnPath, isGoogleRefused }: ISignIn
   const schema = useMemo(
     () =>
       z.object({
-        email: z
-          .string()
-          .trim()
-          .pipe(z.email(t('emailInvalid'))),
-        password: z.string().min(PASSWORD_MIN, t('passwordLength', { min: PASSWORD_MIN })),
+        email: emailField(t('emailInvalid')),
+        password: z.string().check(z.minLength(PASSWORD_MIN, t('passwordLength', { min: PASSWORD_MIN }))),
       }),
     [t],
   );

@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { SelectField } from '@/components/select-field';
 import { Stepper } from '@/components/stepper';
 import { TextField } from '@/components/text-field';
@@ -25,6 +25,7 @@ import {
 import { newPasswordField } from '../new-password.schema';
 import { useCooldown } from '../use-cooldown';
 import { useGuestsOnly } from '../use-guests-only';
+import { emailField, textField } from '@/lib/form-fields';
 
 const STEPS = ['email', 'code', 'profile'] as const;
 type Step = (typeof STEPS)[number];
@@ -40,10 +41,7 @@ const EmailStep = ({
   const schema = useMemo(
     () =>
       z.object({
-        email: z
-          .string()
-          .trim()
-          .pipe(z.email(t('errors.email'))),
+        email: emailField(t('errors.email')),
       }),
     [t],
   );
@@ -98,10 +96,7 @@ const CodeStep = ({
   const schema = useMemo(
     () =>
       z.object({
-        code: z
-          .string()
-          .trim()
-          .regex(new RegExp(`^\\d{${String(CODE_LENGTH)}}$`), t('errors.otp')),
+        code: z.string().check(z.trim(), z.regex(new RegExp(`^\\d{${String(CODE_LENGTH)}}$`), t('errors.otp'))),
       }),
     [t],
   );
@@ -185,18 +180,20 @@ const ProfileStep = ({
     () =>
       z
         .object({
-          firstName: z.string().trim().min(1, t('errors.firstName')),
-          lastName: z.string().trim().min(1, t('errors.lastName')),
-          gender: z.enum(['', ...GENDERS]).pipe(z.enum(GENDERS, t('errors.gender'))),
-          phone: z.string().trim().regex(PHONE_PATTERN, t('errors.phone')),
-          address: z.string().trim().min(HOME_ADDRESS_MIN, t('errors.address')),
+          firstName: textField(1, t('errors.firstName')),
+          lastName: textField(1, t('errors.lastName')),
+          gender: z.pipe(z.enum(['', ...GENDERS]), z.enum(GENDERS, t('errors.gender'))),
+          phone: z.string().check(z.trim(), z.regex(PHONE_PATTERN, t('errors.phone'))),
+          address: textField(HOME_ADDRESS_MIN, t('errors.address')),
           password: newPasswordField(t('errors.password', { min: PASSWORD_MIN, max: PASSWORD_MAX })),
           confirmPassword: z.string(),
         })
-        .refine(({ password, confirmPassword }) => password === confirmPassword, {
-          path: ['confirmPassword'],
-          error: t('errors.confirmPassword'),
-        }),
+        .check(
+          z.refine(({ password, confirmPassword }) => password === confirmPassword, {
+            path: ['confirmPassword'],
+            error: t('errors.confirmPassword'),
+          }),
+        ),
     [t],
   );
   const { register, handleSubmit, formState } = useForm<IProfileFields, unknown, IProfileValues>({

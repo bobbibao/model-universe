@@ -34,6 +34,7 @@ import '@/styles/reward-celebration.css';
 import '@/styles/sale-splash.css';
 import '@/styles/order-line-price.css';
 import '@/styles/mobile-polish.css';
+import '@/styles/slow-phones.css';
 
 // Be Vietnam Pro draws all Vietnamese diacritics without system fallback; self-hosted by next/font at build time.
 const uiFont = Be_Vietnam_Pro({

@@ -1,5 +1,5 @@
 import { MEETING_SLOTS } from '@mu/domain';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import type { AnswerOf } from '@/lib/api-answer';
 
 export type Order = AnswerOf<'/api/v1/orders/{orderId}'>;
@@ -99,12 +99,12 @@ const meetingSchema = z.object({
     'CANCELLED',
   ]),
   requested: wish,
-  changeRequest: wish.nullish(),
-  confirmedAddress: z.string().nullish(),
+  changeRequest: z.nullish(wish),
+  confirmedAddress: z.nullish(z.string()),
   /** When they meet, not when the shop agreed. */
-  confirmedAt: z.string().nullish(),
-  handoverAt: z.string().nullish(),
-  history: z.array(z.object({ at: z.string(), action: z.string() })).default([]),
+  confirmedAt: z.nullish(z.string()),
+  handoverAt: z.nullish(z.string()),
+  history: z._default(z.array(z.object({ at: z.string(), action: z.string() })), []),
 });
 export type Meeting = z.output<typeof meetingSchema>;
 

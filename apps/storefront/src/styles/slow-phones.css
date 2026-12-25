@@ -1,0 +1,7 @@
+/* Ours, not of today's shop: a phone lays out a shelf of products when it comes near the screen, so the page shows sooner. */
+@media (max-width: 767px) {
+  .product-rail {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 740px;
+  }
+}

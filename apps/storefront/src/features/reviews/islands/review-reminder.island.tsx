@@ -8,7 +8,7 @@ import { useSession } from '@/features/session/islands/session-provider.island';
 import { usePathname } from '@/i18n/navigation';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import type { PendingReview } from '../review';
-import { ReviewSheetIsland } from './review-sheet.island';
+import type { ReviewSheetIsland } from './review-sheet.island';
 
 const STORAGE_KEY = 'mu:review-prompt';
 const PAUSE_MS = 3 * 24 * 60 * 60 * 1000;
@@ -71,6 +71,7 @@ export const ReviewReminderIsland = () => {
   const pathname = usePathname();
   const { account } = useSession();
   const [pending, setPending] = useState<readonly PendingReview[]>([]);
+  const [sheet, setSheet] = useState<{ readonly Sheet: typeof ReviewSheetIsland }>();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const customerId = account?.role === 'USER' ? account.id : null;
   // What was reviewed in between is not asked for again.
@@ -80,21 +81,25 @@ export const ReviewReminderIsland = () => {
     setPending([]);
     if (customerId === null || isHidden) return undefined;
     let isCurrent = true;
-    answerOf(visitorApi().GET('/api/v1/reviews/pending')).then(
-      (found) => {
-        if (isCurrent && !isPaused(found.length)) setPending(found);
-      },
-      // Nobody misses a reminder.
-      () => undefined,
-    );
+    const remind = async (): Promise<void> => {
+      const found = await answerOf(visitorApi().GET('/api/v1/reviews/pending'));
+      if (found.length === 0 || isPaused(found.length)) return;
+      // Every page has this reminder; only who has something to review loads the form.
+      const { ReviewSheetIsland: Sheet } = await import('./review-sheet.island');
+      if (!isCurrent) return;
+      setSheet({ Sheet });
+      setPending(found);
+    };
+    // Nobody misses a reminder.
+    remind().catch(() => undefined);
     return () => {
       isCurrent = false;
     };
   }, [customerId, isHidden]);
 
-  if (isSheetOpen)
+  if (isSheetOpen && sheet)
     return (
-      <ReviewSheetIsland
+      <sheet.Sheet
         items={pending}
         onReviewed={(productId) => {
           setPending((current) => current.filter((item) => item.productId !== productId));

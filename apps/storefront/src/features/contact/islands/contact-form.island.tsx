@@ -4,13 +4,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { SuccessSignal } from '@/components/success-signal';
 import { fieldAttributes, TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
 import { useSending } from '@/features/session/use-sending';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { emailField, textField } from '@/lib/form-fields';
 
 const TOPICS = ['topicAdviceTitle', 'topicOrderTitle', 'topicServiceTitle', 'topicPartnerTitle', 'topicOther'] as const;
 type Topic = (typeof TOPICS)[number];
@@ -66,17 +67,11 @@ const useContactForm = () => {
   const schema = useMemo(
     () =>
       z.object({
-        name: z.string().trim().min(1, t('nameError')),
-        email: z
-          .string()
-          .trim()
-          .pipe(z.email(t('emailError'))),
-        phone: z.string().trim(),
-        company: z.string().trim(),
-        message: z
-          .string()
-          .trim()
-          .min(MESSAGE_MIN, t('messageError', { count: MESSAGE_MIN })),
+        name: textField(1, t('nameError')),
+        email: emailField(t('emailError')),
+        phone: z.string().check(z.trim()),
+        company: z.string().check(z.trim()),
+        message: textField(MESSAGE_MIN, t('messageError', { count: MESSAGE_MIN })),
       }),
     [t],
   );
