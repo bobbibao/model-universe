@@ -5561,7 +5561,7 @@
     "member": "Member price",
     "sale": "Sale price",
     "list": "List",
-    "save": "Save {amount}",
+    "save": "Save",
     "memberHint": "Member price: 10% off with the free member code (MEMBER10)"
   },
   "productTile": {

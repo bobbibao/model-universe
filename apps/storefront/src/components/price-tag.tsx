@@ -69,7 +69,9 @@ export const PriceTag = ({
           <small>{t('list')}</small>
           <s className="price-tag-was">{money(listPriceVnd)}</s>
           {size === 'detail' ? (
-            <span className="price-tag-save">{t('save', { amount: money(listPriceVnd - paidVnd) })}</span>
+            <span className="price-tag-save">
+              {t('save')} {money(listPriceVnd - paidVnd)}
+            </span>
           ) : null}
         </span>
       ) : null}

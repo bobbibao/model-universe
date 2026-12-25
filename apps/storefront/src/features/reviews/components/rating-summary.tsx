@@ -24,14 +24,14 @@ export const RatingSummary = ({ rating, total, counts }: IRatingSummaryProps) =>
       </div>
       <ul className="product-reviews-bars">
         {STARS.map((stars) => {
-          const percent = `${String(Math.round((counts[stars] / total) * 100))}%`;
+          const percent = Math.round((counts[stars] / total) * 100);
           return (
             <li key={stars}>
               <span>{t('stars', { count: stars })}</span>
               <span className="product-reviews-bar">
-                <i style={{ width: percent }} />
+                <i style={{ width: `${String(percent)}%` }} />
               </span>
-              <span>{percent}</span>
+              <span>{percent}%</span>
             </li>
           );
         })}

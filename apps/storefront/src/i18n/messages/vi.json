@@ -5561,7 +5561,7 @@
     "member": "Giá thành viên",
     "sale": "Giá ưu đãi",
     "list": "Giá gốc",
-    "save": "Tiết kiệm {amount}",
+    "save": "Tiết kiệm",
     "memberHint": "Giá thành viên: giảm 10% với mã thành viên MEMBER10, miễn phí cho thành viên"
   },
   "productTile": {
