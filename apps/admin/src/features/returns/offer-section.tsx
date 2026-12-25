@@ -68,8 +68,14 @@ const OfferForm = ({ value, onChanged }: IOfferProps) => {
   const [isChecked, setIsChecked] = useState(false);
   const isGoods = outcome === 'parts' || outcome === 'exchange';
   const isMoney = outcome === 'partial_refund' || outcome === 'full_refund' || outcome === 'compensation';
-  const isValidQuantity = /^\d+$/.test(quantity.trim()) && Number(quantity) >= 1;
+  const isValidQuantity = /^\d+$/.test(quantity.trim()) && Number(quantity) >= 1 && Number(quantity) <= 999;
   const { refundLimits, resolutionVersion } = value;
+  const refundError =
+    refundVnd === null || refundVnd <= 0
+      ? 'Nhập số tiền hoàn.'
+      : refundLimits && refundVnd > refundLimits.orderVnd
+        ? `Không vượt quá ${formatVnd(refundLimits.orderVnd)}.`
+        : undefined;
 
   const offerOf = (): Offer | null => {
     const terms = { expectedVersion: resolutionVersion, details: details.trim() };
@@ -77,7 +83,7 @@ const OfferForm = ({ value, onChanged }: IOfferProps) => {
     if (outcome === 'repair') return { ...terms, outcome };
     if (isGoods && product && isValidQuantity)
       return { ...terms, outcome, productId: product.id, quantity: Math.trunc(Number(quantity)) };
-    if (isMoney && refundVnd !== null && refundVnd > 0) return { ...terms, outcome, refundVnd };
+    if (isMoney && refundVnd !== null && !refundError) return { ...terms, outcome, refundVnd };
     return null;
   };
 
@@ -134,7 +140,7 @@ const OfferForm = ({ value, onChanged }: IOfferProps) => {
           }
           isRequired
           valueVnd={refundVnd}
-          error={isChecked && !refundVnd ? 'Nhập số tiền hoàn.' : undefined}
+          error={isChecked ? refundError : undefined}
           onValueVndChange={setRefundVnd}
         />
       ) : null}
@@ -155,9 +161,10 @@ const OfferForm = ({ value, onChanged }: IOfferProps) => {
             isRequired
             type="number"
             min={1}
+            max={999}
             step={1}
             value={quantity}
-            error={isChecked && !isValidQuantity ? 'Nhập số lượng từ 1.' : undefined}
+            error={isChecked && !isValidQuantity ? 'Nhập số lượng từ 1 đến 999.' : undefined}
             onValueChange={setQuantity}
           />
         </>

@@ -129,6 +129,8 @@ export const Page = () => {
   const [change, setChange] = useState<'edit' | 'stock'>();
 
   const show = (next: Partial<IProductQuery>): void => {
+    const isFilterChange = Object.keys(next).some((key) => key !== 'page' && key !== 'sort' && key !== 'direction');
+    if (isFilterChange && selected.size > 0) setSelected(new Map());
     setSearch(productSearch({ ...query, page: 1, ...next }), { replace: 'q' in next });
   };
 

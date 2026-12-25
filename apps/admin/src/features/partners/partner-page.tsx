@@ -48,7 +48,11 @@ const Facts = ({ partner }: { readonly partner: Partner }) => {
       <FormPageSection title="Thông tin cửa hàng">
         {account ? (
           <p className="text-sm text-muted dark:text-bodydark">
-            Tài khoản: <strong className="text-ink dark:text-white">{account.name}</strong> · {account.email}
+            Tài khoản:{' '}
+            <Link to={`/customers/${account.id}`} className="font-semibold text-ink underline dark:text-white">
+              {account.name}
+            </Link>{' '}
+            · {account.email}
             {account.phone ? ` · ${account.phone}` : ''}
           </p>
         ) : null}

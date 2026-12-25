@@ -7,6 +7,7 @@ import { useRescueFocus } from '../../components/focus-management';
 import { problemMessage } from '../../lib/api-problem';
 import { EVIDENCE_ACCEPT, isEvidenceFile, uploadPrivateEvidence } from '../../lib/private-upload';
 import { useWrite } from '../../lib/use-write';
+import { REFERENCE_HINT, referenceError } from '../orders/verified-money-form';
 import { type Buyback, type BuybackIssue, isConditionCasePending, ISSUE_TYPE_LABELS, ISSUE_TYPES } from './buyback';
 import { actOnBuyback, settleBuyback } from './buyback-writes';
 
@@ -511,6 +512,7 @@ const SettlementForm = ({ value, onDone }: IStepFormProps) => {
         : 'Xác nhận đã trả chênh lệch và bàn giao';
 
   const isValidAmount = amountVnd !== null && (isEvenTrade ? amountVnd === 0 : amountVnd > 0);
+  const refError = referenceError(externalReference);
 
   return (
     <form
@@ -521,7 +523,7 @@ const SettlementForm = ({ value, onDone }: IStepFormProps) => {
         event.preventDefault();
         const ref = externalReference.trim();
         const note = details.trim();
-        if (!isValidAmount || !ref || !note || !isMoneyVerified) {
+        if (!isValidAmount || refError || !note || !isMoneyVerified) {
           setIsChecked(true);
           focusFirstError(form);
           return;
@@ -559,8 +561,8 @@ const SettlementForm = ({ value, onDone }: IStepFormProps) => {
         label={referenceLabel}
         isRequired
         value={externalReference}
-        hint="8 đến 128 ký tự (chữ, số, :, _, ., -)."
-        error={isChecked && !externalReference.trim() ? 'Hãy nhập mã giao dịch hoặc biên nhận.' : undefined}
+        hint={REFERENCE_HINT}
+        error={isChecked ? refError : undefined}
         onValueChange={setExternalReference}
       />
       <TextAreaField

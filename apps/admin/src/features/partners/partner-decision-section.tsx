@@ -21,6 +21,8 @@ const ACTION_LABELS: Readonly<Record<DecisionAction, string>> = {
   reject_bank_change: 'Từ chối đổi tài khoản nhận tiền',
 };
 
+const MAX_LISTING_VALUE_VND = 2_147_483_647;
+
 const LIMIT_FIELD: readonly IWholeFieldSpec<'maxListings'>[] = [
   { key: 'maxListings', label: 'Số tin tối đa', min: 1, max: 1000 },
 ];
@@ -37,6 +39,12 @@ const availableActionsOf = ({ pendingBankChange, status }: Partner): readonly De
 
 const needsLimits = (action: DecisionAction | ''): action is 'verify' | 'restrict' | 'restore' =>
   action === 'verify' || action === 'restrict' || action === 'restore';
+
+const listingValueError = (valueVnd: number | null): string | undefined => {
+  if (valueVnd === null || valueVnd < 1) return 'Vui lòng nhập giá trị lớn hơn 0.';
+  if (valueVnd > MAX_LISTING_VALUE_VND) return 'Giá trị tối đa mỗi tin không vượt quá 2.147.483.647 đ.';
+  return undefined;
+};
 
 interface IPartnerDecisionSectionProps {
   readonly partner: Partner;
@@ -70,7 +78,7 @@ export const PartnerDecisionSection = ({ partner, onChanged }: IPartnerDecisionS
 
     if (action === 'verify') {
       const limits = completeValues(LIMIT_FIELD, { maxListings });
-      if (!limits || maxListingValueVnd === null || maxListingValueVnd < 1) return null;
+      if (!limits || maxListingValueVnd === null || listingValueError(maxListingValueVnd)) return null;
       if (!isIdentityChecked || !isBankChecked) return null;
       return {
         action,
@@ -85,7 +93,7 @@ export const PartnerDecisionSection = ({ partner, onChanged }: IPartnerDecisionS
 
     if (action === 'restrict' || action === 'restore') {
       const limits = completeValues(LIMIT_FIELD, { maxListings });
-      if (!limits || maxListingValueVnd === null || maxListingValueVnd < 1) return null;
+      if (!limits || maxListingValueVnd === null || listingValueError(maxListingValueVnd)) return null;
       return {
         action,
         expectedVersion,
@@ -152,11 +160,7 @@ export const PartnerDecisionSection = ({ partner, onChanged }: IPartnerDecisionS
               label="Giá trị tối đa mỗi tin"
               isRequired
               valueVnd={maxListingValueVnd}
-              error={
-                isChecked && (maxListingValueVnd === null || maxListingValueVnd < 1)
-                  ? 'Vui lòng nhập giá trị lớn hơn 0.'
-                  : undefined
-              }
+              error={isChecked ? listingValueError(maxListingValueVnd) : undefined}
               onValueVndChange={setMaxListingValueVnd}
             />
           </div>

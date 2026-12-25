@@ -19,10 +19,23 @@ import { HoldProcessSection } from './hold-process-section';
 
 export const loader = ({ params }: LoaderFunctionArgs) => loadHold(Number(params.holdId));
 
-const Facts = ({ hold }: { readonly hold: Hold }) => {
+const Facts = ({ hold, canViewCustomer }: { readonly hold: Hold; readonly canViewCustomer: boolean }) => {
   const { customer, recipient } = hold;
+  const customerContact = [customer?.phone, customer?.email].filter(Boolean).join(' · ');
+  const customerValue = customer ? (
+    canViewCustomer ? (
+      <>
+        <Link to={`/customers/${hold.customerUserId}`} className="underline">
+          {customer.name}
+        </Link>
+        {customerContact ? ` · ${customerContact}` : ''}
+      </>
+    ) : (
+      [customer.name, customer.phone, customer.email].filter(Boolean).join(' · ')
+    )
+  ) : null;
   const facts = [
-    ['Khách hàng', [customer?.name, customer?.phone, customer?.email].filter(Boolean).join(' · ')],
+    ['Khách hàng', customerValue],
     ['Bắt đầu giữ', hold.startedAt && formatDateTime(hold.startedAt)],
     ['Giữ đến', hold.expiresAt && formatDateTime(hold.expiresAt)],
     ['Đã gia hạn', hold.extensionDays > 0 && `${hold.extensionDays} ngày`],
@@ -127,7 +140,7 @@ export const Page = () => {
       }
       asideAriaLabel="Xử lý giữ hàng"
     >
-      <Facts hold={hold} />
+      <Facts hold={hold} canViewCustomer={session.role === 'ADMIN'} />
       <History events={hold.events} />
     </DetailPage>
   );

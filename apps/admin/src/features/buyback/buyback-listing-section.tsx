@@ -1,4 +1,4 @@
-import { Button, Checkbox, FormPageSection } from '@mu/ui';
+import { Button, Checkbox, FormPageSection, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/alert';
@@ -25,6 +25,7 @@ const initialChecks = (value: Buyback): Readonly<Record<ListingCheck, boolean>> 
   Object.fromEntries(LISTING_CHECKS.map((check) => [check, value.review?.checks[check] ?? false]));
 
 export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSectionProps) => {
+  const { notify } = useToast();
   const [pickedProduct, setPickedProduct] = useState<ProductRow | null>(null);
   const [checks, setChecks] = useState<Readonly<Record<ListingCheck, boolean>>>(() => initialChecks(value));
   const [qcNotes, setQcNotes] = useState('');
@@ -92,6 +93,7 @@ export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSecti
               .then(({ isDone }) => {
                 if (isDone) {
                   setQcNotes('');
+                  notify({ tone: 'success', title: 'Đã lưu kết quả kiểm duyệt QC.' });
                   void onChanged();
                 }
               });
@@ -186,6 +188,7 @@ export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSecti
                 if (isDone) {
                   setIntakeNotes('');
                   setIsActualPhotosVerified(false);
+                  notify({ tone: 'success', title: 'Đã nhập kho thành tin nháp.' });
                   void onChanged();
                 }
               });
@@ -236,7 +239,10 @@ export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSecti
                     await publishBuybackListing(value.id, value.version);
                   })
                   .then(({ isDone }) => {
-                    if (isDone) void onChanged();
+                    if (isDone) {
+                      notify({ tone: 'success', title: 'Đã đăng bán trên cửa hàng.' });
+                      void onChanged();
+                    }
                   });
               }}
             >

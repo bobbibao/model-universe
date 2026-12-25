@@ -59,11 +59,18 @@ const Intake = ({ value, onChanged }: IGoodsProps) => {
     }));
   };
 
+  const refundErrorOf = (refundVnd: number | null, maxVnd: number | null): string | undefined => {
+    if (refundVnd === null) return 'Nhập số tiền, có thể là 0.';
+    if (maxVnd !== null && refundVnd > maxVnd) return `Không vượt quá ${formatVnd(maxVnd)}.`;
+    return undefined;
+  };
+
   const receive = async (): Promise<void> => {
     setChecked('RECEIVED');
     const complete = lines.flatMap(({ id: lineId }) => {
       const { condition = '', refundVnd = null } = findings[lineId] ?? {};
-      return condition && refundVnd !== null ? [{ lineId, condition, refundAmountVnd: refundVnd }] : [];
+      if (!condition || refundVnd === null || refundErrorOf(refundVnd, maxOf(lineId))) return [];
+      return [{ lineId, condition, refundAmountVnd: refundVnd }];
     });
     if (complete.length < lines.length) {
       focusFirstError(container);
@@ -118,7 +125,7 @@ const Intake = ({ value, onChanged }: IGoodsProps) => {
                 hint={maxVnd === null ? undefined : `Tối đa ${formatVnd(maxVnd)}.`}
                 isRequired
                 valueVnd={refundVnd}
-                error={checked === 'RECEIVED' && refundVnd === null ? 'Nhập số tiền, có thể là 0.' : undefined}
+                error={checked === 'RECEIVED' ? refundErrorOf(refundVnd, maxVnd) : undefined}
                 onValueVndChange={(amountVnd) => {
                   change(line.id, { refundVnd: amountVnd });
                 }}

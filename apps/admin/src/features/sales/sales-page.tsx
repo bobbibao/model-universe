@@ -1,5 +1,5 @@
-import { ListPage } from '@mu/ui';
-import { useLoaderData, useRevalidator } from 'react-router';
+import { Button, ListPage } from '@mu/ui';
+import { Link, useLoaderData, useRevalidator } from 'react-router';
 import { loadSales } from './sale';
 import { SaleComposer } from './sale-composer';
 import { SaleList } from './sale-list';
@@ -11,7 +11,15 @@ export const Page = () => {
   const { campaigns, weeklyRule, candidates } = useLoaderData<typeof loader>();
   const { revalidate } = useRevalidator();
   return (
-    <ListPage title="Sự kiện sale" subtitle="Lên lịch giảm giá cho hàng của cửa hàng, trong mức lợi nhuận cho phép.">
+    <ListPage
+      title="Sự kiện sale"
+      subtitle="Lên lịch giảm giá cho hàng của cửa hàng, trong mức lợi nhuận cho phép."
+      actions={
+        <Button asChild variant="secondary" size="sm">
+          <Link to="/marketing">Bài đăng Facebook</Link>
+        </Button>
+      }
+    >
       <div className="space-y-6">
         <SaleComposer candidates={candidates} onSaved={revalidate} />
         <WeeklyRuleSection key={JSON.stringify(weeklyRule)} rule={weeklyRule} onSaved={revalidate} />
