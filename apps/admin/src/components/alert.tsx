@@ -2,7 +2,7 @@ import { cn, Icon } from '@mu/ui';
 import type { ReactNode } from 'react';
 
 const TONES = {
-  danger: 'border-danger/30 bg-danger/5 text-danger',
+  danger: 'border-danger/30 bg-danger/5 text-danger dark:border-rose-400/40 dark:bg-rose-950/35',
   warning: 'border-warning/40 bg-warning/10 text-ink dark:text-white',
   info: 'border-ivory-line bg-ivory-card text-ink dark:border-strokedark dark:bg-boxdark-2 dark:text-white',
 } as const;

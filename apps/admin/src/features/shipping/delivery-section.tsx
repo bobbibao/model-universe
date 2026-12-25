@@ -1,5 +1,7 @@
 import { Button, FormPageSection, useToast } from '@mu/ui';
+import { useRef } from 'react';
 import { Alert } from '../../components/alert';
+import { useRescueFocus } from '../../components/focus-management';
 import { useWrite } from '../../lib/use-write';
 import { awaitsUpfront, hasOpenCancelRequest, type Order } from '../orders/order';
 import { type Delivery, parcelsToBook, waybillOf } from './delivery';
@@ -19,6 +21,7 @@ interface IDeliverySectionProps {
 export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeliverySectionProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
+  const section = useRef<HTMLElement>(null);
   const { plan, shipments } = delivery;
   const isOrderOpen = order.status === 'PROCESSING';
   const isOnItsWay = order.status === 'SHIPPED';
@@ -27,6 +30,12 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
   const isUnderway = shipments.some(
     ({ mode, status }) => mode === 'live' && !['DELIVERED', 'RETURNED', 'CANCELLED'].includes(status),
   );
+  const armFocus = useRescueFocus(section, `${order.status}:${shipments.length}:${plan?.version ?? ''}`);
+
+  const handleChanged = async (): Promise<void> => {
+    armFocus();
+    await onChanged();
+  };
 
   /** One parcel after the other: a refusal leaves the waybills made before it as they are. */
   const bookAll = async (): Promise<void> => {
@@ -35,14 +44,14 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
         await bookWaybill(order.id, { parcelIndex, requestKey: headersFor({ parcelIndex })['idempotency-key'] });
     });
     // Also after a refusal: earlier parcels may have theirs, or a carrier did not answer.
-    await onChanged();
+    await handleChanged();
     if (isDone) notify({ tone: 'success', title: `Đã tạo ${missing.length} vận đơn.` });
   };
 
   const refresh = async (): Promise<void> => {
     await write(async () => {
       await refreshTracking(order.id);
-      await onChanged();
+      await handleChanged();
       notify({ tone: 'success', title: 'Đã hỏi lại các hãng. Mỗi vận đơn được hỏi nhiều nhất một lần mỗi phút.' });
     });
   };
@@ -50,6 +59,7 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
   if (!isOrderOpen && shipments.length === 0) return null;
   return (
     <FormPageSection
+      ref={section}
       title="Giao hàng"
       actions={
         isUnderway ? (
@@ -66,7 +76,7 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
           delivery={delivery}
           stored={plan}
           isOrderOpen={isOrderOpen}
-          onChanged={onChanged}
+          onChanged={handleChanged}
         />
       ) : null}
       {missing.length > 0 && !canBook ? (
@@ -99,7 +109,7 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
                 orderId={order.id}
                 parcelIndex={parcelIndex}
                 parcel={plan?.plan.parcels.find(({ index }) => index === parcelIndex)}
-                onChanged={onChanged}
+                onChanged={handleChanged}
               />
             );
             return plan ? (
@@ -125,7 +135,7 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
               orderId={order.id}
               waybill={waybill}
               canManage={canManage && waybillOf(delivery, waybill.parcelIndex)?.id === waybill.id}
-              onChanged={onChanged}
+              onChanged={handleChanged}
             />
           ))}
         </ul>

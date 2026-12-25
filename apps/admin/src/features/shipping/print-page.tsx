@@ -10,7 +10,7 @@ import {
   Money,
   Select,
 } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Link,
   type LoaderFunctionArgs,
@@ -21,6 +21,7 @@ import {
 } from 'react-router';
 import { Alert } from '../../components/alert';
 import { SelectField } from '../../components/fields';
+import { useRescueFocus } from '../../components/focus-management';
 import { bodyOf } from '../../lib/api-answer';
 import { slicePage } from '../../lib/page-slice';
 import { shopApi } from '../../lib/shop-api';
@@ -171,6 +172,9 @@ const Queue = ({ labels, isLoading, onPrinted }: IQueueProps) => {
 
   return (
     <div className="space-y-4">
+      <p role="status" className="sr-only">
+        {chosen.length === 0 ? 'Chưa chọn nhãn nào.' : `Đang chọn ${chosen.length} nhãn để in.`}
+      </p>
       {problem ? <Alert>{problem}</Alert> : null}
       {chosen.length > MAX_LABELS ? (
         <Alert tone="warning">Mỗi đợt in tối đa {MAX_LABELS} nhãn. Hãy bỏ chọn bớt.</Alert>
@@ -189,7 +193,7 @@ const Queue = ({ labels, isLoading, onPrinted }: IQueueProps) => {
           <>
             <Select
               aria-label="Khổ nhãn"
-              className="w-56"
+              className="w-full sm:w-56"
               value={size}
               options={SIZE_OPTIONS}
               onValueChange={(next) => {
@@ -221,6 +225,7 @@ export const Page = () => {
   const { labels, counts, ordersWithoutWaybill } = queue;
   const [, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
+  const page = useRef<HTMLDivElement>(null);
   const isLoading = useNavigation().state === 'loading';
 
   const elsewhere = query.day !== null && query.state === 'unprinted' ? counts.unprinted - labels.length : 0;
@@ -229,14 +234,23 @@ export const Page = () => {
     setSearch(printSearch({ ...query, ...next }));
   };
 
+  const queueKey = labels.map(({ shipmentId, printCount }) => `${shipmentId}:${printCount}`).join();
+  const armFocus = useRescueFocus(page, queueKey);
+
+  const handlePrinted = async (): Promise<void> => {
+    armFocus();
+    await revalidate();
+  };
+
   return (
     <ListPage
+      ref={page}
       title="In phiếu giao hàng"
       subtitle="Chọn các kiện còn ở cửa hàng và in một lần. PDF mở ở thẻ mới: in với tỉ lệ 100% và đúng khổ giấy đã chọn."
       banner={<OrdersToBook orders={ordersWithoutWaybill} onChanged={revalidate} />}
       filters={
         <div className="flex flex-wrap items-end gap-4">
-          <FormField label="Ngày tạo vận đơn" className="w-48">
+          <FormField label="Ngày tạo vận đơn" className="w-full sm:w-48">
             {(attrs) => (
               <DateTimeInput
                 {...attrs}
@@ -259,7 +273,7 @@ export const Page = () => {
           </Button>
           <SelectField
             label="Trạng thái in"
-            className="w-48"
+            className="w-full sm:w-48"
             value={query.state}
             options={(Object.keys(PRINT_STATES) as PrintState[]).map((value) => ({
               value,
@@ -280,7 +294,7 @@ export const Page = () => {
           key={labels.map(({ shipmentId, printCount }) => `${shipmentId}:${printCount}`).join()}
           labels={labels}
           isLoading={isLoading}
-          onPrinted={revalidate}
+          onPrinted={handlePrinted}
         />
         <PrintBatches batches={batches} />
       </div>

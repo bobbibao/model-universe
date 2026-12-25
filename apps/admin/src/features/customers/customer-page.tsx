@@ -1,4 +1,15 @@
-import { Avatar, DetailPage, formatDate, FormPageSection, formatVnd, Money, StatCard, StatusBadge } from '@mu/ui';
+import {
+  Avatar,
+  Button,
+  DetailPage,
+  formatDate,
+  FormPageSection,
+  formatVnd,
+  Icon,
+  Money,
+  StatCard,
+  StatusBadge,
+} from '@mu/ui';
 import type { ReactNode } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext } from 'react-router';
 import { bodyOf } from '../../lib/api-answer';
@@ -79,7 +90,7 @@ const Stats = ({ stats, loyalty }: Pick<Customer, 'stats' | 'loyalty'>) => {
   const { tier, nextTier, available, lifetime } = loyalty;
   const next = nextTier ? ` · còn ${points(nextTier.points - lifetime)} điểm lên ${tierLabel(nextTier.name)}` : '';
   return (
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
       <StatCard
         label="Đơn hàng"
         value={stats.orders}
@@ -153,9 +164,12 @@ export const Page = () => {
   return (
     <DetailPage
       backAction={
-        <Link to="/customers" className="text-sm underline">
-          Danh sách khách hàng
-        </Link>
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/customers">
+            <Icon name="chevron-left" size={16} />
+            Danh sách khách hàng
+          </Link>
+        </Button>
       }
       title={
         <span className="inline-flex items-center gap-3">
@@ -289,7 +303,7 @@ export const Page = () => {
         emptyText="Khách chưa gửi tin nhắn nào."
         rows={messages.map(({ id, message, status, createdAt }) => ({
           key: id,
-          text: <span className="line-clamp-3">{message}</span>,
+          text: <span className="wrap-anywhere whitespace-pre-line">{message}</span>,
           note: `${CONTACT_LABELS[status]} · ${formatDate(createdAt)}`,
         }))}
       />

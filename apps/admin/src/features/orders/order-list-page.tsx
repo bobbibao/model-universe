@@ -9,6 +9,7 @@ import {
   StatCard,
   useToast,
 } from '@mu/ui';
+import { useRef } from 'react';
 import {
   createSearchParams,
   Link,
@@ -19,6 +20,7 @@ import {
   useSearchParams,
 } from 'react-router';
 import { Alert } from '../../components/alert';
+import { focusWhenLost } from '../../components/focus-management';
 import { bodyOf } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
 import { useWrite } from '../../lib/use-write';
@@ -130,6 +132,7 @@ export const Page = () => {
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const pageContainer = useRef<HTMLDivElement>(null);
   const isLoading = useNavigation().state === 'loading';
   const confirmable = items.filter(isConfirmable);
 
@@ -141,6 +144,7 @@ export const Page = () => {
     await write(async () => {
       const { confirmed, refused } = await confirmOrders(confirmable.map(({ id }) => id));
       await revalidate();
+      focusWhenLost(pageContainer);
       notify({
         tone: refused.length > 0 ? 'warning' : 'success',
         title:
@@ -167,6 +171,7 @@ export const Page = () => {
 
   return (
     <ListPage
+      ref={pageContainer}
       title="Đơn hàng"
       subtitle={`${total} đơn hàng`}
       actions={
@@ -175,7 +180,7 @@ export const Page = () => {
         </Button>
       }
       stats={
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {cardOf(SHORTCUTS.toConfirm, {
             label: 'Chờ xác nhận',
             value: stats.toConfirm,

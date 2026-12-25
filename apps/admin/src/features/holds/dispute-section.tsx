@@ -20,22 +20,16 @@ const DisputeForm = ({ hold, onChanged }: IWorkProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
 
-  const dispute = async (reason: string): Promise<void> => {
-    await write(async () => {
+  const dispute = async (reason: string): Promise<boolean> => {
+    const { isDone } = await write(async () => {
       await disputeHold(hold.id, reason);
       await onChanged();
       notify({ tone: 'success', title: 'Đã đánh dấu tranh chấp.' });
     });
+    return isDone;
   };
 
-  return (
-    <ReasonForm
-      submitLabel="Đánh dấu tranh chấp"
-      isBusy={isBusy}
-      problem={problem}
-      onSubmit={(reason) => void dispute(reason)}
-    />
-  );
+  return <ReasonForm submitLabel="Đánh dấu tranh chấp" isBusy={isBusy} problem={problem} onSubmit={dispute} />;
 };
 
 const ResolveForm = ({ hold, onChanged }: IWorkProps) => {
@@ -45,22 +39,18 @@ const ResolveForm = ({ hold, onChanged }: IWorkProps) => {
   const legalReference = reference.trim();
   const isTooShort = legalReference.length < LEGAL_MIN;
 
-  const resolve = async (reason: string): Promise<void> => {
-    if (isTooShort) return;
-    await write(async () => {
+  const resolve = async (reason: string): Promise<boolean> => {
+    if (isTooShort) return false;
+    const { isDone } = await write(async () => {
       await resolveDispute(hold.id, { legalReference, reason });
       await onChanged();
       notify({ tone: 'success', title: 'Đã ghi quyết định xử lý.' });
     });
+    return isDone;
   };
 
   return (
-    <ReasonForm
-      submitLabel="Ghi quyết định, kết thúc tranh chấp"
-      isBusy={isBusy}
-      problem={problem}
-      onSubmit={(reason) => void resolve(reason)}
-    >
+    <ReasonForm submitLabel="Ghi quyết định, kết thúc tranh chấp" isBusy={isBusy} problem={problem} onSubmit={resolve}>
       {(isChecked) => (
         <TextField
           label="Căn cứ giải quyết"

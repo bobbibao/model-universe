@@ -1,4 +1,7 @@
 import { Button, formatDateTime, formatVnd, FormPageSection, Money, useToast } from '@mu/ui';
+import { useRef } from 'react';
+import { Alert } from '../../components/alert';
+import { focusWhenLost } from '../../components/focus-management';
 import { useWrite } from '../../lib/use-write';
 import { awaitsUpfront, type Order, orderCode } from './order';
 import { askPaymentProvider, type MoneyRecord, recordCollection, recordPrepayment } from './order-writes';
@@ -37,6 +40,7 @@ export const MoneySection = ({ order, canRecord, onChanged }: IMoneySectionProps
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
   const asking = useWrite();
+  const section = useRef<HTMLElement>(null);
   const { outstandingVnd } = order;
   const open = canRecord ? openRecordOf(order) : null;
   const isUpfrontMissing = awaitsUpfront(order);
@@ -58,6 +62,7 @@ export const MoneySection = ({ order, canRecord, onChanged }: IMoneySectionProps
       if (open === 'collection') await recordCollection(order.id, money, headers);
       else await recordPrepayment(order.id, { ...money, kind: open }, headers);
       await onChanged();
+      focusWhenLost(section);
       notify({ tone: 'success', title: 'Đã ghi nhận khoản tiền.' });
     });
   };
@@ -76,6 +81,7 @@ export const MoneySection = ({ order, canRecord, onChanged }: IMoneySectionProps
 
   return (
     <FormPageSection
+      ref={section}
       title="Thanh toán"
       actions={
         canRecord && isUpfrontMissing ? (
@@ -95,7 +101,7 @@ export const MoneySection = ({ order, canRecord, onChanged }: IMoneySectionProps
           ))}
         </dl>
       ) : null}
-      {asking.problem ? <p className="text-sm text-danger">{asking.problem}</p> : null}
+      {asking.problem ? <Alert>{asking.problem}</Alert> : null}
       {isUpfrontMissing ? <p className="text-sm">Chưa giao được: đang chờ khách chuyển khoản trước.</p> : null}
       {order.transfers.length > 0 ? (
         <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">

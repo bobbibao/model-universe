@@ -165,7 +165,6 @@ export const Page = () => {
         />
       }
       asideAriaLabel="Xử lý hồ sơ đối tác"
-      asideClassName="max-lg:order-first"
     >
       <Facts partner={partner} />
       <FormPageSection title="Lịch sử">

@@ -137,7 +137,7 @@ export const Page = () => {
 
   return (
     <DetailPage
-      key={`${value.id}-${value.version}`}
+      key={value.id}
       backAction={
         <Button asChild variant="ghost" size="sm">
           <Link to="/buyback">

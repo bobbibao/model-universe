@@ -1,8 +1,9 @@
 import { Button, formatVnd, useToast } from '@mu/ui';
-import { type ChangeEvent, useState } from 'react';
+import { type ChangeEvent, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router';
 import { Alert } from '../../components/alert';
 import { ConfirmField, TextField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
 import { bodyOf } from '../../lib/api-answer';
 import { isPicture, PICTURE_ACCEPT, uploadPrivatePicture } from '../../lib/private-upload';
 import { shopApi } from '../../lib/shop-api';
@@ -22,12 +23,16 @@ interface IWorkProps {
 const Decision = ({ refund: { id, version }, onChanged }: IWorkProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
+  const container = useRef<HTMLDivElement>(null);
   const [reason, setReason] = useState('');
   const [isChecked, setIsChecked] = useState(false);
 
   const decide = async (isApproved: boolean): Promise<void> => {
     setIsChecked(true);
-    if (!reason.trim()) return;
+    if (!reason.trim()) {
+      focusFirstError(container);
+      return;
+    }
     await write(async () => {
       const body = { isApproved, reason: reason.trim(), expectedVersion: version };
       bodyOf(
@@ -46,7 +51,7 @@ const Decision = ({ refund: { id, version }, onChanged }: IWorkProps) => {
   };
 
   return (
-    <div className="space-y-4 border-t border-ivory-line pt-4 dark:border-strokedark">
+    <div ref={container} className="space-y-4 border-t border-ivory-line pt-4 dark:border-strokedark">
       <TextField
         label="Lý do quyết định"
         hint="Người duyệt phải khác người lập yêu cầu."
@@ -133,6 +138,7 @@ const Payout = ({ refund, onChanged }: IWorkProps) => {
 const OwnerConfirmation = ({ refund: { id, amountVnd }, onChanged }: IWorkProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
+  const form = useRef<HTMLFormElement>(null);
   const [reference, setReference] = useState('');
   const [photos, setPhotos] = useState<readonly File[]>([]);
   const [isVerified, setIsVerified] = useState(false);
@@ -145,7 +151,10 @@ const OwnerConfirmation = ({ refund: { id, amountVnd }, onChanged }: IWorkProps)
 
   const confirm = async (): Promise<void> => {
     setIsChecked(true);
-    if (errors.reference || errors.photos || !isVerified) return;
+    if (errors.reference || errors.photos || !isVerified) {
+      focusFirstError(form);
+      return;
+    }
     await write(async () => {
       const photoIds = await Promise.all(photos.map((photo) => uploadPrivatePicture(photo, 'refund_transfer')));
       const body = { externalReference: reference.trim(), photoIds };
@@ -163,6 +172,7 @@ const OwnerConfirmation = ({ refund: { id, amountVnd }, onChanged }: IWorkProps)
 
   return (
     <form
+      ref={form}
       noValidate
       className="space-y-4 border-t border-ivory-line pt-4 dark:border-strokedark"
       onSubmit={(event) => {
@@ -185,12 +195,15 @@ const OwnerConfirmation = ({ refund: { id, amountVnd }, onChanged }: IWorkProps)
           type="file"
           accept={PICTURE_ACCEPT}
           multiple
-          className="mt-1.5 block min-h-11 w-full min-w-0 font-normal file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-control file:border file:border-solid file:border-line-strong file:bg-fill file:px-4 file:font-medium"
+          aria-invalid={isChecked && errors.photos ? true : undefined}
+          className="mt-1.5 block min-h-11 w-full min-w-0 font-normal file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-control file:border file:border-solid file:border-line-strong file:bg-fill file:px-4 file:font-medium dark:file:border-strokedark dark:file:bg-boxdark-2 dark:file:text-bodydark1"
           onChange={choose}
         />
       </label>
       {isChecked && errors.photos ? (
-        <p className="text-danger">Thêm ít nhất một ảnh giao dịch JPG, PNG hoặc WebP.</p>
+        <p role="alert" className="text-danger">
+          Thêm ít nhất một ảnh giao dịch JPG, PNG hoặc WebP.
+        </p>
       ) : null}
       <ConfirmField
         label={`Tôi đã chuyển đủ ${formatVnd(amountVnd)} vào tài khoản ở trên.`}

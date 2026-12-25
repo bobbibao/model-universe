@@ -1,7 +1,9 @@
 import { Button, ConfirmDialog, formatDateTime, FormPageSection, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { TextAreaField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
+import { useRescueFocus, useReturnFocus } from '../../components/focus-management';
 import { LeftOut } from '../../lib/api-problem';
 import { useWrite } from '../../lib/use-write';
 import { CancelOrderModal, NOTE_MAX, NOTE_MIN } from './cancel-order-modal';
@@ -44,6 +46,7 @@ const CancelRequest = ({
 }: Omit<IProcessSectionProps, 'canCancel'> & { onAccept: () => void }) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const box = useRef<HTMLDivElement>(null);
   const [note, setNote] = useState('');
   const [isChecked, setIsChecked] = useState(false);
   const isNoteShort = note.trim().length < NOTE_MIN;
@@ -52,7 +55,10 @@ const CancelRequest = ({
 
   const reject = async (): Promise<void> => {
     setIsChecked(true);
-    if (isNoteShort) return;
+    if (isNoteShort) {
+      focusFirstError(box);
+      return;
+    }
     await write(async () => {
       await rejectCancelRequest(order.id, note.trim());
       await onChanged();
@@ -61,7 +67,7 @@ const CancelRequest = ({
   };
 
   return (
-    <div className="space-y-4 rounded-control border border-danger/40 p-4 text-sm">
+    <div ref={box} className="space-y-4 rounded-control border border-danger/40 p-4 text-sm">
       <div>
         <p className="font-semibold">Khách yêu cầu hủy đơn</p>
         <p className="mt-1 wrap-anywhere">
@@ -91,19 +97,33 @@ const CancelRequest = ({
 export const ProcessSection = ({ order, canCancel, onChanged }: IProcessSectionProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const section = useRef<HTMLElement>(null);
   const [cancelling, setCancelling] = useState<'staff' | 'accept'>();
   const [isMoving, setIsMoving] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string>();
   const next = nextStatusOf(order);
   const hasRequest = hasOpenCancelRequest(order);
   const isBlocked = awaitsUpfront(order) || hasRequest;
   const isWaiting = order.status === 'PROCESSING' && order.confirmedAt === null;
+
+  useReturnFocus(isMoving || cancelling !== undefined, section);
+  const armFocus = useRescueFocus(
+    section,
+    `${order.status}:${order.confirmedAt ?? ''}:${order.cancelRequest?.status ?? ''}`,
+  );
+
+  const handleChanged = async (): Promise<void> => {
+    armFocus();
+    await onChanged();
+  };
 
   const confirm = async (): Promise<void> => {
     await write(async () => {
       const { refused } = await confirmOrders([order.id]);
       const [left] = refused;
       if (left) throw new LeftOut(left.reason);
-      await onChanged();
+      await handleChanged();
+      setStatusMessage('Đã xác nhận đơn.');
       notify({ tone: 'success', title: 'Đã xác nhận đơn.' });
     });
   };
@@ -112,14 +132,21 @@ export const ProcessSection = ({ order, canCancel, onChanged }: IProcessSectionP
     if (next === null) return;
     await write(async () => {
       await changeStatus(order.id, { status: next });
-      await onChanged();
-      notify({ tone: 'success', title: `Đơn đã chuyển sang ${STATUS_LABELS[next]}.` });
+      await handleChanged();
+      const message = `Đơn đã chuyển sang ${STATUS_LABELS[next]}.`;
+      setStatusMessage(message);
+      notify({ tone: 'success', title: message });
     });
     setIsMoving(false);
   };
 
   return (
-    <FormPageSection title="Xử lý đơn">
+    <FormPageSection ref={section} title="Xử lý đơn">
+      {statusMessage ? (
+        <p role="status" className="sr-only">
+          {statusMessage}
+        </p>
+      ) : null}
       {isWaiting ? (
         <div className="space-y-3 text-sm">
           <p>{waitText(order)}</p>
@@ -152,7 +179,7 @@ export const ProcessSection = ({ order, canCancel, onChanged }: IProcessSectionP
       {hasRequest && canCancel ? (
         <CancelRequest
           order={order}
-          onChanged={onChanged}
+          onChanged={handleChanged}
           onAccept={() => {
             setCancelling('accept');
           }}
@@ -204,7 +231,7 @@ export const ProcessSection = ({ order, canCancel, onChanged }: IProcessSectionP
           onClose={() => {
             setCancelling(undefined);
           }}
-          onCancelled={onChanged}
+          onCancelled={handleChanged}
         />
       ) : null}
     </FormPageSection>

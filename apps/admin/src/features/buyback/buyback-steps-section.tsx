@@ -1,7 +1,9 @@
-import { Button, Checkbox, FormField, FormPageSection, Input, Money, Select } from '@mu/ui';
-import { type ReactNode, useState } from 'react';
+import { Button, Checkbox, FormField, FormPageSection, Input, Money, Select, useToast } from '@mu/ui';
+import { type ReactNode, useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { ConfirmField, MoneyField, TextAreaField, TextField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
+import { useRescueFocus } from '../../components/focus-management';
 import { problemMessage } from '../../lib/api-problem';
 import { EVIDENCE_ACCEPT, isEvidenceFile, uploadPrivateEvidence } from '../../lib/private-upload';
 import { useWrite } from '../../lib/use-write';
@@ -11,6 +13,10 @@ import { actOnBuyback, settleBuyback } from './buyback-writes';
 interface IBuybackStepsSectionProps {
   readonly value: Buyback;
   readonly onChanged: () => Promise<void> | void;
+}
+
+interface IStepFormProps extends IBuybackStepsSectionProps {
+  readonly onDone: (message: string) => Promise<void>;
 }
 
 const Fold = ({
@@ -24,26 +30,30 @@ const Fold = ({
 }) =>
   isFolded ? (
     <details className="rounded-control border border-ivory-line p-3 dark:border-strokedark">
-      <summary className="cursor-pointer text-sm font-medium">{label}</summary>
+      <summary className="inline-flex min-h-11 w-full cursor-pointer items-center text-sm font-medium">{label}</summary>
       <div className="mt-3">{children}</div>
     </details>
   ) : (
     <>{children}</>
   );
 
-const RequestEvidenceForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
+const RequestEvidenceForm = ({ value, onDone }: IStepFormProps) => {
+  const form = useRef<HTMLFormElement>(null);
   const [details, setDetails] = useState('');
   const [hasMissing, setHasMissing] = useState(false);
   const { write, isBusy, problem } = useWrite();
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         const trimmed = details.trim();
         if (!trimmed) {
           setHasMissing(true);
+          focusFirstError(form);
           return;
         }
         setHasMissing(false);
@@ -56,7 +66,7 @@ const RequestEvidenceForm = ({ value, onChanged }: IBuybackStepsSectionProps) =>
         }).then(({ isDone }) => {
           if (isDone) {
             setDetails('');
-            void onChanged();
+            void onDone('Đã gửi yêu cầu bổ sung ảnh/video.');
           }
         });
       }}
@@ -78,7 +88,8 @@ const RequestEvidenceForm = ({ value, onChanged }: IBuybackStepsSectionProps) =>
   );
 };
 
-const PreliminaryOfferForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
+const PreliminaryOfferForm = ({ value, onDone }: IStepFormProps) => {
+  const form = useRef<HTMLFormElement>(null);
   const [amountVnd, setAmountVnd] = useState<number | null>(null);
   const [details, setDetails] = useState('');
   const [hasMissing, setHasMissing] = useState(false);
@@ -88,12 +99,15 @@ const PreliminaryOfferForm = ({ value, onChanged }: IBuybackStepsSectionProps) =
   return (
     <Fold isFolded={value.status === 'quoted'} label="Sửa giá sơ bộ">
       <form
+        ref={form}
+        noValidate
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           const trimmed = details.trim();
           if (!trimmed) {
             setHasMissing(true);
+            focusFirstError(form);
             return;
           }
           setHasMissing(false);
@@ -108,7 +122,7 @@ const PreliminaryOfferForm = ({ value, onChanged }: IBuybackStepsSectionProps) =
             if (isDone) {
               setDetails('');
               setAmountVnd(null);
-              void onChanged();
+              void onDone('Đã gửi báo giá sơ bộ cho khách.');
             }
           });
         }}
@@ -143,7 +157,8 @@ const PreliminaryOfferForm = ({ value, onChanged }: IBuybackStepsSectionProps) =
   );
 };
 
-const ReceiveUnitForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
+const ReceiveUnitForm = ({ value, onDone }: IStepFormProps) => {
+  const form = useRef<HTMLFormElement>(null);
   const [details, setDetails] = useState('');
   const [isVerified, setIsVerified] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
@@ -151,12 +166,15 @@ const ReceiveUnitForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         const trimmed = details.trim();
         if (!trimmed || !isVerified) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
@@ -171,7 +189,7 @@ const ReceiveUnitForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
           if (isDone) {
             setDetails('');
             setIsVerified(false);
-            void onChanged();
+            void onDone('Đã xác nhận nhận mô hình.');
           }
         });
       }}
@@ -199,7 +217,8 @@ const ReceiveUnitForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
   );
 };
 
-const FinalOfferForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
+const FinalOfferForm = ({ value, onDone }: IStepFormProps) => {
+  const form = useRef<HTMLFormElement>(null);
   const [inspected, setInspected] = useState<readonly BuybackIssue[]>(
     () => value.inspectedIssues ?? value.declaredIssues,
   );
@@ -241,12 +260,15 @@ const FinalOfferForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
   return (
     <Fold isFolded={value.status === 'awaiting_acceptance'} label="Sửa giá chốt">
       <form
+        ref={form}
+        noValidate
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           const trimmed = details.trim();
           if (!trimmed || (hasConditionCase && !isConditionConfirmed)) {
             setIsChecked(true);
+            focusFirstError(form);
             return;
           }
           setIsChecked(false);
@@ -266,7 +288,7 @@ const FinalOfferForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
               setDetails('');
               setAmountVnd(null);
               setInspectionIds([]);
-              void onChanged();
+              void onDone('Đã gửi giá chốt sau kiểm hàng.');
             }
           });
         }}
@@ -286,7 +308,7 @@ const FinalOfferForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
               multiple
               accept={EVIDENCE_ACCEPT}
               disabled={isUploading || isBusy}
-              className="block w-full text-sm"
+              className="block min-h-11 w-full min-w-0 text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-control file:border file:border-solid file:border-line-strong file:bg-fill file:px-4 file:font-medium dark:file:border-strokedark dark:file:bg-boxdark-2 dark:file:text-bodydark1"
               onChange={(event) => {
                 void uploadFiles(event.target.files).finally(() => {
                   event.target.value = '';
@@ -311,7 +333,7 @@ const FinalOfferForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
                 key={`${issue.type}-${index}`}
                 className="flex flex-col gap-2 rounded-control border border-ivory-line p-2.5 dark:border-strokedark"
               >
-                <div className="grid gap-2 sm:grid-cols-[1fr_5rem]">
+                <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_5rem]">
                   <Select
                     aria-label={`Loại lỗi ${index + 1}`}
                     value={issue.type}
@@ -338,6 +360,7 @@ const FinalOfferForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
                 <div className="flex items-center gap-2">
                   <Input
                     aria-label={`Mô tả lỗi ${index + 1}`}
+                    className="min-w-0 flex-1"
                     maxLength={500}
                     placeholder="Vị trí / mô tả lỗi"
                     value={issue.description}
@@ -403,7 +426,7 @@ const FinalOfferForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
   );
 };
 
-const TradeRefundApprovalBox = ({ value, onChanged }: IBuybackStepsSectionProps) => {
+const TradeRefundApprovalBox = ({ value, onDone }: IStepFormProps) => {
   const { write, isBusy, problem } = useWrite();
   const quote = value.tradeQuote;
   if (
@@ -430,7 +453,7 @@ const TradeRefundApprovalBox = ({ value, onChanged }: IBuybackStepsSectionProps)
           void write(async () => {
             await actOnBuyback(value.id, { action: 'approve_trade_refund', expectedVersion: value.version });
           }).then(({ isDone }) => {
-            if (isDone) void onChanged();
+            if (isDone) void onDone('Đã duyệt khoản shop trả lại.');
           });
         }}
       >
@@ -447,7 +470,8 @@ const defaultSettlementAmount = (value: Buyback): number | null => {
   return value.finalOffer?.amountVnd ?? null;
 };
 
-const SettlementForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
+const SettlementForm = ({ value, onDone }: IStepFormProps) => {
+  const form = useRef<HTMLFormElement>(null);
   const [amountVnd, setAmountVnd] = useState<number | null>(() => defaultSettlementAmount(value));
   const [externalReference, setExternalReference] = useState('');
   const [details, setDetails] = useState('');
@@ -490,6 +514,8 @@ const SettlementForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
@@ -497,6 +523,7 @@ const SettlementForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
         const note = details.trim();
         if (!isValidAmount || !ref || !note || !isMoneyVerified) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
@@ -509,7 +536,7 @@ const SettlementForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
             moneyVerified: true,
           });
         }).then(({ isDone }) => {
-          if (isDone) void onChanged();
+          if (isDone) void onDone('Đã ghi nhận tất toán.');
         });
       }}
     >
@@ -557,7 +584,8 @@ const SettlementForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
   );
 };
 
-const ReturnStepForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
+const ReturnStepForm = ({ value, onDone }: IStepFormProps) => {
+  const form = useRef<HTMLFormElement>(null);
   const [details, setDetails] = useState('');
   const [inboundReference, setInboundReference] = useState('');
   const [isHandoverVerified, setIsHandoverVerified] = useState(false);
@@ -567,12 +595,15 @@ const ReturnStepForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
   if (value.returnTerms?.accepted) {
     return (
       <form
+        ref={form}
+        noValidate
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           const tracking = inboundReference.trim();
           if (!tracking || !isHandoverVerified) {
             setIsChecked(true);
+            focusFirstError(form);
             return;
           }
           setIsChecked(false);
@@ -584,7 +615,7 @@ const ReturnStepForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
               handoverVerified: true,
             });
           }).then(({ isDone }) => {
-            if (isDone) void onChanged();
+            if (isDone) void onDone('Đã xác nhận gửi trả mô hình.');
           });
         }}
       >
@@ -613,12 +644,15 @@ const ReturnStepForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         const trimmed = details.trim();
         if (!trimmed) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
@@ -631,7 +665,7 @@ const ReturnStepForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
         }).then(({ isDone }) => {
           if (isDone) {
             setDetails('');
-            void onChanged();
+            void onDone('Đã gửi điều kiện hoàn trả cho khách.');
           }
         });
       }}
@@ -654,22 +688,48 @@ const ReturnStepForm = ({ value, onChanged }: IBuybackStepsSectionProps) => {
 };
 
 export const BuybackStepsSection = ({ value, onChanged }: IBuybackStepsSectionProps) => {
+  const { notify } = useToast();
+  const section = useRef<HTMLElement>(null);
+  const [statusMessage, setStatusMessage] = useState<string>();
   const { status } = value;
   const canRequestEvidence = status === 'submitted' || status === 'need_more_evidence';
   const canPreliminaryOffer = status === 'submitted' || status === 'quoted' || status === 'need_more_evidence';
   const canFinalOffer =
     status === 'inspecting' || status === 'awaiting_acceptance' || status === 'reinspection_requested';
 
+  const armFocus = useRescueFocus(section, `${value.status}:${value.version}`);
+
+  const handleDone = async (message: string): Promise<void> => {
+    setStatusMessage(message);
+    notify({ tone: 'success', title: message });
+    armFocus();
+    await onChanged();
+  };
+
   return (
-    <FormPageSection title="Thao tác xử lý">
+    <FormPageSection ref={section} title="Thao tác xử lý">
+      {statusMessage ? (
+        <p role="status" className="sr-only">
+          {statusMessage}
+        </p>
+      ) : null}
       <div className="flex flex-col gap-5">
-        {canPreliminaryOffer ? <PreliminaryOfferForm value={value} onChanged={onChanged} /> : null}
-        {canRequestEvidence ? <RequestEvidenceForm value={value} onChanged={onChanged} /> : null}
-        {status === 'awaiting_item' ? <ReceiveUnitForm value={value} onChanged={onChanged} /> : null}
-        <TradeRefundApprovalBox value={value} onChanged={onChanged} />
-        {canFinalOffer ? <FinalOfferForm value={value} onChanged={onChanged} /> : null}
-        {status === 'awaiting_payout' ? <SettlementForm value={value} onChanged={onChanged} /> : null}
-        {status === 'returning' ? <ReturnStepForm value={value} onChanged={onChanged} /> : null}
+        {canPreliminaryOffer ? <PreliminaryOfferForm value={value} onChanged={onChanged} onDone={handleDone} /> : null}
+        {canRequestEvidence ? <RequestEvidenceForm value={value} onChanged={onChanged} onDone={handleDone} /> : null}
+        {status === 'awaiting_item' ? (
+          <ReceiveUnitForm value={value} onChanged={onChanged} onDone={handleDone} />
+        ) : null}
+        <TradeRefundApprovalBox value={value} onChanged={onChanged} onDone={handleDone} />
+        {canFinalOffer ? <FinalOfferForm value={value} onChanged={onChanged} onDone={handleDone} /> : null}
+        {status === 'awaiting_payout' ? (
+          <SettlementForm
+            key={defaultSettlementAmount(value)}
+            value={value}
+            onChanged={onChanged}
+            onDone={handleDone}
+          />
+        ) : null}
+        {status === 'returning' ? <ReturnStepForm value={value} onChanged={onChanged} onDone={handleDone} /> : null}
         {status === 'completed' ? (
           <p className="text-sm text-muted dark:text-bodydark">
             Đã tất toán. Thực hiện kiểm duyệt QC, nhập kho và đăng bán ở cột bên trái.

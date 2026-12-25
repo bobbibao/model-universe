@@ -1,7 +1,8 @@
 import { Button } from '@mu/ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { ConfirmField, MoneyField, TextAreaField, TextField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
 import type { MoneyRecord } from './order-writes';
 
 const REFERENCE = /^[A-Za-z0-9:_.-]{8,128}$/;
@@ -47,6 +48,7 @@ export const VerifiedMoneyForm = ({
   problem,
   onSubmit,
 }: IVerifiedMoneyFormProps) => {
+  const form = useRef<HTMLFormElement>(null);
   const [amountVnd, setAmountVnd] = useState<number | null>(suggestedVnd);
   const [externalReference, setReference] = useState('');
   const [evidence, setEvidence] = useState('');
@@ -63,12 +65,16 @@ export const VerifiedMoneyForm = ({
 
   return (
     <form
+      ref={form}
       noValidate
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);
-        if (amountVnd === null || !isVerified || Object.values(errors).some(Boolean)) return;
+        if (amountVnd === null || !isVerified || Object.values(errors).some(Boolean)) {
+          focusFirstError(form);
+          return;
+        }
         onSubmit(
           { amountVnd, externalReference: externalReference.trim(), reason: reason.trim(), moneyVerified: true },
           evidence.trim(),

@@ -1,6 +1,7 @@
 import { Button, DataTable, FilterBar, type IDataTableColumn, ListPage, Money, Select, StatusBadge } from '@mu/ui';
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
+import { useReturnFocus } from '../../components/focus-management';
 import { useSearchText } from '../../lib/use-search-text';
 import { loadSession } from '../session/session';
 import {
@@ -99,9 +100,12 @@ export const Page = () => {
   const [, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
   const isLoading = useNavigation().state === 'loading';
+  const pageContainer = useRef<HTMLDivElement>(null);
   const [openId, setOpenId] = useState<number>();
   const { items, page, total, summary } = prices;
   const opened = items.find(({ id }) => id === openId);
+
+  useReturnFocus(opened !== undefined, pageContainer);
 
   const show = (change: Partial<IPriceQuery>): void => {
     setSearch(priceSearch({ ...query, page: 1, ...change }), { replace: 'q' in change });
@@ -110,25 +114,32 @@ export const Page = () => {
     show({ q });
   });
 
-  const actions: IDataTableColumn<ProductPrices> = {
-    key: 'actions',
-    header: <span className="sr-only">Thao tác</span>,
-    render: ({ id, name }) => (
-      <Button
-        size="sm"
-        variant="secondary"
-        aria-label={`Xem và duyệt ${name}`}
-        onClick={() => {
-          setOpenId(id);
-        }}
-      >
-        Xem và duyệt
-      </Button>
-    ),
-  };
+  const columns = useMemo<readonly IDataTableColumn<ProductPrices>[]>(
+    () => [
+      ...COLUMNS,
+      {
+        key: 'actions',
+        header: <span className="sr-only">Thao tác</span>,
+        render: ({ id, name }) => (
+          <Button
+            size="sm"
+            variant="secondary"
+            aria-label={`Xem và duyệt ${name}`}
+            onClick={() => {
+              setOpenId(id);
+            }}
+          >
+            Xem và duyệt
+          </Button>
+        ),
+      },
+    ],
+    [],
+  );
 
   return (
     <ListPage
+      ref={pageContainer}
       title="Duyệt giá và giá vốn"
       subtitle="Chủ cửa hàng nhập giá bán thực S; giá web, giá thu và giá cầm tính từ S. Giá vốn cần hai người: một người đề xuất, người khác duyệt."
       filters={
@@ -173,7 +184,7 @@ export const Page = () => {
       }
     >
       <DataTable
-        columns={[...COLUMNS, actions]}
+        columns={columns}
         data={items}
         rowKey={({ id }) => id}
         isLoading={isLoading}

@@ -90,19 +90,20 @@ const Recipient = ({ order }: { readonly order: Order }) => {
     ['Người nhận', order.recipientName],
     [
       'Số điện thoại',
-      <>
+      <span className="inline-flex flex-wrap items-center gap-1.5">
         <a href={`tel:${order.phone}`} className="underline">
           {order.phone}
         </a>
         <CopyButton name="số điện thoại" text={order.phone} />
-      </>,
+      </span>,
     ],
     [
       'Địa chỉ',
       place && (
-        <>
-          {place} <CopyButton name="địa chỉ" text={place} />
-        </>
+        <span className="inline-flex flex-wrap items-center gap-1.5">
+          <span>{place}</span>
+          <CopyButton name="địa chỉ" text={place} />
+        </span>
       ),
     ],
     ['Lời nhắn của khách', order.note],
@@ -175,7 +176,6 @@ export const Page = () => {
         </>
       }
       asideAriaLabel="Xử lý đơn"
-      asideClassName="max-lg:order-first"
     >
       <Items order={order} />
       {order.fulfillmentMethod === 'COURIER_COD' ? (
