@@ -2,7 +2,7 @@ import { createECDH, randomBytes } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import webPush from 'web-push';
-import { WebPushSender } from '#modules/operations/notifications/channels/web-push.sender.js';
+import { WebPushSender } from '#modules/operations/notifications/infrastructure/web-push/web-push.sender.js';
 import type { Env } from '#platform/config/env.schema.js';
 
 const { publicKey, privateKey } = webPush.generateVAPIDKeys();
