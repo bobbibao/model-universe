@@ -1,9 +1,9 @@
 'use client';
 
-import { Button, cn, Input } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { FaqAccordionIsland } from '@/features/guides/islands/faq-accordion.island';
+import { FaqAnswer } from '@/components/faq-answer';
+import '@/components/faq.css';
 import { ServiceHelp } from '../components/service-help';
 import type { IServiceQuestion } from '../data';
 
@@ -29,69 +29,140 @@ export const ServiceFaqIsland = ({ items }: { readonly items: readonly IServiceQ
   const t = useTranslations('serviceGuide');
   const [topic, setTopic] = useState<Topic>('faqAll');
   const [text, setText] = useState('');
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set(['buyback-flow']));
   const wanted = fold(text.trim());
-  const found = items.filter(({ badge, question, answer }) => fold(`${badge} ${question} ${answer}`).includes(wanted));
+  const found = items.filter(({ badge, question, answer }) => fold(`${question} ${answer} ${badge}`).includes(wanted));
   const ofTopic = (chosen: Topic) => found.filter(({ id }) => chosen === 'faqAll' || TOPIC_OF[id] === chosen);
   const shown = ofTopic(topic);
+  const toggle = (id: string): void => {
+    setOpenIds((current) =>
+      current.has(id) ? new Set([...current].filter((other) => other !== id)) : new Set([...current, id]),
+    );
+  };
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-      <div className="space-y-4">
-        <Input
-          type="search"
-          value={text}
-          aria-label={t('faqSearch')}
-          placeholder={t('faqSearch')}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-        />
-        <div role="group" aria-label={t('faqTopics')} className="flex flex-wrap gap-2 lg:flex-col">
-          {TOPICS.map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={topic === key}
-              onClick={() => {
-                setTopic(key);
-              }}
-              className={cn(
-                'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-control border px-3.5 text-sm font-medium transition-colors',
-                topic === key
-                  ? 'border-navy-950 bg-navy-950 text-white'
-                  : 'border-ivory-line bg-surface text-ink hover:border-brand',
-              )}
-            >
-              {t(key)}
-              <span className="tabular-nums">{ofTopic(key).length}</span>
-            </button>
-          ))}
+    <section className="sg-faq" aria-labelledby="faq-title">
+      <header className="sg-faq-head">
+        <div>
+          <h2 id="faq-title">{t('faqTitle')}</h2>
+          <p className="sg-faq-intro">{t('faqIntro')}</p>
         </div>
-      </div>
-      <div className="space-y-6">
-        <p role="status" className="sr-only">
-          {t('faqCount', { count: shown.length })}
-        </p>
-        {shown.length > 0 ? (
-          <FaqAccordionIsland key={topic} items={shown} />
-        ) : (
-          <div className="rounded-card border border-ivory-line bg-surface p-6 text-center shadow-mu-sm">
-            <p className="text-sm text-muted">{t('faqEmpty')}</p>
-            <Button
+        <label className="sg-faq-search">
+          <span className="sr-only">{t('faqSearch')}</span>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7.5" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            type="search"
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
+            }}
+            placeholder={t('faqSearch')}
+          />
+          {text ? (
+            <button
               type="button"
-              variant="secondary"
-              className="mt-4"
               onClick={() => {
                 setText('');
-                setTopic('faqAll');
               }}
+              aria-label={t('faqClear')}
             >
-              {t('faqShowAll')}
-            </Button>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          ) : null}
+        </label>
+      </header>
+
+      <div className="sg-faq-body">
+        <div className="sg-faq-side">
+          <div className="sg-faq-topics" role="group" aria-label={t('faqTopics')}>
+            {TOPICS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={topic === key}
+                onClick={() => {
+                  setTopic(key);
+                }}
+              >
+                {t(key)}
+                <span>{ofTopic(key).length}</span>
+              </button>
+            ))}
           </div>
-        )}
-        <ServiceHelp />
+          <ServiceHelp className="sg-faq-help" />
+        </div>
+
+        <div className="sg-faq-list">
+          <p className="sr-only" role="status">
+            {t('faqCount', { count: shown.length })}
+          </p>
+          {shown.length === 0 ? (
+            <div className="sg-faq-empty">
+              <p>{t('faqEmpty')}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setText('');
+                  setTopic('faqAll');
+                }}
+              >
+                {t('faqShowAll')}
+              </button>
+            </div>
+          ) : (
+            <div className="faq-list">
+              {shown.map(({ id, badge, question, answer }) => (
+                <article key={id} id={`faq-${id}`} className="faq-item" data-open={openIds.has(id)}>
+                  <h3>
+                    <button
+                      type="button"
+                      className="faq-trigger"
+                      aria-expanded={openIds.has(id)}
+                      aria-controls={`faq-answer-${id}`}
+                      onClick={() => {
+                        toggle(id);
+                      }}
+                    >
+                      <span className="faq-question">
+                        {topic === 'faqAll' ? <small className="sg-faq-tag">{badge}</small> : null}
+                        {question}
+                      </span>
+                      <span className="faq-icon" aria-hidden="true" />
+                    </button>
+                  </h3>
+                  <div id={`faq-answer-${id}`} className="faq-panel">
+                    <div>
+                      <FaqAnswer text={answer} />
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };

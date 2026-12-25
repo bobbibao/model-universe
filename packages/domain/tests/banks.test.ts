@@ -14,5 +14,6 @@ describe('the banks', () => {
     expect(names).toEqual([...names].sort((one, other) => one.localeCompare(other)));
     expect(new Set(names).size).toBe(names.length);
     expect(BANKS.every(({ bin }) => /^\d{6}$/.test(bin))).toBe(true);
+    expect(BANKS.find(({ name }) => name === 'ACB')?.label).toBe('ACB · Ngân hàng TMCP Á Châu');
   });
 });

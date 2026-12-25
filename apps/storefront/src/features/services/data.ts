@@ -1,37 +1,9 @@
-import type { IconName } from '@mu/ui';
 import type { Locale } from '@/i18n/config';
 import { getMessagesForLocale } from '@/i18n/messages';
 import { textsFor } from '@/i18n/texts';
+import { type CollectorServiceKey, SERVICE_FACTS } from './services';
 
-// Exact service facts from apps/web-ecommerce rules (buyback-pricing, pawn-rules, reservation).
-const SERVICE_FACTS = {
-  sellMaxPercent: 83,
-  pawnPercent: 50,
-  holdMinPercent: 20,
-  holdMinDays: 10,
-  holdMaxDays: 45,
-} as const;
-
-export type CollectorServiceKey = 'sell' | 'trade' | 'pawn' | 'partner' | 'reserve' | 'loyalty';
-
-export interface ICollectorServiceMeta {
-  readonly key: CollectorServiceKey;
-  readonly iconName: IconName;
-  readonly route: string;
-}
-
-export const ALL_SERVICES: readonly ICollectorServiceMeta[] = [
-  { key: 'sell', iconName: 'bag', route: '/services/sell' },
-  { key: 'trade', iconName: 'exchange', route: '/services/trade' },
-  { key: 'pawn', iconName: 'shield', route: '/services/pawn' },
-  { key: 'partner', iconName: 'users', route: '/services/partner' },
-  { key: 'reserve', iconName: 'calendar', route: '/services/reserve' },
-  { key: 'loyalty', iconName: 'spark', route: '/services/loyalty' },
-] as const;
-
-export const COLLECTOR_SERVICES: readonly ICollectorServiceMeta[] = ALL_SERVICES.filter(
-  (service) => service.key !== 'loyalty',
-);
+export { COLLECTOR_SERVICES } from './services';
 
 const FACT_KEYS = {
   sell: 'factSell',

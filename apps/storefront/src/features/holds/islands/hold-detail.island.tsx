@@ -1,300 +1,194 @@
 'use client';
 
-import { Button, EmptyState, Icon, Image, Skeleton } from '@mu/ui';
-import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
-import { useShownProblem } from '@/features/account/use-account-problem';
-import { useSending } from '@/features/account/use-sending';
-import { AmountList } from '@/features/checkout/components/amount-list';
-import { SectionCard } from '@/features/checkout/components/section-card';
-import { RefundList } from '@/features/requests/components/refund-list';
-import { ReasonActionIsland } from '@/features/requests/islands/reason-action.island';
-import { RefundRequestIsland } from '@/features/requests/islands/refund-request.island';
-import { refundableVnd } from '@/features/requests/refund';
-import { Notice } from '@/features/session/components/notice';
+import type { ChangeEvent } from 'react';
+import { RefundHistory } from '@/features/requests/components/refund-history';
+import { evidencePath } from '@/features/requests/evidence';
+import { RefundFormIsland } from '@/features/requests/islands/refund-form.island';
+import { type IRefundRequest, refundableVnd } from '@/features/requests/refund';
+import { NoteForm } from '@/features/trade-in/components/note-form';
 import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { ApiProblem, answerOf, visitorApi } from '@/lib/visitor-api';
+import { useShownTime } from '@/lib/use-shown-time';
 import { HoldHistory } from '../components/hold-history';
-import { HoldStateBadge } from '../components/hold-state-badge';
-import {
-  acceptedTermsOf,
-  canAskDelivery,
-  canCancel,
-  deadlineTextOf,
-  type Hold,
-  isPayable,
-  isUnderReview,
-  mainAmountOf,
-} from '../hold';
-import { HoldDeliveryIsland } from './hold-delivery.island';
-import { HoldEvidenceIsland } from './hold-evidence.island';
+import { acceptedTermsOf, canAskDelivery, canCancel, deadlineTextOf, type Hold } from '../hold';
+import { isPayable, isUnderReview, mainAmountOf, takesEvidence } from '../hold';
+import { type HoldDelivery, HoldDeliveryIsland } from './hold-delivery.island';
 import { HoldPaymentIsland } from './hold-payment.island';
 
-const HoldRecipient = ({ hold, onChange }: { readonly hold: Hold; readonly onChange: (hold: Hold) => void }) => {
-  const t = useTranslations('holds');
+const REASON_MAX = 1000;
+
+interface IHoldProps {
+  readonly hold: Hold;
+}
+
+const Facts = ({ hold }: IHoldProps) => {
+  const t = useTranslations('reservation');
   const { money } = useShopFormat();
-  const { notify } = useToast();
-  const { isSending, problem, send } = useSending();
-  const { recipient, deliveryMethod, remainingVnd } = hold;
-
-  const withdraw = (): Promise<void> =>
-    send(async () => {
-      const params = { path: { reservationId: hold.id } };
-      onChange(await answerOf(visitorApi().POST('/api/v1/reservations/{reservationId}/cancel-delivery', { params })));
-      notify({ tone: 'success', title: t('deliveryWithdrawn') });
-    });
-
-  if (!recipient) return null;
+  const { short } = useShownTime();
+  const main = mainAmountOf(hold);
+  const deadline = deadlineTextOf(hold);
   return (
-    <SectionCard title={t(deliveryMethod === 'pickup' ? 'methods.pickup' : 'methods.delivery')}>
-      <div className="space-y-1 text-sm leading-6 text-ink">
-        <p className="font-semibold">
-          {recipient.recipientName} · {recipient.phone}
-        </p>
-        <p>{[recipient.address, recipient.ward, recipient.district, recipient.city].filter(Boolean).join(', ')}</p>
-        {recipient.note ? <p className="text-muted">{recipient.note}</p> : null}
-        {remainingVnd > 0 ? <p>{t('codBalance', { amount: money(remainingVnd) })}</p> : null}
+    <dl className="grid grid-cols-2 gap-3">
+      <div>
+        <dt className="mu-note">{t(main.label)}</dt>
+        <dd className="text-xl font-bold">{money(main.amountVnd)}</dd>
       </div>
-      {hold.status === 'delivery_requested' && !isUnderReview(hold) ? (
-        <Button
-          type="button"
-          variant="secondary"
-          className="mt-4"
-          isLoading={isSending}
-          onClick={() => void withdraw()}
-        >
-          {t('withdrawDelivery')}
-        </Button>
-      ) : null}
-      {problem === undefined ? null : (
-        <Notice tone="danger" className="mt-3">
-          {problem}
-        </Notice>
-      )}
-    </SectionCard>
+      <div>
+        <dt className="mu-note">{t('deadline')}</dt>
+        <dd>{deadline === null && hold.expiresAt !== null ? short(hold.expiresAt) : t(deadline ?? 'notStarted')}</dd>
+      </div>
+    </dl>
   );
 };
 
-/** One hold: its money, its time and every step the customer can take. */
-export const HoldDetailIsland = ({ holdId }: { readonly holdId: number }) => {
-  const t = useTranslations('holds');
-  const { money, time } = useShopFormat();
-  const { notify } = useToast();
-  const [hold, setHold] = useState<Hold>();
-  const [error, setError] = useState<unknown>();
-  const problem = useShownProblem(error);
-  const params = { path: { reservationId: holdId } };
-
-  const load = useCallback(async (): Promise<void> => {
-    setError(undefined);
-    try {
-      const path = { reservationId: holdId };
-      setHold(await answerOf(visitorApi().GET('/api/v1/reservations/{reservationId}', { params: { path } })));
-    } catch (failure) {
-      setError(failure);
-    }
-  }, [holdId]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const allHolds = (
-    <Button asChild variant="secondary">
-      <Link href="/reservations">
-        <Icon name="chevron-left" size={16} />
-        {t('allHolds')}
-      </Link>
-    </Button>
+const Evidence = ({ evidence }: Pick<Hold, 'evidence'>) => {
+  const t = useTranslations('reservation');
+  return evidence.length === 0 ? null : (
+    <div>
+      <h3 className="font-bold">{t('evidence')}</h3>
+      {evidence.map(({ id, originalName }) => (
+        <a className="mu-note block underline" key={id} href={evidencePath(id)} target="_blank" rel="noreferrer">
+          {originalName}
+        </a>
+      ))}
+    </div>
   );
+};
 
-  if (!hold) {
-    if (problem === undefined)
-      return (
-        <div role="status">
-          <span className="sr-only">{t('loading')}</span>
-          <Skeleton className="h-80 rounded-panel" />
-        </div>
-      );
-    const isUnknown = error instanceof ApiProblem && error.isNotFound;
-    return (
-      <EmptyState
-        iconName="alert"
-        title={isUnknown ? t('noHold') : problem}
-        action={
-          isUnknown ? (
-            allHolds
-          ) : (
-            <Button type="button" onClick={() => void load()}>
-              {t('retry')}
-            </Button>
-          )
-        }
-      />
-    );
-  }
-
-  const main = mainAmountOf(hold);
-  const deadline = deadlineTextOf(hold);
-  const canPay = isPayable(hold);
-  const backVnd = refundableVnd(hold.unresolvedDepositVnd, hold.refunds);
-  const terms = acceptedTermsOf(hold);
-
-  const cancel = async (reason: string): Promise<void> => {
-    const next = await answerOf(
-      visitorApi().POST('/api/v1/reservations/{reservationId}/cancel', { params, body: { reason } }),
-    );
-    setHold(next);
-    notify({ tone: 'success', title: t(next.status === 'cancel_requested' ? 'cancelAsked' : 'cancelled') });
-  };
-  const dispute = async (reason: string): Promise<void> => {
-    setHold(
-      await answerOf(visitorApi().POST('/api/v1/reservations/{reservationId}/dispute', { params, body: { reason } })),
-    );
-    notify({ tone: 'success', title: t('disputeSent') });
-  };
-
+/** Where the goods go once the shop confirms. */
+const Asked = ({ hold: { deliveryMethod, recipient, remainingVnd } }: IHoldProps) => {
+  const t = useTranslations('reservation');
+  const { money } = useShopFormat();
+  if (!recipient) return null;
+  const { recipientName, phone, address, ward, district, city, note } = recipient;
   return (
-    <div className="space-y-6">
-      <SectionCard title={t('holdTitle', { id: hold.id })} action={<HoldStateBadge status={hold.status} />}>
-        <div className="flex items-start gap-4">
-          <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-control border border-ivory-line bg-paper">
-            <Image src={hold.imageUrl} alt="" fit="contain" isFill sizes="80px" className="p-1" />
-          </span>
-          <div className="min-w-0">
-            <p className="font-semibold wrap-anywhere text-navy-950">
-              {hold.productName} × {hold.quantity}
-            </p>
-            <p className="mt-1 text-sm text-muted">{t('askedAt', { time: time(hold.createdAt) })}</p>
-          </div>
-        </div>
-        <dl className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <dt className="text-sm text-muted">{t(`amounts.${main.label}`)}</dt>
-            <dd className="text-title-sm font-semibold text-navy-950 tabular-nums">{money(main.amountVnd)}</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted">{t('deadline')}</dt>
-            <dd className="font-semibold text-ink">
-              {deadline === null && hold.expiresAt !== null
-                ? time(hold.expiresAt)
-                : t(`deadlines.${deadline ?? 'ended'}`)}
-            </dd>
-          </div>
-        </dl>
-        <div className="mt-5 space-y-3 empty:hidden">
-          {isUnderReview(hold) ? <Notice tone="success">{t('underReview')}</Notice> : null}
-          {hold.status === 'cancel_requested' ? (
-            <Notice tone="success">{t('cancelPending', { amount: money(hold.paidVnd) })}</Notice>
-          ) : null}
-        </div>
-        {hold.orderId === null ? null : (
-          <Button asChild className="mt-5">
-            <Link href={`/order-history?order=${String(hold.orderId)}`}>{t('openOrder', { order: hold.orderId })}</Link>
-          </Button>
-        )}
-      </SectionCard>
+    <div className="space-y-1 rounded-xl border border-slate-200 p-4 text-sm">
+      <h3 className="font-bold">
+        {t('requested')}: {t(deliveryMethod === 'pickup' ? 'pickup' : 'ship')}
+      </h3>
+      <p>
+        {recipientName} · {phone}
+      </p>
+      <p>{[address, ward, district, city].filter(Boolean).join(', ')}</p>
+      {note ? <p className="mu-note">{note}</p> : null}
+      <p className="mu-note">{t('codBalance', { amount: money(remainingVnd) })}</p>
+    </div>
+  );
+};
 
-      {canPay ? (
-        <SectionCard title={t(hold.isOnlinePayment ? 'payTitle' : 'payByHandTitle')}>
-          <HoldPaymentIsland key={hold.paidVnd} hold={hold} onChange={setHold} />
-        </SectionCard>
-      ) : null}
+const AcceptedTerms = ({ hold }: IHoldProps) => {
+  const t = useTranslations('reservation');
+  const { short } = useShownTime();
+  const terms = acceptedTermsOf(hold);
+  return terms ? (
+    <details>
+      <summary className="cursor-pointer text-sm font-semibold max-[640px]:py-2.5">{t('acceptedTerms')}</summary>
+      <p className="mu-note mt-2">
+        {terms.text} · {short(terms.acceptedAt)}
+      </p>
+    </details>
+  ) : null;
+};
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 space-y-6">
-          <HoldRecipient hold={hold} onChange={setHold} />
-          {canAskDelivery(hold) ? (
-            <SectionCard title={t('deliveryTitle')}>
-              <HoldDeliveryIsland hold={hold} onChange={setHold} />
-            </SectionCard>
-          ) : null}
-          {canPay || hold.evidence.length > 0 ? (
-            <SectionCard title={t('evidenceTitle')}>
-              <HoldEvidenceIsland hold={hold} canAdd={canPay} onChange={setHold} />
-            </SectionCard>
-          ) : null}
-          <SectionCard title={t('history')}>
-            <HoldHistory hold={hold} />
-          </SectionCard>
-        </div>
-        <div className="min-w-0 space-y-6">
-          <SectionCard title={t('moneyTitle')}>
-            <AmountList
-              rows={[
-                { key: 'goods', label: t('merchandise'), value: money(hold.originalMerchandiseVnd) },
-                ...(hold.discountVnd > 0
-                  ? [
-                      {
-                        key: 'discount',
-                        label: t('discount', { code: hold.couponCode ?? '' }),
-                        value: `−${money(hold.discountVnd)}`,
-                        tone: 'saving' as const,
-                      },
-                    ]
-                  : []),
-                { key: 'paid', label: t('amounts.paid'), value: money(hold.paidVnd) },
-                { key: 'total', label: t('amounts.holdValue'), value: money(hold.totalVnd), tone: 'total' },
-              ]}
-            />
-            <p className="mt-3 text-sm leading-6 text-muted">{t('shippingApart')}</p>
-          </SectionCard>
-          {backVnd > 0 || hold.refunds.length > 0 ? (
-            <SectionCard title={t('refundTitle')}>
-              <div className="space-y-4">
-                <RefundList refunds={hold.refunds} />
-                {backVnd > 0 ? (
-                  <RefundRequestIsland
-                    maxVnd={backVnd}
-                    onSend={async (body, requestKey) => {
-                      await answerOf(
-                        visitorApi().POST('/api/v1/reservations/{reservationId}/refunds', {
-                          params: { ...params, header: { 'idempotency-key': requestKey } },
-                          body,
-                        }),
-                      );
-                      await load();
-                    }}
-                  />
-                ) : null}
-              </div>
-            </SectionCard>
-          ) : null}
-          <SectionCard title={t('helpTitle')}>
-            <div className="-ml-4 flex flex-col items-start gap-1">
-              <ReasonActionIsland
-                label={t('askCheck')}
-                title={t('askCheck')}
-                description={t('askCheckNote')}
-                reasonLabel={t('askCheckReason')}
-                onSend={dispute}
-              />
-              {canCancel(hold) ? (
-                <ReasonActionIsland
-                  label={t('cancel')}
-                  title={t('cancelTitle')}
-                  description={t('cancelNote')}
-                  reasonLabel={t('cancelReason')}
-                  isDanger
-                  onSend={cancel}
-                />
-              ) : null}
-            </div>
-          </SectionCard>
-          {terms ? (
-            <details className="rounded-panel border border-ivory-line bg-surface p-5 text-sm">
-              <summary className="min-h-11 cursor-pointer content-center font-semibold text-ink">
-                {t('acceptedTerms')}
-              </summary>
-              <p className="mt-2 leading-6 text-muted">{terms.text}</p>
-              <p className="mt-2 text-muted">{time(terms.acceptedAt)}</p>
-            </details>
-          ) : null}
-        </div>
+export interface IHoldDetailIslandProps extends IHoldProps {
+  readonly isBusy: boolean;
+  readonly onChange: (hold: Hold) => void;
+  readonly onEvidence: (file: File) => void;
+  readonly onDelivery: (delivery: HoldDelivery) => void;
+  readonly onWithdraw: () => void;
+  readonly onCancel: (reason: string) => void;
+  readonly onDispute: (reason: string) => void;
+  readonly onRefund: (request: IRefundRequest, requestKey: string) => Promise<void>;
+}
+
+/** One hold: its money, its time and every step the customer can take. */
+export const HoldDetailIsland = ({ hold, isBusy, onChange, onEvidence, ...on }: IHoldDetailIslandProps) => {
+  const t = useTranslations('reservation');
+  const { money } = useShopFormat();
+  const { id, events, orderId, status } = hold;
+  const chooseEvidence = ({ target }: ChangeEvent<HTMLInputElement>): void => {
+    const file = target.files?.[0];
+    target.value = '';
+    if (file) onEvidence(file);
+  };
+  return (
+    <div id="hold-detail" className="mu-panel scroll-mt-24 space-y-5 p-6 max-[640px]:p-4">
+      <div>
+        <p className="mu-eyebrow">
+          #{id} · {t(`status.${status}`)}
+        </p>
+        <h2 className="text-2xl font-bold">{hold.productName}</h2>
       </div>
-      {allHolds}
+      <Facts hold={hold} />
+      {orderId === null ? null : (
+        <Link className="mu-button" href={`/order-history?order=${String(orderId)}`}>
+          {t('order')} #{orderId}
+        </Link>
+      )}
+      <Evidence evidence={hold.evidence} />
+      {isPayable(hold) && <HoldPaymentIsland key={`${String(id)}-${String(hold.paidVnd)}`} {...{ hold, onChange }} />}
+      {status === 'cancel_requested' && (
+        <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+          {t('cancelPending', { amount: money(hold.paidVnd) })}
+        </p>
+      )}
+      {takesEvidence(hold) && (
+        <label className="mu-field">
+          {t('uploadEvidence')}
+          <input disabled={isBusy} type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseEvidence} />
+          <span className="mu-note">{t('evidenceNotice')}</span>
+        </label>
+      )}
+      {status === 'delivery_requested' && <Asked hold={hold} />}
+      {canAskDelivery(hold) && (
+        <HoldDeliveryIsland key={`delivery-${String(id)}`} {...{ isBusy }} onAsk={on.onDelivery} />
+      )}
+      {status === 'delivery_requested' && (
+        <button type="button" className="mu-button" disabled={isBusy} onClick={on.onWithdraw}>
+          {t('cancelDelivery')}
+        </button>
+      )}
+      {canCancel(hold) && (
+        <NoteForm
+          key={`cancel-${String(id)}`}
+          isOneLine
+          intro={t('cancelNotice')}
+          label={t('cancelReason')}
+          submitLabel={t('cancel')}
+          buttonClassName="mu-button"
+          maxLength={REASON_MAX}
+          isBusy={isBusy}
+          onSend={on.onCancel}
+        />
+      )}
+      {isUnderReview(hold) && (
+        <p
+          role="status"
+          className="rounded-lg bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100 p-3 text-sm"
+        >
+          {t('reviewPending')}
+        </p>
+      )}
+      <RefundHistory refunds={hold.refunds} />
+      <RefundFormIsland
+        key={`refund-${String(id)}`}
+        maxVnd={refundableVnd(hold.unresolvedDepositVnd, hold.refunds)}
+        onSend={on.onRefund}
+      />
+      <AcceptedTerms hold={hold} />
+      <NoteForm
+        key={`dispute-${String(id)}-${String(events.length)}`}
+        className="space-y-3 border-t border-slate-200 pt-3"
+        rows={2}
+        label={t('supportLabel')}
+        submitLabel={t('supportSubmit')}
+        buttonClassName="mu-button"
+        maxLength={REASON_MAX}
+        isBusy={isBusy}
+        onSend={on.onDispute}
+      />
+      <HoldHistory payments={hold.payments} events={events} />
     </div>
   );
 };
