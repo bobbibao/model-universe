@@ -57,6 +57,7 @@ curl --silent "$base/vi/about" | grep -q "rel=\"canonical\" href=\"http://localh
 [[ "$(curl --silent --output /dev/null --write-out '%{redirect_url}' --header 'Host: admin.example.com' "$base/")" == */admin/ ]] || fail 'the admin host does not start at the admin site'
 [[ "$(status /admin/assets/none.js)" == 404 ]] || fail 'a missing file must be 404'
 [[ "$(status /api/v1/does-not-exist)" == 404 ]] || fail 'an unknown route must be 404'
+[[ "$(status '/_next/image?url=https%3A%2F%2Fexample.com%2Fa.png&w=640&q=75')" == 404 ]] || fail 'the shop fetches pictures of any address'
 # Two megabytes pass the door to the api, which asks who is there first; other addresses do not take that much.
 posted() { head -c 2000000 /dev/zero | curl --silent --output /dev/null --write-out '%{http_code}' --header 'Content-Type: application/octet-stream' --data-binary @- "$base$1"; }
 [[ "$(posted /api/v1/partners/listings/photos)" == 401 ]] || fail 'photos do not pass the door'

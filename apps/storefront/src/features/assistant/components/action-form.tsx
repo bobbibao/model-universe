@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { InputHTMLAttributes, ReactNode, SyntheticEvent, TextareaHTMLAttributes } from 'react';
-import { useSending } from '@/features/account/hooks/use-sending';
+import { useActionSending } from '../hooks/use-action-sending';
 
 /** What the conversation says once it happened, or why it did not; `undefined` when another window goes on. */
 type ActionResult = { readonly text: string } | { readonly problem: string } | undefined;
@@ -15,7 +15,7 @@ export interface IActionFormProps {
 /** A proposal that one press confirms, with what can still be changed of it. */
 export const ActionForm = ({ label, run, onDone, children }: IActionFormProps) => {
   const t = useTranslations('assistantActions');
-  const { isSending, problem, setProblem, send } = useSending();
+  const { isSending, problem, setProblem, send } = useActionSending();
   const submit = (event: SyntheticEvent): void => {
     event.preventDefault();
     void send(async () => {

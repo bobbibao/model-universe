@@ -19,16 +19,9 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   // `app/global-not-found.tsx`: the only way to a 404 page from the server while the root layout is in `[locale]`.
   experimental: { globalNotFound: true },
-  images: {
-    formats: ['image/avif', 'image/webp'],
-    // A changed photo gets a new address. The cache lives in the memory of the container, so it has a limit.
-    minimumCacheTTL: 7 * 24 * 60 * 60,
-    maximumDiskCacheSize: 256 * 1024 * 1024,
-    remotePatterns: [
-      { protocol: 'https', hostname: '**' },
-      { protocol: 'http', hostname: '**' },
-    ],
-  },
+  // Photos come in their final size from the media host. This also closes `/_next/image`, which would fetch and resize
+  // a picture of any address for anybody.
+  images: { unoptimized: true },
   rewrites: developmentRewrites,
   redirects() {
     return [
