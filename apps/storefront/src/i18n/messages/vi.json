@@ -2532,14 +2532,6 @@
       }
     }
   },
-  "seller": {
-    "title": "Gian hàng đối tác",
-    "verified": "Danh tính và tài khoản nhận tiền đã được Model Universe kiểm tra",
-    "verificationNote": "Xác minh phản ánh các bước kiểm tra đã hoàn tất. Đây không phải điểm uy tín, xếp hạng bán hàng hay bảo đảm nguồn gốc sản phẩm.",
-    "separate": "Các mô hình này thuộc đối tác. Voucher và ưu đãi thành viên Model Universe chỉ áp dụng cho hàng của shop.",
-    "listings": "Mô hình đã công khai ({count})",
-    "empty": "Đối tác hiện không có mô hình nào đang bán."
-  },
   "partnerListings": {
     "title": "Bộ sưu tập của bạn, sẵn sàng xét duyệt",
     "intro": "Khai báo đúng mẫu, ảnh thực tế và thời gian gửi hàng. Mọi thay đổi được lưu lịch sử và cần kiểm duyệt trước khi công khai.",
@@ -2691,12 +2683,8 @@
     "introAdmin": "Tiền ký quỹ của đối tác được giữ riêng với doanh thu bán hàng và phí hoa hồng. Duyệt nội dung và nhận tiền không tự mở bán sản phẩm."
   },
   "saved": {
-    "added": "Đã lưu vào Yêu thích",
-    "removed": "Đã bỏ khỏi Yêu thích",
-    "signInToSave": "Đăng nhập để lưu mô hình",
     "signInForAlert": "Đăng nhập để nhận báo có hàng",
     "signIn": "Đăng nhập",
-    "viewSaved": "Xem danh sách",
     "startAlert": "Nhận thông báo khi có hàng",
     "startAlertShort": "Báo khi có hàng",
     "stopAlert": "Tắt báo",
@@ -2705,8 +2693,6 @@
     "alertSent": "Đã gửi thông báo vào hộp thông báo của bạn.",
     "alertOff": "Đã dừng thông báo tồn kho.",
     "signInHint": "Danh sách được lưu trong tài khoản của bạn.",
-    "save": "Lưu {name}",
-    "unsave": "Bỏ lưu {name}",
     "alertStarted": "Đã bật thông báo. Bạn sẽ nhận tin khi mô hình có hàng trở lại.",
     "alertStopped": "Đã tắt thông báo có hàng.",
     "startAlertOf": "Báo khi có hàng: {name}",
@@ -2732,11 +2718,6 @@
     "empty": "Tập hợp các bộ kit bạn thích, so sánh lựa chọn và chuyển vào giỏ khi sẵn sàng.",
     "moveToBag": "Chuyển vào giỏ",
     "unavailable": "Ngừng kinh doanh",
-    "loading": "Đang tải…",
-    "retry": "Thử lại",
-    "moved": "Đã chuyển vào giỏ hàng",
-    "viewBag": "Xem giỏ hàng",
-    "allInBag": "Tất cả hàng còn lại đã ở trong giỏ của bạn",
     "loadFailed": "Chưa tải được danh sách yêu thích. Vui lòng thử lại.",
     "removeNamed": "Xoá {name} khỏi danh sách yêu thích",
     "soldOut": "Hết hàng"
@@ -3194,13 +3175,6 @@
     },
     "title": "Gợi ý dành riêng cho bạn",
     "note": "Tuyển chọn từ lịch sử xem và gu sưu tầm của bạn."
-  },
-  "reviewReminder": {
-    "label": "Đánh giá nhận điểm",
-    "title": "{count, plural, other {# sản phẩm chờ đánh giá}}",
-    "body": "Nhận đến +{points} điểm khi đánh giá kèm ảnh",
-    "review": "Đánh giá ngay",
-    "later": "Để sau"
   },
   "assistantMemory": {
     "title": "Trợ lý nhớ gì về bạn",
@@ -5430,7 +5404,16 @@
     "send": "Gửi đánh giá",
     "starsOutOf": "{rating} trên 5 sao",
     "fromBuyers": "Từ khách đã mua và nhận mô hình tại Model Universe",
-    "verified": "Đã mua hàng"
+    "verified": "Đã mua hàng",
+    "tags": {
+      "quality": "Chất lượng tuyệt vời",
+      "packing": "Đóng gói rất cẩn thận",
+      "genuine": "Mô hình sắc nét chính hãng",
+      "delivery": "Giao hàng siêu nhanh",
+      "service": "Phục vụ chu đáo",
+      "described": "Đúng như mô tả",
+      "value": "Rất đáng tiền"
+    }
   },
   "mediaGallery": {
     "empty": "Chưa có ảnh hoặc video nào được tải lên.",
@@ -5583,7 +5566,7 @@
     "member": "Giá thành viên",
     "sale": "Giá ưu đãi",
     "list": "Giá gốc",
-    "save": "Tiết kiệm {amount}",
+    "save": "Tiết kiệm",
     "memberHint": "Giá thành viên: giảm 10% với mã thành viên MEMBER10, miễn phí cho thành viên"
   },
   "productTile": {

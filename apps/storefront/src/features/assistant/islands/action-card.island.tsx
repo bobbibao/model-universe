@@ -9,7 +9,7 @@ import { useSending } from '@/features/account/use-sending';
 import { countOf, MAX_LINE_QUANTITY } from '@/features/bag/bag';
 import { useBag } from '@/features/bag/use-bag';
 import { bagPathWith, useVoucherCheck } from '@/features/checkout/use-voucher-check';
-import { ReviewDialogIsland } from '@/features/reviews/islands/review-form.island';
+import { ReviewDialogIsland } from '@/features/reviews/islands/review-sheet.island';
 import { useWishlist } from '@/features/saved/islands/saved-products.island';
 import { Notice } from '@/features/session/components/notice';
 import { stopBrowserPush } from '@/features/notices/browser-push';

@@ -11,7 +11,7 @@ import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
 import type { OwnReview, PendingReview } from '../review';
 import type { useOwnReviews } from '../use-own-reviews';
-import { ReviewDialogIsland } from './review-form.island';
+import { ReviewDialogIsland } from './review-sheet.island';
 import { ReviewMediaIsland } from './review-media.island';
 
 const Picture = ({ src }: { readonly src: string }) => (

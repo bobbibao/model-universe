@@ -30,8 +30,8 @@ export default async function SellerPage({ params, searchParams }: ISellerPagePr
   if (!seller) notFound();
 
   return (
-    <PageTexts locale={locale} namespaces={['seller']}>
-      <SellerView locale={locale} seller={seller} products={products} />
+    <PageTexts locale={locale} namespaces={['sellerStore']}>
+      <SellerView seller={seller} products={products} />
     </PageTexts>
   );
 }

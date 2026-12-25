@@ -148,7 +148,8 @@ export const ProductDetailView = ({
       <ProductDockIsland
         key={isInStock ? 'buy' : 'ask'}
         name={name}
-        summary={`${condition} · ${money(memberPaysVnd(unit))}`}
+        condition={condition}
+        price={money(memberPaysVnd(unit))}
         isInStock={isInStock}
         place={place}
       />

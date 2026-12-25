@@ -1,9 +1,9 @@
-import { SHOP_TIME_ZONE } from '@mu/ui';
 import { PromoIcon } from '@/components/promo-icon';
-import { isEnglish, type Locale } from '@/i18n/config';
+import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
 import { type LatestReview, quickTagOf } from '../review';
+import { reviewDay } from '../review-day';
 
 const TAGS = 2;
 const STARS = [1, 2, 3, 4, 5] as const;
@@ -19,9 +19,6 @@ const HomeReview = ({ locale, review }: { readonly locale: Locale; readonly revi
   const { rating, title, content, createdAt, tags, author, product } = review;
   // The longer of the two texts of the buyer.
   const words = content !== null && content.length >= title.length ? content : title;
-  const day = new Date(createdAt).toLocaleDateString(isEnglish(locale) ? 'en-GB' : 'vi-VN', {
-    ...{ day: 'numeric', month: 'numeric', year: 'numeric', timeZone: SHOP_TIME_ZONE },
-  });
   return (
     <li className="home-review">
       <div className="home-review-top">
@@ -30,7 +27,7 @@ const HomeReview = ({ locale, review }: { readonly locale: Locale; readonly revi
             <Star key={star} isOn={star <= rating} />
           ))}
         </span>
-        <time dateTime={createdAt}>{day}</time>
+        <time dateTime={createdAt}>{reviewDay(createdAt, locale)}</time>
       </div>
       <blockquote>{words}</blockquote>
       {/* Also without tags: the cards of a wide screen share their rows. */}

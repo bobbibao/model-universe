@@ -179,7 +179,15 @@ export default async function ProductPage(props: IProductPageProps) {
       <JsonLdScript data={[productSchema, breadcrumbs]} />
       <PageTexts
         locale={locale}
-        namespaces={['experience', 'holdDialog', 'recommendations', 'refusals', 'reviewForm', 'sellerStore']}
+        namespaces={[
+          'experience',
+          'holdDialog',
+          'recommendations',
+          'refusals',
+          'reviewForm',
+          'reviewRewards',
+          'sellerStore',
+        ]}
       >
         <ProductDetailView
           locale={locale}
@@ -190,17 +198,7 @@ export default async function ProductPage(props: IProductPageProps) {
             .map((unit) => ({ ...unit, href: unitPath(canonical, unit.id) }))}
           related={related}
           hasAssistant={getStorefrontEnv().hasAssistant}
-          reviews={
-            reviews ? (
-              <PageTexts locale={locale} namespaces={['refusals', 'requests', 'reviews']}>
-                <ProductReviewsIsland
-                  product={{ productId: page.id, productName: page.name, imageUrl: page.imageUrl }}
-                  rating={page.rating}
-                  latest={reviews}
-                />
-              </PageTexts>
-            ) : null
-          }
+          reviews={reviews ? <ProductReviewsIsland productId={page.id} rating={page.rating} latest={reviews} /> : null}
         />
       </PageTexts>
     </>

@@ -7,14 +7,15 @@ const TARGET = '.product-add-button, .product-purchase-actions .restock-action a
 
 export interface IProductDockIslandProps {
   readonly name: string;
-  readonly summary: string;
+  readonly condition: string;
+  readonly price: string;
   readonly isInStock: boolean;
   /** Where the product is bought, or where to ask for news of it. */
   readonly place: RefObject<HTMLDivElement | null>;
 }
 
 /** Once the way to buy is out of sight, a bar at the foot of the window leads back to it. */
-export const ProductDockIsland = ({ name, summary, isInStock, place }: IProductDockIslandProps) => {
+export const ProductDockIsland = ({ name, condition, price, isInStock, place }: IProductDockIslandProps) => {
   const t = useTranslations('commerceUX');
   const tRestock = useTranslations('customerTools');
   const [isInView, setIsInView] = useState(true);
@@ -42,7 +43,9 @@ export const ProductDockIsland = ({ name, summary, isInStock, place }: IProductD
     <div className="product-dock" role="group" aria-label={t('purchaseActions')}>
       <div>
         <strong>{name}</strong>
-        <span>{summary}</span>
+        <span>
+          {condition} · {price}
+        </span>
       </div>
       <button
         type="button"

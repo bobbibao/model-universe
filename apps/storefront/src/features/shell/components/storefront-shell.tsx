@@ -40,7 +40,9 @@ export const StorefrontShell = ({ locale, children }: IStorefrontShellProps) => 
         <PageTexts locale={locale} namespaces={['contactHub']}>
           <QuickContactIsland />
         </PageTexts>
-        <ReviewReminderIsland />
+        <PageTexts locale={locale} namespaces={['refusals', 'reviewForm', 'reviewRewards']}>
+          <ReviewReminderIsland />
+        </PageTexts>
         <RewardCelebrationIsland />
         <SaleSplashIsland />
         {hasTags(tagIds) ? (
