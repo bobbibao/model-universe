@@ -29,6 +29,14 @@
 	}
 	redir @moved {$MEDIA_PUBLIC_URL}{uri} 301
 
+	# Photos and videos that go through the api: ten photos of 5 MB, or one file of 50 MB.
+	@files path /api/v1/admin/products/pictures /api/v1/admin/marketing/assets /api/v1/partners/listings/photos
+	handle @files {
+		request_body {
+			max_size 52MB
+		}
+		reverse_proxy api:3000
+	}
 	handle /api/* {
 		request_body {
 			max_size 1MB
