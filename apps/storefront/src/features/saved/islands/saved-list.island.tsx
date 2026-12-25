@@ -1,121 +1,171 @@
 'use client';
 
-import { Button, EmptyState, Icon, Skeleton, useToast } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { useShownProblem } from '@/features/account/use-account-problem';
-import { useBag } from '@/features/bag/use-bag';
-import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
-import { Notice } from '@/features/session/components/notice';
-import type { Locale } from '@/i18n/config';
+import { type ReactNode, useEffect } from 'react';
+import { EmptyState } from '@/components/empty-state';
+import { LineIcon } from '@/components/line-icon';
+import { PriceTag } from '@/components/price-tag';
+import { ProductImage } from '@/components/product-image';
+import { WorkspaceHeader } from '@/components/workspace-header';
+import { useAddToBag } from '@/features/bag/use-add-to-bag';
+import { useSession } from '@/features/session/islands/session-provider.island';
+import { signInPath } from '@/features/session/return-path';
 import { Link, useRouter } from '@/i18n/navigation';
-import { toSavedCard } from '../saved-card';
+import { RestockButtonIsland } from './restock-button.island';
 import { type SavedProduct, useWishlist } from './saved-products.island';
 
-const MoveToBagButton = ({ item }: { readonly item: SavedProduct }) => {
+const PLACEHOLDERS = 8;
+
+const ExploreLink = ({ className }: { readonly className: string }) => {
   const t = useTranslations('wishlist');
-  const router = useRouter();
-  const { notify } = useToast();
-  const { items, isReady, add } = useBag();
-  const { isBusy, remove } = useWishlist();
-  const { productId, product } = item;
-  const inBag = items.find((line) => line.productId === productId)?.quantity ?? 0;
-
-  const move = async (): Promise<void> => {
-    if (inBag >= product.stock) {
-      notify({ title: t('allInBag'), description: product.name });
-      return;
-    }
-    add({ productId, quantity: 1 });
-    await remove(item);
-    notify({
-      tone: 'success',
-      title: t('moved'),
-      description: product.name,
-      action: {
-        label: t('viewBag'),
-        onClick: () => {
-          router.push('/cart');
-        },
-      },
-    });
-  };
-
   return (
-    <Button type="button" size="sm" isFullWidth disabled={!isReady || isBusy(productId)} onClick={() => void move()}>
-      <Icon name="bag" size={15} />
-      {t('moveToBag')}
-    </Button>
+    <Link href="/cua-hang" className={className}>
+      {t('explore')}
+      <LineIcon name="arrow" size={16} />
+    </Link>
   );
 };
 
-/** What the customer saved, the latest first. */
-export const SavedListIsland = ({ locale }: { readonly locale: Locale }) => {
+const Loading = () => {
+  const t = useTranslations('common');
+  return (
+    <div className="wishlist-grid" aria-busy="true" aria-label={t('loading')}>
+      {Array.from({ length: PLACEHOLDERS }, (_, index) => (
+        <div key={index} className="catalog-product-skeleton" aria-hidden="true">
+          <div className="catalog-skeleton-photo" />
+          <div className="catalog-skeleton-copy">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const BuyButton = ({ item }: { readonly item: SavedProduct }) => {
   const t = useTranslations('wishlist');
+  const tCommon = useTranslations('common');
+  const addToBag = useAddToBag();
+  const { isBusy, remove } = useWishlist();
+  const { productId, product, isAvailable } = item;
+  const { name, salePriceVnd: priceVnd, stock } = product;
+  if (isAvailable && stock <= 0)
+    return (
+      <RestockButtonIsland
+        productId={productId}
+        returnTo={`/shop/product/${String(productId)}`}
+        className="mu-button wishlist-move"
+      />
+    );
+  return (
+    <button
+      type="button"
+      className="mu-button wishlist-move"
+      disabled={isBusy(productId) || !isAvailable}
+      onClick={() => {
+        if (addToBag({ productId, name, priceVnd, stock })) void remove(item);
+      }}
+    >
+      <LineIcon name="bag" size={17} />
+      {isBusy(productId) ? tCommon('processing') : t('moveToBag')}
+    </button>
+  );
+};
+
+const SavedCard = ({ item }: { readonly item: SavedProduct }) => {
+  const t = useTranslations('wishlist');
+  const { isBusy, remove } = useWishlist();
+  const { productId, product, isAvailable } = item;
+  const { name, brandName, imageUrl, stock } = product;
+  const href = `/shop/product/${String(productId)}`;
+  const photo = (sizes: string): ReactNode => (
+    <ProductImage src={imageUrl} alt={name} className="object-contain" sizes={sizes} />
+  );
+  return (
+    <article className={`wishlist-card ${isAvailable ? '' : 'is-unavailable'}`}>
+      <div className="wishlist-photo">
+        {isAvailable ? (
+          <Link href={href} aria-label={name}>
+            {photo('(min-width: 1024px) 280px, 45vw')}
+          </Link>
+        ) : (
+          photo('280px')
+        )}
+        <button
+          type="button"
+          className="wishlist-remove"
+          aria-label={t('removeNamed', { name })}
+          disabled={isBusy(productId)}
+          onClick={() => void remove(item)}
+        >
+          <LineIcon name="close" size={18} />
+        </button>
+        {!isAvailable || stock <= 0 ? (
+          <span className="wishlist-availability">{t(isAvailable ? 'soldOut' : 'unavailable')}</span>
+        ) : null}
+      </div>
+      <div className="wishlist-card-body">
+        <p className="wishlist-brand">{brandName}</p>
+        <h2>{isAvailable ? <Link href={href}>{name}</Link> : name}</h2>
+        <div className="wishlist-price">
+          <PriceTag {...product} hasMemberPrice />
+        </div>
+        <BuyButton item={item} />
+      </div>
+    </article>
+  );
+};
+
+const Body = () => {
+  const t = useTranslations('wishlist');
+  const tCommon = useTranslations('common');
   const { items, error, reload } = useWishlist();
-  const problem = useShownProblem(error);
+  if (!items && error === undefined) return <Loading />;
+  if (!items)
+    return (
+      <EmptyState icon="heart" title={tCommon('error')} description={t('loadFailed')}>
+        <button type="button" className="mu-button" onClick={() => void reload()}>
+          {tCommon('retry')}
+        </button>
+      </EmptyState>
+    );
+  if (items.length === 0)
+    return (
+      <EmptyState icon="heart" title={t('emptyTitle')} description={t('empty')}>
+        <ExploreLink className="mu-button" />
+      </EmptyState>
+    );
+  return (
+    <div className="wishlist-grid">
+      {items.map((item) => (
+        <SavedCard key={item.id} item={item} />
+      ))}
+    </div>
+  );
+};
+
+/** What the customer saved, the latest first. A guest signs in and comes back. */
+export const SavedListIsland = () => {
+  const t = useTranslations('wishlist');
+  const router = useRouter();
+  const { status } = useSession();
+  const { items } = useWishlist();
+
+  useEffect(() => {
+    if (status === 'guest') router.replace(signInPath('/wishlist'));
+  }, [status, router]);
 
   return (
-    <section aria-labelledby="saved-title" className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 id="saved-title" className="text-title-sm font-semibold text-navy-950">
-            {t('title')}
-          </h2>
-          <p className="mt-1 text-sm text-muted">{items ? t('count', { count: items.length }) : t('subtitle')}</p>
-        </div>
-        <Link href="/cua-hang" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand">
-          {t('explore')}
-          <Icon name="arrow" size={16} />
-        </Link>
-      </div>
-      {problem === undefined ? null : (
-        <Notice tone="danger">
-          <p>{problem}</p>
-          <button
-            type="button"
-            onClick={() => void reload()}
-            className="min-h-11 cursor-pointer font-semibold underline"
-          >
-            {t('retry')}
-          </button>
-        </Notice>
-      )}
-      {!items && problem === undefined ? (
-        <div role="status" className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          <span className="sr-only">{t('loading')}</span>
-          <Skeleton className="h-80 rounded-panel" />
-          <Skeleton className="h-80 rounded-panel" />
-        </div>
-      ) : null}
-      {items?.length === 0 ? (
-        <EmptyState
-          iconName="heart"
-          title={t('emptyTitle')}
-          description={t('empty')}
-          action={
-            <Button asChild>
-              <Link href="/cua-hang">{t('explore')}</Link>
-            </Button>
-          }
-        />
-      ) : null}
-      {items && items.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {items.map((item) => (
-            <ShopProductCardIsland
-              key={item.id}
-              locale={locale}
-              product={toSavedCard(item)}
-              {...(item.isAvailable
-                ? item.product.stock > 0 && { footerAction: <MoveToBagButton item={item} /> }
-                : {
-                    footerAction: null,
-                    labels: { soldOutBadge: t('unavailable'), outOfStockStatus: t('unavailable') },
-                  })}
-            />
-          ))}
-        </div>
-      ) : null}
+    <section className="mu-wrap store-workspace wishlist-workspace">
+      <WorkspaceHeader
+        title={t('title')}
+        icon="heart"
+        description={items ? t('count', { count: items.length }) : t('subtitle')}
+        actions={<ExploreLink className="store-text-link" />}
+      />
+      <Body />
     </section>
   );
 };

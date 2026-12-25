@@ -127,7 +127,7 @@ export const GUIDES: readonly IGuide[] = [
     related: [
       { label: 'Dụng cụ lắp ráp cơ bản', path: '/huong-dan/dung-cu-lap-rap-mo-hinh-co-ban' },
       { label: 'Gunpla là gì? Phân biệt các dòng', path: '/huong-dan/gunpla-la-gi-phan-biet-hg-rg-mg-pg' },
-      { label: 'Liên hệ shop tư vấn chọn mẫu', path: '/contact' },
+      { label: 'Hỏi trợ lý AI chọn mô hình', path: '/assistant' },
     ],
   },
   {

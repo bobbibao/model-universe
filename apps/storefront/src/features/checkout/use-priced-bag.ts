@@ -1,6 +1,6 @@
 'use client';
 
-import type { SavedAddress } from '@/features/account/islands/address-form.island';
+import type { SavedAddress } from '@/features/account/address';
 import type { IBagItem } from '@/features/bag/bag';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { useAsked } from './use-asked';
@@ -65,7 +65,9 @@ export const usePricedBag = ({ items, customerId, delivery, codes, isReady }: IP
   const isAsking = offer.isAsking || vouchers.isAsking || quote.isAsking;
 
   return {
-    offer: offer.answer,
+    /** `undefined` while the fee for the address is not known. */
+    offer: offer.isAsking || offer.error !== undefined ? undefined : offer.answer,
+    isFeeAsked: offer.isAsking,
     shippingFeeVnd,
     vouchers: vouchers.answer,
     couponCode,

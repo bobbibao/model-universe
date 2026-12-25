@@ -50,7 +50,7 @@ export default async function GuidesPage({ params }: ILocalePageProps) {
           breadcrumbSchema(base, locale, [['Hướng dẫn', '/huong-dan']]),
         ]}
       />
-      <GuidesListView locale={locale} guides={GUIDES} />
+      <GuidesListView guides={GUIDES} />
     </>
   );
 }

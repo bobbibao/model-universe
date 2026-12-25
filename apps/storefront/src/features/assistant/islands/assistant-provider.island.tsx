@@ -37,7 +37,8 @@ interface IAssistant extends IConversation {
   /** What stands in the field for the next question. */
   readonly question: string;
   readonly setQuestion: (question: string) => void;
-  readonly send: () => Promise<void>;
+  /** Sends what stands in the field, or a request a button makes for the customer. */
+  readonly send: (request?: string) => Promise<void>;
   readonly startAgain: () => void;
   /** The customer confirmed a proposal and the shop did it; the assistant reads `text` with the next question. */
   readonly finishAction: (actionId: string, text: string) => void;
@@ -62,7 +63,12 @@ export const AssistantProvider = ({ children }: { readonly children: ReactNode }
   const [question, setQuestion] = useState('');
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const asking = useRef<AbortController>(undefined);
-  const { messages } = conversation;
+  // A question nobody answered is still shown, and gives way to the next one.
+  const isUnanswered = conversation.answer === undefined && conversation.messages.at(-1)?.role === 'user';
+  const messages = useMemo(
+    () => (isUnanswered ? conversation.messages.slice(0, -1) : conversation.messages),
+    [isUnanswered, conversation.messages],
+  );
 
   const startAgain = useCallback((): void => {
     asking.current?.abort();
@@ -86,48 +92,53 @@ export const AssistantProvider = ({ children }: { readonly children: ReactNode }
     [],
   );
 
-  const send = useCallback(async (): Promise<void> => {
-    const message = question.trim();
-    if (message === '' || asking.current) return;
-    const controller = new AbortController();
-    asking.current = controller;
-    const update = (change: (current: IConversation) => IConversation): void => {
-      // An answer to a conversation that was cleared belongs nowhere.
-      if (asking.current === controller) setConversation(change);
-    };
-    const asked = messageOf('user', message);
-    setQuestion('');
-    setConversation((current) => ({
-      ...current,
-      messages: [...current.messages, asked],
-      answer: NO_ANSWER_YET,
-      error: undefined,
-    }));
-    try {
-      const history = messages.slice(-REMEMBERED_MESSAGES).map(({ role, text }) => ({ role, text }));
-      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(PATIENCE_MS)]);
-      const reply = await askAssistant({ message, locale, history, path, cart }, signal, (answer) => {
-        update((current) => ({ ...current, answer }));
-      });
-      update((current) => ({
+  const send = useCallback(
+    async (request = question): Promise<void> => {
+      const message = request.trim();
+      if (message === '' || asking.current) return;
+      const controller = new AbortController();
+      asking.current = controller;
+      const patience = setTimeout(() => {
+        controller.abort(new DOMException('The assistant took too long.', 'TimeoutError'));
+      }, PATIENCE_MS);
+      const update = (change: (current: IConversation) => IConversation): void => {
+        // An answer to a conversation that was cleared belongs nowhere.
+        if (asking.current === controller) setConversation(change);
+      };
+      const asked = messageOf('user', message);
+      setQuestion('');
+      setConversation((current) => ({
         ...current,
-        messages: [...current.messages, messageOf('assistant', reply.answer, reply)],
-        answer: undefined,
+        messages: [...messages, asked],
+        answer: NO_ANSWER_YET,
+        error: undefined,
       }));
-    } catch (error) {
-      if (asking.current !== controller) return;
-      // The question goes back into its field, to be sent once more.
-      update((current) => ({
-        ...current,
-        messages: current.messages.filter(({ id }) => id !== asked.id),
-        answer: undefined,
-        error,
-      }));
-      setQuestion((typed) => (typed === '' ? message : typed));
-    } finally {
-      if (asking.current === controller) asking.current = undefined;
-    }
-  }, [question, messages, locale, path, cart]);
+      try {
+        const history = messages.slice(-REMEMBERED_MESSAGES).map(({ role, text }) => ({ role, text }));
+        const reply = await askAssistant({ message, locale, history, path, cart }, controller.signal, (answer) => {
+          update((current) => ({ ...current, answer }));
+        });
+        update((current) => ({
+          ...current,
+          messages: [...current.messages, messageOf('assistant', reply.answer, reply)],
+          answer: undefined,
+        }));
+      } catch (error) {
+        if (asking.current !== controller) return;
+        // The question goes back into its field, to be sent once more.
+        update((current) => ({
+          ...current,
+          answer: undefined,
+          error,
+        }));
+        setQuestion((typed) => (typed === '' ? message : typed));
+      } finally {
+        clearTimeout(patience);
+        if (asking.current === controller) asking.current = undefined;
+      }
+    },
+    [question, messages, locale, path, cart],
+  );
 
   const finishAction = useCallback((actionId: string, text: string): void => {
     setConversation((current) => ({
@@ -143,6 +154,8 @@ export const AssistantProvider = ({ children }: { readonly children: ReactNode }
   );
   return <AssistantContext value={assistant}>{children}</AssistantContext>;
 };
+
+export const useOptionalAssistant = (): IAssistant | undefined => useContext(AssistantContext);
 
 export const useAssistant = (): IAssistant => {
   const assistant = useContext(AssistantContext);

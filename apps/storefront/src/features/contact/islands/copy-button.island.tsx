@@ -1,25 +1,33 @@
 'use client';
 
-import { Button, Icon } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { useCopy } from '@/lib/use-copy';
+import { ContactIcon } from '@/components/contact-icon';
+import { useToast } from '@/components/toast';
 
 /** Beside an address that a phone would otherwise only open in its mail program. */
 export const CopyButtonIsland = ({ value }: { readonly value: string }) => {
   const t = useTranslations('contactHub');
-  const copy = useCopy();
+  const { notify } = useToast();
+  const copy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(value);
+      notify({ id: `copy-${value}`, tone: 'success', title: t('copied', { value }) });
+    } catch {
+      notify({ id: `copy-${value}`, title: value });
+    }
+  };
+
   return (
-    <Button
+    <button
       type="button"
-      size="sm"
-      variant="ghost"
-      aria-label={t('copyNamed', { value })}
+      className="ch-copy"
       onClick={() => {
-        copy(value, t('copied', { value }), t('copyFailed'));
+        void copy();
       }}
+      aria-label={`${t('copy')} ${value}`}
+      title={t('copy')}
     >
-      <Icon name="copy" size={15} />
-      {t('copy')}
-    </Button>
+      <ContactIcon name="copy" size={16} />
+    </button>
   );
 };

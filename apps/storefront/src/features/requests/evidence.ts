@@ -24,10 +24,19 @@ export const evidenceTypeOf = (purpose: EvidencePurpose, { type }: File): Eviden
 
 export const isVideo = (mimeType: string): boolean => mimeType.startsWith('video/');
 
+/** Where the owner of a file, and the shop, read it. */
+export const evidencePath = (id: number): string => `/api/v1/files/${String(id)}`;
+
 export interface IEvidence {
   readonly id: number;
   readonly name: string;
   readonly mimeType: string;
+}
+
+/** A file somebody chose on this page. */
+export interface IUploadedFile extends IEvidence {
+  /** Shows a photo without loading it again; `null` for a video. */
+  readonly previewUrl: string | null;
 }
 
 /** The file goes straight to the storage; the server then checks its content and keeps it for this customer. */

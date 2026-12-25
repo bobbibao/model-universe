@@ -15,15 +15,8 @@ export type Guarantee = Guarantees['guarantees'][number];
 
 export const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
 export const MAX_PHOTOS = 10;
-
-export const STATUS_LOOK = {
-  draft: 'draft',
-  review: 'pending',
-  rejected: 'warning',
-  approved: 'active',
-  published: 'delivered',
-  hidden: 'cancelled',
-} as const satisfies Record<Listing['status'], string>;
+/** The server answers with this many listings at a time. */
+export const PER_PAGE = 30;
 
 const EDITABLE: ReadonlySet<Listing['status']> = new Set(['draft', 'rejected', 'hidden', 'approved']);
 export const canEdit = ({ status }: Listing): boolean => EDITABLE.has(status);

@@ -1,14 +1,14 @@
 'use client';
 
-import { Icon, useToast } from '@mu/ui';
 import { useCallback, useEffect, useState } from 'react';
+import { useToast } from '@/components/toast';
 import type { Locale } from '@/i18n/config';
 import { loadMessages } from '@/i18n/load-messages';
 import type { StorefrontMessages } from '@/i18n/messages';
 import { usePathname } from '@/i18n/navigation';
 import { useRefusalText } from '@/lib/use-refusal-text';
-import { useAssistant } from './assistant-provider.island';
 import type { AssistantPanelIsland } from './assistant-panel.island';
+import { useAssistant } from './assistant-provider.island';
 
 interface IPanel {
   readonly Panel: typeof AssistantPanelIsland;
@@ -27,10 +27,11 @@ export interface IAssistantLauncherIslandProps {
   readonly locale: Locale;
   readonly label: string;
   readonly openLabel: string;
+  readonly note?: string | undefined;
 }
 
-/** The button on every page. What it opens is loaded with the first press. */
-export const AssistantLauncherIsland = ({ locale, label, openLabel }: IAssistantLauncherIslandProps) => {
+/** The floating assistant launcher matching today's agent-launcher button. */
+export const AssistantLauncherIsland = ({ locale, label, openLabel, note }: IAssistantLauncherIslandProps) => {
   const pathname = usePathname();
   const { notify } = useToast();
   const problemText = useRefusalText('saved.refusals');
@@ -48,23 +49,32 @@ export const AssistantLauncherIsland = ({ locale, label, openLabel }: IAssistant
       notify({ tone: 'danger', title: problemText(new TypeError('The assistant was not loaded.')) });
     });
   }, [isMissing, locale, setIsOpen, notify, problemText]);
+
   if (isHiddenOn(pathname)) return null;
 
   return (
     <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-label={openLabel}
-        onClick={() => {
-          setIsOpen(true);
-        }}
-        className="inline-flex h-13 min-w-13 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy-950 px-4 text-sm font-semibold text-white shadow-mu-md transition-colors hover:bg-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-      >
-        <Icon name="spark" size={20} className="text-brand-glow" />
-        <span className="hidden sm:inline">{label}</span>
-      </button>
-      {panel && isOpen ? <panel.Panel locale={locale} messages={panel.messages} onClose={close} /> : null}
+      {isOpen && panel ? (
+        <panel.Panel locale={locale} messages={panel.messages} onClose={close} />
+      ) : (
+        <button
+          type="button"
+          className="agent-launcher"
+          aria-haspopup="dialog"
+          aria-label={openLabel}
+          onClick={() => {
+            setIsOpen(true);
+          }}
+        >
+          <span aria-hidden="true" className="agent-spark">
+            ✦
+          </span>
+          <span>
+            <strong>{label}</strong>
+            {note ? <small>{note}</small> : null}
+          </span>
+        </button>
+      )}
     </>
   );
 };

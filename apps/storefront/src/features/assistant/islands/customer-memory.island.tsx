@@ -1,9 +1,12 @@
 'use client';
 
 import type { operations } from '@mu/api-client';
-import { Button, ConfirmDialog, EmptyState, Icon, useToast } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
+import { EmptyState } from '@/components/empty-state';
+import { LineIcon } from '@/components/line-icon';
+import { Modal } from '@/components/modal';
+import { useToast } from '@/components/toast';
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import { Notice } from '@/features/session/components/notice';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
@@ -20,6 +23,7 @@ export const CustomerMemoryIsland = () => {
   const [memory, setMemory] = useState<Memory>();
   const [problem, setProblem] = useState<string>();
   const [removing, setRemoving] = useState<Fact | 'all'>();
+  const [isBusy, setIsBusy] = useState(false);
 
   const load = useCallback(async (): Promise<void> => {
     setProblem(undefined);
@@ -35,6 +39,8 @@ export const CustomerMemoryIsland = () => {
   }, [load]);
 
   const remove = async (what: Fact | 'all'): Promise<void> => {
+    if (isBusy) return;
+    setIsBusy(true);
     try {
       await (what === 'all'
         ? answerOf(visitorApi().DELETE('/api/v1/assistant/memory'))
@@ -44,6 +50,8 @@ export const CustomerMemoryIsland = () => {
       notify({ tone: 'success', title: t('removed') });
     } catch (error) {
       notify({ tone: 'danger', title: problemText(error) });
+    } finally {
+      setIsBusy(false);
     }
     setRemoving(undefined);
     await load();
@@ -78,26 +86,26 @@ export const CustomerMemoryIsland = () => {
 
       {memory ? (
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
-          <div className="rounded-panel border border-ivory-line bg-surface p-5 shadow-mu-sm">
+          <div className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-strokedark dark:bg-boxdark">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-title-xsm font-semibold text-navy-950">{t('factsTitle')}</h3>
               {memory.facts.length > 0 ? (
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
+                  className="text-xs font-semibold text-slate-600 hover:underline dark:text-slate-300"
                   onClick={() => {
                     setRemoving('all');
                   }}
                 >
                   {t('removeAll')}
-                </Button>
+                </button>
               ) : null}
             </div>
             {memory.facts.length === 0 ? (
-              <EmptyState iconName="user" title={t('empty')} description={t('delay')} className="mt-3" />
+              <EmptyState icon="users" title={t('empty')} description={t('delay')} />
             ) : (
               <>
-                <ul className="mt-3 divide-y divide-ivory-line">
+                <ul className="mt-3 divide-y divide-slate-100 dark:divide-strokedark">
                   {memory.facts.map((fact) => (
                     <li key={fact.id} className="flex items-start justify-between gap-3 py-3">
                       <div className="min-w-0">
@@ -105,17 +113,17 @@ export const CustomerMemoryIsland = () => {
                         <p className="font-medium wrap-anywhere text-ink">{fact.text}</p>
                         <p className="mt-0.5 text-sm wrap-anywhere text-muted">{t('quote', { quote: fact.quote })}</p>
                       </div>
-                      <Button
+                      <button
                         type="button"
-                        variant="ghost"
+                        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-rose-600"
                         aria-label={t('removeOne', { text: fact.text })}
                         onClick={() => {
                           setRemoving(fact);
                         }}
                       >
-                        <Icon name="close" size={16} />
+                        <LineIcon name="close" size={16} />
                         {t('remove')}
-                      </Button>
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -123,7 +131,7 @@ export const CustomerMemoryIsland = () => {
               </>
             )}
           </div>
-          <div className="rounded-panel border border-ivory-line bg-surface p-5 shadow-mu-sm">
+          <div className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-strokedark dark:bg-boxdark">
             <h3 className="text-title-xsm font-semibold text-navy-950">{t('usedTitle')}</h3>
             {memory.used.length === 0 ? (
               <p className="mt-2 text-sm leading-6 text-muted">{t('usedNothing')}</p>
@@ -141,19 +149,40 @@ export const CustomerMemoryIsland = () => {
         </div>
       ) : null}
 
-      <ConfirmDialog
-        isOpen={removing !== undefined}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) setRemoving(undefined);
-        }}
-        title={t(removing === 'all' ? 'removeAllTitle' : 'removeTitle')}
-        description={removing === 'all' ? t('removeAllNote') : removing?.text}
-        tone="danger"
-        confirmLabel={t('remove')}
-        cancelLabel={t('cancel')}
-        processingLabel={t('processing')}
-        onConfirm={() => (removing ? remove(removing) : undefined)}
-      />
+      {removing === undefined ? null : (
+        <Modal
+          title={t(removing === 'all' ? 'removeAllTitle' : 'removeTitle')}
+          onClose={() => {
+            if (!isBusy) setRemoving(undefined);
+          }}
+          footer={
+            <>
+              <button
+                type="button"
+                className="mu-button-secondary"
+                disabled={isBusy}
+                onClick={() => {
+                  setRemoving(undefined);
+                }}
+              >
+                {t('cancel')}
+              </button>
+              <button
+                type="button"
+                className="min-h-11 rounded-md bg-danger px-4 py-2 font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                disabled={isBusy}
+                onClick={() => {
+                  void remove(removing);
+                }}
+              >
+                {isBusy ? t('processing') : t('remove')}
+              </button>
+            </>
+          }
+        >
+          <p className="text-sm text-body">{removing === 'all' ? t('removeAllNote') : removing.text}</p>
+        </Modal>
+      )}
     </section>
   );
 };

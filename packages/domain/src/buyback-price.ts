@@ -8,14 +8,22 @@ const MARGIN_TIERS = [
   { maxPriceVnd: 1_150_000, basisPoints: 2000 },
 ] as const;
 
-const marginVnd = (sellingPriceVnd: number): number => {
+export interface IBuybackMargin {
+  /** The share of the selling price; a cheap unit keeps more. */
+  readonly basisPoints: number;
+  readonly marginVnd: number;
+}
+
+/** What the shop keeps of the price it sells a unit for. */
+export const buybackMarginOf = (sellingPriceVnd: number): IBuybackMargin => {
   const tier = MARGIN_TIERS.find(({ maxPriceVnd }) => sellingPriceVnd <= maxPriceVnd);
   const basisPoints = tier?.basisPoints ?? TOP_MARGIN_BASIS_POINTS;
-  return Math.max(MIN_MARGIN_VND, roundedRatio(sellingPriceVnd * basisPoints, 10_000));
+  return { basisPoints, marginVnd: Math.max(MIN_MARGIN_VND, roundedRatio(sellingPriceVnd * basisPoints, 10_000)) };
 };
 
 /** What the shop pays for a unit it sells for S: 2,075,000 VND for 2,500,000 VND. */
-export const buybackPriceVnd = (sellingPriceVnd: number): number => sellingPriceVnd - marginVnd(sellingPriceVnd);
+export const buybackPriceVnd = (sellingPriceVnd: number): number =>
+  sellingPriceVnd - buybackMarginOf(sellingPriceVnd).marginVnd;
 
 export interface IResaleCandidate {
   readonly sellingPriceVnd: number;

@@ -1,4 +1,4 @@
-import { conditionTags, type IShopProductCardData, isFreeShipping } from '@/features/catalog/product-card';
+import type { IShopProductCardData } from '@/features/catalog/product-card';
 import type { SaleEvent } from './data';
 
 /** Before the start a customer still pays today's price, so the card shows only the planned percentage. */
@@ -11,6 +11,9 @@ export const toSaleCard = (
     brandName,
     scale,
     stock,
+    salesChannel,
+    rating,
+    reviewCount,
     condition,
     conditionLabels,
     ...prices
@@ -18,27 +21,27 @@ export const toSaleCard = (
   { status, endsAt }: Pick<SaleEvent, 'status' | 'endsAt'>,
 ): IShopProductCardData => {
   const { listPriceVnd, salePriceVnd, discountPercent } = prices;
-  const planned = status === 'upcoming' ? [`-${String(discountPercent)}%`] : [];
+  const isRunning = status === 'running';
   return {
     id: String(id),
     name,
     href: `/san-pham/${slug}`,
     imageUrl,
     brandName,
-    ...(salePriceVnd < listPriceVnd
-      ? {
-          priceVnd: listPriceVnd,
-          salePriceVnd,
-          ...(status === 'running' && { discountPercent, discountEndsAt: endsAt }),
-        }
-      : { priceVnd: salePriceVnd }),
+    scale,
+    isOutlet: salesChannel === 'outlet',
+    isNew: condition === 'new',
+    conditionBadge: '2hand',
+    conditions: conditionLabels,
+    listPriceVnd,
+    salePriceVnd: isRunning ? salePriceVnd : listPriceVnd,
+    discountPercent: isRunning ? discountPercent : 0,
+    discountEndsAt: isRunning ? endsAt : null,
+    rating,
+    reviewCount,
+    sold: 0,
     stock,
-    isSoldOut: stock <= 0,
-    conditionBadge: condition === 'new' ? 'New' : '2hand',
-    conditionTone: condition === 'new' ? 'brand' : 'gold',
     // Only goods of the shop itself are ever in a sale.
     isShopOwned: true,
-    isFreeShipping: isFreeShipping(salePriceVnd),
-    tags: [...planned, ...(scale ? [scale] : []), ...conditionTags(conditionLabels)],
   };
 };

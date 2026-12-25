@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastProvider } from '@mu/ui';
+import { ToastHost } from '@/components/toast';
 import AddressBookPage from '@/app/[locale]/account/addresses/page';
 import ForgotPasswordPage from '@/app/[locale]/auth/forgot-password/page';
 import ResetPasswordPage from '@/app/[locale]/auth/reset-password/page';
@@ -73,14 +73,21 @@ const HOME = {
   },
 };
 
-const TYPED_AREAS = { 'GET /api/v1/shipping/config': { body: { hasAreas: false, codLimitVnd: 0, mapStyleUrl: null } } };
+/** What the picker of the areas asks for. */
+const AREAS = {
+  'GET /api/v1/shipping/config': { body: { hasAreas: true, codLimitVnd: 0, mapStyleUrl: null } },
+  'GET /api/v1/shipping/provinces': { body: [{ code: 'P29', name: 'Thành phố Hồ Chí Minh' }] },
+  'GET /api/v1/shipping/communes': { body: [{ code: 'P29C0101', name: 'Phường Bến Nghé' }] },
+  'GET /api/v1/shipping/address-suggestions': { body: [] },
+};
 
 const localeOf = (locale: 'vi' | 'en') => ({ params: Promise.resolve({ locale }) });
 const show = (page: ReactNode, locale: 'vi' | 'en' = 'vi') =>
   renderPage(
-    <ToastProvider>
-      <SessionProvider>{page}</SessionProvider>
-    </ToastProvider>,
+    <SessionProvider>
+      {page}
+      <ToastHost closeLabel="Đóng" />
+    </SessionProvider>,
     locale,
   );
 const showSignIn = async (search: Record<string, string> = {}) =>
@@ -162,7 +169,10 @@ describe('sign-in page', () => {
     type(/^Mật khẩu/, 'wrong-password');
     press('Đăng nhập');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Đăng nhập sai quá nhiều lần. Hãy thử lại sau 14 phút.');
+    expect(
+      await screen.findByText('Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 14 phút.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Chưa thể đăng nhập. Vui lòng kiểm tra thông tin và thử lại.')).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
   });
 
@@ -174,7 +184,7 @@ describe('sign-in page', () => {
     type(/^Email/, 'khach');
     press('Đăng nhập');
     expect(await screen.findByText('Vui lòng nhập email hợp lệ.')).toBeInTheDocument();
-    expect(screen.getByText('Vui lòng nhập mật khẩu.')).toBeInTheDocument();
+    expect(screen.getByText('Mật khẩu phải có ít nhất 6 ký tự.')).toBeInTheDocument();
     expect(api.callsOf('POST /api/v1/auth/login')).toEqual([]);
   });
 
@@ -208,11 +218,11 @@ describe('sign-up page', () => {
 
     type(/^Mã OTP/, '000000');
     press('Xác thực');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Mã xác thực không đúng.');
+    expect(await screen.findByText('Mã OTP không chính xác.')).toBeInTheDocument();
     type(/^Mã OTP/, '123456');
     press('Xác thực');
 
-    expect(await screen.findByLabelText(/^Họ/)).toBeInTheDocument();
+    expect(await screen.findByLabelText('Họ')).toBeInTheDocument();
     press('Hoàn tất đăng ký');
     expect(await screen.findByText('Vui lòng chọn giới tính.')).toBeInTheDocument();
     expect(api.callsOf('POST /api/v1/auth/register')).toEqual([]);
@@ -284,7 +294,7 @@ describe('account page', () => {
     await showAccount();
     expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toHaveAttribute(
       'href',
-      '/auth/signin?redirect=%2Fuser-profile',
+      '/auth/signin?redirect=/user-profile',
     );
     expect(screen.queryByText('Thông tin cá nhân')).not.toBeInTheDocument();
   });
@@ -295,14 +305,14 @@ describe('account page', () => {
       'GET /api/v1/loyalty': { body: MEMBERSHIP },
       'PUT /api/v1/users/me': (body) => ({ body: { user: { ...ACCOUNT, ...(body as object) } } }),
     });
-    await showAccount();
-    expect(await screen.findByText('Nguyễn An')).toBeInTheDocument();
+    await showAccount('overview');
     expect(await screen.findByText('Đồng')).toBeInTheDocument();
-    expect(screen.getByText('Còn 600 điểm xét hạng để đạt Bạc')).toBeInTheDocument();
+    expect(screen.getByText(/600/)).toBeInTheDocument();
 
-    press('Sửa thông tin');
+    await showAccount('account');
+    fireEvent.click(await screen.findByRole('button', { name: 'Cập nhật Số điện thoại' }));
     type(/^Số điện thoại/, '0911 222 333');
-    press('Lưu');
+    press('Cập nhật');
     expect(await screen.findByText('0911 222 333')).toBeInTheDocument();
     expect(api.callsOf('PUT /api/v1/users/me')).toEqual([{ phone: '0911 222 333' }]);
   });
@@ -313,13 +323,13 @@ describe('account page', () => {
       'GET /api/v1/loyalty': { body: MEMBERSHIP },
       'POST /api/v1/auth/change-password': refusal(400, 'WRONG_PASSWORD'),
     });
-    await showAccount();
+    await showAccount('account');
     fireEvent.click(await screen.findByRole('button', { name: 'Đổi mật khẩu' }));
-    type(/^Mật khẩu hiện tại/, 'wrong');
+    type(/^Mật khẩu hiện tại/, 'wrong-password');
     type(/^Mật khẩu mới/, 'made-up-password-2');
     type(/^Nhập lại mật khẩu mới/, 'made-up-password-2');
-    press('Lưu');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Mật khẩu hiện tại không đúng.');
+    press('Cập nhật');
+    expect(await screen.findByText('Mật khẩu cũ không chính xác.')).toBeInTheDocument();
   });
 
   it('asks to sign in again when the session ended elsewhere', async () => {
@@ -328,7 +338,7 @@ describe('account page', () => {
       'GET /api/v1/loyalty': { status: 401, body: { error: 'No.', code: 'unauthorized' } },
     });
     await showAccount();
-    expect(await screen.findByText('Bạn chưa đăng nhập')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument();
   });
 
   it('signs out', async () => {
@@ -339,45 +349,67 @@ describe('account page', () => {
     });
     await showAccount();
     fireEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
-    expect(await screen.findByText('Bạn chưa đăng nhập')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument();
     expect(api.callsOf('POST /api/v1/auth/logout')).toHaveLength(1);
   });
 
-  it('sends the old address of the address book to its page', async () => {
-    await expect(
-      UserProfilePage({ ...localeOf('vi'), searchParams: Promise.resolve({ section: 'addresses' }) }),
-    ).rejects.toMatchObject({ digest: expect.stringContaining('/vi/account/addresses') });
+  it('embeds the address book inside the account hub when section=addresses', async () => {
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      ...AREAS,
+      'GET /api/v1/loyalty': { body: MEMBERSHIP },
+      'GET /api/v1/addresses': { body: [HOME] },
+    });
+    await showAccount('addresses');
+    expect(await screen.findByRole('heading', { name: 'Nhà' })).toBeInTheDocument();
   });
 });
 
 describe('address book', () => {
   const showBook = async () => show(await AddressBookPage(localeOf('vi')));
+  const addAddress = async (): Promise<void> => {
+    await screen.findByText('Bạn chưa lưu địa chỉ giao hàng.');
+    press('Thêm địa chỉ');
+    type(/^Họ tên người nhận/, 'An Nguyễn');
+    type(/^Số điện thoại/, '0900000001');
+  };
+  const chooseHome = async (): Promise<void> => {
+    fireEvent.focus(screen.getByLabelText(/^Tỉnh\/Thành phố/));
+    fireEvent.click(await screen.findByRole('button', { name: 'Thành phố Hồ Chí Minh' }));
+    fireEvent.focus(screen.getByLabelText(/^Phường\/Xã/));
+    fireEvent.click(await screen.findByRole('button', { name: 'Phường Bến Nghé' }));
+    type(/^Số nhà, tên đường/, '1 Đường Thử');
+  };
 
-  it('keeps the chosen areas while the place is the same, and drops them for a typed one', async () => {
+  it('keeps the chosen areas when only the contact or the street changes', async () => {
     const api = fakeVisitorApi({
       ...SIGNED_IN,
-      ...TYPED_AREAS,
+      ...AREAS,
       'GET /api/v1/addresses': { body: [HOME] },
       'PUT /api/v1/addresses/3': { body: HOME },
     });
     await showBook();
-    fireEvent.click(await screen.findByRole('button', { name: 'Sửa Nhà' }));
+    expect(await screen.findByText('Đã lưu 1/20 địa chỉ')).toBeInTheDocument();
+    press('Sửa địa chỉ');
     type(/^Số điện thoại/, '0911222333');
-    press('Lưu địa chỉ');
+    press('Gửi');
     await waitFor(() => {
-      expect(api.callsOf('PUT /api/v1/addresses/3')).toHaveLength(1);
+      expect(screen.queryByRole('button', { name: 'Gửi' })).not.toBeInTheDocument();
     });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Sửa Nhà' }));
+    press('Sửa địa chỉ');
     type(/^Số nhà, tên đường/, '2 Đường Khác');
-    press('Lưu địa chỉ');
+    press('Gửi');
     await waitFor(() => {
       expect(api.callsOf('PUT /api/v1/addresses/3')).toHaveLength(2);
     });
 
     expect(api.callsOf('PUT /api/v1/addresses/3')).toMatchObject([
       { expectedVersion: 2, delivery: HOME.delivery, shipping: { phone: '0911222333' } },
-      { expectedVersion: 2, delivery: null, shipping: { address: '2 Đường Khác' } },
+      {
+        ...{ expectedVersion: 2, delivery: { ...HOME.delivery, street: '2 Đường Khác' } },
+        shipping: { address: '2 Đường Khác' },
+      },
     ]);
   });
 
@@ -385,7 +417,7 @@ describe('address book', () => {
     let isFirst = true;
     const api = fakeVisitorApi({
       ...SIGNED_IN,
-      ...TYPED_AREAS,
+      ...AREAS,
       'GET /api/v1/addresses': { body: [] },
       'POST /api/v1/addresses': () => {
         if (!isFirst) return { status: 201, body: HOME };
@@ -394,54 +426,37 @@ describe('address book', () => {
       },
     });
     await showBook();
-    await screen.findByText('Bạn chưa lưu địa chỉ giao hàng.');
-    press('Thêm địa chỉ');
-    type(/^Tên người nhận/, 'An Nguyễn');
-    type(/^Số điện thoại/, '0900000001');
-    type(/^Số nhà, tên đường/, '1 Đường Thử');
-    type(/^Phường\/Xã/, 'Phường Bến Nghé');
-    type(/^Tỉnh\/Thành phố/, 'TP. Hồ Chí Minh');
-    press('Lưu địa chỉ');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được với shop.');
-    press('Lưu địa chỉ');
+    await addAddress();
+    await chooseHome();
+    press('Gửi');
+    expect(await screen.findByText(/^Chưa kết nối được cửa hàng/)).toBeInTheDocument();
+    press('Gửi');
     await waitFor(() => {
       expect(api.callsOf('POST /api/v1/addresses')).toHaveLength(2);
     });
 
     const [first, second] = api.callsOf('POST /api/v1/addresses');
     expect(second).toEqual(first);
-    expect(first).toMatchObject({
-      label: '1 Đường Thử, Phường Bến Nghé, TP. Hồ Chí Minh',
-      requestKey: expect.stringMatching(/^[A-Za-z0-9:_-]{8,128}$/),
-      delivery: null,
-    });
+    expect(first).toMatchObject({ requestKey: expect.stringMatching(/^[A-Za-z0-9:_-]{8,128}$/) });
   });
 
   it('saves the areas the customer chose from the lists of the carriers', async () => {
     const api = fakeVisitorApi({
       ...SIGNED_IN,
-      'GET /api/v1/shipping/config': { body: { hasAreas: true, codLimitVnd: 0, mapStyleUrl: null } },
-      'GET /api/v1/shipping/provinces': { body: [{ code: 'P29', name: 'Thành phố Hồ Chí Minh' }] },
-      'GET /api/v1/shipping/communes': { body: [{ code: 'P29C0101', name: 'Phường Bến Nghé' }] },
-      'GET /api/v1/shipping/address-suggestions': { body: [] },
+      ...AREAS,
       'GET /api/v1/addresses': { body: [] },
       'POST /api/v1/addresses': { status: 201, body: HOME },
     });
     await showBook();
-    await screen.findByText('Bạn chưa lưu địa chỉ giao hàng.');
-    press('Thêm địa chỉ');
-    type(/^Tên người nhận/, 'An Nguyễn');
-    type(/^Số điện thoại/, '0900000001');
-    press('Lưu địa chỉ');
-    expect(await screen.findByText('Chọn tỉnh/thành, phường/xã và nhập số nhà, tên đường.')).toBeInTheDocument();
+    await addAddress();
+    press('Gửi');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Chọn tỉnh/thành, quận/huyện, phường/xã và nhập số nhà, tên đường.',
+    );
+    expect(api.callsOf('POST /api/v1/addresses')).toEqual([]);
 
-    fireEvent.focus(screen.getByLabelText(/^Tỉnh\/Thành phố/));
-    fireEvent.click(await screen.findByRole('button', { name: 'Thành phố Hồ Chí Minh' }));
-    fireEvent.focus(screen.getByLabelText(/^Phường\/Xã/));
-    fireEvent.click(await screen.findByRole('button', { name: 'Phường Bến Nghé' }));
-    type(/^Số nhà, tên đường/, '1 Đường Thử');
-    press('Lưu địa chỉ');
-
+    await chooseHome();
+    press('Gửi');
     await waitFor(() => {
       expect(api.callsOf('POST /api/v1/addresses')).toMatchObject([
         {
@@ -456,13 +471,15 @@ describe('address book', () => {
   it('removes an address after a question', async () => {
     const api = fakeVisitorApi({
       ...SIGNED_IN,
-      ...TYPED_AREAS,
+      ...AREAS,
       'GET /api/v1/addresses': { body: [HOME] },
       'POST /api/v1/addresses/3/remove': { body: { removed: true } },
     });
     await showBook();
-    fireEvent.click(await screen.findByRole('button', { name: 'Xóa Nhà' }));
-    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Xóa' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Xóa' }));
+    const question = within(await screen.findByRole('dialog', { name: 'Xóa địa chỉ đã lưu?' }));
+    expect(api.callsOf('POST /api/v1/addresses/3/remove')).toEqual([]);
+    fireEvent.click(question.getByRole('button', { name: 'Xóa' }));
     await waitFor(() => {
       expect(api.callsOf('POST /api/v1/addresses/3/remove')).toEqual([{ expectedVersion: 2 }]);
     });

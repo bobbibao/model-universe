@@ -1,4 +1,4 @@
-import { cleanup, act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AssistantPage from '@/app/[locale]/assistant/page';
@@ -111,25 +111,17 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 describe('a conversation with the assistant', () => {
-  it('tells who is signed in, and nobody else, what it remembers and where to delete it', async () => {
-    await open(MEMBER);
-    const link = await screen.findByRole('link', { name: 'Xem và xóa' });
-    expect(link).toHaveAttribute('href', '/account/assistant');
-    cleanup();
-    await open(GUEST);
-    expect(screen.queryByRole('link', { name: 'Xem và xóa' })).not.toBeInTheDocument();
-  });
-
   it('shows the answer while it is written, and the reply in its place', async () => {
     localStorage.setItem('cart', JSON.stringify([{ productId: 4, quantity: 2 }]));
     const answer = openAnswer();
     const { callsOf } = await open({ ...GUEST, [CHAT]: { stream: answer.stream } });
     ask('  MG dưới 1 triệu?  ');
 
-    expect(await screen.findByText('Đang hiểu yêu cầu…')).toBeInTheDocument();
+    expect(await screen.findByText('Đang tìm thông tin phù hợp…')).toBeInTheDocument();
     expect(question()).toHaveValue('');
     expect(callsOf(CHAT)).toEqual([
       {
@@ -144,7 +136,7 @@ describe('a conversation with the assistant', () => {
       { type: 'products', products: [RX_78] },
     );
     expect(await screen.findByText('Đang đối chiếu thông tin vừa tìm…')).toBeInTheDocument();
-    expect(screen.getByText('Tìm mô hình phù hợp')).toBeInTheDocument();
+    expect(within(screen.getByRole('status')).getByText('Tìm mô hình phù hợp')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /MG RX-78-2/ })).toHaveAttribute('href', '/san-pham/mg-rx-78-2-new');
 
     // The network cuts where it likes, also inside of a letter.
@@ -160,16 +152,18 @@ describe('a conversation with the assistant', () => {
 
     const sources = [{ label: 'MG RX-78-2', path: '/shop/product/10' }];
     await answer.send(replyOf({ answer: 'Bạn xem **MG RX-78-2** nhé.', products: [RX_78], sources }));
-    expect(await screen.findByText('Xem thêm:')).toBeInTheDocument();
+    expect(await screen.findByText('Nguồn trong cửa hàng · 1')).toBeInTheDocument();
     expect(screen.queryByText('Mẫu khác')).not.toBeInTheDocument();
     expect(screen.queryByText(/…$/)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'MG RX-78-2' })).toHaveAttribute('href', '/shop/product/10');
+    expect(screen.getByRole('link', { name: 'MG RX-78-2 ↗' })).toHaveAttribute('href', '/shop/product/10');
 
-    press('Thêm MG RX-78-2 vào giỏ');
-    expect(inBag()).toEqual([
-      { productId: 4, quantity: 2 },
-      { productId: 10, quantity: 1 },
-    ]);
+    press('Hỏi về mô hình này');
+    expect(question()).toHaveValue('Tư vấn giúp tôi mô hình #10 (MG RX-78-2) dựa trên thông tin cửa hàng.');
+    press('Thêm vào giỏ');
+    await waitFor(() => {
+      expect(callsOf(CHAT)[1]).toMatchObject({ message: 'Đề xuất thêm 1 mô hình #10 (MG RX-78-2) vào giỏ của tôi.' });
+    });
+    expect(inBag()).toEqual([{ productId: 4, quantity: 2 }]);
   });
 
   it('remembers what was said, and forgets it on request', async () => {
@@ -189,6 +183,10 @@ describe('a conversation with the assistant', () => {
       ],
     });
     press('Chat mới');
+    press('Giữ lại');
+    expect(screen.getAllByText('Chào bạn.')).toHaveLength(2);
+    press('Chat mới');
+    press('Xóa chat');
     expect(screen.getByText('Bạn đang tìm mô hình nào?')).toBeInTheDocument();
     expect(screen.queryByText('Chào bạn.')).not.toBeInTheDocument();
   });
@@ -200,17 +198,18 @@ describe('a conversation with the assistant', () => {
     ask('Xin chào');
     expect(await screen.findByRole('alert')).toHaveTextContent('Trợ lý hiện chưa kết nối.');
     expect(question()).toHaveValue('Xin chào');
-    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(1);
 
     press('Gửi tin nhắn');
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('Có quá nhiều yêu cầu cùng lúc.');
+      expect(screen.getByRole('alert')).toHaveTextContent('Bạn thao tác quá nhiều lần.');
     });
     // An answer that breaks off is no answer.
     press('Gửi tin nhắn');
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('Trợ lý hiện chưa kết nối.');
     });
+    expect(screen.getAllByRole('article')).toHaveLength(1);
   });
 
   it('leads to pages of the shop only, whatever the model writes', async () => {
@@ -222,7 +221,7 @@ describe('a conversation with the assistant', () => {
     await open({ ...GUEST, [CHAT]: lines(replyOf({ answer })) });
     ask('Xin chào');
     expect(await screen.findByText('Gợi ý')).toBeInTheDocument();
-    const [message] = screen.getAllByRole('article', { name: 'Trợ lý mô hình' });
+    const message = screen.getAllByRole('article').at(-1);
     expect(within(message!).getAllByRole('link')).toHaveLength(1);
     expect(within(message!).getByRole('link', { name: 'Cửa hàng' })).toHaveAttribute('href', '/cua-hang?q=mg');
     expect(message).toHaveTextContent('trang khác hoặc đây');
@@ -234,11 +233,11 @@ describe('what the assistant proposes', () => {
   it('goes into the bag only when the customer confirms it, and counts once', async () => {
     const { callsOf } = await openAction({ kind: 'cart_add', productId: 10, quantity: 2, product: RX_78 }, GUEST);
     expect(inBag()).toEqual([]);
-    press('Tăng số lượng');
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Số lượng' }), { target: { value: '3' } });
     press('Thêm vào giỏ');
     expect(await screen.findByText('Đã thêm 3 MG RX-78-2 vào giỏ.')).toBeInTheDocument();
     expect(inBag()).toEqual([{ productId: 10, quantity: 3 }]);
-    expect(screen.getByText('Đã thực hiện.')).toBeInTheDocument();
+    expect(screen.getByText('✓ Thêm vào giỏ — đã thực hiện')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Thêm vào giỏ' })).not.toBeInTheDocument();
 
     ask('Rồi sao nữa?');
@@ -258,8 +257,10 @@ describe('what the assistant proposes', () => {
 
   it('asks a guest to sign in before anything of an account', async () => {
     await openAction({ kind: 'cancel_order', orderId: 5 }, GUEST);
-    const card = within(screen.getByRole('region', { name: 'Hủy đơn hàng' }));
-    expect(card.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/auth/signin?redirect=%2Fassistant');
+    expect(screen.getByText('Đăng nhập để trợ lý hỗ trợ thao tác này.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hủy đơn hàng' })).not.toBeInTheDocument();
+    const signIn = screen.getByRole('link', { name: 'Đăng nhập' });
+    expect(signIn).toHaveAttribute('href', '/auth/signin?redirect=%2Fassistant');
   });
 
   it('checks a voucher and takes it to the bag', async () => {
@@ -290,8 +291,7 @@ describe('what the assistant proposes', () => {
       { ...MEMBER, [contact]: { status: 201, body: { id: 1 } } },
     );
     expect(screen.getByRole('textbox', { name: /Họ tên/ })).toHaveValue('Nguyễn An');
-    press('Gửi liên hệ');
-    expect(await screen.findByText('Hãy viết ít nhất 10 ký tự.')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /Nội dung gửi cửa hàng/ })).toHaveAttribute('minlength', '10');
     fireEvent.change(screen.getByRole('textbox', { name: /Nội dung gửi cửa hàng/ }), {
       target: { value: 'Shop ơi, còn MG Exia không?' },
     });
@@ -305,25 +305,43 @@ describe('what the assistant proposes', () => {
     ]);
   });
 
-  it('cancels an order with the reason the customer chooses', async () => {
-    const order = orderOf({ id: 5, prepaidVnd: 0 });
+  it.each([
+    ['CANCELLED', 'Mình đặt nhầm mẫu', 'other', 'Đã hủy đơn #5.'],
+    ['PENDING', '', 'changed_mind', 'Đã gửi yêu cầu huỷ. Cửa hàng sẽ xử lý và hoàn tiền nếu được chấp nhận.'],
+  ])('cancels an order that is then %s', async (status, note, reason, words) => {
     const cancel = 'PUT /api/v1/orders/5/cancel';
     const { callsOf } = await openAction(
-      { kind: 'cancel_order', orderId: 5, note: 'Mình đặt nhầm mẫu', orderTotalVnd: 907_000 },
-      {
-        ...MEMBER,
-        'GET /api/v1/orders/5': { body: order },
-        'GET /api/v1/orders/5/shipments': { body: [] },
-        [cancel]: { body: { ...order, status: 'CANCELLED' } },
-      },
+      { kind: 'cancel_order', orderId: 5, note, orderTotalVnd: 907_000 },
+      { ...MEMBER, [cancel]: { body: { ...orderOf({ id: 5 }), status } } },
     );
-    expect(screen.getByText(/Đơn hàng MU5 · 907\.000/)).toBeInTheDocument();
-    fireEvent.click(await screen.findByRole('button', { name: 'Hủy đơn hàng' }));
-    const dialog = within(await screen.findByRole('alertdialog'));
-    fireEvent.click(dialog.getByRole('radio', { name: /Đặt nhầm/ }));
-    fireEvent.click(dialog.getByRole('button', { name: /Hủy đơn/ }));
-    expect(await screen.findByText('Đã hủy đơn MU5.')).toBeInTheDocument();
-    expect(callsOf(cancel)).toEqual([{ reason: 'wrong_item', note: 'Mình đặt nhầm mẫu' }]);
+    expect(screen.getByText(/Đơn hàng #5 · 907\.000/)).toBeInTheDocument();
+    press('Hủy đơn hàng');
+    expect(await screen.findByText(words)).toBeInTheDocument();
+    expect(callsOf(cancel)).toEqual([{ reason, note }]);
+  });
+
+  it('posts a review in the words of the customer, who gives the stars', async () => {
+    const review = 'POST /api/v1/reviews';
+    const { callsOf } = await openAction(
+      { kind: 'review', productId: 10, product: RX_78, title: 'Đẹp', content: 'Khớp chắc, màu đúng.' },
+      { ...MEMBER, [review]: { status: 201, body: { points: 0, balance: 0 } } },
+    );
+    fireEvent.change(screen.getByRole('combobox', { name: 'Đánh giá của bạn' }), { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    press('Đăng đánh giá');
+    expect(await screen.findByText('Đã đăng đánh giá của bạn.')).toBeInTheDocument();
+    expect(callsOf(review)).toEqual([{ productId: 10, rating: 4, title: 'Đẹp', content: 'Khớp chắc, màu đúng.' }]);
+  });
+
+  it('takes the contact to the page of the bag, where the order is placed', async () => {
+    localStorage.setItem('cart', JSON.stringify([{ productId: 10, quantity: 1 }]));
+    await openAction({ kind: 'checkout', shipping: { recipientName: 'Trần Bình', phone: '0911111111' } });
+    press('Chuẩn bị thanh toán');
+    await waitFor(() => {
+      expect(router.push).toHaveBeenCalledWith('/cart#checkout');
+    });
+    const kept = sessionStorage.getItem(`checkout-address:${String(ACCOUNT.id)}`) ?? '{}';
+    expect(JSON.parse(kept)).toMatchObject({ contact: { recipientName: 'Trần Bình', phone: '0911111111' } });
   });
 
   it('saves the changes of the account that the customer asked for', async () => {
@@ -332,8 +350,8 @@ describe('what the assistant proposes', () => {
       { kind: 'update_profile', phone: '0911111111' },
       { ...MEMBER, [save]: { body: { user: { ...ACCOUNT, phone: '0911111111' } } } },
     );
-    expect(screen.getByLabelText(/Số điện thoại/)).toHaveValue('0911111111');
-    press('Lưu');
+    expect(screen.getByLabelText('Điện thoại')).toHaveValue('0911111111');
+    press('Cập nhật tài khoản');
     expect(await screen.findByText('Đã cập nhật thông tin tài khoản.')).toBeInTheDocument();
     expect(callsOf(save)).toEqual([{ phone: '0911111111' }]);
   });

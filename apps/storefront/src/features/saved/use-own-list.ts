@@ -1,6 +1,6 @@
 'use client';
 
-import { useToast } from '@mu/ui';
+import { useToast } from '@/components/toast';
 import { useCallback, useEffect, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import { useSession } from '@/features/session/islands/session-provider.island';

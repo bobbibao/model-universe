@@ -150,6 +150,7 @@ describe('storefront SEO', () => {
     const root = buildRootMetadata({
       siteUrl: base,
       apiUrl: 'https://api.example',
+      mediaUrl: undefined,
       hasAssistant: false,
       tagIds: getStorefrontEnv({ NODE_ENV: 'test' }).tagIds,
       googleSiteVerification: 'google-token',

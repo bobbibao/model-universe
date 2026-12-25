@@ -12,6 +12,8 @@ export type ProductListQuery = NonNullable<paths['/api/v1/products']['get']['par
 
 export interface IFilterChoices extends AnswerOf<'/api/v1/products/filters'> {
   readonly conditionTypes: AnswerOf<'/api/v1/condition-types'>;
+  /** What can be wrong with a used one, as a tree. */
+  readonly conditionNodes: AnswerOf<'/api/v1/condition-nodes'>;
 }
 
 /** A category worth indexing: it has products and is not an internal ("[DEV] ...") one. */
@@ -60,8 +62,12 @@ export const listRelatedProducts = async (key: string): Promise<readonly Product
 
 export const getFilterChoices = async (): Promise<IFilterChoices> => {
   const api = publicShopApi();
-  const [choices, types] = await Promise.all([api.GET('/api/v1/products/filters'), api.GET('/api/v1/condition-types')]);
-  return { ...bodyOf(choices), conditionTypes: bodyOf(types).filter(({ isActive }) => isActive) };
+  const [choices, types, nodes] = await Promise.all([
+    api.GET('/api/v1/products/filters'),
+    api.GET('/api/v1/condition-types'),
+    api.GET('/api/v1/condition-nodes'),
+  ]);
+  return { ...bodyOf(choices), conditionTypes: bodyOf(types), conditionNodes: bodyOf(nodes) };
 };
 
 const FEATURED = 8;

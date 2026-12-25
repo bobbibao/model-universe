@@ -3,12 +3,10 @@ import { formatVnd } from '@mu/ui';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ProductDetailView } from '@/features/catalog/components/product-detail-view';
-import { PurchaseTerms } from '@/features/catalog/components/purchase-terms';
 import { getPublicProduct, listAllProducts, listRelatedProducts, type ProductPageView } from '@/features/catalog/data';
 import { seoConditionOf } from '@/features/catalog/product-card';
 import { getProductReviews } from '@/features/reviews/data';
 import { ProductReviewsIsland } from '@/features/reviews/islands/product-reviews.island';
-import { getSeller } from '@/features/sellers/data';
 import { isEnglish, isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
@@ -17,14 +15,7 @@ import { unitPath } from '@/lib/product-path';
 import type { PageSearchParams } from '@/lib/search-params';
 import { breadcrumbSchema, organizationId, productSpecifications, RETURN_POLICY } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
-import {
-  canonicalOption,
-  pageMetadata,
-  productConditionLabel,
-  productSeoDescription,
-  productSeoTitle,
-  successorSlug,
-} from '@/seo/metadata';
+import { canonicalOption, pageMetadata, productSeoDescription, productSeoTitle, successorSlug } from '@/seo/metadata';
 
 /** Prices and stock are those of the moment. */
 export const dynamic = 'force-dynamic';
@@ -112,10 +103,9 @@ export default async function ProductPage(props: IProductPageProps) {
   if (!isLocale(locale)) notFound();
   const base = getSiteUrl();
   // The page is whole without these.
-  const [related, reviews, seller] = await Promise.all([
+  const [related, reviews] = await Promise.all([
     listRelatedProducts(page.slug).catch(() => []),
     getProductReviews(page.id).catch(() => null),
-    product.partnerId === null ? null : getSeller(product.partnerId).catch(() => null),
   ]);
   const description =
     [isEnglish(locale) ? product.descriptionEn : product.descriptionVi, product.description].find(Boolean) ??
@@ -187,33 +177,28 @@ export default async function ProductPage(props: IProductPageProps) {
   return (
     <>
       <JsonLdScript data={[productSchema, breadcrumbs]} />
-      <PageTexts locale={locale} namespaces={['recommendations']}>
+      <PageTexts
+        locale={locale}
+        namespaces={[
+          'experience',
+          'holdDialog',
+          'recommendations',
+          'refusals',
+          'reviewForm',
+          'reviewRewards',
+          'sellerStore',
+        ]}
+      >
         <ProductDetailView
           locale={locale}
           listingId={page.id}
           product={product}
-          units={page.products.map((unit) => ({
-            ...unit,
-            href: unitPath(canonical, unit.id),
-            conditionText: productConditionLabel({ ...unit, condition: seoConditionOf(unit) }, locale),
-          }))}
+          units={page.products
+            .toSorted((a, b) => a.id - b.id)
+            .map((unit) => ({ ...unit, href: unitPath(canonical, unit.id) }))}
           related={related}
           hasAssistant={getStorefrontEnv().hasAssistant}
-          sellerName={seller?.displayName}
-          terms={
-            <PurchaseTerms locale={locale} product={product} conditionText={productConditionLabel(product, locale)} />
-          }
-          reviews={
-            reviews ? (
-              <PageTexts locale={locale} namespaces={['refusals', 'requests', 'reviews']}>
-                <ProductReviewsIsland
-                  product={{ productId: page.id, productName: page.name, imageUrl: page.imageUrl }}
-                  rating={page.rating}
-                  latest={reviews}
-                />
-              </PageTexts>
-            ) : null
-          }
+          reviews={reviews ? <ProductReviewsIsland productId={page.id} rating={page.rating} latest={reviews} /> : null}
         />
       </PageTexts>
     </>

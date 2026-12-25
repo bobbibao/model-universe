@@ -5,7 +5,7 @@ import type { App } from 'supertest/types.js';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WAYBILLS } from '#modules/sales/orders/application/ports/waybills.interface.js';
-import type { IAdminOrderView } from '#modules/sales/orders/application/queries/order.view.js';
+import type { IAdminOrderView, IOwnOrderView } from '#modules/sales/orders/application/queries/order.view.js';
 import { OrdersFacade } from '#modules/sales/orders/index.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { FakeWaybills } from '#test/fakes/fake-waybills.js';
@@ -63,7 +63,7 @@ const send = (method: 'get' | 'put' | 'post', path: string, actor: IActor | null
   if (actor) sent.set(signedInAs(actor));
   return method === 'get' ? sent : sent.send(body);
 };
-type Answer = Partial<IAdminOrderView> & { readonly reason?: string };
+type Answer = Partial<IAdminOrderView & Pick<IOwnOrderView, 'delivery'>> & { readonly reason?: string };
 const answerOf = async (sent: ReturnType<typeof send>) => (await sent).body as Answer;
 const cancelOwn = (id: number, actor: IActor = customer, reason = 'changed_mind') =>
   send('put', `orders/${id}/cancel`, actor, { reason });
@@ -104,13 +104,15 @@ describe('access', () => {
 
 describe('an order', () => {
   it('shows its customer everything but staff and profit', async () => {
+    const carrier = { carrierName: 'GHN', estimatedDelivery: 'Khoảng 2 - 3 ngày', feeVnd: 30_000 };
+    const quote = { feeVnd: 30_000, carrier, options: [carrier], plan: { parcels: [{}, {}] } };
     const id = await addOrder({
       ...paid,
       handover_code: '123456',
       confirmed_at: new Date(),
       confirmed_by_user_id: 9,
       benefit_snapshot: JSON.stringify({ voucher: { code: 'TET' }, profitVnd: 9, minimumProfitVnd: 8, internal: {} }),
-      shipping_quote: JSON.stringify({ feeVnd: 30_000 }),
+      shipping_quote: JSON.stringify(quote),
     });
     const own = await answerOf(send('get', `orders/${id}`, customer));
     expect(own).toMatchObject({
@@ -122,12 +124,14 @@ describe('an order', () => {
       benefitSnapshot: { voucher: { code: 'TET' } },
       items: [{ productId, unitPriceVnd: 1_000_000, quantity: 1 }],
     });
+    // Who brings it and when, without what the other carriers would take.
+    expect(own.delivery).toEqual({ carrierName: 'GHN', estimatedDelivery: 'Khoảng 2 - 3 ngày', parcelCount: 2 });
     expect(own.benefitSnapshot).toEqual({ voucher: { code: 'TET' } });
     for (const name of ['confirmedByUserId', 'createdByUserId', 'shippingQuote']) expect(own).not.toHaveProperty(name);
     const { body: full } = await send('get', `admin/orders/${id}`, staff);
     expect(full).toMatchObject({
       confirmedByUserId: 9,
-      shippingQuote: { feeVnd: 30_000 },
+      shippingQuote: quote,
       benefitSnapshot: { profitVnd: 9 },
     });
   });

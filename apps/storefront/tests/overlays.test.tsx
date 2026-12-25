@@ -2,17 +2,18 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConsentBannerIsland } from '@/features/consent/islands/consent-banner.island';
-import { ConsentSettingsIsland } from '@/features/consent/islands/consent-settings.island';
+import { ConsentSettingsIsland } from '@/features/shell/islands/footer-buttons.island';
 import { MarketingTagsIsland } from '@/features/consent/islands/marketing-tags.island';
 import { hasTags } from '@/features/consent/tags';
 import { trackAdd, trackPurchase, trackView } from '@/features/consent/tracking';
 import { QuickContactIsland } from '@/features/contact/islands/quick-contact.island';
-import { AwayRewardsIsland } from '@/features/loyalty/islands/away-rewards.island';
+import { RewardCelebrationIsland } from '@/features/loyalty/islands/reward-celebration.island';
 import { SaleSplashIsland } from '@/features/sales/islands/sale-splash.island';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { getStorefrontEnv } from '@/lib/env';
 import { orderOf } from './checkout-fixtures';
 import { saleEventOf } from './fake-shop-api';
+import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi } from './visitor-api';
 
@@ -50,15 +51,30 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   document.cookie = 'consent=; Max-Age=0; Path=/';
+  // Without motion numbers and dialogs are there, or gone, at once.
+  vi.spyOn(globalThis, 'matchMedia').mockImplementation(
+    (media) =>
+      ({
+        matches: true,
+        media,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }) as Partial<MediaQueryList> as MediaQueryList,
+  );
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 describe('the button to reach the shop', () => {
   it('opens the channels, and closes with Escape or a press beside it', () => {
-    renderPage(<QuickContactIsland />);
+    renderPage(
+      <PageTexts locale="vi" namespaces={['contactHub']}>
+        <QuickContactIsland />
+      </PageTexts>,
+    );
     const open = (): void => {
       fireEvent.click(screen.getByRole('button', { name: 'Liên hệ nhanh' }));
     };
@@ -92,9 +108,10 @@ describe('the announcement of a sale', () => {
     expect(callsOf(SALES)).toHaveLength(0);
     await afterAWhile();
     expect(screen.getByRole('dialog', { name: 'Đợt lớn' })).toBeInTheDocument();
-    expect(screen.getByText('40%')).toBeInTheDocument();
+    expect(screen.getByLabelText('-40%')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Săn sale ngay' })).toHaveAttribute('href', '/su-kien/4');
     fireEvent.click(screen.getByRole('button', { name: 'Để sau' }));
+    await afterAWhile();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     unmount();
 
@@ -152,7 +169,7 @@ describe('points that came while a customer was away', () => {
     });
     renderPage(
       <SessionProvider>
-        <AwayRewardsIsland />
+        <RewardCelebrationIsland />
       </SessionProvider>,
       locale,
     );
@@ -170,17 +187,20 @@ describe('points that came while a customer was away', () => {
     localStorage.setItem('mu-reward-seen:7', '10');
     await open(recentOf(18));
     expect(screen.getByRole('dialog', { name: 'Điểm thưởng đã về ví' })).toBeInTheDocument();
-    expect(screen.getByText('+18 điểm')).toBeInTheDocument();
+    expect(screen.getByText('điểm', { selector: 'span' }).parentElement).toHaveTextContent('+18điểm');
     expect(screen.getByText('Đơn hàng #20')).toBeInTheDocument();
     expect(screen.getByText('Số dư 120 điểm')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Xem ví điểm' })).toHaveAttribute('href', '/services/loyalty');
+    expect(screen.getByRole('link', { name: 'Xem ví điểm' })).toHaveAttribute(
+      'href',
+      '/user-profile?section=membership',
+    );
   });
 
   it('is told in English without the Vietnamese words of the server', async () => {
     localStorage.setItem('mu-reward-seen:7', '10');
     await open(recentOf(18, 5), 'en');
-    expect(screen.getByText('+23 points')).toBeInTheDocument();
-    expect(screen.getByText('From 2 recent transactions')).toBeInTheDocument();
+    expect(screen.getByText('points', { selector: 'span' }).parentElement).toHaveTextContent('+23points');
+    expect(screen.getByText('From 2 recent purchases')).toBeInTheDocument();
   });
 
   it('says nothing when points were taken back', async () => {
@@ -227,7 +247,7 @@ describe('the consent to measure ads', () => {
     const { callsOf } = open();
     expect(screen.queryByTestId('tag-meta')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Từ chối' }));
-    expect(screen.queryByRole('region', { name: 'Cài đặt cookie' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Cài đặt cookie' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('tag-meta')).not.toBeInTheDocument();
     expect(decodeURIComponent(document.cookie)).toContain('consent={"v":1,"analytics":false,"marketing":false}');
     await waitFor(() => {
@@ -248,7 +268,7 @@ describe('the consent to measure ads', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tùy chọn cookie' }));
     const marketing = screen.getByRole('checkbox', { name: 'Quảng cáo' });
     expect(marketing).toBeChecked();
-    expect(screen.getByRole('region', { name: 'Cài đặt cookie' })).toHaveFocus();
+    expect(screen.getByRole('dialog', { name: 'Cài đặt cookie' })).toHaveFocus();
     fireEvent.click(marketing);
     fireEvent.click(screen.getByRole('button', { name: 'Lưu lựa chọn' }));
     expect(screen.queryByTestId('tag-meta')).not.toBeInTheDocument();

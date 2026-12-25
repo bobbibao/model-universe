@@ -9,6 +9,16 @@ type Areas = Pick<
   'provinceCode' | 'provinceName' | 'districtCode' | 'districtName' | 'communeCode' | 'communeName'
 >;
 
+/** Takes every area out of an address. */
+export const CLEAR_AREAS = {
+  provinceCode: undefined,
+  provinceName: undefined,
+  districtCode: undefined,
+  districtName: undefined,
+  communeCode: undefined,
+  communeName: undefined,
+} as const satisfies Areas;
+
 const STREET_MIN = 4;
 /** `P29C0120`: an area of since July 2025, which has no district. */
 const TWO_LEVEL_WARD = /^P\d+C\d+$/i;

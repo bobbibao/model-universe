@@ -1,156 +1,171 @@
 'use client';
 
-import { Button, FormField, Skeleton, Textarea, Timeline } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
+import { useToast } from '@/components/toast';
 import { useAccountProblem } from '@/features/account/use-account-problem';
-import { EvidenceLinks } from '@/features/requests/components/evidence-links';
-import { Notice } from '@/features/session/components/notice';
-import { useShopFormat } from '@/lib/use-shop-format';
+import { useShownTime } from '@/lib/use-shown-time';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import { ReturnOffer } from '../components/return-offer';
+import { ReturnTerms } from '../components/return-terms';
 import type { ReturnCase } from '../return';
 
 const NOTE_MAX = 1000;
 type Decision = 'accepted' | 'rejected';
+
+const acceptNoteOf = (terms: ReturnCase['resolutionTerms']) => {
+  if (terms?.replacement) return 'acceptNote';
+  return terms && terms.refundVnd > 0 ? 'acceptNoteRefund' : 'acceptNoteTerms';
+};
+
+interface IAnswerFormProps {
+  readonly terms: ReturnCase['resolutionTerms'];
+  readonly isBusy: boolean;
+  readonly onAnswer: (decision: Decision, note: string) => void;
+}
+
+/** Takes the offer of the shop, or asks for another one. */
+const AnswerForm = ({ terms, isBusy, onAnswer }: IAnswerFormProps) => {
+  const t = useTranslations('supportResolution');
+  const [note, setNote] = useState('');
+  return (
+    <div className="space-y-3">
+      <p className="mu-note">{t(acceptNoteOf(terms))}</p>
+      <label className="mu-field">
+        {t('reviseNote')}
+        <textarea
+          value={note}
+          maxLength={NOTE_MAX}
+          onChange={(event) => {
+            setNote(event.target.value);
+          }}
+        />
+      </label>
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="button"
+          className="mu-button"
+          disabled={isBusy}
+          onClick={() => {
+            onAnswer('accepted', '');
+          }}
+        >
+          {t('accept')}
+        </button>
+        <button
+          type="button"
+          className="mu-button mu-button-secondary"
+          disabled={isBusy}
+          onClick={() => {
+            onAnswer('rejected', note.trim());
+          }}
+        >
+          {t('reject')}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const Decisions = ({ events }: Pick<ReturnCase, 'events'>) => {
+  const t = useTranslations('supportResolution');
+  const { dateTime } = useShownTime();
+  return (
+    <div>
+      <h4 className="font-bold">{t('history')}</h4>
+      <ol className="mt-3 space-y-2">
+        {events.map(({ id, action, createdAt, version, note }) => (
+          <li key={id} className="mu-note">
+            {t(`events.${action}`)} · {dateTime(createdAt)} · {t('version', { version })}
+            {note !== null && <span className="block whitespace-pre-line">{t('reviseNoteShown', { note })}</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+};
 
 export interface IReturnCaseIslandProps {
   readonly returnId: number;
   readonly onAnswered: () => void;
 }
 
-/** One return: its files, the offers of the shop and the answer of the customer. */
+/** One return: the offers of the shop and the answers of the customer. */
 export const ReturnCaseIsland = ({ returnId, onAnswered }: IReturnCaseIslandProps) => {
-  const t = useTranslations('returns');
-  const { time } = useShopFormat();
+  const t = useTranslations('supportResolution');
+  const tCommon = useTranslations('common');
+  const { notify } = useToast();
   const problemText = useAccountProblem();
   const [value, setValue] = useState<ReturnCase>();
-  const [note, setNote] = useState('');
-  const [sending, setSending] = useState<Decision>();
-  const [problem, setProblem] = useState<string>();
+  const [hasFailed, setHasFailed] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
 
   const load = useCallback(async (): Promise<void> => {
     try {
       setValue(await answerOf(visitorApi().GET('/api/v1/returns/{returnId}', { params: { path: { returnId } } })));
+      setHasFailed(false);
     } catch (error) {
-      setProblem(problemText(error));
+      setHasFailed(true);
+      notify({ tone: 'danger', title: problemText(error) });
     }
-  }, [returnId, problemText]);
+  }, [returnId, notify, problemText]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const answer = async (decision: Decision, expectedVersion: number): Promise<void> => {
-    setProblem(undefined);
-    setSending(decision);
-    const wish = decision === 'rejected' ? note.trim() : '';
+  if (!value)
+    return hasFailed ? (
+      <button
+        type="button"
+        className="mu-button mu-button-secondary"
+        onClick={() => {
+          void load();
+        }}
+      >
+        {tCommon('retry')}
+      </button>
+    ) : (
+      <p role="status" className="mu-note">
+        {tCommon('loading')}
+      </p>
+    );
+
+  const { resolutionTerms: terms, resolutionVersion: version, events } = value;
+  const state = value.resolutionStatus ?? 'pending';
+
+  const answer = async (decision: Decision, note: string): Promise<void> => {
+    setIsBusy(true);
     try {
-      setValue(
-        await answerOf(
-          visitorApi().POST('/api/v1/returns/{returnId}/decision', {
-            params: { path: { returnId } },
-            body: { decision, expectedVersion, ...(wish === '' ? {} : { note: wish }) },
-          }),
-        ),
-      );
+      const params = { path: { returnId } };
+      const body = { decision, expectedVersion: version, ...(note === '' ? {} : { note }) };
+      setValue(await answerOf(visitorApi().POST('/api/v1/returns/{returnId}/decision', { params, body })));
       onAnswered();
     } catch (error) {
-      setProblem(problemText(error));
+      notify({ tone: 'danger', title: problemText(error) });
       // The shop may have changed its offer meanwhile.
       await load();
     } finally {
-      setSending(undefined);
+      setIsBusy(false);
     }
   };
 
-  if (!value)
-    return problem === undefined ? (
-      <Skeleton className="h-32 rounded-card" />
-    ) : (
-      <div className="space-y-3">
-        <Notice tone="danger">{problem}</Notice>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => {
-            setProblem(undefined);
-            void load();
-          }}
-        >
-          {t('retry')}
-        </Button>
-      </div>
-    );
-
-  const { resolutionTerms: terms, resolutionStatus, resolutionVersion, evidence, events, customerNote, status } = value;
-  const isOffered = resolutionStatus === 'offered';
-
   return (
-    <div className="space-y-4">
-      {customerNote ? (
-        <p className="text-sm wrap-anywhere text-muted">{t('yourNote', { note: customerNote })}</p>
-      ) : null}
-      <EvidenceLinks files={evidence} />
-
-      {terms ? <ReturnOffer terms={terms} version={resolutionVersion} /> : null}
-      {!terms && status !== 'REJECTED' ? <p className="text-sm text-muted">{t('underReview')}</p> : null}
-
-      {isOffered ? (
-        <div className="space-y-4">
-          <p className="text-sm leading-6 text-ink">
-            {t(terms?.replacement ? 'acceptReplacement' : terms?.refundVnd ? 'acceptRefund' : 'acceptTerms')}
-          </p>
-          <FormField label={t('reviseNote')}>
-            {({ hasError, ...attrs }) => (
-              <Textarea
-                {...attrs}
-                hasError={hasError}
-                rows={2}
-                maxLength={NOTE_MAX}
-                value={note}
-                onChange={(event) => {
-                  setNote(event.target.value);
-                }}
-              />
-            )}
-          </FormField>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              type="button"
-              isLoading={sending === 'accepted'}
-              disabled={sending !== undefined}
-              onClick={() => void answer('accepted', resolutionVersion)}
-            >
-              {t('accept')}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              isLoading={sending === 'rejected'}
-              disabled={sending !== undefined}
-              onClick={() => void answer('rejected', resolutionVersion)}
-            >
-              {t('revise')}
-            </Button>
-          </div>
-        </div>
-      ) : null}
-      {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
-
-      {events.length > 0 ? (
-        <Timeline
-          aria-label={t('history')}
-          size="sm"
-          items={events.map(({ id, action, version, note: eventNote, fulfillment, createdAt }) => ({
-            id: String(id),
-            title: `${t(`events.${action}`)} · ${t('version', { version })}`,
-            description: eventNote ?? fulfillment?.details,
-            timestamp: time(createdAt),
-            status: 'completed',
-          }))}
+    <section className="mt-5 space-y-4 border-t border-slate-200 pt-5">
+      <h3 className="text-xl font-bold">{t(state === 'accepted' || state === 'resolved' ? 'title' : 'outcome')}</h3>
+      <p role="status" className="mu-note">
+        {t(`state.${state}`)}
+      </p>
+      {terms ? <ReturnTerms terms={terms} version={version} /> : <p className="mu-note">{t('pending')}</p>}
+      {state === 'offered' && (
+        <AnswerForm
+          terms={terms}
+          isBusy={isBusy}
+          onAnswer={(decision, note) => {
+            void answer(decision, note);
+          }}
         />
-      ) : null}
-    </div>
+      )}
+      {events.length > 0 && <Decisions events={events} />}
+    </section>
   );
 };

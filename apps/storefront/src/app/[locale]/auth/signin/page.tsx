@@ -27,7 +27,6 @@ export default async function SignInPage({ params, searchParams }: ISignInPagePr
           email={firstOf(search.email) ?? ''}
           returnPath={safeReturnPath(firstOf(search.redirect)) ?? '/'}
           isGoogleRefused={search.google !== undefined}
-          isNewAccount={search.created !== undefined}
         />
       </AuthCard>
     </PageTexts>

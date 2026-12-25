@@ -43,7 +43,7 @@ const press = (name: string): void => {
   fireEvent.click(screen.getByRole('button', { name }));
 };
 const confirm = async (): Promise<void> => {
-  const dialog = await screen.findByRole('alertdialog');
+  const dialog = await screen.findByRole('dialog');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Xóa' }));
 };
 
@@ -96,7 +96,7 @@ describe('what the assistant remembers', () => {
     press('Xóa: Thích dòng RG');
     await confirm();
     await waitFor(() => {
-      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(screen.queryByText('Đã xóa.')).not.toBeInTheDocument();
     expect(screen.getByText('Thích dòng RG')).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe('what the assistant remembers', () => {
     });
     fakeVisitorApi(SIGNED_IN);
     renderPage(<SessionProvider>{await NoticesPage(params)}</SessionProvider>);
-    expect(await screen.findByRole('link', { name: 'Sổ địa chỉ' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Thông báo của bạn' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Trợ lý' })).not.toBeInTheDocument();
   });
 });

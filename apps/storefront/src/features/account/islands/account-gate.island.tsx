@@ -1,20 +1,11 @@
 'use client';
 
-import { Button, EmptyState, Skeleton } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { createContext, useContext, type ReactNode } from 'react';
-import { useSession, type Account } from '@/features/session/islands/session-provider.island';
+import { Fragment, type ReactNode } from 'react';
+import { EmptyState } from '@/components/empty-state';
+import { useSession } from '@/features/session/islands/session-provider.island';
 import { signInPath } from '@/features/session/return-path';
 import { Link, usePathname } from '@/i18n/navigation';
-
-const AccountContext = createContext<Account | undefined>(undefined);
-
-/** The signed-in person; only inside of `AccountGateIsland`. */
-export const useAccount = (): Account => {
-  const account = useContext(AccountContext);
-  if (!account) throw new Error('This part of the page needs a signed-in person.');
-  return account;
-};
 
 export interface IAccountGateIslandProps {
   /** What signing in is good for on this page. */
@@ -29,57 +20,40 @@ export const AccountGateIsland = ({ children, guestIntro }: IAccountGateIslandPr
   const { status, account, refresh } = useSession();
 
   // Another person in the same tab starts with empty forms.
-  if (account)
-    return (
-      <AccountContext key={account.id} value={account}>
-        {children}
-      </AccountContext>
-    );
+  if (account) return <Fragment key={account.id}>{children}</Fragment>;
 
   if (status === 'loading')
     return (
-      <div role="status" className="grid gap-6 md:grid-cols-2">
-        <span className="sr-only">{t('loading')}</span>
-        <Skeleton className="h-56 rounded-panel" />
-        <Skeleton className="h-56 rounded-panel" />
-      </div>
+      <p role="status" className="mu-note py-8">
+        {t('loading')}
+      </p>
     );
 
   if (status === 'failed')
     return (
-      <EmptyState
-        iconName="alert"
-        title={t('loadFailed')}
-        action={
-          <Button
-            type="button"
-            onClick={() => {
-              void refresh();
-            }}
-          >
-            {t('retry')}
-          </Button>
-        }
-      />
+      <EmptyState icon="shield" title={t('loadFailed')}>
+        <button
+          type="button"
+          className="mu-button"
+          onClick={() => {
+            void refresh();
+          }}
+        >
+          {t('retry')}
+        </button>
+      </EmptyState>
     );
 
   // Only the browser comes here: the server renders the loading state.
   const returnPath = `${pathname}${globalThis.location.search}`;
   return (
-    <EmptyState
-      iconName="user"
-      title={t('guestTitle')}
-      description={guestIntro ?? t('guestIntro')}
-      action={
-        <Button asChild>
-          <Link href={signInPath(returnPath)}>{t('signIn')}</Link>
-        </Button>
-      }
-      secondaryAction={
-        <Button asChild variant="secondary">
-          <Link href="/auth/signup">{t('signUp')}</Link>
-        </Button>
-      }
-    />
+    <EmptyState icon="users" title={t('guestTitle')} description={guestIntro ?? t('guestIntro')}>
+      <Link href={signInPath(returnPath)} className="mu-button">
+        {t('signIn')}
+      </Link>
+      <Link href="/auth/signup" className="mu-button-secondary">
+        {t('signUp')}
+      </Link>
+    </EmptyState>
   );
 };

@@ -16,6 +16,7 @@ const tagId = z
 const envSchema = z.object({
   SHOP_PUBLIC_URL: z.string().trim().optional(),
   SHOP_API_URL: z.string().trim().optional(),
+  MEDIA_PUBLIC_URL: z.string().trim().optional(),
   SHOP_HAS_ASSISTANT: z.stringbool().default(false),
   META_PIXEL_ID: tagId,
   TIKTOK_PIXEL_ID: tagId,
@@ -29,6 +30,8 @@ export interface IStorefrontEnv {
   readonly siteUrl: string;
   /** Where this process reaches the API; visitors reach it at `/api` of the site. */
   readonly apiUrl: string;
+  /** Where the pictures that staff uploaded are; without it no page chooses among them. */
+  readonly mediaUrl: string | undefined;
   /** Whether the Agent Server answers customers; without it no page leads to the assistant. */
   readonly hasAssistant: boolean;
   /** The accounts that measure ads. */
@@ -46,6 +49,7 @@ export const getStorefrontEnv = (source: NodeJS.ProcessEnv = process.env): IStor
   const parsed = envSchema.parse({
     SHOP_PUBLIC_URL: source.SHOP_PUBLIC_URL,
     SHOP_API_URL: source.SHOP_API_URL,
+    MEDIA_PUBLIC_URL: source.MEDIA_PUBLIC_URL,
     SHOP_HAS_ASSISTANT: source.SHOP_HAS_ASSISTANT,
     META_PIXEL_ID: source.META_PIXEL_ID,
     TIKTOK_PIXEL_ID: source.TIKTOK_PIXEL_ID,
@@ -67,6 +71,7 @@ export const getStorefrontEnv = (source: NodeJS.ProcessEnv = process.env): IStor
   return {
     siteUrl: normalizeUrl(parsed.SHOP_PUBLIC_URL, DEFAULT_SITE_URL),
     apiUrl: normalizeUrl(parsed.SHOP_API_URL, DEFAULT_API_URL),
+    mediaUrl: parsed.MEDIA_PUBLIC_URL ? normalizeUrl(parsed.MEDIA_PUBLIC_URL, '') : undefined,
     hasAssistant: parsed.SHOP_HAS_ASSISTANT,
     tagIds: {
       metaPixelId: parsed.META_PIXEL_ID,

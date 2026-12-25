@@ -1,183 +1,137 @@
 'use client';
 
-import { Button, Icon, Input, Modal } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { type SyntheticEvent, useState } from 'react';
+import { useState } from 'react';
+import { PromoIcon } from '@/components/promo-icon';
+import { useToast } from '@/components/toast';
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import type { IBagItem } from '@/features/bag/bag';
-import { Notice } from '@/features/session/components/notice';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { ChoiceCards, type IChoice } from '../components/choice-cards';
-import { SectionCard } from '../components/section-card';
+import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { tierOfBenefit, type VoucherKind, type VoucherOption } from '../checkout';
 import type { IChosenCodes, PricedBag } from '../use-priced-bag';
-import { CODE_PARAMS, useVoucherCheck } from '../use-voucher-check';
+import { useVoucherReason } from '../use-voucher-reason';
+import { VOUCHER_KINDS, VoucherPickerIsland } from './voucher-picker.island';
 
-const CODE_MAX = 64;
-const NO_CODE = '-';
-const KINDS = ['discount', 'freeship'] as const;
+const HUNDRED = 100;
+const NOTHING: readonly never[] = [];
 
 export interface IVoucherSectionIslandProps {
   readonly items: readonly IBagItem[];
   readonly bag: PricedBag;
   readonly codes: IChosenCodes;
   readonly onChange: (codes: IChosenCodes) => void;
-  /** Without a fee there is nothing for a shipping code to pay. */
-  readonly hasShippingFee: boolean;
 }
 
-export const VoucherSectionIsland = ({ items, bag, codes, onChange, hasShippingFee }: IVoucherSectionIslandProps) => {
-  const t = useTranslations('checkout');
-  const { money, date } = useShopFormat();
+/**
+ * One row for each kind of voucher with what it saves, which opens the picker, then the benefit of the member's tier.
+ * The shop applies the best code of each kind until the customer chooses.
+ */
+export const VoucherSectionIsland = ({ items, bag, codes, onChange }: IVoucherSectionIslandProps) => {
+  const t = useTranslations('voucherPicker');
+  const tReasons = useTranslations('voucherReasons');
+  const tTiers = useTranslations('tiers');
+  const { money, locale } = useShopFormat();
+  const { notify } = useToast();
   const problemText = useAccountProblem();
-  const { whyNot, check } = useVoucherCheck();
-  const [isOpen, setIsOpen] = useState(false);
-  const [typed, setTyped] = useState('');
-  const [isChecking, setIsChecking] = useState(false);
-  const [problem, setProblem] = useState<string>();
-  const { quote, vouchers, couponCode, freeshipCode, shippingFeeVnd } = bag;
-  const options = vouchers?.options ?? [];
-  const chosen = { discount: couponCode, freeship: freeshipCode };
+  const [open, setOpen] = useState<VoucherKind | null>(null);
+  const { quote, vouchers, shippingFeeVnd } = bag;
+  const options = vouchers?.options ?? NOTHING;
+  const reasonOf = useVoucherReason({
+    lines: quote?.lines ?? NOTHING,
+    unpricedProductIds: vouchers?.unpricedProductIds ?? NOTHING,
+  });
+  const chosen = { discount: bag.couponCode, freeship: bag.freeshipCode };
+  const savings = { discount: quote?.voucherDiscountVnd ?? 0, freeship: quote?.shippingDiscountVnd ?? 0 };
 
-  const choicesOf = (kind: (typeof KINDS)[number]): readonly IChoice<string>[] => [
-    ...options
-      .filter(({ benefitType }) => benefitType === kind)
-      .map((option) => {
-        const reason = whyNot(option);
-        return {
-          value: option.code,
-          label: `${option.title} · ${option.code}`,
-          hint: [
-            reason ?? (option.discountVnd > 0 ? t('voucherSaves', { amount: money(option.discountVnd) }) : null),
-            t('voucherUntil', { date: date(option.expiresAt) }),
-          ]
-            .filter(Boolean)
-            .join(' · '),
-          isDisabled: reason !== null,
-        };
-      }),
-    { value: NO_CODE, label: t('noVoucher') },
-  ];
-
-  const applyTyped = async (event: SyntheticEvent): Promise<void> => {
-    event.preventDefault();
-    if (typed.trim() === '') return;
-    setIsChecking(true);
-    setProblem(undefined);
+  const lookUp = async (code: string): Promise<VoucherOption | null> => {
     try {
-      const { option, refusal } = await check(typed, items, shippingFeeVnd);
-      if (!option) {
-        setProblem(refusal);
-        return;
-      }
-      onChange({
-        ...codes,
-        [CODE_PARAMS[option.benefitType]]: option.code,
-        typed: [...new Set([...codes.typed, option.code])],
-      });
-      setTyped('');
+      const body = { items: [...items], codes: [code], shippingFeeVnd };
+      const answer = await answerOf(visitorApi().POST('/api/v1/vouchers/evaluate', { body }));
+      const option = answer.options.find((candidate) => candidate.code.toUpperCase() === code);
+      const refusal = option ? reasonOf(option)?.text : tReasons('COUPON_NOT_FOUND');
+      if (refusal !== undefined) notify({ tone: 'danger', title: refusal });
+      if (!option) return null;
+      onChange({ ...codes, typed: [...new Set([...codes.typed, option.code])] });
+      return refusal === undefined ? option : null;
     } catch (error) {
-      setProblem(problemText(error));
-    } finally {
-      setIsChecking(false);
+      notify({ tone: 'danger', title: problemText(error) });
+      return null;
     }
   };
 
-  const savings = {
-    discount: quote?.voucherDiscountVnd ?? 0,
-    freeship: quote?.shippingDiscountVnd ?? 0,
-  };
-
-  const appliedText = (kind: (typeof KINDS)[number]): string => {
+  const valueOf = (kind: VoucherKind) => {
     const code = chosen[kind];
-    if (kind === 'freeship' && !hasShippingFee) return t('voucherNoFee');
-    if (code === null) return t('noVoucherApplied');
-    return savings[kind] > 0
-      ? t('voucherApplied', { code, amount: money(savings[kind]) })
-      : t('voucherUnused', { code });
+    if (code !== null && savings[kind] > 0) return <span className="voucher-row-value">-{money(savings[kind])}</span>;
+    if (code !== null) return <span className="voucher-row-empty">{code}</span>;
+    const count = options.filter((option) => option.benefitType === kind && reasonOf(option) === null).length;
+    if (count > 0) return <span className="voucher-row-hint">{t('available', { count })}</span>;
+    const isWithoutFee = kind === 'freeship' && shippingFeeVnd === 0;
+    return <span className="voucher-row-empty">{t(isWithoutFee ? 'needAddress' : 'choose')}</span>;
   };
 
+  const rank = quote?.rank;
+  const rankVnd = quote?.rankDiscountVnd ?? 0;
   return (
-    <SectionCard
-      title={t('vouchers')}
-      action={
-        <Button
+    <section className="voucher-section" aria-label={t('title')}>
+      {VOUCHER_KINDS.map((kind) => (
+        <button
+          key={kind}
           type="button"
-          variant="ghost"
+          className={`voucher-row is-${kind}`}
           onClick={() => {
-            setIsOpen(true);
+            setOpen(kind);
           }}
+          title={chosen[kind] ?? undefined}
         >
-          <Icon name="ticket" size={17} />
-          {t('chooseVoucher')}
-        </Button>
-      }
-    >
-      <ul className="space-y-2 text-sm">
-        {KINDS.map((kind) => (
-          <li key={kind} className="flex items-baseline justify-between gap-4">
-            <span className="text-ink-muted">{t(`voucherKinds.${kind}`)}</span>
-            <span className="text-right font-medium wrap-anywhere text-ink">{appliedText(kind)}</span>
-          </li>
-        ))}
-      </ul>
-
-      <Modal
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-        title={t('chooseVoucher')}
-        closeLabel={t('close')}
-        size="lg"
-        footer={
-          <Button
-            type="button"
-            onClick={() => {
-              setIsOpen(false);
-            }}
-          >
-            {t('done')}
-          </Button>
-        }
-      >
-        <form
-          onSubmit={(event) => {
-            void applyTyped(event);
-          }}
-          className="flex gap-2"
-        >
-          <Input
-            value={typed}
-            onChange={(event) => {
-              setTyped(event.target.value);
-            }}
-            aria-label={t('typeVoucher')}
-            placeholder={t('typeVoucher')}
-            maxLength={CODE_MAX}
-            autoCapitalize="characters"
-            autoComplete="off"
-          />
-          <Button type="submit" variant="secondary" isLoading={isChecking} className="shrink-0">
-            {t('apply')}
-          </Button>
-        </form>
-        {problem === undefined ? null : (
-          <Notice tone="danger" className="mt-3">
-            {problem}
-          </Notice>
-        )}
-        <div className="mt-6 space-y-6">
-          {KINDS.map((kind) => (
-            <ChoiceCards
-              key={kind}
-              legend={t(`voucherKinds.${kind}`)}
-              choices={choicesOf(kind)}
-              value={chosen[kind] ?? NO_CODE}
-              onChange={(code) => {
-                onChange({ ...codes, [CODE_PARAMS[kind]]: code === NO_CODE ? null : code });
-              }}
-            />
-          ))}
+          <span className="voucher-row-icon">
+            <PromoIcon name={kind === 'discount' ? 'ticket' : 'truck'} size={15} />
+          </span>
+          <span className="voucher-row-label">{t(kind === 'discount' ? 'shopVoucher' : 'shipVoucher')}</span>
+          {valueOf(kind)}
+          <svg viewBox="0 0 24 24" className="voucher-row-chevron" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      ))}
+      {rank && (
+        <div className={`voucher-row is-points${rankVnd > 0 ? ' is-on' : ''}`}>
+          <span className="voucher-row-icon">
+            <PromoIcon name="crown" size={15} />
+          </span>
+          <span className="voucher-row-label">
+            {t('rankShort', {
+              tier: tTiers(tierOfBenefit(rank.code)),
+              percent: (rank.bps / HUNDRED).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN'),
+            })}
+          </span>
+          {rankVnd > 0 ? (
+            <span className="voucher-row-value">-{money(rankVnd)}</span>
+          ) : (
+            <span className="voucher-row-empty">{t(chosen.discount === null ? 'rankWithCode' : 'rankOff')}</span>
+          )}
+          {rankVnd === 0 && chosen.discount !== null && quote.rankRefusal && (
+            <small className="voucher-row-note">{tReasons('rank')}</small>
+          )}
         </div>
-      </Modal>
-    </SectionCard>
+      )}
+      {open && (
+        <VoucherPickerIsland
+          initialTab={open}
+          options={options}
+          best={{ discount: vouchers?.bestCode ?? null, freeship: vouchers?.bestFreeshipCode ?? null }}
+          selected={chosen}
+          reasonOf={reasonOf}
+          onClose={() => {
+            setOpen(null);
+          }}
+          onLookup={lookUp}
+          onConfirm={({ discount, freeship }) => {
+            onChange({ ...codes, coupon: discount, freeship });
+            setOpen(null);
+          }}
+        />
+      )}
+    </section>
   );
 };

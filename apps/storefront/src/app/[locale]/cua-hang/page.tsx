@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CatalogView } from '@/features/catalog/components/catalog-view';
-import { getFilterChoices, getPublicCategories, isIndexableCategory, listProducts } from '@/features/catalog/data';
+import { getFilterChoices, getPublicCategories, listProducts } from '@/features/catalog/data';
+import { CatalogIsland } from '@/features/catalog/islands/catalog.island';
 import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
@@ -45,7 +45,8 @@ export default async function ShopPage({ params, searchParams }: IShopPageProps)
   const [categories, choices, products] = await Promise.all([
     getPublicCategories(),
     getFilterChoices(),
-    listProducts(toProductListQuery(search)),
+    // The page says that it has no answer and tries again.
+    listProducts(toProductListQuery(search)).catch(() => null),
   ]);
 
   return (
@@ -59,16 +60,16 @@ export default async function ShopPage({ params, searchParams }: IShopPageProps)
             url: `${base}/${locale}/cua-hang`,
             isPartOf: { '@id': websiteId(base) },
             provider: { '@id': organizationId(base) },
-            ...(products.items.length > 0 ? { mainEntity: productItemList(base, locale, products.items) } : {}),
+            ...(products && products.items.length > 0
+              ? { mainEntity: productItemList(base, locale, products.items) }
+              : {}),
           },
           breadcrumbSchema(base, locale, [[tCrumb('store'), '/cua-hang']]),
         ]}
       />
-      <CatalogView
-        locale={locale}
-        title={t('heading')}
-        description={t('intro')}
-        categories={categories.filter(isIndexableCategory)}
+      <CatalogIsland
+        title={categories.find(({ slug }) => slug === search.category)?.name ?? t('heading')}
+        categories={categories}
         choices={choices}
         search={search}
         products={products}

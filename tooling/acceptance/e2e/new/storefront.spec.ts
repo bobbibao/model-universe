@@ -40,7 +40,7 @@ const lastMailTo = async (request: APIRequestContext, address: string): Promise<
 
 const putInBag = async (page: Page, model: keyof typeof MODELS): Promise<void> => {
   await open(page, pathOf(model));
-  await page.getByRole('main').getByRole('button', { name: 'Thêm vào giỏ', exact: true }).click();
+  await page.getByRole('main').getByRole('button', { name: 'Thêm vào giỏ hàng' }).click();
   await expect(page.getByText('Đã thêm vào giỏ hàng', { exact: true }).first()).toBeVisible();
 };
 
@@ -59,11 +59,11 @@ test('a visitor finds a model and puts it into the bag', async ({ page }) => {
   await page.getByRole('main').getByRole('link', { name, exact: true }).first().click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   await page.getByRole('button', { name: 'Tăng số lượng' }).click();
-  await page.getByRole('main').getByRole('button', { name: 'Thêm vào giỏ', exact: true }).click();
+  await page.getByRole('main').getByRole('button', { name: 'Thêm vào giỏ hàng' }).click();
 
   await open(page, '/vi/cart');
   const bag = page.getByRole('main');
-  await expect(bag.getByText('Tiền mô hình (2)')).toBeVisible();
+  await expect(bag.getByRole('status', { name: `Số lượng ${name}` })).toHaveText('2');
   await expect(bag).toContainText(`${(2 * priceVnd).toLocaleString('vi-VN')} ₫`);
   await expect(bag.getByRole('link', { name: 'Đăng nhập để đặt hàng' })).toBeVisible();
 });
@@ -78,12 +78,12 @@ test('a visitor signs up with the code of the mail and signs in', async ({ page 
   await form.getByRole('button', { name: 'Xác thực' }).click();
   await form.getByLabel(/^Họ/).fill('Khách');
   await form.getByLabel(/^Tên/).fill('Mới');
-  await form.getByRole('combobox').click();
-  await page.getByRole('option', { name: 'Nữ' }).click();
+  await form.getByRole('combobox').selectOption({ label: 'Nữ' });
   await form.getByLabel(/^Số điện thoại/).fill('0900 000 001');
   await form.getByLabel(/^Địa chỉ/).fill('1 Đường Thử, Quận 1');
   await form.getByLabel(/^Mật khẩu/).fill(ACCOUNTS.customer.password);
   await form.getByLabel(/^Nhập lại/).fill(ACCOUNTS.customer.password);
+  await form.getByLabel(/^Nhập lại/).blur();
   await form.getByRole('button', { name: 'Hoàn tất đăng ký' }).click();
   await expect(page).toHaveURL(/\/auth\/signin/);
   await form.getByLabel(/^Email/).fill(email);
@@ -100,15 +100,17 @@ test('a customer orders, pays by a transfer by hand, and cancels the order', asy
   await open(page, '/vi/cart');
   const bag = page.getByRole('main');
   // The first order asks for an address, which the account keeps.
-  await bag.getByLabel(/^Tên người nhận/).fill('Khách Kiểm Thử');
+  await bag.getByLabel(/^Họ tên người nhận/).fill('Khách Kiểm Thử');
   await bag.getByLabel(/^Số điện thoại/).fill('0901234567');
   await bag.getByRole('combobox', { name: /Tỉnh/ }).click();
-  await page.getByRole('option', { name: 'Thành phố Hồ Chí Minh' }).click();
+  await bag.getByRole('button', { name: 'Thành phố Hồ Chí Minh' }).click();
   await bag.getByRole('combobox', { name: /Phường/ }).click();
-  await page.getByRole('option', { name: 'Phường Sài Gòn' }).click();
+  await bag.getByRole('button', { name: 'Phường Sài Gòn' }).click();
   await bag.getByLabel(/^Số nhà/).fill('12 Lê Lợi');
-  await bag.getByRole('button', { name: 'Lưu địa chỉ' }).click();
-  await page.getByRole('button', { name: 'Đặt đơn, chuyển khoản sau' }).click();
+  // The bars at the bottom of a phone are away while somebody types.
+  await bag.getByLabel(/^Số nhà/).blur();
+  await page.getByRole('button', { name: 'Kiểm tra đơn hàng' }).filter({ visible: true }).click();
+  await page.getByRole('dialog', { name: 'Xác nhận đặt hàng' }).getByRole('button', { name: 'Đặt hàng' }).click();
 
   await expect(page).toHaveURL(/\/vi\/thank-you\?orderId=\d+$/);
   const code = `MU${new URL(page.url()).searchParams.get('orderId') ?? ''}`;
@@ -116,55 +118,50 @@ test('a customer orders, pays by a transfer by hand, and cancels the order', asy
   await expect(page.getByRole('main')).toContainText('000000000000');
 
   await open(page, '/vi/order-history');
-  await page
-    .getByRole('main')
-    .getByRole('link', { name: new RegExp(`${code}$`) })
-    .click();
-  const order = page.getByRole('main');
-  await order.getByRole('button', { name: 'Hủy đơn hàng' }).click();
-  const question = page.getByRole('alertdialog', { name: `Hủy đơn ${code}?` });
+  const order = page.getByRole('article').filter({ has: page.getByText(`Đơn ${code}`, { exact: true }) });
+  await order.getByRole('button', { name: 'Huỷ đơn hàng' }).click();
+  const question = page.getByRole('dialog', { name: new RegExp(`${code}\\b`) });
   await question.getByRole('radio', { name: 'Đặt trùng đơn' }).check();
-  await question.getByRole('button', { name: 'Hủy đơn', exact: true }).click();
-  await expect(order.getByText('Đã hủy', { exact: true }).first()).toBeVisible();
-  await expect(order).toContainText('Lý do: Đặt trùng đơn.');
+  await question.getByRole('button', { name: 'Xác nhận huỷ' }).click();
+  await expect(order.getByText('Đã huỷ', { exact: true })).toBeVisible();
+  await order.getByRole('button', { name: 'Xem chi tiết' }).click();
+  await expect(order).toContainText('Lý do: Đặt trùng đơn');
 });
 
 test('a customer asks for a return of a delivered order', async ({ page }, { project }) => {
   await signIn(page, project.name);
   await open(page, '/vi/order-history');
-  const order = page.getByRole('main');
-  await order
-    .getByRole('listitem')
-    .filter({ hasText: MODELS.returned.name })
-    .getByRole('link', { name: /MU\d+$/ })
-    .click();
-  await order.getByRole('button', { name: 'Gửi yêu cầu', exact: true }).click();
+  const order = page.getByRole('article').filter({ hasText: MODELS.returned.name });
+  await order.getByRole('button', { name: 'Xem chi tiết' }).click();
+  await order.getByRole('button', { name: 'Gửi yêu cầu hỗ trợ' }).click();
   const form = page.getByRole('dialog');
-  await form.getByRole('button', { name: `Thêm một: ${MODELS.returned.name}` }).click();
-  await form.getByRole('combobox').first().click();
-  await page.getByRole('option', { name: 'Hư hỏng khi vận chuyển' }).click();
-  await form.getByRole('button', { name: 'Gửi yêu cầu' }).click();
-  await expect(form).toContainText('Hãy tải lên video mở hàng cho thấy vấn đề.');
+  await form.getByLabel(/^Số lượng/).selectOption('1');
+  await form.getByLabel('Lý do').selectOption({ label: 'Hư hỏng khi vận chuyển' });
+  await form.getByRole('button', { name: 'Gửi', exact: true }).click();
+  await expect(form).toContainText('Vui lòng tải lên video mở hàng cho thấy lỗi.');
   const { name, type: mimeType } = video();
   await form
     .locator('input[type=file]')
     .setInputFiles({ name, mimeType, buffer: Buffer.from(await video().arrayBuffer()) });
   await expect(form).toContainText(name);
-  await form.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+  await form.getByRole('button', { name: 'Gửi', exact: true }).click();
   await expect(form).toBeHidden();
-  await expect(order.getByText('Chờ shop kiểm tra').first()).toBeVisible();
+  await expect(order.getByText('Trả hàng: chờ shop kiểm tra')).toBeVisible();
 });
 
 test('a customer holds a model with a deposit', async ({ page }, { project }) => {
   await signIn(page, project.name);
   await open(page, pathOf('held'));
-  await page.getByRole('main').getByRole('link', { name: 'Đặt cọc giữ hàng' }).click();
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: /^Đặt cọc giữ hàng/ })
+    .click();
+  const terms = page.getByRole('dialog');
+  await expect(terms).toContainText(MODELS.held.name);
+  await terms.getByRole('checkbox').check();
+  await terms.getByRole('button', { name: 'Tạo yêu cầu giữ hàng' }).click();
   const request = page.getByRole('main');
   await expect(request).toContainText(MODELS.held.name);
-  await request.getByRole('checkbox', { name: 'Tôi đã đọc và đồng ý với điều khoản giữ hàng.' }).check();
-  await request.getByRole('button', { name: 'Tạo yêu cầu giữ hàng' }).click();
-  await expect(request.getByText('Chờ tiền cọc').first()).toBeVisible();
-  await expect(request.getByText('Chuyển khoản cho shop')).toBeVisible();
   await expect(request).toContainText('000000000000');
 });
 

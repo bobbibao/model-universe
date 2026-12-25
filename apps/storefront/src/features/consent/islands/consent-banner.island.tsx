@@ -1,19 +1,21 @@
 'use client';
 
-import { Button, Checkbox } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { type IConsent, readConsent, saveConsent, setIsAsking, useConsent, useIsAsking } from '../consent';
 
 const NONE: IConsent = { analytics: false, marketing: false };
 const ALL: IConsent = { analytics: true, marketing: true };
+const KINDS = ['analytics', 'marketing'] as const;
+const GREEN =
+  'rounded-md bg-brand px-4 py-2 font-semibold text-brand-ink hover:bg-brand-hover max-[640px]:min-h-11 max-[640px]:flex-1';
 
 /** Asks before the shop measures its ads (Decree 13/2023/ND-CP). Refusing takes as many presses as agreeing. */
 export const ConsentBannerIsland = () => {
   const t = useTranslations('cookieConsent');
   const consent = useConsent();
   const isAskedAgain = useIsAsking();
-  const banner = useRef<HTMLElement>(null);
+  const banner = useRef<HTMLDivElement>(null);
   const [isChoosing, setIsChoosing] = useState(false);
   const [choice, setChoice] = useState(NONE);
 
@@ -32,67 +34,72 @@ export const ConsentBannerIsland = () => {
   };
 
   return (
-    <section
+    <div
       ref={banner}
       tabIndex={-1}
+      role="dialog"
       data-consent
       aria-label={t('label')}
-      className="fixed inset-x-0 bottom-0 z-45 border-t border-ivory-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-mu-md outline-none"
+      className="fixed inset-x-0 bottom-0 z-99999 border-t border-stroke bg-white p-4 outline-none pb-[max(1rem,env(safe-area-inset-bottom))] shadow-default dark:border-store-card dark:bg-store-panel"
     >
-      <div className="mu-wrap flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between md:gap-8">
-        <p className="text-sm leading-6 text-ink">{t('text')}</p>
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <p className="text-sm">{t('body')}</p>
         {isChoosing ? (
-          <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2">
-            {(['analytics', 'marketing'] as const).map((kind) => (
-              <Checkbox
-                key={kind}
-                label={t(kind)}
-                checked={choice[kind]}
-                onCheckedChange={(isChecked) => {
-                  setChoice({ ...choice, [kind]: isChecked === true });
-                }}
-              />
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            {KINDS.map((kind) => (
+              <label key={kind} className="flex items-center gap-2 max-[640px]:min-h-11">
+                <input
+                  type="checkbox"
+                  checked={choice[kind]}
+                  onChange={(event) => {
+                    setChoice({ ...choice, [kind]: event.target.checked });
+                  }}
+                />
+                {t(kind)}
+              </label>
             ))}
-            <Button
+            <button
               type="button"
               onClick={() => {
                 save(choice);
               }}
+              className={GREEN}
             >
               {t('save')}
-            </Button>
+            </button>
           </div>
         ) : (
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <Button
+          <div className="flex shrink-0 flex-wrap gap-2 text-sm">
+            <button
               type="button"
-              variant="secondary"
               onClick={() => {
                 save(NONE);
               }}
+              className="rounded-md border border-stroke px-4 py-2 font-medium max-[640px]:min-h-11 max-[640px]:flex-1 dark:border-store-card"
             >
-              {t('refuse')}
-            </Button>
-            <Button
+              {t('decline')}
+            </button>
+            <button
               type="button"
-              variant="ghost"
               onClick={() => {
                 setIsChoosing(true);
               }}
+              className="rounded-md px-4 py-2 font-medium hover:underline max-[640px]:min-h-11 max-[640px]:flex-1"
             >
-              {t('choose')}
-            </Button>
-            <Button
+              {t('customize')}
+            </button>
+            <button
               type="button"
               onClick={() => {
                 save(ALL);
               }}
+              className={GREEN}
             >
               {t('acceptAll')}
-            </Button>
+            </button>
           </div>
         )}
       </div>
-    </section>
+    </div>
   );
 };

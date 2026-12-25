@@ -1,45 +1,89 @@
 'use client';
 
-import { Drawer } from '@mu/ui';
 import { useSearchParams } from 'next/navigation';
 import { NextIntlClientProvider, useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
-import { Link, usePathname } from '@/i18n/navigation';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { Locale } from '@/i18n/config';
 import type { StorefrontMessages } from '@/i18n/messages';
+import { Link, usePathname } from '@/i18n/navigation';
+import { lockPageScroll } from '@/lib/scroll-lock';
 import { AssistantChatIsland } from './assistant-chat.island';
 
 const PanelDrawer = ({ onClose }: Pick<IAssistantPanelIslandProps, 'onClose'>) => {
   const t = useTranslations('assistant');
   const address = `${usePathname()}?${useSearchParams().toString()}`;
   const openedOn = useRef(address);
+  const panel = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+
+  useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
 
   // A link of the conversation led on: the drawer would hide where to.
   useEffect(() => {
     if (openedOn.current !== address) onClose();
   }, [address, onClose]);
 
-  return (
-    <Drawer
-      isOpen
-      onOpenChange={(isOpen) => {
-        if (!isOpen) onClose();
-      }}
-      size="lg"
-      title={t('name')}
-      description={
-        <>
-          {t('panelNote')}{' '}
-          <Link href="/assistant" className="font-semibold text-brand underline">
-            {t('openPage')}
-          </Link>
-        </>
+  useLayoutEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const element = panel.current;
+    element?.querySelector<HTMLTextAreaElement>('textarea')?.focus();
+    const isMobile = globalThis.matchMedia('(max-width: 639px)').matches;
+    const unlock = isMobile ? lockPageScroll() : undefined;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') close.current();
+      if (event.key !== 'Tab' || !element) return;
+      const focusable = Array.from(
+        element.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea, input, select, summary'),
+      ).filter((item) => item.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
       }
-      closeLabel={t('close')}
-      bodyClassName="flex flex-col overflow-hidden p-0"
-    >
-      <AssistantChatIsland />
-    </Drawer>
+      if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    element?.addEventListener('keydown', onKeyDown);
+    return () => {
+      element?.removeEventListener('keydown', onKeyDown);
+      unlock?.();
+      previous?.focus();
+    };
+  }, []);
+
+  return (
+    <>
+      <div className="agent-backdrop" onClick={onClose} aria-hidden="true" />
+      <div
+        ref={panel}
+        className="customer-agent agent-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="customer-agent-title"
+      >
+        <header className="agent-panel-header">
+          <div className="agent-avatar" aria-hidden="true">
+            ✦
+          </div>
+          <div>
+            <h2 id="customer-agent-title">{t('name')}</h2>
+            <p>{t('panelNote')}</p>
+          </div>
+          <Link href="/assistant" onClick={onClose} title={t('openWorkspace')} aria-label={t('openWorkspace')}>
+            ↗
+          </Link>
+          <button type="button" onClick={onClose} aria-label={t('closePanel')}>
+            ×
+          </button>
+        </header>
+        <AssistantChatIsland />
+      </div>
+    </>
   );
 };
 
@@ -50,7 +94,7 @@ export interface IAssistantPanelIslandProps {
   readonly onClose: () => void;
 }
 
-/** The conversation beside any page. */
+/** The conversation beside any page, matching apps/web-ecommerce AssistantPanel.tsx. */
 export const AssistantPanelIsland = ({ locale, messages, onClose }: IAssistantPanelIslandProps) => (
   <NextIntlClientProvider locale={locale} messages={messages}>
     <PanelDrawer onClose={onClose} />

@@ -1,11 +1,8 @@
 'use client';
 
-import { Button, cn, Icon } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { SectionCard } from '@/features/checkout/components/section-card';
-import { CHECK_IN_DAYS, daysDone, type MyPromotions } from '../promotions';
-
-const DAYS = Array.from({ length: CHECK_IN_DAYS }, (_, index) => index + 1);
+import { PromoIcon } from '@/components/promo-icon';
+import { CHECK_IN_DAYS, CHECK_IN_POINTS, daysDone, type MyPromotions } from '../promotions';
 
 export interface ICheckInCardIslandProps {
   /** `undefined` for a guest. */
@@ -15,6 +12,11 @@ export interface ICheckInCardIslandProps {
   readonly onCheckIn: () => void;
 }
 
+const markOf = (day: number, points: number, isDone: boolean) => {
+  if (isDone) return <PromoIcon name="check" size={16} />;
+  return day === CHECK_IN_DAYS ? <PromoIcon name="gift" size={16} /> : `+${String(points)}`;
+};
+
 export const CheckInCardIsland = ({ checkIn, isOpen, isBusy, onCheckIn }: ICheckInCardIslandProps) => {
   const t = useTranslations('promotions');
   const done = checkIn ? daysDone(checkIn) : 0;
@@ -23,49 +25,40 @@ export const CheckInCardIsland = ({ checkIn, isOpen, isBusy, onCheckIn }: ICheck
   const label = (): string => {
     if (!isOpen) return t('comingSoon');
     if (isDoneToday) return t('checkedIn');
-    return checkIn ? t('checkinNow', { points: checkIn.nextReward.points }) : t('checkinTitle');
+    return t('checkinNow', { points: checkIn?.nextReward.points ?? CHECK_IN_POINTS[0] });
   };
 
   return (
-    <SectionCard title={t('checkinTitle')}>
-      <p className="text-sm leading-6 text-muted">{t('checkinText')}</p>
-      <p className="mt-4 text-sm font-medium text-ink">{t('streakLabel', { streak: done, total: CHECK_IN_DAYS })}</p>
-      <ol className="mt-2 grid grid-cols-7 gap-1.5">
-        {DAYS.map((day) => {
+    <article className="promo-card promo-checkin">
+      <header>
+        <h2>{t('checkinTitle')}</h2>
+        <p>{t('checkinText')}</p>
+      </header>
+      <div className="checkin-streak">
+        <span>{t('streakLabel', { streak: done, total: CHECK_IN_DAYS })}</span>
+        <i>
+          <em style={{ width: `${String((done / CHECK_IN_DAYS) * 100)}%` }} />
+        </i>
+      </div>
+      <ol className="checkin-days">
+        {CHECK_IN_POINTS.map((points, index) => {
+          const day = index + 1;
           const isDone = day <= done;
           const isNext = !isDoneToday && day === done + 1;
           return (
             <li
               key={day}
-              className={cn(
-                'flex min-h-16 flex-col items-center justify-center gap-1 rounded-control border text-xs',
-                isDone && 'border-brand bg-brand-soft/70 text-brand',
-                !isDone && (isNext ? 'border-navy-950 text-ink' : 'border-ivory-line text-muted'),
-              )}
+              className={`${isDone ? 'is-done' : ''}${isNext ? ' is-today' : ''}${day === CHECK_IN_DAYS ? ' is-gift' : ''}`}
             >
-              <span className="grid h-5 place-items-center font-semibold">
-                {isDone ? (
-                  <Icon name="check" size={16} />
-                ) : day === CHECK_IN_DAYS ? (
-                  <Icon name="gift" size={16} />
-                ) : (
-                  day
-                )}
-              </span>
-              <span className="sr-only">{isDone ? t('dayDone', { day }) : t('day', { day })}</span>
+              <span className="checkin-mark">{markOf(day, points, isDone)}</span>
+              <small>{t('day', { day })}</small>
             </li>
           );
         })}
       </ol>
-      <Button
-        type="button"
-        className="mt-5"
-        isFullWidth
-        disabled={!isOpen || isDoneToday || isBusy}
-        onClick={onCheckIn}
-      >
+      <button type="button" className="promo-button" disabled={isBusy || isDoneToday || !isOpen} onClick={onCheckIn}>
         {label()}
-      </Button>
-    </SectionCard>
+      </button>
+    </article>
   );
 };

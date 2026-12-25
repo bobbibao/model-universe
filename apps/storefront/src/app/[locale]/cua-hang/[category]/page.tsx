@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { CatalogView } from '@/features/catalog/components/catalog-view';
 import {
   findPublicCategory,
   getFilterChoices,
@@ -8,6 +7,7 @@ import {
   isIndexableCategory,
   listProducts,
 } from '@/features/catalog/data';
+import { CatalogIsland } from '@/features/catalog/islands/catalog.island';
 import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
@@ -64,11 +64,12 @@ export default async function CategoryPage({ params, searchParams }: ICategoryPr
   const found = await findPublicCategory(category);
   if (!found) permanentRedirect(`/${locale}/cua-hang`);
   const base = getSiteUrl();
-  const search = parseCatalogSearch(await searchParams);
+  const search = parseCatalogSearch(await searchParams, found.slug);
   const [categories, choices, products] = await Promise.all([
     getPublicCategories(),
     getFilterChoices(),
-    listProducts(toProductListQuery(search, found.slug)),
+    // The page says that it has no answer and tries again.
+    listProducts(toProductListQuery(search)).catch(() => null),
   ]);
 
   return (
@@ -81,7 +82,9 @@ export default async function CategoryPage({ params, searchParams }: ICategoryPr
             name: textsFor(locale, 'pages.category')('schemaName', { kit: bareCategoryName(found.name) }),
             url: `${base}/${locale}/cua-hang/${found.slug}`,
             provider: { '@id': organizationId(base) },
-            ...(products.items.length > 0 ? { mainEntity: productItemList(base, locale, products.items) } : {}),
+            ...(products && products.items.length > 0
+              ? { mainEntity: productItemList(base, locale, products.items) }
+              : {}),
           },
           breadcrumbSchema(base, locale, [
             [textsFor(locale, 'crumbs')('store'), '/cua-hang'],
@@ -89,16 +92,7 @@ export default async function CategoryPage({ params, searchParams }: ICategoryPr
           ]),
         ]}
       />
-      <CatalogView
-        locale={locale}
-        title={found.name}
-        description={categoryDescription(found.name, locale)}
-        activeCategorySlug={found.slug}
-        categories={categories.filter(isIndexableCategory)}
-        choices={choices}
-        search={search}
-        products={products}
-      />
+      <CatalogIsland title={found.name} categories={categories} choices={choices} search={search} products={products} />
     </>
   );
 }

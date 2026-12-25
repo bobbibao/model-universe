@@ -9,6 +9,7 @@ import {
   type Promotions,
   takenPercent,
 } from '@/features/promotions/promotions';
+import { RewardCelebrationIsland } from '@/features/loyalty/islands/reward-celebration.island';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
@@ -77,6 +78,7 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0], locale: 'vi' | 'en'
   renderPage(
     <SessionProvider>
       <DealsView locale={locale} promotions={PROMOTIONS} events={[]} renderedAt="2026-12-24T03:00:00.000Z" />
+      <RewardCelebrationIsland />
     </SessionProvider>,
     locale,
   );
@@ -87,6 +89,7 @@ const press = async (name: string | RegExp) => {
 };
 
 beforeEach(() => {
+  sessionStorage.setItem('mu-reward-seen:7', '1');
   // Without motion the wheel stops at once.
   vi.spyOn(globalThis, 'matchMedia').mockImplementation(
     (media) =>
@@ -122,7 +125,9 @@ describe('the offers of a member', () => {
     expect(await screen.findByText('Chuỗi hiện tại: 2/7 ngày')).toBeInTheDocument();
     await press('Điểm danh nhận 2 điểm');
     const dialog = within(await screen.findByRole('dialog', { name: 'Điểm danh ngày 3' }));
-    expect(dialog.getByText('+2 điểm')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(dialog.getByText('điểm').parentElement).toHaveTextContent('+2điểm');
+    });
     expect(await dialog.findByText('Số dư 122 điểm')).toBeInTheDocument();
     fireEvent.click(dialog.getByRole('button', { name: 'Đóng' }));
     expect(await screen.findByRole('button', { name: 'Đã điểm danh hôm nay' })).toBeDisabled();
@@ -139,7 +144,7 @@ describe('the offers of a member', () => {
     );
     await screen.findByText('Current streak: 2/7 days');
     await press('Spin');
-    const dialog = within(await screen.findByRole('dialog', { name: 'You won: 3% off' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Lucky wheel: 3% off' }));
     expect(dialog.getByText('WVC261224-7')).toBeInTheDocument();
   });
 
@@ -155,11 +160,11 @@ describe('the offers of a member', () => {
     await screen.findByText('Chuỗi hiện tại: 2/7 ngày');
     expect(screen.getByText(/Đã dùng 80%/)).toBeInTheDocument();
     expect(screen.getByText('Hết lượt')).toBeInTheDocument();
-    await press('Lưu mã Giảm 5% Gunpla');
+    await press('Lưu mã');
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Đóng' }));
-    expect(await screen.findByText('LUU5')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Đã lưu' })).toHaveAttribute('title', 'LUU5');
     expect(api.callsOf('POST /api/v1/promotions/vouchers/2/claim')).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: 'Lưu mã Giảm 5% Gunpla' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Lưu mã' })).toBeNull();
   });
 
   it('says why the shop refused, and reads again what the member did', async () => {
@@ -167,8 +172,8 @@ describe('the offers of a member', () => {
       [MINE]: { body: mineOf() },
       'POST /api/v1/promotions/missions/first_order': refusal(409, 'MISSION_DONE'),
     });
-    expect(await screen.findByRole('button', { name: 'Chưa hoàn thành: Viết đánh giá' })).toBeDisabled();
-    await press('Nhận điểm: Đơn hàng đầu tiên');
+    expect(await screen.findByRole('button', { name: 'Chưa hoàn thành' })).toBeDisabled();
+    await press('Nhận điểm');
     expect(await screen.findByText('Bạn đã nhận thưởng nhiệm vụ này.')).toBeInTheDocument();
     await waitFor(() => {
       expect(api.callsOf(MINE)).toHaveLength(2);
@@ -179,17 +184,18 @@ describe('the offers of a member', () => {
     open({}, 'vi', null);
     expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toHaveAttribute(
       'href',
-      '/auth/signin?redirect=%2Fuu-dai',
+      '/auth/signin?redirect=/uu-dai',
     );
-    expect(screen.getByText('FREESHIP30')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sao chép mã' })).toHaveAttribute('title', 'FREESHIP30');
     await press('Quay');
     expect(await screen.findByText('Vui lòng đăng nhập để nhận ưu đãi.')).toBeInTheDocument();
   });
 
   it('lists the conditions of a voucher', async () => {
     open({ [MINE]: { body: mineOf() } });
-    await press('Chi tiết Freeship 30K');
-    const terms = within(await screen.findByRole('dialog', { name: 'Freeship 30K' }));
+    await screen.findByText('Freeship 30K', { selector: 'p' });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Chi tiết' })[0]!);
+    const terms = within(await screen.findByRole('dialog', { name: 'Chi tiết: Freeship 30K' }));
     expect(terms.getByText(/Giảm phí vận chuyển, tối đa 30\.000/)).toBeInTheDocument();
     expect(terms.getByText(/Từ 500\.000 ₫ tiền sản phẩm/)).toBeInTheDocument();
   });

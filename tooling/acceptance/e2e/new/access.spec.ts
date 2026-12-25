@@ -1,7 +1,7 @@
 import { ACCOUNTS } from '../../src/shop/environment.ts';
 import { ADMIN_PAGES, continueAs } from './admin-session.ts';
 import { expect, expectToFit, open, test } from '../test.ts';
-import { expectAccess } from './expect-access.ts';
+import { expectAccess, expectShopAccess } from './expect-access.ts';
 import { customerOf, MODELS } from './made-up-shop.ts';
 
 const PUBLIC_PAGES = [
@@ -22,7 +22,7 @@ test('public pages have no barrier that a machine finds', async ({ page }) => {
   for (const locale of ['vi', 'en'])
     for (const path of PUBLIC_PAGES) {
       await open(page, `/${locale}${path}`);
-      await expectAccess(page, `/${locale}${path}`);
+      await expectShopAccess(page, `/${locale}${path}`);
     }
 });
 
@@ -35,26 +35,21 @@ test('nor do the pages of an account, an order and a form', async ({ page }, { p
     await open(page, `/vi${path}`);
     // The content follows the page.
     await expect(main.getByText(/^Đang tải/)).toHaveCount(0);
-    await expectAccess(page, path);
-    // So does the number of unread notices.
-    if (path.startsWith('/account/')) await expect(main.getByText('chưa đọc').first()).toBeAttached();
+    await expectShopAccess(page, path);
     await expectToFit(page, path);
   }
 
   await open(page, '/vi/order-history');
-  await main
-    .getByRole('listitem')
-    .filter({ hasText: MODELS.returned.name })
-    .getByRole('link', { name: /MU\d+$/ })
-    .click();
-  await expect(main.getByRole('heading', { level: 2, name: /^Đơn MU/ })).toBeVisible();
-  await expectAccess(page, 'an order');
+  const order = main.getByRole('article').filter({ hasText: MODELS.returned.name });
+  await order.getByRole('button', { name: 'Xem chi tiết' }).click();
+  await expect(order.getByRole('button', { name: 'Gửi yêu cầu hỗ trợ' })).toBeVisible();
+  await expectShopAccess(page, 'an order');
   await open(page, '/vi/account/addresses');
   await main
     .getByRole('button', { name: /^Thêm địa chỉ/ })
     .first()
     .click();
-  await expectAccess(page, 'the form of an address');
+  await expectShopAccess(page, 'the form of an address');
 });
 
 test('forms say what is wrong without a barrier', async ({ page }) => {
@@ -65,8 +60,8 @@ test('forms say what is wrong without a barrier', async ({ page }) => {
   ] as const) {
     await open(page, path);
     await page.getByRole('main').getByRole('button', { name: button, exact: true }).click();
-    await expect(page.getByRole('main').getByRole('alert').first()).toBeVisible();
-    await expectAccess(page, `${path} with mistakes`);
+    await expect(page.getByRole('main').locator('[aria-invalid=true]').first()).toBeVisible();
+    await expectShopAccess(page, `${path} with mistakes`);
   }
 });
 
@@ -92,16 +87,14 @@ test.describe('the admin site', () => {
     });
 });
 
-test('a visitor stops everything that moves by itself, for good', async ({ browser }, { project }) => {
-  const context = await browser.newContext({ viewport: project.use.viewport ?? null, reducedMotion: 'no-preference' });
-  const page = await context.newPage();
-  await open(page, '/vi');
-  const moving = page.locator('[data-autoplay=true]');
-  await expect(moving.first()).toBeAttached();
-  await page.getByRole('button', { name: 'Dừng chuyển động' }).click();
-  await expect(moving).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'Cho chuyển động tiếp' })).toBeVisible();
-  await expect(moving).toHaveCount(0);
-  await context.close();
+test('nothing moves by itself for a visitor who asks for less motion', async ({ browser }, { project }) => {
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    const context = await browser.newContext({ viewport: project.use.viewport ?? null, reducedMotion });
+    const page = await context.newPage();
+    await open(page, '/vi');
+    const moving = page.locator('.carousel.is-autoplay');
+    if (reducedMotion === 'reduce') await expect(moving).toHaveCount(0);
+    else await expect(moving.first()).toBeAttached();
+    await context.close();
+  }
 });

@@ -1,5 +1,7 @@
 import type { CartQuote, CheckoutSession } from '@/features/checkout/checkout';
 import type { Order, Shipment } from '@/features/orders/order';
+import type { ReturnSummary } from '@/features/returns/return';
+import { ACCOUNT } from './visitor-api';
 
 const product = (id: number, name: string, salePriceVnd: number) => ({
   ...{ id, slug: `product-${String(id)}`, name, brandName: 'Bandai', imageUrl: '/uploads/a.webp', partnerId: null },
@@ -51,6 +53,7 @@ export const orderOf = (values: Partial<Order> = {}): Order => ({
   ...{ paymentDueAt: '2026-12-25T03:00:00.000Z', prepaidVnd: 90_000, upfrontDueVnd: 90_000 },
   ...{ requiresCollectionConfirmation: false, fulfillmentMethod: 'COURIER_COD', meeting: null, handoverCode: null },
   ...{ recipientName: 'An Nguyễn', phone: '0900000001', address: '1 Đường Thử', ward: 'Phường Bến Nghé' },
+  delivery: null,
   ...{ district: null, city: 'Thành phố Hồ Chí Minh', provinceCode: null, districtCode: null, communeCode: null },
   ...{ latitude: null, longitude: null, note: null, confirmedAt: null, deliveredAt: null },
   ...{ cancelReason: null, cancelNote: null, cancelledBy: null, cancelledAt: null, cancelRequest: null },
@@ -79,3 +82,30 @@ export const CANCEL_REQUEST: NonNullable<Order['cancelRequest']> = {
   decidedAt: null,
   decisionNote: null,
 };
+
+/** What the page of the orders asks for when the customer has just this one. */
+export const ordersOf = (order: Order) => ({
+  'GET /api/v1/auth/me': { body: { user: ACCOUNT } },
+  'GET /api/v1/checkout/sessions': { body: [] },
+  'GET /api/v1/orders/summary': { body: { all: 1, to_pay: 0, to_ship: 1, shipping: 0, returns: 0 } },
+  'GET /api/v1/orders': { body: { items: [order], page: 1, perPage: 5, total: 1 } },
+  'GET /api/v1/orders/21': { body: order },
+  'GET /api/v1/orders/21/shipments': { body: [] },
+  'GET /api/v1/returns/orders/21': { body: { refusal: 'not_delivered', deadline: null, lines: [], returns: [] } },
+  'GET /api/v1/reviews/pending': { body: [] },
+  'GET /api/v1/reviews/mine': { body: [] },
+});
+
+export const returnOf = (values: Partial<ReturnSummary> = {}): ReturnSummary => ({
+  ...{ id: 5, orderId: 21, status: 'REQUESTED', customerNote: null, adminNote: null, receivedAt: null },
+  ...{ processedAt: null, resolutionVersion: 0, resolutionStatus: null, resolutionTerms: null },
+  createdAt: '2026-12-26T03:00:00.000Z',
+  lines: [
+    {
+      ...{ id: 9, orderItemId: 1, productId: 3, productName: 'HG Aerial', imageUrl: '/uploads/a.webp' },
+      ...{ unitPriceVnd: 500_000, quantity: 1, reason: 'defective', condition: null, refundAmountVnd: null },
+      restockedAt: null,
+    },
+  ],
+  ...values,
+});

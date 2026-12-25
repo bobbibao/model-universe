@@ -1,22 +1,22 @@
 import { useEffect, useRef } from 'react';
+import { toDelivery } from '@/features/delivery/areas';
 import type { Account } from '@/features/session/islands/session-provider.island';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import type { IWish } from './checkout';
+import type { ICheckoutDraft } from './checkout';
 
 const TYPING_MS = 1000;
 /** The digits of a phone number that is typed to the end. */
 const PHONE = /^\d{9,12}$/;
 
-const contactOf = ({ method, address, visit }: IWish) => {
-  const isPickup = method === 'DIRECT_MEETING';
-  const typed = (isPickup ? visit.phone : (address?.shipping.phone ?? '')).replaceAll(/\D/g, '');
-  const place = isPickup ? undefined : address?.shipping;
+const contactOf = ({ method, address, contact }: ICheckoutDraft) => {
+  const typed = contact.phone.replaceAll(/\D/g, '');
+  const place = method === 'COURIER_COD' ? toDelivery(address) : null;
   return {
     phone: PHONE.test(typed) ? typed : '',
-    street: place?.address ?? '',
-    ward: place?.ward ?? '',
-    district: place?.district ?? '',
-    city: place?.city ?? '',
+    street: place?.street ?? '',
+    ward: place?.communeName ?? '',
+    district: place?.districtName ?? '',
+    city: place?.provinceName ?? '',
   };
 };
 
@@ -24,10 +24,10 @@ const contactOf = ({ method, address, visit }: IWish) => {
  * Keeps the phone and the address of a checkout for an account that has none, also when no order follows. The server
  * never replaces what the account has.
  */
-export const useKeepContact = ({ role, phone, address }: Account, wish: IWish): void => {
+export const useKeepContact = ({ role, phone, address }: Account, draft: ICheckoutDraft): void => {
   const isComplete = role !== 'USER' || (Boolean(phone?.trim()) && Boolean(address?.trim()));
   const kept = useRef('');
-  const contact = JSON.stringify(contactOf(wish));
+  const contact = JSON.stringify(contactOf(draft));
 
   useEffect(() => {
     if (isComplete || contact === kept.current) return;
