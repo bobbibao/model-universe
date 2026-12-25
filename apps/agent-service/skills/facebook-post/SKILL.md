@@ -9,7 +9,9 @@ description: Playbook for the Facebook Page post lever in growth options. Use wh
 - `message`: Vietnamese, in the owner's post template (its format for this occasion, its voice and emoji). Always
   include the shop's name, the service line ("Trade – Thu mua – Cầm – Nhận lắp model"), "📍 Gò Vấp – TP.HCM",
   "🚚 Ship COD toàn quốc" and "📩 Inbox". Name the products as the shop lists them.
-- Quote a percent, price or minimum order only if it is this option's own number. The numbers in the template (COD
+- Every product has its condition and its price, or `IB` when you do not know the price. Write a price after the name
+  of its product and exactly: `1.800K` only for whole thousands, otherwise `1.435.500đ`. Never round one.
+- Quote a percent or minimum order only if it is this option's own number. The numbers in the template (COD
   deposit 10%, pre-order deposit, assembly prices, free shipping) are examples: leave them out, code refuses them.
 - A post with no price claim is low risk; a post that states a price or percent needs the owner unless the
   promotion itself is low risk and allowed to run automatically.

@@ -20,7 +20,7 @@ from typing import Any
 
 from shop_agent.domain.actions import AD_CAPABILITY, ActionDraft, ActionSpec, to_spec
 from shop_agent.domain.capabilities import Capability, RiskTier, max_tier
-from shop_agent.domain.growth.brand import BrandPolicy, TextKind, lint_copy
+from shop_agent.domain.growth.brand import BrandPolicy, TextKind, dotted_vnd, lint_copy, names_in
 from shop_agent.domain.growth.defaults import DEFAULT_PRIORS, GrowthDefaults, Prior, Priors
 from shop_agent.domain.growth.demand import average_order_vnd, gross_margin_ratio, sellable_items, window
 from shop_agent.domain.growth.estimators import (
@@ -116,11 +116,6 @@ def campaign_ref(thread_id: str, option_id: str) -> str:
 
 def coupon_code(thread_id: str, option_id: str) -> str:
     return "AI-" + hashlib.sha256(f"{thread_id}:{option_id}".encode()).hexdigest()[:8].upper()
-
-
-def dotted_vnd(amount: int) -> str:
-    """199000 -> "199.000đ", the way the shop writes prices."""
-    return f"{amount:,}".replace(",", ".") + "đ"
 
 
 def _floor_to(amount: float, step: int) -> int:
@@ -566,6 +561,13 @@ def copy_texts(actions: Sequence[ActionDraft | ActionSpec]) -> list[tuple[TextKi
     return texts
 
 
+def named_prices(text: str, snapshot: GrowthSnapshot) -> dict[str, list[int]]:
+    """The listed price, and the one of a running sale, of every product that a text names."""
+    items = {item.name: item for item in snapshot.catalog}
+    named = sorted(set(names_in(text, items).values()))
+    return {name: sorted({items[name].price_vnd, items[name].sale_price_vnd}) for name in named}
+
+
 def copy_problems(
     actions: Sequence[ActionDraft | ActionSpec], snapshot: GrowthSnapshot, policy: BrandPolicy
 ) -> list[str]:
@@ -591,5 +593,13 @@ def copy_problems(
     return [
         f"{kind}: {problem}"
         for kind, text in copy_texts(actions)
-        for problem in lint_copy(text, kind, policy, percents=percents, amounts_vnd=amounts, competitors=competitors)
+        for problem in lint_copy(
+            text,
+            kind,
+            policy,
+            percents=percents,
+            amounts_vnd=amounts,
+            prices=named_prices(text, snapshot),
+            competitors=competitors,
+        )
     ]

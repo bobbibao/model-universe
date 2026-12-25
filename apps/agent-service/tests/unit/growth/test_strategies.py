@@ -10,7 +10,7 @@ import pytest
 
 from shop_agent.domain.actions import to_spec
 from shop_agent.domain.capabilities import RiskTier
-from shop_agent.domain.growth.brand import BrandPolicy
+from shop_agent.domain.growth.brand import BrandPolicy, lint_copy
 from shop_agent.domain.growth.defaults import DEFAULT_PRIORS
 from shop_agent.domain.growth.learning import learn_priors, observe
 from shop_agent.domain.growth.measurement import GrowthMeasurement
@@ -184,3 +184,27 @@ def test_observe_reads_roas_post_reach_and_uplift() -> None:
     assert learned["ads.meta"].n0 == 6 and DEFAULT_PRIORS.get("ads.meta").mean < learned["ads.meta"].mean < 3.0
     baseline = replace(did, method="baseline")
     assert "promotion.uplift_per_pct" not in observe(snap, actions, baseline, first, last)
+
+
+def test_a_post_may_state_the_exact_price_of_the_product_it_names() -> None:
+    prices = {"Lâm Phong": [1_435_500, 1_595_000], "Lâm Phong Hầu": [800_100]}
+
+    def problems(text: str) -> list[str]:
+        return lint_copy(text, "post", BrandPolicy(), prices=prices)
+
+    assert problems("Lâm Phong - 1.595K (NEW)") == [] == problems("🔹 Lâm Phong\n💰 1.435.500đ/box")
+    assert problems("Lâm Phong Hầu - 800.100đ") == []
+    # Rounded, the price of another product, before any product, or of none.
+    assert problems("Lâm Phong - 1.436K") == ["states '1.436K', which is not a value of the actions; write 1.435.500đ"]
+    assert problems("Lâm Phong Hầu - 1.595K") and problems("1.595K cho Lâm Phong") and problems("Bạch Long - 1.595K")
+
+
+def test_a_post_with_a_price_waits_for_a_person_even_when_posts_may_run_alone() -> None:
+    plan = plan_growth("p", "post", {"message": "Anh em xem mẫu mới"}, opportunity("content_cadence"), facts())
+    assert copy_problems(plan.actions, SNAP, BrandPolicy()) == []
+    assert growth_tier(plan.actions, SNAP) is RiskTier.LOW
+    listed = SNAP.catalog[1]
+    for price in (f"{listed.price_vnd // 1000}K", "2M9"):
+        params = {"message": f"Anh em xem {listed.name} - {price}"}
+        post = plan_growth("p", "post", params, opportunity("content_cadence"), facts())
+        assert growth_tier(post.actions, SNAP) is RiskTier.MEDIUM
