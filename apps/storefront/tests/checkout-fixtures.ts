@@ -53,6 +53,7 @@ export const orderOf = (values: Partial<Order> = {}): Order => ({
   ...{ paymentDueAt: '2026-12-25T03:00:00.000Z', prepaidVnd: 90_000, upfrontDueVnd: 90_000 },
   ...{ requiresCollectionConfirmation: false, fulfillmentMethod: 'COURIER_COD', meeting: null, handoverCode: null },
   ...{ recipientName: 'An Nguyễn', phone: '0900000001', address: '1 Đường Thử', ward: 'Phường Bến Nghé' },
+  delivery: null,
   ...{ district: null, city: 'Thành phố Hồ Chí Minh', provinceCode: null, districtCode: null, communeCode: null },
   ...{ latitude: null, longitude: null, note: null, confirmedAt: null, deliveredAt: null },
   ...{ cancelReason: null, cancelNote: null, cancelledBy: null, cancelledAt: null, cancelRequest: null },

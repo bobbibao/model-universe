@@ -10,6 +10,14 @@ type OrderFacts = Omit<
   'customerUserId' | 'confirmedByUserId' | 'cancellation' | 'cancelRequest' | 'voucherDiscountVnd' | 'lines'
 >;
 
+/** What the customer chose at the checkout, before there is a waybill. */
+interface IPromisedDelivery {
+  readonly carrierName: string;
+  /** In the carrier's words, such as "Khoảng 2.1 - 2.6 ngày". */
+  readonly estimatedDelivery: string | null;
+  readonly parcelCount: number;
+}
+
 export interface IOrderView extends OrderFacts, Omit<IOrderDetails, 'createdByUserId' | 'shippingQuote'> {
   readonly userId: number | null;
   readonly items: readonly (Omit<IOrder['lines'][number], 'snapshot'> & {
@@ -20,6 +28,11 @@ export interface IOrderView extends OrderFacts, Omit<IOrderDetails, 'createdByUs
   readonly cancelledBy: ICancellation['by'] | null;
   readonly cancelledAt: Date | null;
   readonly cancelRequest: Omit<ICancelRequest, 'decidedByUserId'> | null;
+}
+
+export interface ICustomerOrderView extends IOrderView {
+  /** `null` for a visit, and for a fee estimated without a carrier. */
+  readonly delivery: IPromisedDelivery | null;
 }
 
 export interface IAdminOrderView extends IOrderView, Pick<IOrderDetails, 'createdByUserId' | 'shippingQuote'> {
@@ -42,7 +55,7 @@ interface IOpenMoney {
 }
 
 /** An order with its money, as its customer sees it. */
-export interface IOwnOrderView extends IOrderView, IOpenMoney {
+export interface IOwnOrderView extends ICustomerOrderView, IOpenMoney {
   readonly transfers: readonly ICustomerTransfer[];
   readonly refunds: readonly Omit<ICustomerRefund, 'entityId'>[];
   /** The shop owes this customer money and knows the account that paid, so it asks for none. */
@@ -88,8 +101,19 @@ const customerMeeting = (meeting: Readonly<Record<string, unknown>>): Readonly<R
   };
 };
 
+const promisedDelivery = (quote: IOrderDetails['shippingQuote']): IPromisedDelivery | null => {
+  const { carrier, plan } = quote ?? {};
+  if (!isRecord(carrier) || typeof carrier.carrierName !== 'string') return null;
+  const { carrierName, estimatedDelivery } = carrier;
+  return {
+    carrierName,
+    estimatedDelivery: typeof estimatedDelivery === 'string' ? estimatedDelivery : null,
+    parcelCount: isRecord(plan) && Array.isArray(plan.parcels) ? plan.parcels.length : 1,
+  };
+};
+
 /** What its customer sees: no staff, and not what a benefit earns the shop. */
-export const toCustomerOrderView = (read: IReadOrder): IOrderView => {
+export const toCustomerOrderView = (read: IReadOrder): ICustomerOrderView => {
   const view = without(toAdminOrderView(read), 'confirmedByUserId', 'createdByUserId', 'shippingQuote');
   const { benefitSnapshot, cancelRequest } = view;
   return {
@@ -99,6 +123,7 @@ export const toCustomerOrderView = (read: IReadOrder): IOrderView => {
     // Nothing is handed over any more.
     handoverCode: view.status === 'CANCELLED' ? null : view.handoverCode,
     cancelRequest: cancelRequest && without(cancelRequest, 'decidedByUserId'),
+    delivery: promisedDelivery(read.details.shippingQuote),
   };
 };
 

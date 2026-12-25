@@ -28580,6 +28580,11 @@ export interface operations {
                             createdAt: string;
                             /** Format: date-time */
                             deliveredAt: string | null;
+                            delivery: {
+                                carrierName: string;
+                                estimatedDelivery: string | null;
+                                parcelCount: number;
+                            } | null;
                             directSale: {
                                 /** @enum {string} */
                                 fulfillment: "HANDOVER" | "DELIVERY";
@@ -28850,6 +28855,11 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         deliveredAt: string | null;
+                        delivery: {
+                            carrierName: string;
+                            estimatedDelivery: string | null;
+                            parcelCount: number;
+                        } | null;
                         directSale: {
                             /** @enum {string} */
                             fulfillment: "HANDOVER" | "DELIVERY";
@@ -29007,6 +29017,11 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         deliveredAt: string | null;
+                        delivery: {
+                            carrierName: string;
+                            estimatedDelivery: string | null;
+                            parcelCount: number;
+                        } | null;
                         directSale: {
                             /** @enum {string} */
                             fulfillment: "HANDOVER" | "DELIVERY";

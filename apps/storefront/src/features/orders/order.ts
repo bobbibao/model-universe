@@ -33,6 +33,21 @@ export const isAwaitingPayment = ({ status, paymentPlan, prepaidVnd, upfrontDueV
 export const liveShipmentsOf = (shipments: readonly Shipment[]): readonly Shipment[] =>
   shipments.filter(({ status }) => status !== 'CANCELLED');
 
+const MOVING: ReadonlySet<Shipment['status']> = new Set(['PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY']);
+const WAITING: ReadonlySet<Shipment['status']> = new Set(['CREATED', 'AWAITING_PICKUP']);
+
+/** What the carrier estimated, counted from the pickup once the parcel moves; `null` when nothing is on its way. */
+export const arrivalOf = (
+  { status, delivery }: Pick<Order, 'status' | 'delivery'>,
+  shipments: readonly Shipment[],
+): { readonly estimate: string; readonly from: string | null } | null => {
+  const estimate = delivery?.estimatedDelivery;
+  if (!estimate || status === 'DELIVERED' || status === 'CANCELLED') return null;
+  const shipment = liveShipmentsOf(shipments).at(-1);
+  if (shipment && !MOVING.has(shipment.status) && !WAITING.has(shipment.status)) return null;
+  return { estimate, from: shipment?.history.find((event) => MOVING.has(event.status))?.at ?? null };
+};
+
 /** Where the order is, in the words of its customer. */
 export const stateOf = (order: IOrderView): OrderState => {
   if (order.status === 'CANCELLED') return 'cancelled';

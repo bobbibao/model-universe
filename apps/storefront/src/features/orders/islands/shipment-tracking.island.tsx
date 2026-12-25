@@ -2,12 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { DeliveryEta } from '@/components/delivery-eta';
 import { useToast } from '@/components/toast';
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import { useCopy } from '@/lib/use-copy';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import { type IOrderView, parcelsOf, type Shipment } from '../order';
+import { arrivalOf, type IOrderView, parcelsOf, type Shipment } from '../order';
 import { type TimelineEntry, timelineOf } from '../tracking';
 import { useStepTime } from '../use-step-time';
 
@@ -43,7 +44,12 @@ const ParcelTabs = ({ parcels, shown, onPick }: IParcelTabsProps) => {
   );
 };
 
-const Waybill = ({ shipment }: { readonly shipment: Shipment }) => {
+interface IWaybillProps {
+  readonly shipment: Shipment;
+  readonly arrival: ReturnType<typeof arrivalOf>;
+}
+
+const Waybill = ({ shipment, arrival }: IWaybillProps) => {
   const t = useTranslations('purchases');
   const tCommon = useTranslations('common');
   const { money } = useShopFormat();
@@ -78,6 +84,7 @@ const Waybill = ({ shipment }: { readonly shipment: Shipment }) => {
           </a>
         )}
       </header>
+      {arrival && <DeliveryEta {...arrival} />}
       {!isCancelled && (
         <div className="shipment-tracking-facts">
           <span>
@@ -158,7 +165,11 @@ export const ShipmentTrackingIsland = ({ order, onChanged }: IShipmentTrackingIs
   return (
     <section className="shipment-tracking" aria-label={t('title')}>
       {parcels.length > 1 && <ParcelTabs parcels={parcels} shown={shown} onPick={setParcelIndex} />}
-      {shown ? <Waybill shipment={shown} /> : <p className="shipment-tracking-empty">{t('noWaybill')}</p>}
+      {shown ? (
+        <Waybill shipment={shown} arrival={arrivalOf(order, order.shipments)} />
+      ) : (
+        <p className="shipment-tracking-empty">{t('noWaybill')}</p>
+      )}
       <TrackingTimeline entries={timelineOf(order, shown)} />
       {parcels.some(({ status }) => !FINAL.has(status)) && (
         <button
