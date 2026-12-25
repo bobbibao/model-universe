@@ -113,7 +113,7 @@ const EVENTS = [saleEventOf(1, 'running', -10), saleEventOf(2, 'upcoming', 24), 
 const answerTo = ({ pathname, searchParams }: URL): unknown => {
   const [, , , resource, key, detail] = pathname.split('/');
   if (resource === 'categories') return CATEGORIES;
-  if (resource === 'condition-types') return [];
+  if (resource === 'condition-types' || resource === 'condition-nodes') return [];
   if (resource === 'sales')
     return key ? EVENTS.find(({ id }) => String(id) === key) : EVENTS.filter(({ status }) => status === 'running');
   if (resource === 'sellers') return key === '4' ? { id: 4, displayName: 'Kệ Gundam An' } : undefined;
