@@ -3187,13 +3187,6 @@
     "title": "Gợi ý dành riêng cho bạn",
     "note": "Tuyển chọn từ lịch sử xem và gu sưu tầm của bạn."
   },
-  "reviewReminder": {
-    "label": "Đánh giá nhận điểm",
-    "title": "{count, plural, other {# sản phẩm chờ đánh giá}}",
-    "body": "Nhận đến +{points} điểm khi đánh giá kèm ảnh",
-    "review": "Đánh giá ngay",
-    "later": "Để sau"
-  },
   "assistantMemory": {
     "title": "Trợ lý nhớ gì về bạn",
     "intro": "Khi bạn đăng nhập, trợ lý có thể đọc thông tin tài khoản của bạn để tư vấn và ghi lại sở thích bạn nói ra. Bạn xem và xóa được ở đây.",
@@ -5425,7 +5418,16 @@
     "send": "Gửi đánh giá",
     "starsOutOf": "{rating} trên 5 sao",
     "fromBuyers": "Từ khách đã mua và nhận mô hình tại Model Universe",
-    "verified": "Đã mua hàng"
+    "verified": "Đã mua hàng",
+    "tags": {
+      "quality": "Chất lượng tuyệt vời",
+      "packing": "Đóng gói rất cẩn thận",
+      "genuine": "Mô hình sắc nét chính hãng",
+      "delivery": "Giao hàng siêu nhanh",
+      "service": "Phục vụ chu đáo",
+      "described": "Đúng như mô tả",
+      "value": "Rất đáng tiền"
+    }
   },
   "mediaGallery": {
     "empty": "Chưa có ảnh hoặc video nào được tải lên.",

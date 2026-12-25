@@ -24,7 +24,6 @@ const CLIENT_NAMESPACES = [
   'priceTag',
   'product',
   'productTile',
-  'reviewReminder',
   'rewardCelebration',
   'saleSplash',
   'sales',

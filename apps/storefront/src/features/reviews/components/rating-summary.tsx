@@ -1,9 +1,8 @@
 'use client';
 
-import { Rating } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { useShopFormat } from '@/lib/use-shop-format';
 import { type ProductReviews, STARS } from '../review';
+import { RatingStars } from './rating-stars';
 
 export interface IRatingSummaryProps {
   readonly rating: number;
@@ -13,34 +12,30 @@ export interface IRatingSummaryProps {
 
 /** The rating of a model, and how many reviews gave how many stars. */
 export const RatingSummary = ({ rating, total, counts }: IRatingSummaryProps) => {
-  const t = useTranslations('reviews');
-  const { locale } = useShopFormat();
-
+  const t = useTranslations('catalog');
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-4">
-        <span className="text-title-lg font-semibold text-navy-950 tabular-nums">
-          {rating.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+    <>
+      <div className="product-reviews-score">
+        <strong>{rating.toFixed(1)}</strong>
+        <span>
+          <RatingStars rating={rating} />
+          <small>{t('reviewCount', { count: total })}</small>
         </span>
-        <div>
-          <Rating value={rating} locale={locale} label={t('outOfFive', { rating })} />
-          <p className="mt-1 text-sm text-muted">{t('count', { count: total })}</p>
-        </div>
       </div>
-      <ul className="space-y-1.5">
+      <ul className="product-reviews-bars">
         {STARS.map((stars) => {
-          const percent = Math.round((counts[stars] / total) * 100);
+          const percent = `${String(Math.round((counts[stars] / total) * 100))}%`;
           return (
-            <li key={stars} className="flex items-center gap-3 text-sm text-ink-muted">
-              <span className="w-12 shrink-0">{t('stars', { count: stars })}</span>
-              <span aria-hidden="true" className="h-2 grow overflow-hidden rounded-full bg-fill">
-                <span className="block h-full rounded-full bg-gold" style={{ width: `${String(percent)}%` }} />
+            <li key={stars}>
+              <span>{t('stars', { count: stars })}</span>
+              <span className="product-reviews-bar">
+                <i style={{ width: percent }} />
               </span>
-              <span className="w-10 shrink-0 text-right tabular-nums">{percent}%</span>
+              <span>{percent}</span>
             </li>
           );
         })}
       </ul>
-    </div>
+    </>
   );
 };

@@ -13,7 +13,7 @@ const FEATURES = [
 /** The texts of the forms that a proposal may open. */
 const NAMESPACES = [
   ...(['account', 'assistant', 'checkout', 'orders', 'refusals'] as const),
-  ...(['requests', 'returns', 'reviews'] as const),
+  ...(['requests', 'returns', 'reviewForm', 'reviewRewards', 'reviews'] as const),
 ];
 
 export const AssistantView = ({ locale }: { readonly locale: Locale }) => {

@@ -1,19 +1,19 @@
 'use client';
 
-import { Button, Image } from '@mu/ui';
 import { REVIEW_WITH_MEDIA_POINTS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { ProductImage } from '@/components/product-image';
 import { useSession } from '@/features/session/islands/session-provider.island';
-import { Link, usePathname } from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import type { PendingReview } from '../review';
+import { ReviewSheetIsland } from './review-sheet.island';
 
 const STORAGE_KEY = 'mu:review-prompt';
 const PAUSE_MS = 3 * 24 * 60 * 60 * 1000;
-const TO_REVIEW = '/order-history?tab=to_review';
-/** Pages with a way to review of their own, or with something at the bottom that must stay free. */
-const HIDDEN_ON = /^\/(?:san-pham\/|cart$|auth\/|assistant$|order-history$|thank-you$)/;
+/** Pages with a way to review of their own, or with a bar at the foot. */
+const HIDDEN_ON = /^\/(?:san-pham\/|shop\/product\/|cart(?:\/|$)|auth\/)/;
 
 /** "Later" holds for three days, or until one more product can be reviewed. */
 const isPaused = (count: number): boolean => {
@@ -33,12 +33,45 @@ const pause = (count: number): void => {
   }
 };
 
+interface IReminderCardProps {
+  readonly items: readonly PendingReview[];
+  readonly onReview: () => void;
+  readonly onLater: () => void;
+}
+
+const ReminderCard = ({ items, onReview, onLater }: IReminderCardProps) => {
+  const t = useTranslations('reviewRewards');
+  const [first] = items;
+  if (!first) return null;
+  const count = items.length;
+  return (
+    <aside className="review-prompt" aria-label={t('sheetTitle')}>
+      <span className="review-prompt-thumb">
+        <ProductImage src={first.imageUrl} alt={first.productName} sizes="48px" className="object-contain" />
+        {count > 1 ? <b>{count}</b> : null}
+      </span>
+      <span className="review-prompt-text">
+        <strong>{t('promptTitle', { count })}</strong>
+        <small>{t('promptBody', { points: REVIEW_WITH_MEDIA_POINTS * count })}</small>
+      </span>
+      <span className="review-prompt-actions">
+        <button type="button" className="review-prompt-go" onClick={onReview}>
+          {t('promptAction')}
+        </button>
+        <button type="button" className="review-prompt-later" onClick={onLater}>
+          {t('promptLater')}
+        </button>
+      </span>
+    </aside>
+  );
+};
+
 /** Reminds a customer of the products they received and can review for points. */
 export const ReviewReminderIsland = () => {
-  const t = useTranslations('reviewReminder');
   const pathname = usePathname();
   const { account } = useSession();
   const [pending, setPending] = useState<readonly PendingReview[]>([]);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const customerId = account?.role === 'USER' ? account.id : null;
   // What was reviewed in between is not asked for again.
   const isHidden = HIDDEN_ON.test(pathname);
@@ -59,38 +92,29 @@ export const ReviewReminderIsland = () => {
     };
   }, [customerId, isHidden]);
 
-  const [first] = pending;
-  if (!first || isHidden) return null;
-  const count = pending.length;
+  if (isSheetOpen)
+    return (
+      <ReviewSheetIsland
+        items={pending}
+        onReviewed={(productId) => {
+          setPending((current) => current.filter((item) => item.productId !== productId));
+        }}
+        onClose={() => {
+          setIsSheetOpen(false);
+        }}
+      />
+    );
+  if (isHidden) return null;
   return (
-    <aside
-      data-reminder
-      aria-label={t('label')}
-      className="fixed inset-x-4 bottom-38 z-30 flex flex-wrap [html:has([data-consent])_&]:hidden items-center gap-3 rounded-panel border border-ivory-line bg-surface p-3 shadow-mu-md sm:right-auto sm:w-96 lg:bottom-6 lg:left-6"
-    >
-      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-control border border-ivory-line bg-paper">
-        <Image src={first.imageUrl} alt="" fit="contain" isFill sizes="48px" className="p-1" />
-      </span>
-      <div className="min-w-0 grow basis-40 text-sm">
-        <p className="font-semibold text-navy-950">{t('title', { count })}</p>
-        <p className="text-muted">{t('body', { points: REVIEW_WITH_MEDIA_POINTS * count })}</p>
-      </div>
-      <div className="flex w-full gap-2">
-        <Button asChild size="sm" className="grow">
-          <Link href={TO_REVIEW}>{t('review')}</Link>
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            pause(count);
-            setPending([]);
-          }}
-        >
-          {t('later')}
-        </Button>
-      </div>
-    </aside>
+    <ReminderCard
+      items={pending}
+      onReview={() => {
+        setIsSheetOpen(true);
+      }}
+      onLater={() => {
+        pause(pending.length);
+        setPending([]);
+      }}
+    />
   );
 };

@@ -3187,13 +3187,6 @@
     "title": "Recommended for you",
     "note": "Personalized based on your browsing style & favorite kits."
   },
-  "reviewReminder": {
-    "label": "Review for points",
-    "title": "{count, plural, one {# product to review} other {# products to review}}",
-    "body": "Earn up to +{points} points with photo reviews",
-    "review": "Review now",
-    "later": "Later"
-  },
   "assistantMemory": {
     "title": "What the assistant remembers about you",
     "intro": "When you are signed in, the assistant may read your account details to advise you and note the preferences you tell it. You can see and delete them here.",
@@ -5425,7 +5418,16 @@
     "send": "Send review",
     "starsOutOf": "{rating} out of 5 stars",
     "fromBuyers": "From customers who bought and received the model at Model Universe",
-    "verified": "Verified purchase"
+    "verified": "Verified purchase",
+    "tags": {
+      "quality": "Excellent quality",
+      "packing": "Carefully packed",
+      "genuine": "Sharp, genuine model",
+      "delivery": "Very fast delivery",
+      "service": "Attentive service",
+      "described": "As described",
+      "value": "Great value"
+    }
   },
   "mediaGallery": {
     "empty": "No photos or videos uploaded yet.",

@@ -9,7 +9,7 @@ import type { Order } from '@/features/orders/order';
 import { useShopFormat } from '@/lib/use-shop-format';
 import type { PendingReview } from '../review';
 import { useOwnReviews } from '../use-own-reviews';
-import { ReviewDialogIsland } from './review-form.island';
+import { ReviewDialogIsland } from './review-sheet.island';
 
 /** The goods of a delivered order, each with its review: to write, written, or too late. */
 export const OrderReviewsIsland = ({ order }: { readonly order: Order }) => {
