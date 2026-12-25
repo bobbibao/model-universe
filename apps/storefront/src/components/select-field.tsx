@@ -1,4 +1,4 @@
-import { type SelectHTMLAttributes, useId } from 'react';
+import { type Ref, type SelectHTMLAttributes, useId } from 'react';
 import { fieldAttributes, FieldFrame, type IFieldTexts } from './text-field';
 
 interface ISelectOption {
@@ -9,6 +9,7 @@ interface ISelectOption {
 export interface ISelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement>, IFieldTexts {
   readonly options: readonly ISelectOption[];
   readonly placeholder?: string;
+  readonly ref?: Ref<HTMLSelectElement>;
 }
 
 /** A list to choose from with its label above it. */

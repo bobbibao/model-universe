@@ -1,4 +1,3 @@
-import { Button } from '@mu/ui';
 import { notFound } from 'next/navigation';
 import { AuthCard } from '@/features/session/components/auth-card';
 import { ForgotPasswordFormIsland } from '@/features/session/islands/forgot-password-form.island';
@@ -25,10 +24,10 @@ export default async function ForgotPasswordPage({ params, searchParams }: IForg
     <PageTexts locale={locale} namespaces={['passwordReset', 'refusals', 'signIn']}>
       <AuthCard title={t('forgotTitle')} intro={t('forgotIntro')}>
         <ForgotPasswordFormIsland email={firstOf(search.email) ?? ''} />
-        <p className="mt-4 text-center">
-          <Button asChild variant="link">
-            <Link href="/auth/signin">{t('backToSignIn')}</Link>
-          </Button>
+        <p className="mt-6 text-center text-sm">
+          <Link href="/auth/signin" className="-my-3 inline-block py-3 font-medium text-brand-hover hover:underline">
+            {t('backToSignIn')}
+          </Link>
         </p>
       </AuthCard>
     </PageTexts>
