@@ -84,7 +84,7 @@ export const Competitors = ({ competitors }: { readonly competitors: readonly Co
       render: ({ name, notes }) => (
         <>
           <span className="font-medium">{name}</span>
-          {notes ? <span className="block text-xs text-muted dark:text-bodydark">{notes}</span> : null}
+          {notes ? <span className="line-clamp-1 text-xs text-muted dark:text-bodydark">{notes}</span> : null}
         </>
       ),
     },
@@ -151,7 +151,7 @@ export const Competitors = ({ competitors }: { readonly competitors: readonly Co
         columns={columns}
         data={competitors}
         rowKey={({ id }) => id}
-        emptyText="Chưa có đối thủ. Hãy thêm 3 đến 5 đối thủ trực tiếp để Agent theo dõi giá."
+        emptyText="Chưa có đối thủ. Hãy thêm 3 đến 5 đối thủ trực tiếp để AI theo dõi giá."
         actions={
           <Button
             size="sm"

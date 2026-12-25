@@ -95,7 +95,7 @@ export const ListPage = ({
             ) : null}
             <div data-slot="list-page-actions" className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
               {actions}
-              <div ref={setViewSlot} className="empty:hidden" />
+              <div ref={setViewSlot} className="flex flex-wrap items-center gap-2 empty:hidden" />
             </div>
           </div>
           <div

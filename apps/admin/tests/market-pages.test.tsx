@@ -190,15 +190,15 @@ describe('a post or an ad of an admin', () => {
       'GET marketing/options': () => ({ body: OPTIONS }),
       'GET marketing/drafts/7': () => ({ body: draftOf() }),
       [`POST ${SERVER}/threads`]: () => ({ body: { thread_id: 'c1' } }),
-      [`POST ${SERVER}/threads/c1/runs/wait`]: () => ({ body: { copy: { message: 'Bài do Agent viết' } } }),
+      [`POST ${SERVER}/threads/c1/runs/wait`]: () => ({ body: { copy: { message: 'Bài do AI viết' } } }),
     });
-    await user.click(await screen.findByRole('button', { name: 'Nhờ Agent gợi ý' }));
+    await user.click(await screen.findByRole('button', { name: 'Nhờ AI gợi ý' }));
     await user.type(screen.getByLabelText(/^Yêu cầu/), 'Hàng mới');
     await user.click(screen.getByRole('button', { name: 'Gợi ý' }));
-    const suggestion = await screen.findByRole('region', { name: 'Gợi ý của Agent' });
-    expect(await within(suggestion).findByText('Bài do Agent viết')).toBeInTheDocument();
+    const suggestion = await screen.findByRole('region', { name: 'Gợi ý của AI' });
+    expect(await within(suggestion).findByText('Bài do AI viết')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Dùng nội dung này' }));
-    expect(screen.getByLabelText('Nội dung bài đăng')).toHaveValue('Bài do Agent viết');
+    expect(screen.getByLabelText('Nội dung bài đăng')).toHaveValue('Bài do AI viết');
     expect(sent(`POST ${SERVER}/threads/c1/runs/wait`)).toMatchObject([
       { assistant_id: 'marketing_copy', input: { request: { channel: 'facebook', brief: 'Hàng mới', locale: 'vi' } } },
     ]);

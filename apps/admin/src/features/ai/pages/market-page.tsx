@@ -21,9 +21,12 @@ export const Page = () => {
   const [, setSearch] = useSearchParams();
   return (
     <ListPage
+      isFitted={data.tab !== 'trends'}
       title="Dữ liệu thị trường"
-      subtitle="Agent đọc các dữ liệu này khi phân tích giá và khuyến mãi."
-      contentClassName="flex flex-col gap-6"
+      {...(data.tab === 'trends' && {
+        subtitle: 'AI đọc các dữ liệu này khi phân tích giá và khuyến mãi.',
+        contentClassName: 'flex flex-col gap-4',
+      })}
       tabs={
         <Tabs
           items={TABS}

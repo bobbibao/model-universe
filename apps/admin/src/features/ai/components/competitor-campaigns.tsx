@@ -5,6 +5,7 @@ import { Alert } from '../../../components/feedback/alert';
 import { DateField, SelectField, TextField } from '../../../components/forms/fields';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
+import { paginationOf } from '../../../lib/utils/list-size';
 import { useWrite } from '../../../hooks/use-write';
 import {
   type CampaignDraft,
@@ -13,7 +14,6 @@ import {
   competitorOptions,
   isWebAddress,
   MAX_LENGTHS,
-  PER_PAGE,
   textOrNull,
 } from '../utils/market';
 import { type IRemoval, RemoveDialog } from './remove-dialog';
@@ -169,11 +169,7 @@ export const CompetitorCampaigns = ({ competitors, campaigns }: ICompetitorCampa
             Thêm chương trình
           </Button>
         }
-        pagination={{
-          page: campaigns.page,
-          total: campaigns.total,
-          totalPages: Math.max(1, Math.ceil(campaigns.total / PER_PAGE)),
-        }}
+        pagination={paginationOf(campaigns)}
         onPageChange={(page) => {
           setSearch({ tab: 'campaigns', page: String(page) });
         }}

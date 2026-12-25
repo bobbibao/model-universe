@@ -385,16 +385,16 @@ const DataTableView = <TData extends RowData>({
 
       {pageToolbar ? (
         <>
-          {pageToolbar.countSlot
+          {pageToolbar.countSlot ? createPortal(count, pageToolbar.countSlot) : null}
+          {pageToolbar.viewSlot
             ? createPortal(
                 <>
-                  {count}
                   {actions}
+                  {viewMenu}
                 </>,
-                pageToolbar.countSlot,
+                pageToolbar.viewSlot,
               )
             : null}
-          {pageToolbar.viewSlot ? createPortal(viewMenu, pageToolbar.viewSlot) : null}
         </>
       ) : (
         <div

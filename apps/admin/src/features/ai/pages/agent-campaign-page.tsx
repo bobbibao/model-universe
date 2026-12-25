@@ -40,8 +40,8 @@ const questionOf = (stop: Stop): { readonly title: string; readonly description:
   switch (stop.kind) {
     case 'all':
       return {
-        title: 'Tạm dừng toàn bộ quảng cáo của Agent?',
-        description: 'Mọi quảng cáo đang chạy của Agent sẽ dừng. Các quản trị viên sẽ nhận được thông báo.',
+        title: 'Tạm dừng toàn bộ quảng cáo của AI?',
+        description: 'Mọi quảng cáo đang chạy của AI sẽ dừng. Các quản trị viên sẽ nhận được thông báo.',
         label: 'Tạm dừng tất cả',
       };
     case 'ad':
@@ -227,7 +227,7 @@ export const Page = () => {
 
   return (
     <ListPage
-      title="Chiến dịch của Agent"
+      title="Chiến dịch của AI"
       subtitle={`${activeAds} quảng cáo đang chạy`}
       actions={
         <Button
@@ -243,7 +243,7 @@ export const Page = () => {
       banner={problem ? <Alert>{problem}</Alert> : undefined}
     >
       {items.length === 0 ? (
-        <EmptyState iconName="megaphone" title="Agent chưa tạo chiến dịch nào" />
+        <EmptyState iconName="megaphone" title="AI chưa tạo chiến dịch nào" />
       ) : (
         <div className="flex flex-col gap-6">
           {items.map((campaign) => (

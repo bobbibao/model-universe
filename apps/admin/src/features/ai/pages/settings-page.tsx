@@ -20,9 +20,9 @@ export const loader = loadSettings;
 const SWITCHES = [
   {
     key: 'growth.enabled',
-    label: 'Cho Agent hoạt động',
+    label: 'Cho AI hoạt động',
     description:
-      'Khi tắt, Agent không mở đề xuất tăng trưởng mới và mọi thay đổi của nó bị từ chối, trừ tạm dừng và hoàn tác.',
+      'Khi tắt, AI không mở đề xuất tăng trưởng mới và mọi thay đổi của nó bị từ chối, trừ tạm dừng và hoàn tác.',
   },
   {
     key: 'brand.approved',
@@ -37,7 +37,7 @@ const SWITCHES = [
 ] as const;
 
 const SETTING_LABELS: Readonly<Record<string, string>> = {
-  'growth.enabled': 'Cho Agent hoạt động',
+  'growth.enabled': 'Cho AI hoạt động',
   'growth.goal': 'Mục tiêu tháng',
   'growth.caps': 'Ngân sách quảng cáo',
   autonomy: 'Mức tự chủ',
@@ -198,7 +198,7 @@ export const Page = () => {
   const shared = { settings, targets, onSaved };
 
   return (
-    <FormPage title="Cài đặt Agent">
+    <FormPage title="Cài đặt AI">
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-6">
           <FormPageSection title="Công tắc">

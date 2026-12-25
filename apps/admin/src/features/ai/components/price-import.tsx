@@ -1,4 +1,4 @@
-import { Button, useToast } from '@mu/ui';
+import { Button, Modal, useToast } from '@mu/ui';
 import { useRef, useState } from 'react';
 import { useRevalidator } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
@@ -30,7 +30,7 @@ const rowProblem = (path: string): string => {
 export const PriceImport = () => {
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
-  const { write, headersFor, isBusy, problem } = useWrite();
+  const { write, headersFor, isBusy, problem, clearProblem } = useWrite();
   const input = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<readonly string[]>([]);
 
@@ -51,29 +51,30 @@ export const PriceImport = () => {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="secondary" isLoading={isBusy} onClick={() => input.current?.click()}>
-          Nhập từ tệp CSV
-        </Button>
-        <a href={`${PATH}/template`} className="text-sm font-medium hover:underline">
-          Tải tệp mẫu
-        </a>
-        <input
-          ref={input}
-          hidden
-          type="file"
-          accept=".csv,text/csv"
-          aria-label="Tệp CSV giá đối thủ"
-          onChange={(event) => {
-            const [file] = event.target.files ?? [];
-            // The same file can be chosen again after it was corrected.
-            event.target.value = '';
-            if (file) void importFile(file);
-          }}
-        />
-      </div>
-      {problem ? (
+    <>
+      <a
+        href={`${PATH}/template`}
+        className="inline-flex min-h-9 items-center px-1 text-sm font-medium whitespace-nowrap hover:underline"
+      >
+        Tải tệp mẫu
+      </a>
+      <Button size="sm" variant="secondary" isLoading={isBusy} onClick={() => input.current?.click()}>
+        Nhập từ tệp CSV
+      </Button>
+      <input
+        ref={input}
+        hidden
+        type="file"
+        accept=".csv,text/csv"
+        aria-label="Tệp CSV giá đối thủ"
+        onChange={(event) => {
+          const [file] = event.target.files ?? [];
+          // The same file can be chosen again after it was corrected.
+          event.target.value = '';
+          if (file) void importFile(file);
+        }}
+      />
+      <Modal isOpen={Boolean(problem)} onOpenChange={clearProblem} title="Chưa nhập được tệp">
         <Alert>
           {problem}
           {rows.length > 0 ? (
@@ -85,7 +86,7 @@ export const PriceImport = () => {
             </ul>
           ) : null}
         </Alert>
-      ) : null}
-    </div>
+      </Modal>
+    </>
   );
 };

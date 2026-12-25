@@ -24,7 +24,7 @@ const OUTCOMES = [
 const ACTORS: Readonly<Record<AuditEvent['actorType'], string>> = {
   user: 'Người dùng',
   guest: 'Khách chưa đăng nhập',
-  agent: 'Agent',
+  agent: 'AI',
   webhook: 'Đối tác gọi về',
   job: 'Hệ thống tự chạy',
 };

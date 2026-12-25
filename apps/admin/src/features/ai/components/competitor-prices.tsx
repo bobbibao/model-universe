@@ -15,6 +15,7 @@ import { Alert } from '../../../components/feedback/alert';
 import { DateField, MoneyField, SelectField, TextField } from '../../../components/forms/fields';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
+import { paginationOf } from '../../../lib/utils/list-size';
 import { useWrite } from '../../../hooks/use-write';
 import { ProductPicker } from '../../products/components/product-picker';
 import {
@@ -22,7 +23,6 @@ import {
   competitorOptions,
   isWebAddress,
   MAX_LENGTHS,
-  PER_PAGE,
   type PriceDraft,
   type PricePage,
   SOURCES,
@@ -91,13 +91,15 @@ const COLUMNS: readonly IDataTableColumn<Price>[] = [
     className: 'min-w-56',
     render: ({ ourProduct, title, url }) => (
       <>
-        <span className="font-medium">{ourProduct?.name ?? title ?? '—'}</span>
-        {ourProduct ? <span className="block text-xs text-muted dark:text-bodydark">{ourProduct.sku}</span> : null}
-        {url ? (
-          <a href={url} target="_blank" rel="noreferrer" className="block text-xs hover:underline">
-            Trang của đối thủ
-          </a>
-        ) : null}
+        <span className="line-clamp-1 font-medium">{ourProduct?.name ?? title ?? '—'}</span>
+        <span className="flex flex-wrap gap-x-2 text-xs text-muted dark:text-bodydark">
+          {ourProduct ? <span className="line-clamp-1 break-all">{ourProduct.sku}</span> : null}
+          {url ? (
+            <a href={url} target="_blank" rel="noreferrer" className="hover:underline">
+              Trang của đối thủ
+            </a>
+          ) : null}
+        </span>
       </>
     ),
   },
@@ -111,6 +113,7 @@ const COLUMNS: readonly IDataTableColumn<Price>[] = [
   {
     key: 'source',
     header: 'Nguồn',
+    className: 'whitespace-nowrap',
     render: ({ source, isWatched }) => (
       <>
         {SOURCES[source]}
@@ -202,7 +205,6 @@ export const CompetitorPrices = ({ competitors, prices }: ICompetitorPricesProps
 
   return (
     <>
-      <PriceImport />
       {problem && !form ? <Alert>{problem}</Alert> : null}
       <DataTable
         columns={columns}
@@ -210,23 +212,22 @@ export const CompetitorPrices = ({ competitors, prices }: ICompetitorPricesProps
         rowKey={({ id }) => id}
         emptyText="Chưa có giá đối thủ."
         actions={
-          <Button
-            size="sm"
-            disabled={competitors.length === 0}
-            onClick={() => {
-              clearProblem();
-              setIsChecked(false);
-              setForm(emptyForm());
-            }}
-          >
-            Thêm giá
-          </Button>
+          <>
+            <PriceImport />
+            <Button
+              size="sm"
+              disabled={competitors.length === 0}
+              onClick={() => {
+                clearProblem();
+                setIsChecked(false);
+                setForm(emptyForm());
+              }}
+            >
+              Thêm giá
+            </Button>
+          </>
         }
-        pagination={{
-          page: prices.page,
-          total: prices.total,
-          totalPages: Math.max(1, Math.ceil(prices.total / PER_PAGE)),
-        }}
+        pagination={paginationOf(prices)}
         onPageChange={(page) => {
           setSearch({ tab: 'prices', page: String(page) });
         }}

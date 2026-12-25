@@ -50,7 +50,7 @@ const Options = ({
         <li key={id} className="flex flex-col gap-2">
           <h3 className="flex flex-wrap items-center gap-2 font-semibold">
             {title}
-            {id === recommended ? <Badge tone="success">Agent đề xuất</Badge> : null}
+            {id === recommended ? <Badge tone="success">AI đề xuất</Badge> : null}
             <Badge tone={TIERS[tier].tone}>{TIERS[tier].label}</Badge>
           </h3>
           {rationale ? <p>{rationale}</p> : null}
@@ -140,7 +140,7 @@ export const Page = () => {
         notify(
           isHandled
             ? { tone: 'success', title: 'Đã ghi nhận quyết định.' }
-            : { tone: 'danger', title: 'Agent gặp lỗi khi xử lý quyết định.' },
+            : { tone: 'danger', title: 'AI gặp lỗi khi xử lý quyết định.' },
         );
       } finally {
         setLive(undefined);
@@ -199,7 +199,7 @@ export const Page = () => {
       }
     >
       <div className="flex flex-col gap-6">
-        {proposal.status === 'error' ? <Alert tone="warning">Agent gặp lỗi và sẽ thử lại ở lượt sau.</Alert> : null}
+        {proposal.status === 'error' ? <Alert tone="warning">AI gặp lỗi và sẽ thử lại ở lượt sau.</Alert> : null}
         {opportunity ? (
           <FormPageSection title="Vấn đề phát hiện">
             <div className="flex flex-col gap-2 text-sm">

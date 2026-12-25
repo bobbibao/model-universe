@@ -34,7 +34,7 @@ export const Page = () => {
 
   return (
     <ListPage
-      title="Tri thức của Agent"
+      title="Tri thức của AI"
       filters={
         <SearchBox
           defaultValue={query}

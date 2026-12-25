@@ -51,7 +51,7 @@ export const CopySuggestionModal = ({ form, products, onChange, onClose }: ICopy
     <Modal
       isOpen
       onOpenChange={onClose}
-      title="Nhờ Agent gợi ý nội dung"
+      title="Nhờ AI gợi ý nội dung"
       footer={
         <>
           <Button variant="secondary" isLoading={isBusy} disabled={!form.brief.trim()} onClick={() => void ask()}>
@@ -77,9 +77,7 @@ export const CopySuggestionModal = ({ form, products, onChange, onClose }: ICopy
           rows={3}
           maxLength={LIMITS.brief}
           placeholder="Ví dụ: giới thiệu mẫu mới, nhấn mạnh khung hợp kim"
-          hint={
-            products.length > MAX_READ_PRODUCTS ? `Agent chỉ đọc ${MAX_READ_PRODUCTS} sản phẩm đầu tiên.` : undefined
-          }
+          hint={products.length > MAX_READ_PRODUCTS ? `AI chỉ đọc ${MAX_READ_PRODUCTS} sản phẩm đầu tiên.` : undefined}
           value={form.brief}
           onValueChange={(brief) => {
             onChange({ brief });
@@ -103,9 +101,9 @@ export const CopySuggestionModal = ({ form, products, onChange, onClose }: ICopy
         />
         {problem ? <Alert>{problem}</Alert> : null}
         {copy ? (
-          <section aria-label="Gợi ý của Agent" className="text-sm">
+          <section aria-label="Gợi ý của AI" className="text-sm">
             <p className="max-h-72 overflow-y-auto rounded-control bg-fill p-4 whitespace-pre-wrap dark:bg-boxdark-2">
-              {written.join('\n\n') || 'Agent chưa trả nội dung cho kênh này.'}
+              {written.join('\n\n') || 'AI chưa trả nội dung cho kênh này.'}
             </p>
           </section>
         ) : null}

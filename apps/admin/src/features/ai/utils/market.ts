@@ -2,6 +2,7 @@ import type { operations } from '@mu/api-client';
 import type { LoaderFunctionArgs } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
+import { rowsInWindow, TABS_PX } from '../../../lib/utils/list-size';
 import { loadSettings, settingOf } from '../utils/agent-settings';
 
 type AnswerOf<TName extends keyof operations> = operations[TName] extends {
@@ -23,7 +24,6 @@ export type CampaignPage = AnswerOf<'AdminCompetitorCampaignsController_list_v1'
 export type CampaignDraft = BodyOf<'AdminCompetitorCampaignsController_add_v1'>;
 export type MarketSource = AnswerOf<'AdminMarketController_listSources_v1'>[number];
 
-export const PER_PAGE = 20;
 export const MAX_LENGTHS = { name: 100, notes: 2_000, title: 255, address: 255 } as const;
 
 const pageOf = (search: URLSearchParams): number => Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
@@ -55,7 +55,7 @@ const loadTrends = async () => {
 /** Only what the open tab shows. */
 export const loadMarket = async ({ request }: LoaderFunctionArgs) => {
   const search = new URL(request.url).searchParams;
-  const query = { page: pageOf(search), perPage: PER_PAGE };
+  const query = { page: pageOf(search), perPage: rowsInWindow(TABS_PX) };
   switch (search.get('tab')) {
     case 'prices': {
       const [competitors, prices] = await Promise.all([

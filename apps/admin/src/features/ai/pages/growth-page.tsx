@@ -46,7 +46,7 @@ export const Page = () => {
       stats={
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Doanh thu của shop" amountVnd={card.revenueVnd} detail={paceText(card)} />
-          <StatCard label="Doanh thu từ chiến dịch của Agent" amountVnd={card.attributedRevenueVnd} />
+          <StatCard label="Doanh thu từ chiến dịch của AI" amountVnd={card.attributedRevenueVnd} />
           <StatCard
             label="Lợi nhuận gộp tăng thêm (đã đo)"
             amountVnd={card.incrementalProfitVnd}

@@ -49,7 +49,7 @@ describe('admin loading and speed', () => {
 
     openAdmin('/dashboard');
     expect(await screen.findByRole('heading', { name: 'Bảng điều hành' })).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: '2 đề xuất của Agent chờ duyệt' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: '2 đề xuất của AI chờ duyệt' })).toBeInTheDocument();
     expect(calls.filter(({ call }) => call === 'GET me')).toHaveLength(1);
   });
 

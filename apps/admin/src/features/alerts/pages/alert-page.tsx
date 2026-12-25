@@ -37,7 +37,7 @@ export { loadAlerts as loader };
 const TABS = [
   { value: 'alerts', label: 'Cần xem' },
   { value: 'deliveries', label: 'Tin đã gửi' },
-  { value: 'notices', label: 'Agent và quảng cáo' },
+  { value: 'notices', label: 'AI và quảng cáo' },
 ];
 
 const SEVERITIES: Readonly<

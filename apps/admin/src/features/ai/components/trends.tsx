@@ -142,11 +142,11 @@ const EVENT_COLUMNS: readonly IDataTableColumn<TrendData['events'][number]>[] = 
 
 export const Trends = ({ keywords, sources, events }: Omit<TrendData, 'tab'>) => (
   <>
-    <div className="grid items-start gap-6 xl:grid-cols-2">
+    <div className="grid items-start gap-4 xl:grid-cols-2">
       <KeywordForm key={keywords.version} keywords={keywords.value} version={keywords.version} />
       <FormPageSection title="Nguồn dữ liệu tự động">
         {sources.length === 0 ? (
-          <p className="text-sm text-muted dark:text-bodydark">Agent chưa chạy lượt thu thập nào.</p>
+          <p className="text-sm text-muted dark:text-bodydark">AI chưa chạy lượt thu thập nào.</p>
         ) : (
           <ul className="flex flex-col gap-4 text-sm">
             {sources.map(({ name, status, detail, lastRunAt, lastSuccessAt }) => (

@@ -113,7 +113,7 @@ export const ReviewPanel = ({ review, problem, onDecide }: IReviewPanelProps) =>
                 }}
               />
               <span>
-                {title} {id === review.recommended_option_id ? <Badge tone="success">Agent đề xuất</Badge> : null}
+                {title} {id === review.recommended_option_id ? <Badge tone="success">AI đề xuất</Badge> : null}
               </span>
             </label>
           ))}
@@ -188,12 +188,12 @@ export const ReviewPanel = ({ review, problem, onDecide }: IReviewPanelProps) =>
               approve: 'Duyệt phương án này?',
               edit: 'Duyệt với các điều chỉnh?',
               reject: 'Từ chối đề xuất?',
-              respond: 'Gửi yêu cầu cho Agent?',
+              respond: 'Gửi yêu cầu cho AI?',
             }[pending.type]
           }
           description={
             pending.option_id
-              ? `${option?.title ?? ''}. Agent thực hiện ngay sau khi bạn duyệt.`
+              ? `${option?.title ?? ''}. AI thực hiện ngay sau khi bạn duyệt.`
               : `"${pending.note ?? ''}"`
           }
           confirmLabel={{ approve: 'Duyệt', edit: 'Duyệt', reject: 'Từ chối', respond: 'Gửi' }[pending.type]}

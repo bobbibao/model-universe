@@ -110,15 +110,15 @@ export const Page = () => {
       onPageChange={(page) => {
         show(filter, page);
       }}
-      labels={{ tableRegion: 'Công việc từ Agent', recordCount: (count) => `${count} công việc` }}
+      labels={{ tableRegion: 'Công việc từ AI', recordCount: (count) => `${count} công việc` }}
     />
   );
 
   return (
     <ListPage
       isFitted
-      title="Công việc từ Agent"
-      subtitle="Việc Agent nhờ mọi người làm sau khi một đề xuất được duyệt."
+      title="Công việc từ AI"
+      subtitle="Việc AI nhờ mọi người làm sau khi một đề xuất được duyệt."
       banner={problem ? <Alert>{problem}</Alert> : undefined}
     >
       <Tabs

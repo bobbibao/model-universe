@@ -67,7 +67,7 @@ export const DraftTexts = ({ onSuggest, ...boxes }: IDraftTextsProps) => (
     title="Nội dung"
     actions={
       <Button variant="secondary" size="sm" onClick={onSuggest}>
-        Nhờ Agent gợi ý
+        Nhờ AI gợi ý
       </Button>
     }
   >

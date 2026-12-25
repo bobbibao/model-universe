@@ -196,7 +196,7 @@ export const Page = () => {
   return (
     <ListPage
       isFitted
-      title="Nhật ký của Agent"
+      title="Nhật ký của AI"
       banner={problem ? <Alert>{problem}</Alert> : undefined}
       filters={
         <FilterBar
@@ -227,7 +227,7 @@ export const Page = () => {
           show({ page });
         }}
         storageKey="admin-agent-actions"
-        labels={{ tableRegion: 'Các thao tác của Agent', recordCount: (count) => `${count} thao tác` }}
+        labels={{ tableRegion: 'Các thao tác của AI', recordCount: (count) => `${count} thao tác` }}
       />
       {reverted ? (
         <ConfirmDialog
