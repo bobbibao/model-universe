@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getFilterChoices, getPublicCategories, isIndexableCategory, listProducts } from '@/features/catalog/data';
+import { getFilterChoices, getPublicCategories, listProducts } from '@/features/catalog/data';
 import { CatalogIsland } from '@/features/catalog/islands/catalog.island';
 import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
 import { isLocale } from '@/i18n/config';
@@ -68,8 +68,8 @@ export default async function ShopPage({ params, searchParams }: IShopPageProps)
         ]}
       />
       <CatalogIsland
-        title={t('heading')}
-        categories={categories.filter(isIndexableCategory)}
+        title={categories.find(({ slug }) => slug === search.category)?.name ?? t('heading')}
+        categories={categories}
         choices={choices}
         search={search}
         products={products}

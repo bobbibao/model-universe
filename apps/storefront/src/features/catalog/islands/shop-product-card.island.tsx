@@ -6,12 +6,11 @@ import { useEffect, useState } from 'react';
 import { compactCount, PriceTag } from '@/components/price-tag';
 import { ProductStage } from '@/components/product-stage';
 import { PromoIcon } from '@/components/promo-icon';
-import { useToast } from '@/components/toast';
-import { useBag } from '@/features/bag/use-bag';
-import { trackAdd } from '@/features/consent/tracking';
+import { useAddToBag } from '@/features/bag/use-add-to-bag';
 import { RestockButtonIsland } from '@/features/saved/islands/restock-button.island';
 import { useWishlist } from '@/features/saved/islands/saved-products.island';
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
+import { SaveHeart } from '../components/save-heart';
 import { type IShopProductCardData, isFreeShipping, shortConditionLabel } from '../product-card';
 import '@/features/sales/sales.css';
 import '../product-save.css';
@@ -21,8 +20,6 @@ const DAY_MS = 86_400_000;
 const CLOCK_FROM_MS = 3 * DAY_MS;
 const SCARCE_FROM = 3;
 const ADDED_FOR_MS = 1400;
-const HEART =
-  'M12 20.5s-7.5-4.6-9.3-9.4C1.6 8 3.5 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.5 0 5.4 3.5 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4Z';
 const STAR = 'M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L10 1.5z';
 
 interface ICardPartProps {
@@ -76,9 +73,7 @@ const SaveButton = ({ product }: ICardPartProps) => {
       disabled={isBusy(productId)}
       onClick={() => void toggle(productId, product.name)}
     >
-      <svg width="18" height="18" viewBox="0 0 24 24" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-        <path d={HEART} />
-      </svg>
+      <SaveHeart size={18} />
     </button>
   );
 };
@@ -168,13 +163,9 @@ const Availability = ({ product: { stock, sold, discountEndsAt, discountPercent 
 };
 
 const AddButton = ({ product }: ICardPartProps) => {
-  const t = useTranslations('product');
-  const tTile = useTranslations('productTile');
-  const router = useRouter();
-  const { notify } = useToast();
-  const { items, add } = useBag();
+  const t = useTranslations('productTile');
+  const add = useAddToBag();
   const [isAdded, setIsAdded] = useState(false);
-  const productId = Number(product.id);
 
   useEffect(() => {
     if (!isAdded) return undefined;
@@ -187,25 +178,8 @@ const AddButton = ({ product }: ICardPartProps) => {
   }, [isAdded]);
 
   const addOne = (): void => {
-    const inBag = items.find((item) => item.productId === productId)?.quantity ?? 0;
-    if (inBag >= product.stock) {
-      notify({ tone: 'info', title: t('allInBag', { count: inBag }), description: product.name });
-      return;
-    }
-    add({ productId, quantity: 1 });
-    trackAdd({ id: productId, name: product.name, priceVnd: product.salePriceVnd, quantity: 1 });
-    setIsAdded(true);
-    notify({
-      tone: 'success',
-      title: t('addedToBag'),
-      description: product.name,
-      action: {
-        label: t('viewBag'),
-        onClick: () => {
-          router.push('/cart');
-        },
-      },
-    });
+    const { name, salePriceVnd: priceVnd, stock } = product;
+    if (add({ productId: Number(product.id), name, priceVnd, stock })) setIsAdded(true);
   };
 
   return (
@@ -213,7 +187,7 @@ const AddButton = ({ product }: ICardPartProps) => {
       type="button"
       className={`product-tile-cart-btn ${isAdded ? 'is-added' : ''}`}
       onClick={addOne}
-      aria-label={tTile(isAdded ? 'addedLabel' : 'add')}
+      aria-label={t(isAdded ? 'addedLabel' : 'add')}
     >
       <span className="product-tile-cart-icon" aria-hidden="true">
         <svg
@@ -237,7 +211,7 @@ const AddButton = ({ product }: ICardPartProps) => {
           )}
         </svg>
       </span>
-      <span className="product-tile-cart-text">{tTile(isAdded ? 'added' : 'add')}</span>
+      <span className="product-tile-cart-text">{t(isAdded ? 'added' : 'add')}</span>
     </button>
   );
 };

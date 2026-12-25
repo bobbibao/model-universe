@@ -92,13 +92,7 @@ export default async function CategoryPage({ params, searchParams }: ICategoryPr
           ]),
         ]}
       />
-      <CatalogIsland
-        title={found.name}
-        categories={categories.filter(isIndexableCategory)}
-        choices={choices}
-        search={search}
-        products={products}
-      />
+      <CatalogIsland title={found.name} categories={categories} choices={choices} search={search} products={products} />
     </>
   );
 }

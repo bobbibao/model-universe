@@ -3,7 +3,7 @@
 import { formatVnd } from '@mu/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { isEnglish, type Locale } from '@/i18n/config';
-import { conditionLabel } from '../condition-label';
+import { conditionLabel, conditionTypeLabel } from '../condition-label';
 import type { IFilterChoices, PublicCategory } from '../data';
 import type { ICatalogSearch } from '../search';
 
@@ -26,8 +26,6 @@ const useChips = ({ search, choices, categories }: IAppliedFiltersProps): readon
   const t = useTranslations('catalog');
   const locale: Locale = isEnglish(useLocale()) ? 'en' : 'vi';
   const { q, category, brand, scale, condition, assemblyState, conditionNodeIds, minPrice, maxPrice } = search;
-  const typeOf = (key: string) => choices.conditionTypes.find((type) => type.key === key);
-  const typeLabel = (key: string): string => typeOf(key)?.[locale === 'en' ? 'nameEn' : 'nameVi'] ?? key;
   const chip = (key: string, label: string, change: Partial<ICatalogSearch>): IChip => ({
     key,
     label,
@@ -49,7 +47,7 @@ const useChips = ({ search, choices, categories }: IAppliedFiltersProps): readon
       : []),
     ...chipsOf('brand', brand, String),
     ...chipsOf('scale', scale, String),
-    ...chipsOf('condition', condition, typeLabel),
+    ...chipsOf('condition', condition, (key) => conditionTypeLabel(key, choices.conditionTypes, locale)),
     ...chipsOf('assemblyState', assemblyState, t),
     ...chipsOf(
       'conditionNodeIds',

@@ -37,7 +37,7 @@ const useSavedProducts = (): ISavedProducts => {
 };
 
 export const useWishlist = () => {
-  const t = useTranslations('saved');
+  const t = useTranslations('wishlistToast');
   const { notify } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -52,7 +52,7 @@ export const useWishlist = () => {
     );
 
   const toggle = async (productId: number, name: string): Promise<void> => {
-    if (!isMember(t('signInToSave'), t('signInHint'))) return;
+    if (!isMember(t('signInTitle'), t('signInHint'))) return;
     const saved = itemOf(productId);
     const isDone = saved
       ? await remove(saved)
@@ -60,9 +60,9 @@ export const useWishlist = () => {
     if (!isDone) return;
     if (!saved) recordEvent({ eventType: 'wishlist_add', productId, surface: surfaceOf(pathname) });
     notify({
-      tone: saved ? 'info' : 'success',
-      title: t(saved ? 'removed' : 'added'),
-      description: name,
+      tone: saved ? 'plain' : 'success',
+      title: t(saved ? 'removedTitle' : 'savedTitle'),
+      description: saved ? t('removedHint') : t('savedHint', { name }),
       action: {
         label: t('viewSaved'),
         onClick: () => {

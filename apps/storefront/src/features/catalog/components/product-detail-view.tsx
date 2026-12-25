@@ -1,54 +1,55 @@
 'use client';
 
-import { Badge, Breadcrumb, Button, Divider, formatVnd, Icon, PriceTag, ProductGallery, Rating } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { type ReactNode, startTransition, useOptimistic, useRef } from 'react';
 import { AskAboutIsland } from '@/features/assistant/islands/ask-about.island';
-import { AddToBagIsland } from '@/features/bag/islands/add-to-bag.island';
-import { RestockButtonIsland } from '@/features/saved/islands/restock-button.island';
-import { SaveButtonIsland } from '@/features/saved/islands/save-button.island';
-import { isEnglish, localizePath, type Locale } from '@/i18n/config';
-import { Link } from '@/i18n/navigation';
-import { CONTACT, messengerWithText } from '@/lib/contact';
-import type { ProductCardView, ProductPageView, ProductUnitView } from '../data';
-import { BuyBarIsland } from '../islands/buy-bar.island';
-import { toPrices } from '../product-card';
 import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { ProductVisitIsland } from '@/features/recommendations/islands/visit.island';
-import { ProductGrid } from './product-grid';
-import { ProductOffers } from './product-offers';
-import { OwnModelLinks, ShoppingPromises } from './product-services';
+import { RatingStars } from '@/features/reviews/components/rating-stars';
+import { isEnglish, type Locale } from '@/i18n/config';
+import { Link, useRouter } from '@/i18n/navigation';
+import { useShopFormat } from '@/lib/use-shop-format';
+import { itemTypeLabel } from '../condition-label';
+import type { ProductCardView, ProductPageView, ProductUnitView } from '../data';
+import { ProductDescriptionIsland } from '../islands/product-description.island';
+import { ProductDockIsland } from '../islands/product-dock.island';
+import { ProductGalleryIsland } from '../islands/product-gallery.island';
+import { ProductPurchaseIsland } from '../islands/product-purchase.island';
+import { toProductCardData } from '../product-card';
+import { ConditionPicker } from './condition-picker';
+import { memberPaysVnd, OfferPanel } from './offer-panel';
+import { ProductProfile } from './product-profile';
+import { ShoppingPromises } from './product-services';
 
 export interface IProductDetailViewProps {
   readonly locale: Locale;
   /** The model, whichever condition is chosen. */
   readonly listingId: number;
-  /** The condition the visitor looks at, with what the shop says about the model. */
+  /** The condition of the address, with what the shop says about the model. */
   readonly product: Omit<ProductPageView, 'products'>;
   /** The model in every condition, this one included. */
-  readonly units: readonly (ProductUnitView & { readonly href: string; readonly conditionText: string })[];
+  readonly units: readonly (ProductUnitView & { readonly href: string })[];
   readonly related: readonly ProductCardView[];
-  /** Of a model that a partner sells. */
-  readonly sellerName?: string | undefined;
-  /** Price, delivery, payment and returns in sentences. */
-  readonly terms?: ReactNode;
   /** What buyers say about the model. */
   readonly reviews?: ReactNode;
   readonly hasAssistant?: boolean | undefined;
 }
 
-const Facts = ({ rows }: { readonly rows: readonly (readonly [string, string | null | undefined])[] }) => (
-  <dl className="grid grid-cols-2 gap-3 text-sm">
-    {rows.map(([name, value]) =>
-      value ? (
-        <div key={name}>
-          <dt className="text-muted">{name}</dt>
-          <dd className="font-medium text-ink">{value}</dd>
-        </div>
-      ) : null,
-    )}
-  </dl>
-);
+/** Another condition shows at once, while its address opens. */
+const useChosenUnit = ({ product, units }: Pick<IProductDetailViewProps, 'product' | 'units'>) => {
+  const router = useRouter();
+  const [chosenId, setChosenId] = useOptimistic(product.id);
+  const unit = units.find(({ id }) => id === chosenId);
+  const choose = (id: number): void => {
+    const next = units.find((option) => option.id === id);
+    if (!next || id === chosenId) return;
+    startTransition(() => {
+      setChosenId(id);
+      router.push(next.href, { scroll: false });
+    });
+  };
+  return { unit: unit ?? { ...product, href: `/san-pham/${product.slug}` }, choose };
+};
 
 export const ProductDetailView = ({
   locale,
@@ -56,224 +57,101 @@ export const ProductDetailView = ({
   product,
   units,
   related,
-  sellerName,
-  terms,
   reviews,
   hasAssistant = false,
 }: IProductDetailViewProps) => {
-  const t = useTranslations('product');
-  const tCrumb = useTranslations('crumbs');
-  const isShopOwned = product.partnerId === null;
-  const conditionText = units.find(({ id }) => id === product.id)?.conditionText;
-  const description = (isEnglish(locale) ? product.descriptionEn : product.descriptionVi) ?? product.description;
-  const images = [...new Set([product.imageUrl, ...product.images].filter(Boolean))];
+  const t = useTranslations('catalog');
+  const tUx = useTranslations('commerceUX');
+  const tSeller = useTranslations('sellerStore');
+  const { money } = useShopFormat();
+  const place = useRef<HTMLDivElement>(null);
+  const { unit, choose } = useChosenUnit({ product, units });
+  const { name, brandName, scale, modelCode, partnerId, rating, reviewCount } = product;
+  const isInStock = unit.stock > 0;
+  const condition = itemTypeLabel(unit.itemType);
+  const description = isEnglish(locale) ? product.descriptionEn : product.descriptionVi;
 
   return (
-    <div className="mu-wrap py-10">
-      <Breadcrumb
-        items={[
-          { label: tCrumb('home'), href: localizePath(locale, '/') },
-          { label: tCrumb('store'), href: localizePath(locale, '/cua-hang') },
-          ...(product.category
-            ? [{ label: product.category.name, href: localizePath(locale, `/cua-hang/${product.category.slug}`) }]
-            : []),
-          { label: product.name },
-        ]}
-        className="mb-5"
-      />
+    <div className="studio-product-detail mx-auto py-8 lg:px-8">
+      <nav aria-label={tUx('breadcrumb')} className="product-breadcrumb mb-6 text-sm text-body dark:text-store-muted">
+        <Link href="/cua-hang" className="hover:text-brand-hover">
+          {t('title')}
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{name}</span>
+      </nav>
 
-      <div className="grid grid-cols-1 gap-8 rounded-panel border border-ivory-line bg-surface p-6 shadow-mu-sm lg:grid-cols-2 lg:p-8">
-        <ProductGallery
-          key={product.id}
-          productName={product.name}
-          locale={locale}
-          images={images.map((src, index) => ({ src, alt: `${product.name} ${String(index + 1)}` }))}
-          isSoldOut={product.stock <= 0}
-        />
-
-        <div className="flex flex-col gap-5">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={product.itemType === 'new' ? 'brand' : 'gold'} appearance="soft">
-                {conditionText}
-              </Badge>
-              {product.scale ? (
-                <Badge tone="neutral" appearance="outline">
-                  {product.scale}
-                </Badge>
-              ) : null}
-              <Badge tone="navy" appearance="soft">
-                {product.brandName}
-              </Badge>
-            </div>
-            <div className="mt-3 flex items-start justify-between gap-3">
-              <h1 className="text-title-lg font-semibold wrap-anywhere text-navy-950">{product.name}</h1>
-              <SaveButtonIsland productId={product.id} name={product.name} />
-            </div>
-            {product.reviewCount > 0 ? (
-              <a href="#reviews" className="mt-2 inline-flex min-h-11 items-center">
-                <Rating
-                  value={product.rating}
-                  reviewCount={product.reviewCount}
-                  locale={locale}
-                  shouldShowValue
-                  label={t('rated', { rating: product.rating, count: product.reviewCount })}
-                />
-              </a>
-            ) : null}
-          </div>
-
-          <PriceTag
-            {...toPrices(product)}
-            locale={locale}
-            size="detail"
-            labels={{
-              saleLabel: t('salePrice'),
-              listLabel: t('listPrice'),
-              saveLabel: (saved) => t('save', { saved }),
-            }}
+      <div className="product-detail-layout">
+        <div className={`product-detail-media ${isInStock ? '' : 'is-out-of-stock'}`}>
+          <ProductGalleryIsland
+            key={unit.id}
+            images={[...new Set([unit.imageUrl, ...unit.images].filter(Boolean))]}
+            alt={`${name} · ${condition}`}
+            isSoldOut={!isInStock}
           />
-          <ProductOffers product={product} />
-          <p className="text-sm font-medium text-ink" role="status">
-            {product.stock > 0 ? t('inStock', { stock: product.stock }) : t('soldOut')}
+        </div>
+
+        <div className="product-detail-offer flex flex-col gap-5">
+          <p className="product-detail-brand">
+            {brandName} <span> / {[scale, modelCode].find(Boolean) ?? 'MODEL UNIVERSE'}</span>
           </p>
-
-          {units.length > 1 ? (
-            <nav aria-label={t('conditions')}>
-              <ul className="flex flex-wrap gap-2">
-                {units.map((unit) => (
-                  <li key={unit.id}>
-                    <Link
-                      href={unit.href}
-                      scroll={false}
-                      aria-current={unit.id === product.id ? 'true' : undefined}
-                      className={`inline-flex min-h-11 flex-col justify-center rounded-control border px-4 py-1.5 text-sm transition-colors hover:border-brand ${
-                        unit.id === product.id ? 'border-navy-950 bg-paper' : 'border-ivory-line bg-surface'
-                      }`}
-                    >
-                      <span className="font-medium text-ink">{unit.conditionText}</span>
-                      <span className="text-xs text-muted">
-                        {unit.stock > 0 ? formatVnd(unit.salePriceVnd, locale) : t('soldOut')}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+          <h1 className="text-3xl font-bold">{name}</h1>
+          {reviewCount > 0 ? (
+            <a className="product-rating-link" href="#reviews">
+              <RatingStars rating={rating} size="sm" />
+              <strong>{rating.toFixed(1)}</strong>
+              <span>{t('reviewCount', { count: reviewCount })}</span>
+            </a>
           ) : null}
-
-          <BuyBarIsland
-            name={product.name}
-            summary={[conditionText, formatVnd(product.salePriceVnd, locale)].filter(Boolean).join(' · ')}
-            isInStock={product.stock > 0}
-          >
-            {product.stock <= 0 ? (
-              <RestockButtonIsland productId={product.id} returnTo={`/san-pham/${product.slug}`} />
-            ) : null}
-            {isShopOwned && product.stock > 0 ? (
-              <AddToBagIsland
-                key={product.id}
-                productId={product.id}
-                name={product.name}
-                priceVnd={product.salePriceVnd}
-                stock={product.stock}
-                isHoldable={product.isHoldable}
-              />
-            ) : null}
-            {isShopOwned ? <OwnModelLinks productId={product.id} /> : null}
-          </BuyBarIsland>
-          {product.partnerId === null ? null : (
-            <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink">
-              {sellerName === undefined ? t('partnerNote') : t('soldBy', { name: sellerName })}
-              <Link
-                href={`/sellers/${String(product.partnerId)}`}
-                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
-              >
-                {t('sellerStore')}
-              </Link>
-            </p>
+          <OfferPanel unit={unit} />
+          <ConditionPicker units={units} selected={unit} onSelect={choose} />
+          {partnerId === null ? null : (
+            <Link
+              className="text-sm underline max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center"
+              href={`/sellers/${String(partnerId)}`}
+            >
+              {tSeller('view')}
+            </Link>
           )}
-
+          <ProductPurchaseIsland key={unit.id} unit={unit} listingId={listingId} path={unit.href} place={place} />
           <ShoppingPromises />
-
-          {description ? (
-            <p className="text-sm leading-relaxed whitespace-pre-line text-ink-muted">{description}</p>
+          {hasAssistant ? (
+            <div className="product-secondary-actions">
+              <AskAboutIsland label={t('askAssistant')} question={t('assistantPrompt', { id: product.id, name })} />
+            </div>
           ) : null}
-
-          <Divider />
-
-          <Facts
-            rows={[
-              [t('brand'), product.brandName],
-              [t('modelCode'), product.modelCode],
-              [t('scale'), product.scale],
-              [t('condition'), conditionText],
-              [t('assembly.title'), t(`assembly.${product.assemblyState}`)],
-              [t('conditionNote'), product.conditionNote],
-              [t('box'), product.boxCondition],
-              [t('included'), product.includedAccessories.join(', ') || t('toInspect')],
-              [t('missing'), product.missingAccessories.join(', ')],
-              [t('defects'), product.defects.join(', ') || t(product.itemType === 'new' ? 'noDefects' : 'toInspect')],
-              [t('dimensions'), product.dimensions],
-              [t('weight'), product.weight],
-              ['SKU', product.sku],
-            ]}
-          />
-          <p className="flex gap-2.5 text-sm text-muted">
-            <Icon name="play" size={18} className="mt-0.5 shrink-0 text-brand" />
-            {t('unboxing')}
-          </p>
-
-          {terms}
-
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Button asChild variant={product.partnerId === null ? 'secondary' : 'primary'}>
-              <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
-                <Icon name="phone" size={16} />
-                {t('orderOnZalo')}
-              </a>
-            </Button>
-            <Button asChild variant="secondary">
-              <a
-                href={messengerWithText(t('inquiry', { name: product.name }))}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t('askOnMessenger')}
-              </a>
-            </Button>
-            {hasAssistant ? (
-              <AskAboutIsland
-                label={t('askAssistant')}
-                question={t('question', { id: product.id, name: product.name })}
-              />
-            ) : null}
-            <Button asChild variant="ghost">
-              <Link href="/cua-hang">{t('backToStore')}</Link>
-            </Button>
-          </div>
         </div>
       </div>
 
+      <div className="product-information">
+        <ProductProfile unit={unit} />
+        <section className="product-story" aria-labelledby="product-story-title">
+          <h2 id="product-story-title">{tUx('aboutProduct')}</h2>
+          <ProductDescriptionIsland
+            text={[description, product.description].find(Boolean) ?? tUx('descriptionPending')}
+          />
+        </section>
+      </div>
       {reviews}
-
       <RecommendationsIsland
         key={listingId}
         surface="product_detail"
         productId={listingId}
-        className="mt-12"
-        fallback={
-          related.length > 0 ? (
-            <section className="mt-12" aria-labelledby="related-products-heading">
-              <h2 id="related-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
-                {t('related')}
-              </h2>
-              <ProductGrid products={related} />
-            </section>
-          ) : null
-        }
+        related={related.map(toProductCardData)}
       />
-      <ProductVisitIsland productId={listingId} name={product.name} priceVnd={product.salePriceVnd} />
+      <ProductVisitIsland
+        productId={listingId}
+        name={name}
+        priceVnd={product.salePriceVnd}
+        card={toProductCardData(product)}
+      />
+      <ProductDockIsland
+        key={isInStock ? 'buy' : 'ask'}
+        name={name}
+        summary={`${condition} · ${money(memberPaysVnd(unit))}`}
+        isInStock={isInStock}
+        place={place}
+      />
     </div>
   );
 };

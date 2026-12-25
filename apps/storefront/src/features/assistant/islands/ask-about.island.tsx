@@ -1,22 +1,22 @@
 'use client';
 
-import { Button, Icon } from '@mu/ui';
+import { PromoIcon } from '@/components/promo-icon';
 import { useAssistant } from './assistant-provider.island';
 
 /** Opens the assistant with a question in its field, to be changed or sent. */
 export const AskAboutIsland = ({ label, question }: { readonly label: string; readonly question: string }) => {
   const { setQuestion, setIsPanelOpen } = useAssistant();
   return (
-    <Button
+    <button
       type="button"
-      variant="secondary"
+      className="product-secondary-action"
       onClick={() => {
         setQuestion(question);
         setIsPanelOpen(true);
       }}
     >
-      <Icon name="spark" size={16} />
+      <PromoIcon name="star" size={16} />
       {label}
-    </Button>
+    </button>
   );
 };

@@ -29,6 +29,7 @@ const CLIENT_NAMESPACES = [
   'saleSplash',
   'sales',
   'saved',
+  'wishlistToast',
 ] as const;
 
 type MessageNamespace = keyof StorefrontMessages;
