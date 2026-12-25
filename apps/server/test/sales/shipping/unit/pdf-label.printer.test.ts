@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest';
+import PDFDocument from 'pdfkit';
+import { expect, it, vi } from 'vitest';
 import type { IParcelLabel, LabelSize } from '#modules/sales/shipping/domain/print-batch.js';
 import { PdfLabelPrinter } from '#modules/sales/shipping/infrastructure/labels/pdf-label.printer.js';
 
@@ -40,4 +41,12 @@ it('cuts a long order instead of spilling onto the next label', async () => {
     quantity: 1,
   }));
   expect(await pagesOf('A6', [{ ...label, items }])).toBe(1);
+});
+
+it('leaves out a weight that nobody knows', async () => {
+  const write = vi.spyOn(PDFDocument.prototype, 'text');
+  await pagesOf('A6', [label, { ...label, weightGram: 0 }]);
+  const titles = write.mock.calls.map(([text]) => text).filter((text) => text.startsWith('ĐƠN MU901'));
+  expect(titles.map((text) => text.includes('kg'))).toEqual([true, false]);
+  write.mockRestore();
 });
