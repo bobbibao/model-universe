@@ -13,6 +13,7 @@ import { SessionProvider } from '@/features/session/islands/session-provider.isl
 import { getStorefrontEnv } from '@/lib/env';
 import { orderOf } from './checkout-fixtures';
 import { saleEventOf } from './fake-shop-api';
+import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi } from './visitor-api';
 
@@ -58,7 +59,11 @@ afterEach(() => {
 
 describe('the button to reach the shop', () => {
   it('opens the channels, and closes with Escape or a press beside it', () => {
-    renderPage(<QuickContactIsland />);
+    renderPage(
+      <PageTexts locale="vi" namespaces={['contactHub']}>
+        <QuickContactIsland />
+      </PageTexts>,
+    );
     const open = (): void => {
       fireEvent.click(screen.getByRole('button', { name: 'Liên hệ nhanh' }));
     };

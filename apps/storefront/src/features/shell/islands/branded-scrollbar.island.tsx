@@ -20,12 +20,15 @@ export const BrandedScrollbarIsland = ({ label }: { readonly label: string }) =>
       if (!isPageScrollLocked() && document.documentElement.style.overflow === 'hidden')
         document.documentElement.style.overflow = '';
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   }, [pathname]);
 
   useEffect(() => {
-    const element = rail.current!;
-    const handle = thumb.current!;
+    const element = rail.current;
+    const handle = thumb.current;
+    if (!element || !handle) return undefined;
     const root = document.documentElement;
     const media = matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none)');
     let frame = 0;
@@ -40,9 +43,9 @@ export const BrandedScrollbarIsland = ({ label }: { readonly label: string }) =>
       geometry.current = { max, travel: Math.max(0, height - size) };
       handle.style.height = `${size}px`;
       handle.style.transform = `translateY(${max ? Math.min(1, Math.max(0, scrollY / max)) * geometry.current.travel : 0}px)`;
-      const locked =
+      const isLocked =
         getComputedStyle(document.body).overflowY === 'hidden' || getComputedStyle(root).overflowY === 'hidden';
-      element.dataset.overflow = String(max > 0 && !locked);
+      element.dataset.overflow = String(max > 0 && !isLocked);
       element.setAttribute('aria-valuenow', String(Math.round(max ? (scrollY / max) * 100 : 0)));
     };
     const requestMeasure = () => {
@@ -100,7 +103,9 @@ export const BrandedScrollbarIsland = ({ label }: { readonly label: string }) =>
     };
   }, []);
 
-  const moveTo = (top: number) => window.scrollTo({ top, behavior: 'instant' });
+  const moveTo = (top: number): void => {
+    window.scrollTo({ top, behavior: 'instant' });
+  };
   return (
     <div
       ref={rail}
@@ -130,8 +135,8 @@ export const BrandedScrollbarIsland = ({ label }: { readonly label: string }) =>
       }}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
-        const handle = thumb.current!;
-        if (event.target !== handle) {
+        const handle = thumb.current;
+        if (handle && event.target !== handle) {
           const position = event.clientY - event.currentTarget.getBoundingClientRect().top - handle.clientHeight / 2;
           moveTo(geometry.current.travel ? (position / geometry.current.travel) * geometry.current.max : 0);
         }
@@ -143,7 +148,7 @@ export const BrandedScrollbarIsland = ({ label }: { readonly label: string }) =>
       }}
       onPointerMove={(event) => {
         const current = drag.current;
-        if (!current || current.pointer !== event.pointerId) return;
+        if (current?.pointer !== event.pointerId) return;
         moveTo(
           current.startScroll +
             ((event.clientY - current.startY) / Math.max(1, geometry.current.travel)) * geometry.current.max,

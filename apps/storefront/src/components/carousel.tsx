@@ -28,15 +28,15 @@ export const Carousel = ({
   isDragFree = false,
 }: ICarouselProps) => {
   // Read after mount so the server and the first client render agree.
-  const [reduced, setReduced] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [isStill, setIsStill] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
-    setReduced(globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    setIsStill(globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches);
     // Measured once the page stands. Safari has no idle callback.
     if ('requestIdleCallback' in globalThis) {
       const handle = requestIdleCallback(
         () => {
-          setMounted(true);
+          setIsMounted(true);
         },
         { timeout: 500 },
       );
@@ -44,12 +44,16 @@ export const Carousel = ({
         cancelIdleCallback(handle);
       };
     }
-    const timer = setTimeout(() => setMounted(true), 200);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(() => {
+      setIsMounted(true);
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+    };
   }, []);
   const [viewport, api] = useEmblaCarousel(
-    { loop: isLoop, align: 'start', dragFree: isDragFree, containScroll: 'trimSnaps', active: mounted },
-    autoplayMs && !reduced ? [Autoplay({ delay: autoplayMs, stopOnInteraction: false, stopOnMouseEnter: true })] : [],
+    { loop: isLoop, align: 'start', dragFree: isDragFree, containScroll: 'trimSnaps', active: isMounted },
+    autoplayMs && !isStill ? [Autoplay({ delay: autoplayMs, stopOnInteraction: false, stopOnMouseEnter: true })] : [],
   );
   const [selected, setSelected] = useState(0);
   const [snaps, setSnaps] = useState<number[]>([]);
@@ -78,7 +82,7 @@ export const Carousel = ({
   const slides = Children.toArray(children);
   return (
     <div
-      className={`carousel ${className}${autoplayMs && !reduced ? ' is-autoplay' : ''}`}
+      className={`carousel ${className}${autoplayMs && !isStill ? ' is-autoplay' : ''}`}
       style={autoplayMs ? ({ '--autoplay': `${autoplayMs}ms` } as CSSProperties) : undefined}
       role="region"
       aria-roledescription="carousel"

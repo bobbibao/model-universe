@@ -16,6 +16,7 @@
     "tests/**/*.ts",
     "tests/**/*.tsx",
     "next.config.ts",
+    "tailwind.config.ts",
     "vitest.config.ts",
     ".next/types/**/*.ts"
   ],
