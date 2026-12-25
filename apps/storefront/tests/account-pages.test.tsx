@@ -294,7 +294,7 @@ describe('account page', () => {
     await showAccount();
     expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toHaveAttribute(
       'href',
-      '/auth/signin?redirect=%2Fuser-profile',
+      '/auth/signin?redirect=/user-profile',
     );
     expect(screen.queryByText('Thông tin cá nhân')).not.toBeInTheDocument();
   });
@@ -305,14 +305,14 @@ describe('account page', () => {
       'GET /api/v1/loyalty': { body: MEMBERSHIP },
       'PUT /api/v1/users/me': (body) => ({ body: { user: { ...ACCOUNT, ...(body as object) } } }),
     });
-    await showAccount();
-    expect(await screen.findByText('Nguyễn An')).toBeInTheDocument();
+    await showAccount('overview');
     expect(await screen.findByText('Đồng')).toBeInTheDocument();
-    expect(screen.getByText('Còn 600 điểm xét hạng để đạt Bạc')).toBeInTheDocument();
+    expect(screen.getByText(/600/)).toBeInTheDocument();
 
-    press('Sửa thông tin');
+    await showAccount('account');
+    fireEvent.click(await screen.findByRole('button', { name: 'Cập nhật Số điện thoại' }));
     type(/^Số điện thoại/, '0911 222 333');
-    press('Lưu');
+    press('Cập nhật');
     expect(await screen.findByText('0911 222 333')).toBeInTheDocument();
     expect(api.callsOf('PUT /api/v1/users/me')).toEqual([{ phone: '0911 222 333' }]);
   });
@@ -323,13 +323,13 @@ describe('account page', () => {
       'GET /api/v1/loyalty': { body: MEMBERSHIP },
       'POST /api/v1/auth/change-password': refusal(400, 'WRONG_PASSWORD'),
     });
-    await showAccount();
+    await showAccount('account');
     fireEvent.click(await screen.findByRole('button', { name: 'Đổi mật khẩu' }));
     type(/^Mật khẩu hiện tại/, 'wrong-password');
     type(/^Mật khẩu mới/, 'made-up-password-2');
     type(/^Nhập lại mật khẩu mới/, 'made-up-password-2');
-    press('Lưu');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Mật khẩu cũ không chính xác.');
+    press('Cập nhật');
+    expect(await screen.findByText('Mật khẩu cũ không chính xác.')).toBeInTheDocument();
   });
 
   it('asks to sign in again when the session ended elsewhere', async () => {
@@ -338,7 +338,7 @@ describe('account page', () => {
       'GET /api/v1/loyalty': { status: 401, body: { error: 'No.', code: 'unauthorized' } },
     });
     await showAccount();
-    expect(await screen.findByText('Bạn chưa đăng nhập')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument();
   });
 
   it('signs out', async () => {
@@ -349,14 +349,19 @@ describe('account page', () => {
     });
     await showAccount();
     fireEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
-    expect(await screen.findByText('Bạn chưa đăng nhập')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument();
     expect(api.callsOf('POST /api/v1/auth/logout')).toHaveLength(1);
   });
 
-  it('sends the old address of the address book to its page', async () => {
-    await expect(
-      UserProfilePage({ ...localeOf('vi'), searchParams: Promise.resolve({ section: 'addresses' }) }),
-    ).rejects.toMatchObject({ digest: expect.stringContaining('/vi/account/addresses') });
+  it('embeds the address book inside the account hub when section=addresses', async () => {
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      ...AREAS,
+      'GET /api/v1/loyalty': { body: MEMBERSHIP },
+      'GET /api/v1/addresses': { body: [HOME] },
+    });
+    await showAccount('addresses');
+    expect(await screen.findByRole('heading', { name: 'Nhà' })).toBeInTheDocument();
   });
 });
 

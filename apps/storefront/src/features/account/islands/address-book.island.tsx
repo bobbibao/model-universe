@@ -17,11 +17,12 @@ const MAX_ADDRESSES = 20;
 interface IAddressCardProps {
   readonly saved: SavedAddress;
   readonly isSelected: boolean;
+  readonly heading: 'h2' | 'h3';
   readonly onEdit: () => void;
   readonly onRemove: () => void;
 }
 
-const AddressCard = ({ saved, isSelected, onEdit, onRemove }: IAddressCardProps) => {
+const AddressCard = ({ saved, isSelected, heading: Heading, onEdit, onRemove }: IAddressCardProps) => {
   const t = useTranslations('customerTools');
   const tCommon = useTranslations('common');
   const { label, shipping } = saved;
@@ -31,7 +32,7 @@ const AddressCard = ({ saved, isSelected, onEdit, onRemove }: IAddressCardProps)
         <span className="address-book-icon" aria-hidden="true">
           <LineIcon name="truck" size={19} />
         </span>
-        <h2>{label}</h2>
+        <Heading>{label}</Heading>
       </div>
       <p className="address-book-contact">
         <strong>{shipping.recipientName}</strong>
@@ -90,21 +91,22 @@ const LoadFailed = ({ onRetry }: { readonly onRetry: () => void }) => {
 
 interface IEditorProps {
   readonly saved: SavedAddress | undefined;
+  readonly heading: 'h2' | 'h3';
   readonly onSaved: () => Promise<void>;
   readonly onClose: () => void;
 }
 
-const Editor = ({ saved, onSaved, onClose }: IEditorProps) => {
+const Editor = ({ saved, heading: Heading, onSaved, onClose }: IEditorProps) => {
   const t = useTranslations('customerTools');
-  const heading = useRef<HTMLHeadingElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    heading.current?.focus();
+    headingRef.current?.focus();
   }, []);
   return (
     <section className="address-book-editor" aria-label={t('addressForm')}>
-      <h2 tabIndex={-1} ref={heading}>
+      <Heading tabIndex={-1} ref={headingRef}>
         {t(saved ? 'editAddress' : 'addAddress')}
-      </h2>
+      </Heading>
       <AddressFormIsland saved={saved} onSaved={onSaved} onCancel={onClose} />
     </section>
   );
@@ -112,7 +114,14 @@ const Editor = ({ saved, onSaved, onClose }: IEditorProps) => {
 
 type Edited = 'none' | 'new' | SavedAddress;
 
-const OwnAddresses = () => {
+export interface IAddressBookIslandProps {
+  /** It stands in the page of the account, which has a heading of its own. */
+  readonly isEmbedded?: boolean;
+}
+
+const OwnAddresses = ({ isEmbedded = false }: IAddressBookIslandProps) => {
+  const Heading = isEmbedded ? 'h2' : 'h1';
+  const itemHeading = isEmbedded ? 'h3' : 'h2';
   const t = useTranslations('customerTools');
   const tCommon = useTranslations('common');
   const { notify } = useToast();
@@ -143,10 +152,13 @@ const OwnAddresses = () => {
   };
 
   return (
-    <section className="address-book mu-wrap mu-section" aria-labelledby="address-book-title">
+    <section
+      className={`address-book ${isEmbedded ? 'is-embedded' : 'mu-wrap mu-section'}`}
+      aria-labelledby="address-book-title"
+    >
       <header className="address-book-header">
         <div>
-          <h1 id="address-book-title">{t('addresses')}</h1>
+          <Heading id="address-book-title">{t('addresses')}</Heading>
           <p>{t('addressBookIntro')}</p>
         </div>
         <button
@@ -188,6 +200,7 @@ const OwnAddresses = () => {
               key={saved.id}
               saved={saved}
               isSelected={selected?.id === saved.id}
+              heading={itemHeading}
               onEdit={() => {
                 setEdited(saved);
               }}
@@ -202,6 +215,7 @@ const OwnAddresses = () => {
           <Editor
             key={selected?.id ?? 'new'}
             saved={selected}
+            heading={itemHeading}
             onSaved={async () => {
               await load();
               closeEditor();
@@ -228,10 +242,10 @@ const OwnAddresses = () => {
 };
 
 /** The addresses an account delivers to: the checkout offers them, here they are changed. */
-export const AddressBookIsland = () => {
+export const AddressBookIsland = (props: IAddressBookIslandProps) => {
   const t = useTranslations('common');
   return useRequiredAccount() ? (
-    <OwnAddresses />
+    <OwnAddresses {...props} />
   ) : (
     <p role="status" className="mu-note">
       {t('loading')}

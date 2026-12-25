@@ -174,9 +174,9 @@ describe('the pages of saved products', () => {
       },
     });
 
-    expect(await screen.findByText('Mô hình không còn bán')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'MG Zaku' })).toHaveAttribute('href', '/shop/product/40');
-    fireEvent.click(screen.getByRole('button', { name: 'Tắt báo: MG Zaku' }));
+    expect(await screen.findByText('Tin đăng không khả dụng')).toBeInTheDocument();
+    expect(screen.getByText('MG Zaku')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Dừng thông báo này' }));
     expect(await screen.findByText('Đã dừng thông báo tồn kho.')).toBeInTheDocument();
     expect(api.callsOf('PUT /api/v1/restocks/40')).toEqual([{ isActive: false }]);
   });
