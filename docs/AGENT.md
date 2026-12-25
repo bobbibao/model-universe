@@ -575,7 +575,7 @@ its client; each provider is one `Backend` entry there:
 
 | `DECISION_PROVIDER` | Model (default) | Endpoint | Key |
 |---|---|---|---|
-| `google` | `gemini-decision-1` | Gemini Decisions API, `POST /v1beta/decisions` | `GOOGLE_API_KEY` |
+| `google` | `gemini-decision-2` | Gemini Decisions API, `POST /v1beta/decisions` | `GOOGLE_API_KEY` |
 | `openrouter` | `~typesafe/jev-latest` | OpenRouter Decisions API, `POST /api/alpha/decisions` | `OPENROUTER_API_KEY`, or `OPENAI_API_KEY` when `LLM_PROFILE` is an OpenRouter profile |
 | `typesafe` | `jev-latest` | TypeSafe, `POST /v1/systemone` | `TYPESAFE_API_KEY` |
 

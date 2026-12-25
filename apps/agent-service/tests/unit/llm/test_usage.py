@@ -95,7 +95,7 @@ async def test_the_decision_model_is_recorded_too(
     [call] = calls
     assert (call.tier, call.model, call.graph, call.ok) == (
         Tier.DECISION,
-        "gemini-decision-1",
+        "gemini-decision-2",
         "customer_assistant",
         ok,
     )

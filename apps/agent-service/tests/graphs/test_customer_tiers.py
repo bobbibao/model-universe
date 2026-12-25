@@ -199,7 +199,7 @@ def test_a_tier_only_takes_models_the_profile_uses(monkeypatch: pytest.MonkeyPat
     try:
         own = llm.chat_model(llm.ModelRole.SHOPPER)
         assert llm.chosen_model(llm.ModelRole.SHOPPER, "gemini-3.5-flash-lite") is own
-        assert llm.chosen_model(llm.ModelRole.SHOPPER, "gemini-decision-1") is own  # priced, but not a chat model
+        assert llm.chosen_model(llm.ModelRole.SHOPPER, "gemini-decision-2") is own  # priced, but not a chat model
         larger = llm.chosen_model(llm.ModelRole.SHOPPER, "gemini-3.8-flash")
         assert larger is not own and str(getattr(larger, "model", "")).endswith("gemini-3.8-flash")
     finally:
