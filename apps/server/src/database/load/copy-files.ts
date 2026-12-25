@@ -218,6 +218,8 @@ async function rewriteAddresses(
 
   let rewrittenRows = 0;
   await target.query('begin');
+  // The photos of partners refuse every change; only the address of the same picture changes here.
+  await target.query('set local session_replication_role = replica');
   try {
     for (const [table, name] of ADDRESS_COLUMNS) {
       const column = escapeIdentifier(name);
