@@ -1,6 +1,5 @@
 'use client';
 
-import { Button, Skeleton } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import { useShownProblem } from '@/features/account/use-account-problem';
@@ -28,7 +27,13 @@ const useOrderText = ({ orderId, orderTotalVnd }: ActionOf<'cancel_order' | 'ret
 
 const Loading = ({ error }: { readonly error: unknown }) => {
   const problem = useShownProblem(error);
-  return problem === undefined ? <Skeleton className="h-11 w-40" /> : <Notice tone="danger">{problem}</Notice>;
+  return problem === undefined ? (
+    <p role="status" className="text-sm text-muted">
+      …
+    </p>
+  ) : (
+    <Notice tone="danger">{problem}</Notice>
+  );
 };
 
 /** Asks for the reason as the page of the order does. */
@@ -85,14 +90,15 @@ export const ReturnActionIsland = ({ action, onDone }: IOrderActionProps<'return
     <div className="space-y-2">
       <p className="text-sm">{orderText}</p>
       {request ? (
-        <Button
+        <button
           type="button"
+          className="agent-primary"
           onClick={() => {
             setIsOpen(true);
           }}
         >
           {t('actions.return_request')}
-        </Button>
+        </button>
       ) : (
         <Loading error={error} />
       )}

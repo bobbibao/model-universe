@@ -53,7 +53,12 @@ export const StorefrontShell = ({ locale, children }: IStorefrontShellProps) => 
         ) : null}
       </div>
       {hasAssistant ? (
-        <AssistantLauncherIsland locale={locale} label={tAssistant('launcher')} openLabel={tAssistant('open')} />
+        <AssistantLauncherIsland
+          locale={locale}
+          label={tAssistant('launcher')}
+          note={tAssistant('launcherNote')}
+          openLabel={tAssistant('open')}
+        />
       ) : null}
       <ToastHost closeLabel={t('closeToast')} />
       <BrandedScrollbarIsland label={t('scrollPage')} />
