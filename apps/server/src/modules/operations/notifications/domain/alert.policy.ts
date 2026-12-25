@@ -72,3 +72,11 @@ const NOT_EMAILED: ReadonlySet<AlertKind> = new Set<AlertKind>([
 
 export const topicOf = (kind: AlertKind): Topic => TOPIC_OF[kind];
 export const isEmailed = (kind: AlertKind): boolean => !NOT_EMAILED.has(kind);
+
+const PRODUCT_KEY = /^catalog_issue:(\d+)$/;
+
+/** The product that something is missing of; every other alert is about no product. */
+export const productIdOf = ({ dedupeKey }: { readonly dedupeKey: string }): number | null => {
+  const id = PRODUCT_KEY.exec(dedupeKey)?.[1];
+  return id === undefined ? null : Number(id);
+};

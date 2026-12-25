@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
-import { type AlertStatus, LIVE_KINDS } from '../../domain/alert.policy.js';
+import { type AlertStatus, LIVE_KINDS, productIdOf } from '../../domain/alert.policy.js';
 import type { NoticeSeverity } from '../../domain/delivery.policy.js';
 import {
   ADMIN_ALERT_REPOSITORY,
@@ -48,6 +48,7 @@ interface IAlertSummary {
 }
 
 export interface IAlertView extends IAlertSummary {
+  readonly productId: number | null;
   readonly content: string;
   readonly status: AlertStatus;
   readonly resolvedByUserId: number | null;
@@ -97,6 +98,7 @@ const toAlert = (alert: IAdminAlert, deliveries: readonly IMessageState[] = []):
   id: alert.id,
   kind: alert.kind,
   orderId: alert.orderId,
+  productId: productIdOf(alert),
   title: alert.title,
   content: alert.content,
   status: alert.status,

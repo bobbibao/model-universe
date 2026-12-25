@@ -18795,6 +18795,11 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
                         resolvedByUserId:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -18811,6 +18816,7 @@ paths:
                         - id
                         - kind
                         - orderId
+                        - productId
                         - title
                         - content
                         - status
@@ -19081,6 +19087,11 @@ paths:
                     minimum: -9007199254740991
                     nullable: true
                     type: integer
+                  productId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
                   resolvedByUserId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -19097,6 +19108,7 @@ paths:
                   - id
                   - kind
                   - orderId
+                  - productId
                   - title
                   - content
                   - status
@@ -19535,6 +19547,11 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
                         resolvedByUserId:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -19551,6 +19568,7 @@ paths:
                         - id
                         - kind
                         - orderId
+                        - productId
                         - title
                         - content
                         - status
