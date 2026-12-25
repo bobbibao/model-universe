@@ -44,7 +44,7 @@ const SWITCHES: Readonly<Record<string, ISwitches>> = {
   recommendations: { choices: ['Khoảng thời gian'] },
   buyback: { choices: ['Loại yêu cầu', 'Trạng thái'] },
   pawn: { choices: ['Cần chú ý', 'Trạng thái'] },
-  partners: { choices: ['Trạng thái'] },
+  partners: { toggles: true, choices: ['Trạng thái'] },
   'commerce/policies': { shortcuts: true },
   'pricing/approvals': { shortcuts: true },
 };
