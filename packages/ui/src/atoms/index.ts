@@ -5,17 +5,7 @@ export { Checkbox, checkboxVariants, type ICheckboxProps } from './checkbox';
 export { Divider, dividerVariants, type IDividerProps } from './divider';
 export { ICON_NAMES, ICON_PATHS, Icon, type IIconProps, type IconName } from './icon';
 export { IconButton, iconButtonVariants, type IIconButtonProps } from './icon-button';
-export {
-  DEFAULT_IMAGE_FALLBACK_DATA_URI,
-  Image,
-  ImageSourceProvider,
-  getOptimizedImageUrl,
-  imageVariants,
-  type IImageProps,
-  type IImageSource,
-  type IImageSourceProviderProps,
-  type ImageSourceResolver,
-} from './image';
+export { DEFAULT_IMAGE_FALLBACK_DATA_URI, Image, getOptimizedImageUrl, imageVariants, type IImageProps } from './image';
 export { Input, inputVariants, type IInputProps } from './input';
 export { Money, moneyVariants, type IMoneyProps } from './money';
 export {

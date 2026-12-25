@@ -3,7 +3,6 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type SyntheticEvent } from 'react';
 import { cn } from '../../lib/cn';
-import { useImageSource } from './image-source';
 
 const FALLBACK_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">' +
@@ -94,24 +93,14 @@ export const Image = ({
   ...rest
 }: IImageProps) => {
   const resolvedFallback = fallbackSrc ?? DEFAULT_IMAGE_FALLBACK_DATA_URI;
-  const resolveSource = useImageSource();
   const imageRef = useRef<HTMLImageElement>(null);
   const [currentSrc, setCurrentSrc] = useState<string>(() => getOptimizedImageUrl(src, resolvedFallback));
-  // A picture that cannot be resized is tried as it is before the next address.
-  const [isResizable, setIsResizable] = useState(true);
-  const resolved = isResizable ? resolveSource(currentSrc, sizes) : { src: currentSrc };
-  const isResized = resolved.src !== currentSrc;
 
   useEffect(() => {
     setCurrentSrc(getOptimizedImageUrl(src, resolvedFallback));
-    setIsResizable(true);
   }, [src, resolvedFallback]);
 
   const tryNextSource = () => {
-    if (isResized) {
-      setIsResizable(false);
-      return;
-    }
     const trimmedOriginal = src?.trim() ?? '';
     const canRetryOriginal =
       trimmedOriginal.length > 0 &&
@@ -150,8 +139,7 @@ export const Image = ({
   const imgElement = (
     <img
       ref={imageRef}
-      src={resolved.src}
-      srcSet={resolved.srcSet}
+      src={currentSrc}
       alt={alt}
       width={width}
       height={height}

@@ -1,3 +1,11 @@
+export {
+  ADDRESS_MODES,
+  normalizeAreaName,
+  stripAreaPrefix,
+  type AddressMode,
+  type IAddressDraft,
+  type IAddressUnit,
+} from './address';
 export { cn, type ClassValue } from './cn';
 export {
   formatDate,
