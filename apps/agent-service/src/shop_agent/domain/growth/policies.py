@@ -64,9 +64,9 @@ LOW_AD_DAILY_VND = 300_000
 LOW_AD_TOTAL_VND = 1_500_000
 LOW_AD_DAYS = 5
 
-# A number followed by a percent or money unit ("20%", "199.000đ", "199k", "1,2 triệu"): a post that says one is not
-# an organic post any more and needs a person. Deliberately broad ("2kg" matches): it only decides who approves.
-PRICE_CLAIM = re.compile(r"\d\s*(?:%|phần trăm|₫|vnđ|vnd|đ|k|nghìn|ngàn|triệu|tr)", re.IGNORECASE)
+# A number followed by a percent or money unit ("20%", "199.000đ", "199k", "1,2 triệu", "2M9"): a post that says one
+# is not an organic post any more and needs a person. Deliberately broad ("2kg" matches): it only decides who approves.
+PRICE_CLAIM = re.compile(r"\d\s*(?:%|phần trăm|₫|vnđ|vnd|đ|k|nghìn|ngàn|triệu|tr)|\b\d+m\d{1,3}\b", re.IGNORECASE)
 _EPSILON = 1e-9
 
 Status = Literal[200, 400, 403, 404, 409, 422]

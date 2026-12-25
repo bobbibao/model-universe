@@ -148,6 +148,12 @@ describe('the writes of the agent', () => {
     });
   });
 
+  it.each(['Neme 2M9', 'Neme 5m4', 'Neme – 1.435.500đ', 'Neme 650K'])('never post "%s" without a person', (message) => {
+    const post = AGENT_MARKETING_ROUTES['marketing/posts']().parse({ ref: 'post-1', message, link_path: '/' });
+    const autonomous = stateOf({ settings: { autonomy: { facebook_post: 'auto_low' } } });
+    expect(decideWrite(post, autonomous, false)).toMatchObject({ isAllowed: false });
+  });
+
   it.each(['//elsewhere.example/x', 'https://elsewhere.example', '/a b', '/\\elsewhere.example'])(
     'never link to %s',
     (link) => {
