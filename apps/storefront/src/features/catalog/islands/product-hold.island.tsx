@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PromoIcon } from '@/components/promo-icon';
 import { HoldRequestDialogIsland } from '@/features/holds/islands/hold-request-dialog.island';
 import { useSession } from '@/features/session/islands/session-provider.island';
@@ -20,8 +20,16 @@ export const ProductHoldIsland = ({ unit, quantity, path }: IProductHoldIslandPr
   const t = useTranslations('catalog');
   const router = useRouter();
   const { status } = useSession();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isWanted, setIsWanted] = useState(false);
   const isInStock = unit.stock > 0;
+
+  // Somebody may press before the page knows who it is.
+  useEffect(() => {
+    if (!isWanted || status === 'loading' || status === 'signed-in') return;
+    setIsWanted(false);
+    router.push(signInPath(path));
+  }, [isWanted, status, router, path]);
+
   return (
     <>
       <div className="product-hold-entry">
@@ -31,8 +39,7 @@ export const ProductHoldIsland = ({ unit, quantity, path }: IProductHoldIslandPr
           disabled={!isInStock}
           aria-describedby="product-hold-hint"
           onClick={() => {
-            if (status === 'signed-in') setIsOpen(true);
-            else router.push(signInPath(path));
+            setIsWanted(true);
           }}
         >
           <PromoIcon name="calendar" size={19} />
@@ -48,7 +55,7 @@ export const ProductHoldIsland = ({ unit, quantity, path }: IProductHoldIslandPr
           {t('manageHolds')}
         </Link>
       </div>
-      {isOpen ? (
+      {isWanted && status === 'signed-in' ? (
         <HoldRequestDialogIsland
           productId={unit.id}
           quantity={quantity}
@@ -56,7 +63,7 @@ export const ProductHoldIsland = ({ unit, quantity, path }: IProductHoldIslandPr
           productImage={unit.imageUrl}
           unitPriceVnd={unit.listPriceVnd}
           onClose={() => {
-            setIsOpen(false);
+            setIsWanted(false);
           }}
         />
       ) : null}

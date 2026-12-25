@@ -2,12 +2,14 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/toast';
+import { ProductHoldIsland } from '@/features/catalog/islands/product-hold.island';
 import { HoldView } from '@/features/holds/components/hold-view';
 import { deadlineTextOf, mainAmountOf } from '@/features/holds/hold';
 import { HoldRequestDialogIsland } from '@/features/holds/islands/hold-request-dialog.island';
 import { refundableVnd } from '@/features/requests/refund';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { PageTexts } from '@/i18n/page-texts';
+import { productOf } from './fake-shop-api';
 import { holdOf, holdQuoteOf, RUNNING_HOLD } from './hold-fixtures';
 import { renderPage } from './render-page';
 import { chooseFiles, fakeUploads } from './uploads';
@@ -83,6 +85,28 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe('the button that asks for a hold', () => {
+  const button = (
+    <PageTexts locale="vi" namespaces={['holdDialog', 'refusals']}>
+      <ProductHoldIsland unit={productOf({ id: 10, name: 'HG Aerial' })} quantity={1} path="/san-pham/hg-aerial" />
+    </PageTexts>
+  );
+  const answers = { ...VOUCHERS, [QUOTE]: { body: holdQuoteOf() } };
+
+  it.each([
+    ['a member', ACCOUNT],
+    ['a guest', null],
+  ])('waits until the page knows that it is %s', async (_who, user) => {
+    show(button, { ...answers, 'GET /api/v1/auth/me': { body: { user } } });
+    // Nobody has answered yet who is here.
+    fireEvent.click(screen.getByRole('button', { name: /^Đặt cọc giữ hàng/ }));
+    if (user) expect(await screen.findByRole('dialog')).toHaveTextContent('HG Aerial');
+    await waitFor(() => {
+      expect(router.push.mock.calls).toEqual(user ? [] : [['/auth/signin?redirect=%2Fsan-pham%2Fhg-aerial']]);
+    });
+  });
 });
 
 describe('the dialog that asks for a hold', () => {
