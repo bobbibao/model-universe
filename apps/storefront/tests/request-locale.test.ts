@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import requestConfig from '@/i18n/request';
 
-const page = vi.hoisted(() => ({ locale: 'en' }));
+const page = vi.hoisted((): { locale: string | undefined } => ({ locale: 'en' }));
 vi.mock('next/root-params', () => ({ locale: () => Promise.resolve(page.locale) }));
+vi.mock('next/headers', () => ({ headers: () => Promise.resolve(new Headers({ 'X-NEXT-INTL-LOCALE': 'en' })) }));
 vi.mock('next-intl/server', () => ({ getRequestConfig: (config: unknown) => config }));
 
 type Asked = Parameters<typeof requestConfig>[0];
@@ -19,5 +20,10 @@ describe('the language of what the server draws', () => {
     page.locale = 'fr';
     expect(await localeOf()).toBe('vi');
     expect(await localeOf('en')).toBe('en');
+  });
+
+  it('is that of the address on the 404 page too, which lies in no language', async () => {
+    page.locale = undefined;
+    expect(await localeOf()).toBe('en');
   });
 });

@@ -7,7 +7,7 @@ export default defineConfig(
   frontEndFolders,
   {
     files: [
-      'src/app/**/{layout,page,loading,error,not-found,sitemap,robots,manifest}.{ts,tsx}',
+      'src/app/**/{layout,page,loading,error,not-found,global-not-found,sitemap,robots,manifest}.{ts,tsx}',
       'src/i18n/request.ts',
       'next.config.ts',
       'postcss.config.mjs',
