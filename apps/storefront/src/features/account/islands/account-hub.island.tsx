@@ -552,7 +552,7 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
                 aria-labelledby={`account-nav-${key}`}
                 className="account-panel account-embedded"
               >
-                {key === 'membership' ? <MembershipIsland /> : null}
+                {key === 'membership' ? <MembershipIsland embedded onChange={setOverview} /> : null}
                 {key === 'orders' ? <OrderListIsland /> : null}
                 {key === 'addresses' ? <AddressBookIsland embedded /> : null}
                 {key === 'inbox' ? (
