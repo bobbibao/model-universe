@@ -1,72 +1,60 @@
 'use client';
 
-import { Breadcrumb, EmptyState, Icon, Pagination } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { ProductGrid } from '@/features/catalog/components/product-grid';
 import type { ProductList } from '@/features/catalog/data';
-import { type Locale, localizePath } from '@/i18n/config';
+import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
+import { toProductCardData } from '@/features/catalog/product-card';
 import { useRouter } from '@/i18n/navigation';
 import type { Seller } from './data';
 
 export interface ISellerViewProps {
-  readonly locale: Locale;
   readonly seller: Seller;
   readonly products: ProductList;
 }
 
-/** What a partner sells in the shop. */
-export const SellerView = ({ locale, seller, products: { items, page, perPage, total } }: ISellerViewProps) => {
-  const t = useTranslations('seller');
-  const tCatalog = useTranslations('catalog');
-  const tCrumb = useTranslations('crumbs');
+/** What a partner sells in the shop. The server shows a seller only once the shop has verified them. */
+export const SellerView = ({ seller, products: { items, page, perPage, total } }: ISellerViewProps) => {
+  const t = useTranslations('sellerStore');
+  const tCommon = useTranslations('common');
   const router = useRouter();
-  const path = `/sellers/${String(seller.id)}`;
+  const pageButton = (target: number, label: string, isDisabled: boolean) => (
+    <button
+      type="button"
+      className="mu-button mu-button-secondary"
+      disabled={isDisabled}
+      onClick={() => {
+        router.push(`/sellers/${String(seller.id)}${target > 1 ? `?page=${String(target)}` : ''}`, { scroll: false });
+      }}
+    >
+      {label}
+    </button>
+  );
 
   return (
-    <div className="mu-wrap py-10">
-      <Breadcrumb
-        items={[
-          { label: tCrumb('home'), href: localizePath(locale, '/') },
-          { label: tCrumb('store'), href: localizePath(locale, '/cua-hang') },
-          { label: seller.displayName },
-        ]}
-        className="mb-4"
-      />
-      <header className="mb-6 max-w-3xl">
-        <p className="text-xs font-semibold tracking-wider text-brand uppercase">{t('title')}</p>
-        <h1 className="mt-2 text-title-lg font-semibold wrap-anywhere text-navy-950">{seller.displayName}</h1>
-        {/* The server shows a seller only once the shop has verified them. */}
-        <p className="mt-3 flex items-start gap-2 leading-7 text-ink">
-          <Icon name="shield" size={18} className="mt-1.5 shrink-0 text-brand" />
-          {t('verified')}
-        </p>
-        <p className="mt-1 text-sm leading-6 text-muted">{t('verificationNote')}</p>
-        <p className="mt-1 text-sm leading-6 text-muted">{t('separate')}</p>
-      </header>
-      {total === 0 ? (
-        <EmptyState iconName="box" title={t('empty')} />
+    <section className="mu-wrap mu-section">
+      <p className="mu-eyebrow">MARKETPLACE</p>
+      <h1 className="mu-heading break-words">{seller.displayName}</h1>
+      <div className="mu-panel mt-6 space-y-3 p-5">
+        <p className="font-semibold">{t('verified')}</p>
+        <p className="mu-note">{t('verificationNote')}</p>
+        <p className="mu-note">{t('separateSeller')}</p>
+      </div>
+      <h2 className="mt-8 text-2xl font-bold">{t('listings', { count: total })}</h2>
+      {items.length === 0 ? (
+        <p className="mu-note">{t('empty')}</p>
       ) : (
-        <>
-          <h2 className="mb-4 text-title-sm font-semibold text-navy-950">{t('listings', { count: total })}</h2>
-          <ProductGrid products={items} />
-        </>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+          {items.map((product) => (
+            <ShopProductCardIsland key={product.id} product={toProductCardData(product)} />
+          ))}
+        </div>
       )}
       {total > perPage ? (
-        <Pagination
-          className="mt-8"
-          page={page}
-          totalPages={Math.ceil(total / perPage)}
-          onPageChange={(next) => {
-            router.push(next > 1 ? `${path}?page=${String(next)}` : path);
-          }}
-          labels={{
-            navigationLabel: tCatalog('pages'),
-            previousLabel: tCatalog('previousPage'),
-            nextLabel: tCatalog('nextPage'),
-            pageLabel: (target) => tCatalog('page', { target }),
-          }}
-        />
+        <div className="mt-6 flex gap-3">
+          {pageButton(page - 1, tCommon('previous'), page <= 1)}
+          {pageButton(page + 1, tCommon('next'), page * perPage >= total)}
+        </div>
       ) : null}
-    </div>
+    </section>
   );
 };

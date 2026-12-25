@@ -2524,14 +2524,6 @@
       }
     }
   },
-  "seller": {
-    "title": "Seller storefront",
-    "verified": "Identity and payout account reviewed by Model Universe",
-    "verificationNote": "Verification reports completed checks. It is not a trust score, sales ranking or product authenticity guarantee.",
-    "separate": "These models belong to this partner. Model Universe vouchers and membership discounts apply only to shop-owned merchandise.",
-    "listings": "Published models ({count})",
-    "empty": "This seller has nothing for sale at the moment."
-  },
   "partnerListings": {
     "title": "Your collection, ready for review",
     "intro": "Prepare exact model details, actual photos and dispatch time. Every revision keeps an audit history and requires review before publication.",
@@ -2683,12 +2675,8 @@
     "introAdmin": "The partner's deposit is kept apart from sales revenue and commission. Approving content and receiving the money do not put the item on sale by themselves."
   },
   "saved": {
-    "added": "Saved",
-    "removed": "Removed from saved",
-    "signInToSave": "Sign in to save kits",
     "signInForAlert": "Sign in for a stock alert",
     "signIn": "Sign in",
-    "viewSaved": "View saved",
     "startAlert": "Notify me when available",
     "startAlertShort": "Notify me",
     "stopAlert": "Stop alert",
@@ -2697,8 +2685,6 @@
     "alertSent": "Notification delivered to your inbox.",
     "alertOff": "Stock alert stopped.",
     "signInHint": "The list is kept in your account.",
-    "save": "Save {name}",
-    "unsave": "Remove {name} from saved",
     "alertStarted": "Stock alert on. We will tell you when the model is back.",
     "alertStopped": "Stock alert stopped.",
     "startAlertOf": "Notify me: {name}",
@@ -2724,11 +2710,6 @@
     "empty": "Save the models you love, compare your picks and move them to your bag when you are ready.",
     "moveToBag": "Move to bag",
     "unavailable": "No longer available",
-    "loading": "Loading…",
-    "retry": "Try again",
-    "moved": "Moved to your bag",
-    "viewBag": "View bag",
-    "allInBag": "Everything left is already in your bag",
     "loadFailed": "Your saved models could not be loaded. Please try again.",
     "removeNamed": "Remove {name} from saved models",
     "soldOut": "Sold out"
