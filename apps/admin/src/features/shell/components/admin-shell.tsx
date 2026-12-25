@@ -39,7 +39,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const menuProps = {
     brand: BRAND,
     brandCaption: 'Không gian quản trị',
-    groups: menuOf(session.role, current?.path),
+    groups: menuOf(session, current?.path),
     navigationLabel: 'Điều hướng nhân viên',
     renderLink,
   };
@@ -65,7 +65,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
       headerEnd={
         <>
           <CommandMenu
-            items={destinationsOf(session.role).map(({ path, label, group }) => ({ key: path, label, group }))}
+            items={destinationsOf(session).map(({ path, label, group }) => ({ key: path, label, group }))}
             onSelectItem={({ key }) => void navigate(key)}
             triggerClassName="max-sm:px-3 max-sm:[&>span]:sr-only"
             labels={{
