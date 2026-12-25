@@ -62,7 +62,7 @@ const nameScore = (product: IRankedProduct, { plain, compact, core }: IFoldedQue
 };
 
 const wordScore = ({ compactWords }: IFoldedQuery, folded: IFoldedTexts): number => {
-  const texts = Object.values(folded);
+  const texts = [folded.name, folded.modelCode, folded.sku, folded.brandName];
   const matched = compactWords.filter((word) => texts.some((text) => text.includes(word))).length;
   return matched > 0 && matched === compactWords.length ? 400 : matched * 70;
 };
