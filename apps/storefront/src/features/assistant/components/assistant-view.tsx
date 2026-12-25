@@ -6,7 +6,7 @@ import { AssistantChatIsland } from '../islands/assistant-chat.island';
 
 /** The texts of the forms that a proposal may open. */
 const NAMESPACES = [
-  ...(['account', 'assistant', 'assistantActions', 'catalog', 'checkout', 'orders', 'refusals'] as const),
+  ...(['account', 'assistant', 'assistantActions', 'cancellation', 'catalog', 'checkout', 'refusals'] as const),
   ...(['requests', 'returns', 'reviewForm', 'reviewRewards', 'reviews', 'studioContent'] as const),
 ];
 

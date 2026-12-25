@@ -3,7 +3,7 @@
 import { cn } from '@mu/ui';
 import { type ReactNode, useId } from 'react';
 
-export interface IChoice<TValue extends string> {
+interface IChoice<TValue extends string> {
   readonly value: TValue;
   readonly label: ReactNode;
   readonly hint?: ReactNode;

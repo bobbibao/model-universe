@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { SavedAddress } from '@/features/account/islands/address-form.island';
+import type { SavedAddress } from '@/features/account/address';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import type { Showroom } from './checkout';
 

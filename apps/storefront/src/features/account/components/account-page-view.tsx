@@ -16,17 +16,7 @@ export const AccountPageView = ({ locale, namespaces = [], children }: IAccountP
   return (
     <PageTexts
       locale={locale}
-      namespaces={[
-        'account',
-        'addressPicker',
-        'addresses',
-        'membership',
-        'passwordReset',
-        'refusals',
-        'signIn',
-        'tiers',
-        ...namespaces,
-      ]}
+      namespaces={['account', 'addresses', 'membership', 'passwordReset', 'refusals', 'signIn', 'tiers', ...namespaces]}
     >
       <UnreadNoticesProvider>
         <AccountGateIsland>{children}</AccountGateIsland>

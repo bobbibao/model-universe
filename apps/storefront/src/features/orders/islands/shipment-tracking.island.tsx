@@ -1,138 +1,177 @@
 'use client';
 
-import { Button, Icon, Tabs, Timeline } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useToast } from '@/components/toast';
 import { useAccountProblem } from '@/features/account/use-account-problem';
-import { Notice } from '@/features/session/components/notice';
 import { useCopy } from '@/lib/use-copy';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import { parcelsOf, type Shipment } from '../order';
+import { type IOrderView, parcelsOf, type Shipment } from '../order';
+import { type TimelineEntry, timelineOf } from '../tracking';
+import { useStepTime } from '../use-step-time';
 
 const FINAL: ReadonlySet<Shipment['status']> = new Set(['CANCELLED', 'DELIVERED', 'RETURNED']);
-const TROUBLE: ReadonlySet<Shipment['status']> = new Set(['DELIVERY_FAILED', 'EXCEPTION', 'RETURNING', 'RETURNED']);
 
-const Parcel = ({ shipment }: { readonly shipment: Shipment }) => {
-  const t = useTranslations('orders');
-  const { money, time } = useShopFormat();
-  const copy = useCopy();
-  const { carrierName, trackingCode, trackingUrl, codAmountVnd, history } = shipment;
-  const events = [...history].sort((a, b) => b.at.localeCompare(a.at));
+interface IParcelTabsProps {
+  readonly parcels: readonly Shipment[];
+  readonly shown: Shipment | undefined;
+  readonly onPick: (parcelIndex: number) => void;
+}
 
+const ParcelTabs = ({ parcels, shown, onPick }: IParcelTabsProps) => {
+  const t = useTranslations('purchases');
+  const count = parcels.length;
   return (
-    <div className="space-y-5">
-      <dl className="grid gap-4 text-sm sm:grid-cols-3">
-        <div>
-          <dt className="text-muted">{t('carrier')}</dt>
-          <dd className="font-semibold text-ink">{carrierName ?? t('carrierUnknown')}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">{t('trackingCode')}</dt>
-          <dd className="font-semibold wrap-anywhere text-ink">{trackingCode ?? t('trackingPending')}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">{t('collect')}</dt>
-          <dd className="font-semibold text-ink tabular-nums">
-            {codAmountVnd > 0 ? money(codAmountVnd) : t('collectNothing')}
-          </dd>
-        </div>
-      </dl>
-      {trackingCode ? (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              copy(trackingCode, t('codeCopied'), t('codeNotCopied'));
-            }}
-          >
-            <Icon name="copy" size={16} />
-            {t('copyCode')}
-          </Button>
-          {trackingUrl ? (
-            <Button asChild variant="ghost">
-              <a href={trackingUrl} target="_blank" rel="noopener noreferrer">
-                {t('lookUp')}
-                <Icon name="external-link" size={15} />
-              </a>
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-      <Timeline
-        aria-label={t('trackingTitle')}
-        size="sm"
-        items={events.map(({ at, status, reason }, index) => ({
-          id: `${at} ${status}`,
-          title: t(`shipment.${status}`),
-          description: reason ?? undefined,
-          timestamp: time(at),
-          status: TROUBLE.has(status) ? 'warning' : index === 0 ? 'current' : 'completed',
-        }))}
-      />
+    <div className="shipment-parcels" role="tablist" aria-label={t('tracking.parcels', { count })}>
+      {parcels.map((parcel) => (
+        <button
+          key={parcel.id}
+          type="button"
+          role="tab"
+          aria-selected={parcel === shown}
+          className={parcel === shown ? 'is-selected' : ''}
+          onClick={() => {
+            onPick(parcel.parcelIndex);
+          }}
+        >
+          <strong>{t('tracking.parcel', { index: parcel.parcelIndex, count })}</strong>
+          <small>{t(`shipment.${parcel.status}`)}</small>
+        </button>
+      ))}
     </div>
   );
 };
 
+const Waybill = ({ shipment }: { readonly shipment: Shipment }) => {
+  const t = useTranslations('purchases');
+  const tCommon = useTranslations('common');
+  const { money } = useShopFormat();
+  const copy = useCopy();
+  const { status, trackingUrl, codAmountVnd } = shipment;
+  const carrier = shipment.carrierName ?? '';
+  const code = shipment.trackingCode ?? '';
+  const isCancelled = status === 'CANCELLED';
+  return (
+    <>
+      <header className="shipment-tracking-head">
+        <span className="shipment-carrier-badge" aria-hidden="true">
+          {carrier.slice(0, 2).toUpperCase()}
+        </span>
+        <span className="shipment-tracking-id">
+          <strong>{carrier}</strong>
+          <span>
+            {t('tracking.code')}: <code>{code}</code>
+            <button
+              type="button"
+              onClick={() => {
+                copy(code, t('tracking.copied', { code }), tCommon('copyFailed'));
+              }}
+            >
+              {t('tracking.copy')}
+            </button>
+          </span>
+        </span>
+        {trackingUrl && !isCancelled && (
+          <a className="mu-button-secondary" href={trackingUrl} target="_blank" rel="noreferrer">
+            {t('tracking.lookUp', { carrier })} ↗
+          </a>
+        )}
+      </header>
+      {!isCancelled && (
+        <div className="shipment-tracking-facts">
+          <span>
+            <small>{t('tracking.collect')}</small>
+            <strong>{codAmountVnd > 0 ? money(codAmountVnd) : t('tracking.nothingToCollect')}</strong>
+          </span>
+          <span>
+            <small>{t('tracking.status')}</small>
+            <strong>{t(`shipment.${status}`)}</strong>
+          </span>
+        </div>
+      )}
+    </>
+  );
+};
+
+const useEntryTitle = (): ((entry: TimelineEntry) => string) => {
+  const t = useTranslations('purchases');
+  const { money } = useShopFormat();
+  return (entry) => {
+    if (entry.kind === 'shipment') return t(`shipment.${entry.status}`);
+    if (entry.kind !== 'payment') return t(`timeline.${entry.kind}`);
+    const { kind, amountVnd } = entry.payment;
+    return t(`timeline.payment.${kind}`, { amount: money(amountVnd) });
+  };
+};
+
+const TrackingTimeline = ({ entries }: { readonly entries: readonly TimelineEntry[] }) => {
+  const titleOf = useEntryTitle();
+  const { hour, day } = useStepTime();
+  return (
+    <ol className="shipment-timeline">
+      {entries.map((entry, index) => (
+        <li key={entry.key} className={`${index === 0 ? 'is-latest' : ''} is-${entry.tone}`}>
+          <time dateTime={entry.at}>
+            <strong>{hour(entry.at)}</strong>
+            <small>{day(entry.at)}</small>
+          </time>
+          <span className="shipment-timeline-dot" aria-hidden="true" />
+          <span>
+            <strong>{titleOf(entry)}</strong>
+            {entry.kind === 'shipment' && entry.reason && <small>{entry.reason}</small>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+};
+
 export interface IShipmentTrackingIslandProps {
-  readonly orderId: number;
-  readonly shipments: readonly Shipment[];
-  readonly onChange: (shipments: readonly Shipment[]) => void;
+  readonly order: IOrderView;
+  readonly onChanged: () => Promise<void>;
 }
 
-/** Each parcel of the order with its carrier, its code and everything that happened to it, the newest first. */
-export const ShipmentTrackingIsland = ({ orderId, shipments, onChange }: IShipmentTrackingIslandProps) => {
-  const t = useTranslations('orders');
+/** The waybill of each parcel and everything that happened to the order, the newest first. */
+export const ShipmentTrackingIsland = ({ order, onChanged }: IShipmentTrackingIslandProps) => {
+  const t = useTranslations('purchases.tracking');
+  const { notify } = useToast();
   const problemText = useAccountProblem();
-  const [isAsking, setIsAsking] = useState(false);
-  const [problem, setProblem] = useState<string>();
-  const parcels = parcelsOf(shipments);
-  const [first] = parcels;
-  if (!first) return <p className="text-sm leading-6 text-muted">{t('noWaybill')}</p>;
+  const parcels = parcelsOf(order.shipments);
+  const [parcelIndex, setParcelIndex] = useState<number>();
+  const [isBusy, setIsBusy] = useState(false);
+  const shown = parcels.find((parcel) => parcel.parcelIndex === parcelIndex) ?? parcels[0] ?? order.shipments.at(-1);
 
   const refresh = async (): Promise<void> => {
-    setIsAsking(true);
-    setProblem(undefined);
+    setIsBusy(true);
     try {
-      const params = { path: { orderId } };
-      onChange(await answerOf(visitorApi().POST('/api/v1/orders/{orderId}/shipments/refresh', { params })));
+      const params = { path: { orderId: order.id } };
+      await answerOf(visitorApi().POST('/api/v1/orders/{orderId}/shipments/refresh', { params }));
+      await onChanged();
     } catch (error) {
-      setProblem(problemText(error));
+      notify({ tone: 'danger', title: problemText(error) });
     } finally {
-      setIsAsking(false);
+      setIsBusy(false);
     }
   };
 
   return (
-    <div className="space-y-5">
-      {parcels.length === 1 ? (
-        <Parcel shipment={first} />
-      ) : (
-        <Tabs
-          listLabel={t('parcels', { count: parcels.length })}
-          defaultValue={String(first.parcelIndex)}
-          items={parcels.map((shipment) => ({
-            value: String(shipment.parcelIndex),
-            label: t('parcel', { index: shipment.parcelIndex, count: parcels.length }),
-            content: <Parcel shipment={shipment} />,
-          }))}
-        />
-      )}
-      {parcels.some(({ status }) => !FINAL.has(status)) ? (
-        <Button
+    <section className="shipment-tracking" aria-label={t('title')}>
+      {parcels.length > 1 && <ParcelTabs parcels={parcels} shown={shown} onPick={setParcelIndex} />}
+      {shown ? <Waybill shipment={shown} /> : <p className="shipment-tracking-empty">{t('noWaybill')}</p>}
+      <TrackingTimeline entries={timelineOf(order, shown)} />
+      {parcels.some(({ status }) => !FINAL.has(status)) && (
+        <button
           type="button"
-          variant="ghost"
-          isLoading={isAsking}
+          className="shipment-tracking-refresh"
+          disabled={isBusy}
           onClick={() => {
             void refresh();
           }}
         >
-          <Icon name="refresh" size={16} />
-          {t('refresh')}
-        </Button>
-      ) : null}
-      {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
-    </div>
+          {t(isBusy ? 'refreshing' : 'refresh')}
+        </button>
+      )}
+    </section>
   );
 };

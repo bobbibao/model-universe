@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { AccountHubIsland } from '@/features/account/islands/account-hub.island';
+import { ORDER_TEXTS } from '@/features/orders/order-texts';
 import { UnreadNoticesProvider } from '@/features/notices/islands/unread-notices.island';
 import { isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
@@ -23,12 +24,11 @@ export default async function UserProfilePage({ params, searchParams }: IUserPro
     <PageTexts
       locale={locale}
       namespaces={[
+        ...ORDER_TEXTS,
         'account',
         'accountHub',
-        'addressPicker',
+        'address',
         'addresses',
-        'calendar',
-        'cancellation',
         'common',
         'customerTools',
         'experience',
@@ -37,15 +37,10 @@ export default async function UserProfilePage({ params, searchParams }: IUserPro
         'membership',
         'nav',
         'notices',
-        'orders',
         'passwordReset',
         'profile',
-        'refundRequest',
-        'refusals',
         'rewardCelebration',
         'signIn',
-        'supportResolution',
-        'tiers',
       ]}
     >
       <UnreadNoticesProvider>

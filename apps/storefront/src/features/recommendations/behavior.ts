@@ -63,8 +63,7 @@ const viewed = (): readonly IViewed[] => readList(KEYS.viewed).filter(isViewed);
 /** The cards of what this browser opened, the latest first. */
 export const viewedCards = (): readonly IShopProductCardData[] => viewed().flatMap(({ card }) => card ?? []);
 
-const viewedIds = (): readonly number[] =>
-  viewed().map(({ id }) => id);
+const viewedIds = (): readonly number[] => viewed().map(({ id }) => id);
 const searches = (): readonly string[] =>
   readList(KEYS.searches).filter((item): item is string => typeof item === 'string' && item.length >= MIN_SEARCH);
 

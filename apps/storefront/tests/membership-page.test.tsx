@@ -75,11 +75,12 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0], embedded = true) =>
         namespaces={[
           ...([
             'account',
-            'addressPicker',
+            'address',
             'addresses',
             'calendar',
             'checkout',
             'common',
+            'customerTools',
             'experience',
             'loyalty',
             'member',

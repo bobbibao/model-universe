@@ -1,15 +1,14 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { OrderListIsland } from '@/features/orders/islands/order-list.island';
+import OrderHistoryPage from '@/app/[locale]/order-history/page';
 import { ToastHost } from '@/components/toast';
 import { HomeReviews } from '@/features/reviews/components/home-reviews';
-import { OrderReviewsIsland } from '@/features/reviews/islands/order-reviews.island';
 import { ProductReviewsIsland } from '@/features/reviews/islands/product-reviews.island';
 import type { OwnReview, PendingReview, ProductReview, ProductReviews } from '@/features/reviews/review';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { PageTexts } from '@/i18n/page-texts';
-import { orderOf } from './checkout-fixtures';
+import { orderOf, ordersOf } from './checkout-fixtures';
 import { onReward } from '@/features/loyalty/celebrate';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
@@ -69,7 +68,7 @@ const EARNED = { body: { id: 10, points: 15, balance: 1215 } };
 const show = (page: ReactNode, answers: Parameters<typeof fakeVisitorApi>[0], user: unknown = ACCOUNT) => {
   const api = fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user } }, ...LISTS, ...answers });
   renderPage(
-    <PageTexts locale="vi" namespaces={['orders', 'refusals', 'requests', 'reviewForm', 'reviewRewards', 'reviews']}>
+    <PageTexts locale="vi" namespaces={['refusals', 'requests', 'reviewForm', 'reviewRewards', 'reviews']}>
       <SessionProvider>{page}</SessionProvider>
       <ToastHost closeLabel="Đóng thông báo" />
     </PageTexts>,
@@ -195,30 +194,37 @@ describe('the reviews of a product', () => {
 });
 
 describe('the reviews of a customer', () => {
+  const props = (search: Record<string, string> = {}) => ({
+    params: Promise.resolve({ locale: 'vi' }),
+    searchParams: Promise.resolve(search),
+  });
+
   it('stand beside the orders: what waits and what was written', async () => {
     let pending = [PENDING];
-    show(<OrderListIsland />, {
-      'GET /api/v1/orders': { body: { items: [], page: 1, perPage: 10, total: 0 } },
-      'GET /api/v1/orders/summary': { body: { to_pay: 0, to_ship: 0, shipping: 0, returns: 0 } },
-      'GET /api/v1/checkouts/open': { body: [] },
+    const order = orderOf({ status: 'DELIVERED', deliveredAt: PENDING.deliveredAt });
+    const answers = {
+      ...ordersOf(order),
       [PENDING_LIST]: () => ({ body: pending }),
       [OWN_LIST]: { body: [POSTED] },
       [POST]: () => {
         pending = [];
         return EARNED;
       },
-    });
-    const tab = await screen.findByRole('tab', { name: /^Đánh giá\s*1$/ });
-    fireEvent.mouseDown(tab);
-    fireEvent.focus(tab);
-    expect(await screen.findByText('Khớp chắc')).toBeInTheDocument();
+    };
+    show(await OrderHistoryPage(props({ tab: 'to_review' })), answers);
+    expect(await screen.findByRole('tab', { name: /^Chờ đánh giá\s*1$/ })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('radio', { name: /^Đã đánh giá\s*1$/ }));
+    expect(screen.getByText('Khớp chắc')).toBeInTheDocument();
     expect(screen.getByText('+40 điểm')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'MG Freedom' })).toHaveAttribute('href', '/san-pham/mg-freedom#reviews');
+    expect(screen.getByRole('link', { name: /MG Freedom/ })).toHaveAttribute('href', '/san-pham/mg-freedom');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Đánh giá HG Aerial' }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Chờ đánh giá\s*1$/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Đánh giá/ }));
     write('Đẹp');
     send();
-    expect(await screen.findByText(/^Bạn đã đánh giá hết/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: /^Chờ đánh giá\s*0$/ })).toBeInTheDocument();
+    });
   });
 
   it('are offered for each item of a delivered order', async () => {
@@ -228,16 +234,17 @@ describe('the reviews of a customer', () => {
       ...{ id, productId, productName },
     });
     const items = [itemOf(1, 30, 'HG Aerial 2hand'), itemOf(2, 4, 'MG Freedom'), itemOf(3, 5, 'RG Zeta')];
-    show(
-      <OrderReviewsIsland order={orderOf({ status: 'DELIVERED', deliveredAt: '2026-01-05T03:00:00.000Z', items })} />,
-      {
-        [PENDING_LIST]: { body: [PENDING] },
-        [OWN_LIST]: { body: [POSTED] },
-      },
-    );
-    expect(await screen.findByRole('button', { name: 'Đánh giá HG Aerial 2hand' })).toBeEnabled();
-    expect(screen.getByText('Đã đánh giá')).toBeInTheDocument();
-    expect(screen.getByText('Hết hạn đánh giá')).toBeInTheDocument();
+    show(await OrderHistoryPage(props()), {
+      ...ordersOf(orderOf({ status: 'DELIVERED', deliveredAt: '2026-01-05T03:00:00.000Z', items })),
+      [PENDING_LIST]: { body: [PENDING] },
+      [OWN_LIST]: { body: [POSTED] },
+    });
+    const goods = async (name: string) => within((await screen.findByRole('link', { name })).closest('li')!);
+    await waitFor(async () => {
+      expect((await goods('HG Aerial 2hand')).getByRole('button', { name: /^Đánh giá/ })).toBeEnabled();
+    });
+    expect((await goods('MG Freedom')).getByText('Đã đánh giá')).toBeInTheDocument();
+    expect((await goods('RG Zeta')).getByText('Hết hạn đánh giá')).toBeInTheDocument();
   });
 });
 

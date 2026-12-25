@@ -1,38 +1,43 @@
-'use client';
-
-import { Timeline, type TimelineItemStatus } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { useShopFormat } from '@/lib/use-shop-format';
+import type { CSSProperties } from 'react';
 import { type Order, type Shipment, stepsOf } from '../order';
+import { useStepTime } from '../use-step-time';
+
+const stepStyle = (index: number): CSSProperties & Readonly<Record<'--step', number>> => ({ '--step': index });
+
+const classOf = (index: number, current: number): string => {
+  if (index === current) return 'is-current';
+  return index < current ? 'is-done' : '';
+};
 
 export interface IOrderProgressProps {
   readonly order: Order;
   readonly shipments: readonly Shipment[];
 }
 
+/** The way of the order as a line of steps, filled up to where it is now. */
 export const OrderProgress = ({ order, shipments }: IOrderProgressProps) => {
-  const t = useTranslations('orders');
-  const { time } = useShopFormat();
+  const t = useTranslations('purchases.progress');
+  const { moment } = useStepTime();
   const steps = stepsOf(order, shipments);
-  const next = steps.findIndex(({ isDone }) => !isDone);
-
-  const statusOf = (key: (typeof steps)[number]['key'], index: number): TimelineItemStatus => {
-    if (key === 'cancelled') return 'danger';
-    if (steps[index]?.isDone) return 'completed';
-    return index === next ? 'current' : 'upcoming';
-  };
-
+  // Nobody wrote down some steps, but the order passed them on its way to a later one.
+  const current = steps.findLastIndex(({ at }) => at !== null);
   return (
-    <Timeline
-      aria-label={t('progressLabel')}
-      orientation="horizontal"
-      size="sm"
-      items={steps.map(({ key, at }, index) => ({
-        id: key,
-        title: t(`progress.${key}`),
-        timestamp: at === null ? undefined : time(at),
-        status: statusOf(key, index),
-      }))}
-    />
+    <ol className={`order-progress${order.status === 'CANCELLED' ? ' is-cancelled' : ''}`} aria-label={t('label')}>
+      {steps.map(({ key, at }, index) => (
+        <li
+          key={key}
+          style={stepStyle(index)}
+          className={classOf(index, current)}
+          aria-current={index === current ? 'step' : undefined}
+        >
+          <span className="order-progress-dot" aria-hidden="true">
+            {index > current ? index + 1 : key === 'cancelled' ? '×' : '✓'}
+          </span>
+          <strong>{t(key)}</strong>
+          {at !== null && <small>{moment(at)}</small>}
+        </li>
+      ))}
+    </ol>
   );
 };

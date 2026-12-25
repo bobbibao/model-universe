@@ -1,234 +1,150 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import type { IAddressDraft } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { type SyntheticEvent, useState } from 'react';
+import { TextField } from '@/components/text-field';
+import { useToast } from '@/components/toast';
+import type { IContact } from '@/features/checkout/checkout';
+import { type ContactErrors, contactErrors } from '@/features/checkout/shipping-errors';
 import { toDelivery } from '@/features/delivery/areas';
 import { DeliveryAddressPickerIsland } from '@/features/delivery/islands/delivery-address-picker.island';
-import { Notice } from '@/features/session/components/notice';
-import { TextField } from '@/features/session/components/text-field';
-import { PHONE_PATTERN } from '@/features/session/fields';
-import type { AnswerOf } from '@/lib/api-answer';
 import { useRequestKey } from '@/lib/use-request-key';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { draftOf, type SavedAddress } from '../address';
 import { useAccountProblem } from '../use-account-problem';
 
-export type SavedAddress = AnswerOf<'/api/v1/addresses'>[number];
-
 const LABEL_MAX = 80;
-const LINE_MAX = 255;
-const STREET_MIN = 4;
-const PLACE_FIELDS = ['address', 'ward', 'district', 'city'] as const;
 
-interface IAddressValues {
-  readonly label: string;
-  readonly recipientName: string;
-  readonly phone: string;
-  readonly address: string;
-  readonly ward: string;
-  readonly district: string;
-  readonly city: string;
-  readonly note: string;
-  /** Instead of the four lines of the place, where the carriers know the areas. */
-  readonly delivery: IAddressDraft;
-}
+type Delivery = NonNullable<ReturnType<typeof toDelivery>>;
 
-const valuesOf = (saved: SavedAddress | undefined): IAddressValues => ({
-  label: saved?.label ?? '',
-  recipientName: saved?.shipping.recipientName ?? '',
-  phone: saved?.shipping.phone ?? '',
-  address: saved?.shipping.address ?? '',
-  ward: saved?.shipping.ward ?? '',
-  district: saved?.shipping.district ?? '',
-  city: saved?.shipping.city ?? '',
-  note: saved?.shipping.note ?? '',
-  delivery: saved?.delivery ?? {
-    street: saved?.shipping.address,
-    communeName: saved?.shipping.ward ?? undefined,
-    districtName: saved?.shipping.district ?? undefined,
-    provinceName: saved?.shipping.city,
-  },
-});
+const placeText = ({ street, communeName, districtName, provinceName }: Delivery): string =>
+  [street, communeName, districtName, provinceName].filter(Boolean).join(', ');
 
-const placeText = (place: Pick<IAddressValues, (typeof PLACE_FIELDS)[number]>): string =>
-  PLACE_FIELDS.map((field) => place[field])
-    .filter(Boolean)
-    .join(', ');
-
-/** What the server gets of the place: the areas chosen from the lists, or the lines as they were typed. */
-const placeOf = (values: IAddressValues, hasAreas: boolean, saved: SavedAddress | undefined) => {
-  const typed = { address: values.address, ward: values.ward, district: values.district, city: values.city };
-  if (hasAreas) {
-    const delivery = toDelivery(values.delivery);
-    if (!delivery) return { lines: typed, delivery };
+/** Sends a new address, or a changed one when nobody changed it meanwhile. */
+const useSaveAddress = (saved: SavedAddress | undefined) => {
+  const withKey = useRequestKey();
+  return (label: string, contact: IContact, note: string, delivery: Delivery): Promise<SavedAddress> => {
     const { street: address, communeName: ward, districtName: district, provinceName: city } = delivery;
-    return { lines: { address, ward, district, city }, delivery };
-  }
-  // Areas chosen before stay while the place is the same; a typed place has none.
-  const isSamePlace = placeText(typed) === placeText(valuesOf(saved));
-  return { lines: typed, delivery: isSamePlace ? (saved?.delivery ?? null) : null };
+    const shipping = { ...contact, note, address, ward, district, city };
+    const body = { label: label || placeText(delivery).slice(0, LABEL_MAX), shipping, delivery };
+    if (!saved)
+      return withKey(body, (requestKey) =>
+        answerOf(visitorApi().POST('/api/v1/addresses', { body: { ...body, requestKey } })),
+      );
+    const params = { path: { addressId: saved.id } };
+    return answerOf(
+      visitorApi().PUT('/api/v1/addresses/{addressId}', {
+        params,
+        body: { ...body, expectedVersion: saved.version },
+      }),
+    );
+  };
 };
 
 export interface IAddressFormIslandProps {
-  /** Whether the server has the lists of areas; without them the customer types the names. */
-  readonly hasAreas: boolean;
   readonly saved?: SavedAddress | undefined;
   readonly onSaved: (address: SavedAddress) => Promise<void> | void;
   /** Without it the form is part of the page and cannot be left. */
   readonly onCancel?: () => void;
 }
 
-export const AddressFormIsland = ({ hasAreas, saved, onSaved, onCancel }: IAddressFormIslandProps) => {
-  const t = useTranslations('addresses');
-  const tPicker = useTranslations('addressPicker');
+/** One address of the book. The page has to load the texts `address`, `checkout` and `customerTools`. */
+export const AddressFormIsland = ({ saved, onSaved, onCancel }: IAddressFormIslandProps) => {
+  const t = useTranslations('customerTools');
+  const tCheckout = useTranslations('checkout');
+  const tCommon = useTranslations('common');
+  const { notify } = useToast();
   const problemText = useAccountProblem();
-  const [problem, setProblem] = useState<string>();
-  const withKey = useRequestKey();
-
-  const schema = useMemo(() => {
-    const typed = z.string().trim();
-    const rules = hasAreas
-      ? { address: typed, ward: typed, city: typed }
-      : {
-          address: typed.min(STREET_MIN, t('streetShort')),
-          ward: typed.min(1, t('wardMissing')),
-          city: typed.min(1, t('cityMissing')),
-        };
-    return z.object({
-      label: z.string().trim(),
-      recipientName: z.string().trim().min(1, t('recipientMissing')),
-      phone: z.string().trim().regex(PHONE_PATTERN, t('phoneInvalid')),
-      ...rules,
-      district: typed,
-      note: typed,
-      delivery: z.custom<IAddressDraft>(
-        (draft) => !hasAreas || toDelivery(draft as IAddressDraft) !== null,
-        tPicker('incomplete'),
-      ),
-    });
-  }, [t, tPicker, hasAreas]);
-  const { control, handleSubmit, formState } = useForm<IAddressValues>({
-    resolver: zodResolver(schema),
-    defaultValues: valuesOf(saved),
+  const saveAddress = useSaveAddress(saved);
+  const [label, setLabel] = useState(saved?.label ?? '');
+  const [contact, setContact] = useState<IContact>({
+    recipientName: saved?.shipping.recipientName ?? '',
+    phone: saved?.shipping.phone ?? '',
   });
+  const [note, setNote] = useState(saved?.shipping.note ?? '');
+  const [place, setPlace] = useState<IAddressDraft>(() => (saved ? draftOf(saved) : {}));
+  const [errors, setErrors] = useState<ContactErrors>({});
+  const [isPlaceMissing, setIsPlaceMissing] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
 
-  const save = async (values: IAddressValues): Promise<void> => {
-    const { label, recipientName, phone, note } = values;
-    const { lines, delivery } = placeOf(values, hasAreas, saved);
-    const body = {
-      label: label || placeText(lines).slice(0, LABEL_MAX),
-      shipping: { recipientName, phone, note, ...lines },
-      delivery,
-    };
-
-    setProblem(undefined);
+  const save = async (event: SyntheticEvent): Promise<void> => {
+    event.preventDefault();
+    const wrong = contactErrors(contact);
+    const delivery = toDelivery(place);
+    setErrors(wrong);
+    setIsPlaceMissing(delivery === null);
+    if (Object.keys(wrong).length > 0 || delivery === null) return;
+    setIsBusy(true);
     try {
-      const address: SavedAddress = saved
-        ? await answerOf(
-            visitorApi().PUT('/api/v1/addresses/{addressId}', {
-              params: { path: { addressId: saved.id } },
-              body: { ...body, expectedVersion: saved.version },
-            }),
-          )
-        : await withKey(body, (requestKey) =>
-            answerOf(visitorApi().POST('/api/v1/addresses', { body: { ...body, requestKey } })),
-          );
-      await onSaved(address);
+      await onSaved(await saveAddress(label.trim(), contact, note.trim(), delivery));
     } catch (error) {
-      setProblem(problemText(error));
+      notify({ tone: 'danger', title: problemText(error) });
+    } finally {
+      setIsBusy(false);
     }
   };
 
+  const contactField = (key: keyof IContact) => ({
+    ...{ name: key, value: contact[key] },
+    error: errors[key] && tCheckout(`validation.${errors[key]}`),
+    onChange: (event: { readonly target: { readonly value: string } }): void => {
+      setContact({ ...contact, [key]: event.target.value });
+    },
+  });
+
   return (
     <form
-      noValidate
-      className="space-y-5"
       onSubmit={(event) => {
-        void handleSubmit(save)(event);
+        // Inside another form the address is saved on its own.
+        event.stopPropagation();
+        void save(event);
       }}
     >
-      <TextField control={control} name="label" label={t('label')} hint={t('labelHint')} maxLength={LABEL_MAX} />
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <fieldset disabled={isBusy}>
         <TextField
-          control={control}
-          name="recipientName"
-          label={t('recipientName')}
-          autoComplete="name"
-          maxLength={LINE_MAX}
-          required
+          label={t('addressLabel')}
+          name="addressLabel"
+          value={label}
+          onChange={(event) => {
+            setLabel(event.target.value);
+          }}
+          maxLength={LABEL_MAX}
+          placeholder={t('addressLabelHint')}
         />
-        <TextField control={control} name="phone" label={t('phone')} type="tel" autoComplete="tel" required />
-      </div>
-      {hasAreas ? (
-        <Controller
-          control={control}
-          name="delivery"
-          render={({ field, fieldState }) => (
-            <DeliveryAddressPickerIsland
-              value={field.value}
-              onChange={field.onChange}
-              errorMessage={fieldState.error?.message}
+        <div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <TextField label={tCheckout('recipientName')} autoComplete="name" {...contactField('recipientName')} />
+            <TextField label={tCheckout('phone')} type="tel" autoComplete="tel" {...contactField('phone')} />
+            <TextField
+              label={tCheckout('note')}
+              placeholder={tCheckout('optional')}
+              className="sm:col-span-2"
+              name="note"
+              value={note}
+              onChange={(event) => {
+                setNote(event.target.value);
+              }}
             />
-          )}
-        />
-      ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <TextField
-            control={control}
-            name="address"
-            label={t('street')}
-            autoComplete="address-line1"
-            maxLength={LINE_MAX}
-            fieldClassName="sm:col-span-2"
-            required
-          />
-          <TextField
-            control={control}
-            name="ward"
-            label={t('ward')}
-            autoComplete="address-level3"
-            maxLength={LINE_MAX}
-            required
-          />
-          <TextField
-            control={control}
-            name="district"
-            label={t('district')}
-            autoComplete="address-level2"
-            maxLength={LINE_MAX}
-            placeholder={t('optional')}
-          />
-          <TextField
-            control={control}
-            name="city"
-            label={t('city')}
-            autoComplete="address-level1"
-            maxLength={LINE_MAX}
-            required
-          />
+          </div>
         </div>
-      )}
-      <TextField
-        control={control}
-        name="note"
-        label={t('deliveryNote')}
-        maxLength={LINE_MAX}
-        placeholder={t('optional')}
-      />
-      {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
-      <div className="address-book-form-actions flex justify-end gap-3">
-        <button type="submit" className="mu-button" disabled={formState.isSubmitting}>
-          {t('save')}
-        </button>
-        {onCancel ? (
-          <button type="button" className="mu-button-secondary" onClick={onCancel}>
-            {t('cancel')}
+        <DeliveryAddressPickerIsland value={place} onChange={setPlace} idPrefix="address-book" isCompact />
+        {isPlaceMissing && (
+          <p role="alert" className="text-sm text-danger">
+            {t('addressIncomplete')}
+          </p>
+        )}
+        <div className="address-book-form-actions">
+          <button type="submit" className="mu-button">
+            {tCommon(isBusy ? 'processing' : 'submit')}
           </button>
-        ) : null}
-      </div>
+          {onCancel && (
+            <button type="button" className="mu-button-secondary" onClick={onCancel}>
+              {tCommon('cancel')}
+            </button>
+          )}
+        </div>
+      </fieldset>
     </form>
   );
 };

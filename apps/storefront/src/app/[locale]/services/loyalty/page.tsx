@@ -47,11 +47,12 @@ export default async function MembershipPage({ params }: ILocalePageProps) {
         locale={locale}
         namespaces={[
           'account',
-          'addressPicker',
+          'address',
           'addresses',
           'calendar',
           'checkout',
           'common',
+          'customerTools',
           'experience',
           'loyalty',
           'member',

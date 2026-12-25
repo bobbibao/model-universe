@@ -12,7 +12,7 @@ import { MembershipIsland } from '@/features/loyalty/islands/membership.island';
 import type { Membership } from '@/features/loyalty/membership';
 import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
 import { NoticePreferencesIsland } from '@/features/notices/islands/notice-preferences.island';
-import { OrderListIsland } from '@/features/orders/islands/order-list.island';
+import { EmbeddedOrdersIsland } from '@/features/orders/islands/embedded-orders.island';
 import { RestockListIsland } from '@/features/saved/islands/restock-list.island';
 import { type Account, useSession } from '@/features/session/islands/session-provider.island';
 import { Link } from '@/i18n/navigation';
@@ -549,8 +549,8 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
                 className="account-panel account-embedded"
               >
                 {key === 'membership' ? <MembershipIsland embedded onChange={setOverview} /> : null}
-                {key === 'orders' ? <OrderListIsland /> : null}
-                {key === 'addresses' ? <AddressBookIsland embedded /> : null}
+                {key === 'orders' ? <EmbeddedOrdersIsland /> : null}
+                {key === 'addresses' ? <AddressBookIsland isEmbedded /> : null}
                 {key === 'inbox' ? (
                   <NoticeListIsland
                     embedded

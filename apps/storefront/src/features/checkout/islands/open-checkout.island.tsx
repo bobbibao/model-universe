@@ -1,170 +1,193 @@
 'use client';
 
-import { Button, ConfirmDialog, Modal } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { useAccountProblem } from '@/features/account/use-account-problem';
+import { Modal } from '@/components/modal';
 import { PaymentQr } from '@/features/payment/components/payment-qr';
-import { Notice } from '@/features/session/components/notice';
+import { clockOf, useSecondsLeft } from '@/features/payment/use-seconds-left';
 import { useShopFormat } from '@/lib/use-shop-format';
 import type { CheckoutSession } from '../checkout';
-import { AmountList } from '../components/amount-list';
 import type { OpenCheckout } from '../use-open-checkout';
 
-const ENDED = ['EXPIRED', 'CANCELLED', 'FAILED'] as const satisfies readonly CheckoutSession['status'][];
+interface ISessionProps {
+  readonly session: CheckoutSession;
+}
 
-const SessionAmounts = ({ session }: { readonly session: CheckoutSession }) => {
-  const t = useTranslations('payment');
+const useSessionSeconds = ({ status, expiresAt, serverTime }: CheckoutSession): number | null =>
+  useSecondsLeft(status === 'OPEN' ? expiresAt : null, serverTime);
+
+/** Above the bag: how long the payment still waits, to pay it or to give it up. */
+export const PendingCheckoutBar = ({ session, checkout }: ISessionProps & { readonly checkout: OpenCheckout }) => {
+  const t = useTranslations('checkoutPayment');
   const { money } = useShopFormat();
-  const { totalVnd, upfrontDueVnd, balanceVnd, paymentPlan } = session;
-
+  const seconds = useSessionSeconds(session) ?? 0;
+  const { id, upfrontDueVnd, totalVnd } = session;
   return (
-    <div className="rounded-card border border-ivory-line bg-paper p-4">
-      <AmountList
-        rows={[
-          { key: 'total', label: t('orderTotal'), value: money(totalVnd) },
-          {
-            key: 'now',
-            label: t(paymentPlan === 'full' ? 'payFull' : 'payDeposit'),
-            value: <strong className="text-base text-brand">{money(upfrontDueVnd)}</strong>,
-          },
-          { key: 'later', label: t('payLater'), value: balanceVnd > 0 ? money(balanceVnd) : t('nothingLater') },
-        ]}
-      />
+    <div className="pending-checkout-bar" role="status">
+      <span>
+        <strong>{t('pendingTitle', { code: `MUC${String(id)}` })}</strong>
+        <small>
+          {t('pendingDetail', { amount: money(upfrontDueVnd), total: money(totalVnd) })}
+          {seconds > 0 ? ` · ${t('timeLeft', { time: clockOf(seconds) })}` : ''}
+        </small>
+      </span>
+      <span className="flex flex-wrap gap-2">
+        <button type="button" className="mu-button" onClick={checkout.show}>
+          {t('openQr')}
+        </button>
+        <button
+          type="button"
+          className="store-text-link"
+          onClick={() => {
+            void checkout.cancel();
+          }}
+        >
+          {t('cancelPayment')}
+        </button>
+      </span>
     </div>
   );
 };
 
-const SessionBody = ({ session }: { readonly session: CheckoutSession }) => {
-  const t = useTranslations('payment');
-  const { status, payment, underpaid: isUnderpaid } = session;
-  const ended = ENDED.find((state) => state === status);
+interface IRowProps {
+  readonly label: string;
+  readonly value: string;
+  readonly tone?: 'total' | 'now';
+}
 
-  if (ended)
-    return (
-      <Notice tone="danger">
-        <p>{t(`ended.${ended}`)}</p>
-      </Notice>
-    );
+const Row = ({ label, value, tone }: IRowProps) => (
+  <div className={`checkout-qr-row${tone ? ` is-${tone}` : ''}`}>
+    <dt>{label}</dt>
+    <dd>
+      <span>{value}</span>
+    </dd>
+  </div>
+);
+
+/** How the total comes about, and what of it is paid now and later. */
+const SessionOrder = ({ session, dueVnd }: ISessionProps & { readonly dueVnd: number }) => {
+  const t = useTranslations('checkoutPayment');
+  const { money } = useShopFormat();
+  const { paymentPlan, subtotalVnd, discountVnd, shippingFeeVnd, shippingDiscountVnd, carrierName } = session;
+  const { totalVnd, balanceVnd } = session;
+  const shippingVnd = Math.max(0, shippingFeeVnd - shippingDiscountVnd);
   return (
-    <div className="space-y-5">
-      {isUnderpaid ? <Notice tone="danger">{t('underpaid')}</Notice> : null}
-      <SessionAmounts session={session} />
-      {status === 'PAID' || status === 'COMPLETED' ? (
-        <Notice tone="success">{t('creatingOrder')}</Notice>
-      ) : payment ? (
-        <PaymentQr payment={payment} waiting={t('waiting')} />
-      ) : (
-        <Notice tone="danger">{t('noQr')}</Notice>
+    <aside className="pay-qr-order" aria-label={t('orderHeading')}>
+      <div className="pay-qr-order-head">
+        <h3>{t('orderHeading')}</h3>
+        <span className="pay-qr-plan">{t(paymentPlan)}</span>
+      </div>
+      <dl>
+        <Row label={t('merchandise')} value={money(subtotalVnd)} />
+        {discountVnd > 0 && <Row label={t('discountLine')} value={`−${money(discountVnd)}`} />}
+        <Row
+          label={carrierName ? t('shippingBy', { carrier: carrierName }) : t('shipping')}
+          value={shippingVnd > 0 ? money(shippingVnd) : t('shippingFree')}
+        />
+        <Row label={t('grandTotal')} value={money(totalVnd)} tone="total" />
+        <Row label={t('transferNow')} value={money(dueVnd)} tone="now" />
+        <Row label={t('courierCollects')} value={balanceVnd > 0 ? money(balanceVnd) : t('nothingLater')} />
+      </dl>
+      {balanceVnd > 0 && (
+        <p className="pay-qr-locked">
+          {t('splitNote', { now: money(dueVnd), total: money(totalVnd), later: money(balanceVnd) })}
+        </p>
       )}
-    </div>
+      <p className="checkout-qr-waiting">
+        <span className="checkout-qr-dot" aria-hidden="true" />
+        {t('waiting')}
+      </p>
+    </aside>
   );
 };
 
-/** The QR payment of the open checkout, and a note that it waits while the customer does something else. */
-export const OpenCheckoutIsland = ({ checkout }: { readonly checkout: OpenCheckout }) => {
-  const t = useTranslations('payment');
-  const { money } = useShopFormat();
-  const problemText = useAccountProblem();
-  const [isAsked, setIsAsked] = useState(false);
-  const [problem, setProblem] = useState<string>();
-  const { session, isWaiting, isShown, show, hide, cancel } = checkout;
-  if (!session) return null;
+const STATE_TEXTS = { PAID: 'creatingOrder', COMPLETED: 'paid', CANCELLED: 'cancelled', FAILED: 'failed' } as const;
 
-  const cancelPayment = async (): Promise<void> => {
-    setProblem(undefined);
-    try {
-      await cancel();
-    } catch (error) {
-      setProblem(problemText(error));
-    }
+interface ISessionBodyProps extends ISessionProps {
+  readonly seconds: number | null;
+  readonly isExpired: boolean;
+}
+
+const SessionBody = ({ session, seconds, isExpired }: ISessionBodyProps) => {
+  const t = useTranslations('checkoutPayment');
+  const { status, payment, underpaid } = session;
+  if (isExpired)
+    return (
+      <div className="checkout-qr-state">
+        <p>{t(underpaid ? 'underpaid' : 'expired')}</p>
+        <p className="mu-note">{t('restartExpired')}</p>
+      </div>
+    );
+  if (status !== 'OPEN' && status !== 'EXPIRED')
+    return <p className={`checkout-qr-state${status === 'FAILED' ? ' text-danger' : ''}`}>{t(STATE_TEXTS[status])}</p>;
+  if (!payment || seconds === null) return null;
+  return (
+    <>
+      <PaymentQr payment={payment} seconds={seconds} />
+      <SessionOrder session={session} dueVnd={payment.amountVnd} />
+    </>
+  );
+};
+
+/** The QR payment of the open checkout. Closing it keeps the payment waiting. */
+export const PaymentModal = ({ session, checkout }: ISessionProps & { readonly checkout: OpenCheckout }) => {
+  const t = useTranslations('checkoutPayment');
+  const [isAsked, setIsAsked] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
+  const seconds = useSessionSeconds(session);
+  const { status, payment, underpaid } = session;
+  const isOpen = status === 'OPEN';
+  const isExpired = status === 'EXPIRED' || (isOpen && ((payment !== null && seconds === 0) || underpaid !== null));
+
+  const cancel = async (): Promise<void> => {
+    setIsBusy(true);
+    await checkout.cancel();
+    setIsBusy(false);
   };
 
   return (
-    <>
-      {isWaiting ? (
-        <section
-          aria-labelledby="open-checkout-title"
-          className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-gold/50 bg-gold-soft p-4 sm:p-5"
-        >
-          <div className="min-w-0">
-            <h2 id="open-checkout-title" className="font-semibold text-navy-950">
-              {t('pendingTitle')}
-            </h2>
-            <p className="mt-1 text-sm text-ink">
-              {t('pendingAmounts', { due: money(session.upfrontDueVnd), total: money(session.totalVnd) })}
-            </p>
-            <p className="mt-1 text-sm text-ink-muted">{t('pendingNote')}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={show}>
-              {t('openQr')}
-            </Button>
-            <Button
+    <Modal title={t('title')} onClose={checkout.hide} size="lg">
+      <div className="checkout-qr" aria-live="polite">
+        <SessionBody {...{ session, seconds, isExpired }} />
+      </div>
+      {isOpen && !isExpired && (
+        <div className="checkout-qr-footer">
+          {isAsked ? (
+            <>
+              <span>{t('confirmCancel')}</span>
+              <button
+                type="button"
+                className="store-text-link"
+                onClick={() => {
+                  setIsAsked(false);
+                }}
+              >
+                {t('keepPaying')}
+              </button>
+              <button
+                type="button"
+                className="text-danger underline"
+                disabled={isBusy}
+                onClick={() => {
+                  void cancel();
+                }}
+              >
+                {t('cancelPayment')}
+              </button>
+            </>
+          ) : (
+            <button
               type="button"
-              variant="ghost"
+              className="store-text-link"
               onClick={() => {
                 setIsAsked(true);
               }}
             >
               {t('cancelPayment')}
-            </Button>
-          </div>
-          {problem === undefined ? null : (
-            <Notice tone="danger" className="w-full">
-              {problem}
-            </Notice>
+            </button>
           )}
-        </section>
-      ) : null}
-
-      <Modal
-        isOpen={isShown}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) hide();
-        }}
-        title={t('title')}
-        closeLabel={t('close')}
-        size="lg"
-        shouldCloseOnOverlayClick={false}
-        footer={
-          <div className="flex flex-wrap justify-end gap-2">
-            {isWaiting ? (
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  setIsAsked(true);
-                }}
-              >
-                {t('cancelPayment')}
-              </Button>
-            ) : null}
-            <Button type="button" variant="secondary" onClick={hide}>
-              {isWaiting ? t('payLaterClose') : t('backToBag')}
-            </Button>
-          </div>
-        }
-      >
-        <SessionBody session={session} />
-        {problem === undefined ? null : (
-          <Notice tone="danger" className="mt-4">
-            {problem}
-          </Notice>
-        )}
-      </Modal>
-
-      <ConfirmDialog
-        isOpen={isAsked}
-        onOpenChange={setIsAsked}
-        title={t('cancelTitle')}
-        description={t('cancelNote')}
-        tone="danger"
-        confirmLabel={t('cancelPayment')}
-        cancelLabel={t('keepPaying')}
-        processingLabel={t('processing')}
-        onConfirm={cancelPayment}
-      />
-    </>
+        </div>
+      )}
+    </Modal>
   );
 };

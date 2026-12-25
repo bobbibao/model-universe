@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { AccountGateIsland } from '@/features/account/islands/account-gate.island';
 import { ThankYouIsland } from '@/features/orders/islands/thank-you.island';
 import { isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
@@ -19,11 +18,16 @@ export default async function ThankYouPage({ params, searchParams }: IThankYouPa
   if (!isLocale(locale)) notFound();
 
   return (
-    <PageTexts locale={locale} namespaces={['account', 'orders', 'payment', 'refusals', 'visit']}>
-      <div className="mu-wrap py-8 sm:py-12">
-        <AccountGateIsland>
-          <ThankYouIsland orderId={idParam(orderId)} sessionId={idParam(session)} hasGivenUp={payment === 'cancel'} />
-        </AccountGateIsland>
+    <PageTexts
+      locale={locale}
+      namespaces={['checkout', 'checkoutPayment', 'fulfillment', 'meeting', 'purchases', 'refusals', 'tiers']}
+    >
+      <div className="thanks-page">
+        <ThankYouIsland
+          orderId={idParam(orderId)}
+          sessionId={idParam(session)}
+          outcome={typeof payment === 'string' ? payment : undefined}
+        />
       </div>
     </PageTexts>
   );

@@ -3,7 +3,8 @@
 import { Button, Icon, Modal } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { AddressFormIsland, type SavedAddress } from '@/features/account/islands/address-form.island';
+import type { SavedAddress } from '@/features/account/address';
+import { AddressFormIsland } from '@/features/account/islands/address-form.island';
 import { Notice } from '@/features/session/components/notice';
 import { ChoiceCards } from '../components/choice-cards';
 
@@ -48,7 +49,7 @@ export const DeliverySectionIsland = ({
     return (
       <div>
         <p className="mb-4 text-sm leading-6 text-muted">{t('firstAddress')}</p>
-        <AddressFormIsland hasAreas={hasAreas} onSaved={handleSaved} />
+        <AddressFormIsland onSaved={handleSaved} />
       </div>
     );
 
@@ -107,7 +108,6 @@ export const DeliverySectionIsland = ({
         shouldCloseOnOverlayClick={false}
       >
         <AddressFormIsland
-          hasAreas={hasAreas}
           saved={typeof editor === 'string' ? undefined : editor}
           onSaved={handleSaved}
           onCancel={close}

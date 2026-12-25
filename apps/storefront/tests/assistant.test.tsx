@@ -318,10 +318,10 @@ describe('what the assistant proposes', () => {
       },
     );
     expect(screen.getByText(/Đơn hàng MU5 · 907\.000/)).toBeInTheDocument();
-    fireEvent.click(await screen.findByRole('button', { name: 'Hủy đơn hàng' }));
-    const dialog = within(await screen.findByRole('alertdialog'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Huỷ đơn hàng' }));
+    const dialog = within(await screen.findByRole('dialog', { name: /MU5/ }));
     fireEvent.click(dialog.getByRole('radio', { name: /Đặt nhầm/ }));
-    fireEvent.click(dialog.getByRole('button', { name: /Hủy đơn/ }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Xác nhận huỷ' }));
     expect(await screen.findByText('Đã hủy đơn MU5.')).toBeInTheDocument();
     expect(callsOf(cancel)).toEqual([{ reason: 'wrong_item', note: 'Mình đặt nhầm mẫu' }]);
   });
