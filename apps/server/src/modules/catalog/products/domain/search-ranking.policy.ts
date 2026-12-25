@@ -17,8 +17,24 @@ export interface IRankedProduct {
   readonly assemblyState: string;
 }
 
-const codeScore = ({ modelCode, sku }: IRankedProduct, { plain, compact }: ISearchQuery, core: string): number => {
-  const codes = [compactText(sku), compactText(modelCode ?? '')].filter(Boolean);
+/** Folded once for each search and each product: a common word finds thousands of them. */
+interface IFoldedQuery extends ISearchQuery {
+  readonly core: string;
+  readonly compactWords: readonly string[];
+}
+interface IFoldedTexts {
+  readonly name: string;
+  readonly modelCode: string;
+  readonly sku: string;
+  readonly brandName: string;
+}
+
+const codeScore = (
+  { modelCode }: IRankedProduct,
+  { plain, compact, core }: IFoldedQuery,
+  folded: IFoldedTexts,
+): number => {
+  const codes = [folded.sku, folded.modelCode].filter(Boolean);
   if (codes.includes(compact)) return 1000;
   if (codes.includes(core)) return 950;
   return modelCode && plain.includes(plainText(modelCode)) ? 850 : 0;
@@ -39,16 +55,16 @@ const aliasScore = (
   );
 };
 
-const nameScore = (product: IRankedProduct, { plain, compact }: ISearchQuery, core: string, name: string): number => {
+const nameScore = (product: IRankedProduct, { plain, compact, core }: IFoldedQuery, name: string): number => {
   if (plain && plainText(product.name).includes(plain)) return 650;
   if (compact && name.includes(compact)) return 600;
   return core && name.includes(core) ? 550 : 0;
 };
 
-const wordScore = (product: IRankedProduct, { coreWords }: ISearchQuery): number => {
-  const texts = [product.name, product.modelCode ?? '', product.sku, product.brandName].map(compactText);
-  const matched = coreWords.filter((word) => texts.some((text) => text.includes(compactText(word)))).length;
-  return matched > 0 && matched === coreWords.length ? 400 : matched * 70;
+const wordScore = ({ compactWords }: IFoldedQuery, folded: IFoldedTexts): number => {
+  const texts = Object.values(folded);
+  const matched = compactWords.filter((word) => texts.some((text) => text.includes(word))).length;
+  return matched > 0 && matched === compactWords.length ? 400 : matched * 70;
 };
 
 const kindScore = ({ name, assemblyState }: IRankedProduct, { descriptors }: ISearchQuery): number => {
@@ -61,14 +77,18 @@ const kindScore = ({ name, assemblyState }: IRankedProduct, { descriptors }: ISe
   );
 };
 
-const scoreOf = (product: IRankedProduct, query: ISearchQuery): number => {
-  const core = compactText(query.coreWords.join(''));
-  const name = compactText(product.name);
+const scoreOf = (product: IRankedProduct, query: IFoldedQuery): number => {
+  const folded = {
+    name: compactText(product.name),
+    modelCode: compactText(product.modelCode ?? ''),
+    sku: compactText(product.sku),
+    brandName: compactText(product.brandName),
+  };
   return (
-    codeScore(product, query, core) +
-    aliasScore(product, query, name) +
-    nameScore(product, query, core, name) +
-    wordScore(product, query) +
+    codeScore(product, query, folded) +
+    aliasScore(product, query, folded.name) +
+    nameScore(product, query, folded.name) +
+    wordScore(query, folded) +
     kindScore(product, query) +
     (product.stock > 0 ? 15 : 0) +
     Math.min(10, product.sold * 0.1)
@@ -77,7 +97,9 @@ const scoreOf = (product: IRankedProduct, query: ISearchQuery): number => {
 
 /** The products that really match, the best first. */
 export const rankBySearch = <T extends IRankedProduct>(products: readonly T[], text: string): T[] => {
-  const query = understandSearch(text);
+  const understood = understandSearch(text);
+  const compactWords = understood.coreWords.map(compactText);
+  const query = { ...understood, compactWords, core: compactWords.join('') };
   return products
     .map((product) => ({ product, score: scoreOf(product, query) }))
     .filter(({ score }) => score >= MIN_SCORE)

@@ -10,6 +10,7 @@ import type {
   IProductFilter,
   ShopSort,
 } from '../../application/ports/product.catalog.interface.js';
+import type { IRankedProduct } from '../../domain/search-ranking.policy.js';
 import { matchesFilter, toCatalogProduct } from './catalog-product.js';
 import { ProductImageModel } from './product-image.model.js';
 import { ProductModel } from './product.model.js';
@@ -51,9 +52,18 @@ export class SequelizeProductCatalog implements IProductCatalog {
     return { ...page, items: rows.map(toCatalogProduct), total: count };
   }
 
-  async listAll(filter: IProductFilter): Promise<ICatalogProduct[]> {
-    const rows = await ProductModel.findAll({ where: sellable(filter), order: [['id', 'ASC']] });
-    return rows.map(toCatalogProduct);
+  async listToRank(filter: IProductFilter): Promise<IRankedProduct[]> {
+    const attributes = ['id', 'name', 'brandName', 'modelCode', 'sku', 'stock', 'sold', 'assemblyState'];
+    // Raw rows: thousands of models would take longer than the query.
+    const rows = await ProductModel.findAll({ attributes, where: sellable(filter), raw: true });
+    return rows.map((row) => ({ ...row, id: row.id as number }));
+  }
+
+  async listByIds(ids: readonly number[]): Promise<ICatalogProduct[]> {
+    if (!ids.length) return [];
+    const rows = await ProductModel.findAll({ where: { ...SELLABLE, id: { [Op.in]: [...ids] } } });
+    const products = new Map(rows.map((row) => [row.id as number, toCatalogProduct(row)]));
+    return ids.flatMap((id) => products.get(id) ?? []);
   }
 
   async choices(): Promise<IFilterChoices> {

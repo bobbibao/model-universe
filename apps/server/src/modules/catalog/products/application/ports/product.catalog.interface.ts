@@ -1,6 +1,7 @@
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ItemType } from '../../domain/item-type.policy.js';
 import type { IProductSheet } from '../../domain/product-sheet.js';
+import type { IRankedProduct } from '../../domain/search-ranking.policy.js';
 
 /** A product as lists show it. What customers may see of it is decided by `ProductCards`. */
 export interface ICatalogProduct extends Pick<
@@ -92,7 +93,10 @@ export interface IPricedCombination {
 /** What customers can see: only sellable products, sold out or not. */
 export interface IProductCatalog {
   list(filter: IProductFilter, sort: ShopSort, page: IPageRequest): Promise<IPage<ICatalogProduct>>;
-  listAll(filter: IProductFilter): Promise<ICatalogProduct[]>;
+  /** Every match with only what ranks it: a common word finds thousands. */
+  listToRank(filter: IProductFilter): Promise<IRankedProduct[]>;
+  /** In the order of the ids. */
+  listByIds(ids: readonly number[]): Promise<ICatalogProduct[]>;
   choices(): Promise<IFilterChoices>;
   /** By id, public UUID or slug; a merged duplicate answers with the product it became. */
   find(key: number | string): Promise<ICatalogProduct | null>;
