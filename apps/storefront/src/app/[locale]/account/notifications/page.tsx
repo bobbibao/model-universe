@@ -18,7 +18,13 @@ export default async function NoticesPage({ params }: ILocalePageProps) {
   if (!isLocale(locale)) notFound();
 
   return (
-    <PageTexts locale={locale} namespaces={['account', 'common', 'customerTools', 'notices', 'refusals', 'saved']}>
+    <PageTexts
+      locale={locale}
+      namespaces={[
+        ...(['account', 'cancellation', 'common', 'customerTools', 'notices', 'refundRequest'] as const),
+        ...(['refusals', 'saved', 'supportResolution'] as const),
+      ]}
+    >
       <UnreadNoticesProvider>
         <NoticeListIsland
           aside={

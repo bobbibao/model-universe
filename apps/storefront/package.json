@@ -48,5 +48,14 @@
     "tailwindcss": "^3.4.0",
     "typescript": "catalog:",
     "vitest": "catalog:"
-  }
+  },
+  "browserslist": [
+    "defaults and fully supports es6-module",
+    "Chrome >= 95",
+    "Safari >= 15.4",
+    "iOS >= 15.4",
+    "Firefox >= 95",
+    "Edge >= 95",
+    "not dead"
+  ]
 }

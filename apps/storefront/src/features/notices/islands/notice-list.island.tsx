@@ -5,13 +5,12 @@ import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { Link } from '@/i18n/navigation';
-import { useShopFormat } from '@/lib/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
-import { type Notice, type NoticePage, pathOf, topicOf } from '../notice';
-import { useNoticeFacts } from '../use-notice-facts';
+import { NoticeCard } from '../components/notice-card';
+import type { Notice, NoticePage } from '../notice';
 import { useUnreadNotices } from './unread-notices.island';
 
-const PER_PAGE = 20;
+const PER_PAGE = 30;
 type InboxCategory = 'all' | 'unread' | 'services' | 'orders' | 'promos';
 
 const markRead = ({ id }: Notice): Promise<Notice> =>
@@ -32,84 +31,6 @@ const matchesCategory = (notice: Notice, category: InboxCategory): boolean => {
   }
   if (category === 'orders') return notice.kind.startsWith('order_') || isOrderRefund;
   return notice.kind === 'voucher_expiring' || notice.kind === 'restock';
-};
-
-interface INoticeCardProps {
-  readonly notice: Notice;
-  readonly isBusy: boolean;
-  readonly onRead: () => void;
-}
-
-const NoticeCard = ({ notice, isBusy, onRead }: INoticeCardProps) => {
-  const t = useTranslations('notices');
-  const tTools = useTranslations('customerTools');
-  const { time } = useShopFormat();
-  const factsOf = useNoticeFacts();
-  const { kind, readAt, createdAt } = notice;
-  const isUnread = readAt === null;
-  const path = pathOf(notice);
-  const title = t.has(`kinds.${kind}`) ? t(`kinds.${kind}`) : t('kinds.other');
-
-  return (
-    <li>
-      <article
-        className={`rounded-xl border p-4 transition-colors ${
-          isUnread
-            ? 'border-slate-300 bg-slate-50/60 dark:border-slate-600 dark:bg-meta-4/40'
-            : 'border-slate-200/80 bg-white dark:border-strokedark dark:bg-boxdark'
-        }`}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2">
-            {isUnread ? (
-              <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-slate-900 dark:bg-white" aria-hidden="true" />
-            ) : null}
-            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-bold text-slate-600 dark:bg-meta-4 dark:text-slate-300">
-              {t(`topics.${topicOf(notice)}`)}
-            </span>
-            <h3
-              className={`text-xs sm:text-sm ${isUnread ? 'font-bold text-slate-900 dark:text-white' : 'font-medium text-slate-700 dark:text-slate-300'}`}
-            >
-              {title}
-            </h3>
-          </div>
-          <span className="flex-shrink-0 text-[11px] text-slate-400">{time(createdAt)}</span>
-        </div>
-
-        <div className="mt-2 space-y-1.5 pl-3.5 text-xs text-slate-600 dark:text-slate-300">
-          {factsOf(notice).map((fact) => (
-            <p key={fact} className="wrap-anywhere whitespace-pre-line">
-              {fact}
-            </p>
-          ))}
-        </div>
-
-        <div className="mt-3 flex items-center gap-3 border-t border-slate-100 pt-2.5 pl-3.5 dark:border-strokedark">
-          {path === null ? null : (
-            <Link
-              href={path}
-              onClick={isUnread ? onRead : undefined}
-              className="text-xs font-bold text-slate-900 hover:underline max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center dark:text-white"
-            >
-              {tTools('view')} ↗
-            </Link>
-          )}
-          {isUnread ? (
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={onRead}
-              className="text-xs text-slate-500 hover:text-slate-900 max-[640px]:min-h-11 max-[640px]:px-2 dark:hover:text-white"
-            >
-              {t('markRead')}
-            </button>
-          ) : (
-            <span className="text-xs text-slate-400">{tTools('read')}</span>
-          )}
-        </div>
-      </article>
-    </li>
-  );
 };
 
 export interface INoticeListIslandProps {
@@ -237,7 +158,7 @@ export const NoticeListIsland = ({ embedded = false, aside }: INoticeListIslandP
             }}
             className="self-start rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 max-[640px]:min-h-11 dark:border-strokedark dark:bg-meta-4 dark:text-slate-300 dark:hover:bg-slate-700"
           >
-            {t('markAllRead')}
+            {tTools('inboxUi.markAllRead')}
           </button>
         ) : null}
       </div>
@@ -333,20 +254,16 @@ export const NoticeListIsland = ({ embedded = false, aside }: INoticeListIslandP
             </div>
           ) : null}
 
-          {filteredItems.length > 0 ? (
-            <ul className="space-y-3">
-              {filteredItems.map((notice) => (
-                <NoticeCard
-                  key={notice.id}
-                  notice={notice}
-                  isBusy={isBusy}
-                  onRead={() => {
-                    void readOne(notice);
-                  }}
-                />
-              ))}
-            </ul>
-          ) : null}
+          {filteredItems.map((notice) => (
+            <NoticeCard
+              key={notice.id}
+              notice={notice}
+              isBusy={isBusy}
+              onRead={() => {
+                void readOne(notice);
+              }}
+            />
+          ))}
 
           {total > PER_PAGE ? (
             <div className="mt-3 flex items-center justify-between pt-2">

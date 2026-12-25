@@ -24,8 +24,8 @@
   background:
     radial-gradient(circle at 50% 38%, rgb(255 61 90 / 0.38), transparent 55%),
     radial-gradient(circle at 50% 50%, rgb(40 6 22 / 0.72), rgb(10 4 12 / 0.9) 75%);
-  backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
   animation: sale-fx-fade 0.35s ease both;
 }
 .sale-fx.is-closing .sale-fx-backdrop,
@@ -74,14 +74,14 @@
     #fff 84%,
     transparent 92%
   );
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
-  mask-composite: exclude;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
+  mask-composite: exclude;
   pointer-events: none;
   animation: sale-fx-orbit 3.2s linear infinite;
 }
@@ -155,8 +155,8 @@
   margin: -360px 0 0 -360px;
   z-index: 1;
   background: repeating-conic-gradient(from 0deg, rgb(255 236 150 / 0.34) 0deg 6deg, transparent 6deg 18deg);
-  mask: radial-gradient(circle, #000 0, transparent 60%);
   -webkit-mask: radial-gradient(circle, #000 0, transparent 60%);
+  mask: radial-gradient(circle, #000 0, transparent 60%);
   animation: sale-fx-spin 14s linear infinite;
 }
 .sale-fx-glow {
