@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
-import { useSending } from '@/features/account/use-sending';
+import { useSending } from '../use-sending';
 import { isEnglish } from '@/i18n/config';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '../components/auth-card';

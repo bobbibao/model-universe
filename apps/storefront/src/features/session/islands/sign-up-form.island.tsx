@@ -9,7 +9,7 @@ import { SelectField } from '@/components/select-field';
 import { Stepper } from '@/components/stepper';
 import { TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
-import { useSending } from '@/features/account/use-sending';
+import { useSending } from '../use-sending';
 import { Link, useRouter } from '@/i18n/navigation';
 import { answerOf, ApiProblem, visitorApi } from '@/lib/visitor-api';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '../components/auth-card';

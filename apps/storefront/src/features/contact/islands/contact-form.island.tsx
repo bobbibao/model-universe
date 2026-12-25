@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { SuccessSignal } from '@/components/success-signal';
 import { fieldAttributes, TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
-import { useSending } from '@/features/account/use-sending';
+import { useSending } from '@/features/session/use-sending';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 

@@ -232,7 +232,7 @@ describe('the consent to measure ads', () => {
     const { callsOf } = open();
     expect(screen.queryByTestId('tag-meta')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Từ chối' }));
-    expect(screen.queryByRole('region', { name: 'Cài đặt cookie' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Cài đặt cookie' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('tag-meta')).not.toBeInTheDocument();
     expect(decodeURIComponent(document.cookie)).toContain('consent={"v":1,"analytics":false,"marketing":false}');
     await waitFor(() => {
@@ -253,7 +253,7 @@ describe('the consent to measure ads', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tùy chọn cookie' }));
     const marketing = screen.getByRole('checkbox', { name: 'Quảng cáo' });
     expect(marketing).toBeChecked();
-    expect(screen.getByRole('region', { name: 'Cài đặt cookie' })).toHaveFocus();
+    expect(screen.getByRole('dialog', { name: 'Cài đặt cookie' })).toHaveFocus();
     fireEvent.click(marketing);
     fireEvent.click(screen.getByRole('button', { name: 'Lưu lựa chọn' }));
     expect(screen.queryByTestId('tag-meta')).not.toBeInTheDocument();
