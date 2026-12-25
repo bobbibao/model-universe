@@ -24,6 +24,9 @@ export const evidenceTypeOf = (purpose: EvidencePurpose, { type }: File): Eviden
 
 export const isVideo = (mimeType: string): boolean => mimeType.startsWith('video/');
 
+/** Where the owner of a file, and the shop, read it. */
+export const evidencePath = (id: number): string => `/api/v1/files/${String(id)}`;
+
 export interface IEvidence {
   readonly id: number;
   readonly name: string;

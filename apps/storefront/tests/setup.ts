@@ -15,6 +15,8 @@ afterEach(() => {
 Object.defineProperty(globalThis, 'EventSource', { value: EventSourceStub, writable: true, configurable: true });
 
 if (typeof window !== 'undefined') {
+  // jsdom has no layout, so nothing scrolls.
+  Element.prototype.scrollIntoView = vi.fn();
   if (!('matchMedia' in window)) {
     Object.defineProperty(window, 'matchMedia', {
       writable: true,

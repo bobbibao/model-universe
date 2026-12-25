@@ -7,7 +7,8 @@ import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
 import { FaqAccordionIsland } from '@/features/guides/islands/faq-accordion.island';
-import { ALL_SERVICES, type CollectorServiceKey, type IServiceQuestion, serviceDetail } from '../data';
+import { type IServiceQuestion, serviceDetail } from '../data';
+import { ALL_SERVICES, type CollectorServiceKey } from '../services';
 import { ServiceHelp } from './service-help';
 
 export interface IServiceDetailViewProps {
