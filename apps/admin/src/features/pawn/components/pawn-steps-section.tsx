@@ -1,5 +1,5 @@
 import { BANKS } from '@mu/domain';
-import { Button, FormField, FormPageSection, Input, Money } from '@mu/ui';
+import { Button, FormField, FormPageSection, Input, Money, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
@@ -8,6 +8,7 @@ import { useWrite } from '../../../hooks/use-write';
 import type { ProductRow } from '../../products/utils/product';
 import { ProductPicker } from '../../products/components/product-picker';
 import { isConditionCasePending, type Pawn } from '../utils/pawn';
+import { REFERENCE_HINT, referenceError } from '../../orders/components/verified-money-form';
 import {
   actOnPawn,
   publishPawnListing,
@@ -299,6 +300,7 @@ const MoneyTransferForm = ({
   const [isMoneyVerified, setIsMoneyVerified] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
   const { write, isBusy, problem } = useWrite();
+  const refError = referenceError(externalReference);
 
   return (
     <form
@@ -307,7 +309,7 @@ const MoneyTransferForm = ({
         event.preventDefault();
         const ref = externalReference.trim();
         const note = details.trim();
-        if (amountVnd === null || amountVnd <= 0 || !ref || !note || !isMoneyVerified) {
+        if (amountVnd === null || amountVnd <= 0 || refError || !note || !isMoneyVerified) {
           setIsChecked(true);
           return;
         }
@@ -334,8 +336,8 @@ const MoneyTransferForm = ({
         label="Mã giao dịch ngân hàng"
         isRequired
         value={externalReference}
-        hint="8 đến 128 ký tự (chữ, số, :, _, ., -)."
-        error={isChecked && !externalReference.trim() ? 'Hãy nhập mã giao dịch ngân hàng.' : undefined}
+        hint={REFERENCE_HINT}
+        error={isChecked ? refError : undefined}
         onValueChange={setExternalReference}
       />
       <TextAreaField
@@ -795,7 +797,12 @@ const DisposedStockForms = ({ value, onChanged }: Omit<IPawnStepsSectionProps, '
 };
 
 export const PawnStepsSection = ({ value, canFinance, onChanged }: IPawnStepsSectionProps) => {
+  const { notify } = useToast();
   const { status, terms, extensionRequest } = value;
+  const doneWith = (title: string) => () => {
+    notify({ tone: 'success', title });
+    return onChanged();
+  };
   const isLegalApproved = terms?.policy.legalMode === 'approved';
   const canQuote =
     value.disbursedAt === null &&
@@ -830,9 +837,11 @@ export const PawnStepsSection = ({ value, canFinance, onChanged }: IPawnStepsSec
   return (
     <FormPageSection title="Thao tác hợp đồng">
       <div className="flex flex-col gap-5">
-        {canQuote ? <QuoteForm value={value} onChanged={onChanged} /> : null}
-        {canConfirmContract ? <ConfirmContractForm value={value} onChanged={onChanged} /> : null}
-        {canReceiveAsset ? <ReceiveAssetForm value={value} onChanged={onChanged} /> : null}
+        {canQuote ? <QuoteForm value={value} onChanged={doneWith('Đã gửi điều khoản cầm cố.')} /> : null}
+        {canConfirmContract ? (
+          <ConfirmContractForm value={value} onChanged={doneWith('Đã xác nhận hợp đồng đã ký.')} />
+        ) : null}
+        {canReceiveAsset ? <ReceiveAssetForm value={value} onChanged={doneWith('Đã xác nhận nhận lưu giữ.')} /> : null}
 
         {!canFinance && hasFinanceOnlySteps ? (
           <Alert tone="info">Giải ngân, thu tiền chuộc và duyệt gia hạn cần quyền tài chính do chủ cửa hàng cấp.</Alert>
@@ -851,7 +860,7 @@ export const PawnStepsSection = ({ value, canFinance, onChanged }: IPawnStepsSec
                 details,
                 moneyVerified: true,
               });
-              void onChanged();
+              void doneWith('Đã ghi nhận giải ngân.')();
             }}
           />
         ) : null}
@@ -869,12 +878,14 @@ export const PawnStepsSection = ({ value, canFinance, onChanged }: IPawnStepsSec
                 details,
                 moneyVerified: true,
               });
-              void onChanged();
+              void doneWith('Đã ghi nhận credit gia hạn.')();
             }}
           />
         ) : null}
 
-        {canFinance && canExtensionDecision ? <ExtensionDecisionForm value={value} onChanged={onChanged} /> : null}
+        {canFinance && canExtensionDecision ? (
+          <ExtensionDecisionForm value={value} onChanged={doneWith('Đã lưu quyết định gia hạn.')} />
+        ) : null}
 
         {canFinance && canRedeem ? (
           <MoneyTransferForm
@@ -889,15 +900,15 @@ export const PawnStepsSection = ({ value, canFinance, onChanged }: IPawnStepsSec
                 details,
                 moneyVerified: true,
               });
-              void onChanged();
+              void doneWith('Đã ghi nhận thanh toán chuộc.')();
             }}
           />
         ) : null}
 
-        {canHandback ? <HandbackForm value={value} onChanged={onChanged} /> : null}
-        {canDispose ? <DisposeForm value={value} onChanged={onChanged} /> : null}
-        <DisposedStockForms value={value} onChanged={onChanged} />
-        <CreditRefundForm value={value} onChanged={onChanged} />
+        {canHandback ? <HandbackForm value={value} onChanged={doneWith('Đã xác nhận hoàn trả tài sản.')} /> : null}
+        {canDispose ? <DisposeForm value={value} onChanged={doneWith('Đã chuyển hợp đồng sang thanh lý.')} /> : null}
+        <DisposedStockForms value={value} onChanged={doneWith('Đã cập nhật trạng thái hàng thanh lý.')} />
+        <CreditRefundForm value={value} onChanged={doneWith('Đã lập yêu cầu hoàn credit dư.')} />
 
         {status === 'returned' || status === 'cancelled' ? (
           <p className="text-sm text-muted dark:text-bodydark">Hợp đồng đã đóng, không còn thao tác thêm.</p>

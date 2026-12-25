@@ -1,4 +1,4 @@
-import { Button, formatDateTime, formatVnd, FormField, FormPageSection, Money } from '@mu/ui';
+import { Button, formatDateTime, formatVnd, FormField, FormPageSection, Money, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { ConfirmField, MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
@@ -7,6 +7,7 @@ import { isPicture, PICTURE_ACCEPT, uploadPrivatePicture } from '../../../lib/ap
 import { useWrite } from '../../../hooks/use-write';
 import { DISPOSAL_ENTRY_LABELS, type Pawn } from '../utils/pawn';
 import { executePawnDisposal, offerPawnDisposal, recordPawnDisposalPayment } from '../utils/pawn-writes';
+import { REFERENCE_HINT, referenceError } from '../../orders/components/verified-money-form';
 
 interface IPawnDisposalSectionProps {
   readonly value: Pawn;
@@ -25,6 +26,7 @@ const DEFAULT_AMENDMENT_TEXT =
   'Tiền hàng thực nhận không bao gồm vận chuyển và thuế. Các chi phí có chứng từ trong phụ lục cần khách đồng ý rõ ràng. Tiền bán trả chi phí trước, tiếp đến gốc rồi lãi theo hợp đồng gốc. Tiền dư thuộc về khách; phần thiếu vẫn là dư nợ. Hai bên ký phụ lục hiện tại trước khi thực hiện đối soát.';
 
 export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDisposalSectionProps) => {
+  const { notify } = useToast();
   const disposal = value.disposal;
   const statement = value.disposalStatement;
 
@@ -181,6 +183,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
               .then(({ isDone }) => {
                 if (isDone) {
                   setCosts([]);
+                  notify({ tone: 'success', title: 'Đã lập phụ lục thanh lý.' });
                   void onChanged();
                 }
               });
@@ -393,6 +396,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
                     if (isDone) {
                       setAmendmentReference('');
                       setIsSignaturesVerified(false);
+                      notify({ tone: 'success', title: 'Đã kiểm tra chữ ký và đối soát tiền bán.' });
                       void onChanged();
                     }
                   });
@@ -430,7 +434,13 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
             event.preventDefault();
             const ref = repayReference.trim();
             const note = repayDetails.trim();
-            if (repayAmountVnd === null || repayAmountVnd <= 0 || !ref || !note || !isRepayVerified) {
+            if (
+              repayAmountVnd === null ||
+              repayAmountVnd <= 0 ||
+              referenceError(repayReference) ||
+              !note ||
+              !isRepayVerified
+            ) {
               setIsRepayChecked(true);
               return;
             }
@@ -452,6 +462,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
                   setRepayReference('');
                   setRepayDetails('');
                   setIsRepayVerified(false);
+                  notify({ tone: 'success', title: 'Đã ghi nhận trả dư nợ thanh lý.' });
                   void onChanged();
                 }
               });
@@ -474,7 +485,8 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
             label="Mã giao dịch ngân hàng trả dư nợ"
             isRequired
             value={repayReference}
-            error={isRepayChecked && !repayReference.trim() ? 'Hãy nhập mã giao dịch ngân hàng.' : undefined}
+            hint={REFERENCE_HINT}
+            error={isRepayChecked ? referenceError(repayReference) : undefined}
             onValueChange={setRepayReference}
           />
           <TextAreaField
@@ -526,6 +538,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
               .then(({ isDone }) => {
                 if (isDone) {
                   setSurplusReason('');
+                  notify({ tone: 'success', title: 'Đã lập yêu cầu trả tiền dư thanh lý.' });
                   void onChanged();
                 }
               });

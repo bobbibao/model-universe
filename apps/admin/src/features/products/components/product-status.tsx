@@ -2,7 +2,8 @@ import { StatusBadge } from '@mu/ui';
 import { ITEM_TYPE_LABELS } from '../../conditions/utils/condition-tree';
 import { INVENTORY_STATUS_LABELS, type ProductRow } from '../utils/product';
 
-type Shown = Pick<ProductRow, 'isArchived' | 'listingStatus' | 'inventoryStatus' | 'isFeatured'>;
+type Shown = Pick<ProductRow, 'isArchived' | 'listingStatus' | 'inventoryStatus' | 'isFeatured'> &
+  Partial<Pick<ProductRow, 'salesChannel'>>;
 
 /** What staff add waits for an admin: that is more than "paused". */
 const saleStateOf = ({ isArchived, listingStatus }: Shown): { readonly status: string; readonly label: string } => {
@@ -13,10 +14,11 @@ const saleStateOf = ({ isArchived, listingStatus }: Shown): { readonly status: s
 };
 
 export const ProductStatus = (product: Shown) => {
-  const { inventoryStatus, isFeatured } = product;
+  const { inventoryStatus, isFeatured, salesChannel } = product;
   return (
     <span className="flex flex-wrap gap-1.5">
       <StatusBadge size="sm" {...saleStateOf(product)} />
+      {salesChannel === 'outlet' ? <StatusBadge size="sm" status="warning" label="Outlet" /> : null}
       {isFeatured ? <StatusBadge size="sm" status="info" label="Nổi bật" /> : null}
       {inventoryStatus === 'available' ? null : (
         <StatusBadge size="sm" status="danger" label={INVENTORY_STATUS_LABELS[inventoryStatus]} />

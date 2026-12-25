@@ -15,6 +15,7 @@ import {
   ISSUE_TYPES,
 } from '../utils/buyback';
 import { actOnBuyback, settleBuyback } from '../utils/buyback-writes';
+import { REFERENCE_HINT, referenceError } from '../../orders/components/verified-money-form';
 
 interface IBuybackStepsSectionProps {
   readonly value: Buyback;
@@ -517,6 +518,7 @@ const SettlementForm = ({ value, onDone }: IStepFormProps) => {
         : 'Xác nhận đã trả chênh lệch và bàn giao';
 
   const isValidAmount = amountVnd !== null && (isEvenTrade ? amountVnd === 0 : amountVnd > 0);
+  const refError = referenceError(externalReference);
 
   return (
     <form
@@ -527,7 +529,7 @@ const SettlementForm = ({ value, onDone }: IStepFormProps) => {
         event.preventDefault();
         const ref = externalReference.trim();
         const note = details.trim();
-        if (!isValidAmount || !ref || !note || !isMoneyVerified) {
+        if (!isValidAmount || refError || !note || !isMoneyVerified) {
           setIsChecked(true);
           focusFirstError(form);
           return;
@@ -565,8 +567,8 @@ const SettlementForm = ({ value, onDone }: IStepFormProps) => {
         label={referenceLabel}
         isRequired
         value={externalReference}
-        hint="8 đến 128 ký tự (chữ, số, :, _, ., -)."
-        error={isChecked && !externalReference.trim() ? 'Hãy nhập mã giao dịch hoặc biên nhận.' : undefined}
+        hint={REFERENCE_HINT}
+        error={isChecked ? refError : undefined}
         onValueChange={setExternalReference}
       />
       <TextAreaField

@@ -1,4 +1,4 @@
-import { Button, formatDateTime, FormField, FormPageSection } from '@mu/ui';
+import { Button, formatDateTime, FormField, FormPageSection, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { ConfirmField, DateTimeField, SelectField, TextAreaField } from '../../../components/forms/fields';
@@ -43,6 +43,7 @@ interface IPawnGovernanceSectionProps {
 }
 
 export const PawnGovernanceSection = ({ value, canFinance, canCompliance, onChanged }: IPawnGovernanceSectionProps) => {
+  const { notify } = useToast();
   const { governance, status } = value;
   const choices: GovernanceAction[] = [];
   if (value.disbursedAt === null) choices.push('verify_documents');
@@ -181,6 +182,7 @@ export const PawnGovernanceSection = ({ value, canFinance, canCompliance, onChan
         setIsOwnershipVerified(false);
         setIsNoticeVerified(false);
         setIsTransferVerified(false);
+        notify({ tone: 'success', title: 'Đã lưu hồ sơ kiểm soát.' });
         void onChanged();
       }
     });

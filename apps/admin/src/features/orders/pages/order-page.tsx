@@ -84,10 +84,19 @@ const Items = ({ order }: { readonly order: Order }) => {
 const SALE_PAYMENTS = { CASH: 'Tiền mặt', BANK_TRANSFER: 'Chuyển khoản', UNPAID: 'Thu khi giao' } as const;
 const SALE_DELIVERIES = { HANDOVER: 'Bàn giao ngay tại cửa hàng', DELIVERY: 'Giao hàng thủ công' } as const;
 
-const Recipient = ({ order }: { readonly order: Order }) => {
+const Recipient = ({ order, isAdmin }: { readonly order: Order; readonly isAdmin: boolean }) => {
   const place = [order.address, order.ward, order.district, order.city].filter(Boolean).join(', ');
   const facts: readonly (readonly [string, ReactNode])[] = [
-    ['Người nhận', order.recipientName],
+    [
+      'Người nhận',
+      isAdmin && order.userId !== null ? (
+        <Link to={`/customers/${order.userId}`} className="underline">
+          {order.recipientName}
+        </Link>
+      ) : (
+        order.recipientName
+      ),
+    ],
     [
       'Số điện thoại',
       <span className="inline-flex flex-wrap items-center gap-1.5">
@@ -134,6 +143,10 @@ export const Page = () => {
   const { revalidate } = useRevalidator();
   const isAdmin = session.role === 'ADMIN';
   const work = { order, onChanged: revalidate };
+  const hasMoneyWork =
+    Boolean(order.paymentPlan) ||
+    order.transfers.length > 0 ||
+    (order.status === 'DELIVERED' && order.paymentStatus === 'PENDING' && order.outstandingVnd > 0);
 
   return (
     <DetailPage
@@ -162,7 +175,7 @@ export const Page = () => {
       aside={
         <>
           <ProcessSection {...work} canCancel={isAdmin} />
-          {order.paymentPlan || order.transfers.length > 0 ? <MoneySection {...work} canRecord={isAdmin} /> : null}
+          {hasMoneyWork ? <MoneySection {...work} canRecord={isAdmin} /> : null}
           {isAdmin && order.status === 'CANCELLED' && order.prepaidVnd > 0 ? (
             <RefundSection
               kind="order"
@@ -182,7 +195,7 @@ export const Page = () => {
         <DeliverySection {...work} delivery={delivery} canManage={isAdmin} />
       ) : null}
       <VisitSection {...work} />
-      <Recipient order={order} />
+      <Recipient order={order} isAdmin={isAdmin} />
       <MessagesSection messages={messages} canRetry={isAdmin} onChanged={revalidate} />
     </DetailPage>
   );

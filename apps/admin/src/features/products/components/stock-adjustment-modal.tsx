@@ -49,11 +49,27 @@ export const StockAdjustmentModal = ({ products, onClose, onAdjusted }: IStockAd
   const [note, setNote] = useState('');
   const [isChecked, setIsChecked] = useState(false);
 
-  const isNumber = WHOLE_NUMBER.test(value.trim()) && (mode === 'add' || Number(value) >= 0);
+  const parsed = WHOLE_NUMBER.test(value.trim()) ? Number(value.trim()) : undefined;
+  const nextOf = (stock: number): number | undefined =>
+    parsed === undefined ? undefined : mode === 'set' ? parsed : stock + parsed;
+  const hasInvalidTarget =
+    parsed === undefined ||
+    (mode === 'add' && parsed === 0) ||
+    products.some(({ stock }) => {
+      const next = nextOf(stock);
+      return next === undefined || next < 0 || next > 100_000;
+    });
   const errors = {
-    value: isNumber ? undefined : 'Nhập một số nguyên.',
+    value:
+      parsed === undefined
+        ? 'Nhập một số nguyên.'
+        : mode === 'add' && parsed === 0
+          ? 'Nhập số khác 0 để cộng hoặc trừ.'
+          : hasInvalidTarget
+            ? 'Tồn sau điều chỉnh phải nằm trong khoảng 0 đến 100.000.'
+            : undefined,
     reason: reason ? undefined : 'Chọn lý do.',
-    note: reason === 'other' && !note.trim() ? 'Ghi rõ lý do.' : undefined,
+    note: reason === 'other' && note.trim().length < 5 ? 'Ghi rõ lý do (ít nhất 5 ký tự).' : undefined,
   };
   const shownErrors = isChecked ? errors : undefined;
 
@@ -66,7 +82,7 @@ export const StockAdjustmentModal = ({ products, onClose, onAdjusted }: IStockAd
     const { isDone } = await write(async () => {
       const request = {
         items: products.map(({ id, stock }) => ({ productId: id, expectedStock: stock })),
-        correction: { mode, value: Number(value) },
+        correction: { mode, value: Number(value.trim()) },
         reason,
         note: note.trim() || null,
       };
@@ -103,12 +119,19 @@ export const StockAdjustmentModal = ({ products, onClose, onAdjusted }: IStockAd
         }}
       >
         <ul className="max-h-40 overflow-y-auto rounded-control bg-fill px-4 py-2 text-sm dark:bg-boxdark-2">
-          {products.map(({ id, sku, stock }) => (
-            <li key={id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-1">
-              <span className="min-w-0 wrap-anywhere">{sku}</span>
-              <span className="shrink-0 tabular-nums">Tồn hiện tại: {stock}</span>
-            </li>
-          ))}
+          {products.map(({ id, sku, stock }) => {
+            const next = nextOf(stock);
+            const isOut = next !== undefined && (next < 0 || next > 100_000);
+            return (
+              <li key={id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-1">
+                <span className="min-w-0 wrap-anywhere">{sku}</span>
+                <span className={`shrink-0 tabular-nums${isOut ? ' font-semibold text-danger' : ''}`}>
+                  Tồn hiện tại: {stock}
+                  {next !== undefined ? ` → ${next}` : ''}
+                </span>
+              </li>
+            );
+          })}
         </ul>
         <div className="grid gap-5 sm:grid-cols-2">
           <SelectField

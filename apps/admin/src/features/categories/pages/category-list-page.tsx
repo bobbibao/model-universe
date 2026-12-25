@@ -22,7 +22,7 @@ const saveCategory = async (
   { id, name, slug }: ICategoryDraft,
   headersFor: (request: unknown) => { readonly 'idempotency-key': string },
 ): Promise<void> => {
-  const body = { name, slug };
+  const body = { name: name.trim(), slug: slug.trim() };
   assertDone(
     id === undefined
       ? await shopApi.POST('/api/v1/admin/categories', { body, params: { header: headersFor(body) } })
