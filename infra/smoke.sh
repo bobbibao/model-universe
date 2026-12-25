@@ -57,6 +57,7 @@ curl --silent "$base/vi/about" | grep -q "rel=\"canonical\" href=\"http://localh
 [[ "$(curl --silent --output /dev/null --write-out '%{redirect_url}' --header 'Host: admin.example.com' "$base/")" == */admin/ ]] || fail 'the admin host does not start at the admin site'
 [[ "$(status /admin/assets/none.js)" == 404 ]] || fail 'a missing file must be 404'
 [[ "$(status /api/v1/does-not-exist)" == 404 ]] || fail 'an unknown route must be 404'
+[[ "$(status '/_next/image?url=https%3A%2F%2Fexample.com%2Fa.png&w=640&q=75')" == 404 ]] || fail 'the shop fetches pictures of any address'
 # Two megabytes pass the door to the api, which asks who is there first; other addresses do not take that much.
 posted() { head -c 2000000 /dev/zero | curl --silent --output /dev/null --write-out '%{http_code}' --header 'Content-Type: application/octet-stream' --data-binary @- "$base$1"; }
 [[ "$(posted /api/v1/partners/listings/photos)" == 401 ]] || fail 'photos do not pass the door'
@@ -66,6 +67,8 @@ headers=$(curl --silent --head "$base/api/health/live")
 frames() { curl --silent --head "$base$1" | tr -d '\r' | grep -i '^x-frame-options:' | cut -d' ' -f2; }
 [[ "$(frames /admin/)" == DENY && "$(frames /api/v1/admin/shipping/print-batches/1/labels.pdf)" == SAMEORIGIN ]] ||
   fail 'only the labels may lie in a frame, and only in one of the shop'
+robots() { curl --silent --head --header "Host: $1" "$base/vi" | grep -ic '^x-robots-tag: noindex'; }
+[[ "$(robots staging.example.com)" == 1 && "$(robots www.example.com)" == 0 ]] || fail 'search engines may show staging, or not the shop'
 
 picture=/uploads/products/a%20b.webp
 [[ "$(status $picture)" == 404 ]] || fail 'without a media host an old picture must be 404'

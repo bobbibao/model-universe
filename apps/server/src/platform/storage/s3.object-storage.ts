@@ -18,6 +18,7 @@ import type {
 } from '#common/application/object-storage.interface.js';
 import { S3_OPTIONS, type S3Options } from './s3-options.interface.js';
 
+const CONNECT_MS = 5_000;
 const TIMEOUT_MS = 20_000;
 /** A key is never used for another content, so public files stay in caches; private ones go into none. */
 const CACHE_CONTROL: Readonly<Record<StorageArea, string>> = {
@@ -32,7 +33,8 @@ const connect = ({ endpoint, buckets }: NonNullable<S3Options>, area: StorageAre
     endpoint,
     forcePathStyle: true,
     credentials: { accessKeyId, secretAccessKey },
-    requestHandler: { requestTimeout: TIMEOUT_MS },
+    // Without `throwOnRequestTimeout` the client only notes that an answer is late, and waits on.
+    requestHandler: { connectionTimeout: CONNECT_MS, requestTimeout: TIMEOUT_MS, throwOnRequestTimeout: true },
     // R2 does not know every checksum newer clients add on their own.
     requestChecksumCalculation: 'WHEN_REQUIRED',
     responseChecksumValidation: 'WHEN_REQUIRED',

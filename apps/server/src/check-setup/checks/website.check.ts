@@ -1,5 +1,5 @@
 import { ask } from '../ask.js';
-import { checkOf, empty, ok, wrong } from '../check.js';
+import { checkOf, empty, notice, ok, wrong } from '../check.js';
 
 const ADVICE = 'chạy shop trước, rồi kiểm tra tên miền và đường hầm (tunnel) dẫn về máy này.';
 const isUnset = () => wrong('Chưa có địa chỉ của shop.', 'điền SHOP_PUBLIC_URL.');
@@ -19,20 +19,32 @@ export const shopAddressCheck = checkOf({
   },
 });
 
+const ADMIN_ADVICE = 'trỏ tên miền con admin về cùng chỗ với shop và giữ nguyên tên miền (Host) khi chuyển tiếp.';
+
+const opensAdmin = async (address: string): Promise<boolean> => {
+  try {
+    const { ok: isOk, url } = await ask(address);
+    return isOk && new URL(url).pathname.startsWith('/admin/');
+  } catch {
+    // A name that leads nowhere yet.
+    return false;
+  }
+};
+
+/** The admin site is always at `/admin/` of the shop; a host of its own is wanted before the shop opens. */
 export const adminAddressCheck = checkOf({
   title: 'Địa chỉ của trang quản trị',
-  advice: 'trỏ tên miền con admin về cùng chỗ với shop.',
+  advice: ADMIN_ADVICE,
   needs: ['SHOP_PUBLIC_URL'],
   whenEmpty: isUnset,
   run: async ({ SHOP_PUBLIC_URL: shopUrl }) => {
     const url = new URL(shopUrl);
     url.hostname = `admin.${url.hostname}`;
-    const { ok: isOk, status, url: reached } = await ask(url.origin);
-    if (isOk && new URL(reached).pathname.startsWith('/admin/')) return ok(`${url.origin} dẫn tới trang quản trị.`);
-    return wrong(
-      isOk ? `${url.origin} mở ra trang khác, không phải trang quản trị.` : `${url.origin} trả về lỗi HTTP ${status}.`,
-      'trỏ tên miền con admin về cùng chỗ với shop và giữ nguyên tên miền (Host) khi chuyển tiếp.',
-    );
+    const [hasOwnHost, isInShop] = await Promise.all([opensAdmin(url.origin), opensAdmin(`${shopUrl}/admin/`)]);
+    if (hasOwnHost) return ok(`${url.origin} dẫn tới trang quản trị.`);
+    return isInShop
+      ? notice(`Mở ở ${shopUrl}/admin/, còn ${url.origin} chưa dẫn tới đó. Bản chạy thử thì vậy là đủ.`, ADMIN_ADVICE)
+      : wrong(`${shopUrl}/admin/ và ${url.origin} đều chưa mở ra trang quản trị.`, ADVICE);
   },
 });
 
