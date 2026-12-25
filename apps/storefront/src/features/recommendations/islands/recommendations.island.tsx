@@ -1,11 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Carousel } from '@/components/carousel';
 import { PromoIcon } from '@/components/promo-icon';
 import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
-import { toProductCardData } from '@/features/catalog/product-card';
+import { type IShopProductCardData, toProductCardData } from '@/features/catalog/product-card';
+import { ProductShelfIsland } from '@/features/home/islands/product-shelf.island';
 import { Link } from '@/i18n/navigation';
 import type { AnswerOf } from '@/lib/api-answer';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
@@ -20,7 +21,7 @@ const AUTOPLAY_MS = 4500;
 const LOOPS_FROM = 6;
 const PLACEHOLDERS = [1, 2, 3, 4, 5] as const;
 /** Loaded with the page; elsewhere shortly before somebody scrolls to them. */
-const AT_ONCE: ReadonlySet<Surface> = new Set(['home', 'catalog', 'cart']);
+const AT_ONCE: ReadonlySet<Surface> = new Set(['home', 'catalog', 'cart', 'product_detail']);
 const NEAR_VIEW = '420px';
 
 export interface IRecommendationsIslandProps {
@@ -29,8 +30,8 @@ export interface IRecommendationsIslandProps {
   readonly productId?: number | undefined;
   /** What is in the bag, on its page. */
   readonly bag?: { readonly productIds: readonly number[]; readonly subtotalVnd: number } | undefined;
-  /** Stands here until the answer, and when the shop recommends nothing. */
-  readonly fallback?: ReactNode;
+  /** Shown when the shop recommends nothing. */
+  readonly related?: readonly IShopProductCardData[];
   readonly className?: string | undefined;
 }
 
@@ -96,12 +97,24 @@ const StrategyTabs = ({ sections, chosen, onChoose }: IStrategyTabsProps) => {
   );
 };
 
+const RelatedProducts = ({ products }: { readonly products: readonly IShopProductCardData[] }) => {
+  const t = useTranslations('commerceUX');
+  return (
+    <ProductShelfIsland
+      title={t('relatedProducts')}
+      note={t('relatedProductsNote')}
+      moreHref="/cua-hang"
+      products={products}
+    />
+  );
+};
+
 /** Products that fit this visitor and this place. The page is whole without them, so a failure only hides them. */
 export const RecommendationsIsland = ({
   surface,
   productId,
   bag,
-  fallback,
+  related = [],
   className = '',
 }: IRecommendationsIslandProps) => {
   const t = useTranslations('recommendations');
@@ -138,8 +151,9 @@ export const RecommendationsIsland = ({
     }
   }, [section, surface, productId]);
 
-  if (!section && fallback) return <div ref={(node) => void (place.current = node)}>{fallback}</div>;
-  if (sections && !section) return null;
+  if (sections && !section) return <RelatedProducts products={related} />;
+  // On the page of a product nothing announces them.
+  if (!section && surface === 'product_detail') return null;
 
   const title = section ? t(`sections.${section.strategy}.title`) : t('title');
   const recordClick = ({ product, strategy }: Recommendation): void => {
@@ -152,7 +166,7 @@ export const RecommendationsIsland = ({
   return (
     <section
       ref={place}
-      className={`product-rail smart-recommendations-rail mu-wrap ${className}`.trim()}
+      className={`product-rail ${surface === 'product_detail' ? 'product-recommendations' : 'mu-wrap'} smart-recommendations-rail ${className}`.trim()}
       aria-busy={!section}
       data-surface={surface}
       data-strategy={section?.strategy}

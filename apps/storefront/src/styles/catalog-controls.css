@@ -210,8 +210,8 @@ select:not([multiple]) {
     padding-left: 8px;
     padding-right: 14px;
     top: 50%;
+    /* Without the `transform: none` of today's shop: for it the build drops the `translate`. */
     translate: 0 -50%;
-    transform: none;
     flex: 0 0 auto;
     background: var(--control-surface);
     margin-left: 0;

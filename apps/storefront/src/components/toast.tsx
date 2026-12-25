@@ -5,7 +5,7 @@ import { cssTransition, toast, ToastContainer, type ToastContentProps } from 're
 
 const MAX_VISIBLE = 3;
 const DURATION_MS = 3000;
-type ToastTone = 'success' | 'danger' | 'warning' | 'info';
+type ToastTone = 'success' | 'danger' | 'warning' | 'info' | 'plain';
 
 export interface IToastAction {
   readonly label: string;
@@ -150,10 +150,15 @@ const ToastCard = ({ title, description, action, closeToast }: IToastCardProps) 
 
 const shown: (string | number)[] = [];
 
+const showIn = (tone: ToastTone) => {
+  if (tone === 'plain') return toast;
+  return tone === 'danger' ? toast.error : toast[tone];
+};
+
 const notify = ({ id, tone = 'info', durationMs, ...content }: IToastInput): void => {
   if (id !== undefined && toast.isActive(id)) toast.dismiss(id);
   while (shown.length >= MAX_VISIBLE) toast.dismiss(shown.shift());
-  const show = tone === 'danger' ? toast.error : toast[tone];
+  const show = showIn(tone);
   const shownId = show(({ closeToast }: ToastContentProps) => <ToastCard {...content} closeToast={closeToast} />, {
     ...(id !== undefined && { toastId: id }),
     ...(durationMs !== undefined && { autoClose: durationMs }),
