@@ -21,10 +21,11 @@
 		-Via
 	}
 	# Nothing lies in a frame but the labels, which the admin prints out of a frame of its own page.
+	# `>` waits for the answer, so that it replaces the header of the api.
 	@labels path /api/v1/admin/shipping/print-batches/*/labels.pdf
 	@not_labels not path /api/v1/admin/shipping/print-batches/*/labels.pdf
-	header @labels X-Frame-Options "SAMEORIGIN"
-	header @not_labels X-Frame-Options "DENY"
+	header @labels >X-Frame-Options "SAMEORIGIN"
+	header @not_labels >X-Frame-Options "DENY"
 
 	# Pictures of the old shop moved to the media host under the same paths; without one there is nowhere to send them.
 	@moved {
