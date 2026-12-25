@@ -140,6 +140,38 @@ describe('the bag', () => {
     expect(callsOf('POST /api/v1/vouchers/evaluate').at(-1)).toMatchObject({ codes: ['SALE10'] });
   });
 
+  it('goes on with the best code when the chosen one stopped fitting', async () => {
+    address.search = 'freeship=SHIP50';
+    const refused = {
+      ...{ code: 'SHIP50', benefitType: 'freeship', title: 'Freeship 50K', refusal: 'MINIMUM_ORDER' },
+      ...{ missingVnd: 1_000_000, discountVnd: 0, expiresAt: '2030-01-01T00:00:00.000Z' },
+    };
+    const { callsOf } = fakeVisitorApi({
+      ...CHECKOUT,
+      'POST /api/v1/vouchers/evaluate': { body: { ...VOUCHERS, options: [refused] } },
+      [QUOTE]: (body) =>
+        (body as { freeshipCode: string | null }).freeshipCode === 'SHIP50'
+          ? refusal(400, 'MINIMUM_ORDER')
+          : { body: quoteOf() },
+    });
+    show(await CartPage(props()));
+    await waitFor(() => {
+      expect(callsOf(QUOTE).at(-1)).toMatchObject({ freeshipCode: 'SHIP30', shippingFeeVnd: 37_000 });
+    });
+    expect(await screen.findByText('907.000 ₫')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument();
+  });
+
+  it('asks who is signed in again when the customer comes back from another tab', async () => {
+    let user: typeof ACCOUNT | null = ACCOUNT;
+    fakeVisitorApi({ ...CHECKOUT, [ME]: () => ({ body: { user } }) });
+    show(await CartPage(props()));
+    await screen.findByText('907.000 ₫');
+    user = null;
+    fireEvent(document, new Event('visibilitychange'));
+    expect(await screen.findByRole('link', { name: 'Đăng nhập để đặt hàng' })).toBeInTheDocument();
+  });
+
   it('keeps what cannot be bought out of the order until the customer decides', async () => {
     const [line] = quoteOf().lines;
     const lines = [{ ...line!, status: 'INSUFFICIENT_STOCK' as const, availableStock: 1, lineTotalVnd: 0 }];
@@ -186,6 +218,22 @@ describe('the checkout', () => {
       expect(router.push).toHaveBeenCalledWith('/thank-you?orderId=21');
     });
     expect(localStorage.getItem('cart')).toBe('[]');
+  });
+
+  it('keeps what another tab put into the bag while the customer paid', async () => {
+    fakeVisitorApi({
+      ...CHECKOUT,
+      [OPEN]: () => {
+        fillBag({ productId: 3, quantity: 2 }, { productId: 5, quantity: 1 });
+        return { status: 201, body: sessionOf({ status: 'COMPLETED', orderId: 21 }) };
+      },
+      'GET /api/v1/orders/21': { body: orderOf() },
+    });
+    show(await CartPage(props()));
+    await pay();
+    await waitFor(() => {
+      expect(JSON.parse(localStorage.getItem('cart') ?? '')).toEqual([{ productId: 5, quantity: 1 }]);
+    });
   });
 
   it('says why the server refuses, asks for the prices again and sends the same request again', async () => {

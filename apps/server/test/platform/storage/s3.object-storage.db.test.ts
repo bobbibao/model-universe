@@ -1,36 +1,23 @@
 import { buffer } from 'node:stream/consumers';
-import { CreateBucketCommand, S3Client } from '@aws-sdk/client-s3';
-import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
+import { CreateBucketCommand } from '@aws-sdk/client-s3';
+import type { StartedTestContainer } from 'testcontainers';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { S3Options } from '#platform/storage/s3-options.interface.js';
 import { S3ObjectStorage } from '#platform/storage/s3.object-storage.js';
 import { png } from '#test/fakes/pictures.js';
+import { startS3 } from '#test/support/s3.container.js';
 
-/** SeaweedFS has the S3 interface and checks every signature, like R2. */
 let container: StartedTestContainer;
 let options: NonNullable<S3Options>;
 let storage: S3ObjectStorage;
 beforeAll(async () => {
-  const credentials = { accessKeyId: 'accessKey1', secretAccessKey: 'verySecretKey1' };
-  const identity = { name: 'server', credentials: [{ accessKey: 'accessKey1', secretKey: 'verySecretKey1' }] };
-  container = await new GenericContainer('chrislusf/seaweedfs:4.59')
-    .withCopyContentToContainer([
-      {
-        content: JSON.stringify({ identities: [{ ...identity, actions: ['Admin', 'Read', 'Write', 'List'] }] }),
-        target: '/etc/s3.json',
-      },
-    ])
-    .withCommand(['server', '-dir=/data', '-s3', '-s3.config=/etc/s3.json'])
-    .withExposedPorts(8333)
-    .withWaitStrategy(Wait.forLogMessage(/Start Seaweed S3 API Server/))
-    .start();
-  const endpoint = `http://${container.getHost()}:${container.getMappedPort(8333)}`;
+  const { endpoint, credentials, client, container: started } = await startS3();
+  container = started;
   options = {
     endpoint,
     publicUrl: 'https://media.example',
     buckets: { private: { name: 'files', ...credentials }, public: { name: 'media', ...credentials } },
   };
-  const client = new S3Client({ region: 'us-east-1', endpoint, forcePathStyle: true, credentials });
   for (const Bucket of ['files', 'media']) await client.send(new CreateBucketCommand({ Bucket }));
   storage = new S3ObjectStorage(options);
 }, 60_000);

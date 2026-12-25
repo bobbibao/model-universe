@@ -5,7 +5,7 @@ import { TOPIC_TEXTS, type Topic, TOPICS } from './alert.policy.js';
 import { CHAT_NOTIFIER, type IChatMessage, type IChatNotifier, type IGroupUpdate } from './chat-notifier.interface.js';
 import { TelegramGroupModel } from './telegram-group.model.js';
 
-const CHAT_OF_TOPIC = {
+export const CHAT_OF_TOPIC = {
   orders: 'TELEGRAM_CHAT_ORDERS',
   shipping: 'TELEGRAM_CHAT_SHIPPING',
   payments: 'TELEGRAM_CHAT_PAYMENTS',

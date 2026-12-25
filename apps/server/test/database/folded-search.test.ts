@@ -6,9 +6,12 @@ it('folds every Vietnamese letter to one plain letter, so translate() keeps the 
   expect(FOLD_FROM).toBe(FOLD_FROM.normalize('NFC'));
   expect(FOLD_TO).toMatch(/^[a-z]+$/);
   const fold = (text: string) =>
-    Array.from(text, (letter) => (FOLD_FROM.includes(letter) ? FOLD_TO[FOLD_FROM.indexOf(letter)] : letter)).join('');
-  expect(fold('Tăng Thảo Trang')).toBe('Tang Thao Trang');
-  expect(fold('BẠCH HỔ Đỏ')).toBe('BaCH Ho do');
+    Array.from(text.toLowerCase(), (letter) =>
+      FOLD_FROM.includes(letter) ? FOLD_TO[FOLD_FROM.indexOf(letter)] : letter,
+    ).join('');
+  expect(fold('Tăng Thảo Trang')).toBe('tang thao trang');
+  expect(fold('BẠCH HỔ Đỏ')).toBe('bach ho do');
+  expect(fold(FOLD_FROM.toUpperCase())).toBe(FOLD_TO);
 });
 
 it('folds the typed text the same way, decomposed input included', () => {
