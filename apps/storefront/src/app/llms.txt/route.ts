@@ -1,10 +1,10 @@
-import { getPublicCategories, isIndexableCategory } from '@/features/catalog/data';
-import { shopTerms } from '@/features/catalog/shop-terms';
-import { GUIDES } from '@/features/guides/data';
+import { getPublicCategories, isIndexableCategory } from '@/features/catalog/utils/data';
+import { shopTerms } from '@/features/catalog/utils/shop-terms';
+import { GUIDES } from '@/features/guides/utils/data';
 import { LOCALES } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT, SITE_NAME } from '@/lib/contact';
-import { getStorefrontEnv } from '@/lib/env';
+import { CONTACT, SITE_NAME } from '@/lib/shop/contact';
+import { getStorefrontEnv } from '@/lib/shop/env';
 import { BUSINESS, shippingOfferText, SHOP_SERVICES, SITE_ALTERNATE_NAMES, SITE_SLOGAN } from '@/seo/metadata';
 
 export const dynamic = 'force-dynamic';

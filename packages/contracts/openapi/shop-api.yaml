@@ -53571,7 +53571,7 @@ paths:
       security:
         - access_token: []
         - __Host-mu_admin: []
-      summary: Replace the password of the signed-in person
+      summary: Replace the password of the signed-in person and sign them out in every other browser
       tags:
         - identity
   /api/v1/auth/forgot-password:
@@ -58848,6 +58848,24 @@ paths:
                           nullable: true
                           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                           type: string
+                        delivery:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            carrierName:
+                              type: string
+                            estimatedDelivery:
+                              nullable: true
+                              type: string
+                            parcelCount:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - carrierName
+                            - estimatedDelivery
+                            - parcelCount
+                          type: object
                         directSale:
                           additionalProperties: false
                           nullable: true
@@ -59171,6 +59189,7 @@ paths:
                         - cancellationFeeVnd
                         - createdAt
                         - updatedAt
+                        - delivery
                         - outstandingVnd
                         - refundableVnd
                         - transfers
@@ -59569,6 +59588,24 @@ paths:
                     nullable: true
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                     type: string
+                  delivery:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      carrierName:
+                        type: string
+                      estimatedDelivery:
+                        nullable: true
+                        type: string
+                      parcelCount:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - carrierName
+                      - estimatedDelivery
+                      - parcelCount
+                    type: object
                   directSale:
                     additionalProperties: false
                     nullable: true
@@ -59892,6 +59929,7 @@ paths:
                   - cancellationFeeVnd
                   - createdAt
                   - updatedAt
+                  - delivery
                   - outstandingVnd
                   - refundableVnd
                   - transfers
@@ -60052,6 +60090,24 @@ paths:
                     nullable: true
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                     type: string
+                  delivery:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      carrierName:
+                        type: string
+                      estimatedDelivery:
+                        nullable: true
+                        type: string
+                      parcelCount:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - carrierName
+                      - estimatedDelivery
+                      - parcelCount
+                    type: object
                   directSale:
                     additionalProperties: false
                     nullable: true
@@ -60375,6 +60431,7 @@ paths:
                   - cancellationFeeVnd
                   - createdAt
                   - updatedAt
+                  - delivery
                   - outstandingVnd
                   - refundableVnd
                   - transfers
@@ -66885,10 +66942,18 @@ paths:
                                 type: integer
                               name:
                                 type: string
+                              rating:
+                                type: number
+                              reviewCount:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
                               salePriceVnd:
                                 maximum: 9007199254740991
                                 minimum: -9007199254740991
                                 type: integer
+                              salesChannel:
+                                type: string
                               scale:
                                 nullable: true
                                 type: string
@@ -66909,6 +66974,9 @@ paths:
                               - imageUrl
                               - scale
                               - stock
+                              - salesChannel
+                              - rating
+                              - reviewCount
                               - condition
                               - conditionLabels
                               - listPriceVnd
@@ -73888,10 +73956,18 @@ paths:
                             type: integer
                           name:
                             type: string
+                          rating:
+                            type: number
+                          reviewCount:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
                           salePriceVnd:
                             maximum: 9007199254740991
                             minimum: -9007199254740991
                             type: integer
+                          salesChannel:
+                            type: string
                           scale:
                             nullable: true
                             type: string
@@ -73912,6 +73988,9 @@ paths:
                           - imageUrl
                           - scale
                           - stock
+                          - salesChannel
+                          - rating
+                          - reviewCount
                           - condition
                           - conditionLabels
                           - listPriceVnd
@@ -74020,10 +74099,18 @@ paths:
                           type: integer
                         name:
                           type: string
+                        rating:
+                          type: number
+                        reviewCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         salePriceVnd:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        salesChannel:
+                          type: string
                         scale:
                           nullable: true
                           type: string
@@ -74044,6 +74131,9 @@ paths:
                         - imageUrl
                         - scale
                         - stock
+                        - salesChannel
+                        - rating
+                        - reviewCount
                         - condition
                         - conditionLabels
                         - listPriceVnd

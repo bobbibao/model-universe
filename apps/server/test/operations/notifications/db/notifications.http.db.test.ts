@@ -20,7 +20,7 @@ import {
   shipmentMovedEvent,
   waybillBookedEvent,
 } from '#events/shipping.events.js';
-import { CHAT_NOTIFIER } from '#modules/operations/notifications/chat-notifier.interface.js';
+import { CHAT_NOTIFIER } from '#modules/operations/notifications/channels/chat-notifier.interface.js';
 import { AnnounceMeetingChangeHandler } from '#modules/operations/notifications/event-handlers/announce-meeting-change.handler.js';
 import { AnnounceMeetingConfirmedHandler } from '#modules/operations/notifications/event-handlers/announce-meeting-confirmed.handler.js';
 import { AnnounceOrderHandedOverHandler } from '#modules/operations/notifications/event-handlers/announce-order-handed-over.handler.js';
@@ -39,7 +39,7 @@ import {
   type IAlert,
   type ICustomerNotice,
   NoticesService,
-} from '#modules/operations/notifications/notices.service.js';
+} from '#modules/operations/notifications/services/notices.service.js';
 import { FakeChatNotifier } from '#test/fakes/fake-chat.notifier.js';
 import { FakeMailer } from '#test/fakes/fake-mailer.js';
 import { addOrder, addWaybill } from '#test/fakes/order-rows.js';

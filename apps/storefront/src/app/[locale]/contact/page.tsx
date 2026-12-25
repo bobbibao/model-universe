@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ContactView } from '@/features/contact/components/contact-view';
+import { ContactPage } from '@/features/contact/pages/contact-page';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl } from '@/lib/shop/env';
 import { breadcrumbSchema, organizationId, organizationSchema } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { searchKeywords } from '@/seo/keywords';
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function ContactPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = textsFor(locale, 'pages.contact');
@@ -47,7 +47,7 @@ export default async function ContactPage({ params }: ILocalePageProps) {
           breadcrumbSchema(base, locale, [[tCrumb('contact'), '/contact']]),
         ]}
       />
-      <ContactView locale={locale} />
+      <ContactPage locale={locale} />
     </>
   );
 }

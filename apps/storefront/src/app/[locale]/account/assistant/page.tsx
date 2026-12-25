@@ -1,8 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
-import { AccountPageView } from '@/features/account/components/account-page-view';
-import { CustomerMemoryIsland } from '@/features/assistant/islands/customer-memory.island';
+import { MemoryPage } from '@/features/assistant/pages/memory-page';
 import { isLocale, localizePath } from '@/i18n/config';
-import { getStorefrontEnv } from '@/lib/env';
+import { getStorefrontEnv } from '@/lib/shop/env';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface ILocalePageProps {
@@ -11,14 +10,10 @@ interface ILocalePageProps {
 
 export const generateMetadata = localizedPrivateMetadata('assistantMemory');
 
-export default async function AssistantMemoryPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   if (!getStorefrontEnv().hasAssistant) redirect(localizePath(locale, '/user-profile'));
 
-  return (
-    <AccountPageView locale={locale} namespaces={['assistantMemory']}>
-      <CustomerMemoryIsland />
-    </AccountPageView>
-  );
+  return <MemoryPage locale={locale} />;
 }

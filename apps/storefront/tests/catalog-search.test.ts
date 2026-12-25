@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { catalogQueryString, parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
+import {
+  catalogAddress,
+  catalogQueryString,
+  parseCatalogSearch,
+  toProductListQuery,
+} from '@/features/catalog/utils/search';
 
 describe('the filters in the address', () => {
   it('are read, asked for and written back', () => {
-    const search = parseCatalogSearch({
+    const address = {
       q: ' sazabi ',
       brand: ['Bandai', 'Bandai', 'Moshow'],
       scale: '1/100',
@@ -16,8 +21,9 @@ describe('the filters in the address', () => {
       channel: 'outlet',
       sort: 'price_asc',
       page: '2',
-    });
-    expect(toProductListQuery(search, 'mo-hinh-gunpla')).toEqual({
+    };
+    const search = parseCatalogSearch(address, 'mo-hinh-gunpla');
+    expect(toProductListQuery(search)).toEqual({
       page: 2,
       perPage: 12,
       sort: 'price_asc',
@@ -36,6 +42,9 @@ describe('the filters in the address', () => {
     expect(catalogQueryString(search)).toBe(
       'q=sazabi&brand=Bandai&brand=Moshow&scale=1%2F100&condition=preowned&conditionNodeIds=4&assemblyState=painted' +
         '&minPrice=100000&maxPrice=500000&inStock=true&channel=outlet&sort=price_asc&page=2',
+    );
+    expect(catalogAddress({ ...parseCatalogSearch({ q: 'a' }, 'mo-hinh-gunpla') })).toBe(
+      '/cua-hang/mo-hinh-gunpla?q=a',
     );
   });
 

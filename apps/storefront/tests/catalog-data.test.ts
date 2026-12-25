@@ -5,8 +5,8 @@ import {
   isIndexableCategory,
   listFeaturedProducts,
   listProducts,
-} from '@/features/catalog/data';
-import { seoConditionOf, toProductCardData } from '@/features/catalog/product-card';
+} from '@/features/catalog/utils/data';
+import { seoConditionOf, toProductCardData } from '@/features/catalog/utils/product-card';
 import { CATEGORIES, ON_SALE, productOf, RX_78, RX_78_USED, stubShopApi, stubShopApiFailure } from './fake-shop-api';
 
 let askedFor: () => string[];
@@ -47,13 +47,14 @@ describe('the catalog over the API', () => {
 describe('a product card', () => {
   it('shows the list price only beside a lower price', () => {
     expect(toProductCardData(ON_SALE)).toMatchObject({
-      priceVnd: 1_000_000,
+      listPriceVnd: 1_000_000,
       salePriceVnd: 800_000,
       discountPercent: 20,
     });
-    expect(toProductCardData(RX_78)).toMatchObject({ priceVnd: 1_000_000, conditionBadge: 'New' });
-    expect(toProductCardData(RX_78)).not.toHaveProperty('salePriceVnd');
-    expect(toProductCardData(RX_78_USED)).toMatchObject({ conditionBadge: '2hand / 90%', isSoldOut: true });
+    expect(toProductCardData(RX_78)).toMatchObject({
+      ...{ listPriceVnd: 1_000_000, salePriceVnd: 1_000_000, conditionBadge: 'New' },
+    });
+    expect(toProductCardData(RX_78_USED)).toMatchObject({ conditionBadge: '2hand / 90%', stock: 0 });
   });
 
   it('calls a unit with faults or missing parts damaged for search engines', () => {

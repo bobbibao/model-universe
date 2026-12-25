@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { type IStockedProduct, stockValue } from '#modules/operations/reporting/stock-value.js';
+import { type IStockedProduct, stockValue } from '#modules/operations/reporting/reports/stock-value.js';
 
 const NOW = new Date('2026-10-25T05:00:00Z');
 const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000);

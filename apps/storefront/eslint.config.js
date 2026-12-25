@@ -1,9 +1,10 @@
-import { baseConfig } from '@mu/eslint-config';
+import { baseConfig, frontEndFolders } from '@mu/eslint-config';
 import { defineConfig } from 'eslint/config';
 
 export default defineConfig(
   { ignores: ['.next/**', 'next-env.d.ts'] },
   ...baseConfig(import.meta.dirname),
+  frontEndFolders,
   {
     files: [
       'src/app/**/{layout,page,loading,error,not-found,sitemap,robots,manifest}.{ts,tsx}',

@@ -1,10 +1,10 @@
 import { notFound } from 'next/navigation';
-import { listProducts } from '@/features/catalog/data';
-import { getSeller } from '@/features/sellers/data';
-import { SellerView } from '@/features/sellers/seller-view';
+import { listProducts } from '@/features/catalog/utils/data';
+import { getSeller } from '@/features/sellers/utils/data';
+import { SellerPage } from '@/features/sellers/pages/seller-page';
 import { isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
-import { idParam, type PageSearchParams } from '@/lib/search-params';
+import { idParam, type PageSearchParams } from '@/lib/utils/search-params';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 const PER_PAGE = 12;
@@ -19,7 +19,7 @@ interface ISellerPageProps {
 
 export const generateMetadata = localizedPrivateMetadata('seller');
 
-export default async function SellerPage({ params, searchParams }: ISellerPageProps) {
+export default async function Page({ params, searchParams }: ISellerPageProps) {
   const [{ locale, id }, search] = await Promise.all([params, searchParams]);
   const sellerId = idParam(id);
   if (!isLocale(locale) || sellerId === null) notFound();
@@ -30,8 +30,8 @@ export default async function SellerPage({ params, searchParams }: ISellerPagePr
   if (!seller) notFound();
 
   return (
-    <PageTexts locale={locale} namespaces={['seller']}>
-      <SellerView locale={locale} seller={seller} products={products} />
+    <PageTexts locale={locale} namespaces={['sellerStore']}>
+      <SellerPage seller={seller} products={products} />
     </PageTexts>
   );
 }

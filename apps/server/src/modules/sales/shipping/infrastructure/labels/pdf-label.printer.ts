@@ -149,7 +149,7 @@ class LabelDrawing {
     const title = joined(
       `ĐƠN ${label.orderCode}`,
       label.parcelCount > 1 && `Kiện ${label.parcelIndex}/${label.parcelCount}`,
-      `${(label.weightGram / 1000).toFixed(1)} kg`,
+      label.weightGram > 0 && `${(label.weightGram / 1000).toFixed(1)} kg`,
       label.cartonCode && `THÙNG ${label.cartonCode}`,
     );
     // The goods come last: a long list is cut at the foot, what the courier has to know is not.

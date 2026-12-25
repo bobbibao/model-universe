@@ -1,0 +1,70 @@
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+import { PromoIcon } from '@/components/icons/promo-icon';
+import { HoldRequestDialog } from '@/features/holds/components/hold-request-dialog';
+import { useSession } from '@/features/session/components/session-provider';
+import { signInPath } from '@/features/session/utils/return-path';
+import { Link, useRouter } from '@/i18n/navigation';
+import type { ProductUnitView } from '../utils/data';
+
+export interface IProductHoldProps {
+  readonly unit: ProductUnitView;
+  readonly quantity: number;
+  readonly path: string;
+}
+
+/** A deposit keeps the goods for a while. */
+export const ProductHold = ({ unit, quantity, path }: IProductHoldProps) => {
+  const t = useTranslations('catalog');
+  const router = useRouter();
+  const { status } = useSession();
+  const [isWanted, setIsWanted] = useState(false);
+  const isInStock = unit.stock > 0;
+
+  // Somebody may press before the page knows who it is.
+  useEffect(() => {
+    if (!isWanted || status === 'loading' || status === 'signed-in') return;
+    setIsWanted(false);
+    router.push(signInPath(path));
+  }, [isWanted, status, router, path]);
+
+  return (
+    <>
+      <div className="product-hold-entry">
+        <button
+          type="button"
+          className="product-hold-button"
+          disabled={!isInStock}
+          aria-describedby="product-hold-hint"
+          onClick={() => {
+            setIsWanted(true);
+          }}
+        >
+          <PromoIcon name="calendar" size={19} />
+          <span>
+            <strong>
+              {t('reserve')}
+              <PromoIcon name="arrow" size={15} />
+            </strong>
+            <small id="product-hold-hint">{t(isInStock ? 'reserveHint' : 'reserveUnavailable')}</small>
+          </span>
+        </button>
+        <Link className="product-hold-manage" href="/reservations">
+          {t('manageHolds')}
+        </Link>
+      </div>
+      {isWanted && status === 'signed-in' ? (
+        <HoldRequestDialog
+          productId={unit.id}
+          quantity={quantity}
+          productName={unit.name}
+          productImage={unit.imageUrl}
+          unitPriceVnd={unit.listPriceVnd}
+          onClose={() => {
+            setIsWanted(false);
+          }}
+        />
+      ) : null}
+    </>
+  );
+};

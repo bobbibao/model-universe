@@ -6,14 +6,14 @@ import { ReturnsModule } from '../../sales/returns/index.js';
 import { EngagementModule } from '../engagement/index.js';
 import { IdentityModule } from '../identity/index.js';
 import { LoyaltyModule } from '../loyalty/index.js';
-import { AdminCustomersController } from './admin-customers.controller.js';
-import { AddressModel } from './address.model.js';
-import { AddressesController } from './addresses.controller.js';
-import { AddressesService } from './addresses.service.js';
-import { ConsentController } from './consent.controller.js';
-import { ConsentModel } from './consent.model.js';
-import { ConsentService } from './consent.service.js';
-import { CustomerPageService } from './customer-page.service.js';
+import { AdminCustomersController } from './controllers/admin-customers.controller.js';
+import { AddressModel } from './models/address.model.js';
+import { AddressesController } from './controllers/addresses.controller.js';
+import { AddressesService } from './services/addresses.service.js';
+import { ConsentController } from './controllers/consent.controller.js';
+import { ConsentModel } from './models/consent.model.js';
+import { ConsentService } from './services/consent.service.js';
+import { CustomerPageService } from './services/customer-page.service.js';
 import { ProfileFacade } from './profile.facade.js';
 
 @Module({

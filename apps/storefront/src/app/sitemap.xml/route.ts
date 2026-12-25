@@ -1,4 +1,4 @@
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl } from '@/lib/shop/env';
 import { sitemapIndexXml } from '@/seo/sitemap';
 
 /** The catalog changes all the time. */

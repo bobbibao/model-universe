@@ -1,10 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Hold, HoldMoney } from '../src/features/holds/hold';
+import type { Hold, HoldMoney } from '../src/features/holds/utils/hold';
 import { isWrite, refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { refundOf } from './order-fixtures';
-import { orderCode } from '../src/features/orders/order';
+import { orderCode } from '../src/features/orders/utils/order';
 import { openAdmin } from './render-admin';
 
 type Answers = Parameters<typeof stubAdminApi>[0];

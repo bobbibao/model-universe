@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { EVENT_LABELS as BUYBACK_LABELS } from '../src/features/buyback/buyback';
-import { LISTING_EVENT_LABELS, PARTNER_EVENT_LABELS } from '../src/features/partners/partner';
-import { EVENT_LABELS as PAWN_LABELS } from '../src/features/pawn/pawn';
+import { EVENT_LABELS as BUYBACK_LABELS } from '../src/features/buyback/utils/buyback';
+import { LISTING_EVENT_LABELS, PARTNER_EVENT_LABELS } from '../src/features/partners/utils/partner';
+import { EVENT_LABELS as PAWN_LABELS } from '../src/features/pawn/utils/pawn';
 
 const UNIT = ['condition_case_resolved', 'condition_case_needs_evidence', 'condition_case_rejected'];
 const RESALE = ['intake', 'qc_passed', 'qc_failed', 'published'];

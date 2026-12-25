@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { destinationsOf, findDestination, menuOf } from '../src/features/shell/navigation';
+import { destinationsOf, findDestination, menuOf } from '../src/features/shell/utils/navigation';
 
 describe('the menu of the admin site', () => {
   it('opens for staff only what they open today', () => {

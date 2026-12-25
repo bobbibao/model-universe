@@ -1,6 +1,6 @@
-import type { Policy } from '../src/features/policies/policy';
-import type { CostRecord, PricePage, ProductPrices } from '../src/features/pricing/price';
-import type { SaleCampaign, SaleCandidate } from '../src/features/sales/sale';
+import type { Policy } from '../src/features/policies/utils/policy';
+import type { CostRecord, PricePage, ProductPrices } from '../src/features/pricing/utils/price';
+import type { SaleCampaign, SaleCandidate } from '../src/features/sales/utils/sale';
 
 const AT = '2026-12-20T03:00:00.000Z';
 

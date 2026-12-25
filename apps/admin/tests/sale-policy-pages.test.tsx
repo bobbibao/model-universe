@@ -1,8 +1,8 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { POLICIES, typedOf, valueOf } from '../src/features/policies/policy-terms';
-import { briefOf, stateOf } from '../src/features/sales/sale';
+import { POLICIES, typedOf, valueOf } from '../src/features/policies/utils/policy-terms';
+import { briefOf, stateOf } from '../src/features/sales/utils/sale';
 import { isWrite, refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { campaignOf, candidateOf, policyOf } from './price-fixtures';
 import { openAdmin } from './render-admin';

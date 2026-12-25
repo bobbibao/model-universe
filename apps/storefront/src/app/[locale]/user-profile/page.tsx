@@ -1,10 +1,10 @@
-import { notFound, redirect } from 'next/navigation';
-import { AccountPageView } from '@/features/account/components/account-page-view';
-import { MembershipCardIsland } from '@/features/account/islands/membership-card.island';
-import { ProfileCardIsland } from '@/features/account/islands/profile-card.island';
-import { SecurityCardIsland } from '@/features/account/islands/security-card.island';
-import { isLocale, localizePath } from '@/i18n/config';
-import type { PageSearchParams } from '@/lib/search-params';
+import { notFound } from 'next/navigation';
+import { AccountPage } from '@/features/account/pages/account-page';
+import { ORDER_TEXTS } from '@/features/orders/utils/order-texts';
+import { isLocale } from '@/i18n/config';
+import { PageTexts } from '@/i18n/page-texts';
+import { getStorefrontEnv } from '@/lib/shop/env';
+import type { PageSearchParams } from '@/lib/utils/search-params';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface IUserProfilePageProps {
@@ -12,32 +12,35 @@ interface IUserProfilePageProps {
   readonly searchParams: Promise<PageSearchParams>;
 }
 
-/** Emails and bookmarks of the shop open these parts of the account here. */
-const MOVED_SECTIONS: ReadonlyMap<string, string> = new Map([
-  ['addresses', '/account/addresses'],
-  ['inbox', '/account/notifications'],
-  ['loyalty', '/services/loyalty'],
-  ['membership', '/services/loyalty'],
-  ['orders', '/order-history'],
-]);
-
 export const generateMetadata = localizedPrivateMetadata('account');
 
-export default async function UserProfilePage({ params, searchParams }: IUserProfilePageProps) {
+export default async function Page({ params, searchParams }: IUserProfilePageProps) {
   const [{ locale }, { section }] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) notFound();
-  const moved = MOVED_SECTIONS.get(String(section));
-  if (moved) redirect(localizePath(locale, moved));
+  const requestedSection = Array.isArray(section) ? section[0] : section;
 
   return (
-    <AccountPageView locale={locale}>
-      <div className="grid items-start gap-6 md:grid-cols-2">
-        <ProfileCardIsland />
-        <div className="grid gap-6">
-          <MembershipCardIsland />
-          <SecurityCardIsland />
-        </div>
-      </div>
-    </AccountPageView>
+    <PageTexts
+      locale={locale}
+      namespaces={[
+        ...ORDER_TEXTS,
+        'account',
+        'accountHub',
+        'address',
+        'common',
+        'customerTools',
+        'experience',
+        'loyalty',
+        'member',
+        'nav',
+        'notices',
+        'passwordReset',
+        'profile',
+        'rewardCelebration',
+        'signIn',
+      ]}
+    >
+      <AccountPage requestedSection={requestedSection} hasAssistant={getStorefrontEnv().hasAssistant} />
+    </PageTexts>
   );
 }

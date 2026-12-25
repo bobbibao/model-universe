@@ -4,8 +4,8 @@ import type { IDomainEvent } from '#common/application/events/domain-event.inter
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { pointsEarnedEvent, type PointsEarnedPayload } from '#events/loyalty.events.js';
 import type { Env } from '#platform/config/env.schema.js';
-import { Announcer } from '../announcer.js';
-import { renderNotice } from '../notice-email.js';
+import { Announcer } from '../services/announcer.js';
+import { renderNotice } from '../messages/notice-email.js';
 
 const reasonOf = ({ source, points, entityId }: PointsEarnedPayload): string => {
   if (source === 'review') return `Thưởng +${points} điểm cho đánh giá sản phẩm của bạn.`;

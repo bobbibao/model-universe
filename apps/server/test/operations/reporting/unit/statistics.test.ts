@@ -1,8 +1,8 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { periodOf } from '#common/domain/period.js';
-import { rankProducts, type RankedProduct } from '#modules/operations/reporting/product-statistics.report.js';
-import { bandsOf, bucketsOf, granularityOf, segmentOf } from '#modules/operations/reporting/statistics.js';
+import { rankProducts, type RankedProduct } from '#modules/operations/reporting/reports/product-statistics.report.js';
+import { bandsOf, bucketsOf, granularityOf, segmentOf } from '#modules/operations/reporting/reports/statistics.js';
 
 // The statistics of the live shop, which keeps its own copy until cutover. Loaded without its types.
 interface ITodaysCustomer {

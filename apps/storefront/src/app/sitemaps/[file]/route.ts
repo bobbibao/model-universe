@@ -1,4 +1,4 @@
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl } from '@/lib/shop/env';
 import { listSitemap, SITEMAP_KINDS, sitemapXml } from '@/seo/sitemap';
 
 export const dynamic = 'force-dynamic';

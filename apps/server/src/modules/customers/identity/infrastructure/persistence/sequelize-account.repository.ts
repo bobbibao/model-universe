@@ -54,8 +54,8 @@ export class SequelizeAccountRepository implements IAccountRepository {
     await UserModel.update({ googleSubject }, { where: { id, googleSubject: null } });
   }
 
-  async changePassword(id: number, passwordHash: string): Promise<void> {
-    await UserModel.update({ passwordHash }, { where: { id } });
+  async changePassword(id: number, passwordHash: string, transaction: ITransaction): Promise<void> {
+    await UserModel.update({ passwordHash }, { where: { id }, transaction: toSequelizeTransaction(transaction) });
   }
 
   async resetPassword(email: string, passwordHash: string, transaction: ITransaction): Promise<boolean> {

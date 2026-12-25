@@ -4,8 +4,8 @@ import type { IDomainEvent } from '#common/application/events/domain-event.inter
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { parcelHeavierEvent } from '#events/shipping.events.js';
 import { ShippingFacade } from '../../../sales/shipping/index.js';
-import { Announcer } from '../announcer.js';
-import { parcelHeavierAlert } from '../shipment-messages.js';
+import { Announcer } from '../services/announcer.js';
+import { parcelHeavierAlert } from '../messages/shipment-messages.js';
 
 type Payload = z.infer<typeof parcelHeavierEvent.schema>;
 

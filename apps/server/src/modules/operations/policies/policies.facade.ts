@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { AdminScope } from '#platform/auth/actor.interface.js';
-import { type IApprovedPolicy, PoliciesService } from './policies.service.js';
-import type { PolicyName } from './policy-settings.policy.js';
+import { type IApprovedPolicy, PoliciesService } from './services/policies.service.js';
+import type { PolicyName } from './policies/policy-settings.policy.js';
 
 interface IScopeChange {
   readonly userId: number;

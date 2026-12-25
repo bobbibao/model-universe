@@ -6,8 +6,8 @@ import { orderCancelledEvent, type OrderCancelledPayload } from '#events/orders.
 import type { Env } from '#platform/config/env.schema.js';
 import { OrdersFacade } from '../../../sales/orders/index.js';
 import { RefundsFacade } from '../../../sales/refunds/index.js';
-import { Announcer } from '../announcer.js';
-import { orderCancelledNotice, refundDueAlert } from '../order-messages.js';
+import { Announcer } from '../services/announcer.js';
+import { orderCancelledNotice, refundDueAlert } from '../messages/order-messages.js';
 
 @DomainEventHandler(orderCancelledEvent)
 export class AnnounceOrderCancelledHandler implements IEventHandler<OrderCancelledPayload> {

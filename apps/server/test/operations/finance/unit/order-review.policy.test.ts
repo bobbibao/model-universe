@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { assertCoversOrder } from '#modules/operations/finance/order-review.policy.js';
+import { assertCoversOrder } from '#modules/operations/finance/policies/order-review.policy.js';
 
 const LINES = [
   { id: 1, quantity: 2 },

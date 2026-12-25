@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import { AdminReportsController } from './admin-reports.controller.js';
-import { CustomerStatisticsReport } from './customer-statistics.report.js';
-import { PlacedOrdersReport } from './placed-orders.report.js';
-import { ProductStatisticsReport } from './product-statistics.report.js';
-import { REPORT_RECORDS } from './report-records.interface.js';
-import { ReportsService } from './reports.service.js';
-import { SnapshotReader } from './snapshot.reader.js';
-import { SequelizeReportRecords } from './sequelize-report.records.js';
+import { AdminReportsController } from './controllers/admin-reports.controller.js';
+import { CustomerStatisticsReport } from './reports/customer-statistics.report.js';
+import { PlacedOrdersReport } from './reports/placed-orders.report.js';
+import { ProductStatisticsReport } from './reports/product-statistics.report.js';
+import { REPORT_RECORDS } from './interfaces/report-records.interface.js';
+import { ReportsService } from './services/reports.service.js';
+import { SnapshotReader } from './reports/snapshot.reader.js';
+import { SequelizeReportRecords } from './repositories/sequelize-report.records.js';
 
 @Module({
   controllers: [AdminReportsController],

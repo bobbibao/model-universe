@@ -1,18 +1,18 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { CatalogView } from '@/features/catalog/components/catalog-view';
 import {
   findPublicCategory,
   getFilterChoices,
   getPublicCategories,
   isIndexableCategory,
   listProducts,
-} from '@/features/catalog/data';
-import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
+} from '@/features/catalog/utils/data';
+import { CatalogPage } from '@/features/catalog/pages/catalog-page';
+import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/utils/search';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { getSiteUrl } from '@/lib/env';
-import type { PageSearchParams } from '@/lib/search-params';
+import { getSiteUrl } from '@/lib/shop/env';
+import type { PageSearchParams } from '@/lib/utils/search-params';
 import { breadcrumbSchema, organizationId, productItemList } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { bareCategoryName, categoryKitName, pageMetadata } from '@/seo/metadata';
@@ -58,17 +58,18 @@ export async function generateMetadata({ params }: ICategoryPageProps): Promise<
   });
 }
 
-export default async function CategoryPage({ params, searchParams }: ICategoryProductsPageProps) {
+export default async function Page({ params, searchParams }: ICategoryProductsPageProps) {
   const { locale, category } = await params;
   if (!isLocale(locale)) notFound();
   const found = await findPublicCategory(category);
   if (!found) permanentRedirect(`/${locale}/cua-hang`);
   const base = getSiteUrl();
-  const search = parseCatalogSearch(await searchParams);
+  const search = parseCatalogSearch(await searchParams, found.slug);
   const [categories, choices, products] = await Promise.all([
     getPublicCategories(),
     getFilterChoices(),
-    listProducts(toProductListQuery(search, found.slug)),
+    // The page says that it has no answer and tries again.
+    listProducts(toProductListQuery(search)).catch(() => null),
   ]);
 
   return (
@@ -81,7 +82,9 @@ export default async function CategoryPage({ params, searchParams }: ICategoryPr
             name: textsFor(locale, 'pages.category')('schemaName', { kit: bareCategoryName(found.name) }),
             url: `${base}/${locale}/cua-hang/${found.slug}`,
             provider: { '@id': organizationId(base) },
-            ...(products.items.length > 0 ? { mainEntity: productItemList(base, locale, products.items) } : {}),
+            ...(products && products.items.length > 0
+              ? { mainEntity: productItemList(base, locale, products.items) }
+              : {}),
           },
           breadcrumbSchema(base, locale, [
             [textsFor(locale, 'crumbs')('store'), '/cua-hang'],
@@ -89,16 +92,7 @@ export default async function CategoryPage({ params, searchParams }: ICategoryPr
           ]),
         ]}
       />
-      <CatalogView
-        locale={locale}
-        title={found.name}
-        description={categoryDescription(found.name, locale)}
-        activeCategorySlug={found.slug}
-        categories={categories.filter(isIndexableCategory)}
-        choices={choices}
-        search={search}
-        products={products}
-      />
+      <CatalogPage title={found.name} categories={categories} choices={choices} search={search} products={products} />
     </>
   );
 }

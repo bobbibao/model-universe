@@ -1,7 +1,7 @@
 import { Button, EmptyState } from '@mu/ui';
 import { Link, Navigate, useLocation, useRevalidator, useRouteError } from 'react-router';
-import { signInPath } from '../features/session/return-path';
-import { ApiProblem, problemMessage } from '../lib/api-problem';
+import { signInPath } from '../features/session/utils/return-path';
+import { ApiProblem, problemMessage } from '../lib/api/api-problem';
 import { isPageCrash, useReportedError } from './use-reported-error';
 
 const CRASH_DESCRIPTION = 'Trang vừa gặp sự cố bất ngờ. Hãy thử lại hoặc quay về trang chủ.';

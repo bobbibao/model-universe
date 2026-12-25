@@ -2,7 +2,7 @@ import { type ArgumentsHost, Logger } from '@nestjs/common';
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { IIncidentLog } from '#common/application/incident-log.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
-import { McpExceptionFilter } from '#modules/growth/mcp/mcp-exception.filter.js';
+import { McpExceptionFilter } from '#modules/growth/mcp/http/mcp-exception.filter.js';
 
 const report = vi.fn<IIncidentLog['report']>(() => 'reference');
 const filter = new McpExceptionFilter({ report, raise: vi.fn(), settle: vi.fn() });

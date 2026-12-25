@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTACT, isShopOpen, messengerWithText } from '@/lib/contact';
+import { CONTACT, isShopOpen, messengerWithText } from '@/lib/shop/contact';
 import { BUSINESS } from '@/seo/metadata';
 
 describe('contact channels', () => {

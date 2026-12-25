@@ -5,8 +5,8 @@ import type { IDomainEvent } from '#common/application/events/domain-event.inter
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { conditionCaseDecidedEvent } from '#events/trade-in.events.js';
 import type { Env } from '#platform/config/env.schema.js';
-import { Announcer } from '../announcer.js';
-import { conditionDecidedNotice } from '../trade-in-messages.js';
+import { Announcer } from '../services/announcer.js';
+import { conditionDecidedNotice } from '../messages/trade-in-messages.js';
 
 type Payload = z.infer<typeof conditionCaseDecidedEvent.schema>;
 

@@ -1,9 +1,8 @@
 import { notFound } from 'next/navigation';
-import { AccountPageView } from '@/features/account/components/account-page-view';
-import { OrderDetailIsland } from '@/features/orders/islands/order-detail.island';
-import { OrderListIsland } from '@/features/orders/islands/order-list.island';
+import { OrderHistoryPage } from '@/features/orders/pages/order-history-page';
+import { ORDER_TABS } from '@/features/orders/utils/order-tabs';
 import { isLocale } from '@/i18n/config';
-import { idParam, type PageSearchParams } from '@/lib/search-params';
+import { idParam, type PageSearchParams } from '@/lib/utils/search-params';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface IOrderHistoryPageProps {
@@ -13,18 +12,16 @@ interface IOrderHistoryPageProps {
 
 export const generateMetadata = localizedPrivateMetadata('orders');
 
-/** Emails and notices of the shop link to one order with `?order=`; `?tab=` opens one part of the list. */
-export default async function OrderHistoryPage({ params, searchParams }: IOrderHistoryPageProps) {
+/** Emails and notices of the shop open one order with `?order=`; `?tab=` opens one part of the list. */
+export default async function Page({ params, searchParams }: IOrderHistoryPageProps) {
   const [{ locale }, { order, tab }] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) notFound();
-  const orderId = idParam(order);
 
   return (
-    <AccountPageView
+    <OrderHistoryPage
       locale={locale}
-      namespaces={['conditions', 'orders', 'payment', 'requests', 'returns', 'reviews', 'visit']}
-    >
-      {orderId === null ? <OrderListIsland initialTab={tab} /> : <OrderDetailIsland key={orderId} orderId={orderId} />}
-    </AccountPageView>
+      initialTab={ORDER_TABS.find((value) => value === tab) ?? 'all'}
+      initialOrderId={idParam(order)}
+    />
   );
 }

@@ -3889,7 +3889,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Replace the password of the signed-in person */
+        /** Replace the password of the signed-in person and sign them out in every other browser */
         post: operations["PasswordController_change_v1"];
         delete?: never;
         options?: never;
@@ -28580,6 +28580,11 @@ export interface operations {
                             createdAt: string;
                             /** Format: date-time */
                             deliveredAt: string | null;
+                            delivery: {
+                                carrierName: string;
+                                estimatedDelivery: string | null;
+                                parcelCount: number;
+                            } | null;
                             directSale: {
                                 /** @enum {string} */
                                 fulfillment: "HANDOVER" | "DELIVERY";
@@ -28850,6 +28855,11 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         deliveredAt: string | null;
+                        delivery: {
+                            carrierName: string;
+                            estimatedDelivery: string | null;
+                            parcelCount: number;
+                        } | null;
                         directSale: {
                             /** @enum {string} */
                             fulfillment: "HANDOVER" | "DELIVERY";
@@ -29007,6 +29017,11 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         deliveredAt: string | null;
+                        delivery: {
+                            carrierName: string;
+                            estimatedDelivery: string | null;
+                            parcelCount: number;
+                        } | null;
                         directSale: {
                             /** @enum {string} */
                             fulfillment: "HANDOVER" | "DELIVERY";
@@ -31519,7 +31534,10 @@ export interface operations {
                                 imageUrl: string;
                                 listPriceVnd: number;
                                 name: string;
+                                rating: number;
+                                reviewCount: number;
                                 salePriceVnd: number;
+                                salesChannel: string;
                                 scale: string | null;
                                 sku: string;
                                 slug: string;
@@ -34064,7 +34082,10 @@ export interface operations {
                             imageUrl: string;
                             listPriceVnd: number;
                             name: string;
+                            rating: number;
+                            reviewCount: number;
                             salePriceVnd: number;
+                            salesChannel: string;
                             scale: string | null;
                             sku: string;
                             slug: string;
@@ -34122,7 +34143,10 @@ export interface operations {
                             imageUrl: string;
                             listPriceVnd: number;
                             name: string;
+                            rating: number;
+                            reviewCount: number;
                             salePriceVnd: number;
+                            salesChannel: string;
                             scale: string | null;
                             sku: string;
                             slug: string;

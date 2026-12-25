@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ServiceDetailView } from '@/features/services/components/service-detail-view';
-import { faqForService } from '@/features/services/data';
-import { TradeInSection } from '@/features/trade-in/components/trade-in-section';
+import { faqForService } from '@/features/services/utils/data';
+import { BuybackPage } from '@/features/trade-in/pages/buyback-page';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl } from '@/lib/shop/env';
 import { breadcrumbSchema, faqSchema, serviceSchema } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { searchKeywords } from '@/seo/keywords';
@@ -27,7 +26,7 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function SellModelsPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = textsFor(locale, 'pages.sell');
@@ -52,9 +51,7 @@ export default async function SellModelsPage({ params }: ILocalePageProps) {
           faqSchema(questions),
         ]}
       />
-      <ServiceDetailView locale={locale} serviceKey="sell" faqTitle={t('faqTitle')} faqItems={questions}>
-        <TradeInSection locale={locale} service="sell" />
-      </ServiceDetailView>
+      <BuybackPage locale={locale} service="sell" faqTitle={t('faqTitle')} questions={questions} />
     </>
   );
 }

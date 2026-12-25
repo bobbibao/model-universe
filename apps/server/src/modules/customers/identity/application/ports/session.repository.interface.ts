@@ -1,3 +1,4 @@
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { Account } from '../../domain/account.entity.js';
 import type { SessionAudience } from '../../domain/session.policy.js';
 
@@ -21,6 +22,12 @@ export interface ISessionRepository {
   /** With an active account, for a session that is neither expired nor ended. */
   find(tokenHash: string, audience: SessionAudience): Promise<IActiveSession | null>;
   stepUp(tokenHash: string, steppedUpAt: Date): Promise<void>;
+  /** For an account that ends its sessions once in this transaction: these go on, unless they ended before. */
+  keepWhenOthersEnd(
+    tokenHashes: readonly string[],
+    account: Pick<INewSession, 'sessionVersion' | 'userId'>,
+    transaction: ITransaction,
+  ): Promise<void>;
   remove(tokenHash: string): Promise<void>;
   removeExpired(): Promise<void>;
 }

@@ -51,3 +51,14 @@ export const baseConfig = (tsconfigRootDir) =>
       },
     },
   );
+
+/** apps/admin and apps/storefront: every file has a folder. */
+export const frontEndFolders = {
+  files: ['src/features/*/*.{ts,tsx}', 'src/{components,lib}/*.{ts,tsx}'],
+  rules: {
+    'no-restricted-syntax': [
+      'error',
+      { selector: 'Program', message: 'Every file has a folder: see "Inside a front end" in AGENTS.md.' },
+    ],
+  },
+};

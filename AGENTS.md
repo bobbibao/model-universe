@@ -1,7 +1,7 @@
 # Code guidelines
 
-For `apps/server`, `apps/admin`, `packages/*` and `tooling/*`. `apps/web-ecommerce` and `apps/agent-service` keep the
-conventions in `CLAUDE.md` and their own docs. New to the server? Start with `apps/server/README.md`.
+For `apps/server`, `apps/admin`, `apps/storefront`, `packages/*` and `tooling/*`. `apps/web-ecommerce` and
+`apps/agent-service` keep the conventions in `CLAUDE.md` and their own docs. New to the server? Start with `apps/server/README.md`.
 
 These are defaults, not laws: follow them unless the situation calls for something else, and then say why in the pull
 request. Judgement beats blind rule-following.
@@ -36,8 +36,8 @@ pnpm contracts      # writes the OpenAPI document and the typed client; commit t
    real adapters implement the same small interface.
 8. Share behaviour through a base class only when several modules really repeat it; otherwise compose.
 9. Folders go by business area, then layer, then feature: `modules/sales/payments/application/commands/`.
-10. Frontend: Atomic Design. Build screens from `packages/ui` atoms, molecules, organisms and templates; add a variant
-    instead of copying a component.
+10. The admin builds its screens from the atoms, molecules, organisms and templates of `packages/ui`; add a variant
+    instead of copying a component. The storefront keeps the look of today's shop with components of its own.
 
 ## Inside a server module
 
@@ -73,8 +73,39 @@ modules/<area>/<module>/
   `apps/admin` keep theirs in `tests/`.
 - Read another module's data: its facade. React to a change in another module: a domain event through the outbox.
   Change several modules atomically: the owning use case passes its transaction along.
-- Simple modules use `controller + service + model + index.ts` only.
+- A simple module keeps what it reads and writes in one place and has few rules of its own. It has no layers, but every
+  file has its folder; only `index.ts`, `<module>.module.ts` and a facade lie outside one:
+
+  ```
+  modules/<area>/<module>/
+    controllers/   dto/   services/   models/
+    policies/      pure rules: no Nest, Sequelize or fetch
+    interfaces/    what another module implements for this one
+    event-handlers/, repositories/, reports/, messages/, channels/ when the module has them
+  ```
+
+- Take the layers above instead when money, stock or permissions depend on the module, when it talks to an outside
+  system, or when it changes several things in one transaction. `sales/payments` shows them, `catalog/categories` the
+  simple shape.
 - `sales/payments` is the reference module: copy its shape for a new one.
+
+## Inside a front end
+
+```
+src/features/<feature>/
+  pages/        <name>-page.tsx: one component per page of the site
+  components/   the parts of these pages, with their CSS
+  hooks/        use-<name>.ts
+  utils/        the rest: types, calls to the server, rules, texts
+```
+
+- No file lies directly in a feature. A route (`src/app/`) reads the address, loads the data, sets the metadata and
+  shows one page.
+- What several features share: `src/components/<group>/` (`forms`, `icons`, `feedback`...), `src/hooks/` and
+  `src/lib/<group>/` (`api`, `utils`...). What only one feature uses lies in that feature.
+- Storefront: components are drawn on the server. `'use client'` stands only in the file where the server hands over to
+  the browser, because of a state, an effect or an event; everything that file imports belongs to the browser anyway.
+  Hand over as low as possible: the clock of a sale, not its page. `useTranslations` and `Link` work on both sides.
 
 ## Types, interfaces and classes
 

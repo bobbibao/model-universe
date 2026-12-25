@@ -1,4 +1,4 @@
-import type { Buyback, Pawn } from '@/features/trade-in/trade-in';
+import type { Buyback, Pawn } from '@/features/trade-in/utils/trade-in';
 
 const ASSET = {
   ...{ name: 'HG Aerial', modelCode: 'HG-AERIAL', version: 'Đúng mẫu của shop', assemblyState: 'unassembled' as const },

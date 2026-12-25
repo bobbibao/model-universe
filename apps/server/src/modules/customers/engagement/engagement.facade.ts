@@ -1,13 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { BehaviorService } from './behavior.service.js';
-import type { ContactDto } from './contact.dto.js';
-import { ContactsService } from './contacts.service.js';
-import { RestocksService } from './restocks.service.js';
-import type { OwnReviewsDto, ProductReviewsDto, ProductReviewsQueryDto, ReviewEligibilityDto } from './review.dto.js';
-import { ReviewListsService } from './review-lists.service.js';
-import { ReviewsService } from './reviews.service.js';
-import type { WishlistDto } from './wishlist.dto.js';
-import { WishlistService } from './wishlist.service.js';
+import { BehaviorService } from './services/behavior.service.js';
+import type { ContactDto } from './dto/contact.dto.js';
+import { ContactsService } from './services/contacts.service.js';
+import { RestocksService } from './services/restocks.service.js';
+import type {
+  OwnReviewsDto,
+  ProductReviewsDto,
+  ProductReviewsQueryDto,
+  ReviewEligibilityDto,
+} from './dto/review.dto.js';
+import { ReviewListsService } from './services/review-lists.service.js';
+import { ReviewsService } from './services/reviews.service.js';
+import type { WishlistDto } from './dto/wishlist.dto.js';
+import { WishlistService } from './services/wishlist.service.js';
 
 /** What other modules and the worker may ask of engagement. */
 @Injectable()

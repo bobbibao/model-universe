@@ -7,6 +7,7 @@ export class ChangeAccountRoleCommand extends Command<Account> {
     readonly userId: number,
     readonly role: AccountRole,
     readonly actorUserId: number,
+    readonly ownerEmail: string | undefined,
   ) {
     super();
   }

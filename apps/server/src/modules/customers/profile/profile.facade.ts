@@ -1,8 +1,8 @@
 import type { IDeliveryAddress, IRecipient } from '@mu/domain';
 import { Injectable } from '@nestjs/common';
-import type { AddressDto } from './address.dto.js';
-import { AddressesService } from './addresses.service.js';
-import type { IDeliveryAreas } from './delivery-areas.interface.js';
+import type { AddressDto } from './dto/address.dto.js';
+import { AddressesService } from './services/addresses.service.js';
+import type { IDeliveryAreas } from './interfaces/delivery-areas.interface.js';
 
 /** What other modules may use of the profile. */
 @Injectable()

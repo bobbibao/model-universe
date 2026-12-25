@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { slicePage } from '../src/lib/page-slice';
+import { slicePage } from '../src/lib/utils/page-slice';
 import { signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
 import { reportOf } from './report-fixtures';

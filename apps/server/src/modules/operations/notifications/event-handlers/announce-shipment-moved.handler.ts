@@ -7,8 +7,8 @@ import { shipmentMovedEvent } from '#events/shipping.events.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { OrdersFacade } from '../../../sales/orders/index.js';
 import { ShippingFacade } from '../../../sales/shipping/index.js';
-import { Announcer } from '../announcer.js';
-import { parcelMovedAlert, parcelMovedNotice } from '../shipment-messages.js';
+import { Announcer } from '../services/announcer.js';
+import { parcelMovedAlert, parcelMovedNotice } from '../messages/shipment-messages.js';
 
 type Payload = z.infer<typeof shipmentMovedEvent.schema>;
 

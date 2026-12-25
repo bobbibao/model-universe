@@ -3,8 +3,8 @@ import { DomainEventHandler } from '#common/application/events/domain-event-hand
 import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { contactReceivedEvent } from '#events/engagement.events.js';
-import { Announcer } from '../announcer.js';
-import { contactReceivedAlert } from '../engagement-messages.js';
+import { Announcer } from '../services/announcer.js';
+import { contactReceivedAlert } from '../messages/engagement-messages.js';
 
 type Payload = z.infer<typeof contactReceivedEvent.schema>;
 

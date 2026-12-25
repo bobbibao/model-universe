@@ -1,7 +1,7 @@
 import type { ExecutionContext } from '@nestjs/common';
 import { RateLimiterMemory, type RateLimiterRedis } from 'rate-limiter-flexible';
 import { beforeEach, expect, it } from 'vitest';
-import { McpLimitGuard } from '#modules/growth/mcp/mcp-limit.guard.js';
+import { McpLimitGuard } from '#modules/growth/mcp/http/mcp-limit.guard.js';
 import type { IRateLimit, RateLimiterFactory } from '#platform/http/rate-limiter.factory.js';
 
 const message = { jsonrpc: '2.0', id: 1, method: 'tools/list' };

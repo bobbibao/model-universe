@@ -1,12 +1,7 @@
-import { Button } from '@mu/ui';
 import { notFound } from 'next/navigation';
-import { AuthCard } from '@/features/session/components/auth-card';
-import { ForgotPasswordFormIsland } from '@/features/session/islands/forgot-password-form.island';
+import { ForgotPasswordPage } from '@/features/session/pages/forgot-password-page';
 import { isLocale } from '@/i18n/config';
-import { Link } from '@/i18n/navigation';
-import { PageTexts } from '@/i18n/page-texts';
-import { textsFor } from '@/i18n/texts';
-import { firstOf, type PageSearchParams } from '@/lib/search-params';
+import { firstOf, type PageSearchParams } from '@/lib/utils/search-params';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface IForgotPasswordPageProps {
@@ -16,21 +11,9 @@ interface IForgotPasswordPageProps {
 
 export const generateMetadata = localizedPrivateMetadata('forgotPassword');
 
-export default async function ForgotPasswordPage({ params, searchParams }: IForgotPasswordPageProps) {
+export default async function Page({ params, searchParams }: IForgotPasswordPageProps) {
   const [{ locale }, search] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) notFound();
-  const t = textsFor(locale, 'passwordReset');
 
-  return (
-    <PageTexts locale={locale} namespaces={['passwordReset', 'refusals', 'signIn']}>
-      <AuthCard title={t('forgotTitle')} intro={t('forgotIntro')}>
-        <ForgotPasswordFormIsland email={firstOf(search.email) ?? ''} />
-        <p className="mt-4 text-center">
-          <Button asChild variant="link">
-            <Link href="/auth/signin">{t('backToSignIn')}</Link>
-          </Button>
-        </p>
-      </AuthCard>
-    </PageTexts>
-  );
+  return <ForgotPasswordPage locale={locale} email={firstOf(search.email) ?? ''} />;
 }

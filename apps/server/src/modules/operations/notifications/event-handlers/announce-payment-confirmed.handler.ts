@@ -6,8 +6,8 @@ import type { IEventHandler } from '#common/application/events/event-handler.int
 import { paymentConfirmedEvent } from '#events/payments.events.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { OrdersFacade } from '../../../sales/orders/index.js';
-import { Announcer } from '../announcer.js';
-import { depositAlert, depositNotice } from '../payment-messages.js';
+import { Announcer } from '../services/announcer.js';
+import { depositAlert, depositNotice } from '../messages/payment-messages.js';
 
 type Payload = z.infer<typeof paymentConfirmedEvent.schema>;
 

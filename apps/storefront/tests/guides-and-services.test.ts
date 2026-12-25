@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { findGuide, GUIDES } from '@/features/guides/data';
-import { faqForService, serviceQuestions } from '@/features/services/data';
+import { findGuide, GUIDES } from '@/features/guides/utils/data';
+import { faqForService, serviceQuestions } from '@/features/services/utils/data';
 import { articleSchema, faqSchema, openingHours, organizationSchema, productSpecifications } from '@/seo/json-ld';
 import { SEARCH_DESCRIPTION_CHARS } from '@/seo/metadata';
 

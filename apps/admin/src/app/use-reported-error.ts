@@ -1,7 +1,7 @@
 import { reportPageError } from '@mu/api-client';
 import { useEffect, useState } from 'react';
 import { isRouteErrorResponse } from 'react-router';
-import { ApiProblem } from '../lib/api-problem';
+import { ApiProblem } from '../lib/api/api-problem';
 
 const CONNECTION_LOST = /failed to fetch|fetch failed|load failed|networkerror|connection lost/i;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PRICE_FILE_TEMPLATE, readPriceFile } from '#modules/growth/market/price-file.js';
+import { PRICE_FILE_TEMPLATE, readPriceFile } from '#modules/growth/market/services/price-file.js';
 
 const HEADER = 'competitor,sku,url,title,price_vnd,observed_at';
 const read = (...rows: readonly string[]) => readPriceFile([HEADER, ...rows].join('\n'));

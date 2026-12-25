@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CatalogView } from '@/features/catalog/components/catalog-view';
-import { getFilterChoices, getPublicCategories, isIndexableCategory, listProducts } from '@/features/catalog/data';
-import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
+import { getFilterChoices, getPublicCategories, listProducts } from '@/features/catalog/utils/data';
+import { CatalogPage } from '@/features/catalog/pages/catalog-page';
+import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/utils/search';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { getSiteUrl } from '@/lib/env';
-import type { PageSearchParams } from '@/lib/search-params';
+import { getSiteUrl } from '@/lib/shop/env';
+import type { PageSearchParams } from '@/lib/utils/search-params';
 import { breadcrumbSchema, organizationId, productItemList, websiteId } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { searchKeywords } from '@/seo/keywords';
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function ShopPage({ params, searchParams }: IShopPageProps) {
+export default async function Page({ params, searchParams }: IShopPageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = textsFor(locale, 'pages.store');
@@ -45,7 +45,8 @@ export default async function ShopPage({ params, searchParams }: IShopPageProps)
   const [categories, choices, products] = await Promise.all([
     getPublicCategories(),
     getFilterChoices(),
-    listProducts(toProductListQuery(search)),
+    // The page says that it has no answer and tries again.
+    listProducts(toProductListQuery(search)).catch(() => null),
   ]);
 
   return (
@@ -59,16 +60,16 @@ export default async function ShopPage({ params, searchParams }: IShopPageProps)
             url: `${base}/${locale}/cua-hang`,
             isPartOf: { '@id': websiteId(base) },
             provider: { '@id': organizationId(base) },
-            ...(products.items.length > 0 ? { mainEntity: productItemList(base, locale, products.items) } : {}),
+            ...(products && products.items.length > 0
+              ? { mainEntity: productItemList(base, locale, products.items) }
+              : {}),
           },
           breadcrumbSchema(base, locale, [[tCrumb('store'), '/cua-hang']]),
         ]}
       />
-      <CatalogView
-        locale={locale}
-        title={t('heading')}
-        description={t('intro')}
-        categories={categories.filter(isIndexableCategory)}
+      <CatalogPage
+        title={categories.find(({ slug }) => slug === search.category)?.name ?? t('heading')}
+        categories={categories}
         choices={choices}
         search={search}
         products={products}

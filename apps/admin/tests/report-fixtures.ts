@@ -1,13 +1,13 @@
-import type { CostType } from '../src/features/finance/cost';
-import type { BookedOrder, Expense } from '../src/features/finance/finance-query';
-import type { BusinessReport, PeriodSummary } from '../src/features/reports/report';
+import type { CostType } from '../src/features/finance/utils/cost';
+import type { BookedOrder, Expense } from '../src/features/finance/utils/finance-query';
+import type { BusinessReport, PeriodSummary } from '../src/features/reports/utils/report';
 import type {
   Customer,
   CustomerStatistics,
   PlacedOrders,
   ProductStatistics,
   RankedProduct,
-} from '../src/features/reports/statistics';
+} from '../src/features/reports/utils/statistics';
 
 const AT = '2026-12-10T03:00:00.000Z';
 

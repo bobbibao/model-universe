@@ -5,7 +5,7 @@ import {
   type IConditionNode,
   type ItemType,
   normalizeConditions,
-} from '#modules/catalog/conditions/condition-tree.policy.js';
+} from '#modules/catalog/conditions/policies/condition-tree.policy.js';
 import { conditionTree } from '#test/partners/trade-in/todays-shop.js';
 
 const node = (id: number, parentId: number | null, changed: Partial<IConditionNode> = {}): IConditionNode => ({

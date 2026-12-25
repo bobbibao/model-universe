@@ -1,19 +1,16 @@
-import { ToastProvider } from '@mu/ui';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PartnerInventoryIsland } from '@/features/partner/islands/partner-inventory.island';
-import type { Guarantee, Guarantees, Listing } from '@/features/partner/listing';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
-import { PageTexts } from '@/i18n/page-texts';
+import { ToastHost } from '@/components/feedback/toast';
+import { InventoryPage } from '@/features/partner/pages/inventory-page';
+import type { Guarantee, Guarantees, Listing } from '@/features/partner/utils/listing';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
 const navigation = vi.hoisted(() => ({ search: '' }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(navigation.search) }));
 vi.mock('@/i18n/navigation', () => ({
-  usePathname: () => '/partner/inventory',
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   Link: ({
     href,
     children,
@@ -84,32 +81,31 @@ const open = (search: string, answers: Parameters<typeof fakeVisitorApi>[0]) => 
     [ME]: { body: { user: ACCOUNT } },
     [PROFILE]: { body: { partner: PARTNER } },
     'GET /api/v1/categories': { body: [{ id: 1, name: 'Gunpla', slug: 'gunpla', productCount: 0 }] },
+    [LISTINGS]: { body: { rows: [], count: 0 } },
     [GUARANTEE]: { body: NO_GUARANTEE },
     ...answers,
   });
   renderPage(
-    <ToastProvider>
-      <SessionProvider>
-        <PageTexts
-          locale="vi"
-          namespaces={['account', 'partnerGuarantee', 'partnerListings', 'payment', 'refusals', 'requests']}
-        >
-          <PartnerInventoryIsland />
-        </PageTexts>
-      </SessionProvider>
-    </ToastProvider>,
+    <SessionProvider>
+      <InventoryPage locale="vi" />
+      <ToastHost closeLabel="Đóng" />
+    </SessionProvider>,
   );
   return api;
 };
 const write = (label: RegExp, value: string): void => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 };
-const press = (name: string): void => {
-  fireEvent.click(screen.getByRole('button', { name }));
+const press = async (name: string | RegExp): Promise<void> => {
+  const button = await screen.findByRole('button', { name });
+  await waitFor(() => {
+    expect(button).toBeEnabled();
+  });
+  fireEvent.click(button);
 };
-const confirm = async (name: string): Promise<void> => {
-  press(name);
-  fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name }));
+const fill = async (): Promise<void> => {
+  await screen.findByRole('form', { name: 'Biểu mẫu hàng của đối tác' });
+  fireEvent.click(screen.getByLabelText(/^Tôi xác nhận đúng mẫu/));
 };
 
 afterEach(() => {
@@ -117,39 +113,71 @@ afterEach(() => {
 });
 
 describe('what a partner has for sale', () => {
-  it('lists it with the limits of the shop', async () => {
-    open('', { [LISTINGS]: { body: { rows: [listingOf(), listingOf({ id: 8, status: 'hidden' })], count: 2 } } });
+  it('lists it with the limits of the shop, and opens what is chosen', async () => {
+    open('', {
+      [LISTINGS]: { body: { rows: [listingOf({ id: 8, name: 'HG Zaku', status: 'hidden' }), listingOf()], count: 2 } },
+      [LISTING]: { body: listingOf() },
+    });
+    await screen.findByText(/đang dùng 1\/10 tin đăng/);
+    screen.getByText('2 sản phẩm của đối tác');
+    screen.getByRole('heading', { name: 'Chọn sản phẩm để kiểm duyệt' });
+    await press(/MG Sazabi/);
+    await screen.findByRole('heading', { name: 'MG Sazabi', level: 2 });
+    await screen.findByRole('heading', { name: 'Sửa thông tin đăng bán' });
+  });
 
-    await screen.findByText('Hàng của bạn (2)');
-    screen.getByText(/đang dùng 1\/10 tin đăng/);
-    expect(screen.getAllByRole('link', { name: /MG Sazabi/ })[0]?.getAttribute('href')).toBe(
-      '/partner/inventory?tin=9',
-    );
-    screen.getByRole('link', { name: 'Tạo sản phẩm đăng bán' });
+  it('asks for the next page of a long list', async () => {
+    const api = open('', { [LISTINGS]: { body: { rows: [listingOf()], count: 31 } } });
+    await screen.findByText(/tối đa 10 tin đăng/);
+    await press('Tiếp');
+    await waitFor(() => {
+      expect(api.queriesOf(LISTINGS)).toEqual([{ offset: '0' }, { offset: '30' }]);
+    });
   });
 
   it('sends a visitor without a verified profile to the verification', async () => {
-    open('tin=moi', { [PROFILE]: { body: { partner: null } } });
-
+    open('', { [PROFILE]: { body: { partner: null } } });
     await screen.findByText(/Cần tài khoản đối tác đã xác minh/);
-    expect(screen.queryByLabelText(/^Tên mô hình/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tạo sản phẩm đăng bán' })).toBeNull();
   });
 
-  it('takes pictures only with the consent to publish them, and sends nothing before every field is filled', async () => {
-    const api = open('tin=moi', {
+  it('takes pictures only with the consent to publish them, and saves the draft once it has one', async () => {
+    const api = open('', {
       [PHOTOS]: { body: [photoOf(1)] },
+      [CREATE]: { status: 201, body: listingOf() },
+      [LISTING]: { body: listingOf() },
     });
-
-    await screen.findByLabelText(/^Tên mô hình/);
-    const pictures = screen.getByLabelText(/^Ảnh sản phẩm/);
-    expect((pictures as HTMLInputElement).disabled).toBe(true);
+    await press('Tạo sản phẩm đăng bán');
+    const pictures = await screen.findByLabelText(/^Ảnh sản phẩm/);
+    expect(pictures).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Lưu bản nháp' })).toBeDisabled();
     fireEvent.click(screen.getByLabelText(/^Tôi sở hữu ảnh/));
     fireEvent.change(pictures, { target: { files: [new File(['x'], 'anh-1.png', { type: 'image/png' })] } });
-    await screen.findByText('Ảnh bìa');
-    fireEvent.click(screen.getByLabelText(/^Tôi xác nhận đúng mẫu/));
-    press('Lưu bản nháp');
-    await screen.findByText(/^Hãy điền đủ các mục bắt buộc/);
+    await screen.findByRole('link', { name: '1. anh-1.png' });
+
+    // The browser asks for what is missing before anything is sent.
+    await press('Lưu bản nháp');
     expect(api.callsOf(CREATE)).toHaveLength(0);
+    write(/^Tên mô hình/, 'MG Sazabi');
+    write(/^Hãng sản xuất/, 'Bandai');
+    write(/^Mã mẫu/, 'MG-SAZ');
+    write(/^Tình trạng hộp/, 'Còn hộp');
+    write(/^Danh mục/, '1');
+    write(/^Đơn giá/, '1500000');
+    write(/^Số lượng có sẵn/, '2');
+    write(/^Thời gian gửi hàng/, '3');
+    write(/^Mô tả chính xác/, 'Nguyên seal.');
+    await fill();
+    await press('Lưu bản nháp');
+    await screen.findByText(/^Đã lưu bản nháp/);
+    expect(api.callsOf(CREATE)).toEqual([
+      {
+        ...{ name: 'MG Sazabi', brandName: 'Bandai', modelCode: 'MG-SAZ', scale: '', boxCondition: 'Còn hộp' },
+        ...{ categoryId: 1, condition: 'new', assemblyState: 'unassembled', priceVnd: 1_500_000, stock: 2 },
+        ...{ dispatchDays: 3, description: 'Nguyên seal.', includedAccessories: [], defects: [], photoIds: [1] },
+        ...{ descriptionEn: null, descriptionVi: null, weight: null, dimensions: null, conditionConfirmed: true },
+      },
+    ]);
   });
 });
 
@@ -165,14 +193,12 @@ describe('one listing', () => {
       },
     });
 
-    await screen.findByText('Lịch sử đăng bán');
-    press('Sửa thông tin đăng bán');
+    await fill();
     write(/^Đơn giá/, '1400000');
     write(/^Phần thiếu/, 'Xước khiên\n\n Thiếu tay ');
-    fireEvent.click(screen.getByLabelText(/^Tôi xác nhận đúng mẫu/));
-    press('Lưu bản nháp');
+    await press('Lưu bản nháp');
 
-    await screen.findByText(/1\.400\.000/);
+    await screen.findByText(/^1\.400\.000/);
     expect(api.callsOf(ACTION)).toEqual([
       expect.objectContaining({
         ...{ action: 'edit', expectedVersion: 3, expectedStock: 2, stock: 2, priceVnd: 1_400_000, weight: '1 kg' },
@@ -196,14 +222,14 @@ describe('one listing', () => {
       },
     });
 
-    await screen.findByText('Lịch sử đăng bán');
-    press('Sửa thông tin đăng bán');
+    await fill();
     write(/^Số lượng có sẵn/, '5');
-    fireEvent.click(screen.getByLabelText(/^Tôi xác nhận đúng mẫu/));
-    press('Lưu bản nháp');
+    await press('Lưu bản nháp');
 
     await screen.findByText(/^Số lượng vừa thay đổi vì có khách mua/);
-    expect(screen.getByLabelText<HTMLInputElement>(/^Số lượng có sẵn/).value).toBe('1');
+    await waitFor(() => {
+      expect(screen.getByLabelText(/^Số lượng có sẵn/)).toHaveValue(1);
+    });
     expect(api.callsOf(ACTION)).toHaveLength(1);
   });
 
@@ -214,10 +240,10 @@ describe('one listing', () => {
       [ACTION]: { body: listingOf({ status: 'review' }) },
     });
 
-    expect((await screen.findByText('Shop cần bạn chỉnh sửa')).closest('[role=alert]')?.textContent).toContain(
+    expect((await screen.findByText('Shop cần bạn chỉnh sửa')).closest('[role=note]')?.textContent).toContain(
       'Chụp mặt sau.',
     );
-    await confirm('Gửi kiểm duyệt');
+    await press('Gửi kiểm duyệt');
     await waitFor(() => {
       expect(api.callsOf(ACTION)).toEqual([{ action: 'submit', expectedVersion: 3 }]);
     });
@@ -241,18 +267,18 @@ describe('one listing', () => {
     });
 
     await screen.findByText(/300\.000/);
-    const accept = screen.getByRole('button', { name: 'Chấp nhận điều khoản ký quỹ' });
-    expect((accept as HTMLButtonElement).disabled).toBe(true);
+    await press('Chấp nhận điều khoản ký quỹ');
+    expect(api.callsOf(SETTLE)).toHaveLength(0);
     fireEvent.click(screen.getByLabelText(/^Tôi chấp nhận đúng số tiền/));
-    fireEvent.click(accept);
+    await press('Chấp nhận điều khoản ký quỹ');
 
     await screen.findByText('KQ12');
     expect(api.callsOf(SETTLE)).toEqual([
       { action: 'accept', expectedVersion: 3, policyVersion: 2, requiredVnd: 300_000, termsAccepted: true },
     ]);
     // The goods stay as they are while the terms are open.
-    expect(screen.queryByRole('button', { name: 'Sửa thông tin đăng bán' })).toBeNull();
-    await confirm('Rút điều khoản chưa thanh toán');
+    expect(screen.queryByRole('form', { name: 'Biểu mẫu hàng của đối tác' })).toBeNull();
+    await press('Rút điều khoản chưa thanh toán');
     await waitFor(() => {
       expect(api.callsOf(SETTLE)).toContainEqual({ action: 'cancel', guaranteeId: 12 });
     });

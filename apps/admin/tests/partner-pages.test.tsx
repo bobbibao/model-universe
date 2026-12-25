@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Listing, ListingGuarantees, Partner, PartnerQueue } from '../src/features/partners/partner';
+import type { Listing, ListingGuarantees, Partner, PartnerQueue } from '../src/features/partners/utils/partner';
 import { isWrite, refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
 

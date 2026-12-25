@@ -1,9 +1,7 @@
-import { Breadcrumb } from '@mu/ui';
 import { notFound } from 'next/navigation';
-import { BagIsland } from '@/features/checkout/islands/bag.island';
-import { isLocale, localizePath } from '@/i18n/config';
+import { CartPage } from '@/features/checkout/pages/cart-page';
+import { isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
-import { textsFor } from '@/i18n/texts';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface ILocalePageProps {
@@ -12,40 +10,30 @@ interface ILocalePageProps {
 
 export const generateMetadata = localizedPrivateMetadata('bag');
 
-export default async function CartPage({ params }: ILocalePageProps) {
+export default async function Page({ params }: ILocalePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const t = textsFor(locale, 'bag');
 
   return (
     <PageTexts
       locale={locale}
       namespaces={[
-        'addressPicker',
-        'addresses',
-        'bag',
+        'address',
         'checkout',
-        'payment',
-        'recommendations',
+        'checkoutPayment',
+        'conditions',
+        'contactHub',
+        'freeshipProgress',
+        'fulfillment',
+        'meeting',
         'refusals',
         'tiers',
-        'visit',
+        'voucherPicker',
+        'voucherReasons',
+        'voucherTerms',
       ]}
     >
-      <BagIsland
-        header={
-          <>
-            <Breadcrumb
-              items={[
-                { label: textsFor(locale, 'crumbs')('home'), href: localizePath(locale, '/') },
-                { label: t('title') },
-              ]}
-              className="mb-4"
-            />
-            <h1 className="text-title-md font-semibold tracking-tight text-navy-950 sm:text-title-lg">{t('title')}</h1>
-          </>
-        }
-      />
+      <CartPage />
     </PageTexts>
   );
 }

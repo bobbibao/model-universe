@@ -11,6 +11,8 @@ const developmentRewrites = (): { source: string; destination: string }[] =>
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  agentRules: false,
+  devIndicators: false,
   output: 'standalone',
   transpilePackages: ['@mu/ui'],
   // Render metadata (title, canonical, hreflang) in <head> for every visitor instead of streaming into <body>.

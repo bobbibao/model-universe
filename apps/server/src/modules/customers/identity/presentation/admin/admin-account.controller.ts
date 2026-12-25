@@ -1,9 +1,11 @@
 import { Body, Controller, Get, Param, Put, Query } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import type { Env } from '#platform/config/env.schema.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { ChangeAccountRoleCommand } from '../../application/commands/change-account-role/change-account-role.command.js';
 import { ChangeAccountStatusCommand } from '../../application/commands/change-account-status/change-account-status.command.js';
@@ -32,6 +34,7 @@ export class AdminAccountController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
+    private readonly config: ConfigService<Env, true>,
   ) {}
 
   @Get()
@@ -67,7 +70,9 @@ export class AdminAccountController {
     @Body({ schema: changeRoleSchema }) { role }: ChangeRoleDto,
     @CurrentActor() actor: IActor,
   ): Promise<{ readonly user: IAccountProps }> {
-    const account = await this.commandBus.execute(new ChangeAccountRoleCommand(userId, role, actor.userId));
+    const account = await this.commandBus.execute(
+      new ChangeAccountRoleCommand(userId, role, actor.userId, this.ownerEmail),
+    );
     return { user: account.props };
   }
 
@@ -80,7 +85,13 @@ export class AdminAccountController {
     @Body({ schema: changeStatusSchema }) { isActive }: ChangeStatusDto,
     @CurrentActor() actor: IActor,
   ): Promise<{ readonly user: IAccountProps }> {
-    const account = await this.commandBus.execute(new ChangeAccountStatusCommand(userId, isActive, actor.userId));
+    const account = await this.commandBus.execute(
+      new ChangeAccountStatusCommand(userId, isActive, actor.userId, this.ownerEmail),
+    );
     return { user: account.props };
+  }
+
+  private get ownerEmail(): string | undefined {
+    return this.config.get('ADMIN_EMAIL', { infer: true });
   }
 }

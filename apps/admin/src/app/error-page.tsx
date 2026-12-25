@@ -1,6 +1,6 @@
 import { Button, EmptyState } from '@mu/ui';
 import { Link, useRevalidator, useRouteError } from 'react-router';
-import { problemMessage } from '../lib/api-problem';
+import { problemMessage } from '../lib/api/api-problem';
 import { isPageCrash, useReportedError } from './use-reported-error';
 
 const CRASH_DESCRIPTION = 'Trang vừa gặp sự cố bất ngờ. Hãy thử lại hoặc quay về trang chủ.';

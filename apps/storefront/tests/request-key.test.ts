@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { useRequestKey } from '@/lib/use-request-key';
+import { useRequestKey } from '@/hooks/use-request-key';
 
 const echo = (key: string) => Promise.resolve(key);
 const lost = (keys: string[]) => (key: string) => {

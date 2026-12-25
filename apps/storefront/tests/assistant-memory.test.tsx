@@ -3,7 +3,7 @@ import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AssistantMemoryPage from '@/app/[locale]/account/assistant/page';
 import NoticesPage from '@/app/[locale]/account/notifications/page';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
@@ -43,7 +43,7 @@ const press = (name: string): void => {
   fireEvent.click(screen.getByRole('button', { name }));
 };
 const confirm = async (): Promise<void> => {
-  const dialog = await screen.findByRole('alertdialog');
+  const dialog = await screen.findByRole('dialog');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Xóa' }));
 };
 
@@ -96,7 +96,7 @@ describe('what the assistant remembers', () => {
     press('Xóa: Thích dòng RG');
     await confirm();
     await waitFor(() => {
-      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(screen.queryByText('Đã xóa.')).not.toBeInTheDocument();
     expect(screen.getByText('Thích dòng RG')).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe('what the assistant remembers', () => {
     });
     fakeVisitorApi(SIGNED_IN);
     renderPage(<SessionProvider>{await NoticesPage(params)}</SessionProvider>);
-    expect(await screen.findByRole('link', { name: 'Sổ địa chỉ' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Thông báo của bạn' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Trợ lý' })).not.toBeInTheDocument();
   });
 });

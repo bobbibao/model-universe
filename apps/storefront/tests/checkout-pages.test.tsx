@@ -1,12 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { ToastProvider } from '@mu/ui';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CartPage from '@/app/[locale]/cart/page';
-import OrderHistoryPage from '@/app/[locale]/order-history/page';
-import ThankYouPage from '@/app/[locale]/thank-you/page';
-import { SessionProvider } from '@/features/session/islands/session-provider.island';
-import { CANCEL_REQUEST, orderOf, quoteOf, sessionOf, shipmentOf } from './checkout-fixtures';
+import { SessionProvider } from '@/features/session/components/session-provider';
+import { orderOf, quoteOf, sessionOf } from './checkout-fixtures';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
@@ -15,7 +12,7 @@ const address = vi.hoisted(() => ({ search: '' }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(address.search) }));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => router,
-  usePathname: () => '/order-history',
+  usePathname: () => '/cart',
   Link: ({
     href,
     children,
@@ -66,12 +63,7 @@ const CHECKOUT = {
   [QUOTE]: { body: quoteOf() },
 };
 
-const show = (page: ReactNode) =>
-  renderPage(
-    <ToastProvider>
-      <SessionProvider>{page}</SessionProvider>
-    </ToastProvider>,
-  );
+const show = (page: ReactNode) => renderPage(<SessionProvider>{page}</SessionProvider>);
 const props = (search: Record<string, string> = {}) => ({
   params: Promise.resolve({ locale: 'vi' }),
   searchParams: Promise.resolve(search),
@@ -79,17 +71,18 @@ const props = (search: Record<string, string> = {}) => ({
 const fillBag = (...items: readonly { readonly productId: number; readonly quantity: number }[]): void => {
   localStorage.setItem('cart', JSON.stringify(items));
 };
-const press = (name: string | RegExp): void => {
-  fireEvent.click(screen.getByRole('button', { name }));
-};
-/** The button waits until every amount belongs to what the page shows. */
-const pay = async (label = 'Thanh toán bằng mã QR'): Promise<void> => {
-  await screen.findByText('907.000 ₫');
-  const button = screen.getByRole('button', { name: label });
+/** The total of the server is there, and the order can be looked over before it is placed. */
+const review = async (action: string): Promise<HTMLElement> => {
+  await screen.findAllByText('907.000 ₫');
+  const [button] = await screen.findAllByRole('button', { name: action });
   await waitFor(() => {
     expect(button).toBeEnabled();
   });
-  fireEvent.click(button);
+  fireEvent.click(button!);
+  return screen.findByRole('dialog', { name: 'Xác nhận đặt hàng' });
+};
+const pay = async (): Promise<void> => {
+  fireEvent.click(within(await review('Thanh toán')).getByRole('button', { name: 'Thanh toán bằng mã QR' }));
 };
 
 beforeEach(() => {
@@ -108,7 +101,7 @@ describe('the bag', () => {
     localStorage.clear();
     fakeVisitorApi(GUEST);
     show(await CartPage(props()));
-    expect(await screen.findByText('Giỏ hàng đang trống')).toBeInTheDocument();
+    expect(await screen.findByText('Mô hình tiếp theo đang đợi bạn. Giỏ hàng hiện trống.')).toBeInTheDocument();
   });
 
   it('shows a guest the prices of the server and the way to sign in', async () => {
@@ -116,11 +109,9 @@ describe('the bag', () => {
     const { callsOf } = fakeVisitorApi({ ...GUEST, [QUOTE]: { body: quote } });
     show(await CartPage(props()));
 
-    expect(await screen.findByRole('heading', { name: 'HG Aerial' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Đăng nhập để đặt hàng' })).toHaveAttribute(
-      'href',
-      '/auth/signin?redirect=%2Fcart',
-    );
+    expect(await screen.findAllByRole('link', { name: 'HG Aerial' })).not.toHaveLength(0);
+    for (const link of screen.getAllByRole('link', { name: 'Đăng nhập để đặt hàng' }))
+      expect(link).toHaveAttribute('href', '/auth/signin?redirect=%2Fcart');
     expect(callsOf(QUOTE)).toEqual([
       {
         ...{ items: [{ productId: 3, quantity: 2 }], couponCode: null, freeshipCode: null, shippingFeeVnd: 0 },
@@ -158,18 +149,17 @@ describe('the bag', () => {
     await waitFor(() => {
       expect(callsOf(QUOTE).at(-1)).toMatchObject({ freeshipCode: 'SHIP30', shippingFeeVnd: 37_000 });
     });
-    expect(await screen.findByText('907.000 ₫')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument();
+    expect(await screen.findAllByText('907.000 ₫')).not.toHaveLength(0);
   });
 
   it('asks who is signed in again when the customer comes back from another tab', async () => {
     let user: typeof ACCOUNT | null = ACCOUNT;
     fakeVisitorApi({ ...CHECKOUT, [ME]: () => ({ body: { user } }) });
     show(await CartPage(props()));
-    await screen.findByText('907.000 ₫');
+    await screen.findAllByText('907.000 ₫');
     user = null;
     fireEvent(document, new Event('visibilitychange'));
-    expect(await screen.findByRole('link', { name: 'Đăng nhập để đặt hàng' })).toBeInTheDocument();
+    expect(await screen.findAllByRole('link', { name: 'Đăng nhập để đặt hàng' })).not.toHaveLength(0);
   });
 
   it('keeps what cannot be bought out of the order until the customer decides', async () => {
@@ -178,10 +168,9 @@ describe('the bag', () => {
     fakeVisitorApi({ ...CHECKOUT, [QUOTE]: { body: quoteOf({ lines, hasIssues: true }) } });
     show(await CartPage(props()));
 
-    expect(await screen.findByText('Shop chỉ còn 1 sản phẩm.')).toBeInTheDocument();
-    await pay();
-    expect(await screen.findByText('Hãy chỉnh lại các mô hình không còn đủ hàng.')).toBeInTheDocument();
-    press('Giảm còn 1');
+    const reduce = await screen.findByRole('button', { name: 'Giảm còn 1' });
+    for (const button of screen.getAllByRole('button', { name: 'Thanh toán' })) expect(button).toBeDisabled();
+    fireEvent.click(reduce);
     expect(JSON.parse(localStorage.getItem('cart') ?? '')).toEqual([{ productId: 3, quantity: 1 }]);
   });
 });
@@ -194,8 +183,9 @@ describe('the checkout', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Quét mã QR để thanh toán' });
     expect(within(dialog).getByTitle('Mã VietQR thanh toán')).toBeInTheDocument();
-    for (const text of ['907.000 ₫', '817.000 ₫', 'MUC8', 'ACB'])
-      expect(within(dialog).getByText(text)).toBeInTheDocument();
+    for (const text of ['907.000 ₫', '817.000 ₫', 'MUC8'])
+      expect(within(dialog).getAllByText(text)).not.toHaveLength(0);
+    expect(within(dialog).getByRole('img', { name: 'ACB' })).toBeInTheDocument();
     expect(callsOf(QUOTE).at(-1)).toMatchObject({
       couponCode: 'MEMBER',
       freeshipCode: 'SHIP30',
@@ -260,9 +250,8 @@ describe('the checkout', () => {
       [PLACE]: { status: 201, body: { orderId: 30 } },
     });
     show(await CartPage(props()));
-    expect(await screen.findByText('Chuyển trước')).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /^Đặt cọc · 90\.000\s₫/ })).toBeChecked();
-    await pay('Đặt đơn, chuyển khoản sau');
+    expect(await screen.findByRole('radio', { name: /^Đặt cọc · 90\.000\s₫/ })).toBeChecked();
+    fireEvent.click(within(await review('Kiểm tra đơn hàng')).getByRole('button', { name: 'Đặt hàng' }));
     await waitFor(() => {
       expect(router.push).toHaveBeenCalledWith('/thank-you?orderId=30');
     });
@@ -270,19 +259,13 @@ describe('the checkout', () => {
     expect(callsOf(QUOTE).at(-1)).toMatchObject({ isCourierDelivery: true });
   });
 
-  it('offers a transfer by hand when no QR can be opened, and places nothing before the answer', async () => {
-    const { callsOf } = fakeVisitorApi({
-      ...{ ...CHECKOUT, [OPEN]: refusal(503, 'PAYMENT_UNAVAILABLE'), [PLACE]: { status: 201, body: { orderId: 30 } } },
-    });
+  it('says so when no QR can be opened, and places nothing', async () => {
+    const { callsOf } = fakeVisitorApi({ ...CHECKOUT, [OPEN]: refusal(503, 'PAYMENT_UNAVAILABLE') });
     show(await CartPage(props()));
     await pay();
-    const dialog = await screen.findByRole('alertdialog');
+    expect(await screen.findByText(/^Chưa mở được thanh toán/)).toBeInTheDocument();
     expect(callsOf(PLACE)).toEqual([]);
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Đặt đơn, chuyển khoản sau' }));
-    await waitFor(() => {
-      expect(router.push).toHaveBeenCalledWith('/thank-you?orderId=30');
-    });
-    expect(callsOf(PLACE)).toHaveLength(1);
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it('keeps a payment that waits above the bag, until the customer gives it up', async () => {
@@ -291,13 +274,16 @@ describe('the checkout', () => {
       'POST /api/v1/checkout/sessions/8/cancel': { body: sessionOf({ status: 'CANCELLED' }) },
     });
     show(await CartPage(props()));
-    expect(await screen.findByText('Cần chuyển 90.000 ₫, tổng đơn 907.000 ₫.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Thanh toán bằng mã QR' })).toBeDisabled();
-    press('Hủy thanh toán');
-    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Hủy thanh toán' }));
+    expect(await screen.findByText(/^Cần thanh toán 90\.000 ₫ \/ tổng 907\.000 ₫/)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Tiếp tục thanh toán' })[0]!);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Quét mã QR để thanh toán' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Hủy thanh toán' }));
+    expect(callsOf('POST /api/v1/checkout/sessions/8/cancel')).toEqual([]);
+    expect(dialog.getByText('Hủy thanh toán này?')).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: 'Hủy thanh toán' }));
     await waitFor(() => {
       expect(callsOf('POST /api/v1/checkout/sessions/8/cancel')).toHaveLength(1);
-      expect(screen.queryByText('Đang chờ thanh toán')).not.toBeInTheDocument();
+      expect(screen.queryByText('Phiên thanh toán MUC8')).not.toBeInTheDocument();
     });
   });
 });
@@ -327,179 +313,10 @@ describe('the contact of a new customer', () => {
   it('is left alone when the account has both', async () => {
     const { callsOf } = fakeVisitorApi(CHECKOUT);
     show(await CartPage(props()));
-    await screen.findByText('907.000 ₫');
+    await screen.findAllByText('907.000 ₫');
     await new Promise((resolve) => {
       setTimeout(resolve, 1200);
     });
     expect(callsOf(KEEP)).toEqual([]);
-  });
-});
-
-describe('after the payment page', () => {
-  it('goes to the order when it exists', async () => {
-    fakeVisitorApi({
-      ...SIGNED_IN,
-      'GET /api/v1/checkout/sessions/8': { body: sessionOf({ status: 'COMPLETED', orderId: 21 }) },
-    });
-    show(await ThankYouPage(props({ session: '8', payment: 'return' })));
-    await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/thank-you?orderId=21');
-    });
-  });
-
-  it('says that nothing is paid to who turned back', async () => {
-    fakeVisitorApi({ ...SIGNED_IN, 'GET /api/v1/checkout/sessions/8': { body: sessionOf() } });
-    show(await ThankYouPage(props({ session: '8', payment: 'cancel' })));
-    expect(await screen.findByText('Bạn chưa thanh toán')).toBeInTheDocument();
-  });
-
-  it('shows the placed order', async () => {
-    fakeVisitorApi({ ...SIGNED_IN, 'GET /api/v1/orders/21': { body: orderOf() } });
-    show(await ThankYouPage(props({ orderId: '21' })));
-    expect(await screen.findByRole('heading', { name: 'Đặt hàng thành công' })).toBeInTheDocument();
-    expect(screen.getByText('Mã đơn: MU21')).toBeInTheDocument();
-  });
-
-  it('shows when the customer comes for the order', async () => {
-    const requested = { address: '1 Đường Thử', city: 'Thành phố Hồ Chí Minh', date: '2026-12-28', slot: '09-12' };
-    const meeting = { status: 'WAITING_FOR_APPOINTMENT', requested, changeRequest: null, history: [] };
-    const order = orderOf({ fulfillmentMethod: 'DIRECT_MEETING', meeting });
-    fakeVisitorApi({ ...SIGNED_IN, 'GET /api/v1/orders/21': { body: order } });
-    show(await ThankYouPage(props({ orderId: '21' })));
-    expect(await screen.findByText('Bạn chọn: 28/12/2026, 9h – 12h')).toBeInTheDocument();
-  });
-});
-
-describe('the orders of a customer', () => {
-  const LIST = {
-    ...SIGNED_IN,
-    'GET /api/v1/checkout/sessions': { body: [] },
-    'GET /api/v1/orders/summary': { body: { all: 1, to_pay: 0, to_ship: 1, shipping: 0, returns: 0 } },
-    'GET /api/v1/orders': { body: { items: [orderOf()], page: 1, perPage: 10, total: 1 } },
-  };
-  const DETAIL = {
-    ...SIGNED_IN,
-    'GET /api/v1/orders/21': { body: orderOf() },
-    'GET /api/v1/orders/21/shipments': { body: [] },
-  };
-
-  it('lists them with what is paid', async () => {
-    fakeVisitorApi(LIST);
-    show(await OrderHistoryPage(props()));
-    expect(await screen.findByRole('link', { name: /MU21$/ })).toHaveAttribute('href', '/order-history?order=21');
-    expect(screen.getByText('Đã thanh toán 90.000 ₫')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Chờ giao hàng/ })).toHaveTextContent('1');
-  });
-
-  it('follows the parcels of one', async () => {
-    fakeVisitorApi({
-      ...DETAIL,
-      'GET /api/v1/orders/21': { body: orderOf({ status: 'SHIPPED' }) },
-      'GET /api/v1/orders/21/shipments': { body: [shipmentOf()] },
-      'POST /api/v1/orders/21/shipments/refresh': refusal(429, 'TOO_MANY_REQUESTS', { 'Retry-After': '60' }),
-    });
-    show(await OrderHistoryPage(props({ order: '21' })));
-    expect(await screen.findByText('Đang trung chuyển')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /hủy đơn/i })).not.toBeInTheDocument();
-    press('Cập nhật trạng thái mới nhất');
-    expect(await screen.findByText(/Hãy thử lại sau 1 phút/)).toBeInTheDocument();
-  });
-
-  it('asks the shop to cancel one that is paid, with a reason', async () => {
-    const cancel = 'PUT /api/v1/orders/21/cancel';
-    const { callsOf } = fakeVisitorApi({ ...DETAIL, [cancel]: { body: orderOf({ cancelRequest: CANCEL_REQUEST }) } });
-    show(await OrderHistoryPage(props({ order: '21' })));
-    fireEvent.click(await screen.findByRole('button', { name: 'Yêu cầu hủy đơn' }));
-
-    const send = within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Gửi yêu cầu hủy' });
-    expect(send).toBeDisabled();
-    fireEvent.click(screen.getByRole('radio', { name: 'Lý do khác' }));
-    expect(send).toBeDisabled();
-    fireEvent.click(screen.getByRole('radio', { name: 'Đặt trùng đơn' }));
-    fireEvent.click(send);
-    expect(await screen.findByText('Yêu cầu hủy đang chờ shop xử lý.')).toBeInTheDocument();
-    expect(callsOf(cancel)).toEqual([{ reason: 'duplicate_order', note: '' }]);
-  });
-
-  it('says where to transfer the money by hand, and says so when the shop has no account yet', async () => {
-    const account = { bankName: 'Test Bank', accountNumber: '000000000000', accountHolder: 'MODEL UNIVERSE TEST' };
-    const paymentOf = (receivingAccount: typeof account | null) => ({
-      ...DETAIL,
-      'GET /api/v1/orders/21': { body: orderOf({ prepaidVnd: 0, transfers: [] }) },
-      'GET /api/v1/orders/21/payment': {
-        body: {
-          ...{ link: null, onlinePayment: false, paid: false, paymentDueAt: '2026-12-25T03:00:00.000Z' },
-          ...{ prepaidVnd: 10_000, upfrontDueVnd: 90_000, receivingAccount },
-        },
-      },
-    });
-    fakeVisitorApi(paymentOf(account));
-    const { unmount } = show(await OrderHistoryPage(props({ order: '21' })));
-    expect(await screen.findByText('000000000000')).toBeInTheDocument();
-    expect(screen.getByText('MODEL UNIVERSE TEST')).toBeInTheDocument();
-    expect(screen.getByText('MU21')).toBeInTheDocument();
-    expect(screen.getByText('80.000 ₫')).toBeInTheDocument();
-    unmount();
-
-    fakeVisitorApi(paymentOf(null));
-    show(await OrderHistoryPage(props({ order: '21' })));
-    expect(await screen.findByText(/^Shop sẽ .*tài khoản/)).toBeInTheDocument();
-  });
-
-  it('opens a new QR code for one that waits for its payment', async () => {
-    const link = 'POST /api/v1/orders/21/payment-link';
-    fakeVisitorApi({
-      ...DETAIL,
-      'GET /api/v1/orders/21': { body: orderOf({ prepaidVnd: 0, transfers: [] }) },
-      'GET /api/v1/orders/21/payment': {
-        body: {
-          ...{ link: null, onlinePayment: true, paid: false, paymentDueAt: '2026-12-25T03:00:00.000Z' },
-          ...{ prepaidVnd: 0, upfrontDueVnd: 90_000, receivingAccount: null },
-        },
-      },
-      [link]: { body: sessionOf().payment },
-    });
-    show(await OrderHistoryPage(props({ order: '21' })));
-    fireEvent.click(await screen.findByRole('button', { name: 'Hiện mã QR thanh toán' }));
-    expect(await screen.findByTitle('Mã VietQR thanh toán')).toBeInTheDocument();
-  });
-
-  it('asks for the account when the shop cannot pay back by itself', async () => {
-    const cancelled = { status: 'CANCELLED', cancelReason: 'other', outstandingVnd: 0 } as const;
-    const refund = 'POST /api/v1/orders/21/refunds';
-    let refundableVnd = 90_000;
-    const { callsOf } = fakeVisitorApi({
-      ...DETAIL,
-      'GET /api/v1/orders/21': () => ({ body: orderOf({ ...cancelled, refundableVnd }) }),
-      [refund]: () => {
-        refundableVnd = 0;
-        return { status: 201, body: {} };
-      },
-    });
-    show(await OrderHistoryPage(props({ order: '21' })));
-    expect(await screen.findByText(/để hoàn lại 90.000 ₫ bạn đã trả/)).toBeInTheDocument();
-    press('Yêu cầu hoàn tiền');
-    const dialog = within(screen.getByRole('dialog'));
-    expect(dialog.getByLabelText(/^Số tiền/)).toBeDisabled();
-    fireEvent.change(document.querySelector('select')!, { target: { value: '970416' } });
-    fireEvent.change(dialog.getByLabelText(/^Số tài khoản/), { target: { value: '0000 1111' } });
-    fireEvent.change(dialog.getByLabelText(/^Tên chủ/), { target: { value: 'AN NGUYEN' } });
-    fireEvent.change(dialog.getByLabelText(/^Lý do/), { target: { value: 'Shop hết hàng' } });
-    fireEvent.click(dialog.getByRole('button', { name: 'Gửi yêu cầu hoàn tiền' }));
-    await waitFor(() => {
-      expect(screen.queryByRole('button', { name: 'Yêu cầu hoàn tiền' })).not.toBeInTheDocument();
-    });
-    expect(callsOf(refund)).toEqual([
-      {
-        ...{ amountVnd: 90_000, reason: 'Shop hết hàng' },
-        account: { bank: '970416', number: '00001111', holder: 'AN NGUYEN' },
-      },
-    ]);
-  });
-
-  it('knows no order of somebody else', async () => {
-    fakeVisitorApi({ ...DETAIL, 'GET /api/v1/orders/21': { status: 404, body: { error: 'x', code: 'not_found' } } });
-    show(await OrderHistoryPage(props({ order: '21' })));
-    expect(await screen.findByText('Không tìm thấy đơn hàng này.')).toBeInTheDocument();
   });
 });

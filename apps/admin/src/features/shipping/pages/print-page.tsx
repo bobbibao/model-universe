@@ -1,0 +1,303 @@
+import {
+  Button,
+  Checkbox,
+  DataTable,
+  DateTimeInput,
+  FormField,
+  formatDateTime,
+  type IDataTableColumn,
+  ListPage,
+  Money,
+  Select,
+} from '@mu/ui';
+import { useRef, useState } from 'react';
+import {
+  Link,
+  type LoaderFunctionArgs,
+  useLoaderData,
+  useNavigation,
+  useRevalidator,
+  useSearchParams,
+} from 'react-router';
+import { Alert } from '../../../components/feedback/alert';
+import { SelectField } from '../../../components/forms/fields';
+import { useRescueFocus } from '../../../lib/focus/focus-management';
+import { bodyOf } from '../../../lib/api/api-answer';
+import { slicePage } from '../../../lib/utils/page-slice';
+import { shopApi } from '../../../lib/api/shop-api';
+import { orderPath } from '../../orders/utils/order';
+import type { LabelSize } from '../utils/delivery-writes';
+import { OrdersToBook } from '../components/orders-to-book';
+import { LABEL_SIZES, PrintBatches } from '../components/print-batches';
+import { type IPrintQuery, PRINT_STATES, printSearch, type PrintState, readPrintQuery } from '../utils/print-query';
+import { useLabels } from '../hooks/use-labels';
+
+/** The most labels of one batch. */
+const MAX_LABELS = 300;
+const LABELS_PER_PAGE = 50;
+
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  const query = readPrintQuery(new URL(request.url).searchParams);
+  const { state, day } = query;
+  const [queue, batches] = await Promise.all([
+    shopApi.GET('/api/v1/admin/shipping/print-queue', { params: { query: { state, ...(day && { day }) } } }),
+    shopApi.GET('/api/v1/admin/shipping/print-batches'),
+  ]);
+  return { query, queue: bodyOf(queue), batches: bodyOf(batches) };
+};
+
+type Label = Awaited<ReturnType<typeof loader>>['queue']['labels'][number];
+
+const COLUMNS: readonly IDataTableColumn<Label>[] = [
+  {
+    key: 'order',
+    header: 'Đơn',
+    isEssential: true,
+    className: 'whitespace-nowrap',
+    render: ({ orderId, orderCode, parcelIndex, parcelCount, cartonCode, createdAt }) => (
+      <>
+        <Link to={orderPath(orderId)} className="font-medium hover:underline">
+          {orderCode}
+        </Link>
+        {parcelCount > 1 ? ` · kiện ${parcelIndex}/${parcelCount}` : ''}
+        <span className="block text-xs text-muted dark:text-bodydark">
+          {[cartonCode && `Thùng ${cartonCode}`, formatDateTime(createdAt)].filter(Boolean).join(' · ')}
+        </span>
+      </>
+    ),
+  },
+  {
+    key: 'recipient',
+    header: 'Người nhận',
+    isEssential: true,
+    className: 'min-w-44',
+    render: ({ recipientName, phone, address }) => (
+      <>
+        <span className="font-medium">{recipientName}</span> · {phone}
+        <span className="block text-xs text-muted wrap-anywhere dark:text-bodydark">{address}</span>
+      </>
+    ),
+  },
+  {
+    key: 'carrier',
+    header: 'Vận chuyển',
+    render: ({ carrierName, carrierCode, trackingNumber, mode }) => (
+      <>
+        {carrierName}
+        <span className="block text-xs text-muted wrap-anywhere dark:text-bodydark">
+          {[carrierCode || trackingNumber, mode === 'simulate' && 'mô phỏng'].filter(Boolean).join(' · ')}
+        </span>
+      </>
+    ),
+  },
+  {
+    key: 'items',
+    header: 'Sản phẩm',
+    className: 'min-w-40',
+    render: ({ items }) => (
+      <ul className="text-xs">
+        {items.map(({ name, quantity }) => (
+          <li key={name}>
+            {quantity} × {name}
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+  {
+    key: 'cod',
+    header: 'Thu hộ',
+    className: 'whitespace-nowrap',
+    render: ({ codAmountVnd }) => (codAmountVnd > 0 ? <Money amountVnd={codAmountVnd} size="sm" /> : 'Đã thanh toán'),
+  },
+  {
+    key: 'printed',
+    header: 'Đã in',
+    className: 'whitespace-nowrap',
+    render: ({ printedAt, printCount }) => (printedAt ? `${printCount} lần · ${formatDateTime(printedAt)}` : 'Chưa in'),
+  },
+];
+
+const SIZE_OPTIONS = (Object.keys(LABEL_SIZES) as LabelSize[]).map((value) => ({ value, label: LABEL_SIZES[value] }));
+
+interface IQueueProps {
+  readonly labels: readonly Label[];
+  readonly isLoading: boolean;
+  readonly onPrinted: () => Promise<void>;
+}
+
+/** The labels to print now. Those never printed are chosen to begin with. */
+const Queue = ({ labels, isLoading, onPrinted }: IQueueProps) => {
+  const { print, isBusy, problem } = useLabels(onPrinted);
+  const [size, setSize] = useState<LabelSize>('A6');
+  const [page, setPage] = useState(1);
+  const [left, setLeft] = useState<ReadonlySet<number>>(
+    () => new Set(labels.filter(({ printedAt }) => printedAt).map(({ shipmentId }) => shipmentId)),
+  );
+  const chosen = labels.filter(({ shipmentId }) => !left.has(shipmentId));
+  const { items: visibleLabels, pagination } = slicePage(labels, page, LABELS_PER_PAGE);
+
+  const choose = (rows: readonly Label[], isChosen: boolean): void => {
+    const next = new Set(left);
+    for (const { shipmentId } of rows) {
+      if (isChosen) next.delete(shipmentId);
+      else next.add(shipmentId);
+    }
+    setLeft(next);
+  };
+
+  const selection: IDataTableColumn<Label> = {
+    key: 'selection',
+    isSelection: true,
+    header: (
+      <Checkbox
+        aria-label="Chọn tất cả nhãn"
+        disabled={labels.length === 0}
+        checked={chosen.length > 0 && (chosen.length === labels.length || 'indeterminate')}
+        onCheckedChange={(checked) => {
+          choose(labels, checked === true);
+        }}
+      />
+    ),
+    render: (label) => (
+      <Checkbox
+        aria-label={`Chọn ${label.orderCode} kiện ${label.parcelIndex}`}
+        checked={!left.has(label.shipmentId)}
+        onCheckedChange={(checked) => {
+          choose([label], checked === true);
+        }}
+      />
+    ),
+  };
+
+  return (
+    <div className="space-y-4">
+      <p role="status" className="sr-only">
+        {chosen.length === 0 ? 'Chưa chọn nhãn nào.' : `Đang chọn ${chosen.length} nhãn để in.`}
+      </p>
+      {problem ? <Alert>{problem}</Alert> : null}
+      {chosen.length > MAX_LABELS ? (
+        <Alert tone="warning">Mỗi đợt in tối đa {MAX_LABELS} nhãn. Hãy bỏ chọn bớt.</Alert>
+      ) : null}
+      <DataTable
+        columns={[selection, ...COLUMNS]}
+        data={visibleLabels}
+        rowKey={({ shipmentId }) => shipmentId}
+        isLoading={isLoading}
+        emptyText="Không có kiện nào cần in."
+        pagination={pagination}
+        onPageChange={setPage}
+        storageKey="admin-print-queue"
+        labels={{ tableRegion: 'Danh sách nhãn', recordCount: (count) => `${count} nhãn` }}
+        actions={
+          <>
+            <Select
+              aria-label="Khổ nhãn"
+              className="w-full sm:w-56"
+              value={size}
+              options={SIZE_OPTIONS}
+              onValueChange={(next) => {
+                setSize(SIZE_OPTIONS.find(({ value }) => value === next)?.value ?? 'A6');
+              }}
+            />
+            <Button
+              size="sm"
+              isLoading={isBusy}
+              disabled={chosen.length === 0 || chosen.length > MAX_LABELS}
+              onClick={() =>
+                void print(
+                  chosen.map(({ shipmentId }) => shipmentId),
+                  size,
+                )
+              }
+            >
+              In {chosen.length} nhãn
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+};
+
+export const Page = () => {
+  const { query, queue, batches } = useLoaderData<typeof loader>();
+  const { labels, counts, ordersWithoutWaybill } = queue;
+  const [, setSearch] = useSearchParams();
+  const { revalidate } = useRevalidator();
+  const page = useRef<HTMLDivElement>(null);
+  const isLoading = useNavigation().state === 'loading';
+
+  const elsewhere = query.day !== null && query.state === 'unprinted' ? counts.unprinted - labels.length : 0;
+
+  const show = (next: Partial<IPrintQuery>): void => {
+    setSearch(printSearch({ ...query, ...next }));
+  };
+
+  const queueKey = labels.map(({ shipmentId, printCount }) => `${shipmentId}:${printCount}`).join();
+  const armFocus = useRescueFocus(page, queueKey);
+
+  const handlePrinted = async (): Promise<void> => {
+    armFocus();
+    await revalidate();
+  };
+
+  return (
+    <ListPage
+      ref={page}
+      title="In phiếu giao hàng"
+      subtitle="Chọn các kiện còn ở cửa hàng và in một lần. PDF mở ở thẻ mới: in với tỉ lệ 100% và đúng khổ giấy đã chọn."
+      banner={<OrdersToBook orders={ordersWithoutWaybill} onChanged={revalidate} />}
+      filters={
+        <div className="flex flex-wrap items-end gap-4">
+          <FormField label="Ngày tạo vận đơn" className="w-full sm:w-48">
+            {(attrs) => (
+              <DateTimeInput
+                {...attrs}
+                mode="date"
+                value={query.day ?? ''}
+                onValueChange={(day) => {
+                  show({ day: day || null });
+                }}
+              />
+            )}
+          </FormField>
+          <Button
+            variant={query.day === null ? 'primary' : 'secondary'}
+            aria-pressed={query.day === null}
+            onClick={() => {
+              show({ day: null });
+            }}
+          >
+            Mọi ngày
+          </Button>
+          <SelectField
+            label="Trạng thái in"
+            className="w-full sm:w-48"
+            value={query.state}
+            options={(Object.keys(PRINT_STATES) as PrintState[]).map((value) => ({
+              value,
+              label: value === 'all' ? PRINT_STATES.all : `${PRINT_STATES[value]} (${counts[value]})`,
+            }))}
+            onValueChange={(state) => {
+              show({ state: state || 'unprinted' });
+            }}
+          />
+        </div>
+      }
+    >
+      {elsewhere > 0 ? (
+        <Alert tone="info">Còn {elsewhere} nhãn chưa in của những ngày khác. Bấm “Mọi ngày” để xem.</Alert>
+      ) : null}
+      <div className="space-y-6">
+        <Queue
+          key={labels.map(({ shipmentId, printCount }) => `${shipmentId}:${printCount}`).join()}
+          labels={labels}
+          isLoading={isLoading}
+          onPrinted={handlePrinted}
+        />
+        <PrintBatches batches={batches} />
+      </div>
+    </ListPage>
+  );
+};

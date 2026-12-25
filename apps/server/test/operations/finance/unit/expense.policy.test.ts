@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type CostBasis, expenseAmountVnd, MAX_COST_VND } from '#modules/operations/finance/expense.policy.js';
+import { type CostBasis, expenseAmountVnd, MAX_COST_VND } from '#modules/operations/finance/policies/expense.policy.js';
 
 describe('the amount of an expense', () => {
   it.each<[CostBasis, number, number, number]>([

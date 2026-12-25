@@ -1,7 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { type IIncidentLog, INCIDENT_LOG } from '#common/application/incident-log.interface.js';
-import { DIFFERENCE_KINDS, DifferenceFinder, type DifferenceKind, type IDifference } from './difference.finder.js';
-import { ProductGapsService } from './product-gaps.service.js';
+import {
+  DIFFERENCE_KINDS,
+  DifferenceFinder,
+  type DifferenceKind,
+  type IDifference,
+} from './services/difference.finder.js';
+import { ProductGapsService } from './services/product-gaps.service.js';
 
 const PROBLEMS: Readonly<Record<DifferenceKind, string>> = {
   order_deposit: 'The upfront money of an order differs from its transfers.',
