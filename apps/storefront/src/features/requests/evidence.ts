@@ -33,6 +33,12 @@ export interface IEvidence {
   readonly mimeType: string;
 }
 
+/** A file somebody chose on this page. */
+export interface IUploadedFile extends IEvidence {
+  /** Shows a photo without loading it again; `null` for a video. */
+  readonly previewUrl: string | null;
+}
+
 /** The file goes straight to the storage; the server then checks its content and keeps it for this customer. */
 export const uploadEvidence = async (
   purpose: EvidencePurpose,

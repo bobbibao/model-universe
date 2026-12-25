@@ -8,10 +8,14 @@ const BUYBACK_GROUPS: Partial<Record<BuybackSummary['status'], RequestGroup>> = 
   ...{ returning: 'action_needed', completed: 'completed', cancelled: 'closed' },
 };
 
+/** On the page of one service the state alone decides. */
+export const buybackStatusGroup = (status: BuybackSummary['status']): RequestGroup =>
+  BUYBACK_GROUPS[status] ?? 'active';
+
+/** Among all services a trade also waits for the customer while they owe the difference. */
 export const buybackGroupOf = ({ status, tradeQuote }: BuybackSummary): RequestGroup => {
   const isOwed = tradeQuote?.status === 'accepted' && (tradeQuote.differenceVnd ?? 0) > 0;
-  if (status === 'awaiting_payout' && isOwed) return 'action_needed';
-  return BUYBACK_GROUPS[status] ?? 'active';
+  return status === 'awaiting_payout' && isOwed ? 'action_needed' : buybackStatusGroup(status);
 };
 
 const PAWN_GROUPS: Partial<Record<PawnSummary['status'], RequestGroup>> = {
