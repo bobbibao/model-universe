@@ -1,19 +1,69 @@
 'use client';
 
-import { Button } from '@mu/ui';
-import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
-import { useAccountProblem } from '@/features/account/use-account-problem';
+import { useTranslations } from 'next-intl';
 import { PaymentQr } from '@/features/payment/components/payment-qr';
-import { TransferDetails } from '@/features/payment/components/transfer-details';
-import { Notice } from '@/features/session/components/notice';
-import { isEnglish } from '@/i18n/config';
+import { clockOf, useSecondsLeft } from '@/features/payment/use-seconds-left';
 import { usePolling } from '@/lib/use-polling';
-import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
-import { type Order, orderCode, type OrderPayment } from '../order';
+import { useShownTime } from '@/lib/use-shown-time';
+import { TransferInstructions } from '../components/transfer-instructions';
+import type { Order, OrderPayment } from '../order';
+import { useOrderPayment } from '../use-order-payment';
 
-const ASK_INTERVAL_MS = 5000;
+const ASK_INTERVAL_MS = 4000;
+const HOUR_SECONDS = 3600;
+
+interface IOnlinePaymentProps {
+  readonly order: Order;
+  readonly payment: OrderPayment;
+  readonly isOpening: boolean;
+  readonly onOpen: () => void;
+  readonly onAsk: () => Promise<void>;
+}
+
+/** The QR code of an order with its countdown. A new code is made only when the customer asks for one. */
+const OnlinePayment = ({ order, payment, isOpening, onOpen, onAsk }: IOnlinePaymentProps) => {
+  const t = useTranslations('checkoutPayment');
+  const { dateTime } = useShownTime();
+  const { link, paymentDueAt } = payment;
+  const seconds = useSecondsLeft(link?.expiresAt, link?.serverTime);
+  const dueSeconds = useSecondsLeft(paymentDueAt, link?.serverTime);
+  const isShown = link !== null && seconds !== 0;
+  usePolling(onAsk, ASK_INTERVAL_MS, isShown);
+
+  if (Date.parse(paymentDueAt) <= Date.now())
+    return (
+      <section className="order-payment-qr">
+        <p>{t('orderOverdue')}</p>
+      </section>
+    );
+  const titleId = `order-pay-${String(order.id)}`;
+  const isLastHour = dueSeconds !== null && dueSeconds > 0 && dueSeconds < HOUR_SECONDS;
+  return (
+    <section className="order-payment-qr" aria-labelledby={titleId}>
+      <h3 id={titleId}>{t(order.paymentPlan === 'full' ? 'orderDueFull' : 'orderDueDeposit')}</h3>
+      <p className="mu-note">
+        {t('orderDeadline', { time: dateTime(paymentDueAt) })}
+        {isLastHour ? ` · ${t('timeLeft', { time: clockOf(dueSeconds) })}` : ''}
+      </p>
+      {isShown ? (
+        <div className="checkout-qr">
+          <PaymentQr payment={link} seconds={seconds ?? 0} />
+          <p className="checkout-qr-waiting">
+            <span className="checkout-qr-dot" aria-hidden="true" />
+            {t('waitingOrder')}
+          </p>
+        </div>
+      ) : (
+        <>
+          <p className="mu-note">{t(link ? 'expiredOrder' : 'noQrYet')}</p>
+          <button type="button" className="mu-button mt-2" disabled={isOpening} onClick={onOpen}>
+            {t('showQr')}
+          </button>
+        </>
+      )}
+    </section>
+  );
+};
 
 export interface IOrderPaymentIslandProps {
   readonly order: Order;
@@ -23,86 +73,20 @@ export interface IOrderPaymentIslandProps {
 
 /** What an order still needs before the shop ships it: a QR code while online payment is on, else a transfer by hand. */
 export const OrderPaymentIsland = ({ order, onPaid }: IOrderPaymentIslandProps) => {
-  const t = useTranslations('orders');
-  const locale = isEnglish(useLocale()) ? 'en' : 'vi';
-  const { money, time } = useShopFormat();
-  const problemText = useAccountProblem();
-  const [payment, setPayment] = useState<OrderPayment>();
-  const [isOpening, setIsOpening] = useState(false);
-  const [problem, setProblem] = useState<string>();
-  const { id: orderId, upfrontDueVnd } = order;
-  const link = payment?.link ?? null;
-
-  const take = useCallback(
-    async (next: OrderPayment): Promise<void> => {
-      setPayment(next);
-      if (next.paid) await onPaid();
-    },
-    [onPaid],
-  );
-
-  useEffect(() => {
-    answerOf(visitorApi().GET('/api/v1/orders/{orderId}/payment', { params: { path: { orderId } } })).then(
-      setPayment,
-      (error: unknown) => {
-        setProblem(problemText(error));
-      },
-    );
-  }, [orderId, problemText]);
-
-  usePolling(
-    async () => {
-      const params = { path: { orderId } };
-      await take(await answerOf(visitorApi().POST('/api/v1/orders/{orderId}/payment/reconcile', { params })));
-    },
-    ASK_INTERVAL_MS,
-    link !== null,
-  );
-
-  const openQr = async (): Promise<void> => {
-    setIsOpening(true);
-    setProblem(undefined);
-    try {
-      const params = { path: { orderId } };
-      const opened = await answerOf(
-        visitorApi().POST('/api/v1/orders/{orderId}/payment-link', { params, body: { locale } }),
-      );
-      setPayment((current) => current && { ...current, link: opened });
-    } catch (error) {
-      setProblem(problemText(error));
-    } finally {
-      setIsOpening(false);
-    }
-  };
-
+  const { payment, isOpening, check, openLink } = useOrderPayment(order);
+  if (!payment) return null;
+  if (!payment.onlinePayment) return <TransferInstructions order={order} payment={payment} />;
   return (
-    <div className="space-y-4">
-      <p className="text-sm leading-6 text-ink">
-        {t(order.paymentPlan === 'full' ? 'dueFull' : 'dueDeposit', { amount: money(upfrontDueVnd) })}
-        {order.paymentDueAt === null ? null : ` ${t('dueUntil', { time: time(order.paymentDueAt) })}`}
-      </p>
-      {link ? <PaymentQr payment={link} waiting={t('waitingPayment')} /> : null}
-      {payment?.onlinePayment && !link ? (
-        <Button
-          type="button"
-          isLoading={isOpening}
-          onClick={() => {
-            void openQr();
-          }}
-        >
-          {t('showQr')}
-        </Button>
-      ) : null}
-      {payment && !payment.onlinePayment ? (
-        <TransferDetails
-          transfer={{
-            amountVnd: payment.upfrontDueVnd - payment.prepaidVnd,
-            memo: orderCode(orderId),
-            account: payment.receivingAccount,
-          }}
-        />
-      ) : null}
-      {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
-    </div>
+    <OnlinePayment
+      order={order}
+      payment={payment}
+      isOpening={isOpening}
+      onOpen={() => {
+        void openLink();
+      }}
+      onAsk={async () => {
+        if (await check()) await onPaid();
+      }}
+    />
   );
 };
