@@ -1,12 +1,12 @@
-import { ConfigService } from '@nestjs/config';
+import { Inject } from '@nestjs/common';
 import type { z } from 'zod';
 import { DomainEventHandler } from '#common/application/events/domain-event-handler.decorator.js';
 import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { shipmentMovedEvent } from '#events/shipping.events.js';
-import type { Env } from '#platform/config/env.schema.js';
 import { OrdersFacade } from '../../../../sales/orders/index.js';
 import { ShippingFacade } from '../../../../sales/shipping/index.js';
+import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../ports/notification-options.interface.js';
 import { Announcer } from '../services/announcer.js';
 import { parcelMovedAlert, parcelMovedNotice } from '../messages/shipment-messages.js';
 
@@ -18,7 +18,7 @@ export class AnnounceShipmentMovedHandler implements IEventHandler<Payload> {
     private readonly announcer: Announcer,
     private readonly orders: OrdersFacade,
     private readonly shipping: ShippingFacade,
-    private readonly config: ConfigService<Env, true>,
+    @Inject(NOTIFICATION_OPTIONS) private readonly options: INotificationOptions,
   ) {}
 
   async handle({ id, payload }: IDomainEvent<Payload>): Promise<void> {
@@ -28,7 +28,7 @@ export class AnnounceShipmentMovedHandler implements IEventHandler<Payload> {
     await this.announcer.announce(id, 'shipmentMoved', async () => {
       const [order, parcel] = await Promise.all([this.orders.find(orderId), this.shipping.findParcel(shipmentId)]);
       if (!order || !parcel) return {};
-      const shopUrl = this.config.get('SHOP_PUBLIC_URL', { infer: true });
+      const { shopUrl } = this.options;
       const move = { eventId: id, status, reason };
       return {
         customer: parcelMovedNotice(order, parcel, move, shopUrl),

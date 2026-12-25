@@ -1,9 +1,9 @@
-import { ConfigService } from '@nestjs/config';
+import { Inject } from '@nestjs/common';
 import { DomainEventHandler } from '#common/application/events/domain-event-handler.decorator.js';
 import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { pointsEarnedEvent, type PointsEarnedPayload } from '#events/loyalty.events.js';
-import type { Env } from '#platform/config/env.schema.js';
+import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../ports/notification-options.interface.js';
 import { Announcer } from '../services/announcer.js';
 import { renderNotice } from '../messages/notice-email.js';
 
@@ -17,14 +17,14 @@ const reasonOf = ({ source, points, entityId }: PointsEarnedPayload): string => 
 export class AnnouncePointsEarnedHandler implements IEventHandler<PointsEarnedPayload> {
   constructor(
     private readonly announcer: Announcer,
-    private readonly config: ConfigService<Env, true>,
+    @Inject(NOTIFICATION_OPTIONS) private readonly options: INotificationOptions,
   ) {}
 
   async handle({ id, payload }: IDomainEvent<PointsEarnedPayload>): Promise<void> {
     const { userId, points, source, entityId } = payload;
     const reason = reasonOf(payload);
     const text = `+${points.toLocaleString('vi-VN')} điểm`;
-    const shopUrl = this.config.get('SHOP_PUBLIC_URL', { infer: true });
+    const { shopUrl } = this.options;
     const html = renderNotice(
       {
         badge: 'Điểm tích luỹ',

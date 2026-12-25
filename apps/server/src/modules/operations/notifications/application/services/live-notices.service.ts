@@ -1,5 +1,4 @@
-import { Injectable, Logger, type MessageEvent, type OnModuleDestroy } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { Inject, Injectable, Logger, type MessageEvent, type OnModuleDestroy } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import {
   catchError,
@@ -20,7 +19,7 @@ import {
 } from 'rxjs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { RateLimitedError } from '#common/domain/rate-limited.error.js';
-import type { Env } from '#platform/config/env.schema.js';
+import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../ports/notification-options.interface.js';
 
 const CHANNEL = 'notifications.live';
 /** Several notices of one moment are told together. */
@@ -58,8 +57,8 @@ export class LiveNoticesService implements OnModuleDestroy {
   private publisher: Redis | undefined;
   private subscriber: Redis | undefined;
 
-  constructor(config: ConfigService<Env, true>) {
-    this.redisUrl = config.get('REDIS_URL', { infer: true });
+  constructor(@Inject(NOTIFICATION_OPTIONS) { redisUrl }: INotificationOptions) {
+    this.redisUrl = redisUrl;
   }
 
   /** Once the change is really saved. A lost signal costs only time: the next one brings both notices. */

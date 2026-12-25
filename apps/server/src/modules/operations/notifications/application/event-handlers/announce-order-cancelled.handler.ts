@@ -1,11 +1,11 @@
-import { ConfigService } from '@nestjs/config';
+import { Inject } from '@nestjs/common';
 import { DomainEventHandler } from '#common/application/events/domain-event-handler.decorator.js';
 import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { orderCancelledEvent, type OrderCancelledPayload } from '#events/orders.events.js';
-import type { Env } from '#platform/config/env.schema.js';
 import { OrdersFacade } from '../../../../sales/orders/index.js';
 import { RefundsFacade } from '../../../../sales/refunds/index.js';
+import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../ports/notification-options.interface.js';
 import { Announcer } from '../services/announcer.js';
 import { orderCancelledNotice, refundDueAlert } from '../messages/order-messages.js';
 
@@ -15,7 +15,7 @@ export class AnnounceOrderCancelledHandler implements IEventHandler<OrderCancell
     private readonly announcer: Announcer,
     private readonly orders: OrdersFacade,
     private readonly refunds: RefundsFacade,
-    private readonly config: ConfigService<Env, true>,
+    @Inject(NOTIFICATION_OPTIONS) private readonly options: INotificationOptions,
   ) {}
 
   async handle({ id, payload: { orderId, cancelledBy } }: IDomainEvent<OrderCancelledPayload>): Promise<void> {
@@ -23,7 +23,7 @@ export class AnnounceOrderCancelledHandler implements IEventHandler<OrderCancell
       const order = await this.orders.find(orderId);
       if (!order) return {};
       const isToSource = order.prepaidVnd > 0 && (await this.isToSource(orderId));
-      const shopUrl = this.config.get('SHOP_PUBLIC_URL', { infer: true });
+      const { shopUrl } = this.options;
       return {
         // Customers who cancelled an unpaid order themselves know it.
         customer: cancelledBy === 'customer' ? null : orderCancelledNotice(order, isToSource, shopUrl),

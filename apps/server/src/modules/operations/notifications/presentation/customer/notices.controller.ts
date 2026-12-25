@@ -17,21 +17,22 @@ import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { InboxService } from '../../application/services/inbox.service.js';
+import {
+  type ICustomerNoticePage,
+  type ICustomerNoticeView,
+  InboxService,
+} from '../../application/services/inbox.service.js';
 import { lastKnownId } from '../dto/last-known-id.js';
 import { LiveNoticesService } from '../../application/services/live-notices.service.js';
-import { PreferencesService } from '../../application/services/preferences.service.js';
+import { type INoticePreferencesView, PreferencesService } from '../../application/services/preferences.service.js';
 import {
-  type CustomerNoticeDto,
   customerNoticePageResponseSchema,
   customerNoticeResponseSchema,
-  type CustomerNoticePageDto,
   type ListNoticesDto,
   listNoticesSchema,
   type LiveDto,
   liveNoticesResponseSchema,
   liveSchema,
-  type NoticePreferencesDto,
   noticePreferencesResponseSchema,
   type PushSubscriptionDto,
   pushSubscriptionSchema,
@@ -58,7 +59,7 @@ export class NoticesController {
   list(
     @Query({ schema: listNoticesSchema }) query: ListNoticesDto,
     @CurrentActor() { userId }: IActor,
-  ): Promise<CustomerNoticePageDto> {
+  ): Promise<ICustomerNoticePage> {
     return this.inbox.listOfCustomer(userId, query);
   }
 
@@ -78,7 +79,7 @@ export class NoticesController {
   @Get('preferences')
   @ApiOperation({ summary: 'How this customer hears about each topic' })
   @ApiOkResponse({ standardSchema: noticePreferencesResponseSchema })
-  getPreferences(@CurrentActor() { userId }: IActor): Promise<NoticePreferencesDto> {
+  getPreferences(@CurrentActor() { userId }: IActor): Promise<INoticePreferencesView> {
     return this.preferences.get(userId);
   }
 
@@ -86,10 +87,10 @@ export class NoticesController {
   @ApiOperation({ summary: 'Change it; email and inbox of money and contracts stay on whatever is sent' })
   @ApiOkResponse({ standardSchema: noticePreferencesResponseSchema })
   savePreferences(
-    @Body({ schema: saveNoticePreferencesSchema }) request: SaveNoticePreferencesDto,
+    @Body({ schema: saveNoticePreferencesSchema }) { topics }: SaveNoticePreferencesDto,
     @CurrentActor() { userId }: IActor,
-  ): Promise<NoticePreferencesDto> {
-    return this.preferences.save(userId, request);
+  ): Promise<INoticePreferencesView> {
+    return this.preferences.save(userId, topics);
   }
 
   @Put('push-subscription')
@@ -97,10 +98,10 @@ export class NoticesController {
   @ApiOperation({ summary: 'This browser shows the notices of the account from now on' })
   @ApiNoContentResponse()
   subscribe(
-    @Body({ schema: pushSubscriptionSchema }) subscription: PushSubscriptionDto,
+    @Body({ schema: pushSubscriptionSchema }) { endpoint, keys }: PushSubscriptionDto,
     @CurrentActor() { userId }: IActor,
   ): Promise<void> {
-    return this.preferences.subscribe(userId, subscription);
+    return this.preferences.subscribe(userId, { endpoint, publicKey: keys.p256dh, authSecret: keys.auth });
   }
 
   @Delete('push-subscription')
@@ -128,7 +129,7 @@ export class NoticesController {
   markRead(
     @Param('noticeId', { schema: idSchema }) noticeId: number,
     @CurrentActor() { userId }: IActor,
-  ): Promise<CustomerNoticeDto> {
+  ): Promise<ICustomerNoticeView> {
     return this.inbox.markRead(noticeId, userId);
   }
 }

@@ -1,7 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-
-export const NOTICE_SEVERITIES = ['info', 'warning', 'critical'] as const;
-export type NoticeSeverity = (typeof NOTICE_SEVERITIES)[number];
+import type { NoticeSeverity } from '../../domain/delivery.policy.js';
 
 /** What the agent and the ads did, for every admin to know. */
 @Table({ schema: 'notifications', tableName: 'admin_notification', underscored: true, updatedAt: false })

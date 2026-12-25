@@ -1,54 +1,107 @@
-import { Injectable } from '@nestjs/common';
-import { Op } from 'sequelize';
+import { Inject, Injectable } from '@nestjs/common';
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
-import { AdminAlertModel } from '../../infrastructure/persistence/admin-alert.model.js';
-import { AdminNoticeModel } from '../../infrastructure/persistence/admin-notice.model.js';
-import { LIVE_KINDS } from '../../domain/alert.policy.js';
-import { CustomerNoticeModel } from '../../infrastructure/persistence/customer-notice.model.js';
-import { DeliveriesService } from './deliveries.service.js';
+import { type AlertStatus, LIVE_KINDS } from '../../domain/alert.policy.js';
+import type { NoticeSeverity } from '../../domain/delivery.policy.js';
+import {
+  ADMIN_ALERT_REPOSITORY,
+  type IAdminAlert,
+  type IAdminAlertRepository,
+} from '../ports/admin-alert.repository.interface.js';
+import { ADMIN_NOTICE_REPOSITORY, type IAdminNoticeRepository } from '../ports/admin-notice.repository.interface.js';
+import {
+  CUSTOMER_NOTICE_REPOSITORY,
+  type ICustomerNoticeRecord,
+  type ICustomerNoticeRepository,
+} from '../ports/customer-notice.repository.interface.js';
+import { DeliveriesService, type IMessageState } from './deliveries.service.js';
 import { LiveNoticesService } from './live-notices.service.js';
-import type {
-  AdminNoticeDto,
-  AlertDto,
-  CustomerNoticeDto,
-  CustomerNoticePageDto,
-  ListAlertsDto,
-  ListNoticesDto,
-  LiveAlertsResponseDto,
-  LiveNoticesResponseDto,
-  LiveStaffNewsDto,
-  MessageStateDto,
-  OrderMessagesDto,
-} from '../../presentation/dto/notification.dto.js';
 
 const LIVE_LIMIT = 20;
-const LIST_ORDER: [string, string][] = [['id', 'DESC']];
 
-const visibleTo = (userId: number) => ({
-  userId,
-  availableAt: { [Op.lte]: new Date() },
-  cancelledAt: null,
+export interface ICustomerNoticeView {
+  readonly id: number;
+  readonly kind: string;
+  readonly entityId: number;
+  readonly details: Readonly<Record<string, unknown>>;
+  readonly readAt: string | null;
+  readonly createdAt: string;
+}
+
+export interface ICustomerNoticePage extends IPage<ICustomerNoticeView> {
+  /** Of the whole inbox, whatever the page shows. */
+  readonly unreadCount: number;
+}
+
+export interface ILiveNotices {
+  readonly latestId: number;
+  readonly unreadCount: number;
+  readonly notices: readonly ICustomerNoticeView[];
+}
+
+interface IAlertSummary {
+  readonly id: number;
+  readonly kind: string;
+  readonly orderId: number | null;
+  readonly title: string;
+  readonly createdAt: string;
+}
+
+export interface IAlertView extends IAlertSummary {
+  readonly content: string;
+  readonly status: AlertStatus;
+  readonly resolvedByUserId: number | null;
+  readonly deliveries: readonly IMessageState[];
+}
+
+export interface ILiveAlerts {
+  readonly latestId: number;
+  readonly alerts: readonly (IAlertSummary & { readonly summary: string })[];
+}
+
+export interface ILiveStaffNews extends ILiveAlerts {
+  readonly openCount: number;
+}
+
+export interface IAdminNoticeView {
+  readonly id: number;
+  readonly subject: string;
+  readonly message: string;
+  readonly severity: NoticeSeverity;
+  readonly createdAt: string;
+  readonly deliveries: readonly IMessageState[];
+}
+
+export interface IOrderMessages {
+  readonly alerts: readonly IAlertView[];
+  readonly customerNotices: readonly (ICustomerNoticeView & { readonly deliveries: readonly IMessageState[] })[];
+}
+
+const toCustomerNotice = ({
+  id,
+  kind,
+  entityId,
+  details,
+  readAt,
+  createdAt,
+}: ICustomerNoticeRecord): ICustomerNoticeView => ({
+  id,
+  kind,
+  entityId,
+  details,
+  readAt: readAt?.toISOString() ?? null,
+  createdAt: createdAt.toISOString(),
 });
 
-const toCustomerNotice = (row: CustomerNoticeModel): CustomerNoticeDto => ({
-  id: row.id as number,
-  kind: row.kind,
-  entityId: row.entityId,
-  details: row.details,
-  readAt: row.readAt?.toISOString() ?? null,
-  createdAt: (row.createdAt as Date).toISOString(),
-});
-
-const toAlert = (row: AdminAlertModel, deliveries: MessageStateDto[] = []): AlertDto => ({
-  id: row.id as number,
-  kind: row.kind,
-  orderId: row.orderId,
-  title: row.title,
-  content: row.content,
-  status: row.status,
-  resolvedByUserId: row.resolvedByUserId,
-  createdAt: (row.createdAt as Date).toISOString(),
+const toAlert = (alert: IAdminAlert, deliveries: readonly IMessageState[] = []): IAlertView => ({
+  id: alert.id,
+  kind: alert.kind,
+  orderId: alert.orderId,
+  title: alert.title,
+  content: alert.content,
+  status: alert.status,
+  resolvedByUserId: alert.resolvedByUserId,
+  createdAt: alert.createdAt.toISOString(),
   deliveries,
 });
 
@@ -56,141 +109,114 @@ const toAlert = (row: AdminAlertModel, deliveries: MessageStateDto[] = []): Aler
 @Injectable()
 export class InboxService {
   constructor(
+    @Inject(CUSTOMER_NOTICE_REPOSITORY) private readonly notices: ICustomerNoticeRepository,
+    @Inject(ADMIN_ALERT_REPOSITORY) private readonly alerts: IAdminAlertRepository,
+    @Inject(ADMIN_NOTICE_REPOSITORY) private readonly adminNotices: IAdminNoticeRepository,
     private readonly deliveries: DeliveriesService,
     private readonly live: LiveNoticesService,
   ) {}
 
-  async listOfCustomer(userId: number, { page, perPage, isRead }: ListNoticesDto): Promise<CustomerNoticePageDto> {
-    const visible = visibleTo(userId);
-    const [{ rows, count: total }, unreadCount] = await Promise.all([
-      CustomerNoticeModel.findAndCountAll({
-        where: isRead === undefined ? visible : { ...visible, readAt: isRead ? { [Op.ne]: null } : null },
-        order: LIST_ORDER,
-        limit: perPage,
-        offset: (page - 1) * perPage,
-      }),
-      CustomerNoticeModel.count({ where: { ...visible, readAt: null } }),
+  async listOfCustomer(
+    userId: number,
+    filter: IPageRequest & { readonly isRead?: boolean | undefined },
+  ): Promise<ICustomerNoticePage> {
+    const [{ items, ...page }, unreadCount] = await Promise.all([
+      this.notices.list(userId, filter),
+      this.notices.countUnread(userId),
     ]);
-    return { items: rows.map(toCustomerNotice), page, perPage, total, unreadCount };
+    return { ...page, items: items.map(toCustomerNotice), unreadCount };
   }
 
   /** The notices since the last one a page knows, and how many are unread. */
-  async readNews(userId: number, after: number | undefined): Promise<LiveNoticesResponseDto> {
-    const visible = visibleTo(userId);
-    const [newest, unreadCount] = await Promise.all([
-      CustomerNoticeModel.max<number | null, CustomerNoticeModel>('id', { where: visible }),
-      CustomerNoticeModel.count({ where: { ...visible, readAt: null } }),
-    ]);
-    const latestId = Math.max(newest ?? 0, after ?? 0);
+  async readNews(userId: number, after: number | undefined): Promise<ILiveNotices> {
+    const [newest, unreadCount] = await Promise.all([this.notices.latestId(userId), this.notices.countUnread(userId)]);
+    const latestId = Math.max(newest, after ?? 0);
     if (after === undefined || latestId === after) return { latestId, unreadCount, notices: [] };
-    const rows = await CustomerNoticeModel.findAll({
-      where: { ...visible, id: { [Op.gt]: after, [Op.lte]: latestId } },
-      order: LIST_ORDER,
-      limit: LIVE_LIMIT,
-    });
-    return { latestId, unreadCount, notices: rows.map(toCustomerNotice) };
+    const notices = await this.notices.listBetween(userId, after, latestId, LIVE_LIMIT);
+    return { latestId, unreadCount, notices: notices.map(toCustomerNotice) };
   }
 
-  async markAllRead(userId: number): Promise<void> {
-    await CustomerNoticeModel.update({ readAt: new Date() }, { where: { ...visibleTo(userId), readAt: null } });
+  markAllRead(userId: number): Promise<void> {
+    return this.notices.markAllRead(userId, new Date());
   }
 
-  async markRead(noticeId: number, userId: number): Promise<CustomerNoticeDto> {
-    const row = await CustomerNoticeModel.findOne({ where: { ...visibleTo(userId), id: noticeId } });
-    if (!row) throw new NotFoundError('The notice was not found.');
-    return toCustomerNotice(row.readAt ? row : await row.update({ readAt: new Date() }));
+  async markRead(noticeId: number, userId: number): Promise<ICustomerNoticeView> {
+    const notice = await this.notices.find(noticeId, userId);
+    if (!notice) throw new NotFoundError('The notice was not found.');
+    if (notice.readAt) return toCustomerNotice(notice);
+    const readAt = new Date();
+    await this.notices.markRead(noticeId, readAt);
+    return toCustomerNotice({ ...notice, readAt });
   }
 
-  async listAlerts({ page, perPage, status }: ListAlertsDto): Promise<IPage<AlertDto>> {
-    const { rows, count: total } = await AdminAlertModel.findAndCountAll({
-      where: status ? { status } : {},
-      order: LIST_ORDER,
-      limit: perPage,
-      offset: (page - 1) * perPage,
-    });
-    return { items: await this.withStates(rows), page, perPage, total };
+  async listAlerts(filter: IPageRequest & { readonly status?: AlertStatus | undefined }): Promise<IPage<IAlertView>> {
+    const { items, ...page } = await this.alerts.list(filter);
+    return { ...page, items: await this.withStates(items) };
   }
 
   /** The alerts about orders since the last one a page showed. */
-  async listLiveAlerts(after: number | undefined): Promise<LiveAlertsResponseDto> {
-    // `null` without any alert. Read first: an alert that is added meanwhile comes next time.
-    const newest = Number(await AdminAlertModel.max('id'));
+  async listLiveAlerts(after: number | undefined): Promise<ILiveAlerts> {
+    // Read first: an alert that is added meanwhile comes next time.
+    const newest = await this.alerts.latestId();
     if (after === undefined) return { latestId: newest, alerts: [] };
-    const rows = await AdminAlertModel.findAll({
-      where: { id: { [Op.gt]: after, [Op.lte]: newest }, kind: LIVE_KINDS },
-      order: [['id', 'ASC']],
-      limit: LIVE_LIMIT,
-    });
-    const isFull = rows.length === LIVE_LIMIT;
+    const alerts = await this.alerts.listBetween(LIVE_KINDS, after, newest, LIVE_LIMIT);
     return {
-      latestId: isFull ? (rows.at(-1)?.id as number) : Math.max(newest, after),
-      alerts: rows.map((row) => {
-        const { id, kind, orderId, title, content, createdAt } = toAlert(row);
+      latestId: alerts.length === LIVE_LIMIT ? (alerts.at(-1)?.id ?? newest) : Math.max(newest, after),
+      alerts: alerts.map((alert) => {
+        const { id, kind, orderId, title, content, createdAt } = toAlert(alert);
         return { id, kind, orderId, title, summary: content.split('\n')[0] ?? '', createdAt };
       }),
     };
   }
 
-  async readStaffNews(after: number | undefined): Promise<LiveStaffNewsDto> {
-    const [news, openCount] = await Promise.all([
-      this.listLiveAlerts(after),
-      AdminAlertModel.count({ where: { status: 'open' } }),
-    ]);
+  async readStaffNews(after: number | undefined): Promise<ILiveStaffNews> {
+    const [news, openCount] = await Promise.all([this.listLiveAlerts(after), this.alerts.countOpen()]);
     return { ...news, openCount };
   }
 
-  async resolveAlert(alertId: number, actorUserId: number): Promise<AlertDto> {
-    const row = await AdminAlertModel.findByPk(alertId);
-    if (!row) throw new NotFoundError('The alert was not found.');
-    await AdminAlertModel.update(
-      { status: 'resolved', resolvedByUserId: actorUserId },
-      { where: { id: alertId, status: 'open' } },
-    );
+  async resolveAlert(alertId: number, actorUserId: number): Promise<IAlertView> {
+    const alert = await this.alerts.resolve(alertId, actorUserId);
+    if (!alert) throw new NotFoundError('The alert was not found.');
     this.live.announce('staff');
-    const [alert] = await this.withStates([await row.reload()]);
-    return alert ?? toAlert(row);
+    const states = await this.deliveries.statesOf('admin_alert', [alertId]);
+    return toAlert(alert, states.get(alertId));
   }
 
-  async listAdminNotices({ page, perPage }: IPageRequest): Promise<IPage<AdminNoticeDto>> {
-    const { rows, count: total } = await AdminNoticeModel.findAndCountAll({
-      order: LIST_ORDER,
-      limit: perPage,
-      offset: (page - 1) * perPage,
-    });
-    const ids = rows.map((row) => row.id as number);
-    const states = await this.deliveries.statesOf('admin_notification', ids);
-    const items = rows.map((row) => ({
-      id: row.id as number,
-      subject: row.subject,
-      message: row.message,
-      severity: row.severity,
-      createdAt: (row.createdAt as Date).toISOString(),
-      deliveries: states.get(row.id as number) ?? [],
-    }));
-    return { items, page, perPage, total };
+  async listAdminNotices(request: IPageRequest): Promise<IPage<IAdminNoticeView>> {
+    const { items, ...page } = await this.adminNotices.list(request);
+    const states = await this.deliveries.statesOf(
+      'admin_notification',
+      items.map(({ id }) => id),
+    );
+    return {
+      ...page,
+      items: items.map(({ createdAt, ...notice }) => ({
+        ...notice,
+        createdAt: createdAt.toISOString(),
+        deliveries: states.get(notice.id) ?? [],
+      })),
+    };
   }
 
   /** Everything the shop and the customer heard about an order. */
-  async listOfOrder(orderId: number): Promise<OrderMessagesDto> {
-    const [alerts, notices] = await Promise.all([
-      AdminAlertModel.findAll({ where: { orderId }, order: [['id', 'ASC']] }),
-      CustomerNoticeModel.findAll({
-        where: { entityId: orderId, kind: { [Op.startsWith]: 'order_' } },
-        order: [['id', 'ASC']],
-      }),
-    ]);
-    const ids = notices.map((row) => row.id as number);
-    const states = await this.deliveries.statesOf('customer_notification', ids);
-    const customerNotices = notices.map((row) => ({
-      ...toCustomerNotice(row),
-      deliveries: states.get(row.id as number) ?? [],
+  async listOfOrder(orderId: number): Promise<IOrderMessages> {
+    const [alerts, notices] = await Promise.all([this.alerts.listOfOrder(orderId), this.notices.listOfOrder(orderId)]);
+    const states = await this.deliveries.statesOf(
+      'customer_notification',
+      notices.map(({ id }) => id),
+    );
+    const customerNotices = notices.map((notice) => ({
+      ...toCustomerNotice(notice),
+      deliveries: states.get(notice.id) ?? [],
     }));
     return { alerts: await this.withStates(alerts), customerNotices };
   }
 
-  private async withStates(rows: readonly AdminAlertModel[]): Promise<AlertDto[]> {
-    const ids = rows.map((row) => row.id as number);
-    const states = await this.deliveries.statesOf('admin_alert', ids);
-    return rows.map((row) => toAlert(row, states.get(row.id as number)));
+  private async withStates(alerts: readonly IAdminAlert[]): Promise<IAlertView[]> {
+    const states = await this.deliveries.statesOf(
+      'admin_alert',
+      alerts.map(({ id }) => id),
+    );
+    return alerts.map((alert) => toAlert(alert, states.get(alert.id)));
   }
 }

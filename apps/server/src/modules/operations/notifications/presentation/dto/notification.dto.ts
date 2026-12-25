@@ -1,8 +1,7 @@
 import { z } from 'zod';
 import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
-import { ALERT_STATUSES } from '../../infrastructure/persistence/admin-alert.model.js';
-import { NOTICE_SEVERITIES } from '../../infrastructure/persistence/admin-notice.model.js';
-import { DELIVERY_CHANNELS, DELIVERY_STATUSES } from '../../infrastructure/persistence/delivery.model.js';
+import { ALERT_STATUSES } from '../../domain/alert.policy.js';
+import { DELIVERY_CHANNELS, DELIVERY_STATUSES, NOTICE_SEVERITIES } from '../../domain/delivery.policy.js';
 import { NOTICE_TOPICS } from '../../domain/notice-topic.policy.js';
 import { isPushServiceUrl } from '../../domain/push-service.policy.js';
 
@@ -35,14 +34,12 @@ const messageState = z.object({
   lastError: z.string().nullable(),
   sentAt: isoTime.nullable(),
 });
-export type MessageStateDto = z.output<typeof messageState>;
 
 export const deliveryResponseSchema = messageState.extend({
   recipient: z.string(),
   subject: z.string(),
   createdAt: isoTime,
 });
-export type DeliveryDto = z.output<typeof deliveryResponseSchema>;
 export const deliveryPageResponseSchema = pageOf(deliveryResponseSchema);
 
 export const customerNoticeResponseSchema = z.object({
@@ -53,12 +50,10 @@ export const customerNoticeResponseSchema = z.object({
   readAt: isoTime.nullable(),
   createdAt: isoTime,
 });
-export type CustomerNoticeDto = z.output<typeof customerNoticeResponseSchema>;
 export const customerNoticePageResponseSchema = pageOf(customerNoticeResponseSchema).extend({
   /** Of the whole inbox, whatever the page shows. */
   unreadCount: z.int(),
 });
-export type CustomerNoticePageDto = z.output<typeof customerNoticePageResponseSchema>;
 
 export const liveNoticesResponseSchema = z.object({
   /** Ask for what came after this one next time. */
@@ -66,7 +61,6 @@ export const liveNoticesResponseSchema = z.object({
   unreadCount: z.int(),
   notices: z.array(customerNoticeResponseSchema),
 });
-export type LiveNoticesResponseDto = z.output<typeof liveNoticesResponseSchema>;
 
 const choice = { hasEmail: z.boolean(), hasInbox: z.boolean(), hasPush: z.boolean() };
 export const noticePreferencesResponseSchema = z.object({
@@ -81,7 +75,6 @@ export const noticePreferencesResponseSchema = z.object({
   /** What a browser needs to subscribe; `null` while Web Push is off. */
   pushKey: z.string().nullable(),
 });
-export type NoticePreferencesDto = z.output<typeof noticePreferencesResponseSchema>;
 /** Topics that are left out stay as they are. */
 export const saveNoticePreferencesSchema = z.object({
   topics: z
@@ -117,7 +110,6 @@ export const alertResponseSchema = z.object({
   createdAt: isoTime,
   deliveries: z.array(messageState),
 });
-export type AlertDto = z.output<typeof alertResponseSchema>;
 export const alertPageResponseSchema = pageOf(alertResponseSchema);
 
 export const liveAlertsResponseSchema = z.object({
@@ -134,11 +126,9 @@ export const liveAlertsResponseSchema = z.object({
     }),
   ),
 });
-export type LiveAlertsResponseDto = z.output<typeof liveAlertsResponseSchema>;
 
 /** For the bell of the admin site. */
 export const liveStaffNewsSchema = liveAlertsResponseSchema.extend({ openCount: z.int() });
-export type LiveStaffNewsDto = z.output<typeof liveStaffNewsSchema>;
 
 export const adminNoticePageResponseSchema = pageOf(
   z.object({
@@ -151,10 +141,8 @@ export const adminNoticePageResponseSchema = pageOf(
     deliveries: z.array(messageState),
   }),
 );
-export type AdminNoticeDto = z.output<typeof adminNoticePageResponseSchema>['items'][number];
 
 export const orderMessagesResponseSchema = z.object({
   alerts: z.array(alertResponseSchema),
   customerNotices: z.array(customerNoticeResponseSchema.extend({ deliveries: z.array(messageState) })),
 });
-export type OrderMessagesDto = z.output<typeof orderMessagesResponseSchema>;

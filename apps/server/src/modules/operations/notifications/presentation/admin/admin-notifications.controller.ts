@@ -6,29 +6,30 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { DeliveriesService } from '../../application/services/deliveries.service.js';
-import { InboxService } from '../../application/services/inbox.service.js';
+import { DeliveriesService, type IDeliveryView } from '../../application/services/deliveries.service.js';
+import {
+  type IAdminNoticeView,
+  type IAlertView,
+  InboxService,
+  type ILiveAlerts,
+  type IOrderMessages,
+} from '../../application/services/inbox.service.js';
 import { LiveNoticesService } from '../../application/services/live-notices.service.js';
 import { lastKnownId } from '../dto/last-known-id.js';
 import {
-  type AdminNoticeDto,
   adminNoticePageResponseSchema,
-  type AlertDto,
   alertPageResponseSchema,
   alertResponseSchema,
-  type DeliveryDto,
   deliveryPageResponseSchema,
   deliveryResponseSchema,
   type ListAlertsDto,
   listAlertsSchema,
   type ListDeliveriesDto,
   listDeliveriesSchema,
-  type LiveAlertsResponseDto,
   liveAlertsResponseSchema,
   type LiveDto,
   liveSchema,
   liveStaffNewsSchema,
-  type OrderMessagesDto,
   orderMessagesResponseSchema,
   type PageQueryDto,
   pageQuerySchema,
@@ -48,7 +49,7 @@ export class AdminNotificationsController {
   @RequirePermission('notifications:read')
   @ApiOperation({ summary: 'What staff have to look at, the latest first, and whether its messages went out' })
   @ApiOkResponse({ standardSchema: alertPageResponseSchema })
-  listAlerts(@Query({ schema: listAlertsSchema }) filter: ListAlertsDto): Promise<IPage<AlertDto>> {
+  listAlerts(@Query({ schema: listAlertsSchema }) filter: ListAlertsDto): Promise<IPage<IAlertView>> {
     return this.inbox.listAlerts(filter);
   }
 
@@ -56,7 +57,7 @@ export class AdminNotificationsController {
   @RequirePermission('notifications:read')
   @ApiOperation({ summary: 'New alerts about orders since the one the page showed last' })
   @ApiOkResponse({ standardSchema: liveAlertsResponseSchema })
-  listLiveAlerts(@Query({ schema: liveSchema }) { after }: LiveDto): Promise<LiveAlertsResponseDto> {
+  listLiveAlerts(@Query({ schema: liveSchema }) { after }: LiveDto): Promise<ILiveAlerts> {
     return this.inbox.listLiveAlerts(after);
   }
 
@@ -81,7 +82,7 @@ export class AdminNotificationsController {
   resolve(
     @Param('alertId', { schema: idSchema }) alertId: number,
     @CurrentActor() { userId }: IActor,
-  ): Promise<AlertDto> {
+  ): Promise<IAlertView> {
     return this.inbox.resolveAlert(alertId, userId);
   }
 
@@ -89,7 +90,7 @@ export class AdminNotificationsController {
   @RequirePermission('notifications:read')
   @ApiOperation({ summary: 'What staff and the customer heard about an order' })
   @ApiOkResponse({ standardSchema: orderMessagesResponseSchema })
-  listOfOrder(@Param('orderId', { schema: idSchema }) orderId: number): Promise<OrderMessagesDto> {
+  listOfOrder(@Param('orderId', { schema: idSchema }) orderId: number): Promise<IOrderMessages> {
     return this.inbox.listOfOrder(orderId);
   }
 
@@ -97,7 +98,7 @@ export class AdminNotificationsController {
   @RequirePermission('notifications:manage')
   @ApiOperation({ summary: 'What the agent and the ads did, also when nobody got a message about it' })
   @ApiOkResponse({ standardSchema: adminNoticePageResponseSchema })
-  listNotices(@Query({ schema: pageQuerySchema }) page: PageQueryDto): Promise<IPage<AdminNoticeDto>> {
+  listNotices(@Query({ schema: pageQuerySchema }) page: PageQueryDto): Promise<IPage<IAdminNoticeView>> {
     return this.inbox.listAdminNotices(page);
   }
 
@@ -105,7 +106,7 @@ export class AdminNotificationsController {
   @RequirePermission('notifications:manage')
   @ApiOperation({ summary: 'Emails and Telegram messages, for example those that failed' })
   @ApiOkResponse({ standardSchema: deliveryPageResponseSchema })
-  listDeliveries(@Query({ schema: listDeliveriesSchema }) filter: ListDeliveriesDto): Promise<IPage<DeliveryDto>> {
+  listDeliveries(@Query({ schema: listDeliveriesSchema }) filter: ListDeliveriesDto): Promise<IPage<IDeliveryView>> {
     return this.deliveries.list(filter);
   }
 
@@ -116,7 +117,7 @@ export class AdminNotificationsController {
   retry(
     @Param('deliveryId', { schema: idSchema }) deliveryId: number,
     @CurrentActor() { userId }: IActor,
-  ): Promise<DeliveryDto> {
+  ): Promise<IDeliveryView> {
     return this.deliveries.retry(deliveryId, userId);
   }
 }

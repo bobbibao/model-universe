@@ -56,6 +56,9 @@ const TOPIC_OF = {
 } as const satisfies Record<string, Topic>;
 export type AlertKind = keyof typeof TOPIC_OF;
 
+export const ALERT_STATUSES = ['open', 'resolved'] as const;
+export type AlertStatus = (typeof ALERT_STATUSES)[number];
+
 const ALERT_KINDS = Object.keys(TOPIC_OF) as AlertKind[];
 /** The admin site pops these up while it is open. */
 export const LIVE_KINDS = ALERT_KINDS.filter((kind) => TOPIC_OF[kind] === 'orders');

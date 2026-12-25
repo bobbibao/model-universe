@@ -1,24 +1,44 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { Op, QueryTypes } from 'sequelize';
-import { Sequelize } from 'sequelize-typescript';
 import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interface.js';
 import { type IMailer, MAILER } from '#common/application/mailer.interface.js';
-import type { IPage } from '#common/application/page.interface.js';
+import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
-import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { Topic } from '../../domain/alert.policy.js';
-import { CHAT_NOTIFIER, chatMessageSchema, type IChatNotifier } from '../ports/chat-notifier.interface.js';
-import { MAX_ATTEMPTS, nextAttemptAt, SENDING_MINUTES } from '../../domain/delivery.policy.js';
 import {
-  DELIVERY_CHANNELS,
-  DeliveryModel,
+  type DeliveryChannel,
   type DeliverySource,
-} from '../../infrastructure/persistence/delivery.model.js';
-import type { DeliveryDto, ListDeliveriesDto, MessageStateDto } from '../../presentation/dto/notification.dto.js';
-import { PUSH_SENDER, type IPushSender, pushMessageSchema } from '../ports/push-sender.interface.js';
-import { PushSubscriptionModel } from '../../infrastructure/persistence/push-subscription.model.js';
+  type DeliveryStatus,
+  nextAttemptAt,
+} from '../../domain/delivery.policy.js';
+import { CHAT_NOTIFIER, chatMessageSchema, type IChatNotifier } from '../ports/chat-notifier.interface.js';
+import {
+  DELIVERY_REPOSITORY,
+  type IClaimedDelivery,
+  type IDelivery,
+  type IDeliveryRepository,
+} from '../ports/delivery.repository.interface.js';
+import { type IPushSender, PUSH_SENDER, pushMessageSchema } from '../ports/push-sender.interface.js';
+import {
+  type IPushSubscriptionRepository,
+  PUSH_SUBSCRIPTION_REPOSITORY,
+} from '../ports/push-subscription.repository.interface.js';
 import { TelegramGroupsService } from './telegram-groups.service.js';
+
+export interface IMessageState {
+  readonly id: number;
+  readonly channel: DeliveryChannel;
+  readonly status: DeliveryStatus;
+  readonly attemptCount: number;
+  readonly lastError: string | null;
+  readonly sentAt: string | null;
+}
+
+export interface IDeliveryView extends IMessageState {
+  readonly recipient: string;
+  readonly subject: string;
+  readonly createdAt: string;
+}
 
 /** Sent at the same time; a run takes at most so many turns, and the next run goes on. */
 const BATCH_SIZE = 5;
@@ -27,19 +47,19 @@ const MAX_TURNS = 20;
 /** Kept short: it is shown to staff. */
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error)).slice(0, 500);
 
-const toState = (row: DeliveryModel): MessageStateDto => ({
-  id: row.id as number,
-  channel: row.channel,
-  status: row.status,
-  attemptCount: row.attemptCount,
-  lastError: row.lastError,
-  sentAt: row.sentAt?.toISOString() ?? null,
+const toState = ({ id, channel, status, attemptCount, lastError, sentAt }: IDelivery): IMessageState => ({
+  id,
+  channel,
+  status,
+  attemptCount,
+  lastError,
+  sentAt: sentAt?.toISOString() ?? null,
 });
-const toDelivery = (row: DeliveryModel): DeliveryDto => ({
-  ...toState(row),
-  recipient: row.recipient,
-  subject: row.subject,
-  createdAt: (row.createdAt as Date).toISOString(),
+const toView = (delivery: IDelivery): IDeliveryView => ({
+  ...toState(delivery),
+  recipient: delivery.recipient,
+  subject: delivery.subject,
+  createdAt: delivery.createdAt.toISOString(),
 });
 
 /** Sends the saved messages, each until it went out or its attempts are used up. */
@@ -48,7 +68,8 @@ export class DeliveriesService {
   private readonly logger = new Logger(DeliveriesService.name);
 
   constructor(
-    private readonly sequelize: Sequelize,
+    @Inject(DELIVERY_REPOSITORY) private readonly deliveries: IDeliveryRepository,
+    @Inject(PUSH_SUBSCRIPTION_REPOSITORY) private readonly browsers: IPushSubscriptionRepository,
     private readonly groups: TelegramGroupsService,
     @Inject(MAILER) private readonly mailer: IMailer,
     @Inject(CHAT_NOTIFIER) private readonly chat: IChatNotifier,
@@ -57,128 +78,98 @@ export class DeliveriesService {
     @Inject(AUDIT_LOG) private readonly auditLog: IAuditLog,
   ) {}
 
-  private readonly senders: Readonly<Record<DeliveryModel['channel'], (row: DeliveryModel) => Promise<ISent>>> = {
-    email: (row) => this.email(row),
-    telegram: (row) => this.write(row),
-    push: (row) => this.pushTo(row),
+  private readonly senders: Readonly<Record<DeliveryChannel, (message: IClaimedDelivery) => Promise<ISent>>> = {
+    email: (message) => this.email(message),
+    telegram: (message) => this.write(message),
+    push: (message) => this.pushTo(message),
   };
 
   /** Two runs at once never take the same message. After a crash one can go out twice, but none is lost. */
   async sendDue(): Promise<void> {
-    await this.giveUpAbandoned();
+    await this.deliveries.failAbandoned('The worker stopped while it was sending.');
     for (let turn = 0; turn < MAX_TURNS; turn += 1) {
-      const rows = await this.claim();
-      if (!rows.length) return;
-      await Promise.all(rows.map((row) => this.send(row)));
+      const messages = await this.deliveries.claim(BATCH_SIZE);
+      if (!messages.length) return;
+      await Promise.all(messages.map((message) => this.send(message)));
     }
   }
 
-  async list({ page, perPage, status }: ListDeliveriesDto): Promise<IPage<DeliveryDto>> {
-    const { rows, count: total } = await DeliveryModel.findAndCountAll({
-      where: status ? { status } : {},
-      attributes: { exclude: ['body'] },
-      order: [['id', 'DESC']],
-      limit: perPage,
-      offset: (page - 1) * perPage,
-    });
-    return { items: rows.map(toDelivery), page, perPage, total };
+  async list(filter: IPageRequest & { readonly status?: DeliveryStatus | undefined }): Promise<IPage<IDeliveryView>> {
+    const { items, ...page } = await this.deliveries.list(filter);
+    return { ...page, items: items.map(toView) };
   }
 
   /** What became of the messages, by the id of the notice they belong to. */
-  async statesOf(sourceType: DeliverySource, sourceIds: readonly number[]): Promise<Map<number, MessageStateDto[]>> {
-    const rows = await DeliveryModel.findAll({
-      // Rows of the Zalo channel, which the shop removed, stay in the table.
-      where: { sourceType, sourceId: [...sourceIds], channel: [...DELIVERY_CHANNELS] },
-      attributes: { exclude: ['body'] },
-      order: [['id', 'ASC']],
-    });
-    const states = new Map<number, MessageStateDto[]>();
-    for (const row of rows) states.set(row.sourceId, [...(states.get(row.sourceId) ?? []), toState(row)]);
+  async statesOf(sourceType: DeliverySource, sourceIds: readonly number[]): Promise<Map<number, IMessageState[]>> {
+    const states = new Map<number, IMessageState[]>();
+    for (const delivery of await this.deliveries.listOf(sourceType, sourceIds))
+      states.set(delivery.sourceId, [...(states.get(delivery.sourceId) ?? []), toState(delivery)]);
     return states;
   }
 
   /** Staff send a message again that failed, or whose channel was not configured. */
-  async retry(deliveryId: number, actorUserId: number): Promise<DeliveryDto> {
-    return this.unitOfWork.run(async (unit) => {
-      const transaction = toSequelizeTransaction(unit);
-      const row = await DeliveryModel.findByPk(deliveryId, { transaction, lock: transaction.LOCK.UPDATE });
-      if (!row) throw new NotFoundError('The message was not found.');
-      if (row.status === 'sent') throw new ConflictError('The message went out already.', { reason: 'ALREADY_SENT' });
-      if (row.status === 'pending' || row.status === 'sending') return toDelivery(row);
-      const details = { channel: row.channel, status: row.status, attemptCount: row.attemptCount };
-      await row.update({ status: 'pending', attemptCount: 0, scheduledAt: new Date() }, { transaction });
+  async retry(deliveryId: number, actorUserId: number): Promise<IDeliveryView> {
+    return this.unitOfWork.run(async (transaction) => {
+      const delivery = await this.deliveries.lock(deliveryId, transaction);
+      if (!delivery) throw new NotFoundError('The message was not found.');
+      const { channel, status, attemptCount } = delivery;
+      if (status === 'sent') throw new ConflictError('The message went out already.', { reason: 'ALREADY_SENT' });
+      if (status === 'pending' || status === 'sending') return toView(delivery);
+      const change = { status: 'pending', attemptCount: 0 } as const;
+      await this.deliveries.update(deliveryId, { ...change, scheduledAt: new Date() }, transaction);
       await this.auditLog.record(
         {
           actorUserId,
           action: 'notifications.retryDelivery',
           entityType: 'notification_delivery',
           entityId: deliveryId,
-          details,
+          details: { channel, status, attemptCount },
         },
-        unit,
+        transaction,
       );
-      return toDelivery(row);
+      return toView({ ...delivery, ...change });
     });
   }
 
-  /** Their worker stopped in the middle of the last attempt. */
-  private async giveUpAbandoned(): Promise<void> {
-    await DeliveryModel.update(
-      { status: 'failed', lastError: 'The worker stopped while it was sending.' },
-      { where: { status: 'sending', attemptCount: { [Op.gte]: MAX_ATTEMPTS }, scheduledAt: { [Op.lte]: new Date() } } },
-    );
-  }
-
-  private claim(): Promise<DeliveryModel[]> {
-    return this.sequelize.query(
-      `UPDATE notifications.notification_delivery SET status = 'sending', attempt_count = attempt_count + 1,
-              scheduled_at = now() + make_interval(mins => :minutes), updated_at = now()
-        WHERE id IN (SELECT id FROM notifications.notification_delivery
-                      WHERE status IN ('pending', 'failed', 'sending') AND attempt_count < :maxAttempts
-                        AND scheduled_at <= now()
-                      ORDER BY scheduled_at, id LIMIT :limit FOR UPDATE SKIP LOCKED)
-        RETURNING *`,
-      {
-        replacements: { minutes: SENDING_MINUTES, maxAttempts: MAX_ATTEMPTS, limit: BATCH_SIZE },
-        type: QueryTypes.SELECT,
-        model: DeliveryModel,
-        mapToModel: true,
-      },
-    );
-  }
-
-  private async send(row: DeliveryModel): Promise<void> {
+  private async send(message: IClaimedDelivery): Promise<void> {
+    const { id, channel, attemptCount } = message;
     try {
-      const { obstacle, messageId } = await this.senders[row.channel](row);
-      if (obstacle) await row.update({ status: 'skipped', lastError: obstacle });
-      else await row.update({ status: 'sent', providerMessageId: messageId, sentAt: new Date(), lastError: null });
+      const { obstacle, messageId: providerMessageId } = await this.senders[channel](message);
+      await this.deliveries.update(
+        id,
+        obstacle
+          ? { status: 'skipped', lastError: obstacle }
+          : { status: 'sent', providerMessageId, sentAt: new Date(), lastError: null },
+      );
     } catch (error) {
-      const next = nextAttemptAt(row.attemptCount, new Date());
-      await row.update({ status: 'failed', lastError: messageOf(error), ...(next && { scheduledAt: next }) });
-      const about = { deliveryId: row.id as number, channel: row.channel, attempts: row.attemptCount };
+      const next = nextAttemptAt(attemptCount, new Date());
+      const failure = { status: 'failed', lastError: messageOf(error) } as const;
+      await this.deliveries.update(id, { ...failure, ...(next && { scheduledAt: next }) });
+      const about = { deliveryId: id, channel, attempts: attemptCount };
       if (next) this.logger.warn('A message was not sent and is tried again.', about);
       else this.logger.error('A message was given up after its last attempt.', about);
     }
   }
 
-  private async email({ recipient: to, subject, body: html, mailbox }: DeliveryModel): Promise<ISent> {
+  private async email({ recipient: to, subject, body: html, mailbox }: IClaimedDelivery): Promise<ISent> {
     if (!this.mailer.isConfigured()) return { obstacle: 'Email is not configured.' };
     return { messageId: await this.mailer.send({ to, subject, html, mailbox }) };
   }
 
-  private async write({ recipient, body }: DeliveryModel): Promise<ISent> {
+  private async write({ recipient, body }: IClaimedDelivery): Promise<ISent> {
     if (!this.chat.isConfigured()) return { obstacle: 'Telegram is not configured.' };
     const chatId = await this.groups.findChat(recipient as Topic);
     if (chatId === null) return { obstacle: 'No Telegram group is connected.' };
     return { messageId: await this.chat.send(chatId, chatMessageSchema.parse(JSON.parse(body))) };
   }
 
-  private async pushTo({ recipient, body }: DeliveryModel): Promise<ISent> {
+  private async pushTo({ recipient, body }: IClaimedDelivery): Promise<ISent> {
     if (this.push.applicationKey === null) return { obstacle: 'Web Push is not configured.' };
-    const browser = await PushSubscriptionModel.findByPk(Number(recipient));
+    const browserId = Number(recipient);
+    const browser = await this.browsers.find(browserId);
     if (!browser) return { obstacle: 'The customer turned it off on this browser.' };
     if ((await this.push.send(browser, pushMessageSchema.parse(JSON.parse(body)))) === 'sent') return {};
-    await browser.destroy();
+    await this.browsers.remove(browserId);
     return { obstacle: 'The browser does not take messages any more.' };
   }
 }
