@@ -10,7 +10,7 @@ import type { IGoogleChallenge } from '../../domain/google-sign-in.policy.js';
 import { GOOGLE_OPTIONS, type IGoogleEndpoints, type IGoogleOptions } from './google-options.interface.js';
 import { identitySchema, tokenAnswerSchema } from './google.schema.js';
 
-const GOOGLE_ENDPOINTS: IGoogleEndpoints = {
+export const GOOGLE_ENDPOINTS: IGoogleEndpoints = {
   signIn: 'https://accounts.google.com/o/oauth2/v2/auth',
   token: 'https://oauth2.googleapis.com/token',
   keys: 'https://www.googleapis.com/oauth2/v3/certs',

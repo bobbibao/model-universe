@@ -43,6 +43,12 @@ export class SmtpMailer implements IMailer {
     return this.transporters !== null;
   }
 
+  /** Connects and signs in; sends nothing. */
+  async verify(mailbox: Mailbox): Promise<void> {
+    if (!this.transporters) throw new Error('Email is not configured (SMTP_HOST).');
+    await this.transporters[mailbox].verify();
+  }
+
   async send({ to, subject, html, text = subject, mailbox = 'general' }: IMail): Promise<string> {
     if (!this.transporters) throw new Error('Email is not configured (SMTP_HOST).');
     const { replyTo } = this;

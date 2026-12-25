@@ -11,6 +11,8 @@ const MAX_LENGTH = 4000;
 const answerSchema = z.object({ ok: z.boolean(), description: z.string().optional(), result: z.unknown().optional() });
 const sentSchema = z.object({ message_id: z.int() });
 const chatSchema = z.object({ id: z.int(), type: z.string(), title: z.string().default('') });
+const botSchema = z.object({ username: z.string() });
+const groupSchema = z.object({ title: z.string().default('') });
 const senderSchema = z.object({ id: z.int() }).optional();
 const memberSchema = z.object({ status: z.string(), is_member: z.boolean().default(false) });
 const IN_GROUP = ['creator', 'administrator', 'member'];
@@ -52,6 +54,15 @@ export class TelegramNotifier implements IChatNotifier {
 
   isConfigured(): boolean {
     return this.token !== undefined;
+  }
+
+  async findBotName(): Promise<string> {
+    return botSchema.parse(await this.call('getMe', {})).username;
+  }
+
+  /** Telegram refuses a chat the bot is not in. */
+  async findChatTitle(chatId: string): Promise<string> {
+    return groupSchema.parse(await this.call('getChat', { chat_id: chatId })).title;
   }
 
   async send(chatId: string, message: IChatMessage): Promise<string> {
