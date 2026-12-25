@@ -1,205 +1,240 @@
 'use client';
 
-import { Button, ConfirmDialog, EmptyState, Icon, Modal } from '@mu/ui';
-import { useToast } from '@/components/toast';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
-import { Notice } from '@/features/session/components/notice';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ConfirmModal } from '@/components/confirm-modal';
+import { LineIcon } from '@/components/line-icon';
+import { useToast } from '@/components/toast';
+import { useRequiredAccount } from '@/features/session/use-required-account';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { placeOf, type SavedAddress } from '../address';
 import { useAccountProblem } from '../use-account-problem';
-import { AddressFormIsland, type SavedAddress } from './address-form.island';
+import { AddressFormIsland } from './address-form.island';
 
 /** The limit of the server. */
 const MAX_ADDRESSES = 20;
 
-const placeOf = ({ shipping }: SavedAddress): string =>
-  [shipping.address, shipping.ward, shipping.district, shipping.city].filter(Boolean).join(', ');
-
 interface IAddressCardProps {
   readonly saved: SavedAddress;
+  readonly isSelected: boolean;
   readonly onEdit: () => void;
   readonly onRemove: () => void;
 }
 
-const AddressCard = ({ saved, onEdit, onRemove }: IAddressCardProps) => {
-  const t = useTranslations('addresses');
+const AddressCard = ({ saved, isSelected, onEdit, onRemove }: IAddressCardProps) => {
+  const t = useTranslations('customerTools');
+  const tCommon = useTranslations('common');
   const { label, shipping } = saved;
   return (
-    <li className="flex flex-col rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm">
-      <h3 className="text-base font-semibold wrap-anywhere text-navy-950">{label}</h3>
-      <p className="mt-2 text-sm text-ink">
-        {shipping.recipientName} · <span className="tabular-nums">{shipping.phone}</span>
-      </p>
-      <p className="mt-1 grow text-sm leading-6 wrap-anywhere text-muted">{placeOf(saved)}</p>
-      {shipping.note ? <p className="mt-1 text-sm wrap-anywhere text-muted">{shipping.note}</p> : null}
-      <div className="mt-3 -ml-3.5 flex gap-1">
-        <Button type="button" variant="ghost" aria-label={t('editOne', { label })} onClick={onEdit}>
-          <Icon name="edit" size={16} />
-          {t('editShort')}
-        </Button>
-        <Button type="button" variant="ghost" aria-label={t('removeOne', { label })} onClick={onRemove}>
-          <Icon name="close" size={16} />
-          {t('remove')}
-        </Button>
+    <article className={`address-book-card ${isSelected ? 'is-selected' : ''}`}>
+      <div className="address-book-card-heading">
+        <span className="address-book-icon" aria-hidden="true">
+          <LineIcon name="truck" size={19} />
+        </span>
+        <h2>{label}</h2>
       </div>
-    </li>
+      <p className="address-book-contact">
+        <strong>{shipping.recipientName}</strong>
+        <span>{shipping.phone}</span>
+      </p>
+      <p className="address-book-location">{placeOf(saved)}</p>
+      {shipping.note && <p className="address-book-location">{shipping.note}</p>}
+      <div className="address-book-actions">
+        <button type="button" onClick={onEdit}>
+          <LineIcon name="edit" size={15} />
+          {t('editAddress')}
+        </button>
+        <button type="button" className="is-danger" onClick={onRemove}>
+          <LineIcon name="close" size={15} />
+          {tCommon('remove')}
+        </button>
+      </div>
+    </article>
   );
 };
 
-type Editor = 'closed' | 'new' | SavedAddress;
-
-export const AddressBookIsland = () => {
-  const t = useTranslations('addresses');
-  const tAccount = useTranslations('account');
-  const { notify } = useToast();
-  const problemText = useAccountProblem();
+/** The addresses of the signed-in customer; `undefined` until they are read. */
+const useAddresses = () => {
   const [addresses, setAddresses] = useState<readonly SavedAddress[]>();
-  const [hasAreas, setHasAreas] = useState(false);
-  const [problem, setProblem] = useState<string>();
-  const [editor, setEditor] = useState<Editor>('closed');
-  const [removing, setRemoving] = useState<SavedAddress>();
-
+  const [hasFailed, setHasFailed] = useState(false);
   const load = useCallback(async (): Promise<void> => {
-    setProblem(undefined);
     try {
-      const [saved, config] = await Promise.all([
-        answerOf(visitorApi().GET('/api/v1/addresses')),
-        answerOf(visitorApi().GET('/api/v1/shipping/config')),
-      ]);
-      setHasAreas(config.hasAreas);
-      setAddresses(saved);
-    } catch (error) {
-      setProblem(problemText(error));
+      setAddresses(await answerOf(visitorApi().GET('/api/v1/addresses')));
+      setHasFailed(false);
+    } catch {
+      setHasFailed(true);
     }
-  }, [problemText]);
-
+  }, []);
   useEffect(() => {
     void load();
   }, [load]);
+  return { addresses, hasFailed, load };
+};
 
-  const handleSaved = async (): Promise<void> => {
-    setEditor('closed');
-    notify({ tone: 'success', title: t('saved') });
-    await load();
+const LoadFailed = ({ onRetry }: { readonly onRetry: () => void }) => {
+  const t = useTranslations('customerTools');
+  const tCommon = useTranslations('common');
+  return (
+    <div role="alert" className="address-book-notice">
+      <span>{t('addressLoadFailed')}</span>
+      <button
+        type="button"
+        className="underline max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center"
+        onClick={onRetry}
+      >
+        {tCommon('retry')}
+      </button>
+    </div>
+  );
+};
+
+interface IEditorProps {
+  readonly saved: SavedAddress | undefined;
+  readonly onSaved: () => Promise<void>;
+  readonly onClose: () => void;
+}
+
+const Editor = ({ saved, onSaved, onClose }: IEditorProps) => {
+  const t = useTranslations('customerTools');
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+  return (
+    <section className="address-book-editor" aria-label={t('addressForm')}>
+      <h2 tabIndex={-1} ref={heading}>
+        {t(saved ? 'editAddress' : 'addAddress')}
+      </h2>
+      <AddressFormIsland saved={saved} onSaved={onSaved} onCancel={onClose} />
+    </section>
+  );
+};
+
+type Edited = 'none' | 'new' | SavedAddress;
+
+const OwnAddresses = () => {
+  const t = useTranslations('customerTools');
+  const tCommon = useTranslations('common');
+  const { notify } = useToast();
+  const problemText = useAccountProblem();
+  const { addresses, hasFailed, load } = useAddresses();
+  const [edited, setEdited] = useState<Edited>('none');
+  const [removing, setRemoving] = useState<SavedAddress>();
+  const addButton = useRef<HTMLButtonElement>(null);
+  const isEditing = edited !== 'none';
+  const selected = typeof edited === 'string' ? undefined : edited;
+
+  const closeEditor = (): void => {
+    setEdited('none');
+    requestAnimationFrame(() => addButton.current?.focus());
   };
 
   const remove = async ({ id, version }: SavedAddress): Promise<void> => {
     try {
-      await answerOf(
-        visitorApi().POST('/api/v1/addresses/{addressId}/remove', {
-          params: { path: { addressId: id } },
-          body: { expectedVersion: version },
-        }),
-      );
-      notify({ tone: 'success', title: t('removed') });
+      const params = { path: { addressId: id } };
+      const body = { expectedVersion: version };
+      await answerOf(visitorApi().POST('/api/v1/addresses/{addressId}/remove', { params, body }));
+      if (selected?.id === id) setEdited('none');
+      setRemoving(undefined);
       await load();
     } catch (error) {
-      setProblem(problemText(error));
+      notify({ tone: 'danger', title: problemText(error) });
     }
   };
 
-  const addButton = (
-    <Button
-      type="button"
-      disabled={addresses === undefined || addresses.length >= MAX_ADDRESSES}
-      onClick={() => {
-        setEditor('new');
-      }}
-    >
-      <Icon name="plus" size={17} />
-      {t('add')}
-    </Button>
-  );
-
   return (
-    <section aria-labelledby="address-book-title">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <section className="address-book mu-wrap mu-section" aria-labelledby="address-book-title">
+      <header className="address-book-header">
         <div>
-          <h2 id="address-book-title" className="text-title-sm font-semibold text-navy-950">
-            {t('title')}
-          </h2>
-          <p className="mt-1.5 text-sm text-muted">{t('intro')}</p>
+          <h1 id="address-book-title">{t('addresses')}</h1>
+          <p>{t('addressBookIntro')}</p>
         </div>
-        {addButton}
-      </div>
-
-      {problem === undefined ? null : (
-        <Notice tone="danger" className="mt-6">
-          <p>{problem}</p>
-          <button
-            type="button"
-            onClick={() => {
-              void load();
-            }}
-            className="min-h-11 cursor-pointer font-semibold underline"
-          >
-            {tAccount('retry')}
-          </button>
-        </Notice>
-      )}
-
-      {addresses === undefined && problem === undefined ? (
-        <p role="status" className="mt-6 text-sm text-muted">
-          {t('loading')}
-        </p>
-      ) : null}
-      {addresses?.length === 0 ? (
-        <EmptyState iconName="truck" title={t('empty')} description={t('note')} className="mt-6" />
-      ) : null}
-      {addresses && addresses.length > 0 ? (
-        <>
-          <p className="mt-6 text-sm text-muted">{t('count', { count: addresses.length, max: MAX_ADDRESSES })}</p>
-          <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {addresses.map((saved) => (
-              <AddressCard
-                key={saved.id}
-                saved={saved}
-                onEdit={() => {
-                  setEditor(saved);
-                }}
-                onRemove={() => {
-                  setRemoving(saved);
-                }}
-              />
-            ))}
-          </ul>
-          <p className="mt-4 text-sm text-muted">{t('note')}</p>
-        </>
-      ) : null}
-
-      <Modal
-        isOpen={editor !== 'closed'}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) setEditor('closed');
-        }}
-        title={t(editor === 'new' ? 'add' : 'edit')}
-        closeLabel={t('cancel')}
-        size="lg"
-        shouldCloseOnOverlayClick={false}
-      >
-        <AddressFormIsland
-          hasAreas={hasAreas}
-          saved={typeof editor === 'string' ? undefined : editor}
-          onSaved={handleSaved}
-          onCancel={() => {
-            setEditor('closed');
+        <button
+          ref={addButton}
+          className="mu-button"
+          type="button"
+          disabled={!addresses || isEditing || addresses.length >= MAX_ADDRESSES}
+          onClick={() => {
+            setEdited('new');
+          }}
+        >
+          <LineIcon name="plus" size={17} />
+          {t('addAddress')}
+        </button>
+      </header>
+      {hasFailed && (
+        <LoadFailed
+          onRetry={() => {
+            void load();
           }}
         />
-      </Modal>
-
-      <ConfirmDialog
-        isOpen={removing !== undefined}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) setRemoving(undefined);
-        }}
-        title={t('removeTitle')}
-        description={removing?.label}
-        tone="danger"
-        confirmLabel={t('remove')}
-        cancelLabel={t('cancel')}
-        processingLabel={t('processing')}
-        onConfirm={() => (removing ? remove(removing) : undefined)}
-      />
+      )}
+      {!addresses && !hasFailed && (
+        <p role="status" className="mu-note">
+          {tCommon('loading')}
+        </p>
+      )}
+      <div className={`address-book-layout ${isEditing ? 'is-editing' : ''}`}>
+        <div className="address-book-list">
+          {addresses && <p className="address-book-count">{t('addressCount', { count: addresses.length })}</p>}
+          {addresses?.length === 0 && (
+            <div className="address-book-empty">
+              <LineIcon name="truck" size={30} />
+              <p>{t('noAddresses')}</p>
+            </div>
+          )}
+          {addresses?.map((saved) => (
+            <AddressCard
+              key={saved.id}
+              saved={saved}
+              isSelected={selected?.id === saved.id}
+              onEdit={() => {
+                setEdited(saved);
+              }}
+              onRemove={() => {
+                setRemoving(saved);
+              }}
+            />
+          ))}
+          {addresses && <p className="address-book-policy">{t('addressNote')}</p>}
+        </div>
+        {addresses && isEditing && (
+          <Editor
+            key={selected?.id ?? 'new'}
+            saved={selected}
+            onSaved={async () => {
+              await load();
+              closeEditor();
+            }}
+            onClose={closeEditor}
+          />
+        )}
+      </div>
+      {removing && (
+        <ConfirmModal
+          isDanger
+          title={t('removeAddressTitle')}
+          confirmLabel={tCommon('remove')}
+          onConfirm={() => remove(removing)}
+          onClose={() => {
+            setRemoving(undefined);
+          }}
+        >
+          {removing.label}
+        </ConfirmModal>
+      )}
     </section>
+  );
+};
+
+/** The addresses an account delivers to: the checkout offers them, here they are changed. */
+export const AddressBookIsland = () => {
+  const t = useTranslations('common');
+  return useRequiredAccount() ? (
+    <OwnAddresses />
+  ) : (
+    <p role="status" className="mu-note">
+      {t('loading')}
+    </p>
   );
 };

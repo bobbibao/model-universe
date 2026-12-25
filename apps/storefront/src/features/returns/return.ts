@@ -15,9 +15,3 @@ export const RETURN_REASONS = [
   'undisclosed_defect',
   'shipping_damage',
 ] as const satisfies readonly ReturnReason[];
-
-/** One word for where a case is: until the shop makes an offer, how far its check got says more. */
-export const caseStateOf = ({ status, resolutionStatus }: ReturnSummary) =>
-  resolutionStatus === null || resolutionStatus === 'pending'
-    ? ({ kind: 'status', value: status } as const)
-    : ({ kind: 'resolution', value: resolutionStatus } as const);

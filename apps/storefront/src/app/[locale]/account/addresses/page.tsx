@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
-import { AccountPageView } from '@/features/account/components/account-page-view';
+import '@/features/account/address-book.css';
 import { AddressBookIsland } from '@/features/account/islands/address-book.island';
 import { isLocale } from '@/i18n/config';
+import { PageTexts } from '@/i18n/page-texts';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
 interface ILocalePageProps {
@@ -15,8 +16,8 @@ export default async function AddressBookPage({ params }: ILocalePageProps) {
   if (!isLocale(locale)) notFound();
 
   return (
-    <AccountPageView locale={locale}>
+    <PageTexts locale={locale} namespaces={['address', 'checkout', 'customerTools', 'refusals']}>
       <AddressBookIsland />
-    </AccountPageView>
+    </PageTexts>
   );
 }

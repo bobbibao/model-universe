@@ -4,8 +4,8 @@ import { Button, Skeleton } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import { useShownProblem } from '@/features/account/use-account-problem';
-import { CancelOrderIsland } from '@/features/orders/islands/cancel-order.island';
-import { orderCode } from '@/features/orders/order';
+import { CancelOrderModal } from '@/features/orders/islands/cancel-order.island';
+import { needsCancelRequest, orderCode } from '@/features/orders/order';
 import { useRequest } from '@/features/requests/use-request';
 import { ReturnRequestIsland } from '@/features/returns/islands/return-request.island';
 import { Notice } from '@/features/session/components/notice';
@@ -34,15 +34,17 @@ const Loading = ({ error }: { readonly error: unknown }) => {
 /** Asks for the reason as the page of the order does. */
 export const CancelOrderActionIsland = ({ action, onDone }: IOrderActionProps<'cancel_order'>) => {
   const t = useTranslations('assistant');
+  const tCancellation = useTranslations('cancellation');
   const { orderId, note } = action;
   const orderText = useOrderText(action);
+  const [isOpen, setIsOpen] = useState(false);
   const load = useCallback(async () => {
     const params = { params: { path: { orderId } } };
     const [order, shipments] = await Promise.all([
       answerOf(visitorApi().GET('/api/v1/orders/{orderId}', params)),
       answerOf(visitorApi().GET('/api/v1/orders/{orderId}/shipments', params)),
     ]);
-    return { order, hasWaybill: shipments.some(({ status }) => status !== 'CANCELLED') };
+    return { ...order, shipments };
   }, [orderId]);
   const { request, error } = useRequest(load);
 
@@ -50,17 +52,30 @@ export const CancelOrderActionIsland = ({ action, onDone }: IOrderActionProps<'c
     <div className="space-y-2">
       <p className="text-sm">{orderText}</p>
       {request ? (
-        <CancelOrderIsland
-          {...request}
+        <Button
+          type="button"
+          onClick={() => {
+            setIsOpen(true);
+          }}
+        >
+          {tCancellation(needsCancelRequest(request) ? 'requestButton' : 'button')}
+        </Button>
+      ) : (
+        <Loading error={error} />
+      )}
+      {request && isOpen ? (
+        <CancelOrderModal
+          order={request}
           initialNote={note}
           onCancelled={({ status }) => {
             const code = orderCode(orderId);
             onDone(t(status === 'CANCELLED' ? 'done.orderCancelled' : 'done.cancelAsked', { code }));
           }}
+          onClose={() => {
+            setIsOpen(false);
+          }}
         />
-      ) : (
-        <Loading error={error} />
-      )}
+      ) : null}
     </div>
   );
 };
