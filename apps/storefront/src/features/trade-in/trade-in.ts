@@ -1,6 +1,7 @@
 import type { paths } from '@mu/api-client';
-import type { IEvidence } from '@/features/requests/evidence';
-import type { AnswerOf } from '@/lib/api-answer';
+import { buybackPriceVnd } from '@mu/domain';
+import { isVideo, type IUploadedFile } from '@/features/requests/evidence';
+import type { AnswerOf, PostAnswerOf } from '@/lib/api-answer';
 
 export type Buyback = AnswerOf<'/api/v1/buyback/{requestId}'>;
 export type BuybackSummary = AnswerOf<'/api/v1/buyback'>[number];
@@ -29,13 +30,7 @@ export interface IUnitModel {
   readonly imageUrl: string | null;
 }
 
-/** What the customer takes home in a trade. */
-interface IWantedItem {
-  readonly id: number;
-  readonly name: string;
-  readonly imageUrl: string;
-  readonly memberPriceVnd: number;
-}
+export type ConditionMatch = PostAnswerOf<'/api/v1/condition-cases/match'>;
 
 export interface IUnitDraft {
   readonly key: string;
@@ -45,19 +40,23 @@ export interface IUnitDraft {
   readonly itemType: ItemType;
   readonly conditionIds: readonly number[];
   readonly note: string;
-  readonly files: readonly IEvidence[];
-  readonly item: IWantedItem | null;
+  readonly files: readonly IUploadedFile[];
+  /** What the shop knows about these conditions; `undefined` while it is asked, `null` when it did not answer. */
+  readonly match: ConditionMatch | null | undefined;
 }
 
-export const newDraft = (key: string, model: IUnitModel | null, name = ''): IUnitDraft => ({
-  ...{ key, model, name: model?.name ?? name, itemType: 'new', conditionIds: [], note: '', files: [], item: null },
-});
-
-export const photosOf = ({ files }: Pick<IUnitDraft, 'files'>): number =>
-  files.filter(({ mimeType }) => mimeType.startsWith('image/')).length;
+const videosOrPhotos = ({ files }: Pick<IUnitDraft, 'files'>, isVideoWanted: boolean) =>
+  files.filter(({ mimeType }) => isVideo(mimeType) === isVideoWanted);
+export const photosOf = (draft: Pick<IUnitDraft, 'files'>): number => videosOrPhotos(draft, false).length;
+export const hasVideo = (draft: Pick<IUnitDraft, 'files'>): boolean => videosOrPhotos(draft, true).length > 0;
 
 /** What identifies the unit for its price. */
-export const unitOf = ({ model, itemType, conditionIds, note }: IUnitDraft) => ({
+export const unitOf = ({
+  model,
+  itemType,
+  conditionIds,
+  note,
+}: Pick<IUnitDraft, 'model' | 'itemType' | 'conditionIds' | 'note'>) => ({
   ...(model?.familyId ? { modelFamilyId: model.familyId } : {}),
   ...(model?.productId && !model.familyId ? { referenceProductId: model.productId } : {}),
   ...{ referenceCondition: itemType, itemTypeKey: itemType, conditionNodeIds: [...conditionIds] },
@@ -68,6 +67,20 @@ export const unitOf = ({ model, itemType, conditionIds, note }: IUnitDraft) => (
 export const issuesOf = ({ note }: IUnitDraft): NonNullable<UnitEstimateRequest['declaredIssues']> =>
   note.trim() === '' ? [] : [{ type: 'other', quantity: 1, description: note.trim().slice(0, ISSUE_MAX) }];
 
+/** Below this selling price the shop keeps nothing, so staff price the unit. */
+const MIN_SELLING_PRICE_VND = 100_000;
+
+/** What the shop pays for, or lends on, a unit it sells for this; `null`: staff say it. */
+export const offerFor = (service: TradeInService, sellingPriceVnd: number): number | null => {
+  if (service === 'pawn') return Math.ceil(sellingPriceVnd / 2);
+  const paidVnd = buybackPriceVnd(sellingPriceVnd);
+  return sellingPriceVnd > MIN_SELLING_PRICE_VND && paidVnd > 0 ? paidVnd : null;
+};
+
+/** `null`: the shop prices the unit after it saw it. */
+export const expectedPriceOf = (service: TradeInService, { match }: IUnitDraft): number | null =>
+  match?.approvedAt && match.salePriceVnd ? offerFor(service, match.salePriceVnd) : null;
+
 /** The words staff read about a unit. */
 export interface IUnitWords {
   readonly version: string;
@@ -77,11 +90,7 @@ export interface IUnitWords {
   readonly history: string;
 }
 
-export const submittedUnitOf = (
-  draft: IUnitDraft,
-  words: IUnitWords,
-  conditionLabels: readonly string[],
-): SubmittedUnit => ({
+export const submittedUnitOf = (draft: IUnitDraft, words: IUnitWords): SubmittedUnit => ({
   ...unitOf(draft),
   asset: {
     name: draft.name.trim(),
@@ -90,15 +99,11 @@ export const submittedUnitOf = (
     assemblyState: draft.itemType === 'new' ? 'unassembled' : 'assembled',
     boxCondition: words.box,
     accessories: words.accessories,
-    defects: [...conditionLabels, draft.note.trim()].filter(Boolean).join('; ') || words.noDefects,
+    defects: [...(draft.match?.labels ?? []), draft.note.trim()].filter(Boolean).join('; ') || words.noDefects,
     repairHistory: words.history,
   },
   evidenceIds: draft.files.map(({ id }) => id),
 });
-
-/** Everything the server asks for; a trade also needs the product to take. */
-export const isComplete = (draft: IUnitDraft, service: TradeInService): boolean =>
-  draft.name.trim() !== '' && photosOf(draft) >= MIN_PHOTOS && (service !== 'trade' || draft.item !== null);
 
 export const isTrade = ({ tradeProductId }: BuybackSummary): boolean => tradeProductId !== null;
 
@@ -122,13 +127,6 @@ const BUYBACK_CANCELLABLE: ReadonlySet<BuybackSummary['status']> = new Set([
 ]);
 export const canCancelBuyback = ({ status }: BuybackSummary): boolean => BUYBACK_CANCELLABLE.has(status);
 
-/** The photos the shop asked for: for the request itself, or to decide about its condition. */
-export const needsEvidence = ({
-  status,
-  conditionCaseStatus,
-}: Pick<BuybackSummary, 'conditionCaseStatus'> & { readonly status: string }): boolean =>
-  status === 'need_more_evidence' || conditionCaseStatus === 'needs_evidence';
-
 const PAWN_CANCELLABLE: ReadonlySet<PawnSummary['status']> = new Set([
   'submitted',
   'quoted',
@@ -140,3 +138,9 @@ export const canCancelPawn = ({ status, custodyAt, disbursedAt }: PawnSummary): 
 
 export const isPawnRunning = ({ status }: PawnSummary): boolean =>
   status === 'active' || status === 'DUE_GRACE' || status === 'OVERDUE_REVIEW';
+
+/** What a request tells about a unit besides its name, in the order staff read it. */
+export const ASSET_FACTS = [
+  ...(['modelCode', 'version', 'assemblyState', 'boxCondition'] as const),
+  ...(['accessories', 'defects', 'repairHistory'] as const),
+] as const;

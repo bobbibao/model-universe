@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ServiceDetailView } from '@/features/services/components/service-detail-view';
 import { faqForService } from '@/features/services/data';
-import { TradeInSection } from '@/features/trade-in/components/trade-in-section';
+import { PawnView } from '@/features/trade-in/components/pawn-view';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
@@ -52,9 +51,7 @@ export default async function PawnModelsPage({ params }: ILocalePageProps) {
           faqSchema(questions),
         ]}
       />
-      <ServiceDetailView locale={locale} serviceKey="pawn" faqTitle={t('faqTitle')} faqItems={questions}>
-        <TradeInSection locale={locale} service="pawn" />
-      </ServiceDetailView>
+      <PawnView locale={locale} faqTitle={t('faqTitle')} questions={questions} />
     </>
   );
 }

@@ -1,33 +1,53 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 const MAX_CHOSEN = 50;
-const EDGE_PX = 8;
+const SCREEN_EDGE = 8;
 
-export interface IFilterOption {
-  readonly value: string;
-  readonly label: string;
-}
+/** How far to move a menu that runs past the edge of a narrow screen. */
+const shiftInside = ({ left, right }: DOMRect): number => {
+  if (right > innerWidth - SCREEN_EDGE) return Math.max(innerWidth - SCREEN_EDGE - right, SCREEN_EDGE - left);
+  return left < SCREEN_EDGE ? SCREEN_EDGE - left : 0;
+};
 
 export interface IFilterMultiSelectProps {
   readonly label: string;
-  readonly options: readonly IFilterOption[];
+  readonly options: readonly { readonly value: string; readonly label: string }[];
   readonly values: readonly string[];
   readonly onChange: (values: readonly string[]) => void;
+  readonly placeholder?: string | undefined;
+  readonly clearLabel?: string | undefined;
+  /** The options push the page down instead of covering it. */
+  readonly isInline?: boolean;
 }
 
-/** On a narrow screen the menu can run past the edge, so it is nudged back inside. */
-const useFitInWindow = (menu: RefObject<HTMLDivElement | null>, isOpen: boolean): void => {
+/** Several choices of a list, which stays open while somebody chooses. */
+export const FilterMultiSelect = ({
+  label,
+  options,
+  values,
+  onChange,
+  placeholder,
+  clearLabel,
+  isInline = false,
+}: IFilterMultiSelectProps) => {
+  const t = useTranslations('catalog');
+  const common = useTranslations('common');
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const isFloating = isOpen && !isInline;
+
   useLayoutEffect(() => {
     const element = menu.current;
-    if (!isOpen || !element) return undefined;
+    if (!isFloating || !element) return undefined;
     const fit = (): void => {
       element.style.translate = '';
-      const { left, right } = element.getBoundingClientRect();
-      const tooFarRight = Math.max(innerWidth - EDGE_PX - right, EDGE_PX - left);
-      const shift = right > innerWidth - EDGE_PX ? tooFarRight : Math.max(0, EDGE_PX - left);
+      const shift = shiftInside(element.getBoundingClientRect());
       if (shift !== 0) element.style.translate = `${String(Math.round(shift))}px 0`;
     };
     fit();
@@ -35,22 +55,10 @@ const useFitInWindow = (menu: RefObject<HTMLDivElement | null>, isOpen: boolean)
     return () => {
       removeEventListener('resize', fit);
     };
-  }, [menu, isOpen]);
-};
-
-/** The menu stays open after a choice, also while the list behind it changes. */
-export const FilterMultiSelect = ({ label, options, values, onChange }: IFilterMultiSelectProps) => {
-  const t = useTranslations('catalog');
-  const tCommon = useTranslations('common');
-  const id = useId();
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const [isOpen, setIsOpen] = useState(false);
-  useFitInWindow(menu, isOpen);
+  }, [isFloating]);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (!isFloating) return undefined;
     const closeOutside = ({ target }: PointerEvent): void => {
       if (target instanceof Node && !root.current?.contains(target)) setIsOpen(false);
     };
@@ -58,29 +66,25 @@ export const FilterMultiSelect = ({ label, options, values, onChange }: IFilterM
     return () => {
       document.removeEventListener('pointerdown', closeOutside);
     };
-  }, [isOpen]);
+  }, [isFloating]);
 
-  const close = (): void => {
-    setIsOpen(false);
-    trigger.current?.focus();
-  };
   const labelOf = (value: string): string => options.find((option) => option.value === value)?.label ?? value;
   const chosen = values.map(labelOf).join(', ');
-  const unknown = values.filter((value) => !options.some((option) => option.value === value));
-  const rows = [...options, ...unknown.map((value) => ({ value, label: value }))];
+  const unlisted = values.filter((value) => !options.some((option) => option.value === value));
 
   return (
     <div
-      className="filter-multi"
+      className={`filter-multi${isInline ? ' is-inline' : ''}`}
       ref={root}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
         event.stopPropagation();
-        close();
+        setIsOpen(false);
+        trigger.current?.focus();
       }}
-      onBlur={({ relatedTarget, currentTarget }) => {
-        // Clearing disables the focused button, which then leaves without a next target.
-        if (relatedTarget && !currentTarget.contains(relatedTarget)) setIsOpen(false);
+      onBlur={({ currentTarget, relatedTarget }) => {
+        // A button that gets disabled loses the focus to nothing, which is no reason to close.
+        if (!isInline && relatedTarget && !currentTarget.contains(relatedTarget)) setIsOpen(false);
       }}
     >
       <span className="mu-field" id={`${id}-label`}>
@@ -98,17 +102,17 @@ export const FilterMultiSelect = ({ label, options, values, onChange }: IFilterM
         }}
       >
         <span id={`${id}-value`} title={chosen}>
-          {chosen || t('all')}
+          {chosen || (placeholder ?? t('all'))}
         </span>
-        {values.length > 0 ? <b aria-hidden="true">{values.length}</b> : null}
+        {values.length > 0 && <b aria-hidden="true">{values.length}</b>}
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
           <path d="m4 6 4 4 4-4" strokeWidth="1.8" />
         </svg>
       </button>
-      {isOpen ? (
+      {isOpen && (
         <div ref={menu} className="filter-multi-menu" id={`${id}-options`} role="group" aria-labelledby={`${id}-label`}>
           <div className="filter-multi-options">
-            {rows.map(({ value, label: text }) => {
+            {[...options, ...unlisted.map((value) => ({ value, label: value }))].map(({ value, label: text }) => {
               const isChosen = values.includes(value);
               return (
                 <button
@@ -136,14 +140,20 @@ export const FilterMultiSelect = ({ label, options, values, onChange }: IFilterM
                 onChange([]);
               }}
             >
-              {t('all')}
+              {clearLabel ?? t('all')}
             </button>
-            <button type="button" onClick={close}>
-              {tCommon('close')}
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                trigger.current?.focus();
+              }}
+            >
+              {common('close')}
             </button>
           </div>
         </div>
-      ) : null}
+      )}
     </div>
   );
 };

@@ -1,21 +1,66 @@
 'use client';
 
 import { nextHoldPaymentVnd } from '@mu/domain';
-import { Button, FormField, MoneyInput } from '@mu/ui';
 import { useLocale, useTranslations } from 'next-intl';
+import { QRCodeSVG } from 'qrcode.react';
 import { type SyntheticEvent, useState } from 'react';
-import { useSending } from '@/features/account/use-sending';
-import { PaymentQr } from '@/features/payment/components/payment-qr';
-import { TransferDetails } from '@/features/payment/components/transfer-details';
-import { Notice } from '@/features/session/components/notice';
+import { useToast } from '@/components/toast';
+import { useAccountProblem } from '@/features/account/use-account-problem';
 import { isEnglish } from '@/i18n/config';
 import type { PostAnswerOf } from '@/lib/api-answer';
 import { usePolling } from '@/lib/use-polling';
 import { useShopFormat } from '@/lib/use-shop-format';
+import { useShownTime } from '@/lib/use-shown-time';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import type { Hold } from '../hold';
 
 const ASK_INTERVAL_MS = 5000;
+const QR_SIZE = 176;
+
+type PaymentLink = PostAnswerOf<'/api/v1/reservations/{reservationId}/payment-link'>;
+
+const ByHand = ({ hold }: { readonly hold: Hold }) => {
+  const t = useTranslations('reservation.holdPayment');
+  const { money } = useShopFormat();
+  const { totalVnd, paidVnd, minimumInitialVnd, transfer } = hold;
+  return (
+    <div className="space-y-1 text-sm">
+      <p>{t('manualAmount', { amount: money(nextHoldPaymentVnd(totalVnd, paidVnd)) })}</p>
+      <p>
+        {t('manualMemo')}: <b>{transfer.memo}</b>
+      </p>
+      {transfer.account ? (
+        <p>
+          {transfer.account.bankName} · {transfer.account.accountNumber} · {transfer.account.accountHolder}
+        </p>
+      ) : (
+        <p className="mu-note">{t('manualAccountPending')}</p>
+      )}
+      <p className="mu-note">{t(paidVnd >= minimumInitialVnd ? 'manualNoteHolding' : 'manualNote')}</p>
+    </div>
+  );
+};
+
+const ByQr = ({ link }: { readonly link: PaymentLink }) => {
+  const t = useTranslations('reservation.holdPayment');
+  const { money } = useShopFormat();
+  const { dateTime } = useShownTime();
+  return (
+    <div className="space-y-3">
+      <strong>{money(link.amountVnd)}</strong>
+      {link.qrCode ? <QRCodeSVG value={link.qrCode} size={QR_SIZE} title={t('qrTitle')} /> : null}
+      <p className="text-sm">
+        {link.accountName} · {link.accountNumber}
+        <br />
+        {t('memo', { memo: link.description })}
+      </p>
+      <p className="mu-note">{t('qrExpires', { date: dateTime(link.expiresAt) })}</p>
+      <a href={link.checkoutUrl} target="_blank" rel="noreferrer" className="underline">
+        {t('openCheckout')}
+      </a>
+    </div>
+  );
+};
 
 export interface IHoldPaymentIslandProps {
   readonly hold: Hold;
@@ -24,14 +69,14 @@ export interface IHoldPaymentIslandProps {
 
 /** The deposit, or a part of the rest: any amount by QR code, or the next step by a transfer made by hand. */
 export const HoldPaymentIsland = ({ hold, onChange }: IHoldPaymentIslandProps) => {
-  const t = useTranslations('holds');
+  const t = useTranslations('reservation.holdPayment');
   const locale = isEnglish(useLocale()) ? 'en' : 'vi';
   const { money } = useShopFormat();
-  const { isSending, problem, setProblem, send } = useSending();
-  const [link, setLink] = useState<PostAnswerOf<'/api/v1/reservations/{reservationId}/payment-link'>>();
-  const { id, totalVnd, paidVnd, remainingVnd, minimumInitialVnd, isOnlinePayment, transfer } = hold;
-  const nextVnd = nextHoldPaymentVnd(totalVnd, paidVnd);
-  const [amountVnd, setAmountVnd] = useState<number | null>(nextVnd);
+  const { notify } = useToast();
+  const problemText = useAccountProblem();
+  const [isBusy, setIsBusy] = useState(false);
+  const [link, setLink] = useState<PaymentLink>();
+  const { id, totalVnd, paidVnd, remainingVnd, minimumInitialVnd, isOnlinePayment } = hold;
   const params = { path: { reservationId: id } };
 
   const askForMoney = async (): Promise<void> => {
@@ -45,63 +90,64 @@ export const HoldPaymentIsland = ({ hold, onChange }: IHoldPaymentIslandProps) =
   };
   usePolling(askForMoney, ASK_INTERVAL_MS, link !== undefined);
 
-  const openQr = async (event: SyntheticEvent): Promise<void> => {
-    event.preventDefault();
-    if (amountVnd === null || amountVnd < 1 || amountVnd > remainingVnd) {
-      setProblem(t('amountInvalid', { max: money(remainingVnd) }));
-      return;
+  const send = async (step: () => Promise<void>): Promise<void> => {
+    setIsBusy(true);
+    try {
+      await step();
+    } catch (error) {
+      notify({ tone: 'danger', title: problemText(error) });
+    } finally {
+      setIsBusy(false);
     }
-    await send(async () => {
+  };
+  // The field takes only an amount that can be paid.
+  const openQr = (event: SyntheticEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    const amountVnd = Number(new FormData(event.currentTarget).get('amountVnd'));
+    void send(async () => {
       const body = { amountVnd, locale } as const;
       setLink(await answerOf(visitorApi().POST('/api/v1/reservations/{reservationId}/payment-link', { params, body })));
     });
   };
 
   return (
-    <div className="space-y-5">
-      <p className="text-sm leading-6 text-ink">
-        {paidVnd >= minimumInitialVnd ? t('topUp') : t('minimumNote', { amount: money(minimumInitialVnd) })}
+    <section className="space-y-3 rounded-xl border border-slate-200 p-4">
+      <h3 className="font-bold">{t(isOnlinePayment ? 'title' : 'manualTitle')}</h3>
+      <p className="mu-note">
+        {paidVnd >= minimumInitialVnd ? t('topUp') : t('minimum', { amount: money(minimumInitialVnd) })}
       </p>
-      {isOnlinePayment ? null : (
-        <>
-          <TransferDetails transfer={{ ...transfer, amountVnd: nextVnd }} />
-          <p className="text-sm leading-6 text-muted">{t('byHandNote')}</p>
-        </>
-      )}
-      {link ? <PaymentQr payment={link} waiting={t('waitingPayment')} /> : null}
-      {isOnlinePayment && !link ? (
-        <form noValidate className="flex flex-wrap items-end gap-3" onSubmit={(event) => void openQr(event)}>
-          <FormField label={t('amountNow')} className="min-w-0 flex-[1_1_14rem]" isRequired>
-            {({ id: fieldId, hasError, 'aria-describedby': describedBy }) => (
-              <MoneyInput
-                id={fieldId}
-                hasError={hasError}
-                aria-describedby={describedBy}
-                locale={locale}
-                valueVnd={amountVnd}
-                onValueVndChange={setAmountVnd}
-              />
-            )}
-          </FormField>
-          <Button type="submit" isLoading={isSending}>
-            {t('showQr')}
-          </Button>
+      {!isOnlinePayment && <ByHand hold={hold} />}
+      {isOnlinePayment && link && <ByQr link={link} />}
+      {isOnlinePayment && !link && (
+        <form className="flex flex-wrap items-end gap-3" onSubmit={openQr}>
+          <label className="mu-field min-w-0 flex-[1_1_12rem]">
+            {t('amount')}
+            <input
+              name="amountVnd"
+              type="number"
+              inputMode="numeric"
+              min="1"
+              max={remainingVnd}
+              step="1"
+              defaultValue={nextHoldPaymentVnd(totalVnd, paidVnd)}
+              required
+            />
+          </label>
+          <button type="submit" className="mu-button" disabled={isBusy}>
+            {t('createQr')}
+          </button>
         </form>
-      ) : null}
-      {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
-      {isOnlinePayment ? (
-        <Button
+      )}
+      {isOnlinePayment && (
+        <button
           type="button"
-          variant="link"
-          className="px-0"
-          disabled={isSending}
-          onClick={() => {
-            void send(askForMoney);
-          }}
+          className="text-sm font-semibold underline max-[640px]:min-h-11"
+          disabled={isBusy}
+          onClick={() => void send(askForMoney)}
         >
-          {t('checkPayment')}
-        </Button>
-      ) : null}
-    </div>
+          {t('sync')}
+        </button>
+      )}
+    </section>
   );
 };
