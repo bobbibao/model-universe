@@ -37,6 +37,9 @@ export const AssistantView = ({ locale }: { readonly locale: Locale }) => {
         <Link className="agent-text-button" href="/cua-hang">
           {t('explore')}
         </Link>
+        <Link className="agent-text-button" href="/account/assistant">
+          {textsFor(locale, 'assistantMemory')('title')}
+        </Link>
       </aside>
       <section className="agent-workspace-chat" aria-label={t('workspaceLabel')}>
         <header className="agent-panel-header">
