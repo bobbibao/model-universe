@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { lockPageScroll } from '@/lib/dom/scroll-lock';
 
@@ -59,7 +59,8 @@ export const Modal = ({
   useEffect(() => {
     setIsMounted(true);
   }, []);
-  useEffect(() => {
+  // Before anybody sees the dialog, so that no key is lost.
+  useLayoutEffect(() => {
     if (!isMounted) return;
     const before = returnFocusRef?.current ?? document.activeElement;
     const unlock = lockPageScroll();
