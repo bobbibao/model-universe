@@ -43,6 +43,8 @@ const TITLE_SIZE_CLASSES = {
 export interface IEmptyStateProps
   extends Omit<ComponentPropsWithRef<'div'>, 'title'>, VariantProps<typeof emptyStateVariants> {
   readonly title: ReactNode;
+  /** `h1` when it stands in place of a whole page. */
+  readonly titleAs?: 'h1' | 'h2' | undefined;
   readonly description?: ReactNode | undefined;
   readonly iconName?: IconName | undefined;
   readonly illustration?: ReactNode | undefined;
@@ -52,6 +54,7 @@ export interface IEmptyStateProps
 
 export const EmptyState = ({
   title,
+  titleAs: Title = 'h2',
   description,
   iconName,
   illustration,
@@ -95,14 +98,14 @@ export const EmptyState = ({
         </span>
       ) : null}
 
-      <h2
+      <Title
         className={cn(
           'max-w-md font-semibold tracking-tight text-ink dark:text-white',
           TITLE_SIZE_CLASSES[resolvedSize],
         )}
       >
         {title}
-      </h2>
+      </Title>
 
       {hasDescription ? (
         <p className="max-w-md text-sm leading-relaxed text-ink-muted dark:text-bodydark">{description}</p>

@@ -1,5 +1,5 @@
 import { Button, ListPage, Tabs } from '@mu/ui';
-import { type LoaderFunctionArgs, useLoaderData, useSearchParams } from 'react-router';
+import { type LoaderFunctionArgs, type ShouldRevalidateFunction, useLoaderData, useSearchParams } from 'react-router';
 import { PeriodFilter } from '../../../components/filters/period-filter';
 import { type IPeriod, readPeriod } from '../../../lib/dates/period';
 import { downloadCsv } from '../../../lib/utils/csv';
@@ -40,9 +40,17 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   return { period, data: await loadTab(isTab(asked) ? asked : 'orders', period, search) };
 };
 
+const LOADED_BY = ['tab', 'from', 'to', 'months'];
+
+/** The group of customers is chosen from the loaded list; everything else in the address asks the server. */
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl }) =>
+  currentUrl.href === nextUrl.href ||
+  currentUrl.pathname !== nextUrl.pathname ||
+  LOADED_BY.some((key) => currentUrl.searchParams.get(key) !== nextUrl.searchParams.get(key));
+
 export const Page = () => {
   const { period, data } = useLoaderData<typeof loader>();
-  const [, setSearch] = useSearchParams();
+  const [search, setSearch] = useSearchParams();
 
   const subtitle =
     data.tab === 'months'
@@ -109,7 +117,8 @@ export const Page = () => {
             key={`${period.from} ${period.to}`}
             period={period}
             onChange={({ from, to }) => {
-              setSearch({ tab: data.tab, from, to }, { preventScrollReset: true });
+              const group = search.get('group');
+              setSearch({ tab: data.tab, from, to, ...(group !== null && { group }) }, { preventScrollReset: true });
             }}
           />
         )}

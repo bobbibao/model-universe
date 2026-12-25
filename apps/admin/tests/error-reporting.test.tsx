@@ -77,7 +77,7 @@ describe('admin error boundaries and reporting', () => {
       code: 'not_found',
     });
     const first = renderWithRoute(<PageProblem />, apiError);
-    expect(await screen.findByRole('heading', { name: 'Không tìm thấy' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Không tìm thấy' })).toBeInTheDocument();
     expect(screen.queryByText(/^Mã lỗi: /)).not.toBeInTheDocument();
     expect(fetched).not.toHaveBeenCalled();
     first.unmount();
@@ -90,7 +90,7 @@ describe('admin error boundaries and reporting', () => {
 
     const abortError = Object.assign(new Error('Aborted'), { name: 'AbortError' });
     renderWithRoute(<PageProblem />, abortError);
-    expect(await screen.findByRole('heading', { name: 'Chưa tải được trang này' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Chưa tải được trang này' })).toBeInTheDocument();
     expect(screen.queryByText(/^Mã lỗi: /)).not.toBeInTheDocument();
     expect(fetched).not.toHaveBeenCalled();
   });

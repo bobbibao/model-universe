@@ -8,5 +8,6 @@ export const openAdmin = (path: string) => {
   render(<RouterProvider router={router} />);
   return {
     address: () => `${router.state.location.pathname}${router.state.location.search}`,
+    goBack: () => router.navigate(-1),
   };
 };

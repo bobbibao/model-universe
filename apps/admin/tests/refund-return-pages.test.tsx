@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { row } from './catalog-fixtures';
@@ -131,6 +131,27 @@ describe('the refunds after a delivery', () => {
 });
 
 describe('the list of refunds', () => {
+  it('keeps the open tab in the address, one step back for each', async () => {
+    const { sentTo, user, address, goBack } = openPage('/finance/refunds', {
+      'GET refunds': () => ({ body: refundPage(refundOf()) }),
+    });
+    await user.click(await screen.findByRole('tab', { name: /^Từ chối/ }));
+    await waitFor(() => {
+      expect(address()).toBe('/finance/refunds?tab=rejected');
+    });
+    expect(screen.getByRole('tab', { name: /^Từ chối/ })).toHaveAttribute('aria-selected', 'true');
+    await user.click(screen.getByRole('tab', { name: /^Đã hoàn/ }));
+    await waitFor(() => {
+      expect(address()).toBe('/finance/refunds?tab=completed');
+    });
+    await act(goBack);
+    expect(address()).toBe('/finance/refunds?tab=rejected');
+    await act(goBack);
+    expect(address()).toBe('/finance/refunds');
+    expect(screen.getByRole('tab', { name: /^Cần xử lý/ })).toHaveAttribute('aria-selected', 'true');
+    expect(sentTo('GET refunds')).toHaveLength(1);
+  });
+
   it('needs a reason and a second person', async () => {
     const { sentTo, user } = openPage('/finance/refunds', {
       'GET refunds': () => ({ body: refundPage(refundOf()) }),

@@ -9,6 +9,7 @@ export const UnknownPage = () => {
   return (
     <EmptyState
       iconName="search"
+      titleAs="h1"
       title="Không tìm thấy trang"
       description="Trang bạn tìm không tồn tại hoặc đã được di chuyển."
       action={

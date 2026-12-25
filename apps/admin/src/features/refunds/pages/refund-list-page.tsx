@@ -1,6 +1,13 @@
 import { Button, formatDateTime, ListPage, Money, StatusBadge, Tabs } from '@mu/ui';
-import { type ReactNode, useRef, useState } from 'react';
-import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
+import { type ReactNode, useRef } from 'react';
+import {
+  Link,
+  type LoaderFunctionArgs,
+  type ShouldRevalidateFunction,
+  useLoaderData,
+  useRevalidator,
+  useSearchParams,
+} from 'react-router';
 import { bankNameOf } from '@mu/domain';
 import { Alert } from '../../../components/feedback/alert';
 import { focusWhenLost } from '../../../lib/focus/focus-management';
@@ -14,6 +21,12 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const query = before === undefined ? {} : { before };
   return bodyOf(await shopApi.GET('/api/v1/admin/refunds', { params: { query } }));
 };
+
+/** The tabs divide the loaded list; only older records ask the server. */
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl }) =>
+  currentUrl.href === nextUrl.href ||
+  currentUrl.pathname !== nextUrl.pathname ||
+  currentUrl.searchParams.get('before') !== nextUrl.searchParams.get('before');
 
 const PURPOSES: Readonly<Record<Refund['purpose'], { readonly label: string; readonly path: (id: number) => string }>> =
   {
@@ -49,6 +62,8 @@ const FILTERS = {
   all: { label: 'Tất cả', statuses: [...OPEN_REFUNDS, 'completed', 'rejected'] },
 } as const satisfies Record<string, { label: string; statuses: readonly Refund['status'][] }>;
 type Filter = keyof typeof FILTERS;
+const FIRST_FILTER: Filter = 'open';
+const isFilter = (value: string | null): value is Filter => value !== null && Object.hasOwn(FILTERS, value);
 
 const wayText = ({ isManual, isPayoutEnabled, isAutomatic }: RefundPage): string => {
   if (isManual) return 'Chủ cửa hàng chuyển tiền trong ứng dụng ngân hàng rồi xác nhận kèm ảnh giao dịch.';
@@ -140,7 +155,9 @@ export const Page = () => {
   const page = useLoaderData<typeof loader>();
   const { revalidate } = useRevalidator();
   const pageContainer = useRef<HTMLDivElement>(null);
-  const [filter, setFilter] = useState<Filter>('open');
+  const [search, setSearch] = useSearchParams();
+  const asked = search.get('tab');
+  const filter = isFilter(asked) ? asked : FIRST_FILTER;
   const listOf = (key: Filter): readonly Refund[] => {
     const statuses: readonly Refund['status'][] = FILTERS[key].statuses;
     return page.refunds.filter(({ status }) => statuses.includes(status));
@@ -162,7 +179,10 @@ export const Page = () => {
         listLabel="Lọc hồ sơ hoàn tiền"
         value={filter}
         onValueChange={(next) => {
-          setFilter(next as Filter);
+          setSearch((current) => {
+            current.set('tab', next);
+            return current;
+          });
         }}
         items={(Object.keys(FILTERS) as Filter[]).map((key) => {
           const refunds = listOf(key);
@@ -192,7 +212,7 @@ export const Page = () => {
       />
       {page.nextBefore !== null ? (
         <Button asChild variant="secondary">
-          <Link to={{ search: `?before=${page.nextBefore}` }}>Xem hồ sơ cũ hơn</Link>
+          <Link to={{ search: `?tab=${filter}&before=${page.nextBefore}` }}>Xem hồ sơ cũ hơn</Link>
         </Button>
       ) : null}
     </ListPage>

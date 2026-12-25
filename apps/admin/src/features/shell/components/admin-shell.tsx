@@ -53,7 +53,8 @@ export const AdminShell = () => {
   const { pathname, search } = useLocation();
   if (!session) return <Navigate to={signInPath(`${pathname}${search}`)} replace />;
   return (
-    <ToastProvider viewportLabel="Thông báo">
+    // Below the buttons of a page and above the foot of a list or the save bar of a form.
+    <ToastProvider viewportLabel="Thông báo" viewportClassName="top-auto bottom-20 sm:top-auto sm:bottom-20">
       <Workspace session={session} />
     </ToastProvider>
   );

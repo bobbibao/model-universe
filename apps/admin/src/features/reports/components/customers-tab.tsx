@@ -9,6 +9,7 @@ import {
   StatCard,
 } from '@mu/ui';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { downloadCsv } from '../../../lib/utils/csv';
 import { tierText } from '../../pricing/utils/price';
 import { dayText } from '../utils/report';
@@ -17,8 +18,8 @@ import {
   customersBySegment,
   type CustomerStatistics,
   findCustomers,
+  isSegment,
   percentText,
-  type Segment,
   SEGMENTS,
   shareOf,
 } from '../utils/statistics';
@@ -70,7 +71,9 @@ const sorted = (customers: readonly Customer[], sort: Sort | undefined): readonl
 };
 
 const Directory = ({ report }: { readonly report: CustomerStatistics }) => {
-  const [segment, setSegment] = useState<Segment | null>(null);
+  const [search, setSearch] = useSearchParams();
+  const asked = search.get('group');
+  const segment = isSegment(asked) ? asked : null;
   const [words, setWords] = useState('');
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<Sort>();
@@ -111,7 +114,14 @@ const Directory = ({ report }: { readonly report: CustomerStatistics }) => {
               aria-pressed={choice.segment === segment}
               title={choice.hint}
               onClick={show(() => {
-                setSegment(choice.segment);
+                setSearch(
+                  (current) => {
+                    if (choice.segment === null) current.delete('group');
+                    else current.set('group', choice.segment);
+                    return current;
+                  },
+                  { preventScrollReset: true },
+                );
               })}
             >
               {choice.label} ({choice.count})

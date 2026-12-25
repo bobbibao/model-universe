@@ -34,7 +34,7 @@ export const Page = () => {
   const isLoading = useNavigation().state === 'loading';
 
   const show = (next: Partial<IFinanceQuery>): void => {
-    setSearch(financeSearch({ ...query, page: 1, ...next }), { replace: 'q' in next });
+    setSearch(financeSearch({ ...query, page: 1, ...next }), { replace: 'q' in next && !('tab' in next) });
   };
   const changePage = (page: number): void => {
     show({ page });

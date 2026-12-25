@@ -184,9 +184,8 @@ describe('analytics', () => {
 
     expect(await screen.findByText(/Bán 4 chiếc trong 90 ngày qua/)).toBeInTheDocument();
     expect(address()).toBe('/analytics?tab=products&from=2026-12-01&to=2026-12-24');
-    // A press on a tab both clicks and focuses it, and may ask twice.
     const asked = calls.filter(({ call }) => call.startsWith('GET reports')).map(({ call, search }) => call + search);
-    expect([...new Set(asked)]).toEqual([
+    expect(asked).toEqual([
       'GET reports/placed-orders?from=2026-12-01&to=2026-12-24',
       'GET reports/products?from=2026-12-01&to=2026-12-24',
     ]);
@@ -194,11 +193,14 @@ describe('analytics', () => {
 
   it('finds the customers of a segment', async () => {
     stubAdminApi({ ...answers, 'GET reports/customers': () => ({ body: customerStatistics }) });
-    openAdmin('/analytics?tab=customers');
+    const { address } = openAdmin('/analytics?tab=customers');
 
     const table = await screen.findByRole('region', { name: 'Danh sách khách hàng' });
     expect(table).toHaveTextContent('Lê Bảo');
     await userEvent.click(screen.getByRole('button', { name: 'Có nguy cơ rời (1)' }));
+    await waitFor(() => {
+      expect(address()).toBe('/analytics?tab=customers&group=at_risk');
+    });
     expect(table).not.toHaveTextContent('Lê Bảo');
     expect(table).toHaveTextContent('Nguyễn Đức Ân');
     expect(screen.getByRole('button', { name: 'Tải 1 khách (CSV)' })).toBeEnabled();

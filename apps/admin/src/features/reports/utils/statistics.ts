@@ -141,6 +141,8 @@ export const SEGMENTS: Readonly<Record<Segment, { readonly label: string; readon
   dormant: { label: 'Chưa mua, im lặng', hint: 'Hơn 30 ngày không ghé' },
 };
 
+export const isSegment = (value: string | null): value is Segment => value !== null && Object.hasOwn(SEGMENTS, value);
+
 export const customersBySegment = (customers: readonly Customer[]) =>
   (Object.keys(SEGMENTS) as Segment[]).map((segment) => {
     const members = customers.filter((customer) => customer.segment === segment);
