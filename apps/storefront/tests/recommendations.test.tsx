@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type AnchorHTMLAttributes, type ReactNode, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { toProductCardData } from '@/features/catalog/product-card';
 import { recordSearch } from '@/features/recommendations/behavior';
 import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { CatalogVisitIsland, ProductVisitIsland } from '@/features/recommendations/islands/visit.island';
@@ -8,7 +9,7 @@ import { ReviewReminderIsland } from '@/features/reviews/islands/review-reminder
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { AttributionIsland } from '@/features/shell/islands/attribution.island';
 import { PageTexts } from '@/i18n/page-texts';
-import { ON_SALE, RX_78 } from './fake-shop-api';
+import { ON_SALE, productOf, RX_78 } from './fake-shop-api';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi } from './visitor-api';
 
@@ -74,6 +75,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const CARD = toProductCardData(productOf({ id: 10 }));
+
 describe('the recommendations', () => {
   it('go by what this browser did, and tell what was shown and followed', async () => {
     localStorage.setItem('model-universe.recently-viewed.v1', JSON.stringify([{ id: 7, name: 'x' }, { id: 'y' }, 3]));
@@ -93,7 +96,7 @@ describe('the recommendations', () => {
       expect(callsOf(EVENTS)).toEqual([{ ...first, eventType: 'rec_impression' }]);
     });
     fireEvent.click(screen.getAllByRole('link', { name: /MG RX-78-2/ })[0]!);
-    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Xu hướng' }), { button: 0 });
+    fireEvent.click(screen.getByRole('tab', { name: 'Xu hướng' }));
     expect(await screen.findByRole('heading', { name: 'Đang được săn đón nhiều nhất' })).toBeInTheDocument();
     await waitFor(() => {
       expect(callsOf(EVENTS).slice(1)).toEqual([
@@ -138,12 +141,12 @@ describe('the recommendations', () => {
     ['cannot be read', { status: 500, body: { error: 'No.', code: 'internal' } }],
   ])('leave the related products in place when they %s', async (_, answer) => {
     const { queriesOf } = fakeVisitorApi({ [LIST]: answer });
-    show(<RecommendationsIsland surface="product_detail" productId={10} fallback={<p>Liên quan</p>} />);
+    show(<RecommendationsIsland surface="product_detail" productId={10} related={[CARD]} />);
     await waitFor(() => {
       expect(queriesOf(LIST)).toHaveLength(1);
     });
     expect(queriesOf(LIST)[0]).toMatchObject({ productId: '10' });
-    expect(screen.getByText('Liên quan')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Có thể bạn sẽ thích' })).toBeInTheDocument();
   });
 });
 
@@ -151,7 +154,7 @@ describe('what a visitor does', () => {
   it('is told of a product: the view, and the time when it was long enough', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const { callsOf } = fakeVisitorApi({ [EVENTS]: { status: 204 } });
-    const { unmount } = render(<ProductVisitIsland productId={10} name="RG Hi-Nu" priceVnd={850_000} />);
+    const { unmount } = render(<ProductVisitIsland productId={10} name="RG Hi-Nu" priceVnd={850_000} card={CARD} />);
     vi.advanceTimersByTime(3000);
     leave();
     vi.advanceTimersByTime(3000);
@@ -163,7 +166,7 @@ describe('what a visitor does', () => {
         { eventType: 'dwell', productId: 10, dwellMs: 6000 },
       ]);
     });
-    expect(localStorage.getItem('model-universe.recently-viewed.v1')).toBe('[{"id":10}]');
+    expect(localStorage.getItem('model-universe.recently-viewed.v1')).toBe(JSON.stringify([{ id: 10, card: CARD }]));
   });
 
   it('is told of a search or a category, and searches are kept once', async () => {
@@ -223,9 +226,11 @@ describe('the reminder to review', () => {
       [PENDING]: { body: pendingOf(count) },
     });
     const shown = renderPage(
-      <SessionProvider>
-        <ReviewReminderIsland />
-      </SessionProvider>,
+      <PageTexts locale="vi" namespaces={['refusals', 'reviewForm', 'reviewRewards']}>
+        <SessionProvider>
+          <ReviewReminderIsland />
+        </SessionProvider>
+      </PageTexts>,
     );
     return { ...api, ...shown };
   };
@@ -234,7 +239,9 @@ describe('the reminder to review', () => {
     const { unmount } = open(2);
     expect(await screen.findByText('2 sản phẩm chờ đánh giá')).toBeInTheDocument();
     expect(screen.getByText('Nhận đến +80 điểm khi đánh giá kèm ảnh')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Đánh giá ngay' })).toHaveAttribute('href', '/order-history?tab=to_review');
+    fireEvent.click(screen.getByRole('button', { name: 'Đánh giá ngay' }));
+    expect(screen.getByRole('dialog', { name: 'Đánh giá nhận điểm' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
     fireEvent.click(screen.getByRole('button', { name: 'Để sau' }));
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     unmount();
