@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { run } from './commands.ts';
 
 const isLinuxHost = process.platform === 'linux';
@@ -8,6 +9,14 @@ export const fromContainer = (address: string, isLinux = isLinuxHost): string =>
   return address
     .replace(`${url.hostname}:`, 'host.docker.internal:')
     .replace(`${url.hostname}/`, 'host.docker.internal/');
+};
+
+/** On Linux a container reaches what listens on the bridge of Docker, not what listens on localhost only. */
+export const dockerGateway = (): readonly string[] => {
+  if (!isLinuxHost) return [];
+  const format = '{{(index .IPAM.Config 0).Gateway}}';
+  const { stdout } = spawnSync('docker', ['network', 'inspect', 'bridge', '--format', format], { encoding: 'utf8' });
+  return [stdout.trim()].filter(Boolean);
 };
 
 /** Runs an image once. The values go in through the environment, so that no list of processes shows a password. */

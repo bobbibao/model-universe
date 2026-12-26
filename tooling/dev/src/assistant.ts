@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import path from 'node:path';
+import { COLAB_MODELS, startColab } from './colab.ts';
 import { compose, composeArgs, run, say, succeeds } from './commands.ts';
 import { fromContainer, runImage } from './containers.ts';
 import { withDatabase } from './database.ts';
@@ -10,6 +11,8 @@ const LOCAL_OLLAMA = 'http://localhost:11434';
 const EMBEDDING_MODEL = 'bge-m3';
 /** Of the profile `local`, `config/llm/local.yaml`. */
 const LOCAL_MODEL = 'qwen3.5:9b';
+/** The best one that an L4 holds beside the model for embeddings, with the length the copilot needs. */
+const COLAB_MODEL = 'qwen3.6:27b';
 
 export interface IModels {
   /** What the owner reads about it. */
@@ -60,6 +63,18 @@ export const findModels = async (env: NodeJS.ProcessEnv = process.env): Promise<
   const missing = [model, EMBEDDING_MODEL].filter((name) => !found.includes(name));
   if (missing.length === 0) return { label, settings };
   return { label, settings, advice: `Ollama còn thiếu: ${missing.map((name) => `ollama pull ${name}`).join(' && ')}` };
+};
+
+/** The models on a GPU of the developer's own Google Colab. */
+export const findModelsOnColab = async (env: NodeJS.ProcessEnv = process.env): Promise<IModels> => {
+  const model = (env.LLM_MODEL ?? '').replace(/^ollama:/, '') || COLAB_MODEL;
+  const find = () => findModels({ LLM_PROFILE: 'local-large', LLM_MODEL: model, OLLAMA_BASE_URL: COLAB_MODELS });
+  await startColab({
+    model,
+    embeddingModel: EMBEDDING_MODEL,
+    areReady: async () => (await find()).advice === undefined,
+  });
+  return { ...(await find()), label: `${model} trên Google Colab` };
 };
 
 /**

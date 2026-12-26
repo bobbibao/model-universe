@@ -13,6 +13,8 @@ export const PORTS = {
   redis: 6055,
   files: 6056,
   agent: 6057,
+  /** The models on Google Colab. */
+  models: 6058,
 } as const;
 
 /** The server of `compose.yaml`; everything in it is made up. */

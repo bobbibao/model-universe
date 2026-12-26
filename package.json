@@ -73,7 +73,7 @@
           "src/start.ts"
         ],
         "ignoreBinaries": [
-          "docker"
+          "uvx"
         ]
       },
       "apps/storefront": {

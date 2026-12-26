@@ -4,16 +4,17 @@
  *
  *   pnpm dev            keeps its data between two starts
  *   pnpm dev --reset    deletes the data in Docker first; never touches the database of DATABASE_URL
+ *   pnpm dev --colab    rents a GPU in your own Google Colab for the models of the AI, until it stops
  *   pnpm dev --no-ai    without the assistant of the customers and the AI area of the admin site
  *
  * DATABASE_URL, in the environment or in the file `.env` of the root, names another database to work on.
  */
-import { spawn } from 'node:child_process';
+import { type ChildProcess, spawn } from 'node:child_process';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
-import { findModels, type IModels, startAgent, stopAgent, teachAgent } from './assistant.ts';
+import { findModels, findModelsOnColab, type IModels, startAgent, stopAgent, teachAgent } from './assistant.ts';
 import { compose, run, say, StopError, succeeds } from './commands.ts';
 import { contentOf, hasTablesOfThisVersion, rememberTables } from './database.ts';
 import { fillWithSample, finishPictures } from './sample-shop.ts';
@@ -113,6 +114,19 @@ ${warning}
 `);
 };
 
+const chooseModels = async (): Promise<IModels | undefined> => {
+  if (process.argv.includes('--no-ai')) return undefined;
+  return process.argv.includes('--colab') ? findModelsOnColab() : findModels();
+};
+
+let apps: ChildProcess | undefined;
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
+  process.on(signal, () => {
+    if (!apps) process.exit(1);
+    // Ctrl+C reaches the apps as well; this process goes after them.
+    if (signal !== 'SIGINT') apps.kill();
+  });
+
 const start = async (): Promise<void> => {
   const envFile = path.join(ROOT, '.env');
   if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -132,25 +146,16 @@ const start = async (): Promise<void> => {
   compose('up', '--detach', '--wait');
   buildServer();
   const isCurrent = await prepareDatabase(databaseUrl);
-  const models = process.argv.includes('--no-ai') ? undefined : await findModels();
+  const models = await chooseModels();
   const hasAgent = models !== undefined && (await startAgent(databaseUrl, models));
   if (!hasAgent) stopAgent();
 
   say('Bật server, storefront và admin');
-  const apps = spawn(
-    'pnpm',
-    ['exec', 'turbo', 'run', 'dev', 'dev:api', 'dev:worker', '--ui=stream', '--env-mode=loose'],
-    {
-      cwd: ROOT,
-      env: appSettings(databaseUrl, hasAgent),
-      stdio: 'inherit',
-    },
-  );
-  // Ctrl+C reaches the apps as well; this process goes after them.
-  for (const signal of ['SIGINT', 'SIGTERM'] as const)
-    process.on(signal, () => {
-      if (signal === 'SIGTERM') apps.kill(signal);
-    });
+  apps = spawn('pnpm', ['exec', 'turbo', 'run', 'dev', 'dev:api', 'dev:worker', '--ui=stream', '--env-mode=loose'], {
+    cwd: ROOT,
+    env: appSettings(databaseUrl, hasAgent),
+    stdio: 'inherit',
+  });
   apps.once('exit', (code) => process.exit(code ?? 0));
   const way = isGiven ? 'dùng một database trống mới' : 'chạy `pnpm dev --reset`';
   await tellWhenOpen(
@@ -172,5 +177,5 @@ try {
 } catch (error) {
   if (!(error instanceof StopError)) throw error;
   process.stderr.write(`\nDỪNG: ${error.message}\n`);
-  process.exitCode = 1;
+  process.exit(1);
 }

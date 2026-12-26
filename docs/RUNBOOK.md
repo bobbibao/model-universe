@@ -193,6 +193,7 @@ apps; the data stays, and `docker compose -p mu-dev stop` stops the containers.
 | 6052, 6053 | api, health of the worker |
 | 6054, 6055, 6056 | PostgreSQL (`postgres://mu:dev@localhost:6054/model_universe`), Redis, pictures (S3) |
 | 6057 | Agent Server |
+| 6058 | the models on Google Colab, with `--colab` |
 
 `DATABASE_URL`, in the environment or in `.env` in the root of the repository, names another database to work on. It gets
 the tables of the platform, and the sample data only while it has no account and no product. A database with other tables
@@ -207,9 +208,16 @@ answer. It takes the first of these that it finds, in the environment or in `.en
 
 | Setting | Models |
 |---|---|
+| `pnpm dev --colab` | `qwen3.6:27b`, or the one in `LLM_MODEL=ollama:<name>`, on a GPU in your own Google Colab |
 | `GOOGLE_API_KEY` | Gemini, as in the real shop; every answer costs money |
 | `OLLAMA_BASE_URL`, or an Ollama on this machine | `qwen3.5:9b`, or the one in `LLM_MODEL=ollama:<name>`, with `bge-m3` |
 | `LLM_PROFILE=scripted` | none: a few answers written beforehand, to try the buttons |
+
+`pnpm dev --colab` needs [uv](https://docs.astral.sh/uv/) and Colab Pro. It uses Google's own `google-colab-cli`, which
+asks to sign in the first time and keeps the sign-in in the keychain of the machine. It rents an L4, runs Ollama there and
+opens an SSH tunnel to it, so only this machine reaches the models. The start takes about five minutes longer. Colab
+counts compute units until the machine is given back: with Ctrl+C, or by itself after 30 minutes without a question. It is
+for development only; the terms of Colab do not allow serving a shop from it.
 
 Without any, greetings, the state of an order and the bag still get an answer, because code writes those. No schedule of
 the agent runs here: press **Chạy phát hiện ngay** in the inbox. After a change of `apps/agent-service`, restart it with
