@@ -109,6 +109,7 @@ describe('the orders placed in a period', () => {
     expect(answer.series.find(({ key }) => key === '2026-10-25')).toEqual({
       ...{ key: '2026-10-25', netSalesVnd: 2_800_000, orders: 2, units: 3, cancelledOrders: 1, buyers: 2 },
       ...{ newCustomers: 1, visitors: 2, productViews: 2, cartAdds: 1 },
+      ...{ grossSalesVnd: 3_000_000, discountVnd: 200_000, shippingDiscountVnd: 0 },
     });
     expect(answer.series.reduce((sum, { orders }) => sum + orders, 0)).toBe(2);
     expect(answer.hours).toEqual([{ weekday: 6, hour: 23, orders: 2, units: 3, netSalesVnd: 2_800_000 }]);

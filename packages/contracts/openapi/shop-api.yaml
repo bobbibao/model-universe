@@ -38361,6 +38361,14 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        discountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        grossSalesVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         key:
                           type: string
                         netSalesVnd:
@@ -38379,6 +38387,10 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        shippingDiscountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         units:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -38390,6 +38402,9 @@ paths:
                       required:
                         - key
                         - netSalesVnd
+                        - grossSalesVnd
+                        - discountVnd
+                        - shippingDiscountVnd
                         - orders
                         - units
                         - cancelledOrders
@@ -38529,6 +38544,14 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        discountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        grossSalesVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         key:
                           type: string
                         netSalesVnd:
@@ -38547,6 +38570,10 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        shippingDiscountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         units:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -38558,6 +38585,9 @@ paths:
                       required:
                         - key
                         - netSalesVnd
+                        - grossSalesVnd
+                        - discountVnd
+                        - shippingDiscountVnd
                         - orders
                         - units
                         - cancelledOrders

@@ -2,7 +2,15 @@
 
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Tabs as TabsPrimitive } from 'radix-ui';
-import { createContext, useContext, useRef, type ComponentPropsWithRef, type JSX, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  type ComponentPropsWithRef,
+  type JSX,
+  type ReactNode,
+} from 'react';
 import { cn } from '../../lib/cn';
 
 export const tabsListVariants = cva('relative inline-flex max-w-full items-center overflow-x-auto no-scrollbar', {
@@ -153,6 +161,18 @@ export const Tabs = ({
     });
     onValueChange?.(next);
   };
+
+  // On a phone the row is longer than the screen, and the page may open on a tab beyond its edge.
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = list.current;
+    const tab = row?.querySelector('[data-state="active"]');
+    if (!row || !tab) return;
+    const [seen, wanted] = [row.getBoundingClientRect(), tab.getBoundingClientRect()];
+    if (wanted.left < seen.left || wanted.right > seen.right)
+      row.scrollLeft += wanted.left - seen.left - (seen.width - wanted.width) / 2;
+  }, [value]);
+
   const resolvedDefaultValue = value === undefined ? (defaultValue ?? fallbackValue) : defaultValue;
 
   return (
@@ -167,7 +187,7 @@ export const Tabs = ({
       >
         {items !== undefined && (
           <>
-            <TabsList aria-label={listLabel} variant={variant} className={listClassName}>
+            <TabsList ref={list} aria-label={listLabel} variant={variant} className={listClassName}>
               {items.map((item) => (
                 <TabsTrigger
                   key={item.value}

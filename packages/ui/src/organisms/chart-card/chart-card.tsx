@@ -398,6 +398,137 @@ export const BarChartCard = ({
   );
 };
 
+export interface IChartSeries {
+  readonly name: string;
+  readonly type: 'bar' | 'line';
+  readonly values: readonly number[];
+  readonly color?: string | undefined;
+  /** Another unit than the others, on an axis of its own at the right. */
+  readonly isOnRight?: boolean | undefined;
+  /** The same measure at another time. */
+  readonly isDashed?: boolean | undefined;
+}
+
+export interface ISeriesChartCardProps {
+  readonly title: string;
+  readonly subtitle?: string | undefined;
+  readonly headerAction?: ReactNode | undefined;
+  readonly categories: readonly string[];
+  readonly series: readonly IChartSeries[];
+  readonly formatValue?: ((value: number) => string) | undefined;
+  /** For the series at the right; without it they are written as the others. */
+  readonly formatRightValue?: ((value: number) => string) | undefined;
+  readonly locale?: UiLocale | undefined;
+  readonly height?: number | undefined;
+  readonly emptyLabel?: string | undefined;
+  readonly loadingLabel?: string | undefined;
+  readonly className?: string | undefined;
+  readonly chartComponent?: ChartRendererComponent | undefined;
+}
+
+/** Bars take a label each, which run into each other beyond this. */
+const MAX_BAR_LABELS = 10;
+const PHONE_PX = 640;
+
+/** Several measures over the same categories, as bars and lines, with a second axis for another unit. */
+export const SeriesChartCard = ({
+  title,
+  subtitle,
+  headerAction,
+  categories,
+  series,
+  formatValue,
+  formatRightValue,
+  locale = 'vi',
+  height = 280,
+  emptyLabel,
+  loadingLabel,
+  className,
+  chartComponent,
+}: ISeriesChartCardProps): JSX.Element => {
+  const options = useMemo<ApexOptions>(() => {
+    const left = createValueFormatter(locale, formatValue);
+    const right = createValueFormatter(locale, formatRightValue ?? formatValue);
+    const nameOn = (isOnRight: boolean) => series.find((item) => (item.isOnRight ?? false) === isOnRight)?.name;
+    const hasBothAxes = nameOn(true) !== undefined;
+    // An axis is drawn once for each side; the other series of that side only point to it.
+    const axisOf = ({ name, isOnRight = false }: IChartSeries) => ({
+      seriesName: nameOn(isOnRight) ?? name,
+      show: name === nameOn(isOnRight),
+      opposite: isOnRight,
+      labels: { formatter: isOnRight ? right : left },
+    });
+    const step = Math.max(1, Math.ceil(categories.length / MAX_BAR_LABELS));
+    return {
+      chart: {
+        fontFamily: CHART_FONT,
+        animations: { enabled: false },
+        toolbar: { show: false },
+        zoom: { enabled: false },
+      },
+      colors: series.map(({ color }, index) => color ?? CHART_COLORS[index % CHART_COLORS.length] ?? CHART_COLORS[0]),
+      stroke: {
+        curve: 'smooth',
+        width: series.map(({ type, isDashed }) => (type === 'bar' ? 0 : isDashed ? 2 : 3)),
+        dashArray: series.map(({ isDashed }) => (isDashed ? 6 : 0)),
+      },
+      fill: { type: 'solid', opacity: 1 },
+      plotOptions: { bar: { borderRadius: 3, columnWidth: '58%' } },
+      dataLabels: { enabled: false },
+      legend: { position: 'top', horizontalAlign: 'left' },
+      xaxis: {
+        categories: categories.map((category, index) => (index % step === 0 ? category : '')),
+        labels: { rotate: 0, hideOverlappingLabels: false },
+        axisTicks: { show: false },
+      },
+      // Half as many labels fit on a phone.
+      responsive: [
+        {
+          breakpoint: PHONE_PX,
+          options: {
+            xaxis: { categories: categories.map((category, index) => (index % (step * 2) === 0 ? category : '')) },
+          },
+        },
+      ],
+      yaxis: hasBothAxes ? series.map(axisOf) : { labels: { formatter: left } },
+      tooltip: {
+        ...{ shared: true, intersect: false },
+        x: {
+          formatter: (_value, context?: { readonly dataPointIndex?: number }) =>
+            categories[context?.dataPointIndex ?? 0] ?? '',
+        },
+        y: series.map(({ isOnRight }) => ({ formatter: isOnRight ? right : left })),
+      },
+    };
+  }, [categories, formatRightValue, formatValue, locale, series]);
+
+  const data = useMemo(() => {
+    const isMixed = series.some(({ type }) => type !== series[0]?.type);
+    return series.map(({ name, type, values }) => ({ name, data: [...values], ...(isMixed && { type }) }));
+  }, [series]);
+
+  return (
+    <ChartCard
+      title={title}
+      subtitle={subtitle}
+      headerAction={headerAction}
+      isEmpty={series.every(({ values }) => values.every((value) => value === 0))}
+      emptyLabel={emptyLabel}
+      loadingLabel={loadingLabel}
+      className={className}
+    >
+      <LazyApexChart
+        type={series.some(({ type }) => type === 'bar') ? 'bar' : 'line'}
+        options={options}
+        series={data}
+        height={height}
+        chartComponent={chartComponent}
+        loadingLabel={loadingLabel}
+      />
+    </ChartCard>
+  );
+};
+
 export const DONUT_CHART_TYPES = ['donut', 'pie'] as const;
 export type DonutChartType = (typeof DONUT_CHART_TYPES)[number];
 
