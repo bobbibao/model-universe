@@ -2,9 +2,8 @@
 # holidays are converted by hand (Tết Bính Ngọ = 2026-02-17, Tết Đinh Mùi = 2027-02-06; Trung Thu = 2026-09-25,
 # 2027-09-15). A window is the selling period, not the holiday itself (Tết shopping ends the day before Tết).
 #
-# The web seeds `market_event` from a copy of this list
-# (apps/web-ecommerce/src/core/server/database/client/seeders/data/events_vn.json);
-# tests/contract/test_market_calendar.py keeps the two equal. Add a year to both.
+# The shop has the same list in its table `market.market_event`. To add a year, add it here and in a new migration of
+# apps/server.
 #
 # categories: our category slugs the event matters most for; empty = every category.
 events:

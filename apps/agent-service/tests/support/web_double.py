@@ -1,7 +1,7 @@
 """An in-process stand-in for the web Agent API (packages/contracts/openapi/web-agent-api.yaml).
 
 Every request and every response is validated against the OpenAPI file with openapi-core, so a body the agent builds
-that the web would refuse fails here too. Behaviour mirrors AgentActionService in apps/web-ecommerce:
+that the web would refuse fails here too. Behaviour mirrors the Agent API of apps/server:
 
 - a new Idempotency-Key is applied once and its response stored;
 - the same key with the same body (hashed like `hashAgentRequest`) replays the stored response;

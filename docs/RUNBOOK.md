@@ -183,9 +183,13 @@ pnpm dev             # the shop http://localhost:6050, the admin site http://loc
 pnpm dev --reset     # the same with the sample data as new
 ```
 
-The addresses and accounts are printed once the shop is open. The first start takes some minutes, because it builds the
-tools that make the sample data out of the development seed of today's shop; later ones take seconds. Ctrl+C stops the
-apps; the data stays, and `docker compose -p mu-dev stop` stops the containers.
+The addresses and accounts are printed once the shop is open. The first start builds the server and the image of the
+agent; later ones take seconds. Ctrl+C stops the apps; the data stays, and `docker compose -p mu-dev stop` stops the
+containers.
+
+The sample shop is `tooling/dev/sample/shop.sql`. Loading moves its dates, so its last orders are always from the last
+days. After a change of a table, or for other sample data, change the shop of `pnpm dev` and write the file again with
+`pnpm --filter @mu/dev save-sample`. Everybody can read it: made-up data only.
 
 | Port | What |
 |---|---|
@@ -231,7 +235,7 @@ data, `pnpm dev --reset`, because an approved discount limits the next ones.
 
 ### Show it online with made-up data
 
-`infra/staging/start.sh` builds the platform, fills it from the development seed of today's shop and opens it. It is made
+`infra/staging/start.sh` builds the platform, fills it with the sample shop of `pnpm dev` and opens it. It is made
 for a GitHub codespace of this repository (`.devcontainer`), which runs it by itself. With the secret `TUNNEL_TOKEN` the
 shop is at `https://staging.modeluniverse.vn`, for everybody (route of the tunnel: `http://caddy:8080`); without it only
 the owner of the codespace sees it. It sends no mail and takes no money. The admin account is printed at the end.
@@ -282,108 +286,34 @@ of `src/shop/environment.ts`, and `src/shop/preload.ts` loaded with `node --impo
 
 ## 11. Demo of the agent loop
 
-The closed loop on v2: the web shop (`apps/web-ecommerce`), the Agent Server running the LangGraph graphs
-(`apps/agent-service`), and a model. The same flow is automated as a browser test,
-`apps/web-ecommerce/e2e/agent-demo.spec.ts` (tag `@demo`), run locally against either setup below (section 11.3).
+Detect → Investigate → Improve (validated options with computed VND estimates) → Ask (the owner decides in the inbox) →
+Act (through the Agent API, with an approval grant) → Measure → Learn.
 
-Detect → Investigate → Improve (validated options with computed VND estimates) → Ask (the admin decides in the
-inbox) → Act (through the web Agent API, with an approval grant) → Measure → Learn.
+`LLM_PROFILE=scripted pnpm dev --reset` starts the shop with a model that answers from a script; `pnpm dev --reset` takes
+a real one (section 10). Every amount, quantity and option is computed by the agent's code either way; the model chooses
+among the options and writes the analysis. Here the agent measures a minute after a change instead of days
+(`DEMO_MEASURE_AFTER_MINUTES`, refused in production), which shows how it works and says nothing about real effects.
 
-### 11.1 Set up
+1. Sign in to the admin site and open **Vận hành AI → Hộp phê duyệt** (`/admin/ai/inbox`).
+2. Click **Chạy phát hiện ngay**. The `monitor` graph opens one thread for each signal. After some seconds two proposals
+   wait: **Hàng tồn lâu: 4 mã** and **Tỷ lệ đổi trả cao: 3 mã**.
+3. Open the first one: **Phân tích** with the causes and the procedure it follows (SOP-001), **Các phương án** with
+   estimates in VND, and **Cần bạn quyết định**.
+4. Change **Mức giảm (%)** to 25 and click **Duyệt phương án**; the dialog names the change. The server signs a grant for
+   exactly these requests and the agent acts: **Thao tác đã thực hiện** lists "Giảm 25% …", the products have their new
+   price in the shop, and **Công việc** has a task for the staff.
+5. Open the second one, write a reason under **Ghi chú** and click **Từ chối**. It closes with the result **Bị từ chối**.
+6. A minute later click **Chạy phát hiện ngay** again. **Hiệu quả cải tiến** lists the discount, and its page has
+   **Kết quả đo lường** and **Bài học**. **Tri thức** keeps the lesson.
 
-#### A. Compose (Docker)
-
-```bash
-cp infra/.env.example infra/.env        # replace every <value>; letters and digits only
-# For the scripted demo add: LLM_PROFILE=scripted and DEMO_MEASURE_AFTER_MINUTES=1
-CE="docker compose -f infra/docker-compose.yml --env-file infra/.env --profile e2e"
-$CE run --rm seed                       # drops and reseeds the shop tables
-$CE up -d --wait db web agent-server
-$CE run --rm ingest                     # indexes SOPs, brand guide and catalog; creates the crons
-```
-
-The shop is on http://localhost:6050 (admin: `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `infra/.env`), the Agent Server on
-http://localhost:2024 (LangGraph Studio: the URL `langgraph dev` prints in `$CE logs agent-server`).
-
-#### B. Without Docker (Windows Git Bash, Linux, macOS)
-
-1. PostgreSQL with pgvector. Create the roles once, as a superuser:
-   `psql -d <web db> -v web_role=<web DB user> -v ci_reader_password=<secret A> -f infra/sql/ci_reader.sql`,
-   `psql -d postgres -v agent_password=<secret B> -f infra/sql/shop_agent.sql`, then
-   `psql -d shop_agent -c 'CREATE EXTENSION IF NOT EXISTS vector'`.
-2. Web: `apps/web-ecommerce/.env` from `.env.example` (`DB_*`, `JWT_SECRET`, `ADMIN_*`, `AGENT_SERVER_URL`,
-   `AGENT_API_TOKEN`, `AGENT_ACTOR_SECRET`, `AGENT_APPROVAL_SECRET`); `yarn install`, `yarn seed-ci` (drops and reseeds
-   the shop tables, creates the views), `yarn dev`.
-3. Agent: `apps/agent-service/.env` from `.env.example` (`DATABASE_URL`, `SHOP_READ_DSN`, `SHOP_API_TOKEN` = the web's
-   `AGENT_API_TOKEN`, `AGENT_ACTOR_SECRET` = the web's, `LLM_PROFILE`, `DEMO_MEASURE_AFTER_MINUTES=1`);
-   `uv sync --frozen --all-extras`, `uv run shop-agent ingest`, `uv run poe dev` (serves on 2024 and creates the crons).
-
-#### The model
-
-- `LLM_PROFILE=scripted`: deterministic texts, no model needed. The automated demo uses it.
-- `LLM_PROFILE=local`: Ollama on your machine (section 12; `shop-agent doctor --suggest-profile` picks the
-  profile for your hardware).
-- `LLM_PROFILE=anthropic`: hosted, with `ANTHROPIC_API_KEY` in your environment.
-
-Whatever the model, every amount, quantity and option is computed by the agent's code; the model chooses among
-options and writes the analysis.
-
-### 11.2 Demo script
-
-1. Sign in as the admin and open **Hộp duyệt** (`/admin/agent/inbox`, sidebar group **TÁC TỬ AI**).
-2. Click **Chạy phát hiện ngay**. The `monitor` graph detects and opens one thread per signal; the threads investigate
-   in the background and the inbox refreshes every 10 s. Two proposals appear under **Chờ duyệt**: **Hàng tồn lâu: N
-   mã** and **Tỷ lệ đổi trả cao: N mã** (N depends on the seed). The **Tác tử AI** badge in the header counts them (it polls every 60 s).
-3. Open the dead-stock proposal: **Phân tích** (causes, "SOP-001" as the referenced procedure), **Các phương án** with
-   estimates in VND ("Thu hồi ước tính ... ₫"), and the decision panel **Cần bạn quyết định**.
-4. Change **Mức giảm (%)** from 20 to 25, click **Duyệt phương án đã chọn** and confirm: the dialog names the change
-   ("Mức giảm (%) 20 → 25"). The web signs an approval grant over the exact requests that will run; the thread acts
-   and moves to **Đang đo lường**. **Thao tác đã thực hiện** lists "Giảm 25% trong ... [thành công]" and a task. The
-   storefront shows the sale price (`/search?q=<one of the SKUs>`: "-25%"), and **Công việc từ tác tử**
-   (`/admin/agent/tasks`) lists "Ưu tiên hiển thị các mã đang giảm giá".
-5. Open the high-returns proposal, write a note (e.g. "Nhà cung cấp in sai bảng size") and click **Từ chối**. The thread
-   learns from the note and closes: **Đã đóng**, result **Bị từ chối**.
-6. After `DEMO_MEASURE_AFTER_MINUTES`, the next `monitor` tick (the dev cron runs every minute, or click **Chạy phát
-   hiện ngay**) measures and learns: the dead-stock thread closes with a verdict, **Hiệu quả cải tiến**
-   (`/admin/agent/impact`) lists it, and its page shows **Kết quả đo lường** and **Bài học**.
-7. Optional: open a thread in LangGraph Studio to see every checkpoint; **Tri thức** (`/admin/agent/knowledge`) lists
-   the cases the agent learned.
-
-### 11.3 The automated demo
-
-```bash
-# With the stack running (section 11.1) and a throwaway database (the test writes a discount, a task and cases):
-cd apps/web-ecommerce
-export E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... E2E_ALLOW_WRITES=1
-yarn e2e --grep @demo            # about 2 minutes, including the one-minute measurement wait
-```
-
-It uses the installed Chrome (`E2E_BROWSER_CHANNEL` picks another channel; `E2E_CHROMIUM_PATH` launches a given
-Chromium binary). It needs a fresh stack: reseed the shop and restart the Agent Server first (section 11.4). Report:
-`e2e/.report/index.html`; failures keep a screenshot and a trace in `e2e/.results/`.
-
-### 11.4 Reset between demos
-
-Reseed the shop (`$CE run --rm seed`, or `yarn seed-ci`), then give the Agent Server a fresh state: the dev server
-keeps threads, the Store and crons under `.langgraph_api/` in its working directory (compose: recreate the container,
-`$CE up -d --force-recreate --wait agent-server`; without Docker: stop `poe dev`, delete
-`apps/agent-service/.langgraph_api/`, start it again). Then run the ingest again (`$CE run --rm ingest`, or
-`uv run shop-agent ingest && uv run shop-agent sync-crons`): it also recreates the crons.
-
-### 11.5 What a failure looks like
+`pnpm --filter @mu/acceptance ai` presses through all of this, on GitHub too.
 
 | Situation | What you see |
 |---|---|
-| Agent Server down | a toast "Dịch vụ AI hiện không khả dụng, vui lòng thử lại sau." (the gateway answers 503) |
-| `AGENT_ACTOR_SECRET` differs between web and agent | a toast "Không xác thực được với dịch vụ AI." (502) and a web log line |
-| Analytics views missing (web never started on this database) | `shop-agent ingest` and `monitor` runs fail with "analytics views missing: the web app has not created them yet" |
-| Web down while the thread acts | the step is retried; after the last attempt the earlier steps are reverted and the thread records the failure |
-
-### 11.6 Known limits
-
-- The Agent Server is `langgraph dev` (in-memory runtime, persistence best effort) in development and in the e2e
-  stack. The production runtime is Aegra (compose profile `prod-like`, ADR-0013); `@demo` also passes against it.
-- A one-minute measurement window measures mechanics, not real effects.
+| Every option breaks a limit, such as the margin floor | no proposal; the thread closes with `no_viable_option` |
+| Agent Server down | the pages of the AI say that it cannot be reached; the shop goes on |
+| `AGENT_ACTOR_SECRET` differs between the server and the agent | the same, and a line in the log of the api |
+| The api is down while the agent acts | the step is tried again; after the last attempt the earlier steps are taken back |
 
 ## 12. Local models (Ollama) for development
 
@@ -604,8 +534,6 @@ and resend, expiry, session revocation, Google signed claims and account linking
 
 Before the switch:
 
-- [ ] The business rules in `apps/web-ecommerce/docs/business/` are in `docs/`, next to `docs/BUSINESS_RULES.md`. They
-      are the rules of the shop, not of the old program.
 - [ ] The old data and files are converted with the scripts on the branch `tools/import-old-shop`; the header of
       `apps/server/src/database/load/load.ts` there has every step in order. The new tables differ from the old ones, so
       restoring a dump is not enough. The whole move was rehearsed with a fresh copy and without the keys of mail, payOS,
@@ -623,17 +551,31 @@ Before the switch:
 - [ ] Refunds are paid by hand (`REFUND_PAYOUT_WAY=manual`). Only for `payos`: the payout keys (`PAYOS_PAYOUT_*`) are
       set, and the IPv4 address of the new machine is on the payout allowlist.
 
-Removal list. The live shop still uses all of this; it goes away only after the switch:
+### Remove the old shop
 
-- `apps/web-ecommerce/`, with its own documents
-- `scripts/host/` and `scripts/start-live-service.*`
-- `infra/docker-compose.yml`, `infra/docker/`, `infra/scripts/` and `infra/.env.example`, after the agent's demo
-  (section 11) runs on the new platform
-- `packages/domain/tests/legacy-parity.test.ts`, which compares money rules with the old program
-- the acceptance suite with its recorded answers, once the new platform gives the same answers
-- the web checks in `scripts/gate.py`, the hook `prettier-web` in `.pre-commit-config.yaml` and the lines about the web
-  app in `CLAUDE.md`, `.claude/` and `README.md`
-- the column "Today" in `docs/GLOSSARY.md`
+The live shop still uses all of this, so it goes away only after the switch. The new platform needs none of it: with these
+files gone, `pnpm check`, `pnpm test:db`, `uv run poe check`, `pnpm dev` and the browser flows still pass (tried on
+2026-12-27).
+
+```bash
+# The rules of the shop stay; they are not those of the old program.
+git mv apps/web-ecommerce/docs/business docs/business
+mkdir docs/model-universe && git mv apps/web-ecommerce/docs/model-universe/{business-requirements,pawn-hold-ledgers}.md docs/model-universe/
+git mv apps/web-ecommerce/docs/testing-online-payment.md docs/
+git rm -r apps/web-ecommerce scripts/host scripts/start-live-service.bat scripts/start-live-service.ps1
+git rm -r infra/docker-compose.yml infra/docker infra/scripts infra/.env.example
+# What compares the new platform with the old program. The 1,380 recorded answers stay: they still check the new server.
+git rm -r apps/server/test/todays-shop packages/domain/tests/legacy-parity.test.ts
+git rm apps/agent-service/tests/contract/test_todays_calendar.py
+git rm -r tooling/acceptance/src/inventory tooling/acceptance/tests/todays-routes.test.ts
+git rm tooling/acceptance/src/shop/start-shop.ts tooling/acceptance/src/shop/preload.ts
+```
+
+Then by hand: the scripts `shop`, `record` and `inventory` of `tooling/acceptance/package.json`; the web checks in
+`scripts/gate.py`; the hook `prettier-web` in `.pre-commit-config.yaml`; the column "Today" in `docs/GLOSSARY.md`; the
+sections of this file about the old shop (7, 13 and 14 name its paths); and what `git grep web-ecommerce` still finds in
+`CLAUDE.md`, `README.md`, `docs/` and `packages/contracts/`. The issuer `web-ecommerce` in the tokens of the agent is only
+a name that both sides know; it may stay.
 
 ## 16. Backups of the new platform
 

@@ -1,7 +1,7 @@
 # Business rules
 
 The rules of the shop that a person decides. Today: sale events. The other rules are still in
-`apps/web-ecommerce/docs/business/` and move here before the cutover (`docs/RUNBOOK.md` section 15).
+`apps/web-ecommerce/docs/business/` and move to `docs/business/` with the cutover (`docs/RUNBOOK.md` section 15).
 
 ## Sale events and calculated catalog prices
 

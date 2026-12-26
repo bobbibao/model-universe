@@ -1,9 +1,9 @@
 """The shop's rules for the agent's writes, exactly as the web Agent API enforces them (docs/AGENT.md section 4).
 
-`evaluate` answers what the web answers for one request over a snapshot of the shop (`ShopState`): 200, or the
-status, error `code` and `reason` of the first rule the request breaks. The web implements the same function in
-TypeScript (apps/web-ecommerce `AgentLimits.ts`); packages/contracts/test-vectors/limits/ pins both, and FakeShop uses
-this one, so a simulated shop refuses exactly what the real one refuses.
+`evaluate` answers what the web answers for one request over a snapshot of the shop (`ShopState`): 200, or the status,
+error `code` and `reason` of the first rule the request breaks. The web implements the same function in TypeScript
+(apps/server `promotion.policy.ts`, `agent-write.policy.ts`); packages/contracts/test-vectors/limits/ pins both, and
+FakeShop uses this one, so a simulated shop refuses exactly what the real one refuses.
 
 Order (packages/contracts/openapi/web-agent-api.yaml): the body (400), the kill switch and the approval (403), the
 references (404), then the limits: 409 when the shop's current state is in the way, 422 when the request itself breaks
