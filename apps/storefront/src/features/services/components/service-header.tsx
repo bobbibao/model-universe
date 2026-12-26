@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { COLLECTOR_SERVICES, type CollectorServiceKey } from '../utils/services';
-import './service-guide.css';
+import '../styles/service-guide.css';
 
 export interface IServiceHeaderProps {
   readonly service: CollectorServiceKey;

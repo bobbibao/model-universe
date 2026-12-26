@@ -1,6 +1,6 @@
 'use client';
 
-import '../components/address-book.css';
+import '../styles/address-book.css';
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';

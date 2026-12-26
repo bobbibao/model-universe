@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation';
 import type { SaleEvent } from '../utils/data';
 import { toSaleCard } from '../utils/sale-card';
 import { SaleMark } from './sale-mark';
-import './sales.css';
+import '../styles/sales.css';
 
 const MINUTE_MS = 60_000;
 const MINUTES_A_DAY = 1440;

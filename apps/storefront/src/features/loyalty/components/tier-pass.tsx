@@ -1,6 +1,6 @@
 import { MEMBER_TIERS } from '@mu/domain';
 import type { ReactNode } from 'react';
-import '@/styles/tier-pass.css';
+import '../styles/tier-pass.css';
 
 const TIER_ORDER = MEMBER_TIERS.map(({ name }) => name);
 

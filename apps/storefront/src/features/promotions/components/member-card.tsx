@@ -5,7 +5,7 @@ import { PromoIcon } from '@/components/icons/promo-icon';
 import { useCountUp } from '@/hooks/use-count-up';
 import { useShopFormat } from '@/hooks/use-shop-format';
 import type { MyPromotions } from '../utils/promotions';
-import '@/styles/tier-pass.css';
+import '@/features/loyalty/styles/tier-pass.css';
 
 const BPS_PER_PERCENT = 100;
 const LAST = MEMBER_TIERS.length - 1;

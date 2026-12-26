@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import '@/features/services/components/service-guide.css';
+import '@/features/services/styles/service-guide.css';
 import { ServiceGuestPanel } from '@/features/services/components/service-guest-panel';
 import { ServiceHeader } from '@/features/services/components/service-header';
 import { ServiceTerms } from '@/features/services/components/service-terms';

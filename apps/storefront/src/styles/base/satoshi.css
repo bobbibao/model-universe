@@ -1,7 +1,7 @@
 /* The word mark. Everything else is Be Vietnam Pro, which draws the Vietnamese marks. */
 @font-face {
   font-family: 'Satoshi';
-  src: url('../fonts/Satoshi-Bold.woff2') format('woff2');
+  src: url('../../fonts/Satoshi-Bold.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
   font-style: normal;

@@ -1,5 +1,5 @@
 // Before the styles of the questions, which the components below bring along.
-import '../components/service-guide.css';
+import '../styles/service-guide.css';
 import type { Locale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';

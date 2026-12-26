@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { lockPageScroll } from '@/lib/dom/scroll-lock';
-import './store-dialog.css';
+import '@/styles/components/store-dialog.css';
 
 export interface IStoreDialogProps {
   readonly title: string;

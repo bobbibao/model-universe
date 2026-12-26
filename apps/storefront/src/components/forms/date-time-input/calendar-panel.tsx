@@ -1,4 +1,4 @@
-import './calendar.css';
+import '@/styles/components/calendar.css';
 import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, useEffect, useId, useState } from 'react';
 import { dateValue, parseDateValue } from './date-values';

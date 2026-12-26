@@ -10,7 +10,7 @@ import { useRequestKey } from '@/hooks/use-request-key';
 import { useShopFormat } from '@/hooks/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { type HoldQuote, holdPath } from '../utils/hold';
-import './hold-dialog.css';
+import '../styles/hold-dialog.css';
 
 const CODE_MAX = 64;
 const WIDTH_PX = 580;

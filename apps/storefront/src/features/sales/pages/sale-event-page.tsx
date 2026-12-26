@@ -5,7 +5,7 @@ import type { SaleEvent } from '../utils/data';
 import { SaleClock } from '../components/sale-clock';
 import { SaleMark } from '../components/sale-mark';
 import { toSaleCard } from '../utils/sale-card';
-import '../components/sales.css';
+import '../styles/sales.css';
 
 interface ISaleEventProps {
   readonly event: SaleEvent;

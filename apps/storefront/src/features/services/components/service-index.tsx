@@ -4,7 +4,7 @@ import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
 import { serviceFact } from '../utils/data';
 import { COLLECTOR_SERVICES } from '../utils/services';
-import './service-guide.css';
+import '../styles/service-guide.css';
 
 export interface IServiceIndexProps {
   readonly locale: Locale;

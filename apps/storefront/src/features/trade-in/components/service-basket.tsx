@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
-import './service-form.css';
-import './quick-valuation.css';
+import '../styles/service-form.css';
+import '../styles/quick-valuation.css';
 import { ProductImage } from '@/components/product/product-image';
 import { TextField } from '@/components/forms/text-field';
 import { useToast } from '@/components/feedback/toast';

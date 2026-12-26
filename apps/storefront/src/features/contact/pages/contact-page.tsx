@@ -8,7 +8,7 @@ import { CONTACT } from '@/lib/shop/contact';
 import { ContactForm } from '../components/contact-form';
 import { ShopStatus } from '../components/shop-status';
 import { NEW_TAB, OtherChannels, QuickChannels } from '../components/contact-channels';
-import '@/features/contact/components/contact.css';
+import '../styles/contact.css';
 
 interface IContactPartProps {
   readonly locale: Locale;

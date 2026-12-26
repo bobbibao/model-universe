@@ -1,4 +1,4 @@
-import './mascot.css';
+import '@/styles/components/mascot.css';
 
 export interface IMascotProps {
   readonly variant?: 'line' | 'emblem';
