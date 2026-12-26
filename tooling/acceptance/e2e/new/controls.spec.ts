@@ -136,7 +136,11 @@ const tryMenu = async (page: Page, name: string): Promise<void> => {
   const switchOn = async () => {
     await menu.click();
     await page.getByRole('menuitemcheckbox').last().click();
-    await page.keyboard.press('Escape');
+    // Escape closes what opened last: when an order is told meanwhile, that is the message, and the menu comes next.
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('menu')).toBeHidden({ timeout: 500 });
+    }).toPass();
   };
   await expectToHold(page, { at: menu, say: sayText, switchOn, isWords: true }, name);
 };
