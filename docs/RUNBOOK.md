@@ -192,6 +192,7 @@ apps; the data stays, and `docker compose -p mu-dev stop` stops the containers.
 | 6050, 6051 | storefront, admin site |
 | 6052, 6053 | api, health of the worker |
 | 6054, 6055, 6056 | PostgreSQL (`postgres://mu:dev@localhost:6054/model_universe`), Redis, pictures (S3) |
+| 6057 | Agent Server |
 
 `DATABASE_URL`, in the environment or in `.env` in the root of the repository, names another database to work on. It gets
 the tables of the platform, and the sample data only while it has no account and no product. A database with other tables
@@ -199,7 +200,24 @@ is refused and stays as it is, and `--reset` never deletes it. Never name the da
 work on its orders and messages.
 
 Nothing leaves the machine: without keys there is no mail, payment, carrier or chat. To try one of them, set its
-variables (names in `infra/platform.env.example`) in the same way. The assistant for customers is not part of this.
+variables (names in `infra/platform.env.example`) in the same way.
+
+The AI is part of it: the assistant of the customers and the AI area of the admin site. `pnpm dev` prints which models
+answer. It takes the first of these that it finds, in the environment or in `.env`:
+
+| Setting | Models |
+|---|---|
+| `GOOGLE_API_KEY` | Gemini, as in the real shop; every answer costs money |
+| `OLLAMA_BASE_URL`, or an Ollama on this machine | `qwen3.5:9b`, or the one in `LLM_MODEL=ollama:<name>`, with `bge-m3` |
+| `LLM_PROFILE=scripted` | none: a few answers written beforehand, to try the buttons |
+
+Without any, greetings, the state of an order and the bag still get an answer, because code writes those. No schedule of
+the agent runs here: press **Chạy phát hiện ngay** in the inbox. After a change of `apps/agent-service`, restart it with
+`docker compose -p mu-dev restart agent`. `pnpm dev --no-ai` leaves the AI out.
+
+`pnpm --filter @mu/acceptance ai` presses through the AI of both sites like a person, with whatever models the shop has
+(`E2E_CHROMIUM_PATH` names a browser other than Chrome, `AI_ANSWER_SECONDS` gives a slow model more time). It needs fresh
+data, `pnpm dev --reset`, because an approved discount limits the next ones.
 
 ### Show it online with made-up data
 
