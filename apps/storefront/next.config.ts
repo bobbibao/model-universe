@@ -9,6 +9,16 @@ const developmentRewrites = (): { source: string; destination: string }[] =>
     ? [{ source: '/api/:path*', destination: `${process.env.SHOP_API_URL ?? 'http://localhost:3000'}/api/:path*` }]
     : [];
 
+/** The admin site has a port of its own there (`apps/admin/vite.config.ts`). */
+const developmentRedirects = (): { source: string; destination: string; permanent: false }[] =>
+  process.env.NODE_ENV === 'development'
+    ? ['/admin/:path*', '/:locale(vi|en)/admin/:path*'].map((source) => ({
+        source,
+        destination: 'http://localhost:6051/admin/:path*',
+        permanent: false,
+      }))
+    : [];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
@@ -25,6 +35,7 @@ const nextConfig: NextConfig = {
   rewrites: developmentRewrites,
   redirects() {
     return [
+      ...developmentRedirects(),
       { source: '/:locale(vi|en)/shop', destination: '/:locale/cua-hang', permanent: true },
       { source: '/shop', destination: '/vi/cua-hang', permanent: true },
       { source: '/:locale(vi|en)/:legacy(search|kit-finder)', destination: '/:locale/cua-hang', permanent: true },

@@ -172,6 +172,35 @@ infra/smoke.sh       # builds the image, starts the whole stack on throwaway vol
 
 `.github/workflows/ci.yml` runs the same commands on every pull request.
 
+### Work on it: `pnpm dev`
+
+Needs Node 26, pnpm and a running Docker. One command starts everything, with sample data, and follows every change of
+the code (the pages at once, the api and the worker after about three seconds):
+
+```bash
+pnpm install
+pnpm dev             # the shop http://localhost:6050, the admin site http://localhost:6051/admin/
+pnpm dev --reset     # the same with the sample data as new
+```
+
+The addresses and accounts are printed once the shop is open. The first start takes some minutes, because it builds the
+tools that make the sample data out of the development seed of today's shop; later ones take seconds. Ctrl+C stops the
+apps; the data stays, and `docker compose -p mu-dev stop` stops the containers.
+
+| Port | What |
+|---|---|
+| 6050, 6051 | storefront, admin site |
+| 6052, 6053 | api, health of the worker |
+| 6054, 6055, 6056 | PostgreSQL (`postgres://mu:dev@localhost:6054/model_universe`), Redis, pictures (S3) |
+
+`DATABASE_URL`, in the environment or in `.env` in the root of the repository, names another database to work on. It gets
+the tables of the platform, and the sample data only while it has no account and no product. A database with other tables
+is refused and stays as it is, and `--reset` never deletes it. Never name the database of a real shop: the worker would
+work on its orders and messages.
+
+Nothing leaves the machine: without keys there is no mail, payment, carrier or chat. To try one of them, set its
+variables (names in `infra/platform.env.example`) in the same way. The assistant for customers is not part of this.
+
 ### Show it online with made-up data
 
 `infra/staging/start.sh` builds the platform, fills it from the development seed of today's shop and opens it. It is made

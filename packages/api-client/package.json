@@ -13,6 +13,7 @@
     "dist"
   ],
   "scripts": {
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "build": "tsc -p tsconfig.build.json",
     "contracts": "openapi-typescript node_modules/@mu/contracts/openapi/shop-api.yaml -o src/shop-api.ts",
     "lint": "eslint .",

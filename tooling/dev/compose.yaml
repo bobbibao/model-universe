@@ -1,0 +1,49 @@
+# What `pnpm dev` needs beside the three apps, on ports of its own. Only this machine reaches them.
+name: mu-dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment: { POSTGRES_USER: mu, POSTGRES_PASSWORD: dev, POSTGRES_DB: model_universe }
+    ports: ['127.0.0.1:6054:5432']
+    volumes: [postgres:/var/lib/postgresql]
+    healthcheck:
+      # Over TCP: during its first start the image runs a temporary server on the socket only.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, mu, -d, model_universe]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  redis:
+    image: redis:8-alpine
+    command: [redis-server, --maxmemory-policy, noeviction, --appendonly, 'yes']
+    ports: ['127.0.0.1:6055:6379']
+    volumes: [redis:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'redis-cli ping | grep -q PONG']
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  # The pictures of the products: the S3 interface in the place of R2.
+  files:
+    image: chrislusf/seaweedfs:4.59
+    command: [server, -dir=/data, -ip.bind=0.0.0.0, -s3, -s3.config=/etc/s3.json]
+    configs: [{ source: s3, target: /etc/s3.json }]
+    ports: ['127.0.0.1:6056:8333']
+    volumes: [files:/data]
+
+volumes:
+  postgres: {}
+  redis: {}
+  files: {}
+
+configs:
+  s3:
+    content: |
+      {"identities": [
+        {"name": "server",
+         "credentials": [{"accessKey": "dev", "secretKey": "dev-secret"}],
+         "actions": ["Admin", "Read", "Write", "List"]},
+        {"name": "anonymous", "actions": ["Read:mu-media"]}
+      ]}

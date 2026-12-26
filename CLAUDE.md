@@ -12,7 +12,7 @@ Monorepo: `apps/web-ecommerce` (Next.js 15 + Express + Sequelize shop; conventio
 - Server + Studio: `uv run poe dev`. Local model check: `uv run shop-agent doctor --profile local --live`.
 - Web: `cd apps/web-ecommerce && corepack enable && yarn lint && yarn type-check && yarn test && yarn build`.
 - New platform (`apps/server`, `packages/*`, `tooling/*`; Node 26, pnpm; rules in `AGENTS.md`):
-  `pnpm install --frozen-lockfile && pnpm check && pnpm test:db`.
+  `pnpm install --frozen-lockfile && pnpm check && pnpm test:db`. Run it with sample data: `pnpm dev`.
 - Phase gates: `python scripts/gate.py --phase <n>`.
 
 ## Invariants (each is proved by a named test; never weaken the test)
