@@ -227,6 +227,7 @@ describe('an answer to a proposal', () => {
   it('carries a grant of the signed-in admin that the Agent API accepts once, for this request', async () => {
     expect((await decide({ type: 'approve', approver: 'x', grant: 'forged' })).status).toBe(200);
     expect(answer()).toMatchObject({ type: 'approve', option_id: 'task', args: {}, approver: '7' });
+    expect(forwarded()).toMatchObject({ on_disconnect: 'continue' });
     const grant = answer()!.grant!;
     const claims = await claimsOf(grant);
     expect(claims).toMatchObject({ typ: 'approval', sub: '7', thread_id: T, option_id: 'task' });
@@ -320,6 +321,8 @@ describe('an answer to the copilot', () => {
   it('grants each approved write of the shop, and nothing else', async () => {
     expect((await decide({ type: 'approve' }, { type: 'approve' })).status).toBe(200);
     expect(command()!.resume).toEqual({ decisions: [{ type: 'approve' }, { type: 'approve' }] });
+    // What was approved is done even when the page is closed right after.
+    expect(forwarded()).toMatchObject({ on_disconnect: 'continue' });
     const grants = command()!.update!.approval_grants;
     expect(Object.keys(grants)).toEqual(['call-b']);
     const claims = await claimsOf(grants['call-b']!);
