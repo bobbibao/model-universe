@@ -208,16 +208,18 @@ answer. It takes the first of these that it finds, in the environment or in `.en
 
 | Setting | Models |
 |---|---|
-| `pnpm dev --colab` | `qwen3.6:27b`, or the one in `LLM_MODEL=ollama:<name>`, on a GPU in your own Google Colab |
+| `pnpm dev --colab` | `qwen3.8:27b`, or the one in `LLM_MODEL=ollama:<name>`, on a GPU in your own Google Colab |
 | `GOOGLE_API_KEY` | Gemini, as in the real shop; every answer costs money |
 | `OLLAMA_BASE_URL`, or an Ollama on this machine | `qwen3.5:9b`, or the one in `LLM_MODEL=ollama:<name>`, with `bge-m3` |
 | `LLM_PROFILE=scripted` | none: a few answers written beforehand, to try the buttons |
 
 `pnpm dev --colab` needs [uv](https://docs.astral.sh/uv/) and Colab Pro. It uses Google's own `google-colab-cli`, which
 asks to sign in the first time and keeps the sign-in in the keychain of the machine. It rents an L4, runs Ollama there and
-opens an SSH tunnel to it, so only this machine reaches the models. The start takes about five minutes longer. Colab
-counts compute units until the machine is given back: with Ctrl+C, or by itself after 30 minutes without a question. It is
-for development only; the terms of Colab do not allow serving a shop from it.
+opens an SSH tunnel to it, so only this machine reaches the models. The start takes five to seven minutes longer. The
+model answers two questions at a time, so a customer does not wait for the work of the admin site. When the line to Colab
+breaks, the command connects again by itself. Colab counts compute units until the machine is given back: with Ctrl+C, or
+by itself after 30 minutes without a question. It is for development only; the terms of Colab do not allow serving a shop
+from it.
 
 Without any, greetings, the state of an order and the bag still get an answer, because code writes those. No schedule of
 the agent runs here: press **Chạy phát hiện ngay** in the inbox. After a change of `apps/agent-service`, restart it with
@@ -419,7 +421,7 @@ uv run shop-agent doctor --suggest-profile     # measures VRAM, RAM and qwen3.5:
 |---|---|---|---|---|---|
 | `local` (default) | `qwen3.5:9b` | ~6.6 GB | 16384 | 8 GB VRAM, or 16 GB RAM with offload (slow) | tools and thinking, strong Vietnamese; thinking is off in tool loops |
 | `local-small` | `gemma4:e4b` | ~6 GB RAM | 16384 | 4-6 GB VRAM or CPU | plumbing and prompt shape only; weak planner |
-| `local-large` | `qwen3.6:35b` (MoE, ~3B active) or `qwen3.6:27b` | ~22-24 GB / ~17 GB | 32768 | 24 GB VRAM or a 32-48 GB Apple-silicon Mac | closest to hosted quality: copilot, local evals |
+| `local-large` | `qwen3.8:27b` | ~18 GB | 32768 | 24 GB VRAM or a 32-48 GB Apple-silicon Mac | closest to hosted quality: copilot, local evals |
 | (alternative) | `gpt-oss:20b` | ~14 GB | 32768 | 16 GB VRAM | strong tool use, weaker Vietnamese (`LLM_MODEL_<ROLE>=ollama:gpt-oss:20b`) |
 
 Do not use `qwen2.5:3b` (the v1 model; it cannot drive a tool loop) or any model without the `tools` capability.

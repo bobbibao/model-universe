@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import Any
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from langchain_core.messages import AIMessage
 
 from shop_agent import decision, llm, usage
 from shop_agent.agents.shopping import code_answers, decisions
@@ -196,6 +198,29 @@ async def test_a_model_that_forgot_to_answer_is_asked_once_more_for_the_answer_a
     answered = await ask("Tìm kit còn hàng", observations=[{"tool": "search_products"}])
     assert schemas == ["Decision", "FinalDecision"]
     assert answered["answer"] == "Có 2 mẫu." and answered["reads"] == []
+
+
+async def test_a_model_that_prepared_a_message_and_forgot_to_say_so_is_asked_for_the_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    route_to(monkeypatch, "account")
+    schemas: list[str] = []
+    contact = {"kind": "contact", "message": "Shop còn giữ hàng không?"}
+
+    def structured(schema: type, **_options: Any) -> Mock:
+        async def invoke(_messages: Any, _config: Any) -> dict[str, Any]:
+            schemas.append(schema.__name__)
+            if len(schemas) == 1:
+                return {"parsed": None, "raw": AIMessage(json.dumps({"reads": [], "actions": [contact]}))}
+            return {"parsed": schema(actions=[contact], productIds=[], answer="Mời bạn xem lại."), "raw": None}
+
+        return Mock(ainvoke=invoke)
+
+    monkeypatch.setattr(llm, "chat_model", lambda _role: Mock(with_structured_output=structured))
+    monkeypatch.setattr(llm, "model_name", lambda _role: "the only model")
+    answered = await ask("Soạn giúp tôi lời nhắn cho cửa hàng")
+    assert schemas == ["Decision", "FinalDecision"]
+    assert answered["answer"] == "Mời bạn xem lại." and answered["actions"][0]["kind"] == "contact"
 
 
 async def test_the_owner_chooses_a_tiers_model_and_the_model_never_sees_the_settings(

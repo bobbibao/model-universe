@@ -222,7 +222,7 @@ def benchmark_tokens_per_second(base_url: str, model: str = BENCHMARK_MODEL) -> 
 def suggest_profile(vram_gb: float | None, tokens_per_second: float | None) -> tuple[str, str]:
     """(profile, reason) from the measurements (docs/RUNBOOK.md section 12)."""
     if vram_gb is not None and vram_gb >= 20:
-        return "local-large", f"{vram_gb:.0f} GB VRAM fits qwen3.6:35b"
+        return "local-large", f"{vram_gb:.0f} GB VRAM fits qwen3.8:27b"
     if vram_gb is not None and vram_gb < 6:
         return "local-small", f"{vram_gb:.1f} GB VRAM is below the 6 GB qwen3.5:9b needs"
     if tokens_per_second is not None and tokens_per_second < 8:

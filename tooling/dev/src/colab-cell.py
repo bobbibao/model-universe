@@ -20,10 +20,13 @@ SETTINGS = {
     "OLLAMA_HOST": ADDRESS,
     "OLLAMA_FLASH_ATTENTION": "1",
     "OLLAMA_KV_CACHE_TYPE": "q8_0",
-    # The model and the one for embeddings fit in the 24 GB of an L4 together, for one question at a time.
+    # The model and the one for embeddings fit in the 24 GB of an L4 together, for two questions at a time: a customer
+    # does not wait until the work of the admin site is done.
     "OLLAMA_MAX_LOADED_MODELS": "2",
-    "OLLAMA_NUM_PARALLEL": "1",
+    "OLLAMA_NUM_PARALLEL": "2",
 }
+# As long as a real question: a short one leaves most of the first minute to the first customer.
+WARM_UP = "Shop bán mô hình. " * 400
 INSTALL = (
     "set -eo pipefail; command -v zstd >/dev/null || apt-get install -y -qq zstd; "
     "command -v ollama >/dev/null || curl -fsSL https://ollama.com/install.sh | sh"
@@ -62,8 +65,9 @@ def is_up() -> bool:
 
 
 def load(model: str) -> None:
-    """The first question need not wait for it then. The length is that of the profile, else it is loaded again."""
-    body = {"model": model, "options": {"num_ctx": 32768}, "keep_alive": f"{IDLE_MINUTES}m"}
+    """With an answer, as the first one takes a minute. The length is that of the profile, else it is loaded again."""
+    options = {"num_ctx": 32768, "num_predict": 1}
+    body = {"model": model, "prompt": WARM_UP, "stream": False, "options": options, "keep_alive": f"{IDLE_MINUTES}m"}
     urllib.request.urlopen(f"http://{ADDRESS}/api/generate", json.dumps(body).encode(), timeout=600).read()
 
 
