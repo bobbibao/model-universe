@@ -1,4 +1,5 @@
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
@@ -97,7 +98,9 @@ const signIn = (): void => {
 const startMachine = (): void => {
   const { status } = spawnSync('uvx', [...colab('new'), '--gpu', GPU], { cwd: ROOT, stdio: 'inherit' });
   if (status !== 0)
-    throw new StopError(`Colab chưa cho thuê máy ${GPU}, lý do ở ngay trên. Cần gói Colab Pro và còn compute units.`);
+    throw new StopError(
+      `Colab chưa cho thuê máy ${GPU}, lý do ở ngay trên. Cần gói Colab Pro và còn compute units; lúc hết máy thì thử lại sau ít phút.`,
+    );
 };
 
 const stopMachine = (): void => {
@@ -106,11 +109,33 @@ const stopMachine = (): void => {
     process.stdout.write('  CHƯA tắt được máy Colab. Tắt ở https://colab.research.google.com, mục Manage sessions.\n');
 };
 
-const serve = (models: IColabModels): ChildProcess => {
-  const values = { MODEL: models.model, EMBEDDING_MODEL: models.embeddingModel, IDLE_MINUTES };
+const serve = ({ model, embeddingModel }: IColabModels): ChildProcess => {
+  const values = { MODEL: model, EMBEDDING_MODEL: embeddingModel, IDLE_MINUTES };
   const env = Object.entries(values).flatMap(([name, value]) => ['--env', `${name}=${value}`]);
   const cell = ['--file', 'tooling/dev/src/colab-cell.py', '--timeout', '0'];
   return spawn('uvx', [...colab('exec'), ...cell, ...env], { cwd: ROOT, stdio: ['ignore', 'inherit', 'pipe'] });
+};
+
+/**
+ * Colab takes back a machine about 20 minutes after the last program that waits for its cell has gone, busy or not, and
+ * the line of such a program can break at any time. Another one then waits in its place: its own code comes after the
+ * cell that serves, so it ends when that one does.
+ */
+const stayConnected = async (cell?: ChildProcess): Promise<void> => {
+  let waiting = cell;
+  process.once('exit', () => waiting?.kill());
+  for (let failures = 0; failures < MOST_FAILURES;) {
+    const since = Date.now();
+    if (!waiting) {
+      waiting = spawn('uvx', colab('exec', '--timeout', '0'), { cwd: ROOT, stdio: ['pipe', 'ignore', 'ignore'] });
+      waiting.stdin?.end('pass');
+    }
+    if (waiting.exitCode === null && waiting.signalCode === null) await once(waiting, 'exit');
+    if (waiting.exitCode === 0) return;
+    waiting = undefined;
+    failures = Date.now() - since < 60_000 ? failures + 1 : 1;
+    await setTimeout(RETRY_MS * failures);
+  }
 };
 
 /**
@@ -130,7 +155,10 @@ export const startColab = async (models: IColabModels): Promise<void> => {
     // Left by a start whose window was closed.
     tunnel = new Tunnel();
     for (let tries = 0; tries < 10; tries++) {
-      if (await models.areReady()) return;
+      if (await models.areReady()) {
+        void stayConnected();
+        return;
+      }
       await setTimeout(RETRY_MS);
     }
     tunnel.close();
@@ -148,4 +176,5 @@ export const startColab = async (models: IColabModels): Promise<void> => {
     await setTimeout(RETRY_MS);
   }
   isReady = true;
+  void stayConnected(cell);
 };
