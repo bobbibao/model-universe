@@ -12,6 +12,7 @@ export const PORTS = {
   postgres: 6054,
   redis: 6055,
   files: 6056,
+  agent: 6057,
 } as const;
 
 /** The server of `compose.yaml`; everything in it is made up. */
@@ -45,11 +46,18 @@ export const fileSettings = {
   MEDIA_PUBLIC_URL: `http://localhost:${PORTS.files}/mu-media`,
 } as const;
 
+/** What the Agent Server and the api know of each other. */
+export const AGENT_SETTINGS = {
+  AGENT_API_TOKEN: 'development-only-agent-token',
+  AGENT_ACTOR_SECRET: 'development-only-actor-secret-of-the-agent',
+  AGENT_APPROVAL_SECRET: 'development-only-approval-secret-of-the-agent',
+} as const;
+
 /**
  * The settings of the api, the worker and both sites. Without keys of mail, payments, carriers and chat the shop reaches
  * nobody; whoever wants to try one sets it in the environment, which goes first.
  */
-export const appSettings = (databaseUrl: string): NodeJS.ProcessEnv => ({
+export const appSettings = (databaseUrl: string, hasAssistant = false): NodeJS.ProcessEnv => ({
   LOG_LEVEL: 'warn',
   ADMIN_EMAIL: ADMIN_ACCOUNT.email,
   SECOND_FACTOR_KEY: KEY,
@@ -66,4 +74,6 @@ export const appSettings = (databaseUrl: string): NodeJS.ProcessEnv => ({
   WORKER_HEALTH_PORT: String(PORTS.worker),
   SHOP_PUBLIC_URL: SHOP_URL,
   SHOP_API_URL: `http://localhost:${PORTS.api}`,
+  ...(hasAssistant && { ...AGENT_SETTINGS, AGENT_SERVER_URL: `http://localhost:${PORTS.agent}` }),
+  SHOP_HAS_ASSISTANT: String(hasAssistant),
 });

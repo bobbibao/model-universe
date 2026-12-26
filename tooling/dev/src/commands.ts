@@ -19,6 +19,8 @@ export const run = (command: string, args: readonly string[], options: SpawnSync
 export const succeeds = (command: string, args: readonly string[]): boolean =>
   spawnSync(command, args, { cwd: ROOT, stdio: 'ignore' }).status === 0;
 
+export const composeArgs = ['compose', '--file', path.join(ROOT, 'tooling/dev/compose.yaml')];
+
 export const compose = (...args: readonly string[]): void => {
-  run('docker', ['compose', '--file', path.join(ROOT, 'tooling/dev/compose.yaml'), ...args]);
+  run('docker', [...composeArgs, ...args]);
 };

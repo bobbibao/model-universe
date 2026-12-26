@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromContainer } from '../src/sample-shop.ts';
+import { fromContainer } from '../src/containers.ts';
 import { DOCKER_DATABASE_URL, redisNumberOf } from '../src/settings.ts';
 
 describe('addresses inside a container', () => {

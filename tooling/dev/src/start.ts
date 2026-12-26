@@ -4,6 +4,7 @@
  *
  *   pnpm dev            keeps its data between two starts
  *   pnpm dev --reset    deletes the data in Docker first; never touches the database of DATABASE_URL
+ *   pnpm dev --no-ai    without the assistant of the customers and the AI area of the admin site
  *
  * DATABASE_URL, in the environment or in the file `.env` of the root, names another database to work on.
  */
@@ -12,6 +13,7 @@ import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
+import { findModels, type IModels, startAgent, stopAgent, teachAgent } from './assistant.ts';
 import { compose, run, say, StopError, succeeds } from './commands.ts';
 import { contentOf, hasTablesOfThisVersion, rememberTables } from './database.ts';
 import { fillWithSample, finishPictures } from './sample-shop.ts';
@@ -84,13 +86,20 @@ const prepareDatabase = async (databaseUrl: string): Promise<boolean> => {
   return isCurrent;
 };
 
+const describeAi = (models: IModels | undefined, hasAgent: boolean): string => {
+  if (!models) return 'đang tắt (--no-ai)';
+  if (!hasAgent)
+    return 'đang tắt: database của bạn đã có vai trò ci_reader. Đặt SHOP_READ_DSN để AI đọc dữ liệu qua vai trò đó.';
+  return models.advice ? `${models.label}\n             ${models.advice}` : models.label;
+};
+
 const answers = (address: string): Promise<boolean> =>
   fetch(address, { signal: AbortSignal.timeout(60_000) }).then(
     ({ ok }) => ok,
     () => false,
   );
 
-const tellWhenOpen = async (warning: string): Promise<void> => {
+const tellWhenOpen = async (ai: string, warning: string): Promise<void> => {
   for (const address of [`http://localhost:${PORTS.api}/api/health/ready`, `${SHOP_URL}/vi`, ADMIN_URL])
     while (!(await answers(address))) await setTimeout(1000);
   process.stdout.write(`
@@ -98,6 +107,7 @@ const tellWhenOpen = async (warning: string): Promise<void> => {
   Quản trị:  ${ADMIN_URL}   ${ADMIN_ACCOUNT.email} / ${ADMIN_ACCOUNT.password}
              Lần đầu vào cần một ứng dụng xác thực, như Google Authenticator. Nên dùng Chrome.
   Khách:     ${CUSTOMER_ACCOUNT.email} / ${CUSTOMER_ACCOUNT.password}
+  AI:        ${ai}
   Dừng:      Ctrl+C. Dữ liệu được giữ lại; \`pnpm dev --reset\` để nạp lại từ đầu.
 ${warning}
 `);
@@ -115,13 +125,16 @@ const start = async (): Promise<void> => {
   if (process.argv.includes('--reset')) {
     if (isGiven) throw new StopError('--reset chỉ xóa dữ liệu trong Docker, không xóa database của DATABASE_URL.');
     // The pictures stay: another database may show them.
-    compose('down');
+    compose('--profile', 'ai', 'down');
     run('docker', ['volume', 'rm', '--force', 'mu-dev_postgres', 'mu-dev_redis']);
   }
   say('Bật PostgreSQL, Redis và kho ảnh');
-  compose('up', '--detach', '--wait', ...(isGiven ? ['redis', 'files'] : []));
+  compose('up', '--detach', '--wait');
   buildServer();
   const isCurrent = await prepareDatabase(databaseUrl);
+  const models = process.argv.includes('--no-ai') ? undefined : await findModels();
+  const hasAgent = models !== undefined && (await startAgent(databaseUrl, models));
+  if (!hasAgent) stopAgent();
 
   say('Bật server, storefront và admin');
   const apps = spawn(
@@ -129,7 +142,7 @@ const start = async (): Promise<void> => {
     ['exec', 'turbo', 'run', 'dev', 'dev:api', 'dev:worker', '--ui=stream', '--env-mode=loose'],
     {
       cwd: ROOT,
-      env: appSettings(databaseUrl),
+      env: appSettings(databaseUrl, hasAgent),
       stdio: 'inherit',
     },
   );
@@ -141,9 +154,16 @@ const start = async (): Promise<void> => {
   apps.once('exit', (code) => process.exit(code ?? 0));
   const way = isGiven ? 'dùng một database trống mới' : 'chạy `pnpm dev --reset`';
   await tellWhenOpen(
+    describeAi(models, hasAgent),
     isCurrent
       ? ''
       : `\n  LƯU Ý: Cấu trúc bảng đã đổi từ khi database này được tạo. Nếu trang nào báo lỗi, hãy ${way}.\n`,
+  );
+  if (!hasAgent || models.advice) return;
+  process.stdout.write(
+    (await teachAgent())
+      ? '  AI đã sẵn sàng.\n'
+      : '  AI phía quản trị chưa chạy được: chưa nạp được tài liệu của shop. Xem: docker logs mu-dev-agent-1\n',
   );
 };
 

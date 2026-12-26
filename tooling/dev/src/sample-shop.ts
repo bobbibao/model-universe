@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { run, say } from './commands.ts';
+import { fromContainer, runImage } from './containers.ts';
 import { withDatabase } from './database.ts';
 import { ADMIN_ACCOUNT, DOCKER_SERVER, fileSettings, redisNumberOf, ROOT, SHOP_URL } from './settings.ts';
 
@@ -13,32 +14,6 @@ const LOADER_IMAGE = 'mu-dev/loader';
 const SAMPLE_IMAGE = 'mu-dev/sample';
 /** The seed empties the database it writes to. This one is in our own container and exists for nothing else; it takes no name without `_test`. */
 const SCRATCH = 'old_shop_test';
-
-const isLinuxHost = process.platform === 'linux';
-/** What this machine calls localhost has another name inside a container of Docker Desktop. */
-export const fromContainer = (address: string, isLinux = isLinuxHost): string => {
-  const url = new URL(address);
-  if (isLinux || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return address;
-  return address
-    .replace(`${url.hostname}:`, 'host.docker.internal:')
-    .replace(`${url.hostname}/`, 'host.docker.internal/');
-};
-
-/** Runs an image once. The values go in through the environment, so that no list of processes shows a password. */
-const runImage = (
-  image: string,
-  env: Readonly<Record<string, string>>,
-  command: readonly string[] = [],
-  folders: readonly (readonly [string, string])[] = [],
-): void => {
-  const args = [
-    ...['run', '--rm', ...(isLinuxHost ? ['--network', 'host'] : [])],
-    ...Object.keys(env).flatMap((name) => ['--env', name]),
-    ...folders.flatMap(([from, to]) => ['--volume', `${from}:${to}:ro`]),
-    ...[image, ...command],
-  ];
-  run('docker', args, { env: { ...process.env, ...env } });
-};
 
 const buildTools = (): void => {
   say('Dựng công cụ nạp dữ liệu mẫu (chỉ lần đầu, vài phút)');

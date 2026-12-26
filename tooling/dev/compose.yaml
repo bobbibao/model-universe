@@ -33,6 +33,50 @@ services:
     ports: ['127.0.0.1:6056:8333']
     volumes: [files:/data]
 
+  # The AI of the shop and of the admin site (docs/AGENT.md). `src/assistant.ts` starts it and says which models it uses.
+  # The code comes from the working copy: `docker compose -p mu-dev restart agent` after a change of it.
+  agent:
+    profiles: [ai]
+    image: mu-dev/agent
+    build: ../../apps/agent-service
+    init: true
+    command: [aegra, serve, --host, 0.0.0.0, --port, '2026', --config, '/app/${AGENT_MANIFEST:-aegra.json}']
+    environment:
+      APP_ENV: dev
+      LLM_PROFILE: ${LLM_PROFILE:-local}
+      LLM_MODEL_SHOPPER: ${LLM_MODEL:-}
+      LLM_MODEL_ADVISOR: ${LLM_MODEL:-}
+      LLM_MODEL_PLANNER: ${LLM_MODEL:-}
+      LLM_MODEL_WRITER: ${LLM_MODEL:-}
+      LLM_MODEL_JUDGE: ${LLM_MODEL:-}
+      LLM_MODEL_WORKER: ${LLM_MODEL:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      OLLAMA_HOST: ${OLLAMA_BASE_URL:-}
+      DATABASE_URL: postgresql://shop_agent:dev@postgres:5432/shop_agent
+      SHOP_READ_DSN: ${SHOP_READ_DSN:-}
+      REDIS_BROKER_ENABLED: 'true'
+      REDIS_URL: redis://redis:6379/0
+      SHOP_API_BASE_URL: http://host.docker.internal:6052/api/agent/v1
+      SHOP_API_TOKEN: ${AGENT_API_TOKEN:-}
+      AGENT_ACTOR_SECRET: ${AGENT_ACTOR_SECRET:-}
+      AGENT_SERVER_URL: http://localhost:2026
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:6057:2026']
+    volumes:
+      - ../../apps/agent-service/src:/app/src:ro
+      - ../../apps/agent-service/config:/app/config:ro
+      - ../../apps/agent-service/data:/app/data:ro
+      - ../../apps/agent-service/skills:/app/skills:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:2026/health')"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
 volumes:
   postgres: {}
   redis: {}
