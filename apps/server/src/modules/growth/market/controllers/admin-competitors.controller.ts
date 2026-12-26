@@ -21,6 +21,7 @@ export class AdminCompetitorsController {
   constructor(private readonly competitors: CompetitorsService) {}
 
   @Get()
+  @RequirePermission('market:read')
   @ApiOperation({ summary: 'The shops we compare ourselves with, by name' })
   @ApiOkResponse({ standardSchema: competitorsResponseSchema })
   list(): Promise<CompetitorDto[]> {

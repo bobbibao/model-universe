@@ -10,7 +10,8 @@ import {
   useToast,
 } from '@mu/ui';
 import { useId, useState } from 'react';
-import { useRevalidator, useSearchParams } from 'react-router';
+import { useOutletContext, useRevalidator, useSearchParams } from 'react-router';
+import type { IAdminSession } from '../../session/utils/session';
 import { Alert } from '../../../components/feedback/alert';
 import { DateField, MoneyField, SelectField, TextField } from '../../../components/forms/fields';
 import { bodyOf } from '../../../lib/api/api-answer';
@@ -131,6 +132,7 @@ interface ICompetitorPricesProps {
 export const CompetitorPrices = ({ competitors, prices }: ICompetitorPricesProps) => {
   const [, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
+  const { role } = useOutletContext<IAdminSession>();
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem, clearProblem } = useWrite();
   const formId = useId();
@@ -207,25 +209,27 @@ export const CompetitorPrices = ({ competitors, prices }: ICompetitorPricesProps
     <>
       {problem && !form ? <Alert>{problem}</Alert> : null}
       <DataTable
-        columns={columns}
+        columns={role === 'ADMIN' ? columns : columns.filter(({ key }) => key !== 'actions')}
         data={prices.items}
         rowKey={({ id }) => id}
         emptyText="Chưa có giá đối thủ."
         actions={
-          <>
-            <PriceImport />
-            <Button
-              size="sm"
-              disabled={competitors.length === 0}
-              onClick={() => {
-                clearProblem();
-                setIsChecked(false);
-                setForm(emptyForm());
-              }}
-            >
-              Thêm giá
-            </Button>
-          </>
+          role === 'ADMIN' ? (
+            <>
+              <PriceImport />
+              <Button
+                size="sm"
+                disabled={competitors.length === 0}
+                onClick={() => {
+                  clearProblem();
+                  setIsChecked(false);
+                  setForm(emptyForm());
+                }}
+              >
+                Thêm giá
+              </Button>
+            </>
+          ) : undefined
         }
         pagination={paginationOf(prices)}
         onPageChange={(page) => {

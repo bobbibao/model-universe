@@ -220,6 +220,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
   TOTAL_NOT_CONFIRMED: 'Tổng số tiền bạn gõ không khớp với phương án.',
   TRADE_IN_PHOTOS_INVALID: 'Tệp ảnh hoặc video không hợp lệ. Hãy tải lên lại ít nhất 3 tệp khác nhau.',
   TRADE_ITEM_UNAVAILABLE: 'Món shop chọn để đổi hiện không còn sẵn hàng.',
+  SETTINGS_CHANGED: 'Có người vừa đổi cài đặt này. Hãy xem lại rồi thử lại.',
+  SCOPE_OF_ANOTHER_ROLE: 'Vai trò của người này vừa thay đổi. Hãy tải lại trang.',
   VERSION_CONFLICT: 'Phương án vừa thay đổi. Hãy xem lại rồi thử lại.',
   WAREHOUSE_INVALID: 'Kho này không còn hoạt động trên SuperAI. Hãy chọn kho khác.',
   WAYBILL_EXISTS: 'Đã có vận đơn: phần còn lại thu khi giao hàng.',

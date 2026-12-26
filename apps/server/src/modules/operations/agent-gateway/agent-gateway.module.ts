@@ -54,6 +54,7 @@ import { MarketingWriter } from './application/services/marketing.writer.js';
 import { PromotionWriter } from './application/services/promotion.writer.js';
 import { ProposalDecider } from './application/services/proposal.decider.js';
 import { RampGate } from './application/services/ramp.gate.js';
+import { ReaderGate } from './application/services/reader.gate.js';
 import { ReportWriter } from './application/services/report.writer.js';
 import { RunPreparer } from './application/services/run.preparer.js';
 import { ShopWriter } from './application/services/shop.writer.js';
@@ -198,6 +199,7 @@ import { ShippingModule } from '../../sales/shipping/index.js';
     ProposalDecider,
     PromotionWriter,
     RampGate,
+    ReaderGate,
     ReportWriter,
     RunPreparer,
     ShopWriter,

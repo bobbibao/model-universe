@@ -16,6 +16,8 @@ export class ForwardToAgentCommand extends Command<IAgentServerReply> {
   constructor(
     readonly approver: IApprover,
     readonly request: IAgentPageRequest,
+    /** Without it a person only reads the proposals and the cases. */
+    readonly canDecide: boolean,
   ) {
     super();
   }

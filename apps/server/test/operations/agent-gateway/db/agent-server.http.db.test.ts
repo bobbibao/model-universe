@@ -124,6 +124,31 @@ describe('the way to the Agent Server', () => {
     expect(payload).toMatchObject({ typ: 'agent_actor', role: 'owner', sub: '7' });
   });
 
+  it('shows staff of the AI area its proposals and cases, and lets them decide nothing', async () => {
+    const staff = { userId: 5, role: 'STAFF', scopes: ['ai'] } as const;
+    const read = async (path: string) =>
+      (await bed.http().get(`/api/v1/admin/agent/server/${path}`).set(signedInAs(staff))).status;
+
+    await post('threads/search', { metadata: { graph: 'assistant' }, limit: 5 }, staff);
+    await post('store/items/search', { namespace_prefix: ['memory'] }, staff);
+    expect(agent.received.map(({ body }) => body)).toEqual([
+      { metadata: { graph: 'improvement' }, limit: 5 },
+      { namespace_prefix: ['cases'] },
+    ]);
+
+    agent.answer(`GET /threads/${T}`, { metadata: { graph: 'improvement' } });
+    waitFor({ values: {} });
+    expect(await read(`threads/${T}/state`)).toBe(200);
+    agent.answer(`GET /threads/${T}`, { metadata: { customer_owner: 'customer:9' } });
+    expect(await read(`threads/${T}/state`)).toBe(404);
+
+    agent.reset();
+    expect((await post(RUNS, { assistant_id: 'improvement', command: { resume: {} } }, staff)).status).toBe(403);
+    expect((await post('runs', { assistant_id: 'monitor' }, staff)).status).toBe(403);
+    expect(await read('store/items?key=a&namespace=memory')).toBe(403);
+    expect(agent.received).toEqual([]);
+  });
+
   it('is only for admins and only for what the page needs', async () => {
     expect((await post('assistants/search', {}, { userId: 1, role: 'STAFF' })).status).toBe(403);
     for (const path of ['runs/crons', 'store/items', `${RUNS}/x/y`, 'threads/a%2Fb/runs'])

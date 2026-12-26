@@ -1,6 +1,7 @@
 import { Badge, Button, DetailPage, formatDateTime, FormPageSection, formatVnd, useToast } from '@mu/ui';
 import { type ReactNode, useState } from 'react';
-import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
+import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
+import type { IAdminSession } from '../../session/utils/session';
 import { Alert } from '../../../components/feedback/alert';
 import { assertDone } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
@@ -119,6 +120,7 @@ const Fact = ({ name, children }: { readonly name: string; readonly children: Re
 
 export const Page = () => {
   const { proposal, review, history } = useLoaderData<typeof loader>();
+  const { role } = useOutletContext<IAdminSession>();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const { write, problem } = useWrite();
@@ -166,9 +168,10 @@ export const Page = () => {
       asideAriaLabel="Quyết định và tóm tắt"
       aside={
         <div className="flex flex-col gap-6">
-          {review && isWaiting ? (
+          {review && isWaiting && role === 'ADMIN' ? (
             <ReviewPanel key={proposal.updatedAt} review={review} problem={problem} onDecide={answer} />
           ) : null}
+          {isWaiting && role !== 'ADMIN' ? <Alert tone="info">Đề xuất này chờ quản trị viên duyệt.</Alert> : null}
           <FormPageSection title="Tóm tắt">
             <dl className="flex flex-col gap-3 text-sm">
               <Fact name="Loại vấn đề">{kindLabel(kind)}</Fact>

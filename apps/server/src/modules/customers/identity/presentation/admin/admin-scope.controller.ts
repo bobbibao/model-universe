@@ -28,7 +28,9 @@ export class AdminScopeController {
 
   @Get()
   @RequirePermission('accounts:read')
-  @ApiOperation({ summary: 'The admins with their scopes, and whether the signed-in person may assign them' })
+  @ApiOperation({
+    summary: 'Who works at the shop with their scopes, and whether the signed-in person may assign them',
+  })
   @ApiOkResponse({ standardSchema: adminPageResponseSchema })
   async list(
     @Query({ schema: listAdminsSchema }) page: ListAdminsDto,
@@ -40,7 +42,7 @@ export class AdminScopeController {
   @Post(':userId')
   @HttpCode(200)
   @RequirePermission('accounts:assign-scopes')
-  @ApiOperation({ summary: 'Replace the scopes of an admin; only the shop owner may' })
+  @ApiOperation({ summary: 'Replace the scopes of an admin or the areas of staff; only the shop owner may' })
   @ApiOkResponse({ standardSchema: accountResponseSchema })
   async assign(
     @Param('userId', { schema: idSchema }) userId: number,

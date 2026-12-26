@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import type { AdminScope } from '#platform/auth/actor.interface.js';
+import type { AdminScope, StaffArea } from '#platform/auth/actor.interface.js';
 import { type IApprovedPolicy, PoliciesService } from './services/policies.service.js';
 import type { PolicyName } from './policies/policy-settings.policy.js';
 
 interface IScopeChange {
   readonly userId: number;
-  readonly scopes: readonly AdminScope[];
-  readonly previousScopes: readonly AdminScope[];
+  readonly scopes: readonly (AdminScope | StaffArea)[];
+  readonly previousScopes: readonly (AdminScope | StaffArea)[];
   readonly assignedByUserId: number;
   readonly reason: string;
 }
@@ -26,7 +26,7 @@ export class PoliciesFacade {
     return this.policies.firstApprovedAt(name, transaction);
   }
 
-  /** Who gave which admin which scopes, and why. The account has to be locked in this transaction. */
+  /** Who gave whom which scopes, and why. The account has to be locked in this transaction. */
   recordScopes(change: IScopeChange, transaction: ITransaction): Promise<void> {
     const { userId, scopes, previousScopes, assignedByUserId, reason } = change;
     const settings = { scopes, previousScopes };

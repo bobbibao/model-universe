@@ -6,7 +6,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { ACCOUNT_MAILER } from '#modules/customers/identity/application/ports/account-mailer.interface.js';
-import type { AccountRole, CommerceScope } from '#modules/customers/identity/domain/account.entity.js';
+import type { AccountRole, AccountScope } from '#modules/customers/identity/domain/account.entity.js';
 import {
   createSessionToken,
   hashSessionToken,
@@ -21,7 +21,7 @@ export const PASSWORD = randomBytes(12).toString('base64url');
 export interface IUserFacts {
   readonly email?: string;
   readonly role?: AccountRole;
-  readonly scopes?: readonly CommerceScope[];
+  readonly scopes?: readonly AccountScope[];
 }
 
 export const cookieOf = (response: request.Response): string => response.get('Set-Cookie')?.[0]?.split(';')[0] ?? '';

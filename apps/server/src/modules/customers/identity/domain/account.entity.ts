@@ -8,8 +8,17 @@ export const ACCOUNT_ROLES = ['USER', 'STAFF', 'ADMIN'] as const;
 export type AccountRole = (typeof ACCOUNT_ROLES)[number];
 
 /** What the owner may allow an admin besides the everyday work. */
-export const COMMERCE_SCOPES = ['finance', 'compliance'] as const;
-export type CommerceScope = (typeof COMMERCE_SCOPES)[number];
+const COMMERCE_SCOPES = ['finance', 'compliance'] as const;
+/** Where the owner lets a member of staff work; without any it is the shop. */
+const STAFF_AREAS = ['shop', 'ai'] as const;
+export const ACCOUNT_SCOPES = [...COMMERCE_SCOPES, ...STAFF_AREAS] as const;
+export type AccountScope = (typeof ACCOUNT_SCOPES)[number];
+
+const SCOPES_OF_ROLE: Readonly<Record<AccountRole, readonly AccountScope[]>> = {
+  USER: [],
+  STAFF: STAFF_AREAS,
+  ADMIN: COMMERCE_SCOPES,
+};
 
 export interface IAccountProps {
   readonly id: number;
@@ -21,7 +30,8 @@ export interface IAccountProps {
   readonly gender: 'M' | 'F' | null;
   readonly avatar: string | null;
   readonly role: AccountRole;
-  readonly commerceScopes: readonly CommerceScope[];
+  /** Of an admin what else they may do, of staff where they work. */
+  readonly commerceScopes: readonly AccountScope[];
   readonly isActive: boolean;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -77,9 +87,10 @@ export class Account {
   }
 
   /** The owner holds every scope. */
-  grantedScopes(ownerEmail: string | undefined): readonly CommerceScope[] {
+  grantedScopes(ownerEmail: string | undefined): readonly AccountScope[] {
     if (this.isOwner(ownerEmail)) return COMMERCE_SCOPES;
-    return this.props.role === 'ADMIN' ? this.props.commerceScopes : [];
+    const { role, commerceScopes } = this.props;
+    return SCOPES_OF_ROLE[role].filter((scope) => commerceScopes.includes(scope));
   }
 
   changeProfile({ firstName, lastName, phone, address }: IProfileChange): void {
@@ -121,12 +132,14 @@ export class Account {
   }
 
   /** `false` when the account has exactly these scopes already. */
-  assignScopes(scopes: readonly CommerceScope[]): boolean {
-    if (this.current.role !== 'ADMIN')
-      throw new InvalidRequestError('Choose an existing administrator.', { reason: 'NOT_AN_ADMIN' });
-    if (COMMERCE_SCOPES.every((scope) => scopes.includes(scope) === this.current.commerceScopes.includes(scope)))
-      return false;
-    this.current = { ...this.current, commerceScopes: COMMERCE_SCOPES.filter((scope) => scopes.includes(scope)) };
+  assignScopes(scopes: readonly AccountScope[]): boolean {
+    if (!this.isBackOffice)
+      throw new InvalidRequestError('Choose somebody who works at the shop.', { reason: 'NOT_BACK_OFFICE' });
+    const offered = SCOPES_OF_ROLE[this.current.role];
+    if (scopes.some((scope) => !offered.includes(scope)))
+      throw new InvalidRequestError('This role cannot have these scopes.', { reason: 'SCOPE_OF_ANOTHER_ROLE' });
+    if (offered.every((scope) => scopes.includes(scope) === this.current.commerceScopes.includes(scope))) return false;
+    this.current = { ...this.current, commerceScopes: offered.filter((scope) => scopes.includes(scope)) };
     return true;
   }
 

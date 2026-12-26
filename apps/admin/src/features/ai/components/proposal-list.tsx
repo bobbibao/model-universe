@@ -7,7 +7,9 @@ import {
   useNavigation,
   useRevalidator,
   useSearchParams,
+  useOutletContext,
 } from 'react-router';
+import type { IAdminSession } from '../../session/utils/session';
 import { Alert } from '../../../components/feedback/alert';
 import { rowsInWindow, TABS_PX } from '../../../lib/utils/list-size';
 import { slicePage } from '../../../lib/utils/page-slice';
@@ -87,6 +89,7 @@ const COLUMNS: readonly IDataTableColumn<IProposal>[] = [
 export const ProposalList = ({ title, usual }: { readonly title: string; readonly usual: ProposalFilter }) => {
   const { filter, proposals } = useLoaderData<Awaited<ReturnType<ReturnType<typeof proposalLoader>>>>();
   const [, setSearch] = useSearchParams();
+  const { role } = useOutletContext<IAdminSession>();
   const { state, revalidate } = useRevalidator();
   const isLoading = useNavigation().state === 'loading';
   const { notify } = useToast();
@@ -132,9 +135,11 @@ export const ProposalList = ({ title, usual }: { readonly title: string; readonl
       isFitted
       title={title}
       actions={
-        <Button variant="secondary" isLoading={isBusy} onClick={() => void detect()}>
-          Chạy phát hiện ngay
-        </Button>
+        role === 'ADMIN' ? (
+          <Button variant="secondary" isLoading={isBusy} onClick={() => void detect()}>
+            Chạy phát hiện ngay
+          </Button>
+        ) : undefined
       }
       banner={problem ? <Alert>{problem}</Alert> : undefined}
     >

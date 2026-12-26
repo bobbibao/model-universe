@@ -31,6 +31,7 @@ export class AdminAssistantController {
   ) {}
 
   @Get('overview')
+  @RequirePermission('agent:read')
   @ApiOperation({ summary: 'Cost, speed, who answered and how often a customer asked for a person' })
   @ApiOkResponse({ standardSchema: assistantOverviewResponseSchema })
   getOverview(
@@ -40,6 +41,7 @@ export class AdminAssistantController {
   }
 
   @Get('reflexes')
+  @RequirePermission('agent:read')
   @ApiOperation({ summary: 'The answers it learned, kept by the agent' })
   @ApiOkResponse({ standardSchema: reflexListResponseSchema })
   listReflexes(): Promise<readonly IReflex[]> {

@@ -1,6 +1,7 @@
 import { Badge, Button, DataTable, type IDataTableColumn, Modal, Switch, useToast } from '@mu/ui';
 import { useId, useState } from 'react';
-import { useRevalidator } from 'react-router';
+import { useOutletContext, useRevalidator } from 'react-router';
+import type { IAdminSession } from '../../session/utils/session';
 import { Alert } from '../../../components/feedback/alert';
 import { TextAreaField, TextField } from '../../../components/forms/fields';
 import { bodyOf } from '../../../lib/api/api-answer';
@@ -22,6 +23,7 @@ interface IForm {
 
 export const Competitors = ({ competitors }: { readonly competitors: readonly Competitor[] }) => {
   const { revalidate } = useRevalidator();
+  const { role } = useOutletContext<IAdminSession>();
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem, clearProblem } = useWrite();
   const formId = useId();
@@ -148,19 +150,21 @@ export const Competitors = ({ competitors }: { readonly competitors: readonly Co
     <>
       {problem && !form ? <Alert>{problem}</Alert> : null}
       <DataTable
-        columns={columns}
+        columns={role === 'ADMIN' ? columns : columns.filter(({ key }) => key !== 'actions')}
         data={competitors}
         rowKey={({ id }) => id}
         emptyText="Chưa có đối thủ. Hãy thêm 3 đến 5 đối thủ trực tiếp để AI theo dõi giá."
         actions={
-          <Button
-            size="sm"
-            onClick={() => {
-              open({ name: '', website: '', notes: '', isActive: true });
-            }}
-          >
-            Thêm đối thủ
-          </Button>
+          role === 'ADMIN' ? (
+            <Button
+              size="sm"
+              onClick={() => {
+                open({ name: '', website: '', notes: '', isActive: true });
+              }}
+            >
+              Thêm đối thủ
+            </Button>
+          ) : undefined
         }
         labels={{ tableRegion: 'Các đối thủ', recordCount: (count) => `${count} đối thủ` }}
       />

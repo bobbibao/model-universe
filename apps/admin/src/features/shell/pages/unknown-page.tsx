@@ -5,7 +5,7 @@ import { homeOf } from '../utils/navigation';
 
 /** An address without a page of its own. */
 export const UnknownPage = () => {
-  const { role } = useOutletContext<IAdminSession>();
+  const session = useOutletContext<IAdminSession>();
   return (
     <EmptyState
       iconName="search"
@@ -14,7 +14,7 @@ export const UnknownPage = () => {
       description="Trang bạn tìm không tồn tại hoặc đã được di chuyển."
       action={
         <Button asChild>
-          <Link to={homeOf(role)}>Về trang chính</Link>
+          <Link to={homeOf(session)}>Về trang chính</Link>
         </Button>
       }
     />

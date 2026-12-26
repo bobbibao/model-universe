@@ -7,14 +7,15 @@ import type { Request, Response } from 'express';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { permissionRefusal } from '#platform/auth/permissions.js';
 import { ForwardToAgentCommand } from '../../application/commands/forward-to-agent/forward-to-agent.command.js';
 
 /**
  * The Agent Server as the admin site sees it: `@langchain/langgraph-sdk` uses `admin/agent/server` as its address. The
- * answers are those of the Agent Server, which documents them.
+ * answers are those of the Agent Server, which documents them. Staff of the AI area only read its proposals and cases.
  */
 @ApiExcludeController()
-@RequirePermission('agent:manage')
+@RequirePermission('agent:read')
 @Controller({ path: 'admin/agent/server', version: '1' })
 export class AdminAgentServerController {
   constructor(private readonly commandBus: CommandBus) {}
@@ -42,10 +43,12 @@ export class AdminAgentServerController {
   private async forward(
     method: 'GET' | 'POST',
     path: readonly string[],
-    { userId, hasStepUp = false }: IActor,
+    actor: IActor,
     request: Request,
     response: Response,
   ): Promise<void> {
+    const { userId, hasStepUp = false } = actor;
+    const canDecide = permissionRefusal(actor, 'agent:manage') === null;
     const left = new AbortController();
     response.on('close', () => {
       left.abort();
@@ -56,6 +59,7 @@ export class AdminAgentServerController {
         new ForwardToAgentCommand(
           { userId, hasStepUp },
           { method, path: `/${path.join('/')}`, query, body: request.body as unknown, signal: left.signal },
+          canDecide,
         ),
       );
       if ('json' in content) {

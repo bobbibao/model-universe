@@ -1,6 +1,7 @@
 import { Button, DataTable, formatDate, type IDataTableColumn, Modal, useToast } from '@mu/ui';
 import { useId, useState } from 'react';
-import { useRevalidator, useSearchParams } from 'react-router';
+import { useOutletContext, useRevalidator, useSearchParams } from 'react-router';
+import type { IAdminSession } from '../../session/utils/session';
 import { Alert } from '../../../components/feedback/alert';
 import { DateField, SelectField, TextField } from '../../../components/forms/fields';
 import { bodyOf } from '../../../lib/api/api-answer';
@@ -77,6 +78,7 @@ interface ICompetitorCampaignsProps {
 export const CompetitorCampaigns = ({ competitors, campaigns }: ICompetitorCampaignsProps) => {
   const [, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
+  const { role } = useOutletContext<IAdminSession>();
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem, clearProblem } = useWrite();
   const formId = useId();
@@ -152,22 +154,24 @@ export const CompetitorCampaigns = ({ competitors, campaigns }: ICompetitorCampa
     <>
       {problem && !form ? <Alert>{problem}</Alert> : null}
       <DataTable
-        columns={columns}
+        columns={role === 'ADMIN' ? columns : columns.filter(({ key }) => key !== 'actions')}
         data={campaigns.items}
         rowKey={({ id }) => id}
         emptyText="Chưa có chương trình nào."
         actions={
-          <Button
-            size="sm"
-            disabled={competitors.length === 0}
-            onClick={() => {
-              clearProblem();
-              setIsChecked(false);
-              setForm(EMPTY);
-            }}
-          >
-            Thêm chương trình
-          </Button>
+          role === 'ADMIN' ? (
+            <Button
+              size="sm"
+              disabled={competitors.length === 0}
+              onClick={() => {
+                clearProblem();
+                setIsChecked(false);
+                setForm(EMPTY);
+              }}
+            >
+              Thêm chương trình
+            </Button>
+          ) : undefined
         }
         pagination={paginationOf(campaigns)}
         onPageChange={(page) => {

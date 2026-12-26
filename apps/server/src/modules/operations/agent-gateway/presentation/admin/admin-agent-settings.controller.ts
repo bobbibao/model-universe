@@ -25,6 +25,7 @@ export class AdminAgentSettingsController {
   ) {}
 
   @Get()
+  @RequirePermission('agent:read')
   @ApiOperation({ summary: 'What the owner lets the agent do, what it aims at, and the latest changes' })
   @ApiOkResponse({ standardSchema: agentSettingsResponseSchema })
   get(): Promise<IAgentSettingsView> {

@@ -28,6 +28,7 @@ export class AdminCompetitorPricesController {
   constructor(private readonly prices: CompetitorPricesService) {}
 
   @Get()
+  @RequirePermission('market:read')
   @ApiOperation({ summary: 'What competitors asked, the latest first, beside our own product' })
   @ApiOkResponse({ standardSchema: pricePageResponseSchema })
   list(
@@ -37,6 +38,7 @@ export class AdminCompetitorPricesController {
   }
 
   @Get('template')
+  @RequirePermission('market:read')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @Header('Content-Disposition', 'attachment; filename="gia-doi-thu-mau.csv"')
   @ApiOperation({ summary: 'An example of the file to import' })

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACCOUNT_ROLES, COMMERCE_SCOPES, EMAIL_PATTERN } from '../../domain/account.entity.js';
+import { ACCOUNT_ROLES, ACCOUNT_SCOPES, EMAIL_PATTERN } from '../../domain/account.entity.js';
 
 export const emailSchema = z
   .string()
@@ -29,7 +29,7 @@ export const accountSchema = z.object({
   gender: genderSchema.nullable(),
   avatar: z.string().nullable(),
   role: z.enum(ACCOUNT_ROLES),
-  commerceScopes: z.array(z.enum(COMMERCE_SCOPES)),
+  commerceScopes: z.array(z.enum(ACCOUNT_SCOPES)),
   isActive: z.boolean(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),

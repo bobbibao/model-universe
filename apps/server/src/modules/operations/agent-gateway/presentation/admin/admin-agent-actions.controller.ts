@@ -40,6 +40,7 @@ export class AdminAgentActionsController {
   ) {}
 
   @Get()
+  @RequirePermission('agent:read')
   @ApiOperation({ summary: 'What the agent changed and who allowed it, the latest first' })
   @ApiOkResponse({ standardSchema: agentActionPageResponseSchema })
   list(@Query({ schema: listAgentActionsSchema }) search: ListAgentActionsDto): Promise<IPage<IAgentActionView>> {

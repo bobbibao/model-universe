@@ -594,7 +594,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The admins with their scopes, and whether the signed-in person may assign them */
+        /** Who works at the shop with their scopes, and whether the signed-in person may assign them */
         get: operations["AdminScopeController_list_v1"];
         put?: never;
         post?: never;
@@ -613,7 +613,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Replace the scopes of an admin; only the shop owner may */
+        /** Replace the scopes of an admin or the areas of staff; only the shop owner may */
         post: operations["AdminScopeController_assign_v1"];
         delete?: never;
         options?: never;
@@ -1631,6 +1631,24 @@ export interface paths {
         /** This month against its target, and what the campaigns of the agent brought and cost */
         get: operations["AdminMarketingController_scorecard_v1"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/mcp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the assistants of other companies may ask the shop, and what they asked */
+        get: operations["AdminMcpController_get_v1"];
+        /** Close the endpoint or one of its tools, or lower the limit; every change is audited */
+        put: operations["AdminMcpController_change_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -8469,7 +8487,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -8541,11 +8559,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         isOwner: boolean;
-                        scopes: ("finance" | "compliance")[];
+                        scopes: ("finance" | "compliance" | "shop" | "ai")[];
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -8602,7 +8620,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -9338,12 +9356,14 @@ export interface operations {
                     "application/json": {
                         canAssign: boolean;
                         items: {
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             email: string;
                             firstName: string;
                             id: number;
                             isActive: boolean;
                             lastName: string;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
                         }[];
                         page: number;
                         perPage: number;
@@ -9375,7 +9395,7 @@ export interface operations {
             content: {
                 "application/json": {
                     reason: string;
-                    scopes: ("finance" | "compliance")[];
+                    scopes: ("finance" | "compliance" | "shop" | "ai")[];
                 };
             };
         };
@@ -9389,7 +9409,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -13556,6 +13576,119 @@ export interface operations {
                         revenueVnd: number;
                         spendVnd: number;
                         targetVnd: number | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMcpController_get_v1: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        days: {
+                            blocked: number;
+                            calls: number;
+                            /** Format: date */
+                            day: string;
+                            errors: number;
+                        }[];
+                        isOn: boolean;
+                        maxMessageLimit: number;
+                        messageLimit: number;
+                        minMessageLimit: number;
+                        tools: {
+                            blocked: number;
+                            calls: number;
+                            description: string;
+                            errors: number;
+                            isOn: boolean;
+                            name: string;
+                            title: string;
+                        }[];
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMcpController_change_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    closedTools: string[];
+                    expectedVersion: number;
+                    isOn: boolean;
+                    messageLimit: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        days: {
+                            blocked: number;
+                            calls: number;
+                            /** Format: date */
+                            day: string;
+                            errors: number;
+                        }[];
+                        isOn: boolean;
+                        maxMessageLimit: number;
+                        messageLimit: number;
+                        minMessageLimit: number;
+                        tools: {
+                            blocked: number;
+                            calls: number;
+                            description: string;
+                            errors: number;
+                            isOn: boolean;
+                            name: string;
+                            title: string;
+                        }[];
+                        version: number;
                     };
                 };
             };
@@ -24715,7 +24848,7 @@ export interface operations {
                         items: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             completedOrders: number | null;
                             /** Format: date-time */
                             createdAt: string;
@@ -24966,7 +25099,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -25050,7 +25183,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -26218,7 +26351,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -26292,7 +26425,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -26383,7 +26516,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -34640,7 +34773,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;

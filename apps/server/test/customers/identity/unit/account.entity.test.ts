@@ -73,11 +73,19 @@ it('loses the scopes with the role, and nobody changes their own account', () =>
   expect(admin.props).toMatchObject({ role: 'STAFF', commerceScopes: [], isActive: true });
 });
 
-it('gives scopes to admins only, each once', () => {
+it('gives the scopes of an admin, each once', () => {
   const admin = account({ role: 'ADMIN' });
   expect(admin.assignScopes(['compliance', 'finance', 'finance'])).toBe(true);
   expect(admin.props.commerceScopes).toEqual(['finance', 'compliance']);
   expect(admin.assignScopes(['compliance', 'finance'])).toBe(false);
   expect(admin.assignScopes([])).toBe(true);
-  expect(reasonOf(() => account({ role: 'STAFF' }).assignScopes(['finance']))).toBe('NOT_AN_ADMIN');
+  expect(reasonOf(() => account({ role: 'STAFF' }).assignScopes(['finance']))).toBe('SCOPE_OF_ANOTHER_ROLE');
+});
+
+it('gives areas to staff only', () => {
+  const staff = account({ role: 'STAFF' });
+  expect(staff.assignScopes(['ai', 'shop'])).toBe(true);
+  expect(staff.grantedScopes(undefined)).toEqual(['shop', 'ai']);
+  expect(reasonOf(() => account({ role: 'ADMIN' }).assignScopes(['ai']))).toBe('SCOPE_OF_ANOTHER_ROLE');
+  expect(reasonOf(() => account({ role: 'USER' }).assignScopes(['shop']))).toBe('NOT_BACK_OFFICE');
 });

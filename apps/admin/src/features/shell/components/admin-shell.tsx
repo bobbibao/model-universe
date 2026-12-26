@@ -10,7 +10,7 @@ import {
 import { useState } from 'react';
 import { Link, Navigate, Outlet, useLoaderData, useLocation, useNavigate } from 'react-router';
 import { signInPath } from '../../session/utils/return-path';
-import type { IAdminSession } from '../../session/utils/session';
+import { areasOf, type IAdminSession } from '../../session/utils/session';
 import { AccountMenu } from './account-menu';
 import { AlertBell } from './alert-bell';
 import { ColorModeButton } from './color-mode-button';
@@ -68,21 +68,23 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const title = current?.label ?? 'Không gian quản trị';
   const isAdmin = session.role === 'ADMIN';
   const isInAi = isInAiArea(pathname);
+  const areas = areasOf(session);
   const menuProps = {
     brand: BRAND,
     brandCaption: isInAi ? 'Vận hành AI' : 'Không gian quản trị',
     groups: menuOf(session, current?.path),
     navigationLabel: 'Điều hướng nhân viên',
     searchPlaceholder: 'Tìm chức năng…',
-    footerSlot: isAdmin ? (
-      <AreaLink
-        isInAi={isInAi}
-        home={homeOf(session.role)}
-        onClick={() => {
-          setIsMenuOpen(false);
-        }}
-      />
-    ) : undefined,
+    footerSlot:
+      areas.length > 1 ? (
+        <AreaLink
+          isInAi={isInAi}
+          home={homeOf(session)}
+          onClick={() => {
+            setIsMenuOpen(false);
+          }}
+        />
+      ) : undefined,
     renderLink,
   };
 
@@ -126,8 +128,8 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
               </Link>
             </Button>
           ) : null}
-          {isAdmin ? <InboxLink /> : null}
-          <AlertBell isAdmin={isAdmin} />
+          {areas.includes('ai') ? <InboxLink /> : null}
+          {areas.includes('shop') ? <AlertBell isAdmin={isAdmin} /> : null}
           <ColorModeButton />
           <AccountMenu session={session} />
         </>

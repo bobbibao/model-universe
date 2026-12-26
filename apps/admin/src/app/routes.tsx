@@ -54,6 +54,7 @@ const pages: readonly IPage[] = [
   { path: '/ai/assistant', load: () => import('../features/ai/pages/assistant-page') },
   { path: '/ai/growth', load: () => import('../features/ai/pages/growth-page') },
   { path: '/ai/campaigns', load: () => import('../features/ai/pages/agent-campaign-page') },
+  { path: '/ai/mcp', load: () => import('../features/ai/pages/mcp-page') },
   { path: '/ai/market', load: () => import('../features/ai/pages/market-page') },
   { path: '/coupons', load: () => import('../features/coupons/pages/coupon-list-page') },
   { path: '/loyalty', load: () => import('../features/loyalty/pages/loyalty-page') },

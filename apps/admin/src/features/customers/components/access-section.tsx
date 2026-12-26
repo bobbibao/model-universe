@@ -9,21 +9,30 @@ import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
 import type { Customer } from '../utils/customer';
 
-const SCOPES = [
-  { value: 'finance', label: 'Finance: kiểm tiền, duyệt hoàn tiền' },
-  { value: 'compliance', label: 'Compliance: pháp lý, quyền sở hữu' },
-] as const;
-type Scope = (typeof SCOPES)[number]['value'];
+const SCOPES = {
+  ADMIN: [
+    { value: 'finance', label: 'Finance: kiểm tiền, duyệt hoàn tiền' },
+    { value: 'compliance', label: 'Compliance: pháp lý, quyền sở hữu' },
+  ],
+  STAFF: [
+    { value: 'shop', label: 'Bán hàng: đơn hàng, sản phẩm, giao hàng' },
+    { value: 'ai', label: 'Vận hành AI: xem đề xuất và làm việc AI giao, không duyệt' },
+  ],
+} as const;
+type ScopedRole = keyof typeof SCOPES;
+type Scope = (typeof SCOPES)[ScopedRole][number]['value'];
 const REASON_MAX = 1000;
 const PER_PAGE = 100;
 
-const loadScopes = async (userId: number): Promise<readonly Scope[]> => {
+const loadScopes = async (userId: number, role: ScopedRole): Promise<readonly Scope[]> => {
   const params = { query: { perPage: PER_PAGE } };
   const { items } = bodyOf(await shopApi.GET('/api/v1/admin/commerce/access', { params }));
-  return items.find(({ id }) => id === userId)?.commerceScopes ?? [];
+  const scopes = items.find(({ id }) => id === userId)?.commerceScopes ?? [];
+  // Staff nobody decided about work in the shop.
+  return role === 'STAFF' && scopes.length === 0 ? ['shop'] : scopes;
 };
 
-const ScopesForm = ({ userId }: { readonly userId: number }) => {
+const ScopesForm = ({ userId, role }: { readonly userId: number; readonly role: ScopedRole }) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const form = useRef<HTMLFormElement>(null);
@@ -34,7 +43,7 @@ const ScopesForm = ({ userId }: { readonly userId: number }) => {
 
   useEffect(() => {
     let isGone = false;
-    loadScopes(userId).then(
+    loadScopes(userId, role).then(
       (found) => {
         if (!isGone) setScopes(found);
       },
@@ -45,14 +54,15 @@ const ScopesForm = ({ userId }: { readonly userId: number }) => {
     return () => {
       isGone = true;
     };
-  }, [userId]);
+  }, [userId, role]);
 
   if (loadProblem) return <Alert>{loadProblem}</Alert>;
   if (!scopes) return <Skeleton className="h-24" />;
 
+  const isNowhere = role === 'STAFF' && scopes.length === 0;
   const save = async (): Promise<void> => {
     setIsChecked(true);
-    if (!reason.trim()) {
+    if (!reason.trim() || isNowhere) {
       focusFirstError(form);
       return;
     }
@@ -76,7 +86,7 @@ const ScopesForm = ({ userId }: { readonly userId: number }) => {
         void save();
       }}
     >
-      {SCOPES.map(({ value, label }) => (
+      {SCOPES[role].map(({ value, label }) => (
         <Checkbox
           key={value}
           label={label}
@@ -86,6 +96,7 @@ const ScopesForm = ({ userId }: { readonly userId: number }) => {
           }}
         />
       ))}
+      {isChecked && isNowhere ? <Alert>Chọn ít nhất một khu vực.</Alert> : null}
       <TextAreaField
         label="Lý do"
         isRequired
@@ -169,13 +180,8 @@ export const AccessSection = ({ account: { id, role }, isOwn }: IAccessSectionPr
   if (role !== 'ADMIN' && isOwn) return null;
   return (
     <FormPageSection title="Quyền và xác thực" description="Chỉ chủ cửa hàng thấy phần này.">
-      {role === 'ADMIN' ? (
-        isOwn ? (
-          <Alert tone="info">Chủ cửa hàng luôn có đủ quyền tài chính và pháp lý.</Alert>
-        ) : (
-          <ScopesForm userId={id} />
-        )
-      ) : null}
+      {isOwn ? <Alert tone="info">Chủ cửa hàng luôn có đủ quyền tài chính và pháp lý.</Alert> : null}
+      {!isOwn && role !== 'USER' ? <ScopesForm key={role} userId={id} role={role} /> : null}
       {isOwn ? null : <SecondFactorForm userId={id} />}
     </FormPageSection>
   );

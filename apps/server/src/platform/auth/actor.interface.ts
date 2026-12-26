@@ -3,6 +3,9 @@ type UserRole = 'USER' | 'STAFF' | 'ADMIN';
 /** What the owner allows an admin besides the everyday work; the owner has every scope. */
 export type AdminScope = 'finance' | 'compliance';
 
+/** Where the owner lets a member of staff work; without any it is the shop. */
+export type StaffArea = 'shop' | 'ai';
+
 /** The signed-in person behind a request. */
 export interface IActor {
   readonly userId: number;
@@ -11,6 +14,6 @@ export interface IActor {
   readonly isOwner?: boolean;
   /** Entered the password again a moment ago, for actions that ask for it. Left out: no. */
   readonly hasStepUp?: boolean;
-  /** Left out: none. */
-  readonly scopes?: readonly AdminScope[];
+  /** Of an admin the scopes, of staff the areas. Left out: none. */
+  readonly scopes?: readonly (AdminScope | StaffArea)[];
 }

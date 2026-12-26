@@ -10,7 +10,7 @@ import {
 import { MarketService } from '../services/market.service.js';
 
 @ApiTags('market')
-@RequirePermission('market:manage')
+@RequirePermission('market:read')
 @Controller({ path: 'admin/market', version: '1' })
 export class AdminMarketController {
   constructor(private readonly market: MarketService) {}

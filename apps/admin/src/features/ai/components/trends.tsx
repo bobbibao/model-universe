@@ -11,7 +11,8 @@ import {
   useToast,
 } from '@mu/ui';
 import { useState } from 'react';
-import { useRevalidator } from 'react-router';
+import { useOutletContext, useRevalidator } from 'react-router';
+import type { IAdminSession } from '../../session/utils/session';
 import { Alert } from '../../../components/feedback/alert';
 import { useWrite } from '../../../hooks/use-write';
 import { saveSetting, type ValueOf } from '../utils/agent-settings';
@@ -140,38 +141,49 @@ const EVENT_COLUMNS: readonly IDataTableColumn<TrendData['events'][number]>[] = 
   },
 ];
 
-export const Trends = ({ keywords, sources, events }: Omit<TrendData, 'tab'>) => (
-  <>
-    <div className="grid items-start gap-4 xl:grid-cols-2">
-      <KeywordForm key={keywords.version} keywords={keywords.value} version={keywords.version} />
-      <FormPageSection title="Nguồn dữ liệu tự động">
-        {sources.length === 0 ? (
-          <p className="text-sm text-muted dark:text-bodydark">AI chưa chạy lượt thu thập nào.</p>
+export const Trends = ({ keywords, sources, events }: Omit<TrendData, 'tab'>) => {
+  const { role } = useOutletContext<IAdminSession>();
+  return (
+    <>
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        {role === 'ADMIN' ? (
+          <KeywordForm key={keywords.version} keywords={keywords.value} version={keywords.version} />
         ) : (
-          <ul className="flex flex-col gap-4 text-sm">
-            {sources.map(({ name, status, detail, lastRunAt, lastSuccessAt }) => (
-              <li key={name}>
-                <span className="flex flex-wrap items-center gap-2 font-medium">
-                  {COLLECTORS[name] ?? name}
-                  <Badge tone={STATUSES[status].tone}>{STATUSES[status].label}</Badge>
-                </span>
-                <span className="block text-muted dark:text-bodydark">
-                  Lần chạy gần nhất {momentText(lastRunAt)} · thành công gần nhất {momentText(lastSuccessAt)}
-                </span>
-                {detail ? <span className="block text-muted dark:text-bodydark">{detail}</span> : null}
-              </li>
-            ))}
-          </ul>
+          <FormPageSection title="Từ khóa xu hướng (Google Trends)">
+            <p className="text-sm">
+              {keywords.value.map(({ keyword }) => keyword).join(', ') || 'Chưa có từ khóa nào.'}
+            </p>
+          </FormPageSection>
         )}
-      </FormPageSection>
-    </div>
-    <DataTable
-      title="Sự kiện bán lẻ sắp tới"
-      columns={EVENT_COLUMNS}
-      data={events}
-      rowKey={({ id }) => id}
-      emptyText="Chưa có sự kiện nào."
-      labels={{ tableRegion: 'Sự kiện bán lẻ sắp tới', recordCount: (count) => `${count} sự kiện` }}
-    />
-  </>
-);
+        <FormPageSection title="Nguồn dữ liệu tự động">
+          {sources.length === 0 ? (
+            <p className="text-sm text-muted dark:text-bodydark">AI chưa chạy lượt thu thập nào.</p>
+          ) : (
+            <ul className="flex flex-col gap-4 text-sm">
+              {sources.map(({ name, status, detail, lastRunAt, lastSuccessAt }) => (
+                <li key={name}>
+                  <span className="flex flex-wrap items-center gap-2 font-medium">
+                    {COLLECTORS[name] ?? name}
+                    <Badge tone={STATUSES[status].tone}>{STATUSES[status].label}</Badge>
+                  </span>
+                  <span className="block text-muted dark:text-bodydark">
+                    Lần chạy gần nhất {momentText(lastRunAt)} · thành công gần nhất {momentText(lastSuccessAt)}
+                  </span>
+                  {detail ? <span className="block text-muted dark:text-bodydark">{detail}</span> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </FormPageSection>
+      </div>
+      <DataTable
+        title="Sự kiện bán lẻ sắp tới"
+        columns={EVENT_COLUMNS}
+        data={events}
+        rowKey={({ id }) => id}
+        emptyText="Chưa có sự kiện nào."
+        labels={{ tableRegion: 'Sự kiện bán lẻ sắp tới', recordCount: (count) => `${count} sự kiện` }}
+      />
+    </>
+  );
+};
