@@ -87,6 +87,14 @@ test('what a visitor types before the page is awake is not lost, and stays out o
   await expect(page).toHaveURL(/[?&]q=sao/);
 });
 
+test('the email a visitor comes with is in the field before the page is awake', async ({ page }) => {
+  await page.route('**/_next/static/**/*.js*', (route) => route.abort());
+  for (const path of ['signin', 'forgot-password']) {
+    await page.goto(`/vi/auth/${path}?email=khach%40test.example`, { waitUntil: 'commit' });
+    await expect(page.getByRole('main').getByLabel(/^Email/), path).toHaveValue('khach@test.example');
+  }
+});
+
 test('a visitor signs up with the code of the mail and signs in', async ({ page }, { project }) => {
   const email = `moi-${project.name}@test.example`;
   await signUp(page, email);
