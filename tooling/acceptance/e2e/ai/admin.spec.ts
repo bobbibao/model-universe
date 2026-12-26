@@ -62,7 +62,10 @@ interface IGoods {
 /** New arrivals are never discounted. */
 const NEW_MS = 45 * 24 * 60 * 60 * 1000;
 
-/** Goods in stock at their usual price, with room for a discount. */
+/**
+ * Goods in stock at their usual price, with room for a discount. Not the last unit: the slow goods of the sample shop are
+ * single ones, `inbox.spec.ts` lowers their price, and the agent does that once in 30 days.
+ */
 const goodsWithRoom = async (page: Page): Promise<IGoods[]> => {
   await openAi(page, '');
   const { items } = await page.evaluate(async () => {
@@ -72,7 +75,7 @@ const goodsWithRoom = async (page: Page): Promise<IGoods[]> => {
   return items.filter(
     ({ stock, salePriceVnd, importPriceVnd, discountPercent, receivedAt }) =>
       Date.now() - Date.parse(receivedAt) > NEW_MS &&
-      stock > 0 &&
+      stock > 1 &&
       discountPercent === 0 &&
       importPriceVnd !== null &&
       importPriceVnd < salePriceVnd * 0.65,
