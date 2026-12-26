@@ -71,7 +71,7 @@ if ! $is_built; then
 fi
 
 sql() { compose exec -T postgres psql --quiet --username mu --set ON_ERROR_STOP=1 "$@" </dev/null; }
-# The branch of the loader has the platform of the same time, and the steps of the move.
+# The branch of the loader has the steps of the move.
 load() { SERVER_TAG=loader compose run --rm --no-deps -T --env R2_ENDPOINT=http://s3:8333 "$@" </dev/null; }
 
 fill() {
@@ -82,15 +82,7 @@ fill() {
     fi
     docker build --file "$loader_dir/apps/server/Dockerfile" --tag model-universe/server:loader "$loader_dir"
     # Only what the seed needs of today's shop, not its pages.
-    docker build --file - --tag model-universe/sample:staging ../apps/web-ecommerce <<'DOCKERFILE'
-FROM node:22
-WORKDIR /app
-RUN corepack enable
-COPY package.json yarn.lock .yarnrc.yml ./
-RUN yarn install --immutable
-COPY . .
-CMD ["yarn", "seed-ci"]
-DOCKERFILE
+    docker build --file staging/sample.Dockerfile --tag model-universe/sample:staging ../apps/web-ecommerce
   fi
 
   say 'Nạp dữ liệu mẫu'
@@ -104,7 +96,8 @@ DOCKERFILE
     --env DB_PASSWORD --env ADMIN_PASSWORD --env JWT_SECRET --env "ADMIN_EMAIL=$(value_of ADMIN_EMAIL)" \
     --env DB_HOST=postgres --env DB_PORT=5432 --env DB_USERNAME=mu --env DB_NAME=old_shop_test --env NODE_ENV=production \
     --env TS_NODE_TRANSPILE_ONLY=true --env SEED_RANDOM_SEED=7 --env SEED_PARTNERS=false --env LOG_LEVEL=error model-universe/sample:staging
-  load migrate
+  # The tables are those of this version, also when the branch of the loader is behind it.
+  compose run --rm --no-deps -T migrate </dev/null
   load migrate node dist/src/database/load/load.js --hold-messages --report /tmp \
     --source "postgres://mu:$database_password@postgres:5432/old_shop_test"
   sql --dbname postgres --command 'drop database old_shop_test with (force)'
