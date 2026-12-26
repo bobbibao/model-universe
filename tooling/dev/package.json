@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
+    "save-sample": "node src/save-sample.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

@@ -17,7 +17,7 @@ import { setTimeout } from 'node:timers/promises';
 import { findModels, findModelsOnColab, type IModels, startAgent, stopAgent, teachAgent } from './assistant.ts';
 import { compose, run, say, StopError, succeeds } from './commands.ts';
 import { contentOf, hasTablesOfThisVersion, rememberTables } from './database.ts';
-import { fillWithSample, finishPictures } from './sample-shop.ts';
+import { createBuckets, fillWithSample } from './sample-shop.ts';
 import {
   ADMIN_ACCOUNT,
   ADMIN_URL,
@@ -80,10 +80,7 @@ const prepareDatabase = async (databaseUrl: string): Promise<boolean> => {
   const isCurrent = before === 'nothing' || (await hasTablesOfThisVersion(databaseUrl));
   run('node', ['dist/src/database/migrate.js'], { cwd: SERVER_DIR, env: appSettings(databaseUrl) });
   if (isCurrent) await rememberTables(databaseUrl);
-  if (before !== 'shop') {
-    compose('up', '--detach', '--wait', 'postgres');
-    await fillWithSample(databaseUrl);
-  } else await finishPictures(databaseUrl);
+  if (before !== 'shop') await fillWithSample(databaseUrl);
   return isCurrent;
 };
 
@@ -144,6 +141,7 @@ const start = async (): Promise<void> => {
   }
   say('Bật PostgreSQL, Redis và kho ảnh');
   compose('up', '--detach', '--wait');
+  createBuckets();
   buildServer();
   const isCurrent = await prepareDatabase(databaseUrl);
   const models = await chooseModels();

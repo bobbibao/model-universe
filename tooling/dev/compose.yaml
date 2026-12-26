@@ -43,6 +43,8 @@ services:
     command: [aegra, serve, --host, 0.0.0.0, --port, '2026', --config, '/app/${AGENT_MANIFEST:-aegra.json}']
     environment:
       APP_ENV: dev
+      # Days in the real shop: here the agent looks at the result of a change after a minute.
+      DEMO_MEASURE_AFTER_MINUTES: ${DEMO_MEASURE_AFTER_MINUTES:-1}
       LLM_PROFILE: ${LLM_PROFILE:-local}
       LLM_MODEL_SHOPPER: ${LLM_MODEL:-}
       LLM_MODEL_ADVISOR: ${LLM_MODEL:-}
