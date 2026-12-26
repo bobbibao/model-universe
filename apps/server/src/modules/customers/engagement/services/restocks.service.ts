@@ -1,33 +1,31 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { QueryTypes, type Transaction } from 'sequelize';
+import { QueryTypes, type Transaction, type WhereOptions } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { z } from 'zod';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
-import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
+import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import { productRestockedEvent } from '#events/engagement.events.js';
-import { ProductsFacade } from '../../../catalog/products/index.js';
+import { type ISaleItem, ProductsFacade } from '../../../catalog/products/index.js';
+import { IdentityFacade } from '../../identity/index.js';
 import type { RestockDto, RestocksDto } from '../dto/restock.dto.js';
 import { RestockSubscriptionModel } from '../models/restock-subscription.model.js';
 
 const MAX_SUBSCRIPTIONS = 100;
 const BATCH_SIZE = 500;
 
-/** Only goods that are on sale now, so that ones that stay sold out never hold up the others. */
 const TAKE_RESTOCKED = `
   WITH due AS (
-    SELECT s.id, p.name, p.slug, p.stock
-      FROM engagement.restock_subscription s
-      JOIN products.product p ON p.id = s.product_id
-      JOIN identity."user" u ON u.id = s.user_id
-     WHERE s.active AND u.is_active AND p.stock > 0 AND NOT p.is_archived AND p.catalog_canonical_id IS NULL
-       AND p.inventory_status = 'available' AND p.listing_status = 'published'
-     ORDER BY s.id LIMIT :limit FOR UPDATE OF s SKIP LOCKED)
+    SELECT id FROM engagement.restock_subscription
+     WHERE active AND product_id IN (:productIds) AND user_id IN (:userIds)
+     ORDER BY id LIMIT :limit FOR UPDATE SKIP LOCKED)
   UPDATE engagement.restock_subscription s SET active = false, notified_at = now(), updated_at = now()
     FROM due WHERE s.id = due.id
-  RETURNING s.id AS "subscriptionId", s.cycle, s.user_id AS "userId", s.product_id AS "productId",
-            due.name AS "productName", due.slug, due.stock`;
+  RETURNING s.id AS "subscriptionId", s.cycle, s.user_id AS "userId", s.product_id AS "productId"`;
+
+type RestockedEvent = z.infer<typeof productRestockedEvent.schema>;
+type TakenRow = Pick<RestockedEvent, 'subscriptionId' | 'cycle' | 'userId' | 'productId'>;
 
 /** Customers who want to hear when sold-out goods are back. */
 @Injectable()
@@ -35,6 +33,7 @@ export class RestocksService {
   constructor(
     private readonly sequelize: Sequelize,
     private readonly products: ProductsFacade,
+    private readonly identity: IdentityFacade,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
   ) {}
@@ -75,14 +74,51 @@ export class RestocksService {
   /** The minute job: whoever waited hears it once and then no longer waits. */
   announce(): Promise<void> {
     return this.unitOfWork.run(async (transaction) => {
-      const restocked = await this.sequelize.query<z.infer<typeof productRestockedEvent.schema>>(TAKE_RESTOCKED, {
-        replacements: { limit: BATCH_SIZE },
+      const products = await this.listBackOnSale(transaction);
+      const userIds = await this.listWaiting([...products.keys()], transaction);
+      if (userIds.length === 0) return;
+      const taken = await this.sequelize.query<TakenRow>(TAKE_RESTOCKED, {
+        replacements: { productIds: [...products.keys()], userIds, limit: BATCH_SIZE },
         type: QueryTypes.SELECT,
         transaction: toSequelizeTransaction(transaction),
       });
-      const events = restocked.map((product) => productRestockedEvent.of(product));
+      const events = taken.flatMap((subscription) => {
+        const product = products.get(subscription.productId);
+        if (!product) return [];
+        const { name: productName, slug, stock } = product;
+        return [productRestockedEvent.of({ ...subscription, productName, slug, stock })];
+      });
       if (events.length > 0) await this.events.publish(events, { transaction });
     });
+  }
+
+  /** Only goods that are on sale now, so that ones that stay sold out never hold up the others. */
+  private async listBackOnSale(transaction: ITransaction): Promise<ReadonlyMap<number, ISaleItem>> {
+    const productIds = await this.distinct('productId', { isActive: true }, transaction);
+    const products = await this.products.findSaleItems(productIds, transaction);
+    return new Map([...products].filter(([, { isSellable, stock }]) => isSellable && stock > 0));
+  }
+
+  /** Whoever may still sign in; the others would hold up the queue as well. */
+  private async listWaiting(productIds: readonly number[], transaction: ITransaction): Promise<number[]> {
+    if (productIds.length === 0) return [];
+    const userIds = await this.distinct('userId', { isActive: true, productId: [...productIds] }, transaction);
+    const contacts = await this.identity.contactsOf(userIds, transaction);
+    return userIds.filter((id) => contacts.get(id)?.isActive);
+  }
+
+  private async distinct(
+    column: 'userId' | 'productId',
+    where: WhereOptions,
+    transaction: ITransaction,
+  ): Promise<number[]> {
+    const rows = await RestockSubscriptionModel.findAll({
+      attributes: [column],
+      where,
+      group: [column],
+      transaction: toSequelizeTransaction(transaction),
+    });
+    return rows.map((row) => row[column]);
   }
 
   private async start(
