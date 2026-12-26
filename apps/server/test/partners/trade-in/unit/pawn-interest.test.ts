@@ -12,7 +12,7 @@ import {
   type PawnFlowKind,
   pawnStatement,
   quoteExtension,
-} from '#modules/partners/trade-in/domain/pawn-interest.policy.js';
+} from '#modules/partners/trade-in/domain/pawns/pawn-interest.policy.js';
 import { omit } from '#common/domain/omit.js';
 import { pawnRules } from '#test/partners/trade-in/todays-shop.js';
 

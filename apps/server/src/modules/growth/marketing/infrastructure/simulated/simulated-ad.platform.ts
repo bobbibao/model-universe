@@ -1,7 +1,7 @@
 import { businessDay } from '#common/domain/business-day.js';
-import type { IAdDay, IAdDelivery, IAdPlatform, IAdSpec } from '../../application/ports/ad-platform.interface.js';
-import type { IPlatformIds } from '../../domain/ad.entity.js';
-import type { AdPlatformName } from '../../domain/capability.js';
+import type { IAdDay, IAdDelivery, IAdPlatform, IAdSpec } from '../../application/ads/ports/ad-platform.interface.js';
+import type { IPlatformIds } from '../../domain/ads/ad.entity.js';
+import type { AdPlatformName } from '../../domain/shared/capability.js';
 import { daysBetween, roll } from './simulated-numbers.js';
 
 const AVERAGE_ORDER_VND = 600_000;

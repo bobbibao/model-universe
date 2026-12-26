@@ -4,9 +4,12 @@ import { CommandBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UnauthorizedError } from '#common/domain/errors.js';
 import { Public } from '#platform/auth/access.decorator.js';
-import { RecordCarrierNoticeCommand } from '../../application/commands/record-carrier-notice/record-carrier-notice.command.js';
-import { CARRIER_GATEWAY, type ICarrierGateway } from '../../application/ports/carrier-gateway.interface.js';
-import { type IShippingOptions, SHIPPING_OPTIONS } from '../../application/ports/shipping-options.interface.js';
+import { RecordCarrierNoticeCommand } from '../../application/shipments/commands/record-carrier-notice/record-carrier-notice.command.js';
+import { CARRIER_GATEWAY, type ICarrierGateway } from '../../application/shipments/ports/carrier-gateway.interface.js';
+import {
+  type IShippingOptions,
+  SHIPPING_OPTIONS,
+} from '../../application/settings/ports/shipping-options.interface.js';
 import {
   type CarrierNoticeResponseDto,
   carrierNoticeResponseSchema,

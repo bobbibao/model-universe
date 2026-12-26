@@ -2,7 +2,7 @@ import { Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import type { Env } from '#platform/config/env.schema.js';
-import { CreateFirstAdminCommand } from '../application/commands/create-first-admin/create-first-admin.command.js';
+import { CreateFirstAdminCommand } from '../application/accounts/commands/create-first-admin/create-first-admin.command.js';
 
 @Injectable()
 export class FirstAdminBootstrap implements OnApplicationBootstrap {

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { IWaybillRequest } from '#modules/sales/shipping/application/ports/carrier-gateway.interface.js';
+import type { IWaybillRequest } from '#modules/sales/shipping/application/shipments/ports/carrier-gateway.interface.js';
 import { SuperAiGateway } from '#modules/sales/shipping/infrastructure/superai/superai.gateway.js';
 import { accepted, refused, SuperAiServer } from '#test/fakes/superai.server.js';
 

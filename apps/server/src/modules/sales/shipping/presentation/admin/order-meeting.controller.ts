@@ -5,9 +5,9 @@ import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { ConfirmMeetingCommand } from '../../application/commands/confirm-meeting/confirm-meeting.command.js';
-import { HandOverOrderCommand } from '../../application/commands/hand-over-order/hand-over-order.command.js';
-import { ReportMissedMeetingCommand } from '../../application/commands/report-missed-meeting/report-missed-meeting.command.js';
+import { ConfirmMeetingCommand } from '../../application/meetings/commands/confirm-meeting/confirm-meeting.command.js';
+import { HandOverOrderCommand } from '../../application/shipments/commands/hand-over-order/hand-over-order.command.js';
+import { ReportMissedMeetingCommand } from '../../application/meetings/commands/report-missed-meeting/report-missed-meeting.command.js';
 import {
   type ConfirmMeetingDto,
   confirmMeetingSchema,

@@ -5,21 +5,21 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { PrintLabelsCommand } from '../../application/commands/print-labels/print-labels.command.js';
+import { PrintLabelsCommand } from '../../application/labels/commands/print-labels/print-labels.command.js';
 import {
   FindCarrierLabelsQuery,
   type ICarrierLabels,
-} from '../../application/queries/find-carrier-labels/find-carrier-labels.query.js';
-import { GetBatchListQuery } from '../../application/queries/get-batch-list/get-batch-list.query.js';
-import { GetLabelSheetQuery } from '../../application/queries/get-label-sheet/get-label-sheet.query.js';
+} from '../../application/labels/queries/find-carrier-labels/find-carrier-labels.query.js';
+import { GetBatchListQuery } from '../../application/labels/queries/get-batch-list/get-batch-list.query.js';
+import { GetLabelSheetQuery } from '../../application/labels/queries/get-label-sheet/get-label-sheet.query.js';
 import {
   GetPrintQueueQuery,
   type IPrintQueue,
-} from '../../application/queries/get-print-queue/get-print-queue.query.js';
+} from '../../application/labels/queries/get-print-queue/get-print-queue.query.js';
 import {
   type IPrintBatchView,
   ListPrintBatchesQuery,
-} from '../../application/queries/list-print-batches/list-print-batches.query.js';
+} from '../../application/labels/queries/list-print-batches/list-print-batches.query.js';
 import {
   carrierLabelsResponseSchema,
   printBatchesResponseSchema,

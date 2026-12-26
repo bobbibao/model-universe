@@ -1,6 +1,6 @@
 import { memberTier } from '@mu/domain';
 import { describe, expect, it } from 'vitest';
-import { Coupon, type CouponSlot, type ICoupon } from '#modules/customers/loyalty/domain/coupon.entity.js';
+import { Coupon, type CouponSlot, type ICoupon } from '#modules/customers/loyalty/domain/coupons/coupon.entity.js';
 
 const NOW = new Date('2026-12-23T03:00:00Z');
 const day = (count: number) => new Date(NOW.getTime() + count * 86_400_000);

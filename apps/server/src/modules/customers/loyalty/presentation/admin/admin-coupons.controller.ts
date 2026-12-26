@@ -3,17 +3,17 @@ import { z } from 'zod';
 import {
   CalculateVoucherLimitsQuery,
   type ICalculatorView,
-} from '../../application/queries/calculate-voucher-limits/calculate-voucher-limits.query.js';
+} from '../../application/coupons/queries/calculate-voucher-limits/calculate-voucher-limits.query.js';
 import {
   type ISimulatedCoupon,
   SimulateCouponQuery,
-} from '../../application/queries/simulate-coupon/simulate-coupon.query.js';
+} from '../../application/coupons/queries/simulate-coupon/simulate-coupon.query.js';
 import {
   type CalculatorDto,
   calculatorResponseSchema,
   calculatorSchema,
   simulationResponseSchema,
-} from '../dto/voucher-calculator.dto.js';
+} from '../dto/coupons/voucher-calculator.dto.js';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { IPage } from '#common/application/page.interface.js';
@@ -21,11 +21,11 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { AddCouponCommand } from '../../application/commands/add-coupon/add-coupon.command.js';
-import { ChangeCouponCommand } from '../../application/commands/change-coupon/change-coupon.command.js';
-import { RemoveCouponCommand } from '../../application/commands/remove-coupon/remove-coupon.command.js';
-import { ListCouponsQuery } from '../../application/queries/list-coupons/list-coupons.query.js';
-import type { ICouponRecord, ICouponTerms } from '../../domain/coupon-terms.policy.js';
+import { AddCouponCommand } from '../../application/coupons/commands/add-coupon/add-coupon.command.js';
+import { ChangeCouponCommand } from '../../application/coupons/commands/change-coupon/change-coupon.command.js';
+import { RemoveCouponCommand } from '../../application/coupons/commands/remove-coupon/remove-coupon.command.js';
+import { ListCouponsQuery } from '../../application/coupons/queries/list-coupons/list-coupons.query.js';
+import type { ICouponRecord, ICouponTerms } from '../../domain/coupons/coupon-terms.policy.js';
 import {
   couponPageResponseSchema,
   couponResponseSchema,
@@ -33,7 +33,7 @@ import {
   couponTermsSchema,
   type ListCouponsDto,
   listCouponsSchema,
-} from '../dto/coupon.dto.js';
+} from '../dto/coupons/coupon.dto.js';
 
 const toTerms = ({ startsAt, expiresAt, ...terms }: CouponTermsDto): ICouponTerms => ({
   ...terms,

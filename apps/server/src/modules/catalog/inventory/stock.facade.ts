@@ -5,10 +5,10 @@ import { type IUnitReceipt, ProductsFacade } from '../products/index.js';
 import {
   type IStockImportRepository,
   STOCK_IMPORT_REPOSITORY,
-} from './application/ports/stock-import.repository.interface.js';
-import { type IStockLedger, STOCK_LEDGER } from './application/ports/stock.ledger.interface.js';
-import { StockMover } from './application/services/stock.mover.js';
-import { type IStockCause, type IStockItem, type IUnitSource, mergeStockItems } from './domain/stock-movement.js';
+} from './application/imports/ports/stock-import.repository.interface.js';
+import { type IStockLedger, STOCK_LEDGER } from './application/stock/ports/stock.ledger.interface.js';
+import { StockMover } from './application/stock/services/stock.mover.js';
+import { type IStockCause, type IStockItem, type IUnitSource, mergeStockItems } from './domain/stock/stock-movement.js';
 
 /**
  * The only way to change stock. Always inside the caller's transaction: if anything fails there, nothing moved.

@@ -7,12 +7,12 @@ import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { ApplyAsPartnerCommand } from '../../application/commands/apply-as-partner/apply-as-partner.command.js';
-import { CloseOwnAccountCommand } from '../../application/commands/close-own-account/close-own-account.command.js';
-import { RequestBankChangeCommand } from '../../application/commands/request-bank-change/request-bank-change.command.js';
-import { ReviseApplicationCommand } from '../../application/commands/revise-application/revise-application.command.js';
-import { GetPartnerQuery } from '../../application/queries/get-partner/get-partner.query.js';
-import type { IPartnerView } from '../../application/queries/partner.view.js';
+import { ApplyAsPartnerCommand } from '../../application/partners/commands/apply-as-partner/apply-as-partner.command.js';
+import { CloseOwnAccountCommand } from '../../application/partners/commands/close-own-account/close-own-account.command.js';
+import { RequestBankChangeCommand } from '../../application/partners/commands/request-bank-change/request-bank-change.command.js';
+import { ReviseApplicationCommand } from '../../application/partners/commands/revise-application/revise-application.command.js';
+import { GetPartnerQuery } from '../../application/partners/queries/get-partner/get-partner.query.js';
+import type { IPartnerView } from '../../application/partners/queries/partner.view.js';
 import {
   type ApplyDto,
   applySchema,

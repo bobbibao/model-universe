@@ -31,20 +31,20 @@ import {
   BANK_CONFIRMATION_OPTIONS,
   type IBankConfirmationOptions,
 } from './infrastructure/bank/bank-confirmation-options.interface.js';
-import { HmacBankConfirmationVerifier } from './infrastructure/bank/hmac-bank-confirmation.verifier.js';
+import { BankConfirmationVerifier } from './infrastructure/bank/bank-confirmation.verifier.js';
 import {
   type IPayosPayoutOptions,
   PAYOS_PAYOUT_OPTIONS,
 } from './infrastructure/payos/payos-payout-options.interface.js';
 import { PayosPayoutGateway } from './infrastructure/payos/payos-payout.gateway.js';
 import { MoneyOperationModel } from './infrastructure/persistence/money-operation.model.js';
-import { SequelizeRefundRepository } from './infrastructure/persistence/sequelize-refund.repository.js';
+import { RefundRepository } from './infrastructure/persistence/refund.repository.js';
 import { AdminRefundController } from './presentation/admin/admin-refund.controller.js';
 import { OrderRefundController } from './presentation/customer/order-refund.controller.js';
 import { BankConfirmationController } from './presentation/webhooks/bank-confirmation.controller.js';
 import { TRANSFER_PHOTO_STORE } from './application/ports/transfer-photo.store.interface.js';
 import { RefundCompleter } from './application/services/refund.completer.js';
-import { MediaTransferPhotoStore } from './infrastructure/media/media-transfer-photo.store.js';
+import { TransferPhotoStore } from './infrastructure/media/transfer-photo.store.js';
 import { RefundsFacade } from './refunds.facade.js';
 
 @Module({
@@ -52,9 +52,9 @@ import { RefundsFacade } from './refunds.facade.js';
   controllers: [BankConfirmationController, OrderRefundController, AdminRefundController],
   providers: [
     { provide: PAYOUT_GATEWAY, useClass: PayosPayoutGateway },
-    { provide: REFUND_REPOSITORY, useClass: SequelizeRefundRepository },
-    { provide: TRANSFER_PHOTO_STORE, useClass: MediaTransferPhotoStore },
-    { provide: BANK_CONFIRMATION_VERIFIER, useClass: HmacBankConfirmationVerifier },
+    { provide: REFUND_REPOSITORY, useClass: RefundRepository },
+    { provide: TRANSFER_PHOTO_STORE, useClass: TransferPhotoStore },
+    { provide: BANK_CONFIRMATION_VERIFIER, useClass: BankConfirmationVerifier },
     {
       provide: BANK_CONFIRMATION_OPTIONS,
       inject: [ConfigService],

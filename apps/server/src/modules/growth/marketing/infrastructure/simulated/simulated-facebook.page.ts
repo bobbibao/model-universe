@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { businessDay } from '#common/domain/business-day.js';
-import type { IFacebookPage, IPostTotals } from '../../application/ports/facebook-page.interface.js';
+import type { IFacebookPage, IPostTotals } from '../../application/posts/ports/facebook-page.interface.js';
 import { daysBetween, roll } from './simulated-numbers.js';
 
 /** Nothing leaves the server. Every day after the first, a post is seen half as often as the day before. */

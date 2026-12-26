@@ -6,12 +6,12 @@ import { ProductStatisticsReport } from './reports/product-statistics.report.js'
 import { REPORT_RECORDS } from './interfaces/report-records.interface.js';
 import { ReportsService } from './services/reports.service.js';
 import { SnapshotReader } from './reports/snapshot.reader.js';
-import { SequelizeReportRecords } from './repositories/sequelize-report.records.js';
+import { ReportRecords } from './repositories/report.records.js';
 
 @Module({
   controllers: [AdminReportsController],
   providers: [
-    { provide: REPORT_RECORDS, useClass: SequelizeReportRecords },
+    { provide: REPORT_RECORDS, useClass: ReportRecords },
     CustomerStatisticsReport,
     PlacedOrdersReport,
     ProductStatisticsReport,

@@ -41,6 +41,9 @@ in `package.json`).
 | `operations/finance`   | What the shop spends: cost types, the append-only book of expenses, and what the goods of each order really cost                     |
 | `operations/reporting` | What the shop sold, spent and earned, read from the tables of many modules in one look; writes nothing                               |
 
+Inside a module: the layers `domain`, `application`, `infrastructure` and `presentation`, and in each of them one folder
+for each aggregate when the module has several, such as `ads/` and `campaigns/` of `growth/marketing` (`AGENTS.md`).
+
 ### Why "events" appears four times
 
 | Place                                       | Question it answers                                           |
@@ -65,7 +68,7 @@ A customer paid a QR and payOS calls `POST /api/payments/payos/webhook`. Read in
    take.
 5. `application/services/receipt.recorder.ts` gives the money to the order through
    `application/ports/payable-source.interface.ts`, writes the ledger and publishes `PaymentConfirmed`.
-6. `infrastructure/persistence/sequelize-payment.ledger.ts` adds the ledger row. The database refuses to change it later.
+6. `infrastructure/persistence/payment.ledger.ts` adds the ledger row. The database refuses to change it later.
 
 If any step fails, nothing is saved and payOS sends the webhook again. After the commit the worker takes over:
 `src/platform/events/bullmq.outbox-transport.ts` puts the event in the queue, and

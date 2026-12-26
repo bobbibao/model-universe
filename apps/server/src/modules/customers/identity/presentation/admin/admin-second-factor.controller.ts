@@ -6,7 +6,7 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { ResetSecondFactorCommand } from '../../application/commands/reset-second-factor/reset-second-factor.command.js';
+import { ResetSecondFactorCommand } from '../../application/second-factor/commands/reset-second-factor/reset-second-factor.command.js';
 
 @ApiTags('identity')
 @Controller({ path: 'admin/users/:userId/second-factor', version: '1' })

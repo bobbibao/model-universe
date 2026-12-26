@@ -1,9 +1,9 @@
 import { expect, it, vi } from 'vitest';
-import type { IAccountDirectory } from '#modules/customers/identity/application/ports/account-directory.interface.js';
-import { GetAccountStatsHandler } from '#modules/customers/identity/application/queries/get-account-stats/get-account-stats.handler.js';
-import { ListAccountsHandler } from '#modules/customers/identity/application/queries/list-accounts/list-accounts.handler.js';
-import { ListAccountsQuery } from '#modules/customers/identity/application/queries/list-accounts/list-accounts.query.js';
-import { PurchaseRegistry } from '#modules/customers/identity/application/services/purchase.registry.js';
+import type { IAccountDirectory } from '#modules/customers/identity/application/accounts/ports/account-directory.interface.js';
+import { GetAccountStatsHandler } from '#modules/customers/identity/application/accounts/queries/get-account-stats/get-account-stats.handler.js';
+import { ListAccountsHandler } from '#modules/customers/identity/application/accounts/queries/list-accounts/list-accounts.handler.js';
+import { ListAccountsQuery } from '#modules/customers/identity/application/accounts/queries/list-accounts/list-accounts.query.js';
+import { PurchaseRegistry } from '#modules/customers/identity/application/accounts/services/purchase.registry.js';
 import { FakePurchaseSource } from '#test/fakes/fake-purchase-source.js';
 
 const page = { sort: 'id', direction: 'asc', page: 1, perPage: 10 } as const;

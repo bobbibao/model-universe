@@ -1,13 +1,13 @@
 import { ConfigService } from '@nestjs/config';
 import { expect, it } from 'vitest';
-import { SmtpAccountMailer } from '#modules/customers/identity/infrastructure/smtp/smtp-account.mailer.js';
+import { AccountMailer } from '#modules/customers/identity/infrastructure/smtp/account.mailer.js';
 import { renderEmail } from '#common/application/email-layout.js';
 import { SmtpMailer } from '#platform/mail/smtp.mailer.js';
 import type { Env } from '#platform/config/env.schema.js';
 
 const mailerWith = (env: Partial<Env>) => {
   const config = new ConfigService<Env, true>({ SHOP_PUBLIC_URL: 'https://shop.example', ...env });
-  return new SmtpAccountMailer(new SmtpMailer(config), config);
+  return new AccountMailer(new SmtpMailer(config), config);
 };
 
 it('says that email is not configured instead of losing the message silently', async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type IProductProps, Product } from '#modules/catalog/products/domain/product.entity.js';
-import type { ICatalogPlace, IProductSheet } from '#modules/catalog/products/domain/product-sheet.js';
+import { type IProductProps, Product } from '#modules/catalog/products/domain/products/product.entity.js';
+import type { ICatalogPlace, IProductSheet } from '#modules/catalog/products/domain/products/product-sheet.js';
 
 const ADMIN = { userId: 9, isAdmin: true };
 const STAFF = { userId: 8, isAdmin: false };

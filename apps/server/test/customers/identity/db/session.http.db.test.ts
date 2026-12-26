@@ -1,7 +1,7 @@
 import { Controller, Get, Module } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { SessionAudience } from '#modules/customers/identity/domain/session.policy.js';
+import type { SessionAudience } from '#modules/customers/identity/domain/sessions/session.policy.js';
 import { IdentityFacade } from '#modules/customers/identity/index.js';
 import { RequirePermission, SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';

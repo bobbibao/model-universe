@@ -2,7 +2,7 @@ import { get } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { decodeJwt, jwtVerify } from 'jose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { requestHash } from '#modules/operations/agent-gateway/domain/request-hash.js';
+import { requestHash } from '#modules/operations/agent-gateway/domain/actions/request-hash.js';
 import { startAgentServer } from '#test/fakes/fake-agent-server.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { type GatewayTestbed, startGateway } from '../gateway-testbed.js';

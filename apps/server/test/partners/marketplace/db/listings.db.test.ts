@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { IListingView } from '#modules/partners/marketplace/application/queries/listing.view.js';
+import type { IListingView } from '#modules/partners/marketplace/application/listings/queries/listing.view.js';
 import {
   admin,
   APPROVED,

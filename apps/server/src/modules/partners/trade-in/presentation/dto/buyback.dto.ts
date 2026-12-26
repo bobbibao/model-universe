@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { idSchema, vndSchema } from '#platform/http/request.schema.js';
-import { BUYBACK_STATUSES } from '../../domain/buyback.entity.js';
-import { LISTING_CHECKS } from '../../domain/listing-qc.js';
+import { BUYBACK_STATUSES } from '../../domain/buybacks/buyback.entity.js';
+import { LISTING_CHECKS } from '../../domain/units/listing-qc.js';
 import {
   accepted,
   buybackEstimateResponse,

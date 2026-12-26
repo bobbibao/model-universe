@@ -27,13 +27,13 @@ import { OrderReturns } from './application/services/order.returns.js';
 import { ReturnChanger } from './application/services/return.changer.js';
 import { ReturnPresenter } from './application/services/return.presenter.js';
 import { SaleRefunder } from './application/services/sale.refunder.js';
-import { MediaReturnEvidenceStore } from './infrastructure/media/media-return-evidence.store.js';
+import { ReturnEvidenceStore } from './infrastructure/media/return-evidence.store.js';
 import { OrderRefundModel } from './infrastructure/persistence/order-refund.model.js';
 import { ReturnEventModel } from './infrastructure/persistence/return-event.model.js';
 import { ReturnItemModel } from './infrastructure/persistence/return-item.model.js';
 import { ReturnRequestModel } from './infrastructure/persistence/return-request.model.js';
-import { SequelizeReturnRepository } from './infrastructure/persistence/sequelize-return.repository.js';
-import { SequelizeSaleRefundRepository } from './infrastructure/persistence/sequelize-sale-refund.repository.js';
+import { ReturnRepository } from './infrastructure/persistence/return.repository.js';
+import { SaleRefundRepository } from './infrastructure/persistence/sale-refund.repository.js';
 import { AdminReturnController } from './presentation/admin/admin-return.controller.js';
 import { SaleRefundController } from './presentation/admin/sale-refund.controller.js';
 import { ReturnController } from './presentation/customer/return.controller.js';
@@ -54,9 +54,9 @@ import { DisposalReturns } from './application/services/disposal.returns.js';
   ],
   controllers: [AdminReturnController, ReturnController, SaleRefundController],
   providers: [
-    { provide: RETURN_REPOSITORY, useClass: SequelizeReturnRepository },
-    { provide: RETURN_EVIDENCE_STORE, useClass: MediaReturnEvidenceStore },
-    { provide: SALE_REFUND_REPOSITORY, useClass: SequelizeSaleRefundRepository },
+    { provide: RETURN_REPOSITORY, useClass: ReturnRepository },
+    { provide: RETURN_EVIDENCE_STORE, useClass: ReturnEvidenceStore },
+    { provide: SALE_REFUND_REPOSITORY, useClass: SaleRefundRepository },
     ReturnsFacade,
     OrderReturns,
     DisposalReturns,

@@ -6,9 +6,9 @@ import { Public, SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { LimitRequests } from '#platform/http/request-limit.decorator.js';
-import { ChangePasswordCommand } from '../../application/commands/change-password/change-password.command.js';
-import { RequestPasswordResetCommand } from '../../application/commands/request-password-reset/request-password-reset.command.js';
-import { ResetPasswordCommand } from '../../application/commands/reset-password/reset-password.command.js';
+import { ChangePasswordCommand } from '../../application/passwords/commands/change-password/change-password.command.js';
+import { RequestPasswordResetCommand } from '../../application/passwords/commands/request-password-reset/request-password-reset.command.js';
+import { ResetPasswordCommand } from '../../application/passwords/commands/reset-password/reset-password.command.js';
 import {
   type ChangePasswordDto,
   changePasswordSchema,

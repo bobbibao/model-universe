@@ -139,7 +139,7 @@ export const startColab = async (models: IColabModels): Promise<void> => {
   startMachine();
   const cell = serve(models);
   let isReady = false;
-  // Later it only complains about its own line to Colab, which the models do not need.
+  // Later it only says that it is alive.
   cell.stderr?.on('data', (text: Buffer) => isReady || process.stderr.write(text));
   tunnel = new Tunnel();
   while (!(await models.areReady())) {

@@ -1,18 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import type { AgentOrder } from '#modules/operations/agent-gateway/application/agent-order.js';
-import { AgentRefusedError } from '#modules/operations/agent-gateway/domain/agent-refused.error.js';
-import { SETTING_DEFAULTS } from '#modules/operations/agent-gateway/domain/saved-setting.js';
-import { decideApproval } from '#modules/operations/agent-gateway/domain/approval.policy.js';
+import type { AgentOrder } from '#modules/operations/agent-gateway/application/actions/agent-order.js';
+import { AgentRefusedError } from '#modules/operations/agent-gateway/domain/actions/agent-refused.error.js';
+import { SETTING_DEFAULTS } from '#modules/operations/agent-gateway/domain/settings/saved-setting.js';
+import { decideApproval } from '#modules/operations/agent-gateway/domain/approvals/approval.policy.js';
 import {
   checkCoupon,
   checkDiscount,
   checkEnd,
   type IPromotionState,
   isLowRiskPromotion,
-} from '#modules/operations/agent-gateway/domain/promotion.policy.js';
-import { capabilityOf, isLowRiskShopWrite } from '#modules/operations/agent-gateway/domain/shop-write.js';
+} from '#modules/operations/agent-gateway/domain/actions/promotion.policy.js';
+import { capabilityOf, isLowRiskShopWrite } from '#modules/operations/agent-gateway/domain/actions/shop-write.js';
 import { orderSchemaOf } from '#modules/operations/agent-gateway/presentation/agent/agent-order.schema.js';
 
 // The same cases today's shop and the agent itself are held to. Marketing asserts the ones of `marketing/*`.

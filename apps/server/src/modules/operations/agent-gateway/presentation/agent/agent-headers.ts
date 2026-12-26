@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { InvalidRequestError } from '#common/domain/errors.js';
-import type { IAgentContext } from '../../domain/agent-request.js';
+import type { IAgentContext } from '../../domain/actions/agent-request.js';
 
 const MAX_KEY_LENGTH = 255;
 const MAX_CONTEXT_LENGTH = 4_096;

@@ -1,9 +1,9 @@
 import { z } from 'zod';
 import { marketObservationsSchema } from '../../../../growth/market/index.js';
 import { AGENT_MARKETING_ROUTES, agentOutcomeSchema } from '../../../../growth/marketing/index.js';
-import type { AgentOrder, AgentReport } from '../../application/agent-order.js';
-import type { PromotionWrite } from '../../domain/promotion.policy.js';
-import type { ShopWrite } from '../../domain/shop-write.js';
+import type { AgentOrder, AgentReport } from '../../application/actions/agent-order.js';
+import type { PromotionWrite } from '../../domain/actions/promotion.policy.js';
+import type { ShopWrite } from '../../domain/actions/shop-write.js';
 
 // The bodies of the Agent API (packages/contracts/openapi/web-agent-api.yaml) that belong to the gateway. `null` is the
 // same as left out, and a field the contract does not know is refused.

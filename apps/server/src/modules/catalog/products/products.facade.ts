@@ -4,7 +4,7 @@ import {
   type IListingRating,
   type IListingRepository,
   LISTING_REPOSITORY,
-} from './application/ports/listing.repository.interface.js';
+} from './application/listings/ports/listing.repository.interface.js';
 import { QueryBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
@@ -13,40 +13,43 @@ import {
   type IPriceSearch,
   type IProductPricesRepository,
   PRODUCT_PRICES_REPOSITORY,
-} from './application/ports/product-prices.repository.interface.js';
+} from './application/prices/ports/product-prices.repository.interface.js';
 import {
   type IReceivableProductRepository,
   type IUnitReceipt,
   RECEIVABLE_PRODUCT_REPOSITORY,
-} from './application/ports/receivable-product.repository.interface.js';
+} from './application/sale-items/ports/receivable-product.repository.interface.js';
 import {
   type IProductName,
   type ISaleItemRepository,
   type IStockChange,
   SALE_ITEM_REPOSITORY,
-} from './application/ports/sale-item.repository.interface.js';
+} from './application/sale-items/ports/sale-item.repository.interface.js';
 import {
   type IProductPlacement,
   type IProductPlacementRepository,
   PRODUCT_PLACEMENT_REPOSITORY,
-} from './application/ports/product-placement.repository.interface.js';
+} from './application/sale-items/ports/product-placement.repository.interface.js';
 import {
   type ICataloguedProduct,
   type IPhotographedFilter,
   type IPhotographedProduct,
   type IPromotedProductReader,
   PROMOTED_PRODUCT_READER,
-} from './application/ports/promoted-product.reader.interface.js';
-import type { IFilterChoices, ShopSort } from './application/ports/product.catalog.interface.js';
-import type { ISalePrices } from './application/ports/sale-prices.interface.js';
-import { GetProductFiltersQuery } from './application/queries/get-product-filters/get-product-filters.query.js';
-import { GetProductPageQuery } from './application/queries/get-product-page/get-product-page.query.js';
-import { type IProductSearch, ListProductsQuery } from './application/queries/list-products/list-products.query.js';
-import type { IProductCard, IProductPageView } from './application/queries/product-card.view.js';
-import { SalePricesRegistry } from './application/services/sale-prices.registry.js';
-import { assertReceivable, assertTransferable, assertUnitReceivable } from './domain/receiving.policy.js';
-import type { IPriceCounts, IProductPrices } from './domain/product-prices.js';
-import type { ISaleItem } from './domain/sale-item.js';
+} from './application/sale-items/ports/promoted-product.reader.interface.js';
+import type { IFilterChoices, ShopSort } from './application/search/ports/product.catalog.interface.js';
+import type { ISalePrices } from './application/prices/ports/sale-prices.interface.js';
+import { GetProductFiltersQuery } from './application/search/queries/get-product-filters/get-product-filters.query.js';
+import { GetProductPageQuery } from './application/search/queries/get-product-page/get-product-page.query.js';
+import {
+  type IProductSearch,
+  ListProductsQuery,
+} from './application/search/queries/list-products/list-products.query.js';
+import type { IProductCard, IProductPageView } from './application/search/queries/product-card.view.js';
+import { SalePricesRegistry } from './application/prices/services/sale-prices.registry.js';
+import { assertReceivable, assertTransferable, assertUnitReceivable } from './domain/sale-items/receiving.policy.js';
+import type { IPriceCounts, IProductPrices } from './domain/prices/product-prices.js';
+import type { ISaleItem } from './domain/sale-items/sale-item.js';
 
 const byId = (items: readonly ISaleItem[]): ReadonlyMap<number, ISaleItem> =>
   new Map(items.map((item) => [item.id, item]));

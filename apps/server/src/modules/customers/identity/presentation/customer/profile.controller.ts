@@ -4,9 +4,9 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
-import { SaveCheckoutContactCommand } from '../../application/commands/save-checkout-contact/save-checkout-contact.command.js';
-import { UpdateProfileCommand } from '../../application/commands/update-profile/update-profile.command.js';
-import type { IAccountProps } from '../../domain/account.entity.js';
+import { SaveCheckoutContactCommand } from '../../application/accounts/commands/save-checkout-contact/save-checkout-contact.command.js';
+import { UpdateProfileCommand } from '../../application/accounts/commands/update-profile/update-profile.command.js';
+import type { IAccountProps } from '../../domain/accounts/account.entity.js';
 import {
   accountResponseSchema,
   type CheckoutContactDto,

@@ -4,7 +4,7 @@ import {
   type ICartAmounts,
   type IPaymentChoice,
   orderTotals,
-} from '#modules/sales/checkout/domain/order-totals.js';
+} from '#modules/sales/checkout/domain/checkout/order-totals.js';
 
 const amounts: ICartAmounts = {
   subtotalVnd: 1_000_000,

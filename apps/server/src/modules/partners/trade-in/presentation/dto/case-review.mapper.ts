@@ -1,4 +1,4 @@
-import type { CaseReview } from '../../application/commands/decide-condition-case/decide-condition-case.command.js';
+import type { CaseReview } from '../../application/condition-cases/commands/decide-condition-case/decide-condition-case.command.js';
 import type { ReviewConditionCaseDto } from './trade-in.dto.js';
 
 /** The same decision for buyback and pawn. */

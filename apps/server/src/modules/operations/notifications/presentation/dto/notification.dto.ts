@@ -1,9 +1,9 @@
 import { z } from 'zod';
 import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
-import { ALERT_STATUSES } from '../../domain/alert.policy.js';
-import { DELIVERY_CHANNELS, DELIVERY_STATUSES, NOTICE_SEVERITIES } from '../../domain/delivery.policy.js';
-import { NOTICE_TOPICS } from '../../domain/notice-topic.policy.js';
-import { isPushServiceUrl } from '../../domain/push-service.policy.js';
+import { ALERT_STATUSES } from '../../domain/alerts/alert.policy.js';
+import { DELIVERY_CHANNELS, DELIVERY_STATUSES, NOTICE_SEVERITIES } from '../../domain/deliveries/delivery.policy.js';
+import { NOTICE_TOPICS } from '../../domain/notices/notice-topic.policy.js';
+import { isPushServiceUrl } from '../../domain/push/push-service.policy.js';
 
 export const pageQuerySchema = z.object(pageQueryFields);
 export type PageQueryDto = z.output<typeof pageQuerySchema>;

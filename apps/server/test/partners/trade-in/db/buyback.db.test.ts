@@ -1,7 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { IBuybackSummary, IBuybackView } from '#modules/partners/trade-in/application/queries/buyback.view.js';
-import type { IUnitEstimate } from '#modules/partners/trade-in/application/queries/estimate-unit/estimate-unit.query.js';
-import { LISTING_CHECKS } from '#modules/partners/trade-in/domain/listing-qc.js';
+import type {
+  IBuybackSummary,
+  IBuybackView,
+} from '#modules/partners/trade-in/application/buybacks/queries/buyback.view.js';
+import type { IUnitEstimate } from '#modules/partners/trade-in/application/valuation/queries/estimate-unit/estimate-unit.query.js';
+import { LISTING_CHECKS } from '#modules/partners/trade-in/domain/units/listing-qc.js';
 import {
   admin,
   ADMIN_ID,

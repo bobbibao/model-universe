@@ -3,7 +3,7 @@ import { QueryBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '#platform/auth/access.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { GetSellerQuery, type ISellerView } from '../../application/queries/get-seller/get-seller.query.js';
+import { GetSellerQuery, type ISellerView } from '../../application/partners/queries/get-seller/get-seller.query.js';
 import { sellerResponseSchema } from '../dto/partner.dto.js';
 
 @ApiTags('marketplace')

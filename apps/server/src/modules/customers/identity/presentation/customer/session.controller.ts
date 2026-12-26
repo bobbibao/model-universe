@@ -3,14 +3,14 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { Public } from '#platform/auth/access.decorator.js';
-import { SignInCommand } from '../../application/commands/sign-in/sign-in.command.js';
-import { SignOutCommand } from '../../application/commands/sign-out/sign-out.command.js';
-import { GetActiveSessionQuery } from '../../application/queries/get-active-session/get-active-session.query.js';
+import { SignInCommand } from '../../application/sessions/commands/sign-in/sign-in.command.js';
+import { SignOutCommand } from '../../application/sessions/commands/sign-out/sign-out.command.js';
+import { GetActiveSessionQuery } from '../../application/sessions/queries/get-active-session/get-active-session.query.js';
 import {
   GetSignInProvidersQuery,
   type ISignInProviders,
-} from '../../application/queries/get-sign-in-providers/get-sign-in-providers.query.js';
-import type { IAccountProps } from '../../domain/account.entity.js';
+} from '../../application/google-sign-in/queries/get-sign-in-providers/get-sign-in-providers.query.js';
+import type { IAccountProps } from '../../domain/accounts/account.entity.js';
 import { signInProvidersResponseSchema } from '../dto/google-sign-in.dto.js';
 import {
   currentSessionResponseSchema,

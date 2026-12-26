@@ -1,4 +1,4 @@
-import type { IConversionAccount } from '../../application/ports/conversion-account.interface.js';
+import type { IConversionAccount } from '../../application/conversions/ports/conversion-account.interface.js';
 import { TiktokHttpClient } from '../tiktok/tiktok-http.client.js';
 
 export interface ITiktokConversionOptions {

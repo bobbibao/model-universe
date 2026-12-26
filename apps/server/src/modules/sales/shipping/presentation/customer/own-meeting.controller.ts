@@ -5,7 +5,7 @@ import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { RequestMeetingChangeCommand } from '../../application/commands/request-meeting-change/request-meeting-change.command.js';
+import { RequestMeetingChangeCommand } from '../../application/meetings/commands/request-meeting-change/request-meeting-change.command.js';
 import { type MeetingWishDto, meetingWishSchema } from '../dto/meeting.dto.js';
 
 @ApiTags('shipping')

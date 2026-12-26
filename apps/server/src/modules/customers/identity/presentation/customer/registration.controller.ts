@@ -2,10 +2,10 @@ import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '#platform/auth/access.decorator.js';
-import { RegisterAccountCommand } from '../../application/commands/register-account/register-account.command.js';
-import { RequestSignUpCodeCommand } from '../../application/commands/request-sign-up-code/request-sign-up-code.command.js';
-import { VerifySignUpCodeCommand } from '../../application/commands/verify-sign-up-code/verify-sign-up-code.command.js';
-import type { IAccountProps } from '../../domain/account.entity.js';
+import { RegisterAccountCommand } from '../../application/registration/commands/register-account/register-account.command.js';
+import { RequestSignUpCodeCommand } from '../../application/registration/commands/request-sign-up-code/request-sign-up-code.command.js';
+import { VerifySignUpCodeCommand } from '../../application/registration/commands/verify-sign-up-code/verify-sign-up-code.command.js';
+import type { IAccountProps } from '../../domain/accounts/account.entity.js';
 import {
   type RegisterDto,
   registeredResponseSchema,

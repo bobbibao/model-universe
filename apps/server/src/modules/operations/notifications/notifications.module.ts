@@ -7,90 +7,93 @@ import { IdentityModule } from '../../customers/identity/index.js';
 import { OrdersModule } from '../../sales/orders/index.js';
 import { RefundsModule } from '../../sales/refunds/index.js';
 import { ShippingModule } from '../../sales/shipping/index.js';
-import { AnnounceAdsStoppedHandler } from './application/event-handlers/announce-ads-stopped.handler.js';
-import { AnnounceBuybackEvidenceRequestedHandler } from './application/event-handlers/announce-buyback-evidence-requested.handler.js';
-import { AnnounceBuybackOfferedHandler } from './application/event-handlers/announce-buyback-offered.handler.js';
-import { AnnounceBuybackReceivedHandler } from './application/event-handlers/announce-buyback-received.handler.js';
-import { AnnounceConditionDecidedHandler } from './application/event-handlers/announce-condition-decided.handler.js';
-import { AnnounceContactReceivedHandler } from './application/event-handlers/announce-contact-received.handler.js';
-import { AnnounceGuaranteeAcceptedHandler } from './application/event-handlers/announce-guarantee-accepted.handler.js';
-import { AnnounceGuaranteeTransferHandler } from './application/event-handlers/announce-guarantee-transfer.handler.js';
-import { AnnounceIncidentHandler } from './application/event-handlers/announce-incident.handler.js';
-import { AnnounceListingModeratedHandler } from './application/event-handlers/announce-listing-moderated.handler.js';
-import { AnnounceListingSubmittedHandler } from './application/event-handlers/announce-listing-submitted.handler.js';
-import { AnnounceListingWithdrawnHandler } from './application/event-handlers/announce-listing-withdrawn.handler.js';
-import { AnnounceMeetingChangeHandler } from './application/event-handlers/announce-meeting-change.handler.js';
-import { AnnounceMeetingConfirmedHandler } from './application/event-handlers/announce-meeting-confirmed.handler.js';
-import { AnnounceOrderCancellationRejectedHandler } from './application/event-handlers/announce-order-cancellation-rejected.handler.js';
-import { AnnounceOrderCancellationRequestedHandler } from './application/event-handlers/announce-order-cancellation-requested.handler.js';
-import { AnnounceOrderCancelledHandler } from './application/event-handlers/announce-order-cancelled.handler.js';
-import { AnnounceOrderDeliveredHandler } from './application/event-handlers/announce-order-delivered.handler.js';
-import { AnnounceOrderHandedOverHandler } from './application/event-handlers/announce-order-handed-over.handler.js';
-import { AnnounceOrderPlacedHandler } from './application/event-handlers/announce-order-placed.handler.js';
-import { AnnounceOrderShippedHandler } from './application/event-handlers/announce-order-shipped.handler.js';
-import { AnnounceParcelHeavierHandler } from './application/event-handlers/announce-parcel-heavier.handler.js';
-import { AnnouncePartnerDecidedHandler } from './application/event-handlers/announce-partner-decided.handler.js';
-import { AnnouncePartnerReviewHandler } from './application/event-handlers/announce-partner-review.handler.js';
-import { AnnouncePawnChangedHandler } from './application/event-handlers/announce-pawn-changed.handler.js';
-import { AnnouncePawnDueHandler } from './application/event-handlers/announce-pawn-due.handler.js';
-import { AnnouncePaymentConfirmedHandler } from './application/event-handlers/announce-payment-confirmed.handler.js';
-import { AnnouncePaymentProblemHandler } from './application/event-handlers/announce-payment-problem.handler.js';
-import { AnnouncePointsEarnedHandler } from './application/event-handlers/announce-points-earned.handler.js';
-import { AnnounceProductRestockedHandler } from './application/event-handlers/announce-product-restocked.handler.js';
-import { AnnouncePromotionProblemsHandler } from './application/event-handlers/announce-promotion-problems.handler.js';
-import { AnnounceRefundCompletedHandler } from './application/event-handlers/announce-refund-completed.handler.js';
-import { AnnounceRefundDecidedHandler } from './application/event-handlers/announce-refund-decided.handler.js';
-import { AnnounceRefundNeedsAttentionHandler } from './application/event-handlers/announce-refund-needs-attention.handler.js';
-import { AnnounceRefundRequestedHandler } from './application/event-handlers/announce-refund-requested.handler.js';
-import { AnnounceReservationChangedHandler } from './application/event-handlers/announce-reservation-changed.handler.js';
-import { AnnounceReservationDeadlineHandler } from './application/event-handlers/announce-reservation-deadline.handler.js';
-import { AnnounceReservationPaidHandler } from './application/event-handlers/announce-reservation-paid.handler.js';
-import { AnnounceReservationPaymentUnallocatedHandler } from './application/event-handlers/announce-reservation-payment-unallocated.handler.js';
-import { AnnounceReturnReceivedHandler } from './application/event-handlers/announce-return-received.handler.js';
-import { AnnounceReturnRejectedHandler } from './application/event-handlers/announce-return-rejected.handler.js';
-import { AnnounceReturnRequestedHandler } from './application/event-handlers/announce-return-requested.handler.js';
-import { AnnounceReviewPostedHandler } from './application/event-handlers/announce-review-posted.handler.js';
-import { AnnounceShipmentMovedHandler } from './application/event-handlers/announce-shipment-moved.handler.js';
-import { AnnounceSupportAnsweredHandler } from './application/event-handlers/announce-support-answered.handler.js';
-import { AnnounceSupportCompletedHandler } from './application/event-handlers/announce-support-completed.handler.js';
-import { AnnounceSupportOfferedHandler } from './application/event-handlers/announce-support-offered.handler.js';
-import { AnnounceTradeInEvidenceHandler } from './application/event-handlers/announce-trade-in-evidence.handler.js';
-import { AnnounceTradeInRequestedHandler } from './application/event-handlers/announce-trade-in-requested.handler.js';
-import { AnnounceVoucherExpiringHandler } from './application/event-handlers/announce-voucher-expiring.handler.js';
-import { AnnounceWaybillBookedHandler } from './application/event-handlers/announce-waybill-booked.handler.js';
-import { AnnounceWaybillFailedHandler } from './application/event-handlers/announce-waybill-failed.handler.js';
-import { ADMIN_ALERT_REPOSITORY } from './application/ports/admin-alert.repository.interface.js';
-import { ADMIN_NOTICE_REPOSITORY } from './application/ports/admin-notice.repository.interface.js';
-import { CHAT_NOTIFIER } from './application/ports/chat-notifier.interface.js';
-import { CUSTOMER_NOTICE_REPOSITORY } from './application/ports/customer-notice.repository.interface.js';
-import { DELIVERY_REPOSITORY } from './application/ports/delivery.repository.interface.js';
-import { NOTICE_PREFERENCE_REPOSITORY } from './application/ports/notice-preference.repository.interface.js';
-import { type INotificationOptions, NOTIFICATION_OPTIONS } from './application/ports/notification-options.interface.js';
-import { PUSH_SENDER } from './application/ports/push-sender.interface.js';
-import { PUSH_SUBSCRIPTION_REPOSITORY } from './application/ports/push-subscription.repository.interface.js';
-import { TELEGRAM_GROUP_REPOSITORY } from './application/ports/telegram-group.repository.interface.js';
-import { Announcer } from './application/services/announcer.js';
-import { DeliveriesService } from './application/services/deliveries.service.js';
-import { InboxService } from './application/services/inbox.service.js';
-import { LiveNoticesService } from './application/services/live-notices.service.js';
-import { NoticesService } from './application/services/notices.service.js';
-import { PreferencesService } from './application/services/preferences.service.js';
-import { RemindersService } from './application/services/reminders.service.js';
-import { TelegramGroupsService } from './application/services/telegram-groups.service.js';
-import { AdminAlertModel } from './infrastructure/persistence/admin-alert.model.js';
-import { AdminNoticeModel } from './infrastructure/persistence/admin-notice.model.js';
-import { CustomerNoticeModel } from './infrastructure/persistence/customer-notice.model.js';
-import { DeliveryModel } from './infrastructure/persistence/delivery.model.js';
-import { NoticePreferenceModel } from './infrastructure/persistence/notice-preference.model.js';
-import { PushSubscriptionModel } from './infrastructure/persistence/push-subscription.model.js';
-import { SequelizeAdminAlertRepository } from './infrastructure/persistence/sequelize-admin-alert.repository.js';
-import { SequelizeAdminNoticeRepository } from './infrastructure/persistence/sequelize-admin-notice.repository.js';
-import { SequelizeCustomerNoticeRepository } from './infrastructure/persistence/sequelize-customer-notice.repository.js';
-import { SequelizeDeliveryRepository } from './infrastructure/persistence/sequelize-delivery.repository.js';
-import { SequelizeNoticePreferenceRepository } from './infrastructure/persistence/sequelize-notice-preference.repository.js';
-import { SequelizePushSubscriptionRepository } from './infrastructure/persistence/sequelize-push-subscription.repository.js';
-import { SequelizeTelegramGroupRepository } from './infrastructure/persistence/sequelize-telegram-group.repository.js';
-import { TelegramGroupModel } from './infrastructure/persistence/telegram-group.model.js';
+import { AnnounceAdsStoppedHandler } from './application/announcements/operations/announce-ads-stopped.handler.js';
+import { AnnounceBuybackEvidenceRequestedHandler } from './application/announcements/trade-in/announce-buyback-evidence-requested.handler.js';
+import { AnnounceBuybackOfferedHandler } from './application/announcements/trade-in/announce-buyback-offered.handler.js';
+import { AnnounceBuybackReceivedHandler } from './application/announcements/trade-in/announce-buyback-received.handler.js';
+import { AnnounceConditionDecidedHandler } from './application/announcements/trade-in/announce-condition-decided.handler.js';
+import { AnnounceContactReceivedHandler } from './application/announcements/customers/announce-contact-received.handler.js';
+import { AnnounceGuaranteeAcceptedHandler } from './application/announcements/partners/announce-guarantee-accepted.handler.js';
+import { AnnounceGuaranteeTransferHandler } from './application/announcements/partners/announce-guarantee-transfer.handler.js';
+import { AnnounceIncidentHandler } from './application/announcements/operations/announce-incident.handler.js';
+import { AnnounceListingModeratedHandler } from './application/announcements/partners/announce-listing-moderated.handler.js';
+import { AnnounceListingSubmittedHandler } from './application/announcements/partners/announce-listing-submitted.handler.js';
+import { AnnounceListingWithdrawnHandler } from './application/announcements/partners/announce-listing-withdrawn.handler.js';
+import { AnnounceMeetingChangeHandler } from './application/announcements/meetings/announce-meeting-change.handler.js';
+import { AnnounceMeetingConfirmedHandler } from './application/announcements/meetings/announce-meeting-confirmed.handler.js';
+import { AnnounceOrderCancellationRejectedHandler } from './application/announcements/orders/announce-order-cancellation-rejected.handler.js';
+import { AnnounceOrderCancellationRequestedHandler } from './application/announcements/orders/announce-order-cancellation-requested.handler.js';
+import { AnnounceOrderCancelledHandler } from './application/announcements/orders/announce-order-cancelled.handler.js';
+import { AnnounceOrderDeliveredHandler } from './application/announcements/shipping/announce-order-delivered.handler.js';
+import { AnnounceOrderHandedOverHandler } from './application/announcements/shipping/announce-order-handed-over.handler.js';
+import { AnnounceOrderPlacedHandler } from './application/announcements/orders/announce-order-placed.handler.js';
+import { AnnounceOrderShippedHandler } from './application/announcements/shipping/announce-order-shipped.handler.js';
+import { AnnounceParcelHeavierHandler } from './application/announcements/shipping/announce-parcel-heavier.handler.js';
+import { AnnouncePartnerDecidedHandler } from './application/announcements/partners/announce-partner-decided.handler.js';
+import { AnnouncePartnerReviewHandler } from './application/announcements/partners/announce-partner-review.handler.js';
+import { AnnouncePawnChangedHandler } from './application/announcements/trade-in/announce-pawn-changed.handler.js';
+import { AnnouncePawnDueHandler } from './application/announcements/trade-in/announce-pawn-due.handler.js';
+import { AnnouncePaymentConfirmedHandler } from './application/announcements/payments/announce-payment-confirmed.handler.js';
+import { AnnouncePaymentProblemHandler } from './application/announcements/payments/announce-payment-problem.handler.js';
+import { AnnouncePointsEarnedHandler } from './application/announcements/customers/announce-points-earned.handler.js';
+import { AnnounceProductRestockedHandler } from './application/announcements/customers/announce-product-restocked.handler.js';
+import { AnnouncePromotionProblemsHandler } from './application/announcements/customers/announce-promotion-problems.handler.js';
+import { AnnounceRefundCompletedHandler } from './application/announcements/refunds/announce-refund-completed.handler.js';
+import { AnnounceRefundDecidedHandler } from './application/announcements/refunds/announce-refund-decided.handler.js';
+import { AnnounceRefundNeedsAttentionHandler } from './application/announcements/refunds/announce-refund-needs-attention.handler.js';
+import { AnnounceRefundRequestedHandler } from './application/announcements/refunds/announce-refund-requested.handler.js';
+import { AnnounceReservationChangedHandler } from './application/announcements/reservations/announce-reservation-changed.handler.js';
+import { AnnounceReservationDeadlineHandler } from './application/announcements/reservations/announce-reservation-deadline.handler.js';
+import { AnnounceReservationPaidHandler } from './application/announcements/reservations/announce-reservation-paid.handler.js';
+import { AnnounceReservationPaymentUnallocatedHandler } from './application/announcements/reservations/announce-reservation-payment-unallocated.handler.js';
+import { AnnounceReturnReceivedHandler } from './application/announcements/returns/announce-return-received.handler.js';
+import { AnnounceReturnRejectedHandler } from './application/announcements/returns/announce-return-rejected.handler.js';
+import { AnnounceReturnRequestedHandler } from './application/announcements/returns/announce-return-requested.handler.js';
+import { AnnounceReviewPostedHandler } from './application/announcements/customers/announce-review-posted.handler.js';
+import { AnnounceShipmentMovedHandler } from './application/announcements/shipping/announce-shipment-moved.handler.js';
+import { AnnounceSupportAnsweredHandler } from './application/announcements/returns/announce-support-answered.handler.js';
+import { AnnounceSupportCompletedHandler } from './application/announcements/returns/announce-support-completed.handler.js';
+import { AnnounceSupportOfferedHandler } from './application/announcements/returns/announce-support-offered.handler.js';
+import { AnnounceTradeInEvidenceHandler } from './application/announcements/trade-in/announce-trade-in-evidence.handler.js';
+import { AnnounceTradeInRequestedHandler } from './application/announcements/trade-in/announce-trade-in-requested.handler.js';
+import { AnnounceVoucherExpiringHandler } from './application/announcements/customers/announce-voucher-expiring.handler.js';
+import { AnnounceWaybillBookedHandler } from './application/announcements/shipping/announce-waybill-booked.handler.js';
+import { AnnounceWaybillFailedHandler } from './application/announcements/shipping/announce-waybill-failed.handler.js';
+import { ADMIN_ALERT_REPOSITORY } from './application/alerts/ports/admin-alert.repository.interface.js';
+import { ADMIN_NOTICE_REPOSITORY } from './application/notices/ports/admin-notice.repository.interface.js';
+import { CHAT_NOTIFIER } from './application/telegram/ports/chat-notifier.interface.js';
+import { CUSTOMER_NOTICE_REPOSITORY } from './application/notices/ports/customer-notice.repository.interface.js';
+import { DELIVERY_REPOSITORY } from './application/deliveries/ports/delivery.repository.interface.js';
+import { NOTICE_PREFERENCE_REPOSITORY } from './application/notices/ports/notice-preference.repository.interface.js';
+import {
+  type INotificationOptions,
+  NOTIFICATION_OPTIONS,
+} from './application/announcements/ports/notification-options.interface.js';
+import { PUSH_SENDER } from './application/push/ports/push-sender.interface.js';
+import { PUSH_SUBSCRIPTION_REPOSITORY } from './application/push/ports/push-subscription.repository.interface.js';
+import { TELEGRAM_GROUP_REPOSITORY } from './application/telegram/ports/telegram-group.repository.interface.js';
+import { Announcer } from './application/announcements/services/announcer.js';
+import { DeliveriesService } from './application/deliveries/services/deliveries.service.js';
+import { InboxService } from './application/notices/services/inbox.service.js';
+import { LiveNoticesService } from './application/notices/services/live-notices.service.js';
+import { NoticesService } from './application/notices/services/notices.service.js';
+import { PreferencesService } from './application/notices/services/preferences.service.js';
+import { RemindersService } from './application/announcements/services/reminders.service.js';
+import { TelegramGroupsService } from './application/telegram/services/telegram-groups.service.js';
+import { AdminAlertModel } from './infrastructure/persistence/alerts/admin-alert.model.js';
+import { AdminNoticeModel } from './infrastructure/persistence/notices/admin-notice.model.js';
+import { CustomerNoticeModel } from './infrastructure/persistence/notices/customer-notice.model.js';
+import { DeliveryModel } from './infrastructure/persistence/deliveries/delivery.model.js';
+import { NoticePreferenceModel } from './infrastructure/persistence/notices/notice-preference.model.js';
+import { PushSubscriptionModel } from './infrastructure/persistence/push/push-subscription.model.js';
+import { AdminAlertRepository } from './infrastructure/persistence/alerts/admin-alert.repository.js';
+import { AdminNoticeRepository } from './infrastructure/persistence/notices/admin-notice.repository.js';
+import { CustomerNoticeRepository } from './infrastructure/persistence/notices/customer-notice.repository.js';
+import { DeliveryRepository } from './infrastructure/persistence/deliveries/delivery.repository.js';
+import { NoticePreferenceRepository } from './infrastructure/persistence/notices/notice-preference.repository.js';
+import { PushSubscriptionRepository } from './infrastructure/persistence/push/push-subscription.repository.js';
+import { TelegramGroupRepository } from './infrastructure/persistence/telegram/telegram-group.repository.js';
+import { TelegramGroupModel } from './infrastructure/persistence/telegram/telegram-group.model.js';
 import { CHAT_OF_TOPIC } from './infrastructure/telegram/telegram-chats.js';
 import { TelegramNotifier } from './infrastructure/telegram/telegram.notifier.js';
 import { WebPushSender } from './infrastructure/web-push/web-push.sender.js';
@@ -119,13 +122,13 @@ import { NoticesController } from './presentation/customer/notices.controller.js
   providers: [
     { provide: CHAT_NOTIFIER, useClass: TelegramNotifier },
     { provide: PUSH_SENDER, useClass: WebPushSender },
-    { provide: ADMIN_ALERT_REPOSITORY, useClass: SequelizeAdminAlertRepository },
-    { provide: ADMIN_NOTICE_REPOSITORY, useClass: SequelizeAdminNoticeRepository },
-    { provide: CUSTOMER_NOTICE_REPOSITORY, useClass: SequelizeCustomerNoticeRepository },
-    { provide: DELIVERY_REPOSITORY, useClass: SequelizeDeliveryRepository },
-    { provide: NOTICE_PREFERENCE_REPOSITORY, useClass: SequelizeNoticePreferenceRepository },
-    { provide: PUSH_SUBSCRIPTION_REPOSITORY, useClass: SequelizePushSubscriptionRepository },
-    { provide: TELEGRAM_GROUP_REPOSITORY, useClass: SequelizeTelegramGroupRepository },
+    { provide: ADMIN_ALERT_REPOSITORY, useClass: AdminAlertRepository },
+    { provide: ADMIN_NOTICE_REPOSITORY, useClass: AdminNoticeRepository },
+    { provide: CUSTOMER_NOTICE_REPOSITORY, useClass: CustomerNoticeRepository },
+    { provide: DELIVERY_REPOSITORY, useClass: DeliveryRepository },
+    { provide: NOTICE_PREFERENCE_REPOSITORY, useClass: NoticePreferenceRepository },
+    { provide: PUSH_SUBSCRIPTION_REPOSITORY, useClass: PushSubscriptionRepository },
+    { provide: TELEGRAM_GROUP_REPOSITORY, useClass: TelegramGroupRepository },
     {
       provide: NOTIFICATION_OPTIONS,
       inject: [ConfigService],

@@ -11,8 +11,8 @@ import { PRICE_REPOSITORY } from './application/ports/price.repository.interface
 import { ListProductPricesHandler } from './application/queries/list-product-prices/list-product-prices.handler.js';
 import { ProductCostProfileModel } from './infrastructure/persistence/product-cost-profile.model.js';
 import { ProductDiscountModel } from './infrastructure/persistence/product-discount.model.js';
-import { SequelizeCostProfileRepository } from './infrastructure/persistence/sequelize-cost-profile.repository.js';
-import { SequelizePriceRepository } from './infrastructure/persistence/sequelize-price.repository.js';
+import { CostProfileRepository } from './infrastructure/persistence/cost-profile.repository.js';
+import { PriceRepository } from './infrastructure/persistence/price.repository.js';
 import { PricingController } from './presentation/admin/pricing.controller.js';
 import { PricingFacade } from './pricing.facade.js';
 
@@ -20,13 +20,13 @@ import { PricingFacade } from './pricing.facade.js';
   imports: [CqrsModule, ProductsModule, SequelizeModule.forFeature([ProductDiscountModel, ProductCostProfileModel])],
   controllers: [PricingController],
   providers: [
-    { provide: COST_PROFILE_REPOSITORY, useClass: SequelizeCostProfileRepository },
+    { provide: COST_PROFILE_REPOSITORY, useClass: CostProfileRepository },
     ApproveSellingPriceHandler,
     ProposeCostsHandler,
     ApproveCostsHandler,
     WithdrawCostsHandler,
     ListProductPricesHandler,
-    { provide: PRICE_REPOSITORY, useClass: SequelizePriceRepository },
+    { provide: PRICE_REPOSITORY, useClass: PriceRepository },
     PricingFacade,
   ],
   exports: [PricingFacade],

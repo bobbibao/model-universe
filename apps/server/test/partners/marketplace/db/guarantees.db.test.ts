@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { IListingGuaranteesView } from '#modules/partners/marketplace/application/queries/guarantee.view.js';
-import type { IListingView } from '#modules/partners/marketplace/application/queries/listing.view.js';
+import type { IListingGuaranteesView } from '#modules/partners/marketplace/application/guarantees/queries/guarantee.view.js';
+import type { IListingView } from '#modules/partners/marketplace/application/listings/queries/listing.view.js';
 import {
   admin,
   ADMIN_ID,

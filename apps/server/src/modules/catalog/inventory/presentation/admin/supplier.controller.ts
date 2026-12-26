@@ -12,11 +12,11 @@ import {
 import type { IPage } from '#common/application/page.interface.js';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { RemoveSupplierCommand } from '../../application/commands/remove-supplier/remove-supplier.command.js';
-import { SaveSupplierCommand } from '../../application/commands/save-supplier/save-supplier.command.js';
-import { ListSupplierOptionsQuery } from '../../application/queries/list-supplier-options/list-supplier-options.query.js';
-import { ListSuppliersQuery } from '../../application/queries/list-suppliers/list-suppliers.query.js';
-import type { ISupplier } from '../../domain/supplier.js';
+import { RemoveSupplierCommand } from '../../application/suppliers/commands/remove-supplier/remove-supplier.command.js';
+import { SaveSupplierCommand } from '../../application/suppliers/commands/save-supplier/save-supplier.command.js';
+import { ListSupplierOptionsQuery } from '../../application/suppliers/queries/list-supplier-options/list-supplier-options.query.js';
+import { ListSuppliersQuery } from '../../application/suppliers/queries/list-suppliers/list-suppliers.query.js';
+import type { ISupplier } from '../../domain/suppliers/supplier.js';
 import {
   type ListSuppliersDto,
   listSuppliersSchema,

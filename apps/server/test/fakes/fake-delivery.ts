@@ -1,6 +1,6 @@
 import type { IDeliveryAddress } from '@mu/domain';
-import type { IDeliverySettings } from '#modules/sales/shipping/application/ports/delivery-settings.interface.js';
-import type { IShowroom } from '#modules/sales/shipping/domain/delivery-setup.js';
+import type { IDeliverySettings } from '#modules/sales/shipping/application/settings/ports/delivery-settings.interface.js';
+import type { IShowroom } from '#modules/sales/shipping/domain/settings/delivery-setup.js';
 import { type IShippingQuote, ShippingFacade } from '#modules/sales/shipping/index.js';
 
 const CARRIER = {

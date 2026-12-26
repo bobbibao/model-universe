@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { SETTING_DEFAULTS, type SettingKey } from '#modules/operations/agent-gateway/domain/saved-setting.js';
+import { SETTING_DEFAULTS, type SettingKey } from '#modules/operations/agent-gateway/domain/settings/saved-setting.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { insertRow } from '#test/support/insert-row.js';
 import { type GatewayTestbed, startGateway } from '../gateway-testbed.js';

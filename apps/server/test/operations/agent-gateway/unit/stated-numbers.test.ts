@@ -3,8 +3,8 @@ import {
   knownNumbersOf,
   unknownNumbersIn,
   withoutUnknownNumbers,
-} from '#modules/operations/agent-gateway/domain/stated-numbers.js';
-import { AnswerGate } from '#modules/operations/agent-gateway/application/queries/answer-customer/answer.gate.js';
+} from '#modules/operations/agent-gateway/domain/assistant/stated-numbers.js';
+import { AnswerGate } from '#modules/operations/agent-gateway/application/assistant/queries/answer-customer/answer.gate.js';
 
 const SHOP = {
   observations: [

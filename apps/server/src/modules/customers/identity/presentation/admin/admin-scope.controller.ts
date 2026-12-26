@@ -5,10 +5,13 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { AssignScopesCommand } from '../../application/commands/assign-scopes/assign-scopes.command.js';
-import type { IPage } from '../../application/ports/account-directory.interface.js';
-import { type IListedAdmin, ListAdminsQuery } from '../../application/queries/list-admins/list-admins.query.js';
-import type { IAccountProps } from '../../domain/account.entity.js';
+import { AssignScopesCommand } from '../../application/accounts/commands/assign-scopes/assign-scopes.command.js';
+import type { IPage } from '../../application/accounts/ports/account-directory.interface.js';
+import {
+  type IListedAdmin,
+  ListAdminsQuery,
+} from '../../application/accounts/queries/list-admins/list-admins.query.js';
+import type { IAccountProps } from '../../domain/accounts/account.entity.js';
 import {
   adminPageResponseSchema,
   type AssignScopesDto,

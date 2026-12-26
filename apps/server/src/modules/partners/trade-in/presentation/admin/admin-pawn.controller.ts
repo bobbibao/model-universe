@@ -8,24 +8,24 @@ import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { type Permission, permissionRefusal } from '#platform/auth/permissions.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { DecideConditionCaseCommand } from '../../application/commands/decide-condition-case/decide-condition-case.command.js';
-import { PublishUnitCommand } from '../../application/commands/publish-unit/publish-unit.command.js';
+import { DecideConditionCaseCommand } from '../../application/condition-cases/commands/decide-condition-case/decide-condition-case.command.js';
+import { PublishUnitCommand } from '../../application/units/commands/publish-unit/publish-unit.command.js';
 import {
   type RecordedPawnPaymentKind,
   RecordPawnPaymentCommand,
-} from '../../application/commands/record-pawn-payment/record-pawn-payment.command.js';
+} from '../../application/pawns/commands/record-pawn-payment/record-pawn-payment.command.js';
 import {
   type PawnRefundRequest,
   RequestPawnRefundCommand,
-} from '../../application/commands/request-pawn-refund/request-pawn-refund.command.js';
-import { TakeIntoStockCommand } from '../../application/commands/take-into-stock/take-into-stock.command.js';
+} from '../../application/pawns/commands/request-pawn-refund/request-pawn-refund.command.js';
+import { TakeIntoStockCommand } from '../../application/units/commands/take-into-stock/take-into-stock.command.js';
 import {
   type PawnStep,
   TakePawnStepCommand,
-} from '../../application/commands/take-pawn-step/take-pawn-step.command.js';
-import { GetPawnQuery } from '../../application/queries/get-pawn/get-pawn.query.js';
-import { ListPawnsQuery } from '../../application/queries/list-pawns/list-pawns.query.js';
-import type { IPawnSummary, IPawnView } from '../../application/queries/pawn.view.js';
+} from '../../application/pawns/commands/take-pawn-step/take-pawn-step.command.js';
+import { GetPawnQuery } from '../../application/pawns/queries/get-pawn/get-pawn.query.js';
+import { ListPawnsQuery } from '../../application/pawns/queries/list-pawns/list-pawns.query.js';
+import type { IPawnSummary, IPawnView } from '../../application/pawns/queries/pawn.view.js';
 import { toCaseReview } from '../dto/case-review.mapper.js';
 import {
   type PawnActionDto,

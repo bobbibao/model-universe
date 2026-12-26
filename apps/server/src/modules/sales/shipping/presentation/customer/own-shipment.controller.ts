@@ -5,9 +5,9 @@ import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { RefreshTrackingCommand } from '../../application/commands/refresh-tracking/refresh-tracking.command.js';
-import { GetOwnShipmentsQuery } from '../../application/queries/get-own-shipments/get-own-shipments.query.js';
-import type { IOwnShipmentView } from '../../application/queries/shipment.view.js';
+import { RefreshTrackingCommand } from '../../application/shipments/commands/refresh-tracking/refresh-tracking.command.js';
+import { GetOwnShipmentsQuery } from '../../application/shipments/queries/get-own-shipments/get-own-shipments.query.js';
+import type { IOwnShipmentView } from '../../application/shipments/queries/shipment.view.js';
 import { ownShipmentsResponseSchema } from '../dto/shipment.dto.js';
 
 @ApiTags('shipping')

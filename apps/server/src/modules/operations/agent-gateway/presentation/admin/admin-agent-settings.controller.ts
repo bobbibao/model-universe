@@ -4,16 +4,16 @@ import { ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nes
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
-import { ChangeAgentSettingCommand } from '../../application/commands/change-agent-setting/change-agent-setting.command.js';
+import { ChangeAgentSettingCommand } from '../../application/settings/commands/change-agent-setting/change-agent-setting.command.js';
 import {
   GetAgentSettingsQuery,
   type IAgentSettingsView,
-} from '../../application/queries/get-agent-settings/get-agent-settings.query.js';
+} from '../../application/settings/queries/get-agent-settings/get-agent-settings.query.js';
 import {
   agentSettingsResponseSchema,
   type ChangeAgentSettingDto,
   changeAgentSettingSchema,
-} from './agent-setting.dto.js';
+} from '../dto/agent-setting.dto.js';
 
 @ApiTags('agent')
 @RequirePermission('agent:manage')

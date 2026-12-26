@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { memberBalances } from '#modules/customers/loyalty/domain/member-balances.js';
-import { pendingPoints } from '#modules/customers/loyalty/domain/order-points.policy.js';
-import { type IRedemption, Redemption } from '#modules/customers/loyalty/domain/redemption.entity.js';
-import { giftIdOf, isGiftAvailable, VOUCHER_REWARDS } from '#modules/customers/loyalty/domain/reward.policy.js';
+import { memberBalances } from '#modules/customers/loyalty/domain/points/member-balances.js';
+import { pendingPoints } from '#modules/customers/loyalty/domain/points/order-points.policy.js';
+import { type IRedemption, Redemption } from '#modules/customers/loyalty/domain/rewards/redemption.entity.js';
+import { giftIdOf, isGiftAvailable, VOUCHER_REWARDS } from '#modules/customers/loyalty/domain/rewards/reward.policy.js';
 
 describe('the reward table', () => {
   it('is the one of the shop today', async () => {

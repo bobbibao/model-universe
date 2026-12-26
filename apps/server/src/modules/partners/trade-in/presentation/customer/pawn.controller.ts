@@ -9,16 +9,16 @@ import { idSchema } from '#platform/http/request.schema.js';
 import {
   DecideDisposalCommand,
   type DisposalDecision,
-} from '../../application/commands/decide-disposal/decide-disposal.command.js';
-import { RequestPawnRefundCommand } from '../../application/commands/request-pawn-refund/request-pawn-refund.command.js';
-import { SubmitPawnCommand } from '../../application/commands/submit-pawn/submit-pawn.command.js';
+} from '../../application/pawns/commands/decide-disposal/decide-disposal.command.js';
+import { RequestPawnRefundCommand } from '../../application/pawns/commands/request-pawn-refund/request-pawn-refund.command.js';
+import { SubmitPawnCommand } from '../../application/pawns/commands/submit-pawn/submit-pawn.command.js';
 import {
   type PawnStep,
   TakePawnStepCommand,
-} from '../../application/commands/take-pawn-step/take-pawn-step.command.js';
-import { GetPawnQuery } from '../../application/queries/get-pawn/get-pawn.query.js';
-import { ListPawnsQuery } from '../../application/queries/list-pawns/list-pawns.query.js';
-import type { IPawnSummary, IPawnView } from '../../application/queries/pawn.view.js';
+} from '../../application/pawns/commands/take-pawn-step/take-pawn-step.command.js';
+import { GetPawnQuery } from '../../application/pawns/queries/get-pawn/get-pawn.query.js';
+import { ListPawnsQuery } from '../../application/pawns/queries/list-pawns/list-pawns.query.js';
+import type { IPawnSummary, IPawnView } from '../../application/pawns/queries/pawn.view.js';
 import {
   type CaseEvidenceDto,
   caseEvidenceSchema,

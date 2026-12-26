@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
 import { afterEach, expect, inject, it } from 'vitest';
-import { RedisSignInLimiter } from '#modules/customers/identity/infrastructure/redis/redis-sign-in.limiter.js';
+import { SignInLimiter } from '#modules/customers/identity/infrastructure/redis/sign-in.limiter.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { RateLimiterFactory } from '#platform/http/rate-limiter.factory.js';
 
@@ -12,7 +12,7 @@ const createLimiter = async (redisUrl: string) => {
   const factory = new RateLimiterFactory(new ConfigService<Env, true>({ REDIS_URL: redisUrl }));
   factories.push(factory);
   await factory.onModuleInit();
-  return new RedisSignInLimiter(factory);
+  return new SignInLimiter(factory);
 };
 afterEach(() => {
   for (const factory of factories) factory.onModuleDestroy();

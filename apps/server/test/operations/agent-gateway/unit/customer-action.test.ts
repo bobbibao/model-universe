@@ -3,8 +3,8 @@ import {
   customerActionSchema,
   customerReadSchema,
   withoutNulls,
-} from '#modules/operations/agent-gateway/application/customer-action.schema.js';
-import { customerPath, productKeyOf } from '#modules/operations/agent-gateway/domain/customer-path.js';
+} from '#modules/operations/agent-gateway/application/assistant/customer-action.schema.js';
+import { customerPath, productKeyOf } from '#modules/operations/agent-gateway/domain/assistant/customer-path.js';
 
 describe('the pages the assistant may open', () => {
   it.each([

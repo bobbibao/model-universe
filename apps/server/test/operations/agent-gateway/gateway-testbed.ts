@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { SignJWT } from 'jose';
 import request from 'supertest';
-import { requestHash } from '#modules/operations/agent-gateway/domain/request-hash.js';
+import { requestHash } from '#modules/operations/agent-gateway/domain/actions/request-hash.js';
 import { startMarketing } from '#test/growth/marketing/marketing-testbed.js';
 
 const TOKEN = 'the token of the agent in this test';

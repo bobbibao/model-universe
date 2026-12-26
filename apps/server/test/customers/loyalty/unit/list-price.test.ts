@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isTrustedListPrice } from '#modules/customers/loyalty/domain/list-price.policy.js';
+import { isTrustedListPrice } from '#modules/customers/loyalty/domain/coupons/list-price.policy.js';
 
 const published = { listPriceVnd: 900_000, sellingPriceVnd: null, isListPriceVerified: true, approvedPriceVnd: null };
 

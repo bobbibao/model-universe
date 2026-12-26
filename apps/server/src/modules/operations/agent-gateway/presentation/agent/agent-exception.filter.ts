@@ -2,7 +2,7 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Inject,
 import type { Request, Response } from 'express';
 import { type IIncidentLog, INCIDENT_LOG } from '#common/application/incident-log.interface.js';
 import { DomainError } from '#common/domain/domain.error.js';
-import { AgentRefusedError, type RefusalCode } from '../../domain/agent-refused.error.js';
+import { AgentRefusedError, type RefusalCode } from '../../domain/actions/agent-refused.error.js';
 
 type AgentErrorCode = RefusalCode | 'internal' | 'invalid_request' | 'platform_error' | 'unauthorized' | 'unavailable';
 

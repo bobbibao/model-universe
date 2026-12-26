@@ -43,7 +43,7 @@ import { TransferBooker } from './application/services/transfer.booker.js';
 import { HoldEventModel } from './infrastructure/persistence/hold-event.model.js';
 import { HoldPaymentModel } from './infrastructure/persistence/hold-payment.model.js';
 import { HoldModel } from './infrastructure/persistence/hold.model.js';
-import { SequelizeHoldRepository } from './infrastructure/persistence/sequelize-hold.repository.js';
+import { HoldRepository } from './infrastructure/persistence/hold.repository.js';
 import { AdminReservationController } from './presentation/admin/admin-reservation.controller.js';
 import { ReservationController } from './presentation/customer/reservation.controller.js';
 import { ReservationsFacade } from './reservations.facade.js';
@@ -66,7 +66,7 @@ import { PoliciesModule } from '../../operations/policies/index.js';
   ],
   controllers: [AdminReservationController, ReservationController],
   providers: [
-    { provide: HOLD_REPOSITORY, useClass: SequelizeHoldRepository },
+    { provide: HOLD_REPOSITORY, useClass: HoldRepository },
     {
       provide: HOLD_OPTIONS,
       inject: [ConfigService],

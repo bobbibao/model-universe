@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import type { ISaveOriginInput } from '../../application/commands/save-origin/save-origin.command.js';
-import type { IDeliverySetup } from '../../application/queries/get-delivery-setup/get-delivery-setup.query.js';
-import { DEFAULT_LEAD_HOURS, type IShowroom, VIEW_CONFIGS } from '../../domain/delivery-setup.js';
+import type { ISaveOriginInput } from '../../application/settings/commands/save-origin/save-origin.command.js';
+import type { IDeliverySetup } from '../../application/settings/queries/get-delivery-setup/get-delivery-setup.query.js';
+import { DEFAULT_LEAD_HOURS, type IShowroom, VIEW_CONFIGS } from '../../domain/settings/delivery-setup.js';
 import { DEFAULT_PACKING_CONFIG, type IPackingConfig } from '../../domain/packing/packing-config.js';
 
 const whole = (min: number, max: number) => z.int().min(min).max(max);

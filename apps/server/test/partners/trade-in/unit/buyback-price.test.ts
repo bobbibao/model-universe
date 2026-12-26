@@ -6,7 +6,7 @@ import {
   countIssues,
   estimateBuyback,
   ISSUE_TYPES,
-} from '#modules/partners/trade-in/domain/buyback-price.policy.js';
+} from '#modules/partners/trade-in/domain/buybacks/buyback-price.policy.js';
 import { buybackRules, prices, salePrices } from '#test/partners/trade-in/todays-shop.js';
 
 const RULES = [

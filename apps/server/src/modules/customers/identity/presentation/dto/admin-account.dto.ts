@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { ACCOUNT_SORTS } from '../../application/ports/account-directory.interface.js';
-import { CUSTOMER_SEGMENTS } from '../../application/queries/list-accounts/list-accounts.query.js';
-import { ACCOUNT_ROLES, ACCOUNT_SCOPES } from '../../domain/account.entity.js';
+import { ACCOUNT_SORTS } from '../../application/accounts/ports/account-directory.interface.js';
+import { CUSTOMER_SEGMENTS } from '../../application/accounts/queries/list-accounts/list-accounts.query.js';
+import { ACCOUNT_ROLES, ACCOUNT_SCOPES } from '../../domain/accounts/account.entity.js';
 import { accountSchema } from './account-fields.js';
 
 const pageFields = {

@@ -20,26 +20,26 @@ import {
   shipmentMovedEvent,
   waybillBookedEvent,
 } from '#events/shipping.events.js';
-import { CHAT_NOTIFIER } from '#modules/operations/notifications/application/ports/chat-notifier.interface.js';
-import { AnnounceMeetingChangeHandler } from '#modules/operations/notifications/application/event-handlers/announce-meeting-change.handler.js';
-import { AnnounceMeetingConfirmedHandler } from '#modules/operations/notifications/application/event-handlers/announce-meeting-confirmed.handler.js';
-import { AnnounceOrderHandedOverHandler } from '#modules/operations/notifications/application/event-handlers/announce-order-handed-over.handler.js';
-import { AnnounceOrderCancelledHandler } from '#modules/operations/notifications/application/event-handlers/announce-order-cancelled.handler.js';
-import { AnnounceOrderPlacedHandler } from '#modules/operations/notifications/application/event-handlers/announce-order-placed.handler.js';
-import { AnnounceOrderDeliveredHandler } from '#modules/operations/notifications/application/event-handlers/announce-order-delivered.handler.js';
-import { AnnouncePaymentConfirmedHandler } from '#modules/operations/notifications/application/event-handlers/announce-payment-confirmed.handler.js';
-import { AnnounceRefundCompletedHandler } from '#modules/operations/notifications/application/event-handlers/announce-refund-completed.handler.js';
-import { AnnounceRefundDecidedHandler } from '#modules/operations/notifications/application/event-handlers/announce-refund-decided.handler.js';
-import { AnnounceRefundNeedsAttentionHandler } from '#modules/operations/notifications/application/event-handlers/announce-refund-needs-attention.handler.js';
-import { AnnounceRefundRequestedHandler } from '#modules/operations/notifications/application/event-handlers/announce-refund-requested.handler.js';
-import { AnnounceShipmentMovedHandler } from '#modules/operations/notifications/application/event-handlers/announce-shipment-moved.handler.js';
-import { AnnounceWaybillBookedHandler } from '#modules/operations/notifications/application/event-handlers/announce-waybill-booked.handler.js';
+import { CHAT_NOTIFIER } from '#modules/operations/notifications/application/telegram/ports/chat-notifier.interface.js';
+import { AnnounceMeetingChangeHandler } from '#modules/operations/notifications/application/announcements/meetings/announce-meeting-change.handler.js';
+import { AnnounceMeetingConfirmedHandler } from '#modules/operations/notifications/application/announcements/meetings/announce-meeting-confirmed.handler.js';
+import { AnnounceOrderHandedOverHandler } from '#modules/operations/notifications/application/announcements/shipping/announce-order-handed-over.handler.js';
+import { AnnounceOrderCancelledHandler } from '#modules/operations/notifications/application/announcements/orders/announce-order-cancelled.handler.js';
+import { AnnounceOrderPlacedHandler } from '#modules/operations/notifications/application/announcements/orders/announce-order-placed.handler.js';
+import { AnnounceOrderDeliveredHandler } from '#modules/operations/notifications/application/announcements/shipping/announce-order-delivered.handler.js';
+import { AnnouncePaymentConfirmedHandler } from '#modules/operations/notifications/application/announcements/payments/announce-payment-confirmed.handler.js';
+import { AnnounceRefundCompletedHandler } from '#modules/operations/notifications/application/announcements/refunds/announce-refund-completed.handler.js';
+import { AnnounceRefundDecidedHandler } from '#modules/operations/notifications/application/announcements/refunds/announce-refund-decided.handler.js';
+import { AnnounceRefundNeedsAttentionHandler } from '#modules/operations/notifications/application/announcements/refunds/announce-refund-needs-attention.handler.js';
+import { AnnounceRefundRequestedHandler } from '#modules/operations/notifications/application/announcements/refunds/announce-refund-requested.handler.js';
+import { AnnounceShipmentMovedHandler } from '#modules/operations/notifications/application/announcements/shipping/announce-shipment-moved.handler.js';
+import { AnnounceWaybillBookedHandler } from '#modules/operations/notifications/application/announcements/shipping/announce-waybill-booked.handler.js';
 import { NotificationsFacade } from '#modules/operations/notifications/index.js';
 import {
   type IAlert,
   type ICustomerNotice,
   NoticesService,
-} from '#modules/operations/notifications/application/services/notices.service.js';
+} from '#modules/operations/notifications/application/notices/services/notices.service.js';
 import { FakeChatNotifier } from '#test/fakes/fake-chat.notifier.js';
 import { FakeMailer } from '#test/fakes/fake-mailer.js';
 import { addOrder, addWaybill } from '#test/fakes/order-rows.js';

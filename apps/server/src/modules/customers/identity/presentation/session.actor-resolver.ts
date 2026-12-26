@@ -5,9 +5,9 @@ import type { Request } from 'express';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import type { IActorResolver } from '#platform/auth/actor-resolver.interface.js';
 import type { Env } from '#platform/config/env.schema.js';
-import type { IActiveSession } from '../application/ports/session.repository.interface.js';
-import { GetActiveSessionQuery } from '../application/queries/get-active-session/get-active-session.query.js';
-import { isStepUpFresh, type SessionAudience } from '../domain/session.policy.js';
+import type { IActiveSession } from '../application/sessions/ports/session.repository.interface.js';
+import { GetActiveSessionQuery } from '../application/sessions/queries/get-active-session/get-active-session.query.js';
+import { isStepUpFresh, type SessionAudience } from '../domain/sessions/session.policy.js';
 import { SessionCookies } from './session.cookies.js';
 
 /**

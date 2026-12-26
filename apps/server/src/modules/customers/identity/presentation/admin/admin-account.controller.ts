@@ -7,15 +7,18 @@ import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { ChangeAccountRoleCommand } from '../../application/commands/change-account-role/change-account-role.command.js';
-import { ChangeAccountStatusCommand } from '../../application/commands/change-account-status/change-account-status.command.js';
-import type { IPage } from '../../application/ports/account-directory.interface.js';
+import { ChangeAccountRoleCommand } from '../../application/accounts/commands/change-account-role/change-account-role.command.js';
+import { ChangeAccountStatusCommand } from '../../application/accounts/commands/change-account-status/change-account-status.command.js';
+import type { IPage } from '../../application/accounts/ports/account-directory.interface.js';
 import {
   GetAccountStatsQuery,
   type IAccountStats,
-} from '../../application/queries/get-account-stats/get-account-stats.query.js';
-import { type IListedAccount, ListAccountsQuery } from '../../application/queries/list-accounts/list-accounts.query.js';
-import type { IAccountProps } from '../../domain/account.entity.js';
+} from '../../application/accounts/queries/get-account-stats/get-account-stats.query.js';
+import {
+  type IListedAccount,
+  ListAccountsQuery,
+} from '../../application/accounts/queries/list-accounts/list-accounts.query.js';
+import type { IAccountProps } from '../../domain/accounts/account.entity.js';
 import {
   accountPageResponseSchema,
   accountStatsResponseSchema,

@@ -2,11 +2,14 @@ import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { RefundsFacade } from '../../sales/refunds/index.js';
-import { FollowDueDatesCommand } from './application/commands/follow-due-dates/follow-due-dates.command.js';
-import { type IPawnRepository, PAWN_REPOSITORY } from './application/ports/pawn.repository.interface.js';
-import type { ISaleReturns } from './application/ports/sale-returns.interface.js';
-import { SaleReturnsRegistry } from './application/services/sale-returns.registry.js';
-import { DisposalSurplusRefundSource, PawnCreditRefundSource } from './application/services/pawn-refund.sources.js';
+import { FollowDueDatesCommand } from './application/pawns/commands/follow-due-dates/follow-due-dates.command.js';
+import { type IPawnRepository, PAWN_REPOSITORY } from './application/pawns/ports/pawn.repository.interface.js';
+import type { ISaleReturns } from './application/shared/ports/sale-returns.interface.js';
+import { SaleReturnsRegistry } from './application/shared/services/sale-returns.registry.js';
+import {
+  DisposalSurplusRefundSource,
+  PawnCreditRefundSource,
+} from './application/pawns/services/pawn-refund.sources.js';
 
 /** What other modules and the worker may ask of trade-in. At startup it tells refunds what trade-in may owe customers. */
 @Injectable()

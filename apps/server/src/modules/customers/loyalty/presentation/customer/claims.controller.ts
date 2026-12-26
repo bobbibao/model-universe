@@ -5,15 +5,15 @@ import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { SubmitClaimCommand } from '../../application/commands/submit-claim/submit-claim.command.js';
-import { type MemberClaimView, toMemberClaim } from '../../application/queries/claim.view.js';
-import { type ClaimEvidence, GetClaimQuery } from '../../application/queries/get-claim/get-claim.query.js';
+import { SubmitClaimCommand } from '../../application/claims/commands/submit-claim/submit-claim.command.js';
+import { type MemberClaimView, toMemberClaim } from '../../application/claims/queries/claim.view.js';
+import { type ClaimEvidence, GetClaimQuery } from '../../application/claims/queries/get-claim/get-claim.query.js';
 import {
   memberClaimDetailResponseSchema,
   memberClaimResponseSchema,
   type SubmitClaimDto,
   submitClaimSchema,
-} from '../dto/claim.dto.js';
+} from '../dto/claims/claim.dto.js';
 
 /** Points for purchases from before the shop recorded them; a claim of somebody else is a 404. */
 @ApiTags('loyalty')

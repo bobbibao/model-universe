@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import type { Env } from '#platform/config/env.schema.js';
-import type { IChatMessage, IChatNotifier, IGroupUpdate } from '../../application/ports/chat-notifier.interface.js';
+import type {
+  IChatMessage,
+  IChatNotifier,
+  IGroupUpdate,
+} from '../../application/telegram/ports/chat-notifier.interface.js';
 
 const API_URL = 'https://api.telegram.org';
 const TIMEOUT_MS = 10_000;

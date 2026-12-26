@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { missingContent, TEXT_LIMITS } from '../../domain/ad-content.js';
-import type { AgentWrite } from '../../domain/agent-write.js';
-import { MAX_AD_DAYS, MAX_BUDGET_VND, MIN_DAILY_BUDGET_VND } from '../../domain/budget.policy.js';
-import { AD_PLATFORMS, AGENT_CAPABILITIES, GROWTH_CAPABILITIES } from '../../domain/capability.js';
-import type { IMeasuredOutcome } from '../../domain/outcome.js';
+import { missingContent, TEXT_LIMITS } from '../../domain/ads/ad-content.js';
+import type { AgentWrite } from '../../domain/agent/agent-write.js';
+import { MAX_AD_DAYS, MAX_BUDGET_VND, MIN_DAILY_BUDGET_VND } from '../../domain/ads/budget.policy.js';
+import { AD_PLATFORMS, AGENT_CAPABILITIES, GROWTH_CAPABILITIES } from '../../domain/shared/capability.js';
+import type { IMeasuredOutcome } from '../../domain/campaigns/outcome.js';
 import { linkPathSchema, refSchema } from '../dto/marketing.dto.js';
 
 // The bodies of `marketing/*` in the Agent API (packages/contracts/openapi/web-agent-api.yaml), as the agent sends them.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { searchTermsOf, understandSearch } from '#modules/catalog/products/domain/search-query.policy.js';
-import { rankBySearch } from '#modules/catalog/products/domain/search-ranking.policy.js';
-import { compactText, withoutAccents, wordsOf } from '#modules/catalog/products/domain/search-text.js';
+import { searchTermsOf, understandSearch } from '#modules/catalog/products/domain/search/search-query.policy.js';
+import { rankBySearch } from '#modules/catalog/products/domain/search/search-ranking.policy.js';
+import { compactText, withoutAccents, wordsOf } from '#modules/catalog/products/domain/search/search-text.js';
 
 it('reads Vietnamese text without accents, case or spaces', () => {
   expect(withoutAccents('Điển Vi, Lữ Bố')).toBe('Dien Vi, Lu Bo');

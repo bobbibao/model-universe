@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
-import { AGENT_SERVER, type IAgentServer } from '../../application/ports/agent-server.interface.js';
-import type { IReflex, IReflexBook } from '../../application/ports/reflex-book.interface.js';
-import type { TurnOutcome } from '../../domain/turn-outcome.policy.js';
+import { AGENT_SERVER, type IAgentServer } from '../../application/copilot/ports/agent-server.interface.js';
+import type { IReflex, IReflexBook } from '../../application/reflexes/ports/reflex-book.interface.js';
+import type { TurnOutcome } from '../../domain/assistant/turn-outcome.policy.js';
 
 const count = z.int().min(0);
 const reflexSchema = z.object({

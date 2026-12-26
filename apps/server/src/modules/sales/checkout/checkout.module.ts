@@ -13,33 +13,33 @@ import { ProfileModule } from '../../customers/profile/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { PaymentsFacade, PaymentsModule } from '../payments/index.js';
 import { ShippingModule } from '../shipping/index.js';
-import { CancelCheckoutHandler } from './application/commands/cancel-checkout/cancel-checkout.handler.js';
-import { ExpireCheckoutsHandler } from './application/commands/expire-checkouts/expire-checkouts.handler.js';
-import { FailPaidCheckoutHandler } from './application/commands/fail-paid-checkout/fail-paid-checkout.handler.js';
-import { OpenCheckoutHandler } from './application/commands/open-checkout/open-checkout.handler.js';
-import { PlaceOrderHandler } from './application/commands/place-order/place-order.handler.js';
-import { FailCheckoutOnPaymentProblemHandler } from './application/event-handlers/fail-checkout-on-payment-problem.handler.js';
-import { RememberAddressOnOrderPlacedHandler } from './application/event-handlers/remember-address-on-order-placed.handler.js';
-import { CHECKOUT_OPTIONS, type ICheckoutOptions } from './application/ports/checkout-options.interface.js';
-import { CHECKOUT_SESSION_REPOSITORY } from './application/ports/checkout-session.repository.interface.js';
-import { GetCheckoutHandler } from './application/queries/get-checkout/get-checkout.handler.js';
-import { ListOpenCheckoutsHandler } from './application/queries/list-open-checkouts/list-open-checkouts.handler.js';
-import { QuoteDeliveryHandler } from './application/queries/quote-delivery/quote-delivery.handler.js';
-import { QuoteCartHandler } from './application/queries/quote-cart/quote-cart.handler.js';
-import { CartPricer } from './application/services/cart.pricer.js';
-import { CheckoutCloser } from './application/services/checkout.closer.js';
-import { CheckoutPayableSource } from './application/services/checkout.payable-source.js';
-import { CheckoutPresenter } from './application/services/checkout.presenter.js';
-import { CheckoutRefresher } from './application/services/checkout.refresher.js';
-import { DeliveryPlanner } from './application/services/delivery.planner.js';
-import { OrderMaker } from './application/services/order.maker.js';
-import { QuoteSigner } from './application/services/quote.signer.js';
+import { CancelCheckoutHandler } from './application/checkout/commands/cancel-checkout/cancel-checkout.handler.js';
+import { ExpireCheckoutsHandler } from './application/checkout/commands/expire-checkouts/expire-checkouts.handler.js';
+import { FailPaidCheckoutHandler } from './application/checkout/commands/fail-paid-checkout/fail-paid-checkout.handler.js';
+import { OpenCheckoutHandler } from './application/checkout/commands/open-checkout/open-checkout.handler.js';
+import { PlaceOrderHandler } from './application/checkout/commands/place-order/place-order.handler.js';
+import { FailCheckoutOnPaymentProblemHandler } from './application/checkout/event-handlers/fail-checkout-on-payment-problem.handler.js';
+import { RememberAddressOnOrderPlacedHandler } from './application/checkout/event-handlers/remember-address-on-order-placed.handler.js';
+import { CHECKOUT_OPTIONS, type ICheckoutOptions } from './application/checkout/ports/checkout-options.interface.js';
+import { CHECKOUT_SESSION_REPOSITORY } from './application/checkout/ports/checkout-session.repository.interface.js';
+import { GetCheckoutHandler } from './application/checkout/queries/get-checkout/get-checkout.handler.js';
+import { ListOpenCheckoutsHandler } from './application/checkout/queries/list-open-checkouts/list-open-checkouts.handler.js';
+import { QuoteDeliveryHandler } from './application/cart/queries/quote-delivery/quote-delivery.handler.js';
+import { QuoteCartHandler } from './application/cart/queries/quote-cart/quote-cart.handler.js';
+import { CartPricer } from './application/cart/services/cart.pricer.js';
+import { CheckoutCloser } from './application/checkout/services/checkout.closer.js';
+import { CheckoutPayableSource } from './application/checkout/services/checkout.payable-source.js';
+import { CheckoutPresenter } from './application/checkout/services/checkout.presenter.js';
+import { CheckoutRefresher } from './application/checkout/services/checkout.refresher.js';
+import { DeliveryPlanner } from './application/cart/services/delivery.planner.js';
+import { OrderMaker } from './application/checkout/services/order.maker.js';
+import { QuoteSigner } from './application/cart/services/quote.signer.js';
 import { CheckoutFacade } from './checkout.facade.js';
-import { CheckoutSessionModel } from './infrastructure/persistence/checkout-session.model.js';
-import { SequelizeCheckoutSessionRepository } from './infrastructure/persistence/sequelize-checkout-session.repository.js';
+import { CheckoutSessionModel } from './infrastructure/persistence/checkout/checkout-session.model.js';
+import { CheckoutSessionRepository } from './infrastructure/persistence/checkout/checkout-session.repository.js';
 import { CartController } from './presentation/customer/cart.controller.js';
 import { DirectSaleController } from './presentation/admin/direct-sale.controller.js';
-import { SellDirectlyHandler } from './application/commands/sell-directly/sell-directly.handler.js';
+import { SellDirectlyHandler } from './application/direct-sales/commands/sell-directly/sell-directly.handler.js';
 import { CheckoutController } from './presentation/customer/checkout.controller.js';
 
 @Module({
@@ -71,7 +71,7 @@ import { CheckoutController } from './presentation/customer/checkout.controller.
         };
       },
     },
-    { provide: CHECKOUT_SESSION_REPOSITORY, useClass: SequelizeCheckoutSessionRepository },
+    { provide: CHECKOUT_SESSION_REPOSITORY, useClass: CheckoutSessionRepository },
     CartPricer,
     QuoteSigner,
     DeliveryPlanner,

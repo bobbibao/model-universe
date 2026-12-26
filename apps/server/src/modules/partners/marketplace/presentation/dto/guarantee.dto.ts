@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { bankReferenceSchema, idSchema, vndSchema } from '#platform/http/request.schema.js';
-import { GUARANTEE_TRANSFER_KINDS } from '../../domain/guarantee.entity.js';
+import { GUARANTEE_TRANSFER_KINDS } from '../../domain/guarantees/guarantee.entity.js';
 import { isoTime, reasonSchema, versionSchema } from './partner.dto.js';
 
 /** What sellers do with the guarantee of their listing; the numbers are the ones they read. */

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { itemTypeOf } from '#modules/catalog/products/domain/item-type.policy.js';
+import { itemTypeOf } from '#modules/catalog/products/domain/products/item-type.policy.js';
 
 it.each(['preowned', 'incomplete', 'defective'])('reads an older %s product as 2hand', (condition) => {
   expect(itemTypeOf({ condition, modelFamilyId: null, itemTypeKey: 'new' })).toBe('preowned');

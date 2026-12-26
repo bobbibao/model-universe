@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { bankReferenceSchema, idSchema } from '#platform/http/request.schema.js';
-import { ISSUE_TYPES } from '../../domain/buyback-price.policy.js';
-import { ITEM_TYPES } from '../../domain/condition-case.policy.js';
-import { ASSEMBLY_STATES } from '../../domain/trade-in-asset.js';
+import { ISSUE_TYPES } from '../../domain/buybacks/buyback-price.policy.js';
+import { ITEM_TYPES } from '../../domain/condition-cases/condition-case.policy.js';
+import { ASSEMBLY_STATES } from '../../domain/shared/trade-in-asset.js';
 
 // What buyback, pawn and valuation share.
 

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { idSchema, pageQueryFields, POSTGRES_INTEGER_MAX } from '#platform/http/request.schema.js';
-import { SHOP_SORTS } from '../../application/ports/product.catalog.interface.js';
-import { SHELF_SORTS, SHELF_STATES } from '../../application/ports/product.shelf.interface.js';
-import { ASSEMBLY_STATES, INVENTORY_STATUSES } from '../../domain/product-sheet.js';
+import { SHOP_SORTS } from '../../application/search/ports/product.catalog.interface.js';
+import { SHELF_SORTS, SHELF_STATES } from '../../application/shelf/ports/product.shelf.interface.js';
+import { ASSEMBLY_STATES, INVENTORY_STATUSES } from '../../domain/products/product-sheet.js';
 
 const MAX_CHOICES = 50;
 

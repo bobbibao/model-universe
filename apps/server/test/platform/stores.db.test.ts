@@ -6,7 +6,7 @@ import { outboxInboxStoreContract, outboxStoreContract } from '@nestjs/outbox/te
 import { sqlExecutorContract } from '@nestjs/store-kit/testing';
 import { Sequelize } from 'sequelize-typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { SequelizeSqlExecutor } from '#platform/events/sequelize-sql.executor.js';
+import { OutboxSqlExecutor } from '#platform/events/outbox-sql.executor.js';
 import { PostgresIdempotencyStore } from '#platform/idempotency/postgres-idempotency.store.js';
 import { createDatabase } from '../support/test-environment.js';
 
@@ -20,7 +20,7 @@ const transaction = <T>(work: (tx: unknown) => Promise<T>) => sequelize.transact
 
 describe('SQL executor', () => {
   for (const contract of sqlExecutorContract(() => ({
-    executor: new SequelizeSqlExecutor(sequelize),
+    executor: new OutboxSqlExecutor(sequelize),
     transaction,
     root: sequelize,
   }))) {
@@ -31,7 +31,7 @@ describe('SQL executor', () => {
 const createOutbox = async () => {
   await sequelize.query('TRUNCATE outbox.messages, outbox.dead_letters, outbox.inbox');
   const store = new PostgresOutboxStore(
-    { executor: new SequelizeSqlExecutor(sequelize), schema: 'outbox', migrate: false },
+    { executor: new OutboxSqlExecutor(sequelize), schema: 'outbox', migrate: false },
     new OutboxStorage(),
   );
   await store.onModuleInit();

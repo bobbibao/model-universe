@@ -6,15 +6,15 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { DeliveriesService, type IDeliveryView } from '../../application/services/deliveries.service.js';
+import { DeliveriesService, type IDeliveryView } from '../../application/deliveries/services/deliveries.service.js';
 import {
   type IAdminNoticeView,
   type IAlertView,
   InboxService,
   type ILiveAlerts,
   type IOrderMessages,
-} from '../../application/services/inbox.service.js';
-import { LiveNoticesService } from '../../application/services/live-notices.service.js';
+} from '../../application/notices/services/inbox.service.js';
+import { LiveNoticesService } from '../../application/notices/services/live-notices.service.js';
 import { lastKnownId } from '../dto/last-known-id.js';
 import {
   adminNoticePageResponseSchema,

@@ -10,10 +10,10 @@ import type {
   ICarrierNotice,
   IParcelRoute,
   IWaybillRequest,
-} from '../../application/ports/carrier-gateway.interface.js';
-import type { ICarrierQuote } from '../../domain/carrier-quote.js';
-import type { IWarehouse } from '../../domain/delivery-setup.js';
-import type { IBooking, ICarrierReport } from '../../domain/shipment.entity.js';
+} from '../../application/shipments/ports/carrier-gateway.interface.js';
+import type { ICarrierQuote } from '../../domain/quotes/carrier-quote.js';
+import type { IWarehouse } from '../../domain/settings/delivery-setup.js';
+import type { IBooking, ICarrierReport } from '../../domain/shipments/shipment.entity.js';
 import { readStatus, trackingUrlOf } from './superai-status.js';
 import { type ISuperAiOptions, SUPERAI_OPTIONS } from './superai-options.interface.js';
 import {

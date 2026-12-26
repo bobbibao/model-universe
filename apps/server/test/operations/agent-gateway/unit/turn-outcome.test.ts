@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { outcomeOf } from '#modules/operations/agent-gateway/domain/turn-outcome.policy.js';
-import { visitorKeyOf } from '#modules/operations/agent-gateway/domain/visitor-key.js';
+import { outcomeOf } from '#modules/operations/agent-gateway/domain/assistant/turn-outcome.policy.js';
+import { visitorKeyOf } from '#modules/operations/agent-gateway/domain/assistant/visitor-key.js';
 
 describe('what became of an answer', () => {
   it.each([

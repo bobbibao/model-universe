@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TradeInFacade } from '#modules/partners/trade-in/index.js';
-import type { IPawnSummary, IPawnView } from '#modules/partners/trade-in/application/queries/pawn.view.js';
-import { owedAfterDaysVnd } from '#modules/partners/trade-in/domain/pawn-interest.policy.js';
+import type { IPawnSummary, IPawnView } from '#modules/partners/trade-in/application/pawns/queries/pawn.view.js';
+import { owedAfterDaysVnd } from '#modules/partners/trade-in/domain/pawns/pawn-interest.policy.js';
 import {
   admin,
   compliance,

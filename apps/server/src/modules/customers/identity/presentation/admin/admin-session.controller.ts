@@ -8,13 +8,13 @@ import type { Env } from '#platform/config/env.schema.js';
 import {
   BeginSecondFactorSetupCommand,
   type ISecondFactorSetup,
-} from '../../application/commands/begin-second-factor-setup/begin-second-factor-setup.command.js';
-import { ConfirmSecondFactorSetupCommand } from '../../application/commands/confirm-second-factor-setup/confirm-second-factor-setup.command.js';
-import { SignInAdminCommand } from '../../application/commands/sign-in-admin/sign-in-admin.command.js';
-import { SignOutCommand } from '../../application/commands/sign-out/sign-out.command.js';
-import { StepUpCommand } from '../../application/commands/step-up/step-up.command.js';
-import { GetActiveSessionQuery } from '../../application/queries/get-active-session/get-active-session.query.js';
-import type { IAccountProps } from '../../domain/account.entity.js';
+} from '../../application/second-factor/commands/begin-second-factor-setup/begin-second-factor-setup.command.js';
+import { ConfirmSecondFactorSetupCommand } from '../../application/second-factor/commands/confirm-second-factor-setup/confirm-second-factor-setup.command.js';
+import { SignInAdminCommand } from '../../application/sessions/commands/sign-in-admin/sign-in-admin.command.js';
+import { SignOutCommand } from '../../application/sessions/commands/sign-out/sign-out.command.js';
+import { StepUpCommand } from '../../application/second-factor/commands/step-up/step-up.command.js';
+import { GetActiveSessionQuery } from '../../application/sessions/queries/get-active-session/get-active-session.query.js';
+import type { IAccountProps } from '../../domain/accounts/account.entity.js';
 import {
   confirmedSecondFactorResponseSchema,
   type ConfirmSecondFactorDto,

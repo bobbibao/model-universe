@@ -4,7 +4,7 @@ import { parseCookie } from 'cookie';
 import type { CookieOptions, Request, Response } from 'express';
 import { ADMIN_COOKIE, SHOP_COOKIE } from '#platform/auth/session-cookies.js';
 import type { Env } from '#platform/config/env.schema.js';
-import type { SessionAudience } from '../domain/session.policy.js';
+import type { SessionAudience } from '../domain/sessions/session.policy.js';
 
 const COOKIE_NAMES = { shop: SHOP_COOKIE, admin: ADMIN_COOKIE } as const satisfies Record<SessionAudience, string>;
 

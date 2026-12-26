@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest';
-import { MAX_ATTEMPTS, nextAttemptAt } from '#modules/operations/notifications/domain/delivery.policy.js';
-import { renderAlert, renderNotice } from '#modules/operations/notifications/application/messages/notice-email.js';
+import { MAX_ATTEMPTS, nextAttemptAt } from '#modules/operations/notifications/domain/deliveries/delivery.policy.js';
+import {
+  renderAlert,
+  renderNotice,
+} from '#modules/operations/notifications/application/announcements/shared/notice-email.js';
 
 const SHOP = 'https://shop.example';
 

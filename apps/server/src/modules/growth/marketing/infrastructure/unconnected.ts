@@ -1,6 +1,6 @@
-import type { IAdPlatform } from '../application/ports/ad-platform.interface.js';
-import type { IFacebookPage } from '../application/ports/facebook-page.interface.js';
-import { notConnected } from '../domain/platform.error.js';
+import type { IAdPlatform } from '../application/ads/ports/ad-platform.interface.js';
+import type { IFacebookPage } from '../application/posts/ports/facebook-page.interface.js';
+import { notConnected } from '../domain/shared/platform.error.js';
 
 const refuse = (platform: string) => (): Promise<never> => Promise.reject(notConnected(platform));
 

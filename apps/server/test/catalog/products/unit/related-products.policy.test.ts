@@ -3,7 +3,7 @@ import {
   type IComparedProduct,
   oneOfEachModel,
   rankRelated,
-} from '#modules/catalog/products/domain/related-products.policy.js';
+} from '#modules/catalog/products/domain/search/related-products.policy.js';
 
 const product = (id: number, changes: Partial<IComparedProduct> = {}): IComparedProduct => ({
   id,

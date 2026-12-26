@@ -1,5 +1,5 @@
 import { UnavailableError } from '#common/domain/errors.js';
-import type { IAddressSuggestion } from '../../application/ports/geocoder.interface.js';
+import type { IAddressSuggestion } from '../../application/quotes/ports/geocoder.interface.js';
 import { photonSchema, type PhotonFeature } from './geocoding.schema.js';
 
 const TIMEOUT_MS = 8000;

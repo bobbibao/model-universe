@@ -4,8 +4,8 @@ import {
   type IDisposalEntry,
   type ISaleOrder,
   saleProceeds,
-} from '#modules/partners/trade-in/domain/pawn-disposal.policy.js';
-import { DAY_MS, type IPawnPolicy } from '#modules/partners/trade-in/domain/pawn-interest.policy.js';
+} from '#modules/partners/trade-in/domain/pawns/pawn-disposal.policy.js';
+import { DAY_MS, type IPawnPolicy } from '#modules/partners/trade-in/domain/pawns/pawn-interest.policy.js';
 
 const START = new Date('2026-11-01T00:00:00Z');
 const day = (days: number) => new Date(START.getTime() + days * DAY_MS);

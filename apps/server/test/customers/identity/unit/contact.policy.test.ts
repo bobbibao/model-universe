@@ -5,7 +5,7 @@ import {
   type ICheckoutContact,
   type IContact,
   normalizePhone,
-} from '#modules/customers/identity/domain/contact.policy.js';
+} from '#modules/customers/identity/domain/accounts/contact.policy.js';
 
 it.each([
   ['+84 933 000 111', '0933000111'],

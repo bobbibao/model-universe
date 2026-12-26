@@ -1,27 +1,33 @@
-import { GetMembershipQuery, type IMembershipView } from './application/queries/get-membership/get-membership.query.js';
-import { GetWalletQuery } from './application/queries/get-wallet/get-wallet.query.js';
-import type { IVoucherView } from './application/queries/voucher.view.js';
-import { ReconcilePromotionsCommand } from './application/commands/reconcile-promotions/reconcile-promotions.command.js';
-import { RunWeeklySaleCommand } from './application/commands/run-weekly-sale/run-weekly-sale.command.js';
-import { RenewStandingOffersCommand } from './application/commands/renew-standing-offers/renew-standing-offers.command.js';
+import {
+  GetMembershipQuery,
+  type IMembershipView,
+} from './application/points/queries/get-membership/get-membership.query.js';
+import { GetWalletQuery } from './application/coupons/queries/get-wallet/get-wallet.query.js';
+import type { IVoucherView } from './application/coupons/queries/voucher.view.js';
+import { ReconcilePromotionsCommand } from './application/reconciliation/commands/reconcile-promotions/reconcile-promotions.command.js';
+import { RunWeeklySaleCommand } from './application/sales/commands/run-weekly-sale/run-weekly-sale.command.js';
+import { RenewStandingOffersCommand } from './application/coupons/commands/renew-standing-offers/renew-standing-offers.command.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
-import { AnnounceExpiringVouchersCommand } from './application/commands/announce-expiring-vouchers/announce-expiring-vouchers.command.js';
-import { CreditMaturedOrdersCommand } from './application/commands/credit-matured-orders/credit-matured-orders.command.js';
-import { type IReviewReward, RewardReviewCommand } from './application/commands/reward-review/reward-review.command.js';
+import { AnnounceExpiringVouchersCommand } from './application/coupons/commands/announce-expiring-vouchers/announce-expiring-vouchers.command.js';
+import { CreditMaturedOrdersCommand } from './application/points/commands/credit-matured-orders/credit-matured-orders.command.js';
+import {
+  type IReviewReward,
+  RewardReviewCommand,
+} from './application/missions/commands/reward-review/reward-review.command.js';
 import {
   COUPON_REPOSITORY,
   type IAgentCoupon,
   type ICouponRepository,
   type IPromotionCode,
-} from './application/ports/coupon.repository.interface.js';
-import { type IPointLedger, POINT_LEDGER } from './application/ports/point-ledger.interface.js';
-import { BenefitCalculator, type ICartRequest } from './application/services/benefit.calculator.js';
-import type { IReviewForPoints } from './domain/bonus-points.policy.js';
-import type { ICartBenefits, IUsedCoupons } from './domain/cart-benefits.js';
-import type { Coupon, ICouponHolder } from './domain/coupon.entity.js';
+} from './application/coupons/ports/coupon.repository.interface.js';
+import { type IPointLedger, POINT_LEDGER } from './application/points/ports/point-ledger.interface.js';
+import { BenefitCalculator, type ICartRequest } from './application/coupons/services/benefit.calculator.js';
+import type { IReviewForPoints } from './domain/missions/bonus-points.policy.js';
+import type { ICartBenefits, IUsedCoupons } from './domain/coupons/cart-benefits.js';
+import type { Coupon, ICouponHolder } from './domain/coupons/coupon.entity.js';
 
 /**
  * What other modules may ask of loyalty. An order calls `lock`, creates its record with the amounts it

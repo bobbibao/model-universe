@@ -7,12 +7,12 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { ApplyDisposalCommand } from '../../application/commands/apply-disposal/apply-disposal.command.js';
-import { OfferDisposalCommand } from '../../application/commands/offer-disposal/offer-disposal.command.js';
-import { RepayDisposalCommand } from '../../application/commands/repay-disposal/repay-disposal.command.js';
-import { RequestPawnRefundCommand } from '../../application/commands/request-pawn-refund/request-pawn-refund.command.js';
-import { GetPawnQuery } from '../../application/queries/get-pawn/get-pawn.query.js';
-import type { IPawnView } from '../../application/queries/pawn.view.js';
+import { ApplyDisposalCommand } from '../../application/pawns/commands/apply-disposal/apply-disposal.command.js';
+import { OfferDisposalCommand } from '../../application/pawns/commands/offer-disposal/offer-disposal.command.js';
+import { RepayDisposalCommand } from '../../application/pawns/commands/repay-disposal/repay-disposal.command.js';
+import { RequestPawnRefundCommand } from '../../application/pawns/commands/request-pawn-refund/request-pawn-refund.command.js';
+import { GetPawnQuery } from '../../application/pawns/queries/get-pawn/get-pawn.query.js';
+import type { IPawnView } from '../../application/pawns/queries/pawn.view.js';
 import {
   type ApplyDisposalDto,
   applyDisposalSchema,

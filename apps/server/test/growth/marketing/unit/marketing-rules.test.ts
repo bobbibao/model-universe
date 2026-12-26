@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { Ad } from '#modules/growth/marketing/domain/ad.entity.js';
-import { daysLeft, remainingVnd } from '#modules/growth/marketing/domain/budget.policy.js';
-import { campaignKind } from '#modules/growth/marketing/domain/capability.js';
-import { assertPublishable } from '#modules/growth/marketing/domain/draft-publication.policy.js';
-import { isToBeAskedAgain } from '#modules/growth/marketing/domain/outcome.js';
-import { adLink, postLink, publicAddress } from '#modules/growth/marketing/domain/tracked-link.js';
+import { Ad } from '#modules/growth/marketing/domain/ads/ad.entity.js';
+import { daysLeft, remainingVnd } from '#modules/growth/marketing/domain/ads/budget.policy.js';
+import { campaignKind } from '#modules/growth/marketing/domain/shared/capability.js';
+import { assertPublishable } from '#modules/growth/marketing/domain/drafts/draft-publication.policy.js';
+import { isToBeAskedAgain } from '#modules/growth/marketing/domain/campaigns/outcome.js';
+import { adLink, postLink, publicAddress } from '#modules/growth/marketing/domain/campaigns/tracked-link.js';
 import { SimulatedAdPlatform } from '#modules/growth/marketing/infrastructure/simulated/simulated-ad.platform.js';
 import { SimulatedFacebookPage } from '#modules/growth/marketing/infrastructure/simulated/simulated-facebook.page.js';
 import { type SaveDraftDto, saveDraftSchema } from '#modules/growth/marketing/presentation/dto/marketing-draft.dto.js';

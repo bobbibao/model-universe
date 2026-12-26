@@ -6,12 +6,12 @@ import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { CancelCheckoutCommand } from '../../application/commands/cancel-checkout/cancel-checkout.command.js';
-import { OpenCheckoutCommand } from '../../application/commands/open-checkout/open-checkout.command.js';
-import { PlaceOrderCommand } from '../../application/commands/place-order/place-order.command.js';
-import type { ICheckoutView } from '../../application/queries/checkout.view.js';
-import { GetCheckoutQuery } from '../../application/queries/get-checkout/get-checkout.query.js';
-import { ListOpenCheckoutsQuery } from '../../application/queries/list-open-checkouts/list-open-checkouts.query.js';
+import { CancelCheckoutCommand } from '../../application/checkout/commands/cancel-checkout/cancel-checkout.command.js';
+import { OpenCheckoutCommand } from '../../application/checkout/commands/open-checkout/open-checkout.command.js';
+import { PlaceOrderCommand } from '../../application/checkout/commands/place-order/place-order.command.js';
+import type { ICheckoutView } from '../../application/checkout/queries/checkout.view.js';
+import { GetCheckoutQuery } from '../../application/checkout/queries/get-checkout/get-checkout.query.js';
+import { ListOpenCheckoutsQuery } from '../../application/checkout/queries/list-open-checkouts/list-open-checkouts.query.js';
 import { readVisit } from '../visit.cookies.js';
 import {
   checkoutResponseSchema,
