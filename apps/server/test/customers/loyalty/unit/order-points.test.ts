@@ -1,11 +1,11 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import type { IOrderLedgerEntry } from '#modules/customers/loyalty/domain/ledger-entry.js';
+import type { IOrderLedgerEntry } from '#modules/customers/loyalty/domain/points/ledger-entry.js';
 import {
   type IPurchase,
   orderPointsEntry,
   returnControlDays,
-} from '#modules/customers/loyalty/domain/order-points.policy.js';
+} from '#modules/customers/loyalty/domain/points/order-points.policy.js';
 
 const NOW = new Date('2026-12-23T03:00:00Z');
 const RULE = { returnControlDays: 7, policyVersion: 3 };

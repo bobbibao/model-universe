@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { idSchema, vndSchema } from '#platform/http/request.schema.js';
-import { LISTING_STATUSES } from '../../domain/listing.entity.js';
-import { PARTNER_STATUSES } from '../../domain/partner.entity.js';
+import { LISTING_STATUSES } from '../../domain/listings/listing.entity.js';
+import { PARTNER_STATUSES } from '../../domain/partners/partner.entity.js';
 
 export const offsetSchema = z.coerce.number().int().min(0).max(2_147_483_647).default(0);
 export const isoTime = z.iso.datetime();

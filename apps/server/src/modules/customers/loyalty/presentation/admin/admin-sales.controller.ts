@@ -5,18 +5,18 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { CancelSaleCampaignCommand } from '../../application/commands/cancel-sale-campaign/cancel-sale-campaign.command.js';
-import { SaveWeeklySaleRuleCommand } from '../../application/commands/save-weekly-sale-rule/save-weekly-sale-rule.command.js';
-import { StartSaleCampaignCommand } from '../../application/commands/start-sale-campaign/start-sale-campaign.command.js';
+import { CancelSaleCampaignCommand } from '../../application/sales/commands/cancel-sale-campaign/cancel-sale-campaign.command.js';
+import { SaveWeeklySaleRuleCommand } from '../../application/sales/commands/save-weekly-sale-rule/save-weekly-sale-rule.command.js';
+import { StartSaleCampaignCommand } from '../../application/sales/commands/start-sale-campaign/start-sale-campaign.command.js';
 import {
   GetSaleCampaignsQuery,
   type ISaleCampaignsView,
-} from '../../application/queries/get-sale-campaigns/get-sale-campaigns.query.js';
+} from '../../application/sales/queries/get-sale-campaigns/get-sale-campaigns.query.js';
 import {
   type ISaleCandidate,
   ListSaleCandidatesQuery,
-} from '../../application/queries/list-sale-candidates/list-sale-candidates.query.js';
-import type { ISaleCampaign, IWeeklySaleRule } from '../../domain/sale-campaign.policy.js';
+} from '../../application/sales/queries/list-sale-candidates/list-sale-candidates.query.js';
+import type { ISaleCampaign, IWeeklySaleRule } from '../../domain/sales/sale-campaign.policy.js';
 import {
   saleCampaignResponseSchema,
   saleCampaignsResponseSchema,
@@ -25,7 +25,7 @@ import {
   startSaleCampaignSchema,
   type WeeklySaleRuleDto,
   weeklySaleRuleSchema,
-} from '../dto/sale-campaign.dto.js';
+} from '../dto/sales/sale-campaign.dto.js';
 
 @ApiTags('loyalty')
 @RequirePermission('loyalty:manage')

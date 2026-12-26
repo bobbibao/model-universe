@@ -7,36 +7,39 @@ import { Public, SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { CheckInCommand, type ICheckInResult } from '../../application/commands/check-in/check-in.command.js';
+import { CheckInCommand, type ICheckInResult } from '../../application/missions/commands/check-in/check-in.command.js';
 import {
   ClaimMissionCommand,
   type IMissionResult,
-} from '../../application/commands/claim-mission/claim-mission.command.js';
+} from '../../application/missions/commands/claim-mission/claim-mission.command.js';
 import {
   type ISavedVoucher,
   SaveVoucherCommand,
-} from '../../application/commands/save-voucher/save-voucher.command.js';
-import { type SpinResult, SpinWheelCommand } from '../../application/commands/spin-wheel/spin-wheel.command.js';
+} from '../../application/coupons/commands/save-voucher/save-voucher.command.js';
+import {
+  type SpinResult,
+  SpinWheelCommand,
+} from '../../application/missions/commands/spin-wheel/spin-wheel.command.js';
 import {
   GetMyPromotionsQuery,
   type IMyPromotionsView,
-} from '../../application/queries/get-my-promotions/get-my-promotions.query.js';
+} from '../../application/coupons/queries/get-my-promotions/get-my-promotions.query.js';
 import {
   GetPromotionsQuery,
   type IPromotionsView,
-} from '../../application/queries/get-promotions/get-promotions.query.js';
+} from '../../application/coupons/queries/get-promotions/get-promotions.query.js';
 import {
   GetRecentRewardsQuery,
   type IRecentRewardsView,
-} from '../../application/queries/get-recent-rewards/get-recent-rewards.query.js';
+} from '../../application/rewards/queries/get-recent-rewards/get-recent-rewards.query.js';
 import {
   checkInResponseSchema,
   missionResponseSchema,
   recentRewardsResponseSchema,
   savedVoucherResponseSchema,
   spinResponseSchema,
-} from '../dto/promotions.dto.js';
-import { myPromotionsResponseSchema, promotionsResponseSchema } from '../dto/promotions-page.dto.js';
+} from '../dto/coupons/promotions.dto.js';
+import { myPromotionsResponseSchema, promotionsResponseSchema } from '../dto/coupons/promotions-page.dto.js';
 
 /** The people of the shop get no perks. */
 const customerId = ({ userId, role }: IActor): number => {

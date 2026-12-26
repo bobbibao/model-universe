@@ -35,7 +35,7 @@ pnpm contracts      # writes the OpenAPI document and the typed client; commit t
 7. SOLID: one job per class; extend by adding a class (adapter, handler, policy), not by editing a switch; fakes and
    real adapters implement the same small interface.
 8. Share behaviour through a base class only when several modules really repeat it; otherwise compose.
-9. Folders go by business area, then layer, then feature: `modules/sales/payments/application/commands/`.
+9. Folders go by business area, module, layer, then aggregate: `modules/growth/marketing/domain/ads/`.
 10. The admin builds its screens from the atoms, molecules, organisms and templates of `packages/ui`; add a variant
     instead of copying a component. The storefront keeps the look of today's shop with components of its own.
 
@@ -59,16 +59,30 @@ modules/<area>/<module>/
   presentation/        admin/, customer/, webhooks/ controllers; dto/ (zod)
 ```
 
+- That is a module with one aggregate, the group of objects that change together (an order with its lines). A module with
+  several gives each a folder of the same name in every layer, never a folder for each kind of file:
+
+  ```
+  modules/growth/marketing/
+    domain/ads/                       ad.entity.ts, budget.policy.ts
+    application/ads/                  commands/, queries/, event-handlers/, ports/, services/ as above
+    infrastructure/persistence/ads/   its models and its repository
+    ... the same for campaigns/, posts/, drafts/
+    .../shared/                       what several aggregates need, and nothing else
+  ```
+
+  So everything about ads is found under `ads/`. This is how Microsoft's reference for domain-driven design lays out its
+  domain (one folder and one repository for each aggregate).
 - `presentation -> application -> domain`; `infrastructure` implements `application/ports`.
 - `src/database/` holds the connection, transactions and migrations; only `infrastructure` needs it. A module never
   imports a migration.
 - Adapters live in `infrastructure/`, in the folder of the system they talk to; there is no `adapters/` folder.
 - An interface lives with its owner: a port in `ports/`, options next to the only class that takes them, the shape of a
   business object in `domain/`. No general `interfaces/` folder.
-- Create a folder when its first file arrives. A file of a few lines belongs in the file it serves; `domain/` has a
-  handful of files.
-- When `domain/` or `commands/` grows long, ask first whether the module holds two businesses: money that comes in is
-  `sales/payments`, money that goes back is `sales/refunds`.
+- Create a folder when its first file arrives. A file of a few lines belongs in the file it serves.
+- No folder of a module holds more than ten files; `test/module-folders.test.ts` checks it. When one grows long, ask first
+  whether the module holds two businesses (money that comes in is `sales/payments`, money that goes back is
+  `sales/refunds`), then which aggregates it has.
 - Tests live in `apps/server/test/`, which mirrors `src/`: `test/<area>/<module>/{unit,db}/`. Packages and
   `apps/admin` keep theirs in `tests/`.
 - Read another module's data: its facade. React to a change in another module: a domain event through the outbox.

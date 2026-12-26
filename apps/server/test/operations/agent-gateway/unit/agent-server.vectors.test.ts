@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { COPILOT_TOOLS, plannedActionOf } from '#modules/operations/agent-gateway/domain/copilot-tool.js';
-import { requestHash } from '#modules/operations/agent-gateway/domain/request-hash.js';
+import { COPILOT_TOOLS, plannedActionOf } from '#modules/operations/agent-gateway/domain/copilot/copilot-tool.js';
+import { requestHash } from '#modules/operations/agent-gateway/domain/actions/request-hash.js';
 import { signActorToken } from '#modules/operations/agent-gateway/infrastructure/agent-server/actor-token.js';
 
 const read = (name: string): unknown =>

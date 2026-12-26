@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PlatformError } from '../../domain/platform.error.js';
+import { PlatformError } from '../../domain/shared/platform.error.js';
 import { JsonHttpClient } from '../json-http.client.js';
 
 const API_URL = 'https://business-api.tiktok.com/open_api/v1.3';

@@ -3,9 +3,9 @@ import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { SHIPPING_OPTIONS } from '#modules/sales/shipping/application/ports/shipping-options.interface.js';
-import type { IPrintQueue } from '#modules/sales/shipping/application/queries/get-print-queue/get-print-queue.query.js';
-import type { IOrderDeliveryView } from '#modules/sales/shipping/application/queries/shipment.view.js';
+import { SHIPPING_OPTIONS } from '#modules/sales/shipping/application/settings/ports/shipping-options.interface.js';
+import type { IPrintQueue } from '#modules/sales/shipping/application/labels/queries/get-print-queue/get-print-queue.query.js';
+import type { IOrderDeliveryView } from '#modules/sales/shipping/application/shipments/queries/shipment.view.js';
 import { ShippingFacade } from '#modules/sales/shipping/index.js';
 import {
   type ISuperAiOptions,

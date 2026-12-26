@@ -7,8 +7,8 @@ import {
   prizeCoupon,
   shopDate,
   WHEEL_ROLLS,
-} from '#modules/customers/loyalty/domain/daily-games.policy.js';
-import { isMission, MISSION_POINTS } from '#modules/customers/loyalty/domain/mission.policy.js';
+} from '#modules/customers/loyalty/domain/missions/daily-games.policy.js';
+import { isMission, MISSION_POINTS } from '#modules/customers/loyalty/domain/missions/mission.policy.js';
 
 interface ITodaysPromotions {
   readonly checkinReward: (day: number) => { day: number; points: number; freeship: boolean };

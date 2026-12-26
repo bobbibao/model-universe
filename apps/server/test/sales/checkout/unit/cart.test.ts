@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cartLine, mergeCartItems, subtotalVnd } from '#modules/sales/checkout/domain/cart.js';
+import { cartLine, mergeCartItems, subtotalVnd } from '#modules/sales/checkout/domain/cart/cart.js';
 
 const product = { isSellable: true, stock: 5, salePriceVnd: 90_000 };
 const two = { productId: 1, quantity: 2 };

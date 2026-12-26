@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACCOUNT_SCOPES } from '../../domain/account.entity.js';
+import { ACCOUNT_SCOPES } from '../../domain/accounts/account.entity.js';
 import { accountSchema } from './account-fields.js';
 import { signInSchema } from './session.dto.js';
 

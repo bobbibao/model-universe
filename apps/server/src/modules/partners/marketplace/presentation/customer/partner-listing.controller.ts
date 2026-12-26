@@ -19,15 +19,18 @@ import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { CreateListingCommand } from '../../application/commands/create-listing/create-listing.command.js';
-import { EditListingCommand } from '../../application/commands/edit-listing/edit-listing.command.js';
-import { HideOwnListingCommand } from '../../application/commands/hide-own-listing/hide-own-listing.command.js';
-import { SubmitListingCommand } from '../../application/commands/submit-listing/submit-listing.command.js';
-import { UploadListingPhotosCommand } from '../../application/commands/upload-listing-photos/upload-listing-photos.command.js';
-import { GetListingQuery } from '../../application/queries/get-listing/get-listing.query.js';
-import { type IListingList, ListListingsQuery } from '../../application/queries/list-listings/list-listings.query.js';
-import type { IListingView } from '../../application/queries/listing.view.js';
-import type { IListingPhoto } from '../../domain/listing-photo.js';
+import { CreateListingCommand } from '../../application/listings/commands/create-listing/create-listing.command.js';
+import { EditListingCommand } from '../../application/listings/commands/edit-listing/edit-listing.command.js';
+import { HideOwnListingCommand } from '../../application/listings/commands/hide-own-listing/hide-own-listing.command.js';
+import { SubmitListingCommand } from '../../application/listings/commands/submit-listing/submit-listing.command.js';
+import { UploadListingPhotosCommand } from '../../application/listings/commands/upload-listing-photos/upload-listing-photos.command.js';
+import { GetListingQuery } from '../../application/listings/queries/get-listing/get-listing.query.js';
+import {
+  type IListingList,
+  ListListingsQuery,
+} from '../../application/listings/queries/list-listings/list-listings.query.js';
+import type { IListingView } from '../../application/listings/queries/listing.view.js';
+import type { IListingPhoto } from '../../domain/listings/listing-photo.js';
 import {
   contentOf,
   type CreateListingDto,

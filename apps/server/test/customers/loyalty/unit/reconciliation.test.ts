@@ -1,5 +1,8 @@
 import { expect, it } from 'vitest';
-import { countProblems, previousShopDay } from '#modules/customers/loyalty/domain/reconciliation.policy.js';
+import {
+  countProblems,
+  previousShopDay,
+} from '#modules/customers/loyalty/domain/reconciliation/reconciliation.policy.js';
 
 it.each([
   // 23:59 in the shop, then midnight.

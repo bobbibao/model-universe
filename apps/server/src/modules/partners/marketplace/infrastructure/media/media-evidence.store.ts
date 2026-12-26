@@ -5,7 +5,7 @@ import type {
   IEvidenceFile,
   IEvidenceStore,
   PartnerEvidencePurpose,
-} from '../../application/ports/evidence.store.interface.js';
+} from '../../application/shared/ports/evidence.store.interface.js';
 
 @Injectable()
 export class MediaEvidenceStore implements IEvidenceStore {

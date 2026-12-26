@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
-import { AGENT_SERVER, type IAgentServer } from '../../application/ports/agent-server.interface.js';
-import type { ILearnRequest, IMemoryLearner } from '../../application/ports/memory.learner.interface.js';
-import { FACT_KINDS } from '../../domain/customer-fact.js';
+import { AGENT_SERVER, type IAgentServer } from '../../application/copilot/ports/agent-server.interface.js';
+import type { ILearnRequest, IMemoryLearner } from '../../application/memory/ports/memory.learner.interface.js';
+import { FACT_KINDS } from '../../domain/memory/customer-fact.js';
 
 const factSchema = z.object({
   kind: z.enum(FACT_KINDS),

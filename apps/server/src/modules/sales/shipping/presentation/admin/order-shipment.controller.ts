@@ -5,15 +5,15 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { BookWaybillCommand } from '../../application/commands/book-waybill/book-waybill.command.js';
-import { CancelWaybillCommand } from '../../application/commands/cancel-waybill/cancel-waybill.command.js';
-import { CorrectShipmentCommand } from '../../application/commands/correct-shipment/correct-shipment.command.js';
-import { RefreshTrackingCommand } from '../../application/commands/refresh-tracking/refresh-tracking.command.js';
-import { ReplanPackagesCommand } from '../../application/commands/replan-packages/replan-packages.command.js';
-import { GetOrderDeliveryQuery } from '../../application/queries/get-order-delivery/get-order-delivery.query.js';
-import { QuoteWaybillQuery } from '../../application/queries/quote-waybill/quote-waybill.query.js';
-import type { IOrderDeliveryView } from '../../application/queries/shipment.view.js';
-import type { ICarrierQuote } from '../../domain/carrier-quote.js';
+import { BookWaybillCommand } from '../../application/shipments/commands/book-waybill/book-waybill.command.js';
+import { CancelWaybillCommand } from '../../application/shipments/commands/cancel-waybill/cancel-waybill.command.js';
+import { CorrectShipmentCommand } from '../../application/shipments/commands/correct-shipment/correct-shipment.command.js';
+import { RefreshTrackingCommand } from '../../application/shipments/commands/refresh-tracking/refresh-tracking.command.js';
+import { ReplanPackagesCommand } from '../../application/packing/commands/replan-packages/replan-packages.command.js';
+import { GetOrderDeliveryQuery } from '../../application/shipments/queries/get-order-delivery/get-order-delivery.query.js';
+import { QuoteWaybillQuery } from '../../application/quotes/queries/quote-waybill/quote-waybill.query.js';
+import type { IOrderDeliveryView } from '../../application/shipments/queries/shipment.view.js';
+import type { ICarrierQuote } from '../../domain/quotes/carrier-quote.js';
 import {
   type BookWaybillDto,
   bookWaybillSchema,

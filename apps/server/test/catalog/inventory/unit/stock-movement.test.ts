@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeStockItems } from '#modules/catalog/inventory/domain/stock-movement.js';
+import { mergeStockItems } from '#modules/catalog/inventory/domain/stock/stock-movement.js';
 
 describe('the items of one stock change', () => {
   it('are one per product, in the order of their ids', () => {

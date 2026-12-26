@@ -5,12 +5,12 @@ import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { ForgetCustomerCommand } from '../../application/commands/forget-customer/forget-customer.command.js';
+import { ForgetCustomerCommand } from '../../application/memory/commands/forget-customer/forget-customer.command.js';
 import {
   GetCustomerMemoryQuery,
   type ICustomerMemoryView,
-} from '../../application/queries/get-customer-memory/get-customer-memory.query.js';
-import { customerMemoryResponseSchema } from './customer-memory.dto.js';
+} from '../../application/memory/queries/get-customer-memory/get-customer-memory.query.js';
+import { customerMemoryResponseSchema } from '../dto/customer-memory.dto.js';
 
 /** What the assistant remembers about the signed-in customer; a fact of somebody else is a 404. */
 @ApiTags('assistant')

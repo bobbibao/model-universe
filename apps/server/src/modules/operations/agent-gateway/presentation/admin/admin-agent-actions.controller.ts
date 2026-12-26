@@ -6,17 +6,17 @@ import type { IPage } from '#common/application/page.interface.js';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
-import { RevertAgentActionCommand } from '../../application/commands/revert-agent-action/revert-agent-action.command.js';
-import type { IAgentActionView } from '../../application/ports/agent-action.repository.interface.js';
-import { ListAgentActionsQuery } from '../../application/queries/list-agent-actions/list-agent-actions.query.js';
-import { type IAgentAnswer, type IAgentContext, REVERT } from '../../domain/agent-request.js';
-import { requestHash } from '../../domain/request-hash.js';
+import { RevertAgentActionCommand } from '../../application/actions/commands/revert-agent-action/revert-agent-action.command.js';
+import type { IAgentActionView } from '../../application/actions/ports/agent-action.repository.interface.js';
+import { ListAgentActionsQuery } from '../../application/actions/queries/list-agent-actions/list-agent-actions.query.js';
+import { type IAgentAnswer, type IAgentContext, REVERT } from '../../domain/actions/agent-request.js';
+import { requestHash } from '../../domain/actions/request-hash.js';
 import {
   agentActionPageResponseSchema,
   type ListAgentActionsDto,
   listAgentActionsSchema,
   revertedActionResponseSchema,
-} from './agent-action.dto.js';
+} from '../dto/agent-action.dto.js';
 
 /** The agent has no part in it. */
 const NO_CONTEXT: IAgentContext = {

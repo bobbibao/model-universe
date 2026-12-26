@@ -6,13 +6,16 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { ModerateListingCommand } from '../../application/commands/moderate-listing/moderate-listing.command.js';
-import { RecordGuaranteeTransferCommand } from '../../application/commands/record-guarantee-transfer/record-guarantee-transfer.command.js';
-import { GetGuaranteesQuery } from '../../application/queries/get-guarantees/get-guarantees.query.js';
-import { GetListingQuery } from '../../application/queries/get-listing/get-listing.query.js';
-import { type IListingList, ListListingsQuery } from '../../application/queries/list-listings/list-listings.query.js';
-import type { IListingGuaranteesView } from '../../application/queries/guarantee.view.js';
-import type { IListingView } from '../../application/queries/listing.view.js';
+import { ModerateListingCommand } from '../../application/listings/commands/moderate-listing/moderate-listing.command.js';
+import { RecordGuaranteeTransferCommand } from '../../application/guarantees/commands/record-guarantee-transfer/record-guarantee-transfer.command.js';
+import { GetGuaranteesQuery } from '../../application/guarantees/queries/get-guarantees/get-guarantees.query.js';
+import { GetListingQuery } from '../../application/listings/queries/get-listing/get-listing.query.js';
+import {
+  type IListingList,
+  ListListingsQuery,
+} from '../../application/listings/queries/list-listings/list-listings.query.js';
+import type { IListingGuaranteesView } from '../../application/guarantees/queries/guarantee.view.js';
+import type { IListingView } from '../../application/listings/queries/listing.view.js';
 import {
   guaranteesResponseSchema,
   type RecordGuaranteeTransferDto,

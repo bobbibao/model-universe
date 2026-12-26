@@ -4,7 +4,7 @@ import { CommandBus } from '@nestjs/cqrs';
 import { generate } from 'otplib';
 import { QueryTypes } from 'sequelize';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { CreateFirstAdminCommand } from '#modules/customers/identity/application/commands/create-first-admin/create-first-admin.command.js';
+import { CreateFirstAdminCommand } from '#modules/customers/identity/application/accounts/commands/create-first-admin/create-first-admin.command.js';
 import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';

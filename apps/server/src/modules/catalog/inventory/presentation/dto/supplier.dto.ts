@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { pageQueryFields } from '#platform/http/request.schema.js';
-import { SUPPLIER_SORT_KEYS } from '../../application/ports/supplier.repository.interface.js';
+import { SUPPLIER_SORT_KEYS } from '../../application/suppliers/ports/supplier.repository.interface.js';
 
 const MAX_LENGTH = 255;
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { POSTGRES_INTEGER_MAX, vndSchema } from '#platform/http/request.schema.js';
-import { ASSEMBLY_STATES, INVENTORY_STATUSES, type IProductSheet } from '../../domain/product-sheet.js';
+import { ASSEMBLY_STATES, INVENTORY_STATUSES, type IProductSheet } from '../../domain/products/product-sheet.js';
 
 const MAX_BULK = 50;
 const MAX_CONDITIONS = 100;

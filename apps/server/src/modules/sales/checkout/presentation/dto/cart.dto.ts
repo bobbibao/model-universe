@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { idSchema, POSTGRES_INTEGER_MAX } from '#platform/http/request.schema.js';
 import { deliveryAddressSchema } from '../../../../customers/profile/index.js';
-import { MAX_CART_LINES, MAX_LINE_QUANTITY } from '../../domain/cart.js';
+import { MAX_CART_LINES, MAX_LINE_QUANTITY } from '../../domain/cart/cart.js';
 
 export const couponCodeSchema = z
   .string()

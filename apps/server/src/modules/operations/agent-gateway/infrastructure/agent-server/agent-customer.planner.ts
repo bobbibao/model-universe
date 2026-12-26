@@ -2,8 +2,11 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventSourceParserStream } from 'eventsource-parser/stream';
 import { z } from 'zod';
 import { UnavailableError } from '#common/domain/errors.js';
-import { AGENT_SERVER, type IAgentServer } from '../../application/ports/agent-server.interface.js';
-import type { ICustomerPlanner, ICustomerPlannerCall } from '../../application/ports/customer.planner.interface.js';
+import { AGENT_SERVER, type IAgentServer } from '../../application/copilot/ports/agent-server.interface.js';
+import type {
+  ICustomerPlanner,
+  ICustomerPlannerCall,
+} from '../../application/assistant/ports/customer.planner.interface.js';
 
 const ROUND_MS = 90_000;
 const MAX_LENGTH = 1_000_000;

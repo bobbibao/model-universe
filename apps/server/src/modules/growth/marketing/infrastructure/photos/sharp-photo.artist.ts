@@ -1,8 +1,8 @@
 import { createRequire } from 'node:module';
 import { type Font, openSync } from 'fontkit';
 import sharp from 'sharp';
-import type { IPhotoArtist, IPhotoDrawing } from '../../application/ports/photo-artist.interface.js';
-import type { IPoint } from '../../domain/photo-text.js';
+import type { IPhotoArtist, IPhotoDrawing } from '../../application/media/ports/photo-artist.interface.js';
+import type { IPoint } from '../../domain/media/photo-text.js';
 import { findCalmPlace, PHOTO_MARGIN } from './calm-place.js';
 
 // Drawn as outlines of the font in the package, so that a server without fonts writes the same letters.

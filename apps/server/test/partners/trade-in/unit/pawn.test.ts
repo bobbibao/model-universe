@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, estimatePawn, type IPawnPolicy } from '#modules/partners/trade-in/domain/pawn-interest.policy.js';
+import {
+  DAY_MS,
+  estimatePawn,
+  type IPawnPolicy,
+} from '#modules/partners/trade-in/domain/pawns/pawn-interest.policy.js';
 import {
   type IPawnPayment,
   type IPawnProps,
   type IPawnTerms,
   Pawn,
-} from '#modules/partners/trade-in/domain/pawn.entity.js';
+} from '#modules/partners/trade-in/domain/pawns/pawn.entity.js';
 
 const START = new Date('2026-11-01T00:00:00Z');
 const day = (days: number) => new Date(START.getTime() + days * DAY_MS);

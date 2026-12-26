@@ -1,8 +1,8 @@
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import type { ICalculatorView } from '#modules/customers/loyalty/application/queries/calculate-voucher-limits/calculate-voucher-limits.query.js';
-import type { ISimulatedCoupon } from '#modules/customers/loyalty/application/queries/simulate-coupon/simulate-coupon.query.js';
+import type { ICalculatorView } from '#modules/customers/loyalty/application/coupons/queries/calculate-voucher-limits/calculate-voucher-limits.query.js';
+import type { ISimulatedCoupon } from '#modules/customers/loyalty/application/coupons/queries/simulate-coupon/simulate-coupon.query.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { insertRow } from '#test/support/insert-row.js';

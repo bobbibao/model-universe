@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { IPawnView } from '#modules/partners/trade-in/application/queries/pawn.view.js';
+import type { IPawnView } from '#modules/partners/trade-in/application/pawns/queries/pawn.view.js';
 import {
   admin,
   createTradeInTestbed,

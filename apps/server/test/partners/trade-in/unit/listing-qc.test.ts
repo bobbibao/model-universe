@@ -5,7 +5,7 @@ import {
   type IListingReview,
   isReviewValid,
   LISTING_CHECKS,
-} from '#modules/partners/trade-in/domain/listing-qc.js';
+} from '#modules/partners/trade-in/domain/units/listing-qc.js';
 
 const system = { QC01: true, QC02: true, QC06: true, QC07: true, QC08: true, QC10: true, QC16: true };
 

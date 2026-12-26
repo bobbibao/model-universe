@@ -2,13 +2,13 @@ import { Controller, Get, Query } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
-import type { IShelfStats } from '../../application/ports/product.shelf.interface.js';
-import { GetShelfStatsQuery } from '../../application/queries/get-shelf-stats/get-shelf-stats.query.js';
+import type { IShelfStats } from '../../application/shelf/ports/product.shelf.interface.js';
+import { GetShelfStatsQuery } from '../../application/shelf/queries/get-shelf-stats/get-shelf-stats.query.js';
 import {
   type IShelfModelPage,
   ListShelfByModelQuery,
-} from '../../application/queries/list-shelf-by-model/list-shelf-by-model.query.js';
-import { type IShelfPage, ListShelfQuery } from '../../application/queries/list-shelf/list-shelf.query.js';
+} from '../../application/shelf/queries/list-shelf-by-model/list-shelf-by-model.query.js';
+import { type IShelfPage, ListShelfQuery } from '../../application/shelf/queries/list-shelf/list-shelf.query.js';
 import {
   type ListShelfByModelDto,
   listShelfByModelSchema,

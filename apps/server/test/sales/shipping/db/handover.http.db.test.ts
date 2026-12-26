@@ -5,7 +5,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { IActor } from '#platform/auth/actor.interface.js';
-import { Meeting } from '#modules/sales/shipping/domain/meeting.entity.js';
+import { Meeting } from '#modules/sales/shipping/domain/meetings/meeting.entity.js';
 import { addOrder as addOrderRow } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';

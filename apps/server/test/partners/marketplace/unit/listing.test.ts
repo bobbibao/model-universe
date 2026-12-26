@@ -1,14 +1,17 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import type { IListingPhoto } from '#modules/partners/marketplace/domain/listing-photo.js';
-import { isPicture } from '#modules/partners/marketplace/domain/listing-photo.js';
+import type { IListingPhoto } from '#modules/partners/marketplace/domain/listings/listing-photo.js';
+import { isPicture } from '#modules/partners/marketplace/domain/listings/listing-photo.js';
 import {
   assertShowsUnit,
   type IListingContent,
   Listing,
   type ListingStatus,
-} from '#modules/partners/marketplace/domain/listing.entity.js';
-import { assertMayOffer, assertStillWithinLimits } from '#modules/partners/marketplace/domain/seller-limits.policy.js';
+} from '#modules/partners/marketplace/domain/listings/listing.entity.js';
+import {
+  assertMayOffer,
+  assertStillWithinLimits,
+} from '#modules/partners/marketplace/domain/partners/seller-limits.policy.js';
 import { productSlug } from '#common/domain/product-slug.js';
 // The live shop keeps its own copy of this rule until cutover: a change on one side only fails here.
 import { slugify } from '../../../../../web-ecommerce/src/shared/slug.js';

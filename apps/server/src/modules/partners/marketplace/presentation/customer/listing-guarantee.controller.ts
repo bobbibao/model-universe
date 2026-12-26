@@ -5,10 +5,10 @@ import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { AcceptGuaranteeCommand } from '../../application/commands/accept-guarantee/accept-guarantee.command.js';
-import { CancelGuaranteeCommand } from '../../application/commands/cancel-guarantee/cancel-guarantee.command.js';
-import { GetGuaranteesQuery } from '../../application/queries/get-guarantees/get-guarantees.query.js';
-import type { IListingGuaranteesView } from '../../application/queries/guarantee.view.js';
+import { AcceptGuaranteeCommand } from '../../application/guarantees/commands/accept-guarantee/accept-guarantee.command.js';
+import { CancelGuaranteeCommand } from '../../application/guarantees/commands/cancel-guarantee/cancel-guarantee.command.js';
+import { GetGuaranteesQuery } from '../../application/guarantees/queries/get-guarantees/get-guarantees.query.js';
+import type { IListingGuaranteesView } from '../../application/guarantees/queries/guarantee.view.js';
 import {
   guaranteesResponseSchema,
   type OwnGuaranteeActionDto,

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { generateSecret, generateURI, verify } from 'otplib';
-import type { IAuthenticator } from '../../application/ports/authenticator.interface.js';
+import type { IAuthenticator } from '../../application/second-factor/ports/authenticator.interface.js';
 
 const ISSUER = 'Model Universe';
 /** One code earlier or later, for a phone whose clock is a little off. */

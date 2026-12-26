@@ -2,13 +2,13 @@ import type { INestApplication } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { NotePurchaseOnOrderPlacedHandler } from '#modules/growth/marketing/application/event-handlers/note-purchase-on-order-placed.handler.js';
+import { NotePurchaseOnOrderPlacedHandler } from '#modules/growth/marketing/application/conversions/event-handlers/note-purchase-on-order-placed.handler.js';
 import {
   CONVERSION_ACCOUNTS,
   type IConversionAccount,
-} from '#modules/growth/marketing/application/ports/conversion-account.interface.js';
-import type { AdPlatformName } from '#modules/growth/marketing/domain/capability.js';
-import { PlatformError } from '#modules/growth/marketing/domain/platform.error.js';
+} from '#modules/growth/marketing/application/conversions/ports/conversion-account.interface.js';
+import type { AdPlatformName } from '#modules/growth/marketing/domain/shared/capability.js';
+import { PlatformError } from '#modules/growth/marketing/domain/shared/platform.error.js';
 import { MarketingFacade } from '#modules/growth/marketing/index.js';
 import { addOrder } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';

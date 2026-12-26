@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { Coupon, type ICoupon } from '#modules/customers/loyalty/domain/coupon.entity.js';
+import { Coupon, type ICoupon } from '#modules/customers/loyalty/domain/coupons/coupon.entity.js';
 import {
   bestVoucher,
   type IVoucherResult,
   missingVnd,
-} from '#modules/customers/loyalty/domain/voucher-choice.policy.js';
+} from '#modules/customers/loyalty/domain/coupons/voucher-choice.policy.js';
 
 const coupon = (changes: Partial<ICoupon>) =>
   Coupon.restore({

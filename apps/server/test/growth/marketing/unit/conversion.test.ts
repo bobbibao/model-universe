@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { conversionEvent, type IPurchase } from '#modules/growth/marketing/domain/conversion.js';
+import { conversionEvent, type IPurchase } from '#modules/growth/marketing/domain/conversions/conversion.js';
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 const purchase = (values: Partial<IPurchase> = {}): IPurchase => ({

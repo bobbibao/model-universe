@@ -9,13 +9,13 @@ import { PublicOrSignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { OptionalActor } from '#platform/auth/current-actor.decorator.js';
 import type { Env } from '#platform/config/env.schema.js';
-import { visitorKeyOf } from '../../domain/visitor-key.js';
+import { visitorKeyOf } from '../../domain/assistant/visitor-key.js';
 import {
   AnswerCustomerQuery,
   type AssistantProgress,
   type IAssistantReply,
-} from '../../application/queries/answer-customer/answer-customer.query.js';
-import { type AskAssistantDto, askAssistantSchema, assistantEventSchema } from './assistant.dto.js';
+} from '../../application/assistant/queries/answer-customer/answer-customer.query.js';
+import { type AskAssistantDto, askAssistantSchema, assistantEventSchema } from '../dto/assistant.dto.js';
 import { AssistantTurns } from './assistant.turns.js';
 
 /** The shopping assistant of the storefront, for guests and signed-in customers. */

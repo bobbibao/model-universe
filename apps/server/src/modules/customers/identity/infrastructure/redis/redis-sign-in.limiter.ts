@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import type { RateLimiterRedis } from 'rate-limiter-flexible';
 import { consumeRateLimit } from '#platform/http/consume-rate-limit.js';
 import { RateLimiterFactory } from '#platform/http/rate-limiter.factory.js';
-import type { ISignInAttempt, ISignInLimiter } from '../../application/ports/sign-in-limiter.interface.js';
+import type { ISignInAttempt, ISignInLimiter } from '../../application/sessions/ports/sign-in-limiter.interface.js';
 
 const WINDOW_SECONDS = 15 * 60;
 const MAX_FAILURES_PER_ACCOUNT = 5;

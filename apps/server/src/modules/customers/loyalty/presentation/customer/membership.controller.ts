@@ -6,21 +6,21 @@ import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { LimitRequests } from '#platform/http/request-limit.decorator.js';
-import { RedeemRewardCommand } from '../../application/commands/redeem-reward/redeem-reward.command.js';
-import { RequestGiftDeliveryCommand } from '../../application/commands/request-gift-delivery/request-gift-delivery.command.js';
+import { RedeemRewardCommand } from '../../application/rewards/commands/redeem-reward/redeem-reward.command.js';
+import { RequestGiftDeliveryCommand } from '../../application/rewards/commands/request-gift-delivery/request-gift-delivery.command.js';
 import {
   GetMembershipQuery,
   type IMembershipView,
-} from '../../application/queries/get-membership/get-membership.query.js';
-import { type MemberRewardView, toMemberReward } from '../../application/queries/member-reward.view.js';
-import { membershipResponseSchema } from '../dto/membership.dto.js';
+} from '../../application/points/queries/get-membership/get-membership.query.js';
+import { type MemberRewardView, toMemberReward } from '../../application/rewards/queries/member-reward.view.js';
+import { membershipResponseSchema } from '../dto/points/membership.dto.js';
 import {
   type GiftDeliveryDto,
   giftDeliverySchema,
   memberRewardResponseSchema,
   type RedeemRewardDto,
   redeemRewardSchema,
-} from '../dto/reward.dto.js';
+} from '../dto/rewards/reward.dto.js';
 
 /** The points of the signed-in member; a gift of somebody else is a 404. */
 @ApiTags('loyalty')

@@ -1,10 +1,15 @@
 import sharp, { type Region } from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defaultPhotoText, linesOf, shortPrice, tidyPlacements } from '#modules/growth/marketing/domain/photo-text.js';
+import {
+  defaultPhotoText,
+  linesOf,
+  shortPrice,
+  tidyPlacements,
+} from '#modules/growth/marketing/domain/media/photo-text.js';
 import {
   readPhotoText,
   writePhotoText,
-} from '#modules/growth/marketing/infrastructure/persistence/photo-text.schema.js';
+} from '#modules/growth/marketing/infrastructure/persistence/media/photo-text.schema.js';
 import { findCalmPlace } from '#modules/growth/marketing/infrastructure/photos/calm-place.js';
 import { HttpsPhotoDownload } from '#modules/growth/marketing/infrastructure/photos/https-photo.download.js';
 import { SharpPhotoArtist } from '#modules/growth/marketing/infrastructure/photos/sharp-photo.artist.js';

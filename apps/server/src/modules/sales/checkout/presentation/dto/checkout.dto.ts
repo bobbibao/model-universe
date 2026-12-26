@@ -4,7 +4,7 @@ import { vndSchema } from '#platform/http/request.schema.js';
 import { deliveryAddressSchema } from '../../../../customers/profile/index.js';
 import { paymentLinkResponseSchema } from '../../../payments/index.js';
 import { meetingWishSchema } from '../../../shipping/index.js';
-import type { ICheckoutRequest } from '../../domain/checkout-request.js';
+import type { ICheckoutRequest } from '../../domain/checkout/checkout-request.js';
 import { cartItemsSchema, couponCodeSchema } from './cart.dto.js';
 
 const MIN_ADDRESS_LENGTH = 4;

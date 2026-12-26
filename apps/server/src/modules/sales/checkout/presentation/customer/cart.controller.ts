@@ -5,11 +5,11 @@ import { UnauthorizedError } from '#common/domain/errors.js';
 import { Public, PublicOrSignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { OptionalActor } from '#platform/auth/current-actor.decorator.js';
-import { type ICartView, QuoteCartQuery } from '../../application/queries/quote-cart/quote-cart.query.js';
+import { type ICartView, QuoteCartQuery } from '../../application/cart/queries/quote-cart/quote-cart.query.js';
 import {
   type IDeliveryOffer,
   QuoteDeliveryQuery,
-} from '../../application/queries/quote-delivery/quote-delivery.query.js';
+} from '../../application/cart/queries/quote-delivery/quote-delivery.query.js';
 import {
   cartResponseSchema,
   deliveryResponseSchema,

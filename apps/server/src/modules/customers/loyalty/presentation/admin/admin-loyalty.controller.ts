@@ -5,20 +5,20 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { AddGiftCommand } from '../../application/commands/add-gift/add-gift.command.js';
-import { AdjustPointsCommand } from '../../application/commands/adjust-points/adjust-points.command.js';
+import { AddGiftCommand } from '../../application/rewards/commands/add-gift/add-gift.command.js';
+import { AdjustPointsCommand } from '../../application/points/commands/adjust-points/adjust-points.command.js';
 import {
   CatchUpPointsCommand,
   type ICaughtUpPoints,
-} from '../../application/commands/catch-up-points/catch-up-points.command.js';
-import { FulfillGiftCommand } from '../../application/commands/fulfill-gift/fulfill-gift.command.js';
-import type { IGift } from '../../application/ports/reward.repository.interface.js';
+} from '../../application/points/commands/catch-up-points/catch-up-points.command.js';
+import { FulfillGiftCommand } from '../../application/rewards/commands/fulfill-gift/fulfill-gift.command.js';
+import type { IGift } from '../../application/rewards/ports/reward.repository.interface.js';
 import {
   GetLoyaltyQueueQuery,
   type ILoyaltyQueueView,
-} from '../../application/queries/get-loyalty-queue/get-loyalty-queue.query.js';
-import type { ILedgerEntry } from '../../domain/ledger-entry.js';
-import type { IRedemption } from '../../domain/redemption.entity.js';
+} from '../../application/rewards/queries/get-loyalty-queue/get-loyalty-queue.query.js';
+import type { ILedgerEntry } from '../../domain/points/ledger-entry.js';
+import type { IRedemption } from '../../domain/rewards/redemption.entity.js';
 import {
   type AddGiftDto,
   addGiftSchema,
@@ -31,11 +31,11 @@ import {
   fulfillGiftSchema,
   ledgerEntryResponseSchema,
   loyaltyQueueResponseSchema,
-} from '../dto/admin-loyalty.dto.js';
-import { giftResponseSchema, staffRewardResponseSchema } from '../dto/reward.dto.js';
-import { reconciliationsResponseSchema } from '../dto/reconciliation.dto.js';
-import { ListReconciliationsQuery } from '../../application/queries/list-reconciliations/list-reconciliations.query.js';
-import type { IReconciliation } from '../../application/ports/reconciliation.repository.interface.js';
+} from '../dto/points/admin-loyalty.dto.js';
+import { giftResponseSchema, staffRewardResponseSchema } from '../dto/rewards/reward.dto.js';
+import { reconciliationsResponseSchema } from '../dto/reconciliation/reconciliation.dto.js';
+import { ListReconciliationsQuery } from '../../application/reconciliation/queries/list-reconciliations/list-reconciliations.query.js';
+import type { IReconciliation } from '../../application/reconciliation/ports/reconciliation.repository.interface.js';
 
 @ApiTags('loyalty')
 @RequirePermission('loyalty:manage')

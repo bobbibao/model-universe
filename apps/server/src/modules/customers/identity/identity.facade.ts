@@ -1,18 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { IPublicAuthor } from './domain/public-author.policy.js';
+import type { IPublicAuthor } from './domain/accounts/public-author.policy.js';
 import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import { RemoveExpiredSessionsCommand } from './application/commands/remove-expired-sessions/remove-expired-sessions.command.js';
+import { RemoveExpiredSessionsCommand } from './application/sessions/commands/remove-expired-sessions/remove-expired-sessions.command.js';
 import {
   ACCOUNT_DIRECTORY,
   type IAccountContact,
   type IAccountDirectory,
-} from './application/ports/account-directory.interface.js';
-import type { IPurchaseSource } from './application/ports/purchase-source.interface.js';
-import { ContactLearner } from './application/services/contact.learner.js';
-import { PurchaseRegistry } from './application/services/purchase.registry.js';
-import type { IAccountProps } from './domain/account.entity.js';
-import { contactFromOrder, type IOrderContact } from './domain/contact.policy.js';
+} from './application/accounts/ports/account-directory.interface.js';
+import type { IPurchaseSource } from './application/accounts/ports/purchase-source.interface.js';
+import { ContactLearner } from './application/accounts/services/contact.learner.js';
+import { PurchaseRegistry } from './application/accounts/services/purchase.registry.js';
+import type { IAccountProps } from './domain/accounts/account.entity.js';
+import { contactFromOrder, type IOrderContact } from './domain/accounts/contact.policy.js';
 
 const ACTIVE_CUSTOMERS = { roles: ['USER'], isActive: true } as const;
 const CUSTOMER_MATCHES = 10;

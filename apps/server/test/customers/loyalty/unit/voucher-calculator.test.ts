@@ -1,7 +1,7 @@
 import { DEFAULT_VOUCHER_POLICY, evaluateVoucher } from '@mu/domain';
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
-import { voucherLimits } from '#modules/customers/loyalty/domain/voucher-calculator.policy.js';
+import { voucherLimits } from '#modules/customers/loyalty/domain/coupons/voucher-calculator.policy.js';
 
 const POLICY = DEFAULT_VOUCHER_POLICY;
 

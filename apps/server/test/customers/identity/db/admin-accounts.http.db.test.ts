@@ -1,7 +1,7 @@
 import { QueryTypes } from 'sequelize';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { IdentityFacade } from '#modules/customers/identity/index.js';
-import type { AccountRole } from '#modules/customers/identity/domain/account.entity.js';
+import type { AccountRole } from '#modules/customers/identity/domain/accounts/account.entity.js';
 import { OrderPurchaseSource } from '#modules/sales/orders/application/services/order.purchase-source.js';
 import { FakePurchaseSource } from '#test/fakes/fake-purchase-source.js';
 import { createIdentityTestbed, type IUserFacts } from '#test/fakes/identity-testbed.js';

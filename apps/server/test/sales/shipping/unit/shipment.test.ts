@@ -6,7 +6,7 @@ import {
   type IShipment,
   Shipment,
   type ShipmentStatus,
-} from '#modules/sales/shipping/domain/shipment.entity.js';
+} from '#modules/sales/shipping/domain/shipments/shipment.entity.js';
 import { readStatus } from '#modules/sales/shipping/infrastructure/superai/superai-status.js';
 
 const BOOKED_AT = new Date('2026-10-18T01:00:00Z');

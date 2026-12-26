@@ -6,11 +6,14 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { DecideBankChangeCommand } from '../../application/commands/decide-bank-change/decide-bank-change.command.js';
-import { DecidePartnerCommand } from '../../application/commands/decide-partner/decide-partner.command.js';
-import { GetPartnerQuery } from '../../application/queries/get-partner/get-partner.query.js';
-import { type IPartnerQueue, ListPartnersQuery } from '../../application/queries/list-partners/list-partners.query.js';
-import type { IPartnerView } from '../../application/queries/partner.view.js';
+import { DecideBankChangeCommand } from '../../application/partners/commands/decide-bank-change/decide-bank-change.command.js';
+import { DecidePartnerCommand } from '../../application/partners/commands/decide-partner/decide-partner.command.js';
+import { GetPartnerQuery } from '../../application/partners/queries/get-partner/get-partner.query.js';
+import {
+  type IPartnerQueue,
+  ListPartnersQuery,
+} from '../../application/partners/queries/list-partners/list-partners.query.js';
+import type { IPartnerView } from '../../application/partners/queries/partner.view.js';
 import {
   type ListPartnersDto,
   listPartnersSchema,

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { SignJWT } from 'jose';
 import { UnavailableError } from '#common/domain/errors.js';
-import type { IGrantSigner, IGrantToSign } from '../application/ports/grant.signer.interface.js';
+import type { IGrantSigner, IGrantToSign } from '../application/approvals/ports/grant.signer.interface.js';
 
 /** The agent sends what was approved within a day, or asks again. */
 const GRANT_LIFETIME = '24h';

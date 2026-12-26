@@ -4,14 +4,14 @@ import { Idempotent } from '@nestjs/idempotency';
 import { ApiFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { SavePhotoTextCommand } from '../../application/commands/save-photo-text/save-photo-text.command.js';
-import { FindPhotoPlaceQuery } from '../../application/queries/find-photo-place/find-photo-place.query.js';
+import { SavePhotoTextCommand } from '../../application/media/commands/save-photo-text/save-photo-text.command.js';
+import { FindPhotoPlaceQuery } from '../../application/media/queries/find-photo-place/find-photo-place.query.js';
 import {
   GetPhotoTextQuery,
   type IPhotoTextView,
-} from '../../application/queries/get-photo-text/get-photo-text.query.js';
-import { GetPostedPhotoQuery } from '../../application/queries/get-posted-photo/get-posted-photo.query.js';
-import type { IPoint } from '../../domain/photo-text.js';
+} from '../../application/media/queries/get-photo-text/get-photo-text.query.js';
+import { GetPostedPhotoQuery } from '../../application/media/queries/get-posted-photo/get-posted-photo.query.js';
+import type { IPoint } from '../../domain/media/photo-text.js';
 import {
   type FindPhotoPlaceDto,
   findPhotoPlaceSchema,

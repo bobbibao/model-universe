@@ -1,14 +1,17 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { type IPrivateFile, MediaFacade } from '../../../../catalog/media/index.js';
-import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../application/ports/buyback.repository.interface.js';
+import {
+  BUYBACK_REPOSITORY,
+  type IBuybackRepository,
+} from '../../application/buybacks/ports/buyback.repository.interface.js';
 import type {
   IEvidenceFile,
   IEvidenceStore,
   IEvidenceSubject,
   TradeInEvidencePurpose,
-} from '../../application/ports/evidence.store.interface.js';
-import { type IPawnRepository, PAWN_REPOSITORY } from '../../application/ports/pawn.repository.interface.js';
+} from '../../application/shared/ports/evidence.store.interface.js';
+import { type IPawnRepository, PAWN_REPOSITORY } from '../../application/pawns/ports/pawn.repository.interface.js';
 
 const toEvidence = ({
   id,

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { productIdOf } from '#modules/operations/notifications/domain/alert.policy.js';
+import { productIdOf } from '#modules/operations/notifications/domain/alerts/alert.policy.js';
 
 it.each([
   ['catalog_issue:42', 42],

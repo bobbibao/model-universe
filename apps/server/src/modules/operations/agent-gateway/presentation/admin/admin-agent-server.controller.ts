@@ -8,7 +8,7 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { permissionRefusal } from '#platform/auth/permissions.js';
-import { ForwardToAgentCommand } from '../../application/commands/forward-to-agent/forward-to-agent.command.js';
+import { ForwardToAgentCommand } from '../../application/copilot/commands/forward-to-agent/forward-to-agent.command.js';
 
 /**
  * The Agent Server as the admin site sees it: `@langchain/langgraph-sdk` uses `admin/agent/server` as its address. The

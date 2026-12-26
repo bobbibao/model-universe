@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { habitsOf, type IPurchase } from '#modules/operations/agent-gateway/domain/customer-habits.policy.js';
+import { habitsOf, type IPurchase } from '#modules/operations/agent-gateway/domain/memory/customer-habits.policy.js';
 
 const bought = (name: string, unitPriceVnd: number, day: string, more: Partial<IPurchase> = {}): IPurchase => ({
   name,

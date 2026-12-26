@@ -8,8 +8,8 @@ import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import {
   type CouponPreview,
   PreviewCouponQuery,
-} from '../../application/queries/preview-coupon/preview-coupon.query.js';
-import { couponPreviewResponseSchema, type PreviewCouponDto, previewCouponSchema } from '../dto/coupon.dto.js';
+} from '../../application/coupons/queries/preview-coupon/preview-coupon.query.js';
+import { couponPreviewResponseSchema, type PreviewCouponDto, previewCouponSchema } from '../dto/coupons/coupon.dto.js';
 
 @ApiTags('loyalty')
 @SignedIn()

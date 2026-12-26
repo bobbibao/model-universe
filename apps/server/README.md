@@ -41,6 +41,9 @@ in `package.json`).
 | `operations/finance`   | What the shop spends: cost types, the append-only book of expenses, and what the goods of each order really cost                     |
 | `operations/reporting` | What the shop sold, spent and earned, read from the tables of many modules in one look; writes nothing                               |
 
+Inside a module: the layers `domain`, `application`, `infrastructure` and `presentation`, and in each of them one folder
+for each aggregate when the module has several, such as `ads/` and `campaigns/` of `growth/marketing` (`AGENTS.md`).
+
 ### Why "events" appears four times
 
 | Place                                       | Question it answers                                           |

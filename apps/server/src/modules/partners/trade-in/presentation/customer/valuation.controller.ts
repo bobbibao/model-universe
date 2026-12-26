@@ -3,7 +3,10 @@ import { QueryBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SignedIn } from '#platform/auth/access.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { GetValuationQuery, type IValuation } from '../../application/queries/get-valuation/get-valuation.query.js';
+import {
+  GetValuationQuery,
+  type IValuation,
+} from '../../application/valuation/queries/get-valuation/get-valuation.query.js';
 import { valuationResponseSchema } from '../dto/trade-in.dto.js';
 
 @ApiTags('trade-in')

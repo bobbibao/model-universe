@@ -3,21 +3,28 @@ import { CommandBus } from '@nestjs/cqrs';
 import type { IDeliveryAddress, IMeetingPlace, IMeetingWish } from '@mu/domain';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
-import { BookReadyOrdersCommand } from './application/commands/book-ready-orders/book-ready-orders.command.js';
-import { SyncShipmentsCommand } from './application/commands/sync-shipments/sync-shipments.command.js';
-import { DELIVERY_SETTINGS, type IDeliverySettings } from './application/ports/delivery-settings.interface.js';
+import { BookReadyOrdersCommand } from './application/shipments/commands/book-ready-orders/book-ready-orders.command.js';
+import { SyncShipmentsCommand } from './application/shipments/commands/sync-shipments/sync-shipments.command.js';
+import { DELIVERY_SETTINGS, type IDeliverySettings } from './application/settings/ports/delivery-settings.interface.js';
 import {
   type IPackagePlanRepository,
   PACKAGE_PLAN_REPOSITORY,
-} from './application/ports/package-plan.repository.interface.js';
-import { type IShipmentRepository, SHIPMENT_REPOSITORY } from './application/ports/shipment.repository.interface.js';
-import { type ISopChecklist, type ISopSteps, SOP_CHECKLIST } from './application/ports/sop-checklist.interface.js';
-import { type IShippingOptions, SHIPPING_OPTIONS } from './application/ports/shipping-options.interface.js';
-import { AddressChecker } from './application/services/address.checker.js';
-import { type IPackItem, PackagePlanner } from './application/services/package.planner.js';
-import type { IShippingQuote } from './domain/carrier-quote.js';
-import { assertMeetingPossible, type IMeeting, Meeting } from './domain/meeting.entity.js';
-import type { IShipment } from './domain/shipment.entity.js';
+} from './application/packing/ports/package-plan.repository.interface.js';
+import {
+  type IShipmentRepository,
+  SHIPMENT_REPOSITORY,
+} from './application/shipments/ports/shipment.repository.interface.js';
+import {
+  type ISopChecklist,
+  type ISopSteps,
+  SOP_CHECKLIST,
+} from './application/settings/ports/sop-checklist.interface.js';
+import { type IShippingOptions, SHIPPING_OPTIONS } from './application/settings/ports/shipping-options.interface.js';
+import { AddressChecker } from './application/quotes/services/address.checker.js';
+import { type IPackItem, PackagePlanner } from './application/packing/services/package.planner.js';
+import type { IShippingQuote } from './domain/quotes/carrier-quote.js';
+import { assertMeetingPossible, type IMeeting, Meeting } from './domain/meetings/meeting.entity.js';
+import type { IShipment } from './domain/shipments/shipment.entity.js';
 
 export interface IParcelInfo extends Pick<
   IShipment,

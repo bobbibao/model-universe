@@ -1,4 +1,4 @@
-import type { ShipmentStatus } from '../../domain/shipment.entity.js';
+import type { ShipmentStatus } from '../../domain/shipments/shipment.entity.js';
 
 /** SuperAI's status codes: docs.superai.vn, "Trạng Thái Đơn Hàng". */
 const STATUSES: Readonly<Record<string, ShipmentStatus>> = {

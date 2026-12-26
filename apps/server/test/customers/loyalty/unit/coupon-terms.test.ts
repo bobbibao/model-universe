@@ -6,7 +6,7 @@ import {
   renewal,
   settleTerms,
   standingOffers,
-} from '#modules/customers/loyalty/domain/coupon-terms.policy.js';
+} from '#modules/customers/loyalty/domain/coupons/coupon-terms.policy.js';
 
 const NOW = new Date('2026-12-24T03:00:00Z');
 const day = (count: number) => new Date(NOW.getTime() + count * 86_400_000);

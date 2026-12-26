@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { IGoogleIdentity } from '../../application/ports/google-identity-provider.interface.js';
-import { EMAIL_PATTERN } from '../../domain/account.entity.js';
+import type { IGoogleIdentity } from '../../application/google-sign-in/ports/google-identity-provider.interface.js';
+import { EMAIL_PATTERN } from '../../domain/accounts/account.entity.js';
 
 export const tokenAnswerSchema = z.object({ id_token: z.string() });
 

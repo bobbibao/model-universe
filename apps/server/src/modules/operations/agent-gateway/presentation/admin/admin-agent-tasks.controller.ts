@@ -4,16 +4,16 @@ import { ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nes
 import type { IPage } from '#common/application/page.interface.js';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { SetAgentTaskStatusCommand } from '../../application/commands/set-agent-task-status/set-agent-task-status.command.js';
-import type { IAgentTaskView } from '../../application/ports/agent-task.repository.interface.js';
-import { ListAgentTasksQuery } from '../../application/queries/list-agent-tasks/list-agent-tasks.query.js';
+import { SetAgentTaskStatusCommand } from '../../application/tasks/commands/set-agent-task-status/set-agent-task-status.command.js';
+import type { IAgentTaskView } from '../../application/tasks/ports/agent-task.repository.interface.js';
+import { ListAgentTasksQuery } from '../../application/tasks/queries/list-agent-tasks/list-agent-tasks.query.js';
 import {
   agentTaskPageResponseSchema,
   type ListAgentTasksDto,
   listAgentTasksSchema,
   type SetAgentTaskStatusDto,
   setAgentTaskStatusSchema,
-} from './agent-task.dto.js';
+} from '../dto/agent-task.dto.js';
 
 @ApiTags('agent')
 @RequirePermission('agent:read')

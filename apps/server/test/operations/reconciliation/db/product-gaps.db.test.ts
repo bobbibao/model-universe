@@ -3,7 +3,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { ReconciliationFacade } from '#modules/operations/reconciliation/index.js';
-import { ShippingCartonModel } from '#modules/sales/shipping/infrastructure/persistence/shipping-carton.model.js';
+import { ShippingCartonModel } from '#modules/sales/shipping/infrastructure/persistence/packing/shipping-carton.model.js';
 import { CARTONS } from '#test/fakes/cartons.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { startApi } from '#test/support/test-apps.js';

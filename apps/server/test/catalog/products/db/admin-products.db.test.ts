@@ -4,7 +4,7 @@ import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
-import type { IProductView } from '#modules/catalog/products/application/queries/product.view.js';
+import type { IProductView } from '#modules/catalog/products/application/products/queries/product.view.js';
 import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';

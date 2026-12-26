@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { publicAuthor } from '#modules/customers/identity/domain/public-author.policy.js';
+import { publicAuthor } from '#modules/customers/identity/domain/accounts/public-author.policy.js';
 
 it.each([
   ['Cường', 'Trần Văn', 'Cường T.'],

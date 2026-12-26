@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { idSchema, pageQueryFields, POSTGRES_INTEGER_MAX } from '#platform/http/request.schema.js';
-import { ADJUSTMENT_REASONS, MAX_STOCK } from '../../domain/stock-adjustment.policy.js';
+import { ADJUSTMENT_REASONS, MAX_STOCK } from '../../domain/stock/stock-adjustment.policy.js';
 
 const MAX_LINES = 50;
 const MAX_QUANTITY = 100_000;

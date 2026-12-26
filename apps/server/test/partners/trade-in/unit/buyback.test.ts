@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { estimateBuyback } from '#modules/partners/trade-in/domain/buyback-price.policy.js';
+import { estimateBuyback } from '#modules/partners/trade-in/domain/buybacks/buyback-price.policy.js';
 import {
   Buyback,
   type IBuybackProps,
   type IBuybackSubmission,
   type IFinalOffer,
-} from '#modules/partners/trade-in/domain/buyback.entity.js';
-import type { ITradeInAsset } from '#modules/partners/trade-in/domain/trade-in-asset.js';
+} from '#modules/partners/trade-in/domain/buybacks/buyback.entity.js';
+import type { ITradeInAsset } from '#modules/partners/trade-in/domain/shared/trade-in-asset.js';
 
 const NOW = new Date('2026-12-01T00:00:00Z');
 const asset: ITradeInAsset = {

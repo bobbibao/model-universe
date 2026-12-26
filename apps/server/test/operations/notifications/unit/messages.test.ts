@@ -4,18 +4,18 @@ import {
   depositAlert,
   depositNotice,
   paymentProblemAlert,
-} from '#modules/operations/notifications/application/messages/payment-messages.js';
+} from '#modules/operations/notifications/application/announcements/payments/payment-messages.js';
 import {
   refundNotice,
   refundProblemAlert,
-} from '#modules/operations/notifications/application/messages/refund-messages.js';
+} from '#modules/operations/notifications/application/announcements/refunds/refund-messages.js';
 import {
   parcelHeavierAlert,
   parcelMovedAlert,
   parcelMovedNotice,
   waybillFailedAlert,
   waybillNotice,
-} from '#modules/operations/notifications/application/messages/shipment-messages.js';
+} from '#modules/operations/notifications/application/announcements/shipping/shipment-messages.js';
 import type { IOrderDelivery } from '#modules/sales/orders/index.js';
 import { order } from '#test/fakes/order.js';
 

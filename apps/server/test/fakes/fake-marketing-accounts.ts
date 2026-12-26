@@ -4,14 +4,14 @@ import type {
   IAdPlatform,
   IAdSpec,
   PlatformMode,
-} from '#modules/growth/marketing/application/ports/ad-platform.interface.js';
+} from '#modules/growth/marketing/application/ads/ports/ad-platform.interface.js';
 import type {
   IFacebookPage,
   IPagePost,
   IPostTotals,
-} from '#modules/growth/marketing/application/ports/facebook-page.interface.js';
-import type { IPlatformIds } from '#modules/growth/marketing/domain/ad.entity.js';
-import type { AdPlatformName } from '#modules/growth/marketing/domain/capability.js';
+} from '#modules/growth/marketing/application/posts/ports/facebook-page.interface.js';
+import type { IPlatformIds } from '#modules/growth/marketing/domain/ads/ad.entity.js';
+import type { AdPlatformName } from '#modules/growth/marketing/domain/shared/capability.js';
 
 type Call = readonly [method: string, id: string, detail?: unknown];
 

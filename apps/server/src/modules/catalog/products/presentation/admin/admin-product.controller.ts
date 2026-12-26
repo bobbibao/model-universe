@@ -28,19 +28,19 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { AddProductConditionCommand } from '../../application/commands/add-product-condition/add-product-condition.command.js';
-import { AddProductCommand } from '../../application/commands/add-product/add-product.command.js';
-import { ArchiveProductCommand } from '../../application/commands/archive-product/archive-product.command.js';
-import { EditProductCommand } from '../../application/commands/edit-product/edit-product.command.js';
+import { AddProductConditionCommand } from '../../application/products/commands/add-product-condition/add-product-condition.command.js';
+import { AddProductCommand } from '../../application/products/commands/add-product/add-product.command.js';
+import { ArchiveProductCommand } from '../../application/products/commands/archive-product/archive-product.command.js';
+import { EditProductCommand } from '../../application/products/commands/edit-product/edit-product.command.js';
 import {
   EditProductsInBulkCommand,
   type IBulkResult,
-} from '../../application/commands/edit-products-in-bulk/edit-products-in-bulk.command.js';
-import { UploadProductPicturesCommand } from '../../application/commands/upload-product-pictures/upload-product-pictures.command.js';
-import { VerifyOwnershipCommand } from '../../application/commands/verify-ownership/verify-ownership.command.js';
-import { GetProductQuery } from '../../application/queries/get-product/get-product.query.js';
-import type { IProductView } from '../../application/queries/product.view.js';
-import type { IEditor } from '../../domain/product.entity.js';
+} from '../../application/products/commands/edit-products-in-bulk/edit-products-in-bulk.command.js';
+import { UploadProductPicturesCommand } from '../../application/products/commands/upload-product-pictures/upload-product-pictures.command.js';
+import { VerifyOwnershipCommand } from '../../application/products/commands/verify-ownership/verify-ownership.command.js';
+import { GetProductQuery } from '../../application/products/queries/get-product/get-product.query.js';
+import type { IProductView } from '../../application/products/queries/product.view.js';
+import type { IEditor } from '../../domain/products/product.entity.js';
 import {
   type AddProductConditionDto,
   addProductConditionSchema,

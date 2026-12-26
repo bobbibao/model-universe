@@ -1,7 +1,7 @@
 import { errors, jwtVerify } from 'jose';
 import { z } from 'zod';
-import type { GrantCheck, IGrantVerifier } from '../application/ports/grant.verifier.interface.js';
-import { grantProblem, type IGrantedRequest } from '../domain/approval-grant.js';
+import type { GrantCheck, IGrantVerifier } from '../application/approvals/ports/grant.verifier.interface.js';
+import { grantProblem, type IGrantedRequest } from '../domain/approvals/approval-grant.js';
 
 const CLOCK_LEEWAY_SECONDS = 10;
 

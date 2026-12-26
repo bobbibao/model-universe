@@ -2,7 +2,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { AssistantMeter } from '#modules/operations/agent-gateway/application/services/assistant.meter.js';
+import { AssistantMeter } from '#modules/operations/agent-gateway/application/assistant/services/assistant.meter.js';
 import { startAgentServer } from '#test/fakes/fake-agent-server.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { startApi } from '#test/support/test-apps.js';

@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { AGENT_DEFAULTS } from '#modules/operations/agent-gateway/domain/saved-setting.js';
-import { canonicalJson, requestHash } from '#modules/operations/agent-gateway/domain/request-hash.js';
+import { AGENT_DEFAULTS } from '#modules/operations/agent-gateway/domain/settings/saved-setting.js';
+import { canonicalJson, requestHash } from '#modules/operations/agent-gateway/domain/actions/request-hash.js';
 import { JoseGrantVerifier } from '#modules/operations/agent-gateway/infrastructure/jose-grant.verifier.js';
 
 const readVectors = (name: string): unknown =>

@@ -4,16 +4,16 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { IPage } from '#common/application/page.interface.js';
 import { Public } from '#platform/auth/access.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import type { IFilterChoices, IPricedCombination } from '../../application/ports/product.catalog.interface.js';
-import { GetProductFiltersQuery } from '../../application/queries/get-product-filters/get-product-filters.query.js';
-import { GetProductPageQuery } from '../../application/queries/get-product-page/get-product-page.query.js';
-import { ListModelCombinationsQuery } from '../../application/queries/list-model-combinations/list-model-combinations.query.js';
-import { ListProductsQuery } from '../../application/queries/list-products/list-products.query.js';
+import type { IFilterChoices, IPricedCombination } from '../../application/search/ports/product.catalog.interface.js';
+import { GetProductFiltersQuery } from '../../application/search/queries/get-product-filters/get-product-filters.query.js';
+import { GetProductPageQuery } from '../../application/search/queries/get-product-page/get-product-page.query.js';
+import { ListModelCombinationsQuery } from '../../application/shelf/queries/list-model-combinations/list-model-combinations.query.js';
+import { ListProductsQuery } from '../../application/search/queries/list-products/list-products.query.js';
 import {
   type IRelatedProductView,
   ListRelatedProductsQuery,
-} from '../../application/queries/list-related-products/list-related-products.query.js';
-import type { IProductCard, IProductPageView } from '../../application/queries/product-card.view.js';
+} from '../../application/search/queries/list-related-products/list-related-products.query.js';
+import type { IProductCard, IProductPageView } from '../../application/search/queries/product-card.view.js';
 import {
   combinationsResponseSchema,
   type ListProductsDto,
