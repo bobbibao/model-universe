@@ -22,17 +22,6 @@
   --p-shadow: var(--mu-shadow-sm);
   --p-shadow-hover: var(--mu-shadow-md);
 }
-
-@keyframes promo-rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @keyframes promo-shimmer {
   to {
     background-position: -200% 0;
@@ -239,38 +228,6 @@
   font-size: 12.5px;
   color: var(--p-faint);
 }
-.price-tag-member {
-  display: inline-flex;
-  align-items: stretch;
-  align-self: flex-start;
-  overflow: hidden;
-  margin-top: 2px;
-  border: 1px solid #e5e5df;
-  border-radius: 7px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
-}
-.price-tag-member > span {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 6px;
-  color: #fff;
-  background: var(--p-accent);
-}
-.price-tag-member strong {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 7px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--p-accent-ink);
-  background: var(--p-accent-soft);
-}
-.price-tag-member strong small {
-  margin-left: 1px;
-  font-size: 0.75em;
-}
 .price-tag.is-detail .price-tag-now {
   font-size: clamp(32px, 3.6vw, 42px);
 }
@@ -279,16 +236,6 @@
 }
 .price-tag.is-detail .price-tag-was {
   font-size: 15px;
-}
-.price-tag.is-detail .price-tag-member {
-  font-size: 13px;
-}
-.price-tag.is-detail .price-tag-member > span,
-.price-tag.is-detail .price-tag-member strong {
-  padding: 7px 10px;
-}
-.price-tag.is-detail .price-tag-member strong {
-  font-size: 16px;
 }
 
 /* A deal (member price or sale): a label, the paid price in red with a solid saving pill, the struck list price. */
@@ -443,8 +390,7 @@
   background: rgb(255 255 255 / 0.94);
   box-shadow: 0 2px 8px -4px rgb(16 42 67 / 0.3);
 }
-.tile-soldout,
-.tile-outlet {
+.tile-soldout {
   position: absolute;
   top: 12px;
   z-index: 2;
@@ -457,10 +403,6 @@
 .tile-soldout {
   left: 12px;
   background: #444c5b;
-}
-.tile-outlet {
-  right: 12px;
-  background: #000;
 }
 .product-tile-body {
   display: flex;
@@ -525,14 +467,6 @@
 }
 .tile-countdown strong {
   font-variant-numeric: tabular-nums;
-}
-@keyframes promo-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgb(238 77 45 / 0.55);
-  }
-  100% {
-    box-shadow: 0 0 0 7px rgb(238 77 45 / 0);
-  }
 }
 .tile-meta {
   display: flex;
@@ -2803,43 +2737,6 @@ button.voucher-row:hover {
   color: var(--p-faint);
   background: #efede6;
 }
-.picker-monthly {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  color: #fff;
-  background: var(--mu-navy-900);
-}
-.picker-monthly-icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.18);
-}
-.picker-monthly span:nth-child(2) {
-  display: grid;
-}
-.picker-monthly strong {
-  font-size: 13.5px;
-}
-.picker-monthly small {
-  font-size: 11.5px;
-  opacity: 0.85;
-}
-.picker-monthly button {
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--p-accent-ink);
-  background: #fff;
-}
 .picker-tabs {
   position: sticky;
   top: -14px;
@@ -3549,80 +3446,6 @@ button.voucher-row:hover {
   color: var(--p-ship);
 }
 .points-history b.is-out {
-  color: var(--p-muted);
-}
-
-/* --- Cart benefits ------------------------------------------------------------------------------------------- */
-.benefit-refusal {
-  margin-top: 6px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  color: #a4261b;
-  background: var(--p-sale-soft);
-}
-.benefit-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 10px;
-  padding: 10px 12px;
-  border: 1px solid #bfe1db;
-  border-radius: 12px;
-  font-size: 13px;
-  background: var(--p-ship-soft);
-}
-.benefit-chip span {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 2px 6px;
-  color: var(--p-ship);
-}
-.benefit-chip strong {
-  color: var(--p-ink);
-}
-.benefit-chip small {
-  grid-column: 2;
-  font-size: 11.5px;
-  color: #3d6b66;
-}
-.benefit-chip button {
-  font-size: 12px;
-  font-weight: 600;
-  color: #a4261b;
-}
-.benefit-points {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px solid var(--p-line);
-  border-radius: 12px;
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    background 0.2s;
-}
-.benefit-points.is-on {
-  border-color: #dfdfd7;
-  background: var(--p-accent-soft);
-}
-.benefit-points input {
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  accent-color: var(--p-accent);
-}
-.benefit-points span {
-  display: grid;
-  gap: 2px;
-  font-size: 13px;
-}
-.benefit-points small {
-  font-size: 11.5px;
   color: var(--p-muted);
 }
 

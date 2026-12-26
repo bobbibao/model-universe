@@ -42,11 +42,6 @@
     scroll-behavior: auto;
   }
 }
-.mu-header .store-saved-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
 .mu-mobile-nav > * {
   flex: 1;
   min-width: 0;
@@ -54,16 +49,6 @@
 }
 .mu-mobile-nav svg {
   flex-shrink: 0;
-}
-@media (min-width: 641px) and (max-width: 1400px) {
-  .store-saved-link span {
-    display: none;
-  }
-}
-@media (max-width: 640px) {
-  .mu-header .store-saved-link {
-    display: none;
-  }
 }
 /* Date/time controls share the same comfortable geometry as other pickers. */
 :is(.mu-shell, .admin-workspace) input:is([type='date'], [type='datetime-local']) {
@@ -78,9 +63,6 @@
   font: inherit;
   color-scheme: light;
 }
-.dark .admin-workspace input:is([type='date'], [type='datetime-local']) {
-  color-scheme: dark;
-}
 input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indicator {
   cursor: pointer;
   padding: 5px;
@@ -89,45 +71,6 @@ input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indica
 }
 input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indicator:hover {
   background-color: #16365220;
-}
-.marketing-schedule {
-  padding: 20px;
-  border: 1px solid var(--control-line);
-  border-radius: 20px;
-  background: var(--control-soft);
-}
-.marketing-schedule-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-  color: var(--control-ink);
-}
-.marketing-schedule-heading > svg {
-  flex-shrink: 0;
-  color: var(--control-accent);
-}
-.marketing-schedule-heading > div {
-  flex: 1;
-  min-width: 0;
-}
-.marketing-schedule-heading p,
-.marketing-schedule-preview {
-  font-size: 12px;
-  line-height: 1.6;
-  opacity: 0.8;
-}
-.marketing-schedule-preview {
-  margin-top: 14px;
-  color: var(--control-ink);
-}
-@media (max-width: 640px) {
-  .marketing-schedule {
-    padding: 14px;
-  }
-  .marketing-schedule-heading {
-    flex-wrap: wrap;
-  }
 }
 
 @media (max-width: 640px) {
@@ -192,14 +135,8 @@ input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indica
   * {
     scrollbar-color: transparent transparent;
   }
-  .admin-sidebar-scroll {
-    scrollbar-color: transparent transparent;
-  }
   /* Never restyle the page scroller itself on hover (suspected in pages that would not scroll after entering). */
   :is(*:hover, *:focus-within, [data-scrolling='true']):not(html, body) {
-    scrollbar-color: var(--scroll-thumb) transparent;
-  }
-  .admin-sidebar-scroll:is(:hover, :focus-within, [data-scrolling='true']) {
     scrollbar-color: var(--scroll-thumb) transparent;
   }
   .has-floating-scrollbar {

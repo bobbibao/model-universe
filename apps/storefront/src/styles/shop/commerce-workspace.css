@@ -131,34 +131,8 @@
   font-size: 15px;
   font-weight: 600;
 }
-.catalog-sidebar .catalog-quick-row {
-  display: grid;
-  gap: 12px;
-  margin-block: 16px;
-}
-.catalog-sidebar .catalog-grade-pills legend {
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 10px;
-  color: #5c6679;
-}
-.catalog-sidebar .catalog-grade-pills span {
-  padding: 8px 10px;
-  min-height: 36px;
-  font-size: 11px;
-  border-radius: 8px;
-}
 .catalog-sidebar .catalog-stock-toggle {
   min-height: 32px;
-}
-.catalog-sidebar .catalog-filter-more {
-  background: transparent;
-  border-top: 1px solid #eeeeea;
-  border-radius: 0;
-}
-.catalog-sidebar .catalog-filter-more > summary {
-  padding: 12px 0;
-  font-size: 12px;
 }
 .catalog-sidebar .catalog-filter-hint {
   display: none;
@@ -312,11 +286,6 @@
 .partner-status-rejected {
   background: #fce8e8;
   color: #a43c3c;
-}
-.partner-listing-seller {
-  color: var(--admin-muted, #6d7991);
-  font-size: 12px;
-  overflow-wrap: anywhere;
 }
 .partner-listing-price {
   font-size: 12px;

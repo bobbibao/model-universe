@@ -75,23 +75,6 @@
   background: #e11d48;
 }
 
-/* Product card: a model sold out new but in stock in another condition. */
-.tile-from-price {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.tile-from-price strong {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--p-ink, #102a43);
-}
-.tile-from-price small {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--condition-preowned);
-}
-
 /* Condition rows compare the actual unit a customer adds to the cart. */
 .condition-picker {
   display: flex;
@@ -489,68 +472,6 @@
 .condition-fields h3 {
   margin-bottom: 16px;
 }
-.catalog-condition-summary {
-  display: grid;
-  gap: 7px;
-  min-width: 160px;
-}
-.catalog-condition-summary > div {
-  display: grid;
-  grid-template-columns: max-content;
-  justify-content: start;
-  align-items: center;
-  gap: 2px 10px;
-}
-.catalog-condition-summary .condition-chip {
-  justify-self: start;
-  max-width: 22ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: block;
-}
-.catalog-condition-summary small {
-  color: var(--admin-muted);
-  font-size: 11px;
-  grid-column: 1/-1;
-  white-space: nowrap;
-}
-.catalog-price-summary {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.catalog-price-summary > p:first-child {
-  font-weight: 600;
-}
-.admin-table :is(.catalog-price-cell, .catalog-stock-cell, .catalog-number-cell) {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.admin-table .catalog-price-cell {
-  min-width: 132px;
-}
-.admin-table .catalog-stock-cell {
-  min-width: 140px;
-}
-.admin-table .catalog-date-cell {
-  white-space: nowrap;
-}
-.admin-table .catalog-status-cell {
-  min-width: 126px;
-}
-.catalog-status-badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-.catalog-status-badges > span {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  white-space: nowrap;
-  line-height: 1.5;
-}
 @media (max-width: 1279px) {
   .condition-management {
     grid-template-columns: minmax(0, 1fr);
@@ -581,45 +502,6 @@
     margin-top: 12px;
   }
 }
-
-.inventory-stats {
-  margin-bottom: 24px;
-  padding: 18px 20px;
-  border: 1px solid var(--admin-line, #e2e8f0);
-  border-radius: 12px;
-  background: var(--admin-surface, #fff);
-  color: var(--admin-ink, inherit);
-}
-.inventory-stats > summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  cursor: pointer;
-}
-.inventory-stats > summary span {
-  font-size: 16px;
-  font-weight: 600;
-}
-.inventory-stats > summary small {
-  font-size: 12.5px;
-  color: var(--admin-muted, #64748b);
-}
-.inventory-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-.inventory-kpi {
-  padding: 12px 14px;
-  border: 1px solid var(--admin-line, #e2e8f0);
-  border-radius: 10px;
-  background: var(--admin-soft, #f8fafc);
-}
-.inventory-kpi.is-warn {
-  border-color: var(--admin-warning, #d97706);
-}
 .inventory-kpi-label {
   font-size: 12.5px;
   color: var(--admin-muted, #64748b);
@@ -635,146 +517,11 @@
   font-size: 11.5px;
   color: var(--admin-muted, #64748b);
 }
-.inventory-tables {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: 16px;
-  align-items: start;
-  margin-top: 16px;
-}
-.inventory-table-scroll {
-  /* On a phone a table wider than the screen scrolls in its own box, not the whole page. */
-  min-width: 0;
-  overflow-x: auto;
-}
-.inventory-tables table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-.inventory-tables caption {
-  padding-bottom: 6px;
-  font-weight: 600;
-  text-align: left;
-}
-.inventory-tables th,
-.inventory-tables td {
-  padding: 7px 8px;
-  border-bottom: 1px solid var(--admin-line, #e2e8f0);
-  text-align: right;
-}
-.inventory-tables th:first-child {
-  text-align: left;
-}
-.inventory-tables thead th {
-  font-weight: 600;
-  color: var(--admin-muted, #64748b);
-}
-
-.product-bulk-checkbox {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  cursor: pointer;
-}
-.product-bulk-checkbox input {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--admin-accent, #163652);
-}
-.admin-table .product-bulk-select-cell {
-  width: 48px;
-  padding-inline: 8px;
-}
-.product-bulk-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 10px 16px;
-  border: 1px solid var(--admin-line);
-  border-radius: 10px;
-  background: var(--admin-soft, #f9f9f7);
-  font-size: 13px;
-}
-.product-bulk-toolbar > span {
-  margin-right: auto;
-  font-weight: 600;
-}
-.product-bulk-toolbar button,
-.product-bulk-primary {
-  min-height: 36px;
-  padding: 7px 12px;
-  border-radius: 6px;
-  font-weight: 600;
-}
-.product-bulk-primary {
-  background: var(--mu-emerald);
-  color: white;
-}
-.product-bulk-primary:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
 .product-bulk-note {
   font-size: 12px;
   line-height: 1.6;
   color: var(--admin-muted, #64748b);
   margin-block: 0 14px;
-}
-.product-bulk-selection {
-  margin-bottom: 16px;
-  font-size: 12px;
-}
-.product-bulk-selection summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-.product-bulk-selection ul {
-  max-height: 140px;
-  overflow-y: auto;
-  margin-top: 8px;
-  padding-left: 16px;
-}
-.product-bulk-fields {
-  display: grid;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.product-bulk-field {
-  display: grid;
-  grid-template-columns: minmax(130px, 0.8fr) minmax(0, 1.2fr);
-  align-items: center;
-  gap: 12px;
-  border: 1px solid var(--admin-line, #e2e8f0);
-  border-radius: 8px;
-  padding: 10px 12px;
-}
-.product-bulk-field.is-enabled {
-  border-color: var(--admin-accent, #163652);
-}
-.product-bulk-field label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.product-bulk-field label input {
-  accent-color: var(--admin-accent, #163652);
-}
-.product-bulk-field select {
-  width: 100%;
-  min-width: 0;
-}
-@media (max-width: 480px) {
-  .product-bulk-field {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
 }
 
 .product-bulk-error {

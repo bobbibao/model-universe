@@ -560,12 +560,8 @@
   .voucher-row {
     min-height: 48px;
   }
-  .picker-code button,
-  .picker-monthly button {
+  .picker-code button {
     min-height: 40px;
-  }
-  .picker-monthly button {
-    min-height: 44px;
   }
   .pick-terms-toggle::after {
     position: absolute;
@@ -888,7 +884,6 @@
     padding-top: 0;
     font-size: 13px;
   }
-  .cc-change.cc-change,
   .sb-add-manual.sb-add-manual {
     min-height: 44px;
   }
@@ -984,7 +979,6 @@
    hit area that stays inside the 76px photo tile, because the tile clips anything outside it. Doubled classes beat the
    buyback stylesheets that load after this file. */
 @media (max-width: 640px) {
-  .item-condition-chip.item-condition-chip span,
   .service-condition-tools.service-condition-tools > button {
     min-height: 44px;
   }

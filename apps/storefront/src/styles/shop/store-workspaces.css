@@ -18,8 +18,7 @@
 }
 .cart-items-panel,
 .cart-delivery,
-.cart-order-summary,
-.cart-promotion-panel {
+.cart-order-summary {
   background: #fff;
   border: 1px solid #ebebe5;
   border-radius: 16px;
@@ -34,8 +33,7 @@
   border-bottom: 1px solid #f0f0ed;
 }
 .cart-panel-heading h2,
-.cart-order-summary h2,
-.cart-promotion-panel h2 {
+.cart-order-summary h2 {
   font-size: 15px;
   font-weight: 600;
   display: flex;
@@ -340,28 +338,6 @@
 .mu-shell .cart-delivery label {
   font-size: 12px;
 }
-.cart-payment-method {
-  border-top: 1px solid #f0f0ed;
-  padding-top: 16px;
-  margin-top: 18px;
-}
-.cart-payment-method h3 {
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 10px;
-}
-.cart-payment-method label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-}
-.mu-shell .cart-payment-method input {
-  width: 16px;
-  height: 16px;
-  min-height: 0;
-  accent-color: #163652;
-}
 .cart-sidebar {
   display: grid;
   gap: 16px;
@@ -512,30 +488,6 @@
 .cart-checkout-note {
   text-align: center;
 }
-.cart-member-benefit {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
-  font-size: 12px;
-}
-.cart-member-benefit input {
-  accent-color: #163652;
-  flex-shrink: 0;
-}
-.cart-promotion-panel .store-text-link {
-  font-size: 11px;
-  margin-top: 8px;
-}
-.mu-shell .cart-promotion-panel form input {
-  min-width: 0;
-  border-radius: 9px;
-  font-size: 12px;
-}
-.cart-promotion-panel form button {
-  min-height: 42px;
-  border-radius: 9px;
-  font-size: 12px;
-}
 /* The summary's two halves: on a wide screen one card (offers above, the total under a rule). */
 .cart-totals {
   margin-top: 14px;
@@ -612,7 +564,6 @@
   .cart-items-panel,
   .cart-delivery,
   .cart-order-summary,
-  .cart-promotion-panel,
   .cart-offers,
   .cart-totals {
     padding: 16px;
@@ -1064,22 +1015,6 @@
   font-size: 11px;
   border-radius: 9px;
   min-height: 36px;
-}
-.admin-workspace .service-experience-header.is-operations {
-  padding: 18px 20px;
-}
-.admin-workspace .service-header-copy h1 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 24px;
-  max-width: none;
-  margin-top: 0;
-}
-.admin-workspace .service-header-copy > p {
-  margin-top: 8px;
-  max-width: 850px;
-  font-size: 13px;
 }
 @media (max-width: 640px) {
   .mu-shell .store-workspace {

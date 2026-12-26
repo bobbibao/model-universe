@@ -542,30 +542,6 @@
 .agent-reset-confirm button {
   text-decoration: underline;
 }
-.agent-checkout-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: var(--agent-surface);
-  border: 1px solid var(--agent-line);
-  padding: 12px;
-  border-radius: 12px;
-  font-size: 11px;
-}
-.agent-checkout-summary p {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-.agent-checkout-summary strong {
-  white-space: nowrap;
-}
-.agent-total {
-  border-top: 1px solid var(--agent-line);
-  padding-top: 10px;
-  font-size: 14px;
-  font-weight: 600;
-}
 .agent-workspace {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr);

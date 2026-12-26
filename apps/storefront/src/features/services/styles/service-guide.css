@@ -812,9 +812,6 @@
   outline-offset: 2px;
 }
 /* Three kits photographed in the shop. */
-.svx-stage {
-  position: relative;
-}
 .svx-gallery {
   display: grid;
   grid-template-columns: 1.25fr 1fr;

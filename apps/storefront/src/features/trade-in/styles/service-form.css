@@ -63,91 +63,6 @@
   line-height: 1.55;
 }
 
-/* Condition chips. */
-.item-condition {
-  display: grid;
-  gap: 12px;
-}
-.item-condition-groups {
-  display: grid;
-  gap: 10px;
-}
-.item-condition-group {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  align-items: start;
-  gap: 10px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.item-condition-group legend {
-  float: left;
-  padding: 7px 0 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: #636e84;
-}
-.item-condition-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.item-condition-chip {
-  position: relative;
-  cursor: pointer;
-}
-.item-condition-chip input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.item-condition-chip span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid #e7e7e1;
-  border-radius: 999px;
-  background: #fff;
-  font-size: 13px;
-  color: #3a414e;
-  transition:
-    border-color 0.15s,
-    background 0.15s,
-    color 0.15s;
-}
-.item-condition-chip:hover span {
-  border-color: #bfc5d1;
-}
-.item-condition-chip input:checked + span {
-  border-color: #163652;
-  background: #f6f6f4;
-  color: var(--mu-navy-800);
-  font-weight: 600;
-}
-.item-condition-chip input:focus-visible + span {
-  outline: 2px solid #d3d3c8;
-  outline-offset: 2px;
-}
-.item-condition-verdict {
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: #fff7e8;
-  color: #8a5a00;
-  font-size: 12.5px;
-  font-weight: 600;
-}
-.item-condition-verdict.is-new {
-  background: #eefaf3;
-  color: #1f7a4c;
-}
-.item-condition textarea {
-  min-height: 0;
-  resize: vertical;
-}
-
 /* Photo tiles. */
 .evidence-uploader {
   display: grid;
@@ -260,13 +175,6 @@
 @media (max-width: 640px) {
   .service-form-section {
     padding: 16px;
-  }
-  .item-condition-group {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-  .item-condition-group legend {
-    padding: 0;
   }
   .service-form-submit {
     grid-template-columns: minmax(0, 1fr);
