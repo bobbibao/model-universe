@@ -7,6 +7,7 @@ import collections
 import json
 import os
 import subprocess
+import sys
 import threading
 import time
 import urllib.request
@@ -90,7 +91,9 @@ def serve() -> None:
     while time.monotonic() - last_question < IDLE_MINUTES * 60:
         if server.poll() is not None:
             raise RuntimeError("".join(log))
-        time.sleep(5)
+        # A cell that says nothing loses its line after some minutes, and 20 minutes later Colab takes the machine.
+        print(".", end="", file=sys.stderr, flush=True)
+        time.sleep(30)
     say(f"{IDLE_MINUTES} phút không ai hỏi AI, nên máy được trả lại. Cần tiếp thì chạy lại `pnpm dev --colab`.")
 
 
