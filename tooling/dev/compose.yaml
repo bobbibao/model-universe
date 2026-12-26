@@ -1,0 +1,95 @@
+# What `pnpm dev` needs beside the three apps, on ports of its own. Only this machine reaches them.
+name: mu-dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment: { POSTGRES_USER: mu, POSTGRES_PASSWORD: dev, POSTGRES_DB: model_universe }
+    ports: ['127.0.0.1:6054:5432']
+    volumes: [postgres:/var/lib/postgresql]
+    healthcheck:
+      # Over TCP: during its first start the image runs a temporary server on the socket only.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, mu, -d, model_universe]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  redis:
+    image: redis:8-alpine
+    command: [redis-server, --maxmemory-policy, noeviction, --appendonly, 'yes']
+    ports: ['127.0.0.1:6055:6379']
+    volumes: [redis:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'redis-cli ping | grep -q PONG']
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  # The pictures of the products: the S3 interface in the place of R2.
+  files:
+    image: chrislusf/seaweedfs:4.59
+    command: [server, -dir=/data, -ip.bind=0.0.0.0, -s3, -s3.config=/etc/s3.json]
+    configs: [{ source: s3, target: /etc/s3.json }]
+    ports: ['127.0.0.1:6056:8333']
+    volumes: [files:/data]
+
+  # The AI of the shop and of the admin site (docs/AGENT.md). `src/assistant.ts` starts it and says which models it uses.
+  # The code comes from the working copy: `docker compose -p mu-dev restart agent` after a change of it.
+  agent:
+    profiles: [ai]
+    image: mu-dev/agent
+    build: ../../apps/agent-service
+    init: true
+    command: [aegra, serve, --host, 0.0.0.0, --port, '2026', --config, '/app/${AGENT_MANIFEST:-aegra.json}']
+    environment:
+      APP_ENV: dev
+      # Days in the real shop: here the agent looks at the result of a change after a minute.
+      DEMO_MEASURE_AFTER_MINUTES: ${DEMO_MEASURE_AFTER_MINUTES:-1}
+      LLM_PROFILE: ${LLM_PROFILE:-local}
+      LLM_MODEL_SHOPPER: ${LLM_MODEL:-}
+      LLM_MODEL_ADVISOR: ${LLM_MODEL:-}
+      LLM_MODEL_PLANNER: ${LLM_MODEL:-}
+      LLM_MODEL_WRITER: ${LLM_MODEL:-}
+      LLM_MODEL_JUDGE: ${LLM_MODEL:-}
+      LLM_MODEL_WORKER: ${LLM_MODEL:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      OLLAMA_HOST: ${OLLAMA_BASE_URL:-}
+      DATABASE_URL: postgresql://shop_agent:dev@postgres:5432/shop_agent
+      SHOP_READ_DSN: ${SHOP_READ_DSN:-}
+      REDIS_BROKER_ENABLED: 'true'
+      REDIS_URL: redis://redis:6379/0
+      SHOP_API_BASE_URL: http://host.docker.internal:6052/api/agent/v1
+      SHOP_API_TOKEN: ${AGENT_API_TOKEN:-}
+      AGENT_ACTOR_SECRET: ${AGENT_ACTOR_SECRET:-}
+      AGENT_SERVER_URL: http://localhost:2026
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:6057:2026']
+    volumes:
+      - ../../apps/agent-service/src:/app/src:ro
+      - ../../apps/agent-service/config:/app/config:ro
+      - ../../apps/agent-service/data:/app/data:ro
+      - ../../apps/agent-service/skills:/app/skills:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:2026/health')"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  postgres: {}
+  redis: {}
+  files: {}
+
+configs:
+  s3:
+    content: |
+      {"identities": [
+        {"name": "server",
+         "credentials": [{"accessKey": "dev", "secretKey": "dev-secret"}],
+         "actions": ["Admin", "Read", "Write", "List"]},
+        {"name": "anonymous", "actions": ["Read:mu-media"]}
+      ]}

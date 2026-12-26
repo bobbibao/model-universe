@@ -1,7 +1,9 @@
 from shop_agent.domain.options import plan_option
 from shop_agent.tools.deps import ShopDeps
-from shop_agent.tools.estimators import estimate_discount, estimate_outlet, estimate_repackage
-from shop_agent.tools.metrics import find_dead_stock, find_high_return_skus, get_kpis, get_stock
+from shop_agent.tools.read.catalog import find_dead_stock, get_stock
+from shop_agent.tools.read.estimators import estimate_discount, estimate_outlet, estimate_repackage
+from shop_agent.tools.read.metrics import get_kpis
+from shop_agent.tools.read.orders import find_high_return_skus
 from tests.support.factories import NOW, opportunity
 from tests.support.tools import call_tool
 

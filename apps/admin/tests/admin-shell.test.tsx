@@ -1,0 +1,134 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { matchRoutes } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { routes } from '../src/app/routes';
+import { destinationsOf } from '../src/features/shell/utils/navigation';
+import { NOBODY, signedIn, stubAdminApi } from './fake-admin-api';
+import { openAdmin } from './render-admin';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const menu = () => screen.findByRole('navigation', { name: 'Điều hướng nhân viên' });
+
+describe('the frame of the admin site', () => {
+  it('starts staff at the orders, with only their pages in the menu', async () => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('STAFF') }) });
+    const { address } = openAdmin('/');
+    const links = within(await menu());
+    expect(await links.findByRole('link', { name: 'Đơn hàng' })).toHaveAttribute('aria-current', 'page');
+    expect(address()).toBe('/orders');
+    expect(links.queryByRole('link', { name: 'Gợi ý thông minh' })).not.toBeInTheDocument();
+  });
+
+  it.each(['/finance', '/products/report', '/shipping'])('sends staff from %s to the orders', async (path) => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('STAFF') }) });
+    const { address } = openAdmin(path);
+    await menu();
+    await waitFor(() => {
+      expect(address()).toBe('/orders');
+    });
+  });
+
+  it('opens a page of the menu for an admin', async () => {
+    stubAdminApi({
+      'GET me': () => ({ body: signedIn('ADMIN') }),
+      'GET pawn': () => ({ body: [] }),
+    });
+    const { address } = openAdmin('/');
+    await userEvent.click(within(await menu()).getByRole('link', { name: 'Lưu giữ cầm cố' }));
+    await waitFor(() => {
+      expect(document.title).toBe('Lưu giữ cầm cố | Model Universe');
+    });
+    expect(address()).toBe('/pawn');
+  });
+
+  it('has a page behind every entry of the menu', () => {
+    for (const { path } of destinationsOf('ADMIN'))
+      expect(matchRoutes(routes, path)?.at(-1)?.route.path, path).toBe(path);
+  });
+
+  it('opens a page from the quick search', async () => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
+    const { address } = openAdmin('/');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Tìm nhanh trang' }));
+    await user.keyboard('nha cung cap{Enter}');
+    await waitFor(() => {
+      expect(address()).toBe('/suppliers');
+    });
+  });
+
+  it('says when an address is not a page', async () => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
+    openAdmin('/khong-co');
+    expect(await screen.findByText('Không tìm thấy trang')).toBeInTheDocument();
+  });
+
+  it('gives the AI an area with a menu of its own, and a way back', async () => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
+    const { address } = openAdmin('/agent/settings?tab=1');
+    await waitFor(() => {
+      expect(address()).toBe('/ai/settings?tab=1');
+    });
+    const back = await screen.findByRole('link', { name: 'Về quản trị cửa hàng' });
+    const links = within(await menu());
+    expect(links.getByRole('link', { name: 'Cài đặt' })).toHaveAttribute('aria-current', 'page');
+    expect(links.queryByRole('link', { name: 'Bảng điều hành' })).not.toBeInTheDocument();
+    await userEvent.click(back);
+    expect(await screen.findByRole('link', { name: 'Vận hành AI' })).toBeInTheDocument();
+    expect(address()).toBe('/dashboard');
+    expect(within(await menu()).queryByRole('link', { name: 'Hộp phê duyệt' })).not.toBeInTheDocument();
+  });
+
+  it('keeps staff out of the area of the AI', async () => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('STAFF') }) });
+    const { address } = openAdmin('/ai');
+    await menu();
+    await waitFor(() => {
+      expect(address()).toBe('/orders');
+    });
+    expect(screen.queryByRole('link', { name: 'Vận hành AI' })).not.toBeInTheDocument();
+  });
+
+  it('finds a page in the menu by its name, without its signs', async () => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
+    openAdmin('/');
+    const user = userEvent.setup();
+    await user.type(await screen.findByRole('searchbox', { name: 'Tìm chức năng…' }), 'ho tro');
+    expect(
+      within(await menu())
+        .getAllByRole('link')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Đơn hàng', 'Hỗ trợ mô hình']);
+  });
+
+  it('signs out', async () => {
+    let isSignedIn = true;
+    stubAdminApi({
+      'GET me': () => ({ body: isSignedIn ? signedIn('ADMIN', true) : NOBODY }),
+      'POST logout': () => {
+        isSignedIn = false;
+        return { status: 204 };
+      },
+    });
+    const { address } = openAdmin('/');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Tài khoản của bạn/ }));
+    expect(within(await screen.findByRole('menu')).getByText('Chủ cửa hàng')).toBeInTheDocument();
+    await user.click(screen.getByRole('menuitem', { name: 'Đăng xuất' }));
+    expect(await screen.findByRole('heading', { name: 'Đăng nhập quản trị' })).toBeInTheDocument();
+    expect(address()).toBe('/login');
+  });
+
+  it('offers another try when the server does not answer', async () => {
+    stubAdminApi({});
+    openAdmin('/');
+    expect(await screen.findByText(/Không kết nối được với máy chủ/)).toBeInTheDocument();
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
+    await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(await menu()).toBeInTheDocument();
+  });
+});

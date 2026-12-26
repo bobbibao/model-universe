@@ -1,0 +1,141 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { buffer } from 'node:stream/consumers';
+import { Inject, Injectable } from '@nestjs/common';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
+import { type IObjectStorage, OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
+import type { IFileReader } from './application/ports/file-reader.interface.js';
+import { type IPhotoCleaner, PHOTO_CLEANER } from './application/ports/photo-cleaner.interface.js';
+import {
+  type IFileSubject,
+  type IPrivateFileRepository,
+  PRIVATE_FILE_REPOSITORY,
+} from './application/ports/private-file.repository.interface.js';
+import { FileReaderRegistry } from './application/services/file-reader.registry.js';
+import { EXTENSIONS, type FileType, fileTypeOf, isPicture } from './domain/file-type.js';
+import type { IPrivateFile } from './domain/private-file.js';
+
+const PICTURES = 'pictures/';
+const CAMPAIGN_FILES = 'marketing/';
+const COPIES = 'shared/';
+
+/** The same content always has the same address. */
+const copyKey = ({ sha256, mimeType }: Pick<IPrivateFile, 'sha256' | 'mimeType'>): string =>
+  `${COPIES}${sha256}.${EXTENSIONS[mimeType]}`;
+
+/** Where the shop kept its uploads before; those addresses stay. */
+const EARLIER_UPLOADS = '/uploads/';
+
+/** What other modules may ask of media. */
+@Injectable()
+export class MediaFacade {
+  constructor(
+    @Inject(PRIVATE_FILE_REPOSITORY) private readonly files: IPrivateFileRepository,
+    @Inject(OBJECT_STORAGE) private readonly storage: IObjectStorage,
+    @Inject(PHOTO_CLEANER) private readonly photos: IPhotoCleaner,
+    private readonly readers: FileReaderRegistry,
+  ) {}
+
+  /**
+   * Gives files to a record for good, in the order of their ids. `NotFoundError` when one does not exist, was uploaded by
+   * somebody else or for something else, or belongs to another record. Safe to call twice.
+   */
+  async attach(
+    fileIds: readonly number[],
+    subject: IFileSubject,
+    uploaderUserId: number,
+    transaction: ITransaction,
+  ): Promise<IPrivateFile[]> {
+    const ids = [...new Set(fileIds)];
+    const attached = await this.files.attach(ids, subject, uploaderUserId, transaction);
+    if (attached.length !== ids.length) throw new NotFoundError('A file was not found or belongs to another record.');
+    return attached;
+  }
+
+  /** The files of a record, the oldest first. `uploaderUserId`: only what this person uploaded. */
+  listOf(
+    subject: IFileSubject,
+    { uploaderUserId, transaction }: { readonly uploaderUserId?: number; readonly transaction?: ITransaction } = {},
+  ): Promise<IPrivateFile[]> {
+    return this.files.listOf(subject, uploaderUserId, transaction);
+  }
+
+  /** In the order of their ids; an unknown one is missing. */
+  listByIds(fileIds: readonly number[], transaction?: ITransaction): Promise<IPrivateFile[]> {
+    return this.files.listByIds(fileIds, transaction);
+  }
+
+  /** Call it at startup. Without one, a customer reads only what they uploaded themselves. */
+  letRead(reader: IFileReader): void {
+    this.readers.register(reader);
+  }
+
+  /** Stores a JPG, PNG or WebP picture everybody may see and answers with its address. The caller checks the size. */
+  async savePublicPicture(content: Uint8Array): Promise<string> {
+    const mimeType = fileTypeOf(content);
+    if (!mimeType || !isPicture(mimeType))
+      throw new InvalidRequestError('Choose a JPG, PNG or WebP photo.', { reason: 'FILE_TYPE' });
+    return this.savePublic(PICTURES, await this.photos.clean(content), mimeType);
+  }
+
+  /** The same for a post or an ad, which can also show an MP4 video. */
+  async savePublicMedia(content: Uint8Array): Promise<{ readonly url: string; readonly kind: 'image' | 'video' }> {
+    const mimeType = fileTypeOf(content);
+    if (!mimeType || !(isPicture(mimeType) || mimeType === 'video/mp4'))
+      throw new InvalidRequestError('Choose a JPG, PNG or WebP picture or an MP4 video.', { reason: 'FILE_TYPE' });
+    const url = await this.savePublic(CAMPAIGN_FILES, content, mimeType);
+    return { url, kind: isPicture(mimeType) ? 'image' : 'video' };
+  }
+
+  /** Where everybody will find the file once `publish` has copied it. */
+  publicAddressOf(file: IPrivateFile): { readonly url: string; readonly kind: 'image' | 'video' } {
+    return { url: this.storage.publicUrl(copyKey(file)), kind: isPicture(file.mimeType) ? 'image' : 'video' };
+  }
+
+  /** Copies the files of a record to where everybody may see them. Safe to repeat; never call it in a transaction. */
+  async publish(subject: IFileSubject): Promise<void> {
+    for (const { id } of await this.files.listOf(subject)) {
+      const found = await this.files.findWithKey(id);
+      const stored = found && (await this.storage.read('private', found.key));
+      if (!stored) throw new Error(`The storage has no content of file ${id}.`);
+      const { mimeType } = found.file;
+      const original = await buffer(stored.content);
+      const content = isPicture(mimeType) ? await this.photos.clean(original) : original;
+      await this.storage.save('public', copyKey(found.file), content, mimeType);
+    }
+  }
+
+  /** The content of a public file of the shop; `null` for any other address. */
+  async readPublicPicture(url: string): Promise<Uint8Array | null> {
+    if (!this.storage.isPublicUrl(url)) return null;
+    const key = decodeURIComponent(url.slice(this.storage.publicUrl('').length));
+    const stored = await this.storage.read('public', key);
+    return stored && buffer(stored.content);
+  }
+
+  /** Stores a picture the shop made itself; the same content always has the same address. */
+  async savePublicCopy(content: Uint8Array): Promise<string> {
+    const mimeType = fileTypeOf(content);
+    if (!mimeType) throw new Error('This is no picture.');
+    const key = copyKey({ sha256: createHash('sha256').update(content).digest('hex'), mimeType });
+    await this.storage.save('public', key, content, mimeType);
+    return this.storage.publicUrl(key);
+  }
+
+  /** Whether somebody uploaded this picture to the shop; anything else is a picture from elsewhere. */
+  isUploadedPicture(url: string): boolean {
+    return url.startsWith(EARLIER_UPLOADS) || this.storage.isPublicUrl(url);
+  }
+
+  /** Only pictures of `savePublicPicture`; any other address is left alone. */
+  async removePublicPicture(url: string): Promise<void> {
+    const prefix = this.storage.publicUrl(PICTURES);
+    if (url.startsWith(prefix)) await this.storage.remove('public', PICTURES + url.slice(prefix.length));
+  }
+
+  private async savePublic(folder: string, content: Uint8Array, mimeType: FileType): Promise<string> {
+    const key = `${folder}${randomUUID()}.${EXTENSIONS[mimeType]}`;
+    await this.storage.save('public', key, content, mimeType);
+    return this.storage.publicUrl(key);
+  }
+}

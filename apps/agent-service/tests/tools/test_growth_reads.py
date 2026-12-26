@@ -6,6 +6,7 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from langchain_core.tools import BaseTool
 
 from shop_agent.adapters.fake_shop import FakeShop
 from shop_agent.domain.growth.snapshot import (
@@ -17,21 +18,22 @@ from shop_agent.domain.growth.snapshot import (
 )
 from shop_agent.domain.money import format_vnd
 from shop_agent.tools.deps import ShopDeps
-from shop_agent.tools.growth_reads import (
-    GROWTH_READ_TOOLS,
+from shop_agent.tools.read import market, marketing, metrics, orders
+from shop_agent.tools.read.market import (
     UNTRUSTED_NOTE,
-    get_active_promotions,
-    get_campaign_performance,
     get_competitor_campaigns,
     get_competitor_prices,
-    get_goal_pacing,
     get_market_trends,
-    get_policy_limits,
-    get_sales_summary,
-    get_sku_performance,
     get_upcoming_events,
+)
+from shop_agent.tools.read.marketing import (
+    get_active_promotions,
+    get_campaign_performance,
+    get_policy_limits,
     list_marketing_assets,
 )
+from shop_agent.tools.read.metrics import get_goal_pacing
+from shop_agent.tools.read.orders import get_sales_summary, get_sku_performance
 from tests.support.tools import call_tool
 
 NOW = datetime(2026, 9, 29, 2, 0, tzinfo=UTC)
@@ -55,7 +57,23 @@ def with_snapshot(monkeypatch: pytest.MonkeyPatch, shop: FakeShop, snapshot: Gro
 
 
 def test_the_tools_are_read_only_and_named() -> None:
-    assert len(GROWTH_READ_TOOLS) == 11 and all(t.name.startswith(("get_", "list_")) for t in GROWTH_READ_TOOLS)
+    modules = (market, marketing, metrics, orders)
+    found = {t.name for module in modules for t in vars(module).values() if isinstance(t, BaseTool)}
+    assert found == {
+        "find_high_return_skus",
+        "get_active_promotions",
+        "get_campaign_performance",
+        "get_competitor_campaigns",
+        "get_competitor_prices",
+        "get_goal_pacing",
+        "get_kpis",
+        "get_market_trends",
+        "get_policy_limits",
+        "get_sales_summary",
+        "get_sku_performance",
+        "get_upcoming_events",
+        "list_marketing_assets",
+    }
 
 
 async def test_sales_summary_is_the_snapshot_arithmetic(shop: FakeShop, deps: ShopDeps) -> None:

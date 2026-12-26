@@ -1,0 +1,88 @@
+# The door of the platform: /api goes to the api process, /admin is files, the rest are the pages of the shop.
+{
+	admin off
+	# TLS ends at the edge in front of this proxy.
+	auto_https off
+	servers {
+		# The next hop inside a private network may name the visitor's address; anyone else may not.
+		trusted_proxies static private_ranges
+	}
+}
+
+:8080 {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# A customer may fill in an address from where they stand.
+		Permissions-Policy "camera=(), geolocation=(self), microphone=()"
+		-Server
+		-Via
+	}
+	# Nothing lies in a frame but the labels, which the admin prints out of a frame of its own page.
+	# `>` waits for the answer, so that it replaces the header of the api.
+	@labels path /api/v1/admin/shipping/print-batches/*/labels.pdf
+	@not_labels not path /api/v1/admin/shipping/print-batches/*/labels.pdf
+	header @labels >X-Frame-Options "SAMEORIGIN"
+	header @not_labels >X-Frame-Options "DENY"
+
+	# A shop to try things out on, such as staging.example.com, must not stand beside the real one in a search engine.
+	@staging header_regexp Host ^staging\.
+	header @staging X-Robots-Tag "noindex, nofollow"
+
+	# Pictures of the old shop moved to the media host under the same paths; without one there is nowhere to send them.
+	@moved {
+		path /uploads/* /images/catalog/*
+		expression `"{$MEDIA_PUBLIC_URL}" != ""`
+	}
+	redir @moved {$MEDIA_PUBLIC_URL}{uri} 301
+
+	# Photos and videos that go through the api: ten photos of 5 MB, or one file of 50 MB.
+	@files path /api/v1/admin/products/pictures /api/v1/admin/marketing/assets /api/v1/partners/listings/photos
+	handle @files {
+		request_body {
+			max_size 52MB
+		}
+		reverse_proxy api:3000
+	}
+	handle /api/* {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy api:3000
+	}
+
+	# Where the admin site was in the shop before; bookmarks and old messages lead there.
+	redir /vi/admin/products/new /admin/products/create?{query} permanent
+	@old_admin path_regexp old_admin ^/(?:vi|en)/admin(?:/(.*))?$
+	redir @old_admin /admin/{re.old_admin.1}?{query} permanent
+	# A host of its own, such as admin.example.com, starts at the admin site.
+	@admin_host {
+		header_regexp Host ^admin\.
+		path / /vi /en
+	}
+	redir @admin_host /admin/
+	redir /admin /admin/
+	handle_path /admin/* {
+		root * /srv/admin
+		header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		header Cache-Control no-cache
+		# Their names change with their content.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		# A missing file is missing; any other address is a page of the site.
+		handle /assets/* {
+			file_server
+		}
+		handle {
+			try_files {path} /index.html
+			file_server
+		}
+	}
+
+	handle {
+		header Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		reverse_proxy storefront:6050
+	}
+}

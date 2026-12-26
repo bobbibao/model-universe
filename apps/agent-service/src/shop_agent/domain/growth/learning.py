@@ -1,4 +1,4 @@
-"""Moving a lever's prior towards what was measured (docs/GROWTH_AGENT.md section 6).
+"""Moving a lever's prior towards what was measured (docs/AGENT.md section 6).
 
 posterior = (n0 * prior + n * observed) / (n0 + n). The range keeps its relative width around the new mean, and the
 prior's weight grows by the outcomes it absorbed, so each new outcome moves it less. `observe` reads what a measured

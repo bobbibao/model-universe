@@ -1,0 +1,376 @@
+# The new platform: PostgreSQL, Redis, the migrations, the api and worker processes from one image, and Caddy.
+# (infra/docker-compose.yml is today's stack.) The profile `assistant` adds the Agent Server, which answers customers and
+# the admins' questions, `local-llm` a model on this machine for it, and `backup` saves the databases every night.
+# COMPOSE_PROFILES in the env file switches them on.
+#
+#   cp infra/platform.env.example infra/.env.platform     # then fill it in
+#   docker compose -f infra/compose.yaml --env-file infra/.env.platform up --build --wait
+name: model-universe
+
+x-server: &server
+  image: model-universe/server:${SERVER_TAG:-local}
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
+x-server-env: &server-env
+  NODE_ENV: production
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: postgres://mu:${POSTGRES_PASSWORD:?set it in infra/.env.platform}@postgres:5432/model_universe
+  REDIS_URL: redis://:${REDIS_PASSWORD:?set it in infra/.env.platform}@redis:6379
+  SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL:?set it in infra/.env.platform}
+  DISABLE_BACKGROUND_JOBS: ${DISABLE_BACKGROUND_JOBS:-false}
+  # The server knows that there are backups, not how to reach them.
+  HAS_BACKUPS: ${BACKUP_BUCKET:+true}
+  ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+  SHOP_BANK_NAME: ${SHOP_BANK_NAME:-}
+  SHOP_BANK_ACCOUNT: ${SHOP_BANK_ACCOUNT:-}
+  SHOP_BANK_HOLDER: ${SHOP_BANK_HOLDER:-}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+  SECOND_FACTOR_KEY: ${SECOND_FACTOR_KEY:-}
+  CART_QUOTE_KEY: ${CART_QUOTE_KEY:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  SMTP_FROM: ${SMTP_FROM:-}
+  SMTP_REPLY_TO: ${SMTP_REPLY_TO:-}
+  SMTP_FROM_ORDERS: ${SMTP_FROM_ORDERS:-}
+  SMTP_ORDERS_USER: ${SMTP_ORDERS_USER:-}
+  SMTP_ORDERS_PASS: ${SMTP_ORDERS_PASS:-}
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+  TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+  TELEGRAM_CHAT_ORDERS: ${TELEGRAM_CHAT_ORDERS:-}
+  TELEGRAM_CHAT_SHIPPING: ${TELEGRAM_CHAT_SHIPPING:-}
+  TELEGRAM_CHAT_PAYMENTS: ${TELEGRAM_CHAT_PAYMENTS:-}
+  TELEGRAM_CHAT_REQUESTS: ${TELEGRAM_CHAT_REQUESTS:-}
+  TELEGRAM_CHAT_SYSTEM: ${TELEGRAM_CHAT_SYSTEM:-}
+  VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+  VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
+  PAYOS_API_KEY: ${PAYOS_API_KEY:-}
+  PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
+  PAYOS_LINK_MINUTES: ${PAYOS_LINK_MINUTES:-30}
+  ORDER_PAYMENT_HOURS: ${ORDER_PAYMENT_HOURS:-24}
+  SHIPPING_COD_LIMIT_VND: ${SHIPPING_COD_LIMIT_VND:-50000000}
+  SUPERAI_TOKEN: ${SUPERAI_TOKEN:-}
+  SUPERAI_PREVIOUS_TOKEN: ${SUPERAI_PREVIOUS_TOKEN:-}
+  SUPERAI_WEBHOOK_TOKEN: ${SUPERAI_WEBHOOK_TOKEN:-}
+  SUPERAI_ORDER_MODE: ${SUPERAI_ORDER_MODE:-simulate}
+  OPENMAP_API_KEY: ${OPENMAP_API_KEY:-}
+  OPENMAP_MAP_KEY: ${OPENMAP_MAP_KEY:-}
+  GEOCODER_URL: ${GEOCODER_URL:-}
+  PAYOS_PAYOUT_CLIENT_ID: ${PAYOS_PAYOUT_CLIENT_ID:-}
+  PAYOS_PAYOUT_API_KEY: ${PAYOS_PAYOUT_API_KEY:-}
+  PAYOS_PAYOUT_CHECKSUM_KEY: ${PAYOS_PAYOUT_CHECKSUM_KEY:-}
+  REFUND_PAYOUT_WAY: ${REFUND_PAYOUT_WAY:-manual}
+  REFUND_TO_SOURCE_AUTO: ${REFUND_TO_SOURCE_AUTO:-off}
+  BANK_EVENT_SIGNING_SECRET: ${BANK_EVENT_SIGNING_SECRET:-}
+  FACEBOOK_PAGE_ID: ${FACEBOOK_PAGE_ID:-}
+  FACEBOOK_PAGE_ACCESS_TOKEN: ${FACEBOOK_PAGE_ACCESS_TOKEN:-}
+  META_GRAPH_API_VERSION: ${META_GRAPH_API_VERSION:-}
+  META_ACCESS_TOKEN: ${META_ACCESS_TOKEN:-}
+  META_AD_ACCOUNT_ID: ${META_AD_ACCOUNT_ID:-}
+  META_PIXEL_ID: ${META_PIXEL_ID:-}
+  GOOGLE_ADS_CLIENT_ID: ${GOOGLE_ADS_CLIENT_ID:-}
+  GOOGLE_ADS_CLIENT_SECRET: ${GOOGLE_ADS_CLIENT_SECRET:-}
+  GOOGLE_ADS_DEVELOPER_TOKEN: ${GOOGLE_ADS_DEVELOPER_TOKEN:-}
+  GOOGLE_ADS_REFRESH_TOKEN: ${GOOGLE_ADS_REFRESH_TOKEN:-}
+  GOOGLE_ADS_CUSTOMER_ID: ${GOOGLE_ADS_CUSTOMER_ID:-}
+  GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${GOOGLE_ADS_LOGIN_CUSTOMER_ID:-}
+  TIKTOK_ACCESS_TOKEN: ${TIKTOK_ACCESS_TOKEN:-}
+  TIKTOK_ADVERTISER_ID: ${TIKTOK_ADVERTISER_ID:-}
+  TIKTOK_IDENTITY_ID: ${TIKTOK_IDENTITY_ID:-}
+  META_CAPI_TOKEN: ${META_CAPI_TOKEN:-}
+  TIKTOK_EVENTS_TOKEN: ${TIKTOK_EVENTS_TOKEN:-}
+  GOOGLE_ADS_CONVERSION_ACTION_ID: ${GOOGLE_ADS_CONVERSION_ACTION_ID:-}
+  TIKTOK_PIXEL_ID: ${TIKTOK_PIXEL_ID:-}
+  AGENT_API_TOKEN: ${AGENT_API_TOKEN:-}
+  AGENT_APPROVAL_SECRET: ${AGENT_APPROVAL_SECRET:-}
+  AGENT_SERVER_URL: ${AGENT_SERVER_URL:-}
+  AGENT_ACTOR_SECRET: ${AGENT_ACTOR_SECRET:-}
+  R2_ENDPOINT: ${R2_ENDPOINT:-}
+  R2_PRIVATE_BUCKET: ${R2_PRIVATE_BUCKET:-mu-private}
+  R2_PRIVATE_ACCESS_KEY_ID: ${R2_PRIVATE_ACCESS_KEY_ID:-}
+  R2_PRIVATE_SECRET_ACCESS_KEY: ${R2_PRIVATE_SECRET_ACCESS_KEY:-}
+  R2_PUBLIC_BUCKET: ${R2_PUBLIC_BUCKET:-mu-media}
+  R2_PUBLIC_ACCESS_KEY_ID: ${R2_PUBLIC_ACCESS_KEY_ID:-}
+  R2_PUBLIC_SECRET_ACCESS_KEY: ${R2_PUBLIC_SECRET_ACCESS_KEY:-}
+  MEDIA_PUBLIC_URL: ${MEDIA_PUBLIC_URL:-}
+
+x-after-migrate: &after-migrate
+  migrate: { condition: service_completed_successfully }
+  postgres: { condition: service_healthy }
+  redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: mu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in infra/.env.platform}
+      POSTGRES_DB: model_universe
+    # PostgreSQL 18 images keep the data in a folder per major version below this path.
+    volumes: [postgres:/var/lib/postgresql]
+    healthcheck:
+      # Over TCP: during its first start the image runs a temporary server on the socket only.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, mu, -d, model_universe]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [data]
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: [redis-server, /etc/redis.conf, --requirepass, '${REDIS_PASSWORD:?set it in infra/.env.platform}']
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - ./redis.conf:/etc/redis.conf:ro
+      - redis:/data
+    healthcheck:
+      # redis-cli exits 0 on an error reply too, so look for the answer itself.
+      test: [CMD-SHELL, 'redis-cli ping | grep -q PONG']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [data]
+    restart: unless-stopped
+
+  migrate:
+    <<: *server
+    build:
+      context: ..
+      dockerfile: apps/server/Dockerfile
+    command: [node, dist/src/database/migrate.js]
+    environment: *server-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [data]
+
+  api:
+    <<: *server
+    command: [node, dist/src/main.js]
+    environment: { <<: *server-env, PORT: 3000 }
+    depends_on: *after-migrate
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(process.argv[1]).then((response) => process.exit(response.ok ? 0 : 1), () => process.exit(1))'
+        - http://127.0.0.1:3000/api/health/ready
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [data, app]
+    restart: unless-stopped
+
+  worker:
+    <<: *server
+    command: [node, dist/src/worker.js]
+    environment: { <<: *server-env, WORKER_HEALTH_PORT: 3001 }
+    depends_on: *after-migrate
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(process.argv[1]).then((response) => process.exit(response.ok ? 0 : 1), () => process.exit(1))'
+        - http://127.0.0.1:3001/health/ready
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    # Time for a running job to finish.
+    stop_grace_period: 30s
+    networks: [data, app]
+    restart: unless-stopped
+
+  # Saves both databases every night into a private bucket and encrypts them for a key that is not on this server.
+  backup:
+    profiles: [backup]
+    image: model-universe/backup:${SERVER_TAG:-local}
+    build: ./backup
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    environment:
+      PGHOST: postgres
+      PGUSER: mu
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+      BACKUP_AT: ${BACKUP_AT:-02:00}
+      BACKUP_PUBLIC_KEY: ${BACKUP_PUBLIC_KEY:-}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_BUCKET: ${BACKUP_BUCKET:-}
+      BACKUP_ACCESS_KEY_ID: ${BACKUP_ACCESS_KEY_ID:-}
+      BACKUP_SECRET_ACCESS_KEY: ${BACKUP_SECRET_ACCESS_KEY:-}
+    volumes: [backup:/work]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+    networks: [data, app]
+    restart: unless-stopped
+
+  # The read-only role for the shop's views, and the agent's own database. Runs at every start and sets the passwords.
+  agent-setup:
+    profiles: [assistant]
+    image: pgvector/pgvector:pg18
+    environment:
+      PGHOST: postgres
+      PGUSER: mu
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      CI_READER_PASSWORD: ${CI_READER_PASSWORD:-}
+      SHOP_AGENT_PASSWORD: ${SHOP_AGENT_PASSWORD:-}
+    volumes: [./sql:/sql:ro]
+    entrypoint: [bash, /sql/agent-setup.sh]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+    networks: [data]
+
+  # LangGraph on Aegra. It reads the shop as `ci_reader` and writes only through the Agent API.
+  # Once after the first start: `run --rm agent sh -c 'shop-agent ingest && shop-agent sync-crons'` indexes the shop's own
+  # documents and starts the schedules of the admins' agent. Customers get answers without it.
+  agent:
+    profiles: [assistant]
+    image: model-universe/agent:${SERVER_TAG:-local}
+    build: ../apps/agent-service
+    init: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    # This manifest is for models that run at a provider.
+    command: [aegra, serve, --host, 0.0.0.0, --port, '2026', --config, /app/aegra.hosted.json]
+    environment:
+      APP_ENV: production
+      LLM_PROFILE: ${LLM_PROFILE:-google}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      LLM_MODEL_SHOPPER: ${LLM_MODEL:-}
+      LLM_MODEL_ADVISOR: ${LLM_MODEL:-}
+      LLM_MODEL_PLANNER: ${LLM_MODEL:-}
+      LLM_MODEL_WRITER: ${LLM_MODEL:-}
+      LLM_MODEL_JUDGE: ${LLM_MODEL:-}
+      LLM_MODEL_WORKER: ${LLM_MODEL:-}
+      OLLAMA_BASE_URL: http://ollama:11434
+      LLM_DAILY_BUDGET_USD: ${LLM_DAILY_BUDGET_USD:-2}
+      DATABASE_URL: postgresql://shop_agent:${SHOP_AGENT_PASSWORD:-}@postgres:5432/shop_agent
+      SHOP_READ_DSN: postgresql://ci_reader:${CI_READER_PASSWORD:-}@postgres:5432/model_universe
+      REDIS_BROKER_ENABLED: 'true'
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/1
+      SHOP_API_BASE_URL: http://api:3000/api/agent/v1
+      SHOP_API_TOKEN: ${AGENT_API_TOKEN:-}
+      AGENT_ACTOR_SECRET: ${AGENT_ACTOR_SECRET:-}
+      AGENT_SERVER_URL: http://agent:2026
+    depends_on:
+      agent-setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      api: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:2026/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [data, app]
+    restart: unless-stopped
+
+  # Models on this machine, for a try without a key of a provider. Slow without a graphics card.
+  ollama:
+    profiles: [local-llm]
+    image: ollama/ollama:0.40.25
+    environment:
+      OLLAMA_FLASH_ATTENTION: '1'
+      OLLAMA_KV_CACHE_TYPE: q8_0
+      OLLAMA_MAX_LOADED_MODELS: '2'
+      OLLAMA_KEEP_ALIVE: 24h
+    volumes: [ollama:/root/.ollama]
+    networks: [app]
+    restart: unless-stopped
+
+  storefront:
+    image: model-universe/storefront:${SERVER_TAG:-local}
+    build:
+      context: ..
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL:?set it in infra/.env.platform}
+        SHOP_HAS_ASSISTANT: ${SHOP_HAS_ASSISTANT:-false}
+        META_PIXEL_ID: ${META_PIXEL_ID:-}
+        GOOGLE_TAG_ID: ${GOOGLE_TAG_ID:-}
+        GOOGLE_ADS_CONVERSION_LABEL: ${GOOGLE_ADS_CONVERSION_LABEL:-}
+        TIKTOK_PIXEL_ID: ${TIKTOK_PIXEL_ID:-}
+    init: true
+    read_only: true
+    # What Next.js keeps of pictures and pages between requests.
+    tmpfs: [/tmp, '/app/apps/storefront/.next/cache:uid=1000,gid=1000']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    environment:
+      SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL}
+      SHOP_API_URL: http://api:3000
+      MEDIA_PUBLIC_URL: ${MEDIA_PUBLIC_URL:-}
+      SHOP_HAS_ASSISTANT: ${SHOP_HAS_ASSISTANT:-false}
+      META_PIXEL_ID: ${META_PIXEL_ID:-}
+      GOOGLE_TAG_ID: ${GOOGLE_TAG_ID:-}
+      GOOGLE_ADS_CONVERSION_LABEL: ${GOOGLE_ADS_CONVERSION_LABEL:-}
+      TIKTOK_PIXEL_ID: ${TIKTOK_PIXEL_ID:-}
+      NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:-}
+      NEXT_PUBLIC_BING_SITE_VERIFICATION: ${NEXT_PUBLIC_BING_SITE_VERIFICATION:-}
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(process.argv[1]).then((response) => process.exit(response.ok ? 0 : 1), () => process.exit(1))'
+        - http://127.0.0.1:6050/robots.txt
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [app]
+    restart: unless-stopped
+
+  caddy:
+    image: model-universe/admin:${SERVER_TAG:-local}
+    build:
+      context: ..
+      dockerfile: apps/admin/Dockerfile
+    user: '1000:1000'
+    read_only: true
+    tmpfs: ['/config:uid=1000,gid=1000', '/data:uid=1000,gid=1000']
+    cap_drop: [ALL]
+    # Its program is marked for ports below 1024, and does not start where that right cannot be had.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ['no-new-privileges:true']
+    environment:
+      MEDIA_PUBLIC_URL: ${MEDIA_PUBLIC_URL:-}
+    ports: ['127.0.0.1:${HTTP_PORT:-8080}:8080']
+    depends_on:
+      api: { condition: service_healthy }
+      storefront: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:8080/api/health/live]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [app]
+    restart: unless-stopped
+
+networks:
+  # The database and Redis have no way out and no published port.
+  data: { internal: true }
+  app: {}
+
+volumes:
+  # Empty between two backups.
+  backup: {}
+  postgres: {}
+  redis: {}
+  ollama: {}

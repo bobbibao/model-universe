@@ -126,3 +126,30 @@ def sales_answer(
         return AIMessage(content="Chưa có số liệu doanh thu.")
     days, revenue, orders = found.groups()
     return AIMessage(content=f"Doanh thu {days} ngày qua là {revenue}, từ {orders} đơn hàng.")
+
+
+def copilot_answer(
+    *, messages: Sequence[BaseMessage], metadata: Mapping[str, Any], tools: list[dict[str, Any]] | None
+) -> dict[str, Any] | AIMessage:
+    """The copilot of the click tests: a coupon, a discount or a task when asked for one, else last week's revenue."""
+    if isinstance(messages[-1], ToolMessage):
+        said = next((str(m.content).lower() for m in reversed(messages) if isinstance(m, HumanMessage)), "")
+        if any(words in said for words in ("mã giảm giá", "giảm giá", "công việc")):
+            return AIMessage(content=f"Kết quả: {last_tool_output(messages)}")
+        return sales_answer(messages=messages, metadata=metadata, tools=tools)
+    asked = str(messages[-1].content).lower()
+    if "mã giảm giá" in asked:
+        code = re.search(r"\bai-[a-z0-9]{4,12}\b", asked)
+        named = re.search(r"giảm (\d{1,2})%", asked)
+        percent = int(named.group(1)) if named else 3
+        title = f"Giảm {percent}% cho đơn từ 500.000 ₫"
+        coupon = {"code": code.group(0).upper() if code else "AI-THU3", "title": title,
+                  "percent": percent, "duration_days": 7, "min_order_vnd": 500000}  # fmt: skip
+        return {"tool_calls": [{"name": "create_coupon", "args": coupon}]}
+    if sku := re.search(r"\bmu-[a-z0-9-]+", asked):
+        discount = {"skus": [sku.group(0).upper()], "percent": 5, "duration_days": 7}
+        return {"tool_calls": [{"name": "apply_discount", "args": discount}]}
+    if "công việc" in asked:
+        task = {"title": "Chụp lại ảnh cho mẫu bán chậm", "assignee_role": "merchandiser", "due_in_days": 3}
+        return {"tool_calls": [{"name": "create_task", "args": task}]}
+    return {"tool_calls": [{"name": "get_sales_summary", "args": {"days": 7}}]}

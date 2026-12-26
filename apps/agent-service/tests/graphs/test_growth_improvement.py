@@ -12,7 +12,7 @@ from shop_agent.domain.capabilities import Capability
 from shop_agent.domain.growth.snapshot import MarketingOutcome
 from shop_agent.domain.models import Opportunity, Severity
 from shop_agent.domain.policies.autonomy import AutonomyMode, AutonomySettings
-from shop_agent.graphs.improvement import GROWTH, PRIORS_KEY
+from shop_agent.graphs.merchant.improvement import GROWTH, PRIORS_KEY
 from tests.graphs.conftest import World
 
 

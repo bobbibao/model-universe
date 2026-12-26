@@ -1,0 +1,2754 @@
+[
+  {
+    "request": "guest POST /api/buyback/estimate",
+    "body": { "referenceCondition": "new", "referenceProductId": "<referenceProductId 1>" },
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Bạn cần đăng nhập để tiếp tục."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/buyback/estimate",
+    "body": { "referenceCondition": "new", "referenceProductId": "<referenceProductId 1>" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "conditionCase": {
+        "approvedAt": "2026-10-24",
+        "capturedAt": "<now>",
+        "conditionNodeIds": [],
+        "itemTypeKey": "new",
+        "labels": [],
+        "modelFamilyId": null,
+        "otherCondition": "",
+        "productId": "<productId 1>",
+        "salePriceVnd": 900000
+      },
+      "estimate": {
+        "baseDeductionVnd": null,
+        "deductionPerIssueVnd": 0,
+        "estimateVnd": 720000,
+        "issueCount": 0,
+        "issueDeductionVnd": 0,
+        "manualReview": null,
+        "referencePriceVnd": 900000,
+        "ruleVersion": "buyback-condition-combination-2026-10-27"
+      },
+      "referenceProduct": {
+        "id": "<id 1>",
+        "name": "MNP-XH15 - Lu Bu / Lữ Bố",
+        "priceVnd": 900000,
+        "sku": "MU-MN-MNP-XH15-BAN-THUONG"
+      }
+    }
+  },
+  {
+    "request": "customer POST /api/buyback/estimate",
+    "body": {},
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "conditionCase": {
+        "approvedAt": null,
+        "capturedAt": "<now>",
+        "conditionNodeIds": [],
+        "itemTypeKey": "new",
+        "labels": [],
+        "modelFamilyId": null,
+        "otherCondition": "",
+        "productId": null,
+        "salePriceVnd": null
+      },
+      "estimate": {
+        "baseDeductionVnd": null,
+        "deductionPerIssueVnd": 0,
+        "estimateVnd": null,
+        "issueCount": 0,
+        "issueDeductionVnd": 0,
+        "manualReview": "no_reference_price",
+        "referencePriceVnd": null,
+        "ruleVersion": "buyback-margin-2026-10-26"
+      },
+      "referenceProduct": null
+    }
+  },
+  {
+    "request": "customer POST /api/evidence",
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "createdAt": "<now>",
+        "entityId": null,
+        "id": "<id 1>",
+        "mimeType": "image/png",
+        "originalName": "goc-chup-11.png",
+        "ownerUserId": "<ownerUserId 1>",
+        "purpose": "buyback",
+        "sha256": "<hash>",
+        "sizeBytes": 9
+      },
+      "statusCode": 201,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/evidence",
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "createdAt": "<now>",
+        "entityId": null,
+        "id": "<id 1>",
+        "mimeType": "image/png",
+        "originalName": "goc-chup-12.png",
+        "ownerUserId": "<ownerUserId 1>",
+        "purpose": "buyback",
+        "sha256": "<hash>",
+        "sizeBytes": 9
+      },
+      "statusCode": 201,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/evidence",
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "createdAt": "<now>",
+        "entityId": null,
+        "id": "<id 1>",
+        "mimeType": "image/png",
+        "originalName": "goc-chup-13.png",
+        "ownerUserId": "<ownerUserId 1>",
+        "purpose": "buyback",
+        "sha256": "<hash>",
+        "sizeBytes": 9
+      },
+      "statusCode": 201,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/evidence",
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "createdAt": "<now>",
+        "entityId": null,
+        "id": "<id 1>",
+        "mimeType": "video/mp4",
+        "originalName": "mo-hop.mp4",
+        "ownerUserId": "<ownerUserId 1>",
+        "purpose": "buyback",
+        "sha256": "<hash>",
+        "sizeBytes": 12
+      },
+      "statusCode": 201,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/buyback",
+    "body": {
+      "asset": {
+        "accessories": "Còn đế trưng bày",
+        "assemblyState": "painted",
+        "boxCondition": "Không còn hộp",
+        "defects": "Xước nhẹ ở khiên",
+        "modelCode": "TEST-SF-01",
+        "name": "Strike Freedom đã sơn",
+        "repairHistory": "Sơn lại một lần",
+        "version": "Bản sơn tay"
+      },
+      "confirmations": true,
+      "evidenceIds": ["<evidenceIds 1>", "<evidenceIds 2>"],
+      "requestKey": "acceptance-buyback"
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Cần ít nhất 3 ảnh chụp mô hình thật, gồm các mặt và phụ kiện."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/buyback",
+    "body": {
+      "asset": {
+        "accessories": "Còn đế trưng bày",
+        "assemblyState": "painted",
+        "boxCondition": "Không còn hộp",
+        "defects": "Xước nhẹ ở khiên",
+        "modelCode": "TEST-SF-01",
+        "name": "Strike Freedom đã sơn",
+        "repairHistory": "Sơn lại một lần",
+        "version": "Bản sơn tay"
+      },
+      "confirmations": false,
+      "evidenceIds": ["<evidenceIds 1>", "<evidenceIds 2>", "<evidenceIds 3>", "<evidenceIds 4>"],
+      "requestKey": "acceptance-buyback"
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "CONFIRMATION_REQUIRED",
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Xác nhận lời cam kết và điều khoản kiểm định trước khi gửi."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/buyback",
+    "body": {
+      "asset": {
+        "accessories": "Còn đế trưng bày",
+        "assemblyState": "painted",
+        "boxCondition": "Không còn hộp",
+        "defects": "Xước nhẹ ở khiên",
+        "modelCode": "TEST-SF-01",
+        "name": "Strike Freedom đã sơn",
+        "repairHistory": "Sơn lại một lần",
+        "version": "Bản sơn tay"
+      },
+      "confirmations": true,
+      "evidenceIds": ["<evidenceIds 1>", "<evidenceIds 2>", "<evidenceIds 3>", "<evidenceIds 4>"],
+      "requestKey": "acceptance-buyback"
+    },
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["Không tìm thấy tệp hoặc tệp đã được dùng."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/buyback",
+    "body": {
+      "asset": {
+        "accessories": "Còn đế trưng bày",
+        "assemblyState": "painted",
+        "boxCondition": "Không còn hộp",
+        "defects": "Xước nhẹ ở khiên",
+        "modelCode": "TEST-SF-01",
+        "name": "Strike Freedom đã sơn",
+        "repairHistory": "Sơn lại một lần",
+        "version": "Bản sơn tay"
+      },
+      "confirmations": true,
+      "evidenceIds": ["<evidenceIds 1>", "<evidenceIds 2>", "<evidenceIds 3>", "<evidenceIds 4>"],
+      "requestKey": "acceptance-buyback"
+    },
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "asset": {
+          "accessories": "Còn đế trưng bày",
+          "assemblyState": "painted",
+          "boxCondition": "Không còn hộp",
+          "defects": "Xước nhẹ ở khiên",
+          "modelCode": "TEST-SF-01",
+          "name": "Strike Freedom đã sơn",
+          "repairHistory": "Sơn lại một lần",
+          "version": "Bản sơn tay"
+        },
+        "code": "TM2",
+        "comparison": null,
+        "conditionCase": null,
+        "conditionCaseReviewNote": null,
+        "conditionCaseStatus": "resolved",
+        "createdAt": "<now>",
+        "declaredIssues": [],
+        "differenceTransfer": null,
+        "estimate": {
+          "baseDeductionVnd": null,
+          "deductionPerIssueVnd": 0,
+          "estimateVnd": null,
+          "issueCount": 0,
+          "issueDeductionVnd": 0,
+          "manualReview": "no_reference_price",
+          "referencePriceVnd": null,
+          "ruleVersion": "buyback-margin-2026-10-26"
+        },
+        "events": [
+          {
+            "action": "submitted",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "asset": {
+                "accessories": "Còn đế trưng bày",
+                "assemblyState": "painted",
+                "boxCondition": "Không còn hộp",
+                "defects": "Xước nhẹ ở khiên",
+                "modelCode": "TEST-SF-01",
+                "name": "Strike Freedom đã sơn",
+                "repairHistory": "Sơn lại một lần",
+                "version": "Bản sơn tay"
+              },
+              "conditionCase": null,
+              "declaredIssues": [],
+              "estimate": {
+                "baseDeductionVnd": null,
+                "deductionPerIssueVnd": 0,
+                "estimateVnd": null,
+                "issueCount": 0,
+                "issueDeductionVnd": 0,
+                "manualReview": "no_reference_price",
+                "referencePriceVnd": null,
+                "ruleVersion": "buyback-margin-2026-10-26"
+              },
+              "missingEvidence": [],
+              "tradeQuote": null,
+              "version": 0
+            },
+            "id": "<id 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 2>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-11.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 3>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-12.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 4>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-13.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 5>",
+            "mimeType": "video/mp4",
+            "originalName": "mo-hop.mp4",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 12
+          }
+        ],
+        "evidenceRequest": null,
+        "finalOffer": null,
+        "id": "<id 6>",
+        "inboundReference": null,
+        "inspectedIssues": null,
+        "inspection": null,
+        "inspectionEvidence": [],
+        "ownershipTransferredAt": null,
+        "payout": null,
+        "policyVersion": null,
+        "preliminaryOffer": null,
+        "productId": null,
+        "referenceCondition": "new",
+        "referenceProduct": null,
+        "referenceProductId": null,
+        "returnTerms": null,
+        "reviewRequest": null,
+        "status": "submitted",
+        "tradeProduct": null,
+        "tradeProductId": null,
+        "tradeQuote": null,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>",
+        "version": 0
+      },
+      "statusCode": 201,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/buyback",
+    "body": {
+      "asset": {
+        "accessories": "Còn đế trưng bày",
+        "assemblyState": "painted",
+        "boxCondition": "Không còn hộp",
+        "defects": "Xước nhẹ ở khiên",
+        "modelCode": "TEST-SF-01",
+        "name": "Strike Freedom đã sơn",
+        "repairHistory": "Sơn lại một lần",
+        "version": "Bản sơn tay"
+      },
+      "confirmations": true,
+      "evidenceIds": ["<evidenceIds 1>", "<evidenceIds 2>", "<evidenceIds 3>", "<evidenceIds 4>"],
+      "requestKey": "acceptance-buyback"
+    },
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "guest GET /api/buyback/<id>",
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Bạn cần đăng nhập để tiếp tục."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger GET /api/buyback/<id>",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["Không tìm thấy yêu cầu thu mua."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer GET /api/buyback/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "asset": {
+        "accessories": "Còn đế trưng bày",
+        "assemblyState": "painted",
+        "boxCondition": "Không còn hộp",
+        "defects": "Xước nhẹ ở khiên",
+        "modelCode": "TEST-SF-01",
+        "name": "Strike Freedom đã sơn",
+        "repairHistory": "Sơn lại một lần",
+        "version": "Bản sơn tay"
+      },
+      "code": "TM2",
+      "comparison": null,
+      "conditionCase": null,
+      "conditionCaseReviewNote": null,
+      "conditionCaseStatus": "resolved",
+      "createdAt": "<now>",
+      "declaredIssues": [],
+      "differenceTransfer": null,
+      "estimate": {
+        "baseDeductionVnd": null,
+        "deductionPerIssueVnd": 0,
+        "estimateVnd": null,
+        "issueCount": 0,
+        "issueDeductionVnd": 0,
+        "manualReview": "no_reference_price",
+        "referencePriceVnd": null,
+        "ruleVersion": "buyback-margin-2026-10-26"
+      },
+      "events": [
+        {
+          "action": "submitted",
+          "actorUserId": "<actorUserId 1>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "asset": {
+              "accessories": "Còn đế trưng bày",
+              "assemblyState": "painted",
+              "boxCondition": "Không còn hộp",
+              "defects": "Xước nhẹ ở khiên",
+              "modelCode": "TEST-SF-01",
+              "name": "Strike Freedom đã sơn",
+              "repairHistory": "Sơn lại một lần",
+              "version": "Bản sơn tay"
+            },
+            "conditionCase": null,
+            "declaredIssues": [],
+            "estimate": {
+              "baseDeductionVnd": null,
+              "deductionPerIssueVnd": 0,
+              "estimateVnd": null,
+              "issueCount": 0,
+              "issueDeductionVnd": 0,
+              "manualReview": "no_reference_price",
+              "referencePriceVnd": null,
+              "ruleVersion": "buyback-margin-2026-10-26"
+            },
+            "missingEvidence": [],
+            "tradeQuote": null,
+            "version": 0
+          },
+          "id": "<id 1>",
+          "updatedAt": "<now>"
+        }
+      ],
+      "evidence": [
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 2>",
+          "mimeType": "image/png",
+          "originalName": "goc-chup-11.png",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 9
+        },
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 3>",
+          "mimeType": "image/png",
+          "originalName": "goc-chup-12.png",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 9
+        },
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 4>",
+          "mimeType": "image/png",
+          "originalName": "goc-chup-13.png",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 9
+        },
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 5>",
+          "mimeType": "video/mp4",
+          "originalName": "mo-hop.mp4",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 12
+        }
+      ],
+      "evidenceRequest": null,
+      "finalOffer": null,
+      "id": "<id 6>",
+      "inboundReference": null,
+      "inspectedIssues": null,
+      "inspection": null,
+      "inspectionEvidence": [],
+      "ownershipTransferredAt": null,
+      "payout": null,
+      "policyVersion": null,
+      "preliminaryOffer": null,
+      "productId": null,
+      "referenceCondition": "new",
+      "referenceProduct": null,
+      "referenceProductId": null,
+      "returnTerms": null,
+      "reviewRequest": null,
+      "status": "submitted",
+      "tradeProduct": null,
+      "tradeProductId": null,
+      "tradeQuote": null,
+      "updatedAt": "<now>",
+      "userId": "<userId 1>",
+      "version": 0
+    }
+  },
+  {
+    "request": "guest GET /api/evidence/<id>",
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Bạn cần đăng nhập để tiếp tục."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger GET /api/evidence/<id>",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["Không tìm thấy tệp."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "staff GET /api/evidence/<id>",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "customer GET /api/evidence/<id>",
+    "status": 200,
+    "headers": { "cache-control": "private, no-store", "content-type": "image/png" },
+    "response": { "binary": "image/png" }
+  },
+  {
+    "request": "admin GET /api/evidence/<id>",
+    "status": 200,
+    "headers": { "cache-control": "private, no-store", "content-type": "image/png" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "staff POST /api/admin/buyback/<id>/actions",
+    "body": { "action": "preliminary_offer", "amountVnd": 400000, "details": "Báo giá theo ảnh", "expectedVersion": 0 },
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 403,
+      "toastType": "error",
+      "userMessages": ["Tài khoản nhân viên không có quyền thực hiện thao tác này. Hãy nhờ quản trị viên."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/buyback/<id>/actions",
+    "body": { "action": "preliminary_offer", "amountVnd": 400000, "details": "Báo giá theo ảnh", "expectedVersion": 0 },
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "FORBIDDEN",
+      "statusCode": 403,
+      "toastType": "error",
+      "userMessages": ["You are not permitted to perform this action."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/buyback/<id>/actions",
+    "body": {
+      "action": "preliminary_offer",
+      "amountVnd": 400000,
+      "details": "Báo giá theo ảnh",
+      "expectedVersion": 99
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Yêu cầu vừa thay đổi. Hãy xem lại điều khoản mới nhất."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/buyback/<id>/actions",
+    "body": { "action": "preliminary_offer", "amountVnd": 400000, "details": "Báo giá theo ảnh", "expectedVersion": 0 },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "asset": {
+          "accessories": "Còn đế trưng bày",
+          "assemblyState": "painted",
+          "boxCondition": "Không còn hộp",
+          "defects": "Xước nhẹ ở khiên",
+          "modelCode": "TEST-SF-01",
+          "name": "Strike Freedom đã sơn",
+          "repairHistory": "Sơn lại một lần",
+          "version": "Bản sơn tay"
+        },
+        "code": "TM2",
+        "comparison": null,
+        "conditionCase": null,
+        "conditionCaseReviewNote": null,
+        "conditionCaseStatus": "resolved",
+        "createdAt": "<now>",
+        "customer": {
+          "email": "customer1@example.com",
+          "id": "<id 1>",
+          "name": "Tăng Thảo Trang",
+          "phone": "0995502468"
+        },
+        "declaredIssues": [],
+        "differenceTransfer": null,
+        "estimate": {
+          "baseDeductionVnd": null,
+          "deductionPerIssueVnd": 0,
+          "estimateVnd": null,
+          "issueCount": 0,
+          "issueDeductionVnd": 0,
+          "manualReview": "no_reference_price",
+          "referencePriceVnd": null,
+          "ruleVersion": "buyback-margin-2026-10-26"
+        },
+        "events": [
+          {
+            "action": "submitted",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "asset": {
+                "accessories": "Còn đế trưng bày",
+                "assemblyState": "painted",
+                "boxCondition": "Không còn hộp",
+                "defects": "Xước nhẹ ở khiên",
+                "modelCode": "TEST-SF-01",
+                "name": "Strike Freedom đã sơn",
+                "repairHistory": "Sơn lại một lần",
+                "version": "Bản sơn tay"
+              },
+              "conditionCase": null,
+              "declaredIssues": [],
+              "estimate": {
+                "baseDeductionVnd": null,
+                "deductionPerIssueVnd": 0,
+                "estimateVnd": null,
+                "issueCount": 0,
+                "issueDeductionVnd": 0,
+                "manualReview": "no_reference_price",
+                "referencePriceVnd": null,
+                "ruleVersion": "buyback-margin-2026-10-26"
+              },
+              "missingEvidence": [],
+              "tradeQuote": null,
+              "version": 0
+            },
+            "id": "<id 2>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "preliminary_offer",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "offer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+              "version": 1
+            },
+            "id": "<id 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 3>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-11.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 4>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-12.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 5>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-13.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 6>",
+            "mimeType": "video/mp4",
+            "originalName": "mo-hop.mp4",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 12
+          }
+        ],
+        "evidenceRequest": null,
+        "finalOffer": null,
+        "id": "<id 1>",
+        "inboundReference": null,
+        "inspectedIssues": null,
+        "inspection": null,
+        "inspectionEvidence": [],
+        "listing": null,
+        "ownershipTransferredAt": null,
+        "payout": null,
+        "policyVersion": null,
+        "preliminaryOffer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+        "productId": null,
+        "qcReview": null,
+        "referenceCondition": "new",
+        "referenceProduct": null,
+        "referenceProductId": null,
+        "returnTerms": null,
+        "reviewRequest": null,
+        "status": "quoted",
+        "tradeProduct": null,
+        "tradeProductId": null,
+        "tradeQuote": null,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>",
+        "version": 1
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/buyback/<id>/actions",
+    "body": {
+      "action": "send_item",
+      "expectedVersion": 1,
+      "inboundCod": true,
+      "inboundReference": "ACCEPTANCE-INBOUND"
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Chưa hỗ trợ gửi mô hình theo hình thức COD. Hãy gửi không thu hộ để shop kiểm định."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/buyback/<id>/actions",
+    "body": {
+      "action": "send_item",
+      "expectedVersion": 1,
+      "inboundCod": false,
+      "inboundReference": "ACCEPTANCE-INBOUND"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "asset": {
+          "accessories": "Còn đế trưng bày",
+          "assemblyState": "painted",
+          "boxCondition": "Không còn hộp",
+          "defects": "Xước nhẹ ở khiên",
+          "modelCode": "TEST-SF-01",
+          "name": "Strike Freedom đã sơn",
+          "repairHistory": "Sơn lại một lần",
+          "version": "Bản sơn tay"
+        },
+        "code": "TM2",
+        "comparison": null,
+        "conditionCase": null,
+        "conditionCaseReviewNote": null,
+        "conditionCaseStatus": "resolved",
+        "createdAt": "<now>",
+        "declaredIssues": [],
+        "differenceTransfer": null,
+        "estimate": {
+          "baseDeductionVnd": null,
+          "deductionPerIssueVnd": 0,
+          "estimateVnd": null,
+          "issueCount": 0,
+          "issueDeductionVnd": 0,
+          "manualReview": "no_reference_price",
+          "referencePriceVnd": null,
+          "ruleVersion": "buyback-margin-2026-10-26"
+        },
+        "events": [
+          {
+            "action": "submitted",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "asset": {
+                "accessories": "Còn đế trưng bày",
+                "assemblyState": "painted",
+                "boxCondition": "Không còn hộp",
+                "defects": "Xước nhẹ ở khiên",
+                "modelCode": "TEST-SF-01",
+                "name": "Strike Freedom đã sơn",
+                "repairHistory": "Sơn lại một lần",
+                "version": "Bản sơn tay"
+              },
+              "conditionCase": null,
+              "declaredIssues": [],
+              "estimate": {
+                "baseDeductionVnd": null,
+                "deductionPerIssueVnd": 0,
+                "estimateVnd": null,
+                "issueCount": 0,
+                "issueDeductionVnd": 0,
+                "manualReview": "no_reference_price",
+                "referencePriceVnd": null,
+                "ruleVersion": "buyback-margin-2026-10-26"
+              },
+              "missingEvidence": [],
+              "tradeQuote": null,
+              "version": 0
+            },
+            "id": "<id 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "preliminary_offer",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "offer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+              "version": 1
+            },
+            "id": "<id 2>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "send_item",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "inboundCod": false,
+              "inboundReference": "ACCEPTANCE-INBOUND",
+              "policyVersion": 1,
+              "version": 2
+            },
+            "id": "<id 3>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 4>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-11.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 5>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-12.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 6>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-13.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 7>",
+            "mimeType": "video/mp4",
+            "originalName": "mo-hop.mp4",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 12
+          }
+        ],
+        "evidenceRequest": null,
+        "finalOffer": null,
+        "id": "<id 2>",
+        "inboundReference": "ACCEPTANCE-INBOUND",
+        "inspectedIssues": null,
+        "inspection": null,
+        "inspectionEvidence": [],
+        "ownershipTransferredAt": null,
+        "payout": null,
+        "policyVersion": 1,
+        "preliminaryOffer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+        "productId": null,
+        "referenceCondition": "new",
+        "referenceProduct": null,
+        "referenceProductId": null,
+        "returnTerms": null,
+        "reviewRequest": null,
+        "status": "awaiting_item",
+        "tradeProduct": null,
+        "tradeProductId": null,
+        "tradeQuote": null,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>",
+        "version": 2
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/buyback/<id>/actions",
+    "body": {
+      "action": "received",
+      "details": "Khiên xước hơn trong ảnh",
+      "expectedVersion": 2,
+      "handoverVerified": true
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "asset": {
+          "accessories": "Còn đế trưng bày",
+          "assemblyState": "painted",
+          "boxCondition": "Không còn hộp",
+          "defects": "Xước nhẹ ở khiên",
+          "modelCode": "TEST-SF-01",
+          "name": "Strike Freedom đã sơn",
+          "repairHistory": "Sơn lại một lần",
+          "version": "Bản sơn tay"
+        },
+        "code": "TM2",
+        "comparison": null,
+        "conditionCase": null,
+        "conditionCaseReviewNote": null,
+        "conditionCaseStatus": "resolved",
+        "createdAt": "<now>",
+        "customer": {
+          "email": "customer1@example.com",
+          "id": "<id 1>",
+          "name": "Tăng Thảo Trang",
+          "phone": "0995502468"
+        },
+        "declaredIssues": [],
+        "differenceTransfer": null,
+        "estimate": {
+          "baseDeductionVnd": null,
+          "deductionPerIssueVnd": 0,
+          "estimateVnd": null,
+          "issueCount": 0,
+          "issueDeductionVnd": 0,
+          "manualReview": "no_reference_price",
+          "referencePriceVnd": null,
+          "ruleVersion": "buyback-margin-2026-10-26"
+        },
+        "events": [
+          {
+            "action": "submitted",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "asset": {
+                "accessories": "Còn đế trưng bày",
+                "assemblyState": "painted",
+                "boxCondition": "Không còn hộp",
+                "defects": "Xước nhẹ ở khiên",
+                "modelCode": "TEST-SF-01",
+                "name": "Strike Freedom đã sơn",
+                "repairHistory": "Sơn lại một lần",
+                "version": "Bản sơn tay"
+              },
+              "conditionCase": null,
+              "declaredIssues": [],
+              "estimate": {
+                "baseDeductionVnd": null,
+                "deductionPerIssueVnd": 0,
+                "estimateVnd": null,
+                "issueCount": 0,
+                "issueDeductionVnd": 0,
+                "manualReview": "no_reference_price",
+                "referencePriceVnd": null,
+                "ruleVersion": "buyback-margin-2026-10-26"
+              },
+              "missingEvidence": [],
+              "tradeQuote": null,
+              "version": 0
+            },
+            "id": "<id 2>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "preliminary_offer",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "offer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+              "version": 1
+            },
+            "id": "<id 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "send_item",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "inboundCod": false,
+              "inboundReference": "ACCEPTANCE-INBOUND",
+              "policyVersion": 1,
+              "version": 2
+            },
+            "id": "<id 3>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "received",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": { "inspection": "Khiên xước hơn trong ảnh", "version": 3 },
+            "id": "<id 4>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 5>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-11.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 6>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-12.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 7>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-13.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 8>",
+            "mimeType": "video/mp4",
+            "originalName": "mo-hop.mp4",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 12
+          }
+        ],
+        "evidenceRequest": null,
+        "finalOffer": null,
+        "id": "<id 1>",
+        "inboundReference": "ACCEPTANCE-INBOUND",
+        "inspectedIssues": null,
+        "inspection": "Khiên xước hơn trong ảnh",
+        "inspectionEvidence": [],
+        "listing": null,
+        "ownershipTransferredAt": null,
+        "payout": null,
+        "policyVersion": 1,
+        "preliminaryOffer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+        "productId": null,
+        "qcReview": null,
+        "referenceCondition": "new",
+        "referenceProduct": null,
+        "referenceProductId": null,
+        "returnTerms": null,
+        "reviewRequest": null,
+        "status": "inspecting",
+        "tradeProduct": null,
+        "tradeProductId": null,
+        "tradeQuote": null,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>",
+        "version": 3
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/buyback/<id>/actions",
+    "body": { "action": "final_offer", "amountVnd": 350000, "details": "Giảm vì khiên xước", "expectedVersion": 3 },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "INSPECTION_EVIDENCE_REQUIRED",
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Đính kèm video mở hộp và kiểm định trước khi báo giá chốt."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/evidence",
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "createdAt": "<now>",
+        "entityId": null,
+        "id": "<id 1>",
+        "mimeType": "video/mp4",
+        "originalName": "mo-hop.mp4",
+        "ownerUserId": "<ownerUserId 1>",
+        "purpose": "buyback_inspection",
+        "sha256": "<hash>",
+        "sizeBytes": 12
+      },
+      "statusCode": 201,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/buyback/<id>/actions",
+    "body": {
+      "action": "final_offer",
+      "amountVnd": 350000,
+      "details": "Giảm vì khiên xước",
+      "expectedVersion": 3,
+      "inspectionEvidenceIds": ["<inspectionEvidenceIds 1>"]
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "asset": {
+          "accessories": "Còn đế trưng bày",
+          "assemblyState": "painted",
+          "boxCondition": "Không còn hộp",
+          "defects": "Xước nhẹ ở khiên",
+          "modelCode": "TEST-SF-01",
+          "name": "Strike Freedom đã sơn",
+          "repairHistory": "Sơn lại một lần",
+          "version": "Bản sơn tay"
+        },
+        "code": "TM2",
+        "comparison": {
+          "declaredIssueCount": 0,
+          "deductionDifferenceVnd": 0,
+          "finalDeductionVnd": 0,
+          "initialDeductionVnd": 0,
+          "inspectedIssueCount": 0,
+          "newIssueCount": 0,
+          "resolvedIssueCount": 0
+        },
+        "conditionCase": null,
+        "conditionCaseReviewNote": null,
+        "conditionCaseStatus": "resolved",
+        "createdAt": "<now>",
+        "customer": {
+          "email": "customer1@example.com",
+          "id": "<id 1>",
+          "name": "Tăng Thảo Trang",
+          "phone": "0995502468"
+        },
+        "declaredIssues": [],
+        "differenceTransfer": null,
+        "estimate": {
+          "baseDeductionVnd": null,
+          "deductionPerIssueVnd": 0,
+          "estimateVnd": null,
+          "issueCount": 0,
+          "issueDeductionVnd": 0,
+          "manualReview": "no_reference_price",
+          "referencePriceVnd": null,
+          "ruleVersion": "buyback-margin-2026-10-26"
+        },
+        "events": [
+          {
+            "action": "submitted",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "asset": {
+                "accessories": "Còn đế trưng bày",
+                "assemblyState": "painted",
+                "boxCondition": "Không còn hộp",
+                "defects": "Xước nhẹ ở khiên",
+                "modelCode": "TEST-SF-01",
+                "name": "Strike Freedom đã sơn",
+                "repairHistory": "Sơn lại một lần",
+                "version": "Bản sơn tay"
+              },
+              "conditionCase": null,
+              "declaredIssues": [],
+              "estimate": {
+                "baseDeductionVnd": null,
+                "deductionPerIssueVnd": 0,
+                "estimateVnd": null,
+                "issueCount": 0,
+                "issueDeductionVnd": 0,
+                "manualReview": "no_reference_price",
+                "referencePriceVnd": null,
+                "ruleVersion": "buyback-margin-2026-10-26"
+              },
+              "missingEvidence": [],
+              "tradeQuote": null,
+              "version": 0
+            },
+            "id": "<id 2>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "preliminary_offer",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "offer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+              "version": 1
+            },
+            "id": "<id 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "send_item",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "inboundCod": false,
+              "inboundReference": "ACCEPTANCE-INBOUND",
+              "policyVersion": 1,
+              "version": 2
+            },
+            "id": "<id 3>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "received",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": { "inspection": "Khiên xước hơn trong ảnh", "version": 3 },
+            "id": "<id 4>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "final_offer",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "comparison": {
+                "declaredIssueCount": 0,
+                "deductionDifferenceVnd": 0,
+                "finalDeductionVnd": 0,
+                "initialDeductionVnd": 0,
+                "inspectedIssueCount": 0,
+                "newIssueCount": 0,
+                "resolvedIssueCount": 0
+              },
+              "inspectedIssues": [],
+              "offer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+              "version": 4
+            },
+            "id": "<id 5>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 5>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-11.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 6>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-12.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 7>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-13.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 8>",
+            "mimeType": "video/mp4",
+            "originalName": "mo-hop.mp4",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 12
+          }
+        ],
+        "evidenceRequest": null,
+        "finalOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+        "id": "<id 1>",
+        "inboundReference": "ACCEPTANCE-INBOUND",
+        "inspectedIssues": [],
+        "inspection": "Khiên xước hơn trong ảnh",
+        "inspectionEvidence": [
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 9>",
+            "mimeType": "video/mp4",
+            "originalName": "mo-hop.mp4",
+            "ownerUserId": "<ownerUserId 2>",
+            "purpose": "buyback_inspection",
+            "sha256": "<hash>",
+            "sizeBytes": 12
+          }
+        ],
+        "listing": null,
+        "ownershipTransferredAt": null,
+        "payout": null,
+        "policyVersion": 1,
+        "preliminaryOffer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+        "productId": null,
+        "qcReview": null,
+        "referenceCondition": "new",
+        "referenceProduct": null,
+        "referenceProductId": null,
+        "returnTerms": null,
+        "reviewRequest": null,
+        "status": "awaiting_acceptance",
+        "tradeProduct": null,
+        "tradeProductId": null,
+        "tradeQuote": null,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>",
+        "version": 4
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/buyback/<id>/payout",
+    "body": {
+      "amountVnd": 350000,
+      "details": "Đã chuyển khoản cho khách",
+      "expectedVersion": 4,
+      "externalReference": "ACCEPTANCE-BUYBACK-PAYOUT",
+      "moneyVerified": true
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Thanh toán đúng giá chốt đã chấp nhận, một lần."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/buyback/<id>/actions",
+    "body": { "action": "accept", "expectedVersion": 1 },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Yêu cầu vừa thay đổi. Hãy xem lại điều khoản mới nhất."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/buyback/<id>/actions",
+    "body": { "action": "accept", "expectedVersion": 4 },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "asset": {
+          "accessories": "Còn đế trưng bày",
+          "assemblyState": "painted",
+          "boxCondition": "Không còn hộp",
+          "defects": "Xước nhẹ ở khiên",
+          "modelCode": "TEST-SF-01",
+          "name": "Strike Freedom đã sơn",
+          "repairHistory": "Sơn lại một lần",
+          "version": "Bản sơn tay"
+        },
+        "code": "TM2",
+        "comparison": {
+          "declaredIssueCount": 0,
+          "deductionDifferenceVnd": 0,
+          "finalDeductionVnd": 0,
+          "initialDeductionVnd": 0,
+          "inspectedIssueCount": 0,
+          "newIssueCount": 0,
+          "resolvedIssueCount": 0
+        },
+        "conditionCase": null,
+        "conditionCaseReviewNote": null,
+        "conditionCaseStatus": "resolved",
+        "createdAt": "<now>",
+        "declaredIssues": [],
+        "differenceTransfer": null,
+        "estimate": {
+          "baseDeductionVnd": null,
+          "deductionPerIssueVnd": 0,
+          "estimateVnd": null,
+          "issueCount": 0,
+          "issueDeductionVnd": 0,
+          "manualReview": "no_reference_price",
+          "referencePriceVnd": null,
+          "ruleVersion": "buyback-margin-2026-10-26"
+        },
+        "events": [
+          {
+            "action": "submitted",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "asset": {
+                "accessories": "Còn đế trưng bày",
+                "assemblyState": "painted",
+                "boxCondition": "Không còn hộp",
+                "defects": "Xước nhẹ ở khiên",
+                "modelCode": "TEST-SF-01",
+                "name": "Strike Freedom đã sơn",
+                "repairHistory": "Sơn lại một lần",
+                "version": "Bản sơn tay"
+              },
+              "conditionCase": null,
+              "declaredIssues": [],
+              "estimate": {
+                "baseDeductionVnd": null,
+                "deductionPerIssueVnd": 0,
+                "estimateVnd": null,
+                "issueCount": 0,
+                "issueDeductionVnd": 0,
+                "manualReview": "no_reference_price",
+                "referencePriceVnd": null,
+                "ruleVersion": "buyback-margin-2026-10-26"
+              },
+              "missingEvidence": [],
+              "tradeQuote": null,
+              "version": 0
+            },
+            "id": "<id 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "preliminary_offer",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "offer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+              "version": 1
+            },
+            "id": "<id 2>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "send_item",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "inboundCod": false,
+              "inboundReference": "ACCEPTANCE-INBOUND",
+              "policyVersion": 1,
+              "version": 2
+            },
+            "id": "<id 3>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "received",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": { "inspection": "Khiên xước hơn trong ảnh", "version": 3 },
+            "id": "<id 4>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "final_offer",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "comparison": {
+                "declaredIssueCount": 0,
+                "deductionDifferenceVnd": 0,
+                "finalDeductionVnd": 0,
+                "initialDeductionVnd": 0,
+                "inspectedIssueCount": 0,
+                "newIssueCount": 0,
+                "resolvedIssueCount": 0
+              },
+              "inspectedIssues": [],
+              "offer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+              "version": 4
+            },
+            "id": "<id 5>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "accept",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "acceptedOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+              "version": 5
+            },
+            "id": "<id 6>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 5>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-11.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 6>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-12.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 7>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-13.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 8>",
+            "mimeType": "video/mp4",
+            "originalName": "mo-hop.mp4",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 12
+          }
+        ],
+        "evidenceRequest": null,
+        "finalOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+        "id": "<id 2>",
+        "inboundReference": "ACCEPTANCE-INBOUND",
+        "inspectedIssues": [],
+        "inspection": "Khiên xước hơn trong ảnh",
+        "inspectionEvidence": [
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 9>",
+            "mimeType": "video/mp4",
+            "originalName": "mo-hop.mp4",
+            "ownerUserId": "<ownerUserId 2>",
+            "purpose": "buyback_inspection",
+            "sha256": "<hash>",
+            "sizeBytes": 12
+          }
+        ],
+        "ownershipTransferredAt": null,
+        "payout": null,
+        "policyVersion": 1,
+        "preliminaryOffer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+        "productId": null,
+        "referenceCondition": "new",
+        "referenceProduct": null,
+        "referenceProductId": null,
+        "returnTerms": null,
+        "reviewRequest": null,
+        "status": "awaiting_payout",
+        "tradeProduct": null,
+        "tradeProductId": null,
+        "tradeQuote": null,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>",
+        "version": 5
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/buyback/<id>/payout",
+    "body": {
+      "amountVnd": 349999,
+      "details": "Đã chuyển khoản cho khách",
+      "expectedVersion": 5,
+      "externalReference": "ACCEPTANCE-BUYBACK-PAYOUT",
+      "moneyVerified": true
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Thanh toán đúng giá chốt đã chấp nhận, một lần."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/buyback/<id>/payout",
+    "body": {
+      "amountVnd": 350000,
+      "details": "Đã chuyển khoản cho khách",
+      "expectedVersion": 5,
+      "externalReference": "ACCEPTANCE-BUYBACK-PAYOUT",
+      "moneyVerified": false
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Xác nhận đã chuyển tiền thực tế trước khi chuyển quyền sở hữu."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/buyback/<id>/payout",
+    "body": {
+      "amountVnd": 350000,
+      "details": "Đã chuyển khoản cho khách",
+      "expectedVersion": 5,
+      "externalReference": "ACCEPTANCE-BUYBACK-PAYOUT",
+      "moneyVerified": true
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "asset": {
+          "accessories": "Còn đế trưng bày",
+          "assemblyState": "painted",
+          "boxCondition": "Không còn hộp",
+          "defects": "Xước nhẹ ở khiên",
+          "modelCode": "TEST-SF-01",
+          "name": "Strike Freedom đã sơn",
+          "repairHistory": "Sơn lại một lần",
+          "version": "Bản sơn tay"
+        },
+        "code": "TM2",
+        "comparison": {
+          "declaredIssueCount": 0,
+          "deductionDifferenceVnd": 0,
+          "finalDeductionVnd": 0,
+          "initialDeductionVnd": 0,
+          "inspectedIssueCount": 0,
+          "newIssueCount": 0,
+          "resolvedIssueCount": 0
+        },
+        "conditionCase": null,
+        "conditionCaseReviewNote": null,
+        "conditionCaseStatus": "resolved",
+        "createdAt": "<now>",
+        "customer": {
+          "email": "customer1@example.com",
+          "id": "<id 1>",
+          "name": "Tăng Thảo Trang",
+          "phone": "0995502468"
+        },
+        "declaredIssues": [],
+        "differenceTransfer": null,
+        "estimate": {
+          "baseDeductionVnd": null,
+          "deductionPerIssueVnd": 0,
+          "estimateVnd": null,
+          "issueCount": 0,
+          "issueDeductionVnd": 0,
+          "manualReview": "no_reference_price",
+          "referencePriceVnd": null,
+          "ruleVersion": "buyback-margin-2026-10-26"
+        },
+        "events": [
+          {
+            "action": "submitted",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "asset": {
+                "accessories": "Còn đế trưng bày",
+                "assemblyState": "painted",
+                "boxCondition": "Không còn hộp",
+                "defects": "Xước nhẹ ở khiên",
+                "modelCode": "TEST-SF-01",
+                "name": "Strike Freedom đã sơn",
+                "repairHistory": "Sơn lại một lần",
+                "version": "Bản sơn tay"
+              },
+              "conditionCase": null,
+              "declaredIssues": [],
+              "estimate": {
+                "baseDeductionVnd": null,
+                "deductionPerIssueVnd": 0,
+                "estimateVnd": null,
+                "issueCount": 0,
+                "issueDeductionVnd": 0,
+                "manualReview": "no_reference_price",
+                "referencePriceVnd": null,
+                "ruleVersion": "buyback-margin-2026-10-26"
+              },
+              "missingEvidence": [],
+              "tradeQuote": null,
+              "version": 0
+            },
+            "id": "<id 2>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "preliminary_offer",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "offer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+              "version": 1
+            },
+            "id": "<id 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "send_item",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "inboundCod": false,
+              "inboundReference": "ACCEPTANCE-INBOUND",
+              "policyVersion": 1,
+              "version": 2
+            },
+            "id": "<id 3>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "received",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": { "inspection": "Khiên xước hơn trong ảnh", "version": 3 },
+            "id": "<id 4>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "final_offer",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "comparison": {
+                "declaredIssueCount": 0,
+                "deductionDifferenceVnd": 0,
+                "finalDeductionVnd": 0,
+                "initialDeductionVnd": 0,
+                "inspectedIssueCount": 0,
+                "newIssueCount": 0,
+                "resolvedIssueCount": 0
+              },
+              "inspectedIssues": [],
+              "offer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+              "version": 4
+            },
+            "id": "<id 5>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "accept",
+            "actorUserId": "<actorUserId 1>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "acceptedOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+              "version": 5
+            },
+            "id": "<id 6>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payout",
+            "actorUserId": "<actorUserId 2>",
+            "buybackRequestId": "<buybackRequestId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "acceptedOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+              "amountVnd": 350000,
+              "direction": "shop_pays",
+              "externalReference": "ACCEPTANCE-BUYBACK-PAYOUT",
+              "reason": "Đã chuyển khoản cho khách",
+              "version": 6
+            },
+            "id": "<id 7>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 5>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-11.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 6>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-12.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 7>",
+            "mimeType": "image/png",
+            "originalName": "goc-chup-13.png",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 9
+          },
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 8>",
+            "mimeType": "video/mp4",
+            "originalName": "mo-hop.mp4",
+            "ownerUserId": "<ownerUserId 1>",
+            "purpose": "buyback",
+            "sha256": "<hash>",
+            "sizeBytes": 12
+          }
+        ],
+        "evidenceRequest": null,
+        "finalOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+        "id": "<id 1>",
+        "inboundReference": "ACCEPTANCE-INBOUND",
+        "inspectedIssues": [],
+        "inspection": "Khiên xước hơn trong ảnh",
+        "inspectionEvidence": [
+          {
+            "createdAt": "<now>",
+            "entityId": "<entityId 1>",
+            "id": "<id 9>",
+            "mimeType": "video/mp4",
+            "originalName": "mo-hop.mp4",
+            "ownerUserId": "<ownerUserId 2>",
+            "purpose": "buyback_inspection",
+            "sha256": "<hash>",
+            "sizeBytes": 12
+          }
+        ],
+        "listing": null,
+        "ownershipTransferredAt": "<now>",
+        "payout": {
+          "actorUserId": "<actorUserId 2>",
+          "amountVnd": 350000,
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "direction": "shop_pays",
+          "externalReference": "ACCEPTANCE-BUYBACK-PAYOUT",
+          "id": "<id 2>",
+          "reason": "Đã chuyển khoản cho khách",
+          "updatedAt": "<now>"
+        },
+        "policyVersion": 1,
+        "preliminaryOffer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+        "productId": null,
+        "qcReview": null,
+        "referenceCondition": "new",
+        "referenceProduct": null,
+        "referenceProductId": null,
+        "returnTerms": null,
+        "reviewRequest": null,
+        "status": "completed",
+        "tradeProduct": null,
+        "tradeProductId": null,
+        "tradeQuote": null,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>",
+        "version": 6
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/buyback/<id>/payout",
+    "body": {
+      "amountVnd": 350000,
+      "details": "Đã chuyển khoản cho khách",
+      "expectedVersion": 5,
+      "externalReference": "ACCEPTANCE-BUYBACK-PAYOUT",
+      "moneyVerified": true
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "customer GET /api/buyback/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "asset": {
+        "accessories": "Còn đế trưng bày",
+        "assemblyState": "painted",
+        "boxCondition": "Không còn hộp",
+        "defects": "Xước nhẹ ở khiên",
+        "modelCode": "TEST-SF-01",
+        "name": "Strike Freedom đã sơn",
+        "repairHistory": "Sơn lại một lần",
+        "version": "Bản sơn tay"
+      },
+      "code": "TM2",
+      "comparison": {
+        "declaredIssueCount": 0,
+        "deductionDifferenceVnd": 0,
+        "finalDeductionVnd": 0,
+        "initialDeductionVnd": 0,
+        "inspectedIssueCount": 0,
+        "newIssueCount": 0,
+        "resolvedIssueCount": 0
+      },
+      "conditionCase": null,
+      "conditionCaseReviewNote": null,
+      "conditionCaseStatus": "resolved",
+      "createdAt": "<now>",
+      "declaredIssues": [],
+      "differenceTransfer": null,
+      "estimate": {
+        "baseDeductionVnd": null,
+        "deductionPerIssueVnd": 0,
+        "estimateVnd": null,
+        "issueCount": 0,
+        "issueDeductionVnd": 0,
+        "manualReview": "no_reference_price",
+        "referencePriceVnd": null,
+        "ruleVersion": "buyback-margin-2026-10-26"
+      },
+      "events": [
+        {
+          "action": "submitted",
+          "actorUserId": "<actorUserId 1>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "asset": {
+              "accessories": "Còn đế trưng bày",
+              "assemblyState": "painted",
+              "boxCondition": "Không còn hộp",
+              "defects": "Xước nhẹ ở khiên",
+              "modelCode": "TEST-SF-01",
+              "name": "Strike Freedom đã sơn",
+              "repairHistory": "Sơn lại một lần",
+              "version": "Bản sơn tay"
+            },
+            "conditionCase": null,
+            "declaredIssues": [],
+            "estimate": {
+              "baseDeductionVnd": null,
+              "deductionPerIssueVnd": 0,
+              "estimateVnd": null,
+              "issueCount": 0,
+              "issueDeductionVnd": 0,
+              "manualReview": "no_reference_price",
+              "referencePriceVnd": null,
+              "ruleVersion": "buyback-margin-2026-10-26"
+            },
+            "missingEvidence": [],
+            "tradeQuote": null,
+            "version": 0
+          },
+          "id": "<id 1>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "preliminary_offer",
+          "actorUserId": "<actorUserId 2>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "offer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+            "version": 1
+          },
+          "id": "<id 2>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "send_item",
+          "actorUserId": "<actorUserId 1>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "inboundCod": false,
+            "inboundReference": "ACCEPTANCE-INBOUND",
+            "policyVersion": 1,
+            "version": 2
+          },
+          "id": "<id 3>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "received",
+          "actorUserId": "<actorUserId 2>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": { "inspection": "Khiên xước hơn trong ảnh", "version": 3 },
+          "id": "<id 4>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "final_offer",
+          "actorUserId": "<actorUserId 2>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "comparison": {
+              "declaredIssueCount": 0,
+              "deductionDifferenceVnd": 0,
+              "finalDeductionVnd": 0,
+              "initialDeductionVnd": 0,
+              "inspectedIssueCount": 0,
+              "newIssueCount": 0,
+              "resolvedIssueCount": 0
+            },
+            "inspectedIssues": [],
+            "offer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+            "version": 4
+          },
+          "id": "<id 5>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "accept",
+          "actorUserId": "<actorUserId 1>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "acceptedOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+            "version": 5
+          },
+          "id": "<id 6>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "payout",
+          "actorUserId": "<actorUserId 2>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "acceptedOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+            "amountVnd": 350000,
+            "direction": "shop_pays",
+            "externalReference": "ACCEPTANCE-BUYBACK-PAYOUT",
+            "reason": "Đã chuyển khoản cho khách",
+            "version": 6
+          },
+          "id": "<id 7>",
+          "updatedAt": "<now>"
+        }
+      ],
+      "evidence": [
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 5>",
+          "mimeType": "image/png",
+          "originalName": "goc-chup-11.png",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 9
+        },
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 6>",
+          "mimeType": "image/png",
+          "originalName": "goc-chup-12.png",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 9
+        },
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 7>",
+          "mimeType": "image/png",
+          "originalName": "goc-chup-13.png",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 9
+        },
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 8>",
+          "mimeType": "video/mp4",
+          "originalName": "mo-hop.mp4",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 12
+        }
+      ],
+      "evidenceRequest": null,
+      "finalOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+      "id": "<id 2>",
+      "inboundReference": "ACCEPTANCE-INBOUND",
+      "inspectedIssues": [],
+      "inspection": "Khiên xước hơn trong ảnh",
+      "inspectionEvidence": [
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 9>",
+          "mimeType": "video/mp4",
+          "originalName": "mo-hop.mp4",
+          "ownerUserId": "<ownerUserId 2>",
+          "purpose": "buyback_inspection",
+          "sha256": "<hash>",
+          "sizeBytes": 12
+        }
+      ],
+      "ownershipTransferredAt": "<now>",
+      "payout": {
+        "actorUserId": "<actorUserId 2>",
+        "amountVnd": 350000,
+        "buybackRequestId": "<buybackRequestId 1>",
+        "createdAt": "<now>",
+        "direction": "shop_pays",
+        "externalReference": "ACCEPTANCE-BUYBACK-PAYOUT",
+        "id": "<id 1>",
+        "reason": "Đã chuyển khoản cho khách",
+        "updatedAt": "<now>"
+      },
+      "policyVersion": 1,
+      "preliminaryOffer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+      "productId": null,
+      "referenceCondition": "new",
+      "referenceProduct": null,
+      "referenceProductId": null,
+      "returnTerms": null,
+      "reviewRequest": null,
+      "status": "completed",
+      "tradeProduct": null,
+      "tradeProductId": null,
+      "tradeQuote": null,
+      "updatedAt": "<now>",
+      "userId": "<userId 1>",
+      "version": 6
+    }
+  },
+  {
+    "request": "customer GET /api/buyback",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": [
+      {
+        "asset": {
+          "accessories": "Còn đế trưng bày",
+          "assemblyState": "painted",
+          "boxCondition": "Không còn hộp",
+          "defects": "Xước nhẹ ở khiên",
+          "modelCode": "TEST-SF-01",
+          "name": "Strike Freedom đã sơn",
+          "repairHistory": "Sơn lại một lần",
+          "version": "Bản sơn tay"
+        },
+        "comparison": {
+          "declaredIssueCount": 0,
+          "deductionDifferenceVnd": 0,
+          "finalDeductionVnd": 0,
+          "initialDeductionVnd": 0,
+          "inspectedIssueCount": 0,
+          "newIssueCount": 0,
+          "resolvedIssueCount": 0
+        },
+        "conditionCase": null,
+        "conditionCaseReviewNote": null,
+        "conditionCaseStatus": "resolved",
+        "createdAt": "<now>",
+        "declaredIssues": [],
+        "estimate": {
+          "baseDeductionVnd": null,
+          "deductionPerIssueVnd": 0,
+          "estimateVnd": null,
+          "issueCount": 0,
+          "issueDeductionVnd": 0,
+          "manualReview": "no_reference_price",
+          "referencePriceVnd": null,
+          "ruleVersion": "buyback-margin-2026-10-26"
+        },
+        "evidenceRequest": null,
+        "finalOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+        "id": "<id 1>",
+        "inboundReference": "ACCEPTANCE-INBOUND",
+        "inspectedIssues": [],
+        "inspection": "Khiên xước hơn trong ảnh",
+        "ownershipTransferredAt": "<now>",
+        "policyVersion": 1,
+        "preliminaryOffer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+        "productId": null,
+        "referenceCondition": "new",
+        "referenceProductId": null,
+        "returnTerms": null,
+        "reviewRequest": null,
+        "status": "completed",
+        "tradeProductId": null,
+        "tradeQuote": null,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>",
+        "version": 6
+      }
+    ]
+  },
+  {
+    "request": "stranger GET /api/buyback",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": []
+  },
+  {
+    "request": "admin GET /api/admin/buyback/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "asset": {
+        "accessories": "Còn đế trưng bày",
+        "assemblyState": "painted",
+        "boxCondition": "Không còn hộp",
+        "defects": "Xước nhẹ ở khiên",
+        "modelCode": "TEST-SF-01",
+        "name": "Strike Freedom đã sơn",
+        "repairHistory": "Sơn lại một lần",
+        "version": "Bản sơn tay"
+      },
+      "code": "TM2",
+      "comparison": {
+        "declaredIssueCount": 0,
+        "deductionDifferenceVnd": 0,
+        "finalDeductionVnd": 0,
+        "initialDeductionVnd": 0,
+        "inspectedIssueCount": 0,
+        "newIssueCount": 0,
+        "resolvedIssueCount": 0
+      },
+      "conditionCase": null,
+      "conditionCaseReviewNote": null,
+      "conditionCaseStatus": "resolved",
+      "createdAt": "<now>",
+      "customer": {
+        "email": "customer1@example.com",
+        "id": "<id 1>",
+        "name": "Tăng Thảo Trang",
+        "phone": "0995502468"
+      },
+      "declaredIssues": [],
+      "differenceTransfer": null,
+      "estimate": {
+        "baseDeductionVnd": null,
+        "deductionPerIssueVnd": 0,
+        "estimateVnd": null,
+        "issueCount": 0,
+        "issueDeductionVnd": 0,
+        "manualReview": "no_reference_price",
+        "referencePriceVnd": null,
+        "ruleVersion": "buyback-margin-2026-10-26"
+      },
+      "events": [
+        {
+          "action": "submitted",
+          "actorUserId": "<actorUserId 1>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "asset": {
+              "accessories": "Còn đế trưng bày",
+              "assemblyState": "painted",
+              "boxCondition": "Không còn hộp",
+              "defects": "Xước nhẹ ở khiên",
+              "modelCode": "TEST-SF-01",
+              "name": "Strike Freedom đã sơn",
+              "repairHistory": "Sơn lại một lần",
+              "version": "Bản sơn tay"
+            },
+            "conditionCase": null,
+            "declaredIssues": [],
+            "estimate": {
+              "baseDeductionVnd": null,
+              "deductionPerIssueVnd": 0,
+              "estimateVnd": null,
+              "issueCount": 0,
+              "issueDeductionVnd": 0,
+              "manualReview": "no_reference_price",
+              "referencePriceVnd": null,
+              "ruleVersion": "buyback-margin-2026-10-26"
+            },
+            "missingEvidence": [],
+            "tradeQuote": null,
+            "version": 0
+          },
+          "id": "<id 2>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "preliminary_offer",
+          "actorUserId": "<actorUserId 2>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "offer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+            "version": 1
+          },
+          "id": "<id 1>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "send_item",
+          "actorUserId": "<actorUserId 1>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "inboundCod": false,
+            "inboundReference": "ACCEPTANCE-INBOUND",
+            "policyVersion": 1,
+            "version": 2
+          },
+          "id": "<id 3>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "received",
+          "actorUserId": "<actorUserId 2>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": { "inspection": "Khiên xước hơn trong ảnh", "version": 3 },
+          "id": "<id 4>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "final_offer",
+          "actorUserId": "<actorUserId 2>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "comparison": {
+              "declaredIssueCount": 0,
+              "deductionDifferenceVnd": 0,
+              "finalDeductionVnd": 0,
+              "initialDeductionVnd": 0,
+              "inspectedIssueCount": 0,
+              "newIssueCount": 0,
+              "resolvedIssueCount": 0
+            },
+            "inspectedIssues": [],
+            "offer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+            "version": 4
+          },
+          "id": "<id 5>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "accept",
+          "actorUserId": "<actorUserId 1>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "acceptedOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+            "version": 5
+          },
+          "id": "<id 6>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "payout",
+          "actorUserId": "<actorUserId 2>",
+          "buybackRequestId": "<buybackRequestId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "acceptedOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+            "amountVnd": 350000,
+            "direction": "shop_pays",
+            "externalReference": "ACCEPTANCE-BUYBACK-PAYOUT",
+            "reason": "Đã chuyển khoản cho khách",
+            "version": 6
+          },
+          "id": "<id 7>",
+          "updatedAt": "<now>"
+        }
+      ],
+      "evidence": [
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 5>",
+          "mimeType": "image/png",
+          "originalName": "goc-chup-11.png",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 9
+        },
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 6>",
+          "mimeType": "image/png",
+          "originalName": "goc-chup-12.png",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 9
+        },
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 7>",
+          "mimeType": "image/png",
+          "originalName": "goc-chup-13.png",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 9
+        },
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 8>",
+          "mimeType": "video/mp4",
+          "originalName": "mo-hop.mp4",
+          "ownerUserId": "<ownerUserId 1>",
+          "purpose": "buyback",
+          "sha256": "<hash>",
+          "sizeBytes": 12
+        }
+      ],
+      "evidenceRequest": null,
+      "finalOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+      "id": "<id 1>",
+      "inboundReference": "ACCEPTANCE-INBOUND",
+      "inspectedIssues": [],
+      "inspection": "Khiên xước hơn trong ảnh",
+      "inspectionEvidence": [
+        {
+          "createdAt": "<now>",
+          "entityId": "<entityId 1>",
+          "id": "<id 9>",
+          "mimeType": "video/mp4",
+          "originalName": "mo-hop.mp4",
+          "ownerUserId": "<ownerUserId 2>",
+          "purpose": "buyback_inspection",
+          "sha256": "<hash>",
+          "sizeBytes": 12
+        }
+      ],
+      "listing": null,
+      "ownershipTransferredAt": "<now>",
+      "payout": {
+        "actorUserId": "<actorUserId 2>",
+        "amountVnd": 350000,
+        "buybackRequestId": "<buybackRequestId 1>",
+        "createdAt": "<now>",
+        "direction": "shop_pays",
+        "externalReference": "ACCEPTANCE-BUYBACK-PAYOUT",
+        "id": "<id 2>",
+        "reason": "Đã chuyển khoản cho khách",
+        "updatedAt": "<now>"
+      },
+      "policyVersion": 1,
+      "preliminaryOffer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+      "productId": null,
+      "qcReview": null,
+      "referenceCondition": "new",
+      "referenceProduct": null,
+      "referenceProductId": null,
+      "returnTerms": null,
+      "reviewRequest": null,
+      "status": "completed",
+      "tradeProduct": null,
+      "tradeProductId": null,
+      "tradeQuote": null,
+      "updatedAt": "<now>",
+      "userId": "<userId 1>",
+      "version": 6
+    }
+  },
+  {
+    "request": "admin GET /api/admin/buyback",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": [
+      {
+        "asset": {
+          "accessories": "Còn đế trưng bày",
+          "assemblyState": "painted",
+          "boxCondition": "Không còn hộp",
+          "defects": "Xước nhẹ ở khiên",
+          "modelCode": "TEST-SF-01",
+          "name": "Strike Freedom đã sơn",
+          "repairHistory": "Sơn lại một lần",
+          "version": "Bản sơn tay"
+        },
+        "comparison": {
+          "declaredIssueCount": 0,
+          "deductionDifferenceVnd": 0,
+          "finalDeductionVnd": 0,
+          "initialDeductionVnd": 0,
+          "inspectedIssueCount": 0,
+          "newIssueCount": 0,
+          "resolvedIssueCount": 0
+        },
+        "conditionCase": null,
+        "conditionCaseReviewNote": null,
+        "conditionCaseStatus": "resolved",
+        "createdAt": "<now>",
+        "declaredIssues": [],
+        "estimate": {
+          "baseDeductionVnd": null,
+          "deductionPerIssueVnd": 0,
+          "estimateVnd": null,
+          "issueCount": 0,
+          "issueDeductionVnd": 0,
+          "manualReview": "no_reference_price",
+          "referencePriceVnd": null,
+          "ruleVersion": "buyback-margin-2026-10-26"
+        },
+        "evidenceRequest": null,
+        "finalOffer": { "amountVnd": 350000, "basis": "manual", "details": "Giảm vì khiên xước" },
+        "id": "<id 1>",
+        "inboundReference": "ACCEPTANCE-INBOUND",
+        "inspectedIssues": [],
+        "inspection": "Khiên xước hơn trong ảnh",
+        "ownershipTransferredAt": "<now>",
+        "policyVersion": 1,
+        "preliminaryOffer": { "amountVnd": 400000, "basis": "manual", "details": "Báo giá theo ảnh" },
+        "productId": null,
+        "referenceCondition": "new",
+        "referenceProductId": null,
+        "returnTerms": null,
+        "reviewRequest": null,
+        "status": "completed",
+        "tradeProductId": null,
+        "tradeQuote": null,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>",
+        "version": 6
+      }
+    ]
+  }
+]

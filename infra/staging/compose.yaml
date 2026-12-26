@@ -1,0 +1,70 @@
+# What a shop to try things out on has beside infra/compose.yaml: storage of its own and the way in from outside.
+# Started by infra/staging/start.sh.
+services:
+  # The S3 interface, checking every signature like R2. Everybody can read the public bucket.
+  s3:
+    image: chrislusf/seaweedfs:4.59
+    command: [server, -dir=/data, -ip.bind=0.0.0.0, -s3, -s3.config=/etc/s3.json]
+    configs: [{ source: s3, target: /etc/s3.json }]
+    volumes: [s3:/data]
+    networks: [app]
+    restart: unless-stopped
+
+  # One address for the shop and its files, so the tunnel needs one route.
+  door:
+    image: caddy:2-alpine
+    configs: [{ source: door, target: /etc/caddy/Caddyfile }]
+    ports: ['127.0.0.1:${DOOR_PORT:-8080}:8080']
+    depends_on:
+      caddy: { condition: service_healthy }
+      s3: { condition: service_started }
+    networks:
+      app: {}
+      # The route of the tunnel says http://caddy:8080, here as on a machine without this file.
+      outside: { aliases: [caddy] }
+    restart: unless-stopped
+
+  tunnel:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    command: [tunnel, --no-autoupdate, run]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on: [door]
+    networks: [outside]
+    restart: unless-stopped
+
+networks:
+  outside: {}
+
+volumes:
+  s3: {}
+
+configs:
+  s3:
+    content: |
+      {"identities": [
+        {"name": "server",
+         "credentials": [{"accessKey": "${R2_PRIVATE_ACCESS_KEY_ID}", "secretKey": "${R2_PRIVATE_SECRET_ACCESS_KEY}"}],
+         "actions": ["Admin", "Read", "Write", "List"]},
+        {"name": "anonymous", "actions": ["Read:mu-media"]}
+      ]}
+  door:
+    content: |
+      {
+        admin off
+        auto_https off
+        servers {
+          trusted_proxies static private_ranges
+        }
+      }
+      :8080 {
+        @files path /mu-media/* /mu-private/*
+        handle @files {
+          header X-Robots-Tag "noindex, nofollow"
+          reverse_proxy s3:8333
+        }
+        handle {
+          reverse_proxy caddy:8080
+        }
+      }

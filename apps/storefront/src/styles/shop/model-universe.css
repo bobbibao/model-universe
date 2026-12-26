@@ -1,0 +1,330 @@
+.mu-shell {
+  background: #f5f1e8;
+  color: #101a2c;
+  min-height: 100vh;
+}
+.mu-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: #102a43f5;
+  color: #f5f1e8;
+  border-bottom: 1px solid #ffffff18;
+  backdrop-filter: blur(12px);
+}
+.mu-wrap {
+  width: min(1440px, calc(100% - 64px));
+  margin-inline: auto;
+}
+@media (min-width: 1600px) {
+  .mu-wrap {
+    width: min(1536px, calc(100% - 80px));
+  }
+}
+@media (min-width: 1920px) {
+  .mu-wrap {
+    width: min(1680px, calc(100% - 96px));
+  }
+}
+@media (max-width: 1024px) {
+  .mu-wrap {
+    width: calc(100% - 48px);
+  }
+}
+.mu-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  font-weight: 600;
+  color: #3bc79a;
+  text-transform: uppercase;
+}
+.mu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-radius: 6px;
+  background: #3bc79a;
+  color: #102a43;
+  font-weight: 600;
+  font-size: 13px;
+  transition:
+    transform 0.18s,
+    background 0.18s;
+}
+.mu-button:hover {
+  background: #9af3fa;
+  transform: translateY(-2px);
+}
+.mu-button-secondary {
+  background: transparent;
+  color: inherit;
+  border: 1px solid #ffffff35;
+}
+.mu-section {
+  padding-block: 70px;
+}
+.mu-heading {
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.mu-note {
+  color: #607087;
+  font-size: 14px;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+.mu-footer {
+  background: #102a43;
+  color: #f5f1e8;
+  padding: 55px 0 25px;
+}
+.mu-footer a:hover {
+  color: #3bc79a;
+}
+.mu-product {
+  border: 1px solid #dce4ec;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.mu-product-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  background: #eaf0f5;
+}
+.mu-mobile-nav {
+  display: none;
+}
+.mu-input {
+  border: 1px solid #c8d4df;
+  background: white;
+  border-radius: 6px;
+  padding: 12px;
+  width: 100%;
+  color: #101a2c;
+}
+.mu-field {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.mu-filter {
+  background: #fff;
+  border: 1px solid #dce4ec;
+  padding: 20px;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.mu-shell :focus-visible {
+  outline: 3px solid #087f5b;
+  outline-offset: 4px;
+}
+.mu-header :focus-visible,
+.mu-footer :focus-visible {
+  outline: 3px solid #3bc79a;
+  outline-offset: 4px;
+}
+.mu-header .text-brand {
+  color: #3bc79a;
+}
+@media (max-width: 1000px) {
+  .mu-filter {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .mu-wrap {
+    width: calc(100% - 32px);
+  }
+  .mu-section {
+    padding-block: 42px;
+  }
+  .mu-footer {
+    padding-bottom: 90px;
+  }
+  .mu-mobile-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 55;
+    justify-content: space-around;
+    background: #fff;
+    border-top: 1px solid #dce4ec;
+    padding: 12px 8px max(12px, env(safe-area-inset-bottom));
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .mu-filter {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mu-filter > div:first-child {
+    grid-column: span 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .mu-button:hover {
+    transform: none;
+  }
+}
+
+.mu-panel {
+  background: #fff;
+  border: 1px solid #dce4ec;
+  border-radius: 12px;
+}
+.mu-field input,
+.mu-field select,
+.mu-field textarea {
+  display: block;
+  margin-top: 8px;
+  border: 1px solid #c8d4df;
+  background: #fff;
+  border-radius: 6px;
+  padding: 12px;
+  width: 100%;
+  color: #101a2c;
+  font-size: 14px;
+  font-weight: 400;
+}
+.mu-field textarea {
+  min-height: 90px;
+}
+.mu-button:disabled {
+  opacity: 0.5;
+  transform: none;
+  cursor: wait;
+}
+.mu-panel .mu-eyebrow {
+  color: #126e78;
+}
+.mu-section > .mu-eyebrow {
+  color: #126e78;
+}
+.mu-footer .mu-note {
+  color: #aebccf;
+}
+.mu-shell .mu-button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  border: 1px solid #607087;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.18s;
+}
+.mu-shell .mu-button-secondary:hover {
+  background: #60708718;
+}
+
+.agent-launcher {
+  background: #163652;
+  border-color: #3bc79a50;
+  box-shadow: 0 8px 30px #102a4325;
+  z-index: 50;
+}
+.agent-launcher small {
+  color: #aebccf;
+}
+.agent-launcher .agent-spark {
+  background: #3bc79a;
+  color: #102a43;
+}
+.customer-agent {
+  --agent-ink: #101a2c;
+  --agent-muted: #607087;
+  --agent-soft: #f5f1e8;
+  --agent-line: #dce4ec;
+  --agent-accent: #126e78;
+}
+@media (max-width: 640px) {
+  .agent-launcher {
+    display: none;
+  }
+}
+
+.mu-panel {
+  color: #142238;
+}
+.dark .mu-note {
+  color: #aebccf;
+}
+.dark .mu-heading {
+  color: #e9f7ff;
+}
+.dark .mu-panel .mu-note {
+  color: #51647a;
+}
+.dark .mu-panel h1,
+.dark .mu-panel h2,
+.dark .mu-panel h3 {
+  color: #142238;
+}
+.dark [role='dialog'] {
+  color: #e4ecf7;
+}
+.dark [role='dialog'] .mu-note,
+.dark [role='dialog'] .text-body {
+  color: #b5c4d7;
+}
+.dark [role='dialog'] .mu-panel .mu-note {
+  color: #51647a;
+}
+.dark [role='dialog'] .mu-field {
+  color: #e4ecf7;
+}
+.dark [role='dialog'] .mu-panel .mu-field {
+  color: #142238;
+}
+
+.mu-button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: #fff;
+  color: #142238;
+  border: 1px solid #c8d4df;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mu-button-secondary:hover {
+  border-color: #087f5b;
+}
+.mu-button-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.mu-button:focus-visible,
+.mu-button-secondary:focus-visible {
+  outline: 3px solid #087f5b;
+  outline-offset: 4px;
+}
+.dark .mu-button-secondary {
+  background: #163652;
+  color: #e9f7ff;
+  border-color: #3bc79a40;
+}
+.dark .mu-panel .mu-button-secondary {
+  background: #f5f1e8;
+  color: #142238;
+  border-color: #c8d4df;
+}

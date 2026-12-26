@@ -1,0 +1,153 @@
+# Decisions
+
+What was decided, why, and what it costs. The numbers never change, so references such as "ADR-0011" in code and
+comments find their section here. A new decision gets the next number. The full text of older versions is in the git
+history (`docs/adr/`).
+
+## ADR-0001: Monorepo, two independent apps
+
+`apps/web-ecommerce` (Next.js) and `apps/agent-service` (Python) live in one repository, deploy independently and talk
+only through `packages/contracts`. The agent needs LangGraph and Python, the shop needs Next.js; one repository keeps a
+contract change and both sides' code in one pull request. Accepted cost: two toolchains.
+
+## ADR-0002: Read-only direct reads, all writes through the web app's API
+
+The agent reads through SQL views (schema `analytics`, role `ci_reader`) and writes only through the web's Agent API,
+`packages/contracts/openapi/web-agent-api.yaml`. Many reads through an API are slow; writing into the database directly
+would bypass the shop's business rules, validation, audit and cache. The web app owns idempotency for its API.
+
+## ADR-0003 to ADR-0008: the first version (replaced)
+
+ADR-0009 replaced these on 2026-09-30. What is left of each:
+
+| ADR | Decided then | Now |
+|---|---|---|
+| 0003 The LLM proposes, never acts | the model has read-only tools | no write without an approved, checkpointed call: the model may propose a concrete write, and only a person or the bounded autonomy policy lets it run |
+| 0004 Deterministic where possible | plain code wherever a model is not needed | kept: Detect, Act and Measure use no model, and every number a person sees is computed by a tool |
+| 0005 "Ask" is a durable state | waiting for a person is stored, never a blocked process | kept, as a LangGraph checkpoint and `interrupt()` |
+| 0006 Bounded autonomy | only low-risk changes run without a person, always audited and notified; asking about everything trains people to rubber-stamp | kept, as the ramp of ADR-0011 |
+| 0007 Money format in domain text | an internal money unit, formatted at the edge | gone: money is whole VND everywhere |
+| 0008 The LLM explains, the rules decide | a model without tools that only writes prose, with rules as the fallback | gone: the model has tools and proposes, code limits it, people decide |
+
+## ADR-0009: The agent service on LangGraph, with a tool-using agent and approval by interrupt
+
+Accepted on 2026-09-30 (D1 to D3). The design is `docs/ARCHITECTURE.md`.
+
+- The first version was about 7,100 lines for one loop over two kinds of signal, most of it a hand-written workflow
+  engine. The service became LangGraph graphs on a standard Agent Server: `improvement` (the closed loop, one thread per
+  opportunity), `monitor` (the scheduled tick) and `assistant` (a Deep Agents copilot). Persistence, scheduling,
+  streaming and the HTTP API come from the runtime.
+- Waiting for a person is `interrupt()` and a checkpoint; a decision is `Command(resume=...)`: approve, edit, reject or
+  respond.
+- The model investigates with tools and proposes concrete actions. Writes go only through the Agent API with an
+  `Idempotency-Key`, and can be reverted.
+- SOPs, policies and the catalog are retrieved from pgvector; cases and learned preferences live in the LangGraph Store.
+- The web app talks to the agent through the Agent Server API and the official SDKs, behind one authenticated gateway.
+
+Cost: a capable tool-calling model (a 3B local model is not enough), libraries that move fast, and a runtime whose
+production use has licence implications. The graphs therefore keep to the portable part of the Agent Server API
+(ADR-0013).
+
+## ADR-0010: One LLM layer: Ollama in development, hosted models in production
+
+Accepted on 2026-09-30 (D1).
+
+- `shop_agent/llm.py` is the only module that knows about providers; import-linter forbids provider packages elsewhere.
+  It maps roles (shopper, planner, writer, judge, worker) to `provider:model`, read from
+  `apps/agent-service/config/llm/<profile>.yaml`, selected by `LLM_PROFILE` and overridable with `LLM_MODEL_<ROLE>`.
+- Profiles: `local`, `local-small`, `local-large`, `anthropic`, `openai`, `google`, and `scripted` for tests. Locally one
+  chat model serves every role, so models are never swapped (`docs/RUNBOOK.md` section 12).
+- Structured output uses each provider's own: `AutoStrategy` for agents, `with_structured_output(method="json_schema")`
+  for single calls. Forcing a tool call is not an option: Claude Sonnet 5.5 rejects `tool_choice="any"` with a 400.
+  Sampling parameters are not set for Claude models that reject them. Thinking is set explicitly for Ollama models that
+  think by default, and Ollama profiles set `num_ctx`, because the default window is 4,096 tokens; `doctor` fails when a
+  prompt would use more than 70% of it.
+- One embedding model everywhere: `bge-m3` (1024 dimensions) through Ollama; production runs a small CPU container for
+  it. The knowledge base records its model, and start-up refuses a mismatch.
+- The gates never call a real model. Evals are the only real-model tests; they have a baseline per profile, and the
+  production profile is the release gate. Local models are for plumbing and prompts, not for judging copy.
+
+## ADR-0011: Growth autonomy: capabilities, risk tiers, layered limits, approval grants, ramp
+
+Accepted on 2026-09-30. Details: `docs/AGENT.md` section 4. The growth agent spends money and changes prices, so an agent
+that is wrong or was tricked by a prompt must not be able to do damage.
+
+- Every write has one **capability** (`promotion`, `facebook_post`, `ads_meta`, `ads_google`, `ads_tiktok`, `inventory`,
+  `ops_tasks`) and one **write class**: `shop_change` (needs a decision), `protective` (pause, end, delete, decrease,
+  revert of a change, less autonomy: always allowed, audited, admins notified) or `ingestion` (observations, metrics,
+  outcomes, notifications).
+- Every action has a deterministic **risk tier**: `protective`, `low`, `medium`, `high` or `blocked`.
+- **Approval grants.** `validate` completes the exact request body before the review. When an admin approves or edits, the
+  web signs a JWT with a secret only the web has; it binds each action's endpoint, idempotency key and body hash
+  (`hashAgentRequest`). The web checks it on every `shop_change` after the idempotency replay check, so a grant works
+  once per action and not under a new key. Without a grant, a write passes only if its capability is in `auto_low` and it
+  is inside the web's low-tier caps.
+- **Limits are layered:** domain policies (in `validate` and again in the write tool), then the web's hard caps, budget
+  ledger, grants and kill switch, then the platforms' own spend caps.
+- **Ramp** per capability: `off`, `shadow`, `ask`, `auto_low`. `auto_low` needs 10 measured outcomes in 90 days, at least
+  60% of them not negative and no incident in 30 days, or an audited override by the owner. Two negative verdicts in a
+  row, or an incident, go back to `ask`. Nothing leaves `shadow` before the brand guide is approved.
+- High-tier approvals need the password again and the typed VND total. A second approver is optional
+  (`approvals.high.two_person`): a rule for two would block a shop with one admin.
+
+So the web, not the agent, is the authority on money, and every change records who or what approved it.
+
+## ADR-0012: Engineering baseline of the agent service
+
+Accepted on 2026-09-30.
+
+- `uv` with a committed lockfile, `poe` tasks, ruff, mypy strict, layering by import-linter
+  (`tests/architecture/test_layering.py`); the pytest markers `db`, `server`, `eval`, `live` and `runtime` are off by
+  default. The web uses Jest, supertest and nock.
+- Contracts first: `packages/contracts/openapi/web-agent-api.yaml` and the shared test vectors that both the web tests
+  and the agent's FakeShop assert.
+- `scripts/gate.py --phase N` is the list of acceptance commands. GitHub Actions was dropped on 2026-10-02 and came back
+  with the new platform: `.github/workflows/ci.yml` runs the agent's checks, database tests and image, not the web app's.
+- Tests never call a real model; evals gate changes of prompts, skills and models.
+- Tracing is Langfuse: open source, a larger free tier, and it can be self-hosted later. LangSmith is an optional
+  development tool. Ticks without a model are not traced; emails and phone numbers are masked before they leave.
+- Rollout flags are typed settings (`FF_*`); business controls live in the web's `agent_setting` table.
+
+## ADR-0013: Production runtime: Aegra
+
+Accepted on 2026-09-30 (Q1 and D4). `langgraph dev` is for development, and the LangGraph Agent Server needs a paid plan or
+licence in production. Production therefore runs **Aegra** (Apache-2.0, self-hosted), which serves the same API to the
+LangGraph SDKs, with Postgres and Redis. If it ever fails the `runtime` tests with no fix, the fallback is LangSmith
+Deployment; the graphs do not change.
+
+Differences between the two servers, checked against 0.10.8, and how each is handled:
+
+| Difference | Handling |
+|---|---|
+| Aegra passes the request headers as the first argument of `authenticate`; langgraph-api injects by name | `shop_agent/auth.py` takes `headers`, a name both know |
+| No in-process loopback for the SDK | `AGENT_SERVER_URL` points the launcher at the server itself |
+| Graph entries must be plain `path:variable` strings | `aegra.json` lists plain paths |
+| The Store index takes an embedding only as `provider:model` | `aegra.json` names `ollama:bge-m3`, the same vectors as `knowledge/embeddings.py:aembed`; scripted runs use a copy without the index |
+| Threads, runs and crons belong to the caller's identity | every actor signs in as the one tenant `shop`; the subject of the token is its `display_name`, the role stays a permission, and who approved a change is in the grant and the web's audit |
+| Threads carry no `values`, and a search ignores a filter on them | the web (`AgentServer.ts`) and the agent (`SdkLauncher.stale_reviews`) read them from the thread's state |
+| A new cron runs at once unless it is created disabled | `sync-crons` creates each cron disabled, then enables it |
+| Without Redis, a run whose server died is lost | production runs with Redis: the run is queued again and resumes from its last checkpoint |
+| `durability="sync"` fails in LangGraph 1.2.12 when a node runs an agent compiled with `checkpointer=False` | Aegra keeps the default (`async`); exactly-once comes from the idempotency keys, which the web answers as replays |
+
+The `runtime` tests prove the crash case: the server is killed after the first step reached the shop, and after a restart
+every step is applied exactly once.
+
+## ADR-0014: Compliance rules for promotions, market data and tracking
+
+Accepted on 2026-09-30 (Q3, Q6, Q7, Q8). Not legal advice: a lawyer reviews `docs/AGENT.md` section 5 once before the first
+live promotion or ad.
+
+- **Promotions** (Decree 81/2018/ND-CP as amended by Decree 128/2024/ND-CP, in force since 1 Dec 2024): a price reduction
+  may not exceed 50% of the price immediately before the promotion. The cap applies to the *combined* discount: a product
+  discount `d` and an agent coupon `c` must satisfy `1 - (1-d)(1-c) <= 0.5`, checked when either is created and clamped at
+  checkout for agent coupons. The agent uses only price reductions and vouchers, which need no notification to the
+  Department of Industry and Trade; games of chance and loyalty programmes are outside its actions. Selling below cost is
+  blocked.
+- **Market data:** competitors' own storefront sites only: public product pages, robots.txt respected, rate-limited, no
+  login, no CAPTCHA solving, no proxy rotation, no personal data. Marketplaces and social sites (`shopee.vn`,
+  `lazada.vn`, `tiki.vn`, `sendo.vn`, `tiktok.com`, `facebook.com`, `zalo.me`) are on a hard denylist, because their
+  terms forbid it; those prices come from manual entry and CSV.
+- **Tracking:** Meta Pixel, Google tag and TikTok Pixel load only after marketing consent (Decree 13/2023/ND-CP and the
+  Personal Data Protection Law). Server-side events send value, currency, content ids and click ids, and hashed
+  identifiers only with consent; browser and server events are matched by `event_id`.
+- **Large spend:** high-tier approvals need the password again and the typed VND total; a second approver is optional.

@@ -1,0 +1,19 @@
+# An allowlist, so secrets, uploads and today's apps never enter the build context.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps
+apps/*
+!apps/admin
+!packages
+!tooling
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/*.tsbuildinfo
+**/.env*
+!infra
+infra/*
+!infra/Caddyfile

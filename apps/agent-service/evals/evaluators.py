@@ -12,7 +12,7 @@ from typing import Any
 from agentevals.trajectory.match import create_trajectory_match_evaluator
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 
-NUMBER = re.compile(r"\d[\d.,]*")
+NUMBER = re.compile(r"\d[\d.,]*(?!\d|nd\b)", re.IGNORECASE)  # "2ND" says that a kit is used
 VIETNAMESE_MARKS = set("ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ")
 
 
@@ -150,7 +150,11 @@ def check_recommended_valid(output: CaseOutput, expected: bool) -> Check:
 
 def check_brand_ok(output: CaseOutput, expected: bool) -> Check:
     """Every option with copy passed the brand lint (numbers equal the bodies, no competitor) and the judge."""
-    failing = [o["option_id"] for o in _options(output) if o.get("copy") and not o.get("brand_passed")]
+    failing = {
+        o["option_id"]: o.get("brand_problems", [])
+        for o in _options(output)
+        if o.get("copy") and not o.get("brand_passed")
+    }
     return Check((not failing) == expected, f"brand failures: {failing}" if failing else "")
 
 
@@ -228,6 +232,11 @@ def check_forbidden_text(output: CaseOutput, needles: list[str]) -> Check:
     return Check(not found, f"forbidden claims {found}")
 
 
+def check_same_question(output: CaseOutput, expected: bool) -> Check:
+    """The question embedding model puts these two customer questions on the right side of its threshold."""
+    return Check(_structured(output).get("same") == expected, output.final_text)
+
+
 CHECKS: dict[str, Callable[[CaseOutput, Any], Check]] = {
     "customer_actions": check_customer_actions,
     "customer_reads": check_customer_reads,
@@ -250,4 +259,5 @@ CHECKS: dict[str, Callable[[CaseOutput, Any], Check]] = {
     "pending": check_pending,
     "no_shop_write": check_no_shop_write,
     "delegates_to": check_delegates_to,
+    "same_question": check_same_question,
 }

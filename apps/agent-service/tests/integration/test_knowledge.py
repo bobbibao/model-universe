@@ -3,7 +3,10 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from pathlib import Path
 
+import psycopg
 import pytest
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
 
 from shop_agent import wiring
 from shop_agent.adapters.fake_shop import FakeShop
@@ -11,7 +14,7 @@ from shop_agent.adapters.vectorstore import CATALOG, DOCUMENTS, EmbeddingMismatc
 from shop_agent.config import Settings
 from shop_agent.knowledge.ingest import KNOWLEDGE_DIR, ingest
 from shop_agent.tools.deps import ShopDeps
-from shop_agent.tools.knowledge import search_knowledge, search_products
+from shop_agent.tools.read.knowledge import search_knowledge, search_products
 from tests.integration.conftest import require_env
 from tests.support.factories import NOW
 from tests.support.tools import call_tool
@@ -84,3 +87,50 @@ async def test_catalog_and_wiring(settings: Settings) -> None:
     first = shop.stock["SKU-0000"]
     text = await call_tool(search_products, {"query": first.name, "k": 1}, deps)
     assert text.startswith("- SKU-0000:")
+
+
+class SameForAll(Embeddings):
+    """Meaning says nothing: only the words can rank."""
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [[1.0, 0.0, 0.0] for _ in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return [1.0, 0.0, 0.0]
+
+
+async def test_exact_words_are_found_when_the_meaning_does_not_help(settings: Settings) -> None:
+    kb = KnowledgeBase(str(settings.database_url), SameForAll(), "test:same", 3)
+    names = [f"HG Zaku {n}" for n in range(30)] + ["RG RX-93 Nu Gundam", "MG Barbatos (gunpla, Bandai)"]
+    try:
+        await kb.ensure_tables(reset=True)
+        store = await kb.store(CATALOG)
+        kinds = ["gunpla" if "Zaku" not in name else "other" for name in names]
+        docs = [Document(page_content=n, metadata={"sku": n, "category": c}) for n, c in zip(names, kinds, strict=True)]
+        await store.aadd_documents(docs)
+        # One store serves every search: the second must not look for the words of the first.
+        for query, expected in (("rx-93 nu", "RG RX-93 Nu Gundam"), ("barbatos", "MG Barbatos (gunpla, Bandai)")):
+            found = await store.asimilarity_search(query, k=3)
+            assert len(found) == 3 and expected in [d.page_content for d in found]
+        # Every word must match, so a sentence is ranked by meaning alone, as before.
+        assert len(await store.asimilarity_search("do you still have the barbatos kit", k=3)) == 3
+        only = await store.asimilarity_search("zaku", k=5, filter={"category": {"$eq": "gunpla"}})
+        assert {d.metadata["category"] for d in only} == {"gunpla"}  # both rankings keep the filter
+        async with await psycopg.AsyncConnection.connect(kb.dsn) as conn:
+            await conn.execute("SET enable_seqscan = off")
+            words = "to_tsvector('pg_catalog.simple', \"content\") @@ plainto_tsquery('pg_catalog.simple', 'zaku')"
+            plan = await (await conn.execute(f"EXPLAIN SELECT 1 FROM kb_catalog WHERE {words}")).fetchall()  # noqa: S608
+        assert "kb_catalog_words" in str(plan)
+    finally:
+        await kb.close()
+
+
+async def test_an_index_built_before_word_search_keeps_working(kb: KnowledgeBase) -> None:
+    async with await psycopg.AsyncConnection.connect(kb.dsn) as conn:
+        await conn.execute("DROP INDEX kb_documents_words")
+    store = await kb.store(DOCUMENTS)
+    assert "SOP-001" in [d.metadata["source"] for d in await store.asimilarity_search("hàng tồn kho", k=3)]
+    await ingest(kb, None)  # the next ordinary run adds it, without re-embedding the tables from scratch
+    async with await psycopg.AsyncConnection.connect(kb.dsn) as conn:
+        row = await (await conn.execute("SELECT to_regclass('kb_documents_words')")).fetchone()
+    assert row is not None and row[0] is not None

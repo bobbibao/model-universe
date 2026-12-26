@@ -3,7 +3,12 @@ __pycache__/
 .venv/
 .env
 node_modules/
+dist/
+storybook-static/
+*.tsbuildinfo
+.turbo/
 .next/
+next-env.d.ts
 *.egg-info/
 .pytest_cache/
 .mypy_cache/

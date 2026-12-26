@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply relative z-1 bg-whiten font-satoshi text-base font-normal text-body;
+  }
+
+  /* The face has 400, 500 and 600; `bolder` would ask for a faked 700. */
+  b,
+  strong {
+    font-weight: 600;
+  }
+
+  /* The theme class sits on <body> (useColorMode); Tailwind's `dark:` variant only reaches descendants, so the
+       body's own background stayed light and showed as a strip below short pages in dark mode. */
+  body.dark {
+    @apply bg-boxdark-2;
+    color-scheme: dark;
+  }
+}
+
+@layer utilities {
+  /* Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+}
+
+/* third-party libraries CSS */
+
+.apexcharts-legend-text {
+  @apply !text-body dark:!text-bodydark;
+}
+
+.apexcharts-gridline {
+  @apply !stroke-stroke dark:!stroke-strokedark;
+}
+
+input[type='search']::-webkit-search-cancel-button {
+  @apply appearance-none;
+}

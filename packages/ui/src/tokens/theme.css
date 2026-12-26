@@ -1,0 +1,299 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand tokens:
+   emerald #087F5B for primary actions, dark navy #102A43 for dark grounds and ink, champagne gold #D4AF65 as the
+   accent on navy, cream #F5F1E8 as the storefront page ground, and toned red #C2331B exclusively for paid/sale prices. */
+@theme {
+  /* Fonts: Be Vietnam Pro (400, 500, 600) for Vietnamese marks, Satoshi for the wordmark. */
+  --font-sans: var(--font-ui, 'Be Vietnam Pro'), 'Segoe UI', system-ui, sans-serif;
+  --font-satoshi: var(--font-ui, 'Be Vietnam Pro'), 'Segoe UI', system-ui, sans-serif;
+  --font-wordmark: 'Satoshi', 'Segoe UI', system-ui, sans-serif;
+
+  /* Heavier weights map to 600 so Be Vietnam Pro never renders a synthesized bold. */
+  --font-weight-thin: 400;
+  --font-weight-extralight: 400;
+  --font-weight-light: 400;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+
+  /* Responsive breakpoints */
+  --breakpoint-2xsm: 375px;
+  --breakpoint-xsm: 425px;
+  --breakpoint-3xl: 2000px;
+
+  /* Brand palette */
+  --color-brand: #087f5b;
+  --color-brand-hover: #066a4c;
+  --color-brand-deep: #066a4c;
+  --color-brand-glow: #3bc79a;
+  --color-brand-soft: #e2f1ea;
+  --color-brand-ink: #ffffff;
+
+  --color-navy-950: #102a43;
+  --color-navy-900: #173654;
+  --color-navy-800: #1f4466;
+  --color-navy-700: #2b577e;
+  --color-navy-300: #9fb3c8;
+
+  --color-gold: #d4af65;
+  --color-gold-light: #e6cc94;
+  --color-gold-deep: #7a5c1e;
+  --color-gold-soft: #f4ead3;
+
+  --color-cream: #f5f1e8;
+  --color-paper: #f5f1e8;
+  --color-ivory: #f5f1e8;
+  --color-ivory-card: #fffdf8;
+  --color-ivory-line: #e6dccb;
+
+  --color-surface: #ffffff;
+  --color-fill: #ede7da;
+  --color-ink: #102a43;
+  --color-ink-muted: #4a5b6d;
+  --color-muted: #546474;
+  --color-line: rgb(16 42 67 / 0.12);
+  --color-line-strong: rgb(16 42 67 / 0.26);
+  /* The edge of what people fill in, tick or press: 3:1 or more on paper and white. */
+  --color-field: #7b8794;
+
+  /* Marketplace price & sale palette */
+  --color-sale: #c2331b;
+  --color-sale-deep: #a62a17;
+  --color-sale-soft: #fbece8;
+
+  /* Existing store & admin surfaces */
+  --color-white: #ffffff;
+  --color-black: #1c2434;
+  --color-black-2: #010101;
+  --color-red: #fb5454;
+  --color-body: #64748b;
+  --color-bodydark: #aeb7c0;
+  --color-bodydark1: #dee4ee;
+  --color-bodydark2: #97a5b9;
+  --color-primary: #3c50e0;
+  --color-secondary: #80caee;
+  --color-stroke: #e2e8f0;
+  --color-gray: #eff4fb;
+  --color-graydark: #333a48;
+  --color-gray-2: #f7f9fc;
+  --color-gray-3: #fafafa;
+  --color-whiten: #f1f5f9;
+  --color-whiter: #f5f7fd;
+  --color-boxdark: #163652;
+  --color-boxdark-2: #102a43;
+  --color-strokedark: #2b3139;
+  --color-form-strokedark: #474d57;
+  --color-form-input: #2b3139;
+
+  --color-meta-1: #dc3545;
+  --color-meta-2: #eff2f7;
+  --color-meta-3: #10b981;
+  --color-meta-4: #2b3139;
+  --color-meta-5: #259ae6;
+  --color-meta-6: #ffba00;
+  --color-meta-7: #ff6766;
+  --color-meta-8: #f0950c;
+  --color-meta-9: #e5e7eb;
+  --color-meta-10: #0fadcf;
+
+  --color-success: #219653;
+  --color-danger: #d34053;
+  --color-warning: #ffa70b;
+
+  /* The same tones as text, a little darker: 4.5:1 or more on paper, white and the soft ground of a notice. */
+  --text-color-brand: #077d59;
+  --text-color-danger: #b83245;
+  --text-color-success: #187a43;
+
+  --color-store: #102a43;
+  --color-store-panel: #163652;
+  --color-store-card: #2b3139;
+  --color-store-text: #eaecef;
+  --color-store-muted: #848e9c;
+
+  /* Typography scale */
+  --text-title-xxl: 44px;
+  --text-title-xxl--line-height: 55px;
+  --text-title-xxl2: 42px;
+  --text-title-xxl2--line-height: 58px;
+  --text-title-xl: 36px;
+  --text-title-xl--line-height: 45px;
+  --text-title-xl2: 33px;
+  --text-title-xl2--line-height: 45px;
+  --text-title-lg: 28px;
+  --text-title-lg--line-height: 35px;
+  --text-title-md: 24px;
+  --text-title-md--line-height: 30px;
+  --text-title-md2: 26px;
+  --text-title-md2--line-height: 30px;
+  --text-title-sm: 20px;
+  --text-title-sm--line-height: 26px;
+  --text-title-sm2: 22px;
+  --text-title-sm2--line-height: 28px;
+  --text-title-xsm: 18px;
+  --text-title-xsm--line-height: 24px;
+
+  /* Radii by component scale: controls 10px, cards 14px, panels 20px */
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-panel: 20px;
+
+  /* Elevation & shadows */
+  --shadow-mu-sm: 0 1px 2px rgb(16 42 67 / 0.05);
+  --shadow-mu-md: 0 8px 24px rgb(16 42 67 / 0.08);
+  --shadow-default: 0px 8px 13px -3px rgba(0, 0, 0, 0.07);
+  --shadow-card: 0px 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-card-2: 0px 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-switcher: 0px 2px 4px rgba(0, 0, 0, 0.2), inset 0px 2px 2px #ffffff, inset 0px -1px 1px rgba(0, 0, 0, 0.1);
+
+  /* Motion */
+  --ease-mu: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-promo-shimmer: promo-shimmer 1.4s linear infinite;
+
+  @keyframes promo-shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+}
+
+/* On the dark ground of the admin site the lighter tones are the readable ones. */
+.dark {
+  --text-color-brand: var(--color-brand-glow);
+  --text-color-danger: #fda4af;
+  --text-color-success: var(--color-brand-glow);
+}
+
+:root {
+  --mu-navy-950: #102a43;
+  --mu-navy-900: #173654;
+  --mu-navy-800: #1f4466;
+  --mu-navy-700: #2b577e;
+  --mu-navy-300: #9fb3c8;
+  --mu-emerald: #087f5b;
+  --mu-emerald-glow: #3bc79a;
+  --mu-emerald-deep: #066a4c;
+  --mu-emerald-soft: #e2f1ea;
+  --mu-gold: #d4af65;
+  --mu-gold-light: #e6cc94;
+  --mu-gold-deep: #7a5c1e;
+  --mu-gold-soft: #f4ead3;
+  --mu-ivory: #f5f1e8;
+  --mu-ivory-card: #fffdf8;
+  --mu-ivory-line: #e6dccb;
+  --mu-ink: #102a43;
+  --mu-ink-muted: #4a5b6d;
+  --mu-paper: #f5f1e8;
+  --mu-surface: #ffffff;
+  --mu-line: rgb(16 42 67 / 0.12);
+  --mu-line-strong: rgb(16 42 67 / 0.26);
+  --mu-fill: #ede7da;
+  --mu-muted: #546474;
+  --mu-shadow-sm: 0 1px 2px rgb(16 42 67 / 0.05);
+  --mu-shadow-md: 0 8px 24px rgb(16 42 67 / 0.08);
+  --mu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mu-hover: 150ms;
+  --mu-press: 90ms;
+  --mu-r-control: 10px;
+  --mu-r-card: 14px;
+  --mu-r-panel: 20px;
+  --mu-font: var(--font-ui, 'Be Vietnam Pro'), 'Segoe UI', system-ui, sans-serif;
+  --mu-accent-ink: var(--mu-navy-800);
+
+  --p-ink: var(--mu-ink);
+  --p-muted: var(--mu-muted);
+  --p-faint: #5f6d7c;
+  --p-line: var(--mu-ivory-line);
+  --p-paper: var(--mu-paper);
+  --p-card: var(--mu-surface);
+  --p-accent: var(--mu-navy-900);
+  --p-accent-ink: var(--mu-navy-900);
+  --p-accent-soft: var(--mu-fill);
+  --p-sale: #c2331b;
+  --p-sale-soft: #fbece8;
+  --p-ship: var(--mu-emerald-deep);
+  --p-ship-soft: var(--mu-emerald-soft);
+  --p-price: #c2331b;
+  --p-price-deep: #a62a17;
+  --p-radius: 14px;
+  --p-shadow: var(--mu-shadow-sm);
+  --p-shadow-hover: var(--mu-shadow-md);
+}
+
+.dark {
+  --mu-accent-ink: #b9c7e2;
+}
+
+@layer base {
+  body {
+    font-family: var(--mu-font);
+    color: var(--mu-ink);
+    background-color: var(--mu-paper);
+  }
+
+  b,
+  strong {
+    font-weight: 600;
+  }
+
+  body.dark {
+    background-color: var(--color-boxdark-2);
+    color: var(--color-bodydark1);
+    color-scheme: dark;
+  }
+
+  input[type='search']::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
+/* Container width system matching today's storefront .mu-wrap */
+.mu-wrap {
+  width: min(1440px, calc(100% - 64px));
+  margin-inline: auto;
+}
+@media (min-width: 1600px) {
+  .mu-wrap {
+    width: min(1536px, calc(100% - 80px));
+  }
+}
+@media (min-width: 1920px) {
+  .mu-wrap {
+    width: min(1680px, calc(100% - 96px));
+  }
+}
+@media (max-width: 1024px) {
+  .mu-wrap {
+    width: calc(100% - 48px);
+  }
+}
+@media (max-width: 640px) {
+  .mu-wrap {
+    width: calc(100% - 32px);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

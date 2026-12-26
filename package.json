@@ -1,0 +1,94 @@
+{
+  "name": "model-universe",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=26"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.15.1",
+      "onFail": "ignore"
+    }
+  },
+  "scripts": {
+    "dev": "node tooling/dev/src/start.ts",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:db": "turbo run test:db",
+    "check": "turbo run lint typecheck test build && pnpm format:check && pnpm knip",
+    "contracts": "turbo run contracts",
+    "format": "prettier --write apps/admin apps/server apps/storefront packages/api-client packages/domain packages/ui tooling infra/compose.yaml package.json pnpm-workspace.yaml turbo.json \"!packages/api-client/src/shop-api.ts\" \"!apps/storefront/public/**\"",
+    "format:check": "prettier --check apps/admin apps/server apps/storefront packages/api-client packages/domain packages/ui tooling infra/compose.yaml package.json pnpm-workspace.yaml turbo.json \"!packages/api-client/src/shop-api.ts\" \"!apps/storefront/public/**\"",
+    "knip": "knip"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "knip": "^6.57.0",
+    "prettier": "catalog:",
+    "turbo": "^2.11.17"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "bracketSpacing": true,
+    "printWidth": 120
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
+  },
+  "knip": {
+    "workspaces": {
+      ".": {
+        "entry": [],
+        "project": []
+      },
+      "apps/server": {
+        "entry": [
+          "src/main.ts",
+          "src/worker.ts",
+          "src/openapi.ts",
+          "src/check-setup.ts",
+          "src/database/migrate.ts",
+          "src/database/migrations/*.ts"
+        ],
+        "project": [
+          "{src,test}/**/*.ts"
+        ],
+        "ignoreDependencies": [
+          "pg-hstore"
+        ],
+        "ignoreBinaries": [
+          "openssl"
+        ]
+      },
+      "tooling/dev": {
+        "ignoreBinaries": [
+          "uvx"
+        ]
+      },
+      "apps/storefront": {
+        "entry": [
+          "public/sw.js"
+        ]
+      },
+      "packages/api-client": {
+        "ignoreDependencies": [
+          "@mu/contracts"
+        ]
+      },
+      "tooling/acceptance": {
+        "ignoreBinaries": [
+          "psql",
+          "openssl"
+        ]
+      }
+    }
+  }
+}

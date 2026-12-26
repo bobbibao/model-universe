@@ -1,0 +1,197 @@
+# Checks of the new platform (apps/server, packages/*, tooling/*) and of apps/agent-service. Jobs are independent, so they run side by side.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # A newer push replaces the run of a pull request; every commit on main is checked to the end.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  commits:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The pull request's own commits, not GitHub's merge commit.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm exec commitlint --from "$BASE" --to HEAD --verbose
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+
+  checks:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Lint and layers, run: pnpm lint }
+          - { name: Type-check, run: pnpm typecheck }
+          - { name: Unit tests, run: pnpm test }
+          - { name: Database tests, run: pnpm test:db }
+          - { name: Build, run: pnpm build }
+          - { name: Unused code and formatting, run: pnpm knip && pnpm format:check }
+          - name: Contract drift
+            # Untracked files count too: a new generated file must be committed.
+            run: pnpm contracts && git add --all && git diff --cached --exit-code
+          # Known vulnerabilities in what the server ships; `high` keeps advisories without a real fix from blocking work.
+          - { name: Dependency audit, run: pnpm audit --prod --audit-level high }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: ${{ matrix.run }}
+
+  flows:
+    name: Browser flows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        # A disposable database of this job: no password to keep.
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+      redis:
+        image: redis:8-alpine
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-retries 30
+    env:
+      # The pages made by the build hold the address of the shop.
+      SHOP_PUBLIC_URL: http://localhost:6250
+      ACCEPTANCE_DATABASE_URL: postgres://postgres@localhost:5432/flows_test
+      ACCEPTANCE_REDIS_URL: redis://localhost:6379/9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter "@mu/server..." --filter "@mu/storefront..." --filter "@mu/admin..." build
+      # In the Chrome of the runner.
+      - run: pnpm --filter @mu/acceptance flows
+      - name: What the pages showed
+        if: failure()
+        run: find tooling/acceptance/.artifacts/e2e -name error-context.md -exec cat {} +
+
+  # The assistant of the customers and the AI area of the admin site, on the shop of a developer (`pnpm dev`). The answers
+  # are written beforehand; with a real model the same flows run on a developer's machine.
+  ai-flows:
+    name: AI flows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env: { LLM_PROFILE: scripted }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - name: Start the shop
+        run: |
+          pnpm dev >"$RUNNER_TEMP/dev.log" 2>&1 &
+          until grep -q 'AI đã sẵn sàng' "$RUNNER_TEMP/dev.log"; do
+            kill -0 $! || { tail -100 "$RUNNER_TEMP/dev.log"; exit 1; }
+            sleep 2
+          done
+      - run: pnpm --filter @mu/acceptance ai
+      - name: What the pages and the servers showed
+        if: failure()
+        run: |
+          find tooling/acceptance/.artifacts/e2e -name error-context.md -exec cat {} +
+          tail -100 "$RUNNER_TEMP/dev.log"
+          docker logs --tail 200 mu-dev-agent-1
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      VERSION: 8.30.1
+      SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
+          tar --extract --gzip --file "$RUNNER_TEMP/gitleaks.tar.gz" --directory "$RUNNER_TEMP" gitleaks
+      # Every new commit, not only the final files: a secret stays public in the history after its file is fixed.
+      - run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts="$BASE..HEAD" .'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+  agent:
+    name: Agent checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        # A disposable database of this job: no password to keep.
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    env:
+      PG_SUPERUSER_URL: postgresql://postgres@127.0.0.1:5432/postgres
+      AGENT_TEST_DATABASE_URL: postgresql://shop_agent_test@127.0.0.1:5432/shop_agent_test
+    defaults:
+      run: { working-directory: apps/agent-service }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: pipx install uv==0.11.32
+      - run: uv sync --frozen --all-extras
+      - run: uv run poe check
+      - name: Create the agent's role and database
+        run: |
+          psql "$PG_SUPERUSER_URL" -v agent_password=unused -v agent_role=shop_agent_test -v agent_db=shop_agent_test \
+            -f ../../infra/sql/shop_agent.sql
+          psql "${PG_SUPERUSER_URL%/*}/shop_agent_test" -c 'CREATE EXTENSION IF NOT EXISTS vector'
+      - run: uv run pytest -q -m db
+
+  agent-image:
+    name: Agent image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: docker build --tag agent apps/agent-service
+      - name: The server starts and answers
+        run: |
+          docker run --detach --name agent --env LLM_PROFILE=scripted --env SHOP_ADAPTER=fake agent
+          for _ in $(seq 60); do
+            docker exec agent python -c 'import urllib.request as r; r.urlopen("http://127.0.0.1:2024/ok")' 2>/dev/null && exit 0
+            sleep 2
+          done
+          docker logs agent
+          exit 1
+
+  smoke:
+    name: Compose smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: infra/smoke.sh

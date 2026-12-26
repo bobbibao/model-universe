@@ -1,0 +1,51 @@
+# Glossary
+
+One word for one thing, in code, comments and conversation. Text for customers and staff uses the Vietnamese term.
+"Today" is the name in `apps/web-ecommerce`, where it differs.
+
+## Money received for an order
+
+| Word | Vietnamese | Meaning | Today |
+|---|---|---|---|
+| payable | khoản phải thu | Something a customer pays the shop for: an order or a checkout session | `orderId`, `checkoutSessionId` on the payment link |
+| payment plan | hình thức thanh toán | What the customer chose to pay before shipping: `deposit` or `full` | |
+| upfront payment | thanh toán trước | The amount that must arrive before the order ships: the deposit or the whole total (`upfrontDueVnd`) | prepayment, `prepaidVnd` |
+| deposit | tiền đặt cọc | The smaller upfront payment: 10% of the merchandise, at least the shipping fee and what the carrier cannot collect | |
+| payment link | mã QR thanh toán | One request to the payment provider for one amount, shown to the customer as a VietQR until it expires | `order_payment_link` |
+| payment deadline | hạn thanh toán | When an unpaid order stops being payable | `paymentDueAt` |
+| payment provider | cổng thanh toán | The outside service that creates payment links and confirms transfers: payOS | gateway |
+| provider order code | mã đơn payOS | The number that names one payment link at the provider; never reused | `providerOrderCode` |
+| transfer memo | nội dung chuyển khoản | What the customer writes in the transfer, such as `MU42` for order 42 | |
+| confirmed payment | khoản đã xác nhận | Money the provider confirmed with a signature or status check, or staff verified at the bank; never the customer's return to the shop page | verified payment |
+| receipt | phiếu thu trả trước | The first upfront payment in the ledger; one per order | `kind: 'receipt'` in `order_prepayment` |
+| top-up | khoản trả thêm | Another upfront payment before the waybill exists | `kind: 'topup'` |
+| collection | thu hộ (COD) | The balance collected on delivery and verified as received by the shop | `order_receipt`, `confirmCollection` |
+| settled | đã thu đủ | Everything the order costs has been received | `paymentStatus: 'PAID'` |
+| underpaid | chuyển thiếu | A transfer smaller than its payment link; staff decide, nothing enters the ledger | |
+| excess | tiền dư | The part of a transfer above what the order can take; it belongs to the customer | `excessVnd` |
+| external reference | mã giao dịch | The bank or provider reference of one real transfer; it is recorded once across all money ledgers | |
+| payment source | tài khoản nguồn | The bank account that paid, exactly as the provider reported it | `PaymentSource` |
+| ledger | sổ tiền | Append-only rows of real money: entries are added, never changed or deleted | |
+| reconciliation | đối soát | Asking the provider about payment links that are still open, for confirmations that never arrived | `sync`, `orderPayments` |
+
+## Money given back
+
+| Word | Vietnamese | Meaning | Today |
+|---|---|---|---|
+| refund | khoản hoàn tiền | Money the shop owes a customer: requested, approved by a second person or by the policy, completed only when the owner, the bank or payOS confirms the transfer | `money_operation` |
+| refund purpose | loại khoản hoàn | What the money is given back for: a cancelled order, a cancelled hold, pawn credit or the surplus of a pawn sale | `purpose` |
+| refund source | nơi ghi khoản hoàn | The module that owes the money and records in its ledger that it was paid | |
+| refund decision | quyết định hoàn tiền | A second admin with the finance scope approves or rejects a requested refund | `decide` |
+| refund to source | hoàn về tài khoản đã trả | Money of a cancelled record that goes back to the one account that paid it, as payOS signed it; within the owner's limits without a second person | `refundToSource`, `refund_to_source_v1` |
+| owner confirmation | chủ shop xác nhận đã chuyển | The owner paid the whole refund in the bank app and proves it with the bank reference and a photo; the default way (`REFUND_PAYOUT_WAY=manual`) | |
+| payout | lệnh chi hộ | The transfer of a refund through the payout account of payOS; unknown until payOS reports its end, and never sent again by itself | `payos/send`, `details.payout` |
+| return to review | trả về chờ duyệt | An automatic refund that was not sent waits for a person | `returnToReview` |
+| bank confirmation | xác nhận của ngân hàng | The signed report that a payout really left the shop's account | `bankConfirmation` |
+
+## Events
+
+| Word | Vietnamese | Meaning | Today |
+|---|---|---|---|
+| domain event | sự kiện | A fact of the past other modules may react to, such as `payments.PaymentConfirmed.v1` | |
+| outbox | hộp gửi sự kiện | Events stored in the same transaction as the change they describe, delivered after it commits | |
+| inbox | sổ sự kiện đã xử lý | Which handler already finished which event, so a second delivery does nothing | |

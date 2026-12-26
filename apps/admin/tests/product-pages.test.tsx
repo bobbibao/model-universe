@@ -1,0 +1,241 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Product } from '../src/features/products/utils/product';
+import { product, row, supplier } from './catalog-fixtures';
+import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
+import { openAdmin } from './render-admin';
+
+type Answers = Parameters<typeof stubAdminApi>[0];
+
+const SUMMARY = { models: 2, products: 2, stock: 6, stockLevels: [3] };
+
+const openPage = (path: string, answers: Answers = {}, role: 'ADMIN' | 'STAFF' = 'ADMIN') => {
+  const calls = stubAdminApi({
+    'GET me': () => ({ body: signedIn(role) }),
+    'GET categories': () => ({ body: [] }),
+    'GET condition-nodes': () => ({ body: [] }),
+    'GET suppliers/options': () => ({ body: [supplier] }),
+    ...answers,
+  });
+  return { calls, user: userEvent.setup(), ...openAdmin(path) };
+};
+
+const editor = (shown: Product): Answers => ({
+  'GET products/5': () => ({ body: shown }),
+  'GET products/5/stock-adjustments': () => ({ body: [] }),
+});
+
+beforeEach(() => {
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:picture' }));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('the product list', () => {
+  const list: Answers = {
+    'GET products': () => ({
+      body: { items: [row(1), row(2, { partnerId: 9 })], page: 1, perPage: 20, total: 2, summary: SUMMARY },
+    }),
+  };
+
+  it('asks for what its address says and sorts on the server', async () => {
+    const { calls, user, address } = openPage('/products?state=active&page=2', list);
+    await user.click(await screen.findByRole('button', { name: 'Tồn kho' }));
+    await waitFor(() => {
+      expect(address()).toBe('/products?state=active&sort=stock&direction=asc');
+    });
+    const searches = calls.filter(({ call }) => call === 'GET products').map(({ search }) => search);
+    expect(searches[0]).toContain('page=2');
+    expect(searches.at(-1)).toContain('sort=stock&direction=asc');
+  });
+
+  it('changes the chosen products of the shop at once and says why when it is refused', async () => {
+    const { calls, user } = openPage('/products', {
+      ...list,
+      'POST products/bulk': () => refusal(409, 'BULK_PRODUCT_CHANGED'),
+    });
+    expect(await screen.findByRole('checkbox', { name: 'Chọn Mẫu 2' })).toBeDisabled();
+    await user.click(screen.getByRole('checkbox', { name: 'Chọn Mẫu 1' }));
+    await user.click(screen.getByRole('button', { name: 'Sửa hàng loạt' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.click(dialog.getByRole('combobox', { name: 'Nổi bật' }));
+    await user.click(await screen.findByRole('option', { name: 'Bật nổi bật' }));
+    await user.click(dialog.getByRole('button', { name: 'Áp dụng cho 1 sản phẩm' }));
+    expect(await dialog.findByRole('alert')).toHaveTextContent('chưa sản phẩm nào được sửa');
+    expect(calls.at(-1)).toMatchObject({
+      call: 'POST products/bulk',
+      body: { items: [{ productId: 1, expectedUpdatedAt: row(1).updatedAt }], changes: { isFeatured: true } },
+    });
+  });
+
+  it('lets staff look, not change many at once', async () => {
+    openPage('/products', list, 'STAFF');
+    expect(await screen.findByRole('link', { name: 'Mẫu 1' })).toHaveAttribute('href', '/products/1');
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+});
+
+describe('one product', () => {
+  it('sends only the new price, with the list price that was on screen, and shows what the server made of it', async () => {
+    let shown = product();
+    const { calls, user } = openPage('/products/5', {
+      ...editor(shown),
+      'GET products/5': () => ({ body: shown }),
+      'PATCH products/5': () => {
+        shown = product({ sellingPriceVnd: 700_000, listPriceVnd: 777_778 });
+        return { body: shown };
+      },
+    });
+    const price = await screen.findByLabelText(/Giá bán thực S/);
+    await user.clear(price);
+    await user.type(price, '700000');
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+    expect(await screen.findByText('Mọi thay đổi đã được lưu.')).toBeInTheDocument();
+    expect(screen.getByText(/777\.778/)).toBeInTheDocument();
+    expect(calls.find(({ call }) => call === 'PATCH products/5')?.body).toEqual({
+      sellingPriceVnd: 700_000,
+      expectedListPriceVnd: 555_556,
+    });
+  });
+
+  it('keeps what was typed when the server refuses it', async () => {
+    const { user } = openPage('/products/5', {
+      ...editor(product()),
+      'PATCH products/5': () => refusal(409, 'SKU_TAKEN'),
+    });
+    const sku = await screen.findByLabelText(/^SKU/);
+    await user.clear(sku);
+    await user.type(sku, 'MG-02');
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Đã có sản phẩm khác dùng SKU này.');
+    expect(sku).toHaveValue('MG-02');
+  });
+
+  it('asks before a hidden product goes on sale', async () => {
+    const hidden = product({ isArchived: true, listingStatus: 'review' });
+    const { calls, user } = openPage('/products/5', {
+      ...editor(hidden),
+      'PATCH products/5': () => ({ body: product() }),
+    });
+    await user.click(await screen.findByRole('switch', { name: 'Đang bán' }));
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+    expect(calls.some(({ call }) => call === 'PATCH products/5')).toBe(false);
+    await user.click(await screen.findByRole('button', { name: 'Lưu và đăng bán' }));
+    await waitFor(() => {
+      expect(calls.find(({ call }) => call === 'PATCH products/5')?.body).toEqual({ isArchived: false });
+    });
+  });
+
+  it('shows staff a product on sale without letting them change it', async () => {
+    openPage('/products/5', editor(product()), 'STAFF');
+    expect(await screen.findByText(/Chỉ quản trị viên sửa được/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Tên sản phẩm/)).toBeDisabled();
+    for (const name of ['Lưu thay đổi', 'Ngừng bán', 'Điều chỉnh tồn kho', 'Lưu xác minh'])
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+  });
+
+  it('asks before unsaved changes are left behind', async () => {
+    const { user, address } = openPage('/products/5', editor(product()));
+    await user.type(await screen.findByLabelText('Mã mẫu'), '-B');
+    await user.click(screen.getByRole('link', { name: 'Về danh sách' }));
+    await user.click(await screen.findByRole('button', { name: 'Ở lại' }));
+    expect(address()).toBe('/products/5');
+    expect(screen.getByLabelText('Mã mẫu')).toHaveValue('MG-01-B');
+  });
+
+  it('corrects the stock against the number on screen, with a reason', async () => {
+    const { calls, user } = openPage('/products/5', {
+      ...editor(product()),
+      'POST stock-adjustments': () => ({
+        body: { adjusted: [{ productId: 5, stock: 1, stockBefore: 3 }], skippedCount: 0 },
+      }),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Điều chỉnh tồn kho' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.type(dialog.getByLabelText(/Số lượng thực tế/), '1');
+    await user.click(dialog.getByRole('button', { name: 'Lưu điều chỉnh' }));
+    expect(dialog.getByRole('alert')).toHaveTextContent('Chọn lý do.');
+    await user.click(dialog.getByRole('combobox', { name: /Lý do/ }));
+    await user.click(await screen.findByRole('option', { name: 'Mất, thất lạc' }));
+    await user.click(dialog.getByRole('button', { name: 'Lưu điều chỉnh' }));
+    expect(await screen.findByText('Đã điều chỉnh tồn kho 1 sản phẩm.')).toBeInTheDocument();
+    expect(calls.find(({ call }) => call === 'POST stock-adjustments')?.body).toEqual({
+      items: [{ productId: 5, expectedStock: 3 }],
+      correction: { mode: 'set', value: 1 },
+      reason: 'lost',
+      note: null,
+    });
+  });
+});
+
+describe('a new product', () => {
+  it('opens the tab with the first wrong field', async () => {
+    const { user } = openPage('/products/5', editor(product()));
+    await user.click(await screen.findByRole('tab', { name: /Đóng gói/ }));
+    const length = screen.getByLabelText(/^Dài/);
+    await user.clear(length);
+    await user.type(length, '-1');
+    await user.click(screen.getByRole('tab', { name: 'Thông tin & ảnh' }));
+    await user.click(screen.getByRole('button', { name: /^Lưu/ }));
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: /Đóng gói/ })).toHaveAttribute('aria-selected', 'true');
+    });
+    await waitFor(() => {
+      expect(screen.getByLabelText(/^Dài/)).toHaveFocus();
+    });
+  });
+
+  it('uploads the picture once and repeats a lost request with the same key', async () => {
+    let attempts = 0;
+    const { calls, user, address } = openPage('/products/create', {
+      ...editor(product()),
+      'POST products/pictures': () => ({ status: 201, body: ['https://media.example/a.png'] }),
+      'POST products': () => {
+        attempts += 1;
+        if (attempts === 1) throw new TypeError('connection lost');
+        return { status: 201, body: product() };
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Tạo sản phẩm' }));
+    expect(await screen.findByText('Vui lòng chọn ảnh chính.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Tên sản phẩm/), 'MG Freedom');
+    await user.type(screen.getByLabelText(/Thương hiệu/), 'Bandai');
+    await user.type(screen.getByLabelText(/^SKU/), 'MG-01');
+    await user.type(screen.getByLabelText(/Giá bán thực S/), '500000');
+    await user.upload(screen.getByLabelText('Chọn ảnh chính'), new File(['x'], 'a.png', { type: 'image/png' }));
+    await user.click(screen.getByRole('button', { name: 'Tạo sản phẩm' }));
+    expect(await screen.findByText(/Không kết nối được với máy chủ/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tạo sản phẩm' }));
+    await waitFor(() => {
+      expect(address()).toBe('/products/5');
+    });
+    expect(calls.filter(({ call }) => call === 'POST products/pictures')).toHaveLength(1);
+    const [first, second] = calls.filter(({ call }) => call === 'POST products');
+    expect(first?.requestKey).toBeTruthy();
+    expect(second?.requestKey).toBe(first?.requestKey);
+    expect(second?.body).toMatchObject({ imageUrl: 'https://media.example/a.png', sellingPriceVnd: 500_000 });
+  });
+});
+
+it('keeps staff out of the stock report', async () => {
+  const totals = { averageDaysInStock: 0, brands: 0, costVnd: 0, inStock: 0, listValueVnd: 0, models: 0, names: 0 };
+  const { address } = openPage(
+    '/products/report',
+    {
+      'GET products/stats': () => ({
+        body: {
+          totals: { ...totals, outOfStock: 0, products: 0, sellingValueVnd: 0, stock: 0, withoutCost: 0 },
+          brands: [],
+          conditions: [],
+        },
+      }),
+    },
+    'STAFF',
+  );
+  await waitFor(() => {
+    expect(address()).toBe('/orders');
+  });
+});

@@ -5,7 +5,7 @@ from shop_agent.domain.policies.limits import Limits
 from shop_agent.testing.grants import approval_test_secret, approve
 from shop_agent.tools import deps as deps_module
 from shop_agent.tools.deps import ShopDeps, get_deps
-from shop_agent.tools.writes import (
+from shop_agent.tools.propose.writes import (
     apply_discount,
     create_coupon,
     create_post,

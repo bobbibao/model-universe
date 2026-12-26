@@ -1,0 +1,604 @@
+[
+  {
+    "request": "newcomer POST /api/auth/login",
+    "body": { "email": "nguoi.moi@example.com", "password": "<password>" },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Email hoặc mật khẩu không chính xác."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer POST /api/auth/register/request-otp",
+    "body": { "email": "not an address" },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Email không hợp lệ."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer POST /api/auth/register/request-otp",
+    "body": { "email": "nguoi.moi@example.com" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Mã OTP đã được gửi tới email của bạn."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer POST /api/auth/register/request-otp",
+    "body": { "email": "nguoi.moi@example.com" },
+    "status": 429,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 429,
+      "toastType": "error",
+      "userMessages": ["Vui lòng đợi 60 giây trước khi gửi lại mã."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer POST /api/auth/register/verify-otp",
+    "body": { "email": "nguoi.moi@example.com", "otp": "abcdef" },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Mã OTP không chính xác."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer POST /api/auth/register/verify-otp",
+    "body": { "email": "nguoi.moi@example.com", "otp": "<mailed code>" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "registrationToken": "<token>" },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Xác thực email thành công."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer POST /api/auth/register",
+    "body": {
+      "address": "12 Lê Lợi",
+      "confirmPassword": "<password>",
+      "firstName": "Mới",
+      "gender": "F",
+      "lastName": "Người",
+      "password": "<password>",
+      "phone": "0901234567",
+      "registrationToken": "forged"
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Phiên đăng ký đã hết hạn, vui lòng xác thực email lại."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer POST /api/auth/register",
+    "body": {
+      "address": "12 Lê Lợi",
+      "confirmPassword": "456",
+      "firstName": "Mới",
+      "gender": "F",
+      "lastName": "Người",
+      "password": "123",
+      "phone": "1",
+      "registrationToken": "<token>"
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Thông tin đăng ký chưa hợp lệ."],
+      "userValidationMessages": ["Số điện thoại không hợp lệ.", "Mật khẩu phải có ít nhất 6 ký tự."]
+    }
+  },
+  {
+    "request": "newcomer POST /api/auth/register",
+    "body": {
+      "address": "12 Lê Lợi",
+      "confirmPassword": "<password>",
+      "firstName": "Mới",
+      "gender": "F",
+      "lastName": "Người",
+      "password": "<password>",
+      "phone": "0901234567",
+      "registrationToken": "<token>"
+    },
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "address": "12 Lê Lợi",
+        "avatar": null,
+        "commerceScopes": [],
+        "createdAt": "<now>",
+        "email": "nguoi.moi@example.com",
+        "firstName": "Mới",
+        "gender": "F",
+        "id": "<id 1>",
+        "isActive": true,
+        "lastName": "Người",
+        "phone": "0901234567",
+        "role": "USER",
+        "updatedAt": "<now>"
+      },
+      "statusCode": 201,
+      "toastType": "success",
+      "userMessages": ["Đăng ký tài khoản thành công."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer POST /api/auth/login",
+    "body": { "email": "nguoi.moi@example.com", "password": "<password>" },
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "set-cookie": "access_token=…; Path=/; HttpOnly; SameSite=Lax"
+    },
+    "response": {
+      "data": {
+        "address": "12 Lê Lợi",
+        "avatar": null,
+        "commerceScopes": [],
+        "createdAt": "<now>",
+        "email": "nguoi.moi@example.com",
+        "firstName": "Mới",
+        "gender": "F",
+        "id": "<id 1>",
+        "isActive": true,
+        "lastName": "Người",
+        "phone": "0901234567",
+        "role": "USER",
+        "updatedAt": "<now>"
+      },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đăng nhập thành công."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer GET /api/auth/me",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "user": {
+        "address": "12 Lê Lợi",
+        "avatar": null,
+        "commerceScopes": [],
+        "createdAt": "<now>",
+        "email": "nguoi.moi@example.com",
+        "firstName": "Mới",
+        "gender": "F",
+        "id": "<id 1>",
+        "isActive": true,
+        "lastName": "Người",
+        "phone": "0901234567",
+        "role": "USER",
+        "updatedAt": "<now>"
+      }
+    }
+  },
+  {
+    "request": "newcomer PUT /api/users/me",
+    "body": { "address": "y", "firstName": "Rất Mới", "lastName": "Người", "phone": "x" },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Thông tin cập nhật chưa hợp lệ."],
+      "userValidationMessages": ["Số điện thoại không hợp lệ.", "Địa chỉ phải có ít nhất 4 ký tự."]
+    }
+  },
+  {
+    "request": "newcomer PUT /api/users/me",
+    "body": {
+      "address": "12 Lê Lợi",
+      "confirmPassword": "<password>",
+      "firstName": "Rất Mới",
+      "gender": "F",
+      "lastName": "Người",
+      "password": "<password>",
+      "phone": "0901234567",
+      "registrationToken": "<token>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "address": "12 Lê Lợi",
+        "avatar": null,
+        "commerceScopes": [],
+        "createdAt": "<now>",
+        "email": "nguoi.moi@example.com",
+        "firstName": "Rất Mới",
+        "gender": "F",
+        "id": "<id 1>",
+        "isActive": true,
+        "lastName": "Người",
+        "phone": "0901234567",
+        "role": "USER",
+        "updatedAt": "<now>"
+      },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Cập nhật thông tin thành công."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer POST /api/addresses",
+    "body": {
+      "delivery": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "label": "Nhà",
+      "requestKey": "acceptance-address",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "delivery": {
+          "communeCode": "26734",
+          "communeName": "Phường Bến Thành",
+          "districtCode": "760",
+          "districtName": "Quận 1",
+          "latitude": 10.7731,
+          "longitude": 106.7004,
+          "provinceCode": "79",
+          "provinceName": "Thành phố Hồ Chí Minh",
+          "street": "12 Lê Lợi"
+        },
+        "id": "<id 1>",
+        "label": "Nhà",
+        "shipping": {
+          "address": "12 Lê Lợi",
+          "city": "Thành phố Hồ Chí Minh",
+          "district": "Quận 1",
+          "note": null,
+          "phone": "0901234567",
+          "recipientName": "Khách Kiểm Thử",
+          "ward": "Phường Bến Thành"
+        },
+        "version": 1
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer POST /api/addresses",
+    "body": {
+      "delivery": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "label": "Nhà",
+      "requestKey": "acceptance-address",
+      "shipping": {}
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Thông tin giao hàng chưa hợp lệ."],
+      "userValidationMessages": ["Vui lòng nhập tên người nhận.", "Số điện thoại người nhận không hợp lệ."]
+    }
+  },
+  {
+    "request": "stranger POST /api/addresses/<id>/remove",
+    "body": { "expectedVersion": 0 },
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["The requested record was not found."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer GET /api/addresses",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": [
+      {
+        "delivery": {
+          "communeCode": "26734",
+          "communeName": "Phường Bến Thành",
+          "districtCode": "760",
+          "districtName": "Quận 1",
+          "latitude": 10.7731,
+          "longitude": 106.7004,
+          "provinceCode": "79",
+          "provinceName": "Thành phố Hồ Chí Minh",
+          "street": "12 Lê Lợi"
+        },
+        "id": "<id 1>",
+        "label": "Nhà",
+        "shipping": {
+          "address": "12 Lê Lợi",
+          "city": "Thành phố Hồ Chí Minh",
+          "district": "Quận 1",
+          "note": null,
+          "phone": "0901234567",
+          "recipientName": "Khách Kiểm Thử",
+          "ward": "Phường Bến Thành"
+        },
+        "version": 1
+      }
+    ]
+  },
+  {
+    "request": "newcomer POST /api/addresses/<id>/remove",
+    "body": { "expectedVersion": 1 },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": { "data": { "removed": true }, "statusCode": 200, "userMessages": [], "userValidationMessages": [] }
+  },
+  {
+    "request": "newcomer GET /api/addresses",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": []
+  },
+  {
+    "request": "guest POST /api/consent",
+    "body": { "analytics": true, "marketing": false },
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": { "statusCode": 201, "userMessages": [], "userValidationMessages": [] }
+  },
+  {
+    "request": "newcomer POST /api/auth/change-password",
+    "body": { "confirmPassword": "<password>", "newPassword": "<password>", "oldPassword": "sai" },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Mật khẩu cũ không chính xác."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer POST /api/auth/change-password",
+    "body": { "confirmPassword": "<password>", "newPassword": "<password>", "oldPassword": "<password>" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đổi mật khẩu thành công."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "guest POST /api/auth/forgot-password",
+    "body": { "email": "nguoi.moi@example.com", "locale": "vi" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Nếu email có tài khoản đang hoạt động, bạn sẽ nhận được liên kết đặt lại mật khẩu."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "guest POST /api/auth/forgot-password",
+    "body": { "email": "khong.co@example.com", "locale": "vi" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "guest POST /api/auth/reset-password",
+    "body": { "confirmPassword": "<password>", "password": "<password>", "token": "forged" },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Liên kết không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin GET /api/admin/users/<id>/profile",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "account": {
+        "address": "12 Lê Lợi",
+        "avatar": null,
+        "createdAt": "<now>",
+        "email": "nguoi.moi@example.com",
+        "firstName": "Rất Mới",
+        "gender": "F",
+        "googleLinked": false,
+        "id": "<id 1>",
+        "isActive": true,
+        "lastName": "Người",
+        "phone": "0901234567",
+        "role": "USER",
+        "updatedAt": "<now>"
+      },
+      "addresses": [{ "lastAt": "<now>", "sources": ["profile"], "uses": 1, "value": "12 Lê Lợi" }],
+      "loyalty": {
+        "entries": 1,
+        "history": [
+          {
+            "balanceDelta": 50,
+            "createdAt": "<now>",
+            "details": { "action": "profile_completion", "points": 50 },
+            "id": "<id 2>",
+            "kind": "earn",
+            "lifetimeDelta": 50,
+            "reason": "Thưởng +50 điểm cho việc hoàn thiện đầy đủ thông tin hồ sơ cá nhân."
+          }
+        ],
+        "lifetime": 50,
+        "nextTier": { "name": "BRONZE", "points": 150 },
+        "points": 50,
+        "tier": "MEMBER"
+      },
+      "messages": [],
+      "orders": [],
+      "phones": [{ "lastAt": "<now>", "names": [], "sources": ["profile"], "uses": 1, "value": "0901234567" }],
+      "reservations": [],
+      "returns": [],
+      "stats": {
+        "averageOrderVnd": null,
+        "cancelled": 0,
+        "delivered": 0,
+        "discountVnd": 0,
+        "firstOrderAt": null,
+        "lastDeliveredAt": null,
+        "lastOrderAt": null,
+        "open": 0,
+        "orders": 0,
+        "returns": 0,
+        "spentVnd": 0,
+        "wishlist": 0
+      },
+      "topProducts": [],
+      "vouchers": []
+    }
+  },
+  {
+    "request": "customer PUT /api/admin/users/<id>/status",
+    "body": { "isActive": false },
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 403,
+      "toastType": "error",
+      "userMessages": ["Bạn không có quyền truy cập trang quản trị."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin PUT /api/admin/users/<id>/status",
+    "body": { "isActive": false },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "address": "12 Lê Lợi",
+        "avatar": null,
+        "commerceScopes": [],
+        "createdAt": "<now>",
+        "email": "nguoi.moi@example.com",
+        "firstName": "Rất Mới",
+        "gender": "F",
+        "id": "<id 1>",
+        "isActive": false,
+        "lastName": "Người",
+        "phone": "0901234567",
+        "role": "USER",
+        "updatedAt": "<now>"
+      },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã khoá tài khoản."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "newcomer GET /api/auth/me",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "set-cookie": "access_token=; Path=…; HttpOnly; SameSite=Lax"
+    },
+    "response": { "user": null }
+  },
+  {
+    "request": "newcomer POST /api/auth/login",
+    "body": { "email": "nguoi.moi@example.com", "password": "<password>" },
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "FORBIDDEN",
+      "statusCode": 403,
+      "toastType": "error",
+      "userMessages": ["Tài khoản của bạn đã bị khoá."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/auth/logout",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "set-cookie": "access_token=; Path=…; HttpOnly; SameSite=Lax"
+    },
+    "response": {
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đăng xuất thành công."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer GET /api/orders",
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Bạn cần đăng nhập để tiếp tục."],
+      "userValidationMessages": []
+    }
+  }
+]

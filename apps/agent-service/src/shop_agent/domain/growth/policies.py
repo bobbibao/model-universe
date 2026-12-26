@@ -1,9 +1,9 @@
-"""The shop's rules for the agent's writes, exactly as the web Agent API enforces them (docs/GROWTH_AGENT.md section 4).
+"""The shop's rules for the agent's writes, exactly as the web Agent API enforces them (docs/AGENT.md section 4).
 
-`evaluate` answers what the web answers for one request over a snapshot of the shop (`ShopState`): 200, or the
-status, error `code` and `reason` of the first rule the request breaks. The web implements the same function in
-TypeScript (apps/web-ecommerce `AgentLimits.ts`); packages/contracts/test-vectors/limits/ pins both, and FakeShop uses
-this one, so a simulated shop refuses exactly what the real one refuses.
+`evaluate` answers what the web answers for one request over a snapshot of the shop (`ShopState`): 200, or the status,
+error `code` and `reason` of the first rule the request breaks. The web implements the same function in TypeScript
+(apps/server `promotion.policy.ts`, `agent-write.policy.ts`); packages/contracts/test-vectors/limits/ pins both, and
+FakeShop uses this one, so a simulated shop refuses exactly what the real one refuses.
 
 Order (packages/contracts/openapi/web-agent-api.yaml): the body (400), the kill switch and the approval (403), the
 references (404), then the limits: 409 when the shop's current state is in the way, 422 when the request itself breaks
@@ -53,7 +53,7 @@ SCHEDULE_MIN = timedelta(minutes=10)
 SCHEDULE_MAX = timedelta(days=30)
 
 # The web's low-tier caps: without a grant, a request runs only when its capabilities are in `auto_low` and it is
-# inside these (docs/GROWTH_AGENT.md section 4, "Low tier").
+# inside these (docs/AGENT.md section 4, "Low tier").
 LOW_DISCOUNT_PCT = 15.0
 LOW_DISCOUNT_DAYS = 7
 LOW_SKU_COUNT = 20
@@ -64,9 +64,9 @@ LOW_AD_DAILY_VND = 300_000
 LOW_AD_TOTAL_VND = 1_500_000
 LOW_AD_DAYS = 5
 
-# A number followed by a percent or money unit ("20%", "199.000đ", "199k", "1,2 triệu"): a post that says one is not
-# an organic post any more and needs a person. Deliberately broad ("2kg" matches): it only decides who approves.
-PRICE_CLAIM = re.compile(r"\d\s*(?:%|phần trăm|₫|vnđ|vnd|đ|k|nghìn|ngàn|triệu|tr)", re.IGNORECASE)
+# A number followed by a percent or money unit ("20%", "199.000đ", "199k", "1,2 triệu", "2M9"): a post that says one
+# is not an organic post any more and needs a person. Deliberately broad ("2kg" matches): it only decides who approves.
+PRICE_CLAIM = re.compile(r"\d\s*(?:%|phần trăm|₫|vnđ|vnd|đ|k|nghìn|ngàn|triệu|tr)|\b\d+m\d{1,3}\b", re.IGNORECASE)
 _EPSILON = 1e-9
 
 Status = Literal[200, 400, 403, 404, 409, 422]

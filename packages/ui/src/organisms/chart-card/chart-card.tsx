@@ -1,0 +1,616 @@
+'use client';
+
+import type { ApexOptions } from 'apexcharts';
+import { useEffect, useMemo, useState, type ComponentType, type JSX, type ReactNode } from 'react';
+import { Spinner } from '../../atoms/spinner';
+import { cn } from '../../lib/cn';
+import type { UiLocale } from '../../lib/format-vnd';
+
+export const CHART_COLORS = [
+  '#0891B2',
+  '#818CF8',
+  '#10B981',
+  '#FB7185',
+  '#38BDF8',
+  '#C084FC',
+  '#FBBF24',
+  '#94A3B8',
+] as const;
+
+const CHART_FAILED_LABEL = 'Không tải được biểu đồ. Vui lòng tải lại trang.';
+
+export const CHART_FONT = 'Satoshi, sans-serif';
+
+export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'donut';
+
+export interface IChartRendererProps {
+  readonly type: ChartType;
+  readonly options: ApexOptions;
+  readonly series: NonNullable<ApexOptions['series']>;
+  readonly height?: number | string | undefined;
+  readonly width?: number | string | undefined;
+}
+
+export type ChartRendererComponent = ComponentType<IChartRendererProps>;
+
+const resolveChartComponent = (mod: unknown): ChartRendererComponent | null => {
+  if (typeof mod === 'function') {
+    return mod as ChartRendererComponent;
+  }
+  if (typeof mod === 'object' && mod !== null && 'default' in mod) {
+    const defaultExport = (mod as { readonly default: unknown }).default;
+    if (typeof defaultExport === 'function') {
+      return defaultExport as ChartRendererComponent;
+    }
+    if (typeof defaultExport === 'object' && defaultExport !== null && 'default' in defaultExport) {
+      const nestedDefault = (defaultExport as { readonly default: unknown }).default;
+      if (typeof nestedDefault === 'function') {
+        return nestedDefault as ChartRendererComponent;
+      }
+    }
+  }
+  return null;
+};
+
+interface ILazyApexChartProps extends IChartRendererProps {
+  readonly chartComponent?: ChartRendererComponent | undefined;
+  readonly loadingLabel?: string | undefined;
+}
+
+// ApexCharts and its React wrapper stay on 4.7.0 and 1.7.0, their last MIT versions. Later ones need a paid licence.
+const LazyApexChart = ({
+  type,
+  options,
+  series,
+  height,
+  width,
+  chartComponent: providedChart,
+  loadingLabel = 'Đang tải biểu đồ',
+}: ILazyApexChartProps): JSX.Element => {
+  const [LoadedChart, setLoadedChart] = useState<ChartRendererComponent | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  useEffect(() => {
+    if (providedChart !== undefined) {
+      return;
+    }
+    let isCancelled = false;
+    void import('react-apexcharts')
+      .then((mod) => {
+        if (isCancelled) {
+          return;
+        }
+        const resolved = resolveChartComponent(mod);
+        setLoadedChart(() => resolved);
+        setHasFailed(resolved === null);
+      })
+      .catch(() => {
+        if (!isCancelled) {
+          setHasFailed(true);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [providedChart]);
+
+  const ActiveChart = providedChart ?? LoadedChart;
+
+  if (ActiveChart === null && hasFailed) {
+    return (
+      <p role="alert" className="flex h-60 items-center justify-center text-sm text-body dark:text-bodydark2">
+        {CHART_FAILED_LABEL}
+      </p>
+    );
+  }
+  if (ActiveChart === null) {
+    return (
+      <div
+        className="flex h-60 items-center justify-center"
+        style={height !== undefined ? { height } : undefined}
+        aria-busy="true"
+      >
+        <Spinner size="lg" label={loadingLabel} />
+      </div>
+    );
+  }
+
+  return <ActiveChart type={type} options={options} series={series} height={height} width={width} />;
+};
+
+// ApexCharts passes null for a gap in the data, although its types say number.
+const createValueFormatter =
+  (locale: UiLocale, formatValue?: (value: number) => string): ((value: number) => string) =>
+  (value) => {
+    if (!Number.isFinite(value)) {
+      return '';
+    }
+    return formatValue?.(value) ?? value.toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN');
+  };
+
+const COMPARISON_COLOR = '#7b8794';
+
+/** More dates than this on the axis of a line run into each other. */
+const MAX_AXIS_STEPS = 12;
+
+// ApexCharts draws its words in one dark gray, which nobody can read on a dark card.
+const CHART_LOOK = [
+  '[&_.apexcharts-tooltip]:text-ink',
+  'dark:[&_.apexcharts-gridline]:stroke-strokedark',
+  'dark:[&_.apexcharts-legend-text]:text-bodydark!',
+  'dark:[&_.apexcharts-xaxis-label]:fill-bodydark dark:[&_.apexcharts-yaxis-label]:fill-bodydark',
+].join(' ');
+
+export interface IChartCardProps {
+  readonly title: string;
+  readonly subtitle?: string | undefined;
+  readonly headerAction?: ReactNode | undefined;
+  readonly className?: string | undefined;
+  readonly isLoading?: boolean | undefined;
+  readonly isEmpty?: boolean | undefined;
+  readonly emptyLabel?: string | undefined;
+  readonly loadingLabel?: string | undefined;
+  readonly children: ReactNode;
+}
+
+export const ChartCard = ({
+  title,
+  subtitle,
+  headerAction,
+  className,
+  isLoading = false,
+  isEmpty = false,
+  emptyLabel = 'Chưa có dữ liệu',
+  loadingLabel = 'Đang tải biểu đồ',
+  children,
+}: IChartCardProps): JSX.Element => (
+  <section
+    className={cn(
+      'rounded-card border border-stroke bg-surface px-5 pt-6 pb-5 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7',
+      className,
+    )}
+  >
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0 flex-1">
+        <h3 className="text-xl font-semibold text-ink dark:text-white">{title}</h3>
+        {subtitle !== undefined ? <p className="mt-1 text-sm text-body dark:text-bodydark2">{subtitle}</p> : null}
+      </div>
+      {headerAction !== undefined ? <div className="shrink-0">{headerAction}</div> : null}
+    </div>
+
+    <div className={cn('mt-4', CHART_LOOK)}>
+      {isLoading ? (
+        <div className="flex h-60 items-center justify-center" aria-busy="true">
+          <Spinner size="lg" label={loadingLabel} />
+        </div>
+      ) : isEmpty ? (
+        <p className="flex h-60 items-center justify-center text-sm text-body dark:text-bodydark2">{emptyLabel}</p>
+      ) : (
+        children
+      )}
+    </div>
+  </section>
+);
+
+export interface ILineChartCardProps {
+  readonly title: string;
+  readonly subtitle?: string | undefined;
+  readonly headerAction?: ReactNode | undefined;
+  readonly categories: readonly string[];
+  readonly seriesName: string;
+  /** `null` leaves a gap: nobody knows the value, which is not the same as 0. */
+  readonly values: readonly (number | null)[];
+  /** The same measure at another time, as a dashed line without points; one value for each category. */
+  readonly comparison?: { readonly name: string; readonly values: readonly (number | null)[] } | undefined;
+  readonly color?: string | undefined;
+  readonly isLoading?: boolean | undefined;
+  readonly locale?: UiLocale | undefined;
+  readonly formatValue?: ((value: number) => string) | undefined;
+  readonly height?: number | undefined;
+  readonly emptyLabel?: string | undefined;
+  readonly loadingLabel?: string | undefined;
+  readonly className?: string | undefined;
+  readonly chartComponent?: ChartRendererComponent | undefined;
+}
+
+export const LineChartCard = ({
+  title,
+  subtitle,
+  headerAction,
+  categories,
+  seriesName,
+  values,
+  comparison,
+  color = CHART_COLORS[0],
+  isLoading = false,
+  locale = 'vi',
+  formatValue,
+  height = 300,
+  emptyLabel,
+  loadingLabel,
+  className,
+  chartComponent,
+}: ILineChartCardProps): JSX.Element => {
+  const formatter = useMemo(() => createValueFormatter(locale, formatValue), [formatValue, locale]);
+
+  const hasComparison = comparison !== undefined;
+  const options = useMemo<ApexOptions>(
+    () => ({
+      chart: {
+        fontFamily: CHART_FONT,
+        animations: { enabled: false },
+        toolbar: { show: false },
+        zoom: { enabled: false, allowMouseWheelZoom: false },
+      },
+      colors: [color],
+      stroke: { curve: 'smooth', width: 3 },
+      fill: { type: 'gradient', gradient: { opacityFrom: 0.45, opacityTo: 0.05 } },
+      dataLabels: { enabled: false },
+      markers: { size: 4 },
+      ...(hasComparison && {
+        colors: [color, COMPARISON_COLOR],
+        stroke: { curve: 'smooth', width: [3, 2], dashArray: [0, 6] },
+        // Nothing is filled below the line of the other time.
+        fill: {
+          ...{ type: ['gradient', 'solid'], opacity: [1, 0] },
+          gradient: { opacityFrom: 0.45, opacityTo: 0.05 },
+        },
+        markers: { size: [4, 0] },
+      }),
+      xaxis: { categories: [...categories], tickAmount: Math.min(categories.length - 1, MAX_AXIS_STEPS) },
+      yaxis: { labels: { formatter } },
+      tooltip: { y: { formatter } },
+    }),
+    [categories, color, formatter, hasComparison],
+  );
+
+  const series = useMemo(
+    () => [
+      { name: seriesName, data: [...values] },
+      ...(comparison ? [{ name: comparison.name, data: [...comparison.values] }] : []),
+    ],
+    [comparison, seriesName, values],
+  );
+
+  return (
+    <ChartCard
+      title={title}
+      subtitle={subtitle}
+      headerAction={headerAction}
+      isLoading={isLoading}
+      isEmpty={!isLoading && values.length === 0}
+      emptyLabel={emptyLabel}
+      loadingLabel={loadingLabel}
+      className={className}
+    >
+      <LazyApexChart
+        type="area"
+        options={options}
+        series={series}
+        height={height}
+        chartComponent={chartComponent}
+        loadingLabel={loadingLabel}
+      />
+    </ChartCard>
+  );
+};
+
+export interface IBarChartCardProps {
+  readonly title: string;
+  readonly subtitle?: string | undefined;
+  readonly headerAction?: ReactNode | undefined;
+  readonly categories: readonly string[];
+  readonly seriesName: string;
+  readonly values: readonly number[];
+  readonly isHorizontal?: boolean | undefined;
+  readonly color?: string | undefined;
+  readonly isLoading?: boolean | undefined;
+  readonly locale?: UiLocale | undefined;
+  readonly formatValue?: ((value: number) => string) | undefined;
+  readonly height?: number | undefined;
+  readonly shouldShowValues?: boolean | undefined;
+  readonly emptyLabel?: string | undefined;
+  readonly loadingLabel?: string | undefined;
+  readonly className?: string | undefined;
+  readonly chartComponent?: ChartRendererComponent | undefined;
+}
+
+export const BarChartCard = ({
+  title,
+  subtitle,
+  headerAction,
+  categories,
+  seriesName,
+  values,
+  isHorizontal = false,
+  color = CHART_COLORS[0],
+  isLoading = false,
+  locale = 'vi',
+  formatValue,
+  height = 340,
+  shouldShowValues = false,
+  emptyLabel,
+  loadingLabel,
+  className,
+  chartComponent,
+}: IBarChartCardProps): JSX.Element => {
+  const formatter = useMemo(() => createValueFormatter(locale, formatValue), [formatValue, locale]);
+
+  const options = useMemo<ApexOptions>(
+    () => ({
+      chart: {
+        fontFamily: CHART_FONT,
+        animations: { enabled: false },
+        toolbar: { show: false },
+        zoom: { enabled: false },
+      },
+      colors: [color],
+      plotOptions: {
+        bar: {
+          horizontal: isHorizontal,
+          borderRadius: 3,
+          barHeight: '60%',
+          columnWidth: '50%',
+        },
+      },
+      dataLabels: shouldShowValues
+        ? {
+            enabled: true,
+            formatter: (value) => (typeof value === 'number' ? formatter(value) : ''),
+            style: { fontSize: '12px' },
+          }
+        : { enabled: false },
+      xaxis: {
+        categories: [...categories],
+        labels: isHorizontal ? { formatter: (value) => formatter(Number(value)) } : {},
+      },
+      yaxis: {
+        labels: isHorizontal ? { maxWidth: 220 } : { formatter },
+      },
+      tooltip: { y: { formatter } },
+    }),
+    [categories, color, formatter, isHorizontal, shouldShowValues],
+  );
+
+  const series = useMemo(() => [{ name: seriesName, data: [...values] }], [seriesName, values]);
+
+  return (
+    <ChartCard
+      title={title}
+      subtitle={subtitle}
+      headerAction={headerAction}
+      isLoading={isLoading}
+      isEmpty={!isLoading && values.length === 0}
+      emptyLabel={emptyLabel}
+      loadingLabel={loadingLabel}
+      className={className}
+    >
+      <LazyApexChart
+        type="bar"
+        options={options}
+        series={series}
+        height={height}
+        chartComponent={chartComponent}
+        loadingLabel={loadingLabel}
+      />
+    </ChartCard>
+  );
+};
+
+export interface IChartSeries {
+  readonly name: string;
+  readonly type: 'bar' | 'line';
+  readonly values: readonly number[];
+  readonly color?: string | undefined;
+  /** Another unit than the others, on an axis of its own at the right. */
+  readonly isOnRight?: boolean | undefined;
+  /** The same measure at another time. */
+  readonly isDashed?: boolean | undefined;
+}
+
+export interface ISeriesChartCardProps {
+  readonly title: string;
+  readonly subtitle?: string | undefined;
+  readonly headerAction?: ReactNode | undefined;
+  readonly categories: readonly string[];
+  readonly series: readonly IChartSeries[];
+  readonly formatValue?: ((value: number) => string) | undefined;
+  /** For the series at the right; without it they are written as the others. */
+  readonly formatRightValue?: ((value: number) => string) | undefined;
+  readonly locale?: UiLocale | undefined;
+  readonly height?: number | undefined;
+  readonly emptyLabel?: string | undefined;
+  readonly loadingLabel?: string | undefined;
+  readonly className?: string | undefined;
+  readonly chartComponent?: ChartRendererComponent | undefined;
+}
+
+/** Bars take a label each, which run into each other beyond this. */
+const MAX_BAR_LABELS = 10;
+const PHONE_PX = 640;
+
+/** Several measures over the same categories, as bars and lines, with a second axis for another unit. */
+export const SeriesChartCard = ({
+  title,
+  subtitle,
+  headerAction,
+  categories,
+  series,
+  formatValue,
+  formatRightValue,
+  locale = 'vi',
+  height = 280,
+  emptyLabel,
+  loadingLabel,
+  className,
+  chartComponent,
+}: ISeriesChartCardProps): JSX.Element => {
+  const options = useMemo<ApexOptions>(() => {
+    const left = createValueFormatter(locale, formatValue);
+    const right = createValueFormatter(locale, formatRightValue ?? formatValue);
+    const nameOn = (isOnRight: boolean) => series.find((item) => (item.isOnRight ?? false) === isOnRight)?.name;
+    const hasBothAxes = nameOn(true) !== undefined;
+    // An axis is drawn once for each side; the other series of that side only point to it.
+    const axisOf = ({ name, isOnRight = false }: IChartSeries) => ({
+      seriesName: nameOn(isOnRight) ?? name,
+      show: name === nameOn(isOnRight),
+      opposite: isOnRight,
+      labels: { formatter: isOnRight ? right : left },
+    });
+    const step = Math.max(1, Math.ceil(categories.length / MAX_BAR_LABELS));
+    return {
+      chart: {
+        fontFamily: CHART_FONT,
+        animations: { enabled: false },
+        toolbar: { show: false },
+        zoom: { enabled: false },
+      },
+      colors: series.map(({ color }, index) => color ?? CHART_COLORS[index % CHART_COLORS.length] ?? CHART_COLORS[0]),
+      stroke: {
+        curve: 'smooth',
+        width: series.map(({ type, isDashed }) => (type === 'bar' ? 0 : isDashed ? 2 : 3)),
+        dashArray: series.map(({ isDashed }) => (isDashed ? 6 : 0)),
+      },
+      fill: { type: 'solid', opacity: 1 },
+      plotOptions: { bar: { borderRadius: 3, columnWidth: '58%' } },
+      dataLabels: { enabled: false },
+      legend: { position: 'top', horizontalAlign: 'left' },
+      xaxis: {
+        categories: categories.map((category, index) => (index % step === 0 ? category : '')),
+        labels: { rotate: 0, hideOverlappingLabels: false },
+        axisTicks: { show: false },
+      },
+      // Half as many labels fit on a phone.
+      responsive: [
+        {
+          breakpoint: PHONE_PX,
+          options: {
+            xaxis: { categories: categories.map((category, index) => (index % (step * 2) === 0 ? category : '')) },
+          },
+        },
+      ],
+      yaxis: hasBothAxes ? series.map(axisOf) : { labels: { formatter: left } },
+      tooltip: {
+        ...{ shared: true, intersect: false },
+        x: {
+          formatter: (_value, context?: { readonly dataPointIndex?: number }) =>
+            categories[context?.dataPointIndex ?? 0] ?? '',
+        },
+        y: series.map(({ isOnRight }) => ({ formatter: isOnRight ? right : left })),
+      },
+    };
+  }, [categories, formatRightValue, formatValue, locale, series]);
+
+  const data = useMemo(() => {
+    const isMixed = series.some(({ type }) => type !== series[0]?.type);
+    return series.map(({ name, type, values }) => ({ name, data: [...values], ...(isMixed && { type }) }));
+  }, [series]);
+
+  return (
+    <ChartCard
+      title={title}
+      subtitle={subtitle}
+      headerAction={headerAction}
+      isEmpty={series.every(({ values }) => values.every((value) => value === 0))}
+      emptyLabel={emptyLabel}
+      loadingLabel={loadingLabel}
+      className={className}
+    >
+      <LazyApexChart
+        type={series.some(({ type }) => type === 'bar') ? 'bar' : 'line'}
+        options={options}
+        series={data}
+        height={height}
+        chartComponent={chartComponent}
+        loadingLabel={loadingLabel}
+      />
+    </ChartCard>
+  );
+};
+
+export const DONUT_CHART_TYPES = ['donut', 'pie'] as const;
+export type DonutChartType = (typeof DONUT_CHART_TYPES)[number];
+
+export interface IDonutChartCardProps {
+  readonly title: string;
+  readonly subtitle?: string | undefined;
+  readonly headerAction?: ReactNode | undefined;
+  readonly labels: readonly string[];
+  readonly values: readonly number[];
+  readonly isLoading?: boolean | undefined;
+  readonly type?: DonutChartType | undefined;
+  readonly colors?: readonly string[] | undefined;
+  readonly locale?: UiLocale | undefined;
+  readonly formatValue?: ((value: number) => string) | undefined;
+  readonly height?: number | undefined;
+  readonly emptyLabel?: string | undefined;
+  readonly loadingLabel?: string | undefined;
+  readonly className?: string | undefined;
+  readonly chartComponent?: ChartRendererComponent | undefined;
+}
+
+export const DonutChartCard = ({
+  title,
+  subtitle,
+  headerAction,
+  labels,
+  values,
+  isLoading = false,
+  type = 'donut',
+  colors,
+  locale = 'vi',
+  formatValue,
+  height = 320,
+  emptyLabel,
+  loadingLabel,
+  className,
+  chartComponent,
+}: IDonutChartCardProps): JSX.Element => {
+  const formatter = useMemo(() => createValueFormatter(locale, formatValue), [formatValue, locale]);
+
+  const options = useMemo<ApexOptions>(
+    () => ({
+      chart: {
+        fontFamily: CHART_FONT,
+        animations: { enabled: false },
+      },
+      colors: colors ? [...colors] : [...CHART_COLORS],
+      labels: [...labels],
+      legend: { position: 'bottom' },
+      dataLabels: { enabled: true },
+      plotOptions: {
+        pie: {
+          donut: { size: '60%', background: 'transparent' },
+        },
+      },
+      tooltip: { y: { formatter } },
+    }),
+    [colors, formatter, labels],
+  );
+
+  const series = useMemo(() => [...values], [values]);
+  const isAllZeroOrEmpty = values.length === 0 || values.every((value) => value === 0);
+
+  return (
+    <ChartCard
+      title={title}
+      subtitle={subtitle}
+      headerAction={headerAction}
+      isLoading={isLoading}
+      isEmpty={!isLoading && isAllZeroOrEmpty}
+      emptyLabel={emptyLabel}
+      loadingLabel={loadingLabel}
+      className={className}
+    >
+      <LazyApexChart
+        type={type}
+        options={options}
+        series={series}
+        height={height}
+        chartComponent={chartComponent}
+        loadingLabel={loadingLabel}
+      />
+    </ChartCard>
+  );
+};

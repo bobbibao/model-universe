@@ -1,7 +1,9 @@
 import json
 
+import pytest
+
 from shop_agent.domain.growth.brand import claims
-from shop_agent.domain.growth.post_template import post_template_problems
+from shop_agent.domain.growth.post_template import post_template_problems, required_lines
 
 
 def post(body: str) -> str:
@@ -44,3 +46,19 @@ def test_requires_every_product_condition_price_and_disclosed_defect() -> None:
         for problem in post_template_problems(valid.replace("RG Zaku", "Khác"), facts)
     )
     assert any("price" in problem for problem in post_template_problems(valid.replace("1.800K", "IB"), facts))
+
+
+def test_free_shipping_needs_a_fact() -> None:
+    text = post("Anh em xem mẫu MG. CKF - FREESHIP toàn quốc")
+    assert post_template_problems(text, "Mẫu MG") == ["promises free shipping, which the facts do not state"]
+    assert not post_template_problems(text, "Mẫu MG, freeship toàn quốc")
+
+
+@pytest.mark.parametrize("locale", ["vi", "en"])
+def test_the_lines_the_writer_is_told_are_the_ones_the_check_wants(locale: str) -> None:
+    lines = required_lines(locale)
+    assert not post_template_problems("\n".join(lines.values()), "", locale)
+    assert not claims("\n".join(lines.values()))
+    for part, line in lines.items():
+        rest = "\n".join(other for other in lines.values() if other != line)
+        assert post_template_problems(rest, "", locale) == [f"missing {part}, write {line!r}"]
