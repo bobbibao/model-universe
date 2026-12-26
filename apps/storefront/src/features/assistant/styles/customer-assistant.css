@@ -34,6 +34,12 @@
 .agent-launcher:hover {
   transform: translateY(-3px);
 }
+/* Two buttons want the same corner: the quick contact stands above. On phones the assistant is in the navigation. */
+@media (min-width: 641px) {
+  body:has(.agent-launcher) .ch-fab {
+    bottom: 112px;
+  }
+}
 .agent-launcher strong,
 .agent-launcher small {
   display: block;

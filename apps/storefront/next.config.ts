@@ -28,7 +28,8 @@ const nextConfig: NextConfig = {
   // Render metadata (title, canonical, hreflang) in <head> for every visitor instead of streaming into <body>.
   htmlLimitedBots: /.*/,
   // `app/global-not-found.tsx`: the only way to a 404 page from the server while the root layout is in `[locale]`.
-  experimental: { globalNotFound: true },
+  // `proxyTimeout` is of `developmentRewrites`: a model on a developer's machine may think for longer than 30 seconds.
+  experimental: { globalNotFound: true, proxyTimeout: 180_000 },
   // Photos come in their final size from the media host. This also closes `/_next/image`, which would fetch and resize
   // a picture of any address for anybody.
   images: { unoptimized: true },
