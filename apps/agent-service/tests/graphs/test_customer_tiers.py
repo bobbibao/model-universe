@@ -172,6 +172,32 @@ async def test_each_chat_model_is_the_others_fallback(
     assert models.asked == [first, second] and answered["answer"] == ANSWER.answer
 
 
+async def test_a_model_that_forgot_to_answer_is_asked_once_more_for_the_answer_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    route_to(monkeypatch, "search")
+    schemas: list[str] = []
+
+    def structured(schema: type, **_options: Any) -> Mock:
+        async def invoke(_messages: Any, _config: Any) -> dict[str, Any]:
+            schemas.append(schema.__name__)
+            has_way_out = "reads" in schema.model_fields  # type: ignore[attr-defined]
+            return {
+                "parsed": None
+                if has_way_out
+                else decisions.FinalDecision(actions=[], productIds=[], answer="Có 2 mẫu."),
+                "raw": None,
+            }
+
+        return Mock(ainvoke=invoke)
+
+    monkeypatch.setattr(llm, "chat_model", lambda _role: Mock(with_structured_output=structured))
+    monkeypatch.setattr(llm, "model_name", lambda _role: "the only model")
+    answered = await ask("Tìm kit còn hàng", observations=[{"tool": "search_products"}])
+    assert schemas == ["Decision", "FinalDecision"]
+    assert answered["answer"] == "Có 2 mẫu." and answered["reads"] == []
+
+
 async def test_the_owner_chooses_a_tiers_model_and_the_model_never_sees_the_settings(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

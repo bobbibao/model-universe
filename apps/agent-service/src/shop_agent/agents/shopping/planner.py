@@ -54,6 +54,10 @@ def _profile_block(request: dict[str, Any], settings: AssistantSettings) -> str:
     return profile_block(profile, settings.memory, datetime.now(UTC))
 
 
+class NoDecision(RuntimeError):
+    """The model answered, but with nothing for the customer: no reads, and no words either."""
+
+
 def _schema(info_only: bool, reads_allowed: bool) -> type[BaseModel]:
     if info_only:
         return ReadDecision if reads_allowed else FinalReadDecision
@@ -78,21 +82,32 @@ async def _ask(
             result |= part
     parsed, raw = (result.get("parsed"), result.get("raw")) if isinstance(result, dict) else (result, None)
     if not isinstance(parsed, BaseModel):
-        raise RuntimeError("No customer assistant decision")
+        raise NoDecision("No customer assistant decision")
     return parsed, raw
 
 
 async def _answer(
-    tier: Tier, settings: AssistantSettings, schema: type[BaseModel], messages: list[Any], live: LiveReply | None
+    tier: Tier,
+    settings: AssistantSettings,
+    schema: type[BaseModel],
+    messages: list[Any],
+    live: LiveReply | None,
+    second_schema: type[BaseModel],
 ) -> tuple[Tier, BaseModel, Any]:
-    """The tier that answered, its decision and the raw message."""
+    """The tier that answered, its decision and the raw message. `second_schema` is for a model that said nothing."""
     try:
         return tier, *await _ask(tier, settings, schema, messages, live)
     except Exception as exc:
         other = Tier.LARGE if tier is Tier.FAST else Tier.FAST
         same_model = llm.model_name(TIER_ROLES[other]) == llm.model_name(TIER_ROLES[tier])
         if same_model or (other is Tier.LARGE and (settings.over_budget or not settings.runs(Step.LARGE_MODEL))):
-            raise
+            if not isinstance(exc, NoDecision):
+                raise
+            # Nobody else to ask, and a second try costs less than a customer without an answer.
+            logger.warning("customer model gave no answer, asking it once more", tier=tier.value)
+            if live is not None:
+                live.restart()
+            return tier, *await _ask(tier, settings, second_schema, messages, live)
         logger.warning("customer model failed, using the other tier", tier=tier.value, error=type(exc).__name__)
         if live is not None:
             live.restart()
@@ -163,8 +178,10 @@ async def _decide(
         SystemMessage(prompt),
         HumanMessage(json.dumps(request, ensure_ascii=False)),
     ]
+    # Once something was read, the second try is for the answer alone: that schema requires one.
+    second_schema = _schema(info_only, reads_allowed and not request.get("observations"))
     tier, parsed, raw = await _answer(
-        chat_tier(request, settings), settings, _schema(info_only, reads_allowed), messages, live
+        chat_tier(request, settings), settings, _schema(info_only, reads_allowed), messages, live, second_schema
     )
     decision: dict[str, Any] = {"reads": [], "actions": [], "productIds": [], **parsed.model_dump(exclude_none=True)}
     # The web owns the read budget. Model output cannot reopen an exhausted or denied budget.
