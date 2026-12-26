@@ -27,8 +27,11 @@ def test_no_environment_file_names_a_platform() -> None:
     variables = []
     for path in (AGENT / ".env.example", AGENT / "Dockerfile"):
         variables += re.findall(r"^\s*#?\s*([A-Z][A-Z0-9_]+)=", path.read_text("utf-8"), flags=re.MULTILINE)
-    compose = yaml.safe_load((REPO / "infra/docker-compose.yml").read_text("utf-8"))
-    variables += list(compose["x-agent-env"])
+    for file in ("infra/compose.yaml", "tooling/dev/compose.yaml"):
+        compose = yaml.safe_load((REPO / file).read_text("utf-8"))
+        # The names, and the variables of the machine that fill them.
+        variables += list(compose["services"]["agent"]["environment"])
+        variables += re.findall(r"\$\{([A-Z0-9_]+)", str(compose["services"]["agent"]))
     assert variables, "no variables found: the test would prove nothing"
     assert [v for v in variables if PLATFORM.search(v)] == []
 
