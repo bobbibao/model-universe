@@ -21,7 +21,7 @@ export default defineConfig({
     timezoneId: 'Asia/Ho_Chi_Minh',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
-    // The installed Chrome by default, or the given binary, as in apps/web-ecommerce/e2e.
+    // The installed Chrome by default, or the given binary.
     ...(executablePath ? { launchOptions: { executablePath } } : { channel: 'chrome' }),
   },
   projects: [

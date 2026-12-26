@@ -2,7 +2,6 @@ import type { ComponentPropsWithRef } from 'react';
 import { cn } from '../../lib/cn';
 
 export const ICON_PATHS = {
-  // Carried over from apps/web-ecommerce/src/components/Admin/AdminIcon.tsx
   check: 'm5 12 4 4 10-10',
   density: 'M4 5h16 M4 10h16 M4 15h16 M4 20h16',
   columns: 'M3 4h18v16H3z M9 4v16 M15 4v16',
@@ -36,7 +35,6 @@ export const ICON_PATHS = {
   camera:
     'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
 
-  // Carried over from apps/web-ecommerce/src/components/PromoIcon.tsx
   ticket:
     'M3 9a2 2 0 0 0 0 4v4a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-4a2 2 0 0 1 0-4V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1Zm11-5v2m0 4v2m0 4v2',
   wheel: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-18v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4',
@@ -56,7 +54,6 @@ export const ICON_PATHS = {
   percent: 'm19 5-14 14M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   package: 'm12 3 8 4.5v9L12 21l-8-4.5v-9Zm0 9 8-4.5M12 12v9m0-9L4 7.5',
 
-  // Carried over from apps/web-ecommerce/src/components/Contact/ContactIcon.tsx
   copy: 'M9 9h13v13H9z M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1',
   phone:
     'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z',

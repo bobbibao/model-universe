@@ -553,29 +553,24 @@ Before the switch:
 
 ### Remove the old shop
 
-The live shop still uses all of this, so it goes away only after the switch. The new platform needs none of it: with these
-files gone, `pnpm check`, `pnpm test:db`, `uv run poe check`, `pnpm dev` and the browser flows still pass (tried on
-2026-12-27).
+The live shop still uses it, so it goes away only after the switch, and when nobody wants the way back any more:
 
 ```bash
-# The rules of the shop stay; they are not those of the old program.
-git mv apps/web-ecommerce/docs/business docs/business
-mkdir docs/model-universe && git mv apps/web-ecommerce/docs/model-universe/{business-requirements,pawn-hold-ledgers}.md docs/model-universe/
-git mv apps/web-ecommerce/docs/testing-online-payment.md docs/
-git rm -r apps/web-ecommerce scripts/host scripts/start-live-service.bat scripts/start-live-service.ps1
-git rm -r infra/docker-compose.yml infra/docker infra/scripts infra/.env.example
-# What compares the new platform with the old program. The 1,380 recorded answers stay: they still check the new server.
-git rm -r apps/server/test/todays-shop packages/domain/tests/legacy-parity.test.ts
-git rm apps/agent-service/tests/contract/test_todays_calendar.py
-git rm -r tooling/acceptance/src/inventory tooling/acceptance/tests/todays-routes.test.ts
-git rm tooling/acceptance/src/shop/start-shop.ts tooling/acceptance/src/shop/preload.ts
+bash scripts/remove-old-shop.sh
 ```
 
-Then by hand: the scripts `shop`, `record` and `inventory` of `tooling/acceptance/package.json`; the web checks in
-`scripts/gate.py`; the hook `prettier-web` in `.pre-commit-config.yaml`; the column "Today" in `docs/GLOSSARY.md`; the
-sections of this file about the old shop (7, 13 and 14 name its paths); and what `git grep web-ecommerce` still finds in
-`CLAUDE.md`, `README.md`, `docs/` and `packages/contracts/`. The issuer `web-ecommerce` in the tokens of the agent is only
-a name that both sides know; it may stay.
+It keeps the rules of the shop (`docs/business/`) and the browser flows, and takes out the old program, what started it and
+what compared it with the new one. The new platform needs none of that: tried on 2026-12-27 in a copy, where the checks,
+the 1,408 database tests, the build and the tests of the agent passed afterwards.
+
+Then by hand, with the list the script prints:
+
+- `pnpm knip` names the helpers that nobody calls any more
+- the web checks in `scripts/gate.py`, the hook `prettier-web` in `.pre-commit-config.yaml` and the column "Today" in
+  `docs/GLOSSARY.md`
+- the parts of this file about the old shop: sections 7, 13 and 14 name its paths, and "Compare with today's shop"
+- the lines about it in `CLAUDE.md`, `README.md`, `docs/` and `packages/contracts/`. In the tokens of the agent
+  `web-ecommerce` is only a name that both sides know; it may stay.
 
 ## 16. Backups of the new platform
 
