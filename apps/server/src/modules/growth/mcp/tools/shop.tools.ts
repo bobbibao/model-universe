@@ -1,4 +1,4 @@
-import { Injectable, UseFilters } from '@nestjs/common';
+import { Injectable, UseFilters, UseInterceptors } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Tool } from '@nestjs/mcp';
 import { Public } from '#platform/auth/access.decorator.js';
@@ -6,6 +6,7 @@ import type { Env } from '#platform/config/env.schema.js';
 import { CategoriesService } from '../../../catalog/categories/index.js';
 import { ProductsFacade } from '../../../catalog/products/index.js';
 import { McpExceptionFilter } from '../http/mcp-exception.filter.js';
+import { McpUsageInterceptor } from '../http/mcp-usage.interceptor.js';
 import { productAnswerOf, unitAnswerOf } from './product-answer.js';
 import {
   type GetProductDto,
@@ -26,6 +27,7 @@ const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
 /** What anybody's assistant may ask the shop: what its site shows every visitor. Nothing here writes or knows a customer. */
 @Injectable()
 @Public()
+@UseInterceptors(McpUsageInterceptor)
 @UseFilters(McpExceptionFilter)
 export class ShopTools {
   private readonly shopUrl: string;
