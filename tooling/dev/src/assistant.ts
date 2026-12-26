@@ -12,7 +12,7 @@ const EMBEDDING_MODEL = 'bge-m3';
 /** Of the profile `local`, `config/llm/local.yaml`. */
 const LOCAL_MODEL = 'qwen3.5:9b';
 /** The best one that an L4 holds beside the model for embeddings, with the length the copilot needs. */
-const COLAB_MODEL = 'qwen3.6:27b';
+const COLAB_MODEL = 'qwen3.8:27b';
 
 export interface IModels {
   /** What the owner reads about it. */
