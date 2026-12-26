@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { PasswordHasher } from '#modules/customers/identity/infrastructure/bcrypt/password.hasher.js';
 
-/** Written by bcryptjs 2.4.3, the library of apps/web-ecommerce. */
+/** Written by bcryptjs 2.4.3, the library of the first shop. */
 const HASH_OF_TODAY = '$2a$10$CFzQLz.KmXhSnVUmgAfBK.0NBDHZQWBjKiME39jVrig8ppd7drqK2';
 const hasher = new PasswordHasher();
 

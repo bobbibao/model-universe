@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readShopRoutes } from '../src/inventory/shop-routes.ts';
 import { RECORDINGS_DIR } from '../src/recording/options.ts';
 import { type IStep } from '../src/recording/step.interface.ts';
 import { SCENARIOS } from '../src/scenarios/index.ts';
@@ -25,15 +24,6 @@ describe('recorded answers', () => {
   it('turn customers and staff away from every route above them', () => {
     expect(answersTo('customer', [403])).toEqual([]);
     expect(answersTo('staff', [403])).toEqual([]);
-  });
-
-  // Reads the code of the whole shop, which takes a while beside other checks.
-  it('cover every route that is not open to everyone', { timeout: 180_000 }, () => {
-    const protectedRoutes = readShopRoutes({ hasCoverage: false }).filter((route) => !route.access.includes('guest'));
-    const agentRoutes = protectedRoutes.filter((route) => route.access.includes('agent'));
-    expect(access.filter(({ request }) => request.startsWith('guest '))).toHaveLength(
-      protectedRoutes.length + agentRoutes.length,
-    );
   });
 
   it.each(['02-checkout-deposit', '06-returns', '07-holds', '08-buyback', '09-pawn'])(

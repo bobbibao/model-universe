@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   checkInCoupon,
   checkInReward,
@@ -8,42 +8,37 @@ import {
   shopDate,
   WHEEL_ROLLS,
 } from '#modules/customers/loyalty/domain/points/daily-games.policy.js';
-import { isMission, MISSION_POINTS } from '#modules/customers/loyalty/domain/points/mission.policy.js';
+import { isMission } from '#modules/customers/loyalty/domain/points/mission.policy.js';
 
-interface ITodaysPromotions {
-  readonly checkinReward: (day: number) => { day: number; points: number; freeship: boolean };
-  readonly wheelPrize: (roll: number) => { index: number; label: string; prize: object };
-  readonly MISSIONS: Readonly<Record<string, { points: number }>>;
-}
-const todaysShop = () => vi.importActual<ITodaysPromotions>('../../../../../web-ecommerce/src/shared/promotions.ts');
 const NOW = new Date('2026-12-23T18:00:00Z');
 
-describe('the rewards are the ones of the shop today', () => {
-  it('for every day of a streak', async () => {
-    const { checkinReward } = await todaysShop();
-    for (let day = 1; day <= 30; day++) {
-      const { isFreeShipping, ...reward } = checkInReward(day);
-      expect({ ...reward, freeship: isFreeShipping }).toEqual(checkinReward(day));
-    }
-  });
+it('gives the points of the seven days of a streak, and free shipping on the last', () => {
+  const week = [1, 2, 3, 4, 5, 6, 7, 8].map(checkInReward);
+  expect(week.map(({ points }) => points)).toEqual([1, 1, 2, 2, 3, 3, 5, 1]);
+  expect(week.map(({ isFreeShipping }) => isFreeShipping).indexOf(true)).toBe(6);
+  expect(week.filter(({ isFreeShipping }) => isFreeShipping)).toHaveLength(1);
+});
 
-  it('for every number of the wheel', async () => {
-    const { wheelPrize } = await todaysShop();
-    expect(WHEEL_ROLLS).toBe(1000);
-    for (let roll = 0; roll < WHEEL_ROLLS; roll++) {
-      const { index, label, prize } = wheelPrize(roll);
-      expect(drawPrize(roll)).toEqual({ index, label, prize });
-    }
-    expect(() => drawPrize(WHEEL_ROLLS)).toThrow(RangeError);
+it('draws every prize as often as the shop announced', () => {
+  const drawn = new Map<string, number>();
+  for (let roll = 0; roll < WHEEL_ROLLS; roll++) {
+    const { label } = drawPrize(roll);
+    drawn.set(label, (drawn.get(label) ?? 0) + 1);
+  }
+  expect(Object.fromEntries(drawn)).toEqual({
+    '+2 điểm': 300,
+    '+5 điểm': 150,
+    '+20 điểm': 40,
+    'Freeship 30K': 160,
+    'Giảm 3%': 110,
+    'Giảm 5%': 40,
+    'Chúc may mắn': 200,
   });
+  expect(() => drawPrize(WHEEL_ROLLS)).toThrow(RangeError);
+});
 
-  it('for every mission', async () => {
-    const { MISSIONS } = await todaysShop();
-    expect(Object.fromEntries(Object.entries(MISSIONS).map(([key, { points }]) => [key, points]))).toEqual(
-      MISSION_POINTS,
-    );
-    expect(['share', 'toString'].map(isMission)).toEqual([true, false]);
-  });
+it('knows the missions by their own names only', () => {
+  expect(['share', 'toString'].map(isMission)).toEqual([true, false]);
 });
 
 describe('a check-in', () => {

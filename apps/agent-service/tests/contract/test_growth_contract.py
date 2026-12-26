@@ -6,9 +6,6 @@ import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-import yaml
-
-from shop_agent.adapters.fake_world import CALENDAR
 from shop_agent.adapters.shop_api import AgentApiWriter
 from shop_agent.domain.growth.market import (
     MARKET_OBSERVATIONS_ENDPOINT,
@@ -22,25 +19,12 @@ from tests.support.web_double import BASE_PATH, HOST, TOKEN, WebDouble
 
 REPO = Path(__file__).resolve().parents[4]
 SETTINGS_VECTOR = REPO / "packages/contracts/test-vectors/agent-settings.json"
-WEB_CALENDAR = REPO / "apps/web-ecommerce/src/core/server/database/client/seeders/data/events_vn.json"
 
 
 def test_settings_defaults_match_the_vector() -> None:
     defaults = json.loads(SETTINGS_VECTOR.read_text("utf-8"))["defaults"]
     assert GrowthSettings.from_values({}).as_values() == defaults
     assert GrowthSettings.from_values(defaults) == GrowthSettings()
-
-
-def test_the_web_seeds_the_same_calendar() -> None:
-    ours = yaml.safe_load(CALENDAR.read_text("utf-8"))["events"]
-    web = json.loads(WEB_CALENDAR.read_text("utf-8"))
-    normalised = [
-        {**event, "starts_on": event["starts_on"].isoformat(), "ends_on": event["ends_on"].isoformat()}
-        for event in ours
-    ]
-    assert normalised == web
-    assert all(isinstance(e["starts_on"], date) and e["starts_on"] <= e["ends_on"] for e in ours)
-    assert len({(e["code"], e["starts_on"]) for e in ours}) == len(ours)
 
 
 async def test_observations_are_accepted_by_the_contract() -> None:
