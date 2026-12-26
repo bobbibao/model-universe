@@ -5,7 +5,7 @@ import { type ITable, type Row, type Side, withTables } from './catalog.js';
 import { copySequences, copyTables, readSequences } from './copy.js';
 import { figuresSql } from './figures.js';
 import { holdMessages } from './messages.js';
-import { readOpeningBalances, readOpeningEntries, writeOpeningBalances } from './opening-balances.js';
+import { readOpenAmounts } from './open-amounts.js';
 import { comparePhotoTexts, copyPhotoTexts } from './photo-texts.js';
 import { preflight } from './preflight.js';
 import { addPrivateFiles, comparePrivateFiles } from './private-files.js';
@@ -60,12 +60,11 @@ export async function loadShop({
     await copySequences(await readSequences(source, tables, 'source'), target);
     await addPrivateFiles(target);
     await copyPhotoTexts(source, target);
-    await writeOpeningBalances(target, tables);
 
     const [before, after] = await Promise.all([measure(source, tables, 'source'), measure(target, tables, 'target')]);
-    const [owed, booked, files, photoTexts] = await Promise.all([
-      readOpeningBalances(source, tables, 'source'),
-      readOpeningEntries(target),
+    const [openBefore, openAfter, files, photoTexts] = await Promise.all([
+      readOpenAmounts(source, tables, 'source'),
+      readOpenAmounts(target, tables, 'target'),
       comparePrivateFiles(source, target),
       comparePhotoTexts(source, target),
     ]);
@@ -73,7 +72,7 @@ export async function loadShop({
       tables: compare(before.tables, after.tables),
       figures: [
         ...compare(before.figures, after.figures),
-        ...compare(owed, booked),
+        ...compare(openBefore, openAfter),
         ...compare(files.before, files.after),
         ...compare(photoTexts.before, photoTexts.after),
       ],

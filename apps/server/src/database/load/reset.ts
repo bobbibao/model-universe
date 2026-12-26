@@ -1,6 +1,5 @@
 import type { Client } from 'pg';
 import { MAPPED_TABLES, schemaOf } from './mapping.js';
-import { OPENING_SOURCE } from './opening-balances.js';
 
 /** Every schema the migrations create. */
 export const NEW_SCHEMAS: readonly string[] = [
@@ -9,7 +8,6 @@ export const NEW_SCHEMAS: readonly string[] = [
 
 /** A row here was written by the new system itself, never by the load: the database is in use. */
 const LIVE_TABLES: Readonly<Record<string, string>> = {
-  'finance.journal_entry': `source_module <> '${OPENING_SOURCE}'`,
   'audit.audit_event': 'true',
   'audit.incident': 'true',
   'platform.idempotency_key': 'true',

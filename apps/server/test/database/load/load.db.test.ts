@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, inject, it } from 'vitest';
 import { loadShop } from '#database/load/load-shop.js';
 import { MAPPED_TABLES } from '#database/load/mapping.js';
-import { OPENING_BALANCES } from '#database/load/opening-balances.js';
+import { OPEN_AMOUNTS } from '#database/load/open-amounts.js';
 import { differencesOf, type ILoadReport, toMarkdown } from '#database/load/report.js';
 import { NEW_SCHEMAS } from '#database/load/reset.js';
 import { createDatabase } from '#test/support/test-environment.js';
@@ -181,7 +181,7 @@ describe('loading the old shop database', () => {
   it('reports the money, points and stock of the shop', () => {
     const figures = Object.fromEntries(
       first.figures
-        .filter(({ name }) => !/^(Opening balance|Private files)/.test(name))
+        .filter(({ name }) => !/^(Open:|Private files)/.test(name))
         .map(({ name, target }) => [name, `${target?.count ?? ''} / ${target?.total ?? ''}`]),
     );
     expect(figures).toEqual({
@@ -216,24 +216,22 @@ describe('loading the old shop database', () => {
     expect(text).toEqual({ product_id: 2, content: { enabled: true, text: 'new {gia}' } });
   });
 
-  it('opens the journal with what the shop owed and was owed', async () => {
-    const balances = await query(
-      targetUrl,
-      `select account_code as account, sum(case side when 'debit' then amount_vnd else -amount_vnd end)::int as debit
-       from finance.journal_line group by 1 order by 1`,
-    );
-    // Held for order 1, a checkout, hold 1 and a pawn; owed for order 2, a checkout, a return and two pawns.
-    const [deposits, refunds] = [1 + 11 + 60 + 60, 20 + 7 + 35 + 9 + 50];
-    // Loans of 700 are open; the goods of a loan of 1000 brought 500 after their costs, those of 100 more than that.
-    const loans = 700 + (1000 - 500);
-    expect(balances).toEqual([
-      { account: 'buyback_payables', debit: -500 },
-      { account: 'customer_deposits', debit: -deposits },
-      { account: 'opening_balance_equity', debit: deposits + refunds + 500 + 150 - loans },
-      { account: 'partner_payables', debit: -150 },
-      { account: 'pawn_loans_receivable', debit: loans },
-      { account: 'refunds_payable', debit: -refunds },
-    ]);
+  it('adds up what the shop owed and was owed when it closed', () => {
+    const totals: Record<string, number> = {};
+    for (const { name, target } of first.figures) {
+      const kind = /^Open: \w+ \((.+)\)$/.exec(name)?.[1];
+      if (kind) totals[kind] = (totals[kind] ?? 0) + Number(target?.amount);
+    }
+    expect(totals).toEqual({
+      // Held for order 1, a checkout, hold 1 and a pawn.
+      'customer deposits': 1 + 11 + 60 + 60,
+      // For order 2, a checkout, a return and two pawns.
+      'refunds to pay': 20 + 7 + 35 + 9 + 50,
+      partners: 150,
+      'buybacks to pay': 500,
+      // 700 are open; the goods of a loan of 1000 brought 500 after their costs, those of 100 more than that.
+      'pawn loans to collect': 700 + (1000 - 500),
+    });
   });
 
   it('makes the evidence of the old shop private files of the new one, under the same ids', async () => {
@@ -253,7 +251,7 @@ describe('loading the old shop database', () => {
         examples: '{"1: 1","3: 11","4: 7"}',
       },
       {
-        name: 'Trade-ins where the customer still owes the difference (not in the journal)',
+        name: 'Trade-ins where the customer still owes the difference',
         count: '1',
         examples: '{"3: 40"}',
       },
@@ -326,9 +324,9 @@ describe('an old shop with every value its code knows', () => {
     expect(second).toEqual({ ...first, startedAt: second.startedAt, seconds: second.seconds });
   });
 
-  it('opens the journal with every kind of balance', () => {
-    const opened = first.figures.flatMap(({ name }) => /^Opening balance: (\w+)/.exec(name)?.[1] ?? []);
-    expect(opened).toEqual(Object.keys(OPENING_BALANCES).sort());
+  it('has every kind of open amount in the made-up shop', () => {
+    const opened = first.figures.flatMap(({ name }) => /^Open: (\w+)/.exec(name)?.[1] ?? []);
+    expect(opened).toEqual(Object.keys(OPEN_AMOUNTS).sort());
   });
 
   it('keeps every status of every table', async () => {
@@ -390,7 +388,7 @@ describe('what a person has to know before the shop opens', () => {
     expect(checkouts?.examples).toContain('12: 1011');
     const found = Object.fromEntries(warnings.map(({ name, count, examples }) => [name, { count, examples }]));
     expect(found).toMatchObject({
-      'Trade-ins where the customer still owes the difference (not in the journal)': {
+      'Trade-ins where the customer still owes the difference': {
         count: '1',
         examples: '{"1: 300"}',
       },

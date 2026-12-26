@@ -76,7 +76,7 @@ const WARNINGS: Readonly<Record<string, string>> = {
 const TO_DECIDE: Readonly<Record<string, string>> = {
   'Paid checkouts that never became an order (owed to the customer, unless paid back by hand)': `
     select id || ': ' || paid_vnd from checkout_session where paid_vnd > 0 and order_id is null and status <> 'OPEN'`,
-  'Trade-ins where the customer still owes the difference (not in the journal)': `
+  'Trade-ins where the customer still owes the difference': `
     select id || ': ' || (trade_quote ->> 'differenceVnd') from buyback_request
     where status = 'awaiting_payout' and (trade_quote ->> 'differenceVnd')::bigint > 0`,
 };
