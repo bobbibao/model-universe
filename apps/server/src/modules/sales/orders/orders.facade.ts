@@ -4,6 +4,7 @@ import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/event
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
+import type { IPeriod } from '#common/domain/period.js';
 import { orderConfirmedEvent, orderPlacedEvent } from '#events/orders.events.js';
 import { CancelOverdueOrdersCommand } from './application/commands/cancel-overdue-orders/cancel-overdue-orders.command.js';
 import {
@@ -19,6 +20,11 @@ import {
   type IPurchaseFacts,
   ORDER_READER,
 } from './application/ports/order.reader.interface.js';
+import {
+  type IBookedOrder,
+  type IOrderBooksReader,
+  ORDER_BOOKS_READER,
+} from './application/ports/order-books.reader.interface.js';
 import type { IOrderReturns } from './application/ports/order-returns.interface.js';
 import type { IWaybills } from './application/ports/waybills.interface.js';
 import { GetOwnOrderQuery } from './application/queries/get-own-order/get-own-order.query.js';
@@ -49,6 +55,7 @@ export class OrdersFacade {
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
     @Inject(ORDER_READER) private readonly reader: IOrderReader,
+    @Inject(ORDER_BOOKS_READER) private readonly books: IOrderBooksReader,
     private readonly waybills: WaybillRegistry,
     private readonly returns: ReturnRegistry,
     private readonly mover: OrderMover,
@@ -132,6 +139,16 @@ export class OrdersFacade {
   /** For the ad platforms: what was bought, and whether they may learn by whom. */
   findPurchase(orderId: number): Promise<IPurchaseFacts | null> {
     return this.reader.findPurchase(orderId);
+  }
+
+  /** For the books: orders placed in the period, the newest first, by number or a part of the recipient's name. */
+  searchBooked(period: IPeriod, search: string, page: IPageRequest): Promise<IPage<IBookedOrder>> {
+    return this.books.search(period, search, page);
+  }
+
+  /** The same for one; `null` for an order that does not exist. */
+  findBooked(orderId: number): Promise<IBookedOrder | null> {
+    return this.books.find(orderId);
   }
 
   /** What was bought, by order. */

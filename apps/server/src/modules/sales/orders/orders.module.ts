@@ -12,6 +12,7 @@ import { CancelOwnOrderHandler } from './application/commands/cancel-own-order/c
 import { ChangeOrderStatusHandler } from './application/commands/change-order-status/change-order-status.handler.js';
 import { ConfirmOrdersHandler } from './application/commands/confirm-orders/confirm-orders.handler.js';
 import { RejectCancellationHandler } from './application/commands/reject-cancellation/reject-cancellation.handler.js';
+import { ORDER_BOOKS_READER } from './application/ports/order-books.reader.interface.js';
 import { ORDER_READER } from './application/ports/order.reader.interface.js';
 import { ORDER_REPOSITORY } from './application/ports/order.repository.interface.js';
 import { WAYBILLS } from './application/ports/waybills.interface.js';
@@ -30,6 +31,7 @@ import { OrderCanceller } from './application/services/order.canceller.js';
 import { OrderPayableSource } from './application/services/order.payable-source.js';
 import { OrderItemModel } from './infrastructure/persistence/order-item.model.js';
 import { OrderModel } from './infrastructure/persistence/order.model.js';
+import { SequelizeOrderBooksReader } from './infrastructure/persistence/sequelize-order-books.reader.js';
 import { SequelizeOrderReader } from './infrastructure/persistence/sequelize-order.reader.js';
 import { SequelizeOrderRepository } from './infrastructure/persistence/sequelize-order.repository.js';
 import { OrdersFacade } from './orders.facade.js';
@@ -50,6 +52,7 @@ import { OrderController } from './presentation/customer/order.controller.js';
   providers: [
     { provide: ORDER_REPOSITORY, useClass: SequelizeOrderRepository },
     { provide: ORDER_READER, useClass: SequelizeOrderReader },
+    { provide: ORDER_BOOKS_READER, useClass: SequelizeOrderBooksReader },
     ReturnRegistry,
     WaybillRegistry,
     { provide: WAYBILLS, useExisting: WaybillRegistry },

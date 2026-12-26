@@ -4,15 +4,10 @@ import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
 import type { IPeriod } from '#common/domain/period.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import { OrdersFacade } from '../../../sales/orders/index.js';
+import { type IBookedOrder, OrdersFacade } from '../../../sales/orders/index.js';
+import { type IBookedWaybill, ShippingFacade } from '../../../sales/shipping/index.js';
 import type { ExpenseDto } from '../dto/expense.dto.js';
 import { ExpensesService } from './expenses.service.js';
-import {
-  type IBookedOrder,
-  type IBookedShipment,
-  type IOrderRecords,
-  ORDER_RECORDS,
-} from '../interfaces/order-records.interface.js';
 import type { OrderReviewDto, ReviewOrderDto } from '../dto/order-review.dto.js';
 import { OrderReviewModel } from '../models/order-review.model.js';
 import { assertCoversOrder } from '../policies/order-review.policy.js';
@@ -24,7 +19,7 @@ export interface IReviewedOrder extends IBookedOrder {
 export interface IReviewedOrderDetail extends IReviewedOrder {
   readonly expenses: readonly ExpenseDto[];
   readonly reviews: readonly OrderReviewDto[];
-  readonly shipments: readonly IBookedShipment[];
+  readonly shipments: readonly IBookedWaybill[];
 }
 
 const toReview = (row: OrderReviewModel): OrderReviewDto => ({
@@ -41,13 +36,13 @@ const toReview = (row: OrderReviewModel): OrderReviewDto => ({
 export class OrderReviewsService {
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
-    @Inject(ORDER_RECORDS) private readonly records: IOrderRecords,
     private readonly orders: OrdersFacade,
+    private readonly shipping: ShippingFacade,
     private readonly expenses: ExpensesService,
   ) {}
 
   async search(period: IPeriod, search: string, page: IPageRequest): Promise<IPage<IReviewedOrder>> {
-    const found = await this.records.search(period, search, page);
+    const found = await this.orders.searchBooked(period, search, page);
     const rows = await OrderReviewModel.findAll({
       where: { orderId: found.items.map(({ id }) => id) },
       order: [['version', 'ASC']],
@@ -57,12 +52,12 @@ export class OrderReviewsService {
   }
 
   async get(orderId: number): Promise<IReviewedOrderDetail> {
-    const order = await this.records.find(orderId);
+    const order = await this.orders.findBooked(orderId);
     if (!order) throw new NotFoundError('The order was not found.');
     const [expenses, rows, shipments] = await Promise.all([
       this.expenses.listOfOrder(orderId),
       OrderReviewModel.findAll({ where: { orderId }, order: [['version', 'DESC']] }),
-      this.records.listShipments(orderId),
+      this.shipping.listBooked(orderId),
     ]);
     const reviews = rows.map(toReview);
     return { ...order, review: reviews[0] ?? null, expenses, reviews, shipments };

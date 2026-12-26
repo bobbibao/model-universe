@@ -4,7 +4,7 @@ import { Sequelize } from 'sequelize-typescript';
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { IPeriod } from '#common/domain/period.js';
 import { containsPattern } from '#database/folded-search.js';
-import type { IBookedOrder, IBookedShipment, IOrderRecords } from '../interfaces/order-records.interface.js';
+import type { IBookedOrder, IOrderBooksReader } from '../../application/ports/order-books.reader.interface.js';
 
 const ORDERS = `
   SELECT sale.id, sale.status, sale.sales_channel AS "salesChannel", sale.recipient_name AS "recipientName",
@@ -21,9 +21,8 @@ const ORDERS = `
 const IS_FOUND = `sale.created_at >= :startsAt AND sale.created_at < :endsAt
   AND (sale.recipient_name ILIKE :pattern OR sale.id::text = :search)`;
 
-/** Reads, and never writes, the tables of orders and shipping: a search and its count over both an order and its lines. */
 @Injectable()
-export class SequelizeOrderRecords implements IOrderRecords {
+export class SequelizeOrderBooksReader implements IOrderBooksReader {
   constructor(private readonly sequelize: Sequelize) {}
 
   async search(
@@ -48,14 +47,6 @@ export class SequelizeOrderRecords implements IOrderRecords {
   async find(orderId: number): Promise<IBookedOrder | null> {
     const [order] = await this.select<IBookedOrder>(`${ORDERS} WHERE sale.id = :orderId`, { orderId });
     return order ?? null;
-  }
-
-  listShipments(orderId: number): Promise<IBookedShipment[]> {
-    return this.select<IBookedShipment>(
-      `SELECT tracking_number AS "trackingNumber", shipping_fee_vnd AS "shippingFeeVnd", status
-         FROM shipping.order_shipment WHERE order_id = :orderId ORDER BY id`,
-      { orderId },
-    );
   }
 
   private select<T extends object>(query: string, replacements: Record<string, unknown>): Promise<T[]> {
