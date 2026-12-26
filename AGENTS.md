@@ -73,6 +73,7 @@ modules/<area>/<module>/
   `apps/admin` keep theirs in `tests/`.
 - Read another module's data: its facade. React to a change in another module: a domain event through the outbox.
   Change several modules atomically: the owning use case passes its transaction along.
+  SQL counts too: `test/table-owners.test.ts` lists the few tables a module may read of a neighbour, and why.
 - A simple module keeps what it reads and writes in one place and has few rules of its own. It has no layers, but every
   file has its folder; only `index.ts`, `<module>.module.ts` and a facade lie outside one:
 
