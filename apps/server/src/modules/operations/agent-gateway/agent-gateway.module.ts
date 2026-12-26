@@ -4,6 +4,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
 import { CategoriesModule } from '../../catalog/categories/index.js';
+import { InventoryModule } from '../../catalog/inventory/index.js';
 import { PricingModule } from '../../catalog/pricing/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { EngagementModule } from '../../customers/engagement/index.js';
@@ -108,6 +109,7 @@ import { ShippingModule } from '../../sales/shipping/index.js';
     CheckoutModule,
     EngagementModule,
     IdentityModule,
+    InventoryModule,
     LoyaltyModule,
     MarketModule,
     MarketingModule,

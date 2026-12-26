@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IPriceRepository } from '../../application/ports/price.repository.interface.js';
+import type { IDiscountRecord, IPriceRepository } from '../../application/ports/price.repository.interface.js';
 import type { IAgentDiscounts, ICampaignDiscounts, IDiscount } from '../../domain/sale-price.policy.js';
 import type { ICostProfile } from '../../domain/unit-cost.js';
 import { ProductCostProfileModel } from './product-cost-profile.model.js';
@@ -32,6 +32,37 @@ export class SequelizePriceRepository implements IPriceRepository {
     for (const { productId, percent, endsAt, campaignRef } of rows)
       byProduct.set(productId, [...(byProduct.get(productId) ?? []), { percent, endsAt, campaignRef }]);
     return byProduct;
+  }
+
+  async listDiscounts(
+    { now, since }: { readonly now: Date; readonly since: Date },
+    transaction: ITransaction,
+  ): Promise<IDiscountRecord[]> {
+    const rows = await ProductDiscountModel.findAll({
+      where: { [Op.or]: [{ endsAt: { [Op.gt]: now } }, { startsAt: { [Op.gt]: since } }] },
+      order: [['id', 'ASC']],
+      ...inside(transaction),
+    });
+    return rows.map(({ productId, percent, agentActionId, startsAt, endsAt, revokedAt }) => ({
+      ...{ productId, percent, agentActionId, startsAt, endsAt },
+      isEnded: revokedAt !== null,
+    }));
+  }
+
+  async countRunning(campaignRefs: readonly string[], now: Date): Promise<ReadonlyMap<string, number>> {
+    const rows = await ProductDiscountModel.findAll({
+      attributes: ['campaignRef'],
+      where: {
+        campaignRef: { [Op.in]: [...campaignRefs] },
+        revokedAt: null,
+        startsAt: { [Op.lte]: now },
+        endsAt: { [Op.gt]: now },
+      },
+    });
+    const counts = new Map<string, number>();
+    for (const { campaignRef } of rows)
+      if (campaignRef !== null) counts.set(campaignRef, (counts.get(campaignRef) ?? 0) + 1);
+    return counts;
   }
 
   async addDiscounts({ items, ...campaign }: ICampaignDiscounts, transaction: ITransaction): Promise<void> {

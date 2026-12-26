@@ -31,7 +31,8 @@ beforeAll(async () => {
 afterAll(() => bed.app.close());
 beforeEach(async () => {
   await bed.reset();
-  await bed.sequelize.query('UPDATE products.product SET social_overlay = NULL, price_vnd = 550000');
+  await bed.sequelize.query('TRUNCATE marketing.product_photo_text');
+  await bed.sequelize.query('UPDATE products.product SET price_vnd = 550000');
 });
 
 const path = (rest: string, id = productId) => `products/${id}/${rest}`;

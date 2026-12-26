@@ -1,7 +1,11 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ProductsFacade } from '../products/index.js';
-import { type IPriceRepository, PRICE_REPOSITORY } from './application/ports/price.repository.interface.js';
+import {
+  type IDiscountRecord,
+  type IPriceRepository,
+  PRICE_REPOSITORY,
+} from './application/ports/price.repository.interface.js';
 import {
   assertDiscounts,
   type IAgentDiscounts,
@@ -57,6 +61,19 @@ export class PricingFacade implements OnModuleInit {
       transaction,
     );
     return new Map(items.map(({ id, importPriceVnd }) => [id, unitCostVnd(importPriceVnd, profiles.get(id))]));
+  }
+
+  /** For the rules of promotions: what has not reached its end at `now`, and everything that started after `since`. */
+  listDiscounts(
+    period: { readonly now: Date; readonly since: Date },
+    transaction: ITransaction,
+  ): Promise<IDiscountRecord[]> {
+    return this.prices.listDiscounts(period, transaction);
+  }
+
+  /** By campaign, how many of its discounts run now; one without any is missing. */
+  countRunningDiscounts(campaignRefs: readonly string[], now: Date): Promise<ReadonlyMap<string, number>> {
+    return this.prices.countRunning(campaignRefs, now);
   }
 
   /** For campaigns: a lower price of these products for some time. The list price stays as it is. */

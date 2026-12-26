@@ -11,6 +11,7 @@ import { RecordOutcomeCommand } from './application/commands/record-outcome/reco
 import { type ISyncedMetrics, SyncMetricsCommand } from './application/commands/sync-metrics/sync-metrics.command.js';
 import { UndoAgentWriteCommand } from './application/commands/undo-agent-write/undo-agent-write.command.js';
 import { AD_REPOSITORY, type IAdRepository } from './application/ports/ad.repository.interface.js';
+import { CAMPAIGN_REPOSITORY, type ICampaignRepository } from './application/ports/campaign.repository.interface.js';
 import {
   type IOutcomeCount,
   type IOutcomeRepository,
@@ -34,6 +35,7 @@ export class MarketingFacade {
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(AD_REPOSITORY) private readonly ads: IAdRepository,
+    @Inject(CAMPAIGN_REPOSITORY) private readonly campaigns: ICampaignRepository,
     @Inject(OUTCOME_REPOSITORY) private readonly outcomes: IOutcomeRepository,
     private readonly commandBus: CommandBus,
     private readonly gate: AgentWriteGate,
@@ -62,6 +64,11 @@ export class MarketingFacade {
   /** How the campaigns of the agent did since then. */
   countOutcomes(capability: AgentCapability, since: Date, transaction: ITransaction): Promise<IOutcomeCount> {
     return this.outcomes.count(capability, since, transaction);
+  }
+
+  /** Every campaign there is, for codes and discounts that name one. */
+  listCampaignRefs(transaction: ITransaction): Promise<ReadonlySet<string>> {
+    return this.campaigns.listRefs(transaction);
   }
 
   /** By the ref of the ad: which capability of the agent runs it. */

@@ -29,6 +29,18 @@ export interface IAgentCoupon {
   readonly agentActionId: number;
 }
 
+/** A code as the rules and the pages of promotions see it. */
+export interface IPromotionCode {
+  readonly code: string;
+  readonly percent: number;
+  readonly campaignRef: string | null;
+  readonly isOfAgent: boolean;
+  /** Switched on, started and not ended. */
+  readonly isRunning: boolean;
+  /** Its uses are gone. */
+  readonly isUsedUp: boolean;
+}
+
 export interface ICouponRepository {
   find(code: string): Promise<Coupon | null>;
   /** Nobody else uses or changes the code until the transaction ends. */
@@ -39,6 +51,10 @@ export interface ICouponRepository {
   settleOrder(orderId: number, now: Date): Promise<void>;
   /** Nobody can use the running codes the agent made for this campaign any more. Answers how many that were. */
   endCampaign(campaignRef: string, transaction: ITransaction): Promise<number>;
+  /** The codes the agent made for these campaigns, the oldest first. */
+  listOfCampaigns(campaignRefs: readonly string[], now: Date): Promise<IPromotionCode[]>;
+  /** What anybody can use now, every code of the agent, and `code` whoever made it. */
+  listPromotionCodes(code: string | null, now: Date, transaction: ITransaction): Promise<IPromotionCode[]>;
   addAgentCoupon(coupon: IAgentCoupon, transaction: ITransaction): Promise<number>;
   /** One code of the agent, by its text or its id; `false` when it did not run any more. */
   endAgentCoupon(

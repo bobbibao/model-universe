@@ -5,6 +5,7 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
 import { MediaModule } from '../../catalog/media/index.js';
 import { PricingModule } from '../../catalog/pricing/index.js';
+import { ProductsModule } from '../../catalog/products/index.js';
 import { LoyaltyModule } from '../../customers/loyalty/index.js';
 import { ActivateDraftAdHandler } from './application/commands/activate-draft-ad/activate-draft-ad.handler.js';
 import { AddAssetHandler } from './application/commands/add-asset/add-asset.handler.js';
@@ -78,6 +79,7 @@ import { GetPhotoTextHandler } from './application/queries/get-photo-text/get-ph
 import { GetPostedPhotoHandler } from './application/queries/get-posted-photo/get-posted-photo.handler.js';
 import { PhotoProductFinder } from './application/services/photo-product.finder.js';
 import { PostedPhotos } from './application/services/posted-photos.js';
+import { ProductPhotoTextModel } from './infrastructure/persistence/product-photo-text.model.js';
 import { SequelizePhotoTextRepository } from './infrastructure/persistence/sequelize-photo-text.repository.js';
 import { HttpsPhotoDownload } from './infrastructure/photos/https-photo.download.js';
 import { SharpPhotoArtist } from './infrastructure/photos/sharp-photo.artist.js';
@@ -96,6 +98,7 @@ import { SequelizeConversionRepository } from './infrastructure/persistence/sequ
   imports: [
     CqrsModule,
     PricingModule,
+    ProductsModule,
     IdentityModule,
     LoyaltyModule,
     MediaModule,
@@ -111,6 +114,7 @@ import { SequelizeConversionRepository } from './infrastructure/persistence/sequ
       AdCampaignModel,
       AdMetricDailyModel,
       PostMetricDailyModel,
+      ProductPhotoTextModel,
       ConversionEventModel,
     ]),
   ],

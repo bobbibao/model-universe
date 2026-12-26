@@ -30,6 +30,13 @@ import {
   type IProductPlacementRepository,
   PRODUCT_PLACEMENT_REPOSITORY,
 } from './application/ports/product-placement.repository.interface.js';
+import {
+  type ICataloguedProduct,
+  type IPhotographedFilter,
+  type IPhotographedProduct,
+  type IPromotedProductReader,
+  PROMOTED_PRODUCT_READER,
+} from './application/ports/promoted-product.reader.interface.js';
 import type { IFilterChoices, ShopSort } from './application/ports/product.catalog.interface.js';
 import type { ISalePrices } from './application/ports/sale-prices.interface.js';
 import { GetProductFiltersQuery } from './application/queries/get-product-filters/get-product-filters.query.js';
@@ -53,6 +60,7 @@ export class ProductsFacade {
     @Inject(PRODUCT_PRICES_REPOSITORY) private readonly prices: IProductPricesRepository,
     @Inject(PRODUCT_PLACEMENT_REPOSITORY) private readonly placements: IProductPlacementRepository,
     @Inject(LISTING_REPOSITORY) private readonly listings: IListingRepository,
+    @Inject(PROMOTED_PRODUCT_READER) private readonly promoted: IPromotedProductReader,
     private readonly salePrices: SalePricesRegistry,
     private readonly queryBus: QueryBus,
   ) {}
@@ -101,6 +109,16 @@ export class ProductsFacade {
   /** The id and name behind each SKU, whatever the state of the product; an unknown one is missing. */
   findNamesBySku(skus: readonly string[], transaction?: ITransaction): Promise<ReadonlyMap<string, IProductName>> {
     return this.items.findNames(skus, transaction);
+  }
+
+  /** For posts and ads: products with all their photos, by name. */
+  listPhotographed(filter: IPhotographedFilter, transaction?: ITransaction): Promise<IPhotographedProduct[]> {
+    return this.promoted.listPhotographed(filter, transaction);
+  }
+
+  /** For the rules of promotions: the whole catalog, archived products included, by id. */
+  listCatalogued(transaction: ITransaction): Promise<ICataloguedProduct[]> {
+    return this.promoted.listCatalogued(transaction);
   }
 
   /** What customers review, by the id of any of its products; an unknown id is missing. */

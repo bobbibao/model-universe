@@ -13,6 +13,8 @@ export interface IStockImportRepository {
   findByRequest(createdByUserId: number, requestKey: string, transaction: ITransaction): Promise<IStockImport | null>;
   /** The newest first. */
   list(page: IPageRequest, supplierId?: number): Promise<IPage<IStockImport>>;
+  /** By product, when goods of it last came in; what never came in is missing. */
+  lastReceivedAt(transaction: ITransaction): Promise<ReadonlyMap<number, Date>>;
   hasAnyOfSupplier(supplierId: number, transaction: ITransaction): Promise<boolean>;
 }
 
