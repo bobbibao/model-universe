@@ -12,6 +12,8 @@ import type { CustomerRead } from '../customer-action.schema.js';
 import type { ICustomerQuestion } from '../queries/answer-customer/answer-customer.query.js';
 import { productPath } from '../../domain/customer-path.js';
 
+type ProductSearch = Parameters<ProductsFacade['listForCustomers']>[0];
+
 const PER_PAGE = 8;
 const ORDERS_PER_PAGE = 5;
 
@@ -122,24 +124,26 @@ export class CustomerReader {
   private async search(read: CustomerRead): Promise<IReading> {
     const { q, category, brand, scale, condition, channel, minPrice, maxPrice, inStock: isInStock, page, sort } = read;
     const isItemType = condition === 'new' || condition === 'preowned';
-    const { items, total } = await this.products.listForCustomers(
-      {
-        text: q,
-        categorySlug: category,
-        brandNames: brand ? [brand] : [],
-        scales: scale ? [scale] : [],
-        itemTypes: isItemType ? [condition] : [],
-        conditionTypes: condition && !isItemType ? [condition] : [],
-        salesChannel: channel,
-        minListPriceVnd: minPrice,
-        maxListPriceVnd: maxPrice,
-        // `false` is no wish for what is sold out.
-        isInStock: isInStock ? true : undefined,
-      },
-      { page, perPage: PER_PAGE },
-      sort,
-    );
-    return { data: { count: total, page, productIds: items.map(({ id }) => id) }, products: items };
+    const filter: ProductSearch = {
+      text: q,
+      categorySlug: category,
+      brandNames: brand ? [brand] : [],
+      scales: scale ? [scale] : [],
+      itemTypes: isItemType ? [condition] : [],
+      conditionTypes: condition && !isItemType ? [condition] : [],
+      salesChannel: channel,
+      minListPriceVnd: minPrice,
+      maxListPriceVnd: maxPrice,
+      // `false` is no wish for what is sold out.
+      isInStock: isInStock ? true : undefined,
+    };
+    const list = (wanted: ProductSearch) => this.products.listForCustomers(wanted, { page, perPage: PER_PAGE }, sort);
+    const { items, total } = await list(filter);
+    // The cheapest or the newest may all be sold out; the agent would say that there is nothing to buy.
+    const hasOnlySoldOut = items.length > 0 && items.every(({ stock }) => stock <= 0);
+    const { items: available } = hasOnlySoldOut ? await list({ ...filter, isInStock: true }) : { items: [] };
+    const products = [...available, ...items].slice(0, PER_PAGE);
+    return { data: { count: total, page, productIds: products.map(({ id }) => id) }, products };
   }
 
   private async filters(): Promise<object> {
