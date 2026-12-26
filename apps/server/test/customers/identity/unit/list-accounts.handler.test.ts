@@ -20,6 +20,7 @@ const setUp = (buyers: number) => {
     count: vi.fn<IAccountDirectory['count']>(({ ids }) => Promise.resolve(ids?.length ?? 0)),
     listAdminEmails: vi.fn(),
     findEmail: vi.fn(),
+    listIdsByEmail: vi.fn(),
     publicAuthorsOf: vi.fn(),
     contactsOf: vi.fn<IAccountDirectory['contactsOf']>(() => Promise.resolve(new Map())),
     isGoogleLinked: vi.fn(),

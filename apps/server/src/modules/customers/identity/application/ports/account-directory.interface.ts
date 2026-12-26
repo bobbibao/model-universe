@@ -51,6 +51,8 @@ export interface IAccountDirectory {
   /** Whether this person signs in with Google. */
   isGoogleLinked(userId: number): Promise<boolean>;
   findEmail(userId: number, transaction?: ITransaction): Promise<string | null>;
+  /** The accounts with this in their email address. */
+  listIdsByEmail(part: string): Promise<number[]>;
   /** Of every active admin, the owner included. */
   listAdminEmails(transaction?: ITransaction): Promise<string[]>;
 }
