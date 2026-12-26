@@ -1,13 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
-import { COPILOT_TOOLS, type IToolCall, plannedActionOf } from '../../../domain/copilot/copilot-tool.js';
+import { COPILOT_TOOLS, type IToolCall, plannedActionOf } from '../../../domain/approvals/copilot-tool.js';
 import { applyEdits, type IPlannedAction, toGranted } from '../../../domain/actions/planned-action.js';
 import { canonicalJson } from '../../../domain/actions/request-hash.js';
 import type { IApprover } from '../approver.js';
 import { parseDecision, toolDecisionsSchema } from '../../assistant/decision.schema.js';
 import { GRANT_SIGNER, type IGrantSigner } from '../ports/grant.signer.interface.js';
-import { findToolReview } from '../../copilot/thread-state.schema.js';
-import { ThreadReader } from '../../copilot/services/thread.reader.js';
+import { findToolReview } from '../thread-state.schema.js';
+import { ThreadReader } from './thread.reader.js';
 
 type ToolReview = NonNullable<ReturnType<typeof findToolReview>>;
 

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IStockTransferRepository } from '../../../application/stock/ports/stock-transfer.repository.interface.js';
-import type { INewStockTransfer, IStockTransfer } from '../../../domain/stock/stock-transfer.js';
+import type { IStockTransferRepository } from '../../../application/ports/stock-transfer.repository.interface.js';
+import type { INewStockTransfer, IStockTransfer } from '../../../domain/stock-transfer.js';
 import { StockTransferModel } from './stock-transfer.model.js';
 
 @Injectable()

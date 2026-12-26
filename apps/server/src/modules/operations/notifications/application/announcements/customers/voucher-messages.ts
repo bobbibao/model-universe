@@ -1,9 +1,9 @@
 import type { z } from 'zod';
 import type { voucherExpiringEvent } from '#events/loyalty.events.js';
-import type { ICustomerNotice } from '../../notices/services/notices.service.js';
-import { vndText } from '../shared/notice-email.js';
+import type { ICustomerNotice } from '../../notices/notices.service.js';
+import { vndText } from '../notice-email.js';
 import { timeText } from '../orders/order-messages.js';
-import { serviceNotice } from '../shared/service-notice.js';
+import { serviceNotice } from '../service-notice.js';
 
 type Voucher = z.infer<typeof voucherExpiringEvent.schema>;
 

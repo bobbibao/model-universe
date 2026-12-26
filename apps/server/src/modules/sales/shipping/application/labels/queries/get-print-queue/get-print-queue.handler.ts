@@ -6,12 +6,9 @@ import { type ICourierOrder, OrdersFacade } from '../../../../../orders/index.js
 import {
   type IPackagePlanRepository,
   PACKAGE_PLAN_REPOSITORY,
-} from '../../../packing/ports/package-plan.repository.interface.js';
-import {
-  type IShipmentRepository,
-  SHIPMENT_REPOSITORY,
-} from '../../../shipments/ports/shipment.repository.interface.js';
-import { addressLineOf, ParcelLabels } from '../../services/parcel.labels.js';
+} from '../../../packing/package-plan.repository.interface.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../../shipments/shipment.repository.interface.js';
+import { addressLineOf, ParcelLabels } from '../../parcel.labels.js';
 import { GetPrintQueueQuery, type IOrderWithoutWaybill, type IPrintQueue } from './get-print-queue.query.js';
 
 const LIMIT = 500;

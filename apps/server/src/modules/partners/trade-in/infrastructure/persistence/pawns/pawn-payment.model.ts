@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { PawnPaymentKind } from '../../../application/pawns/ports/pawn.repository.interface.js';
+import type { PawnPaymentKind } from '../../../application/pawns/pawn.repository.interface.js';
 
 /** The ledger of a loan. The database refuses to change or delete an entry; it answers bigint amounts as text. */
 @Table({ schema: 'trade_in', tableName: 'pawn_payment', underscored: true })

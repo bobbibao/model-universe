@@ -1,6 +1,6 @@
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { PasswordGate } from '../../../passwords/services/password.gate.js';
-import { type IOpenedSession, SessionOpener } from '../../services/session.opener.js';
+import { PasswordGate } from '../../../passwords/password.gate.js';
+import { type IOpenedSession, SessionOpener } from '../../session.opener.js';
 import { SignInCommand } from './sign-in.command.js';
 
 @CommandHandler(SignInCommand)

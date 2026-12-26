@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { Account } from '../../../../domain/accounts/account.entity.js';
+import type { Account } from '../../../../domain/account.entity.js';
 
 export interface IRegistration {
   readonly registrationToken: string;

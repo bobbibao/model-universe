@@ -2,8 +2,8 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { partnerDecidedEvent } from '#events/marketplace.events.js';
-import { ListingRecorder } from '../../../listings/services/listing.recorder.js';
-import { PartnerChanger } from '../../services/partner.changer.js';
+import { ListingRecorder } from '../../../listings/listing.recorder.js';
+import { PartnerChanger } from '../../partner.changer.js';
 import { DecidePartnerCommand } from './decide-partner.command.js';
 
 @CommandHandler(DecidePartnerCommand)

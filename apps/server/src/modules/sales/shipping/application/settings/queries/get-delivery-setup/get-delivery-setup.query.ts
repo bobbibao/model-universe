@@ -1,7 +1,7 @@
 import { Query } from '@nestjs/cqrs';
-import type { IShippingOrigin, IShowroom, IWarehouse } from '../../../../domain/settings/delivery-setup.js';
+import type { IShippingOrigin, IShowroom, IWarehouse } from '../../../../domain/delivery-setup.js';
 import type { IPackingConfig } from '../../../../domain/packing/packing-config.js';
-import type { IStoredCarton } from '../../ports/delivery-settings.interface.js';
+import type { IStoredCarton } from '../../delivery-settings.interface.js';
 
 export interface IDeliverySetup {
   readonly origin: IShippingOrigin | null;

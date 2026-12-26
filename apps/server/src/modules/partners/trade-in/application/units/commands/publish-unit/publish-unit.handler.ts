@@ -1,14 +1,14 @@
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
-import type { Buyback } from '../../../../domain/buybacks/buyback.entity.js';
-import type { Pawn } from '../../../../domain/pawns/pawn.entity.js';
+import type { Buyback } from '../../../../domain/buyback.entity.js';
+import type { Pawn } from '../../../../domain/pawn.entity.js';
 import { type ITradeProduct, TradeProductsFacade } from '../../../../../../catalog/products/index.js';
-import { BuybackChanger } from '../../../buybacks/services/buyback.changer.js';
-import { missingForSale } from '../../services/listing-readiness.js';
-import { ListingReviewChecker } from '../../services/listing-review.checker.js';
-import { PawnChanger } from '../../../pawns/services/pawn.changer.js';
-import type { IStepNote } from '../../../shared/services/request-change.interface.js';
+import { BuybackChanger } from '../../../buybacks/buyback.changer.js';
+import { missingForSale } from '../../listing-readiness.js';
+import { ListingReviewChecker } from '../../listing-review.checker.js';
+import { PawnChanger } from '../../../pawns/pawn.changer.js';
+import type { IStepNote } from '../../../request-change.interface.js';
 import { PublishUnitCommand } from './publish-unit.command.js';
 
 @CommandHandler(PublishUnitCommand)

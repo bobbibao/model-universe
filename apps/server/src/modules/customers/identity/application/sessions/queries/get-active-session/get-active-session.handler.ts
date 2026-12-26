@@ -1,11 +1,11 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { hashSessionToken } from '../../../../domain/sessions/session.policy.js';
+import { hashSessionToken } from '../../../../domain/session.policy.js';
 import {
   type IActiveSession,
   type ISessionRepository,
   SESSION_REPOSITORY,
-} from '../../ports/session.repository.interface.js';
+} from '../../session.repository.interface.js';
 import { GetActiveSessionQuery } from './get-active-session.query.js';
 
 @QueryHandler(GetActiveSessionQuery)

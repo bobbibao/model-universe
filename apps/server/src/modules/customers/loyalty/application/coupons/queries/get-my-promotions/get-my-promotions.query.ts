@@ -1,8 +1,8 @@
 import type { IRankBenefit } from '@mu/domain';
 import { Query } from '@nestjs/cqrs';
-import type { checkInReward } from '../../../../domain/missions/daily-games.policy.js';
+import type { checkInReward } from '../../../../domain/points/daily-games.policy.js';
 import type { IMemberBalances } from '../../../../domain/points/member-balances.js';
-import type { Mission } from '../../../../domain/missions/mission.policy.js';
+import type { Mission } from '../../../../domain/points/mission.policy.js';
 
 export interface IMyPromotionsView {
   readonly member: Pick<IMemberBalances, 'available' | 'lifetime' | 'tier' | 'nextTier'> & {

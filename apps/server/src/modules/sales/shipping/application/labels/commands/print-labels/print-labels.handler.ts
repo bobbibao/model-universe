@@ -2,12 +2,9 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
-import type { IPrintBatch } from '../../../../domain/labels/print-batch.js';
-import { type IPrintBatchRepository, PRINT_BATCH_REPOSITORY } from '../../ports/print-batch.repository.interface.js';
-import {
-  type IShipmentRepository,
-  SHIPMENT_REPOSITORY,
-} from '../../../shipments/ports/shipment.repository.interface.js';
+import type { IPrintBatch } from '../../../../domain/print-batch.js';
+import { type IPrintBatchRepository, PRINT_BATCH_REPOSITORY } from '../../print-batch.repository.interface.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../../shipments/shipment.repository.interface.js';
 import { PrintLabelsCommand } from './print-labels.command.js';
 
 @CommandHandler(PrintLabelsCommand)

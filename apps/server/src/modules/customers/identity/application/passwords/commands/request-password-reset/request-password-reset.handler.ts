@@ -7,17 +7,13 @@ import {
   RESET_LINK_MINUTES,
   resetLinkExpiry,
   secondsUntilResend,
-} from '../../../../domain/registration/email-proof.policy.js';
-import {
-  ACCOUNT_MAILER,
-  type IAccountMailer,
-  type MailLocale,
-} from '../../../accounts/ports/account-mailer.interface.js';
-import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/ports/account.repository.interface.js';
+} from '../../../../domain/email-proof.policy.js';
+import { ACCOUNT_MAILER, type IAccountMailer, type MailLocale } from '../../../accounts/account-mailer.interface.js';
+import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/account.repository.interface.js';
 import {
   EMAIL_VERIFICATION_REPOSITORY,
   type IEmailVerificationRepository,
-} from '../../../registration/ports/email-verification.repository.interface.js';
+} from '../../../registration/email-verification.repository.interface.js';
 import { RequestPasswordResetCommand } from './request-password-reset.command.js';
 
 @CommandHandler(RequestPasswordResetCommand)

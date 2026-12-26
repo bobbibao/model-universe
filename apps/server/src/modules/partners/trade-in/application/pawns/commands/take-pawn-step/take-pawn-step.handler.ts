@@ -6,13 +6,13 @@ import type { ITransaction } from '#common/application/unit-of-work.interface.js
 import { InvalidRequestError } from '#common/domain/errors.js';
 import { omit } from '#common/domain/omit.js';
 import { tradeInEvidenceAddedEvent } from '#events/trade-in.events.js';
-import { parsePawnPolicy } from '../../../../domain/pawns/pawn-interest.policy.js';
-import type { IGovernanceRecord, Pawn } from '../../../../domain/pawns/pawn.entity.js';
+import { parsePawnPolicy } from '../../../../domain/pawn-interest.policy.js';
+import type { IGovernanceRecord, Pawn } from '../../../../domain/pawn.entity.js';
 import { TradeProductsFacade } from '../../../../../../catalog/products/index.js';
-import { EVIDENCE_STORE, type IEvidenceStore } from '../../../shared/ports/evidence.store.interface.js';
-import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
-import { PawnChanger } from '../../services/pawn.changer.js';
-import type { IStepNote } from '../../../shared/services/request-change.interface.js';
+import { EVIDENCE_STORE, type IEvidenceStore } from '../../../evidence.store.interface.js';
+import { type IPawnRepository, PAWN_REPOSITORY } from '../../pawn.repository.interface.js';
+import { PawnChanger } from '../../pawn.changer.js';
+import type { IStepNote } from '../../../request-change.interface.js';
 import { type PawnStep, TakePawnStepCommand } from './take-pawn-step.command.js';
 import { PoliciesFacade } from '../../../../../../operations/policies/index.js';
 

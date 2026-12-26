@@ -1,12 +1,9 @@
 import type { ConfigService } from '@nestjs/config';
 import type { Env } from '#platform/config/env.schema.js';
-import type { AdPlatforms, IAdPlatform, PlatformMode } from '../application/ads/ports/ad-platform.interface.js';
-import type {
-  ConversionAccounts,
-  IConversionAccount,
-} from '../application/conversions/ports/conversion-account.interface.js';
-import type { IFacebookPage } from '../application/posts/ports/facebook-page.interface.js';
-import type { AdPlatformName } from '../domain/shared/capability.js';
+import type { AdPlatforms, IAdPlatform, PlatformMode } from '../application/ads/ad-platform.interface.js';
+import type { ConversionAccounts, IConversionAccount } from '../application/ads/conversion-account.interface.js';
+import type { IFacebookPage } from '../application/posts/facebook-page.interface.js';
+import type { AdPlatformName } from '../domain/capability.js';
 import { GoogleConversionAccount } from './conversions/google-conversion.account.js';
 import { MetaConversionAccount } from './conversions/meta-conversion.account.js';
 import { TiktokConversionAccount } from './conversions/tiktok-conversion.account.js';

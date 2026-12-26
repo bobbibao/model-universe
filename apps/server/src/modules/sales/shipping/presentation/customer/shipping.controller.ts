@@ -5,21 +5,11 @@ import {
   CARRIER_GATEWAY,
   type IArea,
   type ICarrierGateway,
-} from '../../application/shipments/ports/carrier-gateway.interface.js';
-import {
-  DELIVERY_SETTINGS,
-  type IDeliverySettings,
-} from '../../application/settings/ports/delivery-settings.interface.js';
-import {
-  GEOCODER,
-  type IAddressSuggestion,
-  type IGeocoder,
-} from '../../application/quotes/ports/geocoder.interface.js';
-import {
-  type IShippingOptions,
-  SHIPPING_OPTIONS,
-} from '../../application/settings/ports/shipping-options.interface.js';
-import type { IShowroom } from '../../domain/settings/delivery-setup.js';
+} from '../../application/shipments/carrier-gateway.interface.js';
+import { DELIVERY_SETTINGS, type IDeliverySettings } from '../../application/settings/delivery-settings.interface.js';
+import { GEOCODER, type IAddressSuggestion, type IGeocoder } from '../../application/packing/geocoder.interface.js';
+import { type IShippingOptions, SHIPPING_OPTIONS } from '../../application/settings/shipping-options.interface.js';
+import type { IShowroom } from '../../domain/delivery-setup.js';
 import {
   areasResponseSchema,
   deliveryConfigResponseSchema,

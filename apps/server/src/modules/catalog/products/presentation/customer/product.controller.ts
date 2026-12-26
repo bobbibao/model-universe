@@ -4,10 +4,10 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { IPage } from '#common/application/page.interface.js';
 import { Public } from '#platform/auth/access.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import type { IFilterChoices, IPricedCombination } from '../../application/search/ports/product.catalog.interface.js';
+import type { IFilterChoices, IPricedCombination } from '../../application/search/product.catalog.interface.js';
 import { GetProductFiltersQuery } from '../../application/search/queries/get-product-filters/get-product-filters.query.js';
 import { GetProductPageQuery } from '../../application/search/queries/get-product-page/get-product-page.query.js';
-import { ListModelCombinationsQuery } from '../../application/shelf/queries/list-model-combinations/list-model-combinations.query.js';
+import { ListModelCombinationsQuery } from '../../application/search/queries/list-model-combinations/list-model-combinations.query.js';
 import { ListProductsQuery } from '../../application/search/queries/list-products/list-products.query.js';
 import {
   type IRelatedProductView,

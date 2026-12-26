@@ -5,9 +5,9 @@ import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/appli
 import { NotFoundError } from '#common/domain/errors.js';
 import { adsStoppedEvent } from '#events/marketing.events.js';
 import type { Ad } from '../../../../domain/ads/ad.entity.js';
-import { AD_REPOSITORY, type IAdRepository } from '../../ports/ad.repository.interface.js';
-import { type IMarketingRecords, MARKETING_RECORDS } from '../../../shared/ports/marketing-records.interface.js';
-import { AdDelivery } from '../../services/ad.delivery.js';
+import { AD_REPOSITORY, type IAdRepository } from '../../ad.repository.interface.js';
+import { type IMarketingRecords, MARKETING_RECORDS } from '../../../marketing-records.interface.js';
+import { AdDelivery } from '../../ad.delivery.js';
 import { type IStoppedAds, PauseAdsCommand } from './pause-ads.command.js';
 
 @CommandHandler(PauseAdsCommand)

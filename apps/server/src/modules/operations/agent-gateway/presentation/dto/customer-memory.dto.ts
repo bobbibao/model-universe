@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FACT_KINDS } from '../../domain/memory/customer-fact.js';
+import { FACT_KINDS } from '../../domain/assistant/customer-fact.js';
 import { CUSTOMER_DATA } from '../../domain/settings/saved-setting.js';
 
 export const customerMemoryResponseSchema = z.object({

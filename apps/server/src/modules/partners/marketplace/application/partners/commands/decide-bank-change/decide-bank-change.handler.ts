@@ -2,8 +2,8 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { partnerDecidedEvent } from '#events/marketplace.events.js';
-import { PartnerChanger } from '../../services/partner.changer.js';
-import { SellerObligations } from '../../services/seller-obligations.js';
+import { PartnerChanger } from '../../partner.changer.js';
+import { SellerObligations } from '../../seller-obligations.js';
 import { DecideBankChangeCommand } from './decide-bank-change.command.js';
 
 @CommandHandler(DecideBankChangeCommand)

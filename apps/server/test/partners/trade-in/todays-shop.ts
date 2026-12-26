@@ -1,7 +1,7 @@
 import type {
   IBuybackEstimate,
   IInspectionComparison,
-} from '#modules/partners/trade-in/domain/buybacks/buyback-price.policy.js';
+} from '#modules/partners/trade-in/domain/buyback-price.policy.js';
 import type {
   IExtensionQuote,
   IPawnEstimate,
@@ -9,7 +9,7 @@ import type {
   IPawnInterest,
   IPawnPolicy,
   IPawnStatement,
-} from '#modules/partners/trade-in/domain/pawns/pawn-interest.policy.js';
+} from '#modules/partners/trade-in/domain/pawn-interest.policy.js';
 
 // The rules of the live shop, which keeps its own copy until cutover: a change on one side only fails the tests here.
 // Its files follow other compiler settings, so they are loaded without their types.

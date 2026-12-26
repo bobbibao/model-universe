@@ -4,7 +4,7 @@ import { PricingFacade } from '../../../../../catalog/pricing/index.js';
 import { type IProductPlacement, ProductsFacade } from '../../../../../catalog/products/index.js';
 import { LoyaltyFacade } from '../../../../../customers/loyalty/index.js';
 import type { AgentUndo } from '../agent-undo.js';
-import { AGENT_TASK_REPOSITORY, type IAgentTaskRepository } from '../../tasks/ports/agent-task.repository.interface.js';
+import { AGENT_TASK_REPOSITORY, type IAgentTaskRepository } from '../ports/agent-task.repository.interface.js';
 import { type IShopStateReader, SHOP_STATE_READER } from '../ports/shop-state.reader.interface.js';
 import { ShippingFacade } from '../../../../../sales/shipping/index.js';
 

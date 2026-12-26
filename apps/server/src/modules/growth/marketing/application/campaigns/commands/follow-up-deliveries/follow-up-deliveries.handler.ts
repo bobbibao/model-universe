@@ -1,9 +1,9 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { AD_REPOSITORY, type IAdRepository } from '../../../ads/ports/ad.repository.interface.js';
-import { type IPostRepository, POST_REPOSITORY } from '../../../posts/ports/post.repository.interface.js';
-import { AdDelivery } from '../../../ads/services/ad.delivery.js';
-import { UnsentWithdrawer } from '../../services/unsent.withdrawer.js';
+import { AD_REPOSITORY, type IAdRepository } from '../../../ads/ad.repository.interface.js';
+import { type IPostRepository, POST_REPOSITORY } from '../../../posts/post.repository.interface.js';
+import { AdDelivery } from '../../../ads/ad.delivery.js';
+import { UnsentWithdrawer } from '../../unsent.withdrawer.js';
 import { FollowUpDeliveriesCommand } from './follow-up-deliveries.command.js';
 
 /** Longer than any request to a platform takes. */

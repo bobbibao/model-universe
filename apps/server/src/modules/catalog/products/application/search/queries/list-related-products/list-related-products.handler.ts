@@ -2,8 +2,8 @@ import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
 import { oneOfEachModel, rankRelated } from '../../../../domain/search/related-products.policy.js';
-import { type IProductCatalog, PRODUCT_CATALOG } from '../../ports/product.catalog.interface.js';
-import { ProductCards } from '../../services/product-cards.js';
+import { type IProductCatalog, PRODUCT_CATALOG } from '../../product.catalog.interface.js';
+import { ProductCards } from '../../product-cards.js';
 import type { IProductCard } from '../product-card.view.js';
 import { type IRelatedProductView, ListRelatedProductsQuery } from './list-related-products.query.js';
 

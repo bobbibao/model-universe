@@ -1,7 +1,7 @@
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { stringify } from 'csv-stringify/sync';
-import type { IParcelLabel } from '../../../../domain/labels/print-batch.js';
-import { PrintBatches } from '../../services/print.batches.js';
+import type { IParcelLabel } from '../../../../domain/print-batch.js';
+import { PrintBatches } from '../../print.batches.js';
 import { GetBatchListQuery } from './get-batch-list.query.js';
 
 const COLUMNS: Readonly<Record<string, (label: IParcelLabel) => string | number | null>> = {

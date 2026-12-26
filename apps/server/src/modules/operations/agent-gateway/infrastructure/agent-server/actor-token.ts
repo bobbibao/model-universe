@@ -1,5 +1,5 @@
 import { SignJWT } from 'jose';
-import type { IAgentActor } from '../../application/copilot/ports/agent-server.interface.js';
+import type { IAgentActor } from '../../application/approvals/ports/agent-server.interface.js';
 
 const LIFETIME_SECONDS = 60;
 

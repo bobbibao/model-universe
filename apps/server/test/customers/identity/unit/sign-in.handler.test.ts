@@ -1,11 +1,11 @@
 import { expect, it, vi } from 'vitest';
-import type { ICredentials } from '#modules/customers/identity/application/accounts/ports/account.repository.interface.js';
+import type { ICredentials } from '#modules/customers/identity/application/accounts/account.repository.interface.js';
 import { SignInCommand } from '#modules/customers/identity/application/sessions/commands/sign-in/sign-in.command.js';
 import { SignInHandler } from '#modules/customers/identity/application/sessions/commands/sign-in/sign-in.handler.js';
-import { PasswordGate } from '#modules/customers/identity/application/passwords/services/password.gate.js';
-import { SessionOpener } from '#modules/customers/identity/application/sessions/services/session.opener.js';
-import { Account } from '#modules/customers/identity/domain/accounts/account.entity.js';
-import { hashSessionToken } from '#modules/customers/identity/domain/sessions/session.policy.js';
+import { PasswordGate } from '#modules/customers/identity/application/passwords/password.gate.js';
+import { SessionOpener } from '#modules/customers/identity/application/sessions/session.opener.js';
+import { Account } from '#modules/customers/identity/domain/account.entity.js';
+import { hashSessionToken } from '#modules/customers/identity/domain/session.policy.js';
 
 const account = Account.restore({
   id: 7,

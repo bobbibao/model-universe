@@ -3,10 +3,10 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { LRUCache } from 'lru-cache';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { OrdersFacade } from '../../../../../orders/index.js';
-import { DELIVERY_SETTINGS, type IDeliverySettings } from '../../../settings/ports/delivery-settings.interface.js';
-import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../ports/shipment.repository.interface.js';
-import { PackagePlans } from '../../../packing/services/package.plans.js';
-import { WaybillBooker } from '../../services/waybill.booker.js';
+import { DELIVERY_SETTINGS, type IDeliverySettings } from '../../../settings/delivery-settings.interface.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../shipment.repository.interface.js';
+import { PackagePlans } from '../../../packing/package.plans.js';
+import { WaybillBooker } from '../../waybill.booker.js';
 import { BookReadyOrdersCommand } from './book-ready-orders.command.js';
 
 const LOOK_AT = 200;

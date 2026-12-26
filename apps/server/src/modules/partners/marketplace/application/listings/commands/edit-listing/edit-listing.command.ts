@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IListingContent } from '../../../../domain/listings/listing.entity.js';
+import type { IListingContent } from '../../../../domain/listing.entity.js';
 
 export interface IListingEdit {
   readonly content: IListingContent;

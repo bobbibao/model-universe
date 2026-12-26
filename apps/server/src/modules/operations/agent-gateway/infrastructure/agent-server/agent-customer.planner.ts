@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventSourceParserStream } from 'eventsource-parser/stream';
 import { z } from 'zod';
 import { UnavailableError } from '#common/domain/errors.js';
-import { AGENT_SERVER, type IAgentServer } from '../../application/copilot/ports/agent-server.interface.js';
+import { AGENT_SERVER, type IAgentServer } from '../../application/approvals/ports/agent-server.interface.js';
 import type {
   ICustomerPlanner,
   ICustomerPlannerCall,

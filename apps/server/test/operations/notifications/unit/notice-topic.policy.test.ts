@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { settleChoice, topicOfNotice } from '#modules/operations/notifications/domain/notices/notice-topic.policy.js';
-import { isPushServiceUrl } from '#modules/operations/notifications/domain/push/push-service.policy.js';
+import { settleChoice, topicOfNotice } from '#modules/operations/notifications/domain/notice-topic.policy.js';
+import { isPushServiceUrl } from '#modules/operations/notifications/domain/push-service.policy.js';
 
 const NOTHING = { hasEmail: false, hasInbox: false, hasPush: false };
 

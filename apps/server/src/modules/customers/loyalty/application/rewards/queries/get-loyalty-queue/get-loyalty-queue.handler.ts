@@ -3,9 +3,9 @@ import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { IdentityFacade } from '../../../../../identity/index.js';
 import { pointsCutoff, pointsDate, returnControlDays } from '../../../../domain/points/order-points.policy.js';
-import { CLAIM_REPOSITORY, type IClaimRepository } from '../../../claims/ports/claim.repository.interface.js';
-import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../../points/ports/purchase-records.interface.js';
-import { type IRewardRepository, REWARD_REPOSITORY } from '../../ports/reward.repository.interface.js';
+import { CLAIM_REPOSITORY, type IClaimRepository } from '../../claim.repository.interface.js';
+import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../../points/purchase-records.interface.js';
+import { type IRewardRepository, REWARD_REPOSITORY } from '../../reward.repository.interface.js';
 import { GetLoyaltyQueueQuery, type ILoyaltyQueueView } from './get-loyalty-queue.query.js';
 
 const MAX_HOLDS = 50;

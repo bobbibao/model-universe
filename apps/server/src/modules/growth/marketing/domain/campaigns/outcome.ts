@@ -1,4 +1,4 @@
-import type { AgentCapability } from '../shared/capability.js';
+import type { AgentCapability } from '../capability.js';
 
 export type OutcomeVerdict = 'positive' | 'negative' | 'inconclusive';
 

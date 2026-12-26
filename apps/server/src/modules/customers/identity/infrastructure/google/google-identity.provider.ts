@@ -5,8 +5,8 @@ import { InvalidRequestError, UnavailableError } from '#common/domain/errors.js'
 import type {
   IGoogleIdentity,
   IGoogleIdentityProvider,
-} from '../../application/google-sign-in/ports/google-identity-provider.interface.js';
-import type { IGoogleChallenge } from '../../domain/google-sign-in/google-sign-in.policy.js';
+} from '../../application/sessions/google-identity-provider.interface.js';
+import type { IGoogleChallenge } from '../../domain/google-sign-in.policy.js';
 import { GOOGLE_OPTIONS, type IGoogleEndpoints, type IGoogleOptions } from './google-options.interface.js';
 import { identitySchema, tokenAnswerSchema } from './google.schema.js';
 

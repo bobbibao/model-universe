@@ -1,4 +1,4 @@
-import type { AdPlatformName } from '../shared/capability.js';
+import type { AdPlatformName } from '../capability.js';
 
 export type AdObjective = 'traffic' | 'conversions';
 

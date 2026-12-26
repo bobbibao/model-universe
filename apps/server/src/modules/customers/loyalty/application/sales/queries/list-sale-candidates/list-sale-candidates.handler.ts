@@ -1,6 +1,6 @@
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { maximumPercent } from '../../../../domain/sales/sale-campaign.policy.js';
-import { SaleGoodsReader } from '../../services/sale-goods.reader.js';
+import { maximumPercent } from '../../../../domain/sale-campaign.policy.js';
+import { SaleGoodsReader } from '../../sale-goods.reader.js';
 import { type ISaleCandidate, ListSaleCandidatesQuery } from './list-sale-candidates.query.js';
 
 @QueryHandler(ListSaleCandidatesQuery)

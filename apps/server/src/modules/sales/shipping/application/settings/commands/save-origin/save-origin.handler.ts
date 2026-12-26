@@ -1,9 +1,9 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { InvalidRequestError } from '#common/domain/errors.js';
-import type { IShippingOrigin } from '../../../../domain/settings/delivery-setup.js';
-import { CARRIER_GATEWAY, type ICarrierGateway } from '../../../shipments/ports/carrier-gateway.interface.js';
-import { DELIVERY_SETTINGS, type IDeliverySettings } from '../../ports/delivery-settings.interface.js';
+import type { IShippingOrigin } from '../../../../domain/delivery-setup.js';
+import { CARRIER_GATEWAY, type ICarrierGateway } from '../../../shipments/carrier-gateway.interface.js';
+import { DELIVERY_SETTINGS, type IDeliverySettings } from '../../delivery-settings.interface.js';
 import { type ISaveOriginInput, SaveOriginCommand } from './save-origin.command.js';
 
 @CommandHandler(SaveOriginCommand)

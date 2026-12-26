@@ -1,11 +1,11 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
-import { Listing } from '../../../../domain/listings/listing.entity.js';
-import { type IListingRepository, LISTING_REPOSITORY } from '../../ports/listing.repository.interface.js';
-import { ListingContentChecker, photoSnapshot } from '../../services/listing-content.checker.js';
-import { ListingLocker } from '../../services/listing.locker.js';
-import { ListingRecorder } from '../../services/listing.recorder.js';
+import { Listing } from '../../../../domain/listing.entity.js';
+import { type IListingRepository, LISTING_REPOSITORY } from '../../listing.repository.interface.js';
+import { ListingContentChecker, photoSnapshot } from '../../listing-content.checker.js';
+import { ListingLocker } from '../../listing.locker.js';
+import { ListingRecorder } from '../../listing.recorder.js';
 import { CreateListingCommand } from './create-listing.command.js';
 
 /** The lock on the seller makes two listings of the same person wait for each other. */

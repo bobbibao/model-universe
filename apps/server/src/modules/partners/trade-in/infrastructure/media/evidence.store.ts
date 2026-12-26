@@ -4,14 +4,14 @@ import { type IPrivateFile, MediaFacade } from '../../../../catalog/media/index.
 import {
   BUYBACK_REPOSITORY,
   type IBuybackRepository,
-} from '../../application/buybacks/ports/buyback.repository.interface.js';
+} from '../../application/buybacks/buyback.repository.interface.js';
 import type {
   IEvidenceFile,
   IEvidenceStore,
   IEvidenceSubject,
   TradeInEvidencePurpose,
-} from '../../application/shared/ports/evidence.store.interface.js';
-import { type IPawnRepository, PAWN_REPOSITORY } from '../../application/pawns/ports/pawn.repository.interface.js';
+} from '../../application/evidence.store.interface.js';
+import { type IPawnRepository, PAWN_REPOSITORY } from '../../application/pawns/pawn.repository.interface.js';
 
 const toEvidence = ({
   id,

@@ -4,7 +4,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { IActor } from '#platform/auth/actor.interface.js';
-import type { ICartView } from '#modules/sales/checkout/application/cart/queries/quote-cart/quote-cart.query.js';
+import type { ICartView } from '#modules/sales/checkout/application/queries/quote-cart/quote-cart.query.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { insertRow } from '#test/support/insert-row.js';

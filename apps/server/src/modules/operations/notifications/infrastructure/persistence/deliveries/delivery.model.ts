@@ -1,6 +1,6 @@
 import type { Mailbox } from '#common/application/mailer.interface.js';
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { DeliveryChannel, DeliverySource, DeliveryStatus } from '../../../domain/deliveries/delivery.policy.js';
+import type { DeliveryChannel, DeliverySource, DeliveryStatus } from '../../../domain/delivery.policy.js';
 
 /** A message on its way out. `skipped`: the channel is not configured; staff can send it again once it is. */
 @Table({ schema: 'notifications', tableName: 'notification_delivery', underscored: true })

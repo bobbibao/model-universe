@@ -2,14 +2,11 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
-import { createRecoveryCodes } from '../../../../domain/second-factor/second-factor.entity.js';
-import { AUTHENTICATOR, type IAuthenticator } from '../../ports/authenticator.interface.js';
-import {
-  type ISecondFactorRepository,
-  SECOND_FACTOR_REPOSITORY,
-} from '../../ports/second-factor.repository.interface.js';
-import { PasswordGate } from '../../../passwords/services/password.gate.js';
-import { SessionOpener } from '../../../sessions/services/session.opener.js';
+import { createRecoveryCodes } from '../../../../domain/second-factor.entity.js';
+import { AUTHENTICATOR, type IAuthenticator } from '../../authenticator.interface.js';
+import { type ISecondFactorRepository, SECOND_FACTOR_REPOSITORY } from '../../second-factor.repository.interface.js';
+import { PasswordGate } from '../../../passwords/password.gate.js';
+import { SessionOpener } from '../../../sessions/session.opener.js';
 import { ConfirmSecondFactorSetupCommand, type IConfirmedSecondFactor } from './confirm-second-factor-setup.command.js';
 
 @CommandHandler(ConfirmSecondFactorSetupCommand)

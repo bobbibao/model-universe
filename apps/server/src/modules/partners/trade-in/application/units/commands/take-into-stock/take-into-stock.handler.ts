@@ -3,13 +3,13 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import { StockFacade } from '../../../../../../catalog/inventory/index.js';
-import type { Buyback } from '../../../../domain/buybacks/buyback.entity.js';
-import type { Pawn } from '../../../../domain/pawns/pawn.entity.js';
+import type { Buyback } from '../../../../domain/buyback.entity.js';
+import type { Pawn } from '../../../../domain/pawn.entity.js';
 import { type ITradeProduct, TradeProductsFacade } from '../../../../../../catalog/products/index.js';
-import { BuybackChanger } from '../../../buybacks/services/buyback.changer.js';
-import { ListingReviewChecker } from '../../services/listing-review.checker.js';
-import { PawnChanger } from '../../../pawns/services/pawn.changer.js';
-import type { IRequestChanger } from '../../../shared/services/request-change.interface.js';
+import { BuybackChanger } from '../../../buybacks/buyback.changer.js';
+import { ListingReviewChecker } from '../../listing-review.checker.js';
+import { PawnChanger } from '../../../pawns/pawn.changer.js';
+import type { IRequestChanger } from '../../../request-change.interface.js';
 import { TakeIntoStockCommand } from './take-into-stock.command.js';
 
 @CommandHandler(TakeIntoStockCommand)

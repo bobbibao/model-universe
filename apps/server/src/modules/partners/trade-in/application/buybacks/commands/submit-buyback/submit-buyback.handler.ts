@@ -4,13 +4,13 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { tradeInRequestedEvent } from '#events/trade-in.events.js';
-import { estimateBuyback } from '../../../../domain/buybacks/buyback-price.policy.js';
-import { Buyback, type ITradeItem } from '../../../../domain/buybacks/buyback.entity.js';
-import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../ports/buyback.repository.interface.js';
+import { estimateBuyback } from '../../../../domain/buyback-price.policy.js';
+import { Buyback, type ITradeItem } from '../../../../domain/buyback.entity.js';
+import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../buyback.repository.interface.js';
 import { ConditionsFacade } from '../../../../../../catalog/conditions/index.js';
-import { ConditionCaseResolver } from '../../../condition-cases/services/condition-case.resolver.js';
-import { TradeItemFinder } from '../../../valuation/services/trade-item.finder.js';
-import { UnitPhotosBinder } from '../../../units/services/unit-photos.binder.js';
+import { ConditionCaseResolver } from '../../../units/condition-case.resolver.js';
+import { TradeItemFinder } from '../../trade-item.finder.js';
+import { UnitPhotosBinder } from '../../../units/unit-photos.binder.js';
 import { SubmitBuybackCommand } from './submit-buyback.command.js';
 
 /** Photos of a unit, and one more when the customer names an issue. */

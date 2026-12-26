@@ -4,9 +4,9 @@ import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interfa
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
 import { ProductsFacade } from '../../../../../../catalog/products/index.js';
-import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../../points/ports/purchase-records.interface.js';
-import { type IGift, type IRewardRepository, REWARD_REPOSITORY } from '../../ports/reward.repository.interface.js';
-import { requirePointsPolicy } from '../../../points/services/require-points-policy.js';
+import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../../points/purchase-records.interface.js';
+import { type IGift, type IRewardRepository, REWARD_REPOSITORY } from '../../reward.repository.interface.js';
+import { requirePointsPolicy } from '../../../points/require-points-policy.js';
 import { AddGiftCommand } from './add-gift.command.js';
 
 @CommandHandler(AddGiftCommand)

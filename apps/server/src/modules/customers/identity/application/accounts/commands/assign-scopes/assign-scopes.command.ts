@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { Account, AccountScope } from '../../../../domain/accounts/account.entity.js';
+import type { Account, AccountScope } from '../../../../domain/account.entity.js';
 
 export interface IScopeAssignment {
   readonly userId: number;

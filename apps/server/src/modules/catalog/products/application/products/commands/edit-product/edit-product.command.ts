@@ -1,6 +1,6 @@
 import { Command } from '@nestjs/cqrs';
 import type { IEditor, IProductChanges } from '../../../../domain/products/product.entity.js';
-import type { IPlaceChoice } from '../../services/product.placer.js';
+import type { IPlaceChoice } from '../../product.placer.js';
 
 /** The stock and the cost change through `inventory` only. */
 export class EditProductCommand extends Command<void> {

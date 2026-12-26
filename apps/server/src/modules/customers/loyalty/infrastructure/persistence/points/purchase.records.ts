@@ -8,7 +8,7 @@ import type {
   IHeldPurchase,
   IPointsPolicyRecord,
   IPurchaseRecords,
-} from '../../../application/points/ports/purchase-records.interface.js';
+} from '../../../application/points/purchase-records.interface.js';
 import type { IPurchase, IUnrewardedPurchase } from '../../../domain/points/order-points.policy.js';
 
 const DELIVERED_AT = 'coalesce(purchase.delivered_at, purchase.updated_at)';

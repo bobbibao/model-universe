@@ -1,4 +1,4 @@
-import type { AutonomyMode, GrowthCapability } from '../shared/capability.js';
+import type { AutonomyMode, GrowthCapability } from '../capability.js';
 
 /** The owner's limits for marketing. */
 export interface IGrowthSettings {

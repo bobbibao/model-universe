@@ -2,7 +2,7 @@ import type {
   IChatMessage,
   IChatNotifier,
   IGroupUpdate,
-} from '#modules/operations/notifications/application/telegram/ports/chat-notifier.interface.js';
+} from '#modules/operations/notifications/application/deliveries/chat-notifier.interface.js';
 
 /** Keeps the messages to the Telegram groups, and answers what groups wrote. */
 export class FakeChatNotifier implements IChatNotifier {

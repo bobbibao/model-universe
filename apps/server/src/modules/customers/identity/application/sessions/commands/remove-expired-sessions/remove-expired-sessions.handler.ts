@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { type ISessionRepository, SESSION_REPOSITORY } from '../../ports/session.repository.interface.js';
+import { type ISessionRepository, SESSION_REPOSITORY } from '../../session.repository.interface.js';
 import { RemoveExpiredSessionsCommand } from './remove-expired-sessions.command.js';
 
 @CommandHandler(RemoveExpiredSessionsCommand)

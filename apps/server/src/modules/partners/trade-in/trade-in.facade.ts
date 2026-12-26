@@ -3,13 +3,10 @@ import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { RefundsFacade } from '../../sales/refunds/index.js';
 import { FollowDueDatesCommand } from './application/pawns/commands/follow-due-dates/follow-due-dates.command.js';
-import { type IPawnRepository, PAWN_REPOSITORY } from './application/pawns/ports/pawn.repository.interface.js';
-import type { ISaleReturns } from './application/shared/ports/sale-returns.interface.js';
-import { SaleReturnsRegistry } from './application/shared/services/sale-returns.registry.js';
-import {
-  DisposalSurplusRefundSource,
-  PawnCreditRefundSource,
-} from './application/pawns/services/pawn-refund.sources.js';
+import { type IPawnRepository, PAWN_REPOSITORY } from './application/pawns/pawn.repository.interface.js';
+import type { ISaleReturns } from './application/sale-returns.interface.js';
+import { SaleReturnsRegistry } from './application/sale-returns.registry.js';
+import { DisposalSurplusRefundSource, PawnCreditRefundSource } from './application/pawns/pawn-refund.sources.js';
 
 /** What other modules and the worker may ask of trade-in. At startup it tells refunds what trade-in may owe customers. */
 @Injectable()

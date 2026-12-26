@@ -3,8 +3,8 @@ import { CommandBus, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { pointsCutoff, returnControlDays } from '../../../../domain/points/order-points.policy.js';
-import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../ports/purchase-records.interface.js';
-import { requirePointsPolicy } from '../../services/require-points-policy.js';
+import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../purchase-records.interface.js';
+import { requirePointsPolicy } from '../../require-points-policy.js';
 import { CreditOrderPointsCommand } from '../credit-order-points/credit-order-points.command.js';
 import { CatchUpPointsCommand, type ICaughtUpPoints } from './catch-up-points.command.js';
 

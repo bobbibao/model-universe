@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
-import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../ports/shipment.repository.interface.js';
-import { ShipmentRecorder } from '../../services/shipment.recorder.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../shipment.repository.interface.js';
+import { ShipmentRecorder } from '../../shipment.recorder.js';
 import { CorrectShipmentCommand } from './correct-shipment.command.js';
 
 @CommandHandler(CorrectShipmentCommand)

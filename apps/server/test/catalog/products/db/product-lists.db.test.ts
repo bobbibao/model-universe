@@ -3,8 +3,8 @@ import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { IPage } from '#common/application/page.interface.js';
-import type { IShelfModelPage } from '#modules/catalog/products/application/shelf/queries/list-shelf-by-model/list-shelf-by-model.query.js';
-import type { IShelfPage } from '#modules/catalog/products/application/shelf/queries/list-shelf/list-shelf.query.js';
+import type { IShelfModelPage } from '#modules/catalog/products/application/search/queries/list-shelf-by-model/list-shelf-by-model.query.js';
+import type { IShelfPage } from '#modules/catalog/products/application/search/queries/list-shelf/list-shelf.query.js';
 import type { IRelatedProductView } from '#modules/catalog/products/application/search/queries/list-related-products/list-related-products.query.js';
 import type {
   IProductCard,

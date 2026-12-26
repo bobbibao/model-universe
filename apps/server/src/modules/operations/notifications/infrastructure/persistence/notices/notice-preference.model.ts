@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { NoticeTopic } from '../../../domain/notices/notice-topic.policy.js';
+import type { NoticeTopic } from '../../../domain/notice-topic.policy.js';
 
 /** How a customer hears about one topic, once it is not the default any more. */
 @Table({ schema: 'notifications', tableName: 'notification_preference', underscored: true, timestamps: false })

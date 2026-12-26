@@ -5,8 +5,8 @@ import type { IEventHandler } from '#common/application/events/event-handler.int
 import { orderCancelledEvent, type OrderCancelledPayload } from '#events/orders.events.js';
 import { OrdersFacade } from '../../../../../sales/orders/index.js';
 import { RefundsFacade } from '../../../../../sales/refunds/index.js';
-import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../ports/notification-options.interface.js';
-import { Announcer } from '../services/announcer.js';
+import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../notification-options.interface.js';
+import { Announcer } from '../announcer.js';
 import { orderCancelledNotice, refundDueAlert } from './order-messages.js';
 
 @DomainEventHandler(orderCancelledEvent)

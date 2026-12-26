@@ -5,13 +5,13 @@ import { hash } from 'bcryptjs';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
-import { ACCOUNT_MAILER } from '#modules/customers/identity/application/accounts/ports/account-mailer.interface.js';
-import type { AccountRole, AccountScope } from '#modules/customers/identity/domain/accounts/account.entity.js';
+import { ACCOUNT_MAILER } from '#modules/customers/identity/application/accounts/account-mailer.interface.js';
+import type { AccountRole, AccountScope } from '#modules/customers/identity/domain/account.entity.js';
 import {
   createSessionToken,
   hashSessionToken,
   type SessionAudience,
-} from '#modules/customers/identity/domain/sessions/session.policy.js';
+} from '#modules/customers/identity/domain/session.policy.js';
 import { startApi } from '../support/test-apps.js';
 import { FakeAccountMailer } from './fake-account.mailer.js';
 

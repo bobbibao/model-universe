@@ -1,8 +1,8 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
-import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../ports/shipment.repository.interface.js';
-import { WaybillCanceller } from '../../services/waybill.canceller.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../shipment.repository.interface.js';
+import { WaybillCanceller } from '../../waybill.canceller.js';
 import { CancelWaybillCommand } from './cancel-waybill.command.js';
 
 @CommandHandler(CancelWaybillCommand)

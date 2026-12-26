@@ -3,11 +3,11 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import {
   type ISecondFactorRepository,
   SECOND_FACTOR_REPOSITORY,
-} from '../../../second-factor/ports/second-factor.repository.interface.js';
-import { PasswordGate } from '../../../passwords/services/password.gate.js';
-import { SecondFactorNeededError } from '../../../second-factor/services/second-factor-needed.error.js';
-import { SecondFactorVerifier } from '../../../second-factor/services/second-factor.verifier.js';
-import { type IOpenedSession, SessionOpener } from '../../services/session.opener.js';
+} from '../../../second-factor/second-factor.repository.interface.js';
+import { PasswordGate } from '../../../passwords/password.gate.js';
+import { SecondFactorNeededError } from '../../../second-factor/second-factor-needed.error.js';
+import { SecondFactorVerifier } from '../../../second-factor/second-factor.verifier.js';
+import { type IOpenedSession, SessionOpener } from '../../session.opener.js';
 import { SignInAdminCommand } from './sign-in-admin.command.js';
 
 @CommandHandler(SignInAdminCommand)

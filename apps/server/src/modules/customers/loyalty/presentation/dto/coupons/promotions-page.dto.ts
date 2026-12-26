@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { saleEventResponseSchema } from '../sales/sale-campaign.dto.js';
+import { saleEventResponseSchema } from '../sale-campaign.dto.js';
 import { voucherResponseSchema } from './voucher.dto.js';
 
 const mission = z.enum(['complete_profile', 'first_order', 'review', 'share']);

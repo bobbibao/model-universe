@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IRequestChange } from '../../../shared/services/request-change.interface.js';
+import type { IRequestChange } from '../../../request-change.interface.js';
 
 /** Steps that change only the request. Those of the customer come first. */
 export type BuybackStep =

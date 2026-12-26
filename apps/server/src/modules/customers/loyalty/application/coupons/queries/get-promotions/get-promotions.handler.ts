@@ -1,10 +1,10 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryBus, QueryHandler } from '@nestjs/cqrs';
-import { WHEEL_PRIZES } from '../../../../domain/missions/daily-games.policy.js';
-import { MISSIONS } from '../../../../domain/missions/mission.policy.js';
-import { COUPON_REPOSITORY, type ICouponRepository } from '../../ports/coupon.repository.interface.js';
-import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../../points/ports/purchase-records.interface.js';
-import { VoucherPresenter } from '../../services/voucher.presenter.js';
+import { WHEEL_PRIZES } from '../../../../domain/points/daily-games.policy.js';
+import { MISSIONS } from '../../../../domain/points/mission.policy.js';
+import { COUPON_REPOSITORY, type ICouponRepository } from '../../coupon.repository.interface.js';
+import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../../points/purchase-records.interface.js';
+import { VoucherPresenter } from '../../voucher.presenter.js';
 import { ListSaleEventsQuery } from '../../../sales/queries/list-sale-events/list-sale-events.query.js';
 import { GetPromotionsQuery, type IPromotionsView } from './get-promotions.query.js';
 

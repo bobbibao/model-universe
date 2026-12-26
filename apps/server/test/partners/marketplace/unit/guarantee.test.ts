@@ -5,11 +5,8 @@ import {
   guaranteeMemo,
   type IRecordedGuaranteeTransfer,
   isGuaranteeReplay,
-} from '#modules/partners/marketplace/domain/guarantees/guarantee.entity.js';
-import {
-  type IMarketplacePolicy,
-  quoteGuarantee,
-} from '#modules/partners/marketplace/domain/guarantees/guarantee.policy.js';
+} from '#modules/partners/marketplace/domain/guarantee.entity.js';
+import { type IMarketplacePolicy, quoteGuarantee } from '#modules/partners/marketplace/domain/guarantee.policy.js';
 
 const policy = (guaranteeRounding: unknown, guaranteeBasisPoints: unknown = 1000): IMarketplacePolicy => ({
   id: 7,

@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { ShipmentStatus } from '../../../../domain/shipments/shipment.entity.js';
+import type { ShipmentStatus } from '../../../../domain/shipment.entity.js';
 
 /** The carrier reports a wrong status, or staff play the carrier of a simulated waybill. */
 export class CorrectShipmentCommand extends Command<void> {

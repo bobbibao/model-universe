@@ -1,7 +1,7 @@
 import { Query } from '@nestjs/cqrs';
-import type { IAccountProps } from '../../../../domain/accounts/account.entity.js';
-import type { IAccountFilter, IAccountPageRequest, IPage } from '../../ports/account-directory.interface.js';
-import type { ICustomerPurchases } from '../../ports/purchase-source.interface.js';
+import type { IAccountProps } from '../../../../domain/account.entity.js';
+import type { IAccountFilter, IAccountPageRequest, IPage } from '../../account-directory.interface.js';
+import type { ICustomerPurchases } from '../../purchase-source.interface.js';
 
 /** Customers only: `new` in the last 30 days, `purchased` at least one delivered order, `repeat` at least two. */
 export const CUSTOMER_SEGMENTS = ['new', 'purchased', 'repeat'] as const;

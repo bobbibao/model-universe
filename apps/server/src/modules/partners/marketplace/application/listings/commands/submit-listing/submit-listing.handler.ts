@@ -3,8 +3,8 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { listingSubmittedEvent } from '#events/marketplace.events.js';
-import { ListingLocker } from '../../services/listing.locker.js';
-import { ListingRecorder } from '../../services/listing.recorder.js';
+import { ListingLocker } from '../../listing.locker.js';
+import { ListingRecorder } from '../../listing.recorder.js';
 import { SubmitListingCommand } from './submit-listing.command.js';
 
 @CommandHandler(SubmitListingCommand)

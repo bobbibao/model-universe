@@ -4,11 +4,8 @@ import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interfa
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
 import { PricingFacade } from '../../../../../../catalog/pricing/index.js';
-import { discountRefOf, type ISaleCampaign } from '../../../../domain/sales/sale-campaign.policy.js';
-import {
-  type ISaleCampaignRepository,
-  SALE_CAMPAIGN_REPOSITORY,
-} from '../../ports/sale-campaign.repository.interface.js';
+import { discountRefOf, type ISaleCampaign } from '../../../../domain/sale-campaign.policy.js';
+import { type ISaleCampaignRepository, SALE_CAMPAIGN_REPOSITORY } from '../../sale-campaign.repository.interface.js';
 import { CancelSaleCampaignCommand } from './cancel-sale-campaign.command.js';
 
 @CommandHandler(CancelSaleCampaignCommand)

@@ -2,11 +2,8 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
-import {
-  AGENT_SETTINGS_REPOSITORY,
-  type IAgentSettingsRepository,
-} from '../../ports/agent-settings.repository.interface.js';
-import { RampGate } from '../../services/ramp.gate.js';
+import { AGENT_SETTINGS_REPOSITORY, type IAgentSettingsRepository } from '../../agent-settings.repository.interface.js';
+import { RampGate } from '../../ramp.gate.js';
 import { ChangeAgentSettingCommand } from './change-agent-setting.command.js';
 
 const changed = () =>

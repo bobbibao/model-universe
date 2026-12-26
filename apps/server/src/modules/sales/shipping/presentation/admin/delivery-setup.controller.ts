@@ -7,9 +7,9 @@ import { SaveCartonCommand } from '../../application/settings/commands/save-cart
 import { SaveOriginCommand } from '../../application/settings/commands/save-origin/save-origin.command.js';
 import { SavePackingCommand } from '../../application/settings/commands/save-packing/save-packing.command.js';
 import { SaveShowroomCommand } from '../../application/settings/commands/save-showroom/save-showroom.command.js';
-import type { IStoredCarton } from '../../application/settings/ports/delivery-settings.interface.js';
+import type { IStoredCarton } from '../../application/settings/delivery-settings.interface.js';
 import { GetDeliverySetupQuery } from '../../application/settings/queries/get-delivery-setup/get-delivery-setup.query.js';
-import type { IShippingOrigin, IShowroom } from '../../domain/settings/delivery-setup.js';
+import type { IShippingOrigin, IShowroom } from '../../domain/delivery-setup.js';
 import {
   cartonsResponseSchema,
   deliverySetupResponseSchema,

@@ -2,8 +2,8 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
 import { OrdersFacade } from '../../../../../orders/index.js';
-import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../ports/shipment.repository.interface.js';
-import { ShipmentTracker } from '../../services/shipment.tracker.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../shipment.repository.interface.js';
+import { ShipmentTracker } from '../../shipment.tracker.js';
 import { RefreshTrackingCommand } from './refresh-tracking.command.js';
 
 @CommandHandler(RefreshTrackingCommand)

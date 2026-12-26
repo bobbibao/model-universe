@@ -1,5 +1,5 @@
 import { Query } from '@nestjs/cqrs';
-import type { ISaleCampaign, IWeeklySaleRule } from '../../../../domain/sales/sale-campaign.policy.js';
+import type { ISaleCampaign, IWeeklySaleRule } from '../../../../domain/sale-campaign.policy.js';
 
 export interface ISaleCampaignsView {
   readonly campaigns: readonly ISaleCampaign[];

@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { memberCodeTerms } from '../../../../domain/coupons/member-code.js';
-import { COUPON_CATALOG, type ICouponCatalog } from '../../ports/coupon-catalog.interface.js';
+import { COUPON_CATALOG, type ICouponCatalog } from '../../coupon-catalog.interface.js';
 import { IssueMemberCodeCommand } from './issue-member-code.command.js';
 
 @CommandHandler(IssueMemberCodeCommand)

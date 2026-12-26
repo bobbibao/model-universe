@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { correctedStock } from '#modules/catalog/inventory/domain/stock/stock-adjustment.policy.js';
+import { correctedStock } from '#modules/catalog/inventory/domain/stock-adjustment.policy.js';
 
 const product = { sku: 'RX-78-2', partnerId: null, stock: 5 };
 

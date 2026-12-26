@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { expect, it } from 'vitest';
-import { assertQuote, type IQuoteContent, signQuote } from '#modules/sales/checkout/domain/cart/cart-quote.js';
+import { assertQuote, type IQuoteContent, signQuote } from '#modules/sales/checkout/domain/cart-quote.js';
 
 const key = randomBytes(32);
 const now = new Date('2026-12-05T03:00:00Z');

@@ -7,15 +7,15 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { ActivateDraftAdCommand } from '../../application/drafts/commands/activate-draft-ad/activate-draft-ad.command.js';
-import { EndDraftCommand } from '../../application/drafts/commands/end-draft/end-draft.command.js';
+import { ActivateDraftAdCommand } from '../../application/posts/commands/activate-draft-ad/activate-draft-ad.command.js';
+import { EndDraftCommand } from '../../application/posts/commands/end-draft/end-draft.command.js';
 import { PauseAdsCommand } from '../../application/ads/commands/pause-ads/pause-ads.command.js';
-import { PublishDraftCommand } from '../../application/drafts/commands/publish-draft/publish-draft.command.js';
-import { SaveDraftCommand } from '../../application/drafts/commands/save-draft/save-draft.command.js';
-import type { IDraftOverview } from '../../application/campaigns/ports/marketing-overview.interface.js';
-import { GetDraftQuery } from '../../application/drafts/queries/get-draft/get-draft.query.js';
-import { ListDraftsQuery } from '../../application/drafts/queries/list-drafts/list-drafts.query.js';
-import { adRefOf } from '../../domain/drafts/marketing-draft.js';
+import { PublishDraftCommand } from '../../application/posts/commands/publish-draft/publish-draft.command.js';
+import { SaveDraftCommand } from '../../application/posts/commands/save-draft/save-draft.command.js';
+import type { IDraftOverview } from '../../application/campaigns/marketing-overview.interface.js';
+import { GetDraftQuery } from '../../application/posts/queries/get-draft/get-draft.query.js';
+import { ListDraftsQuery } from '../../application/posts/queries/list-drafts/list-drafts.query.js';
+import { adRefOf } from '../../domain/posts/marketing-draft.js';
 import {
   draftPageResponseSchema,
   draftResponseSchema,

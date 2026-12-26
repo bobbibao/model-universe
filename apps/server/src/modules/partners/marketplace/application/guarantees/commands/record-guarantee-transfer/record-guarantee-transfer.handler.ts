@@ -6,11 +6,11 @@ import { ConflictError, NotFoundError } from '#common/domain/errors.js';
 import { guaranteeTransferRecordedEvent } from '#events/marketplace.events.js';
 import { OrdersFacade } from '../../../../../../sales/orders/index.js';
 import { PaymentsFacade } from '../../../../../../sales/payments/index.js';
-import { type Guarantee, isGuaranteeReplay } from '../../../../domain/guarantees/guarantee.entity.js';
-import { isSamePayoutAccount } from '../../../../domain/partners/partner-application.js';
-import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../ports/guarantee.repository.interface.js';
-import { type IListingRepository, LISTING_REPOSITORY } from '../../../listings/ports/listing.repository.interface.js';
-import { type ILockedListing, ListingLocker } from '../../../listings/services/listing.locker.js';
+import { type Guarantee, isGuaranteeReplay } from '../../../../domain/guarantee.entity.js';
+import { isSamePayoutAccount } from '../../../../domain/partner-application.js';
+import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../guarantee.repository.interface.js';
+import { type IListingRepository, LISTING_REPOSITORY } from '../../../listings/listing.repository.interface.js';
+import { type ILockedListing, ListingLocker } from '../../../listings/listing.locker.js';
 import { RecordGuaranteeTransferCommand } from './record-guarantee-transfer.command.js';
 
 /** Lock order: bank reference, seller, listing. */

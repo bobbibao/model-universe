@@ -6,8 +6,8 @@ import type { IEventHandler } from '#common/application/events/event-handler.int
 import { waybillBookedEvent } from '#events/shipping.events.js';
 import { OrdersFacade } from '../../../../../sales/orders/index.js';
 import { ShippingFacade } from '../../../../../sales/shipping/index.js';
-import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../ports/notification-options.interface.js';
-import { Announcer } from '../services/announcer.js';
+import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../notification-options.interface.js';
+import { Announcer } from '../announcer.js';
 import { waybillAlert, waybillNotice } from './shipment-messages.js';
 
 type Payload = z.infer<typeof waybillBookedEvent.schema>;

@@ -3,11 +3,11 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { DomainError } from '#common/domain/domain.error.js';
 import { InvalidRequestError, UnauthorizedError } from '#common/domain/errors.js';
-import { hashSessionToken } from '../../../../domain/sessions/session.policy.js';
-import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/ports/account.repository.interface.js';
-import { type IPasswordHasher, PASSWORD_HASHER } from '../../ports/password-hasher.interface.js';
-import { type ISessionRepository, SESSION_REPOSITORY } from '../../../sessions/ports/session.repository.interface.js';
-import { PasswordGate } from '../../services/password.gate.js';
+import { hashSessionToken } from '../../../../domain/session.policy.js';
+import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/account.repository.interface.js';
+import { type IPasswordHasher, PASSWORD_HASHER } from '../../password-hasher.interface.js';
+import { type ISessionRepository, SESSION_REPOSITORY } from '../../../sessions/session.repository.interface.js';
+import { PasswordGate } from '../../password.gate.js';
 import { ChangePasswordCommand } from './change-password.command.js';
 
 @CommandHandler(ChangePasswordCommand)

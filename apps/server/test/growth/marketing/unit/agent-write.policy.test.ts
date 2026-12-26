@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { AGENT_MARKETING_ROUTES, type AgentMarketingRoute } from '#modules/growth/marketing/index.js';
 import { decideWrite, type IMarketingState } from '#modules/growth/marketing/domain/agent/agent-write.policy.js';
 import type { AdStatus } from '#modules/growth/marketing/domain/ads/ad.entity.js';
-import type { AdPlatformName } from '#modules/growth/marketing/domain/shared/capability.js';
+import type { AdPlatformName } from '#modules/growth/marketing/domain/capability.js';
 import type { CampaignStatus } from '#modules/growth/marketing/domain/campaigns/marketing-campaign.js';
 
 // The same cases today's shop and the agent itself are held to.

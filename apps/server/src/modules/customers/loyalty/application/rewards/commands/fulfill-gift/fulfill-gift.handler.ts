@@ -5,7 +5,7 @@ import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work
 import { NotFoundError } from '#common/domain/errors.js';
 import { StockFacade } from '../../../../../../catalog/inventory/index.js';
 import type { IRedemption } from '../../../../domain/rewards/redemption.entity.js';
-import { type IRewardRepository, REWARD_REPOSITORY } from '../../ports/reward.repository.interface.js';
+import { type IRewardRepository, REWARD_REPOSITORY } from '../../reward.repository.interface.js';
 import { FulfillGiftCommand } from './fulfill-gift.command.js';
 
 @CommandHandler(FulfillGiftCommand)

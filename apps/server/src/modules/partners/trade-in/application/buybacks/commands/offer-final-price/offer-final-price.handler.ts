@@ -4,11 +4,11 @@ import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/event
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { buybackOfferedEvent } from '#events/trade-in.events.js';
-import type { Buyback } from '../../../../domain/buybacks/buyback.entity.js';
-import { referencePriceVnd } from '../../../../domain/valuation/catalog-price.policy.js';
+import type { Buyback } from '../../../../domain/buyback.entity.js';
+import { referencePriceVnd } from '../../../../domain/catalog-price.policy.js';
 import { TradeProductsFacade } from '../../../../../../catalog/products/index.js';
-import { EVIDENCE_STORE, type IEvidenceStore } from '../../../shared/ports/evidence.store.interface.js';
-import { BuybackChanger } from '../../services/buyback.changer.js';
+import { EVIDENCE_STORE, type IEvidenceStore } from '../../../evidence.store.interface.js';
+import { BuybackChanger } from '../../buyback.changer.js';
 import { OfferFinalPriceCommand } from './offer-final-price.command.js';
 
 @CommandHandler(OfferFinalPriceCommand)

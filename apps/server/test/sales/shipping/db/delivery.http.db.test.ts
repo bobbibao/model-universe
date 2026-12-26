@@ -4,7 +4,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { IDeliverySetup } from '#modules/sales/shipping/application/settings/queries/get-delivery-setup/get-delivery-setup.query.js';
-import type { ICarrierQuote } from '#modules/sales/shipping/domain/quotes/carrier-quote.js';
+import type { ICarrierQuote } from '#modules/sales/shipping/domain/carrier-quote.js';
 import {
   type ISuperAiOptions,
   SUPERAI_OPTIONS,

@@ -7,7 +7,7 @@ import { InvalidRequestError } from '#common/domain/errors.js';
 import { productSlug } from '#common/domain/product-slug.js';
 import { nextId } from '#database/next-id.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IProductRepository } from '../../../application/products/ports/product.repository.interface.js';
+import type { IProductRepository } from '../../../application/products/product.repository.interface.js';
 import { itemTypeOf } from '../../../domain/products/item-type.policy.js';
 import { Product } from '../../../domain/products/product.entity.js';
 import type { IModelIdentity } from '../../../domain/products/product-sheet.js';

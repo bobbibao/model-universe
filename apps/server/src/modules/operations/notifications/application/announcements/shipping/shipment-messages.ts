@@ -1,8 +1,8 @@
 import { transferMemo } from '@mu/domain';
 import type { IOrder } from '../../../../../sales/orders/index.js';
 import type { IParcelInfo } from '../../../../../sales/shipping/index.js';
-import { renderNotice, vndText } from '../shared/notice-email.js';
-import type { IAlert, ICustomerNotice } from '../../notices/services/notices.service.js';
+import { renderNotice, vndText } from '../notice-email.js';
+import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
 import { codeOf, HOTLINE } from '../orders/order-messages.js';
 
 const MOVES = {

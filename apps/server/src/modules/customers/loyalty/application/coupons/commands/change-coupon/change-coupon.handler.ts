@@ -9,7 +9,7 @@ import {
   type ICouponRecord,
   settleTerms,
 } from '../../../../domain/coupons/coupon-terms.policy.js';
-import { COUPON_CATALOG, type ICouponCatalog } from '../../ports/coupon-catalog.interface.js';
+import { COUPON_CATALOG, type ICouponCatalog } from '../../coupon-catalog.interface.js';
 import { ChangeCouponCommand } from './change-coupon.command.js';
 
 @CommandHandler(ChangeCouponCommand)

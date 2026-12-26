@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { idSchema, vndSchema } from '#platform/http/request.schema.js';
-import { DISPOSAL_RULE } from '../../domain/pawns/pawn-disposal.policy.js';
-import { PAWN_STATUSES } from '../../domain/pawns/pawn.entity.js';
+import { DISPOSAL_RULE } from '../../domain/pawn-disposal.policy.js';
+import { PAWN_STATUSES } from '../../domain/pawn.entity.js';
 import {
   accepted,
   change,

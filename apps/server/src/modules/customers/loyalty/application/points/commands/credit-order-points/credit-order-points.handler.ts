@@ -7,9 +7,9 @@ import {
   orderPointsEntry,
   returnControlDays,
 } from '../../../../domain/points/order-points.policy.js';
-import { type IPointLedger, POINT_LEDGER } from '../../ports/point-ledger.interface.js';
-import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../ports/purchase-records.interface.js';
-import { PointRecorder } from '../../services/point.recorder.js';
+import { type IPointLedger, POINT_LEDGER } from '../../point-ledger.interface.js';
+import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../purchase-records.interface.js';
+import { PointRecorder } from '../../point.recorder.js';
 import { CreditOrderPointsCommand } from './credit-order-points.command.js';
 
 /** Before any policy is approved, an order gets its points as soon as it is completed. */

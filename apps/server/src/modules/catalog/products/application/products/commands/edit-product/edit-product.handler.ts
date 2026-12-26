@@ -7,10 +7,10 @@ import { ConflictError, NotFoundError } from '#common/domain/errors.js';
 import { ConditionsFacade } from '../../../../../conditions/index.js';
 import { MediaFacade } from '../../../../../media/index.js';
 import type { Product } from '../../../../domain/products/product.entity.js';
-import { type IProductRecords, PRODUCT_RECORDS } from '../../ports/product-records.interface.js';
-import { type IProductRepository, PRODUCT_REPOSITORY } from '../../ports/product.repository.interface.js';
-import { changedFields, pricesOf } from '../../services/product-audit.js';
-import { ProductPlacer } from '../../services/product.placer.js';
+import { type IProductRecords, PRODUCT_RECORDS } from '../../product-records.interface.js';
+import { type IProductRepository, PRODUCT_REPOSITORY } from '../../product.repository.interface.js';
+import { changedFields, pricesOf } from '../../product-audit.js';
+import { ProductPlacer } from '../../product.placer.js';
 import { EditProductCommand } from './edit-product.command.js';
 
 @CommandHandler(EditProductCommand)

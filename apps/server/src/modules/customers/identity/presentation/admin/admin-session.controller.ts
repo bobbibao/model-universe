@@ -14,7 +14,7 @@ import { SignInAdminCommand } from '../../application/sessions/commands/sign-in-
 import { SignOutCommand } from '../../application/sessions/commands/sign-out/sign-out.command.js';
 import { StepUpCommand } from '../../application/second-factor/commands/step-up/step-up.command.js';
 import { GetActiveSessionQuery } from '../../application/sessions/queries/get-active-session/get-active-session.query.js';
-import type { IAccountProps } from '../../domain/accounts/account.entity.js';
+import type { IAccountProps } from '../../domain/account.entity.js';
 import {
   confirmedSecondFactorResponseSchema,
   type ConfirmSecondFactorDto,

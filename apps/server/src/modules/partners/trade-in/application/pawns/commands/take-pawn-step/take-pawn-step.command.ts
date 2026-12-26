@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IRequestChange } from '../../../shared/services/request-change.interface.js';
+import type { IRequestChange } from '../../../request-change.interface.js';
 
 interface IProvenStep {
   /** What was checked, and the paper it is written in. */

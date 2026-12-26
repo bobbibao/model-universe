@@ -2,8 +2,8 @@ import { transferMemo } from '@mu/domain';
 import type { PaymentProblemDetectedPayload } from '#events/payments.events.js';
 import type { IOrder, IOrderDelivery } from '../../../../../sales/orders/index.js';
 import { slotText } from '../meetings/meeting-messages.js';
-import { renderNotice, vndText } from '../shared/notice-email.js';
-import type { IAlert, ICustomerNotice } from '../../notices/services/notices.service.js';
+import { renderNotice, vndText } from '../notice-email.js';
+import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
 import { addressText, codeOf, openOrder } from '../orders/order-messages.js';
 
 const productsOf = ({ lines }: IOrder) =>

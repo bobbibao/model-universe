@@ -2,13 +2,13 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError } from '#common/domain/errors.js';
-import { hashEmailToken } from '../../../../domain/registration/email-proof.policy.js';
-import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/ports/account.repository.interface.js';
+import { hashEmailToken } from '../../../../domain/email-proof.policy.js';
+import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/account.repository.interface.js';
 import {
   EMAIL_VERIFICATION_REPOSITORY,
   type IEmailVerificationRepository,
-} from '../../../registration/ports/email-verification.repository.interface.js';
-import { type IPasswordHasher, PASSWORD_HASHER } from '../../ports/password-hasher.interface.js';
+} from '../../../registration/email-verification.repository.interface.js';
+import { type IPasswordHasher, PASSWORD_HASHER } from '../../password-hasher.interface.js';
 import { ResetPasswordCommand } from './reset-password.command.js';
 
 @CommandHandler(ResetPasswordCommand)

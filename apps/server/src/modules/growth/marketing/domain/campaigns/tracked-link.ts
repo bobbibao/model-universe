@@ -1,4 +1,4 @@
-import type { AdPlatformName } from '../shared/capability.js';
+import type { AdPlatformName } from '../capability.js';
 
 const AD_SOURCES: Readonly<Record<AdPlatformName, string>> = { meta: 'facebook', google: 'google', tiktok: 'tiktok' };
 

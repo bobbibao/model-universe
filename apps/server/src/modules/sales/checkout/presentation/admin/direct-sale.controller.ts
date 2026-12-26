@@ -5,7 +5,7 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { IdentityFacade } from '../../../../customers/identity/index.js';
-import { SellDirectlyCommand } from '../../application/direct-sales/commands/sell-directly/sell-directly.command.js';
+import { SellDirectlyCommand } from '../../application/commands/sell-directly/sell-directly.command.js';
 import { placedOrderResponseSchema } from '../dto/checkout.dto.js';
 import {
   type CustomerMatchesDto,

@@ -2,9 +2,9 @@ import { Query } from '@nestjs/cqrs';
 import type { IMemberBalances } from '../../../../domain/points/member-balances.js';
 import type { IPendingPoints } from '../../../../domain/points/order-points.policy.js';
 import type { IVoucherReward } from '../../../../domain/rewards/reward.policy.js';
-import type { IRewardCoupon } from '../../../coupons/ports/coupon.repository.interface.js';
-import type { IGift } from '../../../rewards/ports/reward.repository.interface.js';
-import type { MemberClaimView } from '../../../claims/queries/claim.view.js';
+import type { IRewardCoupon } from '../../../coupons/coupon.repository.interface.js';
+import type { IGift } from '../../../rewards/reward.repository.interface.js';
+import type { MemberClaimView } from '../../../rewards/queries/claim.view.js';
 import type { MemberLedgerView, MemberRewardView } from '../../../rewards/queries/member-reward.view.js';
 
 export interface IMembershipView {

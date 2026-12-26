@@ -5,19 +5,16 @@ import { ConflictError, InvalidRequestError, NotFoundError } from '#common/domai
 import { ProductsFacade } from '../../../../../../catalog/products/index.js';
 import { OrdersFacade } from '../../../../../orders/index.js';
 import { type IPackagePlan, withOrderItems } from '../../../../domain/packing/package-plan.js';
-import { GONE_STATUSES } from '../../../../domain/shipments/shipment.entity.js';
+import { GONE_STATUSES } from '../../../../domain/shipment.entity.js';
 import {
   type IPackagePlanRepository,
   type IStoredPlan,
   type NewPlan,
   PACKAGE_PLAN_REPOSITORY,
-} from '../../ports/package-plan.repository.interface.js';
-import {
-  type IShipmentRepository,
-  SHIPMENT_REPOSITORY,
-} from '../../../shipments/ports/shipment.repository.interface.js';
-import { PackagePlanner } from '../../services/package.planner.js';
-import { lineIds, PackagePlans } from '../../services/package.plans.js';
+} from '../../package-plan.repository.interface.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../../shipments/shipment.repository.interface.js';
+import { PackagePlanner } from '../../package.planner.js';
+import { lineIds, PackagePlans } from '../../package.plans.js';
 import { ReplanPackagesCommand } from './replan-packages.command.js';
 
 type NextPlan = Pick<NewPlan, 'plan' | 'alternatives' | 'estimatedProductIds'>;

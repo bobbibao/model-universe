@@ -59,20 +59,22 @@ modules/<area>/<module>/
   presentation/        admin/, customer/, webhooks/ controllers; dto/ (zod)
 ```
 
-- That is a module with one aggregate, the group of objects that change together (an order with its lines). A module with
-  several gives each a folder of the same name in every layer, never a folder for each kind of file:
+- That is most modules. A larger one is divided by aggregate, the group of objects that change together (an ad with its
+  budget), and never by kind of file. Three rules keep it readable:
+  1. Divide a layer only when it holds more than ten files; the others stay flat.
+  2. No folder for one or two files. A small aggregate joins the nearest one; what several share lies directly in the
+     layer. Inside an aggregate of `application/` only `commands/` and `queries/` are folders; `ports/` and `services/`
+     come back when more than ten files lie beside them.
+  3. No folder holds more than ten files. `test/module-folders.test.ts` checks the second and the third rule.
 
   ```
   modules/growth/marketing/
     domain/ads/                       ad.entity.ts, budget.policy.ts
-    application/ads/                  commands/, queries/, event-handlers/, ports/, services/ as above
-    infrastructure/persistence/ads/   its models and its repository
-    ... the same for campaigns/, posts/, drafts/
-    .../shared/                       what several aggregates need, and nothing else
+    application/ads/                  commands/pause-ads/, ad.closer.ts, ad.repository.interface.ts
+    infrastructure/persistence/ads/   ad-campaign.model.ts, ad.repository.ts
+    ... the same for campaigns/ and posts/
   ```
 
-  So everything about ads is found under `ads/`. This is how Microsoft's reference for domain-driven design lays out its
-  domain (one folder and one repository for each aggregate).
 - `presentation -> application -> domain`; `infrastructure` implements `application/ports`.
 - `src/database/` holds the connection, transactions and migrations; only `infrastructure` needs it. A module never
   imports a migration.
@@ -80,9 +82,8 @@ modules/<area>/<module>/
 - An interface lives with its owner: a port in `ports/`, options next to the only class that takes them, the shape of a
   business object in `domain/`. No general `interfaces/` folder.
 - Create a folder when its first file arrives. A file of a few lines belongs in the file it serves.
-- No folder of a module holds more than ten files; `test/module-folders.test.ts` checks it. When one grows long, ask first
-  whether the module holds two businesses (money that comes in is `sales/payments`, money that goes back is
-  `sales/refunds`), then which aggregates it has.
+- When a module grows long, ask first whether it holds two businesses: money that comes in is `sales/payments`, money
+  that goes back is `sales/refunds`.
 - Tests live in `apps/server/test/`, which mirrors `src/`: `test/<area>/<module>/{unit,db}/`. Packages and
   `apps/admin` keep theirs in `tests/`.
 - Read another module's data: its facade. React to a change in another module: a domain event through the outbox.

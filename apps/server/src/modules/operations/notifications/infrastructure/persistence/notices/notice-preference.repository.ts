@@ -4,8 +4,8 @@ import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
   INoticePreferenceRepository,
   ITopicChoice,
-} from '../../../application/notices/ports/notice-preference.repository.interface.js';
-import type { INoticeChoice, NoticeTopic } from '../../../domain/notices/notice-topic.policy.js';
+} from '../../../application/notices/notice-preference.repository.interface.js';
+import type { INoticeChoice, NoticeTopic } from '../../../domain/notice-topic.policy.js';
 import { NoticePreferenceModel } from './notice-preference.model.js';
 
 const toChoice = ({ topic, hasEmail, hasInbox, hasPush }: NoticePreferenceModel): ITopicChoice => ({

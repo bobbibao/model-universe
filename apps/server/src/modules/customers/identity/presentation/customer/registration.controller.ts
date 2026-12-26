@@ -5,7 +5,7 @@ import { Public } from '#platform/auth/access.decorator.js';
 import { RegisterAccountCommand } from '../../application/registration/commands/register-account/register-account.command.js';
 import { RequestSignUpCodeCommand } from '../../application/registration/commands/request-sign-up-code/request-sign-up-code.command.js';
 import { VerifySignUpCodeCommand } from '../../application/registration/commands/verify-sign-up-code/verify-sign-up-code.command.js';
-import type { IAccountProps } from '../../domain/accounts/account.entity.js';
+import type { IAccountProps } from '../../domain/account.entity.js';
 import {
   type RegisterDto,
   registeredResponseSchema,

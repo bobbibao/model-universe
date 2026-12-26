@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { AgentCapability } from '../../../domain/shared/capability.js';
+import type { AgentCapability } from '../../../domain/capability.js';
 import type { OutcomeVerdict } from '../../../domain/campaigns/outcome.js';
 
 @Table({ schema: 'marketing', tableName: 'marketing_outcome', underscored: true })

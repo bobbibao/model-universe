@@ -2,7 +2,7 @@ import { Command } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { IWriteRefusal, WriteApproval } from '../../../../domain/agent/agent-write.policy.js';
 import type { AgentUndo, AgentWrite } from '../../../../domain/agent/agent-write.js';
-import type { GrowthCapability } from '../../../../domain/shared/capability.js';
+import type { GrowthCapability } from '../../../../domain/capability.js';
 
 export interface IAppliedWrite {
   /** One line for the record of the agent. */

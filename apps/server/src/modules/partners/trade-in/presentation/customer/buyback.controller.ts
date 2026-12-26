@@ -16,7 +16,7 @@ import type { IBuybackSummary, IBuybackView } from '../../application/buybacks/q
 import {
   EstimateUnitQuery,
   type IUnitEstimate,
-} from '../../application/valuation/queries/estimate-unit/estimate-unit.query.js';
+} from '../../application/buybacks/queries/estimate-unit/estimate-unit.query.js';
 import { GetBuybackQuery } from '../../application/buybacks/queries/get-buyback/get-buyback.query.js';
 import { ListBuybacksQuery } from '../../application/buybacks/queries/list-buybacks/list-buybacks.query.js';
 import {

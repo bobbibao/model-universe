@@ -1,13 +1,13 @@
 import { omit } from '#common/domain/omit.js';
-import type { IExtensionRequest, IPawnBalance, IPawnProps, Pawn } from '../../../domain/pawns/pawn.entity.js';
-import { pawnCode } from '../../../domain/pawns/pawn.entity.js';
+import type { IExtensionRequest, IPawnBalance, IPawnProps, Pawn } from '../../../domain/pawn.entity.js';
+import { pawnCode } from '../../../domain/pawn.entity.js';
 import type { IRefundView } from '../../../../../sales/refunds/index.js';
-import type { IEvidenceFile } from '../../shared/ports/evidence.store.interface.js';
-import type { IRecordedPawnPayment } from '../ports/pawn.repository.interface.js';
-import type { IRequestEvent } from '../../shared/ports/request-event.interface.js';
+import type { IEvidenceFile } from '../../evidence.store.interface.js';
+import type { IRecordedPawnPayment } from '../pawn.repository.interface.js';
+import type { IRequestEvent } from '../../request-event.interface.js';
 import type { ICustomerContact } from '../../../../../customers/identity/index.js';
-import type { IDisposalSummary } from '../services/disposal.reader.js';
-import type { ITransferInstruction } from '../../shared/queries/request.view.js';
+import type { IDisposalSummary } from '../disposal.reader.js';
+import type { ITransferInstruction } from '../../request.view.js';
 
 export interface IPawnSummary extends Omit<IPawnProps, 'requestKey' | 'requestDigest'> {
   readonly code: string;

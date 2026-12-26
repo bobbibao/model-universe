@@ -4,9 +4,9 @@ import { applyEdits, toGranted } from '../../../domain/actions/planned-action.js
 import type { IApprover } from '../approver.js';
 import { parseDecision, proposalDecisionSchema } from '../../assistant/decision.schema.js';
 import { GRANT_SIGNER, type IGrantSigner } from '../ports/grant.signer.interface.js';
-import { findProposal } from '../../copilot/thread-state.schema.js';
+import { findProposal } from '../thread-state.schema.js';
 import { HighRiskGate } from './high-risk.gate.js';
-import { ThreadReader } from '../../copilot/services/thread.reader.js';
+import { ThreadReader } from './thread.reader.js';
 
 /** Answers a proposal of the agent. An approval carries a grant for exactly the requests the person saw. */
 @Injectable()

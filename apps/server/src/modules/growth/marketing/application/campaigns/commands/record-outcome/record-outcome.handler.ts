@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { isToBeAskedAgain, NEGATIVES_IN_A_ROW } from '../../../../domain/campaigns/outcome.js';
-import { type IOutcomeRepository, OUTCOME_REPOSITORY } from '../../ports/outcome.repository.interface.js';
+import { type IOutcomeRepository, OUTCOME_REPOSITORY } from '../../outcome.repository.interface.js';
 import { RecordOutcomeCommand } from './record-outcome.command.js';
 
 @CommandHandler(RecordOutcomeCommand)

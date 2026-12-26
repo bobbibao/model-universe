@@ -6,9 +6,9 @@ import { NotFoundError } from '#common/domain/errors.js';
 import { ConditionsFacade } from '../../../../../conditions/index.js';
 import type { ItemType } from '../../../../domain/products/item-type.policy.js';
 import type { Product } from '../../../../domain/products/product.entity.js';
-import { type IProductRepository, PRODUCT_REPOSITORY } from '../../ports/product.repository.interface.js';
-import { ProductAdder } from '../../services/product.adder.js';
-import { ProductPlacer } from '../../services/product.placer.js';
+import { type IProductRepository, PRODUCT_REPOSITORY } from '../../product.repository.interface.js';
+import { ProductAdder } from '../../product.adder.js';
+import { ProductPlacer } from '../../product.placer.js';
 import { AddProductConditionCommand } from './add-product-condition.command.js';
 
 @CommandHandler(AddProductConditionCommand)

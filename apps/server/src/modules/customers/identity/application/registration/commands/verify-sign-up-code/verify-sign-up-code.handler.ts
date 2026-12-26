@@ -6,12 +6,12 @@ import {
   hashEmailToken,
   SIGN_UP_CODE_MAX_ATTEMPTS,
   signUpTokenExpiry,
-} from '../../../../domain/registration/email-proof.policy.js';
+} from '../../../../domain/email-proof.policy.js';
 import {
   EMAIL_VERIFICATION_REPOSITORY,
   type IEmailVerificationRepository,
-} from '../../ports/email-verification.repository.interface.js';
-import { type IPasswordHasher, PASSWORD_HASHER } from '../../../passwords/ports/password-hasher.interface.js';
+} from '../../email-verification.repository.interface.js';
+import { type IPasswordHasher, PASSWORD_HASHER } from '../../../passwords/password-hasher.interface.js';
 import { VerifySignUpCodeCommand } from './verify-sign-up-code.command.js';
 
 @CommandHandler(VerifySignUpCodeCommand)

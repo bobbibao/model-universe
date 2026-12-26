@@ -12,19 +12,15 @@ import {
   type IVoucherReward,
   VOUCHER_REWARDS,
 } from '../../../../domain/rewards/reward.policy.js';
-import { COUPON_REPOSITORY, type ICouponRepository } from '../../../coupons/ports/coupon.repository.interface.js';
-import { type IPointLedger, POINT_LEDGER } from '../../../points/ports/point-ledger.interface.js';
+import { COUPON_REPOSITORY, type ICouponRepository } from '../../../coupons/coupon.repository.interface.js';
+import { type IPointLedger, POINT_LEDGER } from '../../../points/point-ledger.interface.js';
 import {
   type IPointsPolicyRecord,
   type IPurchaseRecords,
   PURCHASE_RECORDS,
-} from '../../../points/ports/purchase-records.interface.js';
-import {
-  type IRewardRepository,
-  type NewRedemption,
-  REWARD_REPOSITORY,
-} from '../../ports/reward.repository.interface.js';
-import { policyMissing, requirePointsPolicy } from '../../../points/services/require-points-policy.js';
+} from '../../../points/purchase-records.interface.js';
+import { type IRewardRepository, type NewRedemption, REWARD_REPOSITORY } from '../../reward.repository.interface.js';
+import { policyMissing, requirePointsPolicy } from '../../../points/require-points-policy.js';
 import { RedeemRewardCommand } from './redeem-reward.command.js';
 
 const DAY_MS = 86_400_000;

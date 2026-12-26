@@ -1,6 +1,6 @@
 import { transferMemo } from '@mu/domain';
-import { renderNotice, vndText } from '../shared/notice-email.js';
-import type { IAlert, ICustomerNotice } from '../../notices/services/notices.service.js';
+import { renderNotice, vndText } from '../notice-email.js';
+import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
 import type { IRefundFacts } from './refund-facts.js';
 
 const PURPOSES: Readonly<Record<IRefundFacts['purpose'], string>> = {

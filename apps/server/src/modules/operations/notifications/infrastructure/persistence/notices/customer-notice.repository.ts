@@ -7,7 +7,7 @@ import type {
   ICustomerNoticeRecord,
   ICustomerNoticeRepository,
   INewCustomerNotice,
-} from '../../../application/notices/ports/customer-notice.repository.interface.js';
+} from '../../../application/notices/customer-notice.repository.interface.js';
 import { CustomerNoticeModel } from './customer-notice.model.js';
 
 const visibleTo = (userId: number) => ({

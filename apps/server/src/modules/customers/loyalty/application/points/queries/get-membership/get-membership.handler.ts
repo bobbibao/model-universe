@@ -4,12 +4,12 @@ import { ProductsFacade } from '../../../../../../catalog/products/index.js';
 import { memberBalances, TIERS } from '../../../../domain/points/member-balances.js';
 import { pendingPoints } from '../../../../domain/points/order-points.policy.js';
 import { isGiftAvailable, VOUCHER_REWARDS } from '../../../../domain/rewards/reward.policy.js';
-import { CLAIM_REPOSITORY, type IClaimRepository } from '../../../claims/ports/claim.repository.interface.js';
-import { COUPON_REPOSITORY, type ICouponRepository } from '../../../coupons/ports/coupon.repository.interface.js';
-import { type IPointLedger, POINT_LEDGER } from '../../ports/point-ledger.interface.js';
-import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../ports/purchase-records.interface.js';
-import { type IRewardRepository, REWARD_REPOSITORY } from '../../../rewards/ports/reward.repository.interface.js';
-import { toMemberClaim } from '../../../claims/queries/claim.view.js';
+import { CLAIM_REPOSITORY, type IClaimRepository } from '../../../rewards/claim.repository.interface.js';
+import { COUPON_REPOSITORY, type ICouponRepository } from '../../../coupons/coupon.repository.interface.js';
+import { type IPointLedger, POINT_LEDGER } from '../../point-ledger.interface.js';
+import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../purchase-records.interface.js';
+import { type IRewardRepository, REWARD_REPOSITORY } from '../../../rewards/reward.repository.interface.js';
+import { toMemberClaim } from '../../../rewards/queries/claim.view.js';
 import { toMemberLedger, toMemberReward } from '../../../rewards/queries/member-reward.view.js';
 import { GetMembershipQuery, type IMembershipView } from './get-membership.query.js';
 

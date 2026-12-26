@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { RateLimiterRedis } from 'rate-limiter-flexible';
 import { consumeRateLimit } from '#platform/http/consume-rate-limit.js';
 import { RateLimiterFactory } from '#platform/http/rate-limiter.factory.js';
-import type { ISecondFactorLimiter } from '../../application/second-factor/ports/second-factor-limiter.interface.js';
+import type { ISecondFactorLimiter } from '../../application/second-factor/second-factor-limiter.interface.js';
 
 const WINDOW_SECONDS = 15 * 60;
 const MAX_CODES = 10;

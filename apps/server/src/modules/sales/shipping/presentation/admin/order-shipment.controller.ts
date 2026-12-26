@@ -11,9 +11,9 @@ import { CorrectShipmentCommand } from '../../application/shipments/commands/cor
 import { RefreshTrackingCommand } from '../../application/shipments/commands/refresh-tracking/refresh-tracking.command.js';
 import { ReplanPackagesCommand } from '../../application/packing/commands/replan-packages/replan-packages.command.js';
 import { GetOrderDeliveryQuery } from '../../application/shipments/queries/get-order-delivery/get-order-delivery.query.js';
-import { QuoteWaybillQuery } from '../../application/quotes/queries/quote-waybill/quote-waybill.query.js';
+import { QuoteWaybillQuery } from '../../application/packing/queries/quote-waybill/quote-waybill.query.js';
 import type { IOrderDeliveryView } from '../../application/shipments/queries/shipment.view.js';
-import type { ICarrierQuote } from '../../domain/quotes/carrier-quote.js';
+import type { ICarrierQuote } from '../../domain/carrier-quote.js';
 import {
   type BookWaybillDto,
   bookWaybillSchema,

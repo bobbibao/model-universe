@@ -4,9 +4,9 @@ import type { INewDomainEvent } from '#common/application/events/domain-event.in
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { pawnDueEvent } from '#events/trade-in.events.js';
-import { DAY_MS } from '../../../../domain/pawns/pawn-interest.policy.js';
-import type { Pawn } from '../../../../domain/pawns/pawn.entity.js';
-import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
+import { DAY_MS } from '../../../../domain/pawn-interest.policy.js';
+import type { Pawn } from '../../../../domain/pawn.entity.js';
+import { type IPawnRepository, PAWN_REPOSITORY } from '../../pawn.repository.interface.js';
 import { FollowDueDatesCommand } from './follow-due-dates.command.js';
 
 const REMINDERS = [

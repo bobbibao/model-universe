@@ -8,12 +8,12 @@ import { toGranted } from '../../../domain/actions/planned-action.js';
 import {
   AGENT_SETTINGS_REPOSITORY,
   type IAgentSettingsRepository,
-} from '../../settings/ports/agent-settings.repository.interface.js';
+} from '../../settings/agent-settings.repository.interface.js';
 import {
   HIGH_RISK_APPROVAL_REPOSITORY,
   type IHighRiskApprovalRepository,
 } from '../ports/high-risk-approval.repository.interface.js';
-import type { ProposalOption } from '../../copilot/thread-state.schema.js';
+import type { ProposalOption } from '../thread-state.schema.js';
 
 interface IHighRiskDecision {
   readonly userId: number;

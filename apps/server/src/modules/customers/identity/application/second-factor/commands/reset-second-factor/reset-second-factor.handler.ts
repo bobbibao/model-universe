@@ -2,11 +2,8 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
-import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/ports/account.repository.interface.js';
-import {
-  type ISecondFactorRepository,
-  SECOND_FACTOR_REPOSITORY,
-} from '../../ports/second-factor.repository.interface.js';
+import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/account.repository.interface.js';
+import { type ISecondFactorRepository, SECOND_FACTOR_REPOSITORY } from '../../second-factor.repository.interface.js';
 import { ResetSecondFactorCommand } from './reset-second-factor.command.js';
 
 @CommandHandler(ResetSecondFactorCommand)

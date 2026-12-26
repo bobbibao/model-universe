@@ -1,5 +1,5 @@
 import { UnavailableError } from '#common/domain/errors.js';
-import type { IAddressSuggestion } from '../../application/quotes/ports/geocoder.interface.js';
+import type { IAddressSuggestion } from '../../application/packing/geocoder.interface.js';
 import { splitAddress } from './address-line.js';
 import {
   openmapPlaceSchema,

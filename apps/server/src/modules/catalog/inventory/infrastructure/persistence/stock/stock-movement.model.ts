@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { IStockCause } from '../../../domain/stock/stock-movement.js';
+import type { IStockCause } from '../../../domain/stock-movement.js';
 
 /** The database refuses to change or delete a movement. */
 @Table({ schema: 'inventory', tableName: 'stock_movement', underscored: true, updatedAt: false })

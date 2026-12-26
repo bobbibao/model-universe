@@ -1,6 +1,6 @@
 import { Query } from '@nestjs/cqrs';
 import type { SettingChange } from '../../../../domain/settings/saved-setting.js';
-import type { IGrowthTargets, ISettingHistoryEntry } from '../../ports/agent-settings.repository.interface.js';
+import type { IGrowthTargets, ISettingHistoryEntry } from '../../agent-settings.repository.interface.js';
 
 export interface IAgentSettingsView {
   readonly settings: readonly (SettingChange & {

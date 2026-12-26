@@ -10,10 +10,10 @@ import {
   buybackReceivedEvent,
   tradeInEvidenceAddedEvent,
 } from '#events/trade-in.events.js';
-import type { Buyback } from '../../../../domain/buybacks/buyback.entity.js';
-import { EVIDENCE_STORE, type IEvidenceStore } from '../../../shared/ports/evidence.store.interface.js';
-import { BuybackChanger } from '../../services/buyback.changer.js';
-import type { IStepNote } from '../../../shared/services/request-change.interface.js';
+import type { Buyback } from '../../../../domain/buyback.entity.js';
+import { EVIDENCE_STORE, type IEvidenceStore } from '../../../evidence.store.interface.js';
+import { BuybackChanger } from '../../buyback.changer.js';
+import type { IStepNote } from '../../../request-change.interface.js';
 import { type BuybackStep, TakeBuybackStepCommand } from './take-buyback-step.command.js';
 import { PoliciesFacade } from '../../../../../../operations/policies/index.js';
 

@@ -1,4 +1,4 @@
-import type { IAccountMailer } from '#modules/customers/identity/application/accounts/ports/account-mailer.interface.js';
+import type { IAccountMailer } from '#modules/customers/identity/application/accounts/account-mailer.interface.js';
 
 interface ISentEmail {
   readonly email: string;

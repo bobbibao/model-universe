@@ -1,6 +1,6 @@
 import { Command } from '@nestjs/cqrs';
-import type { ListingCheck } from '../../../../domain/units/listing-qc.js';
-import type { IRequestChange } from '../../../shared/services/request-change.interface.js';
+import type { ListingCheck } from '../../../../domain/listing-qc.js';
+import type { IRequestChange } from '../../../request-change.interface.js';
 
 export interface IUnitReview {
   readonly productId: number;

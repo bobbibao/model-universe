@@ -5,13 +5,10 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError } from '#common/domain/errors.js';
 import { MediaFacade } from '../../../../../../catalog/media/index.js';
-import { type IListingPhoto, isPicture } from '../../../../domain/listings/listing-photo.js';
-import {
-  type IListingPhotoRepository,
-  LISTING_PHOTO_REPOSITORY,
-} from '../../ports/listing-photo.repository.interface.js';
-import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../../partners/ports/partner.repository.interface.js';
-import { ListingLocker } from '../../services/listing.locker.js';
+import { type IListingPhoto, isPicture } from '../../../../domain/listing-photo.js';
+import { type IListingPhotoRepository, LISTING_PHOTO_REPOSITORY } from '../../listing-photo.repository.interface.js';
+import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../../partners/partner.repository.interface.js';
+import { ListingLocker } from '../../listing.locker.js';
 import { UploadListingPhotosCommand } from './upload-listing-photos.command.js';
 
 const MAX_NAME_LENGTH = 180;

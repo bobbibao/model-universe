@@ -1,11 +1,8 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
-import {
-  type ISaleCampaignRepository,
-  SALE_CAMPAIGN_REPOSITORY,
-} from '../../ports/sale-campaign.repository.interface.js';
-import { SaleEventPresenter } from '../../services/sale-event.presenter.js';
+import { type ISaleCampaignRepository, SALE_CAMPAIGN_REPOSITORY } from '../../sale-campaign.repository.interface.js';
+import { SaleEventPresenter } from '../../sale-event.presenter.js';
 import type { ISaleEventView } from '../sale-event.view.js';
 import { GetSaleEventQuery } from './get-sale-event.query.js';
 

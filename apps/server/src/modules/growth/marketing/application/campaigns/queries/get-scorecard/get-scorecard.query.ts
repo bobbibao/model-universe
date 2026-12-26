@@ -1,6 +1,6 @@
 import { Query } from '@nestjs/cqrs';
-import type { AdPlatformName } from '../../../../domain/shared/capability.js';
-import type { IGrowthFigures } from '../../ports/marketing-overview.interface.js';
+import type { AdPlatformName } from '../../../../domain/capability.js';
+import type { IGrowthFigures } from '../../marketing-overview.interface.js';
 
 export interface IGrowthScorecard extends Omit<IGrowthFigures, 'daysDone' | 'daysInMonth' | 'platforms'> {
   /** What the target asks for until yesterday, when every day brings the same. */

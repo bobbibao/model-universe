@@ -4,8 +4,8 @@ import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IStockLedger } from '../../../application/stock/ports/stock.ledger.interface.js';
-import type { IStockMovement, IUnitSource } from '../../../domain/stock/stock-movement.js';
+import type { IStockLedger } from '../../../application/ports/stock.ledger.interface.js';
+import type { IStockMovement, IUnitSource } from '../../../domain/stock-movement.js';
 import { StockMovementModel } from './stock-movement.model.js';
 
 @Injectable()

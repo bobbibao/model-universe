@@ -5,9 +5,9 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { ReviewClaimCommand } from '../../application/claims/commands/review-claim/review-claim.command.js';
-import { GetClaimQuery, type IClaimView } from '../../application/claims/queries/get-claim/get-claim.query.js';
-import { type ReviewClaimDto, reviewClaimSchema, staffClaimDetailResponseSchema } from '../dto/claims/claim.dto.js';
+import { ReviewClaimCommand } from '../../application/rewards/commands/review-claim/review-claim.command.js';
+import { GetClaimQuery, type IClaimView } from '../../application/rewards/queries/get-claim/get-claim.query.js';
+import { type ReviewClaimDto, reviewClaimSchema, staffClaimDetailResponseSchema } from '../dto/claim.dto.js';
 
 @ApiTags('loyalty')
 @RequirePermission('loyalty:manage')

@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { type IFilterChoices, type IProductCatalog, PRODUCT_CATALOG } from '../../ports/product.catalog.interface.js';
+import { type IFilterChoices, type IProductCatalog, PRODUCT_CATALOG } from '../../product.catalog.interface.js';
 import { GetProductFiltersQuery } from './get-product-filters.query.js';
 
 /** 100 of "1/100"; a scale without a number comes last. */

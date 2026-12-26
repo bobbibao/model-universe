@@ -2,10 +2,10 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError } from '#common/domain/errors.js';
-import type { Pawn } from '../../../../domain/pawns/pawn.entity.js';
-import { EVIDENCE_STORE, type IEvidenceStore } from '../../../shared/ports/evidence.store.interface.js';
-import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
-import { PawnChanger } from '../../services/pawn.changer.js';
+import type { Pawn } from '../../../../domain/pawn.entity.js';
+import { EVIDENCE_STORE, type IEvidenceStore } from '../../../evidence.store.interface.js';
+import { type IPawnRepository, PAWN_REPOSITORY } from '../../pawn.repository.interface.js';
+import { PawnChanger } from '../../pawn.changer.js';
 import { DecideDisposalCommand } from './decide-disposal.command.js';
 
 @CommandHandler(DecideDisposalCommand)

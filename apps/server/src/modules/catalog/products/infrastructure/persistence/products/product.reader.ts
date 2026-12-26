@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { IProductExtras, IProductReader } from '../../../application/products/ports/product.reader.interface.js';
+import type { IProductExtras, IProductReader } from '../../../application/products/product.reader.interface.js';
 import type { IProductSourceView } from '../../../application/products/queries/product.view.js';
 import type { Product } from '../../../domain/products/product.entity.js';
 import { ProductSourceModel } from './product-source.model.js';

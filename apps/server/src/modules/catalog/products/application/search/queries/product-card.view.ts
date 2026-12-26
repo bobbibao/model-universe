@@ -1,6 +1,6 @@
 import type { ICategoryLabel } from '../../../../categories/index.js';
-import type { ICatalogProduct } from '../ports/product.catalog.interface.js';
-import type { IProductSalePrice } from '../../prices/ports/sale-prices.interface.js';
+import type { ICatalogProduct } from '../product.catalog.interface.js';
+import type { IProductSalePrice } from '../../sale-items/sale-prices.interface.js';
 
 /** A product as customers see it in lists: no cost, S, supplier or date of receipt. */
 export interface IProductCard

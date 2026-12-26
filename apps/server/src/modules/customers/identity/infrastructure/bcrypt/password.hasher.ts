@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { compare, hash } from 'bcryptjs';
-import type { IPasswordHasher } from '../../application/passwords/ports/password-hasher.interface.js';
+import type { IPasswordHasher } from '../../application/passwords/password-hasher.interface.js';
 
 const COST = 10;
 /** Of a random password nobody knows, with the cost of the real ones. */

@@ -1,6 +1,6 @@
 import { Query } from '@nestjs/cqrs';
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
-import type { IProductFilter, ShopSort } from '../../ports/product.catalog.interface.js';
+import type { IProductFilter, ShopSort } from '../../product.catalog.interface.js';
 import type { IProductCard } from '../product-card.view.js';
 
 export interface IProductSearch extends Omit<IProductFilter, 'categoryId'> {

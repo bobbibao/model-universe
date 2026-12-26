@@ -1,7 +1,7 @@
-import type { IAlert, ICustomerNotice } from '../../notices/services/notices.service.js';
-import { type IDetailRow, vndText } from '../shared/notice-email.js';
+import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
+import { type IDetailRow, vndText } from '../notice-email.js';
 import { timeText } from '../orders/order-messages.js';
-import { serviceNotice } from '../shared/service-notice.js';
+import { serviceNotice } from '../service-notice.js';
 
 interface IHoldRef {
   readonly reservationId: number;

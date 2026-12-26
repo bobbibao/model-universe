@@ -1,7 +1,7 @@
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { ListingRecorder } from '../../../listings/services/listing.recorder.js';
-import { PartnerChanger } from '../../services/partner.changer.js';
-import { SellerObligations } from '../../services/seller-obligations.js';
+import { ListingRecorder } from '../../../listings/listing.recorder.js';
+import { PartnerChanger } from '../../partner.changer.js';
+import { SellerObligations } from '../../seller-obligations.js';
 import { CloseOwnAccountCommand } from './close-own-account.command.js';
 
 @CommandHandler(CloseOwnAccountCommand)

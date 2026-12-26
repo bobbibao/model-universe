@@ -4,8 +4,8 @@ import type { IPage } from '#common/application/page.interface.js';
 import { CategoriesService } from '../../../../../categories/index.js';
 import { ConditionsFacade } from '../../../../../conditions/index.js';
 import { rankBySearch } from '../../../../domain/search/search-ranking.policy.js';
-import { type IProductCatalog, PRODUCT_CATALOG } from '../../ports/product.catalog.interface.js';
-import { ProductCards } from '../../services/product-cards.js';
+import { type IProductCatalog, PRODUCT_CATALOG } from '../../product.catalog.interface.js';
+import { ProductCards } from '../../product-cards.js';
 import type { IProductCard } from '../product-card.view.js';
 import { ListProductsQuery } from './list-products.query.js';
 

@@ -3,8 +3,8 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
-import { COUPON_REPOSITORY, type ICouponRepository } from '../../ports/coupon.repository.interface.js';
-import { type IPointLedger, POINT_LEDGER } from '../../../points/ports/point-ledger.interface.js';
+import { COUPON_REPOSITORY, type ICouponRepository } from '../../coupon.repository.interface.js';
+import { type IPointLedger, POINT_LEDGER } from '../../../points/point-ledger.interface.js';
 import { type ISavedVoucher, SaveVoucherCommand } from './save-voucher.command.js';
 
 @CommandHandler(SaveVoucherCommand)

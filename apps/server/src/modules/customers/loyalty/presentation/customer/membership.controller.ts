@@ -13,14 +13,14 @@ import {
   type IMembershipView,
 } from '../../application/points/queries/get-membership/get-membership.query.js';
 import { type MemberRewardView, toMemberReward } from '../../application/rewards/queries/member-reward.view.js';
-import { membershipResponseSchema } from '../dto/points/membership.dto.js';
+import { membershipResponseSchema } from '../dto/membership.dto.js';
 import {
   type GiftDeliveryDto,
   giftDeliverySchema,
   memberRewardResponseSchema,
   type RedeemRewardDto,
   redeemRewardSchema,
-} from '../dto/rewards/reward.dto.js';
+} from '../dto/reward.dto.js';
 
 /** The points of the signed-in member; a gift of somebody else is a 404. */
 @ApiTags('loyalty')

@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { COUPON_REPOSITORY, type ICouponRepository } from '../../ports/coupon.repository.interface.js';
+import { COUPON_REPOSITORY, type ICouponRepository } from '../../coupon.repository.interface.js';
 import { SettleOrderCouponsCommand } from './settle-order-coupons.command.js';
 
 @CommandHandler(SettleOrderCouponsCommand)

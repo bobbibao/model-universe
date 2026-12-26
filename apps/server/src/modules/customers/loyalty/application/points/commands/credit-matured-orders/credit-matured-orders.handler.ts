@@ -1,7 +1,7 @@
 import { Inject, Logger } from '@nestjs/common';
 import { CommandBus, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { pointsCutoff, returnControlDays } from '../../../../domain/points/order-points.policy.js';
-import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../ports/purchase-records.interface.js';
+import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../purchase-records.interface.js';
 import { CreditOrderPointsCommand } from '../credit-order-points/credit-order-points.command.js';
 import { CreditMaturedOrdersCommand } from './credit-matured-orders.command.js';
 

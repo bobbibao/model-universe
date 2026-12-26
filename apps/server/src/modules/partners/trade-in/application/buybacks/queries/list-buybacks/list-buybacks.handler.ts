@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../ports/buyback.repository.interface.js';
+import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../buyback.repository.interface.js';
 import { type IBuybackSummary, toBuybackSummary } from '../buyback.view.js';
 import { ListBuybacksQuery } from './list-buybacks.query.js';
 

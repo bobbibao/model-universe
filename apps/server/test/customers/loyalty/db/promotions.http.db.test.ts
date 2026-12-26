@@ -2,7 +2,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { shopDate } from '#modules/customers/loyalty/domain/missions/daily-games.policy.js';
+import { shopDate } from '#modules/customers/loyalty/domain/points/daily-games.policy.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { insertRow } from '#test/support/insert-row.js';

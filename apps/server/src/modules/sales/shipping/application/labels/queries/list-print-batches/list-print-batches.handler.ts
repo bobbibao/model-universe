@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { IdentityFacade } from '../../../../../../customers/identity/index.js';
-import { type IPrintBatchRepository, PRINT_BATCH_REPOSITORY } from '../../ports/print-batch.repository.interface.js';
+import { type IPrintBatchRepository, PRINT_BATCH_REPOSITORY } from '../../print-batch.repository.interface.js';
 import { type IPrintBatchView, ListPrintBatchesQuery } from './list-print-batches.query.js';
 
 const LIMIT = 30;

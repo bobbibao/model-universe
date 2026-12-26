@@ -7,7 +7,7 @@ import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/appli
 import { orderCompletedEvent } from '#events/orders.events.js';
 import { PricingFacade } from '#modules/catalog/pricing/index.js';
 import { ProductsFacade } from '#modules/catalog/products/index.js';
-import { SettleCouponsOnOrderCompletedHandler } from '#modules/customers/loyalty/application/coupons/event-handlers/settle-coupons-on-order-completed.handler.js';
+import { SettleCouponsOnOrderCompletedHandler } from '#modules/customers/loyalty/application/coupons/settle-coupons-on-order-completed.handler.js';
 import { LoyaltyFacade } from '#modules/customers/loyalty/index.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { insertRow } from '#test/support/insert-row.js';

@@ -1,6 +1,6 @@
 import PDFDocument from 'pdfkit';
 import { expect, it, vi } from 'vitest';
-import type { IParcelLabel, LabelSize } from '#modules/sales/shipping/domain/labels/print-batch.js';
+import type { IParcelLabel, LabelSize } from '#modules/sales/shipping/domain/print-batch.js';
 import { LabelPrinter } from '#modules/sales/shipping/infrastructure/labels/label.printer.js';
 
 const label: IParcelLabel = {

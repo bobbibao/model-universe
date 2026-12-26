@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { ModerationAction } from '../../../../domain/listings/listing.entity.js';
+import type { ModerationAction } from '../../../../domain/listing.entity.js';
 
 export interface IListingModeration {
   readonly action: ModerationAction;

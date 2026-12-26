@@ -1,8 +1,8 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { ConflictError } from '#common/domain/errors.js';
-import { CARRIER_GATEWAY, type ICarrierGateway } from '../../ports/carrier-gateway.interface.js';
-import { type IShippingOptions, SHIPPING_OPTIONS } from '../../../settings/ports/shipping-options.interface.js';
+import { CARRIER_GATEWAY, type ICarrierGateway } from '../../carrier-gateway.interface.js';
+import { type IShippingOptions, SHIPPING_OPTIONS } from '../../../settings/shipping-options.interface.js';
 import { RegisterWebhookCommand } from './register-webhook.command.js';
 
 @CommandHandler(RegisterWebhookCommand)

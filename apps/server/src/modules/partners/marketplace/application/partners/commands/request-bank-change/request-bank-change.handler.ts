@@ -2,10 +2,10 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { partnerReviewRequestedEvent } from '#events/marketplace.events.js';
-import { EVIDENCE_STORE, type IEvidenceStore } from '../../../shared/ports/evidence.store.interface.js';
-import { ListingRecorder } from '../../../listings/services/listing.recorder.js';
-import { PartnerChanger } from '../../services/partner.changer.js';
-import { SellerObligations } from '../../services/seller-obligations.js';
+import { EVIDENCE_STORE, type IEvidenceStore } from '../../../evidence.store.interface.js';
+import { ListingRecorder } from '../../../listings/listing.recorder.js';
+import { PartnerChanger } from '../../partner.changer.js';
+import { SellerObligations } from '../../seller-obligations.js';
 import { RequestBankChangeCommand } from './request-bank-change.command.js';
 
 @CommandHandler(RequestBankChangeCommand)

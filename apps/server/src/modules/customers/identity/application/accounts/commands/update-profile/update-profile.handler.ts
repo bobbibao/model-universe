@@ -4,8 +4,8 @@ import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/event
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
 import { profileCompletedEvent } from '#events/identity.events.js';
-import type { Account } from '../../../../domain/accounts/account.entity.js';
-import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../ports/account.repository.interface.js';
+import type { Account } from '../../../../domain/account.entity.js';
+import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../account.repository.interface.js';
 import { UpdateProfileCommand } from './update-profile.command.js';
 
 @CommandHandler(UpdateProfileCommand)

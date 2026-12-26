@@ -8,7 +8,7 @@ import type {
   IAdminNoticeRecord,
   IAdminNoticeRepository,
   INewAdminNotice,
-} from '../../../application/notices/ports/admin-notice.repository.interface.js';
+} from '../../../application/notices/admin-notice.repository.interface.js';
 import { AdminNoticeModel } from './admin-notice.model.js';
 
 const NOTICE_LOCK = 836_211;

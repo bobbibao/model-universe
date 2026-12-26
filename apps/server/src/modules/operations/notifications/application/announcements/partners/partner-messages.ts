@@ -8,9 +8,9 @@ import type {
   partnerDecidedEvent,
   partnerReviewRequestedEvent,
 } from '#events/marketplace.events.js';
-import type { IAlert, ICustomerNotice } from '../../notices/services/notices.service.js';
-import { vndText } from '../shared/notice-email.js';
-import { serviceNotice } from '../shared/service-notice.js';
+import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
+import { vndText } from '../notice-email.js';
+import { serviceNotice } from '../service-notice.js';
 
 type PartnerDecided = z.infer<typeof partnerDecidedEvent.schema>;
 type ListingModerated = z.infer<typeof listingModeratedEvent.schema>;

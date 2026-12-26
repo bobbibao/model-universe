@@ -8,14 +8,14 @@ import {
   secondsUntilResend,
   SIGN_UP_CODE_MINUTES,
   signUpCodeExpiry,
-} from '../../../../domain/registration/email-proof.policy.js';
-import { ACCOUNT_MAILER, type IAccountMailer } from '../../../accounts/ports/account-mailer.interface.js';
-import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/ports/account.repository.interface.js';
+} from '../../../../domain/email-proof.policy.js';
+import { ACCOUNT_MAILER, type IAccountMailer } from '../../../accounts/account-mailer.interface.js';
+import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/account.repository.interface.js';
 import {
   EMAIL_VERIFICATION_REPOSITORY,
   type IEmailVerificationRepository,
-} from '../../ports/email-verification.repository.interface.js';
-import { type IPasswordHasher, PASSWORD_HASHER } from '../../../passwords/ports/password-hasher.interface.js';
+} from '../../email-verification.repository.interface.js';
+import { type IPasswordHasher, PASSWORD_HASHER } from '../../../passwords/password-hasher.interface.js';
 import { RequestSignUpCodeCommand } from './request-sign-up-code.command.js';
 
 @CommandHandler(RequestSignUpCodeCommand)

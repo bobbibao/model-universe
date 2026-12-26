@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ledgerKindSchema } from '../rewards/reward.dto.js';
+import { ledgerKindSchema } from '../reward.dto.js';
 
 export const checkInResponseSchema = z.object({
   day: z.int(),

@@ -14,7 +14,7 @@ import {
 import {
   AGENT_SETTINGS_REPOSITORY,
   type IAgentSettingsRepository,
-} from '../../settings/ports/agent-settings.repository.interface.js';
+} from '../../settings/agent-settings.repository.interface.js';
 
 /** Another request has the key: rolls everything back, and the answer of the other one is given. */
 class KeyTaken extends Error {}

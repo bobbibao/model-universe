@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { IPawnProps } from '../../../domain/pawns/pawn.entity.js';
+import type { IPawnProps } from '../../../domain/pawn.entity.js';
 
 /** A contract with its current state; its history is in `pawn_event`. */
 @Table({ schema: 'trade_in', tableName: 'pawn_contract', underscored: true })

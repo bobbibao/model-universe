@@ -1,8 +1,5 @@
 import { expect, it } from 'vitest';
-import {
-  isMailboxOfGoogle,
-  safeRedirect,
-} from '#modules/customers/identity/domain/google-sign-in/google-sign-in.policy.js';
+import { isMailboxOfGoogle, safeRedirect } from '#modules/customers/identity/domain/google-sign-in.policy.js';
 
 it.each(['/', '/en/cart', '/vi/san-pham/gundam?mau=đỏ&next=https://shop.example#anh'])('keeps the path %s', (path) => {
   expect(safeRedirect(path, '/vi/')).toBe(path);

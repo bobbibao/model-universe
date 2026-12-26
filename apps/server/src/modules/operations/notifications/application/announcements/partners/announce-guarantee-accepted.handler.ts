@@ -3,7 +3,7 @@ import { DomainEventHandler } from '#common/application/events/domain-event-hand
 import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { guaranteeAcceptedEvent } from '#events/marketplace.events.js';
-import { Announcer } from '../services/announcer.js';
+import { Announcer } from '../announcer.js';
 import { guaranteeAcceptedAlert } from './partner-messages.js';
 
 type Payload = z.infer<typeof guaranteeAcceptedEvent.schema>;

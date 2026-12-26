@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { EVIDENCE_STORE, type IEvidenceStore } from '../../../shared/ports/evidence.store.interface.js';
-import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../ports/partner.repository.interface.js';
+import { EVIDENCE_STORE, type IEvidenceStore } from '../../../evidence.store.interface.js';
+import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../partner.repository.interface.js';
 import { type IPartnerView, visibleProps } from '../partner.view.js';
 import { GetPartnerQuery } from './get-partner.query.js';
 import { IdentityFacade } from '../../../../../../customers/identity/index.js';

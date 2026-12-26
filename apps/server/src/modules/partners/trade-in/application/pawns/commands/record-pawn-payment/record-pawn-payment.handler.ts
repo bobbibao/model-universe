@@ -3,9 +3,9 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { PaymentsFacade } from '../../../../../../sales/payments/index.js';
-import type { IRedemptionSplit, Pawn } from '../../../../domain/pawns/pawn.entity.js';
-import { type INewPawnPayment, type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
-import { PawnChanger } from '../../services/pawn.changer.js';
+import type { IRedemptionSplit, Pawn } from '../../../../domain/pawn.entity.js';
+import { type INewPawnPayment, type IPawnRepository, PAWN_REPOSITORY } from '../../pawn.repository.interface.js';
+import { PawnChanger } from '../../pawn.changer.js';
 import { type RecordedPawnPaymentKind, RecordPawnPaymentCommand } from './record-pawn-payment.command.js';
 
 const NOTHING_SPLIT: IRedemptionSplit = { principalVnd: 0, interestVnd: 0, creditAppliedVnd: 0 };

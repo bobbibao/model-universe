@@ -1,10 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import {
-  DELIVERY_SETTINGS,
-  type IDeliverySettings,
-  type IStoredCarton,
-} from '../../ports/delivery-settings.interface.js';
+import { DELIVERY_SETTINGS, type IDeliverySettings, type IStoredCarton } from '../../delivery-settings.interface.js';
 import { SaveCartonCommand } from './save-carton.command.js';
 
 /** Answers with all cartons, as the page lists them. */

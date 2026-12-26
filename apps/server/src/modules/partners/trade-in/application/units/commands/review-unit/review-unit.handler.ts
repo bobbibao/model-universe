@@ -3,16 +3,13 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { StockFacade } from '../../../../../../catalog/inventory/index.js';
-import type { Buyback } from '../../../../domain/buybacks/buyback.entity.js';
-import { combineChecks, failedChecks, type ISystemChecks } from '../../../../domain/units/listing-qc.js';
-import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../../buybacks/ports/buyback.repository.interface.js';
+import type { Buyback } from '../../../../domain/buyback.entity.js';
+import { combineChecks, failedChecks, type ISystemChecks } from '../../../../domain/listing-qc.js';
+import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../../buybacks/buyback.repository.interface.js';
 import { type ITradeProduct, TradeProductsFacade } from '../../../../../../catalog/products/index.js';
-import { EVIDENCE_STORE, type IEvidenceStore } from '../../../shared/ports/evidence.store.interface.js';
-import {
-  type IListingReviewRepository,
-  LISTING_REVIEW_REPOSITORY,
-} from '../../ports/listing-review.repository.interface.js';
-import { BuybackChanger } from '../../../buybacks/services/buyback.changer.js';
+import { EVIDENCE_STORE, type IEvidenceStore } from '../../../evidence.store.interface.js';
+import { type IListingReviewRepository, LISTING_REVIEW_REPOSITORY } from '../../listing-review.repository.interface.js';
+import { BuybackChanger } from '../../../buybacks/buyback.changer.js';
 import { ReviewUnitCommand } from './review-unit.command.js';
 
 @CommandHandler(ReviewUnitCommand)

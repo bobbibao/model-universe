@@ -3,7 +3,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { IMyPromotionsView } from '#modules/customers/loyalty/application/coupons/queries/get-my-promotions/get-my-promotions.query.js';
 import type { IPromotionsView } from '#modules/customers/loyalty/application/coupons/queries/get-promotions/get-promotions.query.js';
-import { shopDate } from '#modules/customers/loyalty/domain/missions/daily-games.policy.js';
+import { shopDate } from '#modules/customers/loyalty/domain/points/daily-games.policy.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { insertRow } from '#test/support/insert-row.js';
 import { startApi } from '#test/support/test-apps.js';

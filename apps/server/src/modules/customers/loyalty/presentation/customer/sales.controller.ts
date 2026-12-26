@@ -7,7 +7,7 @@ import { idSchema } from '#platform/http/request.schema.js';
 import { GetSaleEventQuery } from '../../application/sales/queries/get-sale-event/get-sale-event.query.js';
 import { ListSaleEventsQuery } from '../../application/sales/queries/list-sale-events/list-sale-events.query.js';
 import type { ISaleEventView } from '../../application/sales/queries/sale-event.view.js';
-import { saleEventResponseSchema } from '../dto/sales/sale-campaign.dto.js';
+import { saleEventResponseSchema } from '../dto/sale-campaign.dto.js';
 
 @ApiTags('loyalty')
 @Public()

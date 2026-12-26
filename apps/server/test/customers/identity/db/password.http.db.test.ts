@@ -1,6 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { hashSessionToken } from '#modules/customers/identity/domain/sessions/session.policy.js';
+import { hashSessionToken } from '#modules/customers/identity/domain/session.policy.js';
 import { cookieOf, createIdentityTestbed, PASSWORD } from '#test/fakes/identity-testbed.js';
 
 const NEW_PASSWORD = 'mat-khau-moi';

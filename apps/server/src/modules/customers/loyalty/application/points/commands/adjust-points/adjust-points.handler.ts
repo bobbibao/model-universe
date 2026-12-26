@@ -5,9 +5,9 @@ import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import { IdentityFacade } from '../../../../../identity/index.js';
 import type { ILedgerEntry } from '../../../../domain/points/ledger-entry.js';
-import { type IPointLedger, POINT_LEDGER } from '../../ports/point-ledger.interface.js';
-import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../ports/purchase-records.interface.js';
-import { requirePointsPolicy } from '../../services/require-points-policy.js';
+import { type IPointLedger, POINT_LEDGER } from '../../point-ledger.interface.js';
+import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../purchase-records.interface.js';
+import { requirePointsPolicy } from '../../require-points-policy.js';
 import { AdjustPointsCommand } from './adjust-points.command.js';
 
 @CommandHandler(AdjustPointsCommand)

@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { renewal, standingOffers } from '../../../../domain/coupons/coupon-terms.policy.js';
-import { COUPON_CATALOG, type ICouponCatalog } from '../../ports/coupon-catalog.interface.js';
+import { COUPON_CATALOG, type ICouponCatalog } from '../../coupon-catalog.interface.js';
 import { RenewStandingOffersCommand } from './renew-standing-offers.command.js';
 
 @CommandHandler(RenewStandingOffersCommand)

@@ -7,11 +7,11 @@ import { adsStoppedEvent } from '#events/marketing.events.js';
 import { PricingFacade } from '../../../../../../catalog/pricing/index.js';
 import { LoyaltyFacade } from '../../../../../../customers/loyalty/index.js';
 import { isCampaignClosed } from '../../../../domain/campaigns/marketing-campaign.js';
-import { AD_REPOSITORY, type IAdRepository } from '../../../ads/ports/ad.repository.interface.js';
-import { CAMPAIGN_REPOSITORY, type ICampaignRepository } from '../../ports/campaign.repository.interface.js';
-import { type IMarketingRecords, MARKETING_RECORDS } from '../../../shared/ports/marketing-records.interface.js';
-import { AdCloser } from '../../../ads/services/ad.closer.js';
-import { AdDelivery } from '../../../ads/services/ad.delivery.js';
+import { AD_REPOSITORY, type IAdRepository } from '../../../ads/ad.repository.interface.js';
+import { CAMPAIGN_REPOSITORY, type ICampaignRepository } from '../../campaign.repository.interface.js';
+import { type IMarketingRecords, MARKETING_RECORDS } from '../../../marketing-records.interface.js';
+import { AdCloser } from '../../../ads/ad.closer.js';
+import { AdDelivery } from '../../../ads/ad.delivery.js';
 import { EndCampaignCommand, type IEndedCampaign } from './end-campaign.command.js';
 
 @CommandHandler(EndCampaignCommand)

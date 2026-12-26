@@ -2,7 +2,7 @@ import { businessDay } from '#common/domain/business-day.js';
 import type { IAdProps } from '../ads/ad.entity.js';
 import type { AgentWrite, IAdRequest, ICampaignRequest, IMediaChoice, IPostRequest } from './agent-write.js';
 import { daysLeft, type IMonthlyBudget, remainingVnd } from '../ads/budget.policy.js';
-import { adCapability, type AdPlatformName, type GrowthCapability } from '../shared/capability.js';
+import { adCapability, type AdPlatformName, type GrowthCapability } from '../capability.js';
 import type { IGrowthSettings } from './growth-settings.js';
 import type { CampaignStatus } from '../campaigns/marketing-campaign.js';
 import { MAX_SCHEDULE_MS, publishTime } from '../posts/marketing-post.js';

@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { slugify } from '@mu/domain';
 import { LRUCache } from 'lru-cache';
 import { InvalidRequestError } from '#common/domain/errors.js';
-import type { IAddressSuggestion, IGeocoder } from '../../application/quotes/ports/geocoder.interface.js';
+import type { IAddressSuggestion, IGeocoder } from '../../application/packing/geocoder.interface.js';
 import { GEOCODER_OPTIONS, type IGeocoderOptions } from './geocoder-options.interface.js';
 import { OpenmapClient } from './openmap.client.js';
 import { PhotonClient } from './photon.client.js';

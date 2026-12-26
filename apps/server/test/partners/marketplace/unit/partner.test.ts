@@ -4,7 +4,7 @@ import {
   PARTNER_STATUSES,
   type PartnerDecision,
   type PartnerStatus,
-} from '#modules/partners/marketplace/domain/partners/partner.entity.js';
+} from '#modules/partners/marketplace/domain/partner.entity.js';
 
 const now = new Date('2026-01-02T03:04:05.000Z');
 const later = new Date('2026-02-02T03:04:05.000Z');
