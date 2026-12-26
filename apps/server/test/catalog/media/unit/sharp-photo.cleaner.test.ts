@@ -1,8 +1,8 @@
 import sharp from 'sharp';
 import { expect, it } from 'vitest';
-import { SharpPhotoCleaner } from '#modules/catalog/media/infrastructure/sharp/sharp-photo.cleaner.js';
+import { PhotoCleaner } from '#modules/catalog/media/infrastructure/sharp/photo.cleaner.js';
 
-const cleaner = new SharpPhotoCleaner();
+const cleaner = new PhotoCleaner();
 const plain = () => sharp({ create: { width: 40, height: 20, channels: 3, background: '#c33' } });
 const PLACE = { IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '10/1 50/1 30/1' } };
 

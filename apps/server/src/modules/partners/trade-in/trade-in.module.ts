@@ -59,10 +59,10 @@ import { PawnContractModel } from './infrastructure/persistence/pawns/pawn-contr
 import { PawnDisposalEntryModel } from './infrastructure/persistence/pawns/pawn-disposal-entry.model.js';
 import { PawnEventModel } from './infrastructure/persistence/pawns/pawn-event.model.js';
 import { PawnPaymentModel } from './infrastructure/persistence/pawns/pawn-payment.model.js';
-import { SequelizeBuybackRepository } from './infrastructure/persistence/buybacks/sequelize-buyback.repository.js';
-import { MediaEvidenceStore } from './infrastructure/media/media-evidence.store.js';
-import { SequelizeListingReviewRepository } from './infrastructure/persistence/units/sequelize-listing-review.repository.js';
-import { SequelizePawnRepository } from './infrastructure/persistence/pawns/sequelize-pawn.repository.js';
+import { BuybackRepository } from './infrastructure/persistence/buybacks/buyback.repository.js';
+import { EvidenceStore } from './infrastructure/media/evidence.store.js';
+import { ListingReviewRepository } from './infrastructure/persistence/units/listing-review.repository.js';
+import { PawnRepository } from './infrastructure/persistence/pawns/pawn.repository.js';
 import { AdminBuybackController } from './presentation/admin/admin-buyback.controller.js';
 import { AdminPawnDisposalController } from './presentation/admin/admin-pawn-disposal.controller.js';
 import { AdminPawnController } from './presentation/admin/admin-pawn.controller.js';
@@ -108,10 +108,10 @@ import { SaleReturnsRegistry } from './application/shared/services/sale-returns.
     ValuationController,
   ],
   providers: [
-    { provide: BUYBACK_REPOSITORY, useClass: SequelizeBuybackRepository },
-    { provide: PAWN_REPOSITORY, useClass: SequelizePawnRepository },
-    { provide: LISTING_REVIEW_REPOSITORY, useClass: SequelizeListingReviewRepository },
-    { provide: EVIDENCE_STORE, useClass: MediaEvidenceStore },
+    { provide: BUYBACK_REPOSITORY, useClass: BuybackRepository },
+    { provide: PAWN_REPOSITORY, useClass: PawnRepository },
+    { provide: LISTING_REVIEW_REPOSITORY, useClass: ListingReviewRepository },
+    { provide: EVIDENCE_STORE, useClass: EvidenceStore },
     {
       provide: TRADE_IN_OPTIONS,
       inject: [ConfigService],

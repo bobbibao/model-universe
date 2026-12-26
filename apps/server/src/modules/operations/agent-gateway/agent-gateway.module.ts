@@ -63,9 +63,9 @@ import { ThreadReader } from './application/copilot/services/thread.reader.js';
 import { ToolDecider } from './application/approvals/services/tool.decider.js';
 import { AgentCustomerPlanner } from './infrastructure/agent-server/agent-customer.planner.js';
 import { AgentMemoryLearner } from './infrastructure/agent-server/agent-memory.learner.js';
-import { HttpAgentServer } from './infrastructure/agent-server/http-agent.server.js';
-import { JoseGrantSigner } from './infrastructure/jose-grant.signer.js';
-import { JoseGrantVerifier } from './infrastructure/jose-grant.verifier.js';
+import { AgentServer } from './infrastructure/agent-server/agent.server.js';
+import { GrantSigner } from './infrastructure/grant.signer.js';
+import { GrantVerifier } from './infrastructure/grant.verifier.js';
 import { AgentActionModel } from './infrastructure/persistence/actions/agent-action.model.js';
 import { AgentApprovalModel } from './infrastructure/persistence/approvals/agent-approval.model.js';
 import { AgentSettingAuditModel } from './infrastructure/persistence/settings/agent-setting-audit.model.js';
@@ -73,13 +73,13 @@ import { AgentSettingModel } from './infrastructure/persistence/settings/agent-s
 import { AgentTaskModel } from './infrastructure/persistence/tasks/agent-task.model.js';
 import { CustomerFactModel } from './infrastructure/persistence/memory/customer-fact.model.js';
 import { CustomerTurnModel } from './infrastructure/persistence/assistant/customer-turn.model.js';
-import { SequelizeAgentActionRepository } from './infrastructure/persistence/actions/sequelize-agent-action.repository.js';
-import { SequelizeAgentSettingsRepository } from './infrastructure/persistence/settings/sequelize-agent-settings.repository.js';
-import { SequelizeAgentTaskRepository } from './infrastructure/persistence/tasks/sequelize-agent-task.repository.js';
-import { SequelizeAssistantSpendingRepository } from './infrastructure/persistence/assistant/sequelize-assistant-spending.repository.js';
-import { SequelizeCustomerMemoryRepository } from './infrastructure/persistence/memory/sequelize-customer-memory.repository.js';
-import { SequelizeHighRiskApprovalRepository } from './infrastructure/persistence/approvals/sequelize-high-risk-approval.repository.js';
-import { SequelizeShopStateReader } from './infrastructure/persistence/actions/sequelize-shop-state.reader.js';
+import { AgentActionRepository } from './infrastructure/persistence/actions/agent-action.repository.js';
+import { AgentSettingsRepository } from './infrastructure/persistence/settings/agent-settings.repository.js';
+import { AgentTaskRepository } from './infrastructure/persistence/tasks/agent-task.repository.js';
+import { AssistantSpendingRepository } from './infrastructure/persistence/assistant/assistant-spending.repository.js';
+import { CustomerMemoryRepository } from './infrastructure/persistence/memory/customer-memory.repository.js';
+import { HighRiskApprovalRepository } from './infrastructure/persistence/approvals/high-risk-approval.repository.js';
+import { ShopStateReader } from './infrastructure/persistence/actions/shop-state.reader.js';
 import { AdminAgentActionsController } from './presentation/admin/admin-agent-actions.controller.js';
 import { AdminAgentServerController } from './presentation/admin/admin-agent-server.controller.js';
 import { AdminAgentSettingsController } from './presentation/admin/admin-agent-settings.controller.js';
@@ -93,7 +93,7 @@ import { GetAssistantOverviewHandler } from './application/assistant/queries/get
 import { ListReflexesHandler } from './application/reflexes/queries/list-reflexes/list-reflexes.handler.js';
 import { AnswerJournal } from './application/assistant/services/answer.journal.js';
 import { AgentReflexBook } from './infrastructure/agent-server/agent-reflex.book.js';
-import { SequelizeAssistantAnswerRepository } from './infrastructure/persistence/assistant/sequelize-assistant-answer.repository.js';
+import { AssistantAnswerRepository } from './infrastructure/persistence/assistant/assistant-answer.repository.js';
 import { AdminAssistantController } from './presentation/admin/admin-assistant.controller.js';
 import { AssistantTurns } from './presentation/customer/assistant.turns.js';
 import { AssistantController } from './presentation/customer/assistant.controller.js';
@@ -141,7 +141,7 @@ import { ShippingModule } from '../../sales/shipping/index.js';
     AdminAssistantController,
   ],
   providers: [
-    { provide: ASSISTANT_ANSWER_REPOSITORY, useClass: SequelizeAssistantAnswerRepository },
+    { provide: ASSISTANT_ANSWER_REPOSITORY, useClass: AssistantAnswerRepository },
     { provide: REFLEX_BOOK, useClass: AgentReflexBook },
     AnswerJournal,
     GetAssistantOverviewHandler,
@@ -153,30 +153,30 @@ import { ShippingModule } from '../../sales/shipping/index.js';
       provide: GRANT_VERIFIER,
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) =>
-        new JoseGrantVerifier(config.get('AGENT_APPROVAL_SECRET', { infer: true })),
+        new GrantVerifier(config.get('AGENT_APPROVAL_SECRET', { infer: true })),
     },
     {
       provide: GRANT_SIGNER,
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) =>
-        new JoseGrantSigner(config.get('AGENT_APPROVAL_SECRET', { infer: true })),
+        new GrantSigner(config.get('AGENT_APPROVAL_SECRET', { infer: true })),
     },
     {
       provide: AGENT_SERVER,
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) =>
-        new HttpAgentServer({
+        new AgentServer({
           url: config.get('AGENT_SERVER_URL', { infer: true }),
           actorSecret: config.get('AGENT_ACTOR_SECRET', { infer: true }),
         }),
     },
-    { provide: AGENT_ACTION_REPOSITORY, useClass: SequelizeAgentActionRepository },
-    { provide: AGENT_SETTINGS_REPOSITORY, useClass: SequelizeAgentSettingsRepository },
-    { provide: AGENT_TASK_REPOSITORY, useClass: SequelizeAgentTaskRepository },
-    { provide: ASSISTANT_SPENDING_REPOSITORY, useClass: SequelizeAssistantSpendingRepository },
-    { provide: HIGH_RISK_APPROVAL_REPOSITORY, useClass: SequelizeHighRiskApprovalRepository },
-    { provide: SHOP_STATE_READER, useClass: SequelizeShopStateReader },
-    { provide: CUSTOMER_MEMORY_REPOSITORY, useClass: SequelizeCustomerMemoryRepository },
+    { provide: AGENT_ACTION_REPOSITORY, useClass: AgentActionRepository },
+    { provide: AGENT_SETTINGS_REPOSITORY, useClass: AgentSettingsRepository },
+    { provide: AGENT_TASK_REPOSITORY, useClass: AgentTaskRepository },
+    { provide: ASSISTANT_SPENDING_REPOSITORY, useClass: AssistantSpendingRepository },
+    { provide: HIGH_RISK_APPROVAL_REPOSITORY, useClass: HighRiskApprovalRepository },
+    { provide: SHOP_STATE_READER, useClass: ShopStateReader },
+    { provide: CUSTOMER_MEMORY_REPOSITORY, useClass: CustomerMemoryRepository },
     { provide: MEMORY_LEARNER, useClass: AgentMemoryLearner },
     { provide: CUSTOMER_PLANNER, useClass: AgentCustomerPlanner },
     {

@@ -36,7 +36,7 @@ import { OrderMaker } from './application/checkout/services/order.maker.js';
 import { QuoteSigner } from './application/cart/services/quote.signer.js';
 import { CheckoutFacade } from './checkout.facade.js';
 import { CheckoutSessionModel } from './infrastructure/persistence/checkout/checkout-session.model.js';
-import { SequelizeCheckoutSessionRepository } from './infrastructure/persistence/checkout/sequelize-checkout-session.repository.js';
+import { CheckoutSessionRepository } from './infrastructure/persistence/checkout/checkout-session.repository.js';
 import { CartController } from './presentation/customer/cart.controller.js';
 import { DirectSaleController } from './presentation/admin/direct-sale.controller.js';
 import { SellDirectlyHandler } from './application/direct-sales/commands/sell-directly/sell-directly.handler.js';
@@ -71,7 +71,7 @@ import { CheckoutController } from './presentation/customer/checkout.controller.
         };
       },
     },
-    { provide: CHECKOUT_SESSION_REPOSITORY, useClass: SequelizeCheckoutSessionRepository },
+    { provide: CHECKOUT_SESSION_REPOSITORY, useClass: CheckoutSessionRepository },
     CartPricer,
     QuoteSigner,
     DeliveryPlanner,

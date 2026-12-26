@@ -24,8 +24,8 @@ import { PRODUCT_CATALOG } from './application/search/ports/product.catalog.inte
 import { PRODUCT_SHELF } from './application/shelf/ports/product.shelf.interface.js';
 import { ProductCards } from './application/search/services/product-cards.js';
 import { SalePricesRegistry } from './application/prices/services/sale-prices.registry.js';
-import { SequelizeProductCatalog } from './infrastructure/persistence/search/sequelize-product.catalog.js';
-import { SequelizeProductShelf } from './infrastructure/persistence/shelf/sequelize-product.shelf.js';
+import { ProductCatalog } from './infrastructure/persistence/search/product.catalog.js';
+import { ProductShelf } from './infrastructure/persistence/shelf/product.shelf.js';
 import { ProductShelfController } from './presentation/admin/product-shelf.controller.js';
 import { ProductController } from './presentation/customer/product.controller.js';
 import { PROMOTED_PRODUCT_READER } from './application/sale-items/ports/promoted-product.reader.interface.js';
@@ -36,10 +36,10 @@ import { ProductAdder } from './application/products/services/product.adder.js';
 import { ProductPlacer } from './application/products/services/product.placer.js';
 import { ProductImageModel } from './infrastructure/persistence/products/product-image.model.js';
 import { ProductSourceModel } from './infrastructure/persistence/products/product-source.model.js';
-import { SequelizePromotedProductReader } from './infrastructure/persistence/sale-items/sequelize-promoted-product.reader.js';
-import { SequelizeProductReader } from './infrastructure/persistence/products/sequelize-product.reader.js';
-import { SequelizeProductRecords } from './infrastructure/persistence/products/sequelize-product.records.js';
-import { SequelizeProductRepository } from './infrastructure/persistence/products/sequelize-product.repository.js';
+import { PromotedProductReader } from './infrastructure/persistence/sale-items/promoted-product.reader.js';
+import { ProductReader } from './infrastructure/persistence/products/product.reader.js';
+import { ProductRecords } from './infrastructure/persistence/products/product.records.js';
+import { ProductRepository } from './infrastructure/persistence/products/product.repository.js';
 import { AdminProductController } from './presentation/admin/admin-product.controller.js';
 import { PRODUCT_PLACEMENT_REPOSITORY } from './application/sale-items/ports/product-placement.repository.interface.js';
 import { PRODUCT_PRICES_REPOSITORY } from './application/prices/ports/product-prices.repository.interface.js';
@@ -47,17 +47,17 @@ import { LISTING_REPOSITORY } from './application/listings/ports/listing.reposit
 import { RECEIVABLE_PRODUCT_REPOSITORY } from './application/sale-items/ports/receivable-product.repository.interface.js';
 import { SALE_ITEM_REPOSITORY } from './application/sale-items/ports/sale-item.repository.interface.js';
 import { ProductModel } from './infrastructure/persistence/products/product.model.js';
-import { SequelizeProductConditions } from './infrastructure/persistence/products/sequelize-product.conditions.js';
-import { SequelizeProductCounter } from './infrastructure/persistence/products/sequelize-product.counter.js';
-import { SequelizeProductPlacementRepository } from './infrastructure/persistence/sale-items/sequelize-product-placement.repository.js';
-import { SequelizeProductPricesRepository } from './infrastructure/persistence/prices/sequelize-product-prices.repository.js';
-import { SequelizeListingRepository } from './infrastructure/persistence/listings/sequelize-listing.repository.js';
-import { SequelizeReceivableProductRepository } from './infrastructure/persistence/sale-items/sequelize-receivable-product.repository.js';
-import { SequelizeSaleItemRepository } from './infrastructure/persistence/sale-items/sequelize-sale-item.repository.js';
+import { ProductConditions } from './infrastructure/persistence/products/product.conditions.js';
+import { ProductCounter } from './infrastructure/persistence/products/product.counter.js';
+import { ProductPlacementRepository } from './infrastructure/persistence/sale-items/product-placement.repository.js';
+import { ProductPricesRepository } from './infrastructure/persistence/prices/product-prices.repository.js';
+import { ListingRepository } from './infrastructure/persistence/listings/listing.repository.js';
+import { ReceivableProductRepository } from './infrastructure/persistence/sale-items/receivable-product.repository.js';
+import { SaleItemRepository } from './infrastructure/persistence/sale-items/sale-item.repository.js';
 import { ProductsFacade } from './products.facade.js';
 import { TRADE_PRODUCT_READER } from './application/trade/ports/trade-product.reader.interface.js';
-import { SequelizeTradeProductReader } from './infrastructure/persistence/trade/sequelize-trade-product.reader.js';
-import { SequelizeSellerListings } from './infrastructure/persistence/listings/sequelize-seller-listings.js';
+import { TradeProductReader } from './infrastructure/persistence/trade/trade-product.reader.js';
+import { SellerListings } from './infrastructure/persistence/listings/seller-listings.js';
 import { SellerListingsFacade } from './seller-listings.facade.js';
 import { TradeProductsFacade } from './trade-products.facade.js';
 
@@ -72,21 +72,21 @@ import { TradeProductsFacade } from './trade-products.facade.js';
   // The shelf comes first: `/stats` is no product id.
   controllers: [ProductShelfController, AdminProductController, ProductController],
   providers: [
-    { provide: PRODUCT_CATALOG, useClass: SequelizeProductCatalog },
-    { provide: PRODUCT_SHELF, useClass: SequelizeProductShelf },
-    { provide: PRODUCT_REPOSITORY, useClass: SequelizeProductRepository },
-    { provide: PRODUCT_READER, useClass: SequelizeProductReader },
-    { provide: PROMOTED_PRODUCT_READER, useClass: SequelizePromotedProductReader },
-    { provide: PRODUCT_RECORDS, useClass: SequelizeProductRecords },
-    { provide: SALE_ITEM_REPOSITORY, useClass: SequelizeSaleItemRepository },
-    { provide: LISTING_REPOSITORY, useClass: SequelizeListingRepository },
-    { provide: RECEIVABLE_PRODUCT_REPOSITORY, useClass: SequelizeReceivableProductRepository },
-    { provide: PRODUCT_PRICES_REPOSITORY, useClass: SequelizeProductPricesRepository },
-    { provide: PRODUCT_PLACEMENT_REPOSITORY, useClass: SequelizeProductPlacementRepository },
-    { provide: TRADE_PRODUCT_READER, useClass: SequelizeTradeProductReader },
-    { provide: SellerListingsFacade, useClass: SequelizeSellerListings },
-    SequelizeProductCounter,
-    SequelizeProductConditions,
+    { provide: PRODUCT_CATALOG, useClass: ProductCatalog },
+    { provide: PRODUCT_SHELF, useClass: ProductShelf },
+    { provide: PRODUCT_REPOSITORY, useClass: ProductRepository },
+    { provide: PRODUCT_READER, useClass: ProductReader },
+    { provide: PROMOTED_PRODUCT_READER, useClass: PromotedProductReader },
+    { provide: PRODUCT_RECORDS, useClass: ProductRecords },
+    { provide: SALE_ITEM_REPOSITORY, useClass: SaleItemRepository },
+    { provide: LISTING_REPOSITORY, useClass: ListingRepository },
+    { provide: RECEIVABLE_PRODUCT_REPOSITORY, useClass: ReceivableProductRepository },
+    { provide: PRODUCT_PRICES_REPOSITORY, useClass: ProductPricesRepository },
+    { provide: PRODUCT_PLACEMENT_REPOSITORY, useClass: ProductPlacementRepository },
+    { provide: TRADE_PRODUCT_READER, useClass: TradeProductReader },
+    { provide: SellerListingsFacade, useClass: SellerListings },
+    ProductCounter,
+    ProductConditions,
     ProductAdder,
     ProductPlacer,
     AddProductConditionHandler,

@@ -152,7 +152,7 @@ src/features/<feature>/
 | Thing                      | Convention                                                 | Example                                                                        |
 | -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Files                      | kebab-case + role suffix                                   | `create-payment-link.command.ts`, `payment-link.entity.ts`, `payos.gateway.ts` |
-| Classes                    | PascalCase, end with the role of the file suffix           | `PayosGateway`, `SequelizePaymentLinkRepository`                               |
+| Classes                    | PascalCase, end with the role of the file suffix           | `PayosGateway`, `PaymentLinkRepository`                                        |
 | Interfaces                 | start with `I`                                             | `IPaymentGateway`                                                              |
 | Functions, variables       | camelCase; verbs for functions                             | `minimumDepositVnd()`                                                          |
 | Booleans                   | `is`, `has`, `can`, `should`                               | `isSettled`                                                                    |
@@ -163,6 +163,9 @@ src/features/<feature>/
 | Queues, URLs               | kebab-case                                                 | `/payment-link`                                                                |
 | Schemas, tables, columns   | snake_case                                                 | `payments.payment_link`                                                        |
 | Money                      | whole VND `number`, name ends in `Vnd`                     | `amountVnd`                                                                    |
+
+An adapter carries the name of an outside system (`PayosGateway`), never that of a library (`Sequelize`, `Bcrypt`): the class
+behind `IAdRepository` is `AdRepository` in `ad.repository.ts`, and its folder `persistence/` says the rest.
 
 Use the words of `docs/GLOSSARY.md`; avoid abbreviations and vague names (`data`, `info`, `manager`, `utils`). Code,
 comments and logs are English; text for people is Vietnamese, plus English on the storefront.

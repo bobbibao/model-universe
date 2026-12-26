@@ -10,7 +10,7 @@ import { QueueModule } from '../queue/queue.module.js';
 import { BullmqOutboxTransport } from './bullmq.outbox-transport.js';
 import { EventInbox } from './event.inbox.js';
 import { OutboxEventPublisher } from './outbox-event.publisher.js';
-import { SequelizeSqlExecutor } from './sequelize-sql.executor.js';
+import { OutboxSqlExecutor } from './outbox-sql.executor.js';
 
 /** Events go to the outbox in the transaction of the change; the worker's relay moves them to the `events` queue. */
 @Module({})
@@ -35,7 +35,7 @@ export class EventsModule {
           inject: [Sequelize, OutboxStorage],
           useFactory: (sequelize: Sequelize, storage: OutboxStorage) =>
             new PostgresOutboxStore(
-              { executor: new SequelizeSqlExecutor(sequelize), schema: 'outbox', migrate: false },
+              { executor: new OutboxSqlExecutor(sequelize), schema: 'outbox', migrate: false },
               storage,
             ),
         },

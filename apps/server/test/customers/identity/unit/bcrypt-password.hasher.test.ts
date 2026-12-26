@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
-import { BcryptPasswordHasher } from '#modules/customers/identity/infrastructure/bcrypt/bcrypt-password.hasher.js';
+import { PasswordHasher } from '#modules/customers/identity/infrastructure/bcrypt/password.hasher.js';
 
 /** Written by bcryptjs 2.4.3, the library of apps/web-ecommerce. */
 const HASH_OF_TODAY = '$2a$10$CFzQLz.KmXhSnVUmgAfBK.0NBDHZQWBjKiME39jVrig8ppd7drqK2';
-const hasher = new BcryptPasswordHasher();
+const hasher = new PasswordHasher();
 
 it('accepts the passwords people have today', async () => {
   expect(await hasher.verify('Mat-khau-cu-1', HASH_OF_TODAY)).toBe(true);

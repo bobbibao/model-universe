@@ -9,8 +9,8 @@ import { PRIVATE_FILE_REPOSITORY } from './application/ports/private-file.reposi
 import { GetFileLinkHandler } from './application/queries/get-file-link/get-file-link.handler.js';
 import { FileReaderRegistry } from './application/services/file-reader.registry.js';
 import { MediaObjectModel } from './infrastructure/persistence/media-object.model.js';
-import { SequelizePrivateFileRepository } from './infrastructure/persistence/sequelize-private-file.repository.js';
-import { SharpPhotoCleaner } from './infrastructure/sharp/sharp-photo.cleaner.js';
+import { PrivateFileRepository } from './infrastructure/persistence/private-file.repository.js';
+import { PhotoCleaner } from './infrastructure/sharp/photo.cleaner.js';
 import { MediaFacade } from './media.facade.js';
 import { UploadController } from './presentation/customer/upload.controller.js';
 
@@ -18,8 +18,8 @@ import { UploadController } from './presentation/customer/upload.controller.js';
   imports: [CqrsModule, StorageModule, SequelizeModule.forFeature([MediaObjectModel])],
   controllers: [UploadController],
   providers: [
-    { provide: PRIVATE_FILE_REPOSITORY, useClass: SequelizePrivateFileRepository },
-    { provide: PHOTO_CLEANER, useClass: SharpPhotoCleaner },
+    { provide: PRIVATE_FILE_REPOSITORY, useClass: PrivateFileRepository },
+    { provide: PHOTO_CLEANER, useClass: PhotoCleaner },
     FileReaderRegistry,
     StartUploadHandler,
     CompleteUploadHandler,

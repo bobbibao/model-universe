@@ -59,15 +59,15 @@ import { MarketingDraftModel } from './infrastructure/persistence/drafts/marketi
 import { MarketingOutcomeModel } from './infrastructure/persistence/campaigns/marketing-outcome.model.js';
 import { MarketingPostModel } from './infrastructure/persistence/posts/marketing-post.model.js';
 import { PostMetricDailyModel } from './infrastructure/persistence/posts/post-metric-daily.model.js';
-import { SequelizeAdRepository } from './infrastructure/persistence/ads/sequelize-ad.repository.js';
-import { SequelizeBudgetLedger } from './infrastructure/persistence/ads/sequelize-budget.ledger.js';
-import { SequelizeCampaignRepository } from './infrastructure/persistence/campaigns/sequelize-campaign.repository.js';
-import { SequelizeDraftRepository } from './infrastructure/persistence/drafts/sequelize-draft.repository.js';
-import { SequelizeGrowthSettingsReader } from './infrastructure/persistence/agent/sequelize-growth-settings.reader.js';
-import { SequelizeMarketingOverview } from './infrastructure/persistence/campaigns/sequelize-marketing.overview.js';
-import { SequelizeMarketingRecords } from './infrastructure/persistence/shared/sequelize-marketing.records.js';
-import { SequelizeOutcomeRepository } from './infrastructure/persistence/campaigns/sequelize-outcome.repository.js';
-import { SequelizePostRepository } from './infrastructure/persistence/posts/sequelize-post.repository.js';
+import { AdRepository } from './infrastructure/persistence/ads/ad.repository.js';
+import { BudgetLedger } from './infrastructure/persistence/ads/budget.ledger.js';
+import { CampaignRepository } from './infrastructure/persistence/campaigns/campaign.repository.js';
+import { DraftRepository } from './infrastructure/persistence/drafts/draft.repository.js';
+import { GrowthSettingsReader } from './infrastructure/persistence/agent/growth-settings.reader.js';
+import { MarketingOverview } from './infrastructure/persistence/campaigns/marketing.overview.js';
+import { MarketingRecords } from './infrastructure/persistence/shared/marketing.records.js';
+import { OutcomeRepository } from './infrastructure/persistence/campaigns/outcome.repository.js';
+import { PostRepository } from './infrastructure/persistence/posts/post.repository.js';
 import { MarketingFacade } from './marketing.facade.js';
 import { AdminMarketingDraftsController } from './presentation/admin/admin-marketing-drafts.controller.js';
 import { SavePhotoTextHandler } from './application/media/commands/save-photo-text/save-photo-text.handler.js';
@@ -80,9 +80,9 @@ import { GetPostedPhotoHandler } from './application/media/queries/get-posted-ph
 import { PhotoProductFinder } from './application/media/services/photo-product.finder.js';
 import { PostedPhotos } from './application/media/services/posted-photos.js';
 import { ProductPhotoTextModel } from './infrastructure/persistence/media/product-photo-text.model.js';
-import { SequelizePhotoTextRepository } from './infrastructure/persistence/media/sequelize-photo-text.repository.js';
-import { HttpsPhotoDownload } from './infrastructure/photos/https-photo.download.js';
-import { SharpPhotoArtist } from './infrastructure/photos/sharp-photo.artist.js';
+import { PhotoTextRepository } from './infrastructure/persistence/media/photo-text.repository.js';
+import { PhotoDownload } from './infrastructure/photos/photo.download.js';
+import { PhotoArtist } from './infrastructure/photos/photo.artist.js';
 import { AdminPhotoTextController } from './presentation/admin/admin-photo-text.controller.js';
 import { AdminMarketingController } from './presentation/admin/admin-marketing.controller.js';
 import { IdentityModule } from '../../customers/identity/index.js';
@@ -92,7 +92,7 @@ import { NotePurchaseOnOrderPlacedHandler } from './application/conversions/even
 import { CONVERSION_ACCOUNTS } from './application/conversions/ports/conversion-account.interface.js';
 import { CONVERSION_REPOSITORY } from './application/conversions/ports/conversion.repository.interface.js';
 import { ConversionEventModel } from './infrastructure/persistence/conversions/conversion-event.model.js';
-import { SequelizeConversionRepository } from './infrastructure/persistence/conversions/sequelize-conversion.repository.js';
+import { ConversionRepository } from './infrastructure/persistence/conversions/conversion.repository.js';
 
 @Module({
   imports: [
@@ -122,7 +122,7 @@ import { SequelizeConversionRepository } from './infrastructure/persistence/conv
   providers: [
     { provide: AD_PLATFORM_ACCOUNTS, inject: [ConfigService], useFactory: createAdPlatforms },
     { provide: CONVERSION_ACCOUNTS, inject: [ConfigService], useFactory: createConversionAccounts },
-    { provide: CONVERSION_REPOSITORY, useClass: SequelizeConversionRepository },
+    { provide: CONVERSION_REPOSITORY, useClass: ConversionRepository },
     { provide: FACEBOOK_PAGE, inject: [ConfigService], useFactory: createFacebookPage },
     {
       provide: MARKETING_OPTIONS,
@@ -131,18 +131,18 @@ import { SequelizeConversionRepository } from './infrastructure/persistence/conv
         shopPublicUrl: config.get('SHOP_PUBLIC_URL', { infer: true }),
       }),
     },
-    { provide: MARKETING_RECORDS, useClass: SequelizeMarketingRecords },
-    { provide: PHOTO_TEXT_REPOSITORY, useClass: SequelizePhotoTextRepository },
-    { provide: PHOTO_ARTIST, useClass: SharpPhotoArtist },
-    { provide: PHOTO_DOWNLOAD, useClass: HttpsPhotoDownload },
-    { provide: MARKETING_OVERVIEW, useClass: SequelizeMarketingOverview },
-    { provide: GROWTH_SETTINGS_READER, useClass: SequelizeGrowthSettingsReader },
-    { provide: BUDGET_LEDGER, useClass: SequelizeBudgetLedger },
-    { provide: CAMPAIGN_REPOSITORY, useClass: SequelizeCampaignRepository },
-    { provide: DRAFT_REPOSITORY, useClass: SequelizeDraftRepository },
-    { provide: POST_REPOSITORY, useClass: SequelizePostRepository },
-    { provide: AD_REPOSITORY, useClass: SequelizeAdRepository },
-    { provide: OUTCOME_REPOSITORY, useClass: SequelizeOutcomeRepository },
+    { provide: MARKETING_RECORDS, useClass: MarketingRecords },
+    { provide: PHOTO_TEXT_REPOSITORY, useClass: PhotoTextRepository },
+    { provide: PHOTO_ARTIST, useClass: PhotoArtist },
+    { provide: PHOTO_DOWNLOAD, useClass: PhotoDownload },
+    { provide: MARKETING_OVERVIEW, useClass: MarketingOverview },
+    { provide: GROWTH_SETTINGS_READER, useClass: GrowthSettingsReader },
+    { provide: BUDGET_LEDGER, useClass: BudgetLedger },
+    { provide: CAMPAIGN_REPOSITORY, useClass: CampaignRepository },
+    { provide: DRAFT_REPOSITORY, useClass: DraftRepository },
+    { provide: POST_REPOSITORY, useClass: PostRepository },
+    { provide: AD_REPOSITORY, useClass: AdRepository },
+    { provide: OUTCOME_REPOSITORY, useClass: OutcomeRepository },
     UnsentWithdrawer,
     AdDelivery,
     AdOpener,

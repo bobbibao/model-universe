@@ -31,9 +31,9 @@ import { OrderCanceller } from './application/services/order.canceller.js';
 import { OrderPayableSource } from './application/services/order.payable-source.js';
 import { OrderItemModel } from './infrastructure/persistence/order-item.model.js';
 import { OrderModel } from './infrastructure/persistence/order.model.js';
-import { SequelizeOrderBooksReader } from './infrastructure/persistence/sequelize-order-books.reader.js';
-import { SequelizeOrderReader } from './infrastructure/persistence/sequelize-order.reader.js';
-import { SequelizeOrderRepository } from './infrastructure/persistence/sequelize-order.repository.js';
+import { OrderBooksReader } from './infrastructure/persistence/order-books.reader.js';
+import { OrderReader } from './infrastructure/persistence/order.reader.js';
+import { OrderRepository } from './infrastructure/persistence/order.repository.js';
 import { OrdersFacade } from './orders.facade.js';
 import { AdminOrderController } from './presentation/admin/admin-order.controller.js';
 import { OrderController } from './presentation/customer/order.controller.js';
@@ -50,9 +50,9 @@ import { OrderController } from './presentation/customer/order.controller.js';
   ],
   controllers: [OrderController, AdminOrderController],
   providers: [
-    { provide: ORDER_REPOSITORY, useClass: SequelizeOrderRepository },
-    { provide: ORDER_READER, useClass: SequelizeOrderReader },
-    { provide: ORDER_BOOKS_READER, useClass: SequelizeOrderBooksReader },
+    { provide: ORDER_REPOSITORY, useClass: OrderRepository },
+    { provide: ORDER_READER, useClass: OrderReader },
+    { provide: ORDER_BOOKS_READER, useClass: OrderBooksReader },
     ReturnRegistry,
     WaybillRegistry,
     { provide: WAYBILLS, useExisting: WaybillRegistry },

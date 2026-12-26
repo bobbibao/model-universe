@@ -86,13 +86,13 @@ import { CustomerNoticeModel } from './infrastructure/persistence/notices/custom
 import { DeliveryModel } from './infrastructure/persistence/deliveries/delivery.model.js';
 import { NoticePreferenceModel } from './infrastructure/persistence/notices/notice-preference.model.js';
 import { PushSubscriptionModel } from './infrastructure/persistence/push/push-subscription.model.js';
-import { SequelizeAdminAlertRepository } from './infrastructure/persistence/alerts/sequelize-admin-alert.repository.js';
-import { SequelizeAdminNoticeRepository } from './infrastructure/persistence/notices/sequelize-admin-notice.repository.js';
-import { SequelizeCustomerNoticeRepository } from './infrastructure/persistence/notices/sequelize-customer-notice.repository.js';
-import { SequelizeDeliveryRepository } from './infrastructure/persistence/deliveries/sequelize-delivery.repository.js';
-import { SequelizeNoticePreferenceRepository } from './infrastructure/persistence/notices/sequelize-notice-preference.repository.js';
-import { SequelizePushSubscriptionRepository } from './infrastructure/persistence/push/sequelize-push-subscription.repository.js';
-import { SequelizeTelegramGroupRepository } from './infrastructure/persistence/telegram/sequelize-telegram-group.repository.js';
+import { AdminAlertRepository } from './infrastructure/persistence/alerts/admin-alert.repository.js';
+import { AdminNoticeRepository } from './infrastructure/persistence/notices/admin-notice.repository.js';
+import { CustomerNoticeRepository } from './infrastructure/persistence/notices/customer-notice.repository.js';
+import { DeliveryRepository } from './infrastructure/persistence/deliveries/delivery.repository.js';
+import { NoticePreferenceRepository } from './infrastructure/persistence/notices/notice-preference.repository.js';
+import { PushSubscriptionRepository } from './infrastructure/persistence/push/push-subscription.repository.js';
+import { TelegramGroupRepository } from './infrastructure/persistence/telegram/telegram-group.repository.js';
 import { TelegramGroupModel } from './infrastructure/persistence/telegram/telegram-group.model.js';
 import { CHAT_OF_TOPIC } from './infrastructure/telegram/telegram-chats.js';
 import { TelegramNotifier } from './infrastructure/telegram/telegram.notifier.js';
@@ -122,13 +122,13 @@ import { NoticesController } from './presentation/customer/notices.controller.js
   providers: [
     { provide: CHAT_NOTIFIER, useClass: TelegramNotifier },
     { provide: PUSH_SENDER, useClass: WebPushSender },
-    { provide: ADMIN_ALERT_REPOSITORY, useClass: SequelizeAdminAlertRepository },
-    { provide: ADMIN_NOTICE_REPOSITORY, useClass: SequelizeAdminNoticeRepository },
-    { provide: CUSTOMER_NOTICE_REPOSITORY, useClass: SequelizeCustomerNoticeRepository },
-    { provide: DELIVERY_REPOSITORY, useClass: SequelizeDeliveryRepository },
-    { provide: NOTICE_PREFERENCE_REPOSITORY, useClass: SequelizeNoticePreferenceRepository },
-    { provide: PUSH_SUBSCRIPTION_REPOSITORY, useClass: SequelizePushSubscriptionRepository },
-    { provide: TELEGRAM_GROUP_REPOSITORY, useClass: SequelizeTelegramGroupRepository },
+    { provide: ADMIN_ALERT_REPOSITORY, useClass: AdminAlertRepository },
+    { provide: ADMIN_NOTICE_REPOSITORY, useClass: AdminNoticeRepository },
+    { provide: CUSTOMER_NOTICE_REPOSITORY, useClass: CustomerNoticeRepository },
+    { provide: DELIVERY_REPOSITORY, useClass: DeliveryRepository },
+    { provide: NOTICE_PREFERENCE_REPOSITORY, useClass: NoticePreferenceRepository },
+    { provide: PUSH_SUBSCRIPTION_REPOSITORY, useClass: PushSubscriptionRepository },
+    { provide: TELEGRAM_GROUP_REPOSITORY, useClass: TelegramGroupRepository },
     {
       provide: NOTIFICATION_OPTIONS,
       inject: [ConfigService],

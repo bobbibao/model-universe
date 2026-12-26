@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { BANK_SIGNING_SECRET, signedConfirmation } from '#test/fakes/bank-confirmation.js';
-import { HmacBankConfirmationVerifier } from '#modules/sales/refunds/infrastructure/bank/hmac-bank-confirmation.verifier.js';
+import { BankConfirmationVerifier } from '#modules/sales/refunds/infrastructure/bank/bank-confirmation.verifier.js';
 
-const verifier = new HmacBankConfirmationVerifier({ signingSecret: BANK_SIGNING_SECRET });
+const verifier = new BankConfirmationVerifier({ signingSecret: BANK_SIGNING_SECRET });
 const verify = (fields: object = {}) => {
   const { body, signature } = signedConfirmation(fields);
   return verifier.verify(body, signature);
 };
 const secondsAgo = (seconds: number) => Math.floor(Date.now() / 1000) - seconds;
 
-describe('HmacBankConfirmationVerifier', () => {
+describe('BankConfirmationVerifier', () => {
   it('reads a signed confirmation, whatever else and in whatever order the body has', () => {
     const { body, signature } = signedConfirmation({ operationId: 42, reference: ' ft/bank-0001 ' });
     const reordered = { extra: 'ignored', ...Object.fromEntries(Object.entries(body).reverse()) };
@@ -68,7 +68,7 @@ describe('HmacBankConfirmationVerifier', () => {
 
   it('is unavailable without a key', () => {
     const { body, signature } = signedConfirmation({});
-    const unconfigured = new HmacBankConfirmationVerifier({ signingSecret: undefined });
+    const unconfigured = new BankConfirmationVerifier({ signingSecret: undefined });
     expect(() => unconfigured.verify(body, signature)).toThrow('not configured');
   });
 });

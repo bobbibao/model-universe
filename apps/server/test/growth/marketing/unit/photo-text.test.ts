@@ -11,8 +11,8 @@ import {
   writePhotoText,
 } from '#modules/growth/marketing/infrastructure/persistence/media/photo-text.schema.js';
 import { findCalmPlace } from '#modules/growth/marketing/infrastructure/photos/calm-place.js';
-import { HttpsPhotoDownload } from '#modules/growth/marketing/infrastructure/photos/https-photo.download.js';
-import { SharpPhotoArtist } from '#modules/growth/marketing/infrastructure/photos/sharp-photo.artist.js';
+import { PhotoDownload } from '#modules/growth/marketing/infrastructure/photos/photo.download.js';
+import { PhotoArtist } from '#modules/growth/marketing/infrastructure/photos/photo.artist.js';
 
 const plain = (width: number, height: number, background = '#203040') =>
   sharp({ create: { width, height, channels: 3, background } })
@@ -82,7 +82,7 @@ describe('the text on photos', () => {
 });
 
 describe('the artist', () => {
-  const artist = new SharpPhotoArtist();
+  const artist = new PhotoArtist();
 
   it('writes on the photo without changing its size', async () => {
     const photo = await plain(400, 300);
@@ -134,7 +134,7 @@ describe('a photo of another site', () => {
     vi.stubGlobal('fetch', fetched);
     return fetched;
   };
-  const download = (url = 'https://elsewhere.example/a.png') => new HttpsPhotoDownload().download(url);
+  const download = (url = 'https://elsewhere.example/a.png') => new PhotoDownload().download(url);
   afterEach(() => {
     vi.unstubAllGlobals();
   });

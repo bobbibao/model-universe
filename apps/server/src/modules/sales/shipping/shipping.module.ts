@@ -17,7 +17,7 @@ import { PackagePlanner } from './application/packing/services/package.planner.j
 import { ParcelPricer } from './application/quotes/services/parcel.pricer.js';
 import { GEOCODER_OPTIONS, type IGeocoderOptions } from './infrastructure/geocoding/geocoder-options.interface.js';
 import { MapGeocoder } from './infrastructure/geocoding/map.geocoder.js';
-import { SequelizeDeliverySettings } from './infrastructure/persistence/settings/sequelize-delivery.settings.js';
+import { DeliverySettings } from './infrastructure/persistence/settings/delivery.settings.js';
 import { ShippingCartonModel } from './infrastructure/persistence/packing/shipping-carton.model.js';
 import {
   type ISuperAiOptions,
@@ -52,8 +52,8 @@ import { SHIPMENT_REPOSITORY } from './application/shipments/ports/shipment.repo
 import { OrderPackagePlanModel } from './infrastructure/persistence/packing/order-package-plan.model.js';
 import { OrderShipmentEventModel } from './infrastructure/persistence/shipments/order-shipment-event.model.js';
 import { OrderShipmentModel } from './infrastructure/persistence/shipments/order-shipment.model.js';
-import { SequelizePackagePlanRepository } from './infrastructure/persistence/packing/sequelize-package-plan.repository.js';
-import { SequelizeShipmentRepository } from './infrastructure/persistence/shipments/sequelize-shipment.repository.js';
+import { PackagePlanRepository } from './infrastructure/persistence/packing/package-plan.repository.js';
+import { ShipmentRepository } from './infrastructure/persistence/shipments/shipment.repository.js';
 import { OrderShipmentController } from './presentation/admin/order-shipment.controller.js';
 import { OwnShipmentController } from './presentation/customer/own-shipment.controller.js';
 import { SuperAiWebhookController } from './presentation/webhooks/superai-webhook.controller.js';
@@ -79,12 +79,12 @@ import { GetPrintQueueHandler } from './application/labels/queries/get-print-que
 import { ListPrintBatchesHandler } from './application/labels/queries/list-print-batches/list-print-batches.handler.js';
 import { ParcelLabels } from './application/labels/services/parcel.labels.js';
 import { PrintBatches } from './application/labels/services/print.batches.js';
-import { PdfLabelPrinter } from './infrastructure/labels/pdf-label.printer.js';
-import { SequelizePrintBatchRepository } from './infrastructure/persistence/labels/sequelize-print-batch.repository.js';
+import { LabelPrinter } from './infrastructure/labels/label.printer.js';
+import { PrintBatchRepository } from './infrastructure/persistence/labels/print-batch.repository.js';
 import { ShipmentPrintBatchModel } from './infrastructure/persistence/labels/shipment-print-batch.model.js';
 import { PrintCenterController } from './presentation/admin/print-center.controller.js';
 import { SOP_CHECKLIST } from './application/settings/ports/sop-checklist.interface.js';
-import { SequelizeSopChecklist } from './infrastructure/persistence/settings/sequelize-sop.checklist.js';
+import { SopChecklist } from './infrastructure/persistence/settings/sop.checklist.js';
 
 @Module({
   imports: [
@@ -146,12 +146,12 @@ import { SequelizeSopChecklist } from './infrastructure/persistence/settings/seq
     },
     { provide: CARRIER_GATEWAY, useClass: SuperAiGateway },
     { provide: GEOCODER, useClass: MapGeocoder },
-    { provide: DELIVERY_SETTINGS, useClass: SequelizeDeliverySettings },
-    { provide: SOP_CHECKLIST, useClass: SequelizeSopChecklist },
-    { provide: SHIPMENT_REPOSITORY, useClass: SequelizeShipmentRepository },
-    { provide: PRINT_BATCH_REPOSITORY, useClass: SequelizePrintBatchRepository },
-    { provide: LABEL_PRINTER, useClass: PdfLabelPrinter },
-    { provide: PACKAGE_PLAN_REPOSITORY, useClass: SequelizePackagePlanRepository },
+    { provide: DELIVERY_SETTINGS, useClass: DeliverySettings },
+    { provide: SOP_CHECKLIST, useClass: SopChecklist },
+    { provide: SHIPMENT_REPOSITORY, useClass: ShipmentRepository },
+    { provide: PRINT_BATCH_REPOSITORY, useClass: PrintBatchRepository },
+    { provide: LABEL_PRINTER, useClass: LabelPrinter },
+    { provide: PACKAGE_PLAN_REPOSITORY, useClass: PackagePlanRepository },
     AddressChecker,
     ParcelPricer,
     PackagePlanner,

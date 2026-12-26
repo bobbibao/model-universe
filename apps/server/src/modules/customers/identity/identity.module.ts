@@ -50,23 +50,23 @@ import { PurchaseRegistry } from './application/accounts/services/purchase.regis
 import { SecondFactorVerifier } from './application/second-factor/services/second-factor.verifier.js';
 import { SessionOpener } from './application/sessions/services/session.opener.js';
 import { IdentityFacade } from './identity.facade.js';
-import { BcryptPasswordHasher } from './infrastructure/bcrypt/bcrypt-password.hasher.js';
+import { PasswordHasher } from './infrastructure/bcrypt/password.hasher.js';
 import { SecretCipher } from './infrastructure/crypto/secret.cipher.js';
 import { GoogleIdentityProvider } from './infrastructure/google/google-identity.provider.js';
 import { GOOGLE_OPTIONS, type IGoogleOptions } from './infrastructure/google/google-options.interface.js';
 import { TotpAuthenticator } from './infrastructure/otplib/totp.authenticator.js';
 import { EmailVerificationModel } from './infrastructure/persistence/registration/email-verification.model.js';
 import { SecondFactorModel } from './infrastructure/persistence/second-factor/second-factor.model.js';
-import { SequelizeAccountDirectory } from './infrastructure/persistence/accounts/sequelize-account.directory.js';
-import { SequelizeAccountRepository } from './infrastructure/persistence/accounts/sequelize-account.repository.js';
-import { SequelizeEmailVerificationRepository } from './infrastructure/persistence/registration/sequelize-email-verification.repository.js';
-import { SequelizeSecondFactorRepository } from './infrastructure/persistence/second-factor/sequelize-second-factor.repository.js';
-import { SequelizeSessionRepository } from './infrastructure/persistence/sessions/sequelize-session.repository.js';
+import { AccountDirectory } from './infrastructure/persistence/accounts/account.directory.js';
+import { AccountRepository } from './infrastructure/persistence/accounts/account.repository.js';
+import { EmailVerificationRepository } from './infrastructure/persistence/registration/email-verification.repository.js';
+import { SecondFactorRepository } from './infrastructure/persistence/second-factor/second-factor.repository.js';
+import { SessionRepository } from './infrastructure/persistence/sessions/session.repository.js';
 import { SessionModel } from './infrastructure/persistence/sessions/session.model.js';
 import { UserModel } from './infrastructure/persistence/accounts/user.model.js';
-import { RedisSecondFactorLimiter } from './infrastructure/redis/redis-second-factor.limiter.js';
-import { RedisSignInLimiter } from './infrastructure/redis/redis-sign-in.limiter.js';
-import { SmtpAccountMailer } from './infrastructure/smtp/smtp-account.mailer.js';
+import { SecondFactorLimiter } from './infrastructure/redis/second-factor.limiter.js';
+import { SignInLimiter } from './infrastructure/redis/sign-in.limiter.js';
+import { AccountMailer } from './infrastructure/smtp/account.mailer.js';
 import { AdminAccountController } from './presentation/admin/admin-account.controller.js';
 import { AdminScopeController } from './presentation/admin/admin-scope.controller.js';
 import { AdminSecondFactorController } from './presentation/admin/admin-second-factor.controller.js';
@@ -100,15 +100,15 @@ import { SessionCookies } from './presentation/session.cookies.js';
     AdminScopeController,
   ],
   providers: [
-    { provide: ACCOUNT_REPOSITORY, useClass: SequelizeAccountRepository },
-    { provide: ACCOUNT_DIRECTORY, useClass: SequelizeAccountDirectory },
-    { provide: SESSION_REPOSITORY, useClass: SequelizeSessionRepository },
-    { provide: EMAIL_VERIFICATION_REPOSITORY, useClass: SequelizeEmailVerificationRepository },
-    { provide: ACCOUNT_MAILER, useClass: SmtpAccountMailer },
-    { provide: PASSWORD_HASHER, useClass: BcryptPasswordHasher },
-    { provide: SIGN_IN_LIMITER, useClass: RedisSignInLimiter },
-    { provide: SECOND_FACTOR_REPOSITORY, useClass: SequelizeSecondFactorRepository },
-    { provide: SECOND_FACTOR_LIMITER, useClass: RedisSecondFactorLimiter },
+    { provide: ACCOUNT_REPOSITORY, useClass: AccountRepository },
+    { provide: ACCOUNT_DIRECTORY, useClass: AccountDirectory },
+    { provide: SESSION_REPOSITORY, useClass: SessionRepository },
+    { provide: EMAIL_VERIFICATION_REPOSITORY, useClass: EmailVerificationRepository },
+    { provide: ACCOUNT_MAILER, useClass: AccountMailer },
+    { provide: PASSWORD_HASHER, useClass: PasswordHasher },
+    { provide: SIGN_IN_LIMITER, useClass: SignInLimiter },
+    { provide: SECOND_FACTOR_REPOSITORY, useClass: SecondFactorRepository },
+    { provide: SECOND_FACTOR_LIMITER, useClass: SecondFactorLimiter },
     { provide: AUTHENTICATOR, useClass: TotpAuthenticator },
     { provide: GOOGLE_IDENTITY_PROVIDER, useClass: GoogleIdentityProvider },
     {

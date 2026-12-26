@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { AGENT_DEFAULTS } from '#modules/operations/agent-gateway/domain/settings/saved-setting.js';
 import { canonicalJson, requestHash } from '#modules/operations/agent-gateway/domain/actions/request-hash.js';
-import { JoseGrantVerifier } from '#modules/operations/agent-gateway/infrastructure/jose-grant.verifier.js';
+import { GrantVerifier } from '#modules/operations/agent-gateway/infrastructure/grant.verifier.js';
 
 const readVectors = (name: string): unknown =>
   JSON.parse(
@@ -57,7 +57,7 @@ describe('an approval grant', () => {
     new SignJWT({ typ: 'approval', jti: 'j1', sub: '9', iat: now, exp: now + 60, actions: [action], ...claims })
       .setProtectedHeader({ alg: 'HS256' })
       .sign(new TextEncoder().encode(key));
-  const verifier = new JoseGrantVerifier(secret);
+  const verifier = new GrantVerifier(secret);
 
   it('covers exactly the request a person approved', async () => {
     expect(await verifier.verify(await sign(), request)).toMatchObject({ grant: { jti: 'j1', sub: '9' } });
@@ -88,7 +88,7 @@ describe('an approval grant', () => {
   });
 
   it('is worth nothing while the shop has no secret', async () => {
-    expect(await new JoseGrantVerifier(undefined).verify(await sign(), request)).toEqual({
+    expect(await new GrantVerifier(undefined).verify(await sign(), request)).toEqual({
       problem: 'AGENT_APPROVAL_SECRET is not configured',
     });
   });

@@ -31,8 +31,8 @@ import { OrderPrepaymentModel } from './infrastructure/persistence/order-prepaym
 import { OrderReceiptModel } from './infrastructure/persistence/order-receipt.model.js';
 import { PaymentLinkModel } from './infrastructure/persistence/payment-link.model.js';
 import { PaymentSourceModel } from './infrastructure/persistence/payment-source.model.js';
-import { SequelizePaymentLinkRepository } from './infrastructure/persistence/sequelize-payment-link.repository.js';
-import { SequelizePaymentLedger } from './infrastructure/persistence/sequelize-payment.ledger.js';
+import { PaymentLinkRepository } from './infrastructure/persistence/payment-link.repository.js';
+import { PaymentLedger } from './infrastructure/persistence/payment.ledger.js';
 import { PaymentsFacade } from './payments.facade.js';
 import { AdminOrderPaymentController } from './presentation/admin/admin-order-payment.controller.js';
 import { OrderPaymentController } from './presentation/customer/order-payment.controller.js';
@@ -46,8 +46,8 @@ import { PayosWebhookController } from './presentation/webhooks/payos-webhook.co
   controllers: [PayosWebhookController, OrderPaymentController, AdminOrderPaymentController],
   providers: [
     { provide: PAYMENT_GATEWAY, useClass: PayosGateway },
-    { provide: PAYMENT_LINK_REPOSITORY, useClass: SequelizePaymentLinkRepository },
-    { provide: PAYMENT_LEDGER, useClass: SequelizePaymentLedger },
+    { provide: PAYMENT_LINK_REPOSITORY, useClass: PaymentLinkRepository },
+    { provide: PAYMENT_LEDGER, useClass: PaymentLedger },
     {
       provide: PAYMENT_OPTIONS,
       inject: [ConfigService],

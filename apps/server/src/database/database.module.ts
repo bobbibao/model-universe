@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import type { Env } from '#platform/config/env.schema.js';
-import { SequelizeUnitOfWork } from './sequelize-unit-of-work.js';
+import { UnitOfWork } from './unit-of-work.js';
 
 /** Modules add their models with `SequelizeModule.forFeature()`; only migrations change the schema. */
 @Global()
@@ -23,7 +23,7 @@ import { SequelizeUnitOfWork } from './sequelize-unit-of-work.js';
       }),
     }),
   ],
-  providers: [{ provide: UNIT_OF_WORK, useClass: SequelizeUnitOfWork }],
+  providers: [{ provide: UNIT_OF_WORK, useClass: UnitOfWork }],
   exports: [UNIT_OF_WORK],
 })
 export class DatabaseModule {}

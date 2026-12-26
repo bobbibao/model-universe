@@ -1,7 +1,7 @@
 import PDFDocument from 'pdfkit';
 import { expect, it, vi } from 'vitest';
 import type { IParcelLabel, LabelSize } from '#modules/sales/shipping/domain/labels/print-batch.js';
-import { PdfLabelPrinter } from '#modules/sales/shipping/infrastructure/labels/pdf-label.printer.js';
+import { LabelPrinter } from '#modules/sales/shipping/infrastructure/labels/label.printer.js';
 
 const label: IParcelLabel = {
   shipmentId: 1,
@@ -26,7 +26,7 @@ const label: IParcelLabel = {
   createdAt: new Date('2026-10-18T01:00:00Z'),
 };
 const pagesOf = async (size: LabelSize, labels: readonly IParcelLabel[]) => {
-  const pdf = await new PdfLabelPrinter().toPdf({ title: 'Nhãn', size, labels, origin: null });
+  const pdf = await new LabelPrinter().toPdf({ title: 'Nhãn', size, labels, origin: null });
   return pdf.toString('latin1').match(/\/Type \/Page\b/g)?.length;
 };
 

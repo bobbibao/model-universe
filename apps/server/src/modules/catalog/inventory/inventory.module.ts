@@ -19,11 +19,11 @@ import { ListSupplierOptionsHandler } from './application/suppliers/queries/list
 import { ListSuppliersHandler } from './application/suppliers/queries/list-suppliers/list-suppliers.handler.js';
 import { StockImportPresenter } from './application/imports/services/stock-import.presenter.js';
 import { StockMover } from './application/stock/services/stock.mover.js';
-import { SequelizeStockAdjustmentRepository } from './infrastructure/persistence/stock/sequelize-stock-adjustment.repository.js';
-import { SequelizeStockImportRepository } from './infrastructure/persistence/imports/sequelize-stock-import.repository.js';
-import { SequelizeStockTransferRepository } from './infrastructure/persistence/stock/sequelize-stock-transfer.repository.js';
-import { SequelizeStockLedger } from './infrastructure/persistence/stock/sequelize-stock.ledger.js';
-import { SequelizeSupplierRepository } from './infrastructure/persistence/suppliers/sequelize-supplier.repository.js';
+import { StockAdjustmentRepository } from './infrastructure/persistence/stock/stock-adjustment.repository.js';
+import { StockImportRepository } from './infrastructure/persistence/imports/stock-import.repository.js';
+import { StockTransferRepository } from './infrastructure/persistence/stock/stock-transfer.repository.js';
+import { StockLedger } from './infrastructure/persistence/stock/stock.ledger.js';
+import { SupplierRepository } from './infrastructure/persistence/suppliers/supplier.repository.js';
 import { StockAdjustmentModel } from './infrastructure/persistence/stock/stock-adjustment.model.js';
 import { StockImportItemModel } from './infrastructure/persistence/imports/stock-import-item.model.js';
 import { StockImportModel } from './infrastructure/persistence/imports/stock-import.model.js';
@@ -64,11 +64,11 @@ const HANDLERS = [
   ],
   controllers: [SupplierController, StockController],
   providers: [
-    { provide: STOCK_LEDGER, useClass: SequelizeStockLedger },
-    { provide: SUPPLIER_REPOSITORY, useClass: SequelizeSupplierRepository },
-    { provide: STOCK_IMPORT_REPOSITORY, useClass: SequelizeStockImportRepository },
-    { provide: STOCK_ADJUSTMENT_REPOSITORY, useClass: SequelizeStockAdjustmentRepository },
-    { provide: STOCK_TRANSFER_REPOSITORY, useClass: SequelizeStockTransferRepository },
+    { provide: STOCK_LEDGER, useClass: StockLedger },
+    { provide: SUPPLIER_REPOSITORY, useClass: SupplierRepository },
+    { provide: STOCK_IMPORT_REPOSITORY, useClass: StockImportRepository },
+    { provide: STOCK_ADJUSTMENT_REPOSITORY, useClass: StockAdjustmentRepository },
+    { provide: STOCK_TRANSFER_REPOSITORY, useClass: StockTransferRepository },
     StockMover,
     StockImportPresenter,
     ...HANDLERS,

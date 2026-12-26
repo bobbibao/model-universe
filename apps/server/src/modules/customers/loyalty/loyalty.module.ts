@@ -12,7 +12,7 @@ import { ReviewClaimHandler } from './application/claims/commands/review-claim/r
 import { GetClaimHandler } from './application/claims/queries/get-claim/get-claim.handler.js';
 import { CLAIM_REPOSITORY } from './application/claims/ports/claim.repository.interface.js';
 import { LoyaltyClaimModel } from './infrastructure/persistence/claims/loyalty-claim.model.js';
-import { SequelizeClaimRepository } from './infrastructure/persistence/claims/sequelize-claim.repository.js';
+import { ClaimRepository } from './infrastructure/persistence/claims/claim.repository.js';
 import { ClaimsController } from './presentation/customer/claims.controller.js';
 import { AdminClaimsController } from './presentation/admin/admin-claims.controller.js';
 import { CheckInHandler } from './application/missions/commands/check-in/check-in.handler.js';
@@ -21,7 +21,7 @@ import { ClaimMissionHandler } from './application/missions/commands/claim-missi
 import { SaveVoucherHandler } from './application/coupons/commands/save-voucher/save-voucher.handler.js';
 import { GetRecentRewardsHandler } from './application/rewards/queries/get-recent-rewards/get-recent-rewards.handler.js';
 import { MISSION_RECORDS } from './application/missions/ports/mission-records.interface.js';
-import { SequelizeMissionRecords } from './infrastructure/persistence/missions/sequelize-mission.records.js';
+import { MissionRecords } from './infrastructure/persistence/missions/mission.records.js';
 import { PromotionsController } from './presentation/customer/promotions.controller.js';
 import { AddCouponHandler } from './application/coupons/commands/add-coupon/add-coupon.handler.js';
 import { ChangeCouponHandler } from './application/coupons/commands/change-coupon/change-coupon.handler.js';
@@ -31,7 +31,7 @@ import { RenewStandingOffersHandler } from './application/coupons/commands/renew
 import { ListCouponsHandler } from './application/coupons/queries/list-coupons/list-coupons.handler.js';
 import { PreviewCouponHandler } from './application/coupons/queries/preview-coupon/preview-coupon.handler.js';
 import { COUPON_CATALOG } from './application/coupons/ports/coupon-catalog.interface.js';
-import { SequelizeCouponCatalog } from './infrastructure/persistence/coupons/sequelize-coupon.catalog.js';
+import { CouponCatalog } from './infrastructure/persistence/coupons/coupon.catalog.js';
 import { AdminCouponsController } from './presentation/admin/admin-coupons.controller.js';
 import { CouponsController } from './presentation/customer/coupons.controller.js';
 import { IssueMemberCodeHandler } from './application/coupons/commands/issue-member-code/issue-member-code.handler.js';
@@ -50,7 +50,7 @@ import { GetSaleEventHandler } from './application/sales/queries/get-sale-event/
 import { SaleGoodsReader } from './application/sales/services/sale-goods.reader.js';
 import { SaleEventPresenter } from './application/sales/services/sale-event.presenter.js';
 import { SALE_CAMPAIGN_REPOSITORY } from './application/sales/ports/sale-campaign.repository.interface.js';
-import { SequelizeSaleCampaignRepository } from './infrastructure/persistence/sales/sequelize-sale-campaign.repository.js';
+import { SaleCampaignRepository } from './infrastructure/persistence/sales/sale-campaign.repository.js';
 import { SaleCampaignModel } from './infrastructure/persistence/sales/sale-campaign.model.js';
 import { AdminSalesController } from './presentation/admin/admin-sales.controller.js';
 import { SalesController } from './presentation/customer/sales.controller.js';
@@ -59,7 +59,7 @@ import { ListReconciliationsHandler } from './application/reconciliation/queries
 import { GetPromotionsHandler } from './application/coupons/queries/get-promotions/get-promotions.handler.js';
 import { GetMyPromotionsHandler } from './application/coupons/queries/get-my-promotions/get-my-promotions.handler.js';
 import { RECONCILIATION_REPOSITORY } from './application/reconciliation/ports/reconciliation.repository.interface.js';
-import { SequelizeReconciliationRepository } from './infrastructure/persistence/reconciliation/sequelize-reconciliation.repository.js';
+import { ReconciliationRepository } from './infrastructure/persistence/reconciliation/reconciliation.repository.js';
 import { PromotionReconciliationModel } from './infrastructure/persistence/reconciliation/promotion-reconciliation.model.js';
 import { CalculateVoucherLimitsHandler } from './application/coupons/queries/calculate-voucher-limits/calculate-voucher-limits.handler.js';
 import { SimulateCouponHandler } from './application/coupons/queries/simulate-coupon/simulate-coupon.handler.js';
@@ -74,7 +74,7 @@ import { GetMembershipHandler } from './application/points/queries/get-membershi
 import { REWARD_REPOSITORY } from './application/rewards/ports/reward.repository.interface.js';
 import { LoyaltyGiftModel } from './infrastructure/persistence/rewards/loyalty-gift.model.js';
 import { LoyaltyRedemptionModel } from './infrastructure/persistence/rewards/loyalty-redemption.model.js';
-import { SequelizeRewardRepository } from './infrastructure/persistence/rewards/sequelize-reward.repository.js';
+import { RewardRepository } from './infrastructure/persistence/rewards/reward.repository.js';
 import { AdminLoyaltyController } from './presentation/admin/admin-loyalty.controller.js';
 import { MembershipController } from './presentation/customer/membership.controller.js';
 import { CreditMaturedOrdersHandler } from './application/points/commands/credit-matured-orders/credit-matured-orders.handler.js';
@@ -95,10 +95,10 @@ import { BenefitCalculator } from './application/coupons/services/benefit.calcul
 import { PointRecorder } from './application/points/services/point.recorder.js';
 import { CouponModel } from './infrastructure/persistence/coupons/coupon.model.js';
 import { LoyaltyLedgerModel } from './infrastructure/persistence/points/loyalty-ledger.model.js';
-import { SequelizeCouponRepository } from './infrastructure/persistence/coupons/sequelize-coupon.repository.js';
-import { SequelizePointLedger } from './infrastructure/persistence/points/sequelize-point.ledger.js';
-import { SequelizePurchaseRecords } from './infrastructure/persistence/points/sequelize-purchase.records.js';
-import { SequelizeShopRecords } from './infrastructure/persistence/coupons/sequelize-shop.records.js';
+import { CouponRepository } from './infrastructure/persistence/coupons/coupon.repository.js';
+import { PointLedger } from './infrastructure/persistence/points/point.ledger.js';
+import { PurchaseRecords } from './infrastructure/persistence/points/purchase.records.js';
+import { ShopRecords } from './infrastructure/persistence/coupons/shop.records.js';
 import { VoucherClaimModel } from './infrastructure/persistence/coupons/voucher-claim.model.js';
 import { LoyaltyFacade } from './loyalty.facade.js';
 
@@ -135,16 +135,16 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     AdminClaimsController,
   ],
   providers: [
-    { provide: MISSION_RECORDS, useClass: SequelizeMissionRecords },
-    { provide: COUPON_CATALOG, useClass: SequelizeCouponCatalog },
-    { provide: SALE_CAMPAIGN_REPOSITORY, useClass: SequelizeSaleCampaignRepository },
-    { provide: RECONCILIATION_REPOSITORY, useClass: SequelizeReconciliationRepository },
-    { provide: CLAIM_REPOSITORY, useClass: SequelizeClaimRepository },
-    { provide: REWARD_REPOSITORY, useClass: SequelizeRewardRepository },
-    { provide: COUPON_REPOSITORY, useClass: SequelizeCouponRepository },
-    { provide: POINT_LEDGER, useClass: SequelizePointLedger },
-    { provide: SHOP_RECORDS, useClass: SequelizeShopRecords },
-    { provide: PURCHASE_RECORDS, useClass: SequelizePurchaseRecords },
+    { provide: MISSION_RECORDS, useClass: MissionRecords },
+    { provide: COUPON_CATALOG, useClass: CouponCatalog },
+    { provide: SALE_CAMPAIGN_REPOSITORY, useClass: SaleCampaignRepository },
+    { provide: RECONCILIATION_REPOSITORY, useClass: ReconciliationRepository },
+    { provide: CLAIM_REPOSITORY, useClass: ClaimRepository },
+    { provide: REWARD_REPOSITORY, useClass: RewardRepository },
+    { provide: COUPON_REPOSITORY, useClass: CouponRepository },
+    { provide: POINT_LEDGER, useClass: PointLedger },
+    { provide: SHOP_RECORDS, useClass: ShopRecords },
+    { provide: PURCHASE_RECORDS, useClass: PurchaseRecords },
     BenefitCalculator,
     PointRecorder,
     CreditOrderPointsHandler,

@@ -52,11 +52,11 @@ import { PartnerGuaranteeModel } from './infrastructure/persistence/guarantees/p
 import { PartnerListingEventModel } from './infrastructure/persistence/listings/partner-listing-event.model.js';
 import { PartnerMediaModel } from './infrastructure/persistence/partners/partner-media.model.js';
 import { PartnerProfileModel } from './infrastructure/persistence/partners/partner-profile.model.js';
-import { MediaEvidenceStore } from './infrastructure/media/media-evidence.store.js';
-import { SequelizeGuaranteeRepository } from './infrastructure/persistence/guarantees/sequelize-guarantee.repository.js';
-import { SequelizeListingPhotoRepository } from './infrastructure/persistence/listings/sequelize-listing-photo.repository.js';
-import { SequelizeListingRepository } from './infrastructure/persistence/listings/sequelize-listing.repository.js';
-import { SequelizePartnerRepository } from './infrastructure/persistence/partners/sequelize-partner.repository.js';
+import { EvidenceStore } from './infrastructure/media/evidence.store.js';
+import { GuaranteeRepository } from './infrastructure/persistence/guarantees/guarantee.repository.js';
+import { ListingPhotoRepository } from './infrastructure/persistence/listings/listing-photo.repository.js';
+import { ListingRepository } from './infrastructure/persistence/listings/listing.repository.js';
+import { PartnerRepository } from './infrastructure/persistence/partners/partner.repository.js';
 import { AdminPartnerListingController } from './presentation/admin/admin-partner-listing.controller.js';
 import { AdminPartnerController } from './presentation/admin/admin-partner.controller.js';
 import { ListingGuaranteeController } from './presentation/customer/listing-guarantee.controller.js';
@@ -94,11 +94,11 @@ import { PoliciesModule } from '../../operations/policies/index.js';
     AdminPartnerListingController,
   ],
   providers: [
-    { provide: PARTNER_REPOSITORY, useClass: SequelizePartnerRepository },
-    { provide: LISTING_REPOSITORY, useClass: SequelizeListingRepository },
-    { provide: LISTING_PHOTO_REPOSITORY, useClass: SequelizeListingPhotoRepository },
-    { provide: GUARANTEE_REPOSITORY, useClass: SequelizeGuaranteeRepository },
-    { provide: EVIDENCE_STORE, useClass: MediaEvidenceStore },
+    { provide: PARTNER_REPOSITORY, useClass: PartnerRepository },
+    { provide: LISTING_REPOSITORY, useClass: ListingRepository },
+    { provide: LISTING_PHOTO_REPOSITORY, useClass: ListingPhotoRepository },
+    { provide: GUARANTEE_REPOSITORY, useClass: GuaranteeRepository },
+    { provide: EVIDENCE_STORE, useClass: EvidenceStore },
     {
       provide: MARKETPLACE_OPTIONS,
       inject: [ConfigService],
