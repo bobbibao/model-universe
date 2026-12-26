@@ -73,4 +73,34 @@ describe('Tabs', () => {
     expect(screen.getByText('Panel A')).toBeInTheDocument();
     expect(screen.getByText('Panel B')).toBeInTheDocument();
   });
+
+  it('asks once for a press when the owner answers later, and again for the next press', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    render(
+      <Tabs
+        value="open"
+        onValueChange={handleChange}
+        items={[
+          { value: 'open', label: 'Open' },
+          { value: 'done', label: 'Done' },
+        ]}
+      />,
+    );
+    await user.click(screen.getByRole('tab', { name: 'Done' }));
+    expect(handleChange.mock.calls).toEqual([['done']]);
+    await user.click(screen.getByRole('tab', { name: 'Open' }));
+    await user.click(screen.getByRole('tab', { name: 'Done' }));
+    expect(handleChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('scrolls to the open tab when it lies beyond the edge', () => {
+    const boxes = { list: { left: 0, right: 300, width: 300 }, tab: { left: 500, right: 600, width: 100 } };
+    const measure = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return (this.getAttribute('role') === 'tablist' ? boxes.list : boxes.tab) as DOMRect;
+    });
+    render(<Tabs value="b" items={['a', 'b'].map((value) => ({ value, label: value }))} />);
+    expect(screen.getByRole('tablist').scrollLeft).toBe(400);
+    measure.mockRestore();
+  });
 });

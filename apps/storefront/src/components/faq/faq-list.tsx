@@ -1,5 +1,5 @@
 import { FaqAnswer } from './faq-answer';
-import './faq.css';
+import '@/styles/components/faq.css';
 
 interface IFaqEntry {
   readonly id: string;

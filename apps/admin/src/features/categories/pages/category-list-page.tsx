@@ -73,8 +73,8 @@ export const Page = () => {
   };
 
   const columns: readonly IDataTableColumn<Category>[] = [
-    { key: 'name', header: 'Tên nhóm', isSortable: true },
-    { key: 'slug', header: 'Đường dẫn' },
+    { key: 'name', header: 'Tên nhóm', isSortable: true, className: 'min-w-44' },
+    { key: 'slug', header: 'Đường dẫn', className: 'whitespace-nowrap' },
     { key: 'productCount', header: 'Số sản phẩm', isSortable: true, className: 'tabular-nums' },
     {
       key: 'actions',
@@ -111,6 +111,7 @@ export const Page = () => {
 
   return (
     <ListPage
+      isFitted
       title="Nhóm sản phẩm"
       actions={
         <Button

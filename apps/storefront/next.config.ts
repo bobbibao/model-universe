@@ -9,6 +9,16 @@ const developmentRewrites = (): { source: string; destination: string }[] =>
     ? [{ source: '/api/:path*', destination: `${process.env.SHOP_API_URL ?? 'http://localhost:3000'}/api/:path*` }]
     : [];
 
+/** The admin site has a port of its own there (`apps/admin/vite.config.ts`). */
+const developmentRedirects = (): { source: string; destination: string; permanent: false }[] =>
+  process.env.NODE_ENV === 'development'
+    ? ['/admin/:path*', '/:locale(vi|en)/admin/:path*'].map((source) => ({
+        source,
+        destination: 'http://localhost:6051/admin/:path*',
+        permanent: false,
+      }))
+    : [];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
@@ -18,13 +28,15 @@ const nextConfig: NextConfig = {
   // Render metadata (title, canonical, hreflang) in <head> for every visitor instead of streaming into <body>.
   htmlLimitedBots: /.*/,
   // `app/global-not-found.tsx`: the only way to a 404 page from the server while the root layout is in `[locale]`.
-  experimental: { globalNotFound: true },
+  // `proxyTimeout` is of `developmentRewrites`: a model on a developer's machine may think for longer than 30 seconds.
+  experimental: { globalNotFound: true, proxyTimeout: 180_000 },
   // Photos come in their final size from the media host. This also closes `/_next/image`, which would fetch and resize
   // a picture of any address for anybody.
   images: { unoptimized: true },
   rewrites: developmentRewrites,
   redirects() {
     return [
+      ...developmentRedirects(),
       { source: '/:locale(vi|en)/shop', destination: '/:locale/cua-hang', permanent: true },
       { source: '/shop', destination: '/vi/cua-hang', permanent: true },
       { source: '/:locale(vi|en)/:legacy(search|kit-finder)', destination: '/:locale/cua-hang', permanent: true },

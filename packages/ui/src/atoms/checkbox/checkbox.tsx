@@ -83,7 +83,7 @@ export const Checkbox = ({
       aria-labelledby={hasLabel && ariaLabel === undefined ? labelId : undefined}
       aria-describedby={resolvedDescribedBy}
       aria-invalid={hasError ? true : undefined}
-      className={checkboxVariants({ hasError })}
+      className={cn(checkboxVariants({ hasError }))}
     >
       <CheckboxPrimitive.Indicator className="flex items-center justify-center text-current">
         <svg

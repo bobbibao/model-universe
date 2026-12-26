@@ -16,11 +16,13 @@ import {
   type SortingState,
   type Updater,
 } from '@tanstack/react-table';
-import { type JSX, type ReactNode, useId, useMemo, useState } from 'react';
+import { type JSX, type ReactNode, useContext, useId, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '../../atoms/icon';
 import { Spinner } from '../../atoms/spinner';
 import { useLocalStorage } from '../../hooks/use-local-storage';
 import { cn } from '../../lib/cn';
+import { ListToolbarContext } from '../../lib/list-toolbar';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -179,6 +181,8 @@ const DataTableView = <TData extends RowData>({
   onColumnVisibilityChange,
 }: IDataTableViewProps<TData>): JSX.Element => {
   const tableId = useId();
+  const pageToolbar = useContext(ListToolbarContext);
+  const isFitted = pageToolbar !== null;
   const isManualSorting = onSortChange !== undefined;
 
   const [internalSorting, setInternalSorting] = useState<SortingState>(() =>
@@ -294,8 +298,68 @@ const DataTableView = <TData extends RowData>({
     (tableColumn) => columnByKey.get(tableColumn.id)?.isSelection !== true,
   )?.id;
 
-  const cellPaddingClass = isCompactActive ? 'px-3.5 py-2 text-xs' : 'px-4 py-3.5 text-sm';
-  const headerPaddingClass = isCompactActive ? 'px-3.5 py-2.5 text-xs' : 'px-4 py-3.5 text-xs';
+  const cellPaddingClass = isCompactActive ? 'px-3 py-1 text-xs' : 'h-14 px-3 py-1.5 text-sm';
+  const headerPaddingClass = 'px-3 py-1.5 text-xs';
+
+  const count =
+    summary !== false ? (
+      <span role="status" aria-live="polite" className="text-xs font-medium text-ink-muted dark:text-bodydark">
+        {isLoading ? resolvedLabels.loading : (summary ?? resolvedLabels.recordCount(pagination?.total ?? data.length))}
+      </span>
+    ) : null;
+  const viewMenu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control px-2.5 text-xs font-medium text-ink-muted transition-colors duration-150 ease-mu hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-bodydark dark:hover:bg-meta-4 dark:hover:text-white"
+        >
+          <Icon name="columns" size={16} />
+          <span>{resolvedLabels.columns}</span>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {pickerColumns.map((tableColumn) => {
+          const definition = columnByKey.get(tableColumn.id);
+          return (
+            <DropdownMenuCheckboxItem
+              key={tableColumn.id}
+              checked={tableColumn.getIsVisible()}
+              isDisabled={!tableColumn.getCanHide()}
+              onSelect={(event) => {
+                event.preventDefault();
+              }}
+              onCheckedChange={(isChecked) => {
+                tableColumn.toggleVisibility(isChecked);
+              }}
+            >
+              {definition?.header ?? tableColumn.id}
+            </DropdownMenuCheckboxItem>
+          );
+        })}
+        <DropdownMenuSeparator />
+        {isCompactRows ? null : (
+          <DropdownMenuCheckboxItem
+            checked={isCompactPreference}
+            onSelect={(event) => {
+              event.preventDefault();
+            }}
+            onCheckedChange={onCompactPreferenceChange}
+          >
+            {resolvedLabels.compactRows}
+          </DropdownMenuCheckboxItem>
+        )}
+        <DropdownMenuItem
+          isDisabled={!hasHiddenColumns}
+          onSelect={() => {
+            onColumnVisibilityChange({});
+          }}
+        >
+          {resolvedLabels.restoreColumns}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 
   return (
     <div
@@ -303,11 +367,13 @@ const DataTableView = <TData extends RowData>({
       data-compact={isCompactActive ? 'true' : 'false'}
       aria-busy={isLoading ? true : undefined}
       className={cn(
-        'overflow-hidden rounded-card border border-ivory-line bg-surface shadow-mu-sm dark:border-strokedark dark:bg-boxdark',
+        isFitted
+          ? 'flex min-w-0 flex-1 flex-col lg:min-h-72'
+          : 'overflow-hidden rounded-card border border-ivory-line bg-surface shadow-mu-sm dark:border-strokedark dark:bg-boxdark',
         className,
       )}
     >
-      {!shouldMergeToolbar && (hasTitle || hasActions) ? (
+      {!isFitted && !shouldMergeToolbar && (hasTitle || hasActions) ? (
         <div
           data-slot="data-table-toolbar"
           className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory-line px-4 py-3.5 dark:border-strokedark"
@@ -317,90 +383,42 @@ const DataTableView = <TData extends RowData>({
         </div>
       ) : null}
 
-      <div
-        data-slot="data-table-viewbar"
-        className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory-line bg-ivory-card/70 px-4 py-2.5 dark:border-strokedark dark:bg-boxdark-2/40"
-      >
-        <div className="flex flex-wrap items-center gap-3">
-          {summary !== false ? (
-            <span role="status" aria-live="polite" className="text-xs font-medium text-ink-muted dark:text-bodydark">
-              {isLoading
-                ? resolvedLabels.loading
-                : (summary ?? resolvedLabels.recordCount(pagination?.total ?? data.length))}
-            </span>
-          ) : null}
-
-          {shouldMergeToolbar && hasActions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {pageToolbar ? (
+        <>
+          {pageToolbar.countSlot ? createPortal(count, pageToolbar.countSlot) : null}
+          {pageToolbar.viewSlot
+            ? createPortal(
+                <>
+                  {actions}
+                  {viewMenu}
+                </>,
+                pageToolbar.viewSlot,
+              )
+            : null}
+        </>
+      ) : (
+        <div
+          data-slot="data-table-viewbar"
+          className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory-line px-3 py-1 dark:border-strokedark"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            {count}
+            {shouldMergeToolbar && hasActions ? (
+              <div className="flex flex-wrap items-center gap-2">{actions}</div>
+            ) : null}
+          </div>
+          <div className="ml-auto">{viewMenu}</div>
         </div>
-
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          {!isCompactRows ? (
-            <button
-              type="button"
-              aria-pressed={isCompactPreference}
-              onClick={() => {
-                onCompactPreferenceChange(!isCompactPreference);
-              }}
-              className={cn(
-                'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border px-3 text-xs font-medium transition-colors duration-150 ease-mu focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
-                isCompactPreference
-                  ? 'border-brand bg-brand-soft text-brand-deep dark:border-brand dark:bg-brand/20 dark:text-brand-glow'
-                  : 'border-line bg-surface text-ink-muted hover:bg-fill hover:text-ink dark:border-strokedark dark:bg-boxdark dark:text-bodydark dark:hover:bg-meta-4 dark:hover:text-white',
-              )}
-            >
-              <Icon name="density" size={16} />
-              <span>{resolvedLabels.compactRows}</span>
-            </button>
-          ) : null}
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-xs font-medium text-ink-muted transition-colors duration-150 ease-mu hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-strokedark dark:bg-boxdark dark:text-bodydark dark:hover:bg-meta-4 dark:hover:text-white"
-              >
-                <Icon name="columns" size={16} />
-                <span>{resolvedLabels.columns}</span>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {pickerColumns.map((tableColumn) => {
-                const definition = columnByKey.get(tableColumn.id);
-                return (
-                  <DropdownMenuCheckboxItem
-                    key={tableColumn.id}
-                    checked={tableColumn.getIsVisible()}
-                    isDisabled={!tableColumn.getCanHide()}
-                    onSelect={(event) => {
-                      event.preventDefault();
-                    }}
-                    onCheckedChange={(isChecked) => {
-                      tableColumn.toggleVisibility(isChecked);
-                    }}
-                  >
-                    {definition?.header ?? tableColumn.id}
-                  </DropdownMenuCheckboxItem>
-                );
-              })}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                isDisabled={!hasHiddenColumns}
-                onSelect={() => {
-                  onColumnVisibilityChange({});
-                }}
-              >
-                {resolvedLabels.restoreColumns}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
+      )}
 
       <div
         role="region"
         aria-label={typeof title === 'string' ? title : resolvedLabels.tableRegion}
         tabIndex={0}
-        className="relative max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand"
+        className={cn(
+          'relative max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand',
+          isFitted ? 'lg:min-h-0 lg:flex-1 lg:overflow-y-auto' : '',
+        )}
       >
         <table id={tableId} className="w-full border-collapse text-left">
           {typeof title === 'string' ? <caption className="sr-only">{title}</caption> : null}
@@ -408,7 +426,7 @@ const DataTableView = <TData extends RowData>({
             {table.getHeaderGroups().map((headerGroup) => (
               <tr
                 key={headerGroup.id}
-                className="border-b border-ivory-line bg-cream/65 text-ink-muted dark:border-strokedark dark:bg-meta-4/80 dark:text-bodydark1"
+                className="border-b border-ivory-line text-ink-muted dark:border-strokedark dark:text-bodydark"
               >
                 {headerGroup.headers.map((header) => {
                   const definition = columnByKey.get(header.column.id);
@@ -430,7 +448,9 @@ const DataTableView = <TData extends RowData>({
                       scope="col"
                       aria-sort={ariaSort}
                       className={cn(
-                        'font-semibold tracking-wide uppercase select-none',
+                        'font-medium whitespace-nowrap select-none',
+                        // It stays while the rows of a list that fills the window pass under it.
+                        isFitted ? 'sticky top-0 z-10 bg-whiten dark:bg-boxdark-2' : 'bg-cream/65 dark:bg-meta-4/60',
                         headerPaddingClass,
                         definition?.className,
                       )}
@@ -440,7 +460,7 @@ const DataTableView = <TData extends RowData>({
                           type="button"
                           disabled={isLoading}
                           onClick={header.column.getToggleSortingHandler()}
-                          className="inline-flex min-h-11 cursor-pointer items-center text-left text-inherit uppercase transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-55 dark:hover:text-white"
+                          className="inline-flex min-h-11 cursor-pointer items-center text-left text-inherit transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-55 dark:hover:text-white"
                         >
                           <table.FlexRender header={header} />
                           <SortIndicator direction={sortDirection} />
@@ -541,7 +561,7 @@ const DataTableView = <TData extends RowData>({
               : resolvedLabels.loading
           }
           labels={resolvedLabels.pagination}
-          className="border-t border-ivory-line px-4 py-3 dark:border-strokedark"
+          className="shrink-0 border-t border-ivory-line px-3 py-1.5 dark:border-strokedark"
         />
       ) : null}
     </div>

@@ -49,12 +49,19 @@ apps/server          the new platform: NestJS api and worker (beside the live sh
 apps/storefront      the new platform's shop: Next.js 16, in Vietnamese and English
 apps/admin           the new platform's admin site: Vite + React, at /admin beside /api
 packages/            contracts (OpenAPI, shared test vectors), api-client, domain (money rules), ui
-tooling/             shared ESLint and TypeScript settings
+tooling/             shared ESLint and TypeScript settings, `pnpm dev`, the acceptance suite
 infra/               docker-compose.yml: today's stack (Postgres 18 + pgvector, Agent Server, web; profile prod-like:
                      Aegra + Redis; secrets from infra/.env); compose.yaml: the new platform; sql/ (roles)
 scripts/             gate.py (phase acceptance gates), dev helpers
 .claude/             Claude Code subagents and skills for this repo
 docs/                architecture, agents, runbook, decisions, business rules, glossary
+```
+
+## Work on the new platform
+
+```bash
+pnpm install
+pnpm dev                # PostgreSQL and Redis in Docker, sample data, the server and both sites; docs/RUNBOOK.md
 ```
 
 ## Try it (no web app, no database, no API key needed)

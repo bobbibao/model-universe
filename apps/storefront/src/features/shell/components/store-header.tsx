@@ -13,7 +13,7 @@ import { useSession } from '@/features/session/components/session-provider';
 import type { Locale } from '@/i18n/config';
 import { Link, usePathname } from '@/i18n/navigation';
 import { PRIMARY_NAV_ROUTES } from '../utils/nav-routes';
-import './store-header.css';
+import '../styles/store-header.css';
 
 export interface IStoreHeaderProps {
   readonly locale: Locale;

@@ -14,6 +14,7 @@
     "compare": "node src/recording/compare.ts",
     "e2e": "playwright test",
     "flows": "playwright test --config playwright.flows.config.ts",
+    "ai": "playwright test --config playwright.ai.config.ts",
     "seo": "node src/seo/compare-seo.ts"
   },
   "devDependencies": {

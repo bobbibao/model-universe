@@ -1,6 +1,6 @@
 'use client';
 
-import '../components/account-hub.css';
+import '../styles/account-hub.css';
 
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';

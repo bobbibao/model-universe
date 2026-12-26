@@ -1,8 +1,8 @@
 import { ForbiddenError } from '#common/domain/errors.js';
-import type { AdminScope, IActor } from './actor.interface.js';
+import type { AdminScope, IActor, StaffArea } from './actor.interface.js';
 
 /**
- * What a member of staff may do, today's `staff-access.ts`: they handle orders and prepare products. Money, prices,
+ * What staff of the shop may do, today's `staff-access.ts`: they handle orders and prepare products. Money, prices,
  * cancellations, customers' accounts, marketing, the agent, policies and settings are the admin's (owner rules of
  * 2026-12-02).
  */
@@ -24,6 +24,14 @@ const STAFF_PERMISSIONS = [
   'contacts:read',
   'contacts:handle',
   'notifications:read',
+] as const;
+
+/** What staff in the area of the AI may do: follow its work and do what it asks of people. They never decide for it. */
+const AI_STAFF_PERMISSIONS = [
+  'agent:read',
+  /** Finish a task the agent gave to people. */
+  'agent:work',
+  'market:read',
 ] as const;
 
 /** Only for an admin. A module adds its own here. */
@@ -60,9 +68,16 @@ type AdminPermission =
   | 'trade-in:finance'
   | 'trade-in:manage';
 
-export type Permission = (typeof STAFF_PERMISSIONS)[number] | AdminPermission;
+export type Permission = (typeof STAFF_PERMISSIONS)[number] | (typeof AI_STAFF_PERMISSIONS)[number] | AdminPermission;
 
-const STAFF_MAY: ReadonlySet<Permission> = new Set<Permission>(STAFF_PERMISSIONS);
+const STAFF_MAY: Readonly<Record<StaffArea, ReadonlySet<Permission>>> = {
+  shop: new Set<Permission>(STAFF_PERMISSIONS),
+  ai: new Set<Permission>(AI_STAFF_PERMISSIONS),
+};
+const mayAsStaff = ({ scopes = [] }: IActor, permission: Permission): boolean => {
+  const areas = scopes.filter((scope) => scope === 'shop' || scope === 'ai');
+  return (areas.length > 0 ? areas : (['shop'] as const)).some((area) => STAFF_MAY[area].has(permission));
+};
 
 /** An admin may do everything else, but these only with a scope the owner gave them. */
 const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = {
@@ -82,11 +97,9 @@ const OWNER_ONLY: ReadonlySet<Permission> = new Set<Permission>([
 ]);
 
 /** Why this person may not do it; `null` when they may. */
-export const permissionRefusal = (
-  { role, isOwner = false, scopes = [] }: IActor,
-  permission: Permission,
-): ForbiddenError | null => {
-  if (role !== 'ADMIN' && !(role === 'STAFF' && STAFF_MAY.has(permission)))
+export const permissionRefusal = (actor: IActor, permission: Permission): ForbiddenError | null => {
+  const { role, isOwner = false, scopes = [] } = actor;
+  if (role !== 'ADMIN' && !(role === 'STAFF' && mayAsStaff(actor, permission)))
     return new ForbiddenError('You are not permitted to perform this action.');
   if (OWNER_ONLY.has(permission) && !isOwner)
     return new ForbiddenError('Only the owner of the shop may do this.', { reason: 'OWNER_REQUIRED' });

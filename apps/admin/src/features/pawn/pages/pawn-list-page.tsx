@@ -6,11 +6,13 @@ import {
   type IDataTableColumn,
   ListPage,
   Money,
-  SearchBox,
   Select,
   StatusBadge,
 } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useNavigation, useSearchParams } from 'react-router';
+import { useSearchText } from '../../../hooks/use-search-text';
+import { rowsInWindow } from '../../../lib/utils/list-size';
+import { slicePage } from '../../../lib/utils/page-slice';
 import {
   CONDITION_CASE_STATUS_LABELS,
   isConditionCasePending,
@@ -32,6 +34,13 @@ const ATTENTION_LABELS: Readonly<Record<AttentionFilter, string>> = {
   disputed: 'Đang tranh chấp',
 };
 
+interface IPawnQuery {
+  readonly status: PawnStatus | undefined;
+  readonly attention: AttentionFilter;
+  readonly q: string;
+  readonly page: number;
+}
+
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const search = new URL(request.url).searchParams;
   const status = STATUSES.find((known) => known === search.get('status'));
@@ -39,7 +48,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const queryText = search.get('q')?.trim() ?? '';
   const all = await loadPawns();
   const needle = queryText.toLocaleLowerCase('vi');
-  const items = all.filter((row) => {
+  const found = all.filter((row) => {
     if (status && row.status !== status) return false;
     if (attention === 'overdue' && !row.isOverdue) return false;
     if (attention === 'disputed' && !row.governance.disputed) return false;
@@ -55,7 +64,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       .toLocaleLowerCase('vi');
     return haystack.includes(needle);
   });
-  return { status, attention, queryText, items, total: all.length };
+  return { status, attention, queryText, ...slicePage(found, Number(search.get('page')), rowsInWindow()) };
 };
 
 const COLUMNS: readonly IDataTableColumn<PawnRow>[] = [
@@ -80,8 +89,8 @@ const COLUMNS: readonly IDataTableColumn<PawnRow>[] = [
     className: 'min-w-52',
     render: ({ asset, contractReference, custodyReference }) => (
       <div>
-        <span className="font-medium">{asset.name}</span>
-        <span className="block text-xs text-muted dark:text-bodydark">
+        <span className="line-clamp-1 font-medium">{asset.name}</span>
+        <span className="line-clamp-1 text-xs text-muted dark:text-bodydark">
           {asset.modelCode}
           {contractReference ? ` · HĐ ${contractReference}` : ''}
           {custodyReference ? ` · Lưu giữ ${custodyReference}` : ''}
@@ -94,7 +103,7 @@ const COLUMNS: readonly IDataTableColumn<PawnRow>[] = [
     header: 'Trạng thái',
     isEssential: true,
     render: (row) => (
-      <div className="flex flex-col items-start gap-1">
+      <div className="flex flex-wrap items-center gap-1">
         <StatusBadge status={PAWN_STATUS_LOOKS[row.status]} label={PAWN_STATUS_LABELS[row.status]} />
         {row.isOverdue ? <Badge tone="danger">Quá hạn</Badge> : null}
         {row.governance.disputed ? <Badge tone="danger">Đang tranh chấp</Badge> : null}
@@ -124,44 +133,45 @@ const COLUMNS: readonly IDataTableColumn<PawnRow>[] = [
 ];
 
 export const Page = () => {
-  const { status, attention, queryText, items, total } = useLoaderData<typeof loader>();
+  const { status, attention, queryText, items, pagination } = useLoaderData<typeof loader>();
   const [, setSearch] = useSearchParams();
   const isLoading = useNavigation().state === 'loading';
 
-  const show = (next: {
-    readonly status: PawnStatus | undefined;
-    readonly attention: AttentionFilter;
-    readonly q: string;
-  }): void => {
-    setSearch({
-      ...(next.status && { status: next.status }),
-      ...(next.attention !== 'all' && { attention: next.attention }),
-      ...(next.q.trim() && { q: next.q.trim() }),
-    });
+  const show = (change: Partial<IPawnQuery>): void => {
+    const next = { status, attention, q: queryText, page: 1, ...change };
+    setSearch(
+      {
+        ...(next.status && { status: next.status }),
+        ...(next.attention !== 'all' && { attention: next.attention }),
+        ...(next.q && { q: next.q }),
+        ...(next.page > 1 && { page: String(next.page) }),
+      },
+      { replace: 'q' in change },
+    );
   };
+  const [text, setText] = useSearchText(queryText, (q) => {
+    show({ q });
+  });
 
   return (
     <ListPage
+      isFitted
       title="Lưu giữ cầm cố"
-      subtitle={`${items.length} / ${total} hợp đồng`}
       filters={
-        <FilterBar className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent">
-          <SearchBox
-            value={queryText}
-            onValueChange={(value) => {
-              show({ status, attention, q: value });
-            }}
-            placeholder="Tìm mã hợp đồng, tên mô hình, mã lưu giữ…"
-            aria-label="Tìm hợp đồng cầm cố"
-            className="sm:w-72"
-          />
+        <FilterBar
+          className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent"
+          searchValue={text}
+          onSearchChange={setText}
+          searchPlaceholder="Tìm mã hợp đồng, tên mô hình, mã lưu giữ…"
+          isSearchLoading={isLoading}
+        >
           <Select
             aria-label="Cần chú ý"
             className="sm:w-44"
             value={attention}
             options={OVERDUE_FILTERS.map((value) => ({ value, label: ATTENTION_LABELS[value] }))}
             onValueChange={(value) => {
-              show({ status, attention: OVERDUE_FILTERS.find((known) => known === value) ?? 'all', q: queryText });
+              show({ attention: OVERDUE_FILTERS.find((known) => known === value) ?? 'all' });
             }}
           />
           <Select
@@ -173,7 +183,7 @@ export const Page = () => {
               ...STATUSES.map((value) => ({ value, label: PAWN_STATUS_LABELS[value] })),
             ]}
             onValueChange={(value) => {
-              show({ status: STATUSES.find((known) => known === value), attention, q: queryText });
+              show({ status: STATUSES.find((known) => known === value) });
             }}
           />
         </FilterBar>
@@ -185,6 +195,10 @@ export const Page = () => {
         rowKey={({ id }) => id}
         isLoading={isLoading}
         emptyText="Không có hợp đồng cầm cố nào phù hợp."
+        pagination={pagination}
+        onPageChange={(page) => {
+          show({ page });
+        }}
         storageKey="admin-pawn"
         labels={{ tableRegion: 'Danh sách hợp đồng cầm cố', recordCount: (count) => `${count} hợp đồng` }}
       />

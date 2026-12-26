@@ -8,14 +8,15 @@ export class ListAdminsHandler implements IQueryHandler<ListAdminsQuery> {
   constructor(@Inject(ACCOUNT_DIRECTORY) private readonly directory: IAccountDirectory) {}
 
   async execute({ page }: ListAdminsQuery): Promise<IPage<IListedAdmin>> {
-    const found = await this.directory.search({ roles: ['ADMIN'] }, { ...page, sort: 'id', direction: 'asc' });
+    const found = await this.directory.search({ roles: ['ADMIN', 'STAFF'] }, { ...page, sort: 'id', direction: 'asc' });
     return {
       ...found,
-      items: found.items.map(({ props: { id, email, firstName, lastName, commerceScopes, isActive } }) => ({
+      items: found.items.map(({ props: { id, email, firstName, lastName, role, commerceScopes, isActive } }) => ({
         id,
         email,
         firstName,
         lastName,
+        role,
         commerceScopes,
         isActive,
       })),

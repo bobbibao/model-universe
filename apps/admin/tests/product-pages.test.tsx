@@ -172,6 +172,22 @@ describe('one product', () => {
 });
 
 describe('a new product', () => {
+  it('opens the tab with the first wrong field', async () => {
+    const { user } = openPage('/products/5', editor(product()));
+    await user.click(await screen.findByRole('tab', { name: /Đóng gói/ }));
+    const length = screen.getByLabelText(/^Dài/);
+    await user.clear(length);
+    await user.type(length, '-1');
+    await user.click(screen.getByRole('tab', { name: 'Thông tin & ảnh' }));
+    await user.click(screen.getByRole('button', { name: /^Lưu/ }));
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: /Đóng gói/ })).toHaveAttribute('aria-selected', 'true');
+    });
+    await waitFor(() => {
+      expect(screen.getByLabelText(/^Dài/)).toHaveFocus();
+    });
+  });
+
   it('uploads the picture once and repeats a lost request with the same key', async () => {
     let attempts = 0;
     const { calls, user, address } = openPage('/products/create', {

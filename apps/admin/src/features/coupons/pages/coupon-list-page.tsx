@@ -18,10 +18,10 @@ import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useSearchText } from '../../../hooks/use-search-text';
 import { useWrite } from '../../../hooks/use-write';
+import { paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
 import { type CouponRow, couponState, isEditable, removeCoupon } from '../utils/coupon';
 import { CouponForm } from '../components/coupon-form';
 
-const PER_PAGE = 20;
 const ALL = 'all';
 const STATUSES = [
   { value: 'active', label: 'Đang áp dụng' },
@@ -42,7 +42,7 @@ type CouponQuery = ReturnType<typeof readQuery>;
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const query = readQuery(new URL(request.url).searchParams);
   const { status, ...asked } = query;
-  const sent = { ...asked, perPage: PER_PAGE, ...(status && { status }) };
+  const sent = { ...asked, perPage: rowsInWindow(), ...(status && { status }) };
   return { query, coupons: bodyOf(await shopApi.GET('/api/v1/admin/coupons', { params: { query: sent } })) };
 };
 
@@ -59,7 +59,7 @@ const BenefitText = ({ coupon }: { readonly coupon: CouponRow }) => {
         {benefitType === 'freeship' ? `Phí vận chuyển, tới ${formatVnd(maxShippingVnd ?? 0)}` : discount}
       </span>
       {limits.length > 0 ? (
-        <span className="block text-xs text-muted dark:text-bodydark">{limits.join(' · ')}</span>
+        <span className="line-clamp-1 text-xs text-muted dark:text-bodydark">{limits.join(' · ')}</span>
       ) : null}
     </>
   );
@@ -75,7 +75,7 @@ const COLUMNS: readonly IDataTableColumn<CouponRow>[] = [
     render: ({ code, title }) => (
       <>
         <span className="font-medium">{code}</span>
-        <span className="block text-xs text-muted dark:text-bodydark">{title}</span>
+        <span className="line-clamp-1 text-xs text-muted dark:text-bodydark">{title}</span>
       </>
     ),
   },
@@ -84,7 +84,7 @@ const COLUMNS: readonly IDataTableColumn<CouponRow>[] = [
     header: 'Ưu đãi',
     isSortable: true,
     isEssential: true,
-    className: 'min-w-44',
+    className: 'min-w-56',
     render: (coupon) => <BenefitText coupon={coupon} />,
   },
   {
@@ -134,7 +134,6 @@ type Opened =
 
 export const Page = () => {
   const { query, coupons } = useLoaderData<typeof loader>();
-  const { items, page, total } = coupons;
   const [, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
   const isLoading = useNavigation().state === 'loading';
@@ -204,8 +203,8 @@ export const Page = () => {
 
   return (
     <ListPage
+      isFitted
       title="Mã ưu đãi"
-      subtitle={`${total} mã`}
       actions={
         <Button
           onClick={() => {
@@ -238,7 +237,7 @@ export const Page = () => {
       {problem ? <Alert>{problem}</Alert> : null}
       <DataTable
         columns={[...COLUMNS, actions]}
-        data={items}
+        data={coupons.items}
         rowKey={({ id }) => id}
         isLoading={isLoading}
         emptyText="Không có mã phù hợp."
@@ -247,7 +246,7 @@ export const Page = () => {
           const sort = SORTS.find((known) => known === key);
           if (sort) show({ sort, direction });
         }}
-        pagination={{ page, total, totalPages: Math.max(1, Math.ceil(total / PER_PAGE)) }}
+        pagination={paginationOf(coupons)}
         onPageChange={(next) => {
           show({ page: next });
         }}

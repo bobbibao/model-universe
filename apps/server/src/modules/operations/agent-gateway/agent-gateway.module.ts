@@ -4,6 +4,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
 import { CategoriesModule } from '../../catalog/categories/index.js';
+import { InventoryModule } from '../../catalog/inventory/index.js';
 import { PricingModule } from '../../catalog/pricing/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { EngagementModule } from '../../customers/engagement/index.js';
@@ -54,6 +55,7 @@ import { MarketingWriter } from './application/services/marketing.writer.js';
 import { PromotionWriter } from './application/services/promotion.writer.js';
 import { ProposalDecider } from './application/services/proposal.decider.js';
 import { RampGate } from './application/services/ramp.gate.js';
+import { ReaderGate } from './application/services/reader.gate.js';
 import { ReportWriter } from './application/services/report.writer.js';
 import { RunPreparer } from './application/services/run.preparer.js';
 import { ShopWriter } from './application/services/shop.writer.js';
@@ -107,6 +109,7 @@ import { ShippingModule } from '../../sales/shipping/index.js';
     CheckoutModule,
     EngagementModule,
     IdentityModule,
+    InventoryModule,
     LoyaltyModule,
     MarketModule,
     MarketingModule,
@@ -198,6 +201,7 @@ import { ShippingModule } from '../../sales/shipping/index.js';
     ProposalDecider,
     PromotionWriter,
     RampGate,
+    ReaderGate,
     ReportWriter,
     RunPreparer,
     ShopWriter,

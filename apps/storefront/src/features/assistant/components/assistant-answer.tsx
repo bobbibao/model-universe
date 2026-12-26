@@ -5,6 +5,8 @@ const MARKUP = /(\[[^\]]+\]\([^\s)]+\)|\*\*[^*]+\*\*)/;
 const LINK = /^\[([^\]]+)\]\(([^)]+)\)$/;
 const BOLD = /^\*\*([^*]+)\*\*$/;
 const HEADING = /^#{1,4}\s/;
+/** At the start of a line. Models write either. */
+const BULLET = /^\s*[*-]\s+/;
 
 const Part = ({ text }: { readonly text: string }) => {
   const [, label, address] = LINK.exec(text) ?? [];
@@ -22,9 +24,12 @@ export const AssistantAnswer = ({ text }: { readonly text: string }) => (
   <div className="agent-answer">
     {text.split('\n').map((line, index) => (
       <p key={index}>
-        {line.split(MARKUP).map((part, at) => (
-          <Part key={at} text={part} />
-        ))}
+        {line
+          .replace(BULLET, '• ')
+          .split(MARKUP)
+          .map((part, at) => (
+            <Part key={at} text={part} />
+          ))}
       </p>
     ))}
   </div>

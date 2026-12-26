@@ -49,7 +49,7 @@ describe('admin loading and speed', () => {
 
     openAdmin('/dashboard');
     expect(await screen.findByRole('heading', { name: 'Bảng điều hành' })).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: '2 đề xuất của Agent chờ duyệt' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: '2 đề xuất của AI chờ duyệt' })).toBeInTheDocument();
     expect(calls.filter(({ call }) => call === 'GET me')).toHaveLength(1);
   });
 
@@ -82,12 +82,12 @@ describe('admin loading and speed', () => {
 
     openAdmin('/reservations');
     expect(await screen.findByRole('link', { name: 'H1' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'H25' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'H26' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'H9' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'H10' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Trang 2' }));
-    expect(await screen.findByRole('link', { name: 'H26' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'H30' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'H10' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'H18' })).toBeInTheDocument();
     expect(calls.filter(({ call }) => call === 'GET reservations')).toHaveLength(1);
   });
 
@@ -99,7 +99,7 @@ describe('admin loading and speed', () => {
     });
 
     openAdmin('/contacts?status=NEW');
-    expect(await screen.findByText('4 tin nhắn · 4 tin mới')).toBeInTheDocument();
+    expect(await screen.findByText('4 tin mới')).toBeInTheDocument();
     expect(calls.filter(({ call }) => call === 'GET contacts')).toHaveLength(1);
   });
 

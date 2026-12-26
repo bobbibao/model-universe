@@ -23,7 +23,7 @@ const COLUMNS: readonly IDataTableColumn<ListingRow>[] = [
         alt=""
         fit="contain"
         className="size-full"
-        containerClassName="size-14 rounded-control bg-fill"
+        containerClassName="size-10 rounded-control bg-fill"
       />
     ),
   },
@@ -34,7 +34,7 @@ const COLUMNS: readonly IDataTableColumn<ListingRow>[] = [
     className: 'min-w-56',
     render: ({ id, name, sku }) => (
       <>
-        <Link to={listingPath(id)} className="font-medium hover:underline">
+        <Link to={listingPath(id)} className="line-clamp-1 font-medium hover:underline">
           {name}
         </Link>
         <span className="block text-xs text-muted dark:text-bodydark">
@@ -46,6 +46,7 @@ const COLUMNS: readonly IDataTableColumn<ListingRow>[] = [
   {
     key: 'partnerName',
     header: 'Đối tác',
+    className: 'whitespace-nowrap',
     render: ({ partnerId, partnerName }) => (
       <Link to={partnerPath(partnerId)} className="hover:underline">
         {partnerName ?? `Đối tác #${partnerId}`}
@@ -92,7 +93,7 @@ export const Page = () => {
   const totalPages = Math.max(1, Math.ceil(queue.count / PAGE_SIZE));
 
   return (
-    <ListPage title="Hàng của đối tác" subtitle={`${queue.count} tin đăng (chờ duyệt xếp trước)`}>
+    <ListPage isFitted title="Hàng của đối tác" subtitle="Chờ duyệt xếp trước">
       <DataTable
         columns={COLUMNS}
         data={queue.rows}

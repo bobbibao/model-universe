@@ -4,10 +4,10 @@ import type { IAccountPageRequest, IPage } from '../../ports/account-directory.i
 
 export type IListedAdmin = Pick<
   IAccountProps,
-  'id' | 'email' | 'firstName' | 'lastName' | 'commerceScopes' | 'isActive'
+  'id' | 'email' | 'firstName' | 'lastName' | 'role' | 'commerceScopes' | 'isActive'
 >;
 
-/** Every admin, locked ones included, with the scopes the owner gave them. */
+/** Every admin and member of staff, locked ones included, with the scopes the owner gave them. */
 export class ListAdminsQuery extends Query<IPage<IListedAdmin>> {
   constructor(readonly page: Pick<IAccountPageRequest, 'page' | 'perPage'>) {
     super();

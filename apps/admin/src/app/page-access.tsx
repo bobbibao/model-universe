@@ -15,5 +15,5 @@ export const PageAccess = ({ children }: { readonly children: ReactNode }) => {
     destination !== undefined &&
     mayOpenPath(session, destination.path) &&
     (role === 'ADMIN' || !isAdminOnlySubpage(pathname));
-  return canOpen ? children : <Navigate to={homeOf(role)} replace />;
+  return canOpen ? children : <Navigate to={homeOf(session)} replace />;
 };

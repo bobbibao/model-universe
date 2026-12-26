@@ -90,37 +90,45 @@ export const PackingForm = ({ packing, onSaved }: IPackingFormProps) => {
     <FormPageSection
       title="Đóng gói và giới hạn của hãng"
       description="Hệ thống chọn thùng và cách chia kiện rẻ nhất trong các giới hạn này. Hãng tính phí theo số lớn hơn giữa cân thật và dài × rộng × cao ÷ hệ số."
+      className="p-4 sm:p-5"
     >
       <form
         noValidate
-        className="space-y-6"
+        className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
           void save();
         }}
       >
-        {rules.map(({ key, isVerified, limits }) => (
-          <fieldset key={key} className="space-y-3 rounded-control border border-ivory-line p-4 dark:border-strokedark">
-            <legend className="px-1 text-sm font-semibold">{ruleName(key)}</legend>
-            <div className="grid grid-cols-2 items-start gap-4 xl:grid-cols-4">
-              <WholeFields
-                fields={RULE_FIELDS}
-                values={limits}
-                isChecked={isChecked}
-                onChange={(field, value) => {
-                  change(key, { limits: { ...limits, [field]: value } });
-                }}
-              />
-            </div>
-            <Checkbox
-              label="Đã đối chiếu với hợp đồng của hãng"
-              checked={isVerified}
-              onCheckedChange={(checked) => {
-                change(key, { isVerified: checked === true });
-              }}
-            />
-          </fieldset>
-        ))}
+        <div className="space-y-2.5">
+          {rules.map(({ key, isVerified, limits }) => (
+            <fieldset
+              key={key}
+              className="rounded-control border border-ivory-line px-3.5 py-2.5 dark:border-strokedark"
+            >
+              <legend className="px-1 text-xs font-semibold">{ruleName(key)}</legend>
+              <div className="grid grid-cols-2 items-end gap-3 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+                <WholeFields
+                  fields={RULE_FIELDS}
+                  values={limits}
+                  isChecked={isChecked}
+                  onChange={(field, value) => {
+                    change(key, { limits: { ...limits, [field]: value } });
+                  }}
+                />
+                <div className="col-span-2 pb-2 xl:col-span-1">
+                  <Checkbox
+                    label="Đã đối chiếu hợp đồng"
+                    checked={isVerified}
+                    onCheckedChange={(checked) => {
+                      change(key, { isVerified: checked === true });
+                    }}
+                  />
+                </div>
+              </div>
+            </fieldset>
+          ))}
+        </div>
         {base && others.length > 0 ? (
           <SelectField
             label="Thêm giới hạn riêng cho hãng"
@@ -133,9 +141,9 @@ export const PackingForm = ({ packing, onSaved }: IPackingFormProps) => {
             }}
           />
         ) : null}
-        <fieldset className="space-y-3">
+        <fieldset className="space-y-2.5">
           <legend className="text-sm font-semibold">Cách đóng gói</legend>
-          <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3">
             <WholeFields
               fields={SETTING_FIELDS}
               values={settings}
@@ -146,9 +154,9 @@ export const PackingForm = ({ packing, onSaved }: IPackingFormProps) => {
             />
           </div>
         </fieldset>
-        <fieldset className="space-y-3">
+        <fieldset className="space-y-2.5">
           <legend className="text-sm font-semibold">Hộp điển hình khi sản phẩm chưa có kích thước</legend>
-          <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-4">
+          <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-4">
             <WholeFields
               fields={BOX_FIELDS}
               values={box}

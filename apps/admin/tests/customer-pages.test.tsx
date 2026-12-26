@@ -174,7 +174,7 @@ it('keeps customers from staff, who still answer the messages', async () => {
     'STAFF',
   );
   await user.click(await screen.findByRole('button', { name: 'An' }));
-  expect(screen.getByText('1 tin nhắn · 1 tin mới')).toBeInTheDocument();
+  expect(screen.getByText('1 tin mới')).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Khách hàng' })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Đánh dấu đã xử lý' }));
   expect(await screen.findByText('Đã đánh dấu là đã xử lý.')).toBeInTheDocument();
@@ -205,6 +205,26 @@ it('lets the owner choose what an admin decides about money, with a reason', asy
   await user.click(screen.getByRole('button', { name: 'Lưu quyền' }));
   expect(await screen.findByText('Đã lưu quyền.')).toBeInTheDocument();
   expect(sent('POST commerce/access/9')).toEqual([{ scopes: ['compliance'], reason: 'Đổi việc' }]);
+});
+
+it('lets the owner choose where a member of staff works, at least somewhere', async () => {
+  const { sent, user } = openPage('/customers/9', {
+    ...COLLEAGUE,
+    'GET users/9/profile': () => ({ body: { ...colleague, account: { ...colleague.account, role: 'STAFF' } } }),
+    'GET commerce/access': () => ({ body: { canAssign: true, ...pageOf({ ...account, id: 9, role: 'STAFF' }) } }),
+    'GET me': () => ({ body: signedIn('ADMIN', true) }),
+    'POST commerce/access/9': () => ({ body: { user: account } }),
+  });
+  const shop = await screen.findByRole('checkbox', { name: /Bán hàng/ });
+  expect(shop).toBeChecked();
+  await user.click(shop);
+  await user.type(screen.getByRole('textbox', { name: /Lý do/ }), 'Chuyển sang theo dõi AI');
+  await user.click(screen.getByRole('button', { name: 'Lưu quyền' }));
+  expect(screen.getByText('Chọn ít nhất một khu vực.')).toBeInTheDocument();
+  await user.click(screen.getByRole('checkbox', { name: /Vận hành AI/ }));
+  await user.click(screen.getByRole('button', { name: 'Lưu quyền' }));
+  expect(await screen.findByText('Đã lưu quyền.')).toBeInTheDocument();
+  expect(sent('POST commerce/access/9')).toEqual([{ scopes: ['ai'], reason: 'Chuyển sang theo dõi AI' }]);
 });
 
 it('resets a lost authenticator app only after the password of the owner', async () => {

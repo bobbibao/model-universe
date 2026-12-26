@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { isWrite, refusal, signedIn, stubAdminApi } from './fake-admin-api';
@@ -180,6 +180,15 @@ describe('order costs', () => {
     expect(reviewed).toBeChecked();
     await userEvent.type(screen.getByLabelText(/Giá vốn một chiếc/), '1');
     expect(reviewed).not.toBeChecked();
+  });
+
+  it('goes back to the tab before', async () => {
+    stubAdminApi(books);
+    const { address, goBack } = openAdmin(`/finance?tab=expenses&${PERIOD}`);
+    await userEvent.click(await screen.findByRole('tab', { name: 'Đối soát đơn hàng' }));
+    await screen.findByRole('searchbox', { name: 'Tìm đơn để đối soát' });
+    await act(goBack);
+    expect(address()).toBe(`/finance?tab=expenses&${PERIOD}`);
   });
 
   it('searches within the period', async () => {

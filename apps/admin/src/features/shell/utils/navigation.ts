@@ -1,12 +1,15 @@
 import type { IAdminNavGroup, IAdminNavItem, IconName } from '@mu/ui';
-import type { IAdminSession, StaffRole } from '../../session/utils/session';
+import { areasOf, type IAdminSession, type StaffRole, type WorkArea } from '../../session/utils/session';
 
 type NavAccess = StaffRole | Pick<IAdminSession, 'role' | 'isOwner' | 'scopes'>;
 
 interface IDestination {
   readonly path: string;
   readonly label: string;
-  /** Staff handle orders and prepare products; the rest is the admin's. The server decides again on every call. */
+  /**
+   * Staff of the shop handle orders and prepare products, those of the AI follow its work; the rest is the admin's.
+   * The server decides again on every call.
+   */
   readonly isForStaff?: boolean;
   /** Additional scope an admin needs to open this page. */
   readonly requiredScope?: 'finance' | 'compliance';
@@ -128,55 +131,65 @@ const NAVIGATION: readonly INavigationGroup[] = [
       { path: '/recommendations', label: 'Gợi ý thông minh', iconName: 'spark' },
     ],
   },
+];
+
+/** The AI works in an area of its own, with a menu of its own (owner, 2026-12-19). */
+const AI_NAVIGATION: readonly INavigationGroup[] = [
   {
-    key: 'agent',
+    key: 'ai-overview',
     title: 'Vận hành AI',
     items: [
+      { path: '/ai', label: 'Tổng quan AI', iconName: 'dashboard', isForStaff: true },
       {
-        path: '/agent/inbox',
-        label: 'Phê duyệt và công việc',
+        path: '/ai/inbox',
+        label: 'Hộp phê duyệt',
         iconName: 'spark',
-        pages: [
-          { path: '/agent/inbox', label: 'Hộp phê duyệt', recordsPath: '/agent/threads' },
-          { path: '/agent/copilot', label: 'Trợ lý AI' },
-          { path: '/agent/tasks', label: 'Công việc' },
-          { path: '/agent/activity', label: 'Hoạt động' },
-        ],
+        recordsPath: '/ai/threads',
+        isForStaff: true,
       },
-      {
-        path: '/agent/growth',
-        label: 'Tăng trưởng và hiệu quả',
-        iconName: 'chart',
-        pages: [
-          { path: '/agent/growth', label: 'Kết quả tăng trưởng' },
-          { path: '/agent/campaigns', label: 'Chiến dịch' },
-          { path: '/agent/market', label: 'Dữ liệu thị trường' },
-          { path: '/agent/impact', label: 'Hiệu quả cải tiến' },
-        ],
-      },
-      {
-        path: '/agent/knowledge',
-        label: 'Tri thức và quản trị',
-        iconName: 'book',
-        pages: [
-          { path: '/agent/knowledge', label: 'Tri thức' },
-          { path: '/agent/audit', label: 'Nhật ký kiểm toán' },
-          { path: '/agent/assistant', label: 'Trợ lý khách hàng' },
-          { path: '/agent/settings', label: 'Cài đặt' },
-        ],
-      },
+      { path: '/ai/copilot', label: 'Trợ lý AI', iconName: 'chat' },
+      { path: '/ai/tasks', label: 'Công việc', iconName: 'orders', isForStaff: true },
+      { path: '/ai/activity', label: 'Hoạt động', iconName: 'clock', isForStaff: true },
+    ],
+  },
+  {
+    key: 'ai-growth',
+    title: 'Tăng trưởng và hiệu quả',
+    items: [
+      { path: '/ai/growth', label: 'Kết quả tăng trưởng', iconName: 'trend' },
+      { path: '/ai/campaigns', label: 'Chiến dịch của AI', iconName: 'megaphone' },
+      { path: '/ai/market', label: 'Dữ liệu thị trường', iconName: 'chart', isForStaff: true },
+      { path: '/ai/impact', label: 'Hiệu quả cải tiến', iconName: 'percent', isForStaff: true },
+    ],
+  },
+  {
+    key: 'ai-governance',
+    title: 'Tri thức và quản trị',
+    items: [
+      { path: '/ai/assistant', label: 'Trợ lý khách hàng', iconName: 'users' },
+      { path: '/ai/knowledge', label: 'Tri thức', iconName: 'book', isForStaff: true },
+      { path: '/ai/mcp', label: 'Kết nối MCP', iconName: 'exchange', isForStaff: true },
+      { path: '/ai/audit', label: 'Nhật ký kiểm toán', iconName: 'shield' },
+      { path: '/ai/settings', label: 'Cài đặt', iconName: 'density' },
     ],
   },
 ];
 
-const mayOpen = (access: NavAccess, { isForStaff = false, requiredScope }: IDestination): boolean => {
-  if (typeof access === 'string') return access === 'ADMIN' || isForStaff;
-  if (access.role !== 'ADMIN') return isForStaff;
-  return requiredScope === undefined || access.isOwner || access.scopes.includes(requiredScope);
+export const isInAiArea = (path: string | undefined): boolean => path === '/ai' || path?.startsWith('/ai/') === true;
+const areaOf = (path: string): WorkArea => (isInAiArea(path) ? 'ai' : 'shop');
+
+const mayOpen = (access: NavAccess, { path, isForStaff = false, requiredScope }: IDestination): boolean => {
+  if (access === 'ADMIN') return true;
+  const person = access === 'STAFF' ? { role: access, isOwner: false, scopes: [] } : access;
+  if (person.role !== 'ADMIN') return isForStaff && areasOf(person).includes(areaOf(path));
+  return requiredScope === undefined || person.isOwner || person.scopes.includes(requiredScope);
 };
 
-/** The first page of the day: orders for staff. */
-export const homeOf = (role: StaffRole): string => (role === 'STAFF' ? '/orders' : '/dashboard');
+/** The first page of the day: orders for staff of the shop. */
+export const homeOf = (session: Pick<IAdminSession, 'role' | 'scopes'>): string => {
+  if (session.role === 'ADMIN') return '/dashboard';
+  return areasOf(session).includes('shop') ? '/orders' : '/ai';
+};
 
 export interface IListedDestination {
   readonly path: string;
@@ -187,7 +200,7 @@ export interface IListedDestination {
 
 /** Every page this person may open, in the order of the menu. */
 export const destinationsOf = (access: NavAccess): readonly IListedDestination[] =>
-  NAVIGATION.flatMap(({ title, items }) =>
+  [...NAVIGATION, ...AI_NAVIGATION].flatMap(({ title, items }) =>
     items
       .flatMap((item): readonly IDestination[] => item.pages ?? [item])
       .filter((destination) => mayOpen(access, destination))
@@ -207,10 +220,13 @@ export const findDestination = (pathname: string): IListedDestination | undefine
     undefined,
   );
 
-export const mayOpenPath = (access: NavAccess, path: string): boolean =>
-  destinationsOf(access).some((destination) => destination.path === path);
+/** Also for a page that is not in the menu: `/orders/new` is part of the orders. */
+export const mayOpenPath = (access: NavAccess, path: string): boolean => {
+  const page = findDestination(path);
+  return page !== undefined && destinationsOf(access).some((destination) => destination.path === page.path);
+};
 
-/** The menu of this person; `currentPath` is the page they are on. */
+/** The menu of this person, of the shop or of the AI area; `currentPath` is the page they are on. */
 export const menuOf = (access: NavAccess, currentPath: string | undefined): readonly IAdminNavGroup[] => {
   const toLink = ({ path, label }: IDestination) => ({
     key: path,
@@ -218,14 +234,16 @@ export const menuOf = (access: NavAccess, currentPath: string | undefined): read
     href: path,
     isActive: path === currentPath,
   });
-  return NAVIGATION.map(({ key, title, items }) => ({
-    key,
-    title,
-    items: items.flatMap((item): readonly IAdminNavItem[] => {
-      const { iconName, label, path } = item;
-      if (!item.pages) return mayOpen(access, item) ? [{ ...toLink(item), iconName }] : [];
-      const children = item.pages.filter((page) => mayOpen(access, page)).map(toLink);
-      return children.length > 0 ? [{ key: `${path}-pages`, label, href: path, iconName, children }] : [];
-    }),
-  })).filter(({ items }) => items.length > 0);
+  return (isInAiArea(currentPath) ? AI_NAVIGATION : NAVIGATION)
+    .map(({ key, title, items }) => ({
+      key,
+      title,
+      items: items.flatMap((item): readonly IAdminNavItem[] => {
+        const { iconName, label, path } = item;
+        if (!item.pages) return mayOpen(access, item) ? [{ ...toLink(item), iconName }] : [];
+        const children = item.pages.filter((page) => mayOpen(access, page)).map(toLink);
+        return children.length > 0 ? [{ key: `${path}-pages`, label, href: path, iconName, children }] : [];
+      }),
+    }))
+    .filter(({ items }) => items.length > 0);
 };

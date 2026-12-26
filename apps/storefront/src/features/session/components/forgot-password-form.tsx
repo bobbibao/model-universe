@@ -68,6 +68,7 @@ export const ForgotPasswordForm = ({ email }: { readonly email: string }) => {
     <>
       {isSent ? <SentNote /> : null}
       <form
+        method="post"
         noValidate
         aria-busy={isSending}
         className="flex flex-col gap-5"
@@ -82,6 +83,8 @@ export const ForgotPasswordForm = ({ email }: { readonly email: string }) => {
               clearErrors();
             },
           })}
+          // Drawn by the server, as in the form to sign in.
+          defaultValue={email}
           label={tSignIn('email')}
           type="email"
           required

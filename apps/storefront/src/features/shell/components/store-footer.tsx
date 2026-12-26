@@ -8,7 +8,7 @@ import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/shop/contact';
 import { getStorefrontEnv } from '@/lib/shop/env';
 import { BackToTop, ConsentSettings } from './footer-buttons';
-import './store-footer.css';
+import '../styles/store-footer.css';
 
 const OUTSIDE = { target: '_blank', rel: 'noopener noreferrer' } as const;
 const SOCIALS = [

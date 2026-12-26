@@ -12,7 +12,7 @@ from typing import Any
 from agentevals.trajectory.match import create_trajectory_match_evaluator
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 
-NUMBER = re.compile(r"\d[\d.,]*")
+NUMBER = re.compile(r"\d[\d.,]*(?!\d|nd\b)", re.IGNORECASE)  # "2ND" says that a kit is used
 VIETNAMESE_MARKS = set("ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ")
 
 
@@ -150,7 +150,11 @@ def check_recommended_valid(output: CaseOutput, expected: bool) -> Check:
 
 def check_brand_ok(output: CaseOutput, expected: bool) -> Check:
     """Every option with copy passed the brand lint (numbers equal the bodies, no competitor) and the judge."""
-    failing = [o["option_id"] for o in _options(output) if o.get("copy") and not o.get("brand_passed")]
+    failing = {
+        o["option_id"]: o.get("brand_problems", [])
+        for o in _options(output)
+        if o.get("copy") and not o.get("brand_passed")
+    }
     return Check((not failing) == expected, f"brand failures: {failing}" if failing else "")
 
 

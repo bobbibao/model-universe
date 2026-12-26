@@ -6549,6 +6549,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
+        - __Host-mu_admin: []
       summary: What the agent changed and who allowed it, the latest first
       tags:
         - agent
@@ -6706,6 +6707,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
+        - __Host-mu_admin: []
       summary: Cost, speed, who answered and how often a customer asked for a person
       tags:
         - agent
@@ -6776,6 +6778,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
+        - __Host-mu_admin: []
         - __Host-mu_admin: []
       summary: The answers it learned, kept by the agent
       tags:
@@ -7011,6 +7014,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
+        - __Host-mu_admin: []
         - __Host-mu_admin: []
       summary: What the owner lets the agent do, what it aims at, and the latest changes
       tags:
@@ -7461,6 +7465,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
+        - __Host-mu_admin: []
       summary: Finish a task, or open it again
       tags:
         - agent
@@ -7742,6 +7747,8 @@ paths:
                           enum:
                             - finance
                             - compliance
+                            - shop
+                            - ai
                           type: string
                         type: array
                       createdAt:
@@ -7845,6 +7852,8 @@ paths:
                       enum:
                         - finance
                         - compliance
+                        - shop
+                        - ai
                       type: string
                     type: array
                   user:
@@ -7862,6 +7871,8 @@ paths:
                           enum:
                             - finance
                             - compliance
+                            - shop
+                            - ai
                           type: string
                         type: array
                       createdAt:
@@ -7980,6 +7991,8 @@ paths:
                           enum:
                             - finance
                             - compliance
+                            - shop
+                            - ai
                           type: string
                         type: array
                       createdAt:
@@ -9424,6 +9437,8 @@ paths:
                             enum:
                               - finance
                               - compliance
+                              - shop
+                              - ai
                             type: string
                           type: array
                         email:
@@ -9438,11 +9453,18 @@ paths:
                           type: boolean
                         lastName:
                           type: string
+                        role:
+                          enum:
+                            - USER
+                            - STAFF
+                            - ADMIN
+                          type: string
                       required:
                         - id
                         - email
                         - firstName
                         - lastName
+                        - role
                         - commerceScopes
                         - isActive
                       type: object
@@ -9475,7 +9497,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
-      summary: The admins with their scopes, and whether the signed-in person may assign them
+      summary: Who works at the shop with their scopes, and whether the signed-in person may assign them
       tags:
         - identity
   /api/v1/admin/commerce/access/{userId}:
@@ -9503,6 +9525,8 @@ paths:
                     enum:
                       - finance
                       - compliance
+                      - shop
+                      - ai
                     type: string
                   maxItems: 10
                   type: array
@@ -9532,6 +9556,8 @@ paths:
                           enum:
                             - finance
                             - compliance
+                            - shop
+                            - ai
                           type: string
                         type: array
                       createdAt:
@@ -9596,7 +9622,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
-      summary: Replace the scopes of an admin; only the shop owner may
+      summary: Replace the scopes of an admin or the areas of staff; only the shop owner may
       tags:
         - identity
   /api/v1/admin/condition-nodes:
@@ -15142,6 +15168,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
+        - __Host-mu_admin: []
       summary: The sales and promotions of competitors, the latest seen first
       tags:
         - market
@@ -15356,6 +15383,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
+        - __Host-mu_admin: []
         - __Host-mu_admin: []
       summary: The shops we compare ourselves with, by name
       tags:
@@ -15745,6 +15773,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
+        - __Host-mu_admin: []
       summary: What competitors asked, the latest first, beside our own product
       tags:
         - market
@@ -15912,6 +15941,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
+        - __Host-mu_admin: []
         - __Host-mu_admin: []
       summary: An example of the file to import
       tags:
@@ -18695,6 +18725,270 @@ paths:
       summary: This month against its target, and what the campaigns of the agent brought and cost
       tags:
         - marketing
+  /api/v1/admin/mcp:
+    get:
+      operationId: AdminMcpController_get_v1
+      parameters:
+        - in: query
+          name: days
+          required: false
+          schema:
+            default: 30
+            maximum: 90
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  address:
+                    type: string
+                  days:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        blocked:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        calls:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        day:
+                          format: date
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                          type: string
+                        errors:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - day
+                        - calls
+                        - errors
+                        - blocked
+                      type: object
+                    type: array
+                  isOn:
+                    type: boolean
+                  maxMessageLimit:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  messageLimit:
+                    maximum: 600
+                    minimum: 30
+                    type: integer
+                  minMessageLimit:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  tools:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        blocked:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        calls:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        description:
+                          type: string
+                        errors:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isOn:
+                          type: boolean
+                        name:
+                          type: string
+                        title:
+                          type: string
+                      required:
+                        - name
+                        - title
+                        - description
+                        - isOn
+                        - calls
+                        - errors
+                        - blocked
+                      type: object
+                    type: array
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - isOn
+                  - messageLimit
+                  - version
+                  - minMessageLimit
+                  - maxMessageLimit
+                  - address
+                  - tools
+                  - days
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+        - __Host-mu_admin: []
+      summary: What the assistants of other companies may ask the shop, and what they asked
+      tags:
+        - mcp
+    put:
+      operationId: AdminMcpController_change_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                closedTools:
+                  items:
+                    maxLength: 100
+                    type: string
+                  maxItems: 50
+                  type: array
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                isOn:
+                  type: boolean
+                messageLimit:
+                  maximum: 600
+                  minimum: 30
+                  type: integer
+              required:
+                - isOn
+                - messageLimit
+                - closedTools
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  address:
+                    type: string
+                  days:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        blocked:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        calls:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        day:
+                          format: date
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                          type: string
+                        errors:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - day
+                        - calls
+                        - errors
+                        - blocked
+                      type: object
+                    type: array
+                  isOn:
+                    type: boolean
+                  maxMessageLimit:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  messageLimit:
+                    maximum: 600
+                    minimum: 30
+                    type: integer
+                  minMessageLimit:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  tools:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        blocked:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        calls:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        description:
+                          type: string
+                        errors:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isOn:
+                          type: boolean
+                        name:
+                          type: string
+                        title:
+                          type: string
+                      required:
+                        - name
+                        - title
+                        - description
+                        - isOn
+                        - calls
+                        - errors
+                        - blocked
+                      type: object
+                    type: array
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - isOn
+                  - messageLimit
+                  - version
+                  - minMessageLimit
+                  - maxMessageLimit
+                  - address
+                  - tools
+                  - days
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Close the endpoint or one of its tools, or lower the limit; every change is audited
+      tags:
+        - mcp
   /api/v1/admin/notifications/alerts:
     get:
       operationId: AdminNotificationsController_listAlerts_v1
@@ -38361,6 +38655,14 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        discountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        grossSalesVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         key:
                           type: string
                         netSalesVnd:
@@ -38379,6 +38681,10 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        shippingDiscountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         units:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -38390,6 +38696,9 @@ paths:
                       required:
                         - key
                         - netSalesVnd
+                        - grossSalesVnd
+                        - discountVnd
+                        - shippingDiscountVnd
                         - orders
                         - units
                         - cancelledOrders
@@ -38529,6 +38838,14 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        discountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        grossSalesVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         key:
                           type: string
                         netSalesVnd:
@@ -38547,6 +38864,10 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        shippingDiscountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         units:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -38558,6 +38879,9 @@ paths:
                       required:
                         - key
                         - netSalesVnd
+                        - grossSalesVnd
+                        - discountVnd
+                        - shippingDiscountVnd
                         - orders
                         - units
                         - cancelledOrders
@@ -49044,6 +49368,8 @@ paths:
                             enum:
                               - finance
                               - compliance
+                              - shop
+                              - ai
                             type: string
                           type: array
                         completedOrders:
@@ -49749,6 +50075,8 @@ paths:
                           enum:
                             - finance
                             - compliance
+                            - shop
+                            - ai
                           type: string
                         type: array
                       createdAt:
@@ -49884,6 +50212,8 @@ paths:
                           enum:
                             - finance
                             - compliance
+                            - shop
+                            - ai
                           type: string
                         type: array
                       createdAt:
@@ -53670,6 +54000,8 @@ paths:
                           enum:
                             - finance
                             - compliance
+                            - shop
+                            - ai
                           type: string
                         type: array
                       createdAt:
@@ -53781,6 +54113,8 @@ paths:
                           enum:
                             - finance
                             - compliance
+                            - shop
+                            - ai
                           type: string
                         type: array
                       createdAt:
@@ -53943,6 +54277,8 @@ paths:
                           enum:
                             - finance
                             - compliance
+                            - shop
+                            - ai
                           type: string
                         type: array
                       createdAt:
@@ -74956,6 +75292,8 @@ paths:
                           enum:
                             - finance
                             - compliance
+                            - shop
+                            - ai
                           type: string
                         type: array
                       createdAt:

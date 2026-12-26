@@ -1,6 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import { SITE_NAME } from '@/lib/shop/contact';
-import './brand-logo.css';
+import '@/styles/components/brand-logo.css';
 
 export interface IBrandLogoProps {
   readonly href?: string;

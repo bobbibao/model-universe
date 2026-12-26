@@ -253,6 +253,7 @@ describe('the scopes', () => {
         email: OWNER_EMAIL,
         firstName: 'Mới',
         lastName: 'Người',
+        role: 'ADMIN',
         commerceScopes: [],
         isActive: true,
       },
@@ -283,7 +284,7 @@ describe('the scopes', () => {
     ]);
   });
 
-  it('refuses another admin, a target that is no admin, and a request without a reason', async () => {
+  it('refuses another admin, a scope of another role, and a request without a reason', async () => {
     const { id } = await testbed.addUser({ role: 'ADMIN' });
     const asAdmin = await assign(id, { scopes: ['finance'], reason: 'x', isOwner: true }, admin.cookie);
     expect(asAdmin.status).toBe(403);
@@ -291,7 +292,7 @@ describe('the scopes', () => {
     const staff = await testbed.addUser({ role: 'STAFF' });
     const onStaff = await assign(staff.id, { scopes: ['finance'], reason: 'x' });
     expect(onStaff.status).toBe(400);
-    expect(onStaff.body).toMatchObject({ reason: 'NOT_AN_ADMIN' });
+    expect(onStaff.body).toMatchObject({ reason: 'SCOPE_OF_ANOTHER_ROLE' });
     expect((await assign(999_999, { scopes: [], reason: 'x' })).status).toBe(404);
     for (const wrong of [{ scopes: ['finance'], reason: ' ' }, { scopes: ['owner'], reason: 'x' }, { reason: 'x' }]) {
       expect((await assign(id, wrong)).status).toBe(400);

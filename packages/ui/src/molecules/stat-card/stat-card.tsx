@@ -159,7 +159,7 @@ export const StatCard = ({
         <>
           <div
             className={cn(
-              'min-w-0 truncate text-2xl font-semibold tracking-[-0.02em] tabular-nums',
+              'min-w-0 truncate text-lg font-semibold sm:text-2xl tracking-[-0.02em] tabular-nums',
               VALUE_TONE_CLASSES[resolvedTone],
             )}
           >
@@ -169,7 +169,7 @@ export const StatCard = ({
                 locale={locale}
                 isCompact={isCompactMoney}
                 size="xl"
-                className={cn('font-semibold tracking-[-0.02em]', VALUE_TONE_CLASSES[resolvedTone])}
+                className={cn('font-semibold tracking-[-0.02em] max-sm:text-lg', VALUE_TONE_CLASSES[resolvedTone])}
               />
             ) : (
               value

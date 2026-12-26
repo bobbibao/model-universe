@@ -23,11 +23,15 @@ export const useCatalogFilters = (search: ICatalogSearch, priceLimitVnd: number)
   const router = useRouter();
   const [isLoading, startLoading] = useTransition();
   const [draft, setDraft] = useState(search);
+  const shown = useRef(search);
   const awaited = useRef<string>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // Several quick choices pass over the pages in between; going back in the browser does not wait for any.
+  // Several quick choices pass over the pages in between; going back in the browser does not wait for any. The first
+  // page is shown already, and words typed before the scripts were there stay.
   useEffect(() => {
+    if (shown.current === search) return;
+    shown.current = search;
     if (awaited.current !== undefined && awaited.current !== catalogAddress(search)) return;
     awaited.current = undefined;
     setDraft(search);

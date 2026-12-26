@@ -21,9 +21,9 @@ export const SaleCustomerSection = ({ draft, errors, onChange }: ISaleCustomerSe
   const isDelivery = fulfillment === 'DELIVERY';
 
   return (
-    <FormPageSection title="Khách hàng và giao nhận">
+    <FormPageSection title="Khách hàng và giao nhận" className="p-4 sm:p-5">
       {customer ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-ivory-line px-4 py-3 text-sm dark:border-strokedark">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-ivory-line px-3.5 py-2.5 text-sm dark:border-strokedark">
           <p className="min-w-0 wrap-anywhere">
             <span className="block font-medium">{customer.name}</span>
             {customer.email}
@@ -47,7 +47,7 @@ export const SaleCustomerSection = ({ draft, errors, onChange }: ISaleCustomerSe
           }}
         />
       )}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <TextField
           label={isDelivery ? 'Tên người nhận' : 'Tên khách'}
           isRequired={isDelivery}

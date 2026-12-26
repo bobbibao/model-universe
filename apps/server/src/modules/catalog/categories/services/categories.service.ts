@@ -57,8 +57,11 @@ export class CategoriesService {
   }
 
   /** By id, to show or find the category of a product. */
-  async byId(): Promise<ReadonlyMap<number, ICategoryLabel>> {
-    const rows = await CategoryModel.findAll({ attributes: ['id', 'name', 'slug'] });
+  async byId(transaction?: ITransaction): Promise<ReadonlyMap<number, ICategoryLabel>> {
+    const rows = await CategoryModel.findAll({
+      attributes: ['id', 'name', 'slug'],
+      transaction: transaction ? toSequelizeTransaction(transaction) : null,
+    });
     return new Map(rows.map(({ id, name, slug }) => [id as number, { id: id as number, name, slug }]));
   }
 

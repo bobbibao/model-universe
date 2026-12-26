@@ -57,7 +57,10 @@ export const AdminLayout = ({
   return (
     <div
       data-slot="admin-layout"
-      className={cn('flex min-h-screen bg-whiten text-ink dark:bg-boxdark-2 dark:text-bodydark1', className)}
+      className={cn(
+        'flex min-h-screen bg-whiten lg:h-dvh lg:overflow-hidden print:block print:h-auto print:overflow-visible text-ink dark:bg-boxdark-2 dark:text-bodydark1',
+        className,
+      )}
       {...restProps}
     >
       <a
@@ -71,7 +74,7 @@ export const AdminLayout = ({
         <aside
           data-slot="admin-sidebar"
           className={cn(
-            'hidden border-r border-stroke bg-navy-950 text-bodydark1 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:overflow-y-auto dark:border-strokedark',
+            'hidden border-r border-stroke bg-navy-950 text-bodydark1 lg:flex lg:h-full lg:w-60 lg:shrink-0 lg:flex-col lg:overflow-y-auto dark:border-strokedark',
             sidebarClassName,
           )}
         >
@@ -81,12 +84,12 @@ export const AdminLayout = ({
 
       {hasMobileSidebar ? <div data-slot="admin-mobile-sidebar">{mobileSidebar}</div> : null}
 
-      <div data-slot="admin-body" className="flex min-w-0 flex-1 flex-col">
+      <div data-slot="admin-body" className="flex min-w-0 flex-1 flex-col lg:min-h-0">
         {hasHeader ? (
           <header
             data-slot="admin-header"
             className={cn(
-              'sticky top-0 z-30 flex min-h-16 shrink-0 items-center justify-between gap-3 border-b border-stroke bg-surface/95 px-4 backdrop-blur-sm sm:px-6 dark:border-strokedark dark:bg-boxdark/95',
+              'sticky top-0 z-30 flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-stroke bg-surface/95 px-4 backdrop-blur-sm sm:px-6 dark:border-strokedark dark:bg-boxdark/95',
               headerClassName,
             )}
           >
@@ -130,11 +133,17 @@ export const AdminLayout = ({
         <main
           id={mainId}
           tabIndex={-1}
-          className={cn('min-w-0 flex-1 overflow-y-auto focus:outline-none', mainClassName)}
+          className={cn(
+            'min-w-0 flex-1 focus:outline-none lg:min-h-0 lg:overflow-y-auto print:overflow-visible',
+            mainClassName,
+          )}
         >
           <div
             data-slot="admin-content"
-            className={cn('mx-auto w-full max-w-[1680px] p-4 sm:p-6 lg:p-8', contentClassName)}
+            className={cn(
+              'mx-auto w-full max-w-[1680px] p-4 sm:p-5 lg:px-6 lg:py-5 lg:has-[[data-fitted]]:h-full lg:has-[[data-fitted]]:pb-0',
+              contentClassName,
+            )}
           >
             {children}
           </div>

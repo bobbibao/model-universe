@@ -1,10 +1,10 @@
-import { ListPage } from '@mu/ui';
 import { type LoaderFunctionArgs, useLoaderData, useSearchParams } from 'react-router';
 import { PeriodFilter } from '../../../components/filters/period-filter';
 import { readPeriod } from '../../../lib/dates/period';
 import { loadSession } from '../../session/utils/session';
 import { AttentionBoard, loadAttention } from '../components/attention';
 import { BusinessResults } from '../components/business-results';
+import { DashboardBand } from '../components/dashboard-band';
 import { loadBusinessReport } from '../utils/report';
 
 /** Staff get the work of the day; what the shop earns is for an admin. */
@@ -26,30 +26,26 @@ export const Page = () => {
   if (!data) return null;
   const { session, period, attention, report } = data;
   return (
-    <ListPage title="Bảng điều hành" subtitle={`Chào ${session.name}`}>
-      <div className="space-y-8">
-        <section aria-labelledby="attention" className="space-y-4">
-          <h2 id="attention" className="text-lg font-semibold">
-            Việc cần xử lý
-          </h2>
-          <AttentionBoard attention={attention} role={session.role} />
-        </section>
-        {report ? (
-          <section aria-labelledby="results" className="space-y-4">
-            <h2 id="results" className="text-lg font-semibold">
+    <div className="space-y-5">
+      <DashboardBand session={session} report={report} />
+      <AttentionBoard attention={attention} role={session.role} />
+      {report ? (
+        <section aria-labelledby="results" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="results" className="text-base font-semibold">
               Kết quả kinh doanh
             </h2>
-            <PeriodFilter
-              key={`${period.from} ${period.to}`}
-              period={period}
-              onChange={({ from, to }) => {
-                setSearch({ from, to }, { preventScrollReset: true });
-              }}
-            />
-            <BusinessResults report={report} />
-          </section>
-        ) : null}
-      </div>
-    </ListPage>
+          </div>
+          <PeriodFilter
+            key={`${period.from} ${period.to}`}
+            period={period}
+            onChange={({ from, to }) => {
+              setSearch({ from, to }, { preventScrollReset: true });
+            }}
+          />
+          <BusinessResults report={report} isSummarised />
+        </section>
+      ) : null}
+    </div>
   );
 };

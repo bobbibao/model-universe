@@ -45,6 +45,9 @@ const series = z.array(
     /** `YYYY-MM-DD`, or `YYYY-MM` for a long period. */
     key: z.string(),
     netSalesVnd: z.int(),
+    grossSalesVnd: z.int(),
+    discountVnd: z.int(),
+    shippingDiscountVnd: z.int(),
     orders: z.int(),
     units: z.int(),
     cancelledOrders: z.int(),

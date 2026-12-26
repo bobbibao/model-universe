@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ContactIcon } from '@/components/icons/contact-icon';
 import { usePathname } from '@/i18n/navigation';
 import { CONTACT } from '@/lib/shop/contact';
-import '@/features/contact/components/contact.css';
+import '../styles/contact.css';
 
 /** Pages that show the channels themselves, or keep the foot of the window for their own actions. */
 const HIDDEN_ON = /^\/(?:contact|cart|assistant|thank-you)(?:\/|$)/;

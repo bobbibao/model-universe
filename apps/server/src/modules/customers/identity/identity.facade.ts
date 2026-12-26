@@ -60,6 +60,11 @@ export class IdentityFacade {
     return this.directory.findEmail(userId, transaction);
   }
 
+  /** Whose email address has this in it, to find what belongs to them. */
+  listIdsByEmail(part: string): Promise<number[]> {
+    return this.directory.listIdsByEmail(part);
+  }
+
   /** How staff recognise and reach these people, by account id. */
   contactsOf(userIds: readonly number[], transaction?: ITransaction): Promise<ReadonlyMap<number, IAccountContact>> {
     return this.directory.contactsOf(userIds, transaction);

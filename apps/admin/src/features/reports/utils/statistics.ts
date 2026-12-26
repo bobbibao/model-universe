@@ -41,6 +41,10 @@ const SOURCES: Labels = {
 };
 export const sourceText = (source: string): string => SOURCES[source] ?? source;
 
+/** Fewer visits than orders means that most of the visits were not counted. */
+export const conversionOf = ({ orders, visitors }: PlacedOrders['current']): number | null =>
+  visitors < orders ? null : shareOf(orders, visitors);
+
 /** The lists about how the orders of a period were handled. */
 export const OPERATIONS: readonly {
   readonly key: Exclude<keyof PlacedOrders['operations'], `${string}Average` | 'confirmHours' | 'deliveryDays'>;
@@ -104,10 +108,11 @@ export const ordersByWeekdayAndHour = ({ hours }: Pick<PlacedOrders, 'hours'>): 
   WEEKDAYS.map((_, day) =>
     HOURS.map((of) => hours.find(({ weekday, hour }) => weekday === day && hour === of)?.orders ?? 0),
   );
-export const ordersByWeekday = ({ hours }: Pick<PlacedOrders, 'hours'>): number[] =>
-  WEEKDAYS.map((_, day) => hours.reduce((sum, { weekday, orders }) => sum + (weekday === day ? orders : 0), 0));
-export const ordersByHour = ({ hours }: Pick<PlacedOrders, 'hours'>): number[] =>
-  HOURS.map((of) => hours.reduce((sum, { hour, orders }) => sum + (hour === of ? orders : 0), 0));
+type HourMeasure = 'orders' | 'netSalesVnd';
+export const byWeekday = ({ hours }: Pick<PlacedOrders, 'hours'>, measure: HourMeasure): number[] =>
+  WEEKDAYS.map((_, day) => hours.reduce((sum, row) => sum + (row.weekday === day ? row[measure] : 0), 0));
+export const byHour = ({ hours }: Pick<PlacedOrders, 'hours'>, measure: HourMeasure): number[] =>
+  HOURS.map((of) => hours.reduce((sum, row) => sum + (row.hour === of ? row[measure] : 0), 0));
 
 /** With one decimal; `null` of nothing. */
 export const shareOf = (part: number, whole: number): number | null =>
@@ -140,6 +145,8 @@ export const SEGMENTS: Readonly<Record<Segment, { readonly label: string; readon
   browsing: { label: 'Chưa mua, đang xem', hint: 'Có ghé cửa hàng trong 30 ngày' },
   dormant: { label: 'Chưa mua, im lặng', hint: 'Hơn 30 ngày không ghé' },
 };
+
+export const isSegment = (value: string | null): value is Segment => value !== null && Object.hasOwn(SEGMENTS, value);
 
 export const customersBySegment = (customers: readonly Customer[]) =>
   (Object.keys(SEGMENTS) as Segment[]).map((segment) => {

@@ -28,10 +28,10 @@ import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useSearchText } from '../../../hooks/use-search-text';
 import { useWrite } from '../../../hooks/use-write';
+import { FIGURES_PX, paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
 import type { IAdminSession } from '../../session/utils/session';
 import { type AccountRow, customerName, customerPath, ROLE_LABELS, ROLES } from '../utils/customer';
 
-const PER_PAGE = 20;
 const ALL = 'all';
 const STATUSES = [
   { value: 'active', label: 'Đang hoạt động' },
@@ -74,7 +74,13 @@ const NO_FILTERS = { q: '', role: 'USER', status: undefined, segment: undefined,
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const query = readQuery(new URL(request.url).searchParams);
   const { q, role, status, segment, ...rest } = query;
-  const wanted = { ...rest, perPage: PER_PAGE, ...(q && { q }), ...(role && { role }), ...(status && { status }) };
+  const wanted = {
+    ...rest,
+    perPage: rowsInWindow(FIGURES_PX),
+    ...(q && { q }),
+    ...(role && { role }),
+    ...(status && { status }),
+  };
   const [accounts, stats] = await Promise.all([
     shopApi.GET('/api/v1/admin/users', { params: { query: { ...wanted, ...(segment && { segment }) } } }),
     shopApi.GET('/api/v1/admin/users/stats'),
@@ -156,7 +162,7 @@ export const Page = () => {
             <Link to={customerPath(account.id)} className="font-medium hover:underline">
               {customerName(account)}
             </Link>
-            <span className="block text-xs wrap-anywhere text-muted dark:text-bodydark">
+            <span className="line-clamp-1 text-xs break-all text-muted dark:text-bodydark">
               #{account.id} · {account.email}
             </span>
           </>
@@ -169,7 +175,7 @@ export const Page = () => {
         render: ({ phone, address }) => (
           <>
             {phone ?? '—'}
-            {address ? <span className="line-clamp-2 text-xs text-muted dark:text-bodydark">{address}</span> : null}
+            {address ? <span className="line-clamp-1 text-xs text-muted dark:text-bodydark">{address}</span> : null}
           </>
         ),
       },
@@ -216,7 +222,7 @@ export const Page = () => {
         header: 'Tài khoản',
         isEssential: true,
         render: (account) => (
-          <span className="flex flex-wrap items-center gap-2">
+          <span className="flex items-center gap-2 whitespace-nowrap">
             <StatusBadge
               status={account.isActive ? 'active' : 'danger'}
               label={account.isActive ? 'Đang hoạt động' : 'Đã khóa'}
@@ -224,7 +230,7 @@ export const Page = () => {
             {account.id === ownId ? null : (
               <Button
                 size="sm"
-                variant="secondary"
+                variant="ghost"
                 aria-label={`${account.isActive ? 'Khóa' : 'Mở khóa'} ${customerName(account)}`}
                 onClick={() => {
                   setChange({ account, isActive: !account.isActive });
@@ -243,10 +249,10 @@ export const Page = () => {
   return (
     <ListPage
       ref={pageContainer}
+      isFitted
       title="Khách hàng"
-      subtitle={`${accounts.total} tài khoản`}
       stats={
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           {SEGMENTS.map(({ value, stat, label, iconName }) => {
             const isShown = query.segment === value;
             return (
@@ -312,11 +318,7 @@ export const Page = () => {
           const sort = SORTS.find((known) => known === key);
           if (sort) show({ sort, direction });
         }}
-        pagination={{
-          page: accounts.page,
-          total: accounts.total,
-          totalPages: Math.max(1, Math.ceil(accounts.total / PER_PAGE)),
-        }}
+        pagination={paginationOf(accounts)}
         onPageChange={(page) => {
           show({ page });
         }}

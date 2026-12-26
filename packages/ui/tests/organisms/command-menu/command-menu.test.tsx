@@ -5,8 +5,8 @@ import {
   CommandMenu,
   filterCommandItems,
   type ICommandMenuItem,
-  normalizeSearchText,
 } from '../../../src/organisms/command-menu/command-menu';
+import { normalizeSearchText } from '../../../src/lib/search-text';
 
 const ITEMS: readonly ICommandMenuItem[] = [
   {

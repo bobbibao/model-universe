@@ -19,13 +19,13 @@ import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
+import { paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
 
 type Groups = operations['AdminIncidentsController_list_v1']['responses'][200]['content']['application/json'];
 type Group = Groups['items'][number];
 type Status = Group['status'];
 type Cases = operations['AdminIncidentsController_listCases_v1']['responses'][200]['content']['application/json'];
 
-const PER_PAGE = 20;
 const CASES_PER_PAGE = 5;
 const ALL = 'all';
 const REFERENCE = /^[A-Z0-9]{4,12}$/;
@@ -54,7 +54,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       : (STATUSES.find(({ value }) => value === wanted)?.value ?? 'open');
   const query = {
     page: Math.max(1, Math.trunc(Number(search.get('page'))) || 1),
-    perPage: PER_PAGE,
+    perPage: rowsInWindow(),
     ...(status && { status }),
     ...(reference && { reference }),
   };
@@ -165,20 +165,25 @@ export const Page = () => {
         <>
           <button
             type="button"
-            className="cursor-pointer text-left font-medium break-words hover:underline"
+            className="line-clamp-1 cursor-pointer text-left font-medium break-words hover:underline"
             onClick={() => {
               setOpened(group);
             }}
           >
             {group.latest.message}
           </button>
-          <span className="block text-xs break-all text-muted dark:text-bodydark">
+          <span className="block line-clamp-1 text-xs break-all text-muted dark:text-bodydark">
             {SOURCES[group.latest.source]} · {group.latest.where}
           </span>
         </>
       ),
     },
-    { key: 'reference', header: 'Mã gần nhất', render: ({ latest }) => latest.reference },
+    {
+      key: 'reference',
+      header: 'Mã gần nhất',
+      className: 'whitespace-nowrap',
+      render: ({ latest }) => latest.reference,
+    },
     { key: 'incidentCount', header: 'Số lần' },
     {
       key: 'lastSeenAt',
@@ -191,46 +196,47 @@ export const Page = () => {
 
   return (
     <ListPage
+      isFitted
       title="Sự cố kỹ thuật"
-      subtitle="Khách thấy một mã khi trang gặp lỗi; nhập mã đó để tìm đúng sự cố."
-      contentClassName="flex flex-col gap-6"
       banner={isWrongReference ? <Alert>Mã sự cố gồm 4 đến 12 chữ cái và chữ số.</Alert> : undefined}
-    >
-      <form
-        role="search"
-        className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto]"
-        onSubmit={(event) => {
-          event.preventDefault();
-          search({ reference: reference.trim(), status: ALL });
-        }}
-      >
-        <SearchBox
-          value={reference}
-          onValueChange={setReference}
-          placeholder="Mã sự cố khách đọc"
-          aria-label="Mã sự cố"
-        />
-        <Select
-          aria-label="Trạng thái"
-          options={[{ value: ALL, label: 'Tất cả' }, ...STATUSES]}
-          value={status ?? ALL}
-          onValueChange={(wanted) => {
-            search({ status: wanted });
+      filters={
+        <form
+          role="search"
+          className="flex flex-wrap items-center gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            search({ reference: reference.trim(), status: ALL });
           }}
-        />
-        <Button type="submit">Tìm</Button>
-      </form>
+        >
+          <SearchBox
+            className="w-full sm:w-64"
+            value={reference}
+            onValueChange={setReference}
+            placeholder="Mã sự cố khách đọc"
+            aria-label="Mã sự cố"
+          />
+          <Select
+            className="w-full sm:w-44"
+            aria-label="Trạng thái"
+            options={[{ value: ALL, label: 'Tất cả' }, ...STATUSES]}
+            value={status ?? ALL}
+            onValueChange={(wanted) => {
+              search({ status: wanted });
+            }}
+          />
+          <Button size="sm" type="submit">
+            Tìm
+          </Button>
+        </form>
+      }
+    >
       <DataTable
         columns={columns}
         data={groups.items}
         rowKey={({ id }) => id}
         isLoading={useNavigation().state === 'loading'}
         emptyText="Không có sự cố nào."
-        pagination={{
-          page: groups.page,
-          total: groups.total,
-          totalPages: Math.max(1, Math.ceil(groups.total / PER_PAGE)),
-        }}
+        pagination={paginationOf(groups)}
         onPageChange={(page) => {
           search({ page });
         }}

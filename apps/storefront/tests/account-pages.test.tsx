@@ -172,7 +172,7 @@ describe('sign-in page', () => {
     expect(
       await screen.findByText('Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 14 phút.'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Chưa thể đăng nhập. Vui lòng kiểm tra thông tin và thử lại.')).toBeInTheDocument();
+    expect(await screen.findByText('Chưa thể đăng nhập. Vui lòng kiểm tra thông tin và thử lại.')).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
   });
 

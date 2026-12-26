@@ -36,7 +36,19 @@ const findBarriers = (lightTexts: readonly string[]): string => `axe
       })
       .map(({ target, html, failureSummary }) => [id, target.join(' '), html.slice(0, 200), failureSummary].join(' | '))))`;
 
-/** A button that fades to its colour is measured at the end of it. What does not end soon is not waited for. */
+/**
+ * What fades in is measured at its end, also what appears while the page is measured: the reminder of a review comes
+ * after its answer and waits 0.6 s. A style sheet made by a script needs no exception in the content security policy.
+ */
+const STILL = `(() => {
+  const still = new CSSStyleSheet();
+  still.replaceSync(
+    '*, ::before, ::after { animation-delay: 0s !important; animation-duration: 0s !important; transition: none !important }',
+  );
+  document.adoptedStyleSheets.push(still);
+})()`;
+
+/** What a script moves is waited for, unless it does not end soon. */
 const FADES = `Promise.race([
   Promise.allSettled(document.getAnimations().map(({ finished }) => finished)),
   new Promise((resolve) => setTimeout(resolve, 500)),
@@ -44,6 +56,7 @@ const FADES = `Promise.race([
 
 const expectNone = async (page: Page, place: string, lightTexts: readonly string[]): Promise<void> => {
   await page.evaluate(axe.source);
+  await page.evaluate(STILL);
   await page.evaluate(FADES);
   expect.soft(await page.evaluate<string[]>(findBarriers(lightTexts)), place).toEqual([]);
 };

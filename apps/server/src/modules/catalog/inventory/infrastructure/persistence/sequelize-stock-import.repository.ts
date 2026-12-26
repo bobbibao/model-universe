@@ -69,6 +69,19 @@ export class SequelizeStockImportRepository implements IStockImportRepository {
     return { items: rows.map(toStockImport), page, perPage, total };
   }
 
+  async lastReceivedAt(transaction: ITransaction): Promise<ReadonlyMap<number, Date>> {
+    const rows = await StockImportModel.findAll({
+      attributes: ['createdAt'],
+      include: [{ model: StockImportItemModel, attributes: ['productId'] }],
+      order: [['createdAt', 'ASC']],
+      transaction: toSequelizeTransaction(transaction),
+    });
+    // The latest comes last and stays.
+    return new Map(
+      rows.flatMap(({ createdAt, items }) => (items ?? []).map((line) => [line.productId, createdAt as Date])),
+    );
+  }
+
   async hasAnyOfSupplier(supplierId: number, transaction: ITransaction): Promise<boolean> {
     const count = await StockImportModel.count({
       where: { supplierId },

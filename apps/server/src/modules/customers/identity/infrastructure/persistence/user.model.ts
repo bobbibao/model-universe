@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { AccountRole, CommerceScope } from '../../domain/account.entity.js';
+import type { AccountRole, AccountScope } from '../../domain/account.entity.js';
 
 @Table({ schema: 'identity', tableName: 'user', underscored: true })
 export class UserModel extends Model {
@@ -15,6 +15,6 @@ export class UserModel extends Model {
   @Column(DataType.TEXT) declare gender: 'M' | 'F' | null;
   @Column(DataType.TEXT) declare avatar: string | null;
   @Column({ type: DataType.TEXT, allowNull: false, defaultValue: 'USER' }) declare role: AccountRole;
-  @Column({ type: DataType.JSONB, allowNull: false, defaultValue: [] }) declare commerceScopes: CommerceScope[];
+  @Column({ type: DataType.JSONB, allowNull: false, defaultValue: [] }) declare commerceScopes: AccountScope[];
   @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: true }) declare isActive: boolean;
 }

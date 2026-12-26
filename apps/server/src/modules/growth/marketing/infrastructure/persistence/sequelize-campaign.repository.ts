@@ -31,6 +31,14 @@ export class SequelizeCampaignRepository implements ICampaignRepository {
     );
   }
 
+  async listRefs(transaction: ITransaction): Promise<ReadonlySet<string>> {
+    const rows = await MarketingCampaignModel.findAll({
+      attributes: ['ref'],
+      transaction: toSequelizeTransaction(transaction),
+    });
+    return new Set(rows.map(({ ref }) => ref));
+  }
+
   async lock(ref: string, transaction: ITransaction): Promise<IMarketingCampaign | null> {
     const inTransaction = toSequelizeTransaction(transaction);
     const row = await MarketingCampaignModel.findOne({

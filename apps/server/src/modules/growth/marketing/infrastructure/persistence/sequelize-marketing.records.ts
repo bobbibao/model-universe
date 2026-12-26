@@ -10,6 +10,7 @@ import type {
 } from '../../application/ports/marketing-records.interface.js';
 import type { IMarketingState } from '../../domain/agent-write.policy.js';
 import type { AdPlatformName } from '../../domain/capability.js';
+import { type IPhotographedProduct, ProductsFacade } from '../../../../catalog/products/index.js';
 import { MarketingAssetModel } from './marketing-asset.model.js';
 
 type Replacements = Readonly<Record<string, unknown>>;
@@ -21,24 +22,8 @@ const POSTS = `
    WHERE status NOT IN ('removed', 'failed')
      AND coalesce(published_at, scheduled_at, created_at) > CAST(:now AS timestamptz) - interval '31 days'`;
 
-const OWN_PRODUCT = `NOT is_archived AND listing_status = 'published' AND partner_id IS NULL`;
-
-// The photos come in the order of the shop.
-const PRODUCTS = `
-  SELECT product.id, product.sku, product.name, product.image_url AS "imageUrl", product.price_vnd AS "listPriceVnd",
-         (SELECT coalesce(jsonb_agg(jsonb_build_object('id', image.id, 'url', image.url)
-                                    ORDER BY image.sort_order, image.id), '[]')
-            FROM products.product_image image WHERE image.product_id = product.id) AS images
-    FROM products.product product
-   WHERE NOT product.is_archived AND product.inventory_status = 'available'
-     AND product.listing_status = 'published' AND product.catalog_canonical_id IS NULL
-     AND (:isWhole OR product.sku IN (:skus))
-   ORDER BY product.name, product.id`;
-
-const PHOTO = `
-  SELECT coalesce((SELECT image.url FROM products.product_image image WHERE image.product_id = product.id
-                    ORDER BY image.sort_order, image.id LIMIT 1), product.image_url) AS url
-    FROM products.product product WHERE sku = :sku AND ${OWN_PRODUCT}`;
+/** The shop's own, for customers to see. */
+const isOwnListed = ({ partnerId, isListed }: IPhotographedProduct) => partnerId === null && isListed;
 
 const toAsset = ({ id, kind, title, url }: MarketingAssetModel): IMarketingAsset => ({
   id: id as number,
@@ -47,13 +32,12 @@ const toAsset = ({ id, kind, title, url }: MarketingAssetModel): IMarketingAsset
   url,
 });
 
-/** `IN ()` is no SQL. */
-const listOf = (skus: readonly string[]) => (skus.length ? [...skus] : ['']);
-
-/** Also reads, and never writes, the products with all their photos in the one query a post needs. */
 @Injectable()
 export class SequelizeMarketingRecords implements IMarketingRecords {
-  constructor(private readonly sequelize: Sequelize) {}
+  constructor(
+    private readonly sequelize: Sequelize,
+    private readonly products: ProductsFacade,
+  ) {}
 
   async serialize(transaction: ITransaction): Promise<void> {
     await this.sequelize.query(`SELECT pg_advisory_xact_lock(hashtext('marketing_writes'))`, {
@@ -64,10 +48,7 @@ export class SequelizeMarketingRecords implements IMarketingRecords {
   async readState(skus: readonly string[], now: Date, transaction: ITransaction) {
     const select = <T extends object>(sql: string, replacements: Replacements = {}) =>
       this.select<T>(sql, replacements, transaction);
-    const products = await select<{ sku: string }>(
-      `SELECT sku FROM products.product WHERE sku IN (:skus) AND ${OWN_PRODUCT}`,
-      { skus: listOf(skus) },
-    );
+    const products = await this.products.listPhotographed({ skus }, transaction);
     const measured = await select<{ platform: AdPlatformName }>(
       `SELECT DISTINCT substr(capability, 5) AS platform FROM marketing.marketing_outcome WHERE capability LIKE 'ads\\_%'`,
     );
@@ -82,18 +63,26 @@ export class SequelizeMarketingRecords implements IMarketingRecords {
       ),
       posts: await select<IMarketingState['posts'][number]>(POSTS, { now }),
       assets: await select<IMarketingState['assets'][number]>('SELECT id, kind FROM marketing.marketing_asset'),
-      knownSkus: new Set(products.map(({ sku }) => sku)),
+      knownSkus: new Set(products.filter(isOwnListed).map(({ sku }) => sku)),
       measuredPlatforms: new Set(measured.map(({ platform }) => platform)),
     };
   }
 
-  listProducts(skus?: readonly string[], transaction?: ITransaction): Promise<IMarketedProduct[]> {
-    return this.select(PRODUCTS, { isWhole: skus === undefined, skus: listOf(skus ?? []) }, transaction);
+  async listProducts(skus?: readonly string[], transaction?: ITransaction): Promise<IMarketedProduct[]> {
+    const products = await this.products.listPhotographed({ skus, isSellable: true }, transaction);
+    return products.map(({ id, sku, name, imageUrl, listPriceVnd, images }) => ({
+      id,
+      sku,
+      name,
+      imageUrl,
+      listPriceVnd,
+      images,
+    }));
   }
 
   async findPhotoUrl(sku: string, transaction: ITransaction): Promise<string | null> {
-    const [photo] = await this.select<{ url: string }>(PHOTO, { sku }, transaction);
-    return photo?.url ?? null;
+    const [product] = (await this.products.listPhotographed({ skus: [sku] }, transaction)).filter(isOwnListed);
+    return product ? (product.images[0]?.url ?? product.imageUrl) : null;
   }
 
   async listAssets(): Promise<IMarketingAsset[]> {

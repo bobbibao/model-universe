@@ -172,6 +172,68 @@ infra/smoke.sh       # builds the image, starts the whole stack on throwaway vol
 
 `.github/workflows/ci.yml` runs the same commands on every pull request.
 
+### Work on it: `pnpm dev`
+
+Needs Node 26, pnpm and a running Docker. One command starts everything, with sample data, and follows every change of
+the code (the pages at once, the api and the worker after about three seconds):
+
+```bash
+pnpm install
+pnpm dev             # the shop http://localhost:6050, the admin site http://localhost:6051/admin/
+pnpm dev --reset     # the same with the sample data as new
+```
+
+The addresses and accounts are printed once the shop is open. The first start takes some minutes, because it builds the
+tools that make the sample data out of the development seed of today's shop; later ones take seconds. Ctrl+C stops the
+apps; the data stays, and `docker compose -p mu-dev stop` stops the containers.
+
+| Port | What |
+|---|---|
+| 6050, 6051 | storefront, admin site |
+| 6052, 6053 | api, health of the worker |
+| 6054, 6055, 6056 | PostgreSQL (`postgres://mu:dev@localhost:6054/model_universe`), Redis, pictures (S3) |
+| 6057 | Agent Server |
+| 6058 | the models on Google Colab, with `--colab` |
+
+`DATABASE_URL`, in the environment or in `.env` in the root of the repository, names another database to work on. It gets
+the tables of the platform, and the sample data only while it has no account and no product. A database with other tables
+is refused and stays as it is, and `--reset` never deletes it. Never name the database of a real shop: the worker would
+work on its orders and messages.
+
+Nothing leaves the machine: without keys there is no mail, payment, carrier or chat. To try one of them, set its
+variables (names in `infra/platform.env.example`) in the same way.
+
+The AI is part of it: the assistant of the customers and the AI area of the admin site. `pnpm dev` prints which models
+answer. It takes the first of these that it finds, in the environment or in `.env`:
+
+| Setting | Models |
+|---|---|
+| `pnpm dev --colab` | `qwen3.6:27b`, or the one in `LLM_MODEL=ollama:<name>`, on a GPU in your own Google Colab |
+| `GOOGLE_API_KEY` | Gemini, as in the real shop; every answer costs money |
+| `OLLAMA_BASE_URL`, or an Ollama on this machine | `qwen3.5:9b`, or the one in `LLM_MODEL=ollama:<name>`, with `bge-m3` |
+| `LLM_PROFILE=scripted` | none: a few answers written beforehand, to try the buttons |
+
+`pnpm dev --colab` needs [uv](https://docs.astral.sh/uv/) and Colab Pro. It uses Google's own `google-colab-cli`, which
+asks to sign in the first time and keeps the sign-in in the keychain of the machine. It rents an L4, runs Ollama there and
+opens an SSH tunnel to it, so only this machine reaches the models. The start takes about five minutes longer. Colab
+counts compute units until the machine is given back: with Ctrl+C, or by itself after 30 minutes without a question. It is
+for development only; the terms of Colab do not allow serving a shop from it.
+
+Without any, greetings, the state of an order and the bag still get an answer, because code writes those. No schedule of
+the agent runs here: press **Chạy phát hiện ngay** in the inbox. After a change of `apps/agent-service`, restart it with
+`docker compose -p mu-dev restart agent`. `pnpm dev --no-ai` leaves the AI out.
+
+`pnpm --filter @mu/acceptance ai` presses through the AI of both sites like a person, with whatever models the shop has
+(`E2E_CHROMIUM_PATH` names a browser other than Chrome, `AI_ANSWER_SECONDS` gives a slow model more time). It needs fresh
+data, `pnpm dev --reset`, because an approved discount limits the next ones.
+
+### Show it online with made-up data
+
+`infra/staging/start.sh` builds the platform, fills it from the development seed of today's shop and opens it. It is made
+for a GitHub codespace of this repository (`.devcontainer`), which runs it by itself. With the secret `TUNNEL_TOKEN` the
+shop is at `https://staging.modeluniverse.vn`, for everybody (route of the tunnel: `http://caddy:8080`); without it only
+the owner of the codespace sees it. It sends no mail and takes no money. The admin account is printed at the end.
+
 ### Compare with today's shop
 
 `tooling/acceptance` keeps what today's shop answered to 1,380 requests and asks another server the same. A difference is

@@ -23,6 +23,7 @@ export class AdminCompetitorCampaignsController {
   constructor(private readonly campaigns: CompetitorCampaignsService) {}
 
   @Get()
+  @RequirePermission('market:read')
   @ApiOperation({ summary: 'The sales and promotions of competitors, the latest seen first' })
   @ApiOkResponse({ standardSchema: campaignPageResponseSchema })
   list(@Query({ schema: listCampaignsSchema }) page: ListCampaignsDto): Promise<IPage<CampaignDto>> {

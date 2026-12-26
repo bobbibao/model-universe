@@ -24,6 +24,7 @@ import { focusWhenLost } from '../../../lib/focus/focus-management';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
+import { paginationOf } from '../../../lib/utils/list-size';
 import { CHANNEL_LABELS, isConfirmable, orderCode, orderPath, type OrderRow } from '../utils/order';
 import { confirmOrders } from '../utils/order-writes';
 import { OrderFilters } from '../components/order-filters';
@@ -32,7 +33,6 @@ import {
   isSortKey,
   NO_FILTERS,
   orderSearch,
-  PER_PAGE,
   readOrderQuery,
   requestOf,
   toSortState,
@@ -127,7 +127,7 @@ const SHORTCUTS = {
 
 export const Page = () => {
   const { query, orders, stats } = useLoaderData<typeof loader>();
-  const { items, page, total } = orders;
+  const { items } = orders;
   const [, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
@@ -172,15 +172,15 @@ export const Page = () => {
   return (
     <ListPage
       ref={pageContainer}
+      isFitted
       title="Đơn hàng"
-      subtitle={`${total} đơn hàng`}
       actions={
         <Button asChild>
-          <Link to="/orders/new">Tạo đơn bán trực tiếp</Link>
+          <Link to="/orders/new">Tạo đơn</Link>
         </Button>
       }
       stats={
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
           {cardOf(SHORTCUTS.toConfirm, {
             label: 'Chờ xác nhận',
             value: stats.toConfirm,
@@ -216,7 +216,7 @@ export const Page = () => {
         onSortChange={({ key, direction }) => {
           if (isSortKey(key)) show({ sort: key, direction });
         }}
-        pagination={{ page, total, totalPages: Math.max(1, Math.ceil(total / PER_PAGE)) }}
+        pagination={paginationOf(orders)}
         onPageChange={(next) => {
           show({ page: next });
         }}

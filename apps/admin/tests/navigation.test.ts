@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { destinationsOf, findDestination, menuOf } from '../src/features/shell/utils/navigation';
+import { destinationsOf, findDestination, homeOf, mayOpenPath, menuOf } from '../src/features/shell/utils/navigation';
 
 describe('the menu of the admin site', () => {
   it('opens for staff only what they open today', () => {
@@ -13,6 +13,19 @@ describe('the menu of the admin site', () => {
       '/reservations',
       '/shipping/print',
     ]);
+  });
+
+  it('sends each member of staff to where the owner lets them work', () => {
+    const staff = (...scopes: string[]) => ({ role: 'STAFF', isOwner: false, scopes }) as const;
+    const aiPages = ['/ai', '/ai/inbox', '/ai/tasks', '/ai/activity', '/ai/market', '/ai/impact', '/ai/knowledge'];
+    const pathsOf = (...scopes: string[]) => destinationsOf(staff(...scopes)).map(({ path }) => path);
+    expect(pathsOf('ai')).toEqual([...aiPages, '/ai/mcp']);
+    expect(pathsOf('shop')).toEqual(pathsOf());
+    expect(pathsOf('shop', 'ai')).toEqual([...pathsOf('shop'), ...pathsOf('ai')]);
+    expect([homeOf(staff()), homeOf(staff('ai')), homeOf(staff('shop', 'ai'))]).toEqual(['/orders', '/ai', '/orders']);
+    expect(mayOpenPath(staff('ai'), '/ai/threads/t1')).toBe(true);
+    expect(mayOpenPath(staff('ai'), '/ai/settings')).toBe(false);
+    expect(mayOpenPath(staff('ai'), '/orders/12')).toBe(false);
   });
 
   it('leaves out the groups and lists without a page for staff', () => {
@@ -34,7 +47,7 @@ describe('the menu of the admin site', () => {
     expect(findDestination('/orders/12')?.path).toBe('/orders');
     expect(findDestination('/products/report')?.path).toBe('/products/report');
     expect(findDestination('/shipping/print/3')?.path).toBe('/shipping/print');
-    expect(findDestination('/agent/threads/t1')?.path).toBe('/agent/inbox');
+    expect(findDestination('/ai/threads/t1')?.path).toBe('/ai/inbox');
     expect(findDestination('/ordersx')).toBeUndefined();
     const active = menuOf('ADMIN', '/products/report')
       .flatMap(({ items }) => items.flatMap(({ children = [] }) => children))

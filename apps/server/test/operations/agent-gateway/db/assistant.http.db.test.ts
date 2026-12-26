@@ -154,6 +154,20 @@ describe('a question to the shopping assistant', () => {
     expect(askedOfAgent()[0]!.path).toBe('/');
   });
 
+  it('shows the agent what can be bought when all it found first is sold out', async () => {
+    const soldOut = await addProduct(sequelize, { name: 'HG Gelgoog Cannon', stock: 0, price_vnd: 100_000 });
+    const available = await addProduct(sequelize, { name: 'HG Gelgoog Marine', stock: 2, price_vnd: 900_000 });
+    // Cheaper than the one in stock, and enough of them to fill the first page.
+    for (let time = 0; time < 8; time++)
+      await addProduct(sequelize, { name: `HG Gelgoog ${time}`, stock: 0, price_vnd: 200_000 });
+    decide({ reads: [{ kind: 'search_products', q: 'gelgoog', sort: 'price_asc' }] });
+    decide({ answer: 'Còn một mẫu.' });
+    await ask({ message: 'Gelgoog nào rẻ nhất?' });
+    const [found] = askedOfAgent()[1]!.observations as { data: { count: number; productIds: number[] } }[];
+    expect(found!.data.count).toBe(10);
+    expect(found!.data.productIds.slice(0, 2)).toEqual([available, soldOut]);
+  });
+
   it('lets the agent ask three times, and once more only for the answer', async () => {
     for (const page of [1, 2, 3, 4]) decide({ reads: [{ kind: 'search_products', q: 'zaku', page }] });
     const { last } = await ask({ message: 'Zaku' });

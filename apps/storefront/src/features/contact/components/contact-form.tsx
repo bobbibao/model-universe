@@ -122,6 +122,7 @@ export const ContactForm = () => {
 
   return (
     <form
+      method="post"
       onSubmit={(event) => {
         void submit(event);
       }}

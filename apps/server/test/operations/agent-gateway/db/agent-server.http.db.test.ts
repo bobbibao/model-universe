@@ -124,6 +124,31 @@ describe('the way to the Agent Server', () => {
     expect(payload).toMatchObject({ typ: 'agent_actor', role: 'owner', sub: '7' });
   });
 
+  it('shows staff of the AI area its proposals and cases, and lets them decide nothing', async () => {
+    const staff = { userId: 5, role: 'STAFF', scopes: ['ai'] } as const;
+    const read = async (path: string) =>
+      (await bed.http().get(`/api/v1/admin/agent/server/${path}`).set(signedInAs(staff))).status;
+
+    await post('threads/search', { metadata: { graph: 'assistant' }, limit: 5 }, staff);
+    await post('store/items/search', { namespace_prefix: ['memory'] }, staff);
+    expect(agent.received.map(({ body }) => body)).toEqual([
+      { metadata: { graph: 'improvement' }, limit: 5 },
+      { namespace_prefix: ['cases'] },
+    ]);
+
+    agent.answer(`GET /threads/${T}`, { metadata: { graph: 'improvement' } });
+    waitFor({ values: {} });
+    expect(await read(`threads/${T}/state`)).toBe(200);
+    agent.answer(`GET /threads/${T}`, { metadata: { customer_owner: 'customer:9' } });
+    expect(await read(`threads/${T}/state`)).toBe(404);
+
+    agent.reset();
+    expect((await post(RUNS, { assistant_id: 'improvement', command: { resume: {} } }, staff)).status).toBe(403);
+    expect((await post('runs', { assistant_id: 'monitor' }, staff)).status).toBe(403);
+    expect(await read('store/items?key=a&namespace=memory')).toBe(403);
+    expect(agent.received).toEqual([]);
+  });
+
   it('is only for admins and only for what the page needs', async () => {
     expect((await post('assistants/search', {}, { userId: 1, role: 'STAFF' })).status).toBe(403);
     for (const path of ['runs/crons', 'store/items', `${RUNS}/x/y`, 'threads/a%2Fb/runs'])
@@ -202,6 +227,7 @@ describe('an answer to a proposal', () => {
   it('carries a grant of the signed-in admin that the Agent API accepts once, for this request', async () => {
     expect((await decide({ type: 'approve', approver: 'x', grant: 'forged' })).status).toBe(200);
     expect(answer()).toMatchObject({ type: 'approve', option_id: 'task', args: {}, approver: '7' });
+    expect(forwarded()).toMatchObject({ on_disconnect: 'continue' });
     const grant = answer()!.grant!;
     const claims = await claimsOf(grant);
     expect(claims).toMatchObject({ typ: 'approval', sub: '7', thread_id: T, option_id: 'task' });
@@ -295,6 +321,8 @@ describe('an answer to the copilot', () => {
   it('grants each approved write of the shop, and nothing else', async () => {
     expect((await decide({ type: 'approve' }, { type: 'approve' })).status).toBe(200);
     expect(command()!.resume).toEqual({ decisions: [{ type: 'approve' }, { type: 'approve' }] });
+    // What was approved is done even when the page is closed right after.
+    expect(forwarded()).toMatchObject({ on_disconnect: 'continue' });
     const grants = command()!.update!.approval_grants;
     expect(Object.keys(grants)).toEqual(['call-b']);
     const claims = await claimsOf(grants['call-b']!);

@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
-import '@/components/faq/faq.css';
-import '@/features/services/components/service-guide.css';
+import '@/styles/components/faq.css';
+import '@/features/services/styles/service-guide.css';
 import { ServiceGuestPanel } from '@/features/services/components/service-guest-panel';
 import { ServiceHeader } from '@/features/services/components/service-header';
 import { ServiceQuestions } from '@/features/services/components/service-questions';

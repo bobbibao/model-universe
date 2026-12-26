@@ -6,8 +6,8 @@ const executablePath = process.env.E2E_CHROMIUM_PATH;
 /** Both widths share one shop, and each flow uses products and records of its own width. */
 export default defineConfig({
   testDir: 'e2e',
-  // The new shop has other pages and data of its own: playwright.flows.config.ts.
-  testIgnore: 'new/**',
+  // The new shop has other pages and data of its own: playwright.flows.config.ts, playwright.ai.config.ts.
+  testIgnore: ['new/**', 'ai/**'],
   outputDir: '.artifacts/e2e',
   globalSetup: './e2e/open-shop.ts',
   timeout: 60_000,

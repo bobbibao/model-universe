@@ -3,6 +3,7 @@ import type { IBadgeProps } from '@mu/ui';
 import type { LoaderFunctionArgs } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
+import { rowsInWindow } from '../../../lib/utils/list-size';
 
 export type Scorecard =
   operations['AdminMarketingController_scorecard_v1']['responses'][200]['content']['application/json'];
@@ -15,7 +16,7 @@ export const PER_PAGE = 20;
 
 export const pageQueryOf = (request: Request) => ({
   page: Math.max(1, Math.trunc(Number(new URL(request.url).searchParams.get('page'))) || 1),
-  perPage: PER_PAGE,
+  perPage: rowsInWindow(),
 });
 
 export const loadScorecard = async (): Promise<Scorecard> =>

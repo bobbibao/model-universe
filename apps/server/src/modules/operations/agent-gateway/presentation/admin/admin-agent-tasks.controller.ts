@@ -16,7 +16,7 @@ import {
 } from './agent-task.dto.js';
 
 @ApiTags('agent')
-@RequirePermission('agent:manage')
+@RequirePermission('agent:read')
 @Controller({ path: 'admin/agent/tasks', version: '1' })
 export class AdminAgentTasksController {
   constructor(
@@ -33,6 +33,7 @@ export class AdminAgentTasksController {
 
   @Put(':id/status')
   @HttpCode(204)
+  @RequirePermission('agent:work')
   @ApiOperation({ summary: 'Finish a task, or open it again' })
   @ApiNoContentResponse()
   setStatus(

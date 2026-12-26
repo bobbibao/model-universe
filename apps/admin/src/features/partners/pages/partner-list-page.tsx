@@ -5,7 +5,6 @@ import {
   type IDataTableColumn,
   ListPage,
   Money,
-  SearchBox,
   Select,
   StatCard,
   StatusBadge,
@@ -26,16 +25,8 @@ import {
 
 const ALL = 'all';
 
-const SUMMARY_CARDS: readonly {
-  readonly key: string;
-  readonly label: string;
-  readonly statuses: readonly PartnerStatus[];
-}[] = [
-  { key: 'submitted', label: 'Chờ duyệt', statuses: ['submitted'] },
-  { key: 'changes_requested', label: 'Cần bổ sung', statuses: ['changes_requested'] },
-  { key: 'verified', label: 'Đang hoạt động', statuses: ['verified'] },
-  { key: 'attention', label: 'Hạn chế / Tạm ngưng', statuses: ['restricted', 'suspended'] },
-];
+/** The states somebody has to look at, each with the number of partners in it. */
+const COUNTED = ['submitted', 'changes_requested', 'verified', 'restricted', 'suspended'] as const;
 
 export const loader = ({ request }: LoaderFunctionArgs) => loadPartners(request.url);
 
@@ -45,7 +36,7 @@ export const Page = () => {
   const isLoading = useNavigation().state === 'loading';
 
   const show = (changes: Partial<IPartnerQuery>): void => {
-    setSearch(partnerSearch({ ...query, page: 1, ...changes }));
+    setSearch(partnerSearch({ ...query, page: 1, ...changes }), { replace: 'q' in changes });
   };
 
   const [text, setText] = useSearchText(query.q, (q) => {
@@ -80,6 +71,7 @@ export const Page = () => {
     {
       key: 'verification',
       header: 'Xác minh',
+      className: 'whitespace-nowrap',
       render: ({ identityVerifiedAt, bankVerifiedAt, isBankChangePending }) => (
         <div className="space-y-0.5 text-xs">
           <p className={identityVerifiedAt ? 'text-success' : 'text-muted dark:text-bodydark'}>
@@ -94,6 +86,7 @@ export const Page = () => {
     {
       key: 'listings',
       header: 'Tin đăng',
+      className: 'whitespace-nowrap',
       render: ({ id }) => {
         const counts = queue.listings[String(id)] ?? {};
         const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
@@ -140,56 +133,54 @@ export const Page = () => {
 
   return (
     <ListPage
+      isFitted
       title="Đối tác"
-      subtitle={`${queue.count} hồ sơ đối tác`}
-      filters={
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {SUMMARY_CARDS.map(({ key, label, statuses }) => {
-              const count = statuses.reduce((sum, status) => sum + (queue.summary[status] ?? 0), 0);
-              const filterTarget = statuses[0];
-              const isActive = statuses.length === 1 && query.status === filterTarget;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={isActive}
-                  className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                  onClick={() => {
-                    show({ status: isActive ? undefined : filterTarget });
-                  }}
-                >
-                  <StatCard
-                    label={label}
-                    value={String(count)}
-                    className={isActive ? 'border-brand ring-1 ring-brand' : undefined}
-                  />
-                </button>
-              );
-            })}
-          </div>
-          <FilterBar className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent">
-            <SearchBox
-              aria-label="Tìm đối tác"
-              placeholder="Tìm theo tên cửa hàng..."
-              className="sm:w-64"
-              value={text}
-              onValueChange={setText}
-            />
-            <Select
-              aria-label="Trạng thái"
-              className="sm:w-52"
-              value={query.status ?? ALL}
-              options={[
-                { value: ALL, label: 'Tất cả trạng thái' },
-                ...PARTNER_STATUS_KEYS.map((value) => ({ value, label: PARTNER_STATUSES[value].label })),
-              ]}
-              onValueChange={(value) => {
-                show({ status: value === ALL ? undefined : (value as PartnerStatus) });
-              }}
-            />
-          </FilterBar>
+      stats={
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
+          {COUNTED.map((status) => {
+            const isShown = query.status === status;
+            return (
+              <button
+                key={status}
+                type="button"
+                aria-pressed={isShown}
+                className="block cursor-pointer rounded-card text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                onClick={() => {
+                  show({ status: isShown ? undefined : status });
+                }}
+              >
+                <StatCard
+                  label={PARTNER_STATUSES[status].label}
+                  value={String(queue.summary[status] ?? 0)}
+                  tone={isShown ? 'lead' : 'default'}
+                  className="h-full"
+                />
+              </button>
+            );
+          })}
         </div>
+      }
+      filters={
+        <FilterBar
+          className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent"
+          searchValue={text}
+          onSearchChange={setText}
+          searchPlaceholder="Tìm theo tên cửa hàng…"
+          isSearchLoading={isLoading}
+        >
+          <Select
+            aria-label="Trạng thái"
+            className="sm:w-52"
+            value={query.status ?? ALL}
+            options={[
+              { value: ALL, label: 'Tất cả trạng thái' },
+              ...PARTNER_STATUS_KEYS.map((value) => ({ value, label: PARTNER_STATUSES[value].label })),
+            ]}
+            onValueChange={(value) => {
+              show({ status: value === ALL ? undefined : (value as PartnerStatus) });
+            }}
+          />
+        </FilterBar>
       }
     >
       <DataTable

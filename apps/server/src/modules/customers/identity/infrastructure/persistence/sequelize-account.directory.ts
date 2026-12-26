@@ -67,6 +67,14 @@ export class SequelizeAccountDirectory implements IAccountDirectory {
     return row?.email ?? null;
   }
 
+  async listIdsByEmail(part: string): Promise<number[]> {
+    const rows = await UserModel.findAll({
+      attributes: ['id'],
+      where: { email: { [Op.iLike]: containsPattern(part) } },
+    });
+    return rows.map(({ id }) => id as number);
+  }
+
   async listAdminEmails(transaction?: ITransaction): Promise<string[]> {
     const rows = await UserModel.findAll({
       attributes: ['email'],

@@ -1,4 +1,4 @@
-import { DropdownMenu, Icon, IconButton, useToast } from '@mu/ui';
+import { Avatar, DropdownMenu, Icon, useToast } from '@mu/ui';
 import { useNavigate } from 'react-router';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { type IAdminSession, signOut } from '../../session/utils/session';
@@ -24,9 +24,17 @@ export const AccountMenu = ({ session }: { readonly session: IAdminSession }) =>
   return (
     <DropdownMenu
       trigger={
-        <IconButton variant="ghost" shape="circle" aria-label="Tài khoản của bạn">
-          <Icon name="user" size={18} />
-        </IconButton>
+        <button
+          type="button"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-1.5 text-left hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:hover:bg-meta-4"
+        >
+          <span className="sr-only">Tài khoản của bạn</span>
+          <span className="hidden flex-col text-right leading-tight xl:flex">
+            <span className="max-w-44 truncate text-sm font-medium text-ink dark:text-white">{session.name}</span>
+            <span className="text-xs text-muted dark:text-bodydark">{roleLabel(session)}</span>
+          </span>
+          <Avatar size="sm" name={session.name} aria-hidden="true" />
+        </button>
       }
       items={[
         {

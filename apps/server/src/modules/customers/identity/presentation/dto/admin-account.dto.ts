@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ACCOUNT_SORTS } from '../../application/ports/account-directory.interface.js';
 import { CUSTOMER_SEGMENTS } from '../../application/queries/list-accounts/list-accounts.query.js';
-import { ACCOUNT_ROLES, COMMERCE_SCOPES } from '../../domain/account.entity.js';
+import { ACCOUNT_ROLES, ACCOUNT_SCOPES } from '../../domain/account.entity.js';
 import { accountSchema } from './account-fields.js';
 
 const pageFields = {
@@ -52,13 +52,14 @@ export const adminPageResponseSchema = pageOf(
     email: true,
     firstName: true,
     lastName: true,
+    role: true,
     commerceScopes: true,
     isActive: true,
   }),
 ).extend({ canAssign: z.boolean() });
 
 export const assignScopesSchema = z.object({
-  scopes: z.array(z.enum(COMMERCE_SCOPES)).max(10),
+  scopes: z.array(z.enum(ACCOUNT_SCOPES)).max(10),
   reason: z.string().trim().min(1).max(1000),
 });
 export type AssignScopesDto = z.output<typeof assignScopesSchema>;

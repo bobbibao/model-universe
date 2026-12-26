@@ -15,6 +15,12 @@ const answerSchema = z.object({ input: z.null().optional(), command: z.strictObj
 const chatSchema = z.object({ input: z.object({ messages: z.array(z.unknown()) }) });
 const copySchema = z.object({ input: z.object({ request: objectSchema }) });
 
+/**
+ * What somebody decided is carried out to its end. Without this the Agent Server drops a run when the page that sent it
+ * is closed, and the proposal neither waits nor is done.
+ */
+const CARRIED_OUT = { on_disconnect: 'continue' } as const;
+
 /** Decides what a browser may start, and builds every approval itself. */
 @Injectable()
 export class RunPreparer {
@@ -46,10 +52,14 @@ export class RunPreparer {
         return { assistant_id: 'marketing_copy', input: { request: data.input.request } };
       }
       case 'improvement':
-        return { ...body, command: { resume: await this.proposals.decide(approver, threadId, answerIn(body)) } };
+        return {
+          ...body,
+          ...CARRIED_OUT,
+          command: { resume: await this.proposals.decide(approver, threadId, answerIn(body)) },
+        };
       case 'assistant': {
         if (body.command !== undefined)
-          return { ...body, command: await this.tools.decide(approver, threadId, answerIn(body)) };
+          return { ...body, ...CARRIED_OUT, command: await this.tools.decide(approver, threadId, answerIn(body)) };
         const { data } = chatSchema.safeParse(body);
         if (!data) throw refused('Only messages can be sent to the assistant.');
         // Grants live in the state of the thread; they never come from a browser.

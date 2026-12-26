@@ -4,6 +4,9 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { Public } from '#platform/auth/access.decorator.js';
 import { CategoriesModule } from '../../catalog/categories/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
+import { McpControlModule } from './mcp-control.module.js';
+import { McpSettingsService } from './services/mcp-settings.service.js';
+import { AdminMcpController } from './controllers/admin-mcp.controller.js';
 import { McpLimitGuard } from './http/mcp-limit.guard.js';
 import { ShopTools } from './tools/shop.tools.js';
 
@@ -16,11 +19,20 @@ const INSTRUCTIONS =
 /** The shop for AI assistants of other companies, over the Model Context Protocol at `/api/mcp`. */
 @Module({
   imports: [
-    McpServerModule.forRoot({
-      name: 'model-universe',
-      title: 'Model Universe',
-      version: '1.0.0',
-      instructions: INSTRUCTIONS,
+    McpControlModule,
+    McpServerModule.forRootAsync({
+      imports: [McpControlModule],
+      inject: [McpSettingsService],
+      useFactory: (settings: McpSettingsService) => ({
+        name: 'model-universe',
+        title: 'Model Universe',
+        version: '1.0.0',
+        instructions: INSTRUCTIONS,
+        filter: async ({ tools }) => {
+          const { closedTools } = await settings.current();
+          return { tools: tools.filter(({ name }) => !closedTools.includes(name)) };
+        },
+      }),
       path: 'mcp',
       // Assistants keep the address people gave them.
       endpointVersion: VERSION_NEUTRAL,
@@ -30,6 +42,7 @@ const INSTRUCTIONS =
     CategoriesModule,
     ProductsModule,
   ],
+  controllers: [AdminMcpController],
   providers: [ShopTools],
 })
 export class McpModule {}

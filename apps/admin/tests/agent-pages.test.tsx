@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { EDITABLE_FIELDS } from '../src/features/agent/utils/copilot';
+import { EDITABLE_FIELDS } from '../src/features/ai/utils/copilot';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
 
@@ -84,24 +84,24 @@ afterEach(() => {
 
 describe('the inbox of the agent', () => {
   it('asks for what waits, and reads the values that the list leaves out', async () => {
-    const { sent, user, address } = openPage('/agent/inbox', {
+    const { sent, user, address } = openPage('/ai/inbox', {
       [`POST ${SERVER}/threads/search`]: () => ({ body: [threadOf('t1', 'interrupted')] }),
       [`GET ${SERVER}/threads/t1/state`]: () => ({
         body: stateOf({ stage: 'reviewing', opportunity: { summary: 'Tồn quá 90 ngày' } }),
       }),
     });
-    expect(await screen.findByRole('link', { name: 'Đề xuất t1' })).toHaveAttribute('href', '/agent/threads/t1');
+    expect(await screen.findByRole('link', { name: 'Đề xuất t1' })).toHaveAttribute('href', '/ai/threads/t1');
     expect(screen.getByText('Tồn quá 90 ngày')).toBeInTheDocument();
     expect(sent(`POST ${SERVER}/threads/search`)).toContainEqual(
       expect.objectContaining({ metadata: { graph: 'improvement' }, status: 'interrupted' }),
     );
     await user.click(screen.getByRole('tab', { name: 'Đã đóng' }));
     expect(await screen.findByText('Không có đề xuất nào.')).toBeInTheDocument();
-    expect(address()).toBe('/agent/inbox?status=closed');
+    expect(address()).toBe('/ai/inbox?status=closed');
   });
 
   it('says when the AI service does not answer', async () => {
-    openPage('/agent/inbox', { [`POST ${SERVER}/threads/search`]: () => refusal(503, 'AGENT_UNAVAILABLE') });
+    openPage('/ai/inbox', { [`POST ${SERVER}/threads/search`]: () => refusal(503, 'AGENT_UNAVAILABLE') });
     expect(await screen.findByText(/Dịch vụ AI tạm thời không trả lời/)).toBeInTheDocument();
   });
 });
@@ -110,7 +110,7 @@ describe('a proposal', () => {
   const RUN = `POST ${SERVER}/threads/t1/runs/stream`;
   const openProposal = (answers: Answers = {}) => {
     const done = { events: [{ event: 'values', data: { stage: 'measuring' } }] };
-    return openPage('/agent/threads/t1', {
+    return openPage('/ai/threads/t1', {
       [`GET ${SERVER}/threads/t1`]: () => ({ body: threadOf('t1', 'interrupted') }),
       [`GET ${SERVER}/threads/t1/state`]: () => ({ body: stateOf({ stage: 'reviewing' }, review) }),
       [`POST ${SERVER}/threads/t1/history`]: () => ({ body: [stateOf({ stage: 'reviewing' })] }),
@@ -201,7 +201,7 @@ describe('the copilot', () => {
 
   it('starts a chat, shows the answer and keeps the chat in the address', async () => {
     const answered = { messages: [...MESSAGES, { id: 'm2', type: 'ai', content: 'Xong rồi.' }] };
-    const { sent, user, address } = openPage('/agent/copilot', {
+    const { sent, user, address } = openPage('/ai/copilot', {
       [`POST ${SERVER}/threads`]: () => ({ body: threadOf('c1', 'idle') }),
       [`POST ${SERVER}/threads/c1/runs/stream`]: () => ({ events: [{ event: 'values', data: answered }] }),
       [`GET ${SERVER}/threads/c1/state`]: () => ({ body: stateOf(answered) }),
@@ -210,7 +210,7 @@ describe('the copilot', () => {
     await user.type(await screen.findByLabelText('Câu hỏi hoặc công việc'), 'Tạo mã giảm giá{Enter}');
     expect(await screen.findByText('Xong rồi.')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Gửi' })).toBeInTheDocument();
-    expect(address()).toBe('/agent/copilot?chat=c1');
+    expect(address()).toBe('/ai/copilot?chat=c1');
     expect(sent(`POST ${SERVER}/threads/c1/runs/stream`)).toEqual([
       expect.objectContaining({
         assistant_id: 'assistant',
@@ -225,7 +225,7 @@ describe('the copilot', () => {
     const waiting = stateOf({ messages: MESSAGES }, toolReview);
     let isAnswered = false;
     const current = () => (isAnswered ? stateOf({ messages: MESSAGES }) : waiting);
-    const { sent, user } = openPage('/agent/copilot?chat=c2', {
+    const { sent, user } = openPage('/ai/copilot?chat=c2', {
       [`GET ${SERVER}/threads/c2/state`]: () => ({ body: current() }),
       [`POST ${SERVER}/threads/c2/history`]: () => ({ body: [current()] }),
       [RUN]: () => {
@@ -284,11 +284,11 @@ describe('what the agent did', () => {
       traceId: null,
       createdAt: AT,
     });
-    const { sent, user } = openPage('/agent/audit', {
+    const { sent, user } = openPage('/ai/audit', {
       'GET agent/actions': () => ({ body: { items: [row(1, true), row(2, false)], page: 1, perPage: 20, total: 2 } }),
       'POST agent/actions/t1%3Aa1/revert': () => ({ body: { ref: 'r', detail: 'reverted' } }),
     });
-    const buttons = await screen.findAllByRole('button', { name: /^Hoàn tác pricing/ });
+    const buttons = await screen.findAllByRole('button', { name: /^Hoàn tác Giảm giá sản phẩm/ });
     expect(buttons).toHaveLength(1);
     await user.click(buttons[0]!);
     await user.click(await screen.findByRole('button', { name: 'Hoàn tác' }));
@@ -324,7 +324,7 @@ describe('the settings of the agent', () => {
 
   it('let a capability act alone against its record only with a reason', async () => {
     let isRefused = true;
-    const { sent, user } = openPage('/agent/settings', {
+    const { sent, user } = openPage('/ai/settings', {
       'GET agent/settings': () => ({ body: SETTINGS }),
       'PUT agent/settings': () =>
         isRefused
@@ -360,7 +360,7 @@ describe('the settings of the agent', () => {
   });
 
   it('are not saved while an amount is missing', async () => {
-    const { sent, user } = openPage('/agent/settings', {
+    const { sent, user } = openPage('/ai/settings', {
       'GET agent/settings': () => ({ body: SETTINGS }),
       'PUT agent/settings': () => ({ status: 204 }),
     });
@@ -408,8 +408,8 @@ describe('the settings of the customer assistant', () => {
     ...{ id: 'r-1', locale: 'vi', template: 'Đơn đang {order_status}.', examples: ['đơn # đâu'] },
     ...{ status: 'on', ownerOff: false, hits: 12, unhelped: 1, matches: 0, misses: 0 },
   };
-  const open = (answers: Answers = {}) =>
-    openPage('/agent/assistant', {
+  const open = (answers: Answers = {}, path = '/ai/assistant') =>
+    openPage(path, {
       'GET agent/assistant/overview': () => ({ body: OVERVIEW }),
       'GET agent/assistant/reflexes': () => ({ body: [REFLEX] }),
       'GET agent/settings': () => ({ body: SETTINGS }),
@@ -417,13 +417,14 @@ describe('the settings of the customer assistant', () => {
       ...answers,
     });
 
-  it('come after what it did, what it cost and who answered', async () => {
-    open();
+  it('are apart from what it did, what it cost and who answered', async () => {
+    open({}, '/ai');
     const overview = within(await screen.findByRole('region', { name: 'Trợ lý đã làm gì' }));
     expect(overview.getByText('0,9 giây')).toBeInTheDocument();
     expect(overview.getByText('95% câu trong 2,4 giây')).toBeInTheDocument();
     expect(overview.getByText('3 (75%)')).toBeInTheDocument();
     expect(overview.getByText(/3 viết lại, 1 bỏ câu sai/)).toBeInTheDocument();
+    expect(overview.getByText(/12\.345/)).toBeInTheDocument();
   });
 
   it('let an admin allow learned answers, and switch one of them off', async () => {
@@ -450,8 +451,7 @@ describe('the settings of the customer assistant', () => {
 
   it('have no limit of a day until an admin sets an amount', async () => {
     const { sent, user } = open();
-    expect(await screen.findByText(/12\.345/)).toBeInTheDocument();
-    await user.click(screen.getByRole('switch', { name: 'Giới hạn chi phí mỗi ngày' }));
+    await user.click(await screen.findByRole('switch', { name: 'Giới hạn chi phí mỗi ngày' }));
     await user.click(screen.getByRole('button', { name: 'Lưu ngân sách' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Hãy điền đủ các ô');
     await user.type(screen.getByRole('textbox', { name: /^Tối đa mỗi ngày/ }), '50000');

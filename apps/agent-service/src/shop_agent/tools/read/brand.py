@@ -7,6 +7,7 @@ from langchain.tools import tool
 
 from shop_agent.adapters.growth_files import BRAND_POLICY
 from shop_agent.domain.growth.brand import MAX_LENGTH, TextKind, lint_copy
+from shop_agent.domain.growth.strategies import named_prices
 from shop_agent.tools.deps import ShopToolRuntime, get_deps
 
 
@@ -19,7 +20,8 @@ async def check_copy(
     amounts_vnd: list[int] | None = None,
 ) -> str:
     """Check one text against the brand rules: banned terms, competitor names, unproven superlatives, length, hashtags,
-    emoji, language, and that every % and VND figure equals one of `percents` / `amounts_vnd` (the option's numbers).
+    emoji, language, and that every % and VND figure equals one of `percents` / `amounts_vnd` (the option's
+    numbers) or is the listed price of the product named before it.
     `kind`: post, headline, primary_text, google_headline, google_description, ad_text or coupon_title."""
     if kind not in MAX_LENGTH:
         return f"Unknown kind {kind!r}; use one of: {', '.join(MAX_LENGTH)}."
@@ -27,7 +29,13 @@ async def check_copy(
     snapshot = await deps.reader.growth_snapshot(deps.clock())
     competitors = sorted({p.competitor for p in snapshot.competitor_prices})
     problems = lint_copy(
-        text, kind, BRAND_POLICY, percents=percents or [], amounts_vnd=amounts_vnd or [], competitors=competitors
+        text,
+        kind,
+        BRAND_POLICY,
+        percents=percents or [],
+        amounts_vnd=amounts_vnd or [],
+        prices=named_prices(text, snapshot),
+        competitors=competitors,
     )
     return (
         "OK: the text passes the brand rules."

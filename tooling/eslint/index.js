@@ -52,13 +52,32 @@ export const baseConfig = (tsconfigRootDir) =>
     },
   );
 
-/** apps/admin and apps/storefront: every file has a folder. */
-export const frontEndFolders = {
-  files: ['src/features/*/*.{ts,tsx}', 'src/{components,lib}/*.{ts,tsx}'],
-  rules: {
-    'no-restricted-syntax': [
-      'error',
-      { selector: 'Program', message: 'Every file has a folder: see "Inside a front end" in AGENTS.md.' },
-    ],
+/** apps/admin and apps/storefront: every file has a folder, and styles have one of their own. */
+export const frontEndFolders = [
+  {
+    files: ['src/features/*/*.{ts,tsx}', 'src/{components,lib}/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'Program', message: 'Every file has a folder: see "Inside a front end" in AGENTS.md.' },
+      ],
+    },
   },
-};
+  {
+    files: ['src/{app,components,features}/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              // The files of this app; a package keeps its styles where it wants.
+              regex: String.raw`^(?!.*/styles/)(?:\.|@/).*\.css$`,
+              message: 'Styles lie in a styles folder: see "Inside a front end" in AGENTS.md.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+];

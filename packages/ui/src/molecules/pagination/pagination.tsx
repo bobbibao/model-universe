@@ -168,7 +168,7 @@ export const Pagination = ({
         </div>
       )}
 
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-[15px] border border-ivory-line bg-surface p-1.5 shadow-mu-sm dark:border-strokedark dark:bg-boxdark">
+      <div className="inline-flex flex-wrap items-center gap-0.5">
         {shouldShowFirstLast && (
           <button
             type="button"

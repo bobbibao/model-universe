@@ -12,8 +12,8 @@ import { useWishlist } from '@/features/saved/components/saved-products';
 import { Link } from '@/i18n/navigation';
 import { SaveHeart } from './save-heart';
 import { type IShopProductCardData, isFreeShipping, shortConditionLabel } from '../utils/product-card';
-import '@/features/sales/components/sales.css';
-import './product-save.css';
+import '@/features/sales/styles/sales.css';
+import '../styles/product-save.css';
 
 const DAY_MS = 86_400_000;
 /** A sale that ends later than this is not yet worth a clock. */

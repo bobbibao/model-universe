@@ -16,3 +16,17 @@
     outline-color: var(--color-brand-glow);
   }
 }
+
+/*
+ * Fingers need 44 px, a mouse does not. At a desk every control of the admin site is lower, so that a list and all that
+ * belongs to it fit in the window. Outside the layers, because it stands above the sizes of the components.
+ */
+@media (width >= 64rem) and (pointer: fine) {
+  .min-h-11 {
+    min-height: 2.25rem;
+  }
+
+  .min-w-11 {
+    min-width: 2.25rem;
+  }
+}

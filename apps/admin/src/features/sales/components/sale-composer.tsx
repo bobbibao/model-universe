@@ -24,7 +24,7 @@ const CandidateRow = ({ candidate, percent, isChosen, onChange }: ICandidateRowP
   const { name, sku, imageUrl, stock, ageDays, listPriceVnd, discountPercent, maximumPercent } = candidate;
   const isTooDeep = maximumPercent < percent;
   return (
-    <li className="flex items-start gap-3 py-3">
+    <li className="flex items-start gap-2.5 py-2.5">
       <Checkbox
         aria-label={name}
         checked={isChosen}
@@ -38,18 +38,20 @@ const CandidateRow = ({ candidate, percent, isChosen, onChange }: ICandidateRowP
         alt=""
         fit="contain"
         className="size-full"
-        containerClassName="size-14 shrink-0 rounded-control bg-fill"
+        containerClassName="size-12 shrink-0 rounded-control bg-fill"
       />
-      <div className="min-w-0 flex-1 space-y-1 text-sm">
-        <p className="font-medium wrap-anywhere">{name}</p>
-        <p className="text-muted dark:text-bodydark">
-          {sku} · còn {stock} · {ageDays} ngày trong kho
-        </p>
-        <p>
-          {formatVnd(listPriceVnd)}
-          {percent >= 1 ? `, sale còn ${formatVnd(discountedPriceVnd(listPriceVnd, percent))}` : ''}
-        </p>
-        <div className="flex flex-wrap gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <div className="min-w-0 space-y-0.5">
+          <p className="font-medium wrap-anywhere">{name}</p>
+          <p className="text-xs text-muted dark:text-bodydark">
+            {sku} · còn {stock} · {ageDays} ngày trong kho
+          </p>
+          <p className="text-xs">
+            {formatVnd(listPriceVnd)}
+            {percent >= 1 ? `, sale còn ${formatVnd(discountedPriceVnd(listPriceVnd, percent))}` : ''}
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-1.5 sm:flex-col sm:items-end">
           {discountPercent > 0 ? <Badge tone="info">Đang giảm {discountPercent}%</Badge> : null}
           <Badge tone={isTooDeep ? 'warning' : 'success'}>
             {maximumPercent === 0 ? 'Không giảm được' : `Giảm tối đa ${maximumPercent}%`}
@@ -124,13 +126,13 @@ export const SaleComposer = ({ candidates, onSaved }: ISaleComposerProps) => {
   return (
     <form
       noValidate
-      className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+      className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
       onSubmit={(event) => {
         event.preventDefault();
         void publish();
       }}
     >
-      <FormPageSection title="Sản phẩm" description={`Đã chọn ${chosen.length} sản phẩm.`}>
+      <FormPageSection title="Sản phẩm" description={`Đã chọn ${chosen.length} sản phẩm.`} className="p-4 sm:p-5">
         <SearchBox
           aria-label="Tìm sản phẩm"
           placeholder="Tên, SKU hoặc tỉ lệ"
@@ -170,7 +172,7 @@ export const SaleComposer = ({ candidates, onSaved }: ISaleComposerProps) => {
         <ul
           aria-label="Sản phẩm có thể giảm giá"
           tabIndex={0}
-          className="relative max-h-[36rem] divide-y divide-ivory-line overflow-y-auto dark:divide-strokedark"
+          className="relative max-h-[34rem] divide-y divide-ivory-line overflow-y-auto dark:divide-strokedark"
         >
           {shown.map((candidate) => (
             <CandidateRow
@@ -190,7 +192,7 @@ export const SaleComposer = ({ candidates, onSaved }: ISaleComposerProps) => {
           ))}
         </ul>
       </FormPageSection>
-      <FormPageSection title="Sự kiện">
+      <FormPageSection title="Sự kiện" className="p-4 sm:p-5">
         <TextField
           label="Tên sự kiện"
           isRequired
@@ -219,7 +221,7 @@ export const SaleComposer = ({ candidates, onSaved }: ISaleComposerProps) => {
             setPercentText(text.replace(/\D/g, ''));
           }}
         />
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Mức giảm hay dùng">
+        <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="Mức giảm hay dùng">
           {PRESETS.map((preset) => (
             <Button
               key={preset}
@@ -234,9 +236,11 @@ export const SaleComposer = ({ candidates, onSaved }: ISaleComposerProps) => {
             </Button>
           ))}
         </div>
-        <DateTimeField label="Bắt đầu" isRequired value={from} onValueChange={setFrom} />
-        <DateTimeField label="Kết thúc" isRequired value={to} error={shownErrors.to} onValueChange={setTo} />
-        <p className="text-sm text-muted dark:text-bodydark">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <DateTimeField label="Bắt đầu" isRequired value={from} onValueChange={setFrom} />
+          <DateTimeField label="Kết thúc" isRequired value={to} error={shownErrors.to} onValueChange={setTo} />
+        </div>
+        <p className="text-xs text-muted dark:text-bodydark">
           Khi lưu, hệ thống tính lại theo giá vốn lúc đó và chỉ nhận mức giảm còn giữ ít nhất 80% lợi nhuận chuẩn.
         </p>
         {shownErrors.goods ? <Alert>{shownErrors.goods}</Alert> : null}

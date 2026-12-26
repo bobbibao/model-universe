@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "dev": "node tooling/dev/src/start.ts",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
@@ -67,6 +68,14 @@
         ],
         "ignoreBinaries": [
           "openssl"
+        ]
+      },
+      "tooling/dev": {
+        "entry": [
+          "src/start.ts"
+        ],
+        "ignoreBinaries": [
+          "uvx"
         ]
       },
       "apps/storefront": {

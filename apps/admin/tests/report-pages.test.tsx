@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { readCustomers } from '../src/features/reports/utils/customer-insights';
 import { reportRows } from '../src/features/reports/utils/report-file';
 import { findCustomers } from '../src/features/reports/utils/statistics';
 import { customerRows, placedOrderRows, productStatisticsRows } from '../src/features/reports/utils/statistics-file';
@@ -86,6 +87,24 @@ describe('dashboard', () => {
     expect(screen.queryByText(/còn điểm cần đối chiếu/)).not.toBeInTheDocument();
   });
 
+  it('shows which period it is, also after a click and at an address of its own', async () => {
+    stubAdminApi(ownerWork);
+    openAdmin('/dashboard');
+    const user = userEvent.setup();
+    const buttons = within(await screen.findByRole('group', { name: 'Khoảng thời gian' }));
+    const pressed = () => buttons.getAllByRole('button', { pressed: true }).map(({ textContent }) => textContent);
+    expect(pressed()).toContain('Tháng này');
+    await user.click(buttons.getByRole('button', { name: 'Hôm qua' }));
+    await waitFor(() => {
+      expect(
+        within(screen.getByRole('group', { name: 'Khoảng thời gian' })).getByRole('button', { name: 'Hôm qua' }),
+      ).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(
+      within(screen.getByRole('group', { name: 'Khoảng thời gian' })).getByRole('button', { name: 'Tháng này' }),
+    ).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('asks for the chosen days, and refuses a period that ends before it starts', async () => {
     const calls = stubAdminApi(ownerWork);
     const { address } = openAdmin('/dashboard?from=2026-12-01&to=2026-12-24');
@@ -143,44 +162,86 @@ describe('analytics', () => {
     expect(spans).toEqual(['?months=12', '?months=24']);
   });
 
-  it('opens on the orders of a period, and keeps the days on another tab', async () => {
-    const calls = stubAdminApi({
-      ...answers,
-      'GET reports/placed-orders': () => ({ body: placedOrders }),
-      'GET reports/products': () => ({ body: productStatistics }),
-    });
-    const { address } = openAdmin('/analytics?from=2026-12-01&to=2026-12-24');
+  const reports = {
+    ...answers,
+    'GET reports/placed-orders': () => ({ body: placedOrders }),
+    'GET reports/products': () => ({ body: productStatistics }),
+    'GET reports/customers': () => ({ body: customerStatistics }),
+  };
+  const PERIOD = 'from=2026-12-01&to=2026-12-24';
 
-    expect(await screen.findByText('15% số đơn trên lượt ghé')).toBeInTheDocument();
-    expect(screen.getByText('Mã riêng của thành viên')).toBeInTheDocument();
-    expect(screen.getByText('Khách đổi ý, không muốn mua nữa')).toBeInTheDocument();
+  it('opens on the whole shop, with the warnings first', async () => {
+    stubAdminApi(reports);
+    openAdmin(`/analytics?${PERIOD}`);
+
+    const insights = within(await screen.findByRole('list', { name: 'Điểm nhanh' })).getAllByRole('listitem');
+    expect(insights.map((insight) => insight.firstElementChild?.textContent)).toEqual([
+      '1 khách bỏ dở thanh toán',
+      '1 mẫu hết hàng vẫn được hỏi',
+      '2 mẫu tồn lâu',
+      'Tỉ lệ hủy 25%',
+    ]);
+    expect(screen.getAllByRole('tab').map(({ textContent }) => textContent)).toEqual([
+      ...['Tổng quan', 'Doanh thu', 'Sản phẩm', 'Khách hàng', 'Khuyến mãi', 'Vận hành', 'Nhiều tháng'],
+    ]);
+    expect(screen.getByText('Lãi gộp ước tính').closest('li')).toHaveTextContent(/0\s₫/);
     const hours = screen.getByRole('region', { name: 'Bản đồ giờ đặt đơn' });
     const sunday = within(within(hours).getByRole('row', { name: /^Chủ nhật/ })).getAllByRole('cell');
     expect(sunday.map((cell) => cell.textContent)).toEqual(
       Array.from({ length: 24 }, (_, hour) => (hour === 21 ? '3' : '0')),
     );
-    expect(screen.getByRole('row', { name: /^Trả đủ giá 2 14\.000\.000\s₫ 7\.000\.000\s₫ 1,5$/ })).toBeInTheDocument();
-    await userEvent.click(screen.getByText('Số liệu từng ngày'));
-    expect(screen.getByRole('region', { name: 'Số liệu từng ngày' })).toHaveTextContent('01/12/2026');
+    expect(screen.getByRole('link', { name: 'Xem từng khách' })).toHaveAttribute(
+      'href',
+      `/analytics?${PERIOD}&tab=customers`,
+    );
+  });
+
+  it('keeps the days on another tab, and asks only for what it shows', async () => {
+    const calls = stubAdminApi(reports);
+    const { address } = openAdmin(`/analytics?tab=sales&${PERIOD}`);
+
+    const days = await screen.findByRole('region', { name: 'Số liệu từng ngày' });
+    expect(within(days).getByRole('row', { name: /^01\/12\/2026 .*15\.050\.000/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Lượt ghé' }));
+    expect(screen.getByRole('heading', { name: 'Lượt ghé theo ngày' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('tab', { name: 'Sản phẩm' }));
 
-    expect(await screen.findByText(/Bán 4 chiếc trong 90 ngày qua/)).toBeInTheDocument();
-    expect(address()).toBe('/analytics?tab=products&from=2026-12-01&to=2026-12-24');
-    // A press on a tab both clicks and focuses it, and may ask twice.
+    const wanted = await screen.findByRole('region', { name: 'Hết hàng, khách vẫn quan tâm' });
+    expect(within(wanted).getByRole('row', { name: /^Zaku II 7 2 1 4$/ })).toBeInTheDocument();
+    expect(address()).toBe(`/analytics?tab=products&${PERIOD}`);
     const asked = calls.filter(({ call }) => call.startsWith('GET reports')).map(({ call, search }) => call + search);
-    expect([...new Set(asked)]).toEqual([
-      'GET reports/placed-orders?from=2026-12-01&to=2026-12-24',
-      'GET reports/products?from=2026-12-01&to=2026-12-24',
-    ]);
+    expect(asked).toEqual([`GET reports/placed-orders?${PERIOD}`, `GET reports/products?${PERIOD}`]);
+  });
+
+  it('compares the orders with a discount to the others', async () => {
+    stubAdminApi(reports);
+    openAdmin(`/analytics?tab=promotions&${PERIOD}`);
+
+    expect(
+      await screen.findByRole('row', { name: /^Trả đủ giá 2 14\.000\.000\s₫ 7\.000\.000\s₫ 1,5$/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Mã riêng của thành viên')).toBeInTheDocument();
+  });
+
+  it('says how the orders were handled', async () => {
+    stubAdminApi(reports);
+    openAdmin(`/analytics?tab=operations&${PERIOD}`);
+
+    expect(await screen.findByText('Khách đổi ý, không muốn mua nữa')).toBeInTheDocument();
+    expect(screen.getByText('sazabi')).toBeInTheDocument();
+    expect(screen.getByText('2,5')).toBeInTheDocument();
   });
 
   it('finds the customers of a segment', async () => {
-    stubAdminApi({ ...answers, 'GET reports/customers': () => ({ body: customerStatistics }) });
-    openAdmin('/analytics?tab=customers');
+    stubAdminApi(reports);
+    const { address } = openAdmin('/analytics?tab=customers');
 
     const table = await screen.findByRole('region', { name: 'Danh sách khách hàng' });
     expect(table).toHaveTextContent('Lê Bảo');
     await userEvent.click(screen.getByRole('button', { name: 'Có nguy cơ rời (1)' }));
+    await waitFor(() => {
+      expect(address()).toBe('/analytics?tab=customers&group=at_risk');
+    });
     expect(table).not.toHaveTextContent('Lê Bảo');
     expect(table).toHaveTextContent('Nguyễn Đức Ân');
     expect(screen.getByRole('button', { name: 'Tải 1 khách (CSV)' })).toBeEnabled();
@@ -206,6 +267,41 @@ describe('period', () => {
     [{ from: '24/12/2026', to: '2026-12-24' }, false],
   ])('%j holds: %s', (period, isValid) => {
     expect(isPeriod(period)).toBe(isValid);
+  });
+});
+
+describe('what the customers are', () => {
+  const read = readCustomers([
+    customerOf({ joinedAt: '2026-12-01T03:00:00.000Z', firstOrderAt: '2026-12-05T03:00:00.000Z' }),
+    customerOf({
+      ...{ userId: 2, segment: 'lapsed', orders: 3, spentVnd: 6_000_000, periodOrders: 0, cartAdds: 2 },
+      ...{ joinedAt: '2026-01-01T03:00:00.000Z', pointsAvailable: 90 },
+      ...{ firstOrderAt: '2026-01-03T03:00:00.000Z', lastOrderAt: '2026-01-23T03:00:00.000Z' },
+    }),
+    customerOf({
+      ...{ userId: 3, segment: 'browsing', orders: 0, spentVnd: 0, periodOrders: 0, pointsAvailable: 0 },
+      ...{ firstOrderAt: null, lastOrderAt: null, firstSource: null, province: null, gender: 'F' },
+    }),
+  ]);
+
+  it('is worked out from their own list', () => {
+    expect(read).toMatchObject({ spentPerBuyerVnd: 3_500_000, ordersPerBuyer: 2, daysBetweenOrders: 10 });
+    expect(read.daysToFirstOrder).toBe(3);
+    expect(read.interested.map(({ userId }) => userId)).toEqual([2, 3]);
+    expect(read.slipping.map(({ userId }) => userId)).toEqual([2]);
+    expect(read.mostPoints.map(({ userId }) => userId)).toEqual([2, 1]);
+  });
+
+  it('leaves out the groups with nobody in them', () => {
+    expect(read.spentBands.map(({ label, count }) => [label, count])).toEqual([
+      ['1 đến 3 triệu', 1],
+      ['5 đến 10 triệu', 1],
+    ]);
+    expect(read.orderCounts.map(({ label }) => label)).toEqual(['1 đơn', '3 đơn']);
+    expect(read.genders.map(({ label, count }) => [label, count])).toEqual([
+      ['Chưa khai báo', 2],
+      ['Nữ', 1],
+    ]);
   });
 });
 

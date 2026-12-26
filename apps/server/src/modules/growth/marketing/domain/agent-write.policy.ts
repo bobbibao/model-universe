@@ -19,7 +19,7 @@ const LOW_AD_TOTAL_VND = 1_500_000;
 const LOW_AD_DAYS = 5;
 
 /** A number with a percent or money unit: a post that says one is an offer and needs a person. */
-const PRICE_CLAIM = /\d\s*(?:%|phần trăm|₫|vnđ|vnd|đ|k|nghìn|ngàn|triệu|tr)/i;
+const PRICE_CLAIM = /\d\s*(?:%|phần trăm|₫|vnđ|vnd|đ|k|nghìn|ngàn|triệu|tr)|\b\d+m\d{1,3}\b/i;
 
 type AdFacts = Pick<
   IAdProps,

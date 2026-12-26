@@ -15,6 +15,7 @@ import {
   COUPON_REPOSITORY,
   type IAgentCoupon,
   type ICouponRepository,
+  type IPromotionCode,
 } from './application/ports/coupon.repository.interface.js';
 import { type IPointLedger, POINT_LEDGER } from './application/ports/point-ledger.interface.js';
 import { BenefitCalculator, type ICartRequest } from './application/services/benefit.calculator.js';
@@ -99,6 +100,16 @@ export class LoyaltyFacade {
   /** Ends the running codes the agent made for a marketing campaign; answers how many. Safe to repeat. */
   endCampaignCoupons(campaignRef: string, transaction: ITransaction): Promise<number> {
     return this.coupons.endCampaign(campaignRef, transaction);
+  }
+
+  /** The codes the agent made for these campaigns, the oldest first. */
+  listCampaignCodes(campaignRefs: readonly string[], now: Date): Promise<IPromotionCode[]> {
+    return this.coupons.listOfCampaigns(campaignRefs, now);
+  }
+
+  /** For the rules of promotions: what anybody can use now, every code of the agent, and `code` whoever made it. */
+  listPromotionCodes(code: string | null, now: Date, transaction: ITransaction): Promise<IPromotionCode[]> {
+    return this.coupons.listPromotionCodes(code, now, transaction);
   }
 
   /** Only for the gateway of the agent, which holds the code against its limits. Answers its id. */

@@ -102,7 +102,6 @@ create table if not exists products.product (
   weight varchar(255),
   dimensions varchar(255),
   packaging jsonb,
-  social_overlay jsonb,
   category_id integer references categories.category (id) on delete restrict on update cascade,
   supplier_id integer references inventory.supplier (id) on delete restrict on update cascade,
   created_at timestamptz not null,

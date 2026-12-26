@@ -9,6 +9,8 @@ import type {
   IGrowthFigures,
   IMarketingOverview,
 } from '../../application/ports/marketing-overview.interface.js';
+import { PricingFacade } from '../../../../catalog/pricing/index.js';
+import { LoyaltyFacade } from '../../../../customers/loyalty/index.js';
 import { AdCampaignModel } from './ad-campaign.model.js';
 import { MarketingCampaignModel } from './marketing-campaign.model.js';
 import { MarketingDraftModel } from './marketing-draft.model.js';
@@ -22,15 +24,6 @@ const slice = ({ page, perPage }: IPageRequest) => ({ limit: perPage, offset: (p
 const SPEND = `
   SELECT ad_ref AS ref, sum(spend_vnd)::float8 AS "spentVnd" FROM marketing.ad_metric_daily
    WHERE ad_ref IN (:refs) GROUP BY ad_ref`;
-const COUPONS = `
-  SELECT campaign_ref AS "campaignRef", code, discount_percent AS percent,
-         is_active AND start_date <= :now AND expiration_date > :now AS "isUsable"
-    FROM loyalty.coupon WHERE source = 'agent' AND campaign_ref IN (:refs) ORDER BY id`;
-const DISCOUNTS = `
-  SELECT campaign_ref AS "campaignRef", count(*)::integer AS count
-    FROM pricing.product_discount
-   WHERE campaign_ref IN (:refs) AND revoked_at IS NULL AND starts_at <= :now AND ends_at > :now
-   GROUP BY campaign_ref`;
 
 const FIGURES = `
   WITH today AS (SELECT (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS day),
@@ -61,7 +54,11 @@ const FIGURES = `
 
 @Injectable()
 export class SequelizeMarketingOverview implements IMarketingOverview {
-  constructor(private readonly sequelize: Sequelize) {}
+  constructor(
+    private readonly sequelize: Sequelize,
+    private readonly loyalty: LoyaltyFacade,
+    private readonly pricing: PricingFacade,
+  ) {}
 
   async listDrafts(request: IPageRequest): Promise<IPage<IDraftOverview>> {
     const { rows, count: total } = await MarketingDraftModel.findAndCountAll({
@@ -123,11 +120,8 @@ export class SequelizeMarketingOverview implements IMarketingOverview {
       ? await this.select<{ ref: string; spentVnd: number }>(SPEND, { refs: ads.map(({ ref }) => ref) })
       : [];
     const spentVnd = new Map(spend.map((row) => [row.ref, row.spentVnd]));
-    const coupons = await this.select<ICampaignOverview['coupons'][number] & { campaignRef: string }>(COUPONS, {
-      refs,
-      now,
-    });
-    const discounts = await this.select<{ campaignRef: string; count: number }>(DISCOUNTS, { refs, now });
+    const codes = await this.loyalty.listCampaignCodes(refs, now);
+    const discounts = await this.pricing.countRunningDiscounts(refs, now);
     return rows.map((campaign) => {
       const isOfCampaign = ({ campaignRef }: { readonly campaignRef: string | null }) => campaignRef === campaign.ref;
       return {
@@ -157,8 +151,10 @@ export class SequelizeMarketingOverview implements IMarketingOverview {
           at: publishedAt ?? scheduledAt,
           link,
         })),
-        coupons: coupons.filter(isOfCampaign).map(({ code, percent, isUsable }) => ({ code, percent, isUsable })),
-        activeDiscounts: discounts.find(isOfCampaign)?.count ?? 0,
+        coupons: codes
+          .filter(isOfCampaign)
+          .map(({ code, percent, isRunning }) => ({ code, percent, isUsable: isRunning })),
+        activeDiscounts: discounts.get(campaign.ref) ?? 0,
       };
     });
   }

@@ -9,6 +9,6 @@ export default defineConfig({
   server: {
     port: 6051,
     strictPort: true,
-    proxy: { '/api': 'http://localhost:3000' },
+    proxy: { '/api': process.env.SHOP_API_URL ?? 'http://localhost:3000' },
   },
 });

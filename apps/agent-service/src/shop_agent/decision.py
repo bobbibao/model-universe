@@ -124,7 +124,7 @@ BACKENDS: dict[DecisionProvider, Backend] = {
     "google": Backend(
         base_url="https://generativelanguage.googleapis.com/v1beta",
         path="/decisions",
-        model="gemini-decision-1",
+        model="gemini-decision-2",
         headers=_google_key,
         question=_google_question,
         state_field="input",

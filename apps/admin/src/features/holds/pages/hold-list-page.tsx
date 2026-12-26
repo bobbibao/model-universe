@@ -12,10 +12,10 @@ import { Link, type ShouldRevalidateFunction, useLoaderData, useNavigation, useS
 import { bodyOf } from '../../../lib/api/api-answer';
 import { slicePage } from '../../../lib/utils/page-slice';
 import { shopApi } from '../../../lib/api/shop-api';
+import { rowsInWindow } from '../../../lib/utils/list-size';
 import { HOLD_STATUSES, holdPath, type HoldRow, type HoldStatus } from '../utils/hold';
 
 const ALL = 'all';
-const PER_PAGE = 25;
 const STATUSES = Object.keys(HOLD_STATUSES) as HoldStatus[];
 
 export const loader = async () => bodyOf(await shopApi.GET('/api/v1/admin/reservations'));
@@ -44,7 +44,11 @@ const COLUMNS: readonly IDataTableColumn<HoldRow>[] = [
     header: 'Mô hình',
     isEssential: true,
     className: 'min-w-56',
-    render: ({ productName, quantity }) => `${productName} × ${quantity}`,
+    render: ({ productName, quantity }) => (
+      <span className="line-clamp-2">
+        {productName} × {quantity}
+      </span>
+    ),
   },
   { key: 'customer', header: 'Khách hàng', render: ({ customer }) => customer?.name ?? '—' },
   {
@@ -71,12 +75,12 @@ const COLUMNS: readonly IDataTableColumn<HoldRow>[] = [
     header: 'Trạng thái',
     isEssential: true,
     render: ({ status, isDisputed, needsReconciliation }) => (
-      <>
+      <span className="flex flex-col items-start gap-0.5">
         <StatusBadge status={HOLD_STATUSES[status].look} label={HOLD_STATUSES[status].label} />
         {isDisputed || needsReconciliation ? (
-          <span className="mt-1 block text-xs text-danger">{isDisputed ? 'Đang tranh chấp' : 'Cần đối soát'}</span>
+          <span className="text-xs text-danger">{isDisputed ? 'Đang tranh chấp' : 'Cần đối soát'}</span>
         ) : null}
-      </>
+      </span>
     ),
   },
 ];
@@ -87,7 +91,7 @@ export const Page = () => {
   const isLoading = useNavigation().state === 'loading';
   const status = STATUSES.find((known) => known === search.get('status'));
   const shown = status ? holds.filter((hold) => hold.status === status) : holds;
-  const { items, pagination } = slicePage(shown, Number(search.get('page')), PER_PAGE);
+  const { items, pagination } = slicePage(shown, Number(search.get('page')), rowsInWindow());
 
   const show = (next: { readonly status?: HoldStatus | undefined; readonly page?: number }): void => {
     const nextStatus = 'status' in next ? next.status : status;
@@ -100,8 +104,8 @@ export const Page = () => {
 
   return (
     <ListPage
+      isFitted
       title="Giữ hàng"
-      subtitle={`${shown.length} lượt giữ hàng`}
       filters={
         <FilterBar className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent">
           <Select

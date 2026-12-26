@@ -94,33 +94,36 @@ modules/<area>/<module>/
 ```
 src/features/<feature>/
   pages/        <name>-page.tsx: one component per page of the site
-  components/   the parts of these pages, with their CSS
+  components/   the parts of these pages
   hooks/        use-<name>.ts
   utils/        the rest: types, calls to the server, rules, texts
+  styles/       CSS files, where utility classes are not enough
 ```
 
 - No file lies directly in a feature. A route (`src/app/`) reads the address, loads the data, sets the metadata and
   shows one page.
 - What several features share: `src/components/<group>/` (`forms`, `icons`, `feedback`...), `src/hooks/` and
   `src/lib/<group>/` (`api`, `utils`...). What only one feature uses lies in that feature.
+- Shared CSS of the storefront: `src/styles/base/` (colours, fonts, page), `src/styles/components/` (shared components)
+  and `src/styles/shop/` (rules of several pages). The layout loads them; their order decides, so keep it.
 - Storefront: components are drawn on the server. `'use client'` stands only in the file where the server hands over to
   the browser, because of a state, an effect or an event; everything that file imports belongs to the browser anyway.
   Hand over as low as possible: the clock of a sale, not its page. `useTranslations` and `Link` work on both sides.
 
 ## Types, interfaces and classes
 
-| Need | Use |
-|---|---|
-| Contract a class implements; injected port | `interface IXxx` + `Symbol` token in the same file |
-| Data at a boundary (request, webhook, event payload, job, environment) | zod schema; `type X = z.infer<typeof xSchema>`; parse before use |
-| Other object shape | `interface IXxx` |
-| Union, mapped or function type | `type` |
-| Fixed set of values | `as const` object or tuple + derived union type; no `enum` |
-| Provider with behaviour | `class` with a role suffix, depends on interfaces |
-| Command, query | `class` extending `Command<T>` / `Query<T>` |
-| Business object with rules | `class` in `domain/`, private constructor + `create()` that validates |
-| Pure rule | `function` in `@mu/domain`, or in the module's `domain/` when only it needs the rule |
-| Business error | `class XxxError extends DomainError` with a contract error code |
+| Need                                                                   | Use                                                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Contract a class implements; injected port                             | `interface IXxx` + `Symbol` token in the same file                                   |
+| Data at a boundary (request, webhook, event payload, job, environment) | zod schema; `type X = z.infer<typeof xSchema>`; parse before use                     |
+| Other object shape                                                     | `interface IXxx`                                                                     |
+| Union, mapped or function type                                         | `type`                                                                               |
+| Fixed set of values                                                    | `as const` object or tuple + derived union type; no `enum`                           |
+| Provider with behaviour                                                | `class` with a role suffix, depends on interfaces                                    |
+| Command, query                                                         | `class` extending `Command<T>` / `Query<T>`                                          |
+| Business object with rules                                             | `class` in `domain/`, private constructor + `create()` that validates                |
+| Pure rule                                                              | `function` in `@mu/domain`, or in the module's `domain/` when only it needs the rule |
+| Business error                                                         | `class XxxError extends DomainError` with a contract error code                      |
 
 - Named exports only; one exported class per file, named like the file. Exception: the general business errors share
   `common/domain/errors.ts`, because each is one line.
@@ -131,20 +134,20 @@ src/features/<feature>/
 
 ## Naming
 
-| Thing | Convention | Example |
-|---|---|---|
-| Files | kebab-case + role suffix | `create-payment-link.command.ts`, `payment-link.entity.ts`, `payos.gateway.ts` |
-| Classes | PascalCase, end with the role of the file suffix | `PayosGateway`, `SequelizePaymentLinkRepository` |
-| Interfaces | start with `I` | `IPaymentGateway` |
-| Functions, variables | camelCase; verbs for functions | `minimumDepositVnd()` |
-| Booleans | `is`, `has`, `can`, `should` | `isSettled` |
-| Constants, DI tokens | UPPER_SNAKE_CASE | `MIN_DEPOSIT_PERCENT`, `EVENT_PUBLISHER` |
-| Event names | `<module>.<PastTense>.v<n>` | `payments.PaymentConfirmed.v1` |
-| Command and query handlers | `<Action>Handler`, `<Question>Handler` | `CreatePaymentLinkHandler` |
-| Event handlers | `<Action>On<Event>Handler`; inbox name `<module>.<action>` | `payments.cancelPaymentLinks` |
-| Queues, URLs | kebab-case | `/payment-link` |
-| Schemas, tables, columns | snake_case | `payments.payment_link` |
-| Money | whole VND `number`, name ends in `Vnd` | `amountVnd` |
+| Thing                      | Convention                                                 | Example                                                                        |
+| -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Files                      | kebab-case + role suffix                                   | `create-payment-link.command.ts`, `payment-link.entity.ts`, `payos.gateway.ts` |
+| Classes                    | PascalCase, end with the role of the file suffix           | `PayosGateway`, `SequelizePaymentLinkRepository`                               |
+| Interfaces                 | start with `I`                                             | `IPaymentGateway`                                                              |
+| Functions, variables       | camelCase; verbs for functions                             | `minimumDepositVnd()`                                                          |
+| Booleans                   | `is`, `has`, `can`, `should`                               | `isSettled`                                                                    |
+| Constants, DI tokens       | UPPER_SNAKE_CASE                                           | `MIN_DEPOSIT_PERCENT`, `EVENT_PUBLISHER`                                       |
+| Event names                | `<module>.<PastTense>.v<n>`                                | `payments.PaymentConfirmed.v1`                                                 |
+| Command and query handlers | `<Action>Handler`, `<Question>Handler`                     | `CreatePaymentLinkHandler`                                                     |
+| Event handlers             | `<Action>On<Event>Handler`; inbox name `<module>.<action>` | `payments.cancelPaymentLinks`                                                  |
+| Queues, URLs               | kebab-case                                                 | `/payment-link`                                                                |
+| Schemas, tables, columns   | snake_case                                                 | `payments.payment_link`                                                        |
+| Money                      | whole VND `number`, name ends in `Vnd`                     | `amountVnd`                                                                    |
 
 Use the words of `docs/GLOSSARY.md`; avoid abbreviations and vague names (`data`, `info`, `manager`, `utils`). Code,
 comments and logs are English; text for people is Vietnamese, plus English on the storefront.

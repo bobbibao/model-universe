@@ -40,7 +40,7 @@ describe('the address of the product list', () => {
     const query = readProductQuery(new URLSearchParams('state=x&sort=price&category=1.5&page=0&stock=0&q= mg '));
     expect(requestOf(query)).toEqual({
       page: 1,
-      perPage: 20,
+      perPage: 7,
       sort: 'createdAt',
       direction: 'desc',
       q: 'mg',

@@ -149,3 +149,24 @@ def test_no_selected_product_or_defect_is_lost_to_a_fact_length_limit() -> None:
     facts = "verified " * 2000
     request = copywriter.CopyRequest(channel="facebook", brief="Giới thiệu tất cả", facts=facts)
     assert request.facts == facts
+
+
+async def test_a_refused_draft_is_written_once_more_with_the_reason(monkeypatch: pytest.MonkeyPatch) -> None:
+    drafts = [templated("Khám phá mẫu MG. Ship COD cọc 10%"), templated("Khám phá mẫu MG.")]
+    invoke = AsyncMock(side_effect=[copywriter.FacebookCopy(message=draft) for draft in drafts])
+    model = Mock()
+    model.with_structured_output.return_value.ainvoke = invoke
+    monkeypatch.setattr(llm, "chat_model", Mock(return_value=model))
+    result = await marketing_copy.graph.ainvoke({"request": {"channel": "facebook", "brief": "Giới thiệu mẫu MG"}})
+    assert result["copy"]["message"] == drafts[1]
+    assert "10%" in invoke.call_args_list[1].args[0][-1].content and invoke.await_count == 2
+
+
+async def test_a_draft_refused_twice_never_leaves_the_graph(monkeypatch: pytest.MonkeyPatch) -> None:
+    invoke = AsyncMock(return_value=copywriter.FacebookCopy(message=templated("Giảm 99% hôm nay")))
+    model = Mock()
+    model.with_structured_output.return_value.ainvoke = invoke
+    monkeypatch.setattr(llm, "chat_model", Mock(return_value=model))
+    with pytest.raises(ValueError, match="unsafe marketing copy"):
+        await marketing_copy.graph.ainvoke({"request": {"channel": "facebook", "brief": "Giới thiệu mẫu MG"}})
+    assert invoke.await_count == 2

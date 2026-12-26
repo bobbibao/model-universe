@@ -118,6 +118,7 @@ it('offers a product for points under both names', async () => {
     'GET products': () => ({ body: { items: [product], page: 1, perPage: 10, total: 1 } }),
     'POST loyalty/gifts': () => ({ status: 201, body: { id: 1 } }),
   });
+  await user.click(await screen.findByRole('tab', { name: 'Thêm quà đổi điểm' }));
   await user.type(await screen.findByRole('searchbox', { name: 'Sản phẩm làm quà' }), 'zaku');
   await user.click(await screen.findByRole('button', { name: /ZK-1/ }));
   await user.type(screen.getByRole('textbox', { name: /Điểm cần đổi/ }), '300');

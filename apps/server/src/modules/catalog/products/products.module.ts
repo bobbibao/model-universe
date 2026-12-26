@@ -28,6 +28,7 @@ import { SequelizeProductCatalog } from './infrastructure/persistence/sequelize-
 import { SequelizeProductShelf } from './infrastructure/persistence/sequelize-product.shelf.js';
 import { ProductShelfController } from './presentation/admin/product-shelf.controller.js';
 import { ProductController } from './presentation/customer/product.controller.js';
+import { PROMOTED_PRODUCT_READER } from './application/ports/promoted-product.reader.interface.js';
 import { PRODUCT_READER } from './application/ports/product.reader.interface.js';
 import { PRODUCT_RECORDS } from './application/ports/product-records.interface.js';
 import { PRODUCT_REPOSITORY } from './application/ports/product.repository.interface.js';
@@ -35,6 +36,7 @@ import { ProductAdder } from './application/services/product.adder.js';
 import { ProductPlacer } from './application/services/product.placer.js';
 import { ProductImageModel } from './infrastructure/persistence/product-image.model.js';
 import { ProductSourceModel } from './infrastructure/persistence/product-source.model.js';
+import { SequelizePromotedProductReader } from './infrastructure/persistence/sequelize-promoted-product.reader.js';
 import { SequelizeProductReader } from './infrastructure/persistence/sequelize-product.reader.js';
 import { SequelizeProductRecords } from './infrastructure/persistence/sequelize-product.records.js';
 import { SequelizeProductRepository } from './infrastructure/persistence/sequelize-product.repository.js';
@@ -74,6 +76,7 @@ import { TradeProductsFacade } from './trade-products.facade.js';
     { provide: PRODUCT_SHELF, useClass: SequelizeProductShelf },
     { provide: PRODUCT_REPOSITORY, useClass: SequelizeProductRepository },
     { provide: PRODUCT_READER, useClass: SequelizeProductReader },
+    { provide: PROMOTED_PRODUCT_READER, useClass: SequelizePromotedProductReader },
     { provide: PRODUCT_RECORDS, useClass: SequelizeProductRecords },
     { provide: SALE_ITEM_REPOSITORY, useClass: SequelizeSaleItemRepository },
     { provide: LISTING_REPOSITORY, useClass: SequelizeListingRepository },

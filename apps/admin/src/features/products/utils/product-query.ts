@@ -1,11 +1,10 @@
 import type { operations } from '@mu/api-client';
 import type { IDataTableSortState } from '@mu/ui';
+import { FIGURES_PX, rowsInWindow } from '../../../lib/utils/list-size';
 
 type ListQuery = NonNullable<operations['ProductShelfController_list_v1']['parameters']['query']>;
 type SortKey = NonNullable<ListQuery['sort']>;
 type State = Extract<ListQuery['state'], string>;
-
-export const PER_PAGE = 20;
 
 const SORT_KEYS: readonly SortKey[] = ['id', 'name', 'listPriceVnd', 'stock', 'sold', 'createdAt', 'receivedAt'];
 
@@ -62,7 +61,7 @@ export const productSearch = ({
 
 export const requestOf = ({ page, q, categoryId, state, stock, sort, direction }: IProductQuery): ListQuery => ({
   page,
-  perPage: PER_PAGE,
+  perPage: rowsInWindow(FIGURES_PX),
   sort,
   direction,
   ...(q && { q }),

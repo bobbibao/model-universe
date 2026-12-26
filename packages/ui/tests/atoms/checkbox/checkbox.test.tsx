@@ -28,7 +28,8 @@ describe('Checkbox', () => {
     const checkbox = screen.getByRole('checkbox', { name: 'Select all items' });
     expect(checkbox).toHaveAttribute('data-state', 'indeterminate');
     expect(checkbox).toHaveAttribute('aria-invalid', 'true');
-    expect(checkbox).toHaveClass('border-danger');
+    expect(checkbox).toHaveClass('border-danger', 'dark:border-danger');
+    expect(checkbox).not.toHaveClass('dark:border-form-strokedark');
     expect(checkbox.querySelector('[data-slot="checkbox-indeterminate"]')).not.toBeNull();
   });
 

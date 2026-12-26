@@ -28,6 +28,9 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "dev:api": "node --watch --watch-preserve-output dist/src/main.js",
+    "dev:worker": "node --watch --watch-preserve-output dist/src/worker.js",
     "start:api": "node dist/src/main.js",
     "start:worker": "node dist/src/worker.js",
     "contracts": "tsc -p tsconfig.build.json && DATABASE_URL=postgres://unused REDIS_URL=redis://unused SHOP_PUBLIC_URL=https://unused.example node dist/src/openapi.js",

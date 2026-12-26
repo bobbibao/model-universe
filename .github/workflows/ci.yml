@@ -90,6 +90,32 @@ jobs:
         if: failure()
         run: find tooling/acceptance/.artifacts/e2e -name error-context.md -exec cat {} +
 
+  # The assistant of the customers and the AI area of the admin site, on the shop of a developer (`pnpm dev`). The answers
+  # are written beforehand; with a real model the same flows run on a developer's machine.
+  ai-flows:
+    name: AI flows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env: { LLM_PROFILE: scripted }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - name: Start the shop
+        run: |
+          pnpm dev >"$RUNNER_TEMP/dev.log" 2>&1 &
+          until grep -q 'AI đã sẵn sàng' "$RUNNER_TEMP/dev.log"; do
+            kill -0 $! || { tail -100 "$RUNNER_TEMP/dev.log"; exit 1; }
+            sleep 2
+          done
+      - run: pnpm --filter @mu/acceptance ai
+      - name: What the pages and the servers showed
+        if: failure()
+        run: |
+          find tooling/acceptance/.artifacts/e2e -name error-context.md -exec cat {} +
+          tail -100 "$RUNNER_TEMP/dev.log"
+          docker logs --tail 200 mu-dev-agent-1
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-24.04

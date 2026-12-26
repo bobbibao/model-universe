@@ -151,9 +151,13 @@ describe('a conversation with the assistant', () => {
     expect(screen.queryByRole('link', { name: /MG RX-78-2/ })).not.toBeInTheDocument();
 
     const sources = [{ label: 'MG RX-78-2', path: '/shop/product/10' }];
-    await answer.send(replyOf({ answer: 'Bạn xem **MG RX-78-2** nhé.', products: [RX_78], sources }));
+    await answer.send(
+      replyOf({ answer: 'Bạn xem **MG RX-78-2** nhé.\n*   Còn hàng\n- **Mới**', products: [RX_78], sources }),
+    );
     expect(await screen.findByText('Nguồn trong cửa hàng · 1')).toBeInTheDocument();
     expect(screen.queryByText('Mẫu khác')).not.toBeInTheDocument();
+    expect(screen.getByText('• Còn hàng')).toBeInTheDocument();
+    expect(screen.getByText('Mới').tagName).toBe('STRONG');
     expect(screen.queryByText(/…$/)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'MG RX-78-2 ↗' })).toHaveAttribute('href', '/shop/product/10');
 

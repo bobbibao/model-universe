@@ -5,7 +5,7 @@ import type { IPage, IPageRequest } from '#common/application/page.interface.js'
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import { containsPattern, foldedContains } from '#database/folded-search.js';
-import type { ICustomerPurchases } from '../../../../customers/identity/index.js';
+import { type ICustomerPurchases, IdentityFacade } from '../../../../customers/identity/index.js';
 import type {
   IBoughtProduct,
   ICancelledOrder,
@@ -75,7 +75,10 @@ const ATTENTIONS: Readonly<Record<NonNullable<IOrderSearch['attention']>, string
 
 @Injectable()
 export class SequelizeOrderReader implements IOrderReader {
-  constructor(private readonly sequelize: Sequelize) {}
+  constructor(
+    private readonly sequelize: Sequelize,
+    private readonly identity: IdentityFacade,
+  ) {}
 
   async read(orderId: number, transaction?: ITransaction): Promise<IReadOrder | null> {
     const row = await OrderModel.findByPk(orderId, {
@@ -155,12 +158,20 @@ export class SequelizeOrderReader implements IOrderReader {
     }));
   }
 
-  search({ search, statuses, channels, attention, sort, direction, ...page }: IOrderSearch) {
+  async search({
+    search,
+    statuses,
+    channels,
+    attention,
+    sort,
+    direction,
+    ...page
+  }: IOrderSearch): Promise<IPage<IReadOrder>> {
     const conditions: WhereOptions[] = [
       ...(statuses ? [{ status: { [Op.in]: [...statuses] } }] : []),
       ...(channels ? [{ salesChannel: { [Op.in]: [...channels] } }] : []),
       ...(attention ? [literal(ATTENTIONS[attention])] : []),
-      ...(search ? [this.matches(search)] : []),
+      ...(search ? [this.matches(search, await this.identity.listIdsByEmail(search))] : []),
     ];
     return this.list({ [Op.and]: conditions }, page, [sort, direction]);
   }
@@ -248,11 +259,10 @@ export class SequelizeOrderReader implements IOrderReader {
     return { items: rows.map(toRead), page, perPage, total };
   }
 
-  private matches(search: string): WhereOptions {
+  private matches(search: string, userIds: readonly number[]): WhereOptions {
     // As people write it: 901, #901 or the code on the transfer, MU901.
     const orderNumber = Number(search.replace(/^(?:#|mu)/i, ''));
     const phone = search.replace(/[\s.-]/g, '');
-    const email = this.sequelize.escape(containsPattern(search));
     return {
       [Op.or]: [
         ...(Number.isInteger(orderNumber) && orderNumber > 0 && orderNumber <= POSTGRES_INTEGER_MAX
@@ -260,8 +270,7 @@ export class SequelizeOrderReader implements IOrderReader {
           : []),
         foldedContains(['recipient_name'], search),
         ...(phone ? [{ phone: { [Op.iLike]: containsPattern(phone) } }] : []),
-        // The address of the account, which belongs to identity.
-        { userId: { [Op.in]: literal(`(SELECT id FROM identity."user" WHERE email ILIKE ${email})`) } },
+        ...(userIds.length ? [{ userId: [...userIds] }] : []),
       ],
     };
   }

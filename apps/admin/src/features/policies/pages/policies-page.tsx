@@ -78,9 +78,9 @@ export const Page = () => {
       title="Chính sách nghiệp vụ"
       subtitle="Mỗi lần duyệt lưu thành một bản mới, kèm người duyệt và lý do. Giao dịch đã chốt giữ nguyên điều khoản cũ."
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         <nav aria-label="Chính sách">
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
             {policies.map(({ name, versions: [latest] }) => (
               <li key={name}>
                 <Link
@@ -88,7 +88,7 @@ export const Page = () => {
                   preventScrollReset
                   aria-current={name === opened ? 'page' : undefined}
                   className={cn(
-                    'flex h-full min-h-11 flex-wrap items-center justify-between gap-2 rounded-card border bg-surface px-4 py-3 text-sm font-medium dark:bg-boxdark',
+                    'flex h-full min-h-11 flex-wrap items-center justify-between gap-2 rounded-card border bg-surface px-3.5 py-2.5 text-sm font-medium dark:bg-boxdark',
                     name === opened
                       ? 'border-brand dark:border-brand-glow'
                       : 'border-ivory-line hover:border-brand dark:border-strokedark',
@@ -101,7 +101,7 @@ export const Page = () => {
             ))}
           </ul>
         </nav>
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <ApprovalForm
             key={`${opened} ${current?.version ?? 0}`}
             name={opened}

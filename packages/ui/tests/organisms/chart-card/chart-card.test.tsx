@@ -7,6 +7,7 @@ import {
   ChartCard,
   DonutChartCard,
   LineChartCard,
+  SeriesChartCard,
   type IChartRendererProps,
 } from '../../../src/organisms/chart-card/chart-card';
 
@@ -209,5 +210,39 @@ describe('chart values and loading', () => {
     render(<LineChartCard title="Doanh thu" categories={['T1']} seriesName="VND" values={[1]} />);
     expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được biểu đồ');
     vi.doUnmock('react-apexcharts');
+  });
+});
+
+describe('SeriesChartCard', () => {
+  const orders = { name: 'Đơn', type: 'bar', values: [2, 3] } as const;
+  const sales = { name: 'Doanh thu', type: 'line', values: [10, 20], isOnRight: true } as const;
+
+  it('draws bars and a line on an axis of its own', () => {
+    render(
+      <SeriesChartCard
+        title="Theo giờ"
+        categories={['8h', '9h']}
+        series={[orders, sales]}
+        formatValue={(value) => `${value} đơn`}
+        formatRightValue={(value) => `${value} đ`}
+        chartComponent={MockApexChart}
+      />,
+    );
+    const { type, options, series } = captureChartProps.mock.lastCall?.[0] ?? {};
+    expect(type).toBe('bar');
+    expect(series).toEqual([
+      { name: 'Đơn', type: 'bar', data: [2, 3] },
+      { name: 'Doanh thu', type: 'line', data: [10, 20] },
+    ]);
+    const axes = [options?.yaxis].flat();
+    expect(axes.map((axis) => [axis?.seriesName, axis?.show, axis?.opposite])).toEqual([
+      ['Đơn', true, false],
+      ['Doanh thu', true, true],
+    ]);
+  });
+
+  it('says so when nothing happened', () => {
+    render(<SeriesChartCard title="Theo giờ" categories={['8h']} series={[{ ...orders, values: [0] }]} />);
+    expect(screen.getByText('Chưa có dữ liệu')).toBeInTheDocument();
   });
 });

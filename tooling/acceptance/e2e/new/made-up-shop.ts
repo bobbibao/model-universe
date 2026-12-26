@@ -40,24 +40,34 @@ export const codeIn = (mail: string): string => {
   return code;
 };
 
+/** Adds a model that is for sale as soon as there is one in stock. */
+export const addModel = async (
+  send: Send,
+  categoryId: number,
+  { name, sku, priceVnd }: Readonly<{ name: string; sku: string; priceVnd: number }>,
+): Promise<number> => {
+  const imageUrl = `${STORE_URL}/icons/icon-512.png`;
+  const sellingPriceVnd = (priceVnd * ENTERED_PERCENT) / 100;
+  const added = await send('admin', 'POST', '/api/admin/products', {
+    ...{ name, sku, modelCode: sku, brandName: 'Hãng thử', scale: '1/100', categoryId },
+    ...{ imageUrl, images: [imageUrl], sellingPriceVnd, importPriceVnd: priceVnd / 2, isArchived: false },
+    packaging: { weightGram: 600, lengthCm: 28, widthCm: 20, heightCm: 9 },
+  });
+  const productId = added.number('id');
+  await send('admin', 'POST', `/api/admin/products/${productId}/ownership`, {
+    ...{ ownershipVerified: true, reference: 'ACCEPTANCE-OWNERSHIP' },
+  });
+  return productId;
+};
+
 /** What an owner sets up before the first sale: goods, a carton to send them in and the approved rule for holds. */
 const openForTrade = async (send: Send): Promise<void> => {
   const categoryId = (await send('admin', 'POST', '/api/admin/categories', { name: 'Mô hình thử' })).number('id');
-  for (const { name, sku, priceVnd } of Object.values(MODELS)) {
-    const imageUrl = `${STORE_URL}/icons/icon-512.png`;
-    const sellingPriceVnd = (priceVnd * ENTERED_PERCENT) / 100;
-    const added = await send('admin', 'POST', '/api/admin/products', {
-      ...{ name, sku, modelCode: sku, brandName: 'Hãng thử', scale: '1/100', categoryId },
-      ...{ imageUrl, images: [imageUrl], sellingPriceVnd, importPriceVnd: priceVnd / 2, isArchived: false },
-      packaging: { weightGram: 600, lengthCm: 28, widthCm: 20, heightCm: 9 },
-    });
-    const productId = added.number('id');
+  for (const model of Object.values(MODELS)) {
+    const productId = await addModel(send, categoryId, model);
     await send('admin', 'POST', '/api/admin/stock-adjustments', {
       ...{ items: [{ productId, expectedStock: 0 }], correction: { mode: 'set', value: STOCK } },
       ...{ reason: 'count', note: 'Kiểm kho trước khi chạy kiểm thử' },
-    });
-    await send('admin', 'POST', `/api/admin/products/${productId}/ownership`, {
-      ...{ ownershipVerified: true, reference: 'ACCEPTANCE-OWNERSHIP' },
     });
   }
   await send('admin', 'PUT', '/api/admin/shipping/cartons', {
@@ -69,13 +79,15 @@ const openForTrade = async (send: Send): Promise<void> => {
     ...{ address: '9 Đường Mẫu', communeName: 'Phường Sài Gòn', provinceName: 'Thành phố Hồ Chí Minh' },
     ...{ warehouseCode: 'KHO01', defaultPackage: { lengthCm: 30, widthCm: 20, heightCm: 15, weightGram: 1200 } },
   });
-  await send('admin', 'POST', '/api/admin/policies/reservation/approval', {
-    settings: {
-      ...{ priceBasis: 'net_merchandise', dayCutoff: 'elapsed_24h', extensionMode: 'original_start_tiers' },
-      ruleVersion: HOLD_RULE_VERSION,
-    },
-    ...{ expectedVersion: 0, isConfirmed: true, reason: 'Chỉ dùng cho kiểm thử' },
+  const approve = (service: string, settings: object) =>
+    send('admin', 'POST', `/api/admin/policies/${service}/approval`, {
+      ...{ settings, expectedVersion: 0, isConfirmed: true, reason: 'Chỉ dùng cho kiểm thử' },
+    });
+  await approve('reservation', {
+    ...{ priceBasis: 'net_merchandise', dayCutoff: 'elapsed_24h', extensionMode: 'original_start_tiers' },
+    ruleVersion: HOLD_RULE_VERSION,
   });
+  await approve('buyback', { inboundCod: 'not_supported' });
 };
 
 const register = async (shop: ShopUnderTest, send: Send, account: Account): Promise<void> => {

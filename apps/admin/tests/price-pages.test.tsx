@@ -130,17 +130,17 @@ describe('price approvals', () => {
   it('keeps the filter and the search in the address', async () => {
     const calls = stubAdminApi({ ...me, 'GET pricing/products': () => ({ body: pricePage(productPrices()) }) });
     const { address } = openAdmin('/pricing/approvals');
-    await userEvent.click(await screen.findByRole('combobox', { name: 'Cần xem' }));
-    await userEvent.click(await screen.findByRole('option', { name: 'Giá vốn chờ duyệt (2)' }));
+    await userEvent.click(await screen.findByRole('link', { name: /Giá vốn chờ duyệt\s*2/ }));
     await waitFor(() => {
-      expect(address()).toBe('/pricing/approvals?filter=pending');
+      expect(screen.getByRole('link', { name: /Giá vốn chờ duyệt/ })).toHaveAttribute('aria-current', 'true');
     });
+    expect(address()).toBe('/pricing/approvals?filter=pending');
     await userEvent.type(screen.getByPlaceholderText('Tên hoặc SKU'), 'aerial');
     await waitFor(() => {
       expect(address()).toBe('/pricing/approvals?q=aerial&filter=pending');
     });
     expect(calls.findLast(({ call }) => call === 'GET pricing/products')?.search).toBe(
-      '?page=1&perPage=30&q=aerial&filter=pending',
+      '?page=1&perPage=7&q=aerial&filter=pending',
     );
   });
 });

@@ -2,7 +2,7 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, Inject, Logger } from 
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import type { McpContext } from '@nestjs/mcp';
 import { type IIncidentLog, INCIDENT_LOG } from '#common/application/incident-log.interface.js';
-import { DomainError } from '#common/domain/domain.error.js';
+import { isRefusal } from './mcp-usage.interceptor.js';
 
 /** Answers a failed tool call with words for the model that made it; the filter of the api only answers HTTP. */
 @Catch()
@@ -12,7 +12,7 @@ export class McpExceptionFilter implements ExceptionFilter {
   constructor(@Inject(INCIDENT_LOG) private readonly incidents: IIncidentLog) {}
 
   catch(exception: unknown, host: ArgumentsHost): CallToolResult {
-    if (exception instanceof DomainError && exception.code !== 'unavailable') return this.refusal(exception.message);
+    if (isRefusal(exception)) return this.refusal(exception.message);
     this.logger.error(exception);
     const { name } = host.getArgByIndex<McpContext>(1);
     this.incidents.report({

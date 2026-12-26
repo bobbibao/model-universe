@@ -4,6 +4,8 @@ import { tierText } from '../../pricing/utils/price';
 import { changePercent, dayText } from './report';
 import {
   bandSlices,
+  byHour,
+  byWeekday,
   CONDITIONS,
   type Customer,
   type CustomerStatistics,
@@ -13,8 +15,6 @@ import {
   hoursText,
   named,
   OPERATIONS,
-  ordersByHour,
-  ordersByWeekday,
   type PlacedOrders,
   priceText,
   type ProductStatistics,
@@ -81,17 +81,19 @@ export const placedOrderRows = (report: PlacedOrders): readonly Row[] => {
     [
       ...[report.granularity === 'day' ? 'Ngày' : 'Tháng', 'Tiền hàng', 'Đơn đặt', 'Sản phẩm', 'Đơn hủy', 'Khách mua'],
       ...['Tài khoản mới', 'Lượt ghé', 'Lượt xem sản phẩm', 'Lượt thêm vào giỏ'],
+      ...['Trước giảm giá', 'Giảm giá', 'Hỗ trợ phí giao'],
     ],
     ...report.series.map((point): Row => [
       ...[dayText(point.key), point.netSalesVnd, point.orders, point.units, point.cancelledOrders, point.buyers],
       ...[point.newCustomers, point.visitors, point.productViews, point.cartAdds],
+      ...[point.grossSalesVnd, point.discountVnd, point.shippingDiscountVnd],
     ]),
     [],
     ['Thứ', 'Đơn đặt'],
-    ...ordersByWeekday(report).map((orders, day): Row => [WEEKDAYS[day] ?? '', orders]),
+    ...byWeekday(report, 'orders').map((orders, day): Row => [WEEKDAYS[day] ?? '', orders]),
     [],
     ['Giờ', 'Đơn đặt'],
-    ...ordersByHour(report).map((orders, hour): Row => [`${hour}h`, orders]),
+    ...byHour(report, 'orders').map((orders, hour): Row => [`${hour}h`, orders]),
     ...sliceRows('Giá trị đơn', bandSlices(report.orderValues, priceText)),
     ...sliceRows('Số sản phẩm mỗi đơn', sizeSlices(report.orderSizes)),
     [],
@@ -170,6 +172,15 @@ export const productStatisticsRows = (report: ProductStatistics): readonly Row[]
     ...sliceRows('Tồn kho theo nhóm hàng', named(stock.byCategory), 'Giá trị theo giá vốn'),
   ];
 };
+
+/** Everything in one file, one report below the other. */
+export const allRows = (orders: PlacedOrders, products: ProductStatistics, customers: CustomerStatistics) => [
+  ...placedOrderRows(orders),
+  [],
+  ...productStatisticsRows(products),
+  [],
+  ...customerRows(customers, customers.customers),
+];
 
 /** `customers` are the ones on the screen: a segment, or what a search found. */
 export const customerRows = (report: CustomerStatistics, customers: readonly Customer[]): readonly Row[] => [

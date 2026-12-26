@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from '@/i18n/navigation';
-import './error.css';
+import '@/styles/components/error-page.css';
 
 export default function ErrorPage({
   error,

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COMMERCE_SCOPES } from '../../domain/account.entity.js';
+import { ACCOUNT_SCOPES } from '../../domain/account.entity.js';
 import { accountSchema } from './account-fields.js';
 import { signInSchema } from './session.dto.js';
 
@@ -22,7 +22,7 @@ export const confirmedSecondFactorResponseSchema = z.object({
 export const currentAdminResponseSchema = z.object({
   user: accountSchema.nullable(),
   isOwner: z.boolean(),
-  scopes: z.array(z.enum(COMMERCE_SCOPES)),
+  scopes: z.array(z.enum(ACCOUNT_SCOPES)),
 });
 
 export const stepUpSchema = signInSchema.pick({ password: true });

@@ -20,6 +20,7 @@ export const PageProblem = () => {
   return (
     <EmptyState
       iconName="alert"
+      titleAs="h1"
       title={
         status === 404
           ? 'Không tìm thấy'

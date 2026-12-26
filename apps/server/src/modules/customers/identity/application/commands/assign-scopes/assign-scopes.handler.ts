@@ -15,7 +15,7 @@ export class AssignScopesHandler implements ICommandHandler<AssignScopesCommand>
     private readonly policies: PoliciesFacade,
   ) {}
 
-  /** The scopes the admin has already leave no second entry in the history. */
+  /** The scopes the account has already leave no second entry in the history. */
   execute({ assignment: { userId, scopes, reason, assignedByUserId } }: AssignScopesCommand): Promise<Account> {
     return this.unitOfWork.run(async (transaction) => {
       const account = await this.accounts.lockById(userId, transaction);

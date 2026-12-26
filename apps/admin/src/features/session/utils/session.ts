@@ -12,7 +12,7 @@ export interface IAdminSession {
   readonly email: string;
   readonly role: StaffRole;
   readonly isOwner: boolean;
-  /** What the owner lets an admin do beyond the usual, such as `finance`. */
+  /** What the owner lets an admin do beyond the usual, such as `finance`; of staff, where they work. */
   readonly scopes: readonly string[];
 }
 
@@ -43,6 +43,15 @@ export const loadSession = (args?: { readonly request?: Request }): Promise<IAdm
 export const signOut = async (): Promise<void> => {
   const { error, response } = await shopApi.POST('/api/v1/admin/auth/logout');
   if (!response.ok) throw new ApiProblem(response, error);
+};
+
+export type WorkArea = 'shop' | 'ai';
+
+/** The shop, the AI or both. Staff without an answer of the owner work in the shop. */
+export const areasOf = ({ role, scopes }: Pick<IAdminSession, 'role' | 'scopes'>): readonly WorkArea[] => {
+  if (role === 'ADMIN') return ['shop', 'ai'];
+  const given = (['shop', 'ai'] as const).filter((area) => scopes.includes(area));
+  return given.length > 0 ? given : ['shop'];
 };
 
 /** Refunds and money of holds are for admins the owner trusts with money. The server decides again on every call. */

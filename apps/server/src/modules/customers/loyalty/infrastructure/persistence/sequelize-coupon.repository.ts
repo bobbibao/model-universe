@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { Op } from 'sequelize';
+import { Op, type Transaction, type WhereOptions } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
   IAgentCoupon,
   ICouponRepository,
+  IPromotionCode,
   IWalletCoupon,
   IRewardCoupon,
 } from '../../application/ports/coupon.repository.interface.js';
@@ -51,6 +52,22 @@ const toWalletCoupon = (row: CouponModel): IWalletCoupon => ({
 
 const DAY_MS = 86_400_000;
 
+const listCodes = async (
+  where: WhereOptions,
+  now: Date,
+  transaction: Transaction | null,
+): Promise<IPromotionCode[]> => {
+  const rows = await CouponModel.findAll({ where, order: [['id', 'ASC']], transaction });
+  return rows.map((row) => ({
+    code: row.code,
+    percent: row.discountPercent,
+    campaignRef: row.campaignRef,
+    isOfAgent: row.source === 'agent',
+    isRunning: row.isActive && row.startDate <= now && row.expirationDate > now,
+    isUsedUp: row.usageLimit !== null && row.usageCount >= row.usageLimit,
+  }));
+};
+
 @Injectable()
 export class SequelizeCouponRepository implements ICouponRepository {
   async find(code: string): Promise<Coupon | null> {
@@ -92,6 +109,20 @@ export class SequelizeCouponRepository implements ICouponRepository {
       },
     );
     return ended;
+  }
+
+  listOfCampaigns(campaignRefs: readonly string[], now: Date): Promise<IPromotionCode[]> {
+    return listCodes({ source: 'agent', campaignRef: { [Op.in]: [...campaignRefs] } }, now, null);
+  }
+
+  async listPromotionCodes(code: string | null, now: Date, transaction: ITransaction): Promise<IPromotionCode[]> {
+    const isRunning = { isActive: true, startDate: { [Op.lte]: now }, expirationDate: { [Op.gt]: now } };
+    const codes = await listCodes(
+      { [Op.or]: [isRunning, { source: 'agent' }, { code }] },
+      now,
+      toSequelizeTransaction(transaction),
+    );
+    return codes.filter((found) => (found.isRunning && !found.isUsedUp) || found.isOfAgent || found.code === code);
   }
 
   async addAgentCoupon({ startsAt, expiresAt, ...terms }: IAgentCoupon, transaction: ITransaction): Promise<number> {

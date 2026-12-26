@@ -16,6 +16,7 @@ export const ErrorPage = () => {
       <title>Đã có lỗi xảy ra | Model Universe</title>
       <EmptyState
         iconName="alert"
+        titleAs="h1"
         title="Đã có lỗi xảy ra"
         description={
           <>

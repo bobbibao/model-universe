@@ -146,6 +146,8 @@ export const SignInForm = ({ email, returnPath, isGoogleRefused }: ISignInFormPr
       >
         <TextField
           {...register('email')}
+          // Drawn by the server: a visitor who is faster than the scripts does not find the field empty.
+          defaultValue={email}
           label={t('email')}
           type="email"
           autoComplete="email"

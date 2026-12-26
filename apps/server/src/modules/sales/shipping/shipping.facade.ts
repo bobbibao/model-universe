@@ -29,6 +29,12 @@ export interface IParcelInfo extends Pick<
   readonly productNames: readonly string[];
 }
 
+/** What the books keep of a waybill. */
+export interface IBookedWaybill extends Pick<IShipment, 'trackingNumber' | 'status'> {
+  /** What the carrier quoted when the waybill was made; the invoice can differ. */
+  readonly shippingFeeVnd: number;
+}
+
 /** What other modules may ask of the delivery. Most calls ask the carriers: never make them in a transaction. */
 @Injectable()
 export class ShippingFacade {
@@ -98,6 +104,16 @@ export class ShippingFacade {
       trackingCode: shipment.carrierCode ?? shipment.trackingNumber,
       productNames: plan?.parcels.find(({ index }) => index === parcelIndex)?.items.map(({ name }) => name) ?? [],
     };
+  }
+
+  /** Every waybill an order ever had, the cancelled ones too, the oldest first. */
+  async listBooked(orderId: number): Promise<IBookedWaybill[]> {
+    const shipments = await this.shipments.listOfOrder(orderId);
+    return shipments.map(({ props: { trackingNumber, shippingFeeVnd, status } }) => ({
+      trackingNumber,
+      shippingFeeVnd,
+      status,
+    }));
   }
 
   /** Extra steps of the packing and shipping instructions; answers with their ids. */

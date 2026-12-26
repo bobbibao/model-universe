@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FaqAnswer } from '@/components/faq/faq-answer';
-import '@/components/faq/faq.css';
+import '@/styles/components/faq.css';
 import { ServiceHelp } from './service-help';
 import type { IServiceQuestion } from '../utils/data';
 

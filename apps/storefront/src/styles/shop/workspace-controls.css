@@ -1,0 +1,150 @@
+/* Native scrolling keeps wheel, touch, keyboard and assistive technology behavior. */
+:root {
+  --scroll-thumb: #163652;
+  --scroll-track: transparent;
+  scrollbar-gutter: auto;
+  scroll-padding-block: 100px 90px;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+.dark {
+  --scroll-thumb: #b2b9c7;
+  --scroll-track: transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+  border-radius: 12px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border: 3px solid var(--scroll-track);
+  border-radius: 12px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #163652;
+}
+::-webkit-scrollbar-corner {
+  background: var(--scroll-track);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+.mu-mobile-nav > * {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.mu-mobile-nav svg {
+  flex-shrink: 0;
+}
+/* Date/time controls share the same comfortable geometry as other pickers. */
+:is(.mu-shell, .admin-workspace) input:is([type='date'], [type='datetime-local']) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--control-line);
+  background: var(--control-surface);
+  color: var(--control-ink);
+  padding: 12px 15px;
+  font: inherit;
+  color-scheme: light;
+}
+input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  padding: 5px;
+  margin-left: 8px;
+  border-radius: 6px;
+}
+input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indicator:hover {
+  background-color: #16365220;
+}
+
+@media (max-width: 640px) {
+  .mu-shell .mu-mobile-nav > * {
+    padding-inline: 4px;
+  }
+}
+
+/* A branded overlay for the page, with transparent native rails in nested panels. */
+.has-floating-scrollbar {
+  scrollbar-width: none;
+}
+.has-floating-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.mu-floating-scrollbar {
+  position: fixed;
+  z-index: 40;
+  inset: 96px 3px 90px auto;
+  width: 18px;
+  border-radius: 20px;
+  touch-action: none;
+  cursor: pointer;
+}
+.mu-floating-scrollbar[hidden] {
+  display: none;
+}
+.mu-floating-scrollbar[data-overflow='false'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.mu-floating-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 5px;
+  width: 5px;
+  border-radius: 20px;
+  background: rgb(16 42 67 / 0.38);
+  opacity: 0;
+  transition:
+    opacity 0.22s ease,
+    width 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.mu-floating-scrollbar:is(:hover, :focus-visible, [data-active='true'], [data-dragging='true'])
+  .mu-floating-scrollbar-thumb {
+  opacity: 0.85;
+}
+.mu-floating-scrollbar:is(:hover, :focus-visible, [data-dragging='true']) .mu-floating-scrollbar-thumb {
+  width: 8px;
+  opacity: 1;
+  background: rgb(16 42 67 / 0.55);
+}
+.mu-floating-scrollbar:focus-visible {
+  outline: 2px solid #163652;
+  outline-offset: 1px;
+}
+.dark .mu-floating-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.4);
+}
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  * {
+    scrollbar-color: transparent transparent;
+  }
+  /* Never restyle the page scroller itself on hover (suspected in pages that would not scroll after entering). */
+  :is(*:hover, *:focus-within, [data-scrolling='true']):not(html, body) {
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+  .has-floating-scrollbar {
+    scrollbar-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mu-floating-scrollbar-thumb {
+    transition: none;
+  }
+}

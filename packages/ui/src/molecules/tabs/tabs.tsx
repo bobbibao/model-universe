@@ -2,7 +2,15 @@
 
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Tabs as TabsPrimitive } from 'radix-ui';
-import { createContext, useContext, type ComponentPropsWithRef, type JSX, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  type ComponentPropsWithRef,
+  type JSX,
+  type ReactNode,
+} from 'react';
 import { cn } from '../../lib/cn';
 
 export const tabsListVariants = cva('relative inline-flex max-w-full items-center overflow-x-auto no-scrollbar', {
@@ -134,25 +142,52 @@ export const Tabs = ({
   listClassName,
   panelClassName,
   shouldKeepMounted = false,
+  onValueChange,
   className,
   children,
   ...restProps
 }: ITabsProps): JSX.Element => {
   const firstEnabledItem = items?.find((item) => item.isDisabled !== true);
   const fallbackValue = firstEnabledItem?.value ?? items?.[0]?.value;
+
+  // A press both clicks and focuses the tab. When the owner answers later, as a page that keeps the tab in its address
+  // does, the library asks for the same tab twice, and each question would become a step in the history.
+  const justAsked = useRef<string>(undefined);
+  const askOnce = (next: string): void => {
+    if (justAsked.current === next) return;
+    justAsked.current = next;
+    setTimeout(() => {
+      justAsked.current = undefined;
+    });
+    onValueChange?.(next);
+  };
+
+  // On a phone the row is longer than the screen, and the page may open on a tab beyond its edge.
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = list.current;
+    const tab = row?.querySelector('[data-state="active"]');
+    if (!row || !tab) return;
+    const [seen, wanted] = [row.getBoundingClientRect(), tab.getBoundingClientRect()];
+    if (wanted.left < seen.left || wanted.right > seen.right)
+      row.scrollLeft += wanted.left - seen.left - (seen.width - wanted.width) / 2;
+  }, [value]);
+
   const resolvedDefaultValue = value === undefined ? (defaultValue ?? fallbackValue) : defaultValue;
 
   return (
     <TabsVariantContext.Provider value={variant}>
       <TabsPrimitive.Root
+        data-slot="tabs"
         value={value}
         defaultValue={resolvedDefaultValue}
+        onValueChange={askOnce}
         className={cn('flex min-w-0 flex-col', className)}
         {...restProps}
       >
         {items !== undefined && (
           <>
-            <TabsList aria-label={listLabel} variant={variant} className={listClassName}>
+            <TabsList ref={list} aria-label={listLabel} variant={variant} className={listClassName}>
               {items.map((item) => (
                 <TabsTrigger
                   key={item.value}

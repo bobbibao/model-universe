@@ -53,6 +53,9 @@ const seriesQuery = (granularity: Granularity): string => {
   return `
     WITH placed AS (
       SELECT ${key('sale.created_at')}, ${sumVnd(NET, LIVE)} AS "netSalesVnd", ${count(LIVE)} AS orders,
+             ${sumVnd('sale.subtotal_vnd', LIVE)} AS "grossSalesVnd",
+             ${sumVnd('sale.discount_vnd', LIVE)} AS "discountVnd",
+             ${sumVnd('sale.shipping_discount_vnd', LIVE)} AS "shippingDiscountVnd",
              ${count(`sale.status = 'CANCELLED'`)} AS "cancelledOrders",
              (count(DISTINCT sale.user_id) FILTER (WHERE ${LIVE}))::integer AS buyers,
              coalesce(sum(${UNITS}) FILTER (WHERE ${LIVE}), 0)::integer AS units
@@ -127,6 +130,7 @@ const SEARCHES = `
    GROUP BY 1 ORDER BY count DESC, query LIMIT ${MAX_SEARCHES}`;
 
 const EMPTY_POINT = {
+  ...{ grossSalesVnd: 0, discountVnd: 0, shippingDiscountVnd: 0 },
   ...{ netSalesVnd: 0, orders: 0, units: 0, cancelledOrders: 0, buyers: 0, newCustomers: 0 },
   ...{ visitors: 0, productViews: 0, cartAdds: 0 },
 };

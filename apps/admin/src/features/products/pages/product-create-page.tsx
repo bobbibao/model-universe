@@ -65,11 +65,12 @@ export const Page = () => {
       <FormPage
         title="Thêm sản phẩm"
         subtitle="Sản phẩm mới có tồn kho 0; hàng vào kho qua phiếu nhập."
+        contentClassName="space-y-4"
         isSubmitting={isBusy}
         banner={
-          <details className="rounded-card border border-ivory-line bg-surface px-5 py-3 text-sm shadow-mu-sm dark:border-strokedark dark:bg-boxdark">
-            <summary className="cursor-pointer py-1 font-medium">Mẫu đã có trong cửa hàng?</summary>
-            <p className="mt-2 mb-4">Mở sản phẩm của mẫu đó rồi thêm tổ hợp, để giữ thông tin mẫu và ảnh.</p>
+          <details className="rounded-card border border-ivory-line bg-surface px-4 py-2.5 text-sm shadow-mu-sm dark:border-strokedark dark:bg-boxdark">
+            <summary className="cursor-pointer py-0.5 font-medium">Mẫu đã có trong cửa hàng?</summary>
+            <p className="mt-2 mb-3">Mở sản phẩm của mẫu đó rồi thêm tổ hợp, để giữ thông tin mẫu và ảnh.</p>
             <ProductPicker
               label="Sản phẩm của mẫu"
               onPick={({ id }) => {
@@ -93,7 +94,7 @@ export const Page = () => {
           void save();
         }}
       >
-        <fieldset ref={fields} disabled={isBusy} className="flex min-w-0 flex-col gap-6">
+        <fieldset ref={fields} disabled={isBusy} className="flex min-w-0 flex-col gap-4">
           <ProductFields
             draft={draft}
             onChange={(change) => {

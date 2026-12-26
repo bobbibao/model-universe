@@ -1,16 +1,45 @@
-import { AdminLayout, AdminSidebar, CommandMenu, type IAdminSidebarLinkProps, ToastProvider } from '@mu/ui';
+import {
+  AdminLayout,
+  AdminSidebar,
+  Button,
+  CommandMenu,
+  Icon,
+  type IAdminSidebarLinkProps,
+  ToastProvider,
+} from '@mu/ui';
 import { useState } from 'react';
 import { Link, Navigate, Outlet, useLoaderData, useLocation, useNavigate } from 'react-router';
 import { signInPath } from '../../session/utils/return-path';
-import type { IAdminSession } from '../../session/utils/session';
+import { areasOf, type IAdminSession } from '../../session/utils/session';
 import { AccountMenu } from './account-menu';
 import { AlertBell } from './alert-bell';
 import { ColorModeButton } from './color-mode-button';
 import { InboxLink } from './inbox-link';
 import { MobileMenu } from './mobile-menu';
-import { destinationsOf, findDestination, menuOf } from '../utils/navigation';
+import { destinationsOf, findDestination, homeOf, isInAiArea, menuOf } from '../utils/navigation';
 
-const BRAND = <span className="font-wordmark text-base font-semibold tracking-[0.14em] uppercase">Model Universe</span>;
+const BRAND = (
+  <span className="flex items-center gap-2 font-wordmark text-base font-semibold">
+    <img src={`${import.meta.env.BASE_URL}icon-48.png`} alt="" width={28} height={28} className="rounded-control" />
+    Model Universe
+  </span>
+);
+
+/** From the shop to the area of the AI, and back. */
+const AreaLink = ({ isInAi, home, onClick }: { isInAi: boolean; home: string; onClick: () => void }) => (
+  <Link
+    to={isInAi ? home : '/ai'}
+    onClick={onClick}
+    className="flex min-h-11 items-center gap-2.5 rounded-control border border-white/15 px-2.5 text-[13px] font-medium text-cream hover:bg-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-glow"
+  >
+    <Icon
+      name={isInAi ? 'arrow' : 'spark'}
+      size={18}
+      className={isInAi ? 'shrink-0 rotate-180' : 'shrink-0 text-gold'}
+    />
+    {isInAi ? 'Về quản trị cửa hàng' : 'Vận hành AI'}
+  </Link>
+);
 
 const renderLink = ({ href, className, ariaCurrent, onClick, children }: IAdminSidebarLinkProps) => (
   <Link to={href} className={className} aria-current={ariaCurrent} onClick={onClick}>
@@ -24,7 +53,8 @@ export const AdminShell = () => {
   const { pathname, search } = useLocation();
   if (!session) return <Navigate to={signInPath(`${pathname}${search}`)} replace />;
   return (
-    <ToastProvider viewportLabel="Thông báo">
+    // Below the buttons of a page and above the foot of a list or the save bar of a form.
+    <ToastProvider viewportLabel="Thông báo" viewportClassName="top-auto bottom-20 sm:top-auto sm:bottom-20">
       <Workspace session={session} />
     </ToastProvider>
   );
@@ -36,11 +66,25 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const current = findDestination(pathname);
   const title = current?.label ?? 'Không gian quản trị';
+  const isAdmin = session.role === 'ADMIN';
+  const isInAi = isInAiArea(pathname);
+  const areas = areasOf(session);
   const menuProps = {
     brand: BRAND,
-    brandCaption: 'Không gian quản trị',
+    brandCaption: isInAi ? 'Vận hành AI' : 'Không gian quản trị',
     groups: menuOf(session, current?.path),
     navigationLabel: 'Điều hướng nhân viên',
+    searchPlaceholder: 'Tìm chức năng…',
+    footerSlot:
+      areas.length > 1 ? (
+        <AreaLink
+          isInAi={isInAi}
+          home={homeOf(session)}
+          onClick={() => {
+            setIsMenuOpen(false);
+          }}
+        />
+      ) : undefined,
     renderLink,
   };
 
@@ -76,8 +120,16 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
               formatResultCount: (count) => `${count} trang`,
             }}
           />
-          {session.role === 'ADMIN' ? <InboxLink /> : null}
-          <AlertBell isAdmin={session.role === 'ADMIN'} />
+          {isAdmin && !isInAi ? (
+            <Button asChild variant="secondary" size="sm" className="max-md:hidden">
+              <Link to="/ai/copilot">
+                <Icon name="spark" size={16} />
+                Hỏi trợ lý AI
+              </Link>
+            </Button>
+          ) : null}
+          {areas.includes('ai') ? <InboxLink /> : null}
+          {areas.includes('shop') ? <AlertBell isAdmin={isAdmin} /> : null}
           <ColorModeButton />
           <AccountMenu session={session} />
         </>

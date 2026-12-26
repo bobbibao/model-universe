@@ -1,4 +1,4 @@
-import { Button, ConfirmDialog, FormPage, Money, useToast } from '@mu/ui';
+import { Button, ConfirmDialog, FormPage, Money, Tabs, useToast } from '@mu/ui';
 import { useRef, useState } from 'react';
 import {
   Link,
@@ -47,20 +47,42 @@ export const Page = () => {
   const isAdmin = session.role === 'ADMIN';
   const isOfShop = product.partnerId === null;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <ProductEditor key={product.id} product={product} choices={choices} isAdmin={isAdmin} />
       {isOfShop ? (
-        <>
-          <StockSection product={product} adjustments={adjustments} canAdjust={isAdmin} onChanged={revalidate} />
-          <ModelProducts
-            key={product.id}
-            product={product}
-            choices={choices}
-            isAdmin={isAdmin}
-            onChanged={revalidate}
-          />
-          <OwnershipSection product={product} canVerify={maySettleDisputes(session)} onChanged={revalidate} />
-        </>
+        <Tabs
+          listLabel="Tồn kho, tổ hợp và nhận cọc"
+          defaultValue="stock"
+          items={[
+            {
+              value: 'stock',
+              label: `Tồn kho (${product.stock})`,
+              content: (
+                <StockSection product={product} adjustments={adjustments} canAdjust={isAdmin} onChanged={revalidate} />
+              ),
+            },
+            {
+              value: 'variants',
+              label: 'Tổ hợp của mẫu',
+              content: (
+                <ModelProducts
+                  key={product.id}
+                  product={product}
+                  choices={choices}
+                  isAdmin={isAdmin}
+                  onChanged={revalidate}
+                />
+              ),
+            },
+            {
+              value: 'ownership',
+              label: 'Nhận cọc giữ hàng',
+              content: (
+                <OwnershipSection product={product} canVerify={maySettleDisputes(session)} onChanged={revalidate} />
+              ),
+            },
+          ]}
+        />
       ) : null}
     </div>
   );
@@ -239,7 +261,7 @@ const ProductEditor = ({ product, choices, isAdmin }: IProductEditorProps) => {
             pictures={<PicturesField pictures={pictures} onChange={setPictures} isDisabled={lock !== undefined} />}
             prices={
               <>
-                <dl className="grid gap-4 rounded-control bg-fill p-4 text-sm sm:grid-cols-3 dark:bg-boxdark-2">
+                <dl className="divide-y divide-ivory-line rounded-control bg-fill px-3.5 py-1.5 text-sm dark:divide-strokedark dark:bg-boxdark-2">
                   <Price label="Giá web R" amountVnd={product.listPriceVnd} />
                   <Price label="Giá thu mua" amountVnd={product.buybackPriceVnd} />
                   <Price label="Giá vốn theo chứng từ" amountVnd={importPriceVnd} />
@@ -281,8 +303,8 @@ const ProductEditor = ({ product, choices, isAdmin }: IProductEditorProps) => {
 };
 
 const Price = ({ label, amountVnd }: { readonly label: string; readonly amountVnd: number | null }) => (
-  <div>
+  <div className="flex items-baseline justify-between gap-2 py-1.5">
     <dt className="text-xs text-muted dark:text-bodydark">{label}</dt>
-    <dd className="mt-1 font-semibold">{amountVnd === null ? 'Chưa có' : <Money amountVnd={amountVnd} size="sm" />}</dd>
+    <dd className="font-semibold">{amountVnd === null ? 'Chưa có' : <Money amountVnd={amountVnd} size="sm" />}</dd>
   </div>
 );
