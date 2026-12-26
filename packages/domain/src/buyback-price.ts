@@ -8,6 +8,9 @@ const MARGIN_TIERS = [
   { maxPriceVnd: 1_150_000, basisPoints: 2000 },
 ] as const;
 
+/** Of the price the shop sells a unit for: the most it pays for one. */
+export const HIGHEST_BUYBACK_PERCENT = (10_000 - TOP_MARGIN_BASIS_POINTS) / 100;
+
 export interface IBuybackMargin {
   /** The share of the selling price; a cheap unit keeps more. */
   readonly basisPoints: number;

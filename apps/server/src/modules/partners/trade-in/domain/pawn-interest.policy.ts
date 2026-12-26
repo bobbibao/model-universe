@@ -1,3 +1,4 @@
+import { pawnLoanVnd } from '@mu/domain';
 import { Decimal } from 'decimal.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 
@@ -56,9 +57,6 @@ export const assertPrincipal = (appraisalVnd: number, principalVnd: number): voi
   if (principalVnd * 100 < appraisalVnd * 50 || principalVnd * 100 > appraisalVnd * 80)
     throw new InvalidRequestError('The principal must be between 50% and 80% of the inspected appraisal.');
 };
-
-/** C50: what the shop expects to lend on a unit it sells for S. 250,001 VND for 500,001 VND. */
-const pawnAmountVnd = (sellingPriceVnd: number): number => Math.floor((sellingPriceVnd + 1) / 2);
 
 /** What is owed after whole days without a payment. */
 export const owedAfterDaysVnd = (principalVnd: number, days: number): number => {
@@ -369,5 +367,5 @@ export const estimatePawn = (sellingPriceVnd: number | null, isApproved: boolean
   const common = { ruleVersion: 'pawn-c50-2026-10-26', referencePriceVnd, legalReviewRequired: true } as const;
   if (referencePriceVnd === null) return { ...common, amountVnd: null, manualReview: 'no_reference_price' };
   if (!isApproved) return { ...common, amountVnd: null, manualReview: 'reference_not_approved' };
-  return { ...common, amountVnd: pawnAmountVnd(referencePriceVnd), manualReview: null };
+  return { ...common, amountVnd: pawnLoanVnd(referencePriceVnd), manualReview: null };
 };

@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 import { PromoIcon } from '@/components/icons/promo-icon';
 import { signInPath } from '@/features/session/utils/return-path';
 import { Link } from '@/i18n/navigation';
-import { FREESHIP_TIERS } from '@/lib/shop/shipping-offers';
+import { FREE_SHIPPING_TIERS } from '@mu/domain';
 import { useShopFormat } from '@/hooks/use-shop-format';
 
-const TOP_ORDER_VND = Math.max(...FREESHIP_TIERS.map(({ minOrderVnd }) => minOrderVnd));
-const TOP_SHIPPING_VND = Math.max(...FREESHIP_TIERS.map(({ maxShippingVnd }) => maxShippingVnd));
+const TOP_ORDER_VND = Math.max(...FREE_SHIPPING_TIERS.map(({ minOrderVnd }) => minOrderVnd));
+const TOP_SHIPPING_VND = Math.max(...FREE_SHIPPING_TIERS.map(({ maxShippingVnd }) => maxShippingVnd));
 const FULL = 100;
 const shareOf = (amountVnd: number): string => `${String(Math.min(FULL, (amountVnd / TOP_ORDER_VND) * FULL))}%`;
 
@@ -24,8 +24,8 @@ export interface IFreeshipProgressProps {
 export const FreeshipProgress = ({ subtotalVnd, appliedVnd, isGuest, hasFee }: IFreeshipProgressProps) => {
   const t = useTranslations('freeshipProgress');
   const { money } = useShopFormat();
-  const next = FREESHIP_TIERS.find(({ minOrderVnd }) => subtotalVnd < minOrderVnd);
-  const isReached = FREESHIP_TIERS.some(({ minOrderVnd }) => subtotalVnd >= minOrderVnd);
+  const next = FREE_SHIPPING_TIERS.find(({ minOrderVnd }) => subtotalVnd < minOrderVnd);
+  const isReached = FREE_SHIPPING_TIERS.some(({ minOrderVnd }) => subtotalVnd >= minOrderVnd);
   const isDone = appliedVnd > 0 || !next;
 
   const text = (): ReactNode => {
@@ -51,7 +51,7 @@ export const FreeshipProgress = ({ subtotalVnd, appliedVnd, isGuest, hasFee }: I
       {next && (
         <div className="freeship-bar" aria-hidden="true">
           <i style={{ width: shareOf(subtotalVnd) }} />
-          {FREESHIP_TIERS.map(({ code, minOrderVnd, maxShippingVnd }) => (
+          {FREE_SHIPPING_TIERS.map(({ code, minOrderVnd, maxShippingVnd }) => (
             <b
               key={code}
               className={subtotalVnd >= minOrderVnd ? 'is-hit' : ''}

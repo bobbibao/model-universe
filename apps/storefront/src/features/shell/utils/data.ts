@@ -3,7 +3,7 @@ import type { PromoIconName } from '@/components/icons/promo-icon';
 import { type Locale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/shop/contact';
-import { FREESHIP_TIERS } from '@/lib/shop/shipping-offers';
+import { FREE_SHIPPING_TIERS } from '@mu/domain';
 
 export interface IAnnouncement {
   readonly icon: PromoIconName;
@@ -13,7 +13,7 @@ export interface IAnnouncement {
 /** The standing promises of the shop. */
 export const getAnnouncementItems = (locale: Locale): readonly IAnnouncement[] => {
   const t = textsFor(locale, 'promises');
-  const topTier = FREESHIP_TIERS[FREESHIP_TIERS.length - 1];
+  const topTier = FREE_SHIPPING_TIERS[FREE_SHIPPING_TIERS.length - 1];
   const maxShip = topTier ? formatVnd(topTier.maxShippingVnd, locale) : formatVnd(50_000, locale);
   const minOrder = topTier ? formatVnd(topTier.minOrderVnd, locale) : formatVnd(2_000_000, locale);
   const pointUnit = formatVnd(40_000, locale);

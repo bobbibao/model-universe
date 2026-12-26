@@ -1,12 +1,13 @@
+import { HIGHEST_BUYBACK_PERCENT, HOLD_DAYS, MINIMUM_HOLD_PERCENT, PAWN_LOAN_PERCENT } from '@mu/domain';
 import type { LineIconName } from '@/components/icons/line-icon';
 
-// Exact service facts from apps/web-ecommerce rules (buyback-pricing, pawn-rules, reservation).
+/** What the pages say of the rules the server counts with. */
 export const SERVICE_FACTS = {
-  sellMaxPercent: 83,
-  pawnPercent: 50,
-  holdMinPercent: 20,
-  holdMinDays: 10,
-  holdMaxDays: 45,
+  sellMaxPercent: HIGHEST_BUYBACK_PERCENT,
+  pawnPercent: PAWN_LOAN_PERCENT,
+  holdMinPercent: MINIMUM_HOLD_PERCENT,
+  holdMinDays: Math.min(...HOLD_DAYS),
+  holdMaxDays: Math.max(...HOLD_DAYS),
 } as const;
 
 export type CollectorServiceKey = 'sell' | 'trade' | 'pawn' | 'partner' | 'reserve' | 'loyalty';

@@ -75,7 +75,7 @@ describe('localized route metadata parity', () => {
     expect(productMeta.openGraph?.images).toBeDefined();
   });
 
-  it('keeps /services/reserve marked noindex, nofollow like web-ecommerce', async () => {
+  it('keeps /services/reserve marked noindex, nofollow', async () => {
     const viMeta = await reserveMetadata({ params: Promise.resolve({ locale: 'vi' }) });
     const enMeta = await reserveMetadata({ params: Promise.resolve({ locale: 'en' }) });
     expect(viMeta).toEqual({ title: 'Giữ hàng của tôi', robots: { index: false, follow: false } });

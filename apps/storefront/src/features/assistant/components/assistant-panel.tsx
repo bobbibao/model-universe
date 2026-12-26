@@ -92,7 +92,7 @@ export interface IAssistantPanelProps {
   readonly onClose: () => void;
 }
 
-/** The conversation beside any page, matching apps/web-ecommerce AssistantPanel.tsx. */
+/** The conversation beside any page. */
 export const AssistantPanel = ({ locale, messages, onClose }: IAssistantPanelProps) => (
   <NextIntlClientProvider locale={locale} messages={messages}>
     <PanelDrawer onClose={onClose} />

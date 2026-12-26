@@ -1,5 +1,5 @@
+import { FREE_SHIPPING_TIERS } from '@mu/domain';
 import type { IProductCard } from '../../../catalog/products/index.js';
-import { FREE_SHIPPING_FROM_VND } from '../../loyalty/index.js';
 import type { RecommendationSettings } from '../dto/recommendation-settings.dto.js';
 import type { RecommendationStrategy, RecommendationSurface } from '../models/recommendation-event.model.js';
 import type { ITaste } from './taste.policy.js';
@@ -101,8 +101,8 @@ const modelOf = ({ product: { modelFamilyId, modelCode, brandName }, listingId }
 
 const freeShippingGap = (cartSubtotalVnd: number): number | null => {
   if (cartSubtotalVnd <= 0) return null;
-  const next = FREE_SHIPPING_FROM_VND.find((fromVnd) => fromVnd > cartSubtotalVnd);
-  return next === undefined ? null : next - cartSubtotalVnd;
+  const next = FREE_SHIPPING_TIERS.find(({ minOrderVnd }) => minOrderVnd > cartSubtotalVnd);
+  return next ? next.minOrderVnd - cartSubtotalVnd : null;
 };
 
 /** What the open product, the cart, the category and the search have in common with a candidate. */

@@ -1,5 +1,3 @@
-// Reused from apps/web-ecommerce/src/shared/guides.ts so every /huong-dan/<slug> guide keeps the exact same copy and URLs.
-
 interface IGuideSection {
   readonly heading: string;
   readonly paragraphs: readonly string[];

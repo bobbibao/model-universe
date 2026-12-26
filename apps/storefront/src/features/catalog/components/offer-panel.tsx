@@ -1,10 +1,9 @@
-import { earnedPoints, memberPriceVnd } from '@mu/domain';
+import { earnedPoints, freeShippingTierFor, memberPriceVnd } from '@mu/domain';
 import { useCountdown } from '@mu/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { compactCount, PriceTag } from '@/components/product/price-tag';
 import { PromoIcon, type PromoIconName } from '@/components/icons/promo-icon';
 import { Link } from '@/i18n/navigation';
-import { freeshipTierFor } from '@/lib/shop/shipping-offers';
 import { useShopFormat } from '@/hooks/use-shop-format';
 import type { ProductUnitView } from '../utils/data';
 
@@ -31,7 +30,7 @@ const useOffers = (unit: ProductUnitView): readonly IOffer[] => {
   const t = useTranslations('product.offer');
   const { money } = useShopFormat();
   const paidVnd = unit.salePriceVnd;
-  const { code, minOrderVnd, maxShippingVnd } = freeshipTierFor(paidVnd);
+  const { code, minOrderVnd, maxShippingVnd } = freeShippingTierFor(paidVnd);
   const points = earnedPoints(memberPaysVnd(unit));
   const minimum = money(minOrderVnd);
   return [

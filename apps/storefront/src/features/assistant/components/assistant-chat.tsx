@@ -230,7 +230,7 @@ export interface IAssistantChatProps {
   readonly isFull?: boolean;
 }
 
-/** The conversation and the field for the next question; matches apps/web-ecommerce AssistantConversation.tsx. */
+/** The conversation and the field for the next question. */
 export const AssistantChat = ({ isFull = false }: IAssistantChatProps) => {
   const t = useTranslations('assistant');
   const problemText = useChatProblem();
