@@ -18,19 +18,25 @@ limit in the change that adds the capability (CLAUDE.md invariant 4).
    - the rule in `growth/policies.py` (`evaluate`, `within_low_caps` for auto_low) and the tier in
      `policies/tiers.py`;
    - `adapters/fake_shop.py` (and `fake_marketing.py` for marketing state) applies it and its undo.
-3. **Web** (`apps/web-ecommerce/src/core/server/services/`):
-   - the route in `agent/AgentLimits.ts` (`AGENT_ROUTES`, `parseBody`, the check in `evaluate`, `withinLowCaps`), and
-     the state it needs in `agent/AgentState.ts`;
-   - the handler (`agent/PromotionActions.ts`, `agent/MarketingActions.ts`, or `AgentActionService.ts` for shop
-     operations) taking a `WriteContext`, returning `{detail, undo}`; platform calls last and never in a dry run;
-   - its undo kind in `agent/AgentWrites.ts` and `AgentActionService.applyUndo`;
-   - the route in `src/app/api/AgentApi.Controller.ts` (`HANDLERS` in `AgentActionService`).
-   Ingestion writes (no grant, no undo) go in `agent/IngestionActions.ts` and `INGESTION_ROUTES`.
+3. **Server** (`apps/server/src/modules/operations/agent-gateway/`, and `growth/marketing/` for campaigns, posts and ads):
+   - the endpoint and its body in `presentation/agent/agent-order.schema.ts`, which turns a request into a write; the
+     controller takes every path, so it does not change;
+   - the write and its limits, without I/O: `domain/actions/shop-write.ts` or `promotion.policy.ts`, for marketing
+     `growth/marketing/domain/agent/agent-write.ts` and `agent-write.policy.ts` (`decideWrite`, the low-risk caps);
+   - what carries it out: a writer of `application/actions/services/`, for marketing `ApplyAgentWriteHandler`. It calls the
+     facade of the module that owns the data, answers `{ detail, undo }`, and calls a platform after the transaction and
+     never in a dry run;
+   - how to take it back: a kind in `application/actions/agent-undo.ts` and its case in `action.undoer.ts`, for marketing
+     `UndoAgentWriteHandler`.
+   Data the agent brings (no grant, no undo) goes through `report.writer.ts`.
 4. **Tools and graphs**: a copilot write tool in `tools/propose/writes.py` (`_write`, key `{thread_id}:{tool_call_id}`); the
    loop picks the action up from the playbook and `validate` without graph changes.
-5. **Console**: an inbox renderer with the action's `editable_fields`.
+   A copilot tool also needs its line in `COPILOT_TOOLS` (`domain/approvals/copilot-tool.ts`) and a case in
+   `packages/contracts/test-vectors/copilot/write-tools.json`.
+5. **Admin site**: a label for each new field of `editable_fields` in
+   `apps/admin/src/features/ai/components/action-fields.tsx`. A field that ends in `_vnd` is shown as money by itself.
 6. **Tests**:
    - agent: `uv run pytest -q tests/contract tests/unit/adapters` (vectors, schema parity, the double accepts the body);
-   - web: `yarn test --testPathPatterns limits.vectors` and a db test like `tests/db/agent-api.promotions.test.ts`
-     (grant, replay, 409, caps, revert) with `tests/db/support/agentApi.ts`;
-   - `python scripts/gate.py --phase 6` and `--tier db`.
+   - server, from `apps/server`: `npx vitest run --project unit limits.vectors agent-write.policy` and a db test beside
+     `test/operations/agent-gateway/db/agent-api.db.test.ts` (grant, replay, 409, caps, revert) with `gateway-testbed.ts`;
+   - `uv run poe check`, `pnpm check` and `pnpm test:db`.

@@ -79,7 +79,7 @@ export interface IMembershipPageProps {
   readonly onChange?: (overview: Membership) => void;
 }
 
-/** The points of a member and what they buy, matching apps/web-ecommerce Membership.tsx. */
+/** The points of a member and what they buy. */
 export const MembershipPage = ({ embedded = false, onChange }: IMembershipPageProps) => {
   const t = useTranslations('loyalty');
   const common = useTranslations('common');

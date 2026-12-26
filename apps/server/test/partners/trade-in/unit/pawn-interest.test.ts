@@ -1,4 +1,3 @@
-import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   assertPrincipal,
@@ -9,12 +8,10 @@ import {
   type IPawnPolicy,
   owedAfterDaysVnd,
   parsePawnPolicy,
-  type PawnFlowKind,
   pawnStatement,
   quoteExtension,
 } from '#modules/partners/trade-in/domain/pawn-interest.policy.js';
 import { omit } from '#common/domain/omit.js';
-import { pawnRules } from '#test/partners/trade-in/todays-shop.js';
 
 const START = new Date('2026-10-01T00:00:00Z');
 const day = (days: number) => new Date(START.getTime() + days * DAY_MS);
@@ -32,27 +29,6 @@ const policy: IPawnPolicy = {
   interestStopEvent: 'verified_repayment',
 };
 
-const principalVnd = fc.oneof(fc.integer({ min: 1, max: 5_000_000 }), fc.integer({ min: 1, max: 2_147_483_647 }));
-const moment = fc.integer({ min: 0, max: 300 * DAY_MS }).map((elapsed) => new Date(START.getTime() + elapsed));
-const flow = fc.record({
-  kind: fc.constantFrom<PawnFlowKind>(
-    'redemption',
-    'extension_credit',
-    'credit_refund',
-    'disposal_receipt',
-    'disposal_reversal',
-    'disposal_surplus',
-  ),
-  amountVnd: fc.integer({ min: 0, max: 3_000_000 }),
-  principalVnd: fc.integer({ min: 0, max: 1_000_000 }),
-  interestVnd: fc.integer({ min: 0, max: 100_000 }),
-  creditAppliedVnd: fc.integer({ min: 0, max: 50_000 }),
-  sourceKey: fc.constantFrom('sale:1', 'sale:2', 'repayment:3'),
-  createdAt: moment,
-});
-const flows = fc.array(flow, { maxLength: 8 });
-const rate = fc.constantFrom(0, 30);
-
 describe('the interest of a loan', () => {
   it.each([
     [1, 1_003_000],
@@ -64,62 +40,55 @@ describe('the interest of a loan', () => {
     expect(owedAfterDaysVnd(1_000_000, days)).toBe(owedVnd);
   });
 
-  it('is the interest of today for every principal, rule and day', async () => {
-    await fc.assert(
-      fc.property(
-        principalVnd,
-        moment,
-        fc.record({
-          calculation: fc.constantFrom('compound_0_3_v2', undefined),
-          dailyRateBasisPoints: fc.constantFrom(0, 3, 30),
-          dayCount: fc.constantFrom('started_days', 'completed_days'),
-          rounding: fc.constantFrom('ceil', 'floor', 'nearest'),
-        }),
-        (principal, at, { calculation, ...rules }) => {
-          const signed: IPawnPolicy = {
-            ...rules,
-            ...(calculation && { calculation }),
-            graceDays: 2,
-            interestStopEvent: 'asset_handback',
-          };
-          expect(interestByDays(principal, signed, START, at)).toEqual(
-            pawnRules.pawnInterest(principal, signed, START, at),
-          );
-        },
-      ),
-      { numRuns: 300 },
-    );
+  it.each([
+    ['ceil', 4_075],
+    ['floor', 4_074],
+    ['nearest', 4_074],
+  ] as const)('of an old contract, by started days and rounded %s, is %i', (rounding, interestVnd) => {
+    const old: IPawnPolicy = {
+      ...{ dailyRateBasisPoints: 3, dayCount: 'started_days', rounding, graceDays: 2 },
+      interestStopEvent: 'asset_handback',
+    };
+    expect(interestByDays(1_234_567, old, START, day(10.5))).toEqual({ days: 11, interestVnd, capped: false });
   });
 
-  it('owes the same as today after any payments, prepayments and sales', async () => {
-    await fc.assert(
-      fc.property(principalVnd, rate, moment, flows, fc.option(moment), (principal, basisPoints, at, moved, stop) => {
-        const signed = { ...policy, dailyRateBasisPoints: basisPoints };
-        const today = pawnRules.pawnCashFlowEstimate(principal, signed, START, at, moved, stop ?? undefined);
-        expect(pawnStatement(principal, signed, START, at, moved, stop)).toEqual(today);
-      }),
-      { numRuns: 300 },
-    );
+  const nothing = { principalVnd: 0, interestVnd: 0, creditAppliedVnd: 0 };
+  const paidBack: IPawnFlow = {
+    ...{ kind: 'redemption', amountVnd: 530_000, principalVnd: 500_000, interestVnd: 30_000, creditAppliedVnd: 0 },
+    createdAt: day(10),
+  };
+  const prepaid: IPawnFlow = { ...nothing, kind: 'extension_credit', amountVnd: 20_000, createdAt: day(12) };
+  const sold: IPawnFlow = {
+    ...{ ...nothing, kind: 'disposal_receipt', amountVnd: 300_000, sourceKey: 'sale:1', createdAt: day(35) },
+  };
+
+  it('goes on from what is left after a payment, and takes a prepayment off', () => {
+    expect(pawnStatement(1_000_000, policy, START, day(20), [paidBack, prepaid])).toMatchObject({
+      principalOutstandingVnd: 500_000,
+      interestOutstandingVnd: 15_625,
+      creditAppliedVnd: 15_625,
+      surplusCreditVnd: 4_375,
+      remainingVnd: 500_000,
+    });
   });
 
-  it('asks the same prepayment as today for another due date', async () => {
-    await fc.assert(
-      fc.property(
-        fc.integer({ min: 1, max: 50_000_000 }),
-        fc.integer({ min: 1, max: 100_000_000 }),
-        fc.integer({ min: 1, max: 100 }),
-        fc.integer({ min: 1, max: 365 }),
-        flows,
-        (principal, appraisalVnd, dueIn, addedDays, moved) => {
-          const dates = { disbursedAt: START, dueAt: day(dueIn), proposedDueAt: day(dueIn + addedDays) };
-          const { dueAt, proposedDueAt } = dates;
-          expect(quoteExtension({ principalVnd: principal, appraisalVnd, policy }, dates, moved)).toEqual(
-            pawnRules.pawnExtensionQuote(principal, appraisalVnd, policy, START, dueAt, proposedDueAt, moved),
-          );
-        },
-      ),
-      { numRuns: 100 },
-    );
+  it('is paid before the loan when the unit was sold', () => {
+    expect(pawnStatement(1_000_000, policy, START, day(40), [paidBack, prepaid, sold])).toMatchObject({
+      disposalInterestAppliedVnd: 20_000,
+      disposalPrincipalAppliedVnd: 300_000,
+      principalOutstandingVnd: 200_000,
+      interestOutstandingVnd: 22_631,
+      remainingVnd: 222_631,
+    });
+  });
+
+  it.each<[number, number, readonly IPawnFlow[], object]>([
+    [2_000_000, 60, [], { creditDueVnd: 102_868, projectedDebtVnd: 1_196_895, eligible: true }],
+    [1_250_000, 90, [paidBack, prepaid], { creditDueVnd: 104_611, projectedDebtVnd: 635_915, eligible: true }],
+    [1_250_000, 90, [], { creditDueVnd: 215_408, projectedDebtVnd: 1_309_435, eligible: false }],
+  ])('of an appraisal of %i until day %i decides about another due date', (appraisalVnd, until, flows, expected) => {
+    const dates = { disbursedAt: START, dueAt: day(30), proposedDueAt: day(until) };
+    expect(quoteExtension({ principalVnd: 1_000_000, appraisalVnd, policy }, dates, flows)).toMatchObject(expected);
   });
 
   it('reduces the principal at the hour of a payment, not for the whole day', () => {
@@ -140,12 +109,7 @@ describe('the interest of a loan', () => {
 });
 
 describe('what the shop lends', () => {
-  it('is half of the selling price, as today', async () => {
-    await fc.assert(
-      fc.property(fc.option(fc.integer({ min: 0, max: 1_000_000_000 })), fc.boolean(), (priceVnd, isApproved) => {
-        expect(estimatePawn(priceVnd, isApproved)).toEqual(pawnRules.estimatePawn(priceVnd, { approved: isApproved }));
-      }),
-    );
+  it('is half of the selling price', () => {
     expect(estimatePawn(500_001, true).amountVnd).toBe(250_001);
   });
 

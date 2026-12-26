@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shows the new shop with made-up data: builds it, fills it from the development seed of today's shop, and opens it.
+# Shows the new shop with made-up data: builds it, fills it with the sample shop of `pnpm dev`, and opens it.
 # Can run again at any time; it keeps its keys and its data. Made for GitHub Codespaces (.devcontainer), needs Docker.
 #   infra/staging/start.sh [--no-build]
 # With TUNNEL_TOKEN it is at https://staging.modeluniverse.vn, for everybody. The route of the tunnel is
@@ -8,7 +8,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 env_file=.env.staging
-loader_dir=${STAGING_WORK_DIR:-$HOME/mu-staging}/loader
 export SERVER_TAG=staging
 is_built=false
 [[ "${1:-}" == --no-build ]] && is_built=true
@@ -70,50 +69,27 @@ if ! $is_built; then
   compose build || fail 'không dựng được bản mới'
 fi
 
-sql() { compose exec -T postgres psql --quiet --username mu --set ON_ERROR_STOP=1 "$@" </dev/null; }
-# The branch of the loader has the steps of the move.
-load() { SERVER_TAG=loader compose run --rm --no-deps -T --env R2_ENDPOINT=http://s3:8333 "$@" </dev/null; }
+sql() { compose exec -T postgres psql --quiet --username mu --set ON_ERROR_STOP=1 "$@" >/dev/null; }
 
 fill() {
-  if ! $is_built; then
-    say 'Dựng công cụ nạp dữ liệu mẫu'
-    if [[ -d "$loader_dir" ]]; then git -C "$loader_dir" pull --ff-only --quiet; else
-      git clone --quiet --depth 1 --branch tools/import-old-shop https://github.com/bobbibao/model-universe.git "$loader_dir"
-    fi
-    docker build --file "$loader_dir/apps/server/Dockerfile" --tag model-universe/server:loader "$loader_dir"
-    # Only what the seed needs of today's shop, not its pages.
-    docker build --file staging/sample.Dockerfile --tag model-universe/sample:staging ../apps/web-ecommerce
-  fi
-
   say 'Nạp dữ liệu mẫu'
   compose stop api worker >/dev/null 2>&1 || true
   sql --dbname postgres \
-    --command 'drop database if exists old_shop_test with (force)' --command 'create database old_shop_test template template0' \
-    --command 'drop database if exists model_universe with (force)' --command 'create database model_universe template template0'
-  local database_password admin_password
-  database_password=$(value_of POSTGRES_PASSWORD) admin_password=$(value_of ADMIN_PASSWORD)
-  DB_PASSWORD=$database_password ADMIN_PASSWORD=$admin_password JWT_SECRET=$(secret) docker run --rm --network mu-staging_data \
-    --env DB_PASSWORD --env ADMIN_PASSWORD --env JWT_SECRET --env "ADMIN_EMAIL=$(value_of ADMIN_EMAIL)" \
-    --env DB_HOST=postgres --env DB_PORT=5432 --env DB_USERNAME=mu --env DB_NAME=old_shop_test --env NODE_ENV=production \
-    --env TS_NODE_TRANSPILE_ONLY=true --env SEED_RANDOM_SEED=7 --env SEED_PARTNERS=false --env LOG_LEVEL=error model-universe/sample:staging
-  # The tables are those of this version, also when the branch of the loader is behind it.
+    --command 'drop database if exists model_universe with (force)' \
+    --command 'create database model_universe template template0' </dev/null
   compose run --rm --no-deps -T migrate </dev/null
-  load migrate node dist/src/database/load/load.js --hold-messages --report /tmp \
-    --source "postgres://mu:$database_password@postgres:5432/old_shop_test"
-  sql --dbname postgres --command 'drop database old_shop_test with (force)'
 
-  local bucket
-  for bucket in mu-media mu-private; do
-    load api node -e "
-      const { CreateBucketCommand, S3Client } = require('@aws-sdk/client-s3');
-      const { R2_PRIVATE_ACCESS_KEY_ID: accessKeyId, R2_PRIVATE_SECRET_ACCESS_KEY: secretAccessKey, R2_ENDPOINT: endpoint } = process.env;
-      new S3Client({ region: 'auto', endpoint, forcePathStyle: true, credentials: { accessKeyId, secretAccessKey }, maxAttempts: 20 })
-        .send(new CreateBucketCommand({ Bucket: '$bucket' }))
-        .catch((error) => { if (!/BucketAlready/.test(error.name)) { console.error(error); process.exit(1); } });"
-  done
-  mkdir -p "$loader_dir/none"
-  load --volume "$(cd ../apps/web-ecommerce/public/images && pwd):/old/images:ro" --volume "$loader_dir/none:/old/none:ro" api \
-    node dist/src/database/load/load-files.js --uploads /old/none --images /old/images --evidence /old/none
+  local sample
+  # Whole before the first row is written: without its last line the shop would open with a password that is public.
+  sample=$(
+    ADMIN_EMAIL=$(value_of ADMIN_EMAIL) ADMIN_PASSWORD=$(value_of ADMIN_PASSWORD) \
+      compose run --rm --no-deps -T --env ADMIN_EMAIL --env ADMIN_PASSWORD --volume "$(cd .. && pwd):/shop:ro" \
+      api node /shop/infra/staging/print-sample.js </dev/null
+  )
+  sql --dbname model_universe --single-transaction <<<"$sample"
+
+  # Says nothing about a bucket that is there already.
+  printf 'fs.mkdir /buckets/%s\n' mu-media mu-private | compose exec -T s3 weed shell >/dev/null
   compose exec -T redis redis-cli flushall </dev/null >/dev/null
   echo IS_FILLED=true >>"$env_file"
 }

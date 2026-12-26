@@ -1,65 +1,42 @@
-import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { periodOf } from '#common/domain/period.js';
 import { rankProducts, type RankedProduct } from '#modules/operations/reporting/reports/product-statistics.report.js';
 import { bandsOf, bucketsOf, granularityOf, segmentOf } from '#modules/operations/reporting/reports/statistics.js';
 
-// The statistics of the live shop, which keeps its own copy until cutover. Loaded without its types.
-interface ITodaysCustomer {
-  readonly orders: number;
-  readonly firstOrderAt: string | null;
-  readonly lastOrderAt: string | null;
-  readonly lastSeenAt: string | null;
-}
-const load = async (file: string): Promise<unknown> => import(`../../../../../web-ecommerce/src/shared/${file}.ts`);
-const today = (await load('analytics')) as {
-  readonly bucketKeys: (from: string, to: string, granularity: string) => string[];
-  readonly granularityOf: (days: number) => string;
-  readonly customerSegment: (customer: ITodaysCustomer, start: Date, end: Date) => string;
-};
-
-const day = fc.date({ min: new Date('2024-01-01'), max: new Date('2027-12-31'), noInvalidDate: true });
-const period = fc.tuple(day, fc.integer({ min: 0, max: 365 })).map(([start, length]) => {
-  const from = start.toISOString().slice(0, 10);
-  const to = new Date(Date.parse(from) + length * 86_400_000).toISOString().slice(0, 10);
-  return periodOf({ from, to });
-});
+const days = (from: string, to: string) => periodOf({ from, to });
 
 describe('the points of a chart', () => {
-  it('are those of the live shop', async () => {
-    await fc.assert(
-      fc.property(period, (chosen) => {
-        const granularity = granularityOf(chosen);
-        expect(granularity).toBe(today.granularityOf(chosen.days));
-        expect(bucketsOf(chosen, granularity)).toEqual(today.bucketKeys(chosen.from, chosen.to, granularity));
-      }),
-    );
+  it('are days for up to 92 of them, then months', () => {
+    expect(granularityOf(days('2026-07-01', '2026-09-30'))).toBe('day');
+    expect(granularityOf(days('2026-07-01', '2026-10-01'))).toBe('month');
+  });
+
+  it('are all there, also without a sale', () => {
+    expect(bucketsOf(days('2026-10-30', '2026-11-02'), 'day')).toEqual([
+      '2026-10-30',
+      '2026-10-31',
+      '2026-11-01',
+      '2026-11-02',
+    ]);
+    expect(bucketsOf(days('2026-10-15', '2027-01-02'), 'month')).toEqual(['2026-10', '2026-11', '2026-12', '2027-01']);
   });
 });
 
-describe('the segment of a customer', () => {
-  it('is the one of the live shop', async () => {
-    const agoDays = fc.integer({ min: 0, max: 400 });
-    await fc.assert(
-      fc.property(period, fc.option(fc.tuple(agoDays, agoDays)), fc.option(agoDays), (chosen, orders, seen) => {
-        const before = (days: number) => new Date(chosen.endsAt.getTime() - days * 86_400_000);
-        const firstOrderAt = orders && before(Math.max(...orders));
-        const lastOrderAt = orders && before(Math.min(...orders));
-        const lastSeenAt = seen === null ? null : before(seen);
-        const todays = today.customerSegment(
-          {
-            orders: orders ? 2 : 0,
-            firstOrderAt: firstOrderAt?.toISOString() ?? null,
-            lastOrderAt: lastOrderAt?.toISOString() ?? null,
-            lastSeenAt: lastSeenAt?.toISOString() ?? null,
-          },
-          chosen.startsAt,
-          chosen.endsAt,
-        );
-        expect(segmentOf({ firstOrderAt, lastOrderAt, lastSeenAt }, chosen)).toBe(todays.replace('atRisk', 'at_risk'));
-      }),
+it('sees by the last order whether a customer is still there', () => {
+  const period = days('2026-10-01', '2026-10-31');
+  const before = (count: number) => new Date(period.endsAt.getTime() - count * 86_400_000);
+  const segment = (first: number | null, last: number | null, seen: number | null = null) =>
+    segmentOf(
+      {
+        firstOrderAt: first === null ? null : before(first),
+        lastOrderAt: last === null ? null : before(last),
+        lastSeenAt: seen === null ? null : before(seen),
+      },
+      period,
     );
-  });
+  expect(segment(5, 1)).toBe('new');
+  expect([90, 91, 180, 181].map((last) => segment(400, last))).toEqual(['active', 'at_risk', 'at_risk', 'lapsed']);
+  expect([30, 31, null].map((seen) => segment(null, null, seen))).toEqual(['browsing', 'dormant', 'dormant']);
 });
 
 it('names the edges of a band, the lowest first', () => {

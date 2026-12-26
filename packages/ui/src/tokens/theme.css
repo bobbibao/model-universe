@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Brand tokens adapted from apps/web-ecommerce/src/css/brand-tokens.css, tailwind.config.ts, and promotions.css:
+/* Brand tokens:
    emerald #087F5B for primary actions, dark navy #102A43 for dark grounds and ink, champagne gold #D4AF65 as the
    accent on navy, cream #F5F1E8 as the storefront page ground, and toned red #C2331B exclusively for paid/sale prices. */
 @theme {

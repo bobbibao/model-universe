@@ -277,7 +277,9 @@ describe('one listing', () => {
       { action: 'accept', expectedVersion: 3, policyVersion: 2, requiredVnd: 300_000, termsAccepted: true },
     ]);
     // The goods stay as they are while the terms are open.
-    expect(screen.queryByRole('form', { name: 'Biểu mẫu hàng của đối tác' })).toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByRole('form', { name: 'Biểu mẫu hàng của đối tác' })).toBeNull();
+    });
     await press('Rút điều khoản chưa thanh toán');
     await waitFor(() => {
       expect(api.callsOf(SETTLE)).toContainEqual({ action: 'cancel', guaranteeId: 12 });

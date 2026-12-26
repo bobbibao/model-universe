@@ -71,9 +71,6 @@
         ]
       },
       "tooling/dev": {
-        "entry": [
-          "src/start.ts"
-        ],
         "ignoreBinaries": [
           "uvx"
         ]

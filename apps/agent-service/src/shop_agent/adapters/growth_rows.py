@@ -1,4 +1,4 @@
-"""The growth views (apps/web-ecommerce AnalyticsViews.ts) as SQL with explicit columns, and their rows as domain types.
+"""The growth views (0010-views.ts of apps/server) as SQL with explicit columns, and their rows as domain types.
 
 Explicit columns make a renamed or missing column fail loudly (`shop-agent snapshot --check`). Pure mapping, shared by
 `ShopDb` and the tests.

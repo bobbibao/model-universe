@@ -4,7 +4,7 @@ import type { StorefrontMessages } from '@/i18n/messages';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT, SITE_NAME } from '@/lib/shop/contact';
 import type { IStorefrontEnv } from '@/lib/shop/env';
-import { FREESHIP_TIERS } from '@/lib/shop/shipping-offers';
+import { FREE_SHIPPING_TIERS } from '@mu/domain';
 
 export const SITE_ALTERNATE_NAMES = [
   'Vũ Trụ Mô Hình',
@@ -28,7 +28,7 @@ export const BRAND_ICONS = {
   apple: brandAsset('/icons/apple-touch-icon.png'),
 } as const;
 
-const FREESHIP_MAX_K = Math.max(...FREESHIP_TIERS.map((tier) => tier.maxShippingVnd)) / 1000;
+const FREESHIP_MAX_K = Math.max(...FREE_SHIPPING_TIERS.map((tier) => tier.maxShippingVnd)) / 1000;
 
 export const shippingOfferText = (locale: string): string =>
   textsFor(locale, 'seo')('shippingOffer', { thousands: FREESHIP_MAX_K });

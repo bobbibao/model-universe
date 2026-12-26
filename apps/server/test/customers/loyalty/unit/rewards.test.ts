@@ -1,19 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { memberBalances } from '#modules/customers/loyalty/domain/points/member-balances.js';
 import { pendingPoints } from '#modules/customers/loyalty/domain/points/order-points.policy.js';
 import { type IRedemption, Redemption } from '#modules/customers/loyalty/domain/rewards/redemption.entity.js';
-import { giftIdOf, isGiftAvailable, VOUCHER_REWARDS } from '#modules/customers/loyalty/domain/rewards/reward.policy.js';
+import { giftIdOf, isGiftAvailable } from '#modules/customers/loyalty/domain/rewards/reward.policy.js';
 
 describe('the reward table', () => {
-  it('is the one of the shop today', async () => {
-    const { LOYALTY_REWARDS } = await vi.importActual<{ LOYALTY_REWARDS: object[] }>(
-      '../../../../../web-ecommerce/src/shared/loyalty-rules.ts',
-    );
-    const byKey = (rows: readonly object[]) => new Map(rows.map((row) => [(row as { key: string }).key, row]));
-    expect(byKey(VOUCHER_REWARDS)).toEqual(byKey(LOYALTY_REWARDS));
-    expect(VOUCHER_REWARDS).toHaveLength(LOYALTY_REWARDS.length);
-  });
-
   it('reads gift keys strictly', () => {
     expect(['gift-12', 'gift-', 'gift-1x', 'fixed-60'].map(giftIdOf)).toEqual([12, null, null, null]);
   });

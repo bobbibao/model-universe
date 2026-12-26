@@ -1,7 +1,8 @@
-const MINIMUM_PERCENT = 20;
+/** Of the price: the smallest deposit that holds the goods. */
+export const MINIMUM_HOLD_PERCENT = 20;
 /** The days a paid share buys, the smallest share first. Everything paid has no deadline. */
 const TIERS = [
-  { fromPercent: MINIMUM_PERCENT, days: 10 },
+  { fromPercent: MINIMUM_HOLD_PERCENT, days: 10 },
   { fromPercent: 40, days: 15 },
   { fromPercent: 50, days: 25 },
   { fromPercent: 60, days: 30 },
@@ -14,7 +15,7 @@ export const HOLD_DAYS: readonly number[] = TIERS.map(({ days }) => days);
 const shareVnd = (totalVnd: number, percent: number): number => Math.ceil((totalVnd * percent) / 100);
 
 /** The smallest deposit that holds the goods. */
-export const minimumHoldVnd = (totalVnd: number): number => shareVnd(totalVnd, MINIMUM_PERCENT);
+export const minimumHoldVnd = (totalVnd: number): number => shareVnd(totalVnd, MINIMUM_HOLD_PERCENT);
 
 export interface IHoldStep {
   readonly fromPercent: number;

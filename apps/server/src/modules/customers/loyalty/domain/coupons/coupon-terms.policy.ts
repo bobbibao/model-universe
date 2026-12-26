@@ -1,4 +1,4 @@
-import type { MemberTierName } from '@mu/domain';
+import { FREE_SHIPPING_TIERS, type IFreeShippingTier, type MemberTierName } from '@mu/domain';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import type { ICoupon } from './coupon.entity.js';
 
@@ -98,7 +98,7 @@ export const assertEditable = ({ source }: Pick<ICouponRecord, 'source'>): void 
 
 const DAY_MS = 86_400_000;
 
-const publicFreeShipping = (code: string, maxShippingVnd: number, minOrderVnd: number, now: Date): ICouponTerms => ({
+const publicFreeShipping = ({ code, maxShippingVnd, minOrderVnd }: IFreeShippingTier, now: Date): ICouponTerms => ({
   ...standing(now),
   code,
   title: `Freeship ${maxShippingVnd / 1000}K`,
@@ -132,13 +132,9 @@ const standing = (now: Date) =>
 
 const standingUntil = (now: Date): Date => new Date(now.getTime() + 365 * DAY_MS);
 
-/** From here on the offers below pay the delivery, the lowest first. */
-export const FREE_SHIPPING_FROM_VND = [500_000, 2_000_000] as const;
-
 /** The offers the shop always has. An admin may change or stop them. */
 export const standingOffers = (now: Date): readonly ICouponTerms[] => [
-  publicFreeShipping('FREESHIP30', 30_000, FREE_SHIPPING_FROM_VND[0], now),
-  publicFreeShipping('FREESHIP50', 50_000, FREE_SHIPPING_FROM_VND[1], now),
+  ...FREE_SHIPPING_TIERS.map((tier) => publicFreeShipping(tier, now)),
   {
     ...standing(now),
     code: 'MEMBER-MONTHLY',

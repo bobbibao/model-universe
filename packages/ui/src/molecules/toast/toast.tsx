@@ -225,7 +225,7 @@ export const ToastProvider = ({
 
       setToasts((previous) => {
         const withoutDuplicate = previous.filter((item) => item.id !== nextId);
-        // Strict FIFO cap matching MAX_VISIBLE_TOASTS in web-ecommerce/src/shared/client/utils/toast.tsx.
+        // The oldest one leaves when there are too many.
         const combined = [...withoutDuplicate, nextMessage];
         if (combined.length > safeMaxVisible) {
           return combined.slice(combined.length - safeMaxVisible);

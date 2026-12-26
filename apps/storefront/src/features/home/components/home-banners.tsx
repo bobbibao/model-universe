@@ -1,6 +1,6 @@
 'use client';
 
-import { MEMBER_TIERS } from '@mu/domain';
+import { FREE_SHIPPING_TIERS, MEMBER_TIERS } from '@mu/domain';
 import { useCountdown } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -8,12 +8,11 @@ import { Carousel } from '@/components/layout/carousel';
 import { ProductImage } from '@/components/product/product-image';
 import { PromoIcon, type PromoIconName } from '@/components/icons/promo-icon';
 import { Link } from '@/i18n/navigation';
-import { FREESHIP_TIERS } from '@/lib/shop/shipping-offers';
 import { useShopFormat } from '@/hooks/use-shop-format';
 import type { IBannerPhoto } from '../utils/data';
 
 const AUTOPLAY_MS = 6000;
-const MOST_FREE_VND = Math.max(...FREESHIP_TIERS.map(({ maxShippingVnd }) => maxShippingVnd));
+const MOST_FREE_VND = Math.max(...FREE_SHIPPING_TIERS.map(({ maxShippingVnd }) => maxShippingVnd));
 
 /** One large photo and two beside it; fewer fill the same frame. Each leads to its product. */
 const Collage = ({
@@ -108,7 +107,7 @@ const FreeshipSteps = () => {
   const { money } = useShopFormat();
   return (
     <ul className="banner-steps">
-      {FREESHIP_TIERS.map(({ code, minOrderVnd, maxShippingVnd }) => (
+      {FREE_SHIPPING_TIERS.map(({ code, minOrderVnd, maxShippingVnd }) => (
         <li key={code}>
           <span>{t('fromOrder', { amount: money(minOrderVnd) })}</span>
           <b>−{money(maxShippingVnd)}</b>
