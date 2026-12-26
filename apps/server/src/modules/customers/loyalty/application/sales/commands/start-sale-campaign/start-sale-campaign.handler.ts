@@ -4,17 +4,9 @@ import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interfa
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { PricingFacade } from '../../../../../../catalog/pricing/index.js';
-import {
-  assertPeriod,
-  discountRefOf,
-  type ISaleCampaign,
-  planSale,
-} from '../../../../domain/sales/sale-campaign.policy.js';
-import {
-  type ISaleCampaignRepository,
-  SALE_CAMPAIGN_REPOSITORY,
-} from '../../ports/sale-campaign.repository.interface.js';
-import { SaleGoodsReader } from '../../services/sale-goods.reader.js';
+import { assertPeriod, discountRefOf, type ISaleCampaign, planSale } from '../../../../domain/sale-campaign.policy.js';
+import { type ISaleCampaignRepository, SALE_CAMPAIGN_REPOSITORY } from '../../sale-campaign.repository.interface.js';
+import { SaleGoodsReader } from '../../sale-goods.reader.js';
 import { type ISalePlan, StartSaleCampaignCommand } from './start-sale-campaign.command.js';
 
 @CommandHandler(StartSaleCampaignCommand)

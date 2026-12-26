@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
+import { type IPawnRepository, PAWN_REPOSITORY } from '../../pawn.repository.interface.js';
 import { type IPawnSummary, toPawnSummary } from '../pawn.view.js';
 import { ListPawnsQuery } from './list-pawns.query.js';
 

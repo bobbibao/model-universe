@@ -1,8 +1,8 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
-import { type IProductCatalog, PRODUCT_CATALOG } from '../../ports/product.catalog.interface.js';
-import { ProductCards } from '../../services/product-cards.js';
+import { type IProductCatalog, PRODUCT_CATALOG } from '../../product.catalog.interface.js';
+import { ProductCards } from '../../product-cards.js';
 import type { IProductPageView, IProductUnitView } from '../product-card.view.js';
 import { GetProductPageQuery } from './get-product-page.query.js';
 

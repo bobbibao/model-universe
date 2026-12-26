@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { pageQueryFields } from '#platform/http/request.schema.js';
-import { TASK_STATUSES } from '../../application/tasks/ports/agent-task.repository.interface.js';
+import { TASK_STATUSES } from '../../application/actions/ports/agent-task.repository.interface.js';
 
 export const listAgentTasksSchema = z.object({ ...pageQueryFields, status: z.enum(TASK_STATUSES).optional() });
 export type ListAgentTasksDto = z.output<typeof listAgentTasksSchema>;

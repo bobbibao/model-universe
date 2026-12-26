@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { AdjustmentReason } from '../../../domain/stock/stock-adjustment.policy.js';
+import type { AdjustmentReason } from '../../../domain/stock-adjustment.policy.js';
 
 /** The database refuses to change or delete an adjustment. */
 @Table({ schema: 'inventory', tableName: 'stock_adjustment', underscored: true, updatedAt: false })

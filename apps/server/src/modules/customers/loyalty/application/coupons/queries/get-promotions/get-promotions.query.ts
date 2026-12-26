@@ -1,6 +1,6 @@
 import { Query } from '@nestjs/cqrs';
 import type { ICouponSupply } from '../../../../domain/coupons/coupon.entity.js';
-import type { Mission } from '../../../../domain/missions/mission.policy.js';
+import type { Mission } from '../../../../domain/points/mission.policy.js';
 import type { ISaleEventView } from '../../../sales/queries/sale-event.view.js';
 import type { IVoucherView } from '../voucher.view.js';
 

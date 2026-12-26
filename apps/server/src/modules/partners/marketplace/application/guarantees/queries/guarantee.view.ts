@@ -1,6 +1,6 @@
-import type { Guarantee, IGuaranteeProps } from '../../../domain/guarantees/guarantee.entity.js';
-import type { IGuaranteeQuote } from '../../../domain/guarantees/guarantee.policy.js';
-import type { IReceivingAccount } from '../../shared/ports/marketplace-options.interface.js';
+import type { Guarantee, IGuaranteeProps } from '../../../domain/guarantee.entity.js';
+import type { IGuaranteeQuote } from '../../../domain/guarantee.policy.js';
+import type { IReceivingAccount } from '../../marketplace-options.interface.js';
 
 export interface IGuaranteeView extends IGuaranteeProps {
   /** The seller's money the shop has now. */

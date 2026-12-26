@@ -6,7 +6,7 @@ import { MediaFacade } from '../../../../media/index.js';
 import type {
   IReceivableProductRepository,
   IUnitReceipt,
-} from '../../../application/sale-items/ports/receivable-product.repository.interface.js';
+} from '../../../application/sale-items/receivable-product.repository.interface.js';
 import type { IReceivableProduct } from '../../../domain/sale-items/receiving.policy.js';
 import { ProductModel } from '../products/product.model.js';
 

@@ -4,10 +4,10 @@ import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/event
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError } from '#common/domain/errors.js';
 import { listingModeratedEvent } from '#events/marketplace.events.js';
-import { assertStillWithinLimits } from '../../../../domain/partners/seller-limits.policy.js';
-import { type IListingRepository, LISTING_REPOSITORY } from '../../ports/listing.repository.interface.js';
-import { type ILockedListing, ListingLocker } from '../../services/listing.locker.js';
-import { ListingRecorder } from '../../services/listing.recorder.js';
+import { assertStillWithinLimits } from '../../../../domain/seller-limits.policy.js';
+import { type IListingRepository, LISTING_REPOSITORY } from '../../listing.repository.interface.js';
+import { type ILockedListing, ListingLocker } from '../../listing.locker.js';
+import { ListingRecorder } from '../../listing.recorder.js';
 import { ModerateListingCommand } from './moderate-listing.command.js';
 
 @CommandHandler(ModerateListingCommand)

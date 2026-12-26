@@ -5,9 +5,9 @@ import type { Request, Response } from 'express';
 import { DomainError } from '#common/domain/domain.error.js';
 import { Public } from '#platform/auth/access.decorator.js';
 import { LimitRequests } from '#platform/http/request-limit.decorator.js';
-import { FinishGoogleSignInCommand } from '../../application/google-sign-in/commands/finish-google-sign-in/finish-google-sign-in.command.js';
-import { StartGoogleSignInCommand } from '../../application/google-sign-in/commands/start-google-sign-in/start-google-sign-in.command.js';
-import { safeRedirect } from '../../domain/google-sign-in/google-sign-in.policy.js';
+import { FinishGoogleSignInCommand } from '../../application/sessions/commands/finish-google-sign-in/finish-google-sign-in.command.js';
+import { StartGoogleSignInCommand } from '../../application/sessions/commands/start-google-sign-in/start-google-sign-in.command.js';
+import { safeRedirect } from '../../domain/google-sign-in.policy.js';
 import {
   type GoogleCallbackDto,
   googleCallbackSchema,

@@ -5,8 +5,8 @@ import type { IDomainEvent } from '#common/application/events/domain-event.inter
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { refundDecidedEvent } from '#events/refunds.events.js';
 import { RefundsFacade } from '../../../../../sales/refunds/index.js';
-import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../ports/notification-options.interface.js';
-import { Announcer } from '../services/announcer.js';
+import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../notification-options.interface.js';
+import { Announcer } from '../announcer.js';
 import { findRefundFacts } from './refund-facts.js';
 import { refundNotice } from './refund-messages.js';
 

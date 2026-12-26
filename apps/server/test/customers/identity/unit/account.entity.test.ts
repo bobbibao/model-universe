@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { Account, type IAccountProps } from '#modules/customers/identity/domain/accounts/account.entity.js';
+import { Account, type IAccountProps } from '#modules/customers/identity/domain/account.entity.js';
 
 const account = (facts: Partial<IAccountProps>) =>
   Account.restore({ email: 'a@example.com', commerceScopes: [], ...facts } as IAccountProps);

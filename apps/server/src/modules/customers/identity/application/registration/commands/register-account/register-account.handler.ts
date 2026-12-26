@@ -2,14 +2,14 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
-import type { Account } from '../../../../domain/accounts/account.entity.js';
-import { hashEmailToken } from '../../../../domain/registration/email-proof.policy.js';
-import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/ports/account.repository.interface.js';
+import type { Account } from '../../../../domain/account.entity.js';
+import { hashEmailToken } from '../../../../domain/email-proof.policy.js';
+import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/account.repository.interface.js';
 import {
   EMAIL_VERIFICATION_REPOSITORY,
   type IEmailVerificationRepository,
-} from '../../ports/email-verification.repository.interface.js';
-import { type IPasswordHasher, PASSWORD_HASHER } from '../../../passwords/ports/password-hasher.interface.js';
+} from '../../email-verification.repository.interface.js';
+import { type IPasswordHasher, PASSWORD_HASHER } from '../../../passwords/password-hasher.interface.js';
 import { RegisterAccountCommand } from './register-account.command.js';
 
 @CommandHandler(RegisterAccountCommand)

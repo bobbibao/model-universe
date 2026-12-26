@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { IFacebookPage, IPagePost, IPostTotals } from '../../application/posts/ports/facebook-page.interface.js';
-import { PlatformError } from '../../domain/shared/platform.error.js';
+import type { IFacebookPage, IPagePost, IPostTotals } from '../../application/posts/facebook-page.interface.js';
+import { PlatformError } from '../../domain/platform.error.js';
 import { JsonHttpClient } from '../json-http.client.js';
 import { explainGraphError, GRAPH_URL } from './graph-error.js';
 

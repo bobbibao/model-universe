@@ -1,12 +1,12 @@
 import { omit } from '#common/domain/omit.js';
-import { type Buyback, buybackCode, type IBuybackProps } from '../../../domain/buybacks/buyback.entity.js';
-import type { IListingReview, ListingCheck } from '../../../domain/units/listing-qc.js';
-import type { IPayout } from '../ports/buyback.repository.interface.js';
+import { type Buyback, buybackCode, type IBuybackProps } from '../../../domain/buyback.entity.js';
+import type { IListingReview, ListingCheck } from '../../../domain/listing-qc.js';
+import type { IPayout } from '../buyback.repository.interface.js';
 import type { ITradeProduct } from '../../../../../catalog/products/index.js';
-import type { IEvidenceFile } from '../../shared/ports/evidence.store.interface.js';
-import type { IRequestEvent } from '../../shared/ports/request-event.interface.js';
+import type { IEvidenceFile } from '../../evidence.store.interface.js';
+import type { IRequestEvent } from '../../request-event.interface.js';
 import type { ICustomerContact } from '../../../../../customers/identity/index.js';
-import type { IPricedProductSummary, ITransferInstruction } from '../../shared/queries/request.view.js';
+import type { IPricedProductSummary, ITransferInstruction } from '../../request.view.js';
 
 export interface IBuybackSummary extends Omit<IBuybackProps, 'requestKey' | 'requestDigest'> {
   /** How people and bank transfers name it. */

@@ -1,12 +1,9 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
-import { CARRIER_GATEWAY, type ICarrierGateway } from '../../../shipments/ports/carrier-gateway.interface.js';
-import { type IPrintBatchRepository, PRINT_BATCH_REPOSITORY } from '../../ports/print-batch.repository.interface.js';
-import {
-  type IShipmentRepository,
-  SHIPMENT_REPOSITORY,
-} from '../../../shipments/ports/shipment.repository.interface.js';
+import { CARRIER_GATEWAY, type ICarrierGateway } from '../../../shipments/carrier-gateway.interface.js';
+import { type IPrintBatchRepository, PRINT_BATCH_REPOSITORY } from '../../print-batch.repository.interface.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../../shipments/shipment.repository.interface.js';
 import { FindCarrierLabelsQuery, type ICarrierLabels } from './find-carrier-labels.query.js';
 
 @QueryHandler(FindCarrierLabelsQuery)

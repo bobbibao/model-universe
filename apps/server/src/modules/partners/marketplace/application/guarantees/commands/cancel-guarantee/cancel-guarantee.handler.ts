@@ -2,10 +2,10 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
-import { GUARANTEE_CANCELLED } from '../../../../domain/guarantees/guarantee.entity.js';
-import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../ports/guarantee.repository.interface.js';
-import { ListingLocker } from '../../../listings/services/listing.locker.js';
-import { ListingRecorder } from '../../../listings/services/listing.recorder.js';
+import { GUARANTEE_CANCELLED } from '../../../../domain/guarantee.entity.js';
+import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../guarantee.repository.interface.js';
+import { ListingLocker } from '../../../listings/listing.locker.js';
+import { ListingRecorder } from '../../../listings/listing.recorder.js';
 import { CancelGuaranteeCommand } from './cancel-guarantee.command.js';
 
 @CommandHandler(CancelGuaranteeCommand)

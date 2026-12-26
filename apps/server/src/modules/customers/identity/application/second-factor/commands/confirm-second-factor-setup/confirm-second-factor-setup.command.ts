@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IOpenedSession } from '../../../sessions/services/session.opener.js';
+import type { IOpenedSession } from '../../../sessions/session.opener.js';
 
 export interface IConfirmedSecondFactor extends IOpenedSession {
   /** Shown once; each opens the account once when the phone is lost. */

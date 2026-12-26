@@ -2,8 +2,8 @@ import { resaleCandidates } from '@mu/domain';
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { pricesForMember, voucherLimits } from '../../../../domain/coupons/voucher-calculator.policy.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
-import { readVoucherPolicy } from '../../services/read-voucher-policy.js';
+import { type IShopRecords, SHOP_RECORDS } from '../../shop-records.interface.js';
+import { readVoucherPolicy } from '../../read-voucher-policy.js';
 import { CalculateVoucherLimitsQuery, type ICalculatorView } from './calculate-voucher-limits.query.js';
 
 @QueryHandler(CalculateVoucherLimitsQuery)

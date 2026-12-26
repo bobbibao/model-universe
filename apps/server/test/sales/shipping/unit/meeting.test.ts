@@ -1,6 +1,6 @@
 import type { IMeetingWish } from '@mu/domain';
 import { describe, expect, it } from 'vitest';
-import { Meeting } from '#modules/sales/shipping/domain/meetings/meeting.entity.js';
+import { Meeting } from '#modules/sales/shipping/domain/meeting.entity.js';
 
 /** 10:00 on 5 December in Vietnam. */
 const now = new Date('2026-12-05T03:00:00Z');

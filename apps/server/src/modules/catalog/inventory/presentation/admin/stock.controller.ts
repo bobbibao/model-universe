@@ -17,16 +17,16 @@ import { idSchema } from '#platform/http/request.schema.js';
 import {
   AdjustStockCommand,
   type IStockAdjustmentResult,
-} from '../../application/stock/commands/adjust-stock/adjust-stock.command.js';
-import { ReceiveStockCommand } from '../../application/imports/commands/receive-stock/receive-stock.command.js';
-import { TransferStockCommand } from '../../application/stock/commands/transfer-stock/transfer-stock.command.js';
-import { GetStockImportQuery } from '../../application/imports/queries/get-stock-import/get-stock-import.query.js';
+} from '../../application/commands/adjust-stock/adjust-stock.command.js';
+import { ReceiveStockCommand } from '../../application/commands/receive-stock/receive-stock.command.js';
+import { TransferStockCommand } from '../../application/commands/transfer-stock/transfer-stock.command.js';
+import { GetStockImportQuery } from '../../application/queries/get-stock-import/get-stock-import.query.js';
 import {
   type IStockAdjustmentView,
   ListStockAdjustmentsQuery,
-} from '../../application/stock/queries/list-stock-adjustments/list-stock-adjustments.query.js';
-import { ListStockImportsQuery } from '../../application/imports/queries/list-stock-imports/list-stock-imports.query.js';
-import type { IStockImportView } from '../../application/imports/queries/stock-import.view.js';
+} from '../../application/queries/list-stock-adjustments/list-stock-adjustments.query.js';
+import { ListStockImportsQuery } from '../../application/queries/list-stock-imports/list-stock-imports.query.js';
+import type { IStockImportView } from '../../application/queries/stock-import.view.js';
 import {
   type AdjustStockDto,
   adjustStockSchema,

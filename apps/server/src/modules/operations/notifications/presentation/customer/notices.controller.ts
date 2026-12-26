@@ -21,13 +21,10 @@ import {
   type ICustomerNoticePage,
   type ICustomerNoticeView,
   InboxService,
-} from '../../application/notices/services/inbox.service.js';
+} from '../../application/notices/inbox.service.js';
 import { lastKnownId } from '../dto/last-known-id.js';
-import { LiveNoticesService } from '../../application/notices/services/live-notices.service.js';
-import {
-  type INoticePreferencesView,
-  PreferencesService,
-} from '../../application/notices/services/preferences.service.js';
+import { LiveNoticesService } from '../../application/notices/live-notices.service.js';
+import { type INoticePreferencesView, PreferencesService } from '../../application/notices/preferences.service.js';
 import {
   customerNoticePageResponseSchema,
   customerNoticeResponseSchema,

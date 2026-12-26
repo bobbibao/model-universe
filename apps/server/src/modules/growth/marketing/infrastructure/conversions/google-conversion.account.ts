@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { IConversionAccount } from '../../application/conversions/ports/conversion-account.interface.js';
-import { PlatformError } from '../../domain/shared/platform.error.js';
+import type { IConversionAccount } from '../../application/ads/conversion-account.interface.js';
+import { PlatformError } from '../../domain/platform.error.js';
 import { googleAdsClient, type IGoogleAdsAccount } from '../google/google-ads.client.js';
 import type { JsonHttpClient } from '../json-http.client.js';
 

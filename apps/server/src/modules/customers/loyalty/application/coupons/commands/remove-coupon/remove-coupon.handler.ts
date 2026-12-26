@@ -4,7 +4,7 @@ import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interfa
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
 import { assertEditable } from '../../../../domain/coupons/coupon-terms.policy.js';
-import { COUPON_CATALOG, type ICouponCatalog } from '../../ports/coupon-catalog.interface.js';
+import { COUPON_CATALOG, type ICouponCatalog } from '../../coupon-catalog.interface.js';
 import { RemoveCouponCommand } from './remove-coupon.command.js';
 
 @CommandHandler(RemoveCouponCommand)

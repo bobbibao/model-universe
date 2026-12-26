@@ -3,7 +3,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IProductRecords } from '../../../application/products/ports/product-records.interface.js';
+import type { IProductRecords } from '../../../application/products/product-records.interface.js';
 
 const HISTORY = [
   'inventory.stock_movement WHERE product_id',

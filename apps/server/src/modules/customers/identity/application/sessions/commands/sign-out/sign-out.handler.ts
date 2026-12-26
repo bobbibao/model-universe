@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { hashSessionToken } from '../../../../domain/sessions/session.policy.js';
-import { type ISessionRepository, SESSION_REPOSITORY } from '../../ports/session.repository.interface.js';
+import { hashSessionToken } from '../../../../domain/session.policy.js';
+import { type ISessionRepository, SESSION_REPOSITORY } from '../../session.repository.interface.js';
 import { SignOutCommand } from './sign-out.command.js';
 
 @CommandHandler(SignOutCommand)

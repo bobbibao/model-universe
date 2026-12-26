@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { IDisposalEntry } from '../../../domain/pawns/pawn-disposal.policy.js';
+import type { IDisposalEntry } from '../../../domain/pawn-disposal.policy.js';
 
 /** The ledger of a disposal. The database refuses to change or delete an entry; it answers bigint amounts as text. */
 @Table({ schema: 'trade_in', tableName: 'pawn_disposal_entry', underscored: true, updatedAt: false })

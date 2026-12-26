@@ -1,7 +1,7 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
 import type { AdObjective } from '../../../domain/ads/ad-content.js';
 import type { AdStatus } from '../../../domain/ads/ad.entity.js';
-import type { AdPlatformName } from '../../../domain/shared/capability.js';
+import type { AdPlatformName } from '../../../domain/capability.js';
 
 @Table({ schema: 'marketing', tableName: 'ad_campaign', underscored: true })
 export class AdCampaignModel extends Model {

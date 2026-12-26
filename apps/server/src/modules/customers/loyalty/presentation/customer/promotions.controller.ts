@@ -7,19 +7,16 @@ import { Public, SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { CheckInCommand, type ICheckInResult } from '../../application/missions/commands/check-in/check-in.command.js';
+import { CheckInCommand, type ICheckInResult } from '../../application/points/commands/check-in/check-in.command.js';
 import {
   ClaimMissionCommand,
   type IMissionResult,
-} from '../../application/missions/commands/claim-mission/claim-mission.command.js';
+} from '../../application/points/commands/claim-mission/claim-mission.command.js';
 import {
   type ISavedVoucher,
   SaveVoucherCommand,
 } from '../../application/coupons/commands/save-voucher/save-voucher.command.js';
-import {
-  type SpinResult,
-  SpinWheelCommand,
-} from '../../application/missions/commands/spin-wheel/spin-wheel.command.js';
+import { type SpinResult, SpinWheelCommand } from '../../application/points/commands/spin-wheel/spin-wheel.command.js';
 import {
   GetMyPromotionsQuery,
   type IMyPromotionsView,

@@ -1,4 +1,4 @@
-import { PlatformError } from '../domain/shared/platform.error.js';
+import { PlatformError } from '../domain/platform.error.js';
 
 const TIMEOUT_MS = 30_000;
 const TOO_MANY_REQUESTS = 429;

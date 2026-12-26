@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../ports/shipment.repository.interface.js';
-import { ShipmentTracker } from '../../services/shipment.tracker.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../shipment.repository.interface.js';
+import { ShipmentTracker } from '../../shipment.tracker.js';
 import { SyncShipmentsCommand } from './sync-shipments.command.js';
 
 const SYNC_AGAIN_MS = 15 * 60_000;

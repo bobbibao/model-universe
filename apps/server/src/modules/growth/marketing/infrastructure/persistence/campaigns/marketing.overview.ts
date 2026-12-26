@@ -8,14 +8,14 @@ import type {
   IDraftOverview,
   IGrowthFigures,
   IMarketingOverview,
-} from '../../../application/campaigns/ports/marketing-overview.interface.js';
+} from '../../../application/campaigns/marketing-overview.interface.js';
 import { PricingFacade } from '../../../../../catalog/pricing/index.js';
 import { LoyaltyFacade } from '../../../../../customers/loyalty/index.js';
 import { AdCampaignModel } from '../ads/ad-campaign.model.js';
 import { MarketingCampaignModel } from './marketing-campaign.model.js';
-import { MarketingDraftModel } from '../drafts/marketing-draft.model.js';
+import { MarketingDraftModel } from '../posts/marketing-draft.model.js';
 import { MarketingPostModel } from '../posts/marketing-post.model.js';
-import { toDraft } from '../drafts/draft.repository.js';
+import { toDraft } from '../posts/draft.repository.js';
 
 const IS_OF_AGENT = { agentActionId: { [Op.ne]: null } };
 

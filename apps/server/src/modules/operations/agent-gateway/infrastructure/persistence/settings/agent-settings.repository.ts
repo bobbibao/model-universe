@@ -11,7 +11,7 @@ import type {
   ISettingHistoryEntry,
   ISettingSave,
   IStoredSettings,
-} from '../../../application/settings/ports/agent-settings.repository.interface.js';
+} from '../../../application/settings/agent-settings.repository.interface.js';
 import type { AutonomyModes, IAgentSettings } from '../../../domain/settings/agent-settings.js';
 import { AUTONOMY_MODES } from '../../../domain/settings/capability.js';
 import { SETTING_DEFAULTS } from '../../../domain/settings/saved-setting.js';

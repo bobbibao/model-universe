@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { CampaignKind, GrowthCapability } from '../../../domain/shared/capability.js';
+import type { CampaignKind, GrowthCapability } from '../../../domain/capability.js';
 import type { CampaignObjective, CampaignStatus } from '../../../domain/campaigns/marketing-campaign.js';
 
 @Table({ schema: 'marketing', tableName: 'marketing_campaign', underscored: true })

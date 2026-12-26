@@ -1,4 +1,4 @@
-import type { IPhotoDownload } from '../../application/media/ports/photo-download.interface.js';
+import type { IPhotoDownload } from '../../application/posts/photo-download.interface.js';
 
 const TIMEOUT_MS = 8000;
 const MAX_BYTES = 15 * 1024 * 1024;

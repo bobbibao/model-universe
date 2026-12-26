@@ -1,6 +1,6 @@
 import { Command } from '@nestjs/cqrs';
-import type { IDisposalCost } from '../../../../domain/pawns/pawn-disposal.policy.js';
-import type { IRequestChange } from '../../../shared/services/request-change.interface.js';
+import type { IDisposalCost } from '../../../../domain/pawn-disposal.policy.js';
+import type { IRequestChange } from '../../../request-change.interface.js';
 
 export interface IDisposalOfferInput {
   /** The order line that sold the unit. */

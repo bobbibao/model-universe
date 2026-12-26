@@ -5,8 +5,8 @@ import { OrdersFacade } from '../../../../../orders/index.js';
 import {
   type IPackagePlanRepository,
   PACKAGE_PLAN_REPOSITORY,
-} from '../../../packing/ports/package-plan.repository.interface.js';
-import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../ports/shipment.repository.interface.js';
+} from '../../../packing/package-plan.repository.interface.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../shipment.repository.interface.js';
 import { type IOrderDeliveryView, toShipmentView } from '../shipment.view.js';
 import { GetOrderDeliveryQuery } from './get-order-delivery.query.js';
 

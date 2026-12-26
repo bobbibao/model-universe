@@ -13,22 +13,22 @@ import {
   SyncMetricsCommand,
 } from './application/ads/commands/sync-metrics/sync-metrics.command.js';
 import { UndoAgentWriteCommand } from './application/agent/commands/undo-agent-write/undo-agent-write.command.js';
-import { AD_REPOSITORY, type IAdRepository } from './application/ads/ports/ad.repository.interface.js';
+import { AD_REPOSITORY, type IAdRepository } from './application/ads/ad.repository.interface.js';
 import {
   CAMPAIGN_REPOSITORY,
   type ICampaignRepository,
-} from './application/campaigns/ports/campaign.repository.interface.js';
+} from './application/campaigns/campaign.repository.interface.js';
 import {
   type IOutcomeCount,
   type IOutcomeRepository,
   OUTCOME_REPOSITORY,
-} from './application/campaigns/ports/outcome.repository.interface.js';
-import { AgentWriteGate } from './application/agent/services/agent-write.gate.js';
+} from './application/campaigns/outcome.repository.interface.js';
+import { AgentWriteGate } from './application/agent/agent-write.gate.js';
 import type { WriteDecision } from './domain/agent/agent-write.policy.js';
 import type { AgentUndo, AgentWrite } from './domain/agent/agent-write.js';
-import { adCapability, type AgentCapability } from './domain/shared/capability.js';
+import { adCapability, type AgentCapability } from './domain/capability.js';
 import type { IMeasuredOutcome } from './domain/campaigns/outcome.js';
-import { SendConversionsCommand } from './application/conversions/commands/send-conversions/send-conversions.command.js';
+import { SendConversionsCommand } from './application/ads/commands/send-conversions/send-conversions.command.js';
 
 const LOOKBACK_DAYS = 2;
 

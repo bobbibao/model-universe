@@ -4,7 +4,7 @@ import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/event
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { meetingConfirmedEvent } from '#events/shipping.events.js';
-import { MeetingKeeper } from '../../services/meeting.keeper.js';
+import { MeetingKeeper } from '../../meeting.keeper.js';
 import { ConfirmMeetingCommand } from './confirm-meeting.command.js';
 
 @CommandHandler(ConfirmMeetingCommand)

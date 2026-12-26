@@ -1,4 +1,4 @@
-import type { CampaignKind, GrowthCapability } from '../shared/capability.js';
+import type { CampaignKind, GrowthCapability } from '../capability.js';
 
 export type CampaignStatus = 'draft' | 'active' | 'paused' | 'ended' | 'reverted';
 export type CampaignObjective = 'sales' | 'traffic' | 'awareness' | 'clearance';

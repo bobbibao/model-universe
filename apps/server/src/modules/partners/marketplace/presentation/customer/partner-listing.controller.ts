@@ -30,7 +30,7 @@ import {
   ListListingsQuery,
 } from '../../application/listings/queries/list-listings/list-listings.query.js';
 import type { IListingView } from '../../application/listings/queries/listing.view.js';
-import type { IListingPhoto } from '../../domain/listings/listing-photo.js';
+import type { IListingPhoto } from '../../domain/listing-photo.js';
 import {
   contentOf,
   type CreateListingDto,

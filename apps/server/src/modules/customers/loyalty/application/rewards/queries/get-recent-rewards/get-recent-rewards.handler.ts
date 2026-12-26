@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { memberBalances } from '../../../../domain/points/member-balances.js';
-import { type IPointLedger, POINT_LEDGER } from '../../../points/ports/point-ledger.interface.js';
+import { type IPointLedger, POINT_LEDGER } from '../../../points/point-ledger.interface.js';
 import { GetRecentRewardsQuery, type IRecentRewardsView } from './get-recent-rewards.query.js';
 
 const RECENT_MS = 14 * 86_400_000;

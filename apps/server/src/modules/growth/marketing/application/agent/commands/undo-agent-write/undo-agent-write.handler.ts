@@ -3,16 +3,13 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import type { Ad } from '../../../../domain/ads/ad.entity.js';
 import type { AgentUndo } from '../../../../domain/agent/agent-write.js';
-import { AD_REPOSITORY, type IAdRepository } from '../../../ads/ports/ad.repository.interface.js';
-import {
-  CAMPAIGN_REPOSITORY,
-  type ICampaignRepository,
-} from '../../../campaigns/ports/campaign.repository.interface.js';
-import { type IMarketingRecords, MARKETING_RECORDS } from '../../../shared/ports/marketing-records.interface.js';
-import { AdBudgetChanger } from '../../../ads/services/ad-budget.changer.js';
-import { AdCloser } from '../../../ads/services/ad.closer.js';
-import { AdDelivery } from '../../../ads/services/ad.delivery.js';
-import { PostPublisher } from '../../../posts/services/post.publisher.js';
+import { AD_REPOSITORY, type IAdRepository } from '../../../ads/ad.repository.interface.js';
+import { CAMPAIGN_REPOSITORY, type ICampaignRepository } from '../../../campaigns/campaign.repository.interface.js';
+import { type IMarketingRecords, MARKETING_RECORDS } from '../../../marketing-records.interface.js';
+import { AdBudgetChanger } from '../../../ads/ad-budget.changer.js';
+import { AdCloser } from '../../../ads/ad.closer.js';
+import { AdDelivery } from '../../../ads/ad.delivery.js';
+import { PostPublisher } from '../../../posts/post.publisher.js';
 import { UndoAgentWriteCommand } from './undo-agent-write.command.js';
 
 type UndoOf<TKind extends AgentUndo['kind']> = Extract<AgentUndo, { readonly kind: TKind }>;

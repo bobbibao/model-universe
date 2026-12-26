@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { EVIDENCE_STORE, type IEvidenceStore } from '../../../shared/ports/evidence.store.interface.js';
-import { PartnerChanger } from '../../services/partner.changer.js';
+import { EVIDENCE_STORE, type IEvidenceStore } from '../../../evidence.store.interface.js';
+import { PartnerChanger } from '../../partner.changer.js';
 import { ReviseApplicationCommand } from './revise-application.command.js';
 
 @CommandHandler(ReviseApplicationCommand)

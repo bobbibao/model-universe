@@ -1,6 +1,6 @@
 import { Command } from '@nestjs/cqrs';
-import type { PawnPaymentKind } from '../../ports/pawn.repository.interface.js';
-import type { IRequestChange } from '../../../shared/services/request-change.interface.js';
+import type { PawnPaymentKind } from '../../pawn.repository.interface.js';
+import type { IRequestChange } from '../../../request-change.interface.js';
 import type { IVerifiedTransfer } from '../../../buybacks/commands/settle-buyback/settle-buyback.command.js';
 
 /** `credit_refund` goes through refunds, where a second person approves it. */

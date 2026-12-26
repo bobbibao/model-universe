@@ -4,7 +4,7 @@ import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import { PoliciesFacade } from '../../../../../operations/policies/index.js';
-import type { IShopRecords, IVoucherPolicyRecord } from '../../../application/coupons/ports/shop-records.interface.js';
+import type { IShopRecords, IVoucherPolicyRecord } from '../../../application/coupons/shop-records.interface.js';
 
 interface IPriceApproval {
   readonly id: number;

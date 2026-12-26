@@ -6,7 +6,7 @@ import { idSchema } from '#platform/http/request.schema.js';
 import {
   GetValuationQuery,
   type IValuation,
-} from '../../application/valuation/queries/get-valuation/get-valuation.query.js';
+} from '../../application/buybacks/queries/get-valuation/get-valuation.query.js';
 import { valuationResponseSchema } from '../dto/trade-in.dto.js';
 
 @ApiTags('trade-in')

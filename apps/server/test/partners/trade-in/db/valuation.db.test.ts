@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import type { IValuation } from '#modules/partners/trade-in/application/valuation/queries/get-valuation/get-valuation.query.js';
+import type { IValuation } from '#modules/partners/trade-in/application/buybacks/queries/get-valuation/get-valuation.query.js';
 import { createTradeInTestbed, customer, type IProductInput, type TradeInTestbed } from '../trade-in-testbed.js';
 
 let bed: TradeInTestbed;

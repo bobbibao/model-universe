@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { pageQueryFields } from '#platform/http/request.schema.js';
-import { AD_PLATFORMS, GROWTH_CAPABILITIES } from '../../domain/shared/capability.js';
+import { AD_PLATFORMS, GROWTH_CAPABILITIES } from '../../domain/capability.js';
 
 export const CAMPAIGN_STATUSES = ['draft', 'active', 'paused', 'ended', 'reverted'] as const;
 export const AD_STATUSES = ['creating', 'paused', 'active', 'ended', 'reverted'] as const;

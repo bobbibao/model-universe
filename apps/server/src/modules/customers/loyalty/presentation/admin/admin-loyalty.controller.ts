@@ -12,7 +12,7 @@ import {
   type ICaughtUpPoints,
 } from '../../application/points/commands/catch-up-points/catch-up-points.command.js';
 import { FulfillGiftCommand } from '../../application/rewards/commands/fulfill-gift/fulfill-gift.command.js';
-import type { IGift } from '../../application/rewards/ports/reward.repository.interface.js';
+import type { IGift } from '../../application/rewards/reward.repository.interface.js';
 import {
   GetLoyaltyQueueQuery,
   type ILoyaltyQueueView,
@@ -31,11 +31,11 @@ import {
   fulfillGiftSchema,
   ledgerEntryResponseSchema,
   loyaltyQueueResponseSchema,
-} from '../dto/points/admin-loyalty.dto.js';
-import { giftResponseSchema, staffRewardResponseSchema } from '../dto/rewards/reward.dto.js';
-import { reconciliationsResponseSchema } from '../dto/reconciliation/reconciliation.dto.js';
-import { ListReconciliationsQuery } from '../../application/reconciliation/queries/list-reconciliations/list-reconciliations.query.js';
-import type { IReconciliation } from '../../application/reconciliation/ports/reconciliation.repository.interface.js';
+} from '../dto/admin-loyalty.dto.js';
+import { giftResponseSchema, staffRewardResponseSchema } from '../dto/reward.dto.js';
+import { reconciliationsResponseSchema } from '../dto/coupons/reconciliation.dto.js';
+import { ListReconciliationsQuery } from '../../application/coupons/queries/list-reconciliations/list-reconciliations.query.js';
+import type { IReconciliation } from '../../application/coupons/reconciliation.repository.interface.js';
 
 @ApiTags('loyalty')
 @RequirePermission('loyalty:manage')

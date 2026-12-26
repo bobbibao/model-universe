@@ -1,5 +1,5 @@
 import type { ISaleItem } from '../../../../../catalog/products/index.js';
-import type { ISaleCampaign, SaleEventStatus } from '../../../domain/sales/sale-campaign.policy.js';
+import type { ISaleCampaign, SaleEventStatus } from '../../../domain/sale-campaign.policy.js';
 
 export interface ISaleEventProduct extends Pick<
   ISaleItem,

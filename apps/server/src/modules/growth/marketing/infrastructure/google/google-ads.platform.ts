@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import type { IAdDay, IAdDelivery, IAdPlatform, IAdSpec } from '../../application/ads/ports/ad-platform.interface.js';
+import type { IAdDay, IAdDelivery, IAdPlatform, IAdSpec } from '../../application/ads/ad-platform.interface.js';
 import type { AdObjective } from '../../domain/ads/ad-content.js';
 import type { IPlatformIds } from '../../domain/ads/ad.entity.js';
-import { PlatformError } from '../../domain/shared/platform.error.js';
+import { PlatformError } from '../../domain/platform.error.js';
 import type { JsonHttpClient } from '../json-http.client.js';
 import { googleAdsClient, type IGoogleAdsAccount } from './google-ads.client.js';
 

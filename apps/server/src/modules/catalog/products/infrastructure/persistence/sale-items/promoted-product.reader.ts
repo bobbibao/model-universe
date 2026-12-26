@@ -6,7 +6,7 @@ import type {
   IPhotographedFilter,
   IPhotographedProduct,
   IPromotedProductReader,
-} from '../../../application/sale-items/ports/promoted-product.reader.interface.js';
+} from '../../../application/sale-items/promoted-product.reader.interface.js';
 import { ProductImageModel } from '../products/product-image.model.js';
 import { ProductModel } from '../products/product.model.js';
 

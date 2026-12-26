@@ -4,13 +4,13 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
-import { SwitchReflexCommand } from '../../application/reflexes/commands/switch-reflex/switch-reflex.command.js';
-import type { IReflex } from '../../application/reflexes/ports/reflex-book.interface.js';
+import { SwitchReflexCommand } from '../../application/assistant/commands/switch-reflex/switch-reflex.command.js';
+import type { IReflex } from '../../application/assistant/ports/reflex-book.interface.js';
 import {
   GetAssistantOverviewQuery,
   type IAssistantOverview,
 } from '../../application/assistant/queries/get-assistant-overview/get-assistant-overview.query.js';
-import { ListReflexesQuery } from '../../application/reflexes/queries/list-reflexes/list-reflexes.query.js';
+import { ListReflexesQuery } from '../../application/assistant/queries/list-reflexes/list-reflexes.query.js';
 import {
   assistantOverviewResponseSchema,
   overviewQuerySchema,

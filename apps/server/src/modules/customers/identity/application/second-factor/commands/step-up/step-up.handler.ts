@@ -1,9 +1,9 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { UnauthorizedError } from '#common/domain/errors.js';
-import { hashSessionToken } from '../../../../domain/sessions/session.policy.js';
-import { type ISessionRepository, SESSION_REPOSITORY } from '../../../sessions/ports/session.repository.interface.js';
-import { PasswordGate } from '../../../passwords/services/password.gate.js';
+import { hashSessionToken } from '../../../../domain/session.policy.js';
+import { type ISessionRepository, SESSION_REPOSITORY } from '../../../sessions/session.repository.interface.js';
+import { PasswordGate } from '../../../passwords/password.gate.js';
 import { StepUpCommand } from './step-up.command.js';
 
 @CommandHandler(StepUpCommand)

@@ -1,7 +1,7 @@
 import type { IDeliveryAddress } from '@mu/domain';
 import { expect, it } from 'vitest';
-import type { ICarrierGateway } from '#modules/sales/shipping/application/shipments/ports/carrier-gateway.interface.js';
-import { AddressChecker } from '#modules/sales/shipping/application/quotes/services/address.checker.js';
+import type { ICarrierGateway } from '#modules/sales/shipping/application/shipments/carrier-gateway.interface.js';
+import { AddressChecker } from '#modules/sales/shipping/application/packing/address.checker.js';
 
 const carriers = {
   isEnabled: true,

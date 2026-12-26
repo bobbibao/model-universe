@@ -4,9 +4,9 @@ import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work
 import { ConflictError } from '#common/domain/errors.js';
 import { StockFacade } from '../../../../../../catalog/inventory/index.js';
 import { PaymentsFacade } from '../../../../../../sales/payments/index.js';
-import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../ports/buyback.repository.interface.js';
-import { BuybackChanger } from '../../services/buyback.changer.js';
-import { TradeItemFinder } from '../../../valuation/services/trade-item.finder.js';
+import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../buyback.repository.interface.js';
+import { BuybackChanger } from '../../buyback.changer.js';
+import { TradeItemFinder } from '../../trade-item.finder.js';
 import { SettleBuybackCommand } from './settle-buyback.command.js';
 
 /** Lock order: bank reference, request, product. */

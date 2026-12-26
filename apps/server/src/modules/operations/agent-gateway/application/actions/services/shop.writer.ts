@@ -10,8 +10,8 @@ import { capabilityOf, isLowRiskShopWrite, type ShopWrite } from '../../../domai
 import {
   AGENT_SETTINGS_REPOSITORY,
   type IAgentSettingsRepository,
-} from '../../settings/ports/agent-settings.repository.interface.js';
-import { AGENT_TASK_REPOSITORY, type IAgentTaskRepository } from '../../tasks/ports/agent-task.repository.interface.js';
+} from '../../settings/agent-settings.repository.interface.js';
+import { AGENT_TASK_REPOSITORY, type IAgentTaskRepository } from '../ports/agent-task.repository.interface.js';
 import { ShippingFacade } from '../../../../../sales/shipping/index.js';
 
 type Applied = Pick<IAgentOutcome, 'detail' | 'undo'>;

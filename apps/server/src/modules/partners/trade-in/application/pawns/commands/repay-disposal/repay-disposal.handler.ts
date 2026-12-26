@@ -4,9 +4,9 @@ import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work
 import { ConflictError } from '#common/domain/errors.js';
 import { OrdersFacade } from '../../../../../../sales/orders/index.js';
 import { PaymentsFacade } from '../../../../../../sales/payments/index.js';
-import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
-import { DisposalReader } from '../../services/disposal.reader.js';
-import { PawnChanger } from '../../services/pawn.changer.js';
+import { type IPawnRepository, PAWN_REPOSITORY } from '../../pawn.repository.interface.js';
+import { DisposalReader } from '../../disposal.reader.js';
+import { PawnChanger } from '../../pawn.changer.js';
 import { RepayDisposalCommand } from './repay-disposal.command.js';
 
 /** Lock order: bank reference, orders of the sales, contract. */

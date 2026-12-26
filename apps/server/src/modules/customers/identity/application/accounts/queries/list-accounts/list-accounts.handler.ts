@@ -1,14 +1,14 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { UnavailableError } from '#common/domain/errors.js';
-import { newCustomerSince, REPEAT_ORDERS } from '../../../../domain/accounts/customer.policy.js';
+import { newCustomerSince, REPEAT_ORDERS } from '../../../../domain/customer.policy.js';
 import {
   ACCOUNT_DIRECTORY,
   type IAccountDirectory,
   type IAccountFilter,
   type IPage,
-} from '../../ports/account-directory.interface.js';
-import { PurchaseRegistry } from '../../services/purchase.registry.js';
+} from '../../account-directory.interface.js';
+import { PurchaseRegistry } from '../../purchase.registry.js';
 import { type CustomerSegment, type IListedAccount, ListAccountsQuery } from './list-accounts.query.js';
 
 /**

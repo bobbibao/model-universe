@@ -7,18 +7,18 @@ import { InvalidRequestError } from '#common/domain/errors.js';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
-import { AddAssetCommand } from '../../application/media/commands/add-asset/add-asset.command.js';
+import { AddAssetCommand } from '../../application/posts/commands/add-asset/add-asset.command.js';
 import {
   EndCampaignCommand,
   type IEndedCampaign,
 } from '../../application/campaigns/commands/end-campaign/end-campaign.command.js';
 import { type IStoppedAds, PauseAdsCommand } from '../../application/ads/commands/pause-ads/pause-ads.command.js';
-import type { ICampaignPage } from '../../application/campaigns/ports/marketing-overview.interface.js';
-import type { IMarketingAsset } from '../../application/shared/ports/marketing-records.interface.js';
+import type { ICampaignPage } from '../../application/campaigns/marketing-overview.interface.js';
+import type { IMarketingAsset } from '../../application/marketing-records.interface.js';
 import {
   GetOptionsQuery,
   type IMarketingChoices,
-} from '../../application/drafts/queries/get-options/get-options.query.js';
+} from '../../application/posts/queries/get-options/get-options.query.js';
 import {
   GetScorecardQuery,
   type IGrowthScorecard,

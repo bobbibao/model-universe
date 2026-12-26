@@ -1,7 +1,7 @@
 import { Command } from '@nestjs/cqrs';
-import type { IIssue } from '../../../../domain/buybacks/buyback-price.policy.js';
-import type { ITradeInAsset } from '../../../../domain/shared/trade-in-asset.js';
-import type { IUnitDescription } from '../../../condition-cases/services/condition-case.resolver.js';
+import type { IIssue } from '../../../../domain/buyback-price.policy.js';
+import type { ITradeInAsset } from '../../../../domain/trade-in-asset.js';
+import type { IUnitDescription } from '../../../units/condition-case.resolver.js';
 
 export interface INewUnit extends IUnitDescription {
   readonly asset: ITradeInAsset;

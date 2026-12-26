@@ -6,7 +6,7 @@ import type {
   IChatMessage,
   IChatNotifier,
   IGroupUpdate,
-} from '../../application/telegram/ports/chat-notifier.interface.js';
+} from '../../application/deliveries/chat-notifier.interface.js';
 
 const API_URL = 'https://api.telegram.org';
 const TIMEOUT_MS = 10_000;

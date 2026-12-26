@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Ad } from '#modules/growth/marketing/domain/ads/ad.entity.js';
 import { daysLeft, remainingVnd } from '#modules/growth/marketing/domain/ads/budget.policy.js';
-import { campaignKind } from '#modules/growth/marketing/domain/shared/capability.js';
-import { assertPublishable } from '#modules/growth/marketing/domain/drafts/draft-publication.policy.js';
+import { campaignKind } from '#modules/growth/marketing/domain/capability.js';
+import { assertPublishable } from '#modules/growth/marketing/domain/posts/draft-publication.policy.js';
 import { isToBeAskedAgain } from '#modules/growth/marketing/domain/campaigns/outcome.js';
 import { adLink, postLink, publicAddress } from '#modules/growth/marketing/domain/campaigns/tracked-link.js';
 import { SimulatedAdPlatform } from '#modules/growth/marketing/infrastructure/simulated/simulated-ad.platform.js';

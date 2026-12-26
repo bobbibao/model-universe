@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { ISettlement } from '../../../domain/buybacks/buyback.entity.js';
+import type { ISettlement } from '../../../domain/buyback.entity.js';
 
 /** The one transfer that settled a request. The database refuses to change or delete it. */
 @Table({ schema: 'trade_in', tableName: 'buyback_payout', underscored: true })

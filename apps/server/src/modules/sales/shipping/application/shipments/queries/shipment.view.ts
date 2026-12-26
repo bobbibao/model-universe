@@ -1,6 +1,6 @@
-import type { IShipment, Shipment, ShipmentStatus } from '../../../domain/shipments/shipment.entity.js';
-import type { IStoredPlan } from '../../packing/ports/package-plan.repository.interface.js';
-import type { IRecordedShipmentEvent } from '../ports/shipment.repository.interface.js';
+import type { IShipment, Shipment, ShipmentStatus } from '../../../domain/shipment.entity.js';
+import type { IStoredPlan } from '../../packing/package-plan.repository.interface.js';
+import type { IRecordedShipmentEvent } from '../shipment.repository.interface.js';
 
 export interface IOwnShipmentView {
   readonly id: number;

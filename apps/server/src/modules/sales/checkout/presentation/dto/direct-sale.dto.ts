@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { bankReferenceSchema, idSchema } from '#platform/http/request.schema.js';
-import { MAX_CART_LINES, MAX_LINE_QUANTITY } from '../../domain/cart/cart.js';
-import type { IDirectSaleRequest } from '../../domain/direct-sales/direct-sale.js';
+import { MAX_CART_LINES, MAX_LINE_QUANTITY } from '../../domain/cart.js';
+import type { IDirectSaleRequest } from '../../domain/direct-sale.js';
 import { phoneSchema, requestKeySchema } from './checkout.dto.js';
 
 const MAX_VND = 2_147_483_647;

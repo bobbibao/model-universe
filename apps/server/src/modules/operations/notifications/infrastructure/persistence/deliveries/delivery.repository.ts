@@ -9,13 +9,13 @@ import type {
   IDelivery,
   IDeliveryRepository,
   INewDelivery,
-} from '../../../application/deliveries/ports/delivery.repository.interface.js';
+} from '../../../application/deliveries/delivery.repository.interface.js';
 import {
   DELIVERY_CHANNELS,
   type DeliverySource,
   MAX_ATTEMPTS,
   SENDING_MINUTES,
-} from '../../../domain/deliveries/delivery.policy.js';
+} from '../../../domain/delivery.policy.js';
 import { DeliveryModel } from './delivery.model.js';
 
 const WITHOUT_BODY = { exclude: ['body'] };

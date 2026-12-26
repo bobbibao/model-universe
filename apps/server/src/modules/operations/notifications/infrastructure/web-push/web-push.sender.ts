@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import webPush from 'web-push';
 import type { Env } from '#platform/config/env.schema.js';
-import type { IPushSender, IPushTarget, PushMessage } from '../../application/push/ports/push-sender.interface.js';
+import type { IPushSender, IPushTarget, PushMessage } from '../../application/deliveries/push-sender.interface.js';
 
 const TIMEOUT_MS = 10_000;
 /** A notice nobody saw for a day is in the inbox anyway. */

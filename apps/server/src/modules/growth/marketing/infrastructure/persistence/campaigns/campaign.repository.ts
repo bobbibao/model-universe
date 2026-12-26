@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { ICampaignRepository } from '../../../application/campaigns/ports/campaign.repository.interface.js';
+import type { ICampaignRepository } from '../../../application/campaigns/campaign.repository.interface.js';
 import type { CampaignStatus, IMarketingCampaign } from '../../../domain/campaigns/marketing-campaign.js';
 import { MarketingCampaignModel } from './marketing-campaign.model.js';
 

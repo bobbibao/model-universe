@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IBookingWish } from '../../services/waybill.booker.js';
+import type { IBookingWish } from '../../waybill.booker.js';
 
 /** Staff send one parcel off; an order nobody confirmed yet is confirmed with it. */
 export class BookWaybillCommand extends Command<void> {

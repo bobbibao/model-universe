@@ -9,8 +9,8 @@ import { GetActiveSessionQuery } from '../../application/sessions/queries/get-ac
 import {
   GetSignInProvidersQuery,
   type ISignInProviders,
-} from '../../application/google-sign-in/queries/get-sign-in-providers/get-sign-in-providers.query.js';
-import type { IAccountProps } from '../../domain/accounts/account.entity.js';
+} from '../../application/sessions/queries/get-sign-in-providers/get-sign-in-providers.query.js';
+import type { IAccountProps } from '../../domain/account.entity.js';
 import { signInProvidersResponseSchema } from '../dto/google-sign-in.dto.js';
 import {
   currentSessionResponseSchema,

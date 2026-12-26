@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IShippingOrigin } from '../../../../domain/settings/delivery-setup.js';
+import type { IShippingOrigin } from '../../../../domain/delivery-setup.js';
 
 type TypedField = 'warehouseName' | 'phone' | 'address' | 'communeName' | 'districtName' | 'provinceName';
 

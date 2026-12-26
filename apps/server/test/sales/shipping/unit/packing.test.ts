@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { candidatePlans, type ICandidatePlan } from '#modules/sales/shipping/domain/packing/candidate-plans.js';
 import { type IPackUnit, orientations, usableSpace, wrapped } from '#modules/sales/shipping/domain/packing/geometry.js';
 import { packCarton } from '#modules/sales/shipping/domain/packing/pack-carton.js';
-import { parcelShare } from '#modules/sales/shipping/domain/quotes/parcel-money.js';
+import { parcelShare } from '#modules/sales/shipping/domain/parcel-money.js';
 import { toPackagePlan } from '#modules/sales/shipping/domain/packing/package-plan.js';
 import { carrierRule, DEFAULT_PACKING_CONFIG } from '#modules/sales/shipping/domain/packing/packing-config.js';
 import { carrierLimitProblem, parcelWeights } from '#modules/sales/shipping/domain/packing/parcel-weights.js';

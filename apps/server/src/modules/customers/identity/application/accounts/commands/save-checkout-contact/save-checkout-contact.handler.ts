@@ -1,8 +1,8 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
-import { contactFromCheckout, type IContact } from '../../../../domain/accounts/contact.policy.js';
-import { ContactLearner } from '../../services/contact.learner.js';
+import { contactFromCheckout, type IContact } from '../../../../domain/contact.policy.js';
+import { ContactLearner } from '../../contact.learner.js';
 import { SaveCheckoutContactCommand } from './save-checkout-contact.command.js';
 
 @CommandHandler(SaveCheckoutContactCommand)

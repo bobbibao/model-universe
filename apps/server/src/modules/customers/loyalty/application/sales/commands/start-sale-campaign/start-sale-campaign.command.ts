@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { ISaleCampaign } from '../../../../domain/sales/sale-campaign.policy.js';
+import type { ISaleCampaign } from '../../../../domain/sale-campaign.policy.js';
 
 export interface ISalePlan {
   readonly title: string;

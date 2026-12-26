@@ -2,9 +2,9 @@ import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { PricingFacade } from '../../../../../../catalog/pricing/index.js';
 import { couponNotFound, normalizeCouponCode } from '../../../../domain/coupons/coupon.entity.js';
-import { COUPON_REPOSITORY, type ICouponRepository } from '../../ports/coupon.repository.interface.js';
-import { BenefitCalculator } from '../../services/benefit.calculator.js';
-import { SaleGoodsReader } from '../../../sales/services/sale-goods.reader.js';
+import { COUPON_REPOSITORY, type ICouponRepository } from '../../coupon.repository.interface.js';
+import { BenefitCalculator } from '../../benefit.calculator.js';
+import { SaleGoodsReader } from '../../../sales/sale-goods.reader.js';
 import { type ISimulatedCoupon, SimulateCouponQuery } from './simulate-coupon.query.js';
 
 @QueryHandler(SimulateCouponQuery)

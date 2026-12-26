@@ -1,5 +1,5 @@
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { WaybillBooker } from '../../services/waybill.booker.js';
+import { WaybillBooker } from '../../waybill.booker.js';
 import { BookWaybillCommand } from './book-waybill.command.js';
 
 @CommandHandler(BookWaybillCommand)

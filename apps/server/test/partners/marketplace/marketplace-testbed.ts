@@ -7,7 +7,7 @@ import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js'
 import type { IListingGuaranteesView } from '#modules/partners/marketplace/application/guarantees/queries/guarantee.view.js';
 import type { IListingView } from '#modules/partners/marketplace/application/listings/queries/listing.view.js';
 import type { IPartnerView } from '#modules/partners/marketplace/application/partners/queries/partner.view.js';
-import type { PartnerEvidencePurpose } from '#modules/partners/marketplace/application/shared/ports/evidence.store.interface.js';
+import type { PartnerEvidencePurpose } from '#modules/partners/marketplace/application/evidence.store.interface.js';
 import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { startApi } from '#test/support/test-apps.js';

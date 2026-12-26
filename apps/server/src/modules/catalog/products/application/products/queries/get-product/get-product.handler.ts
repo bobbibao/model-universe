@@ -3,9 +3,9 @@ import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
 import { ConditionsFacade } from '../../../../../conditions/index.js';
 import type { Product } from '../../../../domain/products/product.entity.js';
-import { type IProductRecords, PRODUCT_RECORDS } from '../../ports/product-records.interface.js';
-import { type IProductReader, PRODUCT_READER } from '../../ports/product.reader.interface.js';
-import { type IProductRepository, PRODUCT_REPOSITORY } from '../../ports/product.repository.interface.js';
+import { type IProductRecords, PRODUCT_RECORDS } from '../../product-records.interface.js';
+import { type IProductReader, PRODUCT_READER } from '../../product.reader.interface.js';
+import { type IProductRepository, PRODUCT_REPOSITORY } from '../../product.repository.interface.js';
 import type { IProductSiblingView, IProductView } from '../product.view.js';
 import { GetProductQuery } from './get-product.query.js';
 

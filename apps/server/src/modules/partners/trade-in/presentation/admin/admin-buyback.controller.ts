@@ -5,7 +5,7 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { DecideConditionCaseCommand } from '../../application/condition-cases/commands/decide-condition-case/decide-condition-case.command.js';
+import { DecideConditionCaseCommand } from '../../application/units/commands/decide-condition-case/decide-condition-case.command.js';
 import { OfferFinalPriceCommand } from '../../application/buybacks/commands/offer-final-price/offer-final-price.command.js';
 import { PublishUnitCommand } from '../../application/units/commands/publish-unit/publish-unit.command.js';
 import { ReviewUnitCommand } from '../../application/units/commands/review-unit/review-unit.command.js';
@@ -15,8 +15,8 @@ import { TakeIntoStockCommand } from '../../application/units/commands/take-into
 import type { IBuybackSummary, IBuybackView } from '../../application/buybacks/queries/buyback.view.js';
 import { GetBuybackQuery } from '../../application/buybacks/queries/get-buyback/get-buyback.query.js';
 import { ListBuybacksQuery } from '../../application/buybacks/queries/list-buybacks/list-buybacks.query.js';
-import type { IRequestChange } from '../../application/shared/services/request-change.interface.js';
-import { LISTING_CHECKS } from '../../domain/units/listing-qc.js';
+import type { IRequestChange } from '../../application/request-change.interface.js';
+import { LISTING_CHECKS } from '../../domain/listing-qc.js';
 import {
   type BuybackActionDto,
   buybackActionSchema,

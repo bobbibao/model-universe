@@ -2,18 +2,15 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError } from '#common/domain/errors.js';
 import { ConditionsFacade } from '../conditions/index.js';
-import {
-  type IProductRepository,
-  PRODUCT_REPOSITORY,
-} from './application/products/ports/product.repository.interface.js';
+import { type IProductRepository, PRODUCT_REPOSITORY } from './application/products/product.repository.interface.js';
 import {
   type ITradeProductReader,
   TRADE_PRODUCT_READER,
-} from './application/trade/ports/trade-product.reader.interface.js';
-import { ProductAdder } from './application/products/services/product.adder.js';
+} from './application/sale-items/trade-product.reader.interface.js';
+import { ProductAdder } from './application/products/product.adder.js';
 import type { Product } from './domain/products/product.entity.js';
 import type { IModelIdentity, IProductSheet } from './domain/products/product-sheet.js';
-import type { INewVariant, ITradeProduct } from './domain/trade/trade-product.js';
+import type { INewVariant, ITradeProduct } from './domain/sale-items/trade-product.js';
 
 /** What a family from before today's catalog may not say. */
 const UNKNOWN_IDENTITY = {

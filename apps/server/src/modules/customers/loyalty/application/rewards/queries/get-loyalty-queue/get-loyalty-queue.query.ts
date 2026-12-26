@@ -1,5 +1,5 @@
 import { Query } from '@nestjs/cqrs';
-import type { IClaim } from '../../../../domain/claims/claim.entity.js';
+import type { IClaim } from '../../../../domain/rewards/claim.entity.js';
 import type { IRedemption } from '../../../../domain/rewards/redemption.entity.js';
 
 export interface ILoyaltyQueueView {

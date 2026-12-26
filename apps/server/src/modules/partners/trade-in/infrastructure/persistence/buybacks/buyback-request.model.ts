@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { IBuybackProps } from '../../../domain/buybacks/buyback.entity.js';
+import type { IBuybackProps } from '../../../domain/buyback.entity.js';
 
 /** A request with its current state; its history is in `buyback_event`. */
 @Table({ schema: 'trade_in', tableName: 'buyback_request', underscored: true })

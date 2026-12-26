@@ -10,8 +10,8 @@ import { NotificationsFacade } from '#modules/operations/notifications/index.js'
 import {
   type ICustomerNotice,
   NoticesService,
-} from '#modules/operations/notifications/application/notices/services/notices.service.js';
-import { PUSH_SENDER } from '#modules/operations/notifications/application/push/ports/push-sender.interface.js';
+} from '#modules/operations/notifications/application/notices/notices.service.js';
+import { PUSH_SENDER } from '#modules/operations/notifications/application/deliveries/push-sender.interface.js';
 import { FakeMailer } from '#test/fakes/fake-mailer.js';
 import { FakePushSender } from '#test/fakes/fake-push.sender.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';

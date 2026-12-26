@@ -6,15 +6,15 @@ import { addDays, businessDay } from '#common/domain/business-day.js';
 import { adsStoppedEvent } from '#events/marketing.events.js';
 import { type Ad, requireIds } from '../../../../domain/ads/ad.entity.js';
 import { DAY_MS } from '../../../../domain/ads/budget.policy.js';
-import { PlatformError } from '../../../../domain/shared/platform.error.js';
-import { AD_PLATFORM_ACCOUNTS, type AdPlatforms, type IAdDay } from '../../ports/ad-platform.interface.js';
-import { AD_REPOSITORY, type IAdRepository } from '../../ports/ad.repository.interface.js';
-import { BUDGET_LEDGER, type IBudgetLedger } from '../../ports/budget.ledger.interface.js';
-import { FACEBOOK_PAGE, type IFacebookPage } from '../../../posts/ports/facebook-page.interface.js';
-import { type IMarketingRecords, MARKETING_RECORDS } from '../../../shared/ports/marketing-records.interface.js';
-import { type IPostRepository, POST_REPOSITORY } from '../../../posts/ports/post.repository.interface.js';
-import { AdCloser } from '../../services/ad.closer.js';
-import { AdDelivery } from '../../services/ad.delivery.js';
+import { PlatformError } from '../../../../domain/platform.error.js';
+import { AD_PLATFORM_ACCOUNTS, type AdPlatforms, type IAdDay } from '../../ad-platform.interface.js';
+import { AD_REPOSITORY, type IAdRepository } from '../../ad.repository.interface.js';
+import { BUDGET_LEDGER, type IBudgetLedger } from '../../budget.ledger.interface.js';
+import { FACEBOOK_PAGE, type IFacebookPage } from '../../../posts/facebook-page.interface.js';
+import { type IMarketingRecords, MARKETING_RECORDS } from '../../../marketing-records.interface.js';
+import { type IPostRepository, POST_REPOSITORY } from '../../../posts/post.repository.interface.js';
+import { AdCloser } from '../../ad.closer.js';
+import { AdDelivery } from '../../ad.delivery.js';
 import { type ISyncedMetrics, SyncMetricsCommand } from './sync-metrics.command.js';
 
 /** A post is measured for a week; older ones are not read again. */

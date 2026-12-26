@@ -2,7 +2,7 @@ import type {
   IPushSender,
   IPushTarget,
   PushMessage,
-} from '#modules/operations/notifications/application/push/ports/push-sender.interface.js';
+} from '#modules/operations/notifications/application/deliveries/push-sender.interface.js';
 
 /** Keeps what it was asked to send. */
 export class FakePushSender implements IPushSender {

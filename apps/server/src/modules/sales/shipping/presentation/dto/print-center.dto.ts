@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { PRINT_STATES } from '../../application/shipments/ports/shipment.repository.interface.js';
-import { LABEL_SIZES, MAX_LABELS } from '../../domain/labels/print-batch.js';
+import { PRINT_STATES } from '../../application/shipments/shipment.repository.interface.js';
+import { LABEL_SIZES, MAX_LABELS } from '../../domain/print-batch.js';
 
 export const printQueueSchema = z.object({
   state: z.enum(PRINT_STATES).default('unprinted'),

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { pageQueryFields } from '#platform/http/request.schema.js';
 import { TEXT_LIMITS } from '../../domain/ads/ad-content.js';
 import { MAX_AD_DAYS, MAX_BUDGET_VND } from '../../domain/ads/budget.policy.js';
-import { MARKETING_CHANNELS } from '../../domain/drafts/marketing-draft.js';
+import { MARKETING_CHANNELS } from '../../domain/posts/marketing-draft.js';
 import { AD_STATUSES, CAMPAIGN_STATUSES, linkPathSchema, POST_STATUSES } from './marketing.dto.js';
 
 /** A box of the form that may still be empty. */

@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { NoticeSeverity } from '../../../domain/deliveries/delivery.policy.js';
+import type { NoticeSeverity } from '../../../domain/delivery.policy.js';
 
 /** What the agent and the ads did, for every admin to know. */
 @Table({ schema: 'notifications', tableName: 'admin_notification', underscored: true, updatedAt: false })

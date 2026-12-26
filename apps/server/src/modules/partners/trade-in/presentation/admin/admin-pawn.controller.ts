@@ -8,7 +8,7 @@ import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { type Permission, permissionRefusal } from '#platform/auth/permissions.js';
 import { idSchema } from '#platform/http/request.schema.js';
-import { DecideConditionCaseCommand } from '../../application/condition-cases/commands/decide-condition-case/decide-condition-case.command.js';
+import { DecideConditionCaseCommand } from '../../application/units/commands/decide-condition-case/decide-condition-case.command.js';
 import { PublishUnitCommand } from '../../application/units/commands/publish-unit/publish-unit.command.js';
 import {
   type RecordedPawnPaymentKind,

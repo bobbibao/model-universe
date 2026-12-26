@@ -9,10 +9,10 @@ import type {
   tradeInEvidenceAddedEvent,
   tradeInRequestedEvent,
 } from '#events/trade-in.events.js';
-import type { IAlert, ICustomerNotice } from '../../notices/services/notices.service.js';
-import { type IDetailRow, vndText } from '../shared/notice-email.js';
+import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
+import { type IDetailRow, vndText } from '../notice-email.js';
 import { HOTLINE, timeText } from '../orders/order-messages.js';
-import { serviceNotice } from '../shared/service-notice.js';
+import { serviceNotice } from '../service-notice.js';
 
 type Requested = z.infer<typeof tradeInRequestedEvent.schema>;
 type PawnDue = z.infer<typeof pawnDueEvent.schema>;

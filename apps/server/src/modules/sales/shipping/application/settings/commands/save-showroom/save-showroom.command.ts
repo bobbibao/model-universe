@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IShowroom } from '../../../../domain/settings/delivery-setup.js';
+import type { IShowroom } from '../../../../domain/delivery-setup.js';
 
 export class SaveShowroomCommand extends Command<IShowroom> {
   constructor(readonly showroom: IShowroom) {

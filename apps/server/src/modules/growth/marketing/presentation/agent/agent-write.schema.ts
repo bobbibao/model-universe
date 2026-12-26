@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { missingContent, TEXT_LIMITS } from '../../domain/ads/ad-content.js';
 import type { AgentWrite } from '../../domain/agent/agent-write.js';
 import { MAX_AD_DAYS, MAX_BUDGET_VND, MIN_DAILY_BUDGET_VND } from '../../domain/ads/budget.policy.js';
-import { AD_PLATFORMS, AGENT_CAPABILITIES, GROWTH_CAPABILITIES } from '../../domain/shared/capability.js';
+import { AD_PLATFORMS, AGENT_CAPABILITIES, GROWTH_CAPABILITIES } from '../../domain/capability.js';
 import type { IMeasuredOutcome } from '../../domain/campaigns/outcome.js';
 import { linkPathSchema, refSchema } from '../dto/marketing.dto.js';
 

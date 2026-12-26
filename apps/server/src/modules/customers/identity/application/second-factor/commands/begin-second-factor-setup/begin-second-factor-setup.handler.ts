@@ -1,14 +1,11 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
-import { AUTHENTICATOR, type IAuthenticator } from '../../ports/authenticator.interface.js';
-import {
-  type ISecondFactorRepository,
-  SECOND_FACTOR_REPOSITORY,
-} from '../../ports/second-factor.repository.interface.js';
-import { PasswordGate } from '../../../passwords/services/password.gate.js';
-import { SecondFactorNeededError } from '../../services/second-factor-needed.error.js';
-import { SecondFactorVerifier } from '../../services/second-factor.verifier.js';
+import { AUTHENTICATOR, type IAuthenticator } from '../../authenticator.interface.js';
+import { type ISecondFactorRepository, SECOND_FACTOR_REPOSITORY } from '../../second-factor.repository.interface.js';
+import { PasswordGate } from '../../../passwords/password.gate.js';
+import { SecondFactorNeededError } from '../../second-factor-needed.error.js';
+import { SecondFactorVerifier } from '../../second-factor.verifier.js';
 import { BeginSecondFactorSetupCommand, type ISecondFactorSetup } from './begin-second-factor-setup.command.js';
 
 @CommandHandler(BeginSecondFactorSetupCommand)

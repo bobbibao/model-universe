@@ -1,8 +1,8 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { CARRIER_GATEWAY, type ICarrierGateway } from '../../../shipments/ports/carrier-gateway.interface.js';
-import { DELIVERY_SETTINGS, type IDeliverySettings } from '../../ports/delivery-settings.interface.js';
-import { type IShippingOptions, SHIPPING_OPTIONS } from '../../ports/shipping-options.interface.js';
+import { CARRIER_GATEWAY, type ICarrierGateway } from '../../../shipments/carrier-gateway.interface.js';
+import { DELIVERY_SETTINGS, type IDeliverySettings } from '../../delivery-settings.interface.js';
+import { type IShippingOptions, SHIPPING_OPTIONS } from '../../shipping-options.interface.js';
 import { GetDeliverySetupQuery, type IDeliverySetup } from './get-delivery-setup.query.js';
 
 @QueryHandler(GetDeliverySetupQuery)

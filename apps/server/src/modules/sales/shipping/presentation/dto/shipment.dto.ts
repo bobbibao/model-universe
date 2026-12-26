@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SHIPMENT_STATUSES } from '../../domain/shipments/shipment.entity.js';
+import { SHIPMENT_STATUSES } from '../../domain/shipment.entity.js';
 
 const whole = (min: number, max: number) => z.int().min(min).max(max);
 const reason = z.string().trim().min(3).max(500);

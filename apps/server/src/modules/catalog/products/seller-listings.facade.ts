@@ -1,5 +1,5 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import type { ISellerListing, SellerListingStatus } from './domain/listings/seller-listing.js';
+import type { ISellerListing, SellerListingStatus } from './domain/products/seller-listing.js';
 
 export interface ISellerListingFilter {
   /** Left out: the listings of every seller, those that wait for a review first. */

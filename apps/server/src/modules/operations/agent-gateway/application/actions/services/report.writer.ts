@@ -7,7 +7,7 @@ import type { AgentReport } from '../agent-order.js';
 import {
   AGENT_SETTINGS_REPOSITORY,
   type IAgentSettingsRepository,
-} from '../../settings/ports/agent-settings.repository.interface.js';
+} from '../../settings/agent-settings.repository.interface.js';
 
 /** Data the agent brings. Answers with one line for its record. */
 @Injectable()

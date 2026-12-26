@@ -5,11 +5,11 @@ import type { ITransaction } from '#common/application/unit-of-work.interface.js
 import { businessDay } from '#common/domain/business-day.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IBudgetEntry, IBudgetLedger } from '../../../application/ads/ports/budget.ledger.interface.js';
+import type { IBudgetEntry, IBudgetLedger } from '../../../application/ads/budget.ledger.interface.js';
 import {
   GROWTH_SETTINGS_READER,
   type IGrowthSettingsReader,
-} from '../../../application/agent/ports/growth-settings.reader.interface.js';
+} from '../../../application/agent/growth-settings.reader.interface.js';
 import { type IMonthlyBudget, remainingVnd } from '../../../domain/ads/budget.policy.js';
 import { type BudgetEntryKind, MarketingBudgetEntryModel } from './marketing-budget-entry.model.js';
 import { MarketingBudgetPeriodModel } from './marketing-budget-period.model.js';

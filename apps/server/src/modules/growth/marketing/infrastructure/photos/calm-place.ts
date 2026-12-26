@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import type { IPoint } from '../../domain/media/photo-text.js';
+import type { IPoint } from '../../domain/posts/photo-text.js';
 
 export const PHOTO_MARGIN = 0.03;
 

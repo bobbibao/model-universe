@@ -1,10 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import {
-  type ICampaignPage,
-  type IMarketingOverview,
-  MARKETING_OVERVIEW,
-} from '../../ports/marketing-overview.interface.js';
+import { type ICampaignPage, type IMarketingOverview, MARKETING_OVERVIEW } from '../../marketing-overview.interface.js';
 import { ListAgentCampaignsQuery } from './list-agent-campaigns.query.js';
 
 @QueryHandler(ListAgentCampaignsQuery)

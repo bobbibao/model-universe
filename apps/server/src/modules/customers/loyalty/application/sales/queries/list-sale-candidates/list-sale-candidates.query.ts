@@ -1,5 +1,5 @@
 import { Query } from '@nestjs/cqrs';
-import type { ISaleGoods } from '../../../../domain/sales/sale-campaign.policy.js';
+import type { ISaleGoods } from '../../../../domain/sale-campaign.policy.js';
 
 export interface ISaleCandidate extends ISaleGoods {
   readonly name: string;

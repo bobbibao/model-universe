@@ -2,11 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type {
-  IOutcomeCount,
-  IOutcomeRepository,
-} from '../../../application/campaigns/ports/outcome.repository.interface.js';
-import type { AgentCapability } from '../../../domain/shared/capability.js';
+import type { IOutcomeCount, IOutcomeRepository } from '../../../application/campaigns/outcome.repository.interface.js';
+import type { AgentCapability } from '../../../domain/capability.js';
 import type { IMeasuredOutcome, OutcomeVerdict } from '../../../domain/campaigns/outcome.js';
 import { MarketingOutcomeModel } from './marketing-outcome.model.js';
 

@@ -1,6 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { CheckoutPayableSource } from '#modules/sales/checkout/application/checkout/services/checkout.payable-source.js';
+import { CheckoutPayableSource } from '#modules/sales/checkout/application/services/checkout.payable-source.js';
 import { OrderPayableSource } from '#modules/sales/orders/application/services/order.payable-source.js';
 import { PAYMENT_GATEWAY } from '#modules/sales/payments/application/ports/payment-gateway.interface.js';
 import { PAYOUT_GATEWAY } from '#modules/sales/refunds/application/ports/payout-gateway.interface.js';

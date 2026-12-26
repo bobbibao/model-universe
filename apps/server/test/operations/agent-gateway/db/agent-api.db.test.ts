@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { PlatformError } from '#modules/growth/marketing/domain/shared/platform.error.js';
+import { PlatformError } from '#modules/growth/marketing/domain/platform.error.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { type GatewayTestbed, startGateway } from '../gateway-testbed.js';

@@ -1,10 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { DEFAULT_WEEKLY_RULE } from '../../../../domain/sales/sale-campaign.policy.js';
-import {
-  type ISaleCampaignRepository,
-  SALE_CAMPAIGN_REPOSITORY,
-} from '../../ports/sale-campaign.repository.interface.js';
+import { DEFAULT_WEEKLY_RULE } from '../../../../domain/sale-campaign.policy.js';
+import { type ISaleCampaignRepository, SALE_CAMPAIGN_REPOSITORY } from '../../sale-campaign.repository.interface.js';
 import { GetSaleCampaignsQuery, type ISaleCampaignsView } from './get-sale-campaigns.query.js';
 
 @QueryHandler(GetSaleCampaignsQuery)

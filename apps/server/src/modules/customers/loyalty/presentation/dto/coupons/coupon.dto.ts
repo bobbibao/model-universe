@@ -1,8 +1,8 @@
 import { MEMBER_TIERS } from '@mu/domain';
 import { z } from 'zod';
 import { pageQueryFields, vndSchema } from '#platform/http/request.schema.js';
-import { COUPON_SORTS } from '../../../application/coupons/ports/coupon-catalog.interface.js';
-import { dateTextSchema } from '../rewards/reward.dto.js';
+import { COUPON_SORTS } from '../../../application/coupons/coupon-catalog.interface.js';
+import { dateTextSchema } from '../reward.dto.js';
 
 const isoTime = z.iso.datetime();
 const tier = z.enum(MEMBER_TIERS.map(({ name }) => name));

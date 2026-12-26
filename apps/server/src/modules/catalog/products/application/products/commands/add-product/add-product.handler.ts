@@ -1,8 +1,8 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
-import { ProductAdder } from '../../services/product.adder.js';
-import { ProductPlacer } from '../../services/product.placer.js';
+import { ProductAdder } from '../../product.adder.js';
+import { ProductPlacer } from '../../product.placer.js';
 import { AddProductCommand } from './add-product.command.js';
 
 @CommandHandler(AddProductCommand)

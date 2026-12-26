@@ -1,16 +1,16 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
-import { type Buyback, buybackCode } from '../../../../domain/buybacks/buyback.entity.js';
-import { failedChecks, isReviewValid } from '../../../../domain/units/listing-qc.js';
-import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../ports/buyback.repository.interface.js';
+import { type Buyback, buybackCode } from '../../../../domain/buyback.entity.js';
+import { failedChecks, isReviewValid } from '../../../../domain/listing-qc.js';
+import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../buyback.repository.interface.js';
 import { type ITradeProduct, TradeProductsFacade } from '../../../../../../catalog/products/index.js';
-import { EVIDENCE_STORE, type IEvidenceStore } from '../../../shared/ports/evidence.store.interface.js';
+import { EVIDENCE_STORE, type IEvidenceStore } from '../../../evidence.store.interface.js';
 import {
   type IListingReviewRepository,
   LISTING_REVIEW_REPOSITORY,
-} from '../../../units/ports/listing-review.repository.interface.js';
-import { type ITradeInOptions, TRADE_IN_OPTIONS } from '../../../shared/ports/trade-in-options.interface.js';
+} from '../../../units/listing-review.repository.interface.js';
+import { type ITradeInOptions, TRADE_IN_OPTIONS } from '../../../trade-in-options.interface.js';
 import { type IBuybackView, toBuybackSummary } from '../buyback.view.js';
 import { GetBuybackQuery } from './get-buyback.query.js';
 import { IdentityFacade } from '../../../../../../customers/identity/index.js';

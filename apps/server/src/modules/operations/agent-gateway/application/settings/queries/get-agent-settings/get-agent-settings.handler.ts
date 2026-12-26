@@ -2,10 +2,7 @@ import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { businessDay } from '#common/domain/business-day.js';
 import { SETTING_KEYS, type SettingChange } from '../../../../domain/settings/saved-setting.js';
-import {
-  AGENT_SETTINGS_REPOSITORY,
-  type IAgentSettingsRepository,
-} from '../../ports/agent-settings.repository.interface.js';
+import { AGENT_SETTINGS_REPOSITORY, type IAgentSettingsRepository } from '../../agent-settings.repository.interface.js';
 import {
   ASSISTANT_SPENDING_REPOSITORY,
   type IAssistantSpendingRepository,

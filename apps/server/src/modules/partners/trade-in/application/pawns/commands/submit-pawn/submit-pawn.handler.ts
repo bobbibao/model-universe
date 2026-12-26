@@ -4,12 +4,12 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { tradeInRequestedEvent } from '#events/trade-in.events.js';
-import { estimatePawn } from '../../../../domain/pawns/pawn-interest.policy.js';
-import { Pawn } from '../../../../domain/pawns/pawn.entity.js';
+import { estimatePawn } from '../../../../domain/pawn-interest.policy.js';
+import { Pawn } from '../../../../domain/pawn.entity.js';
 import { ConditionsFacade } from '../../../../../../catalog/conditions/index.js';
-import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
-import { ConditionCaseResolver } from '../../../condition-cases/services/condition-case.resolver.js';
-import { UnitPhotosBinder } from '../../../units/services/unit-photos.binder.js';
+import { type IPawnRepository, PAWN_REPOSITORY } from '../../pawn.repository.interface.js';
+import { ConditionCaseResolver } from '../../../units/condition-case.resolver.js';
+import { UnitPhotosBinder } from '../../../units/unit-photos.binder.js';
 import { SubmitPawnCommand } from './submit-pawn.command.js';
 
 @CommandHandler(SubmitPawnCommand)

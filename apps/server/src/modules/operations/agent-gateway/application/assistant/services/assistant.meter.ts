@@ -5,7 +5,7 @@ import { NotificationsFacade } from '../../../../notifications/index.js';
 import {
   AGENT_SETTINGS_REPOSITORY,
   type IAgentSettingsRepository,
-} from '../../settings/ports/agent-settings.repository.interface.js';
+} from '../../settings/agent-settings.repository.interface.js';
 import {
   ASSISTANT_SPENDING_REPOSITORY,
   type IAssistantSpendingRepository,

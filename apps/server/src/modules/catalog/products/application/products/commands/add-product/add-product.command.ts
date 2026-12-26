@@ -1,6 +1,6 @@
 import { Command } from '@nestjs/cqrs';
 import type { IEditor, INewProduct } from '../../../../domain/products/product.entity.js';
-import type { IPlaceChoice } from '../../services/product.placer.js';
+import type { IPlaceChoice } from '../../product.placer.js';
 
 export interface IProductRequest extends Pick<
   INewProduct,

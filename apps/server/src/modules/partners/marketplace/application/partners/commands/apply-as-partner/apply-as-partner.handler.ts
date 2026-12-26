@@ -3,9 +3,9 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { partnerReviewRequestedEvent } from '#events/marketplace.events.js';
-import { Partner } from '../../../../domain/partners/partner.entity.js';
-import { EVIDENCE_STORE, type IEvidenceStore } from '../../../shared/ports/evidence.store.interface.js';
-import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../ports/partner.repository.interface.js';
+import { Partner } from '../../../../domain/partner.entity.js';
+import { EVIDENCE_STORE, type IEvidenceStore } from '../../../evidence.store.interface.js';
+import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../partner.repository.interface.js';
 import { ApplyAsPartnerCommand } from './apply-as-partner.command.js';
 
 @CommandHandler(ApplyAsPartnerCommand)

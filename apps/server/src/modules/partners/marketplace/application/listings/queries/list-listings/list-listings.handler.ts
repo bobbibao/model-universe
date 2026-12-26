@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { type IListingRepository, LISTING_REPOSITORY } from '../../ports/listing.repository.interface.js';
-import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../../partners/ports/partner.repository.interface.js';
+import { type IListingRepository, LISTING_REPOSITORY } from '../../listing.repository.interface.js';
+import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../../partners/partner.repository.interface.js';
 import { toListingSummary } from '../listing.view.js';
 import { type IListingList, ListListingsQuery } from './list-listings.query.js';
 

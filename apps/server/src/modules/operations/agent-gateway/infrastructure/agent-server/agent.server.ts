@@ -4,8 +4,8 @@ import type {
   IAgentServer,
   IAgentServerCall,
   IAgentServerReply,
-} from '../../application/copilot/ports/agent-server.interface.js';
-import { isStreamRoute } from '../../domain/copilot/agent-route.policy.js';
+} from '../../application/approvals/ports/agent-server.interface.js';
+import { isStreamRoute } from '../../domain/approvals/agent-route.policy.js';
 import { signActorToken } from './actor-token.js';
 
 const TIMEOUT_MS = 120_000;

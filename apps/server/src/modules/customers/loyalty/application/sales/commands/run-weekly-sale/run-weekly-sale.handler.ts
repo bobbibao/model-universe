@@ -2,12 +2,9 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { PricingFacade } from '../../../../../../catalog/pricing/index.js';
-import { discountRefOf, planWeeklySale, saleWeek } from '../../../../domain/sales/sale-campaign.policy.js';
-import {
-  type ISaleCampaignRepository,
-  SALE_CAMPAIGN_REPOSITORY,
-} from '../../ports/sale-campaign.repository.interface.js';
-import { SaleGoodsReader } from '../../services/sale-goods.reader.js';
+import { discountRefOf, planWeeklySale, saleWeek } from '../../../../domain/sale-campaign.policy.js';
+import { type ISaleCampaignRepository, SALE_CAMPAIGN_REPOSITORY } from '../../sale-campaign.repository.interface.js';
+import { SaleGoodsReader } from '../../sale-goods.reader.js';
 import { RunWeeklySaleCommand } from './run-weekly-sale.command.js';
 
 @CommandHandler(RunWeeklySaleCommand)

@@ -6,7 +6,7 @@ import {
   MAX_TEXT_LENGTH,
   MIN_SCALE,
   PHOTO_TEXT_SIZES,
-} from '../../domain/media/photo-text.js';
+} from '../../domain/posts/photo-text.js';
 
 const photoUrl = z.string().min(1).max(500);
 const size = z.enum(PHOTO_TEXT_SIZES);

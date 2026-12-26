@@ -3,7 +3,7 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
-import { type IProductRepository, PRODUCT_REPOSITORY } from '../../ports/product.repository.interface.js';
+import { type IProductRepository, PRODUCT_REPOSITORY } from '../../product.repository.interface.js';
 import { ArchiveProductCommand } from './archive-product.command.js';
 
 @CommandHandler(ArchiveProductCommand)

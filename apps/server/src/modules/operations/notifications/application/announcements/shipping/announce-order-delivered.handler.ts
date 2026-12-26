@@ -5,8 +5,8 @@ import type { IDomainEvent } from '#common/application/events/domain-event.inter
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { orderDeliveredEvent } from '#events/orders.events.js';
 import { OrdersFacade } from '../../../../../sales/orders/index.js';
-import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../ports/notification-options.interface.js';
-import { Announcer } from '../services/announcer.js';
+import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../notification-options.interface.js';
+import { Announcer } from '../announcer.js';
 import { orderDeliveredNotice } from '../orders/order-messages.js';
 
 type Payload = z.infer<typeof orderDeliveredEvent.schema>;

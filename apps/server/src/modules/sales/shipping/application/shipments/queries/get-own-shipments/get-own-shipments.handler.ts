@@ -2,7 +2,7 @@ import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
 import { OrdersFacade } from '../../../../../orders/index.js';
-import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../ports/shipment.repository.interface.js';
+import { type IShipmentRepository, SHIPMENT_REPOSITORY } from '../../shipment.repository.interface.js';
 import { type IOwnShipmentView, toOwnShipmentView } from '../shipment.view.js';
 import { GetOwnShipmentsQuery } from './get-own-shipments.query.js';
 

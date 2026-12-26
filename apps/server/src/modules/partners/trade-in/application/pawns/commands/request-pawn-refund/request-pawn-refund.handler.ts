@@ -2,7 +2,7 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { ConflictError } from '#common/domain/errors.js';
 import { type IRefundView, RefundsFacade } from '../../../../../../sales/refunds/index.js';
-import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
+import { type IPawnRepository, PAWN_REPOSITORY } from '../../pawn.repository.interface.js';
 import { type PawnRefundRequest, RequestPawnRefundCommand } from './request-pawn-refund.command.js';
 
 @CommandHandler(RequestPawnRefundCommand)

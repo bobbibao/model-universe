@@ -20,7 +20,7 @@ import {
 import {
   AGENT_SETTINGS_REPOSITORY,
   type IAgentSettingsRepository,
-} from '../../settings/ports/agent-settings.repository.interface.js';
+} from '../../settings/agent-settings.repository.interface.js';
 import { type IShopStateReader, SHOP_STATE_READER } from '../ports/shop-state.reader.interface.js';
 
 type Applied = Pick<IAgentOutcome, 'detail' | 'undo'>;

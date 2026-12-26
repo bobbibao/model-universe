@@ -8,7 +8,7 @@ import {
   agentOutcomeSchema,
   type AgentUndo,
 } from '#modules/growth/marketing/index.js';
-import { PlatformError } from '#modules/growth/marketing/domain/shared/platform.error.js';
+import { PlatformError } from '#modules/growth/marketing/domain/platform.error.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { insertRow } from '#test/support/insert-row.js';
 import { ADMIN_ID, type MarketingTestbed, startMarketing } from '../marketing-testbed.js';

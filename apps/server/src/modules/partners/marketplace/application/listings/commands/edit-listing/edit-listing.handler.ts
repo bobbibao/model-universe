@@ -2,11 +2,11 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
-import { type IListingRepository, LISTING_REPOSITORY } from '../../ports/listing.repository.interface.js';
-import { ListingContentChecker, photoSnapshot } from '../../services/listing-content.checker.js';
-import { ListingLocker } from '../../services/listing.locker.js';
-import { ListingRecorder } from '../../services/listing.recorder.js';
-import { SellerObligations } from '../../../partners/services/seller-obligations.js';
+import { type IListingRepository, LISTING_REPOSITORY } from '../../listing.repository.interface.js';
+import { ListingContentChecker, photoSnapshot } from '../../listing-content.checker.js';
+import { ListingLocker } from '../../listing.locker.js';
+import { ListingRecorder } from '../../listing.recorder.js';
+import { SellerObligations } from '../../../partners/seller-obligations.js';
 import { EditListingCommand } from './edit-listing.command.js';
 
 @CommandHandler(EditListingCommand)

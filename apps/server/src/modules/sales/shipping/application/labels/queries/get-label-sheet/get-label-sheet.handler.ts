@@ -1,8 +1,8 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { DELIVERY_SETTINGS, type IDeliverySettings } from '../../../settings/ports/delivery-settings.interface.js';
-import { type ILabelPrinter, LABEL_PRINTER } from '../../ports/label-printer.interface.js';
-import { PrintBatches } from '../../services/print.batches.js';
+import { DELIVERY_SETTINGS, type IDeliverySettings } from '../../../settings/delivery-settings.interface.js';
+import { type ILabelPrinter, LABEL_PRINTER } from '../../label-printer.interface.js';
+import { PrintBatches } from '../../print.batches.js';
 import { GetLabelSheetQuery } from './get-label-sheet.query.js';
 
 @QueryHandler(GetLabelSheetQuery)

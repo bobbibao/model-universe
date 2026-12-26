@@ -2,7 +2,7 @@ import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
 import { IdentityFacade } from '../../../../../../customers/identity/index.js';
-import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../ports/partner.repository.interface.js';
+import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../partner.repository.interface.js';
 import { GetSellerQuery, type ISellerView } from './get-seller.query.js';
 
 @QueryHandler(GetSellerQuery)

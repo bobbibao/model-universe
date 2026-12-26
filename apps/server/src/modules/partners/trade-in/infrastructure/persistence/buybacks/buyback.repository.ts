@@ -8,13 +8,13 @@ import type {
   IBuybackRepository,
   INewPayout,
   IPayout,
-} from '../../../application/buybacks/ports/buyback.repository.interface.js';
-import type { INewRequestEvent, IRequestEvent } from '../../../application/shared/ports/request-event.interface.js';
-import { Buyback, type IBuybackProps } from '../../../domain/buybacks/buyback.entity.js';
+} from '../../../application/buybacks/buyback.repository.interface.js';
+import type { INewRequestEvent, IRequestEvent } from '../../../application/request-event.interface.js';
+import { Buyback, type IBuybackProps } from '../../../domain/buyback.entity.js';
 import { BuybackEventModel } from './buyback-event.model.js';
 import { BuybackPayoutModel } from './buyback-payout.model.js';
 import { BuybackRequestModel } from './buyback-request.model.js';
-import { lockRequestKey, NEWEST_FIRST, optionally, PAGE_SIZE } from '../shared/request-queries.js';
+import { lockRequestKey, NEWEST_FIRST, optionally, PAGE_SIZE } from '../request-queries.js';
 
 /** Namespace of the advisory locks on request keys; today's shop uses the same one. */
 const REQUEST_KEY_LOCK = 836_208;

@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IGift } from '../../ports/reward.repository.interface.js';
+import type { IGift } from '../../reward.repository.interface.js';
 
 /** Offers one of the shop's own products for points. */
 export class AddGiftCommand extends Command<IGift> {

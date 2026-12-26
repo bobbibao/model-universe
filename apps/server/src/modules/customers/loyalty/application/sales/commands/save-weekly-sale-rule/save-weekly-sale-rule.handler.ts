@@ -2,11 +2,8 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
-import type { IWeeklySaleRule } from '../../../../domain/sales/sale-campaign.policy.js';
-import {
-  type ISaleCampaignRepository,
-  SALE_CAMPAIGN_REPOSITORY,
-} from '../../ports/sale-campaign.repository.interface.js';
+import type { IWeeklySaleRule } from '../../../../domain/sale-campaign.policy.js';
+import { type ISaleCampaignRepository, SALE_CAMPAIGN_REPOSITORY } from '../../sale-campaign.repository.interface.js';
 import { SaveWeeklySaleRuleCommand } from './save-weekly-sale-rule.command.js';
 
 @CommandHandler(SaveWeeklySaleRuleCommand)

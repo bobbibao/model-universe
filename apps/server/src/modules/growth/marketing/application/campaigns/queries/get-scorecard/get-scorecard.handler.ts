@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { type IMarketingOverview, MARKETING_OVERVIEW } from '../../ports/marketing-overview.interface.js';
+import { type IMarketingOverview, MARKETING_OVERVIEW } from '../../marketing-overview.interface.js';
 import { GetScorecardQuery, type IGrowthScorecard } from './get-scorecard.query.js';
 
 @QueryHandler(GetScorecardQuery)

@@ -1,6 +1,6 @@
 import { Query } from '@nestjs/cqrs';
-import type { IAccountProps } from '../../../../domain/accounts/account.entity.js';
-import type { IAccountPageRequest, IPage } from '../../ports/account-directory.interface.js';
+import type { IAccountProps } from '../../../../domain/account.entity.js';
+import type { IAccountPageRequest, IPage } from '../../account-directory.interface.js';
 
 export type IListedAdmin = Pick<
   IAccountProps,

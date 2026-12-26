@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { contactReceivedEvent, productRestockedEvent, reviewPostedEvent } from '#events/engagement.events.js';
-import type { IAlert, ICustomerNotice } from '../../notices/services/notices.service.js';
-import { serviceNotice } from '../shared/service-notice.js';
+import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
+import { serviceNotice } from '../service-notice.js';
 
 /** The message itself stays in the admin site: an alert goes to other places. */
 export const contactReceivedAlert = (contact: z.infer<typeof contactReceivedEvent.schema>): IAlert => ({

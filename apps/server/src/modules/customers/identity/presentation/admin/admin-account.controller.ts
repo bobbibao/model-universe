@@ -9,7 +9,7 @@ import type { Env } from '#platform/config/env.schema.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { ChangeAccountRoleCommand } from '../../application/accounts/commands/change-account-role/change-account-role.command.js';
 import { ChangeAccountStatusCommand } from '../../application/accounts/commands/change-account-status/change-account-status.command.js';
-import type { IPage } from '../../application/accounts/ports/account-directory.interface.js';
+import type { IPage } from '../../application/accounts/account-directory.interface.js';
 import {
   GetAccountStatsQuery,
   type IAccountStats,
@@ -18,7 +18,7 @@ import {
   type IListedAccount,
   ListAccountsQuery,
 } from '../../application/accounts/queries/list-accounts/list-accounts.query.js';
-import type { IAccountProps } from '../../domain/accounts/account.entity.js';
+import type { IAccountProps } from '../../domain/account.entity.js';
 import {
   accountPageResponseSchema,
   accountStatsResponseSchema,

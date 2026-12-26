@@ -3,9 +3,9 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { listingWithdrawnEvent } from '#events/marketplace.events.js';
-import { ListingLocker } from '../../services/listing.locker.js';
-import { ListingRecorder } from '../../services/listing.recorder.js';
-import { SellerObligations } from '../../../partners/services/seller-obligations.js';
+import { ListingLocker } from '../../listing.locker.js';
+import { ListingRecorder } from '../../listing.recorder.js';
+import { SellerObligations } from '../../../partners/seller-obligations.js';
 import { HideOwnListingCommand } from './hide-own-listing.command.js';
 
 @CommandHandler(HideOwnListingCommand)

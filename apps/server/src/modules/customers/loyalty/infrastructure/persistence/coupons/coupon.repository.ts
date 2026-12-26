@@ -8,7 +8,7 @@ import type {
   IPromotionCode,
   IWalletCoupon,
   IRewardCoupon,
-} from '../../../application/coupons/ports/coupon.repository.interface.js';
+} from '../../../application/coupons/coupon.repository.interface.js';
 import { Coupon, type ICouponSupply } from '../../../domain/coupons/coupon.entity.js';
 import type { INewMemberCoupon } from '../../../domain/coupons/member-coupon.js';
 import { CouponModel } from './coupon.model.js';

@@ -7,7 +7,7 @@ import type {
   IRewardRepository,
   NewGift,
   NewRedemption,
-} from '../../../application/rewards/ports/reward.repository.interface.js';
+} from '../../../application/rewards/reward.repository.interface.js';
 import { Redemption } from '../../../domain/rewards/redemption.entity.js';
 import { LoyaltyGiftModel } from './loyalty-gift.model.js';
 import { LoyaltyRedemptionModel } from './loyalty-redemption.model.js';

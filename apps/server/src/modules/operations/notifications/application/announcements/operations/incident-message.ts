@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { incidentReportedEvent } from '#events/audit.events.js';
-import type { IAlert } from '../../notices/services/notices.service.js';
+import type { IAlert } from '../../notices/notices.service.js';
 
 export type ReportedIncident = z.infer<typeof incidentReportedEvent.schema>;
 

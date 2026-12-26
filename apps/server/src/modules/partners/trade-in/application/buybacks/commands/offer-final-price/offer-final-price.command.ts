@@ -1,6 +1,6 @@
 import { Command } from '@nestjs/cqrs';
-import type { IFinalOffer } from '../../../../domain/buybacks/buyback.entity.js';
-import type { IRequestChange } from '../../../shared/services/request-change.interface.js';
+import type { IFinalOffer } from '../../../../domain/buyback.entity.js';
+import type { IRequestChange } from '../../../request-change.interface.js';
 
 export interface IFinalOfferInput extends Omit<IFinalOffer, 'isPriceApprovedNow' | 'tradeItem'> {
   /** New recordings of the inspection; at least one must exist. */

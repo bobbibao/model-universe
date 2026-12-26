@@ -12,7 +12,7 @@ import { customerDecisionSchema, customerReadSchema, withoutNulls } from '../../
 import {
   CUSTOMER_MEMORY_REPOSITORY,
   type ICustomerMemoryRepository,
-} from '../../../memory/ports/customer-memory.repository.interface.js';
+} from '../../ports/customer-memory.repository.interface.js';
 import {
   CUSTOMER_PLANNER,
   type CustomerSubject,
@@ -23,7 +23,7 @@ import { ANSWER_TIERS, type AnswerTier, type NumberCheck } from '../../ports/ass
 import { AnswerJournal } from '../../services/answer.journal.js';
 import { ActionChecker, type CheckedAction } from '../../../actions/services/action.checker.js';
 import { AssistantMeter } from '../../services/assistant.meter.js';
-import { CustomerProfileReader } from '../../../memory/services/customer-profile.reader.js';
+import { CustomerProfileReader } from '../../services/customer-profile.reader.js';
 import { CustomerReader } from '../../services/customer.reader.js';
 import { ProductsFacade } from '../../../../../../catalog/products/index.js';
 import {

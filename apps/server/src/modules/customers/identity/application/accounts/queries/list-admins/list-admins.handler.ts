@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { ACCOUNT_DIRECTORY, type IAccountDirectory, type IPage } from '../../ports/account-directory.interface.js';
+import { ACCOUNT_DIRECTORY, type IAccountDirectory, type IPage } from '../../account-directory.interface.js';
 import { type IListedAdmin, ListAdminsQuery } from './list-admins.query.js';
 
 @QueryHandler(ListAdminsQuery)

@@ -3,8 +3,8 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
-import type { Account } from '../../../../domain/accounts/account.entity.js';
-import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../ports/account.repository.interface.js';
+import type { Account } from '../../../../domain/account.entity.js';
+import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../account.repository.interface.js';
 import { ChangeAccountRoleCommand } from './change-account-role.command.js';
 
 @CommandHandler(ChangeAccountRoleCommand)

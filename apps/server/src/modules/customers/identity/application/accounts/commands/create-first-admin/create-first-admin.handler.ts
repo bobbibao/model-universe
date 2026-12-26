@@ -1,8 +1,8 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
-import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../ports/account.repository.interface.js';
-import { type IPasswordHasher, PASSWORD_HASHER } from '../../../passwords/ports/password-hasher.interface.js';
+import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../account.repository.interface.js';
+import { type IPasswordHasher, PASSWORD_HASHER } from '../../../passwords/password-hasher.interface.js';
 import { CreateFirstAdminCommand } from './create-first-admin.command.js';
 
 @CommandHandler(CreateFirstAdminCommand)

@@ -8,7 +8,7 @@ import { OrdersModule } from '../../sales/orders/index.js';
 import { PaymentsModule } from '../../sales/payments/index.js';
 import { RefundsModule } from '../../sales/refunds/index.js';
 import { ApplyDisposalHandler } from './application/pawns/commands/apply-disposal/apply-disposal.handler.js';
-import { DecideConditionCaseHandler } from './application/condition-cases/commands/decide-condition-case/decide-condition-case.handler.js';
+import { DecideConditionCaseHandler } from './application/units/commands/decide-condition-case/decide-condition-case.handler.js';
 import { DecideDisposalHandler } from './application/pawns/commands/decide-disposal/decide-disposal.handler.js';
 import { FollowDueDatesHandler } from './application/pawns/commands/follow-due-dates/follow-due-dates.handler.js';
 import { OfferDisposalHandler } from './application/pawns/commands/offer-disposal/offer-disposal.handler.js';
@@ -24,44 +24,41 @@ import { SubmitPawnHandler } from './application/pawns/commands/submit-pawn/subm
 import { TakeBuybackStepHandler } from './application/buybacks/commands/take-buyback-step/take-buyback-step.handler.js';
 import { TakeIntoStockHandler } from './application/units/commands/take-into-stock/take-into-stock.handler.js';
 import { TakePawnStepHandler } from './application/pawns/commands/take-pawn-step/take-pawn-step.handler.js';
-import { BUYBACK_REPOSITORY } from './application/buybacks/ports/buyback.repository.interface.js';
+import { BUYBACK_REPOSITORY } from './application/buybacks/buyback.repository.interface.js';
 import { ConditionsModule } from '../../catalog/conditions/index.js';
 import { InventoryModule } from '../../catalog/inventory/index.js';
 import { MediaModule } from '../../catalog/media/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
-import { EVIDENCE_STORE } from './application/shared/ports/evidence.store.interface.js';
-import { LISTING_REVIEW_REPOSITORY } from './application/units/ports/listing-review.repository.interface.js';
-import { PAWN_REPOSITORY } from './application/pawns/ports/pawn.repository.interface.js';
-import { type ITradeInOptions, TRADE_IN_OPTIONS } from './application/shared/ports/trade-in-options.interface.js';
-import { EstimateUnitHandler } from './application/valuation/queries/estimate-unit/estimate-unit.handler.js';
+import { EVIDENCE_STORE } from './application/evidence.store.interface.js';
+import { LISTING_REVIEW_REPOSITORY } from './application/units/listing-review.repository.interface.js';
+import { PAWN_REPOSITORY } from './application/pawns/pawn.repository.interface.js';
+import { type ITradeInOptions, TRADE_IN_OPTIONS } from './application/trade-in-options.interface.js';
+import { EstimateUnitHandler } from './application/buybacks/queries/estimate-unit/estimate-unit.handler.js';
 import { GetBuybackHandler } from './application/buybacks/queries/get-buyback/get-buyback.handler.js';
 import { GetPawnHandler } from './application/pawns/queries/get-pawn/get-pawn.handler.js';
-import { MatchUnitHandler } from './application/valuation/queries/match-unit/match-unit.handler.js';
-import { GetValuationHandler } from './application/valuation/queries/get-valuation/get-valuation.handler.js';
+import { MatchUnitHandler } from './application/buybacks/queries/match-unit/match-unit.handler.js';
+import { GetValuationHandler } from './application/buybacks/queries/get-valuation/get-valuation.handler.js';
 import { ListBuybacksHandler } from './application/buybacks/queries/list-buybacks/list-buybacks.handler.js';
 import { ListPawnsHandler } from './application/pawns/queries/list-pawns/list-pawns.handler.js';
-import { BuybackChanger } from './application/buybacks/services/buyback.changer.js';
-import { ConditionCaseResolver } from './application/condition-cases/services/condition-case.resolver.js';
-import { DisposalReader } from './application/pawns/services/disposal.reader.js';
-import { ListingReviewChecker } from './application/units/services/listing-review.checker.js';
-import {
-  PawnCreditRefundSource,
-  DisposalSurplusRefundSource,
-} from './application/pawns/services/pawn-refund.sources.js';
-import { PawnChanger } from './application/pawns/services/pawn.changer.js';
-import { TradeItemFinder } from './application/valuation/services/trade-item.finder.js';
-import { UnitPhotosBinder } from './application/units/services/unit-photos.binder.js';
+import { BuybackChanger } from './application/buybacks/buyback.changer.js';
+import { ConditionCaseResolver } from './application/units/condition-case.resolver.js';
+import { DisposalReader } from './application/pawns/disposal.reader.js';
+import { ListingReviewChecker } from './application/units/listing-review.checker.js';
+import { PawnCreditRefundSource, DisposalSurplusRefundSource } from './application/pawns/pawn-refund.sources.js';
+import { PawnChanger } from './application/pawns/pawn.changer.js';
+import { TradeItemFinder } from './application/buybacks/trade-item.finder.js';
+import { UnitPhotosBinder } from './application/units/unit-photos.binder.js';
 import { BuybackEventModel } from './infrastructure/persistence/buybacks/buyback-event.model.js';
 import { BuybackPayoutModel } from './infrastructure/persistence/buybacks/buyback-payout.model.js';
 import { BuybackRequestModel } from './infrastructure/persistence/buybacks/buyback-request.model.js';
-import { ListingReviewModel } from './infrastructure/persistence/units/listing-review.model.js';
+import { ListingReviewModel } from './infrastructure/persistence/listing-review.model.js';
 import { PawnContractModel } from './infrastructure/persistence/pawns/pawn-contract.model.js';
 import { PawnDisposalEntryModel } from './infrastructure/persistence/pawns/pawn-disposal-entry.model.js';
 import { PawnEventModel } from './infrastructure/persistence/pawns/pawn-event.model.js';
 import { PawnPaymentModel } from './infrastructure/persistence/pawns/pawn-payment.model.js';
 import { BuybackRepository } from './infrastructure/persistence/buybacks/buyback.repository.js';
 import { EvidenceStore } from './infrastructure/media/evidence.store.js';
-import { ListingReviewRepository } from './infrastructure/persistence/units/listing-review.repository.js';
+import { ListingReviewRepository } from './infrastructure/persistence/listing-review.repository.js';
 import { PawnRepository } from './infrastructure/persistence/pawns/pawn.repository.js';
 import { AdminBuybackController } from './presentation/admin/admin-buyback.controller.js';
 import { AdminPawnDisposalController } from './presentation/admin/admin-pawn-disposal.controller.js';
@@ -73,7 +70,7 @@ import { ValuationController } from './presentation/customer/valuation.controlle
 import { TradeInFacade } from './trade-in.facade.js';
 import { IdentityModule } from '../../customers/identity/index.js';
 import { PoliciesModule } from '../../operations/policies/index.js';
-import { SaleReturnsRegistry } from './application/shared/services/sale-returns.registry.js';
+import { SaleReturnsRegistry } from './application/sale-returns.registry.js';
 
 @Module({
   imports: [

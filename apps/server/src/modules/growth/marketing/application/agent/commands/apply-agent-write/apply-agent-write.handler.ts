@@ -6,22 +6,19 @@ import { Ad } from '../../../../domain/ads/ad.entity.js';
 import type { AgentWrite, IAdRequest, ICampaignRequest, IPostRequest } from '../../../../domain/agent/agent-write.js';
 import type { IWriteRefusal } from '../../../../domain/agent/agent-write.policy.js';
 import { DAY_MS, startOf } from '../../../../domain/ads/budget.policy.js';
-import { campaignKind } from '../../../../domain/shared/capability.js';
+import { campaignKind } from '../../../../domain/capability.js';
 import { type IMarketingPost, publishTime } from '../../../../domain/posts/marketing-post.js';
 import { postLink } from '../../../../domain/campaigns/tracked-link.js';
-import { AD_REPOSITORY, type IAdRepository } from '../../../ads/ports/ad.repository.interface.js';
-import {
-  CAMPAIGN_REPOSITORY,
-  type ICampaignRepository,
-} from '../../../campaigns/ports/campaign.repository.interface.js';
-import { type IMarketingOptions, MARKETING_OPTIONS } from '../../../shared/ports/marketing-options.interface.js';
-import { type IPostRepository, POST_REPOSITORY } from '../../../posts/ports/post.repository.interface.js';
-import { AdBudgetChanger } from '../../../ads/services/ad-budget.changer.js';
-import { AdDelivery } from '../../../ads/services/ad.delivery.js';
-import { AdOpener } from '../../../ads/services/ad.opener.js';
-import { AgentWriteGate } from '../../services/agent-write.gate.js';
-import { MarketingMediaFinder } from '../../../media/services/marketing-media.finder.js';
-import { PostPublisher } from '../../../posts/services/post.publisher.js';
+import { AD_REPOSITORY, type IAdRepository } from '../../../ads/ad.repository.interface.js';
+import { CAMPAIGN_REPOSITORY, type ICampaignRepository } from '../../../campaigns/campaign.repository.interface.js';
+import { type IMarketingOptions, MARKETING_OPTIONS } from '../../../marketing-options.interface.js';
+import { type IPostRepository, POST_REPOSITORY } from '../../../posts/post.repository.interface.js';
+import { AdBudgetChanger } from '../../../ads/ad-budget.changer.js';
+import { AdDelivery } from '../../../ads/ad.delivery.js';
+import { AdOpener } from '../../../ads/ad.opener.js';
+import { AgentWriteGate } from '../../agent-write.gate.js';
+import { MarketingMediaFinder } from '../../../posts/marketing-media.finder.js';
+import { PostPublisher } from '../../../posts/post.publisher.js';
 import {
   type AgentWriteResult,
   ApplyAgentWriteCommand,

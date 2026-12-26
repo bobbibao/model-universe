@@ -5,11 +5,11 @@ import {
   linesOf,
   shortPrice,
   tidyPlacements,
-} from '#modules/growth/marketing/domain/media/photo-text.js';
+} from '#modules/growth/marketing/domain/posts/photo-text.js';
 import {
   readPhotoText,
   writePhotoText,
-} from '#modules/growth/marketing/infrastructure/persistence/media/photo-text.schema.js';
+} from '#modules/growth/marketing/infrastructure/persistence/posts/photo-text.schema.js';
 import { findCalmPlace } from '#modules/growth/marketing/infrastructure/photos/calm-place.js';
 import { PhotoDownload } from '#modules/growth/marketing/infrastructure/photos/photo.download.js';
 import { PhotoArtist } from '#modules/growth/marketing/infrastructure/photos/photo.artist.js';

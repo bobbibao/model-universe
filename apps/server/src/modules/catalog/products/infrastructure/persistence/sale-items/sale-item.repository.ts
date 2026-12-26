@@ -7,7 +7,7 @@ import type {
   IProductName,
   ISaleItemRepository,
   IStockChange,
-} from '../../../application/sale-items/ports/sale-item.repository.interface.js';
+} from '../../../application/sale-items/sale-item.repository.interface.js';
 import { type ConditionNodes, ConditionsFacade } from '../../../../conditions/index.js';
 import { itemTypeOf } from '../../../domain/products/item-type.policy.js';
 import { isSellable } from '../../../domain/products/listing.policy.js';

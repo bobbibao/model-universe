@@ -6,7 +6,7 @@ import type {
   IProductPlacement,
   IProductPlacementRepository,
   SalesChannel,
-} from '../../../application/sale-items/ports/product-placement.repository.interface.js';
+} from '../../../application/sale-items/product-placement.repository.interface.js';
 import { ProductModel } from '../products/product.model.js';
 
 @Injectable()

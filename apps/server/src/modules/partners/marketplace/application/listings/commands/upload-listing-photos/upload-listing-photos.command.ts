@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IListingPhoto } from '../../../../domain/listings/listing-photo.js';
+import type { IListingPhoto } from '../../../../domain/listing-photo.js';
 
 export interface IUploadedPicture {
   readonly bytes: Uint8Array;

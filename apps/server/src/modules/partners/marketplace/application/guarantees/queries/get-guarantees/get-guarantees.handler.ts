@@ -1,12 +1,12 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
-import { guaranteeMemo } from '../../../../domain/guarantees/guarantee.entity.js';
-import { quoteGuarantee } from '../../../../domain/guarantees/guarantee.policy.js';
-import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../ports/guarantee.repository.interface.js';
-import { type IListingRepository, LISTING_REPOSITORY } from '../../../listings/ports/listing.repository.interface.js';
-import { type IMarketplaceOptions, MARKETPLACE_OPTIONS } from '../../../shared/ports/marketplace-options.interface.js';
-import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../../partners/ports/partner.repository.interface.js';
+import { guaranteeMemo } from '../../../../domain/guarantee.entity.js';
+import { quoteGuarantee } from '../../../../domain/guarantee.policy.js';
+import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../guarantee.repository.interface.js';
+import { type IListingRepository, LISTING_REPOSITORY } from '../../../listings/listing.repository.interface.js';
+import { type IMarketplaceOptions, MARKETPLACE_OPTIONS } from '../../../marketplace-options.interface.js';
+import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../../partners/partner.repository.interface.js';
 import { type IListingGuaranteesView, toGuaranteeView } from '../guarantee.view.js';
 import { GetGuaranteesQuery } from './get-guarantees.query.js';
 import { PoliciesFacade } from '../../../../../../operations/policies/index.js';

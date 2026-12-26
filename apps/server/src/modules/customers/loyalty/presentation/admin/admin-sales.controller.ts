@@ -16,7 +16,7 @@ import {
   type ISaleCandidate,
   ListSaleCandidatesQuery,
 } from '../../application/sales/queries/list-sale-candidates/list-sale-candidates.query.js';
-import type { ISaleCampaign, IWeeklySaleRule } from '../../domain/sales/sale-campaign.policy.js';
+import type { ISaleCampaign, IWeeklySaleRule } from '../../domain/sale-campaign.policy.js';
 import {
   saleCampaignResponseSchema,
   saleCampaignsResponseSchema,
@@ -25,7 +25,7 @@ import {
   startSaleCampaignSchema,
   type WeeklySaleRuleDto,
   weeklySaleRuleSchema,
-} from '../dto/sales/sale-campaign.dto.js';
+} from '../dto/sale-campaign.dto.js';
 
 @ApiTags('loyalty')
 @RequirePermission('loyalty:manage')

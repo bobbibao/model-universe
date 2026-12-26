@@ -7,9 +7,9 @@ import type {
   supportAnsweredEvent,
   supportOfferedEvent,
 } from '#events/returns.events.js';
-import type { IAlert, ICustomerNotice } from '../../notices/services/notices.service.js';
-import { vndText } from '../shared/notice-email.js';
-import { serviceNotice } from '../shared/service-notice.js';
+import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
+import { vndText } from '../notice-email.js';
+import { serviceNotice } from '../service-notice.js';
 
 interface IReturnRef {
   readonly returnId: number;

@@ -5,8 +5,8 @@ import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
   INewStockImport,
   IStockImportRepository,
-} from '../../../application/imports/ports/stock-import.repository.interface.js';
-import type { IStockImport } from '../../../domain/imports/stock-import.js';
+} from '../../../application/ports/stock-import.repository.interface.js';
+import type { IStockImport } from '../../../domain/stock-import.js';
 import { StockImportItemModel } from './stock-import-item.model.js';
 import { StockImportModel } from './stock-import.model.js';
 

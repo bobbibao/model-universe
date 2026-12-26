@@ -1,15 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
-import { DeliveriesService } from './application/deliveries/services/deliveries.service.js';
+import { DeliveriesService } from './application/deliveries/deliveries.service.js';
 import { incidentAlert, type ReportedIncident } from './application/announcements/operations/incident-message.js';
 import {
   type IAdminNotice,
   type IAlertList,
   NoticesService,
   type NoticeOutcome,
-} from './application/notices/services/notices.service.js';
-import { RemindersService } from './application/announcements/services/reminders.service.js';
-import { TelegramGroupsService } from './application/telegram/services/telegram-groups.service.js';
+} from './application/notices/notices.service.js';
+import { RemindersService } from './application/announcements/reminders.service.js';
+import { TelegramGroupsService } from './application/deliveries/telegram-groups.service.js';
 
 /** What the agent gateway and the worker may ask of notifications. The others publish events, which are followed here. */
 @Injectable()

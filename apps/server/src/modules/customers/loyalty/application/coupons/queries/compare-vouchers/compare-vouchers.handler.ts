@@ -5,9 +5,9 @@ import { PricingFacade } from '../../../../../../catalog/pricing/index.js';
 import { ProductsFacade } from '../../../../../../catalog/products/index.js';
 import { normalizeCouponCode } from '../../../../domain/coupons/coupon.entity.js';
 import { bestVoucher, missingVnd } from '../../../../domain/coupons/voucher-choice.policy.js';
-import { COUPON_REPOSITORY, type ICouponRepository } from '../../ports/coupon.repository.interface.js';
-import { BenefitCalculator, type ICartLine } from '../../services/benefit.calculator.js';
-import { VoucherPresenter } from '../../services/voucher.presenter.js';
+import { COUPON_REPOSITORY, type ICouponRepository } from '../../coupon.repository.interface.js';
+import { BenefitCalculator, type ICartLine } from '../../benefit.calculator.js';
+import { VoucherPresenter } from '../../voucher.presenter.js';
 import { CompareVouchersQuery, type IVoucherCart, type IVoucherComparison } from './compare-vouchers.query.js';
 
 @QueryHandler(CompareVouchersQuery)

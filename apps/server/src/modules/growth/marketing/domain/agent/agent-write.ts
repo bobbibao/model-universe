@@ -1,5 +1,5 @@
 import type { AdObjective, IAdTexts } from '../ads/ad-content.js';
-import type { AdPlatformName, GrowthCapability } from '../shared/capability.js';
+import type { AdPlatformName, GrowthCapability } from '../capability.js';
 import type { CampaignObjective } from '../campaigns/marketing-campaign.js';
 
 export interface ICampaignRequest {

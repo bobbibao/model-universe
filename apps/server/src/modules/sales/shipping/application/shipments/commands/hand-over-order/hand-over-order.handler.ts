@@ -6,7 +6,7 @@ import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import { orderHandedOverEvent } from '#events/shipping.events.js';
 import { OrdersFacade } from '../../../../../orders/index.js';
 import { paymentMemo, PaymentsFacade } from '../../../../../payments/index.js';
-import { MeetingKeeper } from '../../../meetings/services/meeting.keeper.js';
+import { MeetingKeeper } from '../../../meetings/meeting.keeper.js';
 import { HandOverOrderCommand, type IHandover } from './hand-over-order.command.js';
 
 @CommandHandler(HandOverOrderCommand)

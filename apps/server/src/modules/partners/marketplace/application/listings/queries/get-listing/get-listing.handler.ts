@@ -1,12 +1,9 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
-import {
-  type IListingPhotoRepository,
-  LISTING_PHOTO_REPOSITORY,
-} from '../../ports/listing-photo.repository.interface.js';
-import { type IListingRepository, LISTING_REPOSITORY } from '../../ports/listing.repository.interface.js';
-import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../../partners/ports/partner.repository.interface.js';
+import { type IListingPhotoRepository, LISTING_PHOTO_REPOSITORY } from '../../listing-photo.repository.interface.js';
+import { type IListingRepository, LISTING_REPOSITORY } from '../../listing.repository.interface.js';
+import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../../partners/partner.repository.interface.js';
 import { type IListingView, toListingSeller, visibleListing } from '../listing.view.js';
 import { GetListingQuery } from './get-listing.query.js';
 import { IdentityFacade } from '../../../../../../customers/identity/index.js';

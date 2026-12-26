@@ -3,9 +3,9 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { meetingChangeRequestedEvent } from '#events/shipping.events.js';
-import { DEFAULT_LEAD_HOURS } from '../../../../domain/settings/delivery-setup.js';
-import { DELIVERY_SETTINGS, type IDeliverySettings } from '../../../settings/ports/delivery-settings.interface.js';
-import { MeetingKeeper } from '../../services/meeting.keeper.js';
+import { DEFAULT_LEAD_HOURS } from '../../../../domain/delivery-setup.js';
+import { DELIVERY_SETTINGS, type IDeliverySettings } from '../../../settings/delivery-settings.interface.js';
+import { MeetingKeeper } from '../../meeting.keeper.js';
 import { RequestMeetingChangeCommand } from './request-meeting-change.command.js';
 
 @CommandHandler(RequestMeetingChangeCommand)

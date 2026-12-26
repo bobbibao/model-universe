@@ -1,6 +1,6 @@
 import { Command } from '@nestjs/cqrs';
-import type { TradeInService } from '../../../../domain/shared/trade-in-asset.js';
-import type { IRequestChange } from '../../../shared/services/request-change.interface.js';
+import type { TradeInService } from '../../../../domain/trade-in-asset.js';
+import type { IRequestChange } from '../../../request-change.interface.js';
 
 export interface IStockReceipt {
   readonly productId: number;

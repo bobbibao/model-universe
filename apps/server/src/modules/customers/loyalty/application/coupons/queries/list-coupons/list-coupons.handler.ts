@@ -2,7 +2,7 @@ import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import type { IPage } from '#common/application/page.interface.js';
 import type { ICouponRecord } from '../../../../domain/coupons/coupon-terms.policy.js';
-import { COUPON_CATALOG, type ICouponCatalog } from '../../ports/coupon-catalog.interface.js';
+import { COUPON_CATALOG, type ICouponCatalog } from '../../coupon-catalog.interface.js';
 import { ListCouponsQuery } from './list-coupons.query.js';
 
 @QueryHandler(ListCouponsQuery)

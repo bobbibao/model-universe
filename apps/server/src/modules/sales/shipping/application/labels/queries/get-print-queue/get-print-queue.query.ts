@@ -1,6 +1,6 @@
 import { Query } from '@nestjs/cqrs';
-import type { IParcelLabel } from '../../../../domain/labels/print-batch.js';
-import type { PrintState } from '../../../shipments/ports/shipment.repository.interface.js';
+import type { IParcelLabel } from '../../../../domain/print-batch.js';
+import type { PrintState } from '../../../shipments/shipment.repository.interface.js';
 
 /** A paid order with parcels that have no waybill yet, also one whose other parcels left, so that nothing waits unnoticed. */
 export interface IOrderWithoutWaybill {

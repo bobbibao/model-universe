@@ -1,7 +1,7 @@
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import type { AdObjective, IAdTexts } from './ad-content.js';
 import { DAY_MS, daysLeft } from './budget.policy.js';
-import type { AdPlatformName } from '../shared/capability.js';
+import type { AdPlatformName } from '../capability.js';
 
 /** `creating` until the platform answered; it never delivers then. */
 export type AdStatus = 'creating' | 'paused' | 'active' | 'ended' | 'reverted';

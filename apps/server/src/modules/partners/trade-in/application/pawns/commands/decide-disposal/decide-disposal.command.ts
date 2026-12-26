@@ -1,6 +1,6 @@
 import { Command } from '@nestjs/cqrs';
-import type { ISurplusAccount } from '../../../../domain/pawns/pawn-disposal.policy.js';
-import type { IRequestChange } from '../../../shared/services/request-change.interface.js';
+import type { ISurplusAccount } from '../../../../domain/pawn-disposal.policy.js';
+import type { IRequestChange } from '../../../request-change.interface.js';
 
 export type DisposalDecision =
   | { readonly decision: 'withdraw'; readonly reason: string }

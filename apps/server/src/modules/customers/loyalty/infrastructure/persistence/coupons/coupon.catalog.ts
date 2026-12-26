@@ -12,7 +12,7 @@ import type {
   ICouponCatalog,
   ICouponSearch,
   IExpiringVoucher,
-} from '../../../application/coupons/ports/coupon-catalog.interface.js';
+} from '../../../application/coupons/coupon-catalog.interface.js';
 import type { ICouponRecord, ICouponTerms } from '../../../domain/coupons/coupon-terms.policy.js';
 import { type IMemberCode, memberCodeOf } from '../../../domain/coupons/member-code.js';
 import { CouponModel } from './coupon.model.js';

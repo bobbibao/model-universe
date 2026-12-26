@@ -12,15 +12,15 @@ import type {
   IPawnRepository,
   IRecordedDisposalEntry,
   IRecordedPawnPayment,
-} from '../../../application/pawns/ports/pawn.repository.interface.js';
-import type { INewRequestEvent, IRequestEvent } from '../../../application/shared/ports/request-event.interface.js';
-import type { IDisposalStatement } from '../../../domain/pawns/pawn-disposal.policy.js';
-import { type IPawnProps, Pawn, RUNNING } from '../../../domain/pawns/pawn.entity.js';
+} from '../../../application/pawns/pawn.repository.interface.js';
+import type { INewRequestEvent, IRequestEvent } from '../../../application/request-event.interface.js';
+import type { IDisposalStatement } from '../../../domain/pawn-disposal.policy.js';
+import { type IPawnProps, Pawn, RUNNING } from '../../../domain/pawn.entity.js';
 import { PawnContractModel } from './pawn-contract.model.js';
 import { PawnDisposalEntryModel } from './pawn-disposal-entry.model.js';
 import { PawnEventModel } from './pawn-event.model.js';
 import { PawnPaymentModel } from './pawn-payment.model.js';
-import { lockRequestKey, NEWEST_FIRST, optionally, PAGE_SIZE } from '../shared/request-queries.js';
+import { lockRequestKey, NEWEST_FIRST, optionally, PAGE_SIZE } from '../request-queries.js';
 
 /** Namespace of the advisory locks on request keys; today's shop uses the same one. */
 const REQUEST_KEY_LOCK = 836_211;

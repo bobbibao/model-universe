@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { couponNotFound } from '../../../../domain/coupons/coupon.entity.js';
-import { COUPON_REPOSITORY, type ICouponRepository } from '../../ports/coupon.repository.interface.js';
+import { COUPON_REPOSITORY, type ICouponRepository } from '../../coupon.repository.interface.js';
 import { type CouponPreview, PreviewCouponQuery } from './preview-coupon.query.js';
 
 @QueryHandler(PreviewCouponQuery)

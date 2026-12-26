@@ -9,7 +9,7 @@ import {
   planWeeklySale,
   saleWeek,
   weeklyPercent,
-} from '#modules/customers/loyalty/domain/sales/sale-campaign.policy.js';
+} from '#modules/customers/loyalty/domain/sale-campaign.policy.js';
 
 const goods = (changes: Partial<ISaleGoods> = {}): ISaleGoods => ({
   productId: 1,

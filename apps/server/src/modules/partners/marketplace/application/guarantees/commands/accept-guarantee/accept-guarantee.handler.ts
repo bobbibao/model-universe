@@ -4,10 +4,10 @@ import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/event
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { guaranteeAcceptedEvent } from '#events/marketplace.events.js';
-import { guaranteeMemo, type IGuaranteeTerms } from '../../../../domain/guarantees/guarantee.entity.js';
-import { type IGuaranteeQuote, quoteGuarantee } from '../../../../domain/guarantees/guarantee.policy.js';
-import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../ports/guarantee.repository.interface.js';
-import { type ILockedListing, ListingLocker } from '../../../listings/services/listing.locker.js';
+import { guaranteeMemo, type IGuaranteeTerms } from '../../../../domain/guarantee.entity.js';
+import { type IGuaranteeQuote, quoteGuarantee } from '../../../../domain/guarantee.policy.js';
+import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../guarantee.repository.interface.js';
+import { type ILockedListing, ListingLocker } from '../../../listings/listing.locker.js';
 import { AcceptGuaranteeCommand, type IAcceptedQuote } from './accept-guarantee.command.js';
 import { PoliciesFacade } from '../../../../../../operations/policies/index.js';
 

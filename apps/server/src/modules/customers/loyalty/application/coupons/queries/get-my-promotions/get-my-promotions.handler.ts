@@ -1,14 +1,14 @@
 import { memberTier } from '@mu/domain';
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { checkInReward, nextCheckIn, spinReference } from '../../../../domain/missions/daily-games.policy.js';
+import { checkInReward, nextCheckIn, spinReference } from '../../../../domain/points/daily-games.policy.js';
 import { memberBalances } from '../../../../domain/points/member-balances.js';
-import { MISSIONS, missionReference } from '../../../../domain/missions/mission.policy.js';
+import { MISSIONS, missionReference } from '../../../../domain/points/mission.policy.js';
 import { pendingPoints } from '../../../../domain/points/order-points.policy.js';
-import { COUPON_REPOSITORY, type ICouponRepository } from '../../ports/coupon.repository.interface.js';
-import { type IMissionRecords, MISSION_RECORDS } from '../../../missions/ports/mission-records.interface.js';
-import { type IPointLedger, POINT_LEDGER } from '../../../points/ports/point-ledger.interface.js';
-import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../../points/ports/purchase-records.interface.js';
+import { COUPON_REPOSITORY, type ICouponRepository } from '../../coupon.repository.interface.js';
+import { type IMissionRecords, MISSION_RECORDS } from '../../../points/mission-records.interface.js';
+import { type IPointLedger, POINT_LEDGER } from '../../../points/point-ledger.interface.js';
+import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../../points/purchase-records.interface.js';
 import { GetMyPromotionsQuery, type IMyPromotionsView } from './get-my-promotions.query.js';
 
 @QueryHandler(GetMyPromotionsQuery)

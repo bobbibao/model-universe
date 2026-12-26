@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { generateKeyPair } from 'jose';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { createGoogleChallenge } from '#modules/customers/identity/domain/google-sign-in/google-sign-in.policy.js';
+import { createGoogleChallenge } from '#modules/customers/identity/domain/google-sign-in.policy.js';
 import { GoogleIdentityProvider } from '#modules/customers/identity/infrastructure/google/google-identity.provider.js';
 import { type Claims, startFakeGoogle } from '#test/fakes/fake-google.js';
 

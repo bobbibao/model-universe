@@ -9,7 +9,7 @@ import type {
   IProductCatalog,
   IProductFilter,
   ShopSort,
-} from '../../../application/search/ports/product.catalog.interface.js';
+} from '../../../application/search/product.catalog.interface.js';
 import type { IRankedProduct } from '../../../domain/search/search-ranking.policy.js';
 import { matchesFilter, toCatalogProduct } from './catalog-product.js';
 import { ProductImageModel } from '../products/product-image.model.js';

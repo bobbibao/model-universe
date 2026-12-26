@@ -1,4 +1,4 @@
-import type { IConversionAccount } from '../../application/conversions/ports/conversion-account.interface.js';
+import type { IConversionAccount } from '../../application/ads/conversion-account.interface.js';
 import { explainGraphError, GRAPH_URL } from '../facebook/graph-error.js';
 import { JsonHttpClient } from '../json-http.client.js';
 

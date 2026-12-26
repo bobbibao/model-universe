@@ -1,7 +1,7 @@
 import { transferMemo } from '@mu/domain';
 import type { IOrder, IOrderDelivery } from '../../../../../sales/orders/index.js';
-import { type IDetailRow, renderNotice, vndText } from '../shared/notice-email.js';
-import type { IAlert, ICustomerNotice } from '../../notices/services/notices.service.js';
+import { type IDetailRow, renderNotice, vndText } from '../notice-email.js';
+import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
 
 export const HOTLINE = '0373725104';
 const ALERT_PRODUCTS = 3;

@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
-import { MeetingKeeper } from '../../services/meeting.keeper.js';
+import { MeetingKeeper } from '../../meeting.keeper.js';
 import { ReportMissedMeetingCommand } from './report-missed-meeting.command.js';
 
 @CommandHandler(ReportMissedMeetingCommand)

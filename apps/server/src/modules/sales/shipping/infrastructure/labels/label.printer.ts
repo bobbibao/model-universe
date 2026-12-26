@@ -3,9 +3,9 @@ import { buffer } from 'node:stream/consumers';
 import { Injectable } from '@nestjs/common';
 import bwipjs from 'bwip-js/node';
 import PDFDocument from 'pdfkit';
-import type { ILabelPrinter, ILabelSheet } from '../../application/labels/ports/label-printer.interface.js';
-import type { IShippingOrigin, ViewConfig } from '../../domain/settings/delivery-setup.js';
-import type { IParcelLabel, LabelSize } from '../../domain/labels/print-batch.js';
+import type { ILabelPrinter, ILabelSheet } from '../../application/labels/label-printer.interface.js';
+import type { IShippingOrigin, ViewConfig } from '../../domain/delivery-setup.js';
+import type { IParcelLabel, LabelSize } from '../../domain/print-batch.js';
 
 const require = createRequire(import.meta.url);
 /** With all Vietnamese letters, which the fonts of a PDF reader do not have. */

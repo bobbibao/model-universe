@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IGuaranteeTransfer } from '../../../../domain/guarantees/guarantee.entity.js';
+import type { IGuaranteeTransfer } from '../../../../domain/guarantee.entity.js';
 
 /** An admin saw on the bank statement that the money of a guarantee arrived or went back. Safe to repeat. */
 export class RecordGuaranteeTransferCommand extends Command<void> {

@@ -1,7 +1,7 @@
 import { Query } from '@nestjs/cqrs';
-import type { ListingStatus } from '../../../../domain/listings/listing.entity.js';
-import type { PartnerStatus } from '../../../../domain/partners/partner.entity.js';
-import type { IPartnerFilter } from '../../ports/partner.repository.interface.js';
+import type { ListingStatus } from '../../../../domain/listing.entity.js';
+import type { PartnerStatus } from '../../../../domain/partner.entity.js';
+import type { IPartnerFilter } from '../../partner.repository.interface.js';
 import type { IPartnerSummary } from '../partner.view.js';
 
 export interface IPartnerQueue {

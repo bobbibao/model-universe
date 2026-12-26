@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IWeeklySaleRule } from '../../../../domain/sales/sale-campaign.policy.js';
+import type { IWeeklySaleRule } from '../../../../domain/sale-campaign.policy.js';
 
 export class SaveWeeklySaleRuleCommand extends Command<IWeeklySaleRule> {
   constructor(
