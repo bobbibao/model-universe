@@ -57,7 +57,7 @@ from shop_agent.domain.growth.measurement import measure_growth
 from shop_agent.domain.growth.policies import ShopState, check_option, state_from_snapshot
 from shop_agent.domain.growth.post_template import required_lines
 from shop_agent.domain.growth.snapshot import vn_date
-from shop_agent.domain.growth.strategies import copy_problems, copy_texts, named_prices
+from shop_agent.domain.growth.strategies import copy_problems, copy_texts, offered_prices
 from shop_agent.domain.measurement import evaluate
 from shop_agent.domain.models import Opportunity
 from shop_agent.domain.options import DO_NOTHING, OptionNotApplicable
@@ -351,9 +351,9 @@ async def brand_review(options: list[ValidatedOption], facts: Facts) -> dict[str
             failed[option.option_id] = lint
             continue
         numbers = [a.body for a in option.actions if a.type != "create_campaign"]
-        listed = named_prices("\n".join(text for _, text in texts), facts.growth)
+        prices = offered_prices(option.actions, "\n".join(text for _, text in texts), facts.growth)
         shop = list(required_lines(BRAND_POLICY.language).values())
-        known = json.dumps({"actions": numbers, "listed_prices_vnd": listed, "shop": shop}, ensure_ascii=False)
+        known = json.dumps({"actions": numbers, "prices_vnd": prices, "shop": shop}, ensure_ascii=False)
         verdict = await judge_copy(texts, known, script_key="improvement.brand_judge")
         option.brand = {"lint": [], "scores": [s.model_dump() for s in verdict.scores], "passed": verdict.passed}
         if not verdict.passed:

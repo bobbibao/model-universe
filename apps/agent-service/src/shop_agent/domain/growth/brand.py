@@ -83,12 +83,22 @@ def claims(text: str) -> list[Claim]:
     return found
 
 
+def _plain(text: str) -> str:
+    """Lower case without accents or signs, each character in its place: "Dụng cụ 110" and "dung-cu 110" are alike."""
+    bases = (unicodedata.normalize("NFD", ch)[0].lower()[0] for ch in text)
+    return "".join("d" if ch == "đ" else ch if ch.isalnum() else " " for ch in bases)
+
+
 def names_in(text: str, names: Iterable[str]) -> dict[int, str]:
-    """Where a text names which product. Of two names that start alike, the longer one is meant."""
+    """Where a text names which product, however it is accented. Of two names that start alike, the longer one is
+    meant."""
     found: dict[int, str] = {}
-    lower = text.lower()
+    plain = _plain(text)
     for name in sorted(filter(None, names), key=len):
-        for match in re.finditer(rf"(?<!\w){re.escape(name.lower())}(?!\w)", lower):
+        words = _plain(name).split()
+        if not words:
+            continue
+        for match in re.finditer(rf"(?<!\w){' +'.join(map(re.escape, words))}(?!\w)", plain):
             found[match.start()] = name
     return found
 
@@ -126,6 +136,7 @@ def lint_copy(
     """The problems of one text (empty when it passes). `prices`: what each product costs, by the shop's name for it; a
     price may be stated after its own product only."""
     problems: list[str] = []
+    text = unicodedata.normalize("NFC", text)
     if len(text) > MAX_LENGTH[kind]:
         problems.append(f"{kind} is longer than {MAX_LENGTH[kind]} characters")
     for term in policy.banned_terms:
