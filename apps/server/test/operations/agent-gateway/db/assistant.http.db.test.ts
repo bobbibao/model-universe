@@ -168,6 +168,15 @@ describe('a question to the shopping assistant', () => {
     expect(found!.data.productIds.slice(0, 2)).toEqual([available, soldOut]);
   });
 
+  it('finds models for a customer who only says what kind of thing they want', async () => {
+    const id = await addProduct(sequelize, { name: 'YR-02 Blade King', stock: 1, price_vnd: 700_000 });
+    decide({ reads: [{ kind: 'search_products', q: 'mô hình', maxPrice: 700_000, minPrice: 700_000 }] });
+    decide({ answer: 'Có một mẫu.' });
+    await ask({ message: 'Có mô hình nào đúng 700 nghìn không?' });
+    const [found] = askedOfAgent()[1]!.observations as { data: { productIds: number[] } }[];
+    expect(found!.data.productIds).toContain(id);
+  });
+
   it('lets the agent ask three times, and once more only for the answer', async () => {
     for (const page of [1, 2, 3, 4]) decide({ reads: [{ kind: 'search_products', q: 'zaku', page }] });
     const { last } = await ask({ message: 'Zaku' });

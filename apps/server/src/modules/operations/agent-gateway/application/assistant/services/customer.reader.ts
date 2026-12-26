@@ -11,6 +11,7 @@ import { ASSISTANT_TEXTS } from '../assistant-texts.js';
 import type { CustomerRead } from '../customer-action.schema.js';
 import type { ICustomerQuestion } from '../queries/answer-customer/answer-customer.query.js';
 import { productPath } from '../../../domain/assistant/customer-path.js';
+import { wordsToFind } from '../../../domain/assistant/search-words.policy.js';
 
 type ProductSearch = Parameters<ProductsFacade['listForCustomers']>[0];
 
@@ -125,7 +126,7 @@ export class CustomerReader {
     const { q, category, brand, scale, condition, channel, minPrice, maxPrice, inStock: isInStock, page, sort } = read;
     const isItemType = condition === 'new' || condition === 'preowned';
     const filter: ProductSearch = {
-      text: q,
+      text: wordsToFind(q, condition !== undefined),
       categorySlug: category,
       brandNames: brand ? [brand] : [],
       scales: scale ? [scale] : [],
