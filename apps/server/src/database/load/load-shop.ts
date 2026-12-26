@@ -6,6 +6,7 @@ import { copySequences, copyTables, readSequences } from './copy.js';
 import { figuresSql } from './figures.js';
 import { holdMessages } from './messages.js';
 import { readOpeningBalances, readOpeningEntries, writeOpeningBalances } from './opening-balances.js';
+import { comparePhotoTexts, copyPhotoTexts } from './photo-texts.js';
 import { preflight } from './preflight.js';
 import { addPrivateFiles, comparePrivateFiles } from './private-files.js';
 import { compare, differencesOf, type ILoadReport } from './report.js';
@@ -58,13 +59,15 @@ export async function loadShop({
     await copyTables(source, target, tables);
     await copySequences(await readSequences(source, tables, 'source'), target);
     await addPrivateFiles(target);
+    await copyPhotoTexts(source, target);
     await writeOpeningBalances(target, tables);
 
     const [before, after] = await Promise.all([measure(source, tables, 'source'), measure(target, tables, 'target')]);
-    const [owed, booked, files] = await Promise.all([
+    const [owed, booked, files, photoTexts] = await Promise.all([
       readOpeningBalances(source, tables, 'source'),
       readOpeningEntries(target),
       comparePrivateFiles(source, target),
+      comparePhotoTexts(source, target),
     ]);
     const comparisons = {
       tables: compare(before.tables, after.tables),
@@ -72,6 +75,7 @@ export async function loadShop({
         ...compare(before.figures, after.figures),
         ...compare(owed, booked),
         ...compare(files.before, files.after),
+        ...compare(photoTexts.before, photoTexts.after),
       ],
       sequences: compare(before.sequences, after.sequences),
     };

@@ -142,6 +142,8 @@ export const RESHAPED: Readonly<Record<string, IReshapedTable>> = {
     keepsEveryValue: `num_nonnulls("reservationId", "checkoutSessionId") <= 1
       and num_nonnulls("reservationId", "checkoutSessionId", "orderId") >= 1`,
   },
+  // Marketing has it: photo-texts.ts.
+  product: { replaced: ['socialOverlay'], computed: {}, keepsEveryValue: 'true' },
   // Rows never change, so both times are the same.
   payment_source: { replaced: ['updatedAt'], computed: {}, keepsEveryValue: '"updatedAt" = "createdAt"' },
 };

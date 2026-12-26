@@ -46,6 +46,7 @@ const moreRows = ({ insertRow }: IOldShop) => [
     rating: '0.1::float8 + 0.2::float8',
     packaging: `'{"b": 1.10, "a": [null, "\\""], "camelCase": 12345678901234567890}'`,
     productionDate: `'infinity'`,
+    socialOverlay: `'{"enabled": true, "text": "new {gia}"}'`,
   }),
   insertRow('product', { id: '3', uuid: 'gen_random_uuid()', slug: `'parent'`, sku: `'parent'` }),
   insertRow('order', { id: '2', status: `'CANCELLED'`, total: '1000', subtotal: '1000', prepaidVnd: '30' }),
@@ -201,9 +202,18 @@ describe('loading the old shop database', () => {
       'Pawn interest credit: credit': '6 / 69',
       'Held for sellers: held': '2 / 150',
       'Points: customers in debt': '1 / -5',
+      'Text on photos': '1 / ',
       'Stock: in stock': '3 / 3',
       'Stock: allocated to reservations': '1 / 1',
     });
+  });
+
+  it('moves the text on the photos of a product to marketing', async () => {
+    const [text] = await query(
+      targetUrl,
+      'select product_id, content from marketing.product_photo_text where product_id = 2',
+    );
+    expect(text).toEqual({ product_id: 2, content: { enabled: true, text: 'new {gia}' } });
   });
 
   it('opens the journal with what the shop owed and was owed', async () => {
