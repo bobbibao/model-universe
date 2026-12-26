@@ -22,13 +22,13 @@ export const HourMap = ({ report }: { readonly report: Pick<PlacedOrders, 'hours
         tabIndex={0}
         className="relative overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        <table className="w-full min-w-3xl border-separate border-spacing-0.5 text-center text-xs tabular-nums">
+        <table className="w-full min-w-120 table-fixed border-separate border-spacing-0.5 text-center text-[11px] tabular-nums">
           <thead>
             <tr>
-              <td />
+              <td className="w-16" />
               {days[0]?.map((_, hour) => (
                 <th key={hour} scope="col" className="font-normal text-muted dark:text-bodydark">
-                  {hour}h
+                  {hour}
                 </th>
               ))}
             </tr>
@@ -40,7 +40,7 @@ export const HourMap = ({ report }: { readonly report: Pick<PlacedOrders, 'hours
                   {WEEKDAYS[day]}
                 </th>
                 {hours.map((orders, hour) => (
-                  <td key={hour} className="h-6 min-w-7 rounded-sm bg-fill p-0 dark:bg-boxdark-2">
+                  <td key={hour} className="h-6 rounded-sm bg-fill p-0 dark:bg-boxdark-2">
                     {orders > 0 ? (
                       <span
                         className={cn(

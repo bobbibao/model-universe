@@ -5,16 +5,22 @@ import { type IPeriod, readPeriod } from '../../../lib/dates/period';
 import { downloadCsv } from '../../../lib/utils/csv';
 import { CustomersTab } from '../components/customers-tab';
 import { loadMonths, MonthsTab } from '../components/months-tab';
-import { OrdersTab } from '../components/orders-tab';
+import { OperationsTab } from '../components/operations-tab';
+import { OverviewTab } from '../components/overview-tab';
 import { ProductsTab } from '../components/products-tab';
+import { PromotionsTab } from '../components/promotions-tab';
+import { SalesTab } from '../components/sales-tab';
 import { dayText } from '../utils/report';
 import { loadCustomerStatistics, loadPlacedOrders, loadProductStatistics } from '../utils/statistics';
-import { customerRows, placedOrderRows, productStatisticsRows } from '../utils/statistics-file';
+import { allRows, customerRows, placedOrderRows, productStatisticsRows } from '../utils/statistics-file';
 
 const TABS = {
-  orders: 'Đơn đặt và khách ghé',
+  overview: 'Tổng quan',
+  sales: 'Doanh thu',
   products: 'Sản phẩm',
   customers: 'Khách hàng',
+  promotions: 'Khuyến mãi',
+  operations: 'Vận hành',
   months: 'Nhiều tháng',
 } as const;
 type Tab = keyof typeof TABS;
@@ -22,14 +28,46 @@ const isTab = (value: string | null): value is Tab => value !== null && Object.h
 
 const loadTab = async (tab: Tab, period: IPeriod, search: URLSearchParams) => {
   switch (tab) {
-    case 'orders':
+    case 'overview': {
+      const [orders, products, customers] = await Promise.all([
+        loadPlacedOrders(period),
+        loadProductStatistics(period),
+        loadCustomerStatistics(period),
+      ]);
+      return { tab, report: orders, products, customers };
+    }
+    case 'customers':
+    case 'promotions': {
+      const [orders, report] = await Promise.all([loadPlacedOrders(period), loadCustomerStatistics(period)]);
+      return { tab, orders, report };
+    }
+    case 'sales':
+    case 'operations':
       return { tab, report: await loadPlacedOrders(period) };
     case 'products':
       return { tab, report: await loadProductStatistics(period) };
-    case 'customers':
-      return { tab, report: await loadCustomerStatistics(period) };
     case 'months':
       return { tab, report: await loadMonths(search) };
+  }
+};
+type TabData = Awaited<ReturnType<typeof loadTab>>;
+
+/** The figures of the open tab as a file; the overview takes all of them. */
+const fileOf = (data: TabData) => {
+  switch (data.tab) {
+    case 'overview':
+      return { name: 'thong-ke', rows: () => allRows(data.report, data.products, data.customers) };
+    case 'sales':
+    case 'operations':
+      return { name: 'don-dat', rows: () => placedOrderRows(data.report) };
+    case 'promotions':
+      return { name: 'don-dat', rows: () => placedOrderRows(data.orders) };
+    case 'products':
+      return { name: 'san-pham', rows: () => productStatisticsRows(data.report) };
+    case 'customers':
+      return { name: 'khach-hang', rows: () => customerRows(data.report, data.report.customers) };
+    case 'months':
+      return null;
   }
 };
 
@@ -37,7 +75,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const search = new URL(request.url).searchParams;
   const asked = search.get('tab');
   const period = readPeriod(search);
-  return { period, data: await loadTab(isTab(asked) ? asked : 'orders', period, search) };
+  return { period, data: await loadTab(isTab(asked) ? asked : 'overview', period, search) };
 };
 
 const LOADED_BY = ['tab', 'from', 'to', 'months'];
@@ -57,36 +95,25 @@ export const Page = () => {
       ? 'So sánh nhiều tháng gần đây và tổng hợp từ khi mở cửa hàng.'
       : `${dayText(data.report.from)} đến ${dayText(data.report.to)}, so với ${dayText(data.report.previousFrom)} đến ${dayText(data.report.previousTo)} · Tính theo ngày đặt đơn.`;
 
-  const downloadAction = (() => {
-    switch (data.tab) {
-      case 'orders':
-        return () => {
-          downloadCsv(`don-dat_${data.report.from}_${data.report.to}.csv`, placedOrderRows(data.report));
-        };
-      case 'products':
-        return () => {
-          downloadCsv(`san-pham_${data.report.from}_${data.report.to}.csv`, productStatisticsRows(data.report));
-        };
-      case 'customers':
-        return () => {
-          downloadCsv(
-            `khach-hang_${data.report.from}_${data.report.to}.csv`,
-            customerRows(data.report, data.report.customers),
-          );
-        };
-      case 'months':
-        return null;
-    }
-  })();
+  const file = fileOf(data);
+  const download = (): void => {
+    if (file) downloadCsv(`${file.name}_${period.from}_${period.to}.csv`, file.rows());
+  };
 
   const contentOf = () => {
     switch (data.tab) {
-      case 'orders':
-        return <OrdersTab report={data.report} />;
+      case 'overview':
+        return <OverviewTab orders={data.report} products={data.products} customers={data.customers} />;
+      case 'sales':
+        return <SalesTab report={data.report} />;
       case 'products':
         return <ProductsTab report={data.report} />;
       case 'customers':
-        return <CustomersTab report={data.report} />;
+        return <CustomersTab orders={data.orders} report={data.report} />;
+      case 'promotions':
+        return <PromotionsTab orders={data.orders} points={data.report.points} />;
+      case 'operations':
+        return <OperationsTab report={data.report} />;
       case 'months':
         return (
           <MonthsTab
@@ -104,8 +131,8 @@ export const Page = () => {
       title="Thống kê và báo cáo"
       subtitle={subtitle}
       actions={
-        downloadAction ? (
-          <Button size="sm" variant="secondary" onClick={downloadAction}>
+        file ? (
+          <Button size="sm" variant="secondary" onClick={download}>
             Tải báo cáo (CSV)
           </Button>
         ) : undefined

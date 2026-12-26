@@ -1,255 +1,316 @@
-import {
-  Button,
-  DataTable,
-  formatDate,
-  FormPageSection,
-  type IDataTableColumn,
-  Money,
-  SearchBox,
-  StatCard,
-} from '@mu/ui';
-import { useState } from 'react';
-import { useSearchParams } from 'react-router';
-import { downloadCsv } from '../../../lib/utils/csv';
-import { tierText } from '../../pricing/utils/price';
-import { dayText } from '../utils/report';
+import { formatDate, FormPageSection, formatVnd, Money, SeriesChartCard } from '@mu/ui';
+import { type CustomerInsights, readCustomers } from '../utils/customer-insights';
+import type { IInsight } from '../utils/insights';
+import { countText, dayText } from '../utils/report';
 import {
   type Customer,
   customersBySegment,
   type CustomerStatistics,
-  findCustomers,
-  isSegment,
   percentText,
-  SEGMENTS,
+  type PlacedOrders,
+  pointText,
   shareOf,
 } from '../utils/statistics';
-import { customerRows } from '../utils/statistics-file';
-import { SliceList } from './statistics-parts';
+import { tierText } from '../../pricing/utils/price';
+import { CustomerDirectory } from './customer-directory';
+import {
+  Figures,
+  FigureTable,
+  type IFigure,
+  type IFigureColumn,
+  Insights,
+  Pair,
+  PersonLink,
+  Ranking,
+  Section,
+  SliceList,
+} from './statistics-parts';
 
-const PER_PAGE = 20;
+const MAX_INTERESTED = 20;
+const MAX_SLIPPING = 15;
+const MAX_RANKED = 10;
 
-const COLUMNS: readonly IDataTableColumn<Customer>[] = [
+const decimalText = (value: number | null): string =>
+  value === null ? '—' : value.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+
+const periodFigures = ({ current, previous }: PlacedOrders): readonly IFigure[] => [
+  { label: 'Khách mua', now: current.buyers, before: previous.buyers },
   {
-    key: 'name',
-    header: 'Khách',
-    isEssential: true,
-    className: 'min-w-56',
-    render: ({ name, email, phone }) => (
-      <>
-        <span className="font-medium">{name}</span>
-        <span className="block text-xs text-muted dark:text-bodydark">{phone ?? email}</span>
-      </>
-    ),
-  },
-  { key: 'segment', header: 'Phân nhóm', render: ({ segment }) => SEGMENTS[segment].label },
-  { key: 'tier', header: 'Hạng', render: ({ tier }) => tierText(tier) },
-  { key: 'orders', header: 'Đơn', isSortable: true },
-  {
-    ...{ key: 'spentVnd', header: 'Đã chi', isSortable: true },
-    render: ({ spentVnd }) => <Money amountVnd={spentVnd} size="sm" />,
+    ...{ label: 'Khách mới mua', now: current.buyers - current.returningBuyers },
+    before: previous.buyers - previous.returningBuyers,
   },
   {
-    ...{ key: 'lastOrderAt', header: 'Đơn gần nhất', isSortable: true, className: 'whitespace-nowrap' },
-    render: ({ lastOrderAt }) => (lastOrderAt ? formatDate(lastOrderAt) : '—'),
+    ...{ label: 'Khách quay lại', now: current.returningBuyers, before: previous.returningBuyers },
+    detail: `${percentText(shareOf(current.returningBuyers, current.buyers))} khách mua`,
   },
-  { key: 'pointsAvailable', header: 'Điểm', isSortable: true },
-  { key: 'productViews', header: 'Lượt xem trong kỳ', isSortable: true },
-  { key: 'interests', header: 'Quan tâm', className: 'min-w-48', render: ({ interests }) => interests.join(', ') },
+  { label: 'Tài khoản mới', now: current.newCustomers, before: previous.newCustomers },
 ];
 
-type Sort = NonNullable<Parameters<typeof DataTable<Customer>>[0]['sort']>;
-
-const sorted = (customers: readonly Customer[], sort: Sort | undefined): readonly Customer[] => {
-  if (!sort) return customers;
-  const sign = sort.direction === 'asc' ? 1 : -1;
-  const valueOf = (customer: Customer) => customer[sort.key as 'spentVnd' | 'lastOrderAt'] ?? '';
-  return customers.toSorted((one, other) => {
-    const [first, second] = [valueOf(one), valueOf(other)];
-    if (first === second) return 0;
-    return first < second ? -sign : sign;
-  });
+const allTimeFigures = (count: number, insights: CustomerInsights): readonly IFigure[] => {
+  const { buyers, repeatBuyers, activeCount, ordersPerBuyer, spentPerBuyerVnd, daysBetweenOrders } = insights;
+  return [
+    {
+      label: 'Tài khoản khách',
+      now: count,
+      detail: `${countText(activeCount)} khách hoạt động trong kỳ`,
+      isLead: true,
+    },
+    {
+      ...{ label: 'Đã từng mua', now: buyers.length },
+      detail: `${percentText(shareOf(buyers.length, count))} số tài khoản`,
+    },
+    {
+      ...{ label: 'Mua từ 2 đơn', now: shareOf(repeatBuyers.length, buyers.length), unit: 'percent' },
+      detail: `${countText(repeatBuyers.length)} khách · trung bình ${decimalText(ordersPerBuyer)} đơn một khách`,
+    },
+    {
+      ...{ label: 'Mỗi khách đã chi', now: spentPerBuyerVnd, unit: 'money' },
+      detail:
+        daysBetweenOrders === null ? 'Chưa có khách mua lại' : `Mua lại sau ${decimalText(daysBetweenOrders)} ngày`,
+    },
+  ];
 };
 
-const Directory = ({ report }: { readonly report: CustomerStatistics }) => {
-  const [search, setSearch] = useSearchParams();
-  const asked = search.get('group');
-  const segment = isSegment(asked) ? asked : null;
-  const [words, setWords] = useState('');
-  const [page, setPage] = useState(1);
-  const [sort, setSort] = useState<Sort>();
-  const found = findCustomers(report.customers, { segment, words });
-  const show = (change: () => void) => () => {
-    change();
-    setPage(1);
-  };
-  const choices = [
-    { segment: null, label: 'Tất cả', hint: 'Mọi tài khoản khách', count: report.customers.length },
-    ...customersBySegment(report.customers),
+/** Whom to write to, the most pressing first. */
+const worksOf = (insights: CustomerInsights, { customers, checkouts }: CustomerStatistics): readonly IInsight[] => {
+  const { interested, slipping, buyers, daysToFirstOrder, pointsHeld } = insights;
+  const neverBought = customers.length - buyers.length;
+  const works: readonly (IInsight | false)[] = [
+    checkouts.abandoned.length > 0 && {
+      tone: 'warning',
+      title: `${countText(checkouts.abandoned.length)} khách bỏ dở thanh toán`,
+      text: 'Nhắn lại cho họ, danh sách ở bên dưới.',
+    },
+    interested.length > 0 && {
+      tone: 'warning',
+      title: `${countText(interested.length)} khách quan tâm, chưa mua`,
+      text: 'Đã xem, thêm giỏ hoặc yêu thích. Nên nhắn tư vấn hoặc gửi mã ưu đãi.',
+    },
+    slipping.length > 0 && {
+      tone: 'warning',
+      title: `${countText(slipping.length)} khách có nguy cơ rời`,
+      text: `Hơn 90 ngày chưa mua lại, đã chi ${formatVnd(slipping.reduce((sum, { spentVnd }) => sum + spentVnd, 0))}.`,
+    },
+    neverBought > 0 && {
+      tone: 'info',
+      title: `${countText(neverBought)} tài khoản chưa từng mua`,
+      text: `Khách thường mua đơn đầu sau ${decimalText(daysToFirstOrder)} ngày. Khách đang giữ ${countText(pointsHeld)} điểm.`,
+    },
   ];
+  return works.filter((work) => work !== false);
+};
+
+const PERSON: IFigureColumn<Customer> = {
+  header: 'Khách',
+  render: (customer) => (
+    <>
+      <PersonLink person={customer} />
+      <span className="block text-xs font-normal text-muted dark:text-bodydark">
+        {customer.phone ?? customer.email}
+      </span>
+    </>
+  ),
+};
+const SPENT: IFigureColumn<Customer> = {
+  header: 'Đã chi',
+  render: ({ spentVnd }) => <Money amountVnd={spentVnd} size="sm" />,
+};
+const dateText = (at: string | null): string => (at === null ? '—' : formatDate(at));
+const keyOf = ({ userId }: { readonly userId: number }): number => userId;
+
+const PeopleToWrite = ({
+  insights,
+  report,
+}: {
+  readonly insights: CustomerInsights;
+  readonly report: CustomerStatistics;
+}) => {
+  const { checkouts } = report;
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Danh sách khách hàng</h2>
-        <Button
-          size="sm"
-          variant="secondary"
-          disabled={found.length === 0}
-          onClick={() => {
-            downloadCsv(
-              `khach-hang_${segment ?? 'tat-ca'}_${report.from}_${report.to}.csv`,
-              customerRows(report, found),
-            );
-          }}
-        >
-          Tải {found.length} khách (CSV)
-        </Button>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Lọc theo nhóm khách" className="flex flex-wrap gap-1.5">
-          {choices.map((choice) => (
-            <Button
-              key={choice.label}
-              size="sm"
-              variant={choice.segment === segment ? 'primary' : 'secondary'}
-              aria-pressed={choice.segment === segment}
-              title={choice.hint}
-              onClick={show(() => {
-                setSearch(
-                  (current) => {
-                    if (choice.segment === null) current.delete('group');
-                    else current.set('group', choice.segment);
-                    return current;
-                  },
-                  { preventScrollReset: true },
-                );
-              })}
-            >
-              {choice.label} ({choice.count})
-            </Button>
-          ))}
-        </div>
-        <SearchBox
-          className="w-full sm:w-72"
-          aria-label="Tìm khách"
-          placeholder="Tên, email, điện thoại hoặc tỉnh thành"
-          onSearchSubmit={(next) => {
-            show(() => {
-              setWords(next);
-            })();
-          }}
-          onClear={show(() => {
-            setWords('');
-          })}
-        />
-      </div>
-      <DataTable
-        columns={COLUMNS}
-        data={sorted(found, sort).slice((page - 1) * PER_PAGE, page * PER_PAGE)}
-        rowKey={({ userId }) => userId}
-        emptyText="Không có khách nào."
-        sort={sort}
-        onSortChange={setSort}
-        pagination={{ page, total: found.length, totalPages: Math.max(1, Math.ceil(found.length / PER_PAGE)) }}
-        onPageChange={setPage}
-        labels={{ tableRegion: 'Danh sách khách hàng', recordCount: (count) => `${count} khách` }}
+    <Section title="Nên nhắn cho ai">
+      <FigureTable
+        title="Khách quan tâm, chưa mua"
+        description="Có xem, thêm giỏ hoặc yêu thích trong kỳ mà chưa đặt đơn nào"
+        emptyText="Không có khách nào xem mà chưa mua."
+        rows={insights.interested.slice(0, MAX_INTERESTED)}
+        rowKey={keyOf}
+        columns={[
+          PERSON,
+          { header: 'Mẫu để ý', isText: true, render: ({ interests }) => interests.join(', ') || '—' },
+          { header: 'Lượt xem', render: ({ productViews }) => countText(productViews) },
+          { header: 'Thêm giỏ', render: ({ cartAdds }) => countText(cartAdds) },
+          { header: 'Yêu thích', render: ({ wishes }) => countText(wishes) },
+          { header: 'Chờ hàng về', render: ({ restockAlerts }) => countText(restockAlerts) },
+          { header: 'Đã mua trước đây', render: ({ orders }) => (orders === 0 ? 'Chưa' : `${countText(orders)} đơn`) },
+          { header: 'Lần ghé cuối', render: ({ lastSeenAt }) => dateText(lastSeenAt) },
+        ]}
       />
-    </section>
+      <Pair>
+        <FigureTable
+          title="Khách có nguy cơ rời"
+          description="Hơn 90 ngày chưa mua lại, chi nhiều nhất trước"
+          emptyText="Chưa có khách nào quá 90 ngày chưa mua lại."
+          rows={insights.slipping.slice(0, MAX_SLIPPING)}
+          rowKey={keyOf}
+          columns={[
+            PERSON,
+            { header: 'Đơn', render: ({ orders }) => countText(orders) },
+            SPENT,
+            { header: 'Đơn gần nhất', render: ({ lastOrderAt }) => dateText(lastOrderAt) },
+          ]}
+        />
+        <FigureTable
+          title="Thanh toán bỏ dở"
+          description={`${checkouts.started} khách vào thanh toán, ${checkouts.completed} khách hoàn tất`}
+          emptyText="Không có khách nào bỏ dở."
+          rows={checkouts.abandoned}
+          rowKey={keyOf}
+          columns={[
+            { header: 'Khách', render: (person) => <PersonLink person={person} /> },
+            { header: 'Trong giỏ', isText: true, render: ({ items }) => items.join(', ') },
+            { header: 'Giá trị', render: ({ totalVnd }) => <Money amountVnd={totalVnd} size="sm" /> },
+            { header: 'Ngày', render: ({ createdAt }) => formatDate(createdAt) },
+          ]}
+        />
+      </Pair>
+    </Section>
   );
 };
 
-const Cohorts = ({ cohorts }: Pick<CustomerStatistics, 'cohorts'>) => (
-  <DataTable
-    title="Khách theo tháng tạo tài khoản"
-    columns={[
-      { key: 'month', header: 'Tháng', isEssential: true, render: ({ month }) => dayText(month) },
-      { key: 'accounts', header: 'Tài khoản' },
-      {
-        ...{ key: 'buyers', header: 'Đã mua' },
-        render: ({ buyers, accounts }) => `${buyers} (${percentText(shareOf(buyers, accounts))})`,
-      },
-      {
-        ...{ key: 'repeatBuyers', header: 'Mua lại' },
-        render: ({ repeatBuyers, buyers }) => `${repeatBuyers} (${percentText(shareOf(repeatBuyers, buyers))})`,
-      },
-      {
-        ...{ key: 'spentVnd', header: 'Đã chi' },
-        render: ({ spentVnd }) => <Money amountVnd={spentVnd} size="sm" />,
-      },
-    ]}
-    data={cohorts}
-    rowKey={({ month }) => month}
-    emptyText="Chưa có tài khoản nào."
-    labels={{ tableRegion: 'Khách theo tháng tạo tài khoản', recordCount: (count) => `${count} tháng` }}
-  />
+const WhoTheyAre = ({
+  insights,
+  report,
+}: {
+  readonly insights: CustomerInsights;
+  readonly report: CustomerStatistics;
+}) => (
+  <Section title="Khách là ai và đến từ đâu">
+    <Pair>
+      <SliceList title="Khách theo tổng đã chi" slices={insights.spentBands} unit="khách" />
+      <SliceList title="Số đơn mỗi khách" slices={insights.orderCounts} unit="khách" />
+    </Pair>
+    <Pair>
+      <SliceList title="Cách tạo tài khoản" slices={insights.signups} unit="khách" />
+      <SliceList title="Nguồn của đơn đầu tiên" slices={insights.firstSources} unit="khách" />
+    </Pair>
+    <Pair>
+      <SliceList
+        title="Đơn theo tỉnh thành"
+        description="Theo nơi nhận hàng, trong kỳ"
+        slices={report.provinces.map(({ name, orders, netSalesVnd }) => ({
+          ...{ label: name ?? 'Nhận trực tiếp', count: orders, amountVnd: netSalesVnd },
+        }))}
+        unit="đơn"
+      />
+      <SliceList title="Khách theo tỉnh thành" slices={insights.provinces} unit="khách" />
+    </Pair>
+    <Pair>
+      <SliceList
+        title="Giới tính"
+        description={`${countText(insights.phoneCount)}/${countText(report.customers.length)} khách có số điện thoại`}
+        slices={insights.genders}
+        unit="khách"
+      />
+      <FigureTable
+        title="Khách theo tháng tạo tài khoản"
+        emptyText="Chưa có tài khoản nào."
+        rows={report.cohorts}
+        rowKey={({ month }) => month}
+        columns={[
+          { header: 'Tháng', render: ({ month }) => dayText(month) },
+          { header: 'Tài khoản', render: ({ accounts }) => countText(accounts) },
+          {
+            header: 'Đã mua',
+            render: ({ buyers, accounts }) => `${countText(buyers)} (${percentText(shareOf(buyers, accounts))})`,
+          },
+          { header: 'Mua lại', render: ({ repeatBuyers }) => countText(repeatBuyers) },
+          { header: 'Đã chi', render: ({ spentVnd }) => <Money amountVnd={spentVnd} size="sm" /> },
+        ]}
+      />
+    </Pair>
+  </Section>
 );
 
-const Abandoned = ({ checkouts }: Pick<CustomerStatistics, 'checkouts'>) => (
-  <FormPageSection
-    title="Thanh toán bỏ dở"
-    description={`${checkouts.started} khách vào thanh toán, ${checkouts.completed} khách hoàn tất`}
-    className="p-4 sm:p-5"
-  >
-    {checkouts.abandoned.length === 0 ? <p className="text-sm">Không có khách nào bỏ dở.</p> : null}
-    <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
-      {checkouts.abandoned.map(({ userId, name, items, totalVnd, createdAt }) => (
-        <li key={userId} className="flex justify-between gap-4 py-1.5">
-          <span className="min-w-0 wrap-anywhere">
-            {name}
-            <span className="block text-xs text-muted dark:text-bodydark">{items.join(', ')}</span>
-          </span>
-          <span className="shrink-0 text-right">
-            <Money amountVnd={totalVnd} size="sm" /> · {formatDate(createdAt)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  </FormPageSection>
-);
+interface ICustomersTabProps {
+  readonly orders: PlacedOrders;
+  readonly report: CustomerStatistics;
+}
 
 /** Who buys, who may leave and who only looks, until the last day of the period. */
-export const CustomersTab = ({ report }: { readonly report: CustomerStatistics }) => {
-  const { customers, points, provinces } = report;
-  const buyers = customers.filter(({ orders }) => orders > 0);
-  const repeatBuyers = buyers.filter(({ orders }) => orders > 1).length;
-  const spentVnd = buyers.reduce((sum, customer) => sum + customer.spentVnd, 0);
+export const CustomersTab = ({ orders, report }: ICustomersTabProps) => {
+  const { customers, points } = report;
+  const { series, current } = orders;
+  const insights = readCustomers(customers);
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Tài khoản khách" value={customers.length} tone="lead" detail="Đến ngày cuối của kỳ" />
-        <StatCard
-          label="Đã từng mua"
-          value={buyers.length}
-          detail={`${percentText(shareOf(buyers.length, customers.length))} số tài khoản`}
+    <div className="space-y-6">
+      <Section title="Khách trong kỳ" note="So với kỳ trước">
+        <Figures figures={periodFigures(orders)} />
+        <Pair isWideFirst>
+          <SeriesChartCard
+            title="Khách mua và tài khoản mới"
+            categories={series.map(({ key }) => pointText(key))}
+            series={[
+              { name: 'Khách mua', type: 'bar', color: '#10B981', values: series.map(({ buyers }) => buyers) },
+              {
+                ...{ name: 'Tài khoản mới', type: 'line', color: '#818CF8' },
+                values: series.map(({ newCustomers }) => newCustomers),
+              },
+            ]}
+            formatValue={countText}
+          />
+          <Ranking
+            title="Khách mua nhiều nhất trong kỳ"
+            emptyText="Chưa có đơn trong kỳ."
+            items={insights.biggestInPeriod.slice(0, MAX_RANKED)}
+            itemKey={keyOf}
+            nameOf={(customer) => <PersonLink person={customer} />}
+            detailOf={({ periodOrders, periodSpentVnd }) => (
+              <>
+                {periodOrders} đơn · <Money amountVnd={periodSpentVnd} size="sm" />
+              </>
+            )}
+          />
+        </Pair>
+      </Section>
+      <Section title="Toàn bộ khách hàng" note="Đến ngày cuối của kỳ">
+        <Figures figures={allTimeFigures(customers.length, insights)} />
+        <Insights label="Việc nên làm với khách" insights={worksOf(insights, report)} />
+        <Pair>
+          <SliceList
+            title="Nhóm khách"
+            description="Tiền là tổng đã chi từ trước đến nay"
+            slices={customersBySegment(customers).filter(({ count }) => count > 0)}
+            unit="khách"
+          />
+          <SliceList
+            title="Hạng thành viên"
+            description={`Trong kỳ: tích ${countText(points.earned)} điểm, dùng ${countText(points.used)} điểm`}
+            slices={insights.tiers}
+            unit="khách"
+          />
+        </Pair>
+      </Section>
+      <PeopleToWrite insights={insights} report={report} />
+      <WhoTheyAre insights={insights} report={report} />
+      <Pair>
+        <Ranking
+          title="Khách giữ nhiều điểm nhất"
+          description="Điểm dùng được ngay: nhắc họ đổi quà hoặc mã giảm giá"
+          emptyText="Chưa có khách nào có điểm."
+          items={insights.mostPoints.slice(0, MAX_RANKED)}
+          itemKey={keyOf}
+          nameOf={(customer) => <PersonLink person={customer} />}
+          detailOf={({ tier, pointsAvailable }) => `${tierText(tier)} · ${countText(pointsAvailable)} điểm`}
         />
-        <StatCard
-          label="Mua từ 2 đơn"
-          value={repeatBuyers}
-          detail={`${percentText(shareOf(repeatBuyers, buyers.length))} số khách đã mua`}
-        />
-        <StatCard
-          label="Mỗi khách đã chi"
-          {...(buyers.length === 0 ? { value: '—' } : { amountVnd: Math.round(spentVnd / buyers.length) })}
-          detail={`Trong kỳ: tích ${points.earned} điểm, dùng ${points.used} điểm`}
-        />
-      </div>
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
-        <SliceList
-          title="Nhóm khách"
-          description="Tiền là tổng đã chi từ trước đến nay"
-          slices={customersBySegment(customers).filter(({ count }) => count > 0)}
-          unit="khách"
-        />
-        <SliceList
-          title="Đơn theo tỉnh thành"
-          slices={provinces.map(({ name, orders, netSalesVnd }) => ({
-            ...{ label: name ?? 'Nhận trực tiếp', count: orders, amountVnd: netSalesVnd },
-          }))}
-          unit="đơn"
-        />
-        <Abandoned checkouts={report.checkouts} />
-        <Cohorts cohorts={report.cohorts} />
-      </div>
-      <Directory report={report} />
+        <FormPageSection title="Đánh giá sản phẩm" className="p-4 sm:p-5">
+          <p className="text-sm">
+            {current.reviews === 0
+              ? 'Chưa có đánh giá mới trong kỳ.'
+              : `${countText(current.reviews)} đánh giá mới, trung bình ${decimalText(current.ratingAverage)} trên 5 sao.`}
+          </p>
+        </FormPageSection>
+      </Pair>
+      <CustomerDirectory report={report} />
     </div>
   );
 };

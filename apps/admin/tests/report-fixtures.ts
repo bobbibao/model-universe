@@ -77,12 +77,14 @@ const totals: PlacedOrders['current'] = {
 };
 const point = { netSalesVnd: 0, orders: 0, units: 0, cancelledOrders: 0, buyers: 0, newCustomers: 0, visitors: 5 };
 
+const SOLD = { grossSalesVnd: 15_050_000, discountVnd: 50_000, shippingDiscountVnd: 0 };
+
 export const placedOrders: PlacedOrders = {
   ...DAYS,
   granularity: 'day',
   current: totals,
   previous: { ...totals, orders: 2 },
-  series: [{ ...point, key: '2026-12-01', productViews: 9, cartAdds: 1 }],
+  series: [{ ...point, key: '2026-12-01', productViews: 9, cartAdds: 1, ...SOLD }],
   previousSeries: [],
   funnel: { visitors: 20, productViewers: 15, cartSessions: 6, checkouts: 4, orders: 3, deliveredOrders: 2 },
   hours: [{ weekday: 6, hour: 21, orders: 3, units: 4, netSalesVnd: 15_000_000 }],
