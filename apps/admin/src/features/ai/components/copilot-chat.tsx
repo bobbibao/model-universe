@@ -20,6 +20,10 @@ const NEAR_END_PX = 200;
 const messageText = ({ content }: Message): string =>
   typeof content === 'string' ? content : content.map((part) => (part.type === 'text' ? part.text : '')).join('');
 
+/** Models mark what matters with `**`. */
+const Words = ({ text }: { readonly text: string }) =>
+  text.split(/\*\*([^*\n]+)\*\*/).map((part, index) => (index % 2 === 1 ? <strong key={index}>{part}</strong> : part));
+
 const toolNames = (message: Message): readonly string[] =>
   message.type === 'ai' ? (message.tool_calls ?? []).map(({ name }) => name) : [];
 
@@ -36,7 +40,11 @@ const Bubble = ({ message }: { readonly message: Message }) => {
       )}
     >
       <span className="sr-only">{isMine ? 'Bạn: ' : 'Trợ lý: '}</span>
-      {text ? <span className="whitespace-pre-line">{text}</span> : null}
+      {text ? (
+        <span className="whitespace-pre-line">
+          <Words text={text} />
+        </span>
+      ) : null}
       {tools.length > 0 ? (
         <span className="mt-1 block text-xs italic opacity-80">Đang dùng: {tools.join(', ')}</span>
       ) : null}

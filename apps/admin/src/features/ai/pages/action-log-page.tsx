@@ -26,7 +26,7 @@ import { paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
-import { TIERS } from '../utils/agent-labels';
+import { TIERS, writeLabel } from '../utils/agent-labels';
 import { proposalPath } from '../utils/proposal';
 
 type Actions = operations['AdminAgentActionsController_list_v1']['responses'][200]['content']['application/json'];
@@ -84,10 +84,10 @@ const COLUMNS: readonly IDataTableColumn<Action>[] = [
     className: 'min-w-64',
     render: ({ endpoint, answer, idempotencyKey, traceId }) => (
       <>
-        <span className="font-medium">{endpoint}</span>
+        <span className="font-medium">{writeLabel(endpoint)}</span>
         <span className="block text-xs">{answer.detail}</span>
         <span className="block text-xs break-all text-muted dark:text-bodydark">
-          {idempotencyKey}
+          {endpoint} · {idempotencyKey}
           {traceId ? ` · ${traceId}` : null}
         </span>
       </>
@@ -117,7 +117,7 @@ const COLUMNS: readonly IDataTableColumn<Action>[] = [
   },
   {
     key: 'threadId',
-    header: 'Đề xuất',
+    header: 'Từ đâu',
     render: ({ threadId }) =>
       threadId ? (
         <Link to={proposalPath(threadId)} className="hover:underline">
@@ -182,7 +182,7 @@ export const Page = () => {
           <Button
             variant="ghost"
             size="sm"
-            aria-label={`Hoàn tác ${action.endpoint}: ${action.answer.detail}`}
+            aria-label={`Hoàn tác ${writeLabel(action.endpoint)}: ${action.answer.detail}`}
             onClick={() => {
               setReverted(action);
             }}
@@ -237,7 +237,7 @@ export const Page = () => {
           }}
           tone="danger"
           title="Hoàn tác thao tác này?"
-          description={`${reverted.endpoint}: ${reverted.answer.detail}. Những gì người khác đã sửa sau đó được giữ nguyên.`}
+          description={`${writeLabel(reverted.endpoint)}: ${reverted.answer.detail}. Những gì người khác đã sửa sau đó được giữ nguyên.`}
           confirmLabel="Hoàn tác"
           onConfirm={() => revert(reverted)}
         />

@@ -75,6 +75,26 @@ const KINDS: Readonly<Record<string, string>> = {
 
 export const kindLabel = (kind: string | undefined): string => KINDS[kind ?? ''] ?? kind ?? '—';
 
+/** By the start of the address in the Agent API. */
+const WRITES: readonly (readonly [string, string])[] = [
+  ['pricing/discounts', 'Giảm giá sản phẩm'],
+  ['promotions/coupons', 'Tạo mã giảm giá'],
+  ['promotions/', 'Kết thúc khuyến mãi'],
+  ['inventory/adjustments', 'Đổi trạng thái kho'],
+  ['channels/switch', 'Chuyển kênh bán'],
+  ['tasks', 'Giao việc cho nhân viên'],
+  ['sop/checklists', 'Cập nhật quy trình'],
+  ['marketing/campaigns', 'Tạo chiến dịch'],
+  ['marketing/posts', 'Đăng bài'],
+  ['marketing/ads', 'Quảng cáo'],
+  ['marketing/metrics', 'Cập nhật số liệu quảng cáo'],
+  ['marketing/outcomes', 'Ghi kết quả chiến dịch'],
+  ['market/observations', 'Ghi dữ liệu thị trường'],
+  ['notifications/admins', 'Thông báo cho quản trị viên'],
+];
+export const writeLabel = (endpoint: string): string =>
+  WRITES.find(([start]) => endpoint.startsWith(start))?.[1] ?? endpoint;
+
 const ROLES: Readonly<Record<string, string>> = {
   merchandiser: 'Trưng bày & bán hàng',
   warehouse: 'Kho',

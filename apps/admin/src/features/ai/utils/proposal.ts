@@ -1,4 +1,6 @@
 import type { ThreadStatus } from '@langchain/langgraph-sdk';
+import { redirect } from 'react-router';
+import { COPILOT_GRAPH } from './copilot';
 import { agentClient } from './agent-server';
 
 export type ProposalStage = 'new' | 'investigating' | 'reviewing' | 'acting' | 'measuring' | 'learning' | 'closed';
@@ -197,6 +199,9 @@ export const loadProposal = async (id: string): Promise<IProposalPage> => {
     // The page is of use without it.
     loadHistory(id).catch(() => []),
   ]);
+  // The log leads here for every change, also for those a chat with the copilot made.
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router's way to answer with another page.
+  if (thread.metadata?.graph_id === COPILOT_GRAPH) throw redirect(`/ai/copilot?chat=${encodeURIComponent(id)}`);
   const review = state.tasks
     .flatMap(({ interrupts }) => interrupts)
     .map(({ value }): unknown => value)

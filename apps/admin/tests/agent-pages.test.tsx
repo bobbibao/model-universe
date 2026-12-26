@@ -288,7 +288,7 @@ describe('what the agent did', () => {
       'GET agent/actions': () => ({ body: { items: [row(1, true), row(2, false)], page: 1, perPage: 20, total: 2 } }),
       'POST agent/actions/t1%3Aa1/revert': () => ({ body: { ref: 'r', detail: 'reverted' } }),
     });
-    const buttons = await screen.findAllByRole('button', { name: /^Hoàn tác pricing/ });
+    const buttons = await screen.findAllByRole('button', { name: /^Hoàn tác Giảm giá sản phẩm/ });
     expect(buttons).toHaveLength(1);
     await user.click(buttons[0]!);
     await user.click(await screen.findByRole('button', { name: 'Hoàn tác' }));
