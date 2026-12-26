@@ -18,12 +18,13 @@ test('the agent finds something in the shop, and does it once the owner approved
   await page.getByLabel('Ghi chú').fill('Đồng ý chạy thử');
   await page.getByRole('button', { name: 'Duyệt phương án' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Duyệt' }).click();
-  await expect(page.getByRole('heading', { name: 'Cần bạn quyết định' })).toBeHidden({ timeout: ANSWER_MS });
-  await openAi(page, '/audit');
-  await expect(
-    page
-      .getByRole('row')
-      .filter({ hasText: /Người duyệt|Quản trị viên/ })
-      .first(),
-  ).toBeVisible();
+  // Whoever leaves the page as soon as the agent has begun still gets what they approved.
+  await expect(page.getByText(/^(Đang thực hiện|Đang đo lường|Đang rút kinh nghiệm|Đã đóng)$/).first()).toBeVisible({
+    timeout: ANSWER_MS,
+  });
+  await expect(async () => {
+    await openAi(page, '/audit?class=shop_change');
+    const written = page.getByRole('row').filter({ hasText: 'Quản trị viên duyệt' });
+    await expect(written.first()).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: ANSWER_MS });
 });
