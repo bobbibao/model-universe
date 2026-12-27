@@ -684,21 +684,39 @@ vi:
       motor nuclear với cangdao cái nào đáng tiền hơn
       mnp và mnq khác gì nhau
       giữa 2 con dưới 1 triệu nên chọn con nào
-  product_page:
+  product_price:
+    at: product
+    says: ['\d{1,3}(\.\d{3})+']
+    ask: |
+      con này giá bao nhiêu
+      gia sao shop
+  product_stock:
     at: product
     says: ['\d']
     ask: |
-      con này giá bao nhiêu
       mẫu này còn hàng không
-      gia sao shop
-      con này cao bao nhiêu cm
+      còn mấy con
+  product_scale:
+    at: product
+    says: ['1/\d+']
+    ask: |
       tỉ lệ mấy vậy
-      trong hộp có gì
+  product_brand:
+    at: product
+    ask: |
+      hãng nào làm con này
+  product_built:
+    at: product
+    says: ['lắp|ráp']
+    ask: |
       cái này lắp rồi hay chưa
+  product_page:
+    at: product
+    ask: |
+      con này cao bao nhiêu cm
+      trong hộp có gì
       có khung kim loại không
       con này có khó lắp không
-      hãng nào làm con này
-      còn mấy con
       có ảnh thật không shop
       con này có đáng mua không
       có ai review con này chưa

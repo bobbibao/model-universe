@@ -38,6 +38,23 @@ FACTS = {
     "reviewDays": 14,
 }
 POLICIES = {"observations": [{"tool": {"kind": "store_policies"}, "data": {"facts": FACTS}}]}
+PRODUCT = {
+    "id": 7,
+    "name": "MNP-XH05",
+    "brand": "Motor Nuclear",
+    "scale": "1/100",
+    "assemblyState": "unassembled",
+    "salePrice": 1_500_000,
+    "stock": 3,
+}
+ON_ITS_PAGE = [{"kind": "current_product", "data": {"productId": 7}}, *POLICIES["observations"]]
+
+
+def on_a_product(**facts: Any) -> dict[str, Any]:
+    return {"observations": ON_ITS_PAGE, "catalog": [{**PRODUCT, **facts}]}
+
+
+ON_A_PRODUCT = on_a_product()
 LOCALES: tuple[Locale, ...] = ("vi", "en")
 
 
@@ -58,9 +75,11 @@ def test_every_answer_of_the_files_can_be_given(locale: Locale) -> None:
             assert seen.setdefault(phrase, name) == name, f"{phrase!r} belongs to {seen[phrase]} and {name}"
         if not answer.template:
             continue
-        text = fill(answer.template, POLICIES, locale)
+        text = fill(answer.template, ON_A_PRODUCT, locale)
         assert text is not None and "{" not in text, name
-        assert reflexes.missing_reads(answer, POLICIES) == []
+        assert reflexes.missing_reads(answer, ON_A_PRODUCT) == []
+        about_a_product = "product_details" in reflexes.reads_of(answer.template)
+        assert reflexes.missing_reads(answer, POLICIES) == (None if about_a_product else [])
         for example in answer.examples:
             assert taught.can_be_taught(example), example
 
@@ -69,6 +88,17 @@ def test_an_answer_writes_down_no_number_that_the_shop_can_tell() -> None:
     for name, (answer, _) in {**answers("vi"), **answers("en")}.items():
         for value in ("0373", "Lê Đức Thọ", "08:00", "22:00", "%", "30 ngày", "30 days", "30 phút", "30 minutes", "₫"):
             assert value not in answer.template.replace("}%", "}"), f"{name} says {value} itself"
+
+
+def test_the_page_of_a_product_answers_for_itself() -> None:
+    def told(name: str, **facts: Any) -> str | None:
+        answer, _ = answers("vi")[f"taught-vi-{name}"]
+        return fill(answer.template, on_a_product(**facts), "vi")
+
+    assert told("product_stock") == "Còn bạn nhé: shop còn 3 bộ MNP-XH05, giá 1.500.000 ₫."
+    assert told("product_stock", stock=0) is None  # a model says what else there is
+    assert told("product_built") == "MNP-XH05: chưa lắp, bạn tự ráp."
+    assert told("product_built", assemblyState="painted") is None
 
 
 def test_the_rules_as_people_read_them() -> None:

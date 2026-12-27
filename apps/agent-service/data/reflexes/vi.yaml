@@ -1199,21 +1199,63 @@ used_goods:
 # --- Not for a template ------------------------------------------------------------------------------------------------
 # They sound like a question above, but the answer is in the goods, in the customer's own data, or nowhere: a model reads
 # and answers. Without them here, the nearest sentence above would win.
+# On the page of a product; anywhere else a model finds out which one is meant.
+product_price:
+  asked: |
+    con này giá bao nhiêu
+    mẫu này giá bao nhiêu
+    giá mẫu này sao shop
+    cái này nhiêu tiền
+    giá sao shop
+    em này bao nhiêu
+    con này nhiêu
+    giá con này
+  answer: |-
+    {product_name} đang bán giá {product_price}. Muốn mua, bạn bấm thêm vào giỏ ngay trên trang này, hoặc nhắn mình thêm giúp.
+product_stock:
+  asked: |
+    con này còn hàng không
+    mẫu này còn không shop
+    cái này còn không
+    còn mấy con
+    con này còn bao nhiêu bộ
+    mẫu này có sẵn không
+  answer: |-
+    Còn bạn nhé: shop còn {product_stock} bộ {product_name}, giá {product_price}.
+product_scale:
+  asked: |
+    mẫu này tỉ lệ bao nhiêu
+    tỉ lệ mấy vậy
+    con này tỷ lệ mấy
+    scale bao nhiêu vậy
+  answer: |-
+    {product_name} tỉ lệ {product_scale}.
+product_brand:
+  asked: |
+    mẫu này của hãng nào
+    hãng nào làm con này
+    con này hãng gì
+    thương hiệu gì vậy
+  answer: |-
+    {product_name} là của hãng {product_brand}.
+product_built:
+  asked: |
+    mẫu này đã lắp chưa
+    cái này lắp rồi hay chưa
+    con này ráp sẵn hay tự ráp
+    mua về có phải tự lắp không
+  answer: |-
+    {product_name}: {product_built}.
+
 to_a_model:
   asked: |
-    mẫu này giá bao nhiêu
-    con này còn hàng không
-    giá mẫu này sao shop
     còn mấy cái vậy
     trong hộp gồm những gì
     mẫu này có ảnh thật không
     con này lắp có khó không
     mẫu này lắp mất bao lâu
     con này cao bao nhiêu
-    mẫu này tỉ lệ bao nhiêu
-    mẫu này của hãng nào
     con này có khung kim loại không
-    mẫu này đã lắp chưa
     mẫu này có đáng mua không
     có mẫu tương tự mà rẻ hơn không
     có ai đánh giá mẫu này chưa
@@ -1281,7 +1323,6 @@ to_a_model:
     shop có giữ mẫu này trong kho không
     hàng của mình đi tới đâu rồi
     đơn mình giao chưa sao chưa thấy
-    con này đã lắp thử chưa
     cái này còn đủ phụ kiện không
     món này được mấy sao
     khách mua rồi nói sao về mẫu này
