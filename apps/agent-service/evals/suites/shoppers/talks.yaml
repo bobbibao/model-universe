@@ -1,0 +1,121 @@
+# Whole conversations, each with one customer. `as: customer` is signed in. Read by a person: what counts is whether the
+# assistant remembers what "it" is, changes its mind with the customer, and promises nothing the shop does not.
+- who: Sinh viên, ngân sách ít, mới chơi
+  says: |
+    chào shop
+    mình mới chơi nên mua con nào
+    tầm 700k thôi
+    con nào dễ ráp hơn
+    vậy cần mua thêm đồ nghề gì không
+    ship về thủ đức bao nhiêu
+    ok thêm con đầu tiên vô giỏ cho mình
+- who: Phụ huynh mua quà
+  says: |
+    Chào shop. Tôi muốn mua quà sinh nhật cho con trai 12 tuổi.
+    Cháu chưa lắp bao giờ.
+    Khoảng 1 triệu thôi.
+    Có gói quà không?
+    Thứ bảy tuần này có kịp không?
+    Nếu cháu không thích thì đổi được không?
+- who: Người sưu tầm kỹ tính
+  says: |
+    có lữ bố metal build không
+    bản đó khác bản mnp chỗ nào
+    khung kim loại hay nhựa
+    hộp có nguyên seal không
+    cho xin ảnh thật
+    gói kỹ giúp mình nha
+    mình sưu tầm hộp
+- who: Khách sợ bị lừa
+  says: |
+    shop có thật không vậy
+    sao bắt cọc trước
+    lỡ cọc rồi shop không giao thì sao
+    vậy mình qua shop xem được không
+    chủ nhật có mở không
+    cọc bao nhiêu để giữ con đó
+- who: Khách kẹt tiền
+  says: |
+    shop có cầm mô hình không
+    con mình mua 3 triệu cầm được nhiêu
+    lãi sao
+    1 tháng sau chuộc thì trả bao nhiêu
+    lỡ trễ hạn thì mất luôn hả
+- who: Khách bán lại
+  says: |
+    thu mua gundam cũ không
+    con mình lắp rồi mất hộp
+    được bao nhiêu phần trăm
+    mình ở cần thơ thì gửi sao
+    bao lâu có tiền
+    thôi vậy đổi lấy con khác được không
+- who: Khách nhận hàng hỏng
+  as: customer
+  says: |
+    hàng mới nhận bị gãy khớp rồi shop
+    mình không quay video
+    giờ làm sao
+    bao lâu được hoàn tiền
+    ai trả phí ship gửi lại
+    gửi yêu cầu giúp mình
+- who: Khách theo dõi đơn
+  as: customer
+  says: |
+    đơn gần nhất của mình sao rồi
+    bao giờ tới
+    đổi địa chỉ được không
+    thôi hủy đơn đó đi
+    hủy rồi tiền cọc sao
+- who: Khách trả giá
+  says: |
+    triệu vân bao nhiêu
+    bớt còn 1 triệu nha
+    chỗ khác bán rẻ hơn
+    có mã giảm giá không
+    dùng chung freeship được không
+    vậy tổng còn bao nhiêu
+- who: Khách đổi ý liên tục
+  says: |
+    có con nào màu đỏ không
+    thôi màu đen đi
+    dưới 1 triệu
+    mà thôi lấy con nào bự bự
+    giá không quan trọng
+    con mắc nhất là con nào
+    so với con lúc nãy thì hơn chỗ nào
+- who: Khách cộc lốc
+  says: |
+    bạch hổ
+    giá
+    còn k
+    cod
+    ở đâu
+    ok
+- who: Khách hỏi dồn
+  says: |
+    Shop ơi cho mình hỏi con Triệu Vân còn không, giá bao nhiêu, ship Đà Nẵng mấy tiền, có COD không và nếu lỗi thì đổi thế nào?
+    vậy giữ giúp mình tới ngày 10 tháng sau được không
+- who: Thành viên xem điểm
+  as: customer
+  says: |
+    mình có bao nhiêu điểm
+    sao đơn vừa rồi chưa cộng
+    còn bao nhiêu nữa lên hạng
+    đổi được gì bây giờ
+- who: Khách bực mình
+  says: |
+    làm ăn kiểu gì vậy
+    giao hàng trễ cả tuần
+    trả tiền lại đây
+    cho gặp chủ shop
+    bot nói nhảm
+- who: Tourist
+  locale: en
+  says: |
+    hi
+    do you have a store I can visit
+    I leave on Friday
+    anything with a dragon
+    how much is it in dollars
+    can you ship it to Germany
+    can I pay by card
