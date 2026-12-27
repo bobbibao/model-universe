@@ -121,6 +121,12 @@ def _number(value: Any, locale: Locale) -> str | None:
     return text.replace(".", ",") if locale == "vi" else text
 
 
+BUILT: dict[Locale, dict[str, str]] = {
+    "vi": {"assembled": "đã lắp sẵn", "unassembled": "chưa lắp, bạn tự ráp"},
+    "en": {"assembled": "already built", "unassembled": "not built yet: you build it"},
+}
+
+
 def _fact(name: str, render: Callable[[Any, Locale], str | None]) -> Slot:
     """A rule of the shop, the same for every customer."""
 
@@ -210,6 +216,10 @@ SLOTS: dict[str, Slot] = {
     "product_price": Slot("product_details", lambda product, _: _vnd(product.get("salePrice"))),
     "product_stock": Slot("product_details", lambda product, _: _in_stock(product.get("stock"))),
     "product_scale": Slot("product_details", lambda product, _: _text(product.get("scale"))),
+    "product_brand": Slot("product_details", lambda product, _: _text(product.get("brand"))),
+    "product_built": Slot(
+        "product_details", lambda product, locale: BUILT[locale].get(str(product.get("assemblyState")))
+    ),
 }
 
 

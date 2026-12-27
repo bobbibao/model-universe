@@ -24,7 +24,8 @@ MIN_LEAD = 0.03
 BIT_FARTHER = 0.05
 TO_A_MODEL = "to_a_model"
 TAUGHT_ID = "taught-"
-_POLICY = "store_policies"
+# The rules of the shop, and the product whose page the customer has open.
+_READS = frozenset({"store_policies", "product_details"})
 # One order or one phone number: about this customer, not about the shop.
 _OWN_NUMBER = re.compile(
     r"\b(don|order)( hang)?( so| ma)? ?#? ?\d+\b(?! ?(k|tr|trieu|nghin|ngan|vnd|d)\b)"  # not "đơn 500 nghìn"
@@ -53,7 +54,7 @@ def read(entries: Mapping[str, Any], locale: Locale, model: str) -> dict[str, tu
     found = {}
     for name, entry in entries.items():
         taught = Taught.model_validate(entry)
-        unknown = [slot for slot in slots_of(taught.answer) if slot not in SLOTS or SLOTS[slot].read != _POLICY]
+        unknown = [slot for slot in slots_of(taught.answer) if slot not in SLOTS or SLOTS[slot].read not in _READS]
         if unknown or (not taught.answer) != (name == TO_A_MODEL):
             raise ValueError(f"{locale}/{name}: no answer, or slots a taught answer cannot fill: {unknown}")
         reflex = Reflex(

@@ -91,7 +91,7 @@ async def find(request: Mapping[str, Any], settings: AssistantSettings) -> dict[
     history = request.get("history") or []
     if not _paused() and taught.can_be_taught(message, history):
         answer = await _optional(_taught(reflexes, message, locale, history))
-        if answer is not None:
+        if answer is not None and rules.missing_reads(answer, request) is not None:
             return {"reflex": answer.id}
     return {}
 

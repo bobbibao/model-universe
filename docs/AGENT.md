@@ -561,6 +561,11 @@ nhiêu"), and each way to ask counts with and without accents. The nearest answe
 sound like one of the answers but are about a certain product or the customer's own data: when one of them is nearest,
 a model answers.
 
+The price, stock, scale, maker and state of the product whose page is open are answered the same way, from the facts
+the web sends with every question. On any other page the slot is empty and a model finds out which model is meant. In
+a conversation a question has to be nearer to be answered, one that points back ("hủy đơn đó đi") is for a model, and
+no text is given twice.
+
 To add an answer or a way to ask:
 
 1. Write it into `data/reflexes/`; only what the pages of the shop say.

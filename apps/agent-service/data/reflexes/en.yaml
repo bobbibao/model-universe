@@ -201,10 +201,23 @@ beginner:
   answer: |-
     Start with a kit that has few parts, does not cost too much, and that you really like. Kits with many layers of armour or a metal frame are better after a few builds. Tell me your budget and the style you like, and I will look for one in stock.
 # They sound like a question above, but a model has to read the goods or the customer's own data for them.
-to_a_model:
+product_price:
   asked: |
     how much is this one
+    what does this kit cost
+    price of this model
+  answer: |-
+    {product_name} costs {product_price}. Add it to your bag on this page, or ask me to do it.
+product_stock:
+  asked: |
     is this in stock
+    is this one still available
+    how many of these are left
+  answer: |-
+    Yes: {product_stock} left of {product_name}, at {product_price}.
+
+to_a_model:
+  asked: |
     how tall is it
     do you have Zhao Yun
     do you have any gundam barbatos
