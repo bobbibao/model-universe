@@ -24,6 +24,8 @@ export const reflexResponseSchema = z.object({
   id: z.string(),
   locale: z.string(),
   template: z.string(),
+  /** Written by a person, or else learned from the models. */
+  isTaught: z.boolean(),
   examples: z.array(z.string()),
   /** `shadow`: only compared with what the models answer. */
   status: z.enum(['shadow', 'on', 'off']),

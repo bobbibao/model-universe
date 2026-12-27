@@ -406,7 +406,7 @@ describe('the settings of the customer assistant', () => {
   };
   const REFLEX = {
     ...{ id: 'r-1', locale: 'vi', template: 'Đơn đang {order_status}.', examples: ['đơn # đâu'] },
-    ...{ status: 'on', ownerOff: false, hits: 12, unhelped: 1, matches: 0, misses: 0 },
+    ...{ isTaught: false, status: 'on', ownerOff: false, hits: 12, unhelped: 1, matches: 0, misses: 0 },
   };
   const open = (answers: Answers = {}, path = '/ai/assistant') =>
     openPage(path, {
@@ -434,7 +434,7 @@ describe('the settings of the customer assistant', () => {
     await user.click(await screen.findByRole('switch', { name: 'Dùng câu: đơn # đâu' }));
     expect(await screen.findByText('Bạn đã tắt')).toBeInTheDocument();
     expect(sent('PUT agent/assistant/reflexes/r-1')).toEqual([{ isOn: false }]);
-    await user.click(screen.getByRole('switch', { name: /tự học/ }));
+    await user.click(screen.getByRole('switch', { name: /trả lời ngay những câu hay gặp/ }));
     await user.click(screen.getByRole('button', { name: 'Lưu cách học' }));
     await waitFor(() => {
       expect(sent('PUT agent/settings')).toMatchObject([
