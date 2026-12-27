@@ -1,9 +1,9 @@
-import { transferMemo } from '@mu/domain';
+import { SHOP_CONTACT, transferMemo } from '@mu/domain';
 import type { IOrder, IOrderDelivery } from '../../../../../sales/orders/index.js';
 import { type IDetailRow, renderNotice, vndText } from '../notice-email.js';
 import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
 
-export const HOTLINE = '0373725104';
+export const HOTLINE = SHOP_CONTACT.localPhone;
 const ALERT_PRODUCTS = 3;
 const CANCEL_REASONS: Readonly<Record<string, string>> = {
   changed_mind: 'Đổi ý, không muốn mua nữa',
