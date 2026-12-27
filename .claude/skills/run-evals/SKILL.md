@@ -14,3 +14,5 @@ Status: done. Suites: smoke, loop, growth, copilot; `--suite all` runs every one
 6. Update a baseline only on purpose, in its own commit: `--update-baseline`.
 7. Compare models (the bake-off): `uv run python -m evals.runner --suite all --profile anthropic openai google
    local-large --report evals/reports/bakeoff.md` writes one table (suite by profile) and the failed cases.
+8. The answers customers get without a model (`data/reflexes/`) and whole conversations have their own commands under
+   `evals/suites/shoppers/`: see "Taught answers" in `docs/AGENT.md`.

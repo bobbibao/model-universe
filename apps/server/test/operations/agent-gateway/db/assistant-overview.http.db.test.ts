@@ -141,7 +141,9 @@ describe('the learned answers', () => {
   it('are listed and switched one by one, which the audit log says', async () => {
     agent.answer(GRAPH, { result: { reflexes: [REFLEX] } });
     const { body } = await http().get(`${URL}/reflexes`).set(ADMIN).expect(200);
-    expect(body).toEqual([expect.objectContaining({ id: 'r-1', status: 'on', hits: 12, examples: ['đơn # đâu'] })]);
+    expect(body).toEqual([
+      expect.objectContaining({ id: 'r-1', isTaught: false, status: 'on', hits: 12, examples: ['đơn # đâu'] }),
+    ]);
     agent.answer(GRAPH, { result: { reflex: { ...REFLEX, ownerOff: true } } });
     const switched = await http().put(`${URL}/reflexes/r-1`).set(ADMIN).send({ isOn: false }).expect(200);
     expect(switched.body).toMatchObject({ id: 'r-1', ownerOff: true });
@@ -153,6 +155,17 @@ describe('the learned answers', () => {
     expect(entry).toEqual({ entityId: 'r-1', actor: 9 });
     agent.answer(GRAPH, { result: { reflex: null } });
     await http().put(`${URL}/reflexes/gone`).set(ADMIN).send({ isOn: true }).expect(404);
+  });
+
+  it('show who wrote them, and only some of the many ways to ask of a taught one', async () => {
+    const examples = Array.from({ length: 40 }, (_, index) => `cách hỏi ${index}`);
+    agent.answer(GRAPH, { result: { reflexes: [{ ...REFLEX, id: 'taught-vi-cod', taught: true, examples }] } });
+    const { body } = await http().get(`${URL}/reflexes`).set(ADMIN).expect(200);
+    expect(body).toEqual([
+      expect.objectContaining({ id: 'taught-vi-cod', isTaught: true, examples: examples.slice(0, 6) }),
+    ]);
+    agent.answer(GRAPH, { result: { reflex: { ...REFLEX, id: 'taught-vi-cod', taught: true, examples } } });
+    await http().put(`${URL}/reflexes/taught-vi-cod`).set(ADMIN).send({ isOn: true }).expect(200);
   });
 
   it('are neither used nor learned until an admin allows it', async () => {

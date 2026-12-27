@@ -162,7 +162,7 @@ async def test_a_reflex_that_does_not_help_steps_back(shop: Shop, store: MemoryR
     outcomes = {answered[0]: "asked_again", answered[1]: "handed_off", answered[2]: "confirmed"}
     assert await run("outcomes", outcomes=outcomes) == {"recorded": 3}
     assert await run("outcomes", outcomes=outcomes) == {"recorded": 0}
-    (shown,) = (await run("list"))["reflexes"]
+    (shown,) = [r for r in (await run("list"))["reflexes"] if not r["taught"]]
     assert (shown["id"], shown["status"], shown["demotions"]) == (reflex_id, "shadow", 1)
 
 

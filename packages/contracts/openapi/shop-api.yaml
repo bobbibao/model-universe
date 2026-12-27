@@ -6733,6 +6733,8 @@ paths:
                       type: integer
                     id:
                       type: string
+                    isTaught:
+                      type: boolean
                     locale:
                       type: string
                     matches:
@@ -6761,6 +6763,7 @@ paths:
                     - id
                     - locale
                     - template
+                    - isTaught
                     - examples
                     - status
                     - ownerOff
@@ -6821,6 +6824,8 @@ paths:
                     type: integer
                   id:
                     type: string
+                  isTaught:
+                    type: boolean
                   locale:
                     type: string
                   matches:
@@ -6849,6 +6854,7 @@ paths:
                   - id
                   - locale
                   - template
+                  - isTaught
                   - examples
                   - status
                   - ownerOff

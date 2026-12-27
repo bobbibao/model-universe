@@ -107,15 +107,15 @@ const ReflexForm = ({ settings, onSaved }: IFormProps) => {
   const [isOn, setIsOn] = useState(isSaved);
   return (
     <SettingForm
-      title="Học câu trả lời"
+      title="Trả lời ngay"
       saveLabel="Lưu cách học"
       version={version}
       change={{ key: 'assistant.reflexes', value: isOn }}
       onSaved={onSaved}
     >
       <Switch
-        label="Cho trợ lý tự học và dùng câu trả lời đã học"
-        description="Mỗi đêm, trợ lý tìm những câu nhiều khách hỏi mà mô hình luôn trả lời giống nhau, rồi tự trả lời với số liệu mới nhất. Khi tắt, trợ lý không học và không dùng câu nào."
+        label="Cho trợ lý trả lời ngay những câu hay gặp"
+        description="Các quy định của shop được trả lời trong một giây, không tốn tiền mô hình. Mỗi đêm trợ lý còn học thêm những câu nhiều khách hỏi mà mô hình luôn trả lời giống nhau. Khi tắt, mọi câu đều qua mô hình và trợ lý không học."
         checked={isOn}
         onCheckedChange={setIsOn}
       />

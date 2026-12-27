@@ -1,6 +1,7 @@
+import { SHOP_CONTACT } from '@mu/domain';
+
 const SHOP_TAGLINE = 'Mô hình Gunpla & Mecha Collectibles chính hãng';
-const SHOP_PHONE = '0373725104';
-const SHOP_EMAIL = 'support@modeluniverse.vn';
+const { localPhone: SHOP_PHONE, supportEmail: SHOP_EMAIL } = SHOP_CONTACT;
 const SHOP_ADDRESS = '730/126 Đ. Lê Đức Thọ, An Hội Đông, Hồ Chí Minh, Việt Nam';
 
 export const NAVY = '#102a43';

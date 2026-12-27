@@ -64,7 +64,8 @@ async def run(state: State) -> State:
         case Learn():
             return {"result": {"learned": [_shown(r) for r in await reflexes.learn(store, datetime.now(UTC))]}}
         case List():
-            return {"result": {"reflexes": [_shown(reflex) for reflex in await store.all()]}}
+            # The sentences that belong to a model are no answer to look at.
+            return {"result": {"reflexes": [_shown(reflex) for reflex in await store.all() if reflex.template]}}
         case Switch():
             switched = await store.switch(job.id, on=job.on)
             return {"result": {"reflex": _shown(switched) if switched else None}}

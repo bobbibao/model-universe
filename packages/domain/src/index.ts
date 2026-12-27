@@ -15,6 +15,7 @@ export * from './recommendation-settings.js';
 export * from './return-window.js';
 export * from './review.js';
 export * from './sale-price.js';
+export * from './shop-contact.js';
 export * from './slug.js';
 export * from './voucher-policy.js';
 export * from './voucher.js';

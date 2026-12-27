@@ -6,6 +6,27 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+# The parts of what the read store_policies returns (`store-policies.ts` of the server).
+PolicyTopic = Literal[
+    "contact",
+    "ordering",
+    "payment",
+    "shipping",
+    "visit",
+    "cancellation",
+    "returns",
+    "hold",
+    "buyback",
+    "trade",
+    "pawn",
+    "selling",
+    "points",
+    "vouchers",
+    "reviews",
+    "goods",
+    "account",
+]
+
 
 class StoreRead(BaseModel):
     kind: Literal[
@@ -21,6 +42,9 @@ class StoreRead(BaseModel):
         "review_eligibility",
         "cart_quote",
     ]
+    topics: list[PolicyTopic] | None = Field(
+        default=None, description="For store_policies: the one or two asked about."
+    )
     q: str | None = None
     productId: int | None = None
     orderId: int | None = None
@@ -29,6 +53,7 @@ class StoreRead(BaseModel):
     category: str | None = None
     scale: str | None = None
     condition: Literal["new", "preowned", "incomplete", "defective"] | None = None
+    assembled: bool | None = None
     inStock: bool | None = None
     channel: Literal["web", "outlet"] | None = None
     minPrice: int | None = None

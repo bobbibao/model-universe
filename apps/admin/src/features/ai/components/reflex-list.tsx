@@ -16,12 +16,12 @@ const stateOf = ({ ownerOff, status }: Reflex) => {
   if (status === 'shadow') return { label: 'Đang thử ngầm', tone: 'info' } as const;
   return { label: 'Tự ngừng vì hay sai', tone: 'warning' } as const;
 };
-const numbersOf = ({ status, hits, unhelped, matches, misses }: Reflex): string =>
-  status === 'on'
+const numbersOf = ({ isTaught, status, hits, unhelped, matches, misses }: Reflex): string =>
+  status === 'on' || isTaught
     ? `Đã trả lời ${hits} lần, ${unhelped} lần khách chưa hài lòng`
     : `Khớp với mô hình ${matches}/${matches + misses} lần thử`;
 
-/** What the assistant learned to answer without a model. The agent keeps it, so the page works without the list. */
+/** What the assistant answers without a model. The agent keeps it, so the page works without the list. */
 export const ReflexList = () => {
   const { write, isBusy, problem } = useWrite();
   const [reflexes, setReflexes] = useState<readonly Reflex[]>();
@@ -57,13 +57,13 @@ export const ReflexList = () => {
 
   return (
     <FormPageSection
-      title="Những câu đã học"
-      description="Mỗi câu được thử ngầm trước, rồi tự bật khi đủ đúng. Câu bạn bật lại sẽ thử ngầm từ đầu."
+      title="Những câu trả lời ngay"
+      description="Câu soạn sẵn nói các quy định của shop, số liệu luôn lấy mới. Câu tự học được thử ngầm trước, rồi tự bật khi đủ đúng; bạn bật lại thì nó thử ngầm từ đầu."
     >
       {loadProblem ? <Alert>{loadProblem}</Alert> : null}
       {problem ? <Alert>{problem}</Alert> : null}
       {!reflexes && !loadProblem ? <Skeleton className="h-24" /> : null}
-      {reflexes?.length === 0 ? <p className="text-sm">Trợ lý chưa học được câu nào.</p> : null}
+      {reflexes?.length === 0 ? <p className="text-sm">Trợ lý chưa có câu nào.</p> : null}
       <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
         {reflexes?.map((reflex) => {
           const { id, template, examples } = reflex;
@@ -71,7 +71,10 @@ export const ReflexList = () => {
           return (
             <li key={id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Badge tone={tone}>{label}</Badge>
+                <span className="flex flex-wrap gap-2">
+                  <Badge tone={tone}>{label}</Badge>
+                  <Badge tone="neutral">{reflex.isTaught ? 'Soạn sẵn' : 'Tự học'}</Badge>
+                </span>
                 <Switch
                   aria-label={`Dùng câu: ${examples[0] ?? template}`}
                   checked={!reflex.ownerOff}

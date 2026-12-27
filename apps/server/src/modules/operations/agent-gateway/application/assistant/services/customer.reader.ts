@@ -17,6 +17,9 @@ type ProductSearch = Parameters<ProductsFacade['listForCustomers']>[0];
 
 const PER_PAGE = 8;
 const ORDERS_PER_PAGE = 5;
+const ASSEMBLY_STATES_OF = { built: ['assembled', 'painted'], unbuilt: ['unassembled'] } as const;
+// Whom to ask, and what nobody has decided, belong to every answer about the rules of the shop.
+const ALWAYS_TOLD: readonly string[] = ['contact', 'contactUrl', 'unknown'];
 
 /** What the shop promises, as facts. */
 export const STORE_POLICIES = Symbol('STORE_POLICIES');
@@ -83,7 +86,7 @@ export class CustomerReader {
       case 'catalog_filters':
         return { data: await this.filters() };
       case 'store_policies':
-        return { data: this.policies, source: { label: texts.policies, path: '/contact' } };
+        return { data: this.policiesAbout(read.topics), source: { label: texts.policies, path: '/contact' } };
       case 'cart_quote':
         return { data: cartFacts(await this.checkout.quote(cart, customerUserId)) };
       case 'my_orders': {
@@ -132,6 +135,7 @@ export class CustomerReader {
       scales: scale ? [scale] : [],
       itemTypes: isItemType ? [condition] : [],
       conditionTypes: condition && !isItemType ? [condition] : [],
+      assemblyStates: read.assembled === undefined ? [] : ASSEMBLY_STATES_OF[read.assembled ? 'built' : 'unbuilt'],
       salesChannel: channel,
       minListPriceVnd: minPrice,
       maxListPriceVnd: maxPrice,
@@ -139,12 +143,33 @@ export class CustomerReader {
       isInStock: isInStock ? true : undefined,
     };
     const list = (wanted: ProductSearch) => this.products.listForCustomers(wanted, { page, perPage: PER_PAGE }, sort);
-    const { items, total } = await list(filter);
+    let { items, total } = await list(filter);
+    // Asked for by name and sold out is not the same as not sold here.
+    if (total === 0 && isInStock) ({ items, total } = await list({ ...filter, isInStock: undefined }));
     // The cheapest or the newest may all be sold out; the agent would say that there is nothing to buy.
     const hasOnlySoldOut = items.length > 0 && items.every(({ stock }) => stock <= 0);
     const { items: available } = hasOnlySoldOut ? await list({ ...filter, isInStock: true }) : { items: [] };
     const products = [...available, ...items].slice(0, PER_PAGE);
+    if (total === 0 && filter.text !== undefined) return this.offerOthers(filter, sort);
     return { data: { count: total, page, productIds: products.map(({ id }) => id) }, products };
+  }
+
+  /** Only what was asked for: an answer about returns may not take a number of another rule. */
+  private policiesAbout(topics: readonly string[] = []): object {
+    const about = Object.entries(this.policies).filter(([name]) => topics.includes(name));
+    if (about.length === 0) return this.policies;
+    const always = Object.entries(this.policies).filter(([name]) => ALWAYS_TOLD.includes(name));
+    const told = Object.fromEntries([...about, ...always]);
+    // So "nothing is known" is not said about a rule that was only not read.
+    return { ...told, notReadYet: Object.keys(this.policies).filter((name) => name !== 'facts' && !(name in told)) };
+  }
+
+  /** Without them the assistant would tell somebody who asked for "a cool one" that the shop has nothing. */
+  private async offerOthers({ text, ...filter }: ProductSearch, sort: CustomerRead['sort']): Promise<IReading> {
+    const inStock = { ...filter, isInStock: true };
+    const { items } = await this.products.listForCustomers(inStock, { page: 1, perPage: PER_PAGE }, sort);
+    const note = `Nothing matches "${text ?? ''}". These are other models in stock, not what was asked for.`;
+    return { data: { count: 0, page: 1, note, productIds: items.map(({ id }) => id) }, products: items };
   }
 
   private async filters(): Promise<object> {

@@ -55,6 +55,8 @@ services:
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
       OLLAMA_HOST: ${OLLAMA_BASE_URL:-}
+      # The learned answers wait for one GPU, or for a laptop, that is busy with a longer answer.
+      REFLEX_TIMEOUT_SECONDS: '5'
       DATABASE_URL: postgresql://shop_agent:dev@postgres:5432/shop_agent
       SHOP_READ_DSN: ${SHOP_READ_DSN:-}
       REDIS_BROKER_ENABLED: 'true'

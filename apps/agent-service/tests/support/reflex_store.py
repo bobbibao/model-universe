@@ -72,3 +72,28 @@ async def check_store(store: ReflexStore) -> None:
     assert await store.set_outcome("missing", Outcome.CONFIRMED) is None
     assert await store.prune_turns(NOW - timedelta(days=30)) == 1
     assert [turn.id for turn in await store.turns(NOW - timedelta(days=60))] == [new.id]
+
+
+async def check_taught(store: ReflexStore) -> None:
+    learned = reflex(status=ReflexStatus.ON)
+    await store.add(learned)
+    hours = reflex(id="taught:vi:hours", template="Mở cửa {shop_hours}.", status=ReflexStatus.ON, taught=True)
+    place = reflex(id="taught:vi:place", template="Ở {shop_address}.", status=ReflexStatus.ON, taught=True)
+    await store.teach({hours.id: (hours, [[0.0, 1.0, 0.0], [0.0, 0.9, 0.4]]), place.id: (place, [[0.0, 0.0, 1.0]])})
+    found = await store.nearest_taught([0.0, 1.0, 0.1], "vi", "test:model")
+    assert [item.id for item, _ in found] == [hours.id, place.id] and found[0][1] > 0.99 > found[1][1]
+    assert await store.nearest_taught([0.0, 1.0, 0.1], "en", "test:model") == []
+    # The two kinds are looked for apart: they are compared in different ways.
+    nearest = await store.nearest([0.0, 1.0, 0.0], "vi", "test:model")
+    assert nearest is not None and nearest[0].id == learned.id
+
+    await store.count(hours.id, "hits")
+    await store.switch(hours.id, on=False)
+    changed = hours.model_copy(update={"template": "Từ {shop_hours}."})
+    await store.teach({changed.id: (changed, [[0.0, 1.0, 0.0]])})  # the other one is not in the file any more
+    now = await store.get(hours.id)
+    assert now is not None and (now.template, now.hits, now.owner_off) == ("Từ {shop_hours}.", 1, True)
+    assert await store.get(place.id) is None and await store.get(learned.id) == learned
+    assert await store.nearest_taught([0.0, 1.0, 0.0], "vi", "test:model") == []
+    again = await store.switch(hours.id, on=True)
+    assert again is not None and again.status is ReflexStatus.ON

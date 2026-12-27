@@ -5,15 +5,24 @@ import type { IReflex, IReflexBook } from '../../application/assistant/ports/ref
 import type { TurnOutcome } from '../../domain/assistant/turn-outcome.policy.js';
 
 const count = z.int().min(0);
-const reflexSchema = z.object({
-  id: z.string(),
-  locale: z.string(),
-  template: z.string(),
-  examples: z.array(z.string()),
-  status: z.enum(['shadow', 'on', 'off']),
-  ownerOff: z.boolean(),
-  ...{ hits: count, unhelped: count, matches: count, misses: count },
-});
+const SHOWN_EXAMPLES = 6;
+const reflexSchema = z
+  .object({
+    id: z.string(),
+    locale: z.string(),
+    template: z.string(),
+    examples: z.array(z.string()),
+    status: z.enum(['shadow', 'on', 'off']),
+    ownerOff: z.boolean(),
+    ...{ hits: count, unhelped: count, matches: count, misses: count },
+    taught: z.boolean().default(false),
+  })
+  // A taught one knows dozens of ways to ask.
+  .transform(({ taught, examples, ...reflex }) => ({
+    ...reflex,
+    isTaught: taught,
+    examples: examples.slice(0, SHOWN_EXAMPLES),
+  }));
 const listed = z.object({ reflexes: z.array(reflexSchema) });
 const switched = z.object({ reflex: reflexSchema.nullable() });
 const learned = z.object({ learned: z.array(reflexSchema) });

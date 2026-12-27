@@ -89,6 +89,8 @@ export const customerReadSchema = z.object({
     'review_eligibility',
     'cart_quote',
   ]),
+  /** Parts of the store policies; all of them when it names none. */
+  topics: z.array(z.string().max(40)).max(20).optional().catch(undefined),
   q: filterText(160),
   productId: id.optional().catch(undefined),
   orderId: id.optional().catch(undefined),
@@ -97,6 +99,8 @@ export const customerReadSchema = z.object({
   category: filterText(100),
   scale: filterText(30),
   condition: filterText(40),
+  /** Built already, or still to be built. */
+  assembled: z.boolean().optional().catch(undefined),
   inStock: z.boolean().optional().catch(undefined),
   channel: z.enum(['web', 'outlet']).optional().catch(undefined),
   minPrice: amount,

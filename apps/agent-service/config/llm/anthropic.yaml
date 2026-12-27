@@ -14,7 +14,7 @@ roles:
   judge: *sonnet
   worker: *haiku
 # Anthropic has no embeddings API: production runs bge-m3 on a small CPU Ollama container (OLLAMA_BASE_URL).
-embeddings: {provider: ollama, model: bge-m3, dims: 1024}
+embeddings: {provider: ollama, model: bge-m3, dims: 1024, taught_question: 0.8}
 # First-party API rates in USD per million tokens (input, output, cache read).
 prices:
   claude-sonnet-5-5: {usd_per_mtok: [2.0, 10.0, 0.10], source: "https://platform.claude.com/docs/en/about-claude/pricing", checked: 2026-12-22}

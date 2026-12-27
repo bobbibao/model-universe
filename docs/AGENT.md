@@ -520,7 +520,7 @@ A message goes to the cheapest tier that can answer it; `decision.tier` says whi
 | Tier | Answers | Code |
 |---|---|---|
 | `code` | greetings, an order's status by number, the shopper's own cart | `agents/shopping/code_answers.py` |
-| `reflex` | questions the models keep answering the same way (off by default) | `agents/shopping/reflexes.py` |
+| `reflex` | the rules of the shop, and questions the models keep answering the same way (off by default) | `agents/shopping/reflexes.py`, `data/reflexes/` |
 | `decision` | shortcuts for policies, orders and staff | `agents/shopping/routing.py` |
 | `fast` | everything else, on the profile's `shopper` model | `agents/shopping/planner.py` |
 | `large` | comparisons and research, on the profile's `advisor` model | `agents/shopping/planner.py` |
@@ -547,6 +547,37 @@ if it stays, its sentence is left out. A sum the model worked out is wrong too: 
 at 95% agreement and steps back when more than 10% of its answers did not help. It answers reads only, and a template
 with a number or claim that no live read backs is refused. The `customer_reflexes` graph takes outcomes, learns, lists
 them and switches one on or off; only the server may call it.
+
+**Taught answers.** A rule of the shop is the same for every customer, so it can never be learned that way, and it is
+what most people ask. A person writes these: `data/reflexes/vi.yaml` and `en.yaml` hold, for each answer, many ways to
+ask and one text. Every number in it is a slot that the read `store_policies` fills (`facts` in `store-policies.ts` of
+the server, from `packages/domain`), so a change of a rule changes the answer. They are loaded by `shop-agent ingest`
+and by the nightly learning, and answer from the first day while reflexes are switched on. One that does not help is
+switched off, and an admin can switch off each of them.
+
+A question is compared without the way it was typed (`asked` in `domain/customer/text.py`: "cọc bn v shop" is "cọc bao
+nhiêu"), and each way to ask counts with and without accents. The nearest answer is given only when it is near enough
+(`taught_question` of the embedding model) and clearly nearer than the next one. The sentences under `to_a_model`
+sound like one of the answers but are about a certain product or the customer's own data: when one of them is nearest,
+a model answers.
+
+To add an answer or a way to ask:
+
+1. Write it into `data/reflexes/`; only what the pages of the shop say.
+2. Put other sentences for it into `evals/suites/shoppers/questions.yaml`, with what a right answer `says`.
+3. `python -m evals.suites.shoppers.match --profile local-large --show` counts how many questions get the right
+   answer. Every wrong one is a lesson: another way to ask, or a sentence for `to_a_model`.
+4. `python -m evals.suites.shoppers.ask --out answers.jsonl` asks the shop of `pnpm dev`, and `python -m
+   evals.suites.shoppers.talk --out talks.md` holds whole conversations. Read them: the check of `says` finds only the
+   crude mistakes.
+
+Measured in December 2026 with `bge-m3` on 573 questions that another model wrote and nobody had looked at: 217 got
+the answer they were written for, 33 another one (about 9 of these did not help), and 323 went to a model. Measure
+again before using another embedding model, or let `REFLEX_EMBEDDING_PROFILE` keep `bge-m3` for this job alone.
+
+**What the models read of the rules.** `store_policies` takes `topics` and returns only those, with the address, the
+phone and what nobody has decided. The check of numbers compares an answer with what was read, so an answer about
+returns cannot take the days of a hold.
 
 ### Speed, cost and capacity
 

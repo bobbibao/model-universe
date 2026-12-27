@@ -52,9 +52,18 @@ export const productFacts = (product: KnownProduct, locale: AssistantLocale) => 
   }),
 });
 
+/** A model reads SHIPPED as "it has arrived". */
+const STATUS_MEANS: Readonly<Record<IOwnOrderView['status'], string>> = {
+  PROCESSING: 'the shop prepares it; not sent yet',
+  SHIPPED: 'on its way with the carrier; not received yet',
+  DELIVERED: 'received by the customer',
+  CANCELLED: 'cancelled',
+};
+
 export const orderFacts = ({ id, status, totalVnd, createdAt, items }: IOwnOrderView) => ({
   id,
   status,
+  statusMeans: STATUS_MEANS[status],
   total: totalVnd,
   createdAt,
   items: items.map(({ productId, productName, quantity, unitPriceVnd }) => ({

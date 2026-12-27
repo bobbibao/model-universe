@@ -91,11 +91,21 @@ class Reflex(CamelModel):
     hits: int = 0
     unhelped: int = 0
     demotions: int = 0
+    taught: bool = Field(default=False, description="Written by a person (`taught.py`), not learned")
 
 
 class ReflexStore(Protocol):
     async def nearest(self, vector: Sequence[float], locale: Locale, model: str) -> tuple[Reflex, float] | None:
-        """The closest reflex that is on or in shadow, with its cosine similarity."""
+        """The closest learned reflex that is on or in shadow, with its cosine similarity."""
+        ...
+
+    async def nearest_taught(self, vector: Sequence[float], locale: Locale, model: str) -> list[tuple[Reflex, float]]:
+        """The two closest taught answers that are on, each by its closest phrase."""
+        ...
+
+    async def teach(self, taught: Mapping[str, tuple[Reflex, list[list[float]]]]) -> None:
+        """Make these the taught answers, each with the vectors of its phrases. The switches and counters of those that
+        are there already stay; one that is not among them any more goes away."""
         ...
 
     async def get(self, reflex_id: str) -> Reflex | None: ...
@@ -110,7 +120,7 @@ class ReflexStore(Protocol):
         ...
 
     async def switch(self, reflex_id: str, *, on: bool) -> Reflex | None:
-        """The owner's switch. Turned back on, a reflex starts again in shadow."""
+        """The owner's switch. Turned back on, a learned reflex starts again in shadow, a taught one is on."""
         ...
 
     async def count(self, reflex_id: str, counter: str) -> Reflex | None:
@@ -175,6 +185,8 @@ def bind(read: str, request: Mapping[str, Any]) -> dict[str, Any] | None:
     if read == "product_details" and not request.get("history") and not re.search(r"\d", str(request.get("message"))):
         product = _product_on_page(request)
         return {"kind": read, "productId": product} if product is not None else None
+    if read == "store_policies":
+        return {"kind": read}
     return None
 
 
@@ -242,8 +254,9 @@ def _pattern(name: str, value: str) -> re.Pattern[str]:
 
 
 def _values(request: Mapping[str, Any], locale: Locale) -> dict[str, str]:
-    """Every slot this request can fill from reads that code can repeat."""
-    reads = {slot.read: bind(slot.read, request) for slot in SLOTS.values()}
+    """Every slot this request can fill from reads that code can repeat. Not the rules of the shop: a "30" in an answer
+    may be minutes or days."""
+    reads = {slot.read: bind(slot.read, request) for slot in SLOTS.values() if slot.read != "store_policies"}
     live = {kind for kind, read in reads.items() if read and _found(read, request) is not None}
     known = {name: slot_value(name, request, locale) for name, slot in SLOTS.items() if slot.read in live}
     return {name: value for name, value in known.items() if value}
@@ -327,7 +340,9 @@ def next_state(reflex: Reflex) -> Reflex:
         and reflex.unhelped / reflex.hits > MAX_UNHELPED_SHARE
     ):
         demotions = reflex.demotions + 1
-        status = ReflexStatus.OFF if demotions >= MAX_DEMOTIONS else ReflexStatus.SHADOW
+        # No model says a taught answer word for word, so in shadow it could not prove itself: the owner looks at it.
+        is_over = reflex.taught or demotions >= MAX_DEMOTIONS
+        status = ReflexStatus.OFF if is_over else ReflexStatus.SHADOW
         return _restarted(reflex, status, demotions)
     return reflex
 
@@ -372,7 +387,7 @@ def learn(
     """New reflexes, in shadow, for the questions the models keep answering the same way. `same` is the cosine
     similarity from which two questions are the same with this embedding model."""
     units = [_unit(vector) for vector in vectors]
-    taken = [(r.locale, _unit(r.embedding)) for r in known if r.embedding_model == model]
+    taken = [(r.locale, _unit(r.embedding)) for r in known if r.embedding_model == model and not r.taught]
     found = []
     for group in _cluster(turns, units, same):
         first = turns[group[0]]

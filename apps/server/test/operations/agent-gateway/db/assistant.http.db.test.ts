@@ -177,11 +177,45 @@ describe('a question to the shopping assistant', () => {
     expect(found!.data.productIds).toContain(id);
   });
 
+  it('finds a sold-out model also when the agent looked only for what is in stock', async () => {
+    const id = await addProduct(sequelize, { name: 'SC-907 Percival', stock: 0 });
+    decide({ reads: [{ kind: 'search_products', q: 'sc-907', inStock: true }] });
+    decide({ answer: 'Hết hàng.' });
+    await ask({ message: 'Có SC-907 không?' });
+    const [found] = askedOfAgent()[1]!.observations as { data: object }[];
+    expect(found!.data).toMatchObject({ count: 1, productIds: [id] });
+  });
+
+  it('offers what is in stock, said to be something else, when nothing has the words of the customer', async () => {
+    const id = await addProduct(sequelize, { name: 'YR-02 Blade King', stock: 1, price_vnd: 610_000 });
+    const soldOut = await addProduct(sequelize, { name: 'YR-04 Fire Lord', stock: 0, price_vnd: 610_000 });
+    decide({ reads: [{ kind: 'search_products', q: 'ngầu ngầu', maxPrice: 610_000, minPrice: 610_000 }] });
+    decide({ answer: 'Shop có mẫu khác.' });
+    await ask({ message: 'Có con nào ngầu ngầu tầm 610 nghìn không?' });
+    const [found] = askedOfAgent()[1]!.observations as {
+      data: { count: number; note: string; productIds: number[] };
+    }[];
+    expect(found!.data).toMatchObject({ count: 0, note: expect.stringContaining('not what was asked for') as string });
+    expect(found!.data.productIds).toContain(id);
+    expect(found!.data.productIds).not.toContain(soldOut);
+  });
+
   it('lets the agent ask three times, and once more only for the answer', async () => {
     for (const page of [1, 2, 3, 4]) decide({ reads: [{ kind: 'search_products', q: 'zaku', page }] });
     const { last } = await ask({ message: 'Zaku' });
     expect(askedOfAgent().map(({ readsAllowed }) => readsAllowed)).toEqual([true, true, true, false]);
     expect(last.answer).toContain('Mình có thể giúp bạn');
+  });
+
+  it('tells only the rules it was asked for, and all of them when it names none it knows', async () => {
+    decide({ reads: [{ kind: 'store_policies', topics: ['returns', 'nonsense'] }] });
+    decide({ reads: [{ kind: 'store_policies', topics: ['nonsense'] }] });
+    decide({ answer: 'Xong.' });
+    await ask({ message: 'Quy định trả hàng?' });
+    const [some, all] = askedOfAgent().at(-1)!.observations as { data: Record<string, unknown> }[];
+    expect(Object.keys(some!.data).toSorted()).toEqual(['contact', 'contactUrl', 'notReadYet', 'returns', 'unknown']);
+    expect(some!.data.notReadYet).toContain('hold');
+    expect(all!.data).toMatchObject({ hold: expect.any(String) as string, facts: { returnDays: 30 } });
   });
 
   it('ends when the agent asks for the same again', async () => {
@@ -316,7 +350,7 @@ describe('what the assistant proposes', () => {
 });
 
 describe('the numbers of an answer', () => {
-  const POLICIES = { reads: [{ kind: 'store_policies' }] };
+  const POLICIES = { reads: [{ kind: 'store_policies', topics: ['returns'] }] };
   const WRONG = 'Shop nhận trả hàng. Bạn có 45 ngày để yêu cầu.';
   const checks = async () =>
     (
@@ -359,11 +393,11 @@ describe('the numbers of an answer', () => {
   });
 
   it('may be those the customer wrote, and never those the agent searched for', async () => {
-    decide({ reads: [{ kind: 'search_products', q: 'zaku', maxPrice: 700_000 }] });
+    decide({ reads: [{ kind: 'search_products', q: 'zaku', maxPrice: 730_000 }] });
     decide({ answer: 'Dưới 500.000 ₫ chưa có mẫu nào.', tier: 'fast' });
     expect((await ask({ message: 'Zaku tầm 500 có không?' })).last.answer).toBe('Dưới 500.000 ₫ chưa có mẫu nào.');
-    decide({ reads: [{ kind: 'search_products', q: 'zaku', maxPrice: 700_000 }] });
-    decide({ answer: 'Dưới 700.000 ₫ chưa có mẫu nào.', tier: 'fast' });
+    decide({ reads: [{ kind: 'search_products', q: 'zaku', maxPrice: 730_000 }] });
+    decide({ answer: 'Dưới 730.000 ₫ chưa có mẫu nào.', tier: 'fast' });
     decide({ answer: 'Chưa có mẫu nào.', tier: 'fast' });
     expect((await ask({ message: 'Zaku rẻ có không?' })).last.answer).toBe('Chưa có mẫu nào.');
     expect(await checks()).toEqual([null, 'corrected']);

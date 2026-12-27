@@ -8036,6 +8036,7 @@ export interface operations {
                         examples: string[];
                         hits: number;
                         id: string;
+                        isTaught: boolean;
                         locale: string;
                         matches: number;
                         misses: number;
@@ -8084,6 +8085,7 @@ export interface operations {
                         examples: string[];
                         hits: number;
                         id: string;
+                        isTaught: boolean;
                         locale: string;
                         matches: number;
                         misses: number;

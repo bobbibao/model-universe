@@ -117,13 +117,13 @@ async def _answer(
         other = Tier.LARGE if tier is Tier.FAST else Tier.FAST
         same_model = llm.model_name(TIER_ROLES[other]) == llm.model_name(TIER_ROLES[tier])
         if same_model or (other is Tier.LARGE and (settings.over_budget or not settings.runs(Step.LARGE_MODEL))):
-            if not isinstance(exc, NoDecision):
-                raise
+            if "Timeout" in type(exc).__name__:
+                raise  # the customer has waited long enough
             # Nobody else to ask, and a second try costs less than a customer without an answer.
             logger.warning("customer model gave no answer, asking it once more", tier=tier.value)
             if live is not None:
                 live.restart()
-            schema = final_schema if exc.has_actions else second_schema
+            schema = final_schema if isinstance(exc, NoDecision) and exc.has_actions else second_schema
             return tier, *await _ask(tier, settings, schema, messages, live)
         logger.warning("customer model failed, using the other tier", tier=tier.value, error=type(exc).__name__)
         if live is not None:

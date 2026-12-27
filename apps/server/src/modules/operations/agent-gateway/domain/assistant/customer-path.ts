@@ -13,8 +13,15 @@ const PAGES = new Set([
   '/auth/signin',
   '/auth/signup',
   '/reservations',
+  '/uu-dai',
+  '/huong-dan',
+  '/services',
   '/services/reserve',
   '/services/loyalty',
+  '/services/sell',
+  '/services/trade',
+  '/services/pawn',
+  '/services/partner',
 ]);
 const SEARCH_PAGES = new Set(['/shop', '/search', '/cua-hang']);
 const SEARCH_FILTERS = new Set([
