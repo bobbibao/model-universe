@@ -37,6 +37,7 @@ SET row_security = off;
 --
 
 INSERT INTO agent_gateway.agent_setting (key, value, version, updated_by_user_id, created_at, updated_at) VALUES
+	('assistant.reflexes', 'true', 1, NULL, '2026-12-26 18:47:25.478+00', '2026-12-26 18:47:25.478+00'),
 	('growth.enabled', 'true', 1, NULL, '2026-12-26 18:47:25.478+00', '2026-12-26 18:47:25.478+00'),
 	('growth.goal', '{"margin_floor_pct": 15, "revenue_target_vnd": "auto", "max_spend_ratio_pct": 8}', 1, NULL, '2026-12-26 18:47:25.478+00', '2026-12-26 18:47:25.478+00'),
 	('growth.caps', '{"per_day_vnd": 500000, "per_campaign_vnd": 3000000, "monthly_ad_cap_vnd": "auto"}', 1, NULL, '2026-12-26 18:47:25.478+00', '2026-12-26 18:47:25.478+00'),
