@@ -100,7 +100,99 @@ def _cart_lines(cart: Any, _: Locale) -> str | None:
     return None if cart.get("hasIssues") is not False else _lines(cart.get("lines"), label, cart.get("itemCount"))
 
 
+TIERS: dict[Locale, dict[str, str]] = {
+    "vi": {
+        "BRONZE": "Đồng",
+        "SILVER": "Bạc",
+        "GOLD": "Vàng",
+        "PLATINUM": "Bạch kim",
+        "EMERALD": "Lục bảo",
+        "DIAMOND": "Kim cương",
+    },
+    "en": {},
+}
+
+
+def _number(value: Any, locale: Locale) -> str | None:
+    """A share or a count: 0,3 in Vietnamese, 0.3 in English."""
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    text = f"{value:g}"
+    return text.replace(".", ",") if locale == "vi" else text
+
+
+def _fact(name: str, render: Callable[[Any, Locale], str | None]) -> Slot:
+    """A rule of the shop, the same for every customer."""
+
+    def shown(policies: Any, locale: Locale) -> str | None:
+        facts = policies.get("facts")
+        return render(facts.get(name), locale) if isinstance(facts, Mapping) else None
+
+    return Slot("store_policies", shown)
+
+
+def _rows(value: Any, line: Callable[[Mapping[str, Any]], str | None], between: str) -> str | None:
+    lines = [line(row) if isinstance(row, Mapping) else None for row in value] if isinstance(value, list) else []
+    return between.join(str(text) for text in lines) if lines and None not in lines else None
+
+
+def _free_shipping(value: Any, locale: Locale) -> str | None:
+    def line(row: Mapping[str, Any]) -> str | None:
+        least, most = _vnd(row.get("minOrderVnd")), _vnd(row.get("maxShippingVnd"))
+        if least is None or most is None:
+            return None
+        if locale == "vi":
+            return f"giảm tới {most} phí ship cho đơn từ {least}"
+        return f"up to {most} off the fee for orders from {least}"
+
+    return _rows(value, line, ", ")
+
+
+def _hold_steps(value: Any, locale: Locale) -> str | None:
+    def line(row: Mapping[str, Any]) -> str | None:
+        percent, days = _count(row.get("fromPercent")), _count(row.get("days"))
+        if percent is None or days is None:
+            return None
+        return f"- Cọc từ {percent}%: giữ {days} ngày" if locale == "vi" else f"- From {percent}%: {days} days"
+
+    return _rows(value, line, "\n")
+
+
+def _tiers(value: Any, locale: Locale) -> str | None:
+    def line(row: Mapping[str, Any]) -> str | None:
+        name, points = str(row.get("name")), row.get("points")
+        percent = _number(row.get("percent"), locale)
+        if not isinstance(points, int) or percent is None:
+            return None
+        if locale == "vi":
+            return f"- {TIERS['vi'].get(name, name)}, từ {points:,} điểm: thêm {percent}%".replace(
+                f"{points:,}", f"{points:,}".replace(",", ".")
+            )
+        return f"- {name.capitalize()}, from {points:,} points: {percent}% more"
+
+    return _rows(value, line, "\n")
+
+
 SLOTS: dict[str, Slot] = {
+    "shop_address": _fact("address", lambda value, _: _text(value)),
+    "shop_hours": _fact("hours", lambda value, _: _text(value)),
+    "shop_phone": _fact("phone", lambda value, _: _text(value)),
+    "shop_email": _fact("email", lambda value, _: _text(value)),
+    "deposit_percent": _fact("depositPercent", _number),
+    "payment_minutes": _fact("paymentLinkMinutes", _number),
+    "return_days": _fact("returnDays", _number),
+    "freeship_tiers": _fact("freeShipping", _free_shipping),
+    "hold_percent": _fact("holdPercent", _number),
+    "hold_steps": _fact("holdSteps", _hold_steps),
+    "hold_days_most": _fact("holdDaysMost", _number),
+    "buyback_percent": _fact("buybackPercent", _number),
+    "pawn_percent": _fact("pawnPercent", _number),
+    "pawn_daily": _fact("pawnDailyPercent", _number),
+    "point_vnd": _fact("pointVnd", lambda value, _: _vnd(value)),
+    "tier_lines": _fact("tiers", _tiers),
+    "review_points": _fact("reviewPoints", _number),
+    "review_photo_points": _fact("reviewPhotoPoints", _number),
+    "review_days": _fact("reviewDays", _number),
     "order_id": Slot("my_order", lambda order, _: _count(order.get("id"))),
     "order_status": Slot("my_order", lambda order, locale: ORDER_STATUS[locale].get(str(order.get("status")))),
     "order_total": Slot("my_order", lambda order, _: _vnd(order.get("total"))),

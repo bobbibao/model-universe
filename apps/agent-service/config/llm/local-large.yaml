@@ -15,5 +15,5 @@ roles:
   writer: *large
   judge: *large
   worker: *large
-embeddings: {provider: ollama, model: bge-m3, dims: 1024}
+embeddings: {provider: ollama, model: bge-m3, dims: 1024, taught_question: 0.8}
 prices: {}

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from math import sqrt, sumprod
 
@@ -18,6 +18,7 @@ class MemoryReflexStore:
     def __init__(self) -> None:
         self.reflexes: dict[str, Reflex] = {}
         self.log: dict[str, Turn] = {}
+        self.phrases: dict[str, list[list[float]]] = {}
 
     async def nearest(self, vector: Sequence[float], locale: Locale, model: str) -> tuple[Reflex, float] | None:
         usable = [
@@ -27,8 +28,30 @@ class MemoryReflexStore:
             and reflex.embedding_model == model
             and reflex.status is not ReflexStatus.OFF
             and not reflex.owner_off
+            and not reflex.taught
         ]
         return max(usable, key=lambda found: found[1]) if usable else None
+
+    async def nearest_taught(self, vector: Sequence[float], locale: Locale, model: str) -> list[tuple[Reflex, float]]:
+        usable = [
+            (reflex, max(_cosine(vector, phrase) for phrase in self.phrases[reflex.id]))
+            for reflex in self.reflexes.values()
+            if reflex.taught
+            and reflex.locale == locale
+            and reflex.embedding_model == model
+            and reflex.status is ReflexStatus.ON
+            and not reflex.owner_off
+        ]
+        return sorted(usable, key=lambda found: -found[1])[:2]
+
+    async def teach(self, taught: Mapping[str, tuple[Reflex, list[list[float]]]]) -> None:
+        for gone in [r.id for r in self.reflexes.values() if r.taught and r.id not in taught]:
+            del self.reflexes[gone], self.phrases[gone]
+        for reflex, phrases in taught.values():
+            old = self.reflexes.get(reflex.id)
+            kept = old.model_dump(include={"status", "owner_off", "hits", "unhelped", "demotions"}) if old else {}
+            self.reflexes[reflex.id] = reflex.model_copy(update=kept)
+            self.phrases[reflex.id] = phrases
 
     async def get(self, reflex_id: str) -> Reflex | None:
         return self.reflexes.get(reflex_id)
@@ -51,7 +74,7 @@ class MemoryReflexStore:
         changed: dict[str, object] = {"owner_off": not on}
         if on and (reflex.owner_off or reflex.status is ReflexStatus.OFF):
             counters = dict.fromkeys(("matches", "misses", "hits", "unhelped", "demotions"), 0)
-            changed |= {"status": ReflexStatus.SHADOW, **counters}
+            changed |= {"status": ReflexStatus.ON if reflex.taught else ReflexStatus.SHADOW, **counters}
         self.reflexes[reflex_id] = reflex.model_copy(update=changed)
         return self.reflexes[reflex_id]
 

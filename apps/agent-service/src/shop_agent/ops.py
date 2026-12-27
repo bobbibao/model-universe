@@ -161,6 +161,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
 
     from shop_agent import wiring
     from shop_agent.adapters.shop_db import ShopReadUnavailable
+    from shop_agent.agents.shopping import reflexes
     from shop_agent.knowledge.ingest import ingest
 
     settings = get_settings()
@@ -173,12 +174,15 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         try:
             reader = (await wiring.shop(settings))[0]
             report = await ingest(kb, reader, reindex=args.reindex)
+            store = reflexes.store()
+            taught = await reflexes.teach(store) if store else 0
         except ShopReadUnavailable as exc:
             print(f"documents indexed; the product catalog was not: {exc}", file=sys.stderr)
             return 1
         finally:
             await kb.close()
         print(f"ingested {report.documents} document chunks, {report.catalog} products; pruned {report.pruned}")
+        print(f"{taught} answers for customers taught")
         return 0
 
     return asyncio.run(run())

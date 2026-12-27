@@ -77,6 +77,13 @@ class EmbeddingSpec(BaseModel):
     same_question: float = Field(
         default=0.93, gt=0, le=1, description="Cosine similarity from which two customer questions are the same"
     )
+    taught_question: float = Field(
+        default=0.9,
+        gt=0,
+        le=1,
+        description="The same for a question and a phrase of a taught answer. Measure it for each model: "
+        "`python -m evals.suites.shoppers.match`",
+    )
 
     @property
     def ref(self) -> str:

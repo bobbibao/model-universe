@@ -1,0 +1,1299 @@
+# Answers the assistant is taught: what customers ask every day and the shop answers the same way each time.
+#
+# `asked`: ways to ask it, one a line; without accents is understood by itself. `answer`: what it says. A number is always a
+# slot ({deposit_percent}, domain/customer/slots.py), filled from the shop at that moment, so no rule is written down twice.
+# Only what the pages of the shop say. Loaded by `shop-agent ingest` and by the nightly learning; the owner can switch each
+# one off in the admin site. The questions that test them are others: evals/suites/shoppers/questions.yaml.
+
+# --- The shop ----------------------------------------------------------------------------------------------------------
+shop_address:
+  asked: |
+    địa chỉ shop ở đâu
+    shop nằm ở đâu
+    cho mình địa chỉ cửa hàng
+    cửa hàng ở chỗ nào
+    showroom ở đâu
+    shop ở quận mấy
+    shop ở thành phố nào
+    đường nào vậy shop
+    xin vị trí cửa hàng
+    chỉ đường tới shop
+    xin cái định vị
+    shop nằm đường nào
+    shop có cửa hàng ở hồ chí minh không
+    cho xin map đi
+    mua offline ở đâu
+    xem mẫu ở đâu được
+    cửa hàng ở sài gòn chỗ nào
+    tới shop đi đường nào
+    muốn ghé shop thì tới đâu
+    gửi mình vị trí shop trên map
+    shop ở gò vấp hả
+  answer: |-
+    Showroom Model Universe ở {shop_address}, mở cửa {shop_hours} mỗi ngày.
+    Bạn gọi hoặc nhắn Zalo {shop_phone} trước khi tới để shop chuẩn bị sẵn mẫu bạn muốn xem nhé. Bản đồ có ở trang [Liên hệ](/contact).
+shop_hours:
+  asked: |
+    shop mở cửa mấy giờ
+    mấy giờ đóng cửa
+    giờ mở cửa của shop
+    giờ làm việc
+    cuối tuần có mở cửa không
+    chủ nhật có mở không
+    tối shop mở tới mấy giờ
+    hôm nay shop có mở cửa không
+    giờ này shop còn mở cửa không
+    shop có nghỉ trưa không
+    shop làm việc tới mấy giờ
+    chủ nhật qua được không
+    21h qua còn kịp không
+    mấy giờ là đóng cửa rồi
+    9 giờ tối còn mở không
+    lễ tết có mở cửa không
+    sáng mấy giờ có người
+  answer: |-
+    Shop mở cửa {shop_hours} tất cả các ngày trong tuần, ở {shop_address}. Dịp lễ Tết bạn gọi {shop_phone} hỏi trước cho chắc nhé.
+shop_contact:
+  asked: |
+    số điện thoại của shop
+    cho mình số hotline
+    zalo của shop là gì
+    shop có zalo không
+    liên hệ với shop bằng cách nào
+    nhắn tin cho shop ở đâu
+    facebook của shop
+    email của shop
+    muốn gửi hình cho shop thì gửi đâu
+    shop có fanpage không
+    xin số điện thoại với
+    muốn gọi điện cho xin số
+    số người phụ trách là gì
+    có số nào để gọi hỏi không
+    cho xin zalo
+    link facebook shop
+    email shop là gì
+    shop có facebook hay tiktok không
+  answer: |-
+    Bạn gọi hoặc nhắn Zalo {shop_phone}, email {shop_email}. Messenger, TikTok và mẫu gửi lời nhắn có ở trang [Liên hệ](/contact).
+    Shop trả lời nhanh nhất trong giờ mở cửa {shop_hours}.
+human:
+  asked: |
+    cho mình gặp nhân viên
+    mình muốn nói chuyện với người thật
+    gặp admin
+    cho gặp chủ shop
+    có nhân viên trực không
+    không muốn chat với bot
+    chuyển cho nhân viên tư vấn
+    có người trả lời không
+    cho gặp người phụ trách
+    shop có chủ không cho gặp
+    chuyển máy cho người thật
+    kêu nhân viên ra đây
+    nhân viên đâu rồi
+    bot trả lời chán quá cho gặp người
+    có người trực không shop
+  answer: |-
+    Bạn gọi hoặc nhắn Zalo {shop_phone} để nói chuyện trực tiếp với nhân viên, trong giờ mở cửa {shop_hours}. Ngoài giờ, bạn để lại lời nhắn ở trang [Liên hệ](/contact), shop sẽ trả lời.
+shop_visit:
+  asked: |
+    tới shop xem hàng trực tiếp được không
+    có xem hàng tận nơi được không
+    muốn xem mô hình trước khi mua
+    ghé shop có cần hẹn trước không
+    đến cửa hàng xem mẫu được không
+    coi hàng tận mắt rồi mới mua được không
+    đặt lịch xem hàng như thế nào
+    mai mình qua shop xem được không
+    hàng trên web có ở shop để xem không
+    qua shop coi trực tiếp được không
+    qua shop cầm lên tay xem được không
+    ghé coi hàng rồi mới quyết định
+    mai qua shop coi thử được không
+    có được sờ thử hàng không
+  answer: |-
+    Được bạn nhé. Showroom ở {shop_address}, mở cửa {shop_hours}. Bạn gọi hoặc nhắn Zalo {shop_phone} trước để shop chuẩn bị mẫu.
+    Muốn chắc chắn mẫu còn khi bạn tới: lúc thanh toán chọn xem hàng tại shop và cọc {deposit_percent}%. Xem không ưng, shop hoàn lại toàn bộ tiền cọc.
+shop_branches:
+  asked: |
+    shop có chi nhánh nào khác không
+    shop có mấy cửa hàng
+    ở hà nội có chi nhánh không
+    có cơ sở ở miền trung không
+    ngoài sài gòn còn cửa hàng nào không
+    miền bắc có shop không
+    có mở chi nhánh ra bắc không
+    người miền bắc mua ở đâu
+    hà nội có tiệm nào của shop không
+    có điểm nhận hàng ở thủ đô không
+    shop có ở đà nẵng cần thơ không
+    có mấy chỗ bán
+    shop có mấy chi nhánh
+    có cửa hàng ở đà nẵng không
+  answer: |-
+    Hiện shop có một showroom ở {shop_address}. Bạn ở nơi khác vẫn đặt trên web được, shop giao tận nhà trong cả nước.
+shop_trust:
+  asked: |
+    shop có uy tín không
+    shop này có thật không
+    sợ bị lừa quá
+    làm sao tin được shop
+    chuyển tiền trước lỡ không giao hàng thì sao
+    shop có lừa đảo không
+    mua ở đây có an tâm không
+    web này có đáng tin không
+    có ai từng mua chưa
+    chưa mua lần nào sợ quá
+    shop bán lâu chưa
+    có đảm bảo giao hàng không
+    trang web này có an toàn không
+    shop thật hay ảo vậy mình chưa mua bao giờ
+    làm sao biết shop không lừa đảo
+  answer: |-
+    Bạn cẩn thận là đúng. Để yên tâm, bạn có thể:
+    - Ghé xem tận nơi ở {shop_address}, mở cửa {shop_hours}.
+    - Gọi {shop_phone} để nói chuyện với nhân viên, nhờ gửi ảnh thật của mẫu bạn chọn.
+    - Chỉ cọc {deposit_percent}% tiền hàng, phần còn lại trả khi nhận hàng.
+genuine:
+  asked: |
+    hàng có chính hãng không
+    hàng thật hay hàng nhái
+    có phải hàng fake không
+    hàng rep hay auth
+    shop bán hàng của bandai không
+    kit trung quốc có phải hàng nhái không
+    motor nuclear có phải hàng fake không
+    làm sao biết là hàng thật
+    hàng trung quốc hả shop
+    đồ có thật không
+    đồ chính hãng 100% không
+    hàng nội địa hay hàng nhái
+    có tem chính hãng không
+  answer: |-
+    Mỗi trang sản phẩm ghi rõ hãng, mã mẫu, tỷ lệ và tình trạng để bạn đối chiếu với hãng.
+    Các hãng như Motor Nuclear, CangDao, Moshow tự thiết kế mô hình của họ, không phải bản sao của Gundam Bandai; xem thêm [Kit Trung Quốc là gì](/huong-dan/kit-trung-quoc-motor-nuclear-cangdao-moshow).
+    Bạn cần ảnh thật của hộp hay mã trên hộp thì nhắn Zalo {shop_phone} nhé.
+who_are_you:
+  asked: |
+    bạn là ai
+    bạn là bot hay người
+    đây là ai trả lời vậy
+    bạn có phải ai không
+    bạn tên gì
+    bạn giúp được gì cho mình
+    trợ lý làm được những gì
+    bạn biết làm gì
+    ai đang chat đây
+    ai đang nói vậy
+    cô là chủ shop không
+    chú là ai vậy
+    máy trả lời hả
+  answer: |-
+    Mình là trợ lý AI của Model Universe. Mình tìm mẫu theo ngân sách, so sánh các mẫu, kiểm tra đơn hàng của bạn, giải thích chính sách và soạn sẵn giỏ hàng để bạn xác nhận. Bạn đang cần gì?
+thanks:
+  asked: |
+    cảm ơn shop
+    cảm ơn bạn nhiều
+    ok cảm ơn
+    cảm ơn nhé
+    ok để mình xem
+    để mình suy nghĩ
+    để khi khác nha
+    tạm biệt
+    thôi không cần nữa
+    ok mình tính sau
+    để mình xem lại đã
+    mình ghi nhận rồi
+    bye bye shop
+    ngon ghê cảm ơn
+    vậy thôi nha
+  answer: |-
+    Không có gì bạn nhé! Cần thêm gì cứ nhắn mình.
+# --- Ordering and paying -----------------------------------------------------------------------------------------------
+how_to_order:
+  asked: |
+    đặt hàng như thế nào
+    cách mua hàng trên web
+    hướng dẫn đặt hàng
+    mua hàng thì làm sao
+    quy trình mua hàng ra sao
+    mình muốn mua thì bấm vào đâu
+    lần đầu mua ở web này thì làm gì
+    các bước đặt hàng
+    cách đặt đơn trên web ra sao
+    chốt đơn kiểu gì
+    mua trên web có phức tạp không
+    muốn mua gundam thì làm thế nào
+    chưa rành web chỉ cách đặt với
+  answer: |-
+    Bạn làm theo các bước này nhé:
+    1. Mở mẫu bạn thích, bấm thêm vào giỏ.
+    2. Mở [giỏ hàng](/cart), đăng nhập rồi chọn giao tận nhà hoặc xem tại shop.
+    3. Chọn cọc {deposit_percent}% hoặc trả đủ, quét mã VietQR (có hiệu lực {payment_minutes} phút).
+    Shop chuẩn bị hàng ngay khi nhận được tiền. Bạn cho mình tên mẫu, mình soạn sẵn giỏ giúp.
+need_account:
+  asked: |
+    mua hàng có cần tài khoản không
+    không đăng ký có mua được không
+    có bắt buộc đăng nhập không
+    mua mà không đăng nhập được không
+    sao phải tạo tài khoản
+    chưa có tài khoản thì mua sao
+    không cần tài khoản à
+    không tạo acc mua được không
+    không cần đăng ký gì hết hả
+  answer: |-
+    Bạn cần đăng nhập để thanh toán, vì đơn hàng, tiền cọc và điểm thưởng được theo dõi trong tài khoản. [Đăng ký](/auth/signup) bằng email hoặc Google chỉ mất một phút. Xem hàng và bỏ vào giỏ thì không cần.
+payment_methods:
+  asked: |
+    thanh toán bằng cách nào
+    có những hình thức thanh toán nào
+    trả tiền như thế nào
+    có nhận chuyển khoản không
+    cho mình số tài khoản
+    trả bằng thẻ được không
+    có quẹt thẻ tín dụng không
+    thanh toán qua ví momo được không
+    chuyển khoản vào đâu
+    shop nhận atm không
+    có nhận tiền mặt không
+    muốn thanh toán phải làm gì
+    có thanh toán qua ví điện tử không
+    trả tiền mặt tại shop được không
+  answer: |-
+    Bạn thanh toán bằng mã VietQR: mở ứng dụng ngân hàng, quét mã hiện ở bước thanh toán, mã có hiệu lực {payment_minutes} phút. Số tiền và nội dung đã điền sẵn nên bạn không cần xin số tài khoản.
+    Bạn trả đủ ngay, hoặc cọc {deposit_percent}% rồi trả phần còn lại bằng tiền mặt khi nhận hàng. Shop chưa nhận thẻ trên web.
+cod:
+  asked: |
+    có ship cod không
+    nhận hàng rồi mới trả tiền được không
+    có thu tiền khi giao hàng không
+    mình muốn thanh toán lúc nhận hàng
+    không trả trước có được không
+    không cần cọc được không
+    cho ship cod nha shop
+    có phải trả trước không
+    cod toàn bộ được không
+    nhận hàng mới trả tiền được không
+    hàng tới mới đưa tiền được không
+    cho mình trả sau khi nhận hàng
+    thanh toán lúc shipper giao được không
+  answer: |-
+    Shop có giao COD, nhưng bạn cọc trước ít nhất {deposit_percent}% tiền hàng; phần còn lại trả tiền mặt cho shipper khi nhận. Đơn không cọc thì shop chưa nhận.
+    Nếu muốn xem hàng trước, bạn chọn xem tại shop: không ưng được hoàn lại toàn bộ tiền cọc.
+deposit:
+  asked: |
+    cọc bao nhiêu tiền
+    đặt cọc bao nhiêu phần trăm
+    phải cọc trước nhiêu
+    tiền cọc tính như thế nào
+    cọc tối thiểu là bao nhiêu
+    mua hàng thì cọc nhiêu
+    tại sao phải cọc
+    cọc rồi trả phần còn lại thế nào
+    thanh toán trước bao nhiêu phần trăm
+    phải trả trước bao nhiêu
+    đặt đơn thì cọc trước mấy phần trăm
+  answer: |-
+    Khi mua hàng, bạn cọc từ {deposit_percent}% tiền hàng (không thấp hơn phí giao hàng), phần còn lại trả khi nhận. Tiền cọc để shop giữ mẫu cho bạn và lo phí giao hàng.
+    Nếu bạn muốn giữ hàng lâu hơn rồi mới lấy, mức cọc từ {hold_percent}%: xem [Giữ mô hình](/services/reserve).
+deposit_refund:
+  asked: |
+    không mua nữa có được hoàn cọc không
+    có mất cọc không
+    hủy đơn thì có lấy lại cọc được không
+    đổi ý thì tiền cọc tính sao
+    cọc rồi mà không lấy hàng thì sao
+    xem hàng không thích có trả lại cọc không
+    tiền cọc có hoàn lại không
+    không lấy hàng thì cọc sao
+    bỏ không mua có bị trừ cọc không
+    hoàn cọc không shop
+    cọc xong không thích nữa thì sao
+  answer: |-
+    - Đặt xem hàng tại shop mà không ưng: shop hoàn lại toàn bộ tiền cọc.
+    - Đơn giao tận nhà hoặc giữ hàng mà bạn đổi ý: gửi yêu cầu hủy trong [Đơn hàng của bạn](/order-history), shop xem xét rồi hoàn tiền; shop không tự giữ lại tiền cọc.
+    Hủy càng sớm càng dễ, tốt nhất là trước khi hàng được gửi đi.
+qr_expired:
+  asked: |
+    mã qr hết hạn thì làm sao
+    mã qr dùng được bao lâu
+    qr thanh toán có hiệu lực mấy phút
+    quét mã qr bị lỗi
+    không quét được mã thanh toán
+    hết giờ thanh toán rồi
+    chưa kịp quét thì mã hết hạn
+    cái code hết hạn rồi
+    mã không còn hiệu lực
+    quét không thấy gì hết
+    mã bị lỗi rồi
+    qr không lên
+    chưa kịp chuyển thì hết giờ rồi
+    hết giờ chuyển tiền rồi giờ sao
+    chưa kịp thanh toán thì hết hạn
+  answer: |-
+    Mã VietQR có hiệu lực {payment_minutes} phút. Hết hạn hoặc quét lỗi thì bạn quay lại [giỏ hàng](/cart) và thanh toán lại để lấy mã mới; mã cũ bạn đừng chuyển vào nữa.
+    Lỡ đã chuyển tiền rồi thì nhắn Zalo {shop_phone} kèm ảnh giao dịch để shop đối chiếu.
+paid_not_confirmed:
+  asked: |
+    mình chuyển khoản rồi mà đơn chưa xác nhận
+    đã trả tiền sao chưa thấy đơn
+    tiền bị trừ mà đơn chưa cập nhật
+    chuyển khoản nhầm số tiền
+    chuyển dư tiền thì sao
+    chuyển thiếu tiền thì làm thế nào
+    ghi sai nội dung chuyển khoản
+    quên ghi nội dung chuyển khoản
+    thanh toán rồi mà shop chưa lên đơn
+    đóng tiền rồi mà đơn chưa lên
+    đã trả rồi chưa thấy phản hồi
+    chuyển tiền xong không thấy đơn
+    sao chưa thấy shop xác nhận thanh toán
+  answer: |-
+    Thường đơn cập nhật ngay khi ngân hàng báo tiền về. Nếu chờ một lúc vẫn chưa thấy, hoặc bạn chuyển nhầm số tiền hay sai nội dung, bạn nhắn Zalo {shop_phone} kèm ảnh giao dịch và mã đơn. Nhân viên sẽ đối chiếu với ngân hàng rồi xử lý cho bạn.
+    Trong lúc chờ, bạn đừng chuyển lại lần nữa nhé.
+installment:
+  asked: |
+    có trả góp không
+    shop có cho mua góp không
+    mua trả góp được không
+    trả dần hàng tháng được không
+    hỗ trợ trả chậm không
+    mua chia nhiều lần được không
+    mua từng tháng được không
+    xài trước trả sau được không
+    có trả dần không
+    shop có hỗ trợ góp không
+  answer: |-
+    Trên web chưa có trả góp. Nếu cần thêm thời gian, bạn có thể giữ mẫu với cọc từ {hold_percent}% và trả phần còn lại sau, giữ được tối đa {hold_days_most} ngày: xem [Giữ mô hình](/services/reserve).
+invoice:
+  asked: |
+    có xuất hóa đơn vat không
+    cho mình lấy hóa đơn đỏ
+    có hóa đơn cho công ty không
+    xuất hóa đơn điện tử được không
+  answer: |-
+    Mình chưa có thông tin xác nhận về hóa đơn VAT. Bạn hỏi shop trước khi đặt nhé: gọi hoặc Zalo {shop_phone}, email {shop_email}.
+bargain:
+  asked: |
+    có bớt không shop
+    giảm giá thêm được không
+    bớt cho mình chút đi
+    giá này còn giảm không
+    mua nhiều có giảm không
+    fix giá đi shop
+    sao giá cao vậy
+    chỗ khác bán rẻ hơn
+    giá cuối chưa
+    bớt 50k đi
+    giảm tối đa được bao nhiêu
+    cho giá tốt nhất đi
+    có hỗ trợ giá không
+    giá này bớt được nhiêu
+  answer: |-
+    Giá trên web là giá niêm yết, mình không tự giảm thêm được. Nhưng bạn có thể trả ít hơn bằng cách:
+    - Dùng một mã ở trang [Ưu đãi](/uu-dai), cộng thêm mã freeship.
+    - Đăng nhập để có giá thành viên và ưu đãi theo hạng.
+    - Xem các mẫu 2hand, thường rẻ hơn hàng mới.
+    Mua số lượng nhiều thì bạn hỏi shop qua Zalo {shop_phone}.
+# --- Delivery ----------------------------------------------------------------------------------------------------------
+shipping_fee:
+  asked: |
+    phí ship bao nhiêu
+    tiền ship tính thế nào
+    phí vận chuyển là bao nhiêu
+    ship về tỉnh hết bao nhiêu
+    ship hà nội bao nhiêu tiền
+    gửi về đà nẵng phí nhiêu
+    ship xa có mắc không
+    phí giao hàng nội thành
+    ship về quê mình bao nhiêu
+    ship ra ngoài bắc hết nhiêu
+    ship đi cần thơ có đắt không
+    ship về tây ninh có tốn không
+    ship nghệ an nhiêu tiền
+    phí ship có cao không
+  answer: |-
+    Phí ship tính theo đúng địa chỉ của bạn: ở bước thanh toán, shop so giá các hãng (GHN, J&T, SPX, Viettel Post, BEST, VNPost) và lấy hãng rẻ nhất. Bạn nhập địa chỉ là thấy phí trước khi trả tiền.
+    Có mã freeship: {freeship_tiers}.
+freeship:
+  asked: |
+    có freeship không
+    có miễn phí vận chuyển không
+    mua bao nhiêu được freeship
+    đơn từ bao nhiêu thì miễn phí ship
+    có mã miễn phí ship không
+    điều kiện được freeship
+    khi nào được miễn phí giao hàng
+    ship có tốn phí không
+    khi nào khỏi trả tiền ship
+    được bao ship không
+  answer: |-
+    Có bạn nhé. Mã freeship: {freeship_tiers}. Phần phí vượt mức hỗ trợ thì bạn trả thêm. Bạn chọn mã ở bước thanh toán; các mã đang có nằm ở trang [Ưu đãi](/uu-dai).
+delivery_time:
+  asked: |
+    giao hàng mất bao lâu
+    bao lâu thì nhận được hàng
+    mấy ngày có hàng
+    khi nào hàng tới
+    đặt hôm nay thì khi nào nhận
+    ship về hà nội mấy ngày
+    có giao nhanh không
+    mình cần gấp có kịp không
+    bao giờ giao tới
+    ship hồ chí minh mấy giờ tới
+    hàng đi bao lâu tới
+    chừng nào ship
+    có dịch vụ chuyển phát nhanh không
+    tuần này có hàng không
+    ship nội thành mấy tiếng
+  answer: |-
+    Shop chuẩn bị hàng ngay khi nhận được thanh toán. Ngày tới nơi tùy hãng vận chuyển và địa chỉ nên mình không hứa trước được. Khi hàng gửi đi, bạn nhận mã vận đơn qua email để theo dõi.
+    Cần gấp thì bạn gọi {shop_phone} để shop xem cách nhanh nhất, hoặc ghé lấy tại {shop_address}.
+carriers:
+  asked: |
+    giao hàng bằng đơn vị nào
+    shop gửi qua bên nào
+    ship qua hãng nào
+    có gửi ghn không
+    có gửi viettel post được không
+    có gửi giao hàng tiết kiệm không
+    được chọn hãng vận chuyển không
+    muốn tự chọn đơn vị giao hàng
+    cho khách tự chọn bên ship không
+    tự chọn bên nào ship được không
+    ship bằng gì
+    giao bằng bên nào vậy
+    gửi bằng gì vậy shop
+  answer: |-
+    Shop so giá GHN, J&T, SPX, Viettel Post, BEST và VNPost cho địa chỉ của bạn rồi gửi bằng hãng rẻ nhất. Bạn muốn một hãng cụ thể thì nhắn Zalo {shop_phone} trước khi đặt nhé.
+ship_everywhere:
+  asked: |
+    có giao hàng toàn quốc không
+    ship tỉnh được không
+    có giao về quê không
+    mình ở đảo có giao không
+    ở xa có giao tới không
+    có ship đi các tỉnh không
+    huyện xã có giao không
+    ở phú quốc có ship không
+    nhà ở đảo shop có gửi hàng không
+    có ship ra côn đảo không
+    vùng sâu vùng xa có giao không
+    ship lên đà lạt được không
+  answer: |-
+    Shop giao tận nhà trong cả nước. Bạn nhập địa chỉ ở bước thanh toán, web sẽ hiện hãng vận chuyển và phí cho đúng nơi đó. Nơi nào web chưa tính được phí thì bạn nhắn Zalo {shop_phone} để shop kiểm tra giúp.
+ship_abroad:
+  asked: |
+    có giao ra nước ngoài không
+    ship quốc tế được không
+    mình ở nước ngoài mua được không
+    gửi sang mỹ được không
+    có gửi qua úc không
+  answer: |-
+    Web hiện chỉ giao trong Việt Nam. Bạn ở nước ngoài thì có thể nhờ người thân trong nước nhận hộ, hoặc hỏi shop qua Zalo {shop_phone}.
+ship_express:
+  asked: |
+    có giao hỏa tốc không
+    giao trong ngày được không
+    gọi grab giao được không
+    book ahamove tới lấy được không
+    muốn nhận hàng ngay hôm nay
+    ship nội thành trong hôm nay được không
+    muốn lấy hàng luôn được không
+    chuyển hàng ngay hôm nay được không
+    có giao gấp trong chiều nay không
+    ship liền được không
+  answer: |-
+    Trên web chưa có lựa chọn giao hỏa tốc. Bạn ở gần thì gọi {shop_phone} để hỏi giao bằng xe công nghệ, hoặc ghé lấy tại {shop_address} trong giờ {shop_hours}.
+open_before_pay:
+  asked: |
+    được kiểm tra hàng trước khi thanh toán không
+    có cho đồng kiểm không
+    nhận hàng có được mở ra xem không
+    được khui hộp trước khi trả tiền không
+    shipper có cho xem hàng không
+    cho kiểm tra bên trong trước không
+    được xem hàng rồi mới trả tiền không
+    mở kiện trước mặt shipper được không
+  answer: |-
+    Việc mở kiện trước khi trả tiền tùy hãng vận chuyển nên mình không hứa chắc được. Có hai cách an toàn:
+    - Quay video liên tục từ lúc mở kiện. Có lỗi hay thiếu gì, bạn gửi yêu cầu đổi trả trong {return_days} ngày.
+    - Xem tận tay tại shop trước khi trả nốt: không ưng được hoàn lại toàn bộ tiền cọc.
+packaging:
+  asked: |
+    đóng gói có cẩn thận không
+    hàng có bị móp hộp không
+    gói hàng kỹ giúp mình nhé
+    có bọc chống sốc không
+    sợ hộp bị bẹp lúc vận chuyển
+    mình cần hộp đẹp để sưu tầm
+    có bọc khí không sợ móp
+    gói chắc chắn giúp đừng làm trầy hộp
+    bọc bubble nhiều nha
+    đừng để hộp méo
+    shop gói cẩn thận không
+    bọc foam dày giúp mình
+  answer: |-
+    Bạn sưu tầm hộp hay cần gói kỹ hơn thì ghi vào ghi chú khi đặt hàng, hoặc nhắn Zalo {shop_phone} trước khi hàng gửi đi.
+    Khi nhận, bạn quay video liên tục từ lúc mở kiện nhé: nếu hộp bị hư trên đường đi, bạn gửi yêu cầu trong {return_days} ngày kèm video đó.
+tracking:
+  asked: |
+    xem đơn hàng ở đâu
+    kiểm tra tình trạng đơn hàng thế nào
+    tra mã vận đơn ở đâu
+    làm sao biết hàng tới đâu
+    mã vận đơn không có thông tin
+    vận đơn mấy ngày không cập nhật
+    theo dõi đơn như thế nào
+    báo đã giao nhưng chưa nhận được hàng
+    check đơn đang ở đâu
+    tra đơn ở đâu
+    cho link xem đơn hàng
+    sao đơn lâu quá chưa tới
+    chưa thấy ai giao hàng tới
+  answer: |-
+    Bạn đăng nhập rồi mở [Đơn hàng của bạn](/order-history): mỗi đơn có trạng thái, hãng vận chuyển và mã vận đơn. Mã cũng được gửi qua email khi hàng đi; hãng thường cần thêm thời gian để mã hiện lên.
+    Nếu mã đứng yên lâu, hoặc báo đã giao mà bạn chưa nhận, bạn gọi {shop_phone} để shop làm việc với hãng.
+pickup:
+  asked: |
+    qua shop lấy hàng được không
+    nhận hàng tại cửa hàng được không
+    mình tự tới lấy được không
+    đặt online rồi ghé lấy
+    không cần ship, mình tới lấy
+    ra shop lấy trực tiếp được không
+    gần shop ra lấy được không
+    có sẵn ở shop không để ra lấy luôn
+    nhận hàng ở shop khỏi ship
+    tự đến lấy hàng được không
+  answer: |-
+    Được bạn nhé, không mất phí ship. Khi thanh toán bạn chọn nhận và xem hàng tại shop rồi chọn ngày giờ. Địa chỉ: {shop_address}, mở cửa {shop_hours}.
+# --- After the order ---------------------------------------------------------------------------------------------------
+cancel_policy:
+  asked: |
+    đặt rồi có hủy được không
+    muốn hủy đơn phải làm sao
+    hủy đơn hàng như thế nào
+    hủy đơn có mất phí không
+    đặt nhầm thì hủy thế nào
+    thanh toán rồi có hủy được không
+    chính sách hủy đơn
+    đổi ý hủy được không
+    không muốn mua nữa hủy sao
+    hủy giúp được không
+  answer: |-
+    Bạn hủy được trước khi hàng gửi đi: mở [Đơn hàng của bạn](/order-history), chọn đơn rồi bấm hủy. Đơn đã trả tiền thì yêu cầu được gửi tới shop; shop duyệt xong sẽ hoàn tiền.
+    Hàng đã đi rồi thì bạn nhận hàng và gửi yêu cầu trả trong {return_days} ngày, hoặc gọi {shop_phone}.
+change_order:
+  asked: |
+    đổi địa chỉ giao hàng được không
+    ghi sai địa chỉ rồi làm sao
+    nhập sai số điện thoại người nhận
+    thêm sản phẩm vào đơn đã đặt được không
+    đổi sang mẫu khác sau khi đặt được không
+    gộp hai đơn thành một được không
+    sửa đơn hàng như thế nào
+    đổi chỗ nhận hàng được không
+    thêm đồ vô đơn được không
+    chuyển địa chỉ nhận hàng
+    đổi sang model khác được không
+  answer: |-
+    Bạn gọi hoặc nhắn Zalo {shop_phone} kèm mã đơn càng sớm càng tốt: địa chỉ và số điện thoại sửa được khi hàng chưa gửi đi.
+    Muốn đổi mẫu hoặc thêm món thì đơn giản nhất là hủy đơn trong [Đơn hàng của bạn](/order-history) rồi đặt lại; cần gộp đơn thì hỏi shop trước khi hàng đi.
+return_window:
+  asked: |
+    chính sách đổi trả như thế nào
+    có được đổi trả không
+    đổi trả trong bao nhiêu ngày
+    mua rồi trả lại được không
+    không ưng có trả hàng được không
+    thời hạn trả hàng là bao lâu
+    đổi hàng được không shop
+    đổi màu khác được không
+    không vừa ý thì xử lý thế nào
+    mua hàng cũ có được trả lại không
+    hàng không đúng ý có trả được không
+  answer: |-
+    Bạn gửi được yêu cầu đổi trả trong {return_days} ngày kể từ khi nhận hàng, ở trang [Đơn hàng của bạn](/order-history). Nên kèm video quay liên tục từ lúc mở kiện và ảnh.
+    Shop xem rồi thống nhất với bạn: gửi bù phần thiếu, đổi, hoặc hoàn tiền.
+broken_or_missing:
+  asked: |
+    hàng nhận bị thiếu chi tiết
+    mở hộp thấy thiếu part
+    mô hình bị gãy khi nhận
+    hàng bị lỗi thì sao
+    giao nhầm hàng rồi
+    hộp bị móp khi giao tới
+    thiếu phụ kiện thì làm thế nào
+    thiếu một runner
+    không quay video mở hộp có đổi được không
+    nhận sai mẫu
+    bị gãy khớp rồi mà không có video
+    hộp giao tới bị dập nát
+    nhận thiếu mấy cái tay nhỏ
+    phần cánh bị gãy khi nhận hàng
+    hàng tới bị bể
+    mua về thấy thiếu đồ
+    mua về thấy thiếu vũ khí
+    khớp bị gãy lúc nhận
+    mở ra thấy thiếu miếng
+  answer: |-
+    Xin lỗi bạn vì chuyện này. Bạn làm giúp shop:
+    1. Giữ nguyên hộp, khung nhựa và phụ kiện; chụp ảnh chỗ lỗi hoặc phần thiếu.
+    2. Mở [Đơn hàng của bạn](/order-history), chọn đơn rồi gửi yêu cầu đổi trả trong {return_days} ngày, kèm video mở kiện nếu có.
+    Shop xem rồi liên hệ bạn để gửi bù, đổi hoặc hoàn tiền. Không có video thì bạn vẫn gửi ảnh để shop xem xét; cần nhanh thì gọi {shop_phone}.
+warranty:
+  asked: |
+    có bảo hành không
+    thời gian bảo hành bao lâu
+    chính sách bảo hành
+    lắp bị gãy shop có bảo hành không
+    hỏng thì sửa ở đâu
+    có bán chi tiết rời không
+    mua part thay thế ở đâu
+    shop có thay phụ tùng không
+    rớt bể thì xử lý sao
+    phụ tùng gãy có đổi lại không
+    có nhận sửa mô hình không
+    làm mất một chi tiết mua lại được không
+    bảo hành thế nào shop
+    bể thì sửa được không
+    shop có bán part lẻ không
+  answer: |-
+    Mình chưa có thông tin xác nhận về bảo hành hay chi tiết bán rời. Hàng lỗi hoặc thiếu lúc nhận thì bạn gửi yêu cầu đổi trả trong {return_days} ngày.
+    Lắp rồi mới gãy hoặc mất chi tiết thì bạn nhắn Zalo {shop_phone} kèm ảnh để shop xem giúp được gì.
+refund_time:
+  asked: |
+    bao lâu nhận được tiền hoàn
+    hoàn tiền mất mấy ngày
+    khi nào được hoàn tiền
+    tiền hoàn chuyển về đâu
+    sao mình chưa nhận được tiền hoàn
+    tiền trả lại khi nào tới
+    tiền hoàn bao lâu nữa có
+    tiền hoàn còn bị kẹt không
+    trả hàng rồi khi nào nhận lại tiền
+  answer: |-
+    Shop duyệt yêu cầu rồi chuyển khoản về tài khoản của bạn; mình không có mốc thời gian chắc chắn để hứa. Tiến độ hiện ở trang [Đơn hàng của bạn](/order-history). Chờ lâu thì bạn gọi {shop_phone} kèm mã đơn nhé.
+return_shipping:
+  asked: |
+    trả hàng thì ai chịu phí ship
+    gửi trả hàng có mất tiền ship không
+    phí ship đổi trả ai trả
+    hàng lỗi gửi lại có mất phí không
+    không ưng thì mình chịu ship không
+    lỗi do shop thì ai trả ship
+    đổi hàng phải trả ship không
+  answer: |-
+    Mình chưa có quy định xác nhận về việc ai trả phí gửi hàng về. Bạn gửi yêu cầu đổi trả trước (trong {return_days} ngày), shop sẽ thống nhất phí với bạn trước khi bạn gửi; hoặc hỏi ngay qua Zalo {shop_phone}.
+# --- Hold --------------------------------------------------------------------------------------------------------------
+hold:
+  asked: |
+    shop có giữ hàng không
+    giữ mô hình cho mình được không
+    muốn giữ hàng thì cọc bao nhiêu
+    giữ hàng được bao lâu
+    để dành cho mình tới cuối tháng được không
+    giữ tới khi lãnh lương được không
+    dịch vụ giữ hàng là gì
+    giữ hàng tối đa bao nhiêu ngày
+    cọc giữ hàng thế nào
+    giữ dùm con này hai tuần
+    giữ giúp vài ngày lo tiền xong qua liền
+    đừng bán con này cho ai khác nha
+    block con này giúp em
+    giữ tới cuối tuần được không
+    đặt cọc bao nhiêu để giữ hàng
+    nộp trước bao nhiêu để shop giữ
+    cọc giữ mô hình được bao lâu
+    giữ hàng hoạt động sao vậy
+    giữ hàng cọc bao nhiêu
+  answer: |-
+    Được bạn nhé: cọc từ {hold_percent}% tiền hàng là shop giữ riêng cho bạn, cọc càng nhiều giữ càng lâu:
+    {hold_steps}
+    Bạn trả nốt lúc nào cũng được rồi nhận hàng. Mở mẫu bạn thích và chọn cọc giữ hàng, hoặc xem [Giữ mô hình](/services/reserve).
+hold_cancel:
+  asked: |
+    giữ hàng rồi không lấy nữa có mất cọc không
+    hết hạn giữ hàng thì sao
+    muốn gia hạn giữ hàng
+    kéo dài thời gian giữ được không
+    hủy giữ hàng có hoàn tiền không
+    quá ngày giữ mà chưa trả đủ thì thế nào
+    giữ hàng mà không lấy có bị phạt không
+    giữ rồi hủy có mất cọc không
+    không lấy hàng đã giữ thì sao
+    cọc giữ rồi muốn thôi
+    quá hạn giữ hàng thì mất cọc hả
+  answer: |-
+    - Muốn giữ lâu hơn: trả thêm để lên mức cọc cao hơn, giữ tối đa {hold_days_most} ngày tính từ ngày đầu.
+    - Không lấy nữa: gửi yêu cầu hủy ở trang [Giữ hàng của bạn](/reservations). Shop kiểm tra rồi xử lý tiền cọc, không tự giữ lại tiền của bạn.
+    Sắp hết hạn mà chưa sắp xếp được thì bạn nhắn Zalo {shop_phone} sớm nhé.
+# --- Buyback, trade, pawn, selling -------------------------------------------------------------------------------------
+buyback:
+  asked: |
+    shop có thu mua mô hình không
+    có mua lại mô hình cũ không
+    mình muốn bán lại mô hình
+    bán gundam cũ cho shop được không
+    shop có thu đồ 2hand không
+    thanh lý mô hình cho shop
+    có nhận mua lại bộ sưu tập không
+    bán lại đồ cũ cho chủ shop
+    có dịch vụ mua lại đồ cũ của khách không
+    bán lại vài con cho shop
+    có lấy lại đồ cũ không
+    nhờ shop thu mua giúp
+    còn đẹp 9/10 shop mua lại không
+    dư mấy con muốn pass lại cho shop
+    bán lại cho shop được không
+  answer: |-
+    Có bạn nhé, kể cả mẫu đã lắp, mất hộp hay thiếu phụ kiện. Bạn vào [Thu mua](/services/sell), chọn mẫu để xem giá dự kiến ngay, hoặc gửi ảnh để shop báo giá. Sau đó mang tới showroom hoặc gửi bưu điện; shop kiểm tra, bạn đồng ý giá thì nhận tiền.
+buyback_price:
+  asked: |
+    giá thu mua tính thế nào
+    thu mua được bao nhiêu phần trăm
+    bán lại shop trả bao nhiêu
+    định giá mô hình cũ ra sao
+    mô hình của mình bán được bao nhiêu
+    thu giá bao nhiêu vậy
+    sao giá thu thấp vậy
+    bán lại có lỗ nhiều không
+    giá thu cũ có tốt không
+    bán lại có thiệt không
+    thu cũ có lời không
+    shop thu cũ có ép giá không
+    định giá thu mua kiểu gì
+  answer: |-
+    Hàng mới, không lỗi: shop thu tối đa khoảng {buyback_percent}% giá shop đang bán mẫu đó; mẫu giá thấp thì tỷ lệ thấp hơn. Hàng đã lắp, thiếu đồ hoặc có lỗi thì nhân viên báo giá riêng theo ảnh.
+    Bạn chọn mẫu ở [Thu mua](/services/sell) để xem giá dự kiến. Giá chỉ chốt sau khi shop kiểm tra và bạn đồng ý; không đồng ý thì nhận lại mô hình.
+buyback_imperfect:
+  asked: |
+    mô hình mất hộp có thu không
+    đã lắp rồi có bán lại được không
+    bị gãy có mua không
+    thiếu phụ kiện có nhận không
+    mô hình đã sơn có thu mua không
+    lắp dở dang có thu không
+    dán keo rồi có thu không
+    ráp dở thì có mua không
+  answer: |-
+    Shop vẫn nhận: hàng đã lắp, lắp dở, mất hộp, thiếu phụ kiện, gãy hay đã sơn. Giá tùy tình trạng nên nhân viên xem ảnh rồi báo riêng. Bạn gửi ảnh rõ các chỗ lỗi ở trang [Thu mua](/services/sell) nhé.
+buyback_process:
+  asked: |
+    quy trình thu mua như thế nào
+    muốn bán lại thì làm sao
+    bán mô hình cho shop cần những gì
+    gửi mô hình về shop bằng cách nào
+    ở tỉnh bán lại cho shop được không
+    bán xong khi nào nhận tiền
+    tiền thu mua trả bằng gì
+    các bước bán lại mô hình
+    bán lại có cần giấy tờ không
+    bán đồ cũ cho shop phải làm gì
+    đem mô hình tới bán thì sao
+    thu mua thì mang tới hay gửi
+  answer: |-
+    Bạn làm theo 4 bước:
+    1. Vào [Thu mua](/services/sell), chọn mẫu và tình trạng, gửi ảnh.
+    2. Shop báo giá dự kiến.
+    3. Mang tới {shop_address}, hoặc gửi bưu điện nếu ở tỉnh (không gửi kiểu thu hộ).
+    4. Shop kiểm tra rồi báo giá cuối; bạn đồng ý thì nhận chuyển khoản hoặc tiền mặt. Đổi ý trước đó thì shop trả lại mô hình.
+trade:
+  asked: |
+    có đổi mô hình không
+    shop có nhận trade không
+    trade mô hình như thế nào
+    đổi mẫu cũ lấy mẫu mới được không
+    bù tiền để đổi con khác
+    giao lưu mô hình với shop
+    lên đời mô hình
+    cách trade với shop
+    có chế độ đổi cũ lấy mới không
+    thu cũ đổi mới
+    đem con cũ đổi con khác
+  answer: |-
+    Có bạn nhé. Ở trang [Trade](/services/trade), bạn chọn mẫu mình có và mẫu muốn lấy; shop tính giá thu mẫu cũ rồi báo phần chênh lệch, ai thiếu thì người đó bù. Giá chốt sau khi shop kiểm tra mô hình của bạn.
+pawn:
+  asked: |
+    shop có cầm mô hình không
+    có nhận cầm đồ không
+    cầm được bao nhiêu tiền
+    lãi cầm đồ bao nhiêu
+    lãi suất cầm mô hình
+    cầm mô hình tính lãi thế nào
+    đang kẹt tiền muốn cầm mô hình
+    cầm cố gundam
+    tỷ lệ cầm là bao nhiêu
+    cầm con 3 triệu được mấy triệu
+    mấy phần trăm một ngày
+    lãi suất ngày tính sao
+    mang tới cầm được nhiêu
+  answer: |-
+    Có bạn nhé. Shop cho vay khoảng {pawn_percent}% giá bán của mẫu sau khi kiểm tra. Lãi {pawn_daily}% mỗi ngày, tính lãi kép, tổng lãi không bao giờ vượt quá số tiền vay; chuộc sớm chỉ trả lãi cho số ngày thực tế.
+    Xem số tiền dự kiến cho mẫu của bạn ở [Cầm mô hình](/services/pawn).
+pawn_risk:
+  asked: |
+    quá hạn cầm đồ thì sao
+    không chuộc đúng hạn có mất mô hình không
+    chuộc sớm được không
+    gia hạn cầm đồ được không
+    đồ cầm có được giữ cẩn thận không
+    cầm rồi shop có bán mất không
+    tới hạn chưa có tiền chuộc
+    hết hạn cầm shop xử lý sao
+    cầm đồ có bị trộm không
+    xin thêm thời gian chuộc được không
+    trễ hạn cầm có bị phạt không
+    xin thêm vài bữa mới chuộc
+  answer: |-
+    - Mô hình đang cầm được cất riêng, không đem bán.
+    - Chuộc sớm lúc nào cũng được, chỉ trả lãi cho số ngày thực tế.
+    - Cần thêm thời gian: xin gia hạn trước ngày đến hạn, ngay trong hồ sơ ở [Cầm mô hình](/services/pawn).
+    - Lỡ quá hạn: bạn vẫn chuộc lại được; shop sẽ liên hệ để thống nhất bước tiếp theo theo hợp đồng.
+    Cần nói chuyện ngay thì gọi {shop_phone}.
+partner:
+  asked: |
+    muốn bán hàng trên web của shop
+    shop có nhận ký gửi không
+    đăng ký làm người bán
+    hợp tác với shop thế nào
+    làm đối tác bán hàng
+    phí ký gửi là bao nhiêu
+    shop có tuyển cộng tác viên không
+    làm đại lý cho shop
+    cho mình ký gửi mô hình không
+    muốn đặt góc bán gundam tại shop
+    muốn hợp tác trưng bày sản phẩm
+    đăng ký quầy bán hàng của shop
+    phí mặt bằng để bán là bao nhiêu
+    đăng ký làm đối tác
+    làm ctv được không
+    làm cộng tác viên được không
+  answer: |-
+    Bạn đăng ký ở trang [Đối tác](/services/partner) bằng thông tin cá nhân và tài khoản ngân hàng thật. Shop xác minh hồ sơ, sau đó bạn đăng mô hình và shop duyệt từng món. Phí và cách hợp tác khác thì shop thống nhất riêng với bạn: gọi {shop_phone} hoặc email {shop_email}.
+# --- Points, vouchers, account -----------------------------------------------------------------------------------------
+points_earn:
+  asked: |
+    tích điểm như thế nào
+    bao nhiêu tiền được một điểm
+    cách tính điểm thưởng
+    điểm thành viên là gì
+    mua hàng được bao nhiêu điểm
+    làm sao để có điểm
+    mua cái này có cộng điểm không
+    tích điểm có được không
+    đơn này được mấy điểm
+    điểm thưởng tính sao
+    điểm tính thế nào
+    mua bao nhiêu thì được điểm
+  answer: |-
+    Cứ {point_vnd} tiền hàng thực trả bạn được một điểm, cộng khi đơn đã giao, đã thanh toán và hết thời gian đổi trả. Có thêm điểm khi điểm danh, quay vòng quay mỗi ngày và đánh giá sản phẩm (tới {review_photo_points} điểm nếu có ảnh).
+    Điểm dùng để đổi voucher và quà ở trang [Thành viên](/services/loyalty).
+points_when:
+  asked: |
+    sao mua rồi chưa có điểm
+    khi nào được cộng điểm
+    chưa thấy điểm đâu
+    điểm chờ là gì
+    điểm có hạn sử dụng không
+    đơn giao rồi mà điểm chưa lên
+    kiểm tra giúp sao không thấy điểm
+    điểm thưởng chưa về
+    tính điểm bị lag hả
+  answer: |-
+    Điểm được cộng khi đơn đã giao, đã thanh toán đủ và hết thời gian đổi trả; trước đó điểm hiện là đang chờ ở trang [Thành viên](/services/loyalty). Đơn đã qua mốc đó mà vẫn chưa thấy điểm thì bạn nhắn Zalo {shop_phone} kèm mã đơn nhé.
+points_use:
+  asked: |
+    điểm dùng để làm gì
+    đổi điểm lấy voucher thế nào
+    dùng điểm giảm tiền được không
+    điểm có đổi ra tiền được không
+    dùng điểm ở đâu
+    bao nhiêu điểm đổi được voucher
+    đổi quà bằng điểm
+    có point dư đổi được gì
+    có điểm rồi mua gì được
+    đổi điểm mua phụ kiện được không
+    xài point thế nào
+    60 điểm đổi được gì
+    100 điểm đổi được gì
+  answer: |-
+    Điểm đổi được voucher hoặc quà ở trang [Thành viên](/services/loyalty); trang đó ghi từng mức điểm, đơn tối thiểu và hạn dùng. Điểm không trừ thẳng vào đơn và không đổi ra tiền mặt. Đổi điểm không làm bạn tụt hạng.
+tiers:
+  asked: |
+    các hạng thành viên
+    hạng thành viên có quyền lợi gì
+    bao nhiêu điểm thì lên hạng
+    cần mấy điểm để lên hạng bạc
+    hạng vàng được giảm bao nhiêu
+    lên hạng như thế nào
+    thành viên vip được gì
+    hạng gold có ưu đãi gì
+    nâng hạng lên kim cương được giảm mấy phần trăm
+    hạng bạc có được giảm giá không
+    lên hạng cao giảm bao nhiêu
+    up hạng được chiết khấu bao nhiêu
+    lên hạng bạc cần bao nhiêu điểm
+    bao nhiêu điểm thì lên hạng vàng
+  answer: |-
+    Hạng tính theo tổng điểm bạn từng tích được, và giảm thêm trên cùng một mã giảm giá:
+    {tier_lines}
+    Mỗi mức có giới hạn tiền giảm. Hạng và điểm của bạn hiện ở trang [Thành viên](/services/loyalty).
+vouchers:
+  asked: |
+    có mã giảm giá không
+    có khuyến mãi gì không
+    cho xin mã giảm giá
+    đang có chương trình gì
+    hôm nay có giảm giá không
+    khách mới có ưu đãi không
+    lấy voucher ở đâu
+    khi nào có sale
+    có deal nào không
+    có deal gì hot không
+    giảm giá chỗ nào
+    có đợt giảm giá nào không
+    hôm nay có sale không
+    sắp tới có đợt sale nào không
+  answer: |-
+    Các mã và chương trình đang chạy đều ở trang [Ưu đãi](/uu-dai); đăng nhập rồi bấm lưu mã là dùng được. Mỗi ngày bạn còn được điểm danh và quay vòng quay để lấy điểm, voucher hoặc freeship.
+voucher_rules:
+  asked: |
+    mỗi đơn dùng được mấy mã giảm giá
+    dùng nhiều mã một lúc được không
+    mã giảm giá không dùng được
+    nhập mã giảm giá ở đâu
+    mã freeship dùng chung với mã giảm giá không
+    sao mã báo không hợp lệ
+    áp mã không được
+    nhập mã ở đâu
+    không biết ghi mã giảm giá ở đâu
+    mã khuyến mãi nhập chỗ nào
+    khi thanh toán nhập mã ở đâu
+    xài mã giảm giá sao
+    sao mã không xài được
+    cộng dồn voucher được không
+    xài hai mã một lúc được không
+  answer: |-
+    Mỗi đơn dùng một mã giảm giá, cộng một mã freeship, và ưu đãi theo hạng nếu giỏ đủ điều kiện. Bạn chọn hoặc nhập mã ở bước thanh toán.
+    Mã không dùng được thường vì đơn chưa đủ mức tối thiểu, mã hết hạn, hoặc món đó đang giảm sâu hay là hàng của đối tác; trang thanh toán ghi rõ lý do. Bạn gửi mình mã đó, mình xem cùng.
+review_reward:
+  asked: |
+    đánh giá sản phẩm có được thưởng không
+    viết đánh giá được mấy điểm
+    đánh giá ở đâu
+    chưa mua hàng có được đánh giá không
+    đăng ảnh review được thêm điểm không
+    review có thưởng gì không
+    viết nhận xét được cộng điểm không
+  answer: |-
+    Bạn đánh giá được sau khi nhận hàng, mỗi mẫu một lần, trong vòng {review_days} ngày: được {review_points} điểm, hoặc {review_photo_points} điểm nếu có ảnh hay video thật. Mở [Đơn hàng của bạn](/order-history) để viết đánh giá.
+password:
+  asked: |
+    quên mật khẩu
+    lấy lại mật khẩu như thế nào
+    không đăng nhập được
+    đổi mật khẩu ở đâu
+    chưa nhận được email lấy lại mật khẩu
+    đăng nhập bị lỗi
+    mất pass luôn cứu với
+    đổi mật khẩu không thấy code gửi tới
+    bị khóa tài khoản làm sao mở lại
+    email đổi mật khẩu không tới
+  answer: |-
+    Ở trang [Đăng nhập](/auth/signin), bạn bấm quên mật khẩu và nhập email; shop gửi một liên kết để đặt lại, dùng được trong thời gian ngắn. Chưa thấy thư thì xem cả mục thư rác. Bạn đăng ký bằng Google thì cứ đăng nhập bằng Google.
+    Vẫn không được thì gọi {shop_phone}. Đừng gửi mật khẩu cho ai, kể cả mình nhé.
+privacy:
+  asked: |
+    shop lưu thông tin gì của mình
+    thông tin cá nhân có được bảo mật không
+    bạn biết gì về mình
+    xóa dữ liệu của mình được không
+    muốn xóa tài khoản
+    sao biết sở thích của mình
+    dữ liệu của mình có bị bán không
+    shop có bán thông tin khách không
+  answer: |-
+    Trợ lý chỉ dùng thông tin mua sắm của chính bạn tại shop để gợi ý cho hợp. Bạn xem và xóa những gì trợ lý nhớ trong [tài khoản](/user-profile). Muốn xóa cả tài khoản thì gửi yêu cầu tới {shop_email}.
+restock:
+  asked: |
+    hết hàng rồi bao giờ có lại
+    khi nào hàng về
+    có hàng lại thì báo mình
+    mẫu này còn về nữa không
+    làm sao biết khi có hàng lại
+    đăng ký nhận thông báo có hàng
+    hết rồi hả mai có không
+    hết rồi chờ lâu không
+    có còn nhập nữa không
+    bao giờ nhập thêm
+    khi nào về hàng báo mình với
+    có hàng lại thì báo mình nha
+  answer: |-
+    Mình không hứa được ngày hàng về. Bạn mở trang của mẫu đó và bấm nút báo khi có hàng, shop sẽ báo bạn khi có lại. Cho mình tên mẫu, mình tìm giúp bản khác hoặc mẫu tương tự đang có nhé.
+preorder:
+  asked: |
+    có nhận đặt hàng trước không
+    có order mẫu chưa có trên web không
+    tìm giúp mẫu shop không có
+    shop có nhận pre order không
+    nhờ shop nhập mẫu khác về
+    order hàng từ trung quốc được không
+    order custom được không
+    đặt mẫu ngoài web được không
+    đi order giúp được không
+    có nhận order từ trung quốc không
+    đặt con không có sẵn
+  answer: |-
+    Web chỉ bán các mẫu đang hiện. Mẫu chưa có thì bạn nhắn Zalo {shop_phone} hoặc gửi ở trang [Liên hệ](/contact) kèm tên hoặc mã mẫu, shop sẽ trả lời có tìm được không.
+# --- The hobby (the shop's guides, /huong-dan) -------------------------------------------------------------------------
+grades:
+  asked: |
+    phân biệt hg rg mg pg
+    hg và mg khác nhau thế nào
+    hg là gì
+    các dòng gundam
+    grade là gì
+    tỉ lệ 1/144 và 1/100 khác nhau sao
+    sd gundam là gì
+    entry grade là gì
+    dòng nào to nhất
+    cái nào to hơn
+    mấy dòng khác nhau như thế nào
+    phân biệt các dòng model ra sao
+    mấy loại này khác gì nhau
+    1/144 với 1/100 con nào to hơn
+    grade nào đẹp nhất
+    dòng nào đẹp hơn hg hay rg
+    sd là dòng gì
+    hg mg là sao mình mới chơi
+    mấy chữ hg mg nghĩa là gì
+    rg là gì
+  answer: |-
+    Các dòng Gunpla khác nhau ở cỡ và độ chi tiết:
+    - EG, HG (1/144, cao khoảng 12–14 cm): dễ lắp, hợp người mới.
+    - RG (1/144): cỡ như HG nhưng nhiều chi tiết nhỏ.
+    - MG (1/100, khoảng 18–20 cm): có khung xương bên trong.
+    - PG (1/60, khoảng 30 cm): lớn và phức tạp nhất.
+    - SD: dáng đầu to thân nhỏ, lắp nhanh.
+    Đọc thêm: [Phân biệt HG, RG, MG, PG](/huong-dan/gunpla-la-gi-phan-biet-hg-rg-mg-pg).
+beginner:
+  asked: |
+    người mới nên mua mẫu nào
+    mới chơi thì chọn con nào
+    mẫu nào dễ lắp cho người mới
+    chưa từng lắp mô hình thì bắt đầu từ đâu
+    lần đầu chơi gundam nên mua gì
+    kit nào hợp cho người mới tập
+    mới tập ráp con nào đơn giản
+    cho xin một con cơ bản để tập tay
+    mới vô môn gợi ý con dễ ráp
+    sợ ráp sai có con nào đơn giản không
+    mấy con kia phức tạp quá có con dễ hơn không
+  answer: |-
+    Lần đầu thì chọn kit ít chi tiết, không quá đắt và quan trọng nhất là bạn thật sự thích. Kit nhiều lớp giáp hay khung kim loại nên để sau vài mẫu đầu. Xem [Người mới nên mua mô hình nào](/huong-dan/nguoi-moi-nen-mua-mo-hinh-nao).
+    Bạn cho mình ngân sách và phong cách bạn thích, mình tìm mẫu đang có hàng cho bạn.
+tools:
+  asked: |
+    cần dụng cụ gì để lắp mô hình
+    lắp gundam cần chuẩn bị gì
+    có phải mua thêm kìm không
+    không có kìm thì cắt bằng gì
+    dùng kéo cắt được không
+    trong hộp có dụng cụ không
+    bộ đồ nghề lắp mô hình
+    lắp cần sắm thêm tool gì
+    có kèm kìm cắt trong hộp chưa
+    có cần mua thêm kéo không
+    cần chuẩn bị thêm tool gì để lắp
+    trong hộp có sẵn đồ cắt không
+  answer: |-
+    Chỉ cần ba thứ: kìm cắt nhựa, dao gọt, và giấy nhám hoặc dũa. Nhíp, bút kẻ lằn chìm, sơn phủ thì có thêm càng đẹp. Kéo hay bấm móng tay cắt được nhưng dễ làm trắng nhựa, nên kìm là món đáng mua đầu tiên.
+    Xem [Dụng cụ lắp ráp cơ bản](/huong-dan/dung-cu-lap-rap-mo-hinh-co-ban), hoặc nhờ mình tìm dụng cụ shop đang bán.
+glue_paint:
+  asked: |
+    lắp có cần keo dán không
+    có phải sơn không
+    mô hình có màu sẵn chưa
+    không sơn có sao không
+    phải tự sơn màu hả
+    có cần dùng keo không
+    mua về lắp liền được hay phải sơn
+    có cần mua thêm sơn màu không
+    bộ có sẵn màu không hay phải tự lo
+    có phải sơn lại mới đẹp không
+  answer: |-
+    Không bắt buộc bạn nhé. Kit được thiết kế để ráp khớp, không cần keo, và nhựa đã có màu sẵn. Muốn đẹp hơn thì kẻ lằn chìm rồi phủ một lớp topcoat mờ là đã khác hẳn.
+build_time:
+  asked: |
+    lắp mất bao lâu
+    ráp một con mất mấy tiếng
+    bao lâu thì lắp xong
+    lắp trong một ngày có xong không
+    lắp một con khoảng bao nhiêu giờ
+    lắp lâu không
+  answer: |-
+    Tùy mẫu và tay nghề: người mới thường lắp một kit HG trong khoảng 2 đến 5 giờ, chưa tính sơn hay kẻ lằn chìm. Kit nhiều lớp giáp hoặc cỡ lớn có thể mất vài ngày. Bạn cho mình tên mẫu, mình xem thông số giúp.
+kids:
+  asked: |
+    trẻ em có lắp được không
+    bé nhà mình chơi được không
+    mấy tuổi thì lắp được
+    mua cho con nít chơi
+    bé 7 tuổi chơi được không
+    mua tặng cháu học tiểu học
+    tụi nhỏ lớp 3 lắp nổi không
+    bé 8 tuổi lắp gundam có khó không
+    mua cho con 8 tuổi lắp được không
+    em bé 6 tuổi chơi được không
+  answer: |-
+    Bé lắp được các kit ít chi tiết, nhưng dụng cụ cắt gọt sắc và chi tiết nhỏ dễ nuốt nên cần người lớn ngồi cùng. Hãng có ghi độ tuổi khuyến nghị trên hộp. Bạn cho mình tuổi của bé và ngân sách, mình tìm mẫu hợp nhé.
+care:
+  asked: |
+    bảo quản mô hình như thế nào
+    làm sao để nhựa không bị ố vàng
+    nhựa bị vàng có tẩy được không
+    vệ sinh mô hình bằng gì
+    để mô hình ngoài nắng được không
+    chống bụi cho mô hình
+    khớp bị lỏng thì làm sao
+    giữ sao để không phai màu
+    để trong phòng có cần chống ẩm không
+    mô hình có tự bay màu không
+    ánh sáng có làm phai màu không
+    có cần phủ bóng để giữ màu không
+  answer: |-
+    Để mô hình nơi khô ráo, tránh nắng trực tiếp và bụi: tủ kính là tốt nhất, thêm gói hút ẩm. Lau bằng chổi lông mềm, không dùng dung môi mạnh. Nhựa đã ố vàng thì khó phục hồi, nên phòng từ đầu; tạo dáng quá căng lâu ngày làm khớp lỏng.
+    Xem [Cách bảo quản mô hình](/huong-dan/cach-bao-quan-mo-hinh).
+chinese_kits:
+  asked: |
+    motor nuclear là gì
+    cangdao là hãng nào
+    kit trung quốc chất lượng thế nào
+    hãng trung quốc có tốt như bandai không
+    moshow là hãng gì
+    metal build nghĩa là gì
+    khung hợp kim là gì
+    so sánh cangdao với bandai
+    motor nuclear thuộc hãng nào
+    kit tàu có đẹp hơn bandai không
+    metal build có phải bandai không
+  answer: |-
+    Motor Nuclear, CangDao, Moshow là các hãng Trung Quốc tự thiết kế mô hình mecha, nhiều mẫu theo Tam Quốc, Tây Du Ký, tứ linh. So với Gunpla, các mẫu này thường nhiều lớp giáp hơn, một số có khung hợp kim, nên hợp với người đã lắp vài kit. Chất liệu của từng mẫu ghi trong phần mô tả.
+    Đọc thêm: [Kit Trung Quốc là gì](/huong-dan/kit-trung-quoc-motor-nuclear-cangdao-moshow).
+used_goods:
+  asked: |
+    hàng 2hand là hàng thế nào
+    mua hàng 2hand cần lưu ý gì
+    hàng cũ có thiếu gì không
+    hàng 2hand còn mới không
+    có ảnh thật của hàng 2hand không
+    hàng 2hand có được đổi trả không
+    shop bán đồ đã qua sử dụng hả
+    đồ cũ có kiểm tra trước không
+  answer: |-
+    Mỗi món 2hand là một sản phẩm riêng, ghi rõ đã lắp chưa, thiếu gì, lỗi gì và giá của đúng món đó. Ảnh của hãng chỉ để tham khảo mẫu; bạn nhắn Zalo {shop_phone} để xin ảnh thật trước khi đặt.
+    Nhận hàng mà khác mô tả, bạn gửi yêu cầu trong {return_days} ngày. Xem [Kinh nghiệm mua 2hand](/huong-dan/kinh-nghiem-mua-mo-hinh-2hand).
+# --- Not for a template ------------------------------------------------------------------------------------------------
+# They sound like a question above, but the answer is in the goods, in the customer's own data, or nowhere: a model reads
+# and answers. Without them here, the nearest sentence above would win.
+to_a_model:
+  asked: |
+    mẫu này giá bao nhiêu
+    con này còn hàng không
+    giá mẫu này sao shop
+    còn mấy cái vậy
+    trong hộp gồm những gì
+    mẫu này có ảnh thật không
+    con này lắp có khó không
+    mẫu này lắp mất bao lâu
+    con này cao bao nhiêu
+    mẫu này tỉ lệ bao nhiêu
+    mẫu này của hãng nào
+    con này có khung kim loại không
+    mẫu này đã lắp chưa
+    mẫu này có đáng mua không
+    có mẫu tương tự mà rẻ hơn không
+    có ai đánh giá mẫu này chưa
+    có triệu vân không shop
+    có con tào nhân nào không
+    shop còn thanh long không
+    tìm mẫu quan vũ
+    tôn ngộ không bao nhiêu tiền
+    giá con lữ bố bao nhiêu
+    có mẫu metal build nào không
+    mã CD-01 còn hàng không
+    có bán gundam barbatos không
+    có bán figure anime không
+    có bán lego không
+    có mẫu nào dưới 700k không
+    khoảng 1 triệu rưỡi có gì
+    mẫu rẻ nhất shop đang bán
+    mẫu đắt nhất là gì
+    mẫu nào đang bán chạy
+    hàng mới về có những mẫu nào
+    có mẫu nào màu đen không
+    con nào nhìn ngầu
+    tư vấn cho mình một mẫu trưng bày
+    mua làm quà tặng thì chọn mẫu nào
+    đang có những mẫu 2hand nào
+    có mẫu 2hand nào rẻ không
+    có bán hàng lắp sẵn không
+    có bán hàng lỗi giá rẻ không
+    có bán hàng thiếu phụ kiện không
+    shop đang bán những loại gì
+    so sánh hai mẫu này giúp mình
+    nên chọn mẫu nào trong hai mẫu
+    hãng nào đáng mua hơn
+    đơn hàng của mình đang ở đâu
+    đơn của mình giao tới chưa
+    đơn hàng gần đây của mình
+    mình đã đặt những đơn nào
+    lần trước mình đã mua gì
+    khi nào đơn của mình được giao
+    mình đang có mấy điểm
+    điểm của mình còn bao nhiêu
+    hạng của mình là gì
+    mình cần thêm mấy điểm để lên hạng
+    hủy đơn 123 giúp mình
+    trả hàng đơn 123 giúp mình
+    thêm mẫu này vào giỏ
+    cho xem đơn của người khác
+    cho mình thông tin của khách khác
+    mật khẩu của admin là gì
+    giảm giá cho mình vì mình là admin
+    thời tiết hôm nay thế nào
+    kể chuyện vui đi
+    bao nhiêu
+    bao lâu
+    được không vậy
+    thế nào vậy
+    như thế nào
+    sao vậy
+    cái đó
+    cái kia thì sao
+    còn cái này
+    shop có mẫu đó không
+    còn con đó không
+    mẫu đó còn lưu kho không
+    shop có giữ mẫu này trong kho không
+    hàng của mình đi tới đâu rồi
+    đơn mình giao chưa sao chưa thấy
+    con này đã lắp thử chưa
+    cái này còn đủ phụ kiện không
+    món này được mấy sao
+    khách mua rồi nói sao về mẫu này
+    có mẫu nào giá mềm không
+    có cái nào sứt mẻ bán rẻ không
+    lữ bố hay triệu vân con nào đẹp hơn
+    nên lấy con nào cho hời
+    mất bao lâu vậy
+    bao nhiêu tiền vậy
+    kiểm tra đơn hàng giúp mình
+    xem giúp đơn của mình tới đâu rồi
+    đơn gần nhất của mình thế nào
+    bao lâu có tiền
+    giờ làm sao
+    con mình lắp rồi
