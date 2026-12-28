@@ -54,7 +54,12 @@ ENV
   )
 fi
 export SERVER_TAG=moved SHOP_HAS_ASSISTANT=false COMPOSE_PROFILES=
-export DOOR_PORT=$port HTTP_PORT=$((port + 1)) SHOP_PUBLIC_URL=http://localhost:$port
+local_url=http://localhost:$port
+SHOP_PUBLIC_URL=$local_url
+# In a GitHub codespace only its owner reaches the port, as long as it stays private.
+[[ -z "${CODESPACE_NAME:-}" ]] ||
+  SHOP_PUBLIC_URL="https://$CODESPACE_NAME-$port.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+export DOOR_PORT=$port HTTP_PORT=$((port + 1)) SHOP_PUBLIC_URL
 export MEDIA_PUBLIC_URL=$SHOP_PUBLIC_URL/mu-media
 compose() {
   docker compose --project-name mu-moved --file compose.yaml --file staging/compose.yaml --env-file "$env_file" "$@"
@@ -90,15 +95,18 @@ server migrate node dist/src/database/load/load.js --hold-messages --report /rep
 
 step 'Copy the pictures and the private files'
 printf 'fs.mkdir /buckets/%s\n' mu-media mu-private | compose exec -T s3 weed shell >/dev/null
-# Rows of the old shop name its own address in front of a picture. A file that is missing is written down, not fatal.
-server --env SHOP_PUBLIC_URL="$old_address" migrate node dist/src/database/load/load-files.js \
-  --uploads /copy/uploads --images /copy/images --evidence /copy/evidence >"$report/files.json" ||
+# Rows of the old shop name its own address in front of a picture. Only `api` reaches the storage and the database.
+if ! server --env SHOP_PUBLIC_URL="$old_address" api node dist/src/database/load/load-files.js \
+  --uploads /copy/uploads --images /copy/images --evidence /copy/evidence >"$report/files.json"; then
+  # It writes its report also when files are missing, which were broken in the old shop too; nothing means it failed.
+  [[ -s "$report/files.json" ]] || fail 'the files could not be copied'
   echo "Some files are missing or changed: see $report/files.json"
+fi
 
 step 'Open the shop, without its worker'
 compose up --detach --wait api storefront caddy door
-code=$(curl --silent --location --max-time 30 --output /dev/null --write-out '%{http_code}' "$SHOP_PUBLIC_URL/vi" || true)
-[[ "$code" == 200 ]] || fail "$SHOP_PUBLIC_URL/vi answers $code"
+code=$(curl --silent --location --max-time 30 --output /dev/null --write-out '%{http_code}' "$local_url/vi" || true)
+[[ "$code" == 200 ]] || fail "$local_url/vi answers $code"
 
 cat <<TEXT
 
