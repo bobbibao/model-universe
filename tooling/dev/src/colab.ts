@@ -8,7 +8,7 @@ import { dockerGateway } from './containers.ts';
 import { PORTS, ROOT } from './settings.ts';
 
 /** Google's own command line for Colab; `uvx` runs it without installing anything. */
-const COLAB = ['--from', 'google-colab-cli==0.8.1', 'colab'];
+const COLAB = ['--from', 'google-colab-cli==0.8.1', '--with', 'keyrings.alt==5.0.2', 'colab'];
 const MACHINE = 'model-universe-dev';
 const GPU = 'L4';
 const IDLE_MINUTES = 30;
@@ -89,8 +89,18 @@ class Tunnel {
   }
 }
 
+/**
+ * Without a keychain, as on a machine in the cloud, every command would ask to sign in again. There the sign-in lies in a
+ * file that only this user can read; the machine is as private as its owner keeps it.
+ */
+const keepSignIn = (): void => {
+  const hasKeychain = process.platform !== 'linux' || process.env.DBUS_SESSION_BUS_ADDRESS !== undefined;
+  if (!hasKeychain) process.env.PYTHON_KEYRING_BACKEND ??= 'keyrings.alt.file.PlaintextKeyring';
+};
+
 /** The first time it shows an address of Google and waits for the code that the page gives. */
 const signIn = (): void => {
+  keepSignIn();
   const { status } = spawnSync('uvx', [...COLAB, 'sessions'], { cwd: ROOT, stdio: 'inherit' });
   if (status !== 0) throw new StopError('Chưa đăng nhập được Google Colab, lý do ở ngay trên.');
 };
