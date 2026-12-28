@@ -50,10 +50,17 @@ GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET SUPERAI_TOKEN OPENMAP_API_KEY OPENMAP_MAP_
 R2_ENDPOINT R2_PRIVATE_BUCKET R2_PRIVATE_ACCESS_KEY_ID R2_PRIVATE_SECRET_ACCESS_KEY
 R2_PUBLIC_BUCKET R2_PUBLIC_ACCESS_KEY_ID R2_PUBLIC_SECRET_ACCESS_KEY
 BACKUP_S3_ENDPOINT BACKUP_BUCKET BACKUP_ACCESS_KEY_ID BACKUP_SECRET_ACCESS_KEY BACKUP_PUBLIC_KEY'
+# A shell that came in over ssh does not get the secrets of the codespace, only this file has them.
+SECRETS=${CODESPACE_SECRETS:-/workspaces/.codespaces/shared/.env-secrets}
+from_file() {
+  [[ -r "$2" ]] || return 0
+  sed -n "s/^$1=//p" "$2" | tail -1 | tr -d '\r' | sed -E "s/^(['\"])(.*)\1\$/\2/"
+}
 given() {
   local value
-  value=$(sed -n "s/^$1=//p" "$private/keys.env" | tail -1 | tr -d '\r' | sed -E "s/^(['\"])(.*)\1\$/\2/")
-  printf '%s' "${value:-${!1:-}}"
+  value=$(from_file "$1" "$private/keys.env")
+  value=${value:-${!1:-}}
+  printf '%s' "${value:-$(from_file "$1" "$SECRETS")}"
 }
 for name in R2_ENDPOINT R2_PRIVATE_ACCESS_KEY_ID R2_PRIVATE_SECRET_ACCESS_KEY R2_PUBLIC_ACCESS_KEY_ID \
   R2_PUBLIC_SECRET_ACCESS_KEY; do
