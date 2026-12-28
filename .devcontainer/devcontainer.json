@@ -11,6 +11,6 @@
   },
   "forwardPorts": [8080],
   "portsAttributes": { "8080": { "label": "Shop", "onAutoForward": "silent" } },
-  // In a terminal that the owner sees, each time they open the machine.
-  "postAttachCommand": "bash infra/staging/start.sh"
+  // In a terminal that the owner sees, each time they open the machine: always the newest version.
+  "postAttachCommand": "git pull --ff-only; bash infra/staging/start.sh"
 }

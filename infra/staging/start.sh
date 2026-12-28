@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Shows the new shop with made-up data: builds it, fills it with the sample shop of `pnpm dev`, and opens it.
-# Can run again at any time; it keeps its keys and its data. Made for GitHub Codespaces (.devcontainer), needs Docker.
+# Can run again at any time; it keeps its keys, and its data until the tables or the sample change. Made for GitHub
+# Codespaces (.devcontainer), needs Docker.
 #   infra/staging/start.sh [--no-build]
 # With TUNNEL_TOKEN it is at https://staging.modeluniverse.vn, for everybody. The route of the tunnel is
 # http://caddy:8080. Without one, only its owner sees it, at the address of the codespace or at localhost.
@@ -91,12 +92,15 @@ fill() {
   # Says nothing about a bucket that is there already.
   printf 'fs.mkdir /buckets/%s\n' mu-media mu-private | compose exec -T s3 weed shell >/dev/null
   compose exec -T redis redis-cli flushall </dev/null >/dev/null
-  echo IS_FILLED=true >>"$env_file"
+  sed -i '/^IS_FILLED=/d' "$env_file"
+  echo "IS_FILLED=$data_version" >>"$env_file"
 }
 
 say 'Bật cơ sở dữ liệu và kho ảnh'
 compose up --detach --wait postgres redis s3 || fail 'cơ sở dữ liệu không bật được'
-if [[ -z "$(value_of IS_FILLED)" ]]; then
+# A table that changed since the last time has no migration of its own yet, so the sample shop is loaded again.
+data_version=$(cat ../apps/server/src/database/migrations/*.ts ../tooling/dev/sample/shop.sql | sha256sum | cut -c1-16)
+if [[ "$(value_of IS_FILLED)" != "$data_version" ]]; then
   # Not `fill || fail`: that would go on after a step that failed.
   trap 'printf "\nDỪNG: chưa nạp được dữ liệu mẫu. Chạy lại: bash infra/staging/start.sh\n" >&2' EXIT
   fill

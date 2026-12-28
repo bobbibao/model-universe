@@ -236,7 +236,8 @@ data, `pnpm dev --reset`, because an approved discount limits the next ones.
 ### Show it online with made-up data
 
 `infra/staging/start.sh` builds the platform, fills it with the sample shop of `pnpm dev` and opens it. It is made
-for a GitHub codespace of this repository (`.devcontainer`), which runs it by itself. With the secret `TUNNEL_TOKEN` the
+for a GitHub codespace of this repository (`.devcontainer`), which takes the newest version and runs it by itself
+each time it is opened. With the secret `TUNNEL_TOKEN` the
 shop is at `https://staging.modeluniverse.vn`, for everybody (route of the tunnel: `http://caddy:8080`); without it only
 the owner of the codespace sees it. It sends no mail and takes no money. The admin account is printed at the end.
 

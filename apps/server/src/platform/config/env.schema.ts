@@ -67,6 +67,8 @@ export const envSchema = z
     SMTP_FROM_ORDERS: optionalSecret,
     SMTP_ORDERS_USER: optionalSecret,
     SMTP_ORDERS_PASS: optionalSecret,
+    /** A rehearsal with the customers of the real shop: every email goes to this address, and none to them. */
+    MAIL_ONLY_TO: optionalSecret,
     /** The shop's bot. A group of staff follows a topic after somebody writes `/ketnoi <topic>` in it. */
     TELEGRAM_BOT_TOKEN: optionalSecret,
     /** Set a group by hand: for everything, or for one topic. */
