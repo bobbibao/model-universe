@@ -31,6 +31,7 @@ import { toMarkdown } from './report.js';
  *  8. Start the worker, then let the web addresses and webhooks point to the new shop. Until this step the way back is to
  *     start the old server again; after it, orders exist that the old shop does not know.
  *
+ * infra/move.sh does steps 2 to 7 on one machine with a copy of the real shop, to look at it before the day.
  * infra/rehearse.sh does steps 2 to 5, 7 and 8 with a made-up shop. Seconds on a machine with local buckets, for 1,000
  * customers, 5,000 orders and 75 MB of pictures, and for ten times as much:
  *
