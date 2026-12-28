@@ -181,7 +181,7 @@ compose run --rm --no-deps -T api node dist/src/check-setup.js </dev/null || tru
 if curl --silent --fail --max-time 5 --output /dev/null http://localhost:6058/api/version; then
   compose exec -T agent sh -c 'shop-agent ingest && shop-agent sync-crons' </dev/null || echo 'AI chưa nạp xong kiến thức'
 else
-  echo 'Chưa có GPU: chạy  node infra/rehearsal/gpu.ts  ở một terminal khác, rồi chạy lại lệnh này với --no-build.'
+  echo 'Chưa có GPU: chạy  node infra/rehearsal/gpu.ts  ở một terminal khác.'
 fi
 
 step 'Kết quả'
