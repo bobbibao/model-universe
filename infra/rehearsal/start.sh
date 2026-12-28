@@ -50,7 +50,7 @@ GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET SUPERAI_TOKEN OPENMAP_API_KEY OPENMAP_MAP_
 R2_ENDPOINT R2_PRIVATE_BUCKET R2_PRIVATE_ACCESS_KEY_ID R2_PRIVATE_SECRET_ACCESS_KEY
 R2_PUBLIC_BUCKET R2_PUBLIC_ACCESS_KEY_ID R2_PUBLIC_SECRET_ACCESS_KEY
 BACKUP_S3_ENDPOINT BACKUP_BUCKET BACKUP_ACCESS_KEY_ID BACKUP_SECRET_ACCESS_KEY BACKUP_PUBLIC_KEY'
-# A shell that came in over ssh does not get the secrets of the codespace, only this file has them.
+# A shell that came in over ssh does not get the secrets of the codespace; this file has them, in base64.
 SECRETS=${CODESPACE_SECRETS:-/workspaces/.codespaces/shared/.env-secrets}
 from_file() {
   [[ -r "$2" ]] || return 0
@@ -60,7 +60,8 @@ given() {
   local value
   value=$(from_file "$1" "$private/keys.env")
   value=${value:-${!1:-}}
-  printf '%s' "${value:-$(from_file "$1" "$SECRETS")}"
+  [[ -n "$value" ]] || value=$(from_file "$1" "$SECRETS" | base64 --decode 2>/dev/null) || value=
+  printf '%s' "$value"
 }
 for name in R2_ENDPOINT R2_PRIVATE_ACCESS_KEY_ID R2_PRIVATE_SECRET_ACCESS_KEY R2_PUBLIC_ACCESS_KEY_ID \
   R2_PUBLIC_SECRET_ACCESS_KEY; do
