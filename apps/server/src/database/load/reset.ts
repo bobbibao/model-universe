@@ -11,6 +11,7 @@ export const NEW_SCHEMAS: readonly string[] = [
     'media',
     'mcp',
     'connections',
+    'admin_mcp',
     'analytics',
   ]),
 ];
