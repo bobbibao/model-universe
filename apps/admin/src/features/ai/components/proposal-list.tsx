@@ -1,5 +1,5 @@
 import { Badge, Button, DataTable, formatDateTime, type IDataTableColumn, ListPage, Tabs, useToast } from '@mu/ui';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
 import {
   Link,
   type LoaderFunctionArgs,
@@ -85,8 +85,16 @@ const COLUMNS: readonly IDataTableColumn<IProposal>[] = [
   },
 ];
 
-/** What the agent found and proposes; `usual` is the filter without one in the address. */
-export const ProposalList = ({ title, usual }: { readonly title: string; readonly usual: ProposalFilter }) => {
+interface IProposalListProps {
+  readonly title: string;
+  /** The filter without one in the address. */
+  readonly usual: ProposalFilter;
+  /** Something else that waits, above the list. */
+  readonly notice?: ReactNode;
+}
+
+/** What the agent found and proposes. */
+export const ProposalList = ({ title, usual, notice }: IProposalListProps) => {
   const { filter, proposals } = useLoaderData<Awaited<ReturnType<ReturnType<typeof proposalLoader>>>>();
   const [, setSearch] = useSearchParams();
   const { role } = useOutletContext<IAdminSession>();
@@ -141,7 +149,7 @@ export const ProposalList = ({ title, usual }: { readonly title: string; readonl
           </Button>
         ) : undefined
       }
-      banner={problem ? <Alert>{problem}</Alert> : undefined}
+      banner={problem ? <Alert>{problem}</Alert> : notice}
     >
       <Tabs
         value={filter}

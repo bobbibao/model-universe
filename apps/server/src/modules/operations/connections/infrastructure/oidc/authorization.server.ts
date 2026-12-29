@@ -130,6 +130,11 @@ export class AuthorizationServer implements IAuthorizationServer {
       }),
     );
     provider.proxy = true;
+    // Why a proof was refused is only here; the application reads that it was. The words are those of the library.
+    provider.on('grant.error', (_, error) => {
+      if (error instanceof errors.InvalidClientAuth)
+        this.logger.warn(`An application did not prove who it is: ${error.error_detail ?? 'no reason'}`);
+    });
     provider.on('server_error', ({ path }, error) => {
       this.logger.error(error);
       const { message, stack } = error;
