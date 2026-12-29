@@ -295,8 +295,30 @@ create unique index if not exists proposal_open_once on admin_mcp.proposal (prod
 create index if not exists proposal_state_id on admin_mcp.proposal (state, id);
 `;
 
+// One row for each change that an application asked for through the bridge, for as long as it can be confirmed or
+// repeated. What was done stays in the audit log.
+const API_BRIDGE = `
+create table if not exists api_bridge.application_change (
+  id uuid primary key,
+  connection_id integer not null,
+  user_id integer not null references identity."user" (id) on delete cascade,
+  request_key text,
+  operation text not null,
+  input jsonb not null,
+  state_digest text,
+  is_code_required boolean not null,
+  started_at timestamptz,
+  outcome jsonb,
+  created_at timestamptz not null,
+  expires_at timestamptz not null,
+  constraint application_change_key_once unique (connection_id, request_key)
+);
+create index if not exists application_change_expires_at on api_bridge.application_change (expires_at);
+create index if not exists application_change_user_id on api_bridge.application_change (user_id);
+`;
+
 export const up: IMigration['up'] = async ({ sequelize, transaction }) => {
-  await sequelize.query([FINANCE, POLICIES, NOTIFICATIONS, SETTINGS, CONNECTIONS, ADMIN_MCP].join('\n'), {
+  await sequelize.query([FINANCE, POLICIES, NOTIFICATIONS, SETTINGS, CONNECTIONS, ADMIN_MCP, API_BRIDGE].join('\n'), {
     transaction,
   });
 };
