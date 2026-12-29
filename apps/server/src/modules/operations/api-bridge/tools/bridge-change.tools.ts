@@ -14,10 +14,9 @@ import type { Env } from '#platform/config/env.schema.js';
 import { FILE_PURPOSES, MediaFacade } from '../../../catalog/media/index.js';
 import { ChangeLimitGuard } from '../http/change-limit.guard.js';
 import { connectedApplication } from '../http/connected-application.js';
-import type { IOutcome } from '../models/application-change.model.js';
 import { ApplicationChangesService } from '../services/application-changes.service.js';
 import { PictureReader } from '../services/picture.reader.js';
-import { asText, preparedAnswer, shopAnswer } from './bridge-answer.js';
+import { asText, outcomeAnswer, preparedAnswer } from './bridge-answer.js';
 import { ConnectedTools, readTool } from './connected-tools.decorator.js';
 
 /** Where a person enters the code of their authenticator app for one change. */
@@ -40,9 +39,6 @@ const keepPhotoSchema = z.object({
   idempotencyKey: z.uuid().describe('A new UUID for each photo.'),
 });
 const confirmChangeSchema = z.object({ changeId: z.uuid().describe('From prepare_change.') });
-
-const answerOf = ({ isDone, answer }: IOutcome): CallToolResult =>
-  isDone ? shopAnswer(answer) : asText(answer as object, true);
 
 /** Applications that can open a page for a person themselves; the others give the link in words. */
 const opensPages = ({ server }: McpContext): boolean => {
@@ -80,7 +76,7 @@ export class BridgeChangeTools {
     { operation: id, input: given, idempotencyKey }: z.output<typeof changeShopSchema>,
     { authInfo }: McpContext,
   ): Promise<CallToolResult> {
-    return answerOf(await this.changes.doAtOnce(id, given, idempotencyKey, connectedApplication(authInfo)));
+    return outcomeAnswer(await this.changes.doAtOnce(id, given, idempotencyKey, connectedApplication(authInfo)));
   }
 
   @Tool({
@@ -141,7 +137,7 @@ export class BridgeChangeTools {
     context: McpContext,
   ): Promise<CallToolResult | InputRequiredResult> {
     const outcome = await this.changes.confirm(changeId, connectedApplication(context.authInfo));
-    if (outcome) return answerOf(outcome);
+    if (outcome) return outcomeAnswer(outcome);
     const link = `${this.shopUrl}${CONFIRM_PAGE}/${changeId}`;
     // Somebody who was at the page and did not confirm is not sent there again and again.
     if (opensPages(context) && !context.server.mcpReq.inputResponses)

@@ -101,6 +101,10 @@ describe('the bridge', () => {
     const cancelled = { orderId: await add('orderId'), reason: 'changed_mind' };
     expect((await bed.agree(reader, 'Order.cancel', cancelled)).text).toContain('it lacks my-orders:write');
     expect((await bed.read(reader, 'Addresses.list')).text).toContain('it lacks my-account:read');
+    // Guests see these too, but whoever is signed in sees their own points or prices there.
+    expect((await bed.read(reader, 'Promotions.promotions')).text).toContain('it lacks my-points:read');
+    expect((await bed.read(reader, 'Recommendations.list')).text).toContain('it lacks my-account:read');
+    expect(await bed.read(reader, 'Sales.list')).toMatchObject({ isError: false });
     // An application that hears this asks the person for the missing right.
     const refused = await bed.callTool(reader, 'my_points', { audience: 'shop' }).expect(403);
     expect(refused.get('WWW-Authenticate')).toMatch(/insufficient_scope.*my-points:read/);

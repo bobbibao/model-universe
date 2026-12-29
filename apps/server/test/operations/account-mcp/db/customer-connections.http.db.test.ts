@@ -139,7 +139,7 @@ describe('signing in', () => {
 describe('the switches of the owner', () => {
   const USUAL = [
     ...['confirm_change', 'follow_order', 'get_product', 'get_store_policies', 'list_product_filters', 'my_orders'],
-    ...['my_points', 'return_order', 'search_products', 'spend_points'],
+    ...['my_points', 'pay_order', 'prepare_order', 'price_cart', 'return_order', 'search_products', 'spend_points'],
   ];
   const BRIDGE = ['change_shop', 'find_operation', 'keep_photo', 'prepare_change', 'read_shop'];
 

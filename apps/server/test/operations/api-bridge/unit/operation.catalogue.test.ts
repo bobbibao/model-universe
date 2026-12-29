@@ -64,7 +64,10 @@ it('has every operation of the shop for customers, or a reason why not, and noth
 it('gives customers without the right to an area only what everybody may do', () => {
   const open = [...catalogue.all('shop').values()].filter(({ area }) => area === null);
   const changes = open.filter(({ method }) => method !== 'get').map(({ id }) => id);
-  expect(changes.toSorted()).toEqual(['Cart.delivery', 'Cart.quote', 'ConditionCase.match', 'Contact.send']);
+  expect(changes.toSorted()).toEqual(['Cart.delivery', 'ConditionCase.match', 'Contact.send']);
+  // They answer guests too, and a signed-in person with something of their own.
+  for (const id of ['Cart.quote', 'Promotions.promotions', 'Recommendations.list'])
+    expect(catalogue.get(id, 'shop').area, id).not.toBeNull();
 });
 
 it('gives everything an area, except what everybody may read', () => {

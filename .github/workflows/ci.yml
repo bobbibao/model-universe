@@ -86,9 +86,11 @@ jobs:
       - run: pnpm --filter "@mu/server..." --filter "@mu/storefront..." --filter "@mu/admin..." build
       # In the Chrome of the runner.
       - run: pnpm --filter @mu/acceptance flows
+      # A shop of its own, where customers pay the QR code of a fake payOS.
+      - run: pnpm --filter @mu/acceptance flows:paying
       - name: What the pages showed
         if: failure()
-        run: find tooling/acceptance/.artifacts/e2e -name error-context.md -exec cat {} +
+        run: find tooling/acceptance/.artifacts/e2e* -name error-context.md -exec cat {} +
 
   # The assistant of the customers and the AI area of the admin site, on the shop of a developer (`pnpm dev`). The answers
   # are written beforehand; with a real model the same flows run on a developer's machine.

@@ -462,6 +462,9 @@ importers:
       umzug:
         specifier: ^3.8.3
         version: 3.8.3(@types/node@26.6.12)
+      uqr:
+        specifier: ^0.1.3
+        version: 0.1.3
       web-push:
         specifier: 3.6.7
         version: 3.6.7(supports-color@8.1.1)
@@ -514,6 +517,9 @@ importers:
       fast-check:
         specifier: ^5.0.1
         version: 5.0.1
+      jsqr:
+        specifier: ^1.4.0
+        version: 1.4.0
       supertest:
         specifier: ^7.3.2
         version: 7.3.2(supports-color@8.1.1)
@@ -5591,6 +5597,9 @@ packages:
   jsonfile@4.0.0:
     resolution: {integrity: sha512-m6F1R3z8jjlf2imQHS2Qez5sjKWQzbuuhuJ/FKYFRZvPE3PuHcSMVZzfsLhGVOkfd20obL5SWEBew5ShlquNxg==}
 
+  jsqr@1.4.0:
+    resolution: {integrity: sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==}
+
   jwa@2.0.2:
     resolution: {integrity: sha512-mDU7wIfQ2BLa8FpQfK96Kj+yzTGklqQSVMv8lE4xxffUPtPU/IDPIAgvl+x8alQ0+/mqKmQYaQOHSB7WQO3HMg==}
 
@@ -7059,6 +7068,9 @@ packages:
     hasBin: true
     peerDependencies:
       browserslist: '>= 4.21.0'
+
+  uqr@0.1.3:
+    resolution: {integrity: sha512-0rjE8iEJe4YmT9TOhwsZtqCMRLc5DXZUI2UEYUUg63ikBkqqE5EYWaI0etFe/5KUcmcYwLih2RND1kq+hrUJXA==}
 
   uri-js-replace@1.0.3:
     resolution: {integrity: sha512-MMvVPvWo7I8nHX2Qn3+cji4YPAvEqBKjBoUqt7Z0RpE5hLdDpRLqaNfJtTwf56m40EQt2fJfptnrQdL2LXR99A==}
@@ -11651,6 +11663,8 @@ snapshots:
     optionalDependencies:
       graceful-fs: 4.2.12
 
+  jsqr@1.4.0: {}
+
   jwa@2.0.2:
     dependencies:
       buffer-equal-constant-time: 1.0.1
@@ -13319,6 +13333,8 @@ snapshots:
       browserslist: 4.30.0
       escalade: 3.2.0
       picocolors: 1.1.1
+
+  uqr@0.1.3: {}
 
   uri-js-replace@1.0.3: {}
 

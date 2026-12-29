@@ -11,7 +11,7 @@ const tokenSchema = z.object({ access_token: z.string() });
 const answerSchema = z.object({
   result: z.object({
     structuredContent: z.looseObject({}).optional(),
-    content: z.array(z.object({ text: z.string() })).default([]),
+    content: z.array(z.object({ text: z.string().optional(), data: z.base64().optional() })).default([]),
   }),
 });
 
@@ -52,16 +52,24 @@ export const startApplication = async (path: '/api/mcp/admin' | '/api/mcp/accoun
       },
       data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } },
     });
-  const answerOf = async (request: APIRequestContext, name: string, input: object = {}): Promise<unknown> => {
+  const resultOf = async (request: APIRequestContext, name: string, input: object) => {
     const answer = await useTool(request, name, input);
     // An event stream with one message.
     const [, message = ''] = /^data: (.*)$/m.exec(await answer.text()) ?? [];
-    const { structuredContent, content } = answerSchema.parse(JSON.parse(message)).result;
+    return answerSchema.parse(JSON.parse(message)).result;
+  };
+  const answerOf = async (request: APIRequestContext, name: string, input: object = {}): Promise<unknown> => {
+    const { structuredContent, content } = await resultOf(request, name, input);
     return structuredContent ?? JSON.parse(content[0]?.text ?? 'null');
+  };
+  /** The answer with the picture beside it. */
+  const answerWithPicture = async (request: APIRequestContext, name: string, input: object = {}) => {
+    const { content } = await resultOf(request, name, input);
+    return { answer: JSON.parse(content[0]?.text ?? 'null') as unknown, picture: content[1]?.data };
   };
   return {
     ...{ signInAddress: `/api/oauth/authorize?${signIn.toString()}`, host: new URL(returnAddress).host, resource },
-    ...{ finish, useTool, answerOf },
+    ...{ finish, useTool, answerOf, answerWithPicture },
   };
 };
 export type ConnectedApplication = Awaited<ReturnType<typeof startApplication>>;

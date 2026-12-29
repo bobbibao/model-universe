@@ -22,7 +22,7 @@ export const SWITCHES: Readonly<
   },
   'shop-bridge': {
     label: 'Khách làm được mọi việc như trên web',
-    description: 'Tắt thì ứng dụng của khách chỉ còn tìm hàng, xem đơn và điểm thưởng.',
+    description: 'Tắt thì ứng dụng của khách chỉ còn tìm hàng, đặt hàng, trả tiền, xem đơn và điểm thưởng.',
   },
 };
 

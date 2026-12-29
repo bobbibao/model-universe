@@ -83,10 +83,7 @@ export const shopEnvironment = ({
     AGENT_API_TOKEN,
     AGENT_ACTOR_SECRET: TEST_KEY,
     AGENT_APPROVAL_SECRET,
-    PAYOS_CLIENT_ID: 'acceptance',
-    PAYOS_API_KEY: 'acceptance',
-    PAYOS_CHECKSUM_KEY,
-    PAYOS_BASE_URL: outside,
+    ...payosEnvironment(outside),
     SUPERAI_BASE_URL: outside,
     SUPERAI_ORDER_MODE: 'simulate',
     SUPERAI_WEBHOOK_TOKEN: TEST_KEY,
@@ -117,7 +114,17 @@ interface INewShopOptions {
   readonly workDir: string;
 }
 
-/** The api and the worker of the new server. Without payOS keys a customer pays by a transfer of their own. */
+const payosEnvironment = (outside: string): Record<string, string> => ({
+  PAYOS_CLIENT_ID: 'acceptance',
+  PAYOS_API_KEY: 'acceptance',
+  PAYOS_CHECKSUM_KEY,
+  PAYOS_BASE_URL: outside,
+});
+
+/**
+ * The api and the worker of the new server. A customer pays by a transfer of their own, or with `PAYMENTS=payos` by the
+ * QR code of the fake payOS.
+ */
 export const newShopEnvironment = ({
   databaseUrl,
   redisUrl,
@@ -161,6 +168,7 @@ export const newShopEnvironment = ({
     META_ADS_MODE: 'fake',
     GOOGLE_ADS_MODE: 'fake',
     TIKTOK_ADS_MODE: 'fake',
+    ...(process.env.PAYMENTS === 'payos' && payosEnvironment(outside)),
   };
 };
 
