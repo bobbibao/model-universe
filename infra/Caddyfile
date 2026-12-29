@@ -46,6 +46,12 @@
 		}
 		reverse_proxy api:3000
 	}
+	# Where an application like Claude looks for the sign-in of the shop. Exactly these: what else lies below
+	# /.well-known is not of the api.
+	@connections path /.well-known/oauth-authorization-server /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/api/mcp/admin
+	handle @connections {
+		reverse_proxy api:3000
+	}
 	handle /api/* {
 		request_body {
 			max_size 1MB

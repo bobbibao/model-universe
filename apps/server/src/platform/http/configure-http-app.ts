@@ -1,8 +1,9 @@
-import { VersioningType } from '@nestjs/common';
+import { RequestMethod, VersioningType } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { requestIdOf } from '../context/request-id.js';
+import { WELL_KNOWN_PATHS } from './well-known-paths.js';
 
 /**
  * Routes are `/api/v1/...`. URLs registered at providers never change, so their controllers are unversioned:
@@ -19,6 +20,6 @@ export const configureHttpApp = (app: NestExpressApplication): void => {
   });
   // A market report of the agent with 500 prices is larger than the 100 kB that are usual.
   app.useBodyParser('json', { limit: '2mb' });
-  app.setGlobalPrefix('api');
+  app.setGlobalPrefix('api', { exclude: WELL_KNOWN_PATHS.map((path) => ({ path, method: RequestMethod.GET })) });
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 };

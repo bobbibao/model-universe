@@ -27,6 +27,7 @@ const SCHEMAS = [
   'market',
   'mcp',
   'agent_gateway',
+  'connections',
   'finance',
   'policies',
   'notifications',

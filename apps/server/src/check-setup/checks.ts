@@ -1,7 +1,7 @@
 import type { ICheck } from './check.js';
 import { backupCheck, databaseCheck } from './checks/database.check.js';
 import { googleCheck } from './checks/google.check.js';
-import { agentKeysCheck, shopKeysCheck } from './checks/keys.check.js';
+import { agentKeysCheck, connectionsKeyCheck, shopKeysCheck } from './checks/keys.check.js';
 import { mailCheck, ordersMailCheck } from './checks/mail.check.js';
 import { payosCheck, payosPayoutCheck } from './checks/payos.check.js';
 import { redisCheck } from './checks/redis.check.js';
@@ -35,6 +35,7 @@ export const CHECKS: readonly ICheck[] = [
   googleCheck,
   webPushCheck,
   agentKeysCheck,
+  connectionsKeyCheck,
   agentServerCheck,
   backupCheck,
 ];

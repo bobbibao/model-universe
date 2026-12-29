@@ -6,6 +6,17 @@ import { FakeFileStore } from './fake-file-store.ts';
 import { type FakePayos } from './fake-payos.ts';
 import { type Mailbox } from './mailbox.ts';
 
+/** What Claude Code says of itself at `https://claude.ai/oauth/claude-code-client-metadata`. */
+const CLAUDE_CODE = {
+  client_id: 'https://claude.ai/oauth/claude-code-client-metadata',
+  client_name: 'Claude Code',
+  redirect_uris: ['http://localhost/callback', 'http://127.0.0.1/callback'],
+  grant_types: ['authorization_code', 'refresh_token'],
+  response_types: ['code'],
+  application_type: 'native',
+  token_endpoint_auth_method: 'none',
+};
+
 const paymentSchema = z.object({ memo: z.string(), amountVnd: z.int().positive().optional() });
 
 /**
@@ -19,6 +30,7 @@ export const createOutsideWorld = (payos: FakePayos, mailbox: Mailbox): Server =
       const { memo, amountVnd } = paymentSchema.parse(body);
       return payos.pay(memo, amountVnd);
     }
+    if (url.pathname === new URL(CLAUDE_CODE.client_id).pathname) return CLAUDE_CODE;
     if (url.pathname === '/mail') return mailbox.mails.filter(({ to }) => to === url.searchParams.get('to'));
     return payos.answer(request.method ?? 'GET', url.pathname, body) ?? answerCarrier(url);
   };

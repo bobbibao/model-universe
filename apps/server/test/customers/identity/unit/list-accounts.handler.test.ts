@@ -24,6 +24,7 @@ const setUp = (buyers: number) => {
     publicAuthorsOf: vi.fn(),
     contactsOf: vi.fn<IAccountDirectory['contactsOf']>(() => Promise.resolve(new Map())),
     isGoogleLinked: vi.fn(),
+    findAdminSessionVersion: vi.fn(),
     namesOf: vi.fn<IAccountDirectory['namesOf']>(() => Promise.resolve(new Map())),
   };
   return { source, purchases, directory };

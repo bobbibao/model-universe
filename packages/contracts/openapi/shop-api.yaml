@@ -10337,6 +10337,284 @@ paths:
       summary: Rename, describe, order or retire a condition; the rules only of an added one
       tags:
         - conditions
+  /api/v1/admin/connections:
+    get:
+      operationId: AdminConnectionController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  address:
+                    type: string
+                  connections:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        allowedBy:
+                          type: string
+                        application:
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        expiresAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        lastUsedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        returnHost:
+                          type: string
+                        scopes:
+                          items:
+                            enum:
+                              - products:read
+                              - products:write
+                            type: string
+                          type: array
+                      required:
+                        - id
+                        - application
+                        - returnHost
+                        - scopes
+                        - allowedBy
+                        - createdAt
+                        - expiresAt
+                        - lastUsedAt
+                      type: object
+                    type: array
+                  isConfigured:
+                    type: boolean
+                  isOn:
+                    type: boolean
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - isOn
+                  - version
+                  - isConfigured
+                  - address
+                  - connections
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "The connected applications: all of them for the owner, their own for another admin"
+      tags:
+        - connections
+  /api/v1/admin/connections/requests/{requestId}:
+    get:
+      operationId: AdminConnectionRequestController_get_v1
+      parameters:
+        - in: path
+          name: requestId
+          required: true
+          schema:
+            pattern: ^[\w-]{20,64}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  application:
+                    type: string
+                  isOnOwnComputer:
+                    type: boolean
+                  returnHost:
+                    type: string
+                  scopes:
+                    items:
+                      enum:
+                        - products:read
+                        - products:write
+                      type: string
+                    type: array
+                required:
+                  - application
+                  - returnHost
+                  - isOnOwnComputer
+                  - scopes
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Which application asks for what, and where the answer goes
+      tags:
+        - connections
+  /api/v1/admin/connections/requests/{requestId}/allow:
+    post:
+      operationId: AdminConnectionRequestController_allow_v1
+      parameters:
+        - in: path
+          name: requestId
+          required: true
+          schema:
+            pattern: ^[\w-]{20,64}$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                scopes:
+                  items:
+                    enum:
+                      - products:read
+                      - products:write
+                    type: string
+                  minItems: 1
+                  type: array
+              required:
+                - scopes
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  continueTo:
+                    type: string
+                required:
+                  - continueTo
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Let the application in, with what it asked for or less; needs the password again
+      tags:
+        - connections
+  /api/v1/admin/connections/requests/{requestId}/refuse:
+    post:
+      operationId: AdminConnectionRequestController_refuse_v1
+      parameters:
+        - in: path
+          name: requestId
+          required: true
+          schema:
+            pattern: ^[\w-]{20,64}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  continueTo:
+                    type: string
+                required:
+                  - continueTo
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Send the application away
+      tags:
+        - connections
+  /api/v1/admin/connections/switch:
+    put:
+      operationId: AdminConnectionController_change_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                isOn:
+                  type: boolean
+              required:
+                - isOn
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+        - __Host-mu_admin: []
+      summary: "Owner only: open the endpoint for applications, or close it with its sign-in"
+      tags:
+        - connections
+  /api/v1/admin/connections/{connectionId}:
+    delete:
+      operationId: AdminConnectionController_withdraw_v1
+      parameters:
+        - in: path
+          name: connectionId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: End a connection at once, with all its tokens
+      tags:
+        - connections
   /api/v1/admin/contacts:
     get:
       operationId: AdminContactsController_list_v1

@@ -75,6 +75,14 @@ export class AccountDirectory implements IAccountDirectory {
     return rows.map(({ id }) => id as number);
   }
 
+  async findAdminSessionVersion(userId: number): Promise<number | null> {
+    const row = await UserModel.findOne({
+      attributes: ['sessionVersion'],
+      where: { id: userId, role: 'ADMIN', isActive: true },
+    });
+    return row?.sessionVersion ?? null;
+  }
+
   async listAdminEmails(transaction?: ITransaction): Promise<string[]> {
     const rows = await UserModel.findAll({
       attributes: ['email'],

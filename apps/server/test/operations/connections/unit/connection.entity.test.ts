@@ -1,0 +1,41 @@
+import { expect, it } from 'vitest';
+import { connectionScopesIn } from '#modules/operations/connections/domain/connection-scope.js';
+import { Connection, type IConnectionProps } from '#modules/operations/connections/domain/connection.entity.js';
+
+const START = new Date('2026-12-01T00:00:00Z');
+const after = (days: number) => new Date(START.getTime() + days * 86_400_000);
+const allowed = Connection.allow(
+  {
+    ...{ grantId: 'g', userId: 7, sessionVersion: 3, clientId: 'https://claude.ai/x', returnHost: 'claude.ai' },
+    scopes: ['products:read'],
+  },
+  START,
+);
+const connection = (changes: Partial<IConnectionProps> = {}) =>
+  Connection.restore({ ...allowed, id: 1, lastUsedAt: null, endedAt: null, ...changes });
+
+it('needs something it may do', () => {
+  expect(() => Connection.allow({ ...allowed, scopes: [] }, START)).toThrow(RangeError);
+});
+
+it.each([
+  ['new', {}, 3, 0, true],
+  ['unused for 29 days', {}, 3, 29, true],
+  ['unused for 30 days', {}, 3, 30, false],
+  ['used on day 80', { lastUsedAt: after(80) }, 3, 89, true],
+  ['used on day 80, at its end', { lastUsedAt: after(80) }, 3, 90, false],
+  ['ended', { endedAt: after(1) }, 3, 2, false],
+  ['of an account with a new password', {}, 4, 1, false],
+  ['of somebody who is no admin now', {}, null, 1, false],
+] as const)('is open or not: %s', (_, changes, sessionVersion, days, isOpen) => {
+  expect(connection(changes).isOpen(sessionVersion, after(days))).toBe(isOpen);
+});
+
+it('reads the scopes it knows', () => {
+  expect(connectionScopesIn('openid products:write products:read orders:write')).toEqual([
+    'products:read',
+    'products:write',
+  ]);
+  expect(connectionScopesIn('')).toEqual([]);
+  expect(connectionScopesIn(undefined)).toEqual([]);
+});
