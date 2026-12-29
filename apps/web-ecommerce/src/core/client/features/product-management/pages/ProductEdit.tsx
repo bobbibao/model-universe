@@ -97,8 +97,7 @@ const ProductEdit = () => {
   const [mainImage, setMainImage] = useState<ImageItem | null>(null);
   const [gallery, setGallery] = useState<ImageItem[]>([]);
   const [saving, setSaving] = useState(false);
-  // Which button asked to save: stay on the product, or go back to the list afterwards.
-  const [confirmingSave, setConfirmingSave] = useState<'stay' | 'list' | null>(null);
+  const [confirmingSave, setConfirmingSave] = useState(false);
   // The state last loaded or saved: the editor is dirty while the form differs from it.
   const [saved, setSaved] = useState<EditorState | null>(null);
 
@@ -156,8 +155,8 @@ const ProductEdit = () => {
     setValues((current) => ({ ...current, [key]: value }));
 
   // Save asks first: the button checks the form, then a confirmation names the tabs that changed.
-  const requestSave = (then: 'stay' | 'list') => {
-    if (validate()) setConfirmingSave(then);
+  const requestSave = () => {
+    if (validate()) setConfirmingSave(true);
   };
 
   const validate = () => {
@@ -176,7 +175,7 @@ const ProductEdit = () => {
     return true;
   };
 
-  const save = async (returnToList = false) => {
+  const save = async () => {
     if (!mainImage || !validate()) return;
     setSaving(true);
     const urls = await uploadPendingImages([mainImage, ...gallery]);
@@ -193,10 +192,8 @@ const ProductEdit = () => {
         })
       : undefined;
     setSaving(false);
-    setConfirmingSave(null);
-    if (!updated) return;
-    applyProduct(updated);
-    if (returnToList) router.push(lastListPath());
+    setConfirmingSave(false);
+    if (updated) applyProduct(updated);
   };
 
   if (product === undefined) {
@@ -413,21 +410,12 @@ const ProductEdit = () => {
               </button>
               <button
                 type="button"
-                onClick={() => requestSave('stay')}
+                onClick={requestSave}
                 disabled={saving || !dirty}
                 title={dirty ? undefined : 'Chưa có thay đổi nào để lưu'}
                 className="rounded-md bg-brand px-5 py-2 font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60"
               >
                 {saving ? t('saving') : t('save')}
-              </button>
-              <button
-                type="button"
-                onClick={() => requestSave('list')}
-                disabled={saving || !dirty}
-                title={dirty ? 'Lưu rồi quay lại đúng danh sách đang xem' : 'Chưa có thay đổi nào để lưu'}
-                className="rounded-md bg-brand px-5 py-2 font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60"
-              >
-                Lưu và về danh sách
               </button>
             </div>
           </div>
@@ -436,7 +424,7 @@ const ProductEdit = () => {
 
       <ProductOwnership productId={productId} verifiedAt={product.ownershipVerifiedAt} />
       <ConfirmModal
-        open={confirmingSave !== null}
+        open={confirmingSave}
         title="Lưu thay đổi?"
         message={
           <>
@@ -456,10 +444,10 @@ const ProductEdit = () => {
             )}
           </>
         }
-        confirmLabel={confirmingSave === 'list' ? 'Lưu và về danh sách' : 'Lưu'}
-        onConfirm={() => save(confirmingSave === 'list')}
+        confirmLabel="Lưu"
+        onConfirm={save}
         onClose={() => {
-          if (!saving) setConfirmingSave(null);
+          if (!saving) setConfirmingSave(false);
         }}
       />
       <ConfirmModal
