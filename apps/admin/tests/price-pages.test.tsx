@@ -99,6 +99,10 @@ describe('price approvals', () => {
     const send = within(dialog).getByRole('button', { name: 'Gửi đề xuất' });
     await userEvent.click(send);
     expect(within(dialog).getByText('Hãy ghi lý do.')).toBeInTheDocument();
+    // It gets the focus a frame later; whoever types elsewhere before that would write into it.
+    await waitFor(() => {
+      expect(within(dialog).getByLabelText(/Lý do/)).toHaveFocus();
+    });
     await userEvent.clear(within(dialog).getByLabelText(/Đóng gói/));
     await userEvent.type(within(dialog).getByLabelText(/Đóng gói/), '12000');
     await userEvent.type(within(dialog).getByLabelText(/Lý do/), 'Phiếu nhập 7');
