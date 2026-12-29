@@ -6917,6 +6917,222 @@ paths:
       tags:
         - agent
       x-permission: agent:manage
+  /api/v1/admin/agent/proposals:
+    get:
+      operationId: AdminAgentProposalsController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    changedAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    kind:
+                      nullable: true
+                      type: string
+                    severity:
+                      nullable: true
+                      type: string
+                    threadId:
+                      type: string
+                    title:
+                      type: string
+                  required:
+                    - threadId
+                    - title
+                    - kind
+                    - severity
+                    - changedAt
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The proposals of the agent that wait for an approval, the latest first
+      tags:
+        - agent
+      x-permission: agent:read
+  /api/v1/admin/agent/proposals/{threadId}:
+    get:
+      operationId: AdminAgentProposalsController_get_v1
+      parameters:
+        - in: path
+          name: threadId
+          required: true
+          schema:
+            pattern: ^[A-Za-z0-9-]{1,64}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  expiresAt:
+                    nullable: true
+                    type: string
+                  options:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        actions:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              body:
+                                additionalProperties: {}
+                                type: object
+                              description:
+                                type: string
+                              endpoint:
+                                type: string
+                            required:
+                              - description
+                              - endpoint
+                              - body
+                            type: object
+                          type: array
+                        isRecommended:
+                          type: boolean
+                        optionId:
+                          type: string
+                        rationale:
+                          type: string
+                        tier:
+                          nullable: true
+                          type: string
+                        title:
+                          type: string
+                        totalVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        work:
+                          type: string
+                      required:
+                        - optionId
+                        - title
+                        - rationale
+                        - tier
+                        - totalVnd
+                        - isRecommended
+                        - work
+                        - actions
+                      type: object
+                    type: array
+                  summary:
+                    type: string
+                  threadId:
+                    type: string
+                required:
+                  - threadId
+                  - summary
+                  - expiresAt
+                  - options
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: A proposal of the agent with its options, what each would do and cost
+      tags:
+        - agent
+      x-permission: agent:read
+  /api/v1/admin/agent/proposals/{threadId}/decision:
+    post:
+      operationId: AdminAgentProposalsController_decide_v1
+      parameters:
+        - in: path
+          name: threadId
+          required: true
+          schema:
+            pattern: ^[A-Za-z0-9-]{1,64}$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - properties:
+                    confirmTotalVnd:
+                      maximum: 2147483647
+                      minimum: 1
+                      type: integer
+                    decision:
+                      enum:
+                        - approve
+                      type: string
+                    note:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                    optionId:
+                      maxLength: 100
+                      type: string
+                  required:
+                    - decision
+                    - optionId
+                  type: object
+                - properties:
+                    decision:
+                      enum:
+                        - reject
+                      type: string
+                    note:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                  required:
+                    - decision
+                  type: object
+                - properties:
+                    decision:
+                      enum:
+                        - answer
+                      type: string
+                    note:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                  required:
+                    - decision
+                    - note
+                  type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+        - __Host-mu_admin: []
+      summary: Approve an option of a proposal, reject the proposal, or answer the agent
+      tags:
+        - agent
+      x-permission: agent:manage
   /api/v1/admin/agent/settings:
     get:
       operationId: AdminAgentSettingsController_get_v1

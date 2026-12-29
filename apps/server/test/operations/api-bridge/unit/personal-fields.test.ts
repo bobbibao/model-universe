@@ -25,6 +25,7 @@ const REVIEWED = [
   // Rules, terms and models as they were then.
   /\.?(settings|modelSnapshot|benefitSnapshot|rewardSnapshot|snapshot|acceptedTerms|placements)\.\*$/,
   /^AdminAgentSettings\.get:/,
+  /^AdminAgentProposals\.get:options\.actions\.body\.\*$/,
   /^AdminCustomers\.read:loyalty\.history\.details\.\*$/,
 ];
 
