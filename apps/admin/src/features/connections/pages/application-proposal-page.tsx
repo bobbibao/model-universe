@@ -48,32 +48,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 const COLUMNS: readonly IDataTableColumn<ApplicationProposal>[] = [
   {
-    key: 'product',
-    header: 'Sản phẩm',
-    isEssential: true,
-    className: 'min-w-48',
-    render: ({ productId, productName, sku }) => (
-      <>
-        <Link to={`/products/${productId}`} className="font-medium hover:underline">
-          {productName}
-        </Link>
-        <span className="block text-xs text-muted dark:text-bodydark">{sku}</span>
-      </>
-    ),
-  },
-  {
-    key: 'change',
-    header: 'Đề xuất',
-    isEssential: true,
-    className: 'min-w-64',
-    render: (proposal) =>
-      changeLines(proposal).map((line, index) => (
-        <span key={line} className={index === 0 ? 'block font-medium' : 'block text-xs text-muted dark:text-bodydark'}>
-          {line}
-        </span>
-      )),
-  },
-  {
     key: 'why',
     header: 'Lý do ứng dụng đưa ra',
     className: 'min-w-56',
@@ -95,10 +69,9 @@ const COLUMNS: readonly IDataTableColumn<ApplicationProposal>[] = [
   {
     key: 'state',
     header: 'Trạng thái',
-    render: ({ state, isOutdated, decidedBy }) => (
+    render: ({ state, decidedBy }) => (
       <>
         <Badge tone={STATES[state].tone}>{STATES[state].label}</Badge>
-        {isOutdated ? <span className="mt-1 block text-xs text-danger">Số liệu đã đổi, không duyệt được</span> : null}
         {decidedBy === null ? null : <span className="mt-1 block text-xs">{decidedBy}</span>}
       </>
     ),
@@ -134,36 +107,56 @@ export const Page = () => {
   };
 
   const columns: readonly IDataTableColumn<ApplicationProposal>[] = [
-    ...COLUMNS,
     {
-      key: 'actions',
-      header: <span className="sr-only">Thao tác</span>,
+      key: 'proposal',
+      header: 'Đề xuất',
       isEssential: true,
-      render: (proposal) =>
-        proposal.state === 'open' ? (
-          <span className="flex gap-2">
-            <Button
-              size="sm"
-              disabled={isBusy || proposal.isOutdated}
-              aria-label={`Duyệt: ${proposal.productName}`}
-              onClick={() => {
-                setAsked(proposal);
-              }}
+      // One column, so that a phone shows the numbers and the answers without scrolling sideways.
+      className: 'min-w-76',
+      render: (proposal) => (
+        <>
+          <Link to={`/products/${proposal.productId}`} className="font-medium hover:underline">
+            {proposal.productName}
+          </Link>
+          <span className="block text-xs text-muted dark:text-bodydark">{proposal.sku}</span>
+          {changeLines(proposal).map((line, index) => (
+            <span
+              key={line}
+              className={index === 0 ? 'mt-1 block font-medium' : 'block text-xs text-muted dark:text-bodydark'}
             >
-              Duyệt
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={isBusy}
-              aria-label={`Từ chối: ${proposal.productName}`}
-              onClick={() => void decide(proposal, 'reject')}
-            >
-              Từ chối
-            </Button>
-          </span>
-        ) : null,
+              {line}
+            </span>
+          ))}
+          {proposal.state === 'open' ? (
+            <span className="mt-2 flex gap-2">
+              <Button
+                size="sm"
+                disabled={isBusy || proposal.isOutdated}
+                aria-label={`Duyệt: ${proposal.productName}`}
+                onClick={() => {
+                  setAsked(proposal);
+                }}
+              >
+                Duyệt
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={isBusy}
+                aria-label={`Từ chối: ${proposal.productName}`}
+                onClick={() => void decide(proposal, 'reject')}
+              >
+                Từ chối
+              </Button>
+            </span>
+          ) : null}
+          {proposal.isOutdated ? (
+            <span className="mt-1 block text-xs text-danger">Số liệu đã đổi, không duyệt được</span>
+          ) : null}
+        </>
+      ),
     },
+    ...COLUMNS,
   ];
 
   const show = (state: string, page = 1): void => {

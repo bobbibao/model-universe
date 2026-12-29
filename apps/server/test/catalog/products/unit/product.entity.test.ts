@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { contentVersionOf } from '#modules/catalog/products/domain/products/product-content.js';
 import { type IProductProps, Product } from '#modules/catalog/products/domain/products/product.entity.js';
 import type { ICatalogPlace, IProductSheet } from '#modules/catalog/products/domain/products/product-sheet.js';
 
@@ -109,6 +110,27 @@ describe('editing', () => {
     }).toThrow('price changed');
     product.edit({ ...change, expectedListPriceVnd: 1_000_000 }, NEW, ADMIN, FACTS);
     expect(product.props).toMatchObject({ listPriceVnd: 2_000_000, buybackPriceVnd: 1_494_000 });
+  });
+
+  it('minds what was read of it only when the caller names it', () => {
+    const product = having({});
+    const read = contentVersionOf(product.props);
+    product.edit({ sheet: { name: 'Zaku' } }, NEW, ADMIN, FACTS);
+    const change = { sheet: { scale: '1/100' } };
+    expect(() => {
+      product.edit({ ...change, expectedContentVersion: read }, NEW, ADMIN, FACTS);
+    }).toThrow('Read it again');
+    expect(product.props.scale).toBe(sheet.scale);
+    product.edit({ ...change, expectedContentVersion: contentVersionOf(product.props) }, NEW, ADMIN, FACTS);
+    // The form of the admin site names none, and saves as it always did.
+    product.edit({ sheet: { name: 'Gouf' } }, NEW, ADMIN, FACTS);
+    expect(product.props).toMatchObject({ name: 'Gouf', scale: '1/100' });
+  });
+
+  it('is the same to who read it after a sale and a new price', () => {
+    const product = having({});
+    const sold = having({ stock: 4, listPriceVnd: 2_000_000 });
+    expect(contentVersionOf(sold.props)).toBe(contentVersionOf(product.props));
   });
 
   it('keeps the price of a product from before S existed', () => {

@@ -296,5 +296,7 @@ create index if not exists proposal_state_id on admin_mcp.proposal (state, id);
 `;
 
 export const up: IMigration['up'] = async ({ sequelize, transaction }) => {
-  await sequelize.query([FINANCE, POLICIES, NOTIFICATIONS, SETTINGS, CONNECTIONS, ADMIN_MCP].join('\n'), { transaction });
+  await sequelize.query([FINANCE, POLICIES, NOTIFICATIONS, SETTINGS, CONNECTIONS, ADMIN_MCP].join('\n'), {
+    transaction,
+  });
 };

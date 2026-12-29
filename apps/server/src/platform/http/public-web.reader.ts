@@ -52,28 +52,24 @@ export class PublicWebReader {
       if (url.protocol !== 'https:' || url.username || url.password)
         throw new TypeError('Only a plain https address is read.');
       const headers = { accept, 'user-agent': 'ModelUniverse' };
-      const sent = https.request(
-        url,
-        { agent: this.agent, signal, headers },
-        (answer) => {
-          const chunks: Buffer[] = [];
-          let size = 0;
-          answer.on('data', (chunk: Buffer) => {
-            size += chunk.length;
-            if (size > maxBytes) answer.destroy(new RangeError(`More than ${maxBytes} bytes.`));
-            else chunks.push(chunk);
+      const sent = https.request(url, { agent: this.agent, signal, headers }, (answer) => {
+        const chunks: Buffer[] = [];
+        let size = 0;
+        answer.on('data', (chunk: Buffer) => {
+          size += chunk.length;
+          if (size > maxBytes) answer.destroy(new RangeError(`More than ${maxBytes} bytes.`));
+          else chunks.push(chunk);
+        });
+        answer.on('error', reject);
+        answer.on('end', () => {
+          const known = Object.entries(answer.headers).map(([name, value]) => [name, String(value)]);
+          resolve({
+            status: answer.statusCode ?? 0,
+            headers: Object.fromEntries(known) as Record<string, string>,
+            content: Buffer.concat(chunks),
           });
-          answer.on('error', reject);
-          answer.on('end', () => {
-            const known = Object.entries(answer.headers).map(([name, value]) => [name, String(value)]);
-            resolve({
-              status: answer.statusCode ?? 0,
-              headers: Object.fromEntries(known) as Record<string, string>,
-              content: Buffer.concat(chunks),
-            });
-          });
-        },
-      );
+        });
+      });
       sent.on('error', reject).end();
     });
   }
