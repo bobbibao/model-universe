@@ -38,14 +38,22 @@ import {
   PROMOTED_PRODUCT_READER,
 } from './application/sale-items/promoted-product.reader.interface.js';
 import type { IFilterChoices, ShopSort } from './application/search/product.catalog.interface.js';
-import type { ISalePrices } from './application/sale-items/sale-prices.interface.js';
+import type { IShelfFilter, IShelfSort } from './application/search/product.shelf.interface.js';
+import type { IProductSalePrice, ISalePrices } from './application/sale-items/sale-prices.interface.js';
 import { GetProductFiltersQuery } from './application/search/queries/get-product-filters/get-product-filters.query.js';
 import { GetProductPageQuery } from './application/search/queries/get-product-page/get-product-page.query.js';
 import {
   type IProductSearch,
   ListProductsQuery,
 } from './application/search/queries/list-products/list-products.query.js';
-import type { IProductCard, IProductPageView } from './application/search/queries/product-card.view.js';
+import { ListShelfQuery } from './application/search/queries/list-shelf/list-shelf.query.js';
+import { GetProductQuery } from './application/products/queries/get-product/get-product.query.js';
+import type { IProductView } from './application/products/queries/product.view.js';
+import type {
+  IAdminProductCard,
+  IProductCard,
+  IProductPageView,
+} from './application/search/queries/product-card.view.js';
 import { SalePricesRegistry } from './application/sale-items/sale-prices.registry.js';
 import { assertReceivable, assertTransferable, assertUnitReceivable } from './domain/sale-items/receiving.policy.js';
 import type { IPriceCounts, IProductPrices } from './domain/sale-items/product-prices.js';
@@ -81,6 +89,19 @@ export class ProductsFacade {
   /** The page of one product, by id, public UUID or slug, with the other conditions of its model. */
   getForCustomers(key: number | string): Promise<IProductPageView> {
     return this.queryBus.execute(new GetProductPageQuery(key));
+  }
+
+  /** Every product as staff see it, hidden ones too. */
+  listForStaff(filter: IShelfFilter, sort: IShelfSort, page: IPageRequest): Promise<IPage<IAdminProductCard>> {
+    return this.queryBus.execute(new ListShelfQuery(filter, sort, page));
+  }
+
+  /** One product with everything staff see, its cost and supplier included. */
+  async getForStaff(productId: number): Promise<IProductView & IProductSalePrice> {
+    const product = await this.queryBus.execute(new GetProductQuery(productId));
+    const price = (await this.salePrices.prices.salePrices([product])).get(productId);
+    if (!price) throw new Error(`Product ${productId} has no sale price.`);
+    return { ...product, ...price };
   }
 
   /** The brands, scales and prices there are. */

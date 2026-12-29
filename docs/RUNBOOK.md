@@ -620,7 +620,15 @@ Try it twice a year on another machine. `infra/smoke.sh` does the same on every 
 
 An admin connects Claude, Claude Code or ChatGPT to `<shop>/api/mcp/admin`. The application then works in the name of
 that admin, with what the admin allowed. It is another endpoint than `/api/mcp`, which is for customers and needs no
-sign-in. So far it has one tool, `get_connection`, which says what the connection may do; the tools for products follow.
+sign-in. So far its tools only read; those that change products follow.
+
+| Tool | What it answers |
+|---|---|
+| `list_shop_products`, `get_shop_product` | Products as the admin site shows them, drafts and archived ones too, without the import price and the supplier |
+| `get_stock_history` | How many there are, and the latest corrections by hand, without their notes and who made them |
+| `list_catalog_choices` | Categories, brands and scales |
+| `list_orders`, `get_order` | Number, state, total and lines of orders, never the customer |
+| `get_connection` | What the connection may do, and when it ends |
 
 ### Turn it on
 
@@ -644,7 +652,8 @@ the name and at the host the answer goes to, choose what it may do, and enter th
 - **On your machine:** `pnpm dev`, then Claude Code with `http://localhost:6050/api/mcp/admin`. The api reads the
   document of Claude Code from claude.ai, so it needs the internet. Claude and ChatGPT on the web cannot reach your machine.
 
-Then ask the application: "Check the connection to the shop." It calls `get_connection`.
+Then ask the application: "Check the connection to the shop." It calls `get_connection`. Then: "Which products are about
+to sell out?"
 
 ### When something is wrong
 

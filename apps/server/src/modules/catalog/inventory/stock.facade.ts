@@ -3,11 +3,16 @@ import type { ITransaction } from '#common/application/unit-of-work.interface.js
 import { ConflictError } from '#common/domain/errors.js';
 import { type IUnitReceipt, ProductsFacade } from '../products/index.js';
 import {
+  type IStockAdjustmentRepository,
+  STOCK_ADJUSTMENT_REPOSITORY,
+} from './application/ports/stock-adjustment.repository.interface.js';
+import {
   type IStockImportRepository,
   STOCK_IMPORT_REPOSITORY,
 } from './application/ports/stock-import.repository.interface.js';
 import { type IStockLedger, STOCK_LEDGER } from './application/ports/stock.ledger.interface.js';
 import { StockMover } from './application/services/stock.mover.js';
+import type { IStockAdjustment } from './domain/stock-adjustment.policy.js';
 import { type IStockCause, type IStockItem, type IUnitSource, mergeStockItems } from './domain/stock-movement.js';
 
 /**
@@ -20,6 +25,7 @@ export class StockFacade {
     private readonly products: ProductsFacade,
     private readonly mover: StockMover,
     @Inject(STOCK_LEDGER) private readonly ledger: IStockLedger,
+    @Inject(STOCK_ADJUSTMENT_REPOSITORY) private readonly adjustments: IStockAdjustmentRepository,
     @Inject(STOCK_IMPORT_REPOSITORY) private readonly imports: IStockImportRepository,
   ) {}
 
@@ -60,6 +66,11 @@ export class StockFacade {
   /** By product, when goods of it last came in; what never came in is missing. */
   lastReceivedAt(transaction: ITransaction): Promise<ReadonlyMap<number, Date>> {
     return this.imports.lastReceivedAt(transaction);
+  }
+
+  /** The latest corrections of a product by admins, the newest first. */
+  listAdjustments(productId: number, limit: number): Promise<IStockAdjustment[]> {
+    return this.adjustments.listOf(productId, limit);
   }
 
   /** Adds to the number sold that the shop shows and sorts by. */
