@@ -40,6 +40,7 @@ in `package.json`).
 | `operations/audit`       | Who did what, and the technical failures people ran into; `platform/audit` writes both logs                                          |
 | `operations/finance`     | What the shop spends: cost types, the append-only book of expenses, and what the goods of each order really cost                     |
 | `operations/connections` | Applications like Claude and ChatGPT that work for an admin: their sign-in (OAuth), what each may do, the switch of the owner        |
+| `operations/api-bridge`  | The routes of our own API for those applications: which there are, and running one as the admin of a connection                      |
 | `operations/admin-mcp`   | The shop for those applications, at `/api/mcp/admin`                                                                                 |
 | `operations/reporting`   | What the shop sold, spent and earned, read from the tables of many modules in one look; writes nothing                               |
 

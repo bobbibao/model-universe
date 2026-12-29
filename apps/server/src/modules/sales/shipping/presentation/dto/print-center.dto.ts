@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { PRINT_STATES } from '../../application/shipments/shipment.repository.interface.js';
 import { LABEL_SIZES, MAX_LABELS } from '../../domain/print-batch.js';
 
@@ -31,11 +32,11 @@ export const printQueueResponseSchema = z.object({
       parcelCount: count,
       cartonCode: z.string().nullable(),
       weightGram: count,
-      recipientName: z.string(),
-      phone: z.string(),
-      address: z.string(),
+      recipientName: personal(z.string()),
+      phone: personal(z.string()),
+      address: personal(z.string()),
       codAmountVnd: count,
-      note: z.string().nullable(),
+      note: personal(z.string().nullable()),
       items: z.array(z.object({ name: z.string(), quantity: count })),
       printedAt: isoTime.nullable(),
       printCount: count,
@@ -49,8 +50,8 @@ export const printQueueResponseSchema = z.object({
       isPlanned: z.boolean(),
       isOnItsWay: z.boolean(),
       missingParcels: count,
-      recipientName: z.string(),
-      address: z.string(),
+      recipientName: personal(z.string()),
+      address: personal(z.string()),
     }),
   ),
   counts: z.object({ unprinted: count, printed: count }),

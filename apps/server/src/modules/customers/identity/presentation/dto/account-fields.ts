@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { ACCOUNT_ROLES, ACCOUNT_SCOPES, EMAIL_PATTERN } from '../../domain/account.entity.js';
 
 export const emailSchema = z
@@ -21,13 +22,13 @@ export const genderSchema = z.enum(['M', 'F']);
 
 export const accountSchema = z.object({
   id: z.int(),
-  email: z.string(),
-  firstName: z.string(),
-  lastName: z.string(),
-  phone: z.string().nullable(),
-  address: z.string().nullable(),
+  email: personal(z.string()),
+  firstName: personal(z.string()),
+  lastName: personal(z.string()),
+  phone: personal(z.string().nullable()),
+  address: personal(z.string().nullable()),
   gender: genderSchema.nullable(),
-  avatar: z.string().nullable(),
+  avatar: personal(z.string().nullable()),
   role: z.enum(ACCOUNT_ROLES),
   commerceScopes: z.array(z.enum(ACCOUNT_SCOPES)),
   isActive: z.boolean(),

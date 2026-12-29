@@ -98,14 +98,14 @@ export class AdminPawnController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'All contracts, the newest first' })
+  @ApiOperation({ summary: 'Pawn contracts, the newest first' })
   @ApiOkResponse({ standardSchema: pawnListResponseSchema })
   list(): Promise<IPawnSummary[]> {
     return this.queryBus.execute(new ListPawnsQuery());
   }
 
   @Get(':contractId')
-  @ApiOperation({ summary: 'One contract with its customer, balance and history' })
+  @ApiOperation({ summary: 'One pawn contract with its customer, balance and history' })
   @ApiOkResponse({ standardSchema: pawnForAdminResponseSchema })
   get(@Param('contractId', { schema: idSchema }) contractId: number): Promise<IPawnView> {
     return this.queryBus.execute(new GetPawnQuery(contractId));

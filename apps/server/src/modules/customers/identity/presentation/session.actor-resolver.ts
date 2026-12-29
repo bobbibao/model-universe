@@ -8,6 +8,7 @@ import type { Env } from '#platform/config/env.schema.js';
 import type { IActiveSession } from '../application/sessions/session.repository.interface.js';
 import { GetActiveSessionQuery } from '../application/sessions/queries/get-active-session/get-active-session.query.js';
 import { isStepUpFresh, type SessionAudience } from '../domain/session.policy.js';
+import { backOfficeActor } from './back-office.actor.js';
 import { SessionCookies } from './session.cookies.js';
 
 /**
@@ -29,10 +30,7 @@ export class SessionActorResolver implements IActorResolver {
       const ownerEmail = this.config.get('ADMIN_EMAIL', { infer: true });
       const stepUpSeconds = this.config.get('STEP_UP_MAX_AGE_SECONDS', { infer: true });
       return {
-        userId: account.props.id,
-        role: account.props.role,
-        isOwner: account.isOwner(ownerEmail),
-        scopes: account.grantedScopes(ownerEmail),
+        ...backOfficeActor(account, ownerEmail),
         hasStepUp: isStepUpFresh(steppedUpAt, new Date(), stepUpSeconds),
       };
     }

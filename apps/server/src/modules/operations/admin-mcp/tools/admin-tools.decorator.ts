@@ -11,11 +11,11 @@ import { ConnectionLimitGuard } from '../http/connection-limit.guard.js';
 export const AdminTools = () =>
   applyDecorators(Injectable(), Public(), UseGuards(ConnectionLimitGuard), UseFilters(McpExceptionFilter));
 
-/** What every tool that changes nothing says of itself. */
-export const READ_TOOL = {
+/** What a tool that changes nothing says of itself, with the right it needs; without one it finds out by itself. */
+export const readTool = (scope?: (typeof CONNECTION_SCOPES)[number]) => ({
   annotations: { readOnlyHint: true, openWorldHint: false },
-  scopes: ['products:read'] satisfies (typeof CONNECTION_SCOPES)[number][],
-};
+  ...(scope && { scopes: [scope] }),
+});
 
 /** `openWorldHint`: it reads a page of somebody else, such as a picture. The key makes a repeated call harmless. */
 export const writeTool = (hints: { readonly destructiveHint: boolean; readonly openWorldHint: boolean }) => ({

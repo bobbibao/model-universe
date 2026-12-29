@@ -30,7 +30,11 @@ const startApplication = async () => {
   const verifier = randomBytes(32).toString('base64url');
   const signIn = new URLSearchParams({
     ...{ client_id: CLIENT_ID, redirect_uri: returnAddress, response_type: 'code', resource: RESOURCE },
-    ...{ scope: 'products:read products:write', state: 'of-claude-code', code_challenge_method: 'S256' },
+    ...{
+      scope: 'products:read products:write orders:read customers:read',
+      state: 'of-claude-code',
+      code_challenge_method: 'S256',
+    },
     code_challenge: createHash('sha256').update(verifier).digest('base64url'),
   });
   const exchange = async (request: APIRequestContext): Promise<string> => {
@@ -85,6 +89,8 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
   await expect(page.getByRole('heading', { name: 'Cho Claude Code kết nối với cửa hàng?' })).toBeVisible();
   const { host } = new URL(application.returnAddress);
   await expect(page.getByText(host)).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Xem đơn hàng, giao hàng và trả hàng' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Xem dữ liệu cá nhân của khách và đối tác' })).not.toBeChecked();
   await page.getByLabel(/Mật khẩu của bạn/).fill(ACCOUNTS.admin.password);
   await page.getByRole('button', { name: 'Cho phép', exact: true }).click();
   await expect(page.getByText('Back in Claude Code')).toBeVisible();
@@ -94,6 +100,10 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
   const answer = await useTool(request, token);
   expect(answer.status()).toBe(200);
   expect(await answer.text()).toContain('Claude Code');
+  const account = { operation: 'AdminAccount.list', input: { perPage: 1 } };
+  expect(await (await useTool(request, token, 'read_shop', account)).text()).toContain('it lacks shop:read');
+  const orders = { operation: 'AdminOrder.list', input: { perPage: 1 } };
+  expect(await (await useTool(request, token, 'read_shop', orders)).text()).not.toContain('isError');
 
   const product = await proposePrice(request, token, project.name === 'phone' ? 0 : 1);
   await page.goto('/admin/ai/connections/proposals');
@@ -105,7 +115,7 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
 
   await page.goto('/admin/ai/connections');
   const connection = page.getByRole('row').filter({ hasText: host });
-  await expect(connection).toContainText('Xem và sửa sản phẩm');
+  await expect(connection).toContainText('Xem sản phẩm, đơn hàng; sửa sản phẩm');
   await connection.getByRole('button', { name: /^Rút quyền của Claude Code/ }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Rút quyền' }).click();
   await expect(connection).toBeHidden();

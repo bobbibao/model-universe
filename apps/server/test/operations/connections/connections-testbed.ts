@@ -4,6 +4,7 @@ import { Sequelize } from 'sequelize-typescript';
 import request, { type Response } from 'supertest';
 import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
 import { type IPublicWebAnswer, PublicWebReader } from '#platform/http/public-web.reader.js';
+import { CONNECTION_SCOPES } from '#modules/operations/connections/index.js';
 import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
 import { insertRow } from '#test/support/insert-row.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
@@ -12,6 +13,8 @@ import { CHATGPT, CHATGPT_DOCUMENT, CHATGPT_KEYS, CHATGPT_KEYS_ADDRESS } from '.
 
 export const SHOP = 'https://shop.example';
 export const RESOURCE = `${SHOP}/api/mcp/admin`;
+/** What most tests ask for and allow. */
+const USUAL = ['products:read', 'products:write', 'orders:read'];
 const REQUESTS = '/api/v1/admin/connections/requests';
 
 const documentOf = (clientId: string, name: string, redirectUris: string[], more: object = {}) => ({
@@ -116,7 +119,7 @@ export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(4
       const verifier = randomBytes(32).toString('base64url');
       const asked = {
         ...{ client_id: application.clientId, redirect_uri: application.returnAddress, response_type: 'code' },
-        ...{ scope: 'products:read products:write', state: 'of the application', resource: RESOURCE },
+        ...{ scope: CONNECTION_SCOPES.join(' '), state: 'of the application', resource: RESOURCE },
         code_challenge: createHash('sha256').update(verifier).digest('base64url'),
         ...{ code_challenge_method: 'S256', ...changes },
       };
@@ -126,8 +129,7 @@ export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(4
       const location = answer.get('Location') ?? '';
       return { answer, location, verifier, application, requestId: location.split('/').at(-1)! };
     };
-    const allow = (requestId: string, scopes = ['products:read', 'products:write']) =>
-      send('post', `${REQUESTS}/${requestId}/allow`, { scopes });
+    const allow = (requestId: string, scopes = USUAL) => send('post', `${REQUESTS}/${requestId}/allow`, { scopes });
     /** Follows the answer of the consent page back to the application. */
     const goBack = async (answered: Response): Promise<URL> => {
       const { continueTo } = answered.body as { continueTo: string };
@@ -152,12 +154,7 @@ export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(4
     });
 
   /** From nothing to tokens. */
-  const connect = async ({
-    application = CLAUDE_CODE,
-    host = 'shop.example',
-    actor = owner,
-    scopes = ['products:read', 'products:write'],
-  } = {}) => {
+  const connect = async ({ application = CLAUDE_CODE, host = 'shop.example', actor = owner, scopes = USUAL } = {}) => {
     const browser = openBrowser(host, actor);
     const { requestId, verifier } = await browser.ask(application);
     const back = await browser.goBack(await browser.allow(requestId, scopes));

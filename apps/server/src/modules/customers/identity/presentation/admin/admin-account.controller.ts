@@ -42,7 +42,10 @@ export class AdminAccountController {
 
   @Get()
   @RequirePermission('accounts:read')
-  @ApiOperation({ summary: 'Accounts, searched, filtered and sorted; purchases are null while no module knows them' })
+  @ApiOperation({
+    summary:
+      'Accounts of customers and staff, searched, filtered and sorted; purchases are null while no module knows them',
+  })
   @ApiOkResponse({ standardSchema: accountPageResponseSchema })
   list(@Query({ schema: listAccountsSchema }) query: ListAccountsDto): Promise<IPage<IListedAccount>> {
     const { q, role, status, segment, ...page } = query;

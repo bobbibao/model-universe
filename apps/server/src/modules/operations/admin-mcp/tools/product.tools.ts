@@ -6,7 +6,7 @@ import { CategoriesService } from '../../../catalog/categories/index.js';
 import { ConditionsFacade } from '../../../catalog/conditions/index.js';
 import { StockFacade } from '../../../catalog/inventory/index.js';
 import { ProductsFacade } from '../../../catalog/products/index.js';
-import { AdminTools, READ_TOOL } from './admin-tools.decorator.js';
+import { AdminTools, readTool } from './admin-tools.decorator.js';
 import { shopProductOf, shopProductPageOf } from './product.answers.js';
 import {
   catalogChoicesAnswerSchema,
@@ -45,7 +45,7 @@ export class ProductTools {
       'about to sell out, take the state "active" and sort by stock, ascending.',
     inputSchema: listShopProductsSchema,
     outputSchema: shopProductsAnswerSchema,
-    ...READ_TOOL,
+    ...readTool('products:read'),
   })
   async listShopProducts({
     text,
@@ -75,7 +75,7 @@ export class ProductTools {
       'model in its other conditions.',
     inputSchema: productIdSchema,
     outputSchema: shopProductAnswerSchema,
-    ...READ_TOOL,
+    ...readTool('products:read'),
   })
   async getShopProduct({ productId }: ProductIdDto): Promise<z.input<typeof shopProductAnswerSchema>> {
     return shopProductPageOf(await this.products.getForStaff(productId), this.shopUrl);
@@ -87,7 +87,7 @@ export class ProductTools {
     description: `How many there are and were sold, and the latest ${MAX_CORRECTIONS} corrections by hand.`,
     inputSchema: productIdSchema,
     outputSchema: stockHistoryAnswerSchema,
-    ...READ_TOOL,
+    ...readTool('products:read'),
   })
   async getStockHistory({ productId }: ProductIdDto): Promise<z.input<typeof stockHistoryAnswerSchema>> {
     const { name, stock, sold } = await this.products.getForStaff(productId);
@@ -108,7 +108,7 @@ export class ProductTools {
     description: 'Every category and condition with its id, and the brands and scales of the products customers see.',
     inputSchema: z.object({}),
     outputSchema: catalogChoicesAnswerSchema,
-    ...READ_TOOL,
+    ...readTool('products:read'),
   })
   async listCatalogChoices(): Promise<z.input<typeof catalogChoicesAnswerSchema>> {
     const [categories, { brandNames, scales }, nodes] = await Promise.all([

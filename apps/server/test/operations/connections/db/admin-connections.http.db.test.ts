@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { connectionAllowedEvent } from '#events/connections.events.js';
+import { CONNECTION_SCOPES } from '#modules/operations/connections/index.js';
 import { AnnounceConnectionAllowedHandler } from '#modules/operations/notifications/application/announcements/operations/announce-connection-allowed.handler.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { type ConnectionsTestbed, createConnectionsTestbed, RESOURCE, SHOP } from '../connections-testbed.js';
@@ -70,7 +71,7 @@ it('names only addresses of the shop, whatever host is asked', async () => {
   for (const host of ['shop.example', 'admin.shop.example', 'evil.example']) {
     const ask = async (path: string) => (await bed.http().get(path).set('Host', host).expect(200)).body as object;
     expect(await ask('/.well-known/oauth-protected-resource/api/mcp/admin')).toMatchObject({
-      ...{ resource: RESOURCE, authorization_servers: [SHOP], scopes_supported: ['products:read', 'products:write'] },
+      ...{ resource: RESOURCE, authorization_servers: [SHOP], scopes_supported: [...CONNECTION_SCOPES] },
     });
     expect(await ask('/.well-known/oauth-authorization-server')).toMatchObject({
       ...{ issuer: SHOP, authorization_endpoint: `${SHOP}/api/oauth/authorize` },
@@ -98,7 +99,7 @@ it('shows an admin their own connections and the owner all, and lets them withdr
   expect((await list(first)).connections).toHaveLength(1);
   expect(mine).toMatchObject({
     ...{ application: 'Claude Code', returnHost: 'localhost:3118', allowedBy: 'Mới Người' },
-    scopes: ['products:read', 'products:write'],
+    scopes: ['products:read', 'products:write', 'orders:read'],
   });
   expect((await list()).connections.map(({ id }) => id)).toEqual(expect.arrayContaining([mine!.id, theirs!.id]));
 

@@ -1,5 +1,6 @@
 import { MEMBER_TIERS } from '@mu/domain';
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { CUSTOMER_SEGMENTS } from '../reports/statistics.js';
 
 const time = z.iso.datetime();
@@ -176,9 +177,9 @@ export type ProductStatisticsDto = z.output<typeof productStatisticsResponseSche
 const customerSchema = z
   .object({
     userId: z.int(),
-    name: z.string(),
-    email: z.string(),
-    phone: z.string().nullable(),
+    name: personal(z.string()),
+    email: personal(z.string()),
+    phone: personal(z.string().nullable()),
     gender: z.enum(['M', 'F']).nullable(),
     joinedAt: time,
     signup: z.enum(['google', 'email']),

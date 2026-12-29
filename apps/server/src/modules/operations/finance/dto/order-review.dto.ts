@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { pageQueryFields, periodQueryFields, POSTGRES_INTEGER_MAX } from '#platform/http/request.schema.js';
 import { expenseResponseSchema } from './expense.dto.js';
 import { MAX_COST_VND } from '../policies/expense.policy.js';
@@ -49,7 +50,7 @@ const bookedOrderResponseSchema = z.object({
   id: z.int(),
   status: z.enum(['PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']),
   salesChannel: z.enum(['WEBSITE', 'COUNTER', 'ASSISTED']),
-  recipientName: z.string(),
+  recipientName: personal(z.string()),
   subtotalVnd: z.int(),
   discountVnd: z.int(),
   shippingFeeVnd: z.int(),

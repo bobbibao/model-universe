@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { bankReferenceSchema, idSchema, vndSchema } from '#platform/http/request.schema.js';
 import { DELIVERY_METHODS, HOLD_STATUSES } from '../../domain/hold.entity.js';
 import { HOLD_PAYMENT_KINDS } from '../../domain/hold-ledger.js';
@@ -116,13 +117,13 @@ const holdSchema = z.object({
   deliveryMethod: z.enum(DELIVERY_METHODS).nullable(),
   recipient: z
     .object({
-      recipientName: z.string(),
-      phone: z.string(),
-      address: z.string(),
-      ward: z.string().nullable(),
-      district: z.string().nullable(),
-      city: z.string(),
-      note: z.string().nullable(),
+      recipientName: personal(z.string()),
+      phone: personal(z.string()),
+      address: personal(z.string()),
+      ward: personal(z.string().nullable()),
+      district: personal(z.string().nullable()),
+      city: personal(z.string()),
+      note: personal(z.string().nullable()),
     })
     .nullable(),
   orderId: z.int().nullable(),
@@ -142,7 +143,11 @@ const holdSchema = z.object({
 });
 export const holdsResponseSchema = z.array(holdSchema);
 
-const customer = z.object({ name: z.string(), email: z.string(), phone: z.string().nullable() });
+const customer = z.object({
+  name: personal(z.string()),
+  email: personal(z.string()),
+  phone: personal(z.string().nullable()),
+});
 const adminHoldSchema = holdSchema.extend({ customer: customer.nullable() });
 export const adminHoldsResponseSchema = z.array(adminHoldSchema);
 
@@ -166,7 +171,9 @@ const money = {
   refundedVnd: vnd,
   forfeitedVnd: vnd,
   unresolvedDepositVnd: vnd,
-  evidence: z.array(z.object({ id: z.int(), originalName: z.string(), mimeType: z.string(), createdAt: isoTime })),
+  evidence: z.array(
+    z.object({ id: z.int(), originalName: personal(z.string()), mimeType: z.string(), createdAt: isoTime }),
+  ),
   refunds: z.array(requestedHoldRefundResponseSchema),
 };
 
@@ -184,6 +191,6 @@ export const ownHoldResponseSchema = holdSchema.extend({
 export const holdDetailResponseSchema = adminHoldSchema.extend({
   events: z.array(event),
   money: z
-    .object({ ...money, payments: z.array(payment.extend({ actorUserId: z.int(), metadata: record })) })
+    .object({ ...money, payments: z.array(payment.extend({ actorUserId: z.int(), metadata: personal(record) })) })
     .nullable(),
 });

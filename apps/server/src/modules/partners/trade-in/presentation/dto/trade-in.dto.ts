@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { bankReferenceSchema, idSchema } from '#platform/http/request.schema.js';
 import { ISSUE_TYPES } from '../../domain/buyback-price.policy.js';
 import { ITEM_TYPES } from '../../domain/condition-case.policy.js';
@@ -177,7 +178,7 @@ export const eventsResponse = z.array(
     /** `null`: the shop's own clock. */
     actorUserId: z.int().nullable(),
     action: z.string(),
-    details: z.record(z.string(), z.unknown()),
+    details: personal(z.record(z.string(), z.unknown())),
     createdAt: isoTime,
   }),
 );
@@ -185,7 +186,7 @@ export const eventsResponse = z.array(
 export const evidenceResponse = z.array(
   z.object({
     id: z.int(),
-    originalName: z.string(),
+    originalName: personal(z.string()),
     mimeType: z.string(),
     purpose: z.enum(['buyback', 'buyback_inspection', 'pawn', 'pawn_settlement']),
     sizeBytes: z.int(),
@@ -201,7 +202,12 @@ export const transferResponse = z.object({
 });
 
 export const customerResponse = z
-  .object({ id: z.int(), name: z.string(), email: z.string(), phone: z.string().nullable() })
+  .object({
+    id: z.int(),
+    name: personal(z.string()),
+    email: personal(z.string()),
+    phone: personal(z.string().nullable()),
+  })
   .nullable();
 
 export const matchUnitSchema = z.object(unitShape);

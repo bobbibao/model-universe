@@ -1,5 +1,5 @@
 import { applyDecorators, SetMetadata } from '@nestjs/common';
-import { ApiCookieAuth, ApiSecurity } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiExtension, ApiSecurity } from '@nestjs/swagger';
 import type { Permission } from './permissions.js';
 import { ADMIN_COOKIE, SHOP_COOKIE } from './session-cookies.js';
 
@@ -17,4 +17,4 @@ export const SignedIn = () =>
   applyDecorators(access('signed-in'), ApiCookieAuth(SHOP_COOKIE), ApiCookieAuth(ADMIN_COOKIE));
 /** Only for a session of the admin site. */
 export const RequirePermission = (permission: Permission) =>
-  applyDecorators(access({ permission }), ApiCookieAuth(ADMIN_COOKIE));
+  applyDecorators(access({ permission }), ApiCookieAuth(ADMIN_COOKIE), ApiExtension('x-permission', permission));

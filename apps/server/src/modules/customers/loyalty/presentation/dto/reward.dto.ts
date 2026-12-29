@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 
 const isoTime = z.iso.datetime();
 const line = z.string().trim().max(500);
@@ -50,13 +51,13 @@ export const memberRewardResponseSchema = z.object({
   status: z.enum(['issued', 'requested', 'fulfilled']),
   shipping: z
     .object({
-      recipientName: text,
-      phone: text,
-      address: text,
-      ward: text.nullable(),
-      district: text.nullable(),
-      city: text,
-      note: text.nullable(),
+      recipientName: personal(text),
+      phone: personal(text),
+      address: personal(text),
+      ward: personal(text.nullable()),
+      district: personal(text.nullable()),
+      city: personal(text),
+      note: personal(text.nullable()),
     })
     .nullable(),
   fulfillmentReference: text.nullable(),
