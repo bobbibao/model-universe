@@ -34,6 +34,7 @@ const open = (path: string, answers: Parameters<typeof stubAdminApi>[0] = {}) =>
   const calls = stubAdminApi({
     'GET me': () => ({ body: { ...signedIn('ADMIN'), isOwner: true } }),
     'GET connections': () => ({ body: VIEW }),
+    'GET audit/events': () => ({ body: { items: [], page: 1, perPage: 10, total: 0 } }),
     [`GET ${REQUEST_CALL}`]: () => ({ body: REQUEST }),
     'POST step-up': () => ({ status: 204 }),
     [`POST ${REQUEST_CALL}/allow`]: () => ({ body: { continueTo: 'https://shop.example/api/oauth/authorize/x' } }),
@@ -55,7 +56,7 @@ it('shows who is connected, and withdraws one after a question', async () => {
   const table = within(await screen.findByRole('region', { name: 'Các kết nối' }));
   expect(
     table.getByRole('row', {
-      name: /Claude\s?claude\.ai Xem sản phẩm, đơn hàng; sửa sản phẩm Lan Trần Chưa dùng 20\/03\/2027/,
+      name: /Claude\s?claude\.ai Xem và thay đổi sản phẩm; xem đơn hàng Lan Trần Chưa dùng 20\/03\/2027/,
     }),
   ).toBeVisible();
   expect(screen.getByText('https://shop.example/api/mcp/admin')).toBeVisible();
@@ -99,7 +100,8 @@ it('names the application and where the answer goes, and allows it with the pass
   expect(screen.getByText('Nhập mật khẩu của bạn.')).toBeVisible();
   expect(sent()).toEqual([]);
 
-  await user.click(screen.getByRole('checkbox', { name: 'Sửa sản phẩm, đề xuất giá và tồn kho' }));
+  const products = within(screen.getByRole('group', { name: 'Sản phẩm, tồn kho, giá bán và giá nhập' }));
+  await user.click(products.getByRole('checkbox', { name: 'Thay đổi' }));
   await user.type(screen.getByLabelText(/Mật khẩu của bạn/), 'a password');
   await user.click(screen.getByRole('button', { name: 'Cho phép' }));
   await vi.waitFor(() => {
@@ -127,7 +129,8 @@ it('gives the personal data of customers only when an admin ticks it', async () 
 it('allows nothing at all only as a refusal', async () => {
   const { sent, user } = openRequest();
   await screen.findByRole('group', { name: 'Ứng dụng được làm gì thay bạn' });
-  for (const box of screen.getAllByRole('checkbox', { checked: true })) await user.click(box);
+  // What is seen goes last, and takes the right to change it along.
+  for (const box of screen.getAllByRole('checkbox', { name: 'Xem' })) await user.click(box);
   await user.type(screen.getByLabelText(/Mật khẩu của bạn/), 'a password');
   await user.click(screen.getByRole('button', { name: 'Cho phép' }));
   expect(await screen.findByText('Chọn ít nhất một quyền, hoặc từ chối.')).toBeVisible();
@@ -156,4 +159,90 @@ it('says so when the request has ended', async () => {
   openRequest({ [`GET ${REQUEST_CALL}`]: () => refusal(404, 'CONNECTION_REQUEST_ENDED') });
   expect(await screen.findByRole('heading', { name: 'Yêu cầu kết nối đã hết hạn' })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Cho phép' })).not.toBeInTheDocument();
+});
+
+it('allows to change an area only together with seeing it', async () => {
+  openRequest();
+  const products = within(await screen.findByRole('group', { name: 'Sản phẩm, tồn kho, giá bán và giá nhập' }));
+  const [read, write] = ['Xem', 'Thay đổi'].map((name) => products.getByRole('checkbox', { name }));
+  const user = userEvent.setup();
+  await user.click(read!);
+  expect(read).not.toBeChecked();
+  expect(write).not.toBeChecked();
+  await user.click(write!);
+  expect(read).toBeChecked();
+  expect(write).toBeChecked();
+  // An application that asks only to see gets no box for more.
+  const orders = within(screen.getByRole('group', { name: 'Đơn hàng, giao hàng và trả hàng' }));
+  expect(orders.queryByRole('checkbox', { name: 'Thay đổi' })).not.toBeInTheDocument();
+});
+
+const LINE = {
+  ...{ id: 9, occurredAt: '2026-12-29T03:00:00Z', actorType: 'user', actorUserId: 7, actorName: 'Lan Trần' },
+  ...{ outcome: 'success', reason: null, requestId: null, application: 'Claude' },
+};
+const WORK = [
+  {
+    ...{ ...LINE, action: 'adminMcp.run', entityType: 'operation', entityId: 'AdminRefund.sendPayout' },
+    details: { changeId: 'x', what: 'Chuyển tiền hoàn cho khách qua payOS', hasCode: true },
+  },
+  { ...LINE, id: 8, action: 'adminMcp.propose_price', entityType: 'product', entityId: '31', details: {} },
+];
+
+it('shows the owner which application did what, and for whom', async () => {
+  open('/ai/connections', { 'GET audit/events': () => ({ body: { items: WORK, page: 1, perPage: 10, total: 2 } }) });
+  const log = within(await screen.findByRole('region', { name: 'Ứng dụng đã làm gì' }));
+  expect(
+    log.getByRole('row', {
+      name: /Chuyển tiền hoàn cho khách qua payOS\s?Đã xác nhận bằng mã 6 số Claude\s?thay Lan Trần/,
+    }),
+  ).toBeVisible();
+  expect(log.getByRole('link', { name: 'Đề xuất giá' })).toHaveAttribute('href', '/products/31');
+});
+
+const CHANGE_CALL = 'connections/changes/0b0f2f7e-6a0a-4c39-9d0c-1f2f3a4b5c6d';
+const CHANGE = {
+  ...{ application: 'Claude', sentence: 'Chuyển tiền hoàn cho khách qua payOS', isDone: false },
+  asked: [{ label: 'Khoản hoàn', value: '12' }],
+  now: [{ label: 'Số tiền', value: '1.250.000 ₫' }],
+  expiresAt: '2026-12-29T03:10:00Z',
+};
+const openChange = (answers: Parameters<typeof stubAdminApi>[0] = {}) =>
+  open('/ai/connections/confirm/0b0f2f7e-6a0a-4c39-9d0c-1f2f3a4b5c6d', {
+    [`GET ${CHANGE_CALL}`]: () => ({ body: CHANGE }),
+    [`POST ${CHANGE_CALL}/approve`]: () => ({ status: 204 }),
+    [`POST ${CHANGE_CALL}/refuse`]: () => ({ status: 204 }),
+    ...answers,
+  });
+
+it('shows one change with the numbers of the shop, and does it with the code', async () => {
+  const { sent, user } = openChange();
+  expect(await screen.findByText('Chuyển tiền hoàn cho khách qua payOS')).toBeVisible();
+  expect(screen.getByText('1.250.000 ₫')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Xác nhận' })).toBeDisabled();
+  await user.type(screen.getByLabelText(/Mã 6 số/), '123456');
+  await user.click(screen.getByRole('button', { name: 'Xác nhận' }));
+  expect(await screen.findByText(/Đã làm xong: Chuyển tiền hoàn cho khách qua payOS/)).toBeVisible();
+  expect(sent()).toEqual([[`POST ${CHANGE_CALL}/approve`, { code: '123456' }]]);
+});
+
+it('says why a code did nothing, and takes the next one', async () => {
+  const { user } = openChange({ [`POST ${CHANGE_CALL}/approve`]: () => refusal(400, 'WRONG_SECOND_FACTOR') });
+  await user.type(await screen.findByLabelText(/Mã 6 số/), '000000');
+  await user.click(screen.getByRole('button', { name: 'Xác nhận' }));
+  expect(await screen.findByText(/Mã không đúng hoặc đã được dùng/)).toBeVisible();
+  expect(screen.getByLabelText(/Mã 6 số/)).toHaveValue('');
+});
+
+it('does nothing after a no, and says when it is over', async () => {
+  const { sent, user } = openChange();
+  await user.click(await screen.findByRole('button', { name: 'Từ chối' }));
+  expect(await screen.findByText(/Đã từ chối, không có gì thay đổi/)).toBeVisible();
+  expect(sent()).toEqual([[`POST ${CHANGE_CALL}/refuse`, undefined]]);
+});
+
+it('says so when the change can no longer be confirmed', async () => {
+  openChange({ [`GET ${CHANGE_CALL}`]: () => refusal(404, 'CHANGE_ENDED') });
+  expect(await screen.findByRole('heading', { name: 'Yêu cầu xác nhận đã hết hạn' })).toBeVisible();
+  expect(screen.queryByLabelText(/Mã 6 số/)).not.toBeInTheDocument();
 });

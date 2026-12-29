@@ -28,6 +28,10 @@ export interface IOperation {
   /** `null`: everybody may read it, without an account. */
   readonly area: ConnectionArea | null;
   readonly parameters: readonly IParameter[];
+  /** The JSON schema of what it takes besides. */
+  readonly body: Readonly<Record<string, unknown>> | null;
+  /** The name of the files it takes; an application gives links to them. */
+  readonly files: string | null;
   /** Where its answer holds something personal, see `personalPaths()`; `whole` when there is nothing else in it. */
   readonly personal: ReadonlySet<string> | 'whole';
 }
@@ -47,6 +51,9 @@ const operationSchema = z.object({
       }),
     )
     .default([]),
+  requestBody: z
+    .object({ content: z.record(z.string(), z.object({ schema: z.record(z.string(), z.unknown()) })) })
+    .optional(),
   responses: z.record(
     z.string(),
     z.object({
@@ -93,8 +100,8 @@ export class OperationCatalogue {
     return operation;
   }
 
-  /** What can be read, the best matches first. */
-  searchReads(words: string, limit: number): IOperation[] {
+  /** The best matches first. */
+  search(words: string, limit: number): IOperation[] {
     this.index ??= this.buildIndex();
     return this.index
       .search(words, {
@@ -103,7 +110,6 @@ export class OperationCatalogue {
         boost: { summary: 2, words: 2 },
       })
       .map(({ id }) => this.get(id as string))
-      .filter(({ method }) => method === 'get')
       .slice(0, limit);
   }
 
@@ -120,13 +126,16 @@ export class OperationCatalogue {
     return Object.entries(paths).flatMap(([path, item]) =>
       METHODS.flatMap((method) => {
         if (!item[method]) return [];
-        const { operationId, summary, parameters, responses, security, ...found } = operationSchema.parse(item[method]);
+        const { operationId, summary, parameters, responses, security, requestBody, ...found } = operationSchema.parse(
+          item[method],
+        );
         const permission = found['x-permission'];
         const id = idOf(operationId);
         const area = permission ? areaOf(permission) : areaForAdmins(id);
         if (isLeftOut({ id, path }) || !(area || (method === 'get' && isPublic(security)))) return [];
         const answers = Object.entries(responses).filter(([status]) => status.startsWith('2'));
         const schema = answers[0]?.[1].content['application/json']?.schema;
+        const files = requestBody?.content['multipart/form-data']?.schema.properties;
         return {
           ...{ id, method, path, summary, area: area ?? null },
           parameters: parameters.flatMap(({ name, in: place, required: isRequired, schema: ofParameter }) =>
@@ -134,6 +143,8 @@ export class OperationCatalogue {
               ? [{ name, in: place, isRequired, schema: ofParameter } as const]
               : [],
           ),
+          body: requestBody?.content['application/json']?.schema ?? null,
+          files: files ? (Object.keys(files)[0] ?? null) : null,
           personal: isOnlyPersonal(id) ? 'whole' : personalPaths(schema ?? {}, schemas),
         };
       }),

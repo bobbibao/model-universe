@@ -20,9 +20,14 @@ export class ConnectionChecker {
     return (await this.switches.read()).isOn;
   }
 
+  /** For something that waits for a person: the application itself is not there. */
+  find(connectionId: number): Promise<Connection | null> {
+    return this.ifOpen(this.connections.find(connectionId));
+  }
+
   /** `null` when this connection opens nothing now. */
-  private async findOpen(grantId: string): Promise<Connection | null> {
-    const [isOn, connection] = await Promise.all([this.isOn(), this.connections.findByGrant(grantId)]);
+  private async ifOpen(found: Promise<Connection | null>): Promise<Connection | null> {
+    const [isOn, connection] = await Promise.all([this.isOn(), found]);
     if (!isOn || !connection) return null;
     const sessionVersion = await this.identity.findAdminSessionVersion(connection.props.userId);
     return connection.isOpen(sessionVersion, new Date()) ? connection : null;
@@ -30,7 +35,7 @@ export class ConnectionChecker {
 
   /** The same for an application that is at work, which keeps the connection from ending unused. */
   async use(grantId: string): Promise<Connection | null> {
-    const connection = await this.findOpen(grantId);
+    const connection = await this.ifOpen(this.connections.findByGrant(grantId));
     if (connection) await this.connections.markUsed(connection.props.id, new Date());
     return connection;
   }

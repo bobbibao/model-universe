@@ -6,14 +6,22 @@ import { type APIRequestContext } from '@playwright/test';
 import { z } from 'zod';
 import { ACCOUNTS } from '../../src/shop/environment.ts';
 import { expect, test } from '../test.ts';
-import { continueAs } from './admin-session.ts';
+import { codeOfApp, continueAs } from './admin-session.ts';
 import { closeNews } from './desk.ts';
 import { STORE_URL } from './targets.ts';
 
 const CLIENT_ID = 'https://claude.ai/oauth/claude-code-client-metadata';
 const RESOURCE = `${STORE_URL}/api/mcp/admin`;
 const tokenSchema = z.object({ access_token: z.string() });
-const answerSchema = z.object({ result: z.object({ structuredContent: z.looseObject({}) }) });
+const answerSchema = z.object({
+  result: z.object({
+    structuredContent: z.looseObject({}).optional(),
+    content: z.array(z.object({ text: z.string() })).default([]),
+  }),
+});
+const settingsSchema = z.object({
+  answer: z.object({ settings: z.array(z.object({ key: z.string(), version: z.int(), value: z.unknown() })) }),
+});
 const productsSchema = z.object({
   products: z.array(z.object({ id: z.int(), name: z.string(), sellingPriceVnd: z.int().nullable() })),
 });
@@ -31,7 +39,7 @@ const startApplication = async () => {
   const signIn = new URLSearchParams({
     ...{ client_id: CLIENT_ID, redirect_uri: returnAddress, response_type: 'code', resource: RESOURCE },
     ...{
-      scope: 'products:read products:write orders:read customers:read',
+      scope: 'products:read products:write orders:read ai:read ai:write customers:read',
       state: 'of-claude-code',
       code_challenge_method: 'S256',
     },
@@ -55,14 +63,26 @@ const useTool = (request: APIRequestContext, token: string, name = 'get_connecti
     data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } },
   });
 
+const answerOf = async (request: APIRequestContext, token: string, name: string, input: object): Promise<unknown> => {
+  const answer = await useTool(request, token, name, input);
+  // An event stream with one message.
+  const [, message = ''] = /^data: (.*)$/m.exec(await answer.text()) ?? [];
+  const { structuredContent, content } = answerSchema.parse(JSON.parse(message)).result;
+  return structuredContent ?? JSON.parse(content[0]?.text ?? 'null');
+};
+
+/** A change that needs a code, and changes nothing: the shop keeps the settings it has. */
+const prepareSettings = async (request: APIRequestContext, token: string): Promise<string> => {
+  const read = await answerOf(request, token, 'read_shop', { operation: 'AdminAgentSettings.get' });
+  const goal = settingsSchema.parse(read).answer.settings.find(({ key }) => key === 'growth.goal');
+  const input = { change: { key: 'growth.goal', value: goal?.value }, expectedVersion: goal?.version };
+  const prepared = await answerOf(request, token, 'prepare_change', { operation: 'AdminAgentSettings.change', input });
+  return z.object({ changeId: z.uuid() }).parse(prepared).changeId;
+};
+
 /** Proposes a price for a product that has one, and says for which. A product has one open proposal at a time. */
 const proposePrice = async (request: APIRequestContext, token: string, ofWidth: number): Promise<string> => {
-  const contentOf = async (name: string, input: object): Promise<unknown> => {
-    const answer = await useTool(request, token, name, input);
-    // An event stream with one message.
-    const [, message = ''] = /^data: (.*)$/m.exec(await answer.text()) ?? [];
-    return answerSchema.parse(JSON.parse(message)).result.structuredContent;
-  };
+  const contentOf = (name: string, input: object) => answerOf(request, token, name, input);
   const { products } = productsSchema.parse(await contentOf('list_shop_products', { states: ['active'] }));
   const product = products.filter(({ sellingPriceVnd }) => sellingPriceVnd !== null).at(ofWidth);
   if (!product?.sellingPriceVnd) throw new Error('Too few products of the shop have a selling price.');
@@ -89,7 +109,8 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
   await expect(page.getByRole('heading', { name: 'Cho Claude Code kết nối với cửa hàng?' })).toBeVisible();
   const { host } = new URL(application.returnAddress);
   await expect(page.getByText(host)).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: 'Xem đơn hàng, giao hàng và trả hàng' })).toBeChecked();
+  const orderRights = page.getByRole('group', { name: 'Đơn hàng, giao hàng và trả hàng' });
+  await expect(orderRights.getByRole('checkbox', { name: 'Xem' })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'Xem dữ liệu cá nhân của khách và đối tác' })).not.toBeChecked();
   await page.getByLabel(/Mật khẩu của bạn/).fill(ACCOUNTS.admin.password);
   await page.getByRole('button', { name: 'Cho phép', exact: true }).click();
@@ -113,9 +134,31 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
   await proposal.getByRole('button', { name: /^Từ chối/ }).click();
   await expect(proposal).toBeHidden();
 
+  const changeId = await prepareSettings(request, token);
+  const asked = z.object({ link: z.url() }).parse(await answerOf(request, token, 'confirm_change', { changeId }));
+  await page.goto(asked.link);
+  await expect(page.getByRole('heading', { name: 'Claude Code cần bạn xác nhận' })).toBeVisible();
+  await expect(page.getByText('Đổi giới hạn và quyền tự làm của trợ lý AI')).toBeVisible();
+  // Both widths share one authenticator app, and each of its codes works once.
+  if (project.name === 'phone') {
+    await page.getByRole('button', { name: 'Từ chối' }).click();
+    await expect(page.getByText(/Đã từ chối, không có gì thay đổi/)).toBeVisible();
+  } else {
+    await expect(async () => {
+      await page.getByLabel(/Mã 6 số/).fill(await codeOfApp('admin'));
+      await page.getByRole('button', { name: 'Xác nhận' }).click();
+      await expect(page.getByText(/Đã làm xong/)).toBeVisible({ timeout: 5000 });
+    }).toPass({ intervals: [15_000], timeout: 60_000 });
+    expect(await (await useTool(request, token, 'confirm_change', { changeId })).text()).not.toContain('isError');
+  }
+
   await page.goto('/admin/ai/connections');
   const connection = page.getByRole('row').filter({ hasText: host });
-  await expect(connection).toContainText('Xem sản phẩm, đơn hàng; sửa sản phẩm');
+  if (project.name !== 'phone')
+    await expect(page.getByRole('region', { name: 'Ứng dụng đã làm gì' })).toContainText(
+      'Đổi giới hạn và quyền tự làm',
+    );
+  await expect(connection).toContainText('Xem và thay đổi sản phẩm, AI; xem đơn hàng');
   await connection.getByRole('button', { name: /^Rút quyền của Claude Code/ }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Rút quyền' }).click();
   await expect(connection).toBeHidden();

@@ -13,6 +13,7 @@ import {
 } from './application/accounts/account-directory.interface.js';
 import type { IPurchaseSource } from './application/accounts/purchase-source.interface.js';
 import { ContactLearner } from './application/accounts/contact.learner.js';
+import { SecondFactorVerifier } from './application/second-factor/second-factor.verifier.js';
 import { PurchaseRegistry } from './application/accounts/purchase.registry.js';
 import type { IAccountProps } from './domain/account.entity.js';
 import { backOfficeActor } from './presentation/back-office.actor.js';
@@ -46,6 +47,7 @@ export class IdentityFacade {
     private readonly commandBus: CommandBus,
     private readonly contacts: ContactLearner,
     private readonly purchases: PurchaseRegistry,
+    private readonly secondFactors: SecondFactorVerifier,
     private readonly config: ConfigService<Env, true>,
     @Inject(ACCOUNT_DIRECTORY) private readonly directory: IAccountDirectory,
   ) {}
@@ -101,6 +103,11 @@ export class IdentityFacade {
    */
   findAdminSessionVersion(userId: number): Promise<number | null> {
     return this.directory.findAdminSessionVersion(userId);
+  }
+
+  /** Uses up a code of the authenticator app of this person; refused when it is wrong, and after too many of them. */
+  useSecondFactor(userId: number, code: string): Promise<void> {
+    return this.secondFactors.verify(userId, code);
   }
 
   /** For access that an admin gave to somebody else: what this admin may do now, or `null` when it is none any more. */

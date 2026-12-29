@@ -9,7 +9,7 @@ import type {
   partnerReviewRequestedEvent,
 } from '#events/marketplace.events.js';
 import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
-import { vndText } from '../notice-email.js';
+import { vndText } from '#common/domain/vnd-text.js';
 import { serviceNotice } from '../service-notice.js';
 
 type PartnerDecided = z.infer<typeof partnerDecidedEvent.schema>;

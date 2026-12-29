@@ -631,21 +631,28 @@ sign-in.
 | `get_connection` | What the connection may do, and when it ends |
 | `list_proposals` | Prices and stock corrections that wait, and what became of the earlier ones |
 
-Everything else the admin site shows, an application reads in two steps. In "How many orders wait to be sent?" it calls
-the first tool with "orders waiting", and the second with `AdminOrder.stats`.
+Everything else the admin site shows and does, an application finds first and then runs. In "How many orders wait to be
+sent?" it calls the first tool with "orders waiting", and the second with `AdminOrder.stats`.
 
 | Tool | What it does |
 |---|---|
-| `find_operation` | Finds operations of our API by a few words, with what each one takes |
+| `find_operation` | Finds operations of our API by a few words, with what each one takes and which tool runs it |
 | `read_shop` | Runs one that reads, as the admin of the connection. A file comes as a link |
+| `change_shop` | Does everyday work at once, such as adding a supplier |
+| `prepare_change` | Changes nothing. Says in Vietnamese what will happen, with the numbers of the shop |
+| `confirm_change` | Does what was prepared, once, within ten minutes, if nothing changed since. See "Confirm with a code" |
+| `keep_photo` | Keeps a photo from a link for the papers of the shop, such as the receipt of a refund |
 
-The page where an admin allows a connection has one box for each area: products, orders, money, trade-in and pawns,
+Prices, stock, cancelling, deleting, publishing, what customers are told and money are always prepared first. The lists are
+in `change-rules.policy.ts`. The limits of the shop, such as those of refunds and budgets, are the same as on the admin
+site. Signing in, roles, scopes and the connections stay on the admin site.
+
+The page where an admin allows a connection has two boxes for each area, to see and to change: products, orders, money, trade-in and pawns,
 promotions, the AI area, and accounts with the logs. **Personal data of customers and partners has a box of its own, and
 it is off at first.** Without it the application sees "[ẩn]" in place of names, phone numbers, addresses, bank accounts and
 messages. Another choice later needs a new connection: withdraw the old one, and connect again.
 
-An application that may also change products has five more. None of them deletes, publishes, pays or refunds, and none
-touches customers, staff, settings or coupons.
+For products there are five more, which are easier for an assistant. None of them deletes, publishes or changes a price.
 
 | Tool | What it changes |
 |---|---|
@@ -690,9 +697,24 @@ Each shows the product, the numbers before and after as the shop computed them, 
   to read the product again.
 - A product has one open proposal for its price and one for its stock. A second one needs the first one decided or undone.
 
+### Confirm with a code
+
+Where the shop pays or commits a budget, and for the settings of the agent and the policies, the application sends the
+person to `/admin/ai/connections/confirm/…`. The page works on a phone, asks for the sign-in when there is none, and shows
+the one change with its numbers. **Xác nhận** with the code of the authenticator app does it, **Từ chối** drops it. Then
+the person goes back to the application, which hears what became of it. A code entered in a chat does nothing.
+
+### See what applications did
+
+**Ứng dụng kết nối** lists it under the connections: what, which application, for whom and when. It comes from the audit
+log, where every line has the application (`application`, `connection_id`): `adminMcp.run` is a change through the bridge,
+and the module that did it writes its own line beside it.
+
 ### Take a change back
 
-Tell the application "take that back". It works for what the same admin had changed, by any application, and is refused
+A change of `change_shop` and `confirm_change` is taken back like on the admin site: with another change.
+
+For the tools for products, tell the application "take that back". It works for what the same admin had changed, by any application, and is refused
 when the product says something else by now; then change it on its page. A draft that is taken back stays in the shop,
 hidden, and its SKU stays taken. An approved price or count is taken back with a new proposal.
 
@@ -712,7 +734,10 @@ What an application did is in the audit log as `adminMcp.add`, `.edit`, `.propos
 | The application asks to sign in again | 90 days are over, nobody used it for 30 days, somebody withdrew it, or the admin has a new password, role or authenticator app |
 | "Read it again before you change it" | Somebody changed the texts since the application read the product. It reads again and asks again |
 | "Give this older product its place in the catalog" | An older product. Open it on the admin site and save it once |
-| 429 | More than 60 changes of one connection within 15 minutes |
+| "Something changed since" | An order, a price or a count is another one than when the change was prepared. The application prepares it again |
+| "This confirmation is over" | Ten minutes went by, it was refused, or it belongs to another connection. Prepare it again |
+| "This is still being done, or its answer got lost" | The shop failed in the middle. Look at the record on the admin site before you do it again |
+| 429 | More than 60 changes of one connection within 15 minutes, or too many wrong codes |
 | A picture is refused | It is not public over https, over 5 MB, slower than 10 seconds, or no JPG, PNG or WebP |
 
 ChatGPT has to identify itself with the address `https://chatgpt.com/oauth/client.json`, and signs every request for a

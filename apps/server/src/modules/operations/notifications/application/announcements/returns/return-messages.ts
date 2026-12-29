@@ -8,7 +8,7 @@ import type {
   supportOfferedEvent,
 } from '#events/returns.events.js';
 import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
-import { vndText } from '../notice-email.js';
+import { vndText } from '#common/domain/vnd-text.js';
 import { serviceNotice } from '../service-notice.js';
 
 interface IReturnRef {

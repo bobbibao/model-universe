@@ -25,7 +25,7 @@ export class AccessGuard implements CanActivate {
     if (!access) throw new ForbiddenError('This route has no access rule.');
 
     const request = context.switchToHttp().getRequest<IActorRequest>();
-    const actor = this.actingFor.find(request) ?? (await this.actors.resolve(request));
+    const actor = this.actingFor.recognize(request) ?? (await this.actors.resolve(request));
     if (access === 'optional') {
       if (actor) request.actor = actor;
       return true;
