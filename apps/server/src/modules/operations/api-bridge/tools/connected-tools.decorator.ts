@@ -11,8 +11,8 @@ import { ConnectionLimitGuard } from '../http/connection-limit.guard.js';
 export const ConnectedTools = () =>
   applyDecorators(Injectable(), Public(), UseGuards(ConnectionLimitGuard), UseFilters(McpExceptionFilter));
 
-/** What a tool that changes nothing says of itself, with the right it needs; without one it finds out by itself. */
-export const readTool = (scope?: ConnectionScope) => ({
+/** What a tool that changes nothing says of itself, with the rights it needs; without any it finds out by itself. */
+export const readTool = (...scopes: ConnectionScope[]) => ({
   annotations: { readOnlyHint: true, openWorldHint: false },
-  ...(scope && { scopes: [scope] }),
+  ...(scopes.length > 0 && { scopes }),
 });

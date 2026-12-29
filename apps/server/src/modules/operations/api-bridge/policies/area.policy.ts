@@ -63,6 +63,7 @@ const AREAS: Readonly<Record<Permission, ConnectionArea>> = {
 
 /** The same for customers, whose routes ask only for a sign-in: by the first word of the path below `/api/v1`. */
 const OWN_AREAS: Readonly<Record<string, ConnectionArea>> = {
+  cart: 'my-orders',
   checkout: 'my-orders',
   orders: 'my-orders',
   reservations: 'my-orders',
@@ -83,6 +84,7 @@ const OWN_AREAS: Readonly<Record<string, ConnectionArea>> = {
   assistant: 'my-account',
   files: 'my-account',
   notifications: 'my-account',
+  recommendations: 'my-account',
   restocks: 'my-account',
   users: 'my-account',
   wishlist: 'my-account',

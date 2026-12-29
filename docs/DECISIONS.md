@@ -264,3 +264,21 @@ already there, so this is about who comes in and what is theirs.
 - **Three switches.** Admins, customers, and the bridge for customers. With the last one off the usual tools stay.
 - **Left out** besides what ADR-0016 names: asking the assistant of the shop, and a new return, which needs a video of
   opening the parcel. `return_order` says what can go back and leads to the page.
+
+## ADR-0018: Customers order and pay from Claude and ChatGPT
+
+Accepted on 2026-12-29. The last step of ADR-0017: from a cart to a paid order without opening the shop.
+
+- **No cart is kept.** The cart of the site lives in the browser, and an application has no browser. `price_cart` takes the
+  whole cart each time and asks the same questions as the page of the checkout, in the same order.
+- **One yes, and then the money.** `prepare_order` shows what the person gets, where, for how much and what they pay now.
+  `confirm_change` then opens the checkout of the site at exactly that price: the goods are held, and there is no order
+  before there is money. Nothing here can take money; only the person pays, in the app of their bank.
+- **Only payOS says that money came.** `pay_order` reads what the shop knows, and the shop knows it from the signed message
+  of payOS. No tool takes the word of an application or a picture of a transfer.
+- **The QR code as a picture, and always the link too.** The server draws the code that payOS gave as a PNG (`uqr`, without
+  dependencies, and `sharp`, which is there already). Any answer with something to pay has it, so holds and older orders
+  do too. Not every application shows pictures of a tool, so the link of payOS, which shows the same code, stands
+  in the text beside it.
+- **Every refusal says what comes next**: the goods are gone, the price is another one, the time to pay is over.
+  `next-steps.policy.ts` has the words by the reason of the refusal.

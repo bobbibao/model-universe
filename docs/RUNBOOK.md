@@ -276,6 +276,7 @@ pnpm --filter "@mu/server..." --filter "@mu/storefront..." --filter "@mu/admin..
 export ACCEPTANCE_DATABASE_URL=postgres://postgres@localhost:5432/flows_test   # dropped and created again
 export ACCEPTANCE_REDIS_URL=redis://localhost:6379/9                           # this database is emptied
 pnpm --filter @mu/acceptance flows                                             # starts the shop, runs at 390 and 1440 px, stops it
+pnpm --filter @mu/acceptance flows:paying                                      # the same with a fake payOS: paying by QR code
 ```
 
 `pnpm new-shop` in `tooling/acceptance` starts the same shop alone, empty, on port 6250 (the fakes and the processes use
@@ -763,6 +764,9 @@ A customer connects an application to `<shop>/api/mcp/account`. It then works wi
 | Tool | What it does |
 |---|---|
 | `search_products`, `get_product`, `list_product_filters`, `get_store_policies` | The same as at `/api/mcp`, for everybody |
+| `price_cart` | What a cart costs now, with the delivery to an address of theirs and the best vouchers |
+| `prepare_order` | Prepares the order; `confirm_change` then holds the goods and answers the payment |
+| `pay_order` | The link and the QR code of payOS while money is due, and whether it came |
 | `my_orders`, `follow_order` | Their orders, and one in full with its parcels |
 | `return_order` | What can go back until when. A new return needs a video, so it leads to the page of the orders |
 | `my_points`, `spend_points` | Points, tier, rewards and vouchers. Spending is prepared, and `confirm_change` does it |
@@ -779,6 +783,11 @@ Neither touches the connections of admins, and the switch of admins does not tou
 nối** (`/vi/account/connections`). The application opens the site, which asks them to sign in when they are not, names the
 account, and lets them choose what the application may see and change. They hear of each new connection by email and in
 their notifications, and end it on the same page. A new password ends all of them.
+
+**Paying:** the money goes from the bank of the customer to payOS, as on the site, and an order is there once payOS says that
+the money came. The answer has the QR code as a picture. Claude can show it; ChatGPT often leaves pictures of a tool
+out, and then the link in the answer opens the same code. When a customer says they paid and `pay_order` still says
+`OPEN`, look at the payments on the admin site and in the account at payOS, never at a screenshot.
 
 **What they did** is in the list of the owner under the connections, and in the audit log as `accountMcp.run`. The limits
 are those of the site: prices, stock, points, codes, deadlines and the approval of staff are the same.
