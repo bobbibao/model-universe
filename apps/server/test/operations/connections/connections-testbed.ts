@@ -2,7 +2,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request, { type Response } from 'supertest';
+import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
 import { type IPublicWebAnswer, PublicWebReader } from '#platform/http/public-web.reader.js';
+import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
 import { insertRow } from '#test/support/insert-row.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { startApi } from '#test/support/test-apps.js';
@@ -43,14 +45,18 @@ const DOCUMENTS = [
   CHATGPT_DOCUMENT,
 ];
 
-/** The sites of the applications. */
+/** The sites of the applications, and of pictures. */
 class FakeWeb {
   readonly asked: string[] = [];
+  /** By address; anything else is not there. */
+  readonly pictures = new Map<string, Buffer>();
   /** What ChatGPT says instead of a part of its document. */
   changesOfChatgpt: object = {};
 
   read(address: string): Promise<IPublicWebAnswer> {
     this.asked.push(address);
+    const picture = this.pictures.get(address);
+    if (picture) return Promise.resolve({ status: 200, headers: {}, content: picture });
     const found = DOCUMENTS.find(({ client_id: clientId }) => clientId === address);
     const changed = address === CHATGPT.clientId ? { ...found, ...this.changesOfChatgpt } : found;
     const document = address === CHATGPT_KEYS_ADDRESS ? CHATGPT_KEYS : changed;
@@ -70,7 +76,11 @@ interface ITokens {
 export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(43) } = {}) => {
   Object.assign(process.env, { CONNECTIONS_KEY: key });
   const web = new FakeWeb();
-  const app = await startApi({ override: (builder) => builder.overrideProvider(PublicWebReader).useValue(web) });
+  const storage = new InMemoryObjectStorage();
+  const app = await startApi({
+    override: (builder) =>
+      builder.overrideProvider(PublicWebReader).useValue(web).overrideProvider(OBJECT_STORAGE).useValue(storage),
+  });
   const sequelize = app.get(Sequelize);
   const http = () => request(app.getHttpServer());
   let sequence = 0;
@@ -177,7 +187,7 @@ export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(4
   };
   if (isOn) await turn(true).then(({ status }) => status === 204 || Promise.reject(new Error(`Switch: ${status}`)));
   return {
-    ...{ app, sequelize, http, web, owner, ownerId, addUser, openBrowser, token, exchange, refresh, connect },
+    ...{ app, sequelize, http, web, storage, owner, ownerId, addUser, openBrowser, token, exchange, refresh, connect },
     ...{ callTool, statusWith, readRows, turn },
   };
 };

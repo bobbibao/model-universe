@@ -57,6 +57,10 @@ const pages: readonly IPage[] = [
   { path: '/ai/mcp', load: () => import('../features/ai/pages/mcp-page') },
   { path: '/ai/connections', load: () => import('../features/connections/pages/connection-list-page') },
   {
+    path: '/ai/connections/proposals',
+    load: () => import('../features/connections/pages/application-proposal-page'),
+  },
+  {
     path: '/ai/connections/allow/:requestId',
     load: () => import('../features/connections/pages/connection-request-page'),
   },

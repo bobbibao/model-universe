@@ -28,6 +28,7 @@ const SCHEMAS = [
   'mcp',
   'agent_gateway',
   'connections',
+  'admin_mcp',
   'finance',
   'policies',
   'notifications',

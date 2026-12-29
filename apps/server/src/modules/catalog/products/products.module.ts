@@ -33,6 +33,7 @@ import { PRODUCT_READER } from './application/products/product.reader.interface.
 import { PRODUCT_RECORDS } from './application/products/product-records.interface.js';
 import { PRODUCT_REPOSITORY } from './application/products/product.repository.interface.js';
 import { ProductAdder } from './application/products/product.adder.js';
+import { ProductEditor } from './application/products/product.editor.js';
 import { ProductPlacer } from './application/products/product.placer.js';
 import { ProductImageModel } from './infrastructure/persistence/products/product-image.model.js';
 import { ProductSourceModel } from './infrastructure/persistence/products/product-source.model.js';
@@ -54,6 +55,7 @@ import { ProductPricesRepository } from './infrastructure/persistence/sale-items
 import { ListingRepository } from './infrastructure/persistence/products/listing.repository.js';
 import { ReceivableProductRepository } from './infrastructure/persistence/sale-items/receivable-product.repository.js';
 import { SaleItemRepository } from './infrastructure/persistence/sale-items/sale-item.repository.js';
+import { ProductChangesFacade } from './product-changes.facade.js';
 import { ProductsFacade } from './products.facade.js';
 import { TRADE_PRODUCT_READER } from './application/sale-items/trade-product.reader.interface.js';
 import { TradeProductReader } from './infrastructure/persistence/sale-items/trade-product.reader.js';
@@ -88,6 +90,7 @@ import { TradeProductsFacade } from './trade-products.facade.js';
     ProductCounter,
     ProductConditions,
     ProductAdder,
+    ProductEditor,
     ProductPlacer,
     AddProductConditionHandler,
     AddProductHandler,
@@ -107,9 +110,10 @@ import { TradeProductsFacade } from './trade-products.facade.js';
     ListShelfHandler,
     ListShelfByModelHandler,
     GetShelfStatsHandler,
+    ProductChangesFacade,
     ProductsFacade,
     TradeProductsFacade,
   ],
-  exports: [ProductsFacade, SellerListingsFacade, TradeProductsFacade],
+  exports: [ProductChangesFacade, ProductsFacade, SellerListingsFacade, TradeProductsFacade],
 })
 export class ProductsModule {}

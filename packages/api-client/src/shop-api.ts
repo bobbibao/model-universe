@@ -279,6 +279,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/application-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What connected applications propose for products, the newest first */
+        get: operations["ApplicationProposalController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/application-proposals/{proposalId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the price or the stock as proposed; refused when it changed since */
+        post: operations["ApplicationProposalController_approve_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/application-proposals/{proposalId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close a proposal; nothing changes */
+        post: operations["ApplicationProposalController_reject_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/audit/check": {
         parameters: {
             query?: never;
@@ -8447,6 +8498,143 @@ export interface operations {
                 };
             };
         };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ApplicationProposalController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                state?: "open" | "approved" | "rejected" | "undone";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            application: string;
+                            change: {
+                                after: {
+                                    buybackPriceVnd: number | null;
+                                    listPriceVnd: number;
+                                    sellingPriceVnd: number | null;
+                                };
+                                before: {
+                                    buybackPriceVnd: number | null;
+                                    listPriceVnd: number;
+                                    sellingPriceVnd: number | null;
+                                };
+                                /** @enum {string} */
+                                kind: "price";
+                            } | {
+                                after: {
+                                    stock: number;
+                                };
+                                before: {
+                                    stock: number;
+                                };
+                                /** @enum {string} */
+                                kind: "stock";
+                                /** @enum {string} */
+                                stockReason: "count" | "damaged" | "lost" | "found" | "display_or_gift" | "entry_error" | "other";
+                            };
+                            changeId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            decidedAt: string | null;
+                            decidedBy: string | null;
+                            id: number;
+                            isOutdated: boolean;
+                            productId: number;
+                            productName: string;
+                            proposedFor: string;
+                            sku: string;
+                            /** @enum {string} */
+                            state: "open" | "approved" | "rejected" | "undone";
+                            why: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ApplicationProposalController_approve_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                proposalId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ApplicationProposalController_reject_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             204: {
                 headers: {

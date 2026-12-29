@@ -24,8 +24,9 @@ const toolsOf = async (path: string, headers: Record<string, string> = {}) => {
 
 it('has its own tools, and so has the endpoint for everybody', async () => {
   expect(await toolsOf('/api/mcp/admin', { Authorization: `Bearer ${token}` })).toEqual([
-    ...['get_connection', 'get_order', 'get_shop_product', 'get_stock_history', 'list_catalog_choices'],
-    ...['list_orders', 'list_shop_products'],
+    ...['add_product', 'edit_product', 'get_connection', 'get_order', 'get_shop_product', 'get_stock_history'],
+    ...['list_catalog_choices', 'list_orders', 'list_proposals', 'list_shop_products', 'propose_price'],
+    ...['propose_stock_change', 'undo_change'],
   ]);
   const everybody = ['get_product', 'get_store_policies', 'list_product_filters', 'search_products'];
   expect(await toolsOf('/api/mcp')).toEqual(everybody);

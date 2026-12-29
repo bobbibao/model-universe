@@ -58,3 +58,5 @@ One word for one thing, in code, comments and conversation. Text for customers a
 | connection | kết nối | The access of one application in the name of one admin, until it ends or is withdrawn | |
 | connection request | yêu cầu kết nối | An application that waits for the answer of an admin | |
 | scope | quyền | What a connection may do: `products:read`, `products:write` | |
+| proposal | đề xuất | A price or a stock correction of an application that waits for an admin | |
+| content version | | A short hash of what the page of a product says, to notice that somebody changed it in between | |

@@ -56,11 +56,17 @@ import type {
 } from './application/search/queries/product-card.view.js';
 import { SalePricesRegistry } from './application/sale-items/sale-prices.registry.js';
 import { assertReceivable, assertTransferable, assertUnitReceivable } from './domain/sale-items/receiving.policy.js';
+import { contentVersionOf } from './domain/products/product-content.js';
 import type { IPriceCounts, IProductPrices } from './domain/sale-items/product-prices.js';
 import type { ISaleItem } from './domain/sale-items/sale-item.js';
 
 const byId = (items: readonly ISaleItem[]): ReadonlyMap<number, ISaleItem> =>
   new Map(items.map((item) => [item.id, item]));
+
+export interface IStaffProduct extends IProductView, IProductSalePrice {
+  /** For whoever changes what it says: `ProductChangesFacade` refuses to write over something newer. */
+  readonly contentVersion: string;
+}
 
 /** What other modules may ask of products. */
 @Injectable()
@@ -97,11 +103,11 @@ export class ProductsFacade {
   }
 
   /** One product with everything staff see, its cost and supplier included. */
-  async getForStaff(productId: number): Promise<IProductView & IProductSalePrice> {
+  async getForStaff(productId: number): Promise<IStaffProduct> {
     const product = await this.queryBus.execute(new GetProductQuery(productId));
     const price = (await this.salePrices.prices.salePrices([product])).get(productId);
     if (!price) throw new Error(`Product ${productId} has no sale price.`);
-    return { ...product, ...price };
+    return { ...product, ...price, contentVersion: contentVersionOf(product) };
   }
 
   /** The brands, scales and prices there are. */

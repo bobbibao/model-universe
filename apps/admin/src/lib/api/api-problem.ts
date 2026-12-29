@@ -160,6 +160,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
   PREPAYMENT_AMOUNT: 'Số tiền không nằm trong khoảng cho phép của đơn này.',
   PREPAYMENT_REQUIRED: 'Khách chưa chuyển khoản trước nên đơn chưa đi tiếp được.',
   PRICE_BELOW_COST: 'Có mô hình đang bán dưới giá vốn đã duyệt. Hãy kiểm tra giá của sản phẩm trước.',
+  PRODUCT_UNSORTED: 'Hãy mở sản phẩm này và lưu lại một lần để xếp vào danh mục, rồi duyệt.',
+  PROPOSAL_CLOSED: 'Đề xuất này đã được xử lý.',
   PRICE_CHANGED: 'Giá vừa được người khác thay đổi. Hãy tải lại trước khi lưu giá mới.',
   PRICE_FILE_COLUMNS: 'Tệp thiếu cột. Hãy dùng đúng tệp mẫu.',
   PRICE_FILE_INVALID: 'Có dòng chưa đúng nên chưa giá nào được nhập.',
