@@ -1,14 +1,12 @@
-import type { IAdminProductCard, IProductSalePrice, IProductView } from '../../../catalog/products/index.js';
+import type { IAdminProductCard, IStaffProduct } from '../../../catalog/products/index.js';
 import type { ShopProductAnswer, ShopProductPageAnswer } from './product.schema.js';
-
-type StaffProduct = IProductSalePrice & IProductView;
 
 /** Older pictures are files of the site itself. */
 const absoluteUrl = (address: string, shopUrl: string): string =>
   address.startsWith('/') ? `${shopUrl}${address}` : address;
 
 /** Field by field: the products of staff also hold the cost and the supplier, which stay in the shop. */
-const factsOf = (product: IAdminProductCard | StaffProduct, shopUrl: string) => ({
+const factsOf = (product: IAdminProductCard | IStaffProduct, shopUrl: string) => ({
   id: product.id,
   sku: product.sku,
   name: product.name,
@@ -40,9 +38,10 @@ export const shopProductOf = (product: IAdminProductCard, shopUrl: string): Shop
   category: product.category?.name ?? null,
 });
 
-export const shopProductPageOf = (product: StaffProduct, shopUrl: string): ShopProductPageAnswer => ({
+export const shopProductPageOf = (product: IStaffProduct, shopUrl: string): ShopProductPageAnswer => ({
   ...factsOf(product, shopUrl),
   categoryId: product.categoryId,
+  contentVersion: product.contentVersion,
   assemblyState: product.assemblyState,
   conditionNodeIds: [...product.conditionNodeIds],
   isConditionLocked: product.isIdentityLocked,

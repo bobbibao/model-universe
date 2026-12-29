@@ -16,3 +16,12 @@ export const READ_TOOL = {
   annotations: { readOnlyHint: true, openWorldHint: false },
   scopes: ['products:read'] satisfies (typeof CONNECTION_SCOPES)[number][],
 };
+
+/** `openWorldHint`: it reads a page of somebody else, such as a picture. The key makes a repeated call harmless. */
+export const writeTool = (hints: { readonly destructiveHint: boolean; readonly openWorldHint: boolean }) => ({
+  annotations: { readOnlyHint: false, idempotentHint: true, ...hints },
+  scopes: ['products:write'] satisfies (typeof CONNECTION_SCOPES)[number][],
+});
+
+/** Where an admin approves what applications propose. */
+export const PROPOSALS_PAGE = '/admin/ai/connections/proposals';

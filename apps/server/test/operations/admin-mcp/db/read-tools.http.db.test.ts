@@ -156,7 +156,7 @@ describe('the orders', () => {
   });
 });
 
-it('changes nothing: each tool says so and needs only the right to read', async () => {
+it('changes nothing: each tool says honestly what it does, and those that read need only the right to read', async () => {
   const { access_token: reader } = await bed.connect({ application: CLAUDE, scopes: ['products:read'] });
   const { text } = await bed
     .http()
@@ -165,10 +165,14 @@ it('changes nothing: each tool says so and needs only the right to read', async 
     .set({ Authorization: `Bearer ${reader}` })
     .send({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} });
   const { result } = JSON.parse(/^data: (\{.*)$/m.exec(text)?.[1] ?? text) as {
-    result: { tools: { annotations: object }[] };
+    result: { tools: { name: string; annotations: Record<string, boolean> }[] };
   };
-  expect(result.tools).toHaveLength(7);
-  for (const { annotations } of result.tools) expect(annotations).toMatchObject({ readOnlyHint: true });
+  const named = (hint: string, value: boolean) =>
+    result.tools.filter(({ annotations }) => annotations[hint] === value).map(({ name }) => name);
+  const writing = ['add_product', 'edit_product', 'propose_price', 'propose_stock_change', 'undo_change'];
+  expect(named('readOnlyHint', false).toSorted()).toEqual(writing);
+  expect(named('readOnlyHint', true)).toHaveLength(8);
+  expect(named('destructiveHint', true).toSorted()).toEqual(['edit_product', 'undo_change']);
   expect((await bed.callTool(reader, 'list_orders')).status).toBe(200);
   const { access_token: writer } = await bed.connect({ scopes: ['products:write'] });
   expect((await bed.callTool(writer, 'list_orders')).status).toBe(403);

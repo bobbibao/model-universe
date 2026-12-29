@@ -67,6 +67,7 @@ export const shopProductsAnswerSchema = z.object({
 export const shopProductAnswerSchema = z.object({
   ...productFields,
   categoryId: z.int().nullable(),
+  contentVersion: z.string().describe('For edit_product: it changes with every text, picture and condition.'),
   assemblyState: z.string(),
   conditionNodeIds: z.array(z.int()),
   isConditionLocked: z.boolean().describe('true: it has stock or history, so new or used and its conditions stay.'),
@@ -115,4 +116,13 @@ export const catalogChoicesAnswerSchema = z.object({
   categories: z.array(z.object({ id: z.int(), name: z.string(), slug: z.string(), productCount: z.int() })),
   brandNames: texts,
   scales: texts,
+  conditions: z
+    .array(
+      z.object({
+        id: z.int(),
+        label: z.string().describe('With the groups it is in, in Vietnamese.'),
+        appliesTo: z.array(z.enum(['new', 'preowned'])),
+      }),
+    )
+    .describe('What a product can be marked with.'),
 });

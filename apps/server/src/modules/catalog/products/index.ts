@@ -13,10 +13,18 @@ export type {
 export type { IProductSalePrice } from './application/sale-items/sale-prices.interface.js';
 export { SHOP_SORTS } from './application/search/product.catalog.interface.js';
 export type { IPriceCounts, IProductPrices } from './domain/sale-items/product-prices.js';
+export type { IProductContent } from './domain/products/product-content.js';
 export type { ISaleItem } from './domain/sale-items/sale-item.js';
 export type { ITradeProduct } from './domain/sale-items/trade-product.js';
+export { productContentFields } from './presentation/dto/product.dto.js';
 export { productCardResponseSchema, productKeySchema } from './presentation/dto/product-list.dto.js';
-export { ProductsFacade } from './products.facade.js';
+export {
+  type IContentChange,
+  type INewDraft,
+  type IPriceChange,
+  ProductChangesFacade,
+} from './product-changes.facade.js';
+export { type IStaffProduct, ProductsFacade } from './products.facade.js';
 export { ProductsModule } from './products.module.js';
 export { SellerListingsFacade } from './seller-listings.facade.js';
 export { TradeProductsFacade } from './trade-products.facade.js';

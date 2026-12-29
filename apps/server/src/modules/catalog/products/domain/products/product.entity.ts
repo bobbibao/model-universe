@@ -1,6 +1,7 @@
 import { buybackPriceVnd, listPriceVnd } from '@mu/domain';
 import { ConflictError, ForbiddenError, InvalidRequestError } from '#common/domain/errors.js';
 import type { ItemType } from './item-type.policy.js';
+import { contentVersionOf } from './product-content.js';
 import { boxTexts, type ICatalogPlace, type IModelIdentity, identityOf, type IProductSheet } from './product-sheet.js';
 
 /** Staff prepare products; an admin decides what goes on sale. */
@@ -64,6 +65,10 @@ export interface IProductChanges {
   /** The list price the editor saw; needed when the price changes. */
   readonly expectedListPriceVnd?: number | undefined;
   readonly isArchived?: boolean | undefined;
+  /** Of the product the editor saw; a product with other content is refused. */
+  readonly expectedContentVersion?: string | undefined;
+  /** Changes what is named and nothing else: no other save publishes the product or approves its price by the way. */
+  readonly isListingKept?: boolean;
 }
 
 /** What the product itself does not know. */
@@ -76,17 +81,22 @@ export interface IProductFacts {
 
 const MAX_SELLING_PRICE_VND = 1_000_000_000;
 
-const pricesOf = (sellingPriceVnd: number, { userId, isAdmin }: IEditor): IPrices => {
+/** The prices that follow from S. */
+export const pricesFor = (sellingPriceVnd: number) => {
   if (!Number.isSafeInteger(sellingPriceVnd) || sellingPriceVnd < 1 || sellingPriceVnd > MAX_SELLING_PRICE_VND)
     throw new InvalidRequestError('The selling price S must be between 1 and 1,000,000,000 VND.');
   return {
     sellingPriceVnd,
     listPriceVnd: listPriceVnd(sellingPriceVnd),
     buybackPriceVnd: buybackPriceVnd(sellingPriceVnd),
-    sellingPriceApprovedAt: new Date(),
-    sellingPriceApprovedByUserId: isAdmin ? userId : null,
   };
 };
+
+const pricesOf = (sellingPriceVnd: number, { userId, isAdmin }: IEditor): IPrices => ({
+  ...pricesFor(sellingPriceVnd),
+  sellingPriceApprovedAt: new Date(),
+  sellingPriceApprovedByUserId: isAdmin ? userId : null,
+});
 
 /** The rules that connect fields of a sheet. */
 const consistent = <TSheet extends IProductSheet>(sheet: TSheet, itemType: ItemType): TSheet => ({
@@ -151,13 +161,27 @@ export class Product {
       throw new ConflictError('A partner manages this product as a listing.', { reason: 'PARTNER_LISTING_REQUIRED' });
   }
 
+  /** An older product gets its place in the catalog with the next save on the admin site, by a person. */
+  assertSorted(): void {
+    if (this.current.needsReview)
+      throw new ConflictError('Give this older product its place in the catalog on the admin site first.', {
+        reason: 'PRODUCT_UNSORTED',
+      });
+  }
+
   edit(
-    { sheet, sellingPriceVnd, expectedListPriceVnd, isArchived }: IProductChanges,
+    { sheet, sellingPriceVnd, expectedListPriceVnd, isArchived, ...conditions }: IProductChanges,
     place: ICatalogPlace,
     editor: IEditor,
     facts: IProductFacts,
   ): void {
+    const { expectedContentVersion, isListingKept = false } = conditions;
     this.assertOfShop();
+    if (expectedContentVersion !== undefined && expectedContentVersion !== contentVersionOf(this.current))
+      throw new ConflictError('The product changed. Read it again before you change it.', {
+        reason: 'PRODUCT_CHANGED',
+      });
+    if (isListingKept) this.assertSorted();
     if (!editor.isAdmin) this.assertDraft(isArchived);
     const isHidden = !editor.isAdmin || (isArchived ?? this.current.isArchived);
     if (this.current.requiresIntake && !isHidden)
@@ -170,8 +194,9 @@ export class Product {
       ...place,
       needsReview: false,
       isArchived: isHidden,
-      listingStatus: this.statusAfter(isHidden, editor),
+      ...(!isListingKept && { listingStatus: this.statusAfter(isHidden, editor) }),
     });
+    if (isListingKept && sellingPriceVnd === undefined) return;
     this.price(sellingPriceVnd, expectedListPriceVnd, editor);
   }
 
@@ -203,6 +228,14 @@ export class Product {
   sortInto(place: ICatalogPlace): void {
     this.assertOfShop();
     this.change({ ...place, needsReview: false });
+  }
+
+  /** Whoever prepared it does not want it any more. It stays hidden, and nobody is asked to publish it. */
+  withdrawDraft(): void {
+    this.assertOfShop();
+    if (!this.current.isArchived || this.current.listingStatus !== 'review')
+      throw new ConflictError('The product is no draft any more.', { reason: 'PRODUCT_CHANGED' });
+    this.change({ listingStatus: 'draft' });
   }
 
   /** Products are never deleted: orders and old addresses point to them. */
