@@ -42,7 +42,7 @@ export class AdminAssistantController {
 
   @Get('reflexes')
   @RequirePermission('agent:read')
-  @ApiOperation({ summary: 'The answers it learned, kept by the agent' })
+  @ApiOperation({ summary: 'The answers the assistant of the customers learned, kept by the agent' })
   @ApiOkResponse({ standardSchema: reflexListResponseSchema })
   listReflexes(): Promise<readonly IReflex[]> {
     return this.queryBus.execute(new ListReflexesQuery());

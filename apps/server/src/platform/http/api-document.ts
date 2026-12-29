@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common';
+import { type INestApplication, Injectable } from '@nestjs/common';
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { ADMIN_COOKIE, SHOP_COOKIE } from '../auth/session-cookies.js';
 import { apiErrorSchema } from './api-error.schema.js';
@@ -16,3 +16,20 @@ export const createApiDocument = (app: INestApplication): OpenAPIObject =>
       .addGlobalResponse({ status: 'default', description: 'Any error.', standardSchema: apiErrorSchema })
       .build(),
   );
+
+/** The same document for the running api, made when somebody first asks: that takes a third of a second. */
+@Injectable()
+export class ApiDocument {
+  private app: INestApplication | undefined;
+  private document: OpenAPIObject | undefined;
+
+  /** Whoever starts the api calls it once; Nest gives the application itself to nobody. */
+  describe(app: INestApplication): void {
+    this.app = app;
+  }
+
+  read(): OpenAPIObject {
+    if (!this.app) throw new Error('Nobody told ApiDocument which application it describes.');
+    return (this.document ??= createApiDocument(this.app));
+  }
+}

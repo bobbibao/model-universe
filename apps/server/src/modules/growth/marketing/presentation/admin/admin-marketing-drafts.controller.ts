@@ -42,7 +42,7 @@ export class AdminMarketingDraftsController {
   }
 
   @Get(':draftId')
-  @ApiOperation({ summary: 'One of them' })
+  @ApiOperation({ summary: 'One post or ad an admin wrote' })
   @ApiOkResponse({ standardSchema: draftResponseSchema })
   get(@Param('draftId', { schema: idSchema }) draftId: number): Promise<IDraftOverview> {
     return this.queryBus.execute(new GetDraftQuery(draftId));

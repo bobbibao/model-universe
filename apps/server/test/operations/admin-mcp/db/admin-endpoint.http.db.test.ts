@@ -24,9 +24,16 @@ const toolsOf = async (path: string, headers: Record<string, string> = {}) => {
 
 it('has its own tools, and so has the endpoint for everybody', async () => {
   expect(await toolsOf('/api/mcp/admin', { Authorization: `Bearer ${token}` })).toEqual([
-    ...['add_product', 'edit_product', 'get_connection', 'get_order', 'get_shop_product', 'get_stock_history'],
-    ...['list_catalog_choices', 'list_orders', 'list_proposals', 'list_shop_products', 'propose_price'],
-    ...['propose_stock_change', 'undo_change'],
+    ...['add_product', 'edit_product', 'find_operation', 'get_connection', 'get_order', 'get_shop_product'],
+    ...[
+      'get_stock_history',
+      'list_catalog_choices',
+      'list_orders',
+      'list_proposals',
+      'list_shop_products',
+      'propose_price',
+    ],
+    ...['propose_stock_change', 'read_shop', 'undo_change'],
   ]);
   const everybody = ['get_product', 'get_store_policies', 'list_product_filters', 'search_products'];
   expect(await toolsOf('/api/mcp')).toEqual(everybody);
@@ -47,7 +54,10 @@ it('does not run a tool of the other endpoint', async () => {
 it('tells an application what its connection may do', async () => {
   const { text } = await bed.callTool(token).expect(200);
   const { structuredContent } = read(text) as { structuredContent: { endsAt: string } };
-  expect(structuredContent).toMatchObject({ application: 'Claude Code', scopes: ['products:read', 'products:write'] });
+  expect(structuredContent).toMatchObject({
+    application: 'Claude Code',
+    scopes: ['products:read', 'products:write', 'orders:read'],
+  });
   expect(Date.parse(structuredContent.endsAt) - Date.now()).toBeGreaterThan(89 * 86_400_000);
 });
 

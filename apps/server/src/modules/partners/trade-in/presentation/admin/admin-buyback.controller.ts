@@ -77,14 +77,14 @@ export class AdminBuybackController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'All requests, the newest first' })
+  @ApiOperation({ summary: 'Buyback requests, the newest first' })
   @ApiOkResponse({ standardSchema: buybackListResponseSchema })
   list(): Promise<IBuybackSummary[]> {
     return this.queryBus.execute(new ListBuybacksQuery());
   }
 
   @Get(':requestId')
-  @ApiOperation({ summary: 'One request with its customer, review and listing' })
+  @ApiOperation({ summary: 'One buyback request with its customer, review and listing' })
   @ApiOkResponse({ standardSchema: buybackForAdminResponseSchema })
   get(@Param('requestId', { schema: idSchema }) requestId: number): Promise<IBuybackView> {
     return this.queryBus.execute(new GetBuybackQuery(requestId));

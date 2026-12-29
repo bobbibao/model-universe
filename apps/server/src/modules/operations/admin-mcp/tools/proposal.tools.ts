@@ -4,7 +4,7 @@ import { Tool } from '@nestjs/mcp';
 import type { z } from 'zod';
 import type { Env } from '#platform/config/env.schema.js';
 import { ListProposalsQuery } from '../application/queries/list-proposals/list-proposals.query.js';
-import { AdminTools, PROPOSALS_PAGE, READ_TOOL } from './admin-tools.decorator.js';
+import { AdminTools, PROPOSALS_PAGE, readTool } from './admin-tools.decorator.js';
 import { type ListProposalsToolDto, listProposalsToolSchema, proposalsAnswerSchema } from './change.schema.js';
 
 const PER_PAGE = 20;
@@ -26,7 +26,7 @@ export class ProposalTools {
     description: `Prices and stock corrections that applications proposed, the newest first, ${PER_PAGE} to a page.`,
     inputSchema: listProposalsToolSchema,
     outputSchema: proposalsAnswerSchema,
-    ...READ_TOOL,
+    ...readTool('products:read'),
   })
   async listProposals({ state, page }: ListProposalsToolDto): Promise<z.input<typeof proposalsAnswerSchema>> {
     const asked = new ListProposalsQuery(state ? [state] : [], { page, perPage: PER_PAGE });

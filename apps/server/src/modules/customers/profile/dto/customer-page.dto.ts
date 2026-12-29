@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { HOLD_STATUSES } from '../../../sales/reservations/index.js';
 import { CONTACT_SOURCES } from '../policies/contact-book.policy.js';
 
@@ -8,18 +9,18 @@ const count = z.int();
 const time = z.iso.datetime();
 const tier = z.object({ name: z.string(), points: count });
 /** Where the shop saw it, how often, and when last. */
-const seen = { value: z.string(), sources: z.array(z.enum(CONTACT_SOURCES)), uses: count, lastAt: time };
+const seen = { value: personal(z.string()), sources: z.array(z.enum(CONTACT_SOURCES)), uses: count, lastAt: time };
 
 export const customerPageResponseSchema = z.object({
   account: z.object({
     id,
-    email: z.string(),
-    firstName: z.string(),
-    lastName: z.string(),
-    phone: z.string().nullable(),
-    address: z.string().nullable(),
+    email: personal(z.string()),
+    firstName: personal(z.string()),
+    lastName: personal(z.string()),
+    phone: personal(z.string().nullable()),
+    address: personal(z.string().nullable()),
     gender: z.enum(['M', 'F']).nullable(),
-    avatar: z.string().nullable(),
+    avatar: personal(z.string().nullable()),
     role: z.enum(['USER', 'STAFF', 'ADMIN']),
     isActive: z.boolean(),
     isGoogleLinked: z.boolean(),
@@ -50,7 +51,7 @@ export const customerPageResponseSchema = z.object({
     }),
   ),
   topProducts: z.array(z.object({ productId: id, name: z.string(), quantity: count })),
-  phones: z.array(z.object({ ...seen, names: z.array(z.string()) })),
+  phones: z.array(z.object({ ...seen, names: personal(z.array(z.string())) })),
   addresses: z.array(z.object(seen)),
   loyalty: z.object({
     available: count,
@@ -93,5 +94,7 @@ export const customerPageResponseSchema = z.object({
   returns: z.array(
     z.object({ id, orderId: id, status: z.enum(['REQUESTED', 'RECEIVED', 'REJECTED']), createdAt: time }),
   ),
-  messages: z.array(z.object({ id, message: z.string(), status: z.enum(['NEW', 'HANDLED']), createdAt: time })),
+  messages: z.array(
+    z.object({ id, message: personal(z.string()), status: z.enum(['NEW', 'HANDLED']), createdAt: time }),
+  ),
 });

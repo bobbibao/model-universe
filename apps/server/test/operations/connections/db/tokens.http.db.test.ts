@@ -40,7 +40,7 @@ it('refuses a token for another address, and a tool the token is not for', async
   expect(await bed.statusWith(token)).toBe(401);
 
   const onlyWrites = await bed.connect({ scopes: ['products:write'] });
-  const refused = await bed.callTool(onlyWrites.access_token);
+  const refused = await bed.callTool(onlyWrites.access_token, 'list_shop_products');
   expect(refused.status).toBe(403);
   expect(refused.get('WWW-Authenticate')).toMatch(/insufficient_scope.*products:read/);
 });

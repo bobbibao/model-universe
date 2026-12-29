@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { idSchema, vndSchema } from '#platform/http/request.schema.js';
 import { externalReferenceSchema } from '../../../payments/index.js';
 import { ACCOUNT_NUMBER_PATTERN, BANK_BIN_PATTERN } from '../../domain/bank-account.js';
@@ -56,8 +57,8 @@ export const refundResponseSchema = requestedRefundResponseSchema.extend({
   purpose: z.enum(['purchase_refund', 'hold_refund', 'pawn_credit_refund', 'pawn_disposal_surplus']),
   entityId: z.int(),
   reason: z.string(),
-  account: z.object({ bank: z.string(), number: z.string(), holder: z.string() }),
-  accountHash: z.string(),
+  account: z.object({ bank: personal(z.string()), number: personal(z.string()), holder: personal(z.string()) }),
+  accountHash: personal(z.string()),
   requestedByUserId: z.int(),
   approvedByUserId: z.int().nullable(),
   externalReference: z.string().nullable(),
@@ -76,8 +77,8 @@ export const refundResponseSchema = requestedRefundResponseSchema.extend({
   paidFrom: z
     .object({
       paymentSourceIds: z.array(z.int()),
-      bankName: z.string().nullable(),
-      maskedAccount: z.string(),
+      bankName: personal(z.string().nullable()),
+      maskedAccount: personal(z.string()),
       paidVnd: z.int(),
     })
     .nullable(),
@@ -115,7 +116,11 @@ export const refundToSourcePreviewResponseSchema = z.object({
     ])
     .nullable(),
   account: z
-    .object({ bankName: z.string().nullable(), maskedAccount: z.string(), accountName: z.string().nullable() })
+    .object({
+      bankName: personal(z.string().nullable()),
+      maskedAccount: personal(z.string()),
+      accountName: personal(z.string().nullable()),
+    })
     .nullable(),
   isAutomatic: z.boolean(),
   perRefundCapVnd: z.int(),

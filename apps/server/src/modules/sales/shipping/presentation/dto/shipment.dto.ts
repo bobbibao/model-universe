@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { SHIPMENT_STATUSES } from '../../domain/shipment.entity.js';
 
 const whole = (min: number, max: number) => z.int().min(min).max(max);
@@ -114,16 +115,16 @@ export const orderDeliveryResponseSchema = z.object({
         declaredValueVnd: vnd,
       }),
       recipient: z.object({
-        name: z.string(),
-        phone: z.string(),
-        address: z.string(),
-        ward: z.string().nullable(),
-        district: z.string().nullable(),
-        city: z.string(),
-        provinceCode: z.string().nullable(),
-        districtCode: z.string().nullable(),
-        communeCode: z.string().nullable(),
-        note: z.string().nullable(),
+        name: personal(z.string()),
+        phone: personal(z.string()),
+        address: personal(z.string()),
+        ward: personal(z.string().nullable()),
+        district: personal(z.string().nullable()),
+        city: personal(z.string()),
+        provinceCode: personal(z.string().nullable()),
+        districtCode: personal(z.string().nullable()),
+        communeCode: personal(z.string().nullable()),
+        note: personal(z.string().nullable()),
       }),
       packagePlanId: z.int().nullable(),
       failureReason: z.string().nullable(),
@@ -138,7 +139,7 @@ export const orderDeliveryResponseSchema = z.object({
           reason: z.string().nullable(),
           carrierStatus: z.string().nullable(),
           actorUserId: z.int().nullable(),
-          details: z.record(z.string(), z.unknown()),
+          details: personal(z.record(z.string(), z.unknown())),
           at: isoTime,
         }),
       ),

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { idSchema, vndSchema } from '#platform/http/request.schema.js';
 import { LISTING_STATUSES } from '../../domain/listing.entity.js';
 import { PARTNER_STATUSES } from '../../domain/partner.entity.js';
@@ -94,30 +95,34 @@ const summaryShape = {
 const evidenceFile = z.object({
   id: z.int(),
   ownerUserId: z.int(),
-  originalName: z.string(),
+  originalName: personal(z.string()),
   mimeType: z.string(),
   sizeBytes: z.int(),
   sha256: z.string(),
   createdAt: isoTime,
 });
 
-const bankResponse = z.object({ bankName: z.string(), bankAccount: z.string(), accountHolder: z.string() });
+const bankResponse = z.object({
+  bankName: personal(z.string()),
+  bankAccount: personal(z.string()),
+  accountHolder: personal(z.string()),
+});
 
 export const customerContactSchema = z.object({
   id: z.int(),
-  name: z.string(),
-  email: z.string(),
-  phone: z.string().nullable(),
+  name: personal(z.string()),
+  email: personal(z.string()),
+  phone: personal(z.string().nullable()),
 });
 
 const partnerResponseSchema = z.object({
   ...summaryShape,
   application: bankResponse.extend({
-    legalName: z.string(),
+    legalName: personal(z.string()),
     displayName: z.string(),
-    phone: z.string(),
-    pickupAddress: z.string(),
-    experience: z.string(),
+    phone: personal(z.string()),
+    pickupAddress: personal(z.string()),
+    experience: personal(z.string()),
   }),
   pendingBankChange: z
     .object({
@@ -125,7 +130,7 @@ const partnerResponseSchema = z.object({
       evidenceIds: z.array(z.int()),
       previousVerifiedAt: isoTime,
       requestedAt: isoTime,
-      reason: z.string(),
+      reason: personal(z.string()),
     })
     .nullable(),
   events: z.array(
@@ -134,7 +139,7 @@ const partnerResponseSchema = z.object({
       partnerId: z.int(),
       actorUserId: z.int(),
       action: z.string(),
-      details: z.record(z.string(), z.unknown()),
+      details: personal(z.record(z.string(), z.unknown())),
       createdAt: isoTime,
     }),
   ),

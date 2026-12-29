@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { bankReferenceSchema, idSchema, vndSchema } from '#platform/http/request.schema.js';
 import { GUARANTEE_TRANSFER_KINDS } from '../../domain/guarantee.entity.js';
 import { isoTime, reasonSchema, versionSchema } from './partner.dto.js';
@@ -51,7 +52,11 @@ export const guaranteesResponseSchema = z.object({
       acceptedByUserId: z.int(),
       terms: z.object({
         ...quoteShape,
-        bank: z.object({ bankName: z.string(), bankAccount: z.string(), accountHolder: z.string() }),
+        bank: z.object({
+          bankName: personal(z.string()),
+          bankAccount: personal(z.string()),
+          accountHolder: personal(z.string()),
+        }),
         priceVnd: z.int(),
         quantity: z.int(),
         sku: z.string(),

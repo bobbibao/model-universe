@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { staffClaimResponseSchema } from './claim.dto.js';
 import { memberLedgerResponseSchema, reasonSchema, requestKeySchema, staffRewardResponseSchema } from './reward.dto.js';
@@ -47,6 +48,11 @@ export const loyaltyQueueResponseSchema = z.object({
   gifts: z.array(staffRewardResponseSchema),
   customers: z.record(
     z.string(),
-    z.object({ id: z.int(), name: z.string(), email: z.string(), phone: z.string().nullable() }),
+    z.object({
+      id: z.int(),
+      name: personal(z.string()),
+      email: personal(z.string()),
+      phone: personal(z.string().nullable()),
+    }),
   ),
 });

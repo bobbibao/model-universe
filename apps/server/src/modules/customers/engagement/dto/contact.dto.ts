@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { pageQueryFields } from '#platform/http/request.schema.js';
 
 const MAX_FIELD_LENGTH = 120;
@@ -33,11 +34,11 @@ export type SetContactStatusDto = z.output<typeof setContactStatusSchema>;
 
 export const contactResponseSchema = z.object({
   id: z.int(),
-  name: z.string(),
-  email: z.string(),
-  phone: z.string().nullable(),
-  company: z.string().nullable(),
-  message: z.string(),
+  name: personal(z.string()),
+  email: personal(z.string()),
+  phone: personal(z.string().nullable()),
+  company: personal(z.string().nullable()),
+  message: personal(z.string()),
   status: statusSchema,
   createdAt: z.iso.datetime(),
 });

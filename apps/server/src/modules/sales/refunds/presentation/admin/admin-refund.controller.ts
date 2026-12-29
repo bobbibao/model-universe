@@ -105,7 +105,7 @@ export class AdminRefundController {
 
   @Get('reservations/:reservationId/refund-to-source')
   @RequirePermission('refunds:manage')
-  @ApiOperation({ summary: 'The same preview for the deposit of an ended hold' })
+  @ApiOperation({ summary: 'What a refund of the deposit of an ended hold to the account that paid would do now' })
   @ApiOkResponse({ standardSchema: refundToSourcePreviewResponseSchema })
   previewHoldToSource(
     @Param('reservationId', { schema: idSchema }) reservationId: number,

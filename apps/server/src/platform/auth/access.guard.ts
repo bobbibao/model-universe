@@ -2,6 +2,7 @@ import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@ne
 import { Reflector } from '@nestjs/core';
 import { ForbiddenError, UnauthorizedError } from '#common/domain/errors.js';
 import { type Access, ACCESS_METADATA } from './access.decorator.js';
+import { ActingFor } from './acting-for.js';
 import type { IActorRequest } from './actor-request.interface.js';
 import { ACTOR_RESOLVER, type IActorResolver } from './actor-resolver.interface.js';
 import { permissionRefusal } from './permissions.js';
@@ -11,6 +12,7 @@ import { permissionRefusal } from './permissions.js';
 export class AccessGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
+    private readonly actingFor: ActingFor,
     @Inject(ACTOR_RESOLVER) private readonly actors: IActorResolver,
   ) {}
 
@@ -23,7 +25,7 @@ export class AccessGuard implements CanActivate {
     if (!access) throw new ForbiddenError('This route has no access rule.');
 
     const request = context.switchToHttp().getRequest<IActorRequest>();
-    const actor = await this.actors.resolve(request);
+    const actor = this.actingFor.find(request) ?? (await this.actors.resolve(request));
     if (access === 'optional') {
       if (actor) request.actor = actor;
       return true;

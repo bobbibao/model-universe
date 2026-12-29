@@ -52,7 +52,7 @@ export class StockController {
 
   @Get('stock-imports')
   @RequirePermission('inventory:read')
-  @ApiOperation({ summary: 'Receipts of goods, the newest first' })
+  @ApiOperation({ summary: 'Stock imports: receipts of goods, the newest first' })
   @ApiOkResponse({ standardSchema: stockImportPageResponseSchema })
   listImports(
     @Query({ schema: listStockImportsSchema }) { supplierId, ...page }: ListStockImportsDto,
@@ -62,7 +62,7 @@ export class StockController {
 
   @Get('stock-imports/:stockImportId')
   @RequirePermission('inventory:read')
-  @ApiOperation({ summary: 'One receipt of goods' })
+  @ApiOperation({ summary: 'One stock import with its products' })
   @ApiOkResponse({ standardSchema: stockImportResponseSchema })
   getImport(@Param('stockImportId', { schema: idSchema }) stockImportId: number): Promise<IStockImportView> {
     return this.queryBus.execute(new GetStockImportQuery(stockImportId));
@@ -112,7 +112,7 @@ export class StockController {
 
   @Get('products/:productId/stock-adjustments')
   @RequirePermission('inventory:read')
-  @ApiOperation({ summary: 'The latest corrections of a product, the newest first' })
+  @ApiOperation({ summary: 'The latest stock corrections of a product, the newest first' })
   @ApiOkResponse({ standardSchema: stockAdjustmentsResponseSchema })
   listAdjustments(@Param('productId', { schema: idSchema }) productId: number): Promise<IStockAdjustmentView[]> {
     return this.queryBus.execute(new ListStockAdjustmentsQuery(productId));

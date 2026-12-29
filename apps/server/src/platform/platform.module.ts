@@ -5,6 +5,7 @@ import { AuditModule } from './audit/audit.module.js';
 import { AppConfigModule } from './config/app-config.module.js';
 import { ContextModule } from './context/context.module.js';
 import { EventsModule } from './events/events.module.js';
+import { OwnApiModule } from './http/own-api.module.js';
 import { RateLimitModule } from './http/rate-limit.module.js';
 import { IdempotentRequestsModule } from './idempotency/idempotent-requests.module.js';
 
@@ -23,6 +24,7 @@ export class PlatformModule {
         DatabaseModule,
         AuditModule,
         EventsModule.register(options),
+        OwnApiModule,
         RateLimitModule,
       ],
     };

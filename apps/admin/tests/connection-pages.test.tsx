@@ -15,7 +15,8 @@ afterEach(() => {
 });
 
 const CONNECTION = {
-  ...{ id: 5, application: 'Claude', returnHost: 'claude.ai', scopes: ['products:read'], allowedBy: 'Lan Trần' },
+  ...{ id: 5, application: 'Claude', returnHost: 'claude.ai', allowedBy: 'Lan Trần' },
+  scopes: ['products:read', 'products:write', 'orders:read'],
   ...{ createdAt: '2026-12-20T03:00:00Z', expiresAt: '2027-03-20T03:00:00Z', lastUsedAt: null },
 };
 const VIEW = {
@@ -24,7 +25,7 @@ const VIEW = {
 };
 const REQUEST = {
   ...{ application: 'Claude Code', returnHost: 'localhost:3118', isOnOwnComputer: true },
-  scopes: ['products:read', 'products:write'],
+  scopes: ['products:read', 'products:write', 'orders:read', 'customers:read'],
 };
 const ID = 'abcdefghijklmnopqrstu';
 const REQUEST_CALL = `connections/requests/${ID}`;
@@ -52,7 +53,11 @@ const openRequest = (answers?: Parameters<typeof stubAdminApi>[0]) => open(`/ai/
 it('shows who is connected, and withdraws one after a question', async () => {
   const { sent, user } = open('/ai/connections');
   const table = within(await screen.findByRole('region', { name: 'Các kết nối' }));
-  expect(table.getByRole('row', { name: /Claude\s?claude\.ai Chỉ xem Lan Trần Chưa dùng 20\/03\/2027/ })).toBeVisible();
+  expect(
+    table.getByRole('row', {
+      name: /Claude\s?claude\.ai Xem sản phẩm, đơn hàng; sửa sản phẩm Lan Trần Chưa dùng 20\/03\/2027/,
+    }),
+  ).toBeVisible();
   expect(screen.getByText('https://shop.example/api/mcp/admin')).toBeVisible();
 
   await user.click(table.getByRole('button', { name: 'Rút quyền của Claude, Lan Trần' }));
@@ -94,7 +99,7 @@ it('names the application and where the answer goes, and allows it with the pass
   expect(screen.getByText('Nhập mật khẩu của bạn.')).toBeVisible();
   expect(sent()).toEqual([]);
 
-  await user.click(screen.getByRole('checkbox', { name: /Cho sửa sản phẩm/ }));
+  await user.click(screen.getByRole('checkbox', { name: 'Sửa sản phẩm, đề xuất giá và tồn kho' }));
   await user.type(screen.getByLabelText(/Mật khẩu của bạn/), 'a password');
   await user.click(screen.getByRole('button', { name: 'Cho phép' }));
   await vi.waitFor(() => {
@@ -102,8 +107,31 @@ it('names the application and where the answer goes, and allows it with the pass
   });
   expect(sent()).toEqual([
     ['POST step-up', { password: 'a password' }],
-    [`POST ${REQUEST_CALL}/allow`, { scopes: ['products:read'] }],
+    [`POST ${REQUEST_CALL}/allow`, { scopes: ['products:read', 'orders:read'] }],
   ]);
+});
+
+it('gives the personal data of customers only when an admin ticks it', async () => {
+  const { sent, user } = openRequest();
+  const personal = await screen.findByRole('checkbox', { name: 'Xem dữ liệu cá nhân của khách và đối tác' });
+  expect(personal).not.toBeChecked();
+  await user.click(personal);
+  await user.type(screen.getByLabelText(/Mật khẩu của bạn/), 'a password');
+  await user.click(screen.getByRole('button', { name: 'Cho phép' }));
+  await vi.waitFor(() => {
+    expect(assign).toHaveBeenCalledOnce();
+  });
+  expect(sent().at(-1)).toEqual([`POST ${REQUEST_CALL}/allow`, { scopes: REQUEST.scopes }]);
+});
+
+it('allows nothing at all only as a refusal', async () => {
+  const { sent, user } = openRequest();
+  await screen.findByRole('group', { name: 'Ứng dụng được làm gì thay bạn' });
+  for (const box of screen.getAllByRole('checkbox', { checked: true })) await user.click(box);
+  await user.type(screen.getByLabelText(/Mật khẩu của bạn/), 'a password');
+  await user.click(screen.getByRole('button', { name: 'Cho phép' }));
+  expect(await screen.findByText('Chọn ít nhất một quyền, hoặc từ chối.')).toBeVisible();
+  expect(sent()).toEqual([]);
 });
 
 it('refuses without a password', async () => {

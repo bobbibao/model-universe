@@ -41,7 +41,7 @@ export class ProductShelfController {
   }
 
   @Get('by-model')
-  @ApiOperation({ summary: 'The same, the products of a model together; the pages count models' })
+  @ApiOperation({ summary: 'Every product, those of a model together; the pages count models' })
   @ApiOkResponse({ standardSchema: shelfByModelResponseSchema })
   listByModel(@Query({ schema: listShelfByModelSchema }) query: ListShelfByModelDto): Promise<IShelfModelPage> {
     const { page, perPage } = query;

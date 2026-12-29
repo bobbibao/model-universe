@@ -28,7 +28,9 @@ export class AdminIncidentsController {
 
   @Get()
   @RequirePermission('audit:read')
-  @ApiOperation({ summary: 'Technical failures people ran into, one row per kind; `reference` finds a quoted one' })
+  @ApiOperation({
+    summary: 'Technical errors people ran into on the site, one row per kind; `reference` finds a quoted one',
+  })
   @ApiOkResponse({ standardSchema: incidentGroupPageResponseSchema })
   list(@Query({ schema: listIncidentsSchema }) filter: ListIncidentsDto): Promise<IPage<IncidentGroupDto>> {
     return this.incidents.list(filter);
@@ -36,7 +38,7 @@ export class AdminIncidentsController {
 
   @Get(':incidentGroupId/cases')
   @RequirePermission('audit:read')
-  @ApiOperation({ summary: 'Every case of one kind of failure, the latest first' })
+  @ApiOperation({ summary: 'Every case of one kind of technical error, the latest first' })
   @ApiOkResponse({ standardSchema: incidentPageResponseSchema })
   listCases(
     @Param('incidentGroupId', { schema: idSchema }) groupId: number,

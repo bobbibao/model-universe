@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
 import { ORDER_ATTENTIONS, ORDER_SORTS, ORDER_TABS } from '../../application/ports/order.reader.interface.js';
 import { ORDER_STATUSES } from '../../domain/order.entity.js';
@@ -51,7 +52,7 @@ const json = z.record(z.string(), z.unknown()).nullable();
 const text = z.string().nullable();
 const cancelRequest = z.object({
   reason: z.enum(CUSTOMER_CANCEL_REASONS),
-  note: text,
+  note: personal(text),
   requestedAt: isoTime,
   status: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
   decidedAt: isoTime.nullable(),
@@ -95,26 +96,26 @@ const orderSchema = z.object({
   upfrontDueVnd: z.int(),
   requiresCollectionConfirmation: z.boolean(),
   fulfillmentMethod: z.enum(['COURIER_COD', 'DIRECT_MEETING']).nullable(),
-  meeting: json,
-  handoverCode: text,
-  recipientName: z.string(),
-  phone: z.string(),
-  address: z.string(),
-  ward: text,
-  district: text,
-  city: z.string(),
-  provinceCode: text,
-  districtCode: text,
-  communeCode: text,
-  latitude: z.number().nullable(),
-  longitude: z.number().nullable(),
-  note: text,
+  meeting: personal(json),
+  handoverCode: personal(text),
+  recipientName: personal(z.string()),
+  phone: personal(z.string()),
+  address: personal(z.string()),
+  ward: personal(text),
+  district: personal(text),
+  city: personal(z.string()),
+  provinceCode: personal(text),
+  districtCode: personal(text),
+  communeCode: personal(text),
+  latitude: personal(z.number().nullable()),
+  longitude: personal(z.number().nullable()),
+  note: personal(text),
   confirmedAt: isoTime.nullable(),
   deliveredAt: isoTime.nullable(),
   cancelReason: z
     .enum([...new Set([...CUSTOMER_CANCEL_REASONS, ...STAFF_CANCEL_REASONS, 'payment_timeout'])])
     .nullable(),
-  cancelNote: text,
+  cancelNote: personal(text),
   cancelledBy: z.enum(['customer', 'staff', 'system']).nullable(),
   cancelledAt: isoTime.nullable(),
   cancelRequest: cancelRequest.nullable(),
@@ -126,7 +127,7 @@ const orderSchema = z.object({
 const adminOrderSchema = orderSchema.extend({
   createdByUserId: z.int().nullable(),
   confirmedByUserId: z.int().nullable(),
-  shippingQuote: json,
+  shippingQuote: personal(json),
   cancelRequest: cancelRequest.extend({ decidedByUserId: z.int().nullable() }).nullable(),
 });
 
@@ -152,7 +153,7 @@ export const ownOrderResponseSchema = orderSchema.extend({
       amountVnd: z.int(),
       createdAt: isoTime,
       completedAt: isoTime.nullable(),
-      paidFrom: z.object({ bankName: text, maskedAccount: z.string() }).nullable(),
+      paidFrom: z.object({ bankName: personal(text), maskedAccount: personal(z.string()) }).nullable(),
       isPayoutFailed: z.boolean(),
     }),
   ),
@@ -170,7 +171,14 @@ export const adminOrderResponseSchema = adminOrderSchema.extend({
 export const adminOrderPageResponseSchema = pageOf(
   adminOrderSchema.extend({
     outstandingVnd: z.int(),
-    customer: z.object({ id: z.int(), email: z.string(), firstName: z.string(), lastName: z.string() }).nullable(),
+    customer: z
+      .object({
+        id: z.int(),
+        email: personal(z.string()),
+        firstName: personal(z.string()),
+        lastName: personal(z.string()),
+      })
+      .nullable(),
   }),
 );
 export const orderStatsResponseSchema = z.object({

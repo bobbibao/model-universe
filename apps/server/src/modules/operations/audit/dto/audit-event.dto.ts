@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
 import { ACTOR_TYPES, OUTCOMES } from '../models/audit-event.model.js';
 
@@ -26,13 +27,13 @@ const auditEventResponseSchema = z.object({
   occurredAt: z.iso.datetime(),
   actorType: z.enum(ACTOR_TYPES),
   actorUserId: z.int().nullable(),
-  actorName: z.string().nullable(),
+  actorName: personal(z.string().nullable()),
   action: z.string(),
   entityType: z.string().nullable(),
   entityId: z.string().nullable(),
   outcome: z.enum(OUTCOMES),
   reason: z.string().nullable(),
-  details: z.record(z.string(), z.unknown()).nullable(),
+  details: personal(z.record(z.string(), z.unknown()).nullable()),
   requestId: z.string().nullable(),
 });
 export type AuditEventDto = z.output<typeof auditEventResponseSchema>;
