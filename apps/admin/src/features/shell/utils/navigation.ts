@@ -169,6 +169,7 @@ const AI_NAVIGATION: readonly INavigationGroup[] = [
       { path: '/ai/assistant', label: 'Trợ lý khách hàng', iconName: 'users' },
       { path: '/ai/knowledge', label: 'Tri thức', iconName: 'book', isForStaff: true },
       { path: '/ai/mcp', label: 'Kết nối MCP', iconName: 'exchange', isForStaff: true },
+      { path: '/ai/connections', label: 'Ứng dụng kết nối', iconName: 'lock' },
       { path: '/ai/audit', label: 'Nhật ký kiểm toán', iconName: 'shield' },
       { path: '/ai/settings', label: 'Cài đặt', iconName: 'density' },
     ],
