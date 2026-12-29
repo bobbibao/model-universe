@@ -6,6 +6,7 @@ import { type IPublicWebAnswer, PublicWebReader } from '#platform/http/public-we
 import { insertRow } from '#test/support/insert-row.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { startApi } from '#test/support/test-apps.js';
+import { CHATGPT, CHATGPT_DOCUMENT, CHATGPT_KEYS, CHATGPT_KEYS_ADDRESS } from './chatgpt.js';
 
 export const SHOP = 'https://shop.example';
 export const RESOURCE = `${SHOP}/api/mcp/admin`;
@@ -17,12 +18,19 @@ const documentOf = (clientId: string, name: string, redirectUris: string[], more
   ...{ token_endpoint_auth_method: 'none', ...more },
 });
 
+export interface IApplication {
+  readonly clientId: string;
+  readonly returnAddress: string;
+  /** What it sends along with each request for a token. */
+  readonly proof?: () => Record<string, string>;
+}
+
 /** What the two applications of Claude say of themselves on their site. */
-export const CLAUDE = {
+export const CLAUDE: IApplication = {
   clientId: 'https://claude.ai/oauth/mcp-oauth-client-metadata',
   returnAddress: 'https://claude.ai/api/mcp/auth_callback',
 };
-export const CLAUDE_CODE = {
+export const CLAUDE_CODE: IApplication = {
   clientId: 'https://claude.ai/oauth/claude-code-client-metadata',
   // Any free port: the document names none.
   returnAddress: 'http://localhost:3118/callback',
@@ -32,15 +40,20 @@ const DOCUMENTS = [
   documentOf(CLAUDE_CODE.clientId, 'Claude Code', ['http://localhost/callback', 'http://127.0.0.1/callback'], {
     application_type: 'native',
   }),
+  CHATGPT_DOCUMENT,
 ];
 
 /** The sites of the applications. */
 class FakeWeb {
   readonly asked: string[] = [];
+  /** What ChatGPT says instead of a part of its document. */
+  changesOfChatgpt: object = {};
 
   read(address: string): Promise<IPublicWebAnswer> {
     this.asked.push(address);
-    const document = DOCUMENTS.find(({ client_id: clientId }) => clientId === address);
+    const found = DOCUMENTS.find(({ client_id: clientId }) => clientId === address);
+    const changed = address === CHATGPT.clientId ? { ...found, ...this.changesOfChatgpt } : found;
+    const document = address === CHATGPT_KEYS_ADDRESS ? CHATGPT_KEYS : changed;
     const content = Buffer.from(JSON.stringify(document ?? {}));
     return Promise.resolve({ status: document ? 200 : 404, headers: {}, content });
   }
@@ -120,10 +133,13 @@ export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(4
   const exchange = (code: string, verifier: string, application = CLAUDE_CODE, changes: Record<string, string> = {}) =>
     token({
       ...{ grant_type: 'authorization_code', code, code_verifier: verifier, client_id: application.clientId },
-      ...{ redirect_uri: application.returnAddress, resource: RESOURCE, ...changes },
+      ...{ redirect_uri: application.returnAddress, resource: RESOURCE, ...application.proof?.(), ...changes },
     });
   const refresh = (refreshToken: string, application = CLAUDE_CODE) =>
-    token({ grant_type: 'refresh_token', refresh_token: refreshToken, client_id: application.clientId });
+    token({
+      ...{ grant_type: 'refresh_token', refresh_token: refreshToken, client_id: application.clientId },
+      ...application.proof?.(),
+    });
 
   /** From nothing to tokens. */
   const connect = async ({

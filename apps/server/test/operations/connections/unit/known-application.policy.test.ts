@@ -1,5 +1,10 @@
 import { expect, it } from 'vitest';
-import { findApplication, mayReturnTo } from '#modules/operations/connections/domain/known-application.policy.js';
+import {
+  findApplication,
+  isKeysAddress,
+  mayReturnTo,
+  provesItselfAsKnown,
+} from '#modules/operations/connections/domain/known-application.policy.js';
 
 const CLAUDE_CODE = findApplication('https://claude.ai/oauth/claude-code-client-metadata')!;
 const CLAUDE = findApplication('https://claude.ai/oauth/mcp-oauth-client-metadata')!;
@@ -35,4 +40,16 @@ it.each([
   [CLAUDE, 'not an address', false],
 ])('%o returns to %s: %s', (application, address, isAllowed) => {
   expect(mayReturnTo(application, address)).toBe(isAllowed);
+});
+
+it('takes ChatGPT only with its own keys, and the others only without any', () => {
+  const keysAddress = 'https://chatgpt.com/oauth/jwks.json';
+  expect(provesItselfAsKnown(CHATGPT, { method: 'private_key_jwt', keysAddress })).toBe(true);
+  // Not even its own document lets it do without.
+  expect(provesItselfAsKnown(CHATGPT, { method: 'none', keysAddress })).toBe(false);
+  for (const other of ['https://chatgpt.com/oauth/jwks.json?a=1', 'https://evil.example/jwks.json', undefined])
+    expect(provesItselfAsKnown(CHATGPT, { method: 'private_key_jwt', keysAddress: other })).toBe(false);
+  expect(provesItselfAsKnown(CLAUDE, { method: 'none', keysAddress: undefined })).toBe(true);
+  expect(provesItselfAsKnown(CLAUDE, { method: 'private_key_jwt', keysAddress })).toBe(false);
+  expect([isKeysAddress(keysAddress), isKeysAddress('https://chatgpt.com/oauth/client.json')]).toEqual([true, false]);
 });
