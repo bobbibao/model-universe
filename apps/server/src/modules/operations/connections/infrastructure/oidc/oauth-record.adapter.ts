@@ -8,8 +8,11 @@ export class OauthRecordAdapter implements Adapter {
     private readonly records: OauthRecordRepository,
   ) {}
 
-  upsert(id: string, payload: AdapterPayload, expiresIn = 0): Promise<void> {
-    return this.records.save(this.kind, id, payload, expiresIn);
+  async upsert(id: string, payload: AdapterPayload, expiresIn = 0): Promise<void> {
+    if (this.kind !== 'ReplayDetection') return this.records.save(this.kind, id, payload, expiresIn);
+    // The library looks first and saves then; of two requests with one proof at the same moment both would get through.
+    if (!(await this.records.saveNew(this.kind, id, payload, expiresIn)))
+      throw new errors.InvalidClientAuth('client assertion tokens must only be used once');
   }
 
   async find(id: string): Promise<AdapterPayload | undefined> {

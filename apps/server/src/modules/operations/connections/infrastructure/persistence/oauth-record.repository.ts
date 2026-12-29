@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { Op } from 'sequelize';
+import { Op, UniqueConstraintError } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ConnectionEnd } from '../../domain/connection.entity.js';
 import { ConnectionModel } from './connection.model.js';
@@ -16,23 +16,35 @@ export interface IOauthPayload {
 const hashOf = (id: string): string => createHash('sha256').update(id).digest('hex');
 const inSeconds = (date: Date): number => Math.floor(date.getTime() / 1000);
 
+const rowOf = (kind: string, id: string, payload: IOauthPayload, seconds: number) => ({
+  ...{ kind, idHash: hashOf(id) },
+  // The id is the secret, and when it was used has a column of its own.
+  payload: Object.fromEntries(Object.entries(payload).filter(([name]) => name !== 'jti' && name !== 'consumed')),
+  // Whoever ends the connection ends the grant itself too.
+  grantId: kind === 'Grant' ? id : (payload.grantId ?? null),
+  expiresAt: new Date(Date.now() + seconds * 1000),
+});
+
 /** What the library of the sign-in remembers, under a hash of each id: the ids are the codes and tokens themselves. */
 @Injectable()
 export class OauthRecordRepository {
   constructor(private readonly sequelize: Sequelize) {}
 
   async save(kind: string, id: string, payload: IOauthPayload, seconds: number): Promise<void> {
-    // The id is the secret, and when it was used has a column of its own.
-    const facts = Object.fromEntries(Object.entries(payload).filter(([name]) => name !== 'jti' && name !== 'consumed'));
-    await OauthRecordModel.upsert(
-      {
-        ...{ kind, idHash: hashOf(id), payload: facts },
-        // Whoever ends the connection ends the grant itself too.
-        grantId: kind === 'Grant' ? id : (payload.grantId ?? null),
-        expiresAt: new Date(Date.now() + seconds * 1000),
-      },
-      { fields: ['kind', 'idHash', 'payload', 'grantId', 'expiresAt'] },
-    );
+    await OauthRecordModel.upsert(rowOf(kind, id, payload, seconds), {
+      fields: ['kind', 'idHash', 'payload', 'grantId', 'expiresAt'],
+    });
+  }
+
+  /** `false` when it is there already: of two requests at the same moment only one saves it. */
+  async saveNew(kind: string, id: string, payload: IOauthPayload, seconds: number): Promise<boolean> {
+    try {
+      await OauthRecordModel.create(rowOf(kind, id, payload, seconds));
+      return true;
+    } catch (error) {
+      if (error instanceof UniqueConstraintError) return false;
+      throw error;
+    }
   }
 
   async find(kind: string, id: string): Promise<IOauthPayload | undefined> {
