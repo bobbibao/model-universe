@@ -1,0 +1,50 @@
+import { z } from 'zod';
+import { vndSchema } from '#platform/http/request.schema.js';
+
+/** As the Agent Server names its threads. */
+export const threadIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
+
+export const waitingProposalsResponseSchema = z.array(
+  z.object({
+    threadId: z.string(),
+    title: z.string(),
+    kind: z.string().nullable(),
+    severity: z.string().nullable(),
+    changedAt: z.iso.datetime(),
+  }),
+);
+
+export const proposalResponseSchema = z.object({
+  threadId: z.string(),
+  summary: z.string(),
+  expiresAt: z.string().nullable(),
+  options: z.array(
+    z.object({
+      optionId: z.string(),
+      title: z.string(),
+      rationale: z.string(),
+      tier: z.string().nullable(),
+      totalVnd: z.int(),
+      isRecommended: z.boolean(),
+      work: z.string(),
+      actions: z.array(
+        z.object({ description: z.string(), endpoint: z.string(), body: z.record(z.string(), z.unknown()) }),
+      ),
+    }),
+  ),
+});
+
+const note = z.string().trim().min(1).max(1000);
+export const decideProposalSchema = z.discriminatedUnion('decision', [
+  z.object({
+    decision: z.literal('approve'),
+    optionId: z.string().max(100),
+    /** The total of the option, typed by the person; only when it costs something. */
+    confirmTotalVnd: vndSchema.optional(),
+    note: note.optional(),
+  }),
+  z.object({ decision: z.literal('reject'), note: note.optional() }),
+  /** The agent reads it and proposes again. */
+  z.object({ decision: z.literal('answer'), note }),
+]);
+export type DecideProposalDto = z.output<typeof decideProposalSchema>;

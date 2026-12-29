@@ -60,6 +60,7 @@ it.each([
   ['pawn contracts', 'AdminPawn.list'],
   ['who changed something audit log', 'AdminAuditEvents.list'],
   ['ad campaigns', 'AdminMarketing.campaigns'],
+  ['proposals of the agent that wait', 'AdminAgentProposals.list'],
   ['customer accounts', 'AdminAccount.list'],
 ])('finds "%s"', (words, id) => {
   expect(catalogue.search(words, 8).map((found) => found.id)).toContain(id);

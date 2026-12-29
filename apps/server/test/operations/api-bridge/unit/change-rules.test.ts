@@ -92,6 +92,8 @@ it.each([
   ['AdminPartnerListing.recordTransfer', { kind: 'refund' }, true],
   ['AdminPawnDisposal.pay', { kind: 'repayment' }, false],
   ['AdminPawnDisposal.pay', { kind: 'surplus' }, true],
+  ['AdminAgentProposals.decide', { decision: 'approve', optionId: 'a' }, false],
+  ['AdminAgentProposals.decide', { decision: 'approve', optionId: 'a', confirmTotalVnd: 5 }, true],
   ['AdminReturn.fulfill', { isMoneyVerified: true }, true],
 ])('%s with %o asks for a code: %s', (id, input, isAsked) => {
   const rule = changeRuleOf(id)?.isCodeRequired;

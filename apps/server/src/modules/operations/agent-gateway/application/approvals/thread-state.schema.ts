@@ -6,6 +6,8 @@ const bodySchema = z.record(z.string(), z.unknown());
 const optionSchema = z.object({
   option_id: z.string(),
   strategy: z.string().default(''),
+  title: z.string().default(''),
+  rationale: z.string().default(''),
   tier: z.string().optional(),
   /** What the ads and the discounts of the option can cost together. */
   total_vnd: z.number().optional(),
@@ -17,6 +19,7 @@ const optionSchema = z.object({
         body: bodySchema,
         idempotency_key: z.string(),
         editable_fields: z.array(z.string()),
+        description: z.string().default(''),
       })
       .transform((action) => ({
         actionId: action.action_id,
@@ -24,6 +27,7 @@ const optionSchema = z.object({
         body: action.body,
         idempotencyKey: action.idempotency_key,
         editableFields: action.editable_fields,
+        description: action.description,
       })),
   ),
 });
@@ -32,8 +36,20 @@ export type ProposalOption = z.output<typeof optionSchema>;
 const proposalSchema = z.object({
   type: z.literal('proposal_review'),
   recommended_option_id: z.string().optional(),
+  summary: z.string().default(''),
+  expires_at: z.string().nullish(),
   options: z.array(optionSchema),
 });
+
+const proposalThreadsSchema = z.array(
+  z.object({
+    thread_id: z.string(),
+    updated_at: z.string(),
+    metadata: z.object({ kind: z.string().optional(), title: z.string().optional(), severity: z.string().optional() }),
+  }),
+);
+/** The proposals in the answer to a search. */
+export const proposalThreadsIn = (found: unknown) => proposalThreadsSchema.parse(found);
 
 /** Calls of the copilot that wait for a person, one decision for each. */
 const toolReviewSchema = z.object({
