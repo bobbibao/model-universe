@@ -29,6 +29,7 @@ const SCHEMAS = [
   'agent_gateway',
   'connections',
   'admin_mcp',
+  'api_bridge',
   'finance',
   'policies',
   'notifications',

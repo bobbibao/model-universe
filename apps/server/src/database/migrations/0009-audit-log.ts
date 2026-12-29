@@ -14,6 +14,8 @@ const TABLES = `
     diff jsonb,
     request_id text,
     source_ip inet,
+    application text,
+    connection_id integer,
     previous_hash varchar(64),
     hash varchar(64) not null,
     primary key (id, occurred_at),
