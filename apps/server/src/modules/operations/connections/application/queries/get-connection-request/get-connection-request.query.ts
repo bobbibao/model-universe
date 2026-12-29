@@ -1,5 +1,5 @@
 import { Query } from '@nestjs/cqrs';
-import type { ConnectionScope } from '../../../domain/connection-scope.js';
+import type { Audience, ConnectionScope } from '../../../domain/connection-scope.js';
 import type { IBrowser } from '../../ports/authorization-server.interface.js';
 
 export interface IConnectionRequestView {
@@ -15,6 +15,7 @@ export interface IConnectionRequestView {
 export class GetConnectionRequestQuery extends Query<IConnectionRequestView> {
   constructor(
     readonly requestId: string,
+    readonly audience: Audience,
     readonly browser: IBrowser,
   ) {
     super();

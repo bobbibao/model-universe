@@ -16,6 +16,7 @@ import { ContactLearner } from './application/accounts/contact.learner.js';
 import { SecondFactorVerifier } from './application/second-factor/second-factor.verifier.js';
 import { PurchaseRegistry } from './application/accounts/purchase.registry.js';
 import type { IAccountProps } from './domain/account.entity.js';
+import type { SessionAudience } from './domain/session.policy.js';
 import { backOfficeActor } from './presentation/back-office.actor.js';
 import { contactFromOrder, type IOrderContact } from './domain/contact.policy.js';
 
@@ -98,11 +99,11 @@ export class IdentityFacade {
   }
 
   /**
-   * For access that an admin gave to somebody else: it is worth something only while this is the number it was given
-   * with. A new password, role or authenticator app raises it, and `null` says that this is no active admin.
+   * For access that a person gave to somebody else: it is worth something only while this is the number it was given
+   * with. A new password, role or authenticator app raises it. `null`: no active account, or for `admin` no admin.
    */
-  findAdminSessionVersion(userId: number): Promise<number | null> {
-    return this.directory.findAdminSessionVersion(userId);
+  findSessionVersion(userId: number, audience: SessionAudience): Promise<number | null> {
+    return this.directory.findSessionVersion(userId, audience);
   }
 
   /** Uses up a code of the authenticator app of this person; refused when it is wrong, and after too many of them. */
@@ -110,8 +111,13 @@ export class IdentityFacade {
     return this.secondFactors.verify(userId, code);
   }
 
-  /** For access that an admin gave to somebody else: what this admin may do now, or `null` when it is none any more. */
-  async findAdmin(userId: number): Promise<IActor | null> {
+  /**
+   * For access that a person gave to somebody else: who they are now at the shop or at the admin site, or `null` when
+   * they are nobody there any more. Like for the sessions, an admin is a customer at the shop.
+   */
+  async findActor(userId: number, audience: SessionAudience): Promise<IActor | null> {
+    if (audience === 'shop')
+      return (await this.directory.findSessionVersion(userId, audience)) === null ? null : { userId, role: 'USER' };
     const page = { sort: 'id', direction: 'asc', page: 1, perPage: 1 } as const;
     const { items } = await this.directory.search({ ids: [userId], roles: ['ADMIN'], isActive: true }, page);
     const account = items[0];

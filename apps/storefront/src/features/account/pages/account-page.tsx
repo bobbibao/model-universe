@@ -521,6 +521,23 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
                   </div>
                 </article>
 
+                <Link
+                  href="/account/connections"
+                  className="account-card flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-strokedark dark:bg-boxdark"
+                >
+                  <span className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-xl bg-slate-50 text-slate-800 dark:bg-slate-950/40 dark:text-slate-300">
+                    <LineIcon name="spark" size={24} />
+                  </span>
+                  <span>
+                    <strong className="block text-base font-bold text-slate-900 dark:text-white">
+                      {t('connectionsTitle')} ↗
+                    </strong>
+                    <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                      {t('connectionsNote')}
+                    </span>
+                  </span>
+                </Link>
+
                 <article className="account-card flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-strokedark dark:bg-boxdark">
                   <div className="flex items-start gap-4">
                     <div className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">

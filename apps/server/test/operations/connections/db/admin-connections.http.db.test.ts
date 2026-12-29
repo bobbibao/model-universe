@@ -1,14 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { connectionAllowedEvent } from '#events/connections.events.js';
-import { CONNECTION_SCOPES } from '#modules/operations/connections/index.js';
+import { SCOPES_OF } from '#modules/operations/connections/index.js';
 import { AnnounceConnectionAllowedHandler } from '#modules/operations/notifications/application/announcements/operations/announce-connection-allowed.handler.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { type ConnectionsTestbed, createConnectionsTestbed, RESOURCE, SHOP } from '../connections-testbed.js';
 
 const URL = '/api/v1/admin/connections';
 interface IList {
-  readonly version: number;
+  readonly switches: { readonly name: string; readonly isOn: boolean; readonly version: number }[];
   readonly connections: { readonly id: number; readonly application: string; readonly lastUsedAt: string | null }[];
 }
 
@@ -51,7 +51,10 @@ describe('while connections are off, as they are at first', () => {
   });
 
   it('answers at each of them once they are on, and tokens end with the switch', async () => {
-    expect(await list()).toMatchObject({ isOn: false, version: 0, isConfigured: true, address: RESOURCE });
+    expect(await list()).toMatchObject({
+      ...{ isConfigured: true, address: RESOURCE, customerCount: 0 },
+      switches: ['admin', 'shop', 'shop-bridge'].map((name) => ({ name, isOn: false, version: 0 })),
+    });
     expect((await bed.turn(true)).status).toBe(204);
     for (const [method, address] of ADDRESSES) expect((await bed.http()[method](address)).status).not.toBe(404);
 
@@ -60,7 +63,9 @@ describe('while connections are off, as they are at first', () => {
     await bed.turn(false);
     expect(await bed.statusWith(token)).toBe(404);
     expect((await bed.refresh(refreshToken)).status).toBe(404);
-    expect(await auditOf('connections.switch')).toEqual([{ userId: bed.ownerId, diff: { isOn: false } }]);
+    expect(await auditOf('connections.switch')).toEqual([
+      { userId: bed.ownerId, diff: { name: 'admin', isOn: false } },
+    ]);
     // The public endpoint is another thing.
     expect((await bed.http().post('/api/mcp')).status).not.toBe(404);
     await bed.turn(true);
@@ -71,7 +76,7 @@ it('names only addresses of the shop, whatever host is asked', async () => {
   for (const host of ['shop.example', 'admin.shop.example', 'evil.example']) {
     const ask = async (path: string) => (await bed.http().get(path).set('Host', host).expect(200)).body as object;
     expect(await ask('/.well-known/oauth-protected-resource/api/mcp/admin')).toMatchObject({
-      ...{ resource: RESOURCE, authorization_servers: [SHOP], scopes_supported: [...CONNECTION_SCOPES] },
+      ...{ resource: RESOURCE, authorization_servers: [SHOP], scopes_supported: [...SCOPES_OF.admin] },
     });
     expect(await ask('/.well-known/oauth-authorization-server')).toMatchObject({
       ...{ issuer: SHOP, authorization_endpoint: `${SHOP}/api/oauth/authorize` },
@@ -83,9 +88,9 @@ it('names only addresses of the shop, whatever host is asked', async () => {
 });
 
 it('is turned on and off by the owner only, and not over the change of somebody else', async () => {
-  const { version } = await list();
+  const { version } = (await list()).switches[0]!;
   const change = async (who: Record<string, string>, expectedVersion = version) =>
-    bed.http().put(`${URL}/switch`).set(who).send({ isOn: true, expectedVersion });
+    bed.http().put(`${URL}/switch`).set(who).send({ name: 'admin', isOn: true, expectedVersion });
   expect((await change(await admin())).status).toBe(403);
   expect((await change(bed.owner, version - 1)).body).toMatchObject({ reason: 'SETTINGS_CHANGED' });
 });
@@ -124,7 +129,7 @@ it('tells the admins of every new connection', async () => {
     payload: { userId: bed.ownerId, application: 'Claude Code', scopes: ['products:read'] },
   });
   const event = connectionAllowedEvent.of({
-    ...{ connectionId: 77, userId: bed.ownerId, application: 'Claude', returnHost: 'claude.ai' },
+    ...{ connectionId: 77, userId: bed.ownerId, audience: 'admin', application: 'Claude', returnHost: 'claude.ai' },
     scopes: ['products:read', 'products:write'],
   });
   await bed.app.get(AnnounceConnectionAllowedHandler, { strict: false }).handle({
@@ -132,7 +137,7 @@ it('tells the admins of every new connection', async () => {
     payload: event.payload,
   });
   const notices = await bed.readRows<{ row: string }>('SELECT n::text AS row FROM notifications.admin_notification n');
-  expect(notices.map(({ row }) => row).join()).toMatch(/Claude vừa được kết nối.*claude\.ai.*xem và sửa/s);
+  expect(notices.map(({ row }) => row).join()).toMatch(/Claude vừa được kết nối.*claude\.ai.*xem và thay đổi/s);
 });
 
 it('says when a connection was last used', async () => {
@@ -148,7 +153,7 @@ it('is not for staff or strangers', async () => {
   await bed.http().get(URL).set(staff).expect(403);
   await bed.http().delete(`${URL}/1`).set(staff).expect(403);
   await bed.http().get(URL).expect(401);
-  await bed.http().put(`${URL}/switch`).send({ isOn: true, expectedVersion: 0 }).expect(401);
+  await bed.http().put(`${URL}/switch`).send({ name: 'admin', isOn: true, expectedVersion: 0 }).expect(401);
   await bed.http().get(`${URL}/requests/abcdefghijklmnopqrstu`).set(staff).expect(403);
   await bed.http().get(`${URL}/requests/abcdefghijklmnopqrstu`).expect(401);
 });

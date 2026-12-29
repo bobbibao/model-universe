@@ -60,6 +60,7 @@ const CONNECTION_PATHS = new Set([
   '/.well-known/oauth-authorization-server',
   '/.well-known/oauth-protected-resource',
   '/.well-known/oauth-protected-resource/api/mcp/admin',
+  '/.well-known/oauth-protected-resource/api/mcp/account',
 ]);
 
 /** One address for the pages, the admin site and the API, as `infra/Caddyfile` has it. */

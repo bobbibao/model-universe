@@ -19,6 +19,7 @@ const PROPOSAL = {
     { option_id: 'task', title: 'Kiểm kho', rationale: 'Miễn phí', tier: 'low', total_vnd: 0, actions: [task] },
     { option_id: 'ads', title: 'Quảng cáo', rationale: 'Nhanh', tier: 'medium', total_vnd: 1_400_000, actions: [ad] },
     { option_id: 'more', title: 'Nhiều hơn', rationale: '', tier: 'high', total_vnd: 9_000_000, actions: [ad] },
+    { option_id: 'risky', title: 'Đổi giá', rationale: '', tier: 'high', total_vnd: 0, actions: [task] },
   ],
 };
 
@@ -95,6 +96,12 @@ it('asks for the total of whatever costs something, and for more when it is of h
     });
   const more = { decision: 'approve', optionId: 'more', confirmTotalVnd: 9_000_000 };
   expect((await decide(more).expect(403)).body).toMatchObject({ reason: 'STEP_UP_REQUIRED' });
+  // Of high risk without any cost: the total comes first, and with it a connected application asks for the code.
+  const risky = { decision: 'approve', optionId: 'risky' };
+  expect((await decide(risky).expect(400)).body).toMatchObject({ reason: 'TOTAL_NOT_CONFIRMED' });
+  expect((await decide({ ...risky, confirmTotalVnd: 0 }).expect(403)).body).toMatchObject({
+    reason: 'STEP_UP_REQUIRED',
+  });
   expect((await decide({ ...more, optionId: 'none' }).expect(400)).body).toMatchObject({
     reason: 'TOTAL_NOT_CONFIRMED',
   });

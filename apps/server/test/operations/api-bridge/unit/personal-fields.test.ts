@@ -71,7 +71,7 @@ it('marks everything that tells who a customer or a partner is', () => {
   const source = new ApiDocument();
   source.read = () => document;
   const components = document.components!.schemas as Readonly<Record<string, IAnswerSchema>>;
-  const reads = [...new OperationCatalogue(source).all().values()].filter(
+  const reads = [...new OperationCatalogue(source).all('admin').values()].filter(
     ({ area, method, personal }) => area !== null && method === 'get' && personal !== 'whole',
   );
   const unmarked = reads.flatMap(({ id, path }) => {
@@ -88,7 +88,7 @@ it('marks everything that tells who a customer or a partner is', () => {
 it('has no other form of answer than those that are looked at', () => {
   const source = new ApiDocument();
   source.read = () => document;
-  const others = [...new OperationCatalogue(source).all().values()].flatMap(({ id, path, method, personal }) => {
+  const others = [...new OperationCatalogue(source).all('admin').values()].flatMap(({ id, path, method, personal }) => {
     if (method !== 'get' || personal === 'whole') return [];
     const answers = Object.values(document.paths[path]!.get!.responses) as { content?: object }[];
     return Object.keys(answers[0]!.content ?? {}).flatMap((type) =>

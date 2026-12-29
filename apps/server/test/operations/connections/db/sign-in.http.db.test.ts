@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { CONNECTION_SCOPES } from '#modules/operations/connections/index.js';
+import { SCOPES_OF } from '#modules/operations/connections/index.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import {
   CLAUDE,
@@ -22,7 +22,7 @@ it('goes from the application to the consent page and back, always at the addres
     expect([answer.status, location]).toEqual([303, `${SHOP}/admin/ai/connections/allow/${requestId}`]);
     expect((await browser.look(requestId)).body).toEqual({
       ...{ application: 'Claude Code', returnHost: 'localhost:3118', isOnOwnComputer: true },
-      scopes: [...CONNECTION_SCOPES],
+      scopes: [...SCOPES_OF.admin],
     });
 
     const allowed = await browser.allow(requestId);

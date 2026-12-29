@@ -2,7 +2,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import { Logger } from '@nestjs/common';
 import { type Configuration, errors, type FindAccount } from 'oidc-provider';
 import type { PublicWebReader } from '#platform/http/public-web.reader.js';
-import { CONNECTION_SCOPES } from '../../domain/connection-scope.js';
+import { type Audience, CONNECTION_SCOPES, SCOPES_OF } from '../../domain/connection-scope.js';
 import { MAX_DAYS, MAX_IDLE_DAYS } from '../../domain/connection.entity.js';
 import {
   findApplication,
@@ -38,9 +38,10 @@ const PATHS = {
 export const SESSION_COOKIE = 'mu_connect_session';
 
 interface IParts {
-  /** The endpoint the tokens are for, and the only one. */
-  readonly resource: string;
-  readonly consentUrl: string;
+  /** The endpoints a token can be for: one of them. */
+  readonly resources: Readonly<Record<Audience, string>>;
+  readonly audienceOf: (resource: unknown) => Audience | undefined;
+  readonly consentUrls: Readonly<Record<Audience, string>>;
   readonly key: string;
   readonly records: OauthRecordRepository;
   readonly checker: ConnectionChecker;
@@ -66,8 +67,16 @@ const readDocument = async (web: PublicWebReader, address: string): Promise<Resp
 };
 
 /** OAuth 2.1 for the applications we know: codes with PKCE, short tokens, and no registration. */
-export const providerConfiguration = ({ resource, consentUrl, key, records, checker, web }: IParts): Configuration => {
-  const isAtHttps = consentUrl.startsWith('https:');
+export const providerConfiguration = ({
+  resources,
+  audienceOf,
+  consentUrls,
+  key,
+  records,
+  checker,
+  web,
+}: IParts): Configuration => {
+  const isAtHttps = consentUrls.shop.startsWith('https:');
   // The browser keeps cookies with this prefix to one host; it takes them only over https.
   const prefix = isAtHttps ? '__Host-' : '';
   const cookie = { httpOnly: true, sameSite: 'lax', path: '/', secure: isAtHttps } as const;
@@ -118,7 +127,7 @@ export const providerConfiguration = ({ resource, consentUrl, key, records, chec
       const grantId = oidc.result?.consent?.grantId;
       return grantId === undefined ? Promise.resolve(undefined) : oidc.provider.Grant.find(grantId);
     },
-    interactions: { url: (_, { uid }) => `${consentUrl}/${uid}` },
+    interactions: { url: (_, { uid, params }) => `${consentUrls[audienceOf(params.resource) ?? 'admin']}/${uid}` },
     renderError: (ctx, { error }) => {
       ctx.type = 'html';
       ctx.body = refusalPage(error);
@@ -145,11 +154,13 @@ export const providerConfiguration = ({ resource, consentUrl, key, records, chec
       },
       resourceIndicators: {
         enabled: true,
-        defaultResource: () => resource,
+        // Applications that name none are from before customers could have one.
+        defaultResource: () => resources.admin,
         useGrantedResource: () => true,
-        getResourceServerInfo: (_, asked) => {
-          if (asked !== resource) throw new errors.InvalidTarget();
-          return { scope: CONNECTION_SCOPES.join(' '), audience: resource, accessTokenFormat: 'opaque' };
+        getResourceServerInfo: async (_, asked) => {
+          const audience = audienceOf(asked);
+          if (!audience || !(await checker.isOn(audience))) throw new errors.InvalidTarget();
+          return { scope: SCOPES_OF[audience].join(' '), audience: asked, accessTokenFormat: 'opaque' };
         },
       },
     },

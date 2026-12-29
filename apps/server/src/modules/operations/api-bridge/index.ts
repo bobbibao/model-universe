@@ -1,7 +1,12 @@
 export { ApiBridgeModule } from './api-bridge.module.js';
-export type { IOutcome } from './models/application-change.model.js';
-export { changeRuleOf } from './policies/change-rules.policy.js';
+export { ChangeLimitGuard } from './http/change-limit.guard.js';
+export { connectedApplication } from './http/connected-application.js';
+export { connectedEndpoint } from './http/connected-endpoint.js';
 export { ApplicationChangesService } from './services/application-changes.service.js';
-export { type IOperation, OperationCatalogue } from './services/operation.catalogue.js';
-export { missingScopes, OperationRunner } from './services/operation.runner.js';
+export { OperationCatalogue } from './services/operation.catalogue.js';
 export { PictureReader } from './services/picture.reader.js';
+export { type OperationAnswer, OperationRunner } from './services/operation.runner.js';
+export { preparedAnswer, toolAnswer } from './tools/bridge-answer.js';
+export { BridgeChangeTools } from './tools/bridge-change.tools.js';
+export { BridgeTools } from './tools/bridge.tools.js';
+export { ConnectedTools, readTool } from './tools/connected-tools.decorator.js';

@@ -619,8 +619,8 @@ Try it twice a year on another machine. `infra/smoke.sh` does the same on every 
 ## 17. Claude and ChatGPT for the people who run the shop
 
 An admin connects Claude, Claude Code or ChatGPT to `<shop>/api/mcp/admin`. The application then works in the name of
-that admin, with what the admin allowed. It is another endpoint than `/api/mcp`, which is for customers and needs no
-sign-in.
+that admin, with what the admin allowed. It is another endpoint than `/api/mcp`, which is for everybody and needs no
+sign-in, and than `/api/mcp/account`, which is for customers (section 18).
 
 | Tool | What it answers |
 |---|---|
@@ -754,4 +754,31 @@ find `authorization_response_iss_parameter_supported` in our metadata.
 ### End a connection
 
 **Rút** on the same page ends one at once, with all its tokens. The owner sees and ends all of them, another admin their
-own. The switch ends them all. Every new connection is in the audit log, and the admins get a notice of it.
+own. The switch of admins ends them all. Every new connection is in the audit log, and the admins get a notice of it.
+
+## 18. Claude and ChatGPT for customers
+
+A customer connects an application to `<shop>/api/mcp/account`. It then works with what is theirs, as the site would.
+
+| Tool | What it does |
+|---|---|
+| `search_products`, `get_product`, `list_product_filters`, `get_store_policies` | The same as at `/api/mcp`, for everybody |
+| `my_orders`, `follow_order` | Their orders, and one in full with its parcels |
+| `return_order` | What can go back until when. A new return needs a video, so it leads to the page of the orders |
+| `my_points`, `spend_points` | Points, tier, rewards and vouchers. Spending is prepared, and `confirm_change` does it |
+| `find_operation`, `read_shop`, `change_shop`, `prepare_change`, `keep_photo` | Everything else of the site, as in section 17: reservations, trade-in, pawns, listings of partners, reviews, addresses, wishlist and notifications |
+
+**Turn it on:** the owner opens **Vận hành AI**, **Ứng dụng kết nối**. Both switches are off at first.
+
+- **Khách kết nối ứng dụng của họ**: the endpoint, and who may sign in there. Off stops every customer at once.
+- **Khách làm được mọi việc như trên web**: the last row of the table. Off leaves the tools above it.
+
+Neither touches the connections of admins, and the switch of admins does not touch customers.
+
+**Connect:** the customer finds the address and the steps under **Tài khoản**, **Tài khoản & bảo mật**, **Ứng dụng đã kết
+nối** (`/vi/account/connections`). The application opens the site, which asks them to sign in when they are not, names the
+account, and lets them choose what the application may see and change. They hear of each new connection by email and in
+their notifications, and end it on the same page. A new password ends all of them.
+
+**What they did** is in the list of the owner under the connections, and in the audit log as `accountMcp.run`. The limits
+are those of the site: prices, stock, points, codes, deadlines and the approval of staff are the same.

@@ -6,15 +6,21 @@ import { ORDER_STATUSES } from '../../domain/order.entity.js';
 import { CUSTOMER_CANCEL_REASONS, STAFF_CANCEL_REASONS } from '../../domain/cancellation.policy.js';
 
 /** Which reasons and notes are allowed is a rule of the order: it answers `CANCEL_REASON_REQUIRED`. */
-const reason = z.string().trim().max(40).default('');
+const reason = (allowed: readonly string[]) =>
+  z
+    .string()
+    .trim()
+    .max(40)
+    .default('')
+    .describe(`One of ${allowed.join(', ')}; "other" needs a note.`);
 const note = z.string().trim().max(5000).default('');
 
-export const cancelOrderSchema = z.object({ reason, note });
+export const cancelOrderSchema = z.object({ reason: reason(CUSTOMER_CANCEL_REASONS), note });
 export type CancelOrderDto = z.output<typeof cancelOrderSchema>;
 
 export const changeStatusSchema = z.discriminatedUnion('status', [
   z.object({ status: z.enum(['SHIPPED', 'DELIVERED']) }),
-  z.object({ status: z.literal('CANCELLED'), reason, note }),
+  z.object({ status: z.literal('CANCELLED'), reason: reason(STAFF_CANCEL_REASONS), note }),
 ]);
 export type ChangeStatusDto = z.output<typeof changeStatusSchema>;
 

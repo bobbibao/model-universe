@@ -1,10 +1,30 @@
 import type { operations } from '@mu/api-client';
 
 type ConnectionsView = operations['AdminConnectionController_list_v1']['responses'][200]['content']['application/json'];
+export type ConnectionSwitch = ConnectionsView['switches'][number];
 export type Connection = ConnectionsView['connections'][number];
 export type ConnectionRequest =
   operations['AdminConnectionRequestController_get_v1']['responses'][200]['content']['application/json'];
 export type Scope = Connection['scopes'][number];
+
+/** What the owner turns on and off, each at once and for everybody. */
+export const SWITCHES: Readonly<
+  Record<ConnectionSwitch['name'], { readonly label: string; readonly description: string }>
+> = {
+  admin: {
+    label: 'Quản trị viên kết nối ứng dụng',
+    description: 'Tắt là mọi ứng dụng của quản trị viên mất quyền ngay.',
+  },
+  shop: {
+    label: 'Khách kết nối ứng dụng của họ',
+    description:
+      'Khách làm việc với đơn hàng, điểm và tài khoản của chính họ. Họ kết nối ở trang tài khoản. Tắt là mọi khách mất quyền ngay.',
+  },
+  'shop-bridge': {
+    label: 'Khách làm được mọi việc như trên web',
+    description: 'Tắt thì ứng dụng của khách chỉ còn tìm hàng, xem đơn và điểm thưởng.',
+  },
+};
 
 export const PERSONAL_SCOPE: Scope = 'customers:read';
 

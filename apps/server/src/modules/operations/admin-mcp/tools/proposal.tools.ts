@@ -4,12 +4,13 @@ import { Tool } from '@nestjs/mcp';
 import type { z } from 'zod';
 import type { Env } from '#platform/config/env.schema.js';
 import { ListProposalsQuery } from '../application/queries/list-proposals/list-proposals.query.js';
-import { AdminTools, PROPOSALS_PAGE, readTool } from './admin-tools.decorator.js';
 import { type ListProposalsToolDto, listProposalsToolSchema, proposalsAnswerSchema } from './change.schema.js';
+import { ConnectedTools, readTool } from '../../api-bridge/index.js';
+import { PROPOSALS_PAGE } from './write-tool.js';
 
 const PER_PAGE = 20;
 
-@AdminTools()
+@ConnectedTools()
 export class ProposalTools {
   private readonly shopUrl: string;
 

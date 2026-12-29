@@ -25,11 +25,11 @@ export class SwitchConnectionsHandler implements ICommandHandler<SwitchConnectio
         reason: 'CONNECTIONS_NOT_CONFIGURED',
       });
     await this.unitOfWork.run(async (transaction) => {
-      const { isOn } = await this.switches.change(wanted, transaction);
+      const { name, isOn } = await this.switches.change(wanted, transaction);
       await this.auditLog.record(
         {
-          ...{ actorUserId, action: 'connections.switch', details: { isOn } },
-          ...{ entityType: 'connection_setting', entityId: 1 },
+          ...{ actorUserId, action: 'connections.switch', details: { name, isOn } },
+          ...{ entityType: 'connection_setting', entityId: name },
         },
         transaction,
       );

@@ -8,13 +8,18 @@ import { type IOperation, OperationCatalogue } from '#modules/operations/api-bri
 import { LOAD_TIMEOUT_MS, readApiDocument } from '../api-document.js';
 
 let catalogue: OperationCatalogue;
-let changes: IOperation[];
+type Change = IOperation & { readonly audience: 'admin' | 'shop' };
+let changes: Change[];
 beforeAll(async () => {
   const document = await readApiDocument();
   const source = new ApiDocument();
   source.read = () => document;
   catalogue = new OperationCatalogue(source);
-  changes = [...catalogue.all().values()].filter(({ method }) => method !== 'get');
+  changes = (['admin', 'shop'] as const).flatMap((audience) =>
+    [...catalogue.all(audience).values()]
+      .filter(({ method }) => method !== 'get')
+      .map((operation) => ({ ...operation, audience })),
+  );
 }, LOAD_TIMEOUT_MS);
 
 interface ISchema {
@@ -31,7 +36,7 @@ const fieldsOf = ({ properties = {}, items, anyOf = [], oneOf = [], allOf = [] }
 ];
 
 it('knows of every change whether it is done at once or confirmed, and never both', () => {
-  // A new route of the admin site stops here until somebody puts it into `change-rules.policy.ts`.
+  // A new route stops here until somebody puts it into `change-rules.policy.ts` or `own-change-rules.policy.ts`.
   const undecided = changes.filter(({ id }) => isDoneAtOnce(id) === (changeRuleOf(id) !== undefined));
   expect(undecided.map(({ id }) => id)).toEqual([]);
 });
@@ -45,9 +50,11 @@ it('looks only at reads there are', () => {
     fromProductId: 1,
     change: { key: 'x' },
   };
-  const looks = changes.flatMap(({ id }) => changeRuleOf(id)?.looks?.(input) ?? []);
+  const looks = changes.flatMap(({ id, audience }) =>
+    (changeRuleOf(id)?.looks?.(input) ?? []).map(({ operation }) => catalogue.get(operation, audience)),
+  );
   expect(looks.length).toBeGreaterThan(20);
-  expect(looks.filter(({ operation }) => catalogue.get(operation).method !== 'get')).toEqual([]);
+  expect(looks.filter(({ method }) => method !== 'get')).toEqual([]);
 });
 
 it('compares all of a long list, or does not take it', () => {
@@ -57,9 +64,12 @@ it('compares all of a long list, or does not take it', () => {
   expect(() => looks?.({ orderIds })).toThrow(/at most 50/);
 });
 
-it('has a word for every field of a change that needs a code', () => {
+it('has a word for every field of a change that needs a code, and of every change of a customer', () => {
   const unnamed = changes
-    .filter(({ id }) => changeRuleOf(id)?.isCodeRequired)
+    .filter(({ id, audience }) => {
+      const rule = changeRuleOf(id);
+      return rule !== undefined && (audience === 'shop' || Boolean(rule.isCodeRequired));
+    })
     .flatMap(({ id, parameters, body }) =>
       [...parameters.map(({ name }) => name), ...fieldsOf(body ?? {})]
         .filter((name) => !hasLabel(name))

@@ -12,6 +12,7 @@ import { LoyaltyModule } from './modules/customers/loyalty/index.js';
 import { MarketModule } from './modules/growth/market/index.js';
 import { MarketingModule } from './modules/growth/marketing/index.js';
 import { McpModule } from './modules/growth/mcp/index.js';
+import { AccountMcpModule } from './modules/operations/account-mcp/index.js';
 import { AdminMcpModule } from './modules/operations/admin-mcp/index.js';
 import { AgentGatewayModule } from './modules/operations/agent-gateway/index.js';
 import { AuditModule } from './modules/operations/audit/index.js';
@@ -65,5 +66,6 @@ export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   McpModule,
   ConnectionsModule,
   ApiBridgeModule,
+  AccountMcpModule,
   AdminMcpModule,
 ];

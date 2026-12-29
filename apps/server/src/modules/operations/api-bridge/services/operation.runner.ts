@@ -27,6 +27,8 @@ interface IRunOptions {
   /** For the routes that ask for one, so that a repeated request does nothing twice. */
   readonly key?: string;
   readonly files?: readonly File[];
+  /** What goes into the form with them. */
+  readonly fields?: OperationInput;
   /** The person entered the code of their authenticator app for this very request. */
   readonly hasStepUp?: boolean;
 }
@@ -44,7 +46,7 @@ export const missingScopes = (
 
 /**
  * Runs a route of the API as the person of a connection: a request over HTTP to this very process, so that the guards,
- * the schemas, the idempotency keys and the filters are the ones of the admin site.
+ * the schemas, the idempotency keys and the filters are the ones of the site.
  */
 @Injectable()
 export class OperationRunner {
@@ -59,14 +61,14 @@ export class OperationRunner {
     this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
   }
 
-  async assertAllowed(operation: IOperation, { userId, scopes }: IApplicationAtWork): Promise<IActor> {
+  async assertAllowed(operation: IOperation, { userId, audience, scopes }: IApplicationAtWork): Promise<IActor> {
     const missing = missingScopes(operation, scopes);
     if (missing.length)
       throw new ForbiddenError(
-        `This connection may not do that: it lacks ${missing.join(' and ')}. An admin can connect again and allow it.`,
+        `This connection may not do that: it lacks ${missing.join(' and ')}. The person can connect again and allow it.`,
       );
-    const actor = await this.identity.findAdmin(userId);
-    if (!actor) throw new ForbiddenError('This connection belongs to nobody who works at the shop.');
+    const actor = await this.identity.findActor(userId, audience);
+    if (!actor) throw new ForbiddenError('This account may not sign in here any more.');
     return actor;
   }
 
@@ -88,8 +90,8 @@ export class OperationRunner {
 
   /** What the person would see, for the shop itself: whatever the connection may see. */
   async look(operation: IOperation, input: OperationInput, application: IApplicationAtWork): Promise<unknown> {
-    const actor = await this.identity.findAdmin(application.userId);
-    if (!actor) throw new ForbiddenError('This connection belongs to nobody who works at the shop.');
+    const actor = await this.identity.findActor(application.userId, application.audience);
+    if (!actor) throw new ForbiddenError('This account may not sign in here any more.');
     const answered = await this.answerOf(await this.send(operation, input, { actor, application }), new Set());
     if ('refusal' in answered) throw new InvalidRequestError(answered.refusal.error);
     return 'answer' in answered ? answered.answer : null;
@@ -103,12 +105,14 @@ export class OperationRunner {
       application: { application: name, connectionId },
       key,
       files = [],
+      fields = {},
       hasStepUp = false,
       signal,
     }: IRunOptions & { readonly actor: IActor; readonly application: IApplicationAtWork },
   ): Promise<{ readonly address: string; readonly answered: Response }> {
     const { address, body } = requestOf(operation, input);
     const form = new FormData();
+    for (const name of Object.keys(operation.formFields)) form.append(name, String(fields[name]));
     for (const file of files) form.append(operation.files ?? 'files', file);
     const answered = await this.actingFor.run({ ...actor, hasStepUp }, { name, connectionId }, async (headers) => {
       const response = await fetch(`${this.ownAddress()}${address}`, {
@@ -145,7 +149,7 @@ export class OperationRunner {
     if (status >= 400) return { refusal: apiErrorSchema.parse(await answered.json()) };
     if (body === null) return { answer: null, isHidden: false };
     if (type.startsWith('application/json')) return hidePersonal(await answered.json(), personal);
-    // The admin site shows the same file to whoever is signed in there.
+    // The site shows the same file to whoever is signed in there.
     return type.startsWith('text/')
       ? { answer: await answered.text(), isHidden: false }
       : { link: `${this.shopUrl}${address}` };

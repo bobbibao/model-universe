@@ -54,10 +54,10 @@ One word for one thing, in code, comments and conversation. Text for customers a
 
 | Word | Vietnamese | Meaning | Today |
 |---|---|---|---|
-| application | ứng dụng | A program of another company that an admin connects: Claude, Claude Code, ChatGPT | |
-| connection | kết nối | The access of one application in the name of one admin, until it ends or is withdrawn | |
-| connection request | yêu cầu kết nối | An application that waits for the answer of an admin | |
-| scope | quyền | What a connection may do in one area: `products:read`, `products:write`, `orders:read` and so on; `customers:read` for personal data | |
+| application | ứng dụng | A program of another company that an admin or a customer connects: Claude, Claude Code, ChatGPT | |
+| connection | kết nối | The access of one application in the name of one admin or customer, until it ends or is withdrawn | |
+| connection request | yêu cầu kết nối | An application that waits for the answer of an admin or a customer | |
+| scope | quyền | What a connection may do in one area: `products:read`, `products:write`, `orders:read` and so on; `customers:read` for personal data; `my-orders:read` and so on for customers | |
 | area | khu vực | A part of the admin site that an admin opens to an application or does not | |
 | operation | thao tác | One route of the API, as an application finds and runs it: `AdminOrder.list` | |
 | bridge | cầu nối | What lets an application run the operations of the API as its admin | |

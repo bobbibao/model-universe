@@ -12,6 +12,7 @@ import type {
 } from '../../application/accounts/account-directory.interface.js';
 import { type IPublicAuthor, publicAuthor } from '../../domain/public-author.policy.js';
 import type { Account } from '../../domain/account.entity.js';
+import type { SessionAudience } from '../../domain/session.policy.js';
 import { toAccount } from './to-account.js';
 import { UserModel } from './user.model.js';
 
@@ -75,10 +76,10 @@ export class AccountDirectory implements IAccountDirectory {
     return rows.map(({ id }) => id as number);
   }
 
-  async findAdminSessionVersion(userId: number): Promise<number | null> {
+  async findSessionVersion(userId: number, audience: SessionAudience): Promise<number | null> {
     const row = await UserModel.findOne({
       attributes: ['sessionVersion'],
-      where: { id: userId, role: 'ADMIN', isActive: true },
+      where: { id: userId, isActive: true, ...(audience === 'admin' && { role: 'ADMIN' }) },
     });
     return row?.sessionVersion ?? null;
   }

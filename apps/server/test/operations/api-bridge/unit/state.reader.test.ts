@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { IChangeRule } from '#modules/operations/api-bridge/policies/change-rules.policy.js';
+import type { IChangeRule } from '#modules/operations/api-bridge/policies/change-rule.js';
 import type { IOperation, OperationCatalogue } from '#modules/operations/api-bridge/services/operation.catalogue.js';
 import type { OperationRunner } from '#modules/operations/api-bridge/services/operation.runner.js';
 import { StateReader } from '#modules/operations/api-bridge/services/state.reader.js';
@@ -8,6 +8,7 @@ import type { IApplicationAtWork } from '#modules/operations/connections/index.j
 const ROOT = '/api/v1/admin';
 const operation = (id: string, method: IOperation['method'], path: string, names: string[] = []): IOperation => ({
   ...{ id, method, path: `${ROOT}${path}`, summary: id, area: 'orders', body: null, files: null },
+  formFields: {},
   parameters: names.map((name) => ({
     ...{ name, in: path.includes(`{${name}}`) ? 'path' : 'query', isRequired: false, schema: {} },
   })),
@@ -18,7 +19,10 @@ const GET = operation('Parts.get', 'get', '/things/{thingId}/parts/{partId}', ['
 const CHANGE = operation('Things.change', 'put', '/things/{thingId}', ['thingId']);
 const CHANGE_PART = operation('Parts.change', 'post', '/things/{thingId}/parts/{partId}/colour', ['thingId', 'partId']);
 const RULE: IChangeRule = { sentence: 'Đổi' };
-const BY: IApplicationAtWork = { connectionId: 1, userId: 1, application: 'Claude', scopes: ['orders:read'] };
+const BY: IApplicationAtWork = {
+  ...{ connectionId: 1, audience: 'admin', userId: 1, application: 'Claude' },
+  scopes: ['orders:read'],
+};
 
 const readerOf = (answer: (id: string, input: Readonly<Record<string, unknown>>) => unknown) => {
   const all = new Map([LIST, GET, CHANGE, CHANGE_PART].map((known) => [known.id, known]));

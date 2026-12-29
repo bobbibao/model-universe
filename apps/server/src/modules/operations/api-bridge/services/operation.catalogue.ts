@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { NotFoundError } from '#common/domain/errors.js';
 import type { Permission } from '#platform/auth/permissions.js';
 import { ApiDocument } from '#platform/http/api-document.js';
-import type { ConnectionArea } from '../../connections/index.js';
-import { areaOf } from '../policies/area.policy.js';
+import type { Audience, ConnectionArea } from '../../connections/index.js';
+import { areaOf, ownAreaOf } from '../policies/area.policy.js';
 import { areaForAdmins, isLeftOut, isOnlyPersonal } from '../policies/exceptions.policy.js';
 import { type IAnswerSchema, personalPaths } from '../policies/personal-fields.policy.js';
 
@@ -25,13 +25,15 @@ export interface IOperation {
   readonly method: (typeof METHODS)[number];
   readonly path: string;
   readonly summary: string;
-  /** `null`: everybody may read it, without an account. */
+  /** `null`: everybody may do it, without an account. */
   readonly area: ConnectionArea | null;
   readonly parameters: readonly IParameter[];
   /** The JSON schema of what it takes besides. */
   readonly body: Readonly<Record<string, unknown>> | null;
   /** The name of the files it takes; an application gives links to them. */
   readonly files: string | null;
+  /** What a form with files takes besides. */
+  readonly formFields: Readonly<Record<string, unknown>>;
   /** Where its answer holds something personal, see `personalPaths()`; `whole` when there is nothing else in it. */
   readonly personal: ReadonlySet<string> | 'whole';
 }
@@ -75,52 +77,86 @@ const termOf = (word: string): string | null => {
   const term = word.toLowerCase();
   return SMALL_WORDS.has(term) ? null : term.replace(/ies$/, 'y').replace(/([^s])s$/, '$1');
 };
-/** The access decorator of a route that is open to everybody writes exactly this. */
-const isPublic = (security: readonly Readonly<Record<string, unknown>>[]): boolean =>
-  security.length === 1 && Object.keys(security[0] ?? {}).length === 0;
+/** The access decorators of a route that is open to everybody write an empty one. */
+const isForEverybody = (security: readonly Readonly<Record<string, unknown>>[]): boolean =>
+  security.some((way) => Object.keys(way).length === 0);
+
+interface IRoute {
+  readonly id: string;
+  readonly path: string;
+  readonly method: string;
+  readonly permission: Permission | undefined;
+  readonly isOpen: boolean;
+}
+
+/** `undefined`: nothing for them. Admins get their own site and what everybody may read, customers everything else. */
+const areaFor = (
+  audience: Audience,
+  { id, path, method, permission, isOpen }: IRoute,
+): ConnectionArea | null | undefined => {
+  if (audience === 'admin') {
+    const area = permission ? areaOf(permission) : areaForAdmins(id);
+    return area ?? (method === 'get' && isOpen ? null : undefined);
+  }
+  if (permission) return undefined;
+  return isOpen ? null : ownAreaOf(path);
+};
+
+/** Customers see at most what the site shows them. */
+const personalFor = (audience: Audience, id: string, paths: ReadonlySet<string>): ReadonlySet<string> | 'whole' => {
+  if (audience === 'shop') return new Set();
+  return isOnlyPersonal(id) ? 'whole' : paths;
+};
+
+/** A file of a form is written so in the document. */
+const isFile = (schema: unknown): boolean => JSON.stringify(schema).includes('"format":"binary"');
 
 /**
- * What admins can do through an application: every route of the admin site and what everybody may read, straight from the
- * OpenAPI document. A new route is here without another line.
+ * What people can do through an application, straight from the OpenAPI document: admins every route of the admin site and
+ * what everybody may read, customers every route of the shop. A new route is here without another line.
  */
 @Injectable()
 export class OperationCatalogue {
-  private operations: ReadonlyMap<string, IOperation> | undefined;
-  private index: MiniSearch | undefined;
+  private readonly known = new Map<Audience, ReadonlyMap<string, IOperation>>();
+  private readonly indexes = new Map<Audience, MiniSearch>();
 
   constructor(private readonly document: ApiDocument) {}
 
-  all(): ReadonlyMap<string, IOperation> {
-    return (this.operations ??= new Map(this.read().map((operation) => [operation.id, operation])));
+  all(audience: Audience): ReadonlyMap<string, IOperation> {
+    const known =
+      this.known.get(audience) ?? new Map(this.read(audience).map((operation) => [operation.id, operation]));
+    this.known.set(audience, known);
+    return known;
   }
 
-  get(id: string): IOperation {
-    const operation = this.all().get(id);
+  get(id: string, audience: Audience): IOperation {
+    const operation = this.all(audience).get(id);
     if (!operation) throw new NotFoundError(`There is no operation "${id}". Look for one with find_operation.`);
     return operation;
   }
 
   /** The best matches first. */
-  search(words: string, limit: number): IOperation[] {
-    this.index ??= this.buildIndex();
-    return this.index
+  search(words: string, limit: number, audience: Audience): IOperation[] {
+    const index = this.indexes.get(audience) ?? this.buildIndex(audience);
+    this.indexes.set(audience, index);
+    return index
       .search(words, {
         prefix: (term) => term.length > 3,
         fuzzy: (term) => (term.length > 5 ? 0.2 : false),
         boost: { summary: 2, words: 2 },
       })
-      .map(({ id }) => this.get(id as string))
+      .map(({ id }) => this.get(id as string, audience))
       .slice(0, limit);
   }
 
-  private buildIndex(): MiniSearch {
+  private buildIndex(audience: Audience): MiniSearch {
     const index = new MiniSearch({ fields: ['summary', 'words', 'path', 'area'], processTerm: termOf });
-    for (const { id, summary, path, area } of this.all().values())
+    for (const { id, summary, path, area } of this.all(audience).values())
       index.add({ id, summary, path, area, words: wordsOf(id) });
     return index;
   }
 
-  private read(): IOperation[] {
+  private read(audience: Audience): IOperation[] {
     const { paths, components } = this.document.read();
     const schemas = (components?.schemas ?? {}) as Readonly<Record<string, IAnswerSchema>>;
     return Object.entries(paths).flatMap(([path, item]) =>
@@ -131,21 +167,23 @@ export class OperationCatalogue {
         );
         const permission = found['x-permission'];
         const id = idOf(operationId);
-        const area = permission ? areaOf(permission) : areaForAdmins(id);
-        if (isLeftOut({ id, path }) || !(area || (method === 'get' && isPublic(security)))) return [];
+        const area = areaFor(audience, { id, path, method, permission, isOpen: isForEverybody(security) });
+        if (isLeftOut({ id, path }) || area === undefined) return [];
         const answers = Object.entries(responses).filter(([status]) => status.startsWith('2'));
         const schema = answers[0]?.[1].content['application/json']?.schema;
-        const files = requestBody?.content['multipart/form-data']?.schema.properties;
+        const form = Object.entries(requestBody?.content['multipart/form-data']?.schema.properties ?? {});
+        const [files] = form.find(([, field]) => isFile(field)) ?? [];
         return {
-          ...{ id, method, path, summary, area: area ?? null },
+          ...{ id, method, path, summary, area },
           parameters: parameters.flatMap(({ name, in: place, required: isRequired, schema: ofParameter }) =>
             place === 'path' || place === 'query'
               ? [{ name, in: place, isRequired, schema: ofParameter } as const]
               : [],
           ),
           body: requestBody?.content['application/json']?.schema ?? null,
-          files: files ? (Object.keys(files)[0] ?? null) : null,
-          personal: isOnlyPersonal(id) ? 'whole' : personalPaths(schema ?? {}, schemas),
+          files: files ?? null,
+          formFields: Object.fromEntries(form.filter(([, field]) => !isFile(field))),
+          personal: personalFor(audience, id, personalPaths(schema ?? {}, schemas)),
         };
       }),
     );

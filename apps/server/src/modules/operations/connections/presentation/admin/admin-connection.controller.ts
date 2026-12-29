@@ -9,8 +9,12 @@ import { SwitchConnectionsCommand } from '../../application/commands/switch-conn
 import { WithdrawConnectionCommand } from '../../application/commands/withdraw-connection/withdraw-connection.command.js';
 import {
   GetConnectionsQuery,
-  type IConnectionsView,
+  type IConnectionView,
 } from '../../application/queries/get-connections/get-connections.query.js';
+import {
+  GetConnectionSettingsQuery,
+  type IConnectionSettings,
+} from '../../application/queries/get-connection-settings/get-connection-settings.query.js';
 import { ConnectionsFacade } from '../../connections.facade.js';
 import {
   connectionsResponseSchema,
@@ -18,7 +22,12 @@ import {
   switchConnectionsSchema,
 } from '../dto/connection.dto.js';
 
-/** Which applications work with the products of the shop. */
+interface IConnectionsOfAdmins extends IConnectionSettings {
+  readonly address: string;
+  readonly connections: readonly IConnectionView[];
+}
+
+/** Which applications work in the name of admins, and what the owner opened. */
 @ApiTags('connections')
 @RequirePermission('connections:manage')
 @Controller({ path: 'admin/connections', version: '1' })
@@ -30,25 +39,26 @@ export class AdminConnectionController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'The connected applications: all of them for the owner, their own for another admin' })
+  @ApiOperation({ summary: 'The applications of admins: all of them for the owner, their own for another admin' })
   @ApiOkResponse({ standardSchema: connectionsResponseSchema })
-  async list(
-    @CurrentActor() { userId, isOwner = false }: IActor,
-  ): Promise<IConnectionsView & { readonly address: string }> {
-    const view = await this.queryBus.execute(new GetConnectionsQuery({ userId, isOwner }));
-    return { ...view, address: this.connections.resource };
+  async list(@CurrentActor() { userId, isOwner = false }: IActor): Promise<IConnectionsOfAdmins> {
+    const [settings, connections] = await Promise.all([
+      this.queryBus.execute(new GetConnectionSettingsQuery()),
+      this.queryBus.execute(new GetConnectionsQuery('admin', isOwner ? undefined : userId)),
+    ]);
+    return { ...settings, address: this.connections.resources.admin, connections };
   }
 
   @Put('switch')
   @HttpCode(204)
   @RequirePermission('connections:switch')
-  @ApiOperation({ summary: 'Owner only: open the endpoint for applications, or close it with its sign-in' })
+  @ApiOperation({ summary: 'Owner only: open the applications of admins or of customers, or close them at once' })
   @ApiNoContentResponse()
   change(
-    @Body({ schema: switchConnectionsSchema }) { isOn, expectedVersion }: SwitchConnectionsDto,
+    @Body({ schema: switchConnectionsSchema }) { expectedVersion, ...wanted }: SwitchConnectionsDto,
     @CurrentActor() { userId }: IActor,
   ): Promise<void> {
-    return this.commandBus.execute(new SwitchConnectionsCommand({ isOn, version: expectedVersion }, userId));
+    return this.commandBus.execute(new SwitchConnectionsCommand({ ...wanted, version: expectedVersion }, userId));
   }
 
   @Delete(':connectionId')
@@ -59,6 +69,6 @@ export class AdminConnectionController {
     @Param('connectionId', { schema: idSchema }) connectionId: number,
     @CurrentActor() { userId, isOwner = false }: IActor,
   ): Promise<void> {
-    return this.commandBus.execute(new WithdrawConnectionCommand(connectionId, { userId, isOwner }));
+    return this.commandBus.execute(new WithdrawConnectionCommand(connectionId, { userId, isOwner }, 'admin'));
   }
 }
