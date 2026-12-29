@@ -4,7 +4,7 @@ import { Sequelize } from 'sequelize-typescript';
 import request, { type Response } from 'supertest';
 import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
 import { type IPublicWebAnswer, PublicWebReader } from '#platform/http/public-web.reader.js';
-import { CONNECTION_SCOPES } from '#modules/operations/connections/index.js';
+import { type Audience, SCOPES_OF } from '#modules/operations/connections/index.js';
 import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
 import { insertRow } from '#test/support/insert-row.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
@@ -13,9 +13,11 @@ import { CHATGPT, CHATGPT_DOCUMENT, CHATGPT_KEYS, CHATGPT_KEYS_ADDRESS } from '.
 
 export const SHOP = 'https://shop.example';
 export const RESOURCE = `${SHOP}/api/mcp/admin`;
+export const ACCOUNT_RESOURCE = `${SHOP}/api/mcp/account`;
+const RESOURCES = { admin: RESOURCE, shop: ACCOUNT_RESOURCE } as const satisfies Record<Audience, string>;
 /** What most tests ask for and allow. */
 const USUAL = ['products:read', 'products:write', 'orders:read'];
-const REQUESTS = '/api/v1/admin/connections/requests';
+const REQUESTS = { admin: '/api/v1/admin/connections/requests', shop: '/api/v1/connections/requests' } as const;
 
 const documentOf = (clientId: string, name: string, redirectUris: string[], more: object = {}) => ({
   ...{ client_id: clientId, client_name: name, client_uri: 'https://claude.ai', redirect_uris: redirectUris },
@@ -76,20 +78,46 @@ interface ITokens {
   readonly error?: string;
 }
 
-export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(43) } = {}) => {
+/** Replaces more of the shop with fakes. */
+export type Override = NonNullable<NonNullable<Parameters<typeof startApi>[0]>['override']>;
+
+interface IConnectOptions {
+  readonly application?: IApplication;
+  readonly host?: string;
+  readonly actor?: Record<string, string>;
+  readonly audience?: Audience;
+  /** Left out: what most tests allow. */
+  readonly scopes?: readonly string[];
+}
+
+interface IConnectionsTestbedOptions {
+  readonly isOn?: boolean;
+  readonly key?: string;
+  readonly override?: Override;
+}
+
+export const createConnectionsTestbed = async ({
+  isOn = true,
+  key = 'k'.repeat(43),
+  override = (builder) => builder,
+}: IConnectionsTestbedOptions = {}) => {
   Object.assign(process.env, { CONNECTIONS_KEY: key });
   const web = new FakeWeb();
   const storage = new InMemoryObjectStorage();
   const app = await startApi({
     override: (builder) =>
-      builder.overrideProvider(PublicWebReader).useValue(web).overrideProvider(OBJECT_STORAGE).useValue(storage),
+      override(builder)
+        .overrideProvider(PublicWebReader)
+        .useValue(web)
+        .overrideProvider(OBJECT_STORAGE)
+        .useValue(storage),
   });
   const sequelize = app.get(Sequelize);
   const http = () => request(app.getHttpServer());
   let sequence = 0;
   const address = () => `203.0.113.${sequence++ % 250}`;
 
-  const addUser = (role: 'ADMIN' | 'STAFF' = 'ADMIN') =>
+  const addUser = (role: 'ADMIN' | 'STAFF' | 'USER' = 'ADMIN') =>
     insertRow(sequelize, 'identity."user"', {
       ...{ email: `a${sequence++}@example.com`, password_hash: '-', first_name: 'Người', last_name: 'Mới', role },
       ...{ created_at: new Date(), updated_at: new Date() },
@@ -98,7 +126,7 @@ export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(4
   const owner = signedInAs({ userId: ownerId, role: 'ADMIN', isOwner: true, hasStepUp: true });
 
   /** Somebody at a browser, with its cookies, at one of the hosts of the shop. */
-  const openBrowser = (host = 'shop.example', actor: Record<string, string> = owner) => {
+  const openBrowser = (host = 'shop.example', actor: Record<string, string> = owner, audience: Audience = 'admin') => {
     const cookies = new Map<string, string>();
     const send = async (method: 'get' | 'post', url: string, body?: object): Promise<Response> => {
       const path = url.startsWith(SHOP) ? url.slice(SHOP.length) : url;
@@ -119,7 +147,7 @@ export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(4
       const verifier = randomBytes(32).toString('base64url');
       const asked = {
         ...{ client_id: application.clientId, redirect_uri: application.returnAddress, response_type: 'code' },
-        ...{ scope: CONNECTION_SCOPES.join(' '), state: 'of the application', resource: RESOURCE },
+        ...{ scope: SCOPES_OF[audience].join(' '), state: 'of the application', resource: RESOURCES[audience] },
         code_challenge: createHash('sha256').update(verifier).digest('base64url'),
         ...{ code_challenge_method: 'S256', ...changes },
       };
@@ -129,13 +157,14 @@ export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(4
       const location = answer.get('Location') ?? '';
       return { answer, location, verifier, application, requestId: location.split('/').at(-1)! };
     };
-    const allow = (requestId: string, scopes = USUAL) => send('post', `${REQUESTS}/${requestId}/allow`, { scopes });
+    const allow = (requestId: string, scopes: readonly string[] = audience === 'admin' ? USUAL : SCOPES_OF.shop) =>
+      send('post', `${REQUESTS[audience]}/${requestId}/allow`, { scopes });
     /** Follows the answer of the consent page back to the application. */
     const goBack = async (answered: Response): Promise<URL> => {
       const { continueTo } = answered.body as { continueTo: string };
       return new URL((await send('get', continueTo)).get('Location')!);
     };
-    return { cookies, send, ask, allow, goBack, look: (id: string) => send('get', `${REQUESTS}/${id}`) };
+    return { cookies, send, ask, allow, goBack, look: (id: string) => send('get', `${REQUESTS[audience]}/${id}`) };
   };
 
   const token = async (body: Record<string, string>) => {
@@ -154,22 +183,39 @@ export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(4
     });
 
   /** From nothing to tokens. */
-  const connect = async ({ application = CLAUDE_CODE, host = 'shop.example', actor = owner, scopes = USUAL } = {}) => {
-    const browser = openBrowser(host, actor);
+  const connect = async ({
+    application = CLAUDE_CODE,
+    host = 'shop.example',
+    actor = owner,
+    audience = 'admin',
+    scopes,
+  }: IConnectOptions = {}) => {
+    const browser = openBrowser(host, actor, audience);
     const { requestId, verifier } = await browser.ask(application);
     const back = await browser.goBack(await browser.allow(requestId, scopes));
     const code = back.searchParams.get('code')!;
-    return { ...(await exchange(code, verifier, application)), code, verifier, back, requestId, browser };
+    return {
+      ...(await exchange(code, verifier, application, { resource: RESOURCES[audience] })),
+      code,
+      verifier,
+      back,
+      requestId,
+      browser,
+    };
   };
 
   /** What an application does with its token. */
   const callTool = (
     accessToken: string | undefined,
     name = 'get_connection',
-    { headers = {}, input = {} }: { readonly headers?: Record<string, string>; readonly input?: object } = {},
+    {
+      headers = {},
+      input = {},
+      audience = 'admin',
+    }: { readonly headers?: Record<string, string>; readonly input?: object; readonly audience?: Audience } = {},
   ) =>
     http()
-      .post('/api/mcp/admin')
+      .post(RESOURCES[audience].slice(SHOP.length))
       .set({ Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18', ...headers })
       .set(accessToken === undefined ? {} : { Authorization: `Bearer ${accessToken}` })
       .send({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } });
@@ -177,10 +223,12 @@ export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(4
 
   const readRows = <T extends object>(sql: string, replacements: Record<string, unknown> = {}) =>
     sequelize.query<T>(sql, { type: QueryTypes.SELECT, replacements });
-  const turn = async (wanted: boolean) => {
+  const turn = async (isWanted: boolean, name = 'admin') => {
     const { body } = await http().get('/api/v1/admin/connections').set(owner);
-    const { version } = body as { version: number };
-    return http().put('/api/v1/admin/connections/switch').set(owner).send({ isOn: wanted, expectedVersion: version });
+    const { switches } = body as { switches: { name: string; version: number }[] };
+    const { version: expectedVersion } = switches.find((known) => known.name === name)!;
+    const wanted = { name, isOn: isWanted, expectedVersion };
+    return http().put('/api/v1/admin/connections/switch').set(owner).send(wanted);
   };
   if (isOn) await turn(true).then(({ status }) => status === 204 || Promise.reject(new Error(`Switch: ${status}`)));
   return {

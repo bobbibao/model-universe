@@ -43,7 +43,7 @@ export class AdminConnectionRequestController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<IConnectionRequestView> {
-    return this.queryBus.execute(new GetConnectionRequestQuery(requestId, { request, response }));
+    return this.queryBus.execute(new GetConnectionRequestQuery(requestId, 'admin', { request, response }));
   }
 
   @Post('allow')
@@ -58,7 +58,7 @@ export class AdminConnectionRequestController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<IAnsweredRequest> {
     if (!hasStepUp) throw new ForbiddenError('Enter the password again first.', { reason: 'STEP_UP_REQUIRED' });
-    const command = new AllowConnectionCommand(requestId, scopes, userId, { request, response });
+    const command = new AllowConnectionCommand(requestId, 'admin', scopes, userId, { request, response });
     return { continueTo: await this.commandBus.execute(command) };
   }
 
@@ -71,6 +71,8 @@ export class AdminConnectionRequestController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<IAnsweredRequest> {
-    return { continueTo: await this.commandBus.execute(new RefuseConnectionCommand(requestId, { request, response })) };
+    return {
+      continueTo: await this.commandBus.execute(new RefuseConnectionCommand(requestId, 'admin', { request, response })),
+    };
   }
 }

@@ -11,8 +11,8 @@ export class RefuseConnectionHandler implements ICommandHandler<RefuseConnection
     @Inject(AUTHORIZATION_SERVER) private readonly server: IAuthorizationServer,
   ) {}
 
-  async execute({ requestId, browser }: RefuseConnectionCommand): Promise<string> {
-    const { request } = await this.requests.read(requestId, browser);
+  async execute({ requestId, audience, browser }: RefuseConnectionCommand): Promise<string> {
+    const { request } = await this.requests.read(requestId, audience, browser);
     await this.server.refuse(browser);
     return request.continueTo;
   }

@@ -3,12 +3,14 @@ import { CommandBus } from '@nestjs/cqrs';
 import { RemoveEndedRecordsCommand } from './application/commands/remove-ended-records/remove-ended-records.command.js';
 import { AUTHORIZATION_SERVER, type IAuthorizationServer } from './application/ports/authorization-server.interface.js';
 import { ConnectionChecker } from './application/services/connection.checker.js';
-import type { ConnectionScope } from './domain/connection-scope.js';
+import type { SwitchName } from './application/ports/connection-switch.repository.interface.js';
+import type { Audience, ConnectionScope } from './domain/connection-scope.js';
 import { findApplication } from './domain/known-application.policy.js';
 
-/** Who asks: an application in the name of an admin. */
+/** Who asks: an application in the name of an admin, or of a customer. */
 export interface IApplicationAtWork {
   readonly connectionId: number;
+  readonly audience: Audience;
   readonly userId: number;
   readonly application: string;
   readonly scopes: readonly ConnectionScope[];
@@ -26,8 +28,8 @@ const nameOf = (clientId: string): string => findApplication(clientId)?.name ?? 
 /** What the endpoint for applications and the worker may ask of connections. */
 @Injectable()
 export class ConnectionsFacade {
-  /** The address applications connect to, and the only one a token is good for. */
-  readonly resource: string;
+  /** The addresses applications connect to. A token is good for one of them. */
+  readonly resources: Readonly<Record<Audience, string>>;
   readonly issuer: string;
 
   constructor(
@@ -35,27 +37,32 @@ export class ConnectionsFacade {
     private readonly checker: ConnectionChecker,
     private readonly commandBus: CommandBus,
   ) {
-    this.resource = server.resource;
+    this.resources = server.resources;
     this.issuer = server.issuer;
   }
 
-  /** `null` when the token opens nothing now. */
-  async verify(token: string): Promise<IConnectedApplication | null> {
+  /** Whether the owner has this open. */
+  isOn(name: SwitchName): Promise<boolean> {
+    return this.checker.isOn(name);
+  }
+
+  /** `null` when the token opens nothing now, or another endpoint. */
+  async verify(token: string, audience: Audience): Promise<IConnectedApplication | null> {
     const found = await this.server.findAccessToken(token);
-    const connection = found && (await this.checker.use(found.grantId));
-    if (!connection) return null;
+    const connection = found?.audience === audience ? await this.checker.use(found.grantId) : null;
+    if (!found || !connection) return null;
     const { id: connectionId, userId, clientId, expiresAt: connectionExpiresAt } = connection.props;
     const { scopes, expiresAt } = found;
     const application = nameOf(clientId);
-    return { connectionId, userId, clientId, application, scopes, expiresAt, connectionExpiresAt };
+    return { connectionId, audience, userId, clientId, application, scopes, expiresAt, connectionExpiresAt };
   }
 
   /** For what the application left for a person to decide; `null` when it may do nothing now. */
   async find(connectionId: number): Promise<IApplicationAtWork | null> {
     const connection = await this.checker.find(connectionId);
     if (!connection) return null;
-    const { userId, clientId, scopes } = connection.props;
-    return { connectionId, userId, application: nameOf(clientId), scopes };
+    const { audience, userId, clientId, scopes } = connection.props;
+    return { connectionId, audience, userId, application: nameOf(clientId), scopes };
   }
 
   /** The hourly clean-up. */

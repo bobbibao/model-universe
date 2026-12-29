@@ -1,8 +1,7 @@
 import { type McpContext, Tool } from '@nestjs/mcp';
 import { z } from 'zod';
 import { CONNECTION_SCOPES } from '../../connections/index.js';
-import { connectedApplication } from '../http/connected-application.js';
-import { AdminTools, readTool } from './admin-tools.decorator.js';
+import { connectedApplication, ConnectedTools, readTool } from '../../api-bridge/index.js';
 
 const connectionAnswerSchema = z.object({
   application: z.string().describe('The application this connection belongs to.'),
@@ -10,7 +9,7 @@ const connectionAnswerSchema = z.object({
   endsAt: z.iso.datetime().describe('When an admin has to allow it again at the latest.'),
 });
 
-@AdminTools()
+@ConnectedTools()
 export class ConnectionTools {
   @Tool({
     name: 'get_connection',

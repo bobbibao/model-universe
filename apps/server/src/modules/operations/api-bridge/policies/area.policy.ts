@@ -61,4 +61,33 @@ const AREAS: Readonly<Record<Permission, ConnectionArea>> = {
   'connections:switch': 'shop',
 };
 
+/** The same for customers, whose routes ask only for a sign-in: by the first word of the path below `/api/v1`. */
+const OWN_AREAS: Readonly<Record<string, ConnectionArea>> = {
+  checkout: 'my-orders',
+  orders: 'my-orders',
+  reservations: 'my-orders',
+  returns: 'my-orders',
+  reviews: 'my-orders',
+
+  coupons: 'my-points',
+  loyalty: 'my-points',
+  promotions: 'my-points',
+  vouchers: 'my-points',
+
+  buyback: 'my-trade',
+  partners: 'my-trade',
+  pawn: 'my-trade',
+  valuation: 'my-trade',
+
+  addresses: 'my-account',
+  assistant: 'my-account',
+  files: 'my-account',
+  notifications: 'my-account',
+  restocks: 'my-account',
+  users: 'my-account',
+  wishlist: 'my-account',
+};
+/** `undefined`: nobody decided yet, so no application does it. */
+export const ownAreaOf = (path: string): ConnectionArea | undefined => OWN_AREAS[path.split('/')[3] ?? ''];
+
 export const areaOf = (permission: Permission): ConnectionArea => AREAS[permission];

@@ -2,11 +2,11 @@ import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/com
 import { RateLimiterFactory } from '#platform/http/rate-limiter.factory.js';
 import { consumeOfConnection } from './connection-limit.js';
 
-/** Of every tool together; enough to go through a shelf of products with somebody. */
-const LIMIT = { keyPrefix: 'admin-mcp', points: 300, duration: 15 * 60 } as const;
+/** Of the tools that change something. A person cannot look at more than that, and somebody has to. */
+const LIMIT = { keyPrefix: 'connected-change', points: 60, duration: 15 * 60 } as const;
 
 @Injectable()
-export class ConnectionLimitGuard implements CanActivate {
+export class ChangeLimitGuard implements CanActivate {
   private readonly limiter;
 
   constructor(factory: RateLimiterFactory) {

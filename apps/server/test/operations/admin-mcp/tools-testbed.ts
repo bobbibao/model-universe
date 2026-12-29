@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { listPriceVnd } from '@mu/domain';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { insertRow } from '#test/support/insert-row.js';
-import { createConnectionsTestbed } from '../connections/connections-testbed.js';
+import { createConnectionsTestbed, type Override } from '../connections/connections-testbed.js';
 
 export interface IToolAnswer {
   readonly isError?: boolean;
@@ -21,8 +21,8 @@ export interface IToolAnswer {
 export const LIST_PRICE_VND = listPriceVnd(1_000_000);
 
 /** A connected application, and products it works with. */
-export const createToolsTestbed = async () => {
-  const bed = await createConnectionsTestbed();
+export const createToolsTestbed = async (options: { readonly override?: Override } = {}) => {
+  const bed = await createConnectionsTestbed(options);
   let token = (await bed.connect()).access_token;
   const { sequelize } = bed;
   await sequelize.query(

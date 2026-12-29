@@ -3,7 +3,17 @@ import type { AnswerOf } from '@/lib/api/api-answer';
 export type NoticePage = AnswerOf<'/api/v1/notifications'>;
 export type Notice = NoticePage['items'][number];
 
-const NOTICE_TOPICS = ['order', 'refund', 'reservation', 'buyback', 'pawn', 'partner', 'voucher', 'restock'] as const;
+const NOTICE_TOPICS = [
+  'order',
+  'refund',
+  'reservation',
+  'buyback',
+  'pawn',
+  'partner',
+  'voucher',
+  'restock',
+  'connection',
+] as const;
 type NoticeTopic = (typeof NOTICE_TOPICS)[number] | 'other';
 
 /** `order_shipment_created` is about an order. */
@@ -41,6 +51,8 @@ export const pathOf = (notice: Notice): string | null => {
       return '/cart';
     case 'restock':
       return `/shop/product/${id}`;
+    case 'connection':
+      return '/account/connections';
     case 'other':
       return null;
   }

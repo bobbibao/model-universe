@@ -19,7 +19,7 @@ import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import type { IAdminSession } from '../../session/utils/session';
 import { ApplicationLog, loadApplicationWork } from '../components/application-log';
-import { type Connection, scopesText } from '../utils/connection';
+import { type Connection, type ConnectionSwitch, scopesText, SWITCHES } from '../utils/connection';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const page = Math.max(1, Math.trunc(Number(new URL(request.url).searchParams.get('page'))) || 1);
@@ -52,19 +52,21 @@ const COLUMNS: readonly IDataTableColumn<Connection>[] = [
 
 /** Claude, ChatGPT and others that work in the name of an admin, and what they did. */
 export const Page = () => {
-  const { isOn, isConfigured, version, address, connections, work } = useLoaderData<typeof loader>();
+  const { switches, isConfigured, address, customerCount, connections, work } = useLoaderData<typeof loader>();
   const { isOwner } = useOutletContext<IAdminSession>();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const [leaving, setLeaving] = useState<Connection>();
 
-  const change = async (isWanted: boolean): Promise<void> => {
+  const isOn = switches.some((known) => known.name === 'admin' && known.isOn);
+
+  const change = async ({ name, version }: ConnectionSwitch, isWanted: boolean): Promise<void> => {
     const { isDone, reason } = await write(async () => {
-      const body = { isOn: isWanted, expectedVersion: version };
+      const body = { name, isOn: isWanted, expectedVersion: version };
       assertDone(await shopApi.PUT('/api/v1/admin/connections/switch', { body }));
     });
-    if (isDone) notify({ tone: 'success', title: isWanted ? 'Đã mở kết nối.' : 'Đã đóng mọi kết nối.' });
+    if (isDone) notify({ tone: 'success', title: `${isWanted ? 'Đã bật' : 'Đã tắt'}: ${SWITCHES[name].label}` });
     if (isDone || reason === 'SETTINGS_CHANGED') await revalidate();
   };
   const withdraw = async ({ id, application }: Connection): Promise<void> => {
@@ -102,23 +104,22 @@ export const Page = () => {
   return (
     <ListPage
       title="Ứng dụng kết nối"
-      subtitle="Claude, ChatGPT và Claude Code làm việc với cửa hàng thay cho quản trị viên đã cho phép."
+      subtitle="Claude, ChatGPT và Claude Code làm việc với cửa hàng thay cho người đã cho phép."
       contentClassName="flex flex-col gap-4"
       banner={problem ? <Alert>{problem}</Alert> : undefined}
     >
       <FormPageSection title="Cho phép" className="p-4 sm:p-5">
         <div className="flex flex-col gap-5">
-          <Switch
-            label="Mở cho ứng dụng kết nối"
-            description={
-              isOwner
-                ? 'Tắt là mọi ứng dụng mất quyền ngay. Trợ lý của khách không bị ảnh hưởng.'
-                : 'Chỉ chủ cửa hàng bật và tắt được.'
-            }
-            checked={isOn}
-            disabled={!isOwner || isBusy || (!isOn && !isConfigured)}
-            onCheckedChange={(isWanted) => void change(isWanted)}
-          />
+          {switches.map((known) => (
+            <Switch
+              key={known.name}
+              {...SWITCHES[known.name]}
+              checked={known.isOn}
+              disabled={!isOwner || isBusy || (!known.isOn && !isConfigured)}
+              onCheckedChange={(isWanted) => void change(known, isWanted)}
+            />
+          ))}
+          {isOwner ? null : <p className="text-sm text-muted dark:text-bodydark">Chỉ chủ cửa hàng bật và tắt được.</p>}
           {isConfigured ? null : (
             <Alert tone="warning">
               Máy chủ chưa có khóa CONNECTIONS_KEY nên chưa bật được. Hãy báo người quản lý hệ thống.
@@ -126,16 +127,19 @@ export const Page = () => {
           )}
           {isOn ? (
             <div className="text-sm">
-              <p className="text-muted dark:text-bodydark">Địa chỉ để thêm vào Claude, ChatGPT hoặc Claude Code</p>
+              <p className="text-muted dark:text-bodydark">
+                Địa chỉ của quản trị viên, để thêm vào Claude, ChatGPT hoặc Claude Code
+              </p>
               <p className="flex items-center gap-1 font-medium break-all">
                 {address} <CopyButton text={address} name="địa chỉ" />
               </p>
             </div>
           ) : null}
+          {customerCount > 0 ? <p className="text-sm">Khách đang có {customerCount} ứng dụng kết nối.</p> : null}
         </div>
       </FormPageSection>
       <DataTable
-        title={isOwner ? 'Các kết nối' : 'Kết nối của bạn'}
+        title={isOwner ? 'Kết nối của quản trị viên' : 'Kết nối của bạn'}
         columns={columns}
         data={connections}
         rowKey={({ id }) => String(id)}

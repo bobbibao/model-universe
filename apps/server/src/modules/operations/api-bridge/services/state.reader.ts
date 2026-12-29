@@ -1,15 +1,15 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { NotFoundError } from '#common/domain/errors.js';
-import { type IApplicationAtWork, PERSONAL_SCOPE } from '../../connections/index.js';
-import type { IChangeRule, ILook } from '../policies/change-rules.policy.js';
+import { type Audience, type IApplicationAtWork, PERSONAL_SCOPE } from '../../connections/index.js';
+import type { IChangeRule, ILook } from '../policies/change-rule.js';
 import { hidePersonal } from '../policies/personal-fields.policy.js';
 import type { OperationInput } from '../policies/operation-input.policy.js';
 import { type IOperation, OperationCatalogue } from './operation.catalogue.js';
 import { missingScopes, OperationRunner } from './operation.runner.js';
 
-/** `/api/v1/admin` */
-const PARTS_OF_ROOT = 4;
+/** `/api/v1` */
+const PARTS_OF_ROOT = 3;
 const PER_PAGE = 100;
 const MAX_PAGES = 50;
 /** They differ each time, and nothing changed. */
@@ -43,7 +43,7 @@ const shownTo = ({ scopes }: IApplicationAtWork, read: IOperation, answer: unkno
   return isPersonalHidden ? hidePersonal(answer, read.personal).answer : answer;
 };
 
-/** What a change is about as it is now, read like the admin site reads it. */
+/** What a change is about as it is now, read like the site reads it. */
 @Injectable()
 export class StateReader {
   constructor(
@@ -58,7 +58,7 @@ export class StateReader {
     application: IApplicationAtWork,
     { isForPerson = false }: { readonly isForPerson?: boolean } = {},
   ): Promise<ISeenState> {
-    const looked = looks ? looks(input) : this.looksAlong(operation, input);
+    const looked = looks ? looks(input) : this.looksAlong(operation, input, application.audience);
     const records = await Promise.all(looked.map((look) => this.find(look, application)));
     const text = JSON.stringify(
       records.map(({ state }) => state),
@@ -72,7 +72,7 @@ export class StateReader {
 
   /** Page by page, when it is one of a list. */
   private async find(look: ILook, application: IApplicationAtWork): Promise<IFound> {
-    const read = this.catalogue.get(look.operation);
+    const read = this.catalogue.get(look.operation, application.audience);
     const hasPages = look.isRecord !== undefined && read.parameters.some(({ name }) => name === 'perPage');
     for (let page = 1; page <= MAX_PAGES; page += 1) {
       const input = { ...look.input, ...(hasPages && { page, perPage: PER_PAGE }) };
@@ -85,10 +85,10 @@ export class StateReader {
   }
 
   /** The nearest read on the way of the path: the record itself, or the list it is in. */
-  private looksAlong({ path }: IOperation, input: OperationInput): ILook[] {
+  private looksAlong({ path }: IOperation, input: OperationInput, audience: Audience): ILook[] {
     const parts = path.split('/');
     for (let count = parts.length; count > PARTS_OF_ROOT; count -= 1) {
-      const read = this.readAt(parts.slice(0, count).join('/'));
+      const read = this.readAt(parts.slice(0, count).join('/'), audience);
       if (!read) continue;
       const names = read.parameters.filter((parameter) => parameter.in === 'path').map(({ name }) => name);
       const known = Object.fromEntries(names.map((name) => [name, input[name]]));
@@ -103,7 +103,7 @@ export class StateReader {
     return [];
   }
 
-  private readAt(path: string): IOperation | undefined {
-    return [...this.catalogue.all().values()].find((known) => known.method === 'get' && known.path === path);
+  private readAt(path: string, audience: Audience): IOperation | undefined {
+    return [...this.catalogue.all(audience).values()].find((known) => known.method === 'get' && known.path === path);
   }
 }

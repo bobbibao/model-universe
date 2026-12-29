@@ -7073,9 +7073,14 @@ paths:
               oneOf:
                 - properties:
                     confirmTotalVnd:
-                      maximum: 2147483647
-                      minimum: 1
-                      type: integer
+                      anyOf:
+                        - enum:
+                            - 0
+                          type: number
+                        - maximum: 2147483647
+                          minimum: 1
+                          type: integer
+                      description: The total of the option, typed by the person. Needed above 0, and for the tier "high" also when it is 0.
                     decision:
                       enum:
                         - approve
@@ -11007,6 +11012,14 @@ paths:
                               - shop:read
                               - shop:write
                               - customers:read
+                              - my-orders:read
+                              - my-orders:write
+                              - my-points:read
+                              - my-points:write
+                              - my-trade:read
+                              - my-trade:write
+                              - my-account:read
+                              - my-account:write
                             type: string
                           type: array
                       required:
@@ -11020,19 +11033,39 @@ paths:
                         - lastUsedAt
                       type: object
                     type: array
-                  isConfigured:
-                    type: boolean
-                  isOn:
-                    type: boolean
-                  version:
+                  customerCount:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isConfigured:
+                    type: boolean
+                  switches:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        isOn:
+                          type: boolean
+                        name:
+                          enum:
+                            - admin
+                            - shop
+                            - shop-bridge
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - name
+                        - isOn
+                        - version
+                      type: object
+                    type: array
                 required:
-                  - isOn
-                  - version
                   - isConfigured
+                  - switches
                   - address
+                  - customerCount
                   - connections
                 type: object
           description: ""
@@ -11044,7 +11077,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
-      summary: "The connected applications: all of them for the owner, their own for another admin"
+      summary: "The applications of admins: all of them for the owner, their own for another admin"
       tags:
         - connections
       x-permission: connections:manage
@@ -11231,6 +11264,14 @@ paths:
                         - shop:read
                         - shop:write
                         - customers:read
+                        - my-orders:read
+                        - my-orders:write
+                        - my-points:read
+                        - my-points:write
+                        - my-trade:read
+                        - my-trade:write
+                        - my-account:read
+                        - my-account:write
                       type: string
                     type: array
                 required:
@@ -11285,6 +11326,14 @@ paths:
                       - shop:read
                       - shop:write
                       - customers:read
+                      - my-orders:read
+                      - my-orders:write
+                      - my-points:read
+                      - my-points:write
+                      - my-trade:read
+                      - my-trade:write
+                      - my-account:read
+                      - my-account:write
                     type: string
                   minItems: 1
                   type: array
@@ -11367,7 +11416,14 @@ paths:
                   type: integer
                 isOn:
                   type: boolean
+                name:
+                  enum:
+                    - admin
+                    - shop
+                    - shop-bridge
+                  type: string
               required:
+                - name
                 - isOn
                 - expectedVersion
               type: object
@@ -11384,7 +11440,7 @@ paths:
       security:
         - __Host-mu_admin: []
         - __Host-mu_admin: []
-      summary: "Owner only: open the endpoint for applications, or close it with its sign-in"
+      summary: "Owner only: open the applications of admins or of customers, or close them at once"
       tags:
         - connections
       x-permission: connections:switch
@@ -27992,6 +28048,7 @@ paths:
                       type: string
                     reason:
                       default: ""
+                      description: One of customer_request, out_of_stock, customer_unreachable, payment_not_received, address_unserviceable, suspected_fraud, other; "other" needs a note.
                       maxLength: 40
                       type: string
                     status:
@@ -59006,6 +59063,309 @@ paths:
       summary: The conditions a unit can be sold in, retired ones included
       tags:
         - conditions
+  /api/v1/connections:
+    get:
+      operationId: ConnectionController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  address:
+                    type: string
+                  connections:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        application:
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        expiresAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        lastUsedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        returnHost:
+                          type: string
+                        scopes:
+                          items:
+                            enum:
+                              - products:read
+                              - products:write
+                              - orders:read
+                              - orders:write
+                              - money:read
+                              - money:write
+                              - trade:read
+                              - trade:write
+                              - promotion:read
+                              - promotion:write
+                              - ai:read
+                              - ai:write
+                              - shop:read
+                              - shop:write
+                              - customers:read
+                              - my-orders:read
+                              - my-orders:write
+                              - my-points:read
+                              - my-points:write
+                              - my-trade:read
+                              - my-trade:write
+                              - my-account:read
+                              - my-account:write
+                            type: string
+                          type: array
+                      required:
+                        - id
+                        - application
+                        - returnHost
+                        - scopes
+                        - createdAt
+                        - expiresAt
+                        - lastUsedAt
+                      type: object
+                    type: array
+                  isOn:
+                    type: boolean
+                required:
+                  - isOn
+                  - address
+                  - connections
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: The applications that work with my account, such as Claude or ChatGPT
+      tags:
+        - connections
+  /api/v1/connections/requests/{requestId}:
+    get:
+      operationId: ConnectionRequestController_get_v1
+      parameters:
+        - in: path
+          name: requestId
+          required: true
+          schema:
+            pattern: ^[\w-]{20,64}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  account:
+                    type: string
+                  application:
+                    type: string
+                  isOnOwnComputer:
+                    type: boolean
+                  returnHost:
+                    type: string
+                  scopes:
+                    items:
+                      enum:
+                        - products:read
+                        - products:write
+                        - orders:read
+                        - orders:write
+                        - money:read
+                        - money:write
+                        - trade:read
+                        - trade:write
+                        - promotion:read
+                        - promotion:write
+                        - ai:read
+                        - ai:write
+                        - shop:read
+                        - shop:write
+                        - customers:read
+                        - my-orders:read
+                        - my-orders:write
+                        - my-points:read
+                        - my-points:write
+                        - my-trade:read
+                        - my-trade:write
+                        - my-account:read
+                        - my-account:write
+                      type: string
+                    type: array
+                required:
+                  - application
+                  - returnHost
+                  - isOnOwnComputer
+                  - scopes
+                  - account
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Which application asks for what of my account, and where the answer goes
+      tags:
+        - connections
+  /api/v1/connections/requests/{requestId}/allow:
+    post:
+      operationId: ConnectionRequestController_allow_v1
+      parameters:
+        - in: path
+          name: requestId
+          required: true
+          schema:
+            pattern: ^[\w-]{20,64}$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                scopes:
+                  items:
+                    enum:
+                      - products:read
+                      - products:write
+                      - orders:read
+                      - orders:write
+                      - money:read
+                      - money:write
+                      - trade:read
+                      - trade:write
+                      - promotion:read
+                      - promotion:write
+                      - ai:read
+                      - ai:write
+                      - shop:read
+                      - shop:write
+                      - customers:read
+                      - my-orders:read
+                      - my-orders:write
+                      - my-points:read
+                      - my-points:write
+                      - my-trade:read
+                      - my-trade:write
+                      - my-account:read
+                      - my-account:write
+                    type: string
+                  minItems: 1
+                  type: array
+              required:
+                - scopes
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  continueTo:
+                    type: string
+                required:
+                  - continueTo
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Let the application into my account, with what it asked for or less
+      tags:
+        - connections
+  /api/v1/connections/requests/{requestId}/refuse:
+    post:
+      operationId: ConnectionRequestController_refuse_v1
+      parameters:
+        - in: path
+          name: requestId
+          required: true
+          schema:
+            pattern: ^[\w-]{20,64}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  continueTo:
+                    type: string
+                required:
+                  - continueTo
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Send the application away
+      tags:
+        - connections
+  /api/v1/connections/{connectionId}:
+    delete:
+      operationId: ConnectionController_withdraw_v1
+      parameters:
+        - in: path
+          name: connectionId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: End an application of mine at once
+      tags:
+        - connections
   /api/v1/consent:
     post:
       operationId: ConsentController_record_v1
@@ -62186,6 +62546,7 @@ paths:
                   type: string
                 reason:
                   default: ""
+                  description: One of changed_mind, wrong_address, wrong_item, found_better_price, delivery_too_slow, duplicate_order, other; "other" needs a note.
                   maxLength: 40
                   type: string
               type: object

@@ -4,6 +4,7 @@ import type { Connection } from '../../domain/connection.entity.js';
 import {
   CONNECTION_SWITCH_REPOSITORY,
   type IConnectionSwitchRepository,
+  type SwitchName,
 } from '../ports/connection-switch.repository.interface.js';
 import { CONNECTION_REPOSITORY, type IConnectionRepository } from '../ports/connection.repository.interface.js';
 
@@ -16,8 +17,8 @@ export class ConnectionChecker {
     private readonly identity: IdentityFacade,
   ) {}
 
-  async isOn(): Promise<boolean> {
-    return (await this.switches.read()).isOn;
+  async isOn(name: SwitchName): Promise<boolean> {
+    return (await this.switches.read(name)).isOn;
   }
 
   /** For something that waits for a person: the application itself is not there. */
@@ -27,9 +28,14 @@ export class ConnectionChecker {
 
   /** `null` when this connection opens nothing now. */
   private async ifOpen(found: Promise<Connection | null>): Promise<Connection | null> {
-    const [isOn, connection] = await Promise.all([this.isOn(), found]);
-    if (!isOn || !connection) return null;
-    const sessionVersion = await this.identity.findAdminSessionVersion(connection.props.userId);
+    const connection = await found;
+    if (!connection) return null;
+    const { userId, audience } = connection.props;
+    const [isOn, sessionVersion] = await Promise.all([
+      this.isOn(audience),
+      this.identity.findSessionVersion(userId, audience),
+    ]);
+    if (!isOn) return null;
     return connection.isOpen(sessionVersion, new Date()) ? connection : null;
   }
 

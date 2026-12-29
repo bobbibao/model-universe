@@ -3,17 +3,19 @@ import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IConnectionRepository } from '../../application/ports/connection.repository.interface.js';
+import type { Audience } from '../../domain/connection-scope.js';
 import { Connection, type ConnectionEnd, type INewConnection } from '../../domain/connection.entity.js';
 import { ConnectionModel } from './connection.model.js';
 import { OauthRecordModel } from './oauth-record.model.js';
 
 const USE_PRECISION_MS = 60_000;
+const notEnded = () => ({ endedAt: null, expiresAt: { [Op.gt]: new Date() } });
 
 const toConnection = (row: ConnectionModel): Connection => {
-  const { grantId, userId, sessionVersion, clientId, returnHost, scopes } = row;
+  const { grantId, audience, userId, sessionVersion, clientId, returnHost, scopes } = row;
   const { createdAt, expiresAt, lastUsedAt, endedAt } = row;
   return Connection.restore({
-    ...{ id: row.id as number, grantId, userId, sessionVersion, clientId, returnHost, scopes },
+    ...{ id: row.id as number, grantId, audience, userId, sessionVersion, clientId, returnHost, scopes },
     ...{ createdAt, expiresAt, lastUsedAt, endedAt },
   });
 };
@@ -39,23 +41,39 @@ export class ConnectionRepository implements IConnectionRepository {
     return row && toConnection(row);
   }
 
-  async listNotEnded(userId?: number): Promise<Connection[]> {
+  async listNotEnded(audience: Audience, userId?: number): Promise<Connection[]> {
     const rows = await ConnectionModel.findAll({
-      where: { endedAt: null, expiresAt: { [Op.gt]: new Date() }, ...(userId !== undefined && { userId }) },
+      where: { audience, ...notEnded(), ...(userId !== undefined && { userId }) },
       order: [['id', 'DESC']],
     });
     return rows.map(toConnection);
   }
 
+  countPeople(audience: Audience): Promise<number> {
+    return ConnectionModel.count({ where: { audience, ...notEnded() }, col: 'userId', distinct: true });
+  }
+
   async end(
     id: number,
-    { end, userId }: { readonly end: ConnectionEnd; readonly userId?: number | undefined },
+    {
+      end,
+      audience,
+      userId,
+    }: {
+      readonly end: ConnectionEnd;
+      readonly audience?: Audience | undefined;
+      readonly userId?: number | undefined;
+    },
     inTransaction: ITransaction,
   ): Promise<Connection | null> {
     const transaction = toSequelizeTransaction(inTransaction);
     const [, [row]] = await ConnectionModel.update(
       { endedAt: new Date(), endReason: end },
-      { where: { id, endedAt: null, ...(userId !== undefined && { userId }) }, returning: true, transaction },
+      {
+        where: { id, endedAt: null, ...(audience && { audience }), ...(userId !== undefined && { userId }) },
+        returning: true,
+        transaction,
+      },
     );
     if (!row) return null;
     await OauthRecordModel.destroy({ where: { grantId: row.grantId }, transaction });

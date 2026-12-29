@@ -1,6 +1,7 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { IPublicAuthor } from '../../domain/public-author.policy.js';
 import type { Account, AccountRole } from '../../domain/account.entity.js';
+import type { SessionAudience } from '../../domain/session.policy.js';
 
 export const ACCOUNT_SORTS = ['id', 'email', 'firstName', 'lastName', 'createdAt'] as const;
 
@@ -53,8 +54,8 @@ export interface IAccountDirectory {
   findEmail(userId: number, transaction?: ITransaction): Promise<string | null>;
   /** The accounts with this in their email address. */
   listIdsByEmail(part: string): Promise<number[]>;
-  /** Raised by whatever ends the sessions of an account; `null` when this is no active admin. */
-  findAdminSessionVersion(userId: number): Promise<number | null>;
+  /** Raised by whatever ends the sessions of an account; `null` for an account that may not sign in there. */
+  findSessionVersion(userId: number, audience: SessionAudience): Promise<number | null>;
   /** Of every active admin, the owner included. */
   listAdminEmails(transaction?: ITransaction): Promise<string[]>;
 }

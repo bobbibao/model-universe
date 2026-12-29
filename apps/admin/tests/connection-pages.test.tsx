@@ -20,7 +20,12 @@ const CONNECTION = {
   ...{ createdAt: '2026-12-20T03:00:00Z', expiresAt: '2027-03-20T03:00:00Z', lastUsedAt: null },
 };
 const VIEW = {
-  ...{ isOn: true, version: 3, isConfigured: true, address: 'https://shop.example/api/mcp/admin' },
+  ...{ isConfigured: true, address: 'https://shop.example/api/mcp/admin', customerCount: 4 },
+  switches: [
+    { name: 'admin', isOn: true, version: 3 },
+    { name: 'shop', isOn: false, version: 0 },
+    { name: 'shop-bridge', isOn: false, version: 0 },
+  ],
   connections: [CONNECTION],
 };
 const REQUEST = {
@@ -53,7 +58,7 @@ const openRequest = (answers?: Parameters<typeof stubAdminApi>[0]) => open(`/ai/
 
 it('shows who is connected, and withdraws one after a question', async () => {
   const { sent, user } = open('/ai/connections');
-  const table = within(await screen.findByRole('region', { name: 'Các kết nối' }));
+  const table = within(await screen.findByRole('region', { name: 'Kết nối của quản trị viên' }));
   expect(
     table.getByRole('row', {
       name: /Claude\s?claude\.ai Xem và thay đổi sản phẩm; xem đơn hàng Lan Trần Chưa dùng 20\/03\/2027/,
@@ -68,24 +73,31 @@ it('shows who is connected, and withdraws one after a question', async () => {
   expect(sent()).toEqual([['DELETE connections/5', undefined]]);
 });
 
-it('lets only the owner turn connections off', async () => {
+it('has a switch for admins, one for customers and one for all they can do', async () => {
   const { sent, user } = open('/ai/connections');
-  await user.click(await screen.findByRole('switch', { name: /Mở cho ứng dụng kết nối/ }));
-  expect(await screen.findByText('Đã đóng mọi kết nối.')).toBeInTheDocument();
-  expect(sent()).toEqual([['PUT connections/switch', { isOn: false, expectedVersion: 3 }]]);
+  await user.click(await screen.findByRole('switch', { name: /Quản trị viên kết nối/ }));
+  expect(await screen.findByText('Đã tắt: Quản trị viên kết nối ứng dụng')).toBeInTheDocument();
+  await user.click(await screen.findByRole('switch', { name: /Khách kết nối/ }));
+  expect(await screen.findByText('Đã bật: Khách kết nối ứng dụng của họ')).toBeInTheDocument();
+  expect(sent()).toEqual([
+    ['PUT connections/switch', { name: 'admin', isOn: false, expectedVersion: 3 }],
+    ['PUT connections/switch', { name: 'shop', isOn: true, expectedVersion: 0 }],
+  ]);
+  expect(screen.getByText('Khách đang có 4 ứng dụng kết nối.')).toBeVisible();
 });
 
-it('shows another admin their own, and the switch only to look at', async () => {
+it('shows another admin their own, and the switches only to look at', async () => {
   open('/ai/connections', { 'GET me': () => ({ body: { ...signedIn('ADMIN'), isOwner: false } }) });
-  expect(await screen.findByRole('switch', { name: /Mở cho ứng dụng kết nối/ })).toBeDisabled();
+  for (const known of await screen.findAllByRole('switch')) expect(known).toBeDisabled();
   expect(screen.getByText('Chỉ chủ cửa hàng bật và tắt được.')).toBeVisible();
   expect(screen.getAllByText('Kết nối của bạn')[0]).toBeVisible();
 });
 
 it('says what is missing when the server has no key', async () => {
-  const body = { ...VIEW, isOn: false, isConfigured: false, connections: [] };
+  const switches = VIEW.switches.map((known) => ({ ...known, isOn: false }));
+  const body = { ...VIEW, switches, isConfigured: false, connections: [] };
   open('/ai/connections', { 'GET connections': () => ({ body }) });
-  expect(await screen.findByRole('switch', { name: /Mở cho ứng dụng kết nối/ })).toBeDisabled();
+  for (const known of await screen.findAllByRole('switch')) expect(known).toBeDisabled();
   expect(screen.getByText(/chưa có khóa CONNECTIONS_KEY/)).toBeVisible();
   expect(screen.queryByText(VIEW.address)).not.toBeInTheDocument();
 });

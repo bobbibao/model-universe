@@ -28,18 +28,21 @@ export class AllowConnectionHandler implements ICommandHandler<AllowConnectionCo
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
   ) {}
 
-  async execute({ requestId, scopes, userId, browser }: AllowConnectionCommand): Promise<string> {
-    const { request, application } = await this.requests.read(requestId, browser);
+  async execute({ requestId, audience, scopes, userId, browser }: AllowConnectionCommand): Promise<string> {
+    const { request, application } = await this.requests.read(requestId, audience, browser);
     if (scopes.length === 0 || scopes.some((scope) => !request.scopes.includes(scope)))
       throw new InvalidRequestError('The application did not ask for this.', { reason: 'CONNECTION_SCOPES' });
-    const sessionVersion = await this.identity.findAdminSessionVersion(userId);
-    if (sessionVersion === null) throw new ForbiddenError('Only an admin may allow a connection.');
+    const sessionVersion = await this.identity.findSessionVersion(userId, audience);
+    if (sessionVersion === null) throw new ForbiddenError('This account may not allow a connection.');
 
     const grantId = grantOf(request.id);
     if (await this.connections.findByGrant(grantId)) return request.continueTo;
     const returnHost = new URL(request.returnAddress).host;
     const { clientId } = request;
-    const connection = Connection.allow({ grantId, userId, sessionVersion, clientId, returnHost, scopes }, new Date());
+    const connection = Connection.allow(
+      { grantId, audience, userId, sessionVersion, clientId, returnHost, scopes },
+      new Date(),
+    );
     // First of the two: tokens of a grant without a connection open nothing, so a failure in between is harmless.
     await this.server.allow(request, connection, browser);
     await this.save(connection, application.name);
@@ -47,8 +50,8 @@ export class AllowConnectionHandler implements ICommandHandler<AllowConnectionCo
   }
 
   private async save(connection: INewConnection, application: string): Promise<void> {
-    const { userId, returnHost, scopes } = connection;
-    const facts = { application, returnHost, scopes: [...scopes] };
+    const { userId, audience, returnHost, scopes } = connection;
+    const facts = { application, audience, returnHost, scopes: [...scopes] };
     await this.unitOfWork.run(async (transaction) => {
       const connectionId = await this.connections.add(connection, transaction);
       if (connectionId === null) return;

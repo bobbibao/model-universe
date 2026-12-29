@@ -3,13 +3,13 @@ import { generate, generateSecret } from 'otplib';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SecretCipher } from '#modules/customers/identity/infrastructure/crypto/secret.cipher.js';
 import { ApplicationChangesService } from '#modules/operations/api-bridge/index.js';
-import { CONNECTION_SCOPES } from '#modules/operations/connections/index.js';
+import { SCOPES_OF } from '#modules/operations/connections/index.js';
 import { insertRow } from '#test/support/insert-row.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { createToolsTestbed, type ToolsTestbed } from '../tools-testbed.js';
 
 const CHANGES = '/api/v1/admin/connections/changes';
-const EVERYTHING = [...CONNECTION_SCOPES];
+const EVERYTHING = [...SCOPES_OF.admin];
 const PICTURE = 'https://pictures.example/a.png';
 // The smallest PNG there is.
 const PNG = Buffer.from(

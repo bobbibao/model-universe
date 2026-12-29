@@ -12,7 +12,12 @@ interface IShape {
     readonly isRequired: boolean;
   }[];
   readonly body: Readonly<Record<string, unknown>> | null;
+  readonly files: string | null;
+  readonly formFields: Readonly<Record<string, unknown>>;
 }
+
+/** Where an application gives the addresses of the files of a form. */
+const LINKS = 'links';
 
 /** One part of a path stays one part: with "." and ".." in it the address would be the one of another route. */
 const partOfPath = (name: string, values: readonly unknown[]): string => {
@@ -32,8 +37,12 @@ const fieldsOf = (schema: Readonly<Record<string, unknown>>): string[] => {
 };
 
 /** An application gives all inputs in one object, by name. A name the route does not know is refused here. */
-const assertNames = ({ id, parameters, body }: IShape, input: OperationInput): void => {
-  const known = new Set([...parameters.map(({ name }) => name), ...(body ? fieldsOf(body) : [])]);
+const assertNames = ({ id, parameters, body, files, formFields }: IShape, input: OperationInput): void => {
+  const known = new Set([
+    ...parameters.map(({ name }) => name),
+    ...(body ? fieldsOf(body) : []),
+    ...(files === null ? [] : [LINKS, ...Object.keys(formFields)]),
+  ]);
   const unknown = Object.keys(input).filter((name) => !known.has(name));
   const missing = parameters.filter(({ name, isRequired }) => isRequired && input[name] === undefined);
   if (unknown.length || missing.length)

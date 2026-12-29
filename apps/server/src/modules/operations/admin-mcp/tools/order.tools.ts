@@ -5,7 +5,7 @@ import { NotFoundError } from '#common/domain/errors.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { type IOrderFigures, ORDER_STATUSES, OrdersFacade } from '../../../sales/orders/index.js';
-import { AdminTools, readTool } from './admin-tools.decorator.js';
+import { ConnectedTools, readTool } from '../../api-bridge/index.js';
 
 const PER_PAGE = 20;
 
@@ -45,7 +45,7 @@ const ordersAnswerSchema = z.object({
 });
 
 /** Orders for the assistants of admins: figures and products, never who bought. */
-@AdminTools()
+@ConnectedTools()
 export class OrderTools {
   private readonly shopUrl: string;
 
