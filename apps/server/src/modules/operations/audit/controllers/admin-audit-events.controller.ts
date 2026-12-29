@@ -19,14 +19,14 @@ export class AdminAuditEventsController {
   constructor(private readonly auditEvents: AuditEventsService) {}
 
   @Get('events')
-  @ApiOperation({ summary: 'Who did what, the latest first' })
+  @ApiOperation({ summary: 'The audit log: who did what, the latest first' })
   @ApiOkResponse({ standardSchema: auditEventPageResponseSchema })
   list(@Query({ schema: listAuditEventsSchema }) filter: ListAuditEventsDto): Promise<IPage<AuditEventDto>> {
     return this.auditEvents.list(filter);
   }
 
   @Get('check')
-  @ApiOperation({ summary: 'Whether somebody changed the logs: the first entry whose hash does not match' })
+  @ApiOperation({ summary: 'Whether somebody changed the audit log: the first entry whose hash does not match' })
   @ApiOkResponse({ standardSchema: auditCheckResponseSchema })
   check(): Promise<AuditCheckDto> {
     return this.auditEvents.check();

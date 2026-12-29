@@ -41,7 +41,7 @@ export class AdminCompetitorPricesController {
   @RequirePermission('market:read')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @Header('Content-Disposition', 'attachment; filename="gia-doi-thu-mau.csv"')
-  @ApiOperation({ summary: 'An example of the file to import' })
+  @ApiOperation({ summary: 'An example of the file to import prices of competitors with' })
   @ApiProduces('text/csv')
   @ApiOkResponse({ schema: { type: 'string' } })
   template(): string {

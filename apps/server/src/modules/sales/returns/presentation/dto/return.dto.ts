@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import {
   bankReferenceSchema,
   pageQueryFields,
@@ -131,7 +132,7 @@ const returnSchema = z.object({
   id,
   orderId: id,
   status: z.enum(RETURN_STATUSES),
-  customerNote: z.string().nullable(),
+  customerNote: personal(z.string().nullable()),
   adminNote: z.string().nullable(),
   receivedAt: isoTime.nullable(),
   processedAt: isoTime.nullable(),
@@ -164,7 +165,7 @@ export const returnOptionsResponseSchema = z.object({
 });
 
 export const returnDetailResponseSchema = returnSchema.extend({
-  evidence: z.array(z.object({ id, originalName: z.string(), mimeType: z.string() })),
+  evidence: z.array(z.object({ id, originalName: personal(z.string()), mimeType: z.string() })),
   events: z.array(
     z.object({
       id,
@@ -177,7 +178,9 @@ export const returnDetailResponseSchema = returnSchema.extend({
   ),
 });
 
-const customer = z.object({ id, name: z.string(), email: z.string(), phone: z.string().nullable() }).nullable();
+const customer = z
+  .object({ id, name: personal(z.string()), email: personal(z.string()), phone: personal(z.string().nullable()) })
+  .nullable();
 export const returnPageResponseSchema = z.object({
   items: z.array(returnSchema.extend({ customer })),
   page: z.int(),

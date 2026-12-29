@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { periodQueryFields } from '#platform/http/request.schema.js';
 import { COST_CATEGORIES } from '../../finance/index.js';
 
@@ -112,7 +113,13 @@ export const bestProductsResponseSchema = z.array(
 );
 
 export const bestCustomersResponseSchema = z.array(
-  z.object({ userId: z.int(), name: z.string(), email: z.string(), orders: z.int(), spentVnd: z.int() }),
+  z.object({
+    userId: z.int(),
+    name: personal(z.string()),
+    email: personal(z.string()),
+    orders: z.int(),
+    spentVnd: z.int(),
+  }),
 );
 
 const slicesSchema = z.array(z.object({ label: z.string(), value: z.int() }));

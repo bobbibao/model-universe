@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { idSchema, vndSchema } from '#platform/http/request.schema.js';
 import { ASSEMBLY_STATES, LISTING_CONDITIONS, LISTING_STATUSES } from '../../domain/listing.entity.js';
 import { PARTNER_STATUSES } from '../../domain/partner.entity.js';
@@ -126,7 +127,7 @@ export const listingResponseSchema = z.object({
       actorUserId: z.int(),
       version: z.int(),
       action: z.string(),
-      details: z.record(z.string(), z.unknown()),
+      details: personal(z.record(z.string(), z.unknown())),
       createdAt: isoTime,
     }),
   ),

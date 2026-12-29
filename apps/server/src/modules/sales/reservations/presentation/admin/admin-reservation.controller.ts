@@ -46,7 +46,7 @@ export class AdminReservationController {
 
   @Get()
   @RequirePermission('reservations:read')
-  @ApiOperation({ summary: 'The holds of the shop, the newest first' })
+  @ApiOperation({ summary: 'The holds (reserved products) of the shop, the newest first' })
   @ApiOkResponse({ standardSchema: adminHoldsResponseSchema })
   list(): Promise<IAdminHoldView[]> {
     return this.queryBus.execute(new ListHoldsQuery(false));

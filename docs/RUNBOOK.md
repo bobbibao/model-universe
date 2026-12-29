@@ -2,7 +2,7 @@
 
 For the shop owner and whoever runs the servers. Sections 1 to 9 run the shop agent: what to do when something must
 change now. Then: the new platform (10), the demo (11), local models (12), going live on Facebook and the ad platforms
-(13), sign-in (14), the cutover (15), backups (16) and connecting Claude or ChatGPT to the products (17).
+(13), sign-in (14), the cutover (15), backups (16) and connecting Claude or ChatGPT to the shop (17).
 
 Console paths are under `/admin/agent/` in the web app (sidebar group **TÁC TỬ AI**). The design behind each control:
 `docs/AGENT.md` section 4 (guardrails, autonomy ramp); the runtime: ADR-0013.
@@ -631,6 +631,19 @@ sign-in.
 | `get_connection` | What the connection may do, and when it ends |
 | `list_proposals` | Prices and stock corrections that wait, and what became of the earlier ones |
 
+Everything else the admin site shows, an application reads in two steps. In "How many orders wait to be sent?" it calls
+the first tool with "orders waiting", and the second with `AdminOrder.stats`.
+
+| Tool | What it does |
+|---|---|
+| `find_operation` | Finds operations of our API by a few words, with what each one takes |
+| `read_shop` | Runs one that reads, as the admin of the connection. A file comes as a link |
+
+The page where an admin allows a connection has one box for each area: products, orders, money, trade-in and pawns,
+promotions, the AI area, and accounts with the logs. **Personal data of customers and partners has a box of its own, and
+it is off at first.** Without it the application sees "[ẩn]" in place of names, phone numbers, addresses, bank accounts and
+messages. Another choice later needs a new connection: withdraw the old one, and connect again.
+
 An application that may also change products has five more. None of them deletes, publishes, pays or refunds, and none
 touches customers, staff, settings or coupons.
 
@@ -691,6 +704,8 @@ What an application did is in the audit log as `adminMcp.add`, `.edit`, `.propos
 
 | What you see | Why |
 |---|---|
+| "it lacks orders:read" or another right | The admin did not tick that area. Withdraw the connection and connect again |
+| An application does not find something of the admin site | Its operation has a poor summary (`@ApiOperation`), or is left out in `exceptions.policy.ts` |
 | 404 at every address | The switch is off, or the key is missing |
 | "Cửa hàng không nhận ứng dụng này" | The application is not on the list (`known-application.policy.ts`), or its document could not be read, which the log of the api says |
 | "Yêu cầu kết nối đã hết hạn" | More than 15 minutes went by, or the page was opened in another browser |

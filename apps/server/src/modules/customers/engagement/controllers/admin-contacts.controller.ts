@@ -21,7 +21,7 @@ export class AdminContactsController {
 
   @Get()
   @RequirePermission('contacts:read')
-  @ApiOperation({ summary: 'What people wrote to the shop, the latest first' })
+  @ApiOperation({ summary: 'Contact messages: what people wrote to the shop, the latest first' })
   @ApiOkResponse({ standardSchema: contactPageResponseSchema })
   list(@Query({ schema: listContactsSchema }) filter: ListContactsDto): Promise<IPage<ContactDto>> {
     return this.contacts.list(filter);

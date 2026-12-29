@@ -23,12 +23,14 @@ export const startApi = async ({
   await prepareEnvironment();
   const { AppModule } = await import('../../src/app.module.js');
   const { ACTOR_RESOLVER } = await import('#platform/auth/actor-resolver.interface.js');
+  const { ApiDocument } = await import('#platform/http/api-document.js');
   const { configureHttpApp } = await import('#platform/http/configure-http-app.js');
   const builder = Test.createTestingModule({ imports: [AppModule, ...imports] });
   if (!hasRealSessions) builder.overrideProvider(ACTOR_RESOLVER).useClass(FakeActorResolver);
   const module = await override(builder).compile();
   const app = module.createNestApplication<NestExpressApplication>();
   configureHttpApp(app);
+  app.get(ApiDocument).describe(app);
   app.useGlobalInterceptors(new ContractInterceptor());
   await app.listen(0);
   return app;

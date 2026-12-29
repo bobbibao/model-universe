@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { idSchema, vndSchema } from '#platform/http/request.schema.js';
 import { DISPOSAL_RULE } from '../../domain/pawn-disposal.policy.js';
 import { PAWN_STATUSES } from '../../domain/pawn.entity.js';
@@ -256,9 +257,11 @@ const statement = z.object({
   interestAppliedVnd: z.int(),
   remainingVnd: z.int(),
   surplusVnd: z.int(),
-  agreementText: z.string(),
+  agreementText: personal(z.string()),
   signatureEvidenceIds: z.array(z.int()),
-  payoutAccount: z.object({ bankName: z.string(), accountNumber: z.string(), holderName: z.string() }).nullable(),
+  payoutAccount: z
+    .object({ bankName: personal(z.string()), accountNumber: personal(z.string()), holderName: personal(z.string()) })
+    .nullable(),
 });
 
 const extensionRequest = z.object({

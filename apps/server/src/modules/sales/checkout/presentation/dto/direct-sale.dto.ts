@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { bankReferenceSchema, idSchema } from '#platform/http/request.schema.js';
 import { MAX_CART_LINES, MAX_LINE_QUANTITY } from '../../domain/cart.js';
 import type { IDirectSaleRequest } from '../../domain/direct-sale.js';
@@ -65,6 +66,11 @@ export const findCustomersSchema = z.object({ q: z.string().trim().min(2).max(15
 export type FindCustomersDto = z.output<typeof findCustomersSchema>;
 
 export const customerMatchesResponseSchema = z.array(
-  z.object({ id: z.int(), name: z.string(), email: z.string(), phone: z.string().nullable() }),
+  z.object({
+    id: z.int(),
+    name: personal(z.string()),
+    email: personal(z.string()),
+    phone: personal(z.string().nullable()),
+  }),
 );
 export type CustomerMatchesDto = z.output<typeof customerMatchesResponseSchema>;

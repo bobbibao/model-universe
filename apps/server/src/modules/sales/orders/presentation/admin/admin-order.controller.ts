@@ -68,7 +68,7 @@ export class AdminOrderController {
 
   @Get(':orderId')
   @RequirePermission('orders:read')
-  @ApiOperation({ summary: 'One order' })
+  @ApiOperation({ summary: 'One order with its recipient, lines and transfers' })
   @ApiOkResponse({ standardSchema: adminOrderResponseSchema })
   get(@Param('orderId', { schema: idSchema }) id: number): Promise<IAdminOrderDetailView> {
     return this.queryBus.execute(new GetOrderQuery(id));

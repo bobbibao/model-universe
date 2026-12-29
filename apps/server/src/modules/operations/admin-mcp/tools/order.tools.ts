@@ -5,7 +5,7 @@ import { NotFoundError } from '#common/domain/errors.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { type IOrderFigures, ORDER_STATUSES, OrdersFacade } from '../../../sales/orders/index.js';
-import { AdminTools, READ_TOOL } from './admin-tools.decorator.js';
+import { AdminTools, readTool } from './admin-tools.decorator.js';
 
 const PER_PAGE = 20;
 
@@ -64,7 +64,7 @@ export class OrderTools {
       'the customers is here, and no order can be found by one.',
     inputSchema: listOrdersSchema,
     outputSchema: ordersAnswerSchema,
-    ...READ_TOOL,
+    ...readTool('orders:read'),
   })
   async listOrders({
     page,
@@ -84,7 +84,7 @@ export class OrderTools {
     description: 'One order by its number: state, total and lines, without anything about the customer.',
     inputSchema: getOrderSchema,
     outputSchema: orderSchema,
-    ...READ_TOOL,
+    ...readTool('orders:read'),
   })
   async getOrder({ orderId }: z.output<typeof getOrderSchema>): Promise<z.input<typeof orderSchema>> {
     const order = await this.orders.findFigures(orderId);

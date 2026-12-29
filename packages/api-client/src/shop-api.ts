@@ -200,7 +200,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The answers it learned, kept by the agent */
+        /** The answers the assistant of the customers learned, kept by the agent */
         get: operations["AdminAssistantController_listReflexes_v1"];
         put?: never;
         post?: never;
@@ -337,7 +337,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Whether somebody changed the logs: the first entry whose hash does not match */
+        /** Whether somebody changed the audit log: the first entry whose hash does not match */
         get: operations["AdminAuditEventsController_check_v1"];
         put?: never;
         post?: never;
@@ -354,7 +354,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Who did what, the latest first */
+        /** The audit log: who did what, the latest first */
         get: operations["AdminAuditEventsController_list_v1"];
         put?: never;
         post?: never;
@@ -473,7 +473,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** All requests, the newest first */
+        /** Buyback requests, the newest first */
         get: operations["AdminBuybackController_list_v1"];
         put?: never;
         post?: never;
@@ -490,7 +490,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One request with its customer, review and listing */
+        /** One buyback request with its customer, review and listing */
         get: operations["AdminBuybackController_get_v1"];
         put?: never;
         post?: never;
@@ -853,7 +853,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** What people wrote to the shop, the latest first */
+        /** Contact messages: what people wrote to the shop, the latest first */
         get: operations["AdminContactsController_list_v1"];
         put?: never;
         post?: never;
@@ -1146,7 +1146,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Technical failures people ran into, one row per kind; `reference` finds a quoted one */
+        /** Technical errors people ran into on the site, one row per kind; `reference` finds a quoted one */
         get: operations["AdminIncidentsController_list_v1"];
         put?: never;
         post?: never;
@@ -1163,7 +1163,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every case of one kind of failure, the latest first */
+        /** Every case of one kind of technical error, the latest first */
         get: operations["AdminIncidentsController_listCases_v1"];
         put?: never;
         post?: never;
@@ -1472,7 +1472,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** An example of the file to import */
+        /** An example of the file to import prices of competitors with */
         get: operations["AdminCompetitorPricesController_template_v1"];
         put?: never;
         post?: never;
@@ -1626,7 +1626,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One of them */
+        /** One post or ad an admin wrote */
         get: operations["AdminMarketingDraftsController_get_v1"];
         /** Change a draft that was not sent yet */
         put: operations["AdminMarketingDraftsController_change_v1"];
@@ -2003,7 +2003,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One order */
+        /** One order with its recipient, lines and transfers */
         get: operations["AdminOrderController_get_v1"];
         put?: never;
         post?: never;
@@ -2449,7 +2449,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** All contracts, the newest first */
+        /** Pawn contracts, the newest first */
         get: operations["AdminPawnController_list_v1"];
         put?: never;
         post?: never;
@@ -2466,7 +2466,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One contract with its customer, balance and history */
+        /** One pawn contract with its customer, balance and history */
         get: operations["AdminPawnController_get_v1"];
         put?: never;
         post?: never;
@@ -2824,7 +2824,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The same, the products of a model together; the pages count models */
+        /** Every product, those of a model together; the pages count models */
         get: operations["ProductShelfController_listByModel_v1"];
         put?: never;
         post?: never;
@@ -2928,7 +2928,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The latest corrections of a product, the newest first */
+        /** The latest stock corrections of a product, the newest first */
         get: operations["StockController_listAdjustments_v1"];
         put?: never;
         post?: never;
@@ -3201,7 +3201,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The holds of the shop, the newest first */
+        /** The holds (reserved products) of the shop, the newest first */
         get: operations["AdminReservationController_list_v1"];
         put?: never;
         post?: never;
@@ -3371,7 +3371,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The same preview for the deposit of an ended hold */
+        /** What a refund of the deposit of an ended hold to the account that paid would do now */
         get: operations["AdminRefundController_previewHoldToSource_v1"];
         put?: never;
         /** Give the deposit of an ended hold back to the account that paid, within the same limits */
@@ -3799,7 +3799,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Receipts of goods, the newest first */
+        /** Stock imports: receipts of goods, the newest first */
         get: operations["StockController_listImports_v1"];
         put?: never;
         /** Take in goods of a supplier: adds to the stock and keeps the price as the latest cost */
@@ -3817,7 +3817,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One receipt of goods */
+        /** One stock import with its products */
         get: operations["StockController_getImport_v1"];
         put?: never;
         post?: never;
@@ -3904,7 +3904,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Accounts, searched, filtered and sorted; purchases are null while no module knows them */
+        /** Accounts of customers and staff, searched, filtered and sorted; purchases are null while no module knows them */
         get: operations["AdminAccountController_list_v1"];
         put?: never;
         post?: never;
@@ -10140,7 +10140,7 @@ export interface operations {
                             /** Format: date-time */
                             lastUsedAt: string | null;
                             returnHost: string;
-                            scopes: ("products:read" | "products:write")[];
+                            scopes: ("products:read" | "products:write" | "orders:read" | "money:read" | "trade:read" | "promotion:read" | "ai:read" | "shop:read" | "customers:read")[];
                         }[];
                         isConfigured: boolean;
                         isOn: boolean;
@@ -10179,7 +10179,7 @@ export interface operations {
                         application: string;
                         isOnOwnComputer: boolean;
                         returnHost: string;
-                        scopes: ("products:read" | "products:write")[];
+                        scopes: ("products:read" | "products:write" | "orders:read" | "money:read" | "trade:read" | "promotion:read" | "ai:read" | "shop:read" | "customers:read")[];
                     };
                 };
             };
@@ -10206,7 +10206,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    scopes: ("products:read" | "products:write")[];
+                    scopes: ("products:read" | "products:write" | "orders:read" | "money:read" | "trade:read" | "promotion:read" | "ai:read" | "shop:read" | "customers:read")[];
                 };
             };
         };

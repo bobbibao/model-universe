@@ -1,6 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { IPublicAuthor } from './domain/public-author.policy.js';
+import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
+import type { IActor } from '#platform/auth/actor.interface.js';
+import type { Env } from '#platform/config/env.schema.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { RemoveExpiredSessionsCommand } from './application/sessions/commands/remove-expired-sessions/remove-expired-sessions.command.js';
 import {
@@ -12,6 +15,7 @@ import type { IPurchaseSource } from './application/accounts/purchase-source.int
 import { ContactLearner } from './application/accounts/contact.learner.js';
 import { PurchaseRegistry } from './application/accounts/purchase.registry.js';
 import type { IAccountProps } from './domain/account.entity.js';
+import { backOfficeActor } from './presentation/back-office.actor.js';
 import { contactFromOrder, type IOrderContact } from './domain/contact.policy.js';
 
 const ACTIVE_CUSTOMERS = { roles: ['USER'], isActive: true } as const;
@@ -42,6 +46,7 @@ export class IdentityFacade {
     private readonly commandBus: CommandBus,
     private readonly contacts: ContactLearner,
     private readonly purchases: PurchaseRegistry,
+    private readonly config: ConfigService<Env, true>,
     @Inject(ACCOUNT_DIRECTORY) private readonly directory: IAccountDirectory,
   ) {}
 
@@ -96,6 +101,14 @@ export class IdentityFacade {
    */
   findAdminSessionVersion(userId: number): Promise<number | null> {
     return this.directory.findAdminSessionVersion(userId);
+  }
+
+  /** For access that an admin gave to somebody else: what this admin may do now, or `null` when it is none any more. */
+  async findAdmin(userId: number): Promise<IActor | null> {
+    const page = { sort: 'id', direction: 'asc', page: 1, perPage: 1 } as const;
+    const { items } = await this.directory.search({ ids: [userId], roles: ['ADMIN'], isActive: true }, page);
+    const account = items[0];
+    return account ? backOfficeActor(account, this.config.get('ADMIN_EMAIL', { infer: true })) : null;
   }
 
   /** How everybody may see these people, by account id; an unknown id is missing. */

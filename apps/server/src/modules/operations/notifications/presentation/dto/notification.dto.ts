@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
 import { ALERT_STATUSES } from '../../domain/alert.policy.js';
 import { DELIVERY_CHANNELS, DELIVERY_STATUSES, NOTICE_SEVERITIES } from '../../domain/delivery.policy.js';
@@ -36,7 +37,7 @@ const messageState = z.object({
 });
 
 export const deliveryResponseSchema = messageState.extend({
-  recipient: z.string(),
+  recipient: personal(z.string()),
   subject: z.string(),
   createdAt: isoTime,
 });
@@ -46,7 +47,7 @@ export const customerNoticeResponseSchema = z.object({
   id,
   kind: z.string(),
   entityId: id,
-  details: z.record(z.string(), z.unknown()),
+  details: personal(z.record(z.string(), z.unknown())),
   readAt: isoTime.nullable(),
   createdAt: isoTime,
 });
@@ -105,7 +106,7 @@ export const alertResponseSchema = z.object({
   orderId: id.nullable(),
   productId: id.nullable(),
   title: z.string(),
-  content: z.string(),
+  content: personal(z.string()),
   status: z.enum(ALERT_STATUSES),
   resolvedByUserId: id.nullable(),
   createdAt: isoTime,
@@ -122,7 +123,7 @@ export const liveAlertsResponseSchema = z.object({
       kind: z.string(),
       orderId: id.nullable(),
       title: z.string(),
-      summary: z.string(),
+      summary: personal(z.string()),
       createdAt: isoTime,
     }),
   ),

@@ -8,7 +8,7 @@ import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { ApiProblem } from '../../../lib/api/api-problem';
 import { shopApi } from '../../../lib/api/shop-api';
 import { focusFirstError } from '../../../lib/focus/focus-first-error';
-import type { ConnectionRequest } from '../utils/connection';
+import { type ConnectionRequest, PERSONAL_SCOPE, type Scope, SCOPE_LABELS } from '../utils/connection';
 
 const PATH = '/api/v1/admin/connections/requests/{requestId}';
 
@@ -32,7 +32,8 @@ const RequestForm = ({ requestId, request }: { readonly requestId: string; reado
   const { application, returnHost, isOnOwnComputer, scopes } = request;
   const { write, isBusy, problem } = useWrite();
   const form = useRef<HTMLFormElement>(null);
-  const [canWrite, setCanWrite] = useState(true);
+  // Who the customers are is a decision of its own.
+  const [allowed, setAllowed] = useState<readonly Scope[]>(scopes.filter((scope) => scope !== PERSONAL_SCOPE));
   const [password, setPassword] = useState('');
   const [isChecked, setIsChecked] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
@@ -51,14 +52,13 @@ const RequestForm = ({ requestId, request }: { readonly requestId: string; reado
   const allow = async (event: SubmitEvent): Promise<void> => {
     event.preventDefault();
     setIsChecked(true);
-    if (!password) {
+    if (!password || allowed.length === 0) {
       focusFirstError(form);
       return;
     }
     await answer(async () => {
       assertDone(await shopApi.POST('/api/v1/admin/auth/step-up', { body: { password } }));
-      const body = { scopes: scopes.filter((scope) => scope !== 'products:write' || canWrite) };
-      return bodyOf(await shopApi.POST(`${PATH}/allow`, { params, body }));
+      return bodyOf(await shopApi.POST(`${PATH}/allow`, { params, body: { scopes: [...allowed] } }));
     });
   };
 
@@ -72,28 +72,29 @@ const RequestForm = ({ requestId, request }: { readonly requestId: string; reado
           {returnHost}
           {isOnOwnComputer ? ' (máy tính bạn đang dùng)' : null}
         </dd>
-        <dt className="text-muted dark:text-bodydark">Được làm</dt>
-        <dd>
-          <ul className="list-disc pl-5">
-            {scopes.includes('products:read') ? (
-              <li>Xem sản phẩm, giá, tồn kho và đơn hàng, không có tên khách</li>
-            ) : null}
-            {scopes.includes('products:write') ? <li>Sửa sản phẩm thay bạn</li> : null}
-          </ul>
-        </dd>
       </dl>
       {isOnOwnComputer ? (
         <Alert tone="warning">Chỉ cho phép khi chính bạn vừa bấm đăng nhập trong {application} trên máy này.</Alert>
       ) : null}
-      {scopes.length === 2 ? (
-        <Checkbox
-          label="Cho sửa sản phẩm. Bỏ chọn thì chỉ được xem."
-          checked={canWrite}
-          onCheckedChange={(checked) => {
-            setCanWrite(checked === true);
-          }}
-        />
-      ) : null}
+      <fieldset className="flex flex-col gap-1">
+        <legend className="mb-1 text-sm font-medium">Ứng dụng được làm gì thay bạn</legend>
+        {scopes.map((scope) => (
+          <Checkbox
+            key={scope}
+            label={SCOPE_LABELS[scope]}
+            description={
+              scope === PERSONAL_SCOPE
+                ? 'Tên, số điện thoại, địa chỉ, tài khoản ngân hàng và lời nhắn. Không chọn thì ứng dụng không thấy.'
+                : undefined
+            }
+            checked={allowed.includes(scope)}
+            onCheckedChange={(checked) => {
+              setAllowed(scopes.filter((known) => (known === scope ? checked === true : allowed.includes(known))));
+            }}
+          />
+        ))}
+        {isChecked && allowed.length === 0 ? <Alert>Chọn ít nhất một quyền, hoặc từ chối.</Alert> : null}
+      </fieldset>
       <TextField
         label="Mật khẩu của bạn"
         hint="Quyền hết hạn sau 90 ngày, hoặc sau 30 ngày không dùng. Bạn rút lại được bất cứ lúc nào."

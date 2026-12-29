@@ -172,9 +172,10 @@ Accepted on 2026-12-29. The owner asks for changes in Claude or ChatGPT, and the
 - **Tokens** are random words that mean nothing outside, are kept as hashes, and are looked up at every call. A withdrawal, a
   new password, a lost role or the switch therefore counts at once. An access token lives 15 minutes; a refresh token is
   good for one use, and its second use ends the connection. A connection ends after 30 days without use, and after 90.
-- **Orders without customers.** The tools read orders through `OrdersFacade.listFigures`, which selects the number, state,
+- **Orders without customers.** `list_orders` and `get_order` read orders through `OrdersFacade.listFigures`, which selects the number, state,
   total and lines and nothing else, and finds no order by a name, a phone number or a word of a note. The tools for
   products name each field they answer; the import price, the supplier, papers and notes of staff are not among them.
+  What the bridge of ADR-0016 answers follows the rights of the connection instead.
 - **Applications propose, people decide about money and stock.** Texts and pictures go live at once and can be taken back;
   a price or a count only waits, and an admin approves it on the admin site. All go through the commands of
   `catalog/products` and `catalog/inventory`, so the rules, the price table and the ledgers are the same as for the
@@ -195,3 +196,32 @@ refresh tokens and grants. Then run `test/operations/connections`: it goes throu
 
 Accepted cost: a new application needs a change of the code. The alternative, open registration, lets anybody put a name
 of their choice on the page where the owner says yes.
+
+## ADR-0016: Everything of the admin site through a bridge over our own API
+
+Accepted on 2026-12-29. The owner wants to do from Claude or ChatGPT whatever the admin site can do, and to keep control
+of it. A tool for each of 400 operations would fill the memory of every assistant and be a second API to look after.
+
+- **Two tools instead of hundreds.** `find_operation` looks through the summaries of the OpenAPI document that the server
+  makes of itself, `read_shop` runs one of them. A new route is there without another line. The hand-written tools stay
+  where they are easier to use.
+- **The same way in as the admin site.** An operation is a request over HTTP to the same process, so its guards, schemas,
+  limits and filters are the same. `ActingFor` tells the guard who asks: an id made for that one request, which means
+  nothing outside this process and nothing after it. The token of a connection still opens no route by itself.
+  A second way into the handlers would have to repeat all of that, and would differ from it one day.
+- **The person of now.** Role and scopes are read at each call. The second step of a sign-in never counts through the
+  bridge, so a route that wants it refuses.
+- **Rights by area.** The permission a route wants already says what it is about; `area.policy.ts` gives each an area, and
+  an admin ticks the areas. The compiler asks for the area of a new permission.
+- **Personal data is a right of its own**, off at first. `personal()` marks a field in the schema of the answer, the
+  document carries the mark, and the bridge writes "[ẩn]" in its place. A test goes through every answer and fails for a
+  field that sounds personal, or could hold anything, and is neither marked nor on a short list with its reason. Filters
+  still work: who searches for a phone number learns whether an order has it, not whose it is.
+- **Limits of the connection.** Behind the bridge every request comes from this machine. It carries the number of the
+  connection where the address of a visitor goes, so one busy assistant locks out nobody else.
+- **Short answers.** Over 60,000 characters the tool asks for less instead of answering, because an application cuts off
+  the rest without telling anybody.
+- **Left out** with a reason each in `exceptions.policy.ts`: signing in, roles and scopes, the connections themselves, and
+  streams. Files are links: a photo for a minute, the labels of a batch on the admin site.
+
+`minisearch` finds the operations: it is small, has no dependencies and needs no service.
