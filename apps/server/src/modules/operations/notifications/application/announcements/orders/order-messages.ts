@@ -1,6 +1,7 @@
 import { SHOP_CONTACT, transferMemo } from '@mu/domain';
 import type { IOrder, IOrderDelivery } from '../../../../../sales/orders/index.js';
-import { type IDetailRow, renderNotice, vndText } from '../notice-email.js';
+import { type IDetailRow, renderNotice } from '../notice-email.js';
+import { vndText } from '#common/domain/vnd-text.js';
 import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
 
 export const HOTLINE = SHOP_CONTACT.localPhone;

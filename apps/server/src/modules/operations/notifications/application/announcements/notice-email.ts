@@ -9,8 +9,6 @@ import {
   renderEmail,
 } from '#common/application/email-layout.js';
 
-export const vndText = (amountVnd: number): string => `${amountVnd.toLocaleString('vi-VN')} ₫`;
-
 export interface IDetailRow {
   readonly label: string;
   readonly value: string;

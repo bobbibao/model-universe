@@ -4,16 +4,17 @@ import { ConfigService } from '@nestjs/config';
 import { HttpAdapterHost } from '@nestjs/core';
 import { ForbiddenError, InvalidRequestError } from '#common/domain/errors.js';
 import { ActingFor } from '#platform/auth/acting-for.js';
+import type { IActor } from '#platform/auth/actor.interface.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { type ApiError, apiErrorSchema } from '#platform/http/api-error.schema.js';
 import { IdentityFacade } from '../../../customers/identity/index.js';
-import { type IConnectedApplication, PERSONAL_SCOPE } from '../../connections/index.js';
+import { type ConnectionScope, type IApplicationAtWork, PERSONAL_SCOPE } from '../../connections/index.js';
+import type { OperationInput } from '../policies/operation-input.policy.js';
+import { requestOf } from '../policies/operation-input.policy.js';
 import { hidePersonal } from '../policies/personal-fields.policy.js';
 import type { IOperation } from './operation.catalogue.js';
 
 const TIMEOUT_MS = 60_000;
-
-export type OperationInput = Readonly<Record<string, unknown>>;
 
 export type OperationAnswer =
   | { readonly answer: unknown; readonly isHidden: boolean }
@@ -21,11 +22,24 @@ export type OperationAnswer =
   | { readonly link: string }
   | { readonly refusal: ApiError };
 
-/** One part of a path stays one part: with "." and ".." in it the address would be the one of another route. */
-const partOfPath = (name: string, values: readonly unknown[]): string => {
-  const text = values.join(',');
-  if (/^\.{0,2}$/.test(text)) throw new InvalidRequestError(`${name} is no "${text}".`);
-  return encodeURIComponent(text);
+interface IRunOptions {
+  readonly signal?: AbortSignal | undefined;
+  /** For the routes that ask for one, so that a repeated request does nothing twice. */
+  readonly key?: string;
+  readonly files?: readonly File[];
+  /** The person entered the code of their authenticator app for this very request. */
+  readonly hasStepUp?: boolean;
+}
+
+/** What this connection lacks for the operation. */
+export const missingScopes = (
+  { area, method, personal }: Pick<IOperation, 'area' | 'method' | 'personal'>,
+  scopes: IApplicationAtWork['scopes'],
+): ConnectionScope[] => {
+  const wanted: ConnectionScope[] = area ? [`${area}:read`] : [];
+  if (area && method !== 'get') wanted.push(`${area}:write`);
+  if (personal === 'whole') wanted.push(PERSONAL_SCOPE);
+  return wanted.filter((scope) => !scopes.includes(scope));
 };
 
 /**
@@ -45,76 +59,96 @@ export class OperationRunner {
     this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
   }
 
-  async read(
-    operation: IOperation,
-    input: OperationInput,
-    { connectionId, userId, scopes }: Pick<IConnectedApplication, 'connectionId' | 'scopes' | 'userId'>,
-    signal: AbortSignal,
-  ): Promise<OperationAnswer> {
-    const { area, personal } = operation;
-    const missing = [
-      ...(area && !scopes.includes(`${area}:read`) ? [`${area}:read`] : []),
-      ...(personal === 'whole' && !scopes.includes(PERSONAL_SCOPE) ? [PERSONAL_SCOPE] : []),
-    ];
+  async assertAllowed(operation: IOperation, { userId, scopes }: IApplicationAtWork): Promise<IActor> {
+    const missing = missingScopes(operation, scopes);
     if (missing.length)
       throw new ForbiddenError(
         `This connection may not do that: it lacks ${missing.join(' and ')}. An admin can connect again and allow it.`,
       );
     const actor = await this.identity.findAdmin(userId);
     if (!actor) throw new ForbiddenError('This connection belongs to nobody who works at the shop.');
-
-    const address = this.addressOf(operation, input);
-    const response = await this.actingFor.run(actor, (headers) =>
-      fetch(`${this.ownAddress()}${address}`, {
-        // The limits count by address, and everybody who uses Claude shares the addresses of one company.
-        headers: { ...headers, 'x-forwarded-for': `connection-${connectionId}` },
-        redirect: 'manual',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
-      }).then(async (answered) => ({ answered, body: Buffer.from(await answered.arrayBuffer()) })),
-    );
-    return this.answerOf(response, {
-      // The admin site shows the same file to whoever is signed in there.
-      fileLink: `${this.shopUrl}${address}`,
-      personal: personal === 'whole' || scopes.includes(PERSONAL_SCOPE) ? new Set<string>() : personal,
-    });
+    return actor;
   }
 
-  private answerOf(
-    { answered, body }: { readonly answered: Response; readonly body: Buffer },
-    { fileLink, personal }: { readonly fileLink: string; readonly personal: ReadonlySet<string> },
-  ): OperationAnswer {
-    const { status, headers } = answered;
+  async run(
+    operation: IOperation,
+    input: OperationInput,
+    application: IApplicationAtWork,
+    options: IRunOptions = {},
+  ): Promise<OperationAnswer> {
+    const actor = await this.assertAllowed(operation, application);
+    const answered = await this.send(operation, input, { actor, application, ...options });
+    const { personal } = operation;
+    const { scopes } = application;
+    return this.answerOf(
+      answered,
+      personal === 'whole' || scopes.includes(PERSONAL_SCOPE) ? new Set<string>() : personal,
+    );
+  }
+
+  /** What the person would see, for the shop itself: whatever the connection may see. */
+  async look(operation: IOperation, input: OperationInput, application: IApplicationAtWork): Promise<unknown> {
+    const actor = await this.identity.findAdmin(application.userId);
+    if (!actor) throw new ForbiddenError('This connection belongs to nobody who works at the shop.');
+    const answered = await this.answerOf(await this.send(operation, input, { actor, application }), new Set());
+    if ('refusal' in answered) throw new InvalidRequestError(answered.refusal.error);
+    return 'answer' in answered ? answered.answer : null;
+  }
+
+  private async send(
+    operation: IOperation,
+    input: OperationInput,
+    {
+      actor,
+      application: { application: name, connectionId },
+      key,
+      files = [],
+      hasStepUp = false,
+      signal,
+    }: IRunOptions & { readonly actor: IActor; readonly application: IApplicationAtWork },
+  ): Promise<{ readonly address: string; readonly answered: Response }> {
+    const { address, body } = requestOf(operation, input);
+    const form = new FormData();
+    for (const file of files) form.append(operation.files ?? 'files', file);
+    const answered = await this.actingFor.run({ ...actor, hasStepUp }, { name, connectionId }, async (headers) => {
+      const response = await fetch(`${this.ownAddress()}${address}`, {
+        method: operation.method.toUpperCase(),
+        headers: {
+          ...headers,
+          // The limits count by address, and everybody who uses Claude shares the addresses of one company.
+          'x-forwarded-for': `connection-${connectionId}`,
+          ...(key !== undefined && { 'idempotency-key': key }),
+          ...(body && { 'content-type': 'application/json' }),
+        },
+        ...(body && { body: JSON.stringify(body) }),
+        ...(operation.files !== null && { body: form }),
+        redirect: 'manual',
+        signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(TIMEOUT_MS)]),
+      });
+      // To the end, while the request still has its person.
+      return new Response(await response.arrayBuffer().then((content) => (content.byteLength ? content : null)), {
+        status: response.status,
+        headers: response.headers,
+      });
+    });
+    return { address, answered };
+  }
+
+  private async answerOf(
+    { address, answered }: { readonly address: string; readonly answered: Response },
+    personal: ReadonlySet<string>,
+  ): Promise<OperationAnswer> {
+    const { status, headers, body } = answered;
     const type = headers.get('content-type') ?? '';
     const location = headers.get('location');
     if (location !== null) return { link: new URL(location, this.shopUrl).href };
-    if (status >= 400) return { refusal: apiErrorSchema.parse(JSON.parse(body.toString())) };
-    if (type.startsWith('application/json')) return hidePersonal(JSON.parse(body.toString()), personal);
-    return type.startsWith('text/') ? { answer: body.toString(), isHidden: false } : { link: fileLink };
-  }
-
-  /** The path and the query. A name the route does not know is refused, because the route itself would pass over it. */
-  private addressOf({ id, path, parameters }: IOperation, input: OperationInput): string {
-    const known = new Map(parameters.map((parameter) => [parameter.name, parameter]));
-    const unknown = Object.keys(input).filter((name) => !known.has(name));
-    const missing = parameters.filter(({ name, isRequired }) => isRequired && input[name] === undefined);
-    if (unknown.length || missing.length)
-      throw new InvalidRequestError(
-        [
-          unknown.length ? `${id} does not know ${unknown.join(', ')}.` : '',
-          missing.length ? `${id} needs ${missing.map(({ name }) => name).join(', ')}.` : '',
-          `Its inputs: ${[...known.keys()].join(', ') || 'none'}.`,
-        ]
-          .filter(Boolean)
-          .join(' '),
-      );
-    let address = path;
-    const query = new URLSearchParams();
-    for (const [name, value] of Object.entries(input)) {
-      const values = (Array.isArray(value) ? value : [value]).filter((item) => item !== undefined && item !== null);
-      if (known.get(name)?.in === 'path') address = address.replace(`{${name}}`, partOfPath(name, values));
-      else for (const item of values) query.append(name, String(item));
-    }
-    return query.size ? `${address}?${query.toString()}` : address;
+    if (status >= 400) return { refusal: apiErrorSchema.parse(await answered.json()) };
+    if (body === null) return { answer: null, isHidden: false };
+    if (type.startsWith('application/json')) return hidePersonal(await answered.json(), personal);
+    // The admin site shows the same file to whoever is signed in there.
+    return type.startsWith('text/')
+      ? { answer: await answered.text(), isHidden: false }
+      : { link: `${this.shopUrl}${address}` };
   }
 
   private ownAddress(): string {

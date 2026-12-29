@@ -202,15 +202,30 @@ of their choice on the page where the owner says yes.
 Accepted on 2026-12-29. The owner wants to do from Claude or ChatGPT whatever the admin site can do, and to keep control
 of it. A tool for each of 400 operations would fill the memory of every assistant and be a second API to look after.
 
-- **Two tools instead of hundreds.** `find_operation` looks through the summaries of the OpenAPI document that the server
-  makes of itself, `read_shop` runs one of them. A new route is there without another line. The hand-written tools stay
+- **A few tools instead of hundreds.** `find_operation` looks through the summaries of the OpenAPI document that the server
+  makes of itself; `read_shop` runs one that reads, `change_shop` one of everyday work, and `prepare_change` with
+  `confirm_change` all others. A new route is there without another line. The hand-written tools stay
   where they are easier to use.
 - **The same way in as the admin site.** An operation is a request over HTTP to the same process, so its guards, schemas,
   limits and filters are the same. `ActingFor` tells the guard who asks: an id made for that one request, which means
   nothing outside this process and nothing after it. The token of a connection still opens no route by itself.
   A second way into the handlers would have to repeat all of that, and would differ from it one day.
 - **The person of now.** Role and scopes are read at each call. The second step of a sign-in never counts through the
-  bridge, so a route that wants it refuses.
+  bridge by itself: only the page below gives it, and only to the one request that was confirmed there.
+- **A confirmation unless somebody decided otherwise.** `change-rules.policy.ts` is the one list by hand: what is done at
+  once, and what is confirmed, with a sentence in Vietnamese for the person. A new route that writes is in neither, a test
+  fails, and until then no application can run it.
+- **Prepare, then confirm.** `prepare_change` checks the input against the schema of the route, reads the record like the
+  admin site reads it, and answers what will happen with the numbers of the shop. `confirm_change` takes the id of that
+  answer: once, within ten minutes, by the same connection. It reads the record again and does nothing when anything in it
+  is another one now. The expected values and versions a route has are checked by the route as well.
+- **Where the shop pays or commits a budget, a code.** Refunds, buybacks, pawns, ads, the settings of the agent and the
+  policies wait for a page of the shop, where the person sees the same summary and enters a code of their authenticator
+  app. Never in the chat: a page of ours shows what the shop will do, not what an assistant says about it, and the
+  protocol asks for exactly this. An application that can open a page does (URL elicitation); others give the link.
+- **The log.** Each request of the bridge carries the application, and `platform/audit` writes it beside the person, so
+  no handler knows of it. The bridge adds one line of its own (`adminMcp.run`) for each change, because not every module
+  writes one.
 - **Rights by area.** The permission a route wants already says what it is about; `area.policy.ts` gives each an area, and
   an admin ticks the areas. The compiler asks for the area of a new permission.
 - **Personal data is a right of its own**, off at first. `personal()` marks a field in the schema of the answer, the
@@ -221,7 +236,7 @@ of it. A tool for each of 400 operations would fill the memory of every assistan
   connection where the address of a visitor goes, so one busy assistant locks out nobody else.
 - **Short answers.** Over 60,000 characters the tool asks for less instead of answering, because an application cuts off
   the rest without telling anybody.
-- **Left out** with a reason each in `exceptions.policy.ts`: signing in, roles and scopes, the connections themselves, and
-  streams. Files are links: a photo for a minute, the labels of a batch on the admin site.
+- **Left out** with a reason each in `exceptions.policy.ts`: signing in, roles and scopes, the connections themselves with
+  their confirmations, and streams. Files are links: a photo for a minute, the labels of a batch on the admin site.
 
 `minisearch` finds the operations: it is small, has no dependencies and needs no service.

@@ -16,4 +16,6 @@ export class AuditEventModel extends Model {
   @Column(DataType.TEXT) declare reason: string | null;
   @Column(DataType.JSONB) declare diff: Record<string, unknown> | null;
   @Column(DataType.TEXT) declare requestId: string | null;
+  /** Of another company, such as Claude, when it did this in the name of the person. */
+  @Column(DataType.TEXT) declare application: string | null;
 }

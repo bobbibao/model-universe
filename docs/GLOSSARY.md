@@ -61,5 +61,6 @@ One word for one thing, in code, comments and conversation. Text for customers a
 | area | khu vực | A part of the admin site that an admin opens to an application or does not | |
 | operation | thao tác | One route of the API, as an application finds and runs it: `AdminOrder.list` | |
 | bridge | cầu nối | What lets an application run the operations of the API as its admin | |
+| application change | việc ứng dụng xin làm | A change an application prepared; a person confirms it, with a code where the shop pays | |
 | proposal | đề xuất | A price or a stock correction of an application that waits for an admin | |
 | content version | | A short hash of what the page of a product says, to notice that somebody changed it in between | |

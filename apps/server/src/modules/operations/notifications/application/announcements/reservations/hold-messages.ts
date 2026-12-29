@@ -1,5 +1,6 @@
 import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
-import { type IDetailRow, vndText } from '../notice-email.js';
+import { type IDetailRow } from '../notice-email.js';
+import { vndText } from '#common/domain/vnd-text.js';
 import { timeText } from '../orders/order-messages.js';
 import { serviceNotice } from '../service-notice.js';
 

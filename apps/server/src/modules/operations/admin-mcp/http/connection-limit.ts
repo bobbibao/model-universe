@@ -1,6 +1,7 @@
 import type { ExecutionContext } from '@nestjs/common';
 import { McpExecutionContext } from '@nestjs/mcp';
 import { RateLimitedError } from '#common/domain/rate-limited.error.js';
+import { rememberApplication } from '#platform/context/acting-application.js';
 import { consumeRateLimit } from '#platform/http/consume-rate-limit.js';
 import type { RateLimiterFactory } from '#platform/http/rate-limiter.factory.js';
 import { connectedApplication } from './connected-application.js';
@@ -10,7 +11,8 @@ export const consumeOfConnection = async (
   limiter: ReturnType<RateLimiterFactory['create']>,
   context: ExecutionContext,
 ): Promise<true> => {
-  const { connectionId } = connectedApplication(McpExecutionContext.create(context).getAuthInfo());
+  const { connectionId, application: name } = connectedApplication(McpExecutionContext.create(context).getAuthInfo());
+  rememberApplication({ name, connectionId });
   const waitSeconds = await consumeRateLimit(limiter, String(connectionId));
   if (waitSeconds !== null)
     throw new RateLimitedError(

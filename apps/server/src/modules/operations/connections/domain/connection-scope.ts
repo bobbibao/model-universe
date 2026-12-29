@@ -9,11 +9,17 @@ export const CONNECTION_SCOPES = [
   'products:read',
   'products:write',
   'orders:read',
+  'orders:write',
   'money:read',
+  'money:write',
   'trade:read',
+  'trade:write',
   'promotion:read',
+  'promotion:write',
   'ai:read',
+  'ai:write',
   'shop:read',
+  'shop:write',
   PERSONAL_SCOPE,
 ] as const satisfies readonly (`${ConnectionArea}:${'read' | 'write'}` | typeof PERSONAL_SCOPE)[];
 export type ConnectionScope = (typeof CONNECTION_SCOPES)[number];

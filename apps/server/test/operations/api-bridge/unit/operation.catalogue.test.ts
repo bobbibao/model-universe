@@ -13,7 +13,8 @@ const catalogueOf = (document: Document): OperationCatalogue => {
 
 /** Routes of the admin site an application does not get, each with its reason in `exceptions.policy.ts`. */
 const LEFT_OUT = [
-  ...['AdminAccount.changeRole', 'AdminConnection.change', 'AdminConnection.list', 'AdminConnection.withdraw'],
+  ...['AdminAccount.changeRole', 'AdminApplicationChange.approve', 'AdminApplicationChange.get'],
+  ...['AdminApplicationChange.refuse', 'AdminConnection.change', 'AdminConnection.list', 'AdminConnection.withdraw'],
   ...['AdminConnectionRequest.allow', 'AdminConnectionRequest.get', 'AdminConnectionRequest.refuse'],
   ...['AdminMcp.change', 'AdminNotifications.streamAlerts', 'AdminScope.assign', 'AdminSecondFactor.reset'],
   ...['AdminSession.beginSetup', 'AdminSession.confirmSetup', 'AdminSession.me', 'AdminSession.signIn'],
@@ -61,5 +62,5 @@ it.each([
   ['ad campaigns', 'AdminMarketing.campaigns'],
   ['customer accounts', 'AdminAccount.list'],
 ])('finds "%s"', (words, id) => {
-  expect(catalogue.searchReads(words, 8).map((found) => found.id)).toContain(id);
+  expect(catalogue.search(words, 8).map((found) => found.id)).toContain(id);
 });

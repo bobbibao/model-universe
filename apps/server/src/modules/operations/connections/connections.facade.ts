@@ -7,16 +7,21 @@ import type { ConnectionScope } from './domain/connection-scope.js';
 import { findApplication } from './domain/known-application.policy.js';
 
 /** Who asks: an application in the name of an admin. */
-export interface IConnectedApplication {
+export interface IApplicationAtWork {
   readonly connectionId: number;
   readonly userId: number;
-  readonly clientId: string;
   readonly application: string;
   readonly scopes: readonly ConnectionScope[];
+}
+
+export interface IConnectedApplication extends IApplicationAtWork {
+  readonly clientId: string;
   /** Of the token. */
   readonly expiresAt: Date;
   readonly connectionExpiresAt: Date;
 }
+
+const nameOf = (clientId: string): string => findApplication(clientId)?.name ?? clientId;
 
 /** What the endpoint for applications and the worker may ask of connections. */
 @Injectable()
@@ -41,8 +46,16 @@ export class ConnectionsFacade {
     if (!connection) return null;
     const { id: connectionId, userId, clientId, expiresAt: connectionExpiresAt } = connection.props;
     const { scopes, expiresAt } = found;
-    const application = findApplication(clientId)?.name ?? clientId;
+    const application = nameOf(clientId);
     return { connectionId, userId, clientId, application, scopes, expiresAt, connectionExpiresAt };
+  }
+
+  /** For what the application left for a person to decide; `null` when it may do nothing now. */
+  async find(connectionId: number): Promise<IApplicationAtWork | null> {
+    const connection = await this.checker.find(connectionId);
+    if (!connection) return null;
+    const { userId, clientId, scopes } = connection.props;
+    return { connectionId, userId, application: nameOf(clientId), scopes };
   }
 
   /** The hourly clean-up. */
