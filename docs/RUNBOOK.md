@@ -647,6 +647,9 @@ Prices, stock, cancelling, deleting, publishing, what customers are told and mon
 in `change-rules.policy.ts`. The limits of the shop, such as those of refunds and budgets, are the same as on the admin
 site. Signing in, roles, scopes and the connections stay on the admin site.
 
+An application also decides the proposals of the shop agent. One that costs something needs its total and the code of the
+authenticator app; to edit an option, use the inbox.
+
 The page where an admin allows a connection has two boxes for each area, to see and to change: products, orders, money, trade-in and pawns,
 promotions, the AI area, and accounts with the logs. **Personal data of customers and partners has a box of its own, and
 it is off at first.** Without it the application sees "[ẩn]" in place of names, phone numbers, addresses, bank accounts and

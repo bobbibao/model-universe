@@ -126,6 +126,17 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
     isCodeRequired: ({ isMoneyVerified }) => isMoneyVerified === true,
   },
   // What the agent and everybody else may do.
+  'AdminAgentProposals.decide': {
+    sentence: 'Duyệt, từ chối hoặc trả lời đề xuất của trợ lý AI',
+    // The route asks for the total of whatever costs something.
+    isCodeRequired: ({ confirmTotalVnd }) => confirmTotalVnd !== undefined,
+    looks: ({ threadId, optionId }) => [
+      {
+        ...{ operation: 'AdminAgentProposals.get', input: { threadId } },
+        ...(optionId !== undefined && { list: 'options', isRecord: (option) => option.optionId === optionId }),
+      },
+    ],
+  },
   'AdminAgentSettings.change': {
     sentence: 'Đổi giới hạn và quyền tự làm của trợ lý AI',
     isCodeRequired: true,
