@@ -64,6 +64,7 @@ export const appSettings = (databaseUrl: string, hasAssistant = false): NodeJS.P
   ADMIN_EMAIL: ADMIN_ACCOUNT.email,
   SECOND_FACTOR_KEY: KEY,
   CART_QUOTE_KEY: KEY,
+  CONNECTIONS_KEY: KEY,
   SHOP_BANK_NAME: 'Ngân hàng thử',
   SHOP_BANK_ACCOUNT: '000000000000',
   SHOP_BANK_HOLDER: 'MODEL UNIVERSE THU',

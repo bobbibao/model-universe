@@ -7,6 +7,7 @@ import { IdentityModule } from '../../customers/identity/index.js';
 import { OrdersModule } from '../../sales/orders/index.js';
 import { RefundsModule } from '../../sales/refunds/index.js';
 import { ShippingModule } from '../../sales/shipping/index.js';
+import { AnnounceConnectionAllowedHandler } from './application/announcements/operations/announce-connection-allowed.handler.js';
 import { AnnounceAdsStoppedHandler } from './application/announcements/operations/announce-ads-stopped.handler.js';
 import { AnnounceBuybackEvidenceRequestedHandler } from './application/announcements/trade-in/announce-buyback-evidence-requested.handler.js';
 import { AnnounceBuybackOfferedHandler } from './application/announcements/trade-in/announce-buyback-offered.handler.js';
@@ -146,6 +147,7 @@ import { NoticesController } from './presentation/customer/notices.controller.js
       }),
     },
     AnnounceAdsStoppedHandler,
+    AnnounceConnectionAllowedHandler,
     AnnounceBuybackEvidenceRequestedHandler,
     AnnounceBuybackOfferedHandler,
     AnnounceBuybackReceivedHandler,

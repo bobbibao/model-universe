@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { contactReceivedEvent, productRestockedEvent, reviewPostedEvent } from '#events/engagement.events.js';
+import { connectionAllowedEvent } from '#events/connections.events.js';
 import { incidentReportedEvent } from '#events/audit.events.js';
 import type { IEventDefinition } from '#events/define-event.js';
 import {
@@ -125,6 +126,7 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   stockReceivedEvent,
   adsStoppedEvent,
   incidentReportedEvent,
+  connectionAllowedEvent,
 ];
 
 /** Throws for a type nobody defined, both when it is published and when it is delivered. */

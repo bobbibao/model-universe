@@ -48,6 +48,7 @@ POSTGRES_PASSWORD=$(secret)
 REDIS_PASSWORD=$(secret)
 SECOND_FACTOR_KEY=$(head -c 32 /dev/urandom | base64 -w0)
 CART_QUOTE_KEY=$(head -c 32 /dev/urandom | base64 -w0)
+CONNECTIONS_KEY=$(head -c 32 /dev/urandom | base64 -w0)
 ADMIN_EMAIL=admin@staging.modeluniverse.vn
 ADMIN_PASSWORD=$(secret)
 SHOP_BANK_NAME=Ngân hàng thử
@@ -59,6 +60,9 @@ HTTP_PORT=8081
 ENV
   )
 fi
+# A file from before the connections of Claude and ChatGPT.
+grep -q '^CONNECTIONS_KEY=' "$env_file" ||
+  echo "CONNECTIONS_KEY=$(head -c 32 /dev/urandom | base64 -w0)" >>"$env_file"
 value_of() { sed -n "s/^$1=//p" "$env_file"; }
 export SHOP_PUBLIC_URL=$public_url MEDIA_PUBLIC_URL=$public_url/mu-media R2_ENDPOINT=$storage_url SHOP_HAS_ASSISTANT=false
 R2_PUBLIC_ACCESS_KEY_ID=$(value_of R2_PRIVATE_ACCESS_KEY_ID)

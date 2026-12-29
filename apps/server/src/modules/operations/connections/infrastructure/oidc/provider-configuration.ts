@@ -1,0 +1,134 @@
+import { generateKeyPairSync } from 'node:crypto';
+import { Logger } from '@nestjs/common';
+import { type Configuration, errors, type FindAccount } from 'oidc-provider';
+import type { PublicWebReader } from '#platform/http/public-web.reader.js';
+import { CONNECTION_SCOPES } from '../../domain/connection-scope.js';
+import { MAX_DAYS, MAX_IDLE_DAYS } from '../../domain/connection.entity.js';
+import { findApplication, mayReturnTo } from '../../domain/known-application.policy.js';
+import type { ConnectionChecker } from '../../application/services/connection.checker.js';
+import type { OauthRecordRepository } from '../persistence/oauth-record.repository.js';
+import { OauthRecordAdapter } from './oauth-record.adapter.js';
+import { refusalPage } from './refusal-page.js';
+
+const logger = new Logger('AuthorizationServer');
+
+const MINUTE = 60;
+const DAY = 24 * 60 * MINUTE;
+/** The documents have a few hundred bytes. */
+const DOCUMENT_LIMITS = { maxBytes: 5 * 1024, timeoutMs: 5000, accept: 'application/json' } as const;
+
+const PATHS = {
+  authorization: '/api/oauth/authorize',
+  token: '/api/oauth/token',
+  revocation: '/api/oauth/revoke',
+  jwks: '/api/oauth/jwks',
+} as const;
+
+/** The library wants a session of its own in the browser; `AuthorizationServer` lets none count. */
+export const SESSION_COOKIE = 'mu_connect_session';
+
+interface IParts {
+  /** The endpoint the tokens are for, and the only one. */
+  readonly resource: string;
+  readonly consentUrl: string;
+  readonly key: string;
+  readonly records: OauthRecordRepository;
+  readonly checker: ConnectionChecker;
+  readonly web: PublicWebReader;
+}
+
+/** The library wants a key for ID tokens, which this server never gives, so it is a new one in each process. */
+const unusedSigningKey = () =>
+  generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ format: 'jwk' }) as object;
+
+const readDocument = async (web: PublicWebReader, address: string): Promise<Response> => {
+  const { status, headers, content } = await web.read(address, DOCUMENT_LIMITS).catch((error: unknown) => {
+    // The person only reads that the shop does not know the application.
+    logger.warn(`The document of an application could not be read: ${address}: ${String(error)}`);
+    throw error;
+  });
+  return new Response(new Uint8Array(content), {
+    status,
+    headers: { 'cache-control': headers['cache-control'] ?? '' },
+  });
+};
+
+/** OAuth 2.1 for the applications we know: codes with PKCE, short tokens, and no registration. */
+export const providerConfiguration = ({ resource, consentUrl, key, records, checker, web }: IParts): Configuration => {
+  const isAtHttps = consentUrl.startsWith('https:');
+  // The browser keeps cookies with this prefix to one host; it takes them only over https.
+  const prefix = isAtHttps ? '__Host-' : '';
+  const cookie = { httpOnly: true, sameSite: 'lax', path: '/', secure: isAtHttps } as const;
+  const findAccount: FindAccount = async (_, accountId, token) => {
+    // At the moment of the consent the application has nothing yet.
+    if (token && !(await checker.use(token.grantId ?? ''))) return undefined;
+    return { accountId, claims: () => ({ sub: accountId }) };
+  };
+  return {
+    adapter: (kind) => new OauthRecordAdapter(kind, records),
+    jwks: { keys: [unusedSigningKey()] },
+    routes: PATHS,
+    cookies: {
+      keys: [key],
+      names: { session: SESSION_COOKIE, interaction: `${prefix}mu_connect`, resume: 'mu_connect_resume' },
+      long: cookie,
+      short: cookie,
+    },
+    responseTypes: ['code'],
+    pkce: { required: () => true },
+    clientAuthMethods: ['none'],
+    scopes: ['offline_access'],
+    discovery: { scopes_supported: [...CONNECTION_SCOPES, 'offline_access'] },
+    ttl: {
+      AccessToken: 15 * MINUTE,
+      AuthorizationCode: MINUTE,
+      RefreshToken: MAX_IDLE_DAYS * DAY,
+      Grant: MAX_DAYS * DAY,
+      // Long enough to find the phone with the authenticator app.
+      Interaction: 15 * MINUTE,
+      Session: 15 * MINUTE,
+      IdToken: MINUTE,
+    },
+    findAccount,
+    issueRefreshToken: () => true,
+    rotateRefreshToken: true,
+    expiresWithSession: () => false,
+    // A token that comes back or comes twice ends the whole connection.
+    revokeGrantPolicy: () => true,
+    // Never the one of an earlier sign-in: a person answers for every new connection.
+    loadExistingGrant: ({ oidc }) => {
+      const grantId = oidc.result?.consent?.grantId;
+      return grantId === undefined ? Promise.resolve(undefined) : oidc.provider.Grant.find(grantId);
+    },
+    interactions: { url: (_, { uid }) => `${consentUrl}/${uid}` },
+    renderError: (ctx, { error }) => {
+      ctx.type = 'html';
+      ctx.body = refusalPage(error);
+    },
+    fetch: (address) => readDocument(web, address instanceof Request ? address.url : String(address)),
+    features: {
+      devInteractions: { enabled: false },
+      userinfo: { enabled: false },
+      rpInitiatedLogout: { enabled: false },
+      revocation: { enabled: true },
+      clientIdMetadataDocument: {
+        enabled: true,
+        ack: 'draft-03',
+        allowFetch: (_, clientId) => findApplication(clientId) !== undefined,
+        allowClient: (_, { clientId, redirectUris = [] }) => {
+          const application = findApplication(clientId);
+          return application !== undefined && redirectUris.every((address) => mayReturnTo(application, address));
+        },
+      },
+      resourceIndicators: {
+        enabled: true,
+        defaultResource: () => resource,
+        useGrantedResource: () => true,
+        getResourceServerInfo: (_, asked) => {
+          if (asked !== resource) throw new errors.InvalidTarget();
+          return { scope: CONNECTION_SCOPES.join(' '), audience: resource, accessTokenFormat: 'opaque' };
+        },
+      },
+    },
+  };
+};

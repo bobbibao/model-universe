@@ -55,6 +55,13 @@ const sendAdminSite = (pathname: string, response: ServerResponse): void => {
   createReadStream(file).pipe(response);
 };
 
+/** Beside `/api` for the api, as in `infra/Caddyfile`. */
+const CONNECTION_PATHS = new Set([
+  '/.well-known/oauth-authorization-server',
+  '/.well-known/oauth-protected-resource',
+  '/.well-known/oauth-protected-resource/api/mcp/admin',
+]);
+
 /** One address for the pages, the admin site and the API, as `infra/Caddyfile` has it. */
 const door = createServer((request, response) => {
   const { url: address = '/', method, headers } = request;
@@ -69,7 +76,8 @@ const door = createServer((request, response) => {
     response.writeHead(302, { location: picture }).end();
     return;
   }
-  const target = pathname.startsWith('/api/') ? ports.api : ports.storefront;
+  const isOfApi = pathname.startsWith('/api/') || CONNECTION_PATHS.has(pathname);
+  const target = isOfApi ? ports.api : ports.storefront;
   const inner = send({ host: 'localhost', port: target, path: address, method, headers }, (answer) => {
     response.writeHead(answer.statusCode ?? 502, answer.headers);
     answer.pipe(response);

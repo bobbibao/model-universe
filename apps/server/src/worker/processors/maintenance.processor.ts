@@ -2,6 +2,7 @@ import { Processor } from '@nestjs/bullmq';
 import type { Job } from 'bullmq';
 import { OutboxInbox } from '@nestjs/outbox';
 import { AuditFacade } from '../../modules/operations/audit/index.js';
+import { ConnectionsFacade } from '../../modules/operations/connections/index.js';
 import { ReconciliationFacade } from '../../modules/operations/reconciliation/index.js';
 import { NotificationsFacade } from '../../modules/operations/notifications/index.js';
 import { TradeInFacade } from '../../modules/partners/trade-in/index.js';
@@ -27,6 +28,7 @@ export class MaintenanceProcessor extends WatchedWorkerHost {
     private readonly audit: AuditFacade,
     private readonly reconciliation: ReconciliationFacade,
     private readonly notifications: NotificationsFacade,
+    private readonly connections: ConnectionsFacade,
     private readonly backups: BackupWatchService,
   ) {
     super();
@@ -44,6 +46,7 @@ export class MaintenanceProcessor extends WatchedWorkerHost {
       await this.idempotencyKeys.prune();
       await this.inbox.prune(INBOX_RETENTION);
       await this.identity.removeExpiredSessions();
+      await this.connections.removeEndedRecords();
       await this.loyalty.creditMaturedOrders();
       await this.loyalty.renewStandingOffers();
       await this.loyalty.reconcilePromotions();

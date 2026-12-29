@@ -54,6 +54,8 @@ export const envSchema = z
     SECOND_FACTOR_KEY: optionalKey,
     /** Signs the quotes of carts; without it a restart ends the quotes customers hold. */
     CART_QUOTE_KEY: optionalKey,
+    /** Signs the cookies while an admin connects an application (Claude, ChatGPT); without it nobody can. */
+    CONNECTIONS_KEY: optionalKey,
     /** How long entering the password again allows what asks for it. */
     STEP_UP_MAX_AGE_SECONDS: z.coerce.number().int().min(1).max(3600).default(300),
     /** The mail server; without one no email is sent. */

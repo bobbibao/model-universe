@@ -27,6 +27,19 @@ export const shopKeysCheck = checkOf({
       : ok('Hai khóa đủ dài và khác nhau. Nhớ cất một bản SECOND_FACTOR_KEY ngoài máy chủ.'),
 });
 
+const CONNECTIONS_KEY_ADVICE = 'tạo khóa bằng openssl rand -base64 32, khác các khóa còn lại.';
+
+export const connectionsKeyCheck = checkOf({
+  title: 'Khóa để kết nối Claude và ChatGPT',
+  advice: CONNECTIONS_KEY_ADVICE,
+  needs: ['CONNECTIONS_KEY'],
+  whenEmpty: () => empty('CONNECTIONS_KEY để trống nên không kết nối được Claude và ChatGPT.'),
+  run: ({ CONNECTIONS_KEY, SECOND_FACTOR_KEY = '', CART_QUOTE_KEY = '' }) =>
+    [SECOND_FACTOR_KEY, CART_QUOTE_KEY].includes(CONNECTIONS_KEY)
+      ? wrong('CONNECTIONS_KEY giống một khóa khác của shop.', CONNECTIONS_KEY_ADVICE)
+      : ok('Đã có khóa riêng. Kết nối vẫn tắt cho đến khi chủ shop bật ở trang quản trị.'),
+});
+
 const AGENT_KEYS_ADVICE = 'tạo ba khóa khác nhau, mỗi khóa bằng openssl rand -hex 32.';
 
 export const agentKeysCheck = checkOf({
