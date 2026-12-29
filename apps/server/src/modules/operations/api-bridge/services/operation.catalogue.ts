@@ -80,6 +80,9 @@ const termOf = (word: string): string | null => {
 /** The access decorators of a route that is open to everybody write an empty one. */
 const isForEverybody = (security: readonly Readonly<Record<string, unknown>>[]): boolean =>
   security.some((way) => Object.keys(way).length === 0);
+/** It also learns who is signed in, so its answer can hold something of theirs. */
+const isAboutPerson = (security: readonly Readonly<Record<string, unknown>>[]): boolean =>
+  security.some((way) => Object.keys(way).length > 0);
 
 interface IRoute {
   readonly id: string;
@@ -87,19 +90,20 @@ interface IRoute {
   readonly method: string;
   readonly permission: Permission | undefined;
   readonly isOpen: boolean;
+  readonly isPersonal: boolean;
 }
 
 /** `undefined`: nothing for them. Admins get their own site and what everybody may read, customers everything else. */
 const areaFor = (
   audience: Audience,
-  { id, path, method, permission, isOpen }: IRoute,
+  { id, path, method, permission, isOpen, isPersonal }: IRoute,
 ): ConnectionArea | null | undefined => {
   if (audience === 'admin') {
     const area = permission ? areaOf(permission) : areaForAdmins(id);
     return area ?? (method === 'get' && isOpen ? null : undefined);
   }
   if (permission) return undefined;
-  return isOpen ? null : ownAreaOf(path);
+  return isOpen && !isPersonal ? null : ownAreaOf(path);
 };
 
 /** Customers see at most what the site shows them. */
@@ -167,7 +171,8 @@ export class OperationCatalogue {
         );
         const permission = found['x-permission'];
         const id = idOf(operationId);
-        const area = areaFor(audience, { id, path, method, permission, isOpen: isForEverybody(security) });
+        const opened = { isOpen: isForEverybody(security), isPersonal: isAboutPerson(security) };
+        const area = areaFor(audience, { id, path, method, permission, ...opened });
         if (isLeftOut({ id, path }) || area === undefined) return [];
         const answers = Object.entries(responses).filter(([status]) => status.startsWith('2'));
         const schema = answers[0]?.[1].content['application/json']?.schema;
