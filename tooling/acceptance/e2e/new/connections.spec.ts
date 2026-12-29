@@ -113,6 +113,8 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
   await expect(connection).toContainText('Xem và thay đổi sản phẩm, AI; xem đơn hàng');
   await connection.getByRole('button', { name: /^Rút quyền của Claude Code/ }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Rút quyền' }).click();
+  // An open dialog hides the page behind it from this search, so the list counts only once the dialog is gone.
+  await expect(page.getByRole('alertdialog')).toBeHidden();
   await expect(connection).toBeHidden();
   expect((await application.useTool(request, 'get_connection')).status()).toBe(401);
 });

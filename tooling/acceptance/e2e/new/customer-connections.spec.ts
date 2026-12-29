@@ -35,6 +35,8 @@ test('a customer lets Claude Code into the account and shows it out again', asyn
   await expectToFit(page, 'connections');
   await connection.getByRole('button', { name: 'Ngắt kết nối Claude Code' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Ngắt kết nối' }).click();
+  // An open dialog hides the page behind it from this search, so the list counts only once the dialog is gone.
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(connection).toBeHidden();
   expect((await application.useTool(request, 'my_orders')).status()).toBe(401);
 });
