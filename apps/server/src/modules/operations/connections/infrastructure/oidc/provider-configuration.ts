@@ -4,7 +4,12 @@ import { type Configuration, errors, type FindAccount } from 'oidc-provider';
 import type { PublicWebReader } from '#platform/http/public-web.reader.js';
 import { CONNECTION_SCOPES } from '../../domain/connection-scope.js';
 import { MAX_DAYS, MAX_IDLE_DAYS } from '../../domain/connection.entity.js';
-import { findApplication, mayReturnTo } from '../../domain/known-application.policy.js';
+import {
+  findApplication,
+  isKeysAddress,
+  mayReturnTo,
+  provesItselfAsKnown,
+} from '../../domain/known-application.policy.js';
 import type { ConnectionChecker } from '../../application/services/connection.checker.js';
 import type { OauthRecordRepository } from '../persistence/oauth-record.repository.js';
 import { OauthRecordAdapter } from './oauth-record.adapter.js';
@@ -14,8 +19,13 @@ const logger = new Logger('AuthorizationServer');
 
 const MINUTE = 60;
 const DAY = 24 * 60 * MINUTE;
-/** The documents have a few hundred bytes. */
-const DOCUMENT_LIMITS = { maxBytes: 5 * 1024, timeoutMs: 5000, accept: 'application/json' } as const;
+/** The documents have a few hundred bytes, a public key as many. */
+const DOCUMENT_BYTES = 5 * 1024;
+const KEYS_BYTES = 64 * 1024;
+/** An application signs a proof for the request it sends at once; one for longer is worth stealing. */
+const MAX_PROOF_SECONDS = 10 * MINUTE;
+/** Between the clock of an application and ours. */
+const CLOCK_TOLERANCE_SECONDS = 10;
 
 const PATHS = {
   authorization: '/api/oauth/authorize',
@@ -42,9 +52,11 @@ const unusedSigningKey = () =>
   generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ format: 'jwk' }) as object;
 
 const readDocument = async (web: PublicWebReader, address: string): Promise<Response> => {
-  const { status, headers, content } = await web.read(address, DOCUMENT_LIMITS).catch((error: unknown) => {
+  const maxBytes = isKeysAddress(address) ? KEYS_BYTES : DOCUMENT_BYTES;
+  const limits = { maxBytes, timeoutMs: 5000, accept: 'application/json' };
+  const { status, headers, content } = await web.read(address, limits).catch((error: unknown) => {
     // The person only reads that the shop does not know the application.
-    logger.warn(`The document of an application could not be read: ${address}: ${String(error)}`);
+    logger.warn(`The document or the keys of an application could not be read: ${address}: ${String(error)}`);
     throw error;
   });
   return new Response(new Uint8Array(content), {
@@ -76,7 +88,13 @@ export const providerConfiguration = ({ resource, consentUrl, key, records, chec
     },
     responseTypes: ['code'],
     pkce: { required: () => true },
-    clientAuthMethods: ['none'],
+    clientAuthMethods: ['none', 'private_key_jwt'],
+    enabledJWA: { clientAuthSigningAlgValues: ['RS256'] },
+    clockTolerance: CLOCK_TOLERANCE_SECONDS,
+    assertJwtClientAuthClaimsAndHeader: (_, { exp }) => {
+      if (Number(exp) > Date.now() / 1000 + MAX_PROOF_SECONDS + CLOCK_TOLERANCE_SECONDS)
+        throw new errors.InvalidClientAuth(`a client assertion is good for ${MAX_PROOF_SECONDS} seconds at most`);
+    },
     scopes: ['offline_access'],
     discovery: { scopes_supported: [...CONNECTION_SCOPES, 'offline_access'] },
     ttl: {
@@ -115,9 +133,14 @@ export const providerConfiguration = ({ resource, consentUrl, key, records, chec
         enabled: true,
         ack: 'draft-03',
         allowFetch: (_, clientId) => findApplication(clientId) !== undefined,
-        allowClient: (_, { clientId, redirectUris = [] }) => {
+        allowClient: (_, { clientId, redirectUris = [], clientAuthMethod: method, jwksUri: keysAddress }) => {
           const application = findApplication(clientId);
-          return application !== undefined && redirectUris.every((address) => mayReturnTo(application, address));
+          if (!application) return false;
+          const isAsKnown =
+            redirectUris.every((address) => mayReturnTo(application, address)) &&
+            provesItselfAsKnown(application, { method, keysAddress });
+          if (!isAsKnown) logger.warn(`The document of ${application.name} says something else than we know.`);
+          return isAsKnown;
         },
       },
       resourceIndicators: {

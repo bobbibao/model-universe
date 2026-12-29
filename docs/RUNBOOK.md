@@ -647,8 +647,8 @@ the name and at the host the answer goes to, choose what it may do, and enter th
 - **Claude Code:** `claude mcp add --transport http model-universe-admin https://staging.modeluniverse.vn/api/mcp/admin`,
   then `/mcp` in a session, the server, **Authenticate**.
 - **Claude** (web, desktop, phone): in its settings, under the connectors, add a custom one with the address.
-- **ChatGPT:** in its settings, turn on the developer mode of the apps, then add one with the address and OAuth. Not
-  tried yet, because it needs an account; see below.
+- **ChatGPT:** in its settings, turn on the developer mode of the apps, then add one with the address and OAuth. The tests
+  go through its sign-in with the document on its site; with a real account it is not tried yet, see below.
 - **On your machine:** `pnpm dev`, then Claude Code with `http://localhost:6050/api/mcp/admin`. The api reads the
   document of Claude Code from claude.ai, so it needs the internet. Claude and ChatGPT on the web cannot reach your machine.
 
@@ -664,8 +664,13 @@ to sell out?"
 | "Yêu cầu kết nối đã hết hạn" | More than 15 minutes went by, or the page was opened in another browser |
 | The application asks to sign in again | 90 days are over, nobody used it for 30 days, somebody withdrew it, or the admin has a new password, role or authenticator app |
 
-ChatGPT has to identify itself with the address `https://chatgpt.com/oauth/client.json`. If it registers itself instead, it
-gets no further than an error, because the shop has no open registration. Then it needs a client that the owner adds by hand.
+ChatGPT has to identify itself with the address `https://chatgpt.com/oauth/client.json`, and signs every request for a
+token with a key from `https://chatgpt.com/oauth/jwks.json`. When the connection fails at the end, after the password,
+look in the log of the api for "The document or the keys of an application" or "says something else than we know": its
+site was out of reach, or ChatGPT has a new address for its keys, which then belongs into `known-application.policy.ts`.
+"An application did not prove who it is" says what was wrong with a signature. Its page for the connection shows which
+address it uses; one with letters of its own in it (`/oauth/<id>/client.json`) is not ours, and means that it did not
+find `authorization_response_iss_parameter_supported` in our metadata.
 
 ### End a connection
 
