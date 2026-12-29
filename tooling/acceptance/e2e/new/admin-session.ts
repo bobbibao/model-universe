@@ -14,6 +14,7 @@ export const ADMIN_PAGES = [
   ...['customers', 'contacts', 'loyalty', 'coupons', 'recommendations'],
   ...['buyback', 'pawn', 'partners', 'partner-listings', 'commerce/policies'],
   ...['pricing', 'pricing/approvals', 'pricing/reconciliation', 'sales', 'marketing'],
+  'ai/connections',
 ];
 
 const EMPLOYEES = ['admin', 'finance', 'staff'] as const;
