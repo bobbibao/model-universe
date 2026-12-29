@@ -12,6 +12,7 @@ export const NEW_SCHEMAS: readonly string[] = [
     'mcp',
     'connections',
     'admin_mcp',
+    'api_bridge',
     'analytics',
   ]),
 ];
