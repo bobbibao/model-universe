@@ -4,6 +4,7 @@ import ProductModel from '../../database/client/models/Product.Model';
 import CatalogIntakeModel from '../../database/client/models/CatalogIntake.Model';
 import UserModel from '../../database/internal/models/User.Model';
 import HttpError from '../../../../shared/server/utils/HttpError';
+import { MAX_PRODUCT_BULK } from '../../../../shared/product-bulk';
 import { STOCK_ADJUSTMENT_REASONS, type StockAdjustmentReason } from '../../../../shared/stock-adjustment';
 
 const SOURCE_TYPE = 'stock_adjustment';
@@ -16,7 +17,7 @@ const MAX_STOCK = 100_000;
 // twice (requestKey). Partner listings keep their own stock.
 type Reason = { reason: StockAdjustmentReason; note: string };
 export type BulkStockMode = 'set' | 'add';
-export const MAX_BULK_STOCK_ITEMS = 50;
+export const MAX_BULK_STOCK_ITEMS = MAX_PRODUCT_BULK;
 
 const parseReason = (data: Record<string, unknown>): Reason => {
   const reason = data.reason as StockAdjustmentReason,

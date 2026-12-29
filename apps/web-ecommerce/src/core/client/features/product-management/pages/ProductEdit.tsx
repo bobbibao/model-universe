@@ -12,6 +12,7 @@ import WorkspaceTabs from '@/components/Store/WorkspaceTabs';
 import ConfirmModal from '@/components/Modal/ConfirmModal';
 import ProductApi from '@/core/client/api/Product';
 import type { AdminProduct } from '@/shared/types/product';
+import { lastListPath } from '../productListState';
 import ProductImagesField, { ImageItem, imageFromUrl, uploadPendingImages } from '../components/ProductImagesField';
 import ProductConditions from '../components/ProductConditions';
 import SocialOverlayEditor from '../components/SocialOverlayEditor';
@@ -78,7 +79,6 @@ const changedTabs = (saved: EditorState, current: EditorState) => {
 };
 // Links held by the guard carry the locale prefix; the app router adds it again.
 const LOCALE_PREFIX = new RegExp(`^/(?:${locales.join('|')})(?=/|$)`);
-const LIST_PATH = '/admin/products';
 
 const ProductEdit = () => {
   const router = useRouter();
@@ -97,7 +97,8 @@ const ProductEdit = () => {
   const [mainImage, setMainImage] = useState<ImageItem | null>(null);
   const [gallery, setGallery] = useState<ImageItem[]>([]);
   const [saving, setSaving] = useState(false);
-  const [confirmingSave, setConfirmingSave] = useState(false);
+  // Which button asked to save: stay on the product, or go back to the list afterwards.
+  const [confirmingSave, setConfirmingSave] = useState<'stay' | 'list' | null>(null);
   // The state last loaded or saved: the editor is dirty while the form differs from it.
   const [saved, setSaved] = useState<EditorState | null>(null);
 
@@ -155,8 +156,8 @@ const ProductEdit = () => {
     setValues((current) => ({ ...current, [key]: value }));
 
   // Save asks first: the button checks the form, then a confirmation names the tabs that changed.
-  const requestSave = () => {
-    if (validate()) setConfirmingSave(true);
+  const requestSave = (then: 'stay' | 'list') => {
+    if (validate()) setConfirmingSave(then);
   };
 
   const validate = () => {
@@ -175,7 +176,7 @@ const ProductEdit = () => {
     return true;
   };
 
-  const save = async () => {
+  const save = async (returnToList = false) => {
     if (!mainImage || !validate()) return;
     setSaving(true);
     const urls = await uploadPendingImages([mainImage, ...gallery]);
@@ -192,8 +193,10 @@ const ProductEdit = () => {
         })
       : undefined;
     setSaving(false);
-    setConfirmingSave(false);
-    if (updated) applyProduct(updated);
+    setConfirmingSave(null);
+    if (!updated) return;
+    applyProduct(updated);
+    if (returnToList) router.push(lastListPath());
   };
 
   if (product === undefined) {
@@ -208,7 +211,7 @@ const ProductEdit = () => {
     return (
       <div className="py-20 text-center">
         <p className="mb-4">{t('notFound')}</p>
-        <Link href="/admin/products" className="font-medium text-brand-hover hover:underline">
+        <Link href={lastListPath()} className="font-medium text-brand-hover hover:underline">
           {t('backToList')}
         </Link>
       </div>
@@ -402,7 +405,7 @@ const ProductEdit = () => {
             <div className="product-editor-buttons">
               <button
                 type="button"
-                onClick={() => guard.leave(LIST_PATH)}
+                onClick={() => guard.leave(lastListPath())}
                 disabled={saving}
                 className="rounded-md border border-stroke px-5 py-2 font-medium dark:border-strokedark"
               >
@@ -410,12 +413,21 @@ const ProductEdit = () => {
               </button>
               <button
                 type="button"
-                onClick={requestSave}
+                onClick={() => requestSave('stay')}
                 disabled={saving || !dirty}
                 title={dirty ? undefined : 'Chưa có thay đổi nào để lưu'}
                 className="rounded-md bg-brand px-5 py-2 font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60"
               >
                 {saving ? t('saving') : t('save')}
+              </button>
+              <button
+                type="button"
+                onClick={() => requestSave('list')}
+                disabled={saving || !dirty}
+                title={dirty ? 'Lưu rồi quay lại đúng danh sách đang xem' : 'Chưa có thay đổi nào để lưu'}
+                className="rounded-md bg-brand px-5 py-2 font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60"
+              >
+                Lưu và về danh sách
               </button>
             </div>
           </div>
@@ -424,7 +436,7 @@ const ProductEdit = () => {
 
       <ProductOwnership productId={productId} verifiedAt={product.ownershipVerifiedAt} />
       <ConfirmModal
-        open={confirmingSave}
+        open={confirmingSave !== null}
         title="Lưu thay đổi?"
         message={
           <>
@@ -444,10 +456,10 @@ const ProductEdit = () => {
             )}
           </>
         }
-        confirmLabel="Lưu"
-        onConfirm={save}
+        confirmLabel={confirmingSave === 'list' ? 'Lưu và về danh sách' : 'Lưu'}
+        onConfirm={() => save(confirmingSave === 'list')}
         onClose={() => {
-          if (!saving) setConfirmingSave(false);
+          if (!saving) setConfirmingSave(null);
         }}
       />
       <ConfirmModal

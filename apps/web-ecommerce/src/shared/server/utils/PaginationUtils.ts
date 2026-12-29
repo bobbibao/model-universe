@@ -25,12 +25,16 @@ const DEFAULT_PER_PAGE = 10;
 const MAX_PER_PAGE = 100;
 
 // Parses `page` / `per_page` query params into page-based and limit/offset values.
-export const parsePagination = (req: Request, defaultPerPage: number = DEFAULT_PER_PAGE): PaginationParams => {
+export const parsePagination = (
+  req: Request,
+  defaultPerPage: number = DEFAULT_PER_PAGE,
+  maxPerPage: number = MAX_PER_PAGE,
+): PaginationParams => {
   const rawPage = Number(req.query.page);
   const rawPerPage = Number(req.query.per_page);
   const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
   const perPage =
-    Number.isInteger(rawPerPage) && rawPerPage > 0 ? Math.min(rawPerPage, MAX_PER_PAGE) : defaultPerPage;
+    Number.isInteger(rawPerPage) && rawPerPage > 0 ? Math.min(rawPerPage, maxPerPage) : defaultPerPage;
   return { page, perPage, limit: perPage, offset: (page - 1) * perPage };
 };
 

@@ -6,6 +6,7 @@ import { MAX_PRODUCT_BULK } from '@/shared/product-bulk';
 import ProductBulkActions, { BulkCheckbox, type SelectedBulkProduct } from '../components/ProductBulkActions';
 import { useProductConditions } from '@/shared/client/hooks/useProductConditions';
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from '@/i18n/navigation';
 import { useRouter } from '@/i18n/navigation';
 
@@ -18,6 +19,18 @@ import ProductApi from '@/core/client/api/Product';
 import InventoryStats from '../components/InventoryStats';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { Pagination, SortState } from '@/shared/types/pagination';
+import {
+  LIST_SIZES,
+  PRODUCT_LIST_PATH,
+  listQuery,
+  readListState,
+  rememberList,
+  rememberScroll,
+  rememberSize,
+  rememberedSize,
+  takeScroll,
+  type ListSize,
+} from '../productListState';
 import type { AdminProductListItem, AdminCatalogSummary } from '@/shared/types/product';
 
 // Set by the shop agent's inventory adjustments; such products are hidden from the storefront.
@@ -26,7 +39,12 @@ const SEARCH_DEBOUNCE_MS = 400;
 const ProductList = () => {
   const router = useRouter();
   const workspaceRef = useRef<HTMLDivElement>(null);
-  const pageSize = useAdminTableLayout(workspaceRef);
+  const fittingRows = useAdminTableLayout(workspaceRef);
+  // Known after hydration (it is remembered in this browser); nothing loads before that.
+  const [size, setSize] = useState<ListSize>();
+  const pageSize = size && (LIST_SIZES[size] || fittingRows);
+  const searchParams = useSearchParams();
+  const [initial] = useState(() => readListState(searchParams.toString()));
   const t = useTranslations('adminProducts');
   const conditionTypes = useProductConditions();
   const bulk = useTranslations('productBulk');
@@ -38,25 +56,59 @@ const ProductList = () => {
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
   const ux = useTranslations('commerceUX');
-  const [searchInput, setSearchInput] = useState('');
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<string[]>([]);
+  const [searchInput, setSearchInput] = useState(initial.search);
+  const [search, setSearch] = useState(initial.search);
+  const [status, setStatus] = useState<string[]>(initial.status);
   // Exact numbers of units in stock to show (none chosen: any quantity).
-  const [stock, setStock] = useState<string[]>([]);
-  const [page, setPage] = useState(1);
-  const [sort, setSort] = useState<SortState>({ key: 'id', direction: 'desc' });
+  const [stock, setStock] = useState<string[]>(initial.stock);
+  const [page, setPage] = useState(initial.page);
+  const [sort, setSort] = useState<SortState>(initial.sort);
+  const query = listQuery({ search, status, stock, page, sort });
+  const shownQuery = useRef<string>(undefined);
+  const shownSize = useRef(0);
+  const scrollTop = useRef(0);
 
   useEffect(() => {
-    setPage(1);
+    setSize(rememberedSize());
+    scrollTop.current = takeScroll(window.location.search);
+  }, []);
+
+  // Another number of rows per page keeps the first row in view.
+  useEffect(() => {
+    if (!pageSize) return;
+    const before = shownSize.current;
+    shownSize.current = pageSize;
+    if (before && before !== pageSize) setPage((current) => Math.floor(((current - 1) * before) / pageSize) + 1);
   }, [pageSize]);
 
+  // The address follows the filters...
   useEffect(() => {
+    shownQuery.current = query;
+    rememberList(query);
+    if (window.location.search !== query)
+      window.history.replaceState(null, '', `${window.location.pathname}${query}`);
+  }, [query]);
+  // ...and the filters follow the address when something else changed it (the menu's link to the plain list).
+  useEffect(() => {
+    if (!window.location.pathname.endsWith(PRODUCT_LIST_PATH)) return;
+    const next = readListState(window.location.search);
+    if (shownQuery.current === undefined || listQuery(next) === shownQuery.current) return;
+    setSearchInput(next.search);
+    setSearch(next.search);
+    setStatus(next.status);
+    setStock(next.stock);
+    setPage(next.page);
+    setSort(next.sort);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (searchInput.trim() === search) return;
     const timer = setTimeout(() => {
       setSearch(searchInput.trim());
       setPage(1);
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, search]);
 
   useEffect(() => {
     if (!pageSize) return;
@@ -74,6 +126,9 @@ const ProductList = () => {
         direction: sort.direction,
       });
       if (cancelled) return;
+      // The last page can disappear, for example after the products on it went off sale.
+      const lastPage = result?.pagination.totalPages ?? 0;
+      if (lastPage > 0 && page > lastPage) return setPage(lastPage);
       setFailed(!result);
       setProducts(result?.data || []);
       setPagination(result?.pagination);
@@ -89,6 +144,18 @@ const ProductList = () => {
   useEffect(() => {
     setSelected({});
   }, [searchInput, status, stock]);
+
+  // Back from a product: the list stands where it was left. Phones scroll the page, larger screens the table.
+  const tableRegion = () => workspaceRef.current?.querySelector<HTMLElement>('.admin-table-scroll');
+  const isPhone = () => window.matchMedia('(max-width: 767px)').matches;
+  useEffect(() => {
+    if (loading || !products.length || !scrollTop.current) return;
+    const top = scrollTop.current;
+    scrollTop.current = 0;
+    if (isPhone()) window.scrollTo({ top, behavior: 'instant' });
+    else tableRegion()?.scrollTo({ top, behavior: 'instant' });
+  }, [loading, products]);
+  const keepPlace = () => rememberScroll(query, isPhone() ? window.scrollY : (tableRegion()?.scrollTop ?? 0));
   // The stock levels to offer: those present under the other filters, plus the chosen ones while they have no rows.
   const stockLevels = [...new Set([...(summary?.stockLevels ?? []), ...stock.map(Number)])].sort((a, b) => a - b);
   const selectionBusy = loading || searchInput.trim() !== search;
@@ -103,6 +170,7 @@ const ProductList = () => {
           name: product.name,
           expectedUpdatedAt: product.updatedAt,
           stock: product.stock,
+          isArchived: product.isArchived,
         };
       else if (!checked) delete next[product.id];
     }
@@ -158,7 +226,10 @@ const ProductList = () => {
         <div>
           <Link
             href={`/admin/products/${product.id}`}
-            onClick={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              keepPlace();
+            }}
             className="font-medium hover:underline"
           >
             {product.name}
@@ -283,7 +354,9 @@ const ProductList = () => {
   return (
     <div
       ref={workspaceRef}
-      className={`compact-admin-catalog-page catalog-workspace${!loading && products.length === pageSize ? ' has-full-page' : ''}`}
+      className={`compact-admin-catalog-page catalog-workspace${
+        size === 'fit' && !loading && products.length === pageSize ? ' has-full-page' : ''
+      }${size !== 'fit' && Object.keys(selected).length ? ' has-selection' : ''}`}
     >
       <h1 className="sr-only">{t('title')}</h1>
       <InventoryStats compact refreshKey={retry} />
@@ -347,6 +420,21 @@ const ProductList = () => {
                   setPage(1);
                 }}
               />
+              <select
+                className={`${inputClassName} catalog-size-select`}
+                aria-label="Số sản phẩm mỗi trang"
+                value={size ?? 'fit'}
+                onChange={(event) => {
+                  const next = event.target.value as ListSize;
+                  setSize(next);
+                  rememberSize(next);
+                }}
+              >
+                <option value="fit">Vừa màn hình</option>
+                <option value="50">50 mỗi trang</option>
+                <option value="100">100 mỗi trang</option>
+                <option value="all">Hiện tất cả</option>
+              </select>
               <Link href="/admin/products/new" className="catalog-create-button">
                 + {t('create')}
               </Link>
@@ -357,7 +445,10 @@ const ProductList = () => {
           rowKey={(product) => product.id}
           loading={loading}
           emptyText={failed ? ux('loadFailed') : t('empty')}
-          onRowClick={(product) => router.push(`/admin/products/${product.id}`)}
+          onRowClick={(product) => {
+            keepPlace();
+            router.push(`/admin/products/${product.id}`);
+          }}
           sort={sort}
           onSortChange={(nextSort) => {
             setSort(nextSort);

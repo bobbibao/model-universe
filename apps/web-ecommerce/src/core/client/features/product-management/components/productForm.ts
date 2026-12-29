@@ -93,7 +93,7 @@ export const emptyProductForm: ProductFormValues = {
 };
 
 // A hold set by the shop agent (or an admin) hides the product from the storefront until it is released here.
-export const INVENTORY_STATUS_VALUES: InventoryStatus[] = ['available', 'quarantine', 'donation_pending', 'recycle'];
+export { INVENTORY_STATUS_VALUES } from '@/shared/product-bulk';
 
 export const toFormValues = (product: AdminProduct): ProductFormValues => ({
   scale: product.scale || '',

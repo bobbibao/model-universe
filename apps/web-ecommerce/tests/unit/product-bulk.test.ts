@@ -19,13 +19,27 @@ describe('bulk product input boundary', () => {
       condition: 'preowned',
     });
   });
-  it.each(['price', 'stock', 'sku', 'brandName', 'categoryId', 'supplierId', 'scale', 'listingStatus', 'isArchived'])(
+  it.each(['price', 'stock', 'sku', 'brandName', 'categoryId', 'supplierId', 'scale', 'listingStatus'])(
     'rejects unsupported %s even alongside a valid field',
     (field) => expect(() => parseProductBulk({ ...valid(), changes: { isFeatured: true, [field]: 1 } })).toThrow(),
   );
-  it.each([{}, null, { isFeatured: 'false' }, { condition: '' }, { condition: null }, { condition: 'a'.repeat(81) }])(
-    'rejects an empty or invalid patch: %j',
-    (changes) => expect(() => parseProductBulk({ ...valid(), changes })).toThrow(),
+  it('takes the sale, stock-hold and service-price states', () => {
+    const changes = { inventoryStatus: 'quarantine', isArchived: true, serviceReferenceEnabled: false };
+    expect(parseProductBulk({ ...valid(), changes }).changes).toEqual(changes);
+  });
+  it.each([
+    {},
+    null,
+    { isFeatured: 'false' },
+    { condition: '' },
+    { condition: null },
+    { condition: 'a'.repeat(81) },
+    { isArchived: 1 },
+    { inventoryStatus: 'sold' },
+    { serviceReferenceEnabled: null },
+    { isArchived: true, isFeatured: true },
+  ])('rejects an empty or invalid patch: %j', (changes) =>
+    expect(() => parseProductBulk({ ...valid(), changes })).toThrow(),
   );
   it('rejects invalid, duplicate and oversized row sets and unknown payload fields', () => {
     const input = valid();
@@ -34,7 +48,7 @@ describe('bulk product input boundary', () => {
       [input.items[0], input.items[0]],
       [{ id: 0, expectedUpdatedAt: 'bad' }],
       [{ ...input.items[0], price: 1 }],
-      Array.from({ length: 51 }, (_, i) => ({ ...input.items[0], id: i + 1 })),
+      Array.from({ length: 501 }, (_, i) => ({ ...input.items[0], id: i + 1 })),
     ]) {
       expect(() => parseProductBulk({ ...input, items })).toThrow();
     }
