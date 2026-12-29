@@ -5,7 +5,14 @@ import { MediaFacade } from '../../../media/index.js';
 import { type IEditor, type INewProduct, Product } from '../../domain/products/product.entity.js';
 import { type IProductRepository, PRODUCT_REPOSITORY } from './product.repository.interface.js';
 import { pricesOf } from './product-audit.js';
-import { ProductPlacer } from './product.placer.js';
+import { type IPlaceChoice, ProductPlacer } from './product.placer.js';
+
+export interface IProductRequest extends Pick<
+  INewProduct,
+  'importPriceVnd' | 'isArchived' | 'sellingPriceVnd' | 'sheet'
+> {
+  readonly place: IPlaceChoice;
+}
 
 @Injectable()
 export class ProductAdder {
@@ -15,6 +22,17 @@ export class ProductAdder {
     private readonly placer: ProductPlacer,
     private readonly media: MediaFacade,
   ) {}
+
+  /** Finds its place in the catalog first. */
+  async addAt(
+    { place: choice, ...product }: IProductRequest,
+    editor: IEditor,
+    transaction: ITransaction,
+  ): Promise<number> {
+    await this.placer.lock(transaction);
+    const place = await this.placer.place(choice, product.sheet, null, transaction);
+    return this.add({ ...product, place }, editor, transaction);
+  }
 
   /** After `ProductPlacer.lock` and `place`. */
   async add(request: Omit<INewProduct, 'id'>, editor: IEditor, transaction: ITransaction): Promise<number> {

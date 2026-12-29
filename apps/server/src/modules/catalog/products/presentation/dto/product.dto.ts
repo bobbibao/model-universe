@@ -74,6 +74,27 @@ const sheetFields = {
   isFeatured: z.boolean(),
 };
 
+/** What a product says, for the forms of other modules: no price, no stock and nothing about its sale. */
+export const productContentFields = {
+  name: line,
+  brandName: line,
+  modelCode: sheetFields.modelCode,
+  scale: sheetFields.scale,
+  categoryId: sheetFields.categoryId,
+  description: sheetFields.description,
+  descriptionVi: sheetFields.descriptionVi,
+  descriptionEn: sheetFields.descriptionEn,
+  itemType,
+  conditionNodeIds,
+  assemblyState: unitFields.assemblyState,
+  boxCondition: unitFields.boxCondition,
+  conditionNote: unitFields.conditionNote,
+  conditionPercent: unitFields.conditionPercent,
+  includedAccessories: items,
+  missingAccessories: items,
+  defects: items,
+};
+
 const newUnitFields = {
   assemblyState: unitFields.assemblyState.default('unassembled'),
   boxCondition: unitFields.boxCondition.default(null),

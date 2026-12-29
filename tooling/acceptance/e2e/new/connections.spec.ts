@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { type AddressInfo } from 'node:net';
@@ -13,6 +13,10 @@ import { STORE_URL } from './targets.ts';
 const CLIENT_ID = 'https://claude.ai/oauth/claude-code-client-metadata';
 const RESOURCE = `${STORE_URL}/api/mcp/admin`;
 const tokenSchema = z.object({ access_token: z.string() });
+const answerSchema = z.object({ result: z.object({ structuredContent: z.looseObject({}) }) });
+const productsSchema = z.object({
+  products: z.array(z.object({ id: z.int(), name: z.string(), sellingPriceVnd: z.int().nullable() })),
+});
 
 /** Claude Code as the shop sees it: it waits on this machine for the answer of the browser. */
 const startApplication = async () => {
@@ -38,16 +42,35 @@ const startApplication = async () => {
   return { address: `/api/oauth/authorize?${signIn.toString()}`, returnAddress, exchange, stop: () => server.close() };
 };
 
-const useTool = (request: APIRequestContext, token: string) =>
+const useTool = (request: APIRequestContext, token: string, name = 'get_connection', input: object = {}) =>
   request.post('/api/mcp/admin', {
     headers: {
       ...{ accept: 'application/json, text/event-stream', authorization: `Bearer ${token}` },
       'mcp-protocol-version': '2025-06-18',
     },
-    data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_connection', arguments: {} } },
+    data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } },
   });
 
-test('the owner lets Claude Code in and shows it out again', async ({ context, page, request }) => {
+/** Proposes a price for a product that has one, and says for which. A product has one open proposal at a time. */
+const proposePrice = async (request: APIRequestContext, token: string, ofWidth: number): Promise<string> => {
+  const contentOf = async (name: string, input: object): Promise<unknown> => {
+    const answer = await useTool(request, token, name, input);
+    // An event stream with one message.
+    const [, message = ''] = /^data: (.*)$/m.exec(await answer.text()) ?? [];
+    return answerSchema.parse(JSON.parse(message)).result.structuredContent;
+  };
+  const { products } = productsSchema.parse(await contentOf('list_shop_products', { states: ['active'] }));
+  const product = products.filter(({ sellingPriceVnd }) => sellingPriceVnd !== null).at(ofWidth);
+  if (!product?.sellingPriceVnd) throw new Error('Too few products of the shop have a selling price.');
+  const { id: productId, sellingPriceVnd } = product;
+  await contentOf('propose_price', {
+    ...{ idempotencyKey: randomUUID(), productId, why: 'Kiểm thử đề xuất giá' },
+    ...{ sellingPriceVnd: sellingPriceVnd + 100_000, expectedSellingPriceVnd: sellingPriceVnd },
+  });
+  return product.name;
+};
+
+test('the owner lets Claude Code in and shows it out again', async ({ context, page, request }, { project }) => {
   await continueAs(context, 'admin');
   await closeNews(page);
   await page.goto('/admin/ai/connections');
@@ -71,6 +94,14 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
   const answer = await useTool(request, token);
   expect(answer.status()).toBe(200);
   expect(await answer.text()).toContain('Claude Code');
+
+  const product = await proposePrice(request, token, project.name === 'phone' ? 0 : 1);
+  await page.goto('/admin/ai/connections/proposals');
+  const proposal = page.getByRole('row').filter({ hasText: product });
+  await expect(proposal).toContainText('Kiểm thử đề xuất giá');
+  // Both widths share one shop, so the price stays as it is.
+  await proposal.getByRole('button', { name: /^Từ chối/ }).click();
+  await expect(proposal).toBeHidden();
 
   await page.goto('/admin/ai/connections');
   const connection = page.getByRole('row').filter({ hasText: host });

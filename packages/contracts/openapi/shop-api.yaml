@@ -7475,6 +7475,291 @@ paths:
       summary: Finish a task, or open it again
       tags:
         - agent
+  /api/v1/admin/application-proposals:
+    get:
+      operationId: ApplicationProposalController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: state
+          required: false
+          schema:
+            enum:
+              - open
+              - approved
+              - rejected
+              - undone
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        application:
+                          type: string
+                        change:
+                          oneOf:
+                            - additionalProperties: false
+                              properties:
+                                after:
+                                  additionalProperties: false
+                                  properties:
+                                    buybackPriceVnd:
+                                      maximum: 9007199254740991
+                                      minimum: -9007199254740991
+                                      nullable: true
+                                      type: integer
+                                    listPriceVnd:
+                                      maximum: 9007199254740991
+                                      minimum: -9007199254740991
+                                      type: integer
+                                    sellingPriceVnd:
+                                      maximum: 9007199254740991
+                                      minimum: -9007199254740991
+                                      nullable: true
+                                      type: integer
+                                  required:
+                                    - sellingPriceVnd
+                                    - listPriceVnd
+                                    - buybackPriceVnd
+                                  type: object
+                                before:
+                                  additionalProperties: false
+                                  properties:
+                                    buybackPriceVnd:
+                                      maximum: 9007199254740991
+                                      minimum: -9007199254740991
+                                      nullable: true
+                                      type: integer
+                                    listPriceVnd:
+                                      maximum: 9007199254740991
+                                      minimum: -9007199254740991
+                                      type: integer
+                                    sellingPriceVnd:
+                                      maximum: 9007199254740991
+                                      minimum: -9007199254740991
+                                      nullable: true
+                                      type: integer
+                                  required:
+                                    - sellingPriceVnd
+                                    - listPriceVnd
+                                    - buybackPriceVnd
+                                  type: object
+                                kind:
+                                  enum:
+                                    - price
+                                  type: string
+                              required:
+                                - kind
+                                - before
+                                - after
+                              type: object
+                            - additionalProperties: false
+                              properties:
+                                after:
+                                  additionalProperties: false
+                                  properties:
+                                    stock:
+                                      maximum: 9007199254740991
+                                      minimum: -9007199254740991
+                                      type: integer
+                                  required:
+                                    - stock
+                                  type: object
+                                before:
+                                  additionalProperties: false
+                                  properties:
+                                    stock:
+                                      maximum: 9007199254740991
+                                      minimum: -9007199254740991
+                                      type: integer
+                                  required:
+                                    - stock
+                                  type: object
+                                kind:
+                                  enum:
+                                    - stock
+                                  type: string
+                                stockReason:
+                                  enum:
+                                    - count
+                                    - damaged
+                                    - lost
+                                    - found
+                                    - display_or_gift
+                                    - entry_error
+                                    - other
+                                  type: string
+                              required:
+                                - kind
+                                - before
+                                - after
+                                - stockReason
+                              type: object
+                        changeId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        decidedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        decidedBy:
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isOutdated:
+                          type: boolean
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        proposedFor:
+                          type: string
+                        sku:
+                          type: string
+                        state:
+                          enum:
+                            - open
+                            - approved
+                            - rejected
+                            - undone
+                          type: string
+                        why:
+                          type: string
+                      required:
+                        - id
+                        - changeId
+                        - productId
+                        - productName
+                        - sku
+                        - change
+                        - why
+                        - state
+                        - application
+                        - proposedFor
+                        - decidedBy
+                        - createdAt
+                        - decidedAt
+                        - isOutdated
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - page
+                  - perPage
+                  - total
+                  - items
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What connected applications propose for products, the newest first
+      tags:
+        - connections
+  /api/v1/admin/application-proposals/{proposalId}/approve:
+    post:
+      operationId: ApplicationProposalController_approve_v1
+      parameters:
+        - in: path
+          name: proposalId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change the price or the stock as proposed; refused when it changed since
+      tags:
+        - connections
+  /api/v1/admin/application-proposals/{proposalId}/reject:
+    post:
+      operationId: ApplicationProposalController_reject_v1
+      parameters:
+        - in: path
+          name: proposalId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Close a proposal; nothing changes
+      tags:
+        - connections
   /api/v1/admin/audit/check:
     get:
       operationId: AdminAuditEventsController_check_v1

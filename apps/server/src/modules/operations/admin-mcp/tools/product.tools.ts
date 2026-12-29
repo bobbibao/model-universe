@@ -3,6 +3,7 @@ import { Tool } from '@nestjs/mcp';
 import { z } from 'zod';
 import type { Env } from '#platform/config/env.schema.js';
 import { CategoriesService } from '../../../catalog/categories/index.js';
+import { ConditionsFacade } from '../../../catalog/conditions/index.js';
 import { StockFacade } from '../../../catalog/inventory/index.js';
 import { ProductsFacade } from '../../../catalog/products/index.js';
 import { AdminTools, READ_TOOL } from './admin-tools.decorator.js';
@@ -29,6 +30,7 @@ export class ProductTools {
   constructor(
     private readonly products: ProductsFacade,
     private readonly categories: CategoriesService,
+    private readonly conditions: ConditionsFacade,
     private readonly stock: StockFacade,
     config: ConfigService<Env, true>,
   ) {
@@ -102,20 +104,25 @@ export class ProductTools {
 
   @Tool({
     name: 'list_catalog_choices',
-    title: 'List categories, brands and scales',
-    description: 'Every category with its id, and the brands and scales of the products customers see.',
+    title: 'List categories, conditions, brands and scales',
+    description: 'Every category and condition with its id, and the brands and scales of the products customers see.',
     inputSchema: z.object({}),
     outputSchema: catalogChoicesAnswerSchema,
     ...READ_TOOL,
   })
   async listCatalogChoices(): Promise<z.input<typeof catalogChoicesAnswerSchema>> {
-    const [categories, { brandNames, scales }] = await Promise.all([
+    const [categories, { brandNames, scales }, nodes] = await Promise.all([
       this.categories.listForAdmin(),
       this.products.listFilterChoices(),
+      this.conditions.nodes(),
     ]);
+    const choosable = [...nodes.values()].filter(({ isActive, selectable }) => isActive && selectable);
     return {
       categories: categories.map(({ id, name, slug, productCount }) => ({ id, name, slug, productCount })),
       ...{ brandNames: [...brandNames], scales: [...scales] },
+      conditions: choosable.map(({ id, itemTypes }) => ({
+        ...{ id, label: this.conditions.labelsOf([id], nodes).join(), appliesTo: [...itemTypes] },
+      })),
     };
   }
 }

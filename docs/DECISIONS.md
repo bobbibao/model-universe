@@ -175,6 +175,17 @@ Accepted on 2026-12-29. The owner asks for changes in Claude or ChatGPT, and the
 - **Orders without customers.** The tools read orders through `OrdersFacade.listFigures`, which selects the number, state,
   total and lines and nothing else, and finds no order by a name, a phone number or a word of a note. The tools for
   products name each field they answer; the import price, the supplier, papers and notes of staff are not among them.
+- **Applications propose, people decide about money and stock.** Texts and pictures go live at once and can be taken back;
+  a price or a count only waits, and an admin approves it on the admin site. All go through the commands of
+  `catalog/products` and `catalog/inventory`, so the rules, the price table and the ledgers are the same as for the
+  admin site. A product comes in as a draft.
+- **A key for every change.** An assistant repeats a call when an answer is late. The key, the change, its record and the
+  audit log are one transaction behind a lock on the key, so the second call waits and gets the answer of the first. A
+  refused change leaves its key free.
+- **A version of the content, not of the row.** `edit_product` names the version it read, a hash of the texts, the condition
+  and the pictures. Sales and prices are not in it, or an edit would be refused after every order. Prices and stock have
+  the old value in the proposal instead, and it is compared again when the admin approves.
+- **What was before is kept** in `admin_mcp.product_change`, which only grows. `undo_change` works from it.
 - **One secret,** `CONNECTIONS_KEY`, for the cookies of a sign-in. The library also wants a key for ID tokens. We give
   none, so that key is made at each start and thrown away.
 

@@ -77,4 +77,16 @@ describe('an answer', () => {
     expect((await reader.read('https://example.com/', LIMITS)).status).toBe(302);
     expect(https.request).toHaveBeenCalledOnce();
   });
+
+  it('follows as many redirects as it may, and none into our network', async () => {
+    answerWith(302, { location: '/again' });
+    const limits = { ...LIMITS, maxRedirects: 3 };
+    expect((await reader.read('https://example.com/', limits)).status).toBe(302);
+    expect(vi.mocked(https.request).mock.calls.map(([url]) => String(url))).toEqual([
+      ...['https://example.com/', ...Array.from({ length: 3 }, () => 'https://example.com/again')],
+    ]);
+    vi.restoreAllMocks();
+    answerWith(302, { location: 'http://example.com/' });
+    await expect(reader.read('https://example.com/', limits)).rejects.toThrow(TypeError);
+  });
 });

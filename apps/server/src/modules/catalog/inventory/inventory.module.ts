@@ -18,6 +18,7 @@ import { ListStockImportsHandler } from './application/queries/list-stock-import
 import { ListSupplierOptionsHandler } from './application/queries/list-supplier-options/list-supplier-options.handler.js';
 import { ListSuppliersHandler } from './application/queries/list-suppliers/list-suppliers.handler.js';
 import { StockImportPresenter } from './application/services/stock-import.presenter.js';
+import { StockAdjuster } from './application/services/stock.adjuster.js';
 import { StockMover } from './application/services/stock.mover.js';
 import { StockAdjustmentRepository } from './infrastructure/persistence/stock/stock-adjustment.repository.js';
 import { StockImportRepository } from './infrastructure/persistence/imports/stock-import.repository.js';
@@ -69,6 +70,7 @@ const HANDLERS = [
     { provide: STOCK_IMPORT_REPOSITORY, useClass: StockImportRepository },
     { provide: STOCK_ADJUSTMENT_REPOSITORY, useClass: StockAdjustmentRepository },
     { provide: STOCK_TRANSFER_REPOSITORY, useClass: StockTransferRepository },
+    StockAdjuster,
     StockMover,
     StockImportPresenter,
     ...HANDLERS,

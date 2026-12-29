@@ -620,15 +620,26 @@ Try it twice a year on another machine. `infra/smoke.sh` does the same on every 
 
 An admin connects Claude, Claude Code or ChatGPT to `<shop>/api/mcp/admin`. The application then works in the name of
 that admin, with what the admin allowed. It is another endpoint than `/api/mcp`, which is for customers and needs no
-sign-in. So far its tools only read; those that change products follow.
+sign-in.
 
 | Tool | What it answers |
 |---|---|
 | `list_shop_products`, `get_shop_product` | Products as the admin site shows them, drafts and archived ones too, without the import price and the supplier |
 | `get_stock_history` | How many there are, and the latest corrections by hand, without their notes and who made them |
-| `list_catalog_choices` | Categories, brands and scales |
+| `list_catalog_choices` | Categories, brands, scales and conditions |
 | `list_orders`, `get_order` | Number, state, total and lines of orders, never the customer |
 | `get_connection` | What the connection may do, and when it ends |
+| `list_proposals` | Prices and stock corrections that wait, and what became of the earlier ones |
+
+An application that may also change products has five more. None of them deletes, publishes, pays or refunds, and none
+touches customers, staff, settings or coupons.
+
+| Tool | What it changes |
+|---|---|
+| `add_product` | Makes a draft, with pictures from links. An admin publishes it on the page of the product |
+| `edit_product` | Names, texts, brand, scale, category, condition and pictures. **On sale, customers see it at once** |
+| `propose_price`, `propose_stock_change` | Nothing yet: it waits for an admin, see "Approve a proposal" |
+| `undo_change` | Takes back a draft, an edit or an open proposal, if nobody changed it since |
 
 ### Turn it on
 
@@ -655,6 +666,27 @@ the name and at the host the answer goes to, choose what it may do, and enter th
 Then ask the application: "Check the connection to the shop." It calls `get_connection`. Then: "Which products are about
 to sell out?"
 
+### Approve a proposal
+
+**Vận hành AI**, **Đề xuất từ ứng dụng** (`/admin/ai/connections/proposals`). The inbox of the AI area says how many wait.
+Each shows the product, the numbers before and after as the shop computed them, and why the application proposes it.
+
+- **Duyệt** applies it at once, under the rules of the price list and of the stock corrections. It is in the ledger of the
+  stock in the name of whoever approves.
+- **"Số liệu đã đổi, không duyệt được"**: somebody changed the price, or sold one, since. Reject it and ask the application
+  to read the product again.
+- A product has one open proposal for its price and one for its stock. A second one needs the first one decided or undone.
+
+### Take a change back
+
+Tell the application "take that back". It works for what the same admin had changed, by any application, and is refused
+when the product says something else by now; then change it on its page. A draft that is taken back stays in the shop,
+hidden, and its SKU stays taken. An approved price or count is taken back with a new proposal.
+
+What an application did is in the audit log as `adminMcp.add`, `.edit`, `.propose_price`, `.propose_stock`, `.undo`,
+`.approved` and `.rejected`, with the person, the application and the number of the change. The table
+`admin_mcp.product_change` keeps what each one changed, before and after, and no row of it can be changed.
+
 ### When something is wrong
 
 | What you see | Why |
@@ -663,6 +695,10 @@ to sell out?"
 | "Cửa hàng không nhận ứng dụng này" | The application is not on the list (`known-application.policy.ts`), or its document could not be read, which the log of the api says |
 | "Yêu cầu kết nối đã hết hạn" | More than 15 minutes went by, or the page was opened in another browser |
 | The application asks to sign in again | 90 days are over, nobody used it for 30 days, somebody withdrew it, or the admin has a new password, role or authenticator app |
+| "Read it again before you change it" | Somebody changed the texts since the application read the product. It reads again and asks again |
+| "Give this older product its place in the catalog" | An older product. Open it on the admin site and save it once |
+| 429 | More than 60 changes of one connection within 15 minutes |
+| A picture is refused | It is not public over https, over 5 MB, slower than 10 seconds, or no JPG, PNG or WebP |
 
 ChatGPT has to identify itself with the address `https://chatgpt.com/oauth/client.json`, and signs every request for a
 token with a key from `https://chatgpt.com/oauth/jwks.json`. When the connection fails at the end, after the password,
