@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { buffer } from 'node:stream/consumers';
 import { Inject, Injectable } from '@nestjs/common';
+import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
 import { type IObjectStorage, OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
@@ -11,6 +12,9 @@ import {
   type IPrivateFileRepository,
   PRIVATE_FILE_REPOSITORY,
 } from './application/ports/private-file.repository.interface.js';
+import { CompleteUploadCommand } from './application/commands/complete-upload/complete-upload.command.js';
+import { incomingKey } from './application/services/incoming-key.js';
+import { acceptedType, type FilePurpose } from './domain/upload.policy.js';
 import { FileReaderRegistry } from './application/services/file-reader.registry.js';
 import { EXTENSIONS, type FileType, fileTypeOf, isPicture } from './domain/file-type.js';
 import type { IPrivateFile } from './domain/private-file.js';
@@ -34,6 +38,7 @@ export class MediaFacade {
     @Inject(OBJECT_STORAGE) private readonly storage: IObjectStorage,
     @Inject(PHOTO_CLEANER) private readonly photos: IPhotoCleaner,
     private readonly readers: FileReaderRegistry,
+    private readonly commandBus: CommandBus,
   ) {}
 
   /**
@@ -63,6 +68,18 @@ export class MediaFacade {
   /** In the order of their ids; an unknown one is missing. */
   listByIds(fileIds: readonly number[], transaction?: ITransaction): Promise<IPrivateFile[]> {
     return this.files.listByIds(fileIds, transaction);
+  }
+
+  /** Keeps a private file whose content the server has already; the same upload is always the same file. */
+  async savePrivateFile(
+    uploader: { readonly userId: number; readonly isAdmin: boolean },
+    { uploadId, purpose, name }: { readonly uploadId: string; readonly purpose: FilePurpose; readonly name: string },
+    content: Uint8Array,
+  ): Promise<IPrivateFile> {
+    const mimeType = acceptedType(purpose, { mimeType: fileTypeOf(content), sizeBytes: content.length });
+    const key = incomingKey(uploadId, { uploaderUserId: uploader.userId, purpose });
+    await this.storage.save('private', key, content, mimeType);
+    return this.commandBus.execute(new CompleteUploadCommand(uploader, uploadId, purpose, name));
   }
 
   /** Call it at startup. Without one, a customer reads only what they uploaded themselves. */

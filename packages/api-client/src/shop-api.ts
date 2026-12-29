@@ -761,6 +761,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/connections/changes/{changeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What an application wants to do in the name of the signed-in person */
+        get: operations["AdminApplicationChangeController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/connections/changes/{changeId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Do it, with a code of the authenticator app */
+        post: operations["AdminApplicationChangeController_approve_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/connections/changes/{changeId}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Do not do it */
+        post: operations["AdminApplicationChangeController_refuse_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/connections/requests/{requestId}": {
         parameters: {
             query?: never;
@@ -8702,6 +8753,7 @@ export interface operations {
                 entityId?: string;
                 actorUserId?: number;
                 outcome?: "success" | "denied" | "failure";
+                isByApplication?: string;
                 from?: string;
                 to?: string;
             };
@@ -8723,6 +8775,7 @@ export interface operations {
                             /** @enum {string} */
                             actorType: "user" | "guest" | "agent" | "webhook" | "job";
                             actorUserId: number | null;
+                            application: string | null;
                             details: {
                                 [key: string]: unknown;
                             } | null;
@@ -10140,13 +10193,119 @@ export interface operations {
                             /** Format: date-time */
                             lastUsedAt: string | null;
                             returnHost: string;
-                            scopes: ("products:read" | "products:write" | "orders:read" | "money:read" | "trade:read" | "promotion:read" | "ai:read" | "shop:read" | "customers:read")[];
+                            scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read")[];
                         }[];
                         isConfigured: boolean;
                         isOn: boolean;
                         version: number;
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminApplicationChangeController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                changeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        application: string;
+                        asked: {
+                            label: string;
+                            value: string;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string;
+                        isDone: boolean;
+                        now: {
+                            label: string;
+                            value: string;
+                        }[];
+                        sentence: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminApplicationChangeController_approve_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                changeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminApplicationChangeController_refuse_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                changeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {
@@ -10179,7 +10338,7 @@ export interface operations {
                         application: string;
                         isOnOwnComputer: boolean;
                         returnHost: string;
-                        scopes: ("products:read" | "products:write" | "orders:read" | "money:read" | "trade:read" | "promotion:read" | "ai:read" | "shop:read" | "customers:read")[];
+                        scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read")[];
                     };
                 };
             };
@@ -10206,7 +10365,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    scopes: ("products:read" | "products:write" | "orders:read" | "money:read" | "trade:read" | "promotion:read" | "ai:read" | "shop:read" | "customers:read")[];
+                    scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read")[];
                 };
             };
         };
@@ -13001,7 +13160,14 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
         responses: {
             201: {
                 headers: {

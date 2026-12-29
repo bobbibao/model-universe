@@ -10,13 +10,23 @@ import { AuditEventModel } from '../models/audit-event.model.js';
 
 type AuditFilter = Omit<ListAuditEventsDto, 'page' | 'perPage'>;
 
-const toWhere = ({ action, entityType, entityId, actorUserId, outcome, from, to }: AuditFilter): WhereOptions => ({
+const toWhere = ({
+  action,
+  entityType,
+  entityId,
+  actorUserId,
+  outcome,
+  isByApplication,
+  from,
+  to,
+}: AuditFilter): WhereOptions => ({
   [Op.and]: [
     action === undefined ? {} : { action: { [Op.iLike]: containsPattern(action) } },
     entityType === undefined ? {} : { entityType },
     entityId === undefined ? {} : { entityId },
     actorUserId === undefined ? {} : { actorUserId },
     outcome === undefined ? {} : { outcome },
+    isByApplication === undefined ? {} : { application: { [isByApplication ? Op.ne : Op.is]: null } },
     from === undefined ? {} : { occurredAt: { [Op.gte]: businessTime(from) } },
     to === undefined ? {} : { occurredAt: { [Op.lt]: businessTime(addDays(to, 1)) } },
   ],
@@ -52,6 +62,7 @@ export class AuditEventsService {
       reason: row.reason,
       details: row.diff,
       requestId: row.requestId,
+      application: row.application,
     }));
     return { items, page, perPage, total };
   }

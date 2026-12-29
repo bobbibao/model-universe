@@ -4,6 +4,7 @@ import type { Connection, ConnectionEnd, INewConnection } from '../../domain/con
 export interface IConnectionRepository {
   /** `null` when there is a connection of this grant already. */
   add(connection: INewConnection, transaction: ITransaction): Promise<number | null>;
+  find(id: number): Promise<Connection | null>;
   findByGrant(grantId: string): Promise<Connection | null>;
   /** Those that did not end, the newest first; `userId`: only of this person. */
   listNotEnded(userId?: number): Promise<Connection[]>;

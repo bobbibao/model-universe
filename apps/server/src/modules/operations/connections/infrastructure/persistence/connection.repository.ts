@@ -29,6 +29,11 @@ export class ConnectionRepository implements IConnectionRepository {
     return (row?.id as number | null | undefined) ?? null;
   }
 
+  async find(id: number): Promise<Connection | null> {
+    const row = await ConnectionModel.findByPk(id);
+    return row && toConnection(row);
+  }
+
   async findByGrant(grantId: string): Promise<Connection | null> {
     const row = await ConnectionModel.findOne({ where: { grantId } });
     return row && toConnection(row);

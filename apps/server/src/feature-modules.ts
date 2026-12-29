@@ -15,6 +15,7 @@ import { McpModule } from './modules/growth/mcp/index.js';
 import { AdminMcpModule } from './modules/operations/admin-mcp/index.js';
 import { AgentGatewayModule } from './modules/operations/agent-gateway/index.js';
 import { AuditModule } from './modules/operations/audit/index.js';
+import { ApiBridgeModule } from './modules/operations/api-bridge/index.js';
 import { ConnectionsModule } from './modules/operations/connections/index.js';
 import { FinanceModule } from './modules/operations/finance/index.js';
 import { ReconciliationModule } from './modules/operations/reconciliation/index.js';
@@ -63,5 +64,6 @@ export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   ReportingModule,
   McpModule,
   ConnectionsModule,
+  ApiBridgeModule,
   AdminMcpModule,
 ];

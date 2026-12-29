@@ -7927,6 +7927,11 @@ paths:
               - failure
             type: string
         - in: query
+          name: isByApplication
+          required: false
+          schema:
+            type: string
+        - in: query
           name: from
           required: false
           schema:
@@ -7970,6 +7975,9 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        application:
+                          nullable: true
+                          type: string
                         details:
                           additionalProperties: {}
                           nullable: true
@@ -8014,6 +8022,7 @@ paths:
                         - reason
                         - details
                         - requestId
+                        - application
                       type: object
                     type: array
                   page:
@@ -10770,11 +10779,17 @@ paths:
                               - products:read
                               - products:write
                               - orders:read
+                              - orders:write
                               - money:read
+                              - money:write
                               - trade:read
+                              - trade:write
                               - promotion:read
+                              - promotion:write
                               - ai:read
+                              - ai:write
                               - shop:read
+                              - shop:write
                               - customers:read
                             type: string
                           type: array
@@ -10817,6 +10832,148 @@ paths:
       tags:
         - connections
       x-permission: connections:manage
+  /api/v1/admin/connections/changes/{changeId}:
+    get:
+      operationId: AdminApplicationChangeController_get_v1
+      parameters:
+        - in: path
+          name: changeId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  application:
+                    type: string
+                  asked:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        label:
+                          type: string
+                        value:
+                          type: string
+                          x-personal: true
+                      required:
+                        - label
+                        - value
+                      type: object
+                    type: array
+                  expiresAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  isDone:
+                    type: boolean
+                  now:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        label:
+                          type: string
+                        value:
+                          type: string
+                          x-personal: true
+                      required:
+                        - label
+                        - value
+                      type: object
+                    type: array
+                  sentence:
+                    type: string
+                required:
+                  - application
+                  - sentence
+                  - asked
+                  - now
+                  - isDone
+                  - expiresAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What an application wants to do in the name of the signed-in person
+      tags:
+        - connections
+      x-permission: connections:manage
+  /api/v1/admin/connections/changes/{changeId}/approve:
+    post:
+      operationId: AdminApplicationChangeController_approve_v1
+      parameters:
+        - in: path
+          name: changeId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                code:
+                  maxLength: 32
+                  minLength: 6
+                  type: string
+              required:
+                - code
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Do it, with a code of the authenticator app
+      tags:
+        - connections
+      x-permission: connections:manage
+  /api/v1/admin/connections/changes/{changeId}/refuse:
+    post:
+      operationId: AdminApplicationChangeController_refuse_v1
+      parameters:
+        - in: path
+          name: changeId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+            type: string
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Do not do it
+      tags:
+        - connections
+      x-permission: connections:manage
   /api/v1/admin/connections/requests/{requestId}:
     get:
       operationId: AdminConnectionRequestController_get_v1
@@ -10846,11 +11003,17 @@ paths:
                         - products:read
                         - products:write
                         - orders:read
+                        - orders:write
                         - money:read
+                        - money:write
                         - trade:read
+                        - trade:write
                         - promotion:read
+                        - promotion:write
                         - ai:read
+                        - ai:write
                         - shop:read
+                        - shop:write
                         - customers:read
                       type: string
                     type: array
@@ -10894,11 +11057,17 @@ paths:
                       - products:read
                       - products:write
                       - orders:read
+                      - orders:write
                       - money:read
+                      - money:write
                       - trade:read
+                      - trade:write
                       - promotion:read
+                      - promotion:write
                       - ai:read
+                      - ai:write
                       - shop:read
+                      - shop:write
                       - customers:read
                     type: string
                   minItems: 1
@@ -16906,6 +17075,18 @@ paths:
     post:
       operationId: AdminMarketingController_addAsset_v1
       parameters: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                file:
+                  format: binary
+                  type: string
+              required:
+                - file
+              type: object
+        required: true
       responses:
         "201":
           content:

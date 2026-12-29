@@ -32,7 +32,7 @@ it.each([
 });
 
 it('reads the scopes it knows', () => {
-  expect(connectionScopesIn('openid products:write products:read orders:write')).toEqual([
+  expect(connectionScopesIn('openid products:write products:read stock:write')).toEqual([
     'products:read',
     'products:write',
   ]);

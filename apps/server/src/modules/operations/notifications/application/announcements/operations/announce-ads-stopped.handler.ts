@@ -4,7 +4,7 @@ import type { IDomainEvent } from '#common/application/events/domain-event.inter
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
 import { adsStoppedEvent } from '#events/marketing.events.js';
 import { Announcer } from '../announcer.js';
-import { vndText } from '../notice-email.js';
+import { vndText } from '#common/domain/vnd-text.js';
 import type { IAdminNotice } from '../../notices/notices.service.js';
 
 type Payload = z.infer<typeof adsStoppedEvent.schema>;

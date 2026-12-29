@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { voucherExpiringEvent } from '#events/loyalty.events.js';
 import type { ICustomerNotice } from '../../notices/notices.service.js';
-import { vndText } from '../notice-email.js';
+import { vndText } from '#common/domain/vnd-text.js';
 import { timeText } from '../orders/order-messages.js';
 import { serviceNotice } from '../service-notice.js';
 

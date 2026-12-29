@@ -11,16 +11,21 @@ import {
   useToast,
 } from '@mu/ui';
 import { useState } from 'react';
-import { useLoaderData, useOutletContext, useRevalidator } from 'react-router';
+import { type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { CopyButton } from '../../../components/feedback/copy-button';
 import { useWrite } from '../../../hooks/use-write';
 import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import type { IAdminSession } from '../../session/utils/session';
-import { type Connection, type ConnectionsView, scopesText } from '../utils/connection';
+import { ApplicationLog, loadApplicationWork } from '../components/application-log';
+import { type Connection, scopesText } from '../utils/connection';
 
-export const loader = async (): Promise<ConnectionsView> => bodyOf(await shopApi.GET('/api/v1/admin/connections'));
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  const page = Math.max(1, Math.trunc(Number(new URL(request.url).searchParams.get('page'))) || 1);
+  const [view, work] = await Promise.all([shopApi.GET('/api/v1/admin/connections'), loadApplicationWork(page)]);
+  return { ...bodyOf(view), work };
+};
 
 const COLUMNS: readonly IDataTableColumn<Connection>[] = [
   {
@@ -45,9 +50,9 @@ const COLUMNS: readonly IDataTableColumn<Connection>[] = [
   { key: 'expiresAt', header: 'Hết hạn', render: ({ expiresAt }) => formatDate(expiresAt) },
 ];
 
-/** Claude, ChatGPT and others that work with the products in the name of an admin. */
+/** Claude, ChatGPT and others that work in the name of an admin, and what they did. */
 export const Page = () => {
-  const { isOn, isConfigured, version, address, connections } = useLoaderData<typeof loader>();
+  const { isOn, isConfigured, version, address, connections, work } = useLoaderData<typeof loader>();
   const { isOwner } = useOutletContext<IAdminSession>();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
@@ -97,7 +102,7 @@ export const Page = () => {
   return (
     <ListPage
       title="Ứng dụng kết nối"
-      subtitle="Claude, ChatGPT và Claude Code làm việc với sản phẩm của cửa hàng, thay cho quản trị viên đã cho phép."
+      subtitle="Claude, ChatGPT và Claude Code làm việc với cửa hàng thay cho quản trị viên đã cho phép."
       contentClassName="flex flex-col gap-4"
       banner={problem ? <Alert>{problem}</Alert> : undefined}
     >
@@ -139,6 +144,7 @@ export const Page = () => {
           isOn ? 'Chưa có ứng dụng nào. Thêm địa chỉ ở trên vào ứng dụng, rồi cho phép.' : 'Chưa có ứng dụng nào.'
         }
       />
+      <ApplicationLog work={work} />
       {leaving ? (
         <ConfirmDialog
           isOpen

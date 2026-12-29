@@ -8,7 +8,7 @@ import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { ApiProblem } from '../../../lib/api/api-problem';
 import { shopApi } from '../../../lib/api/shop-api';
 import { focusFirstError } from '../../../lib/focus/focus-first-error';
-import { type ConnectionRequest, PERSONAL_SCOPE, type Scope, SCOPE_LABELS } from '../utils/connection';
+import { areasOf, type ConnectionRequest, PERSONAL_SCOPE, type Scope } from '../utils/connection';
 
 const PATH = '/api/v1/admin/connections/requests/{requestId}';
 
@@ -62,6 +62,23 @@ const RequestForm = ({ requestId, request }: { readonly requestId: string; reado
     });
   };
 
+  /** Changing something needs to see it. */
+  const change = (scope: Scope, isWanted: boolean): void => {
+    const [area] = scope.split(':');
+    const isAlong = (known: Scope) => known === `${area}:${isWanted ? 'read' : 'write'}` && scope !== PERSONAL_SCOPE;
+    setAllowed(scopes.filter((known) => (known === scope || isAlong(known) ? isWanted : allowed.includes(known))));
+  };
+  const choice = (scope: Scope, label: string, description?: string) => (
+    <Checkbox
+      label={label}
+      description={description}
+      checked={allowed.includes(scope)}
+      onCheckedChange={(checked) => {
+        change(scope, checked === true);
+      }}
+    />
+  );
+
   return (
     <form ref={form} noValidate className="flex flex-col gap-5" onSubmit={(event) => void allow(event)}>
       <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
@@ -78,21 +95,30 @@ const RequestForm = ({ requestId, request }: { readonly requestId: string; reado
       ) : null}
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 text-sm font-medium">Ứng dụng được làm gì thay bạn</legend>
-        {scopes.map((scope) => (
-          <Checkbox
-            key={scope}
-            label={SCOPE_LABELS[scope]}
-            description={
-              scope === PERSONAL_SCOPE
-                ? 'Tên, số điện thoại, địa chỉ, tài khoản ngân hàng và lời nhắn. Không chọn thì ứng dụng không thấy.'
-                : undefined
-            }
-            checked={allowed.includes(scope)}
-            onCheckedChange={(checked) => {
-              setAllowed(scopes.filter((known) => (known === scope ? checked === true : allowed.includes(known))));
-            }}
-          />
-        ))}
+        <div className="divide-y divide-line rounded-control border border-line px-3 dark:divide-strokedark dark:border-strokedark">
+          {areasOf(scopes).map(({ label, read, write }) => (
+            <div key={label} role="group" aria-label={label} className="flex flex-wrap items-center gap-x-4 py-1">
+              <span aria-hidden className="min-w-52 flex-1 text-sm">
+                {label}
+              </span>
+              <div className="flex gap-x-4">
+                {read ? choice(read, 'Xem') : null}
+                {write ? choice(write, 'Thay đổi') : null}
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-1 text-xs text-muted dark:text-bodydark">
+          Việc về tiền, giá, tồn kho, hủy, xóa, đăng hoặc báo cho khách luôn hỏi bạn trước. Khi shop trả tiền hoặc chi
+          ngân sách, bạn nhập thêm mã 6 số.
+        </p>
+        {scopes.includes(PERSONAL_SCOPE)
+          ? choice(
+              PERSONAL_SCOPE,
+              'Xem dữ liệu cá nhân của khách và đối tác',
+              'Tên, số điện thoại, địa chỉ, tài khoản ngân hàng và lời nhắn. Không chọn thì ứng dụng không thấy.',
+            )
+          : null}
         {isChecked && allowed.length === 0 ? <Alert>Chọn ít nhất một quyền, hoặc từ chối.</Alert> : null}
       </fieldset>
       <TextField

@@ -15,6 +15,8 @@ export const listAuditEventsSchema = z.object({
   entityId: text,
   actorUserId: idSchema.optional(),
   outcome: z.enum(OUTCOMES).optional(),
+  /** Done by a connected application, such as Claude, in the name of a person. */
+  isByApplication: z.stringbool().optional(),
   /** Days of the shop's calendar, both included. */
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
@@ -35,6 +37,8 @@ const auditEventResponseSchema = z.object({
   reason: z.string().nullable(),
   details: personal(z.record(z.string(), z.unknown()).nullable()),
   requestId: z.string().nullable(),
+  /** The application that did it in the name of the person, such as Claude. */
+  application: z.string().nullable(),
 });
 export type AuditEventDto = z.output<typeof auditEventResponseSchema>;
 

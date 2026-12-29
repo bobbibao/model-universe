@@ -7,6 +7,9 @@ import type { ConnectionArea } from '../../connections/index.js';
 const LEFT_OUT: ReadonlySet<string> = new Set([
   // Who may do what, and the connections themselves.
   'AdminAccount.changeRole',
+  'AdminApplicationChange.approve',
+  'AdminApplicationChange.get',
+  'AdminApplicationChange.refuse',
   'AdminConnection.change',
   'AdminConnection.list',
   'AdminConnection.withdraw',

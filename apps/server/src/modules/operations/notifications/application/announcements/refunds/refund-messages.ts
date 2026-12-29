@@ -1,5 +1,6 @@
 import { transferMemo } from '@mu/domain';
-import { renderNotice, vndText } from '../notice-email.js';
+import { renderNotice } from '../notice-email.js';
+import { vndText } from '#common/domain/vnd-text.js';
 import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
 import type { IRefundFacts } from './refund-facts.js';
 

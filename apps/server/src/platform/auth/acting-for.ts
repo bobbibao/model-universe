@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import type { Request } from 'express';
+import { type IActingApplication, rememberApplication } from '../context/acting-application.js';
 import type { IActor } from './actor.interface.js';
 
 const HEADER = 'x-acting-for';
@@ -11,11 +12,15 @@ const HEADER = 'x-acting-for';
  */
 @Injectable()
 export class ActingFor {
-  private readonly people = new Map<string, IActor>();
+  private readonly people = new Map<string, { readonly actor: IActor; readonly application: IActingApplication }>();
 
-  async run<T>(actor: IActor, send: (headers: Readonly<Record<string, string>>) => Promise<T>): Promise<T> {
+  async run<T>(
+    actor: IActor,
+    application: IActingApplication,
+    send: (headers: Readonly<Record<string, string>>) => Promise<T>,
+  ): Promise<T> {
     const id = randomUUID();
-    this.people.set(id, actor);
+    this.people.set(id, { actor, application });
     try {
       return await send({ [HEADER]: id });
     } finally {
@@ -23,8 +28,11 @@ export class ActingFor {
     }
   }
 
-  find(request: Request): IActor | undefined {
+  /** Whom the request is for. What it does is the work of the application from now on. */
+  recognize(request: Request): IActor | undefined {
     const id = request.get(HEADER);
-    return id === undefined ? undefined : this.people.get(id);
+    const known = id === undefined ? undefined : this.people.get(id);
+    if (known) rememberApplication(known.application);
+    return known?.actor;
   }
 }

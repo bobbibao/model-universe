@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { transferMemo } from '@mu/domain';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { type IOrder, OrdersFacade } from '../../../../sales/orders/index.js';
-import { vndText } from './notice-email.js';
+import { vndText } from '#common/domain/vnd-text.js';
 import { type IAlert, NoticesService } from '../notices/notices.service.js';
 
 const HOUR_MS = 3_600_000;
