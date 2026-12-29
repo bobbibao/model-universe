@@ -1,0 +1,164 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { QueryTypes } from 'sequelize';
+import { Sequelize } from 'sequelize-typescript';
+import request, { type Response } from 'supertest';
+import { type IPublicWebAnswer, PublicWebReader } from '#platform/http/public-web.reader.js';
+import { insertRow } from '#test/support/insert-row.js';
+import { signedInAs } from '#test/support/fake-actor.resolver.js';
+import { startApi } from '#test/support/test-apps.js';
+
+export const SHOP = 'https://shop.example';
+export const RESOURCE = `${SHOP}/api/mcp/admin`;
+const REQUESTS = '/api/v1/admin/connections/requests';
+
+const documentOf = (clientId: string, name: string, redirectUris: string[], more: object = {}) => ({
+  ...{ client_id: clientId, client_name: name, client_uri: 'https://claude.ai', redirect_uris: redirectUris },
+  ...{ grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'] },
+  ...{ token_endpoint_auth_method: 'none', ...more },
+});
+
+/** What the two applications of Claude say of themselves on their site. */
+export const CLAUDE = {
+  clientId: 'https://claude.ai/oauth/mcp-oauth-client-metadata',
+  returnAddress: 'https://claude.ai/api/mcp/auth_callback',
+};
+export const CLAUDE_CODE = {
+  clientId: 'https://claude.ai/oauth/claude-code-client-metadata',
+  // Any free port: the document names none.
+  returnAddress: 'http://localhost:3118/callback',
+};
+const DOCUMENTS = [
+  documentOf(CLAUDE.clientId, 'Claude', [CLAUDE.returnAddress]),
+  documentOf(CLAUDE_CODE.clientId, 'Claude Code', ['http://localhost/callback', 'http://127.0.0.1/callback'], {
+    application_type: 'native',
+  }),
+];
+
+/** The sites of the applications. */
+class FakeWeb {
+  readonly asked: string[] = [];
+
+  read(address: string): Promise<IPublicWebAnswer> {
+    this.asked.push(address);
+    const document = DOCUMENTS.find(({ client_id: clientId }) => clientId === address);
+    const content = Buffer.from(JSON.stringify(document ?? {}));
+    return Promise.resolve({ status: document ? 200 : 404, headers: {}, content });
+  }
+}
+
+interface ITokens {
+  readonly access_token: string;
+  readonly refresh_token: string;
+  readonly expires_in: number;
+  readonly scope: string;
+  readonly error?: string;
+}
+
+export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(43) } = {}) => {
+  Object.assign(process.env, { CONNECTIONS_KEY: key });
+  const web = new FakeWeb();
+  const app = await startApi({ override: (builder) => builder.overrideProvider(PublicWebReader).useValue(web) });
+  const sequelize = app.get(Sequelize);
+  const http = () => request(app.getHttpServer());
+  let sequence = 0;
+  const address = () => `203.0.113.${sequence++ % 250}`;
+
+  const addUser = (role: 'ADMIN' | 'STAFF' = 'ADMIN') =>
+    insertRow(sequelize, 'identity."user"', {
+      ...{ email: `a${sequence++}@example.com`, password_hash: '-', first_name: 'Người', last_name: 'Mới', role },
+      ...{ created_at: new Date(), updated_at: new Date() },
+    });
+  const ownerId = await addUser();
+  const owner = signedInAs({ userId: ownerId, role: 'ADMIN', isOwner: true, hasStepUp: true });
+
+  /** Somebody at a browser, with its cookies, at one of the hosts of the shop. */
+  const openBrowser = (host = 'shop.example', actor: Record<string, string> = owner) => {
+    const cookies = new Map<string, string>();
+    const send = async (method: 'get' | 'post', url: string, body?: object): Promise<Response> => {
+      const path = url.startsWith(SHOP) ? url.slice(SHOP.length) : url;
+      const jar = [...cookies].map(([name, value]) => `${name}=${value}`).join('; ');
+      const client = http();
+      const answer = await client[method](path)
+        .set({ ...actor, Host: host, Cookie: jar, 'X-Forwarded-For': address() })
+        .send(body);
+      for (const cookie of answer.get('Set-Cookie') ?? []) {
+        const [name = '', value = ''] = cookie.split(';', 1)[0]!.split(/=(.*)/s);
+        if (value) cookies.set(name, value);
+        else cookies.delete(name);
+      }
+      return answer;
+    };
+    /** Goes to the sign-in like an application sends a person there. */
+    const ask = async (application = CLAUDE_CODE, changes: Record<string, string | undefined> = {}) => {
+      const verifier = randomBytes(32).toString('base64url');
+      const asked = {
+        ...{ client_id: application.clientId, redirect_uri: application.returnAddress, response_type: 'code' },
+        ...{ scope: 'products:read products:write', state: 'of the application', resource: RESOURCE },
+        code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+        ...{ code_challenge_method: 'S256', ...changes },
+      };
+      const given = Object.entries<string | undefined>(asked).filter((pair): pair is [string, string] => !!pair[1]);
+      const query = new URLSearchParams(given);
+      const answer = await send('get', `/api/oauth/authorize?${query.toString()}`);
+      const location = answer.get('Location') ?? '';
+      return { answer, location, verifier, application, requestId: location.split('/').at(-1)! };
+    };
+    const allow = (requestId: string, scopes = ['products:read', 'products:write']) =>
+      send('post', `${REQUESTS}/${requestId}/allow`, { scopes });
+    /** Follows the answer of the consent page back to the application. */
+    const goBack = async (answered: Response): Promise<URL> => {
+      const { continueTo } = answered.body as { continueTo: string };
+      return new URL((await send('get', continueTo)).get('Location')!);
+    };
+    return { cookies, send, ask, allow, goBack, look: (id: string) => send('get', `${REQUESTS}/${id}`) };
+  };
+
+  const token = async (body: Record<string, string>) => {
+    const answer = await http().post('/api/oauth/token').set('X-Forwarded-For', address()).type('form').send(body);
+    return { status: answer.status, ...(answer.body as ITokens) };
+  };
+  const exchange = (code: string, verifier: string, application = CLAUDE_CODE, changes: Record<string, string> = {}) =>
+    token({
+      ...{ grant_type: 'authorization_code', code, code_verifier: verifier, client_id: application.clientId },
+      ...{ redirect_uri: application.returnAddress, resource: RESOURCE, ...changes },
+    });
+  const refresh = (refreshToken: string, application = CLAUDE_CODE) =>
+    token({ grant_type: 'refresh_token', refresh_token: refreshToken, client_id: application.clientId });
+
+  /** From nothing to tokens. */
+  const connect = async ({
+    application = CLAUDE_CODE,
+    host = 'shop.example',
+    actor = owner,
+    scopes = ['products:read', 'products:write'],
+  } = {}) => {
+    const browser = openBrowser(host, actor);
+    const { requestId, verifier } = await browser.ask(application);
+    const back = await browser.goBack(await browser.allow(requestId, scopes));
+    const code = back.searchParams.get('code')!;
+    return { ...(await exchange(code, verifier, application)), code, verifier, back, requestId, browser };
+  };
+
+  /** What an application does with its token. */
+  const callTool = (accessToken: string | undefined, name = 'get_connection', headers: Record<string, string> = {}) =>
+    http()
+      .post('/api/mcp/admin')
+      .set({ Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18', ...headers })
+      .set(accessToken === undefined ? {} : { Authorization: `Bearer ${accessToken}` })
+      .send({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } });
+  const statusWith = async (accessToken: string | undefined) => (await callTool(accessToken)).status;
+
+  const readRows = <T extends object>(sql: string, replacements: Record<string, unknown> = {}) =>
+    sequelize.query<T>(sql, { type: QueryTypes.SELECT, replacements });
+  const turn = async (wanted: boolean) => {
+    const { body } = await http().get('/api/v1/admin/connections').set(owner);
+    const { version } = body as { version: number };
+    return http().put('/api/v1/admin/connections/switch').set(owner).send({ isOn: wanted, expectedVersion: version });
+  };
+  if (isOn) await turn(true).then(({ status }) => status === 204 || Promise.reject(new Error(`Switch: ${status}`)));
+  return {
+    ...{ app, sequelize, http, web, owner, ownerId, addUser, openBrowser, token, exchange, refresh, connect },
+    ...{ callTool, statusWith, readRows, turn },
+  };
+};
+export type ConnectionsTestbed = Awaited<ReturnType<typeof createConnectionsTestbed>>;

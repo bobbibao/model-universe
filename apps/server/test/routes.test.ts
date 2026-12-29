@@ -42,8 +42,9 @@ const GUARDED_OTHERWISE = [
   // A signature or a token comes first.
   ...['AgentApiController.apply', 'AgentApiController.revert', 'BankConfirmationController.receive'],
   ...['PayosWebhookController.receive', 'SuperAiWebhookController.receive'],
-  // They count for themselves: messages, questions, and reports that are dropped without a word.
-  ...['McpController.handle', 'AssistantController.chat', 'ClientErrorsController.report'],
+  // They count for themselves: messages (of everybody and of applications), questions, and reports that are dropped
+  // without a word.
+  ...['McpController.handle', 'McpController.handle', 'AssistantController.chat', 'ClientErrorsController.report'],
 ];
 
 it('finds a route without an access decorator', async () => {

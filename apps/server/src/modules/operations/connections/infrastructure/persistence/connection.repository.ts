@@ -1,0 +1,67 @@
+import { Injectable } from '@nestjs/common';
+import { Op } from 'sequelize';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
+import type { IConnectionRepository } from '../../application/ports/connection.repository.interface.js';
+import { Connection, type ConnectionEnd, type INewConnection } from '../../domain/connection.entity.js';
+import { ConnectionModel } from './connection.model.js';
+import { OauthRecordModel } from './oauth-record.model.js';
+
+const USE_PRECISION_MS = 60_000;
+
+const toConnection = (row: ConnectionModel): Connection => {
+  const { grantId, userId, sessionVersion, clientId, returnHost, scopes } = row;
+  const { createdAt, expiresAt, lastUsedAt, endedAt } = row;
+  return Connection.restore({
+    ...{ id: row.id as number, grantId, userId, sessionVersion, clientId, returnHost, scopes },
+    ...{ createdAt, expiresAt, lastUsedAt, endedAt },
+  });
+};
+
+@Injectable()
+export class ConnectionRepository implements IConnectionRepository {
+  async add(connection: INewConnection, transaction: ITransaction): Promise<number | null> {
+    const [row] = await ConnectionModel.bulkCreate([{ ...connection }], {
+      ignoreDuplicates: true,
+      transaction: toSequelizeTransaction(transaction),
+    });
+    // PostgreSQL gives a skipped row no id.
+    return (row?.id as number | null | undefined) ?? null;
+  }
+
+  async findByGrant(grantId: string): Promise<Connection | null> {
+    const row = await ConnectionModel.findOne({ where: { grantId } });
+    return row && toConnection(row);
+  }
+
+  async listNotEnded(userId?: number): Promise<Connection[]> {
+    const rows = await ConnectionModel.findAll({
+      where: { endedAt: null, expiresAt: { [Op.gt]: new Date() }, ...(userId !== undefined && { userId }) },
+      order: [['id', 'DESC']],
+    });
+    return rows.map(toConnection);
+  }
+
+  async end(
+    id: number,
+    { end, userId }: { readonly end: ConnectionEnd; readonly userId?: number | undefined },
+    inTransaction: ITransaction,
+  ): Promise<Connection | null> {
+    const transaction = toSequelizeTransaction(inTransaction);
+    const [, [row]] = await ConnectionModel.update(
+      { endedAt: new Date(), endReason: end },
+      { where: { id, endedAt: null, ...(userId !== undefined && { userId }) }, returning: true, transaction },
+    );
+    if (!row) return null;
+    await OauthRecordModel.destroy({ where: { grantId: row.grantId }, transaction });
+    return toConnection(row);
+  }
+
+  async markUsed(id: number, now: Date): Promise<void> {
+    const before = new Date(now.getTime() - USE_PRECISION_MS);
+    await ConnectionModel.update(
+      { lastUsedAt: now },
+      { where: { id, lastUsedAt: { [Op.or]: [{ [Op.is]: null }, { [Op.lt]: before }] } } },
+    );
+  }
+}

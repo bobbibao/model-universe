@@ -49,3 +49,12 @@ One word for one thing, in code, comments and conversation. Text for customers a
 | domain event | sự kiện | A fact of the past other modules may react to, such as `payments.PaymentConfirmed.v1` | |
 | outbox | hộp gửi sự kiện | Events stored in the same transaction as the change they describe, delivered after it commits | |
 | inbox | sổ sự kiện đã xử lý | Which handler already finished which event, so a second delivery does nothing | |
+
+## Applications that work for an admin
+
+| Word | Vietnamese | Meaning | Today |
+|---|---|---|---|
+| application | ứng dụng | A program of another company that an admin connects: Claude, Claude Code, ChatGPT | |
+| connection | kết nối | The access of one application in the name of one admin, until it ends or is withdrawn | |
+| connection request | yêu cầu kết nối | An application that waits for the answer of an admin | |
+| scope | quyền | What a connection may do: `products:read`, `products:write` | |

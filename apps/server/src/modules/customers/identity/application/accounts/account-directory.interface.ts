@@ -53,6 +53,8 @@ export interface IAccountDirectory {
   findEmail(userId: number, transaction?: ITransaction): Promise<string | null>;
   /** The accounts with this in their email address. */
   listIdsByEmail(part: string): Promise<number[]>;
+  /** Raised by whatever ends the sessions of an account; `null` when this is no active admin. */
+  findAdminSessionVersion(userId: number): Promise<number | null>;
   /** Of every active admin, the owner included. */
   listAdminEmails(transaction?: ITransaction): Promise<string[]>;
 }

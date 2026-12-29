@@ -90,6 +90,14 @@ export class IdentityFacade {
     return this.directory.listAdminEmails(transaction);
   }
 
+  /**
+   * For access that an admin gave to somebody else: it is worth something only while this is the number it was given
+   * with. A new password, role or authenticator app raises it, and `null` says that this is no active admin.
+   */
+  findAdminSessionVersion(userId: number): Promise<number | null> {
+    return this.directory.findAdminSessionVersion(userId);
+  }
+
   /** How everybody may see these people, by account id; an unknown id is missing. */
   publicAuthorsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IPublicAuthor>> {
     return this.directory.publicAuthorsOf(userIds);

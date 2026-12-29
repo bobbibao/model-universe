@@ -43,6 +43,8 @@ type AdminPermission =
   | 'agent:manage'
   | 'audit:manage'
   | 'audit:read'
+  | 'connections:manage'
+  | 'connections:switch'
   | 'finance:manage'
   | 'inventory:manage'
   | 'loyalty:manage'
@@ -94,6 +96,7 @@ const OWNER_ONLY: ReadonlySet<Permission> = new Set<Permission>([
   'refunds:confirm',
   'accounts:assign-scopes',
   'accounts:reset-second-factor',
+  'connections:switch',
 ]);
 
 /** Why this person may not do it; `null` when they may. */

@@ -3,10 +3,21 @@ import type { NextConfig } from 'next';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
-/** Where the shop runs, its proxy answers `/api` on the host of the pages; a developer has no such proxy. */
+/** What the api answers on the host of the pages, as in `infra/Caddyfile`. */
+const API_PATHS = [
+  '/api/:path*',
+  '/.well-known/oauth-authorization-server',
+  '/.well-known/oauth-protected-resource',
+  '/.well-known/oauth-protected-resource/api/mcp/admin',
+];
+
+/** Where the shop runs, its proxy does this; a developer has no such proxy. */
 const developmentRewrites = (): { source: string; destination: string }[] =>
   process.env.NODE_ENV === 'development'
-    ? [{ source: '/api/:path*', destination: `${process.env.SHOP_API_URL ?? 'http://localhost:3000'}/api/:path*` }]
+    ? API_PATHS.map((path) => ({
+        source: path,
+        destination: `${process.env.SHOP_API_URL ?? 'http://localhost:3000'}${path}`,
+      }))
     : [];
 
 /** The admin site has a port of its own there (`apps/admin/vite.config.ts`). */

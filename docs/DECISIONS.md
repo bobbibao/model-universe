@@ -151,3 +151,30 @@ live promotion or ad.
   Personal Data Protection Law). Server-side events send value, currency, content ids and click ids, and hashed
   identifiers only with consent; browser and server events are matched by `event_id`.
 - **Large spend:** high-tier approvals need the password again and the typed VND total; a second approver is optional.
+
+## ADR-0015: Claude and ChatGPT work with the products through a second MCP endpoint, with OAuth of our own
+
+Accepted on 2026-12-29. The owner asks for changes in Claude or ChatGPT, and the shop does them under its own rules.
+
+- **A second endpoint.** `/api/mcp` stays public, without a sign-in, and reads only. `/api/mcp/admin` has its own tools and
+  wants a token. Each server module names the modules whose tools it shows (`include`), and a test lists both by name.
+- **The shop signs people in itself**, with `oidc-provider`, a certified library. Its admins, their passwords and
+  authenticator apps are already here; an outside identity service would keep a second list of them. Written by hand, a
+  sign-in like this gets its details wrong.
+- **No registration.** The shop knows three applications by the exact address of the document in which each describes
+  itself (Client ID Metadata Document). It reads such a document only over https, from a public address, within 5 seconds
+  and 5 KB, and follows no redirect.
+- **One origin.** Issuer, endpoint and consent page are all under `SHOP_PUBLIC_URL`, whatever host was asked, because the
+  cookie of an admin belongs to one host. An admin who works at `admin.<shop>` signs in once more at the shop.
+- **Tokens** are random words that mean nothing outside, are kept as hashes, and are looked up at every call. A withdrawal, a
+  new password, a lost role or the switch therefore counts at once. An access token lives 15 minutes; a refresh token is
+  good for one use, and its second use ends the connection. A connection ends after 30 days without use, and after 90.
+- **One secret,** `CONNECTIONS_KEY`, for the cookies of a sign-in. The library also wants a key for ID tokens. We give
+  none, so that key is made at each start and thrown away.
+
+`oidc-provider` is pinned to an exact version. **Before an update** read its changelog for Client ID Metadata Documents, a
+draft whose switch names the version of the draft (`ack` in `provider-configuration.ts`), and for the defaults of PKCE,
+refresh tokens and grants. Then run `test/operations/connections`: it goes through every refusal.
+
+Accepted cost: a new application needs a change of the code. The alternative, open registration, lets anybody put a name
+of their choice on the page where the owner says yes.

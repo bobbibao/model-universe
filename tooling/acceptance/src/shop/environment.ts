@@ -142,6 +142,7 @@ export const newShopEnvironment = ({
     ADMIN_EMAIL: ACCOUNTS.admin.email,
     ADMIN_PASSWORD: ACCOUNTS.admin.password,
     SECOND_FACTOR_KEY: Buffer.from(TEST_KEY).subarray(0, 32).toString('base64'),
+    CONNECTIONS_KEY: Buffer.from(TEST_KEY).subarray(0, 32).toString('base64'),
     SHOP_BANK_NAME: 'Test Bank',
     SHOP_BANK_ACCOUNT: '000000000000',
     SHOP_BANK_HOLDER: 'MODEL UNIVERSE TEST',

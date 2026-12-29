@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import webPush from 'web-push';
 import type { ICheck } from '../../../src/check-setup/check.js';
-import { agentKeysCheck, shopKeysCheck } from '../../../src/check-setup/checks/keys.check.js';
+import { agentKeysCheck, connectionsKeyCheck, shopKeysCheck } from '../../../src/check-setup/checks/keys.check.js';
 import {
   bankAccountCheck,
   formCheck,
@@ -75,6 +75,15 @@ describe('keys', () => {
     expect((await look(shopKeysCheck, { SECOND_FACTOR_KEY: first })).message).toContain('CART_QUOTE_KEY');
     expect((await look(shopKeysCheck, { SECOND_FACTOR_KEY: first, CART_QUOTE_KEY: first })).state).toBe('wrong');
     expect((await look(shopKeysCheck, { SECOND_FACTOR_KEY: first, CART_QUOTE_KEY: second })).state).toBe('ok');
+  });
+
+  it('needs no key for connections, or one of its own', async () => {
+    const [first, second] = [key(), key()];
+    expect((await look(connectionsKeyCheck)).state).toBe('empty');
+    expect((await look(connectionsKeyCheck, { CONNECTIONS_KEY: first })).state).toBe('ok');
+    const both = { SECOND_FACTOR_KEY: second, CONNECTIONS_KEY: first };
+    expect((await look(connectionsKeyCheck, both)).state).toBe('ok');
+    expect((await look(connectionsKeyCheck, { ...both, CONNECTIONS_KEY: second })).state).toBe('wrong');
   });
 
   it('needs three long and different keys for the agent, or none', async () => {

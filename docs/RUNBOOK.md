@@ -2,7 +2,7 @@
 
 For the shop owner and whoever runs the servers. Sections 1 to 9 run the shop agent: what to do when something must
 change now. Then: the new platform (10), the demo (11), local models (12), going live on Facebook and the ad platforms
-(13), sign-in (14) and the cutover (15).
+(13), sign-in (14), the cutover (15), backups (16) and connecting Claude or ChatGPT to the products (17).
 
 Console paths are under `/admin/agent/` in the web app (sidebar group **TÁC TỬ AI**). The design behind each control:
 `docs/AGENT.md` section 4 (guardrails, autonomy ramp); the runtime: ADR-0013.
@@ -615,3 +615,50 @@ table with those that were saved; a difference ends it with `FAILED`. Afterwards
 payOS and the carrier did since the backup has to be entered by hand. Delete the private key from the machine.
 
 Try it twice a year on another machine. `infra/smoke.sh` does the same on every change, with made-up data.
+
+## 17. Claude and ChatGPT for the people who run the shop
+
+An admin connects Claude, Claude Code or ChatGPT to `<shop>/api/mcp/admin`. The application then works in the name of
+that admin, with what the admin allowed. It is another endpoint than `/api/mcp`, which is for customers and needs no
+sign-in. So far it has one tool, `get_connection`, which says what the connection may do; the tools for products follow.
+
+### Turn it on
+
+1. Set `CONNECTIONS_KEY` in `infra/.env.platform` (`openssl rand -base64 32`) and start the api again. A shop made by
+   `infra/staging/start.sh` or `pnpm dev` has a key of its own already. `check-setup` says whether the key is right.
+2. The owner opens **Vận hành AI**, **Ứng dụng kết nối** (`/admin/ai/connections`) and turns the switch on. It is off at
+   first, and only the owner may change it.
+
+While it is off, the endpoint, its metadata and the sign-in answer 404, and tokens given before open nothing.
+
+### Connect an application
+
+The address is on that page. In each case the application opens the shop in a browser. Sign in there as an admin, look at
+the name and at the host the answer goes to, choose what it may do, and enter the password.
+
+- **Claude Code:** `claude mcp add --transport http model-universe-admin https://staging.modeluniverse.vn/api/mcp/admin`,
+  then `/mcp` in a session, the server, **Authenticate**.
+- **Claude** (web, desktop, phone): in its settings, under the connectors, add a custom one with the address.
+- **ChatGPT:** in its settings, turn on the developer mode of the apps, then add one with the address and OAuth. Not
+  tried yet, because it needs an account; see below.
+- **On your machine:** `pnpm dev`, then Claude Code with `http://localhost:6050/api/mcp/admin`. The api reads the
+  document of Claude Code from claude.ai, so it needs the internet. Claude and ChatGPT on the web cannot reach your machine.
+
+Then ask the application: "Check the connection to the shop." It calls `get_connection`.
+
+### When something is wrong
+
+| What you see | Why |
+|---|---|
+| 404 at every address | The switch is off, or the key is missing |
+| "Cửa hàng không nhận ứng dụng này" | The application is not on the list (`known-application.policy.ts`), or its document could not be read, which the log of the api says |
+| "Yêu cầu kết nối đã hết hạn" | More than 15 minutes went by, or the page was opened in another browser |
+| The application asks to sign in again | 90 days are over, nobody used it for 30 days, somebody withdrew it, or the admin has a new password, role or authenticator app |
+
+ChatGPT has to identify itself with the address `https://chatgpt.com/oauth/client.json`. If it registers itself instead, it
+gets no further than an error, because the shop has no open registration. Then it needs a client that the owner adds by hand.
+
+### End a connection
+
+**Rút** on the same page ends one at once, with all its tokens. The owner sees and ends all of them, another admin their
+own. The switch ends them all. Every new connection is in the audit log, and the admins get a notice of it.

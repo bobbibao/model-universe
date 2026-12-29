@@ -28,6 +28,8 @@ const INSTRUCTIONS =
         title: 'Model Universe',
         version: '1.0.0',
         instructions: INSTRUCTIONS,
+        // Not the tools of `operations/admin-mcp`.
+        include: [McpModule],
         filter: async ({ tools }) => {
           const { closedTools } = await settings.current();
           return { tools: tools.filter(({ name }) => !closedTools.includes(name)) };
