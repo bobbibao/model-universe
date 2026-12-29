@@ -22,7 +22,7 @@ it('opens nothing without a token, with one of somebody else, or with the cookie
     'resource_metadata="https://shop.example/.well-known/oauth-protected-resource/api/mcp/admin"',
   );
   expect(await bed.statusWith('made-up')).toBe(401);
-  expect((await bed.callTool(undefined, 'get_connection', bed.owner)).status).toBe(401);
+  expect((await bed.callTool(undefined, 'get_connection', { headers: bed.owner })).status).toBe(401);
 
   // And a token is worth nothing in the rest of the shop.
   const { access_token: token } = await bed.connect();

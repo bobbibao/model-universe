@@ -13,6 +13,7 @@ import { ChangeOrderStatusHandler } from './application/commands/change-order-st
 import { ConfirmOrdersHandler } from './application/commands/confirm-orders/confirm-orders.handler.js';
 import { RejectCancellationHandler } from './application/commands/reject-cancellation/reject-cancellation.handler.js';
 import { ORDER_BOOKS_READER } from './application/ports/order-books.reader.interface.js';
+import { ORDER_FIGURES_READER } from './application/ports/order-figures.reader.interface.js';
 import { ORDER_READER } from './application/ports/order.reader.interface.js';
 import { ORDER_REPOSITORY } from './application/ports/order.repository.interface.js';
 import { WAYBILLS } from './application/ports/waybills.interface.js';
@@ -32,6 +33,7 @@ import { OrderPayableSource } from './application/services/order.payable-source.
 import { OrderItemModel } from './infrastructure/persistence/order-item.model.js';
 import { OrderModel } from './infrastructure/persistence/order.model.js';
 import { OrderBooksReader } from './infrastructure/persistence/order-books.reader.js';
+import { OrderFiguresReader } from './infrastructure/persistence/order-figures.reader.js';
 import { OrderReader } from './infrastructure/persistence/order.reader.js';
 import { OrderRepository } from './infrastructure/persistence/order.repository.js';
 import { OrdersFacade } from './orders.facade.js';
@@ -53,6 +55,7 @@ import { OrderController } from './presentation/customer/order.controller.js';
     { provide: ORDER_REPOSITORY, useClass: OrderRepository },
     { provide: ORDER_READER, useClass: OrderReader },
     { provide: ORDER_BOOKS_READER, useClass: OrderBooksReader },
+    { provide: ORDER_FIGURES_READER, useClass: OrderFiguresReader },
     ReturnRegistry,
     WaybillRegistry,
     { provide: WAYBILLS, useExisting: WaybillRegistry },

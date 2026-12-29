@@ -9,6 +9,7 @@ import type {
   IAdminOrderRowView,
   IOwnOrderView,
 } from '#modules/sales/orders/application/queries/order.view.js';
+import { OrdersFacade } from '#modules/sales/orders/index.js';
 import { OrderPurchaseSource } from '#modules/sales/orders/application/services/order.purchase-source.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { addOrder } from '#test/fakes/order-rows.js';
@@ -188,4 +189,36 @@ it('tells identity who bought', async () => {
     { userId: 1, completedOrders: 1 },
   ]);
   expect(await purchases.listBuyers({ minOrders: 2, afterUserId: 0, limit: 10 })).toEqual([]);
+});
+
+describe('the figures of orders, for those who may not know the customers', () => {
+  const page = { page: 1, perPage: 50 };
+
+  it('hold the number, the state, the total and the lines, and nothing else', async () => {
+    const figures = await app.get(OrdersFacade).findFigures(ids.stranger);
+    expect(figures).toEqual({
+      ...{ id: ids.stranger, status: 'PROCESSING', paymentStatus: 'PENDING', totalVnd: 1_000_000 },
+      ...{ createdAt: placedAt, deliveredAt: null },
+      lines: [
+        { productId: expect.any(Number) as number, productName: 'RX-78-2', quantity: 1, unitPriceVnd: 1_000_000 },
+      ],
+    });
+    expect(await app.get(OrdersFacade).findFigures(999_999)).toBeNull();
+  });
+
+  it('are found by state, product and day, the newest first', async () => {
+    const orders = app.get(OrdersFacade);
+    const all = await orders.listFigures({}, page);
+    expect(all.items.map(({ id }) => id)).toEqual(Object.values(ids).toReversed());
+    expect(await orders.listFigures({}, { page: 2, perPage: 4 })).toMatchObject({
+      total: 9,
+      items: all.items.slice(4, 8).map(({ id }) => ({ id })),
+    });
+    const shipped = await orders.listFigures({ statuses: ['SHIPPED', 'CANCELLED'] }, page);
+    expect(shipped.items.map(({ id }) => id)).toEqual([ids.repaid, ids.owed, ids.shipped]);
+    const [{ productId } = { productId: 0 }] = all.items[0]!.lines;
+    expect((await orders.listFigures({ productId }, page)).total).toBe(9);
+    expect((await orders.listFigures({ productId: productId + 1 }, page)).total).toBe(0);
+    expect((await orders.listFigures({ placedAfter: new Date(placedAt.getTime() + 1) }, page)).total).toBe(0);
+  });
 });

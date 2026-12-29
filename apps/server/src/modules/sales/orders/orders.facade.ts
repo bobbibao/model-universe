@@ -25,6 +25,12 @@ import {
   type IOrderBooksReader,
   ORDER_BOOKS_READER,
 } from './application/ports/order-books.reader.interface.js';
+import {
+  type IOrderFigures,
+  type IOrderFiguresFilter,
+  type IOrderFiguresReader,
+  ORDER_FIGURES_READER,
+} from './application/ports/order-figures.reader.interface.js';
 import type { IOrderReturns } from './application/ports/order-returns.interface.js';
 import type { IWaybills } from './application/ports/waybills.interface.js';
 import { GetOwnOrderQuery } from './application/queries/get-own-order/get-own-order.query.js';
@@ -56,6 +62,7 @@ export class OrdersFacade {
     private readonly queryBus: QueryBus,
     @Inject(ORDER_READER) private readonly reader: IOrderReader,
     @Inject(ORDER_BOOKS_READER) private readonly books: IOrderBooksReader,
+    @Inject(ORDER_FIGURES_READER) private readonly figures: IOrderFiguresReader,
     private readonly waybills: WaybillRegistry,
     private readonly returns: ReturnRegistry,
     private readonly mover: OrderMover,
@@ -149,6 +156,16 @@ export class OrdersFacade {
   /** The same for one; `null` for an order that does not exist. */
   findBooked(orderId: number): Promise<IBookedOrder | null> {
     return this.books.find(orderId);
+  }
+
+  /** Orders without anything of their customers, the newest first. */
+  listFigures(filter: IOrderFiguresFilter, page: IPageRequest): Promise<IPage<IOrderFigures>> {
+    return this.figures.list(filter, page);
+  }
+
+  /** The same for one; `null` for an order that does not exist. */
+  findFigures(orderId: number): Promise<IOrderFigures | null> {
+    return this.figures.find(orderId);
   }
 
   /** What was bought, by order. */

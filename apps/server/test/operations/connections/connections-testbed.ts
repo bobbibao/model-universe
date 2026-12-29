@@ -140,12 +140,16 @@ export const createConnectionsTestbed = async ({ isOn = true, key = 'k'.repeat(4
   };
 
   /** What an application does with its token. */
-  const callTool = (accessToken: string | undefined, name = 'get_connection', headers: Record<string, string> = {}) =>
+  const callTool = (
+    accessToken: string | undefined,
+    name = 'get_connection',
+    { headers = {}, input = {} }: { readonly headers?: Record<string, string>; readonly input?: object } = {},
+  ) =>
     http()
       .post('/api/mcp/admin')
       .set({ Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18', ...headers })
       .set(accessToken === undefined ? {} : { Authorization: `Bearer ${accessToken}` })
-      .send({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } });
+      .send({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } });
   const statusWith = async (accessToken: string | undefined) => (await callTool(accessToken)).status;
 
   const readRows = <T extends object>(sql: string, replacements: Record<string, unknown> = {}) =>
