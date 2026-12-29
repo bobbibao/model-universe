@@ -61,7 +61,7 @@ it('slows down one connection that asks too often, and no other', async () => {
   const [last] = await bed.readRows<{ id: number }>('SELECT max(id) - 1 AS id FROM connections.connection');
   const limiter = bed.app
     .get(RateLimiterFactory, { strict: false })
-    .create({ keyPrefix: 'admin-mcp', points: 300, duration: 900 });
+    .create({ keyPrefix: 'connected', points: 300, duration: 900 });
   await limiter.consume(String(last!.id), 300);
   expect((await bed.callTool(wild)).text).toMatch(/asked too often/);
   expect((await bed.callTool(calm)).text).not.toMatch(/asked too often/);

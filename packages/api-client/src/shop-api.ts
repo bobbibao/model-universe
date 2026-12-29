@@ -802,7 +802,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The connected applications: all of them for the owner, their own for another admin */
+        /** The applications of admins: all of them for the owner, their own for another admin */
         get: operations["AdminConnectionController_list_v1"];
         put?: never;
         post?: never;
@@ -922,7 +922,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Owner only: open the endpoint for applications, or close it with its sign-in */
+        /** Owner only: open the applications of admins or of customers, or close them at once */
         put: operations["AdminConnectionController_change_v1"];
         post?: never;
         delete?: never;
@@ -4558,6 +4558,91 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The applications that work with my account, such as Claude or ChatGPT */
+        get: operations["ConnectionController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connections/requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which application asks for what of my account, and where the answer goes */
+        get: operations["ConnectionRequestController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connections/requests/{requestId}/allow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Let the application into my account, with what it asked for or less */
+        post: operations["ConnectionRequestController_allow_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connections/requests/{requestId}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the application away */
+        post: operations["ConnectionRequestController_refuse_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connections/{connectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** End an application of mine at once */
+        delete: operations["ConnectionController_withdraw_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8460,7 +8545,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    confirmTotalVnd?: number;
+                    /** @description The total of the option, typed by the person. Needed above 0, and for the tier "high" also when it is 0. */
+                    confirmTotalVnd?: 0 | number;
                     /** @enum {string} */
                     decision: "approve";
                     note?: string;
@@ -10375,11 +10461,16 @@ export interface operations {
                             /** Format: date-time */
                             lastUsedAt: string | null;
                             returnHost: string;
-                            scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read")[];
+                            scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read" | "my-orders:read" | "my-orders:write" | "my-points:read" | "my-points:write" | "my-trade:read" | "my-trade:write" | "my-account:read" | "my-account:write")[];
                         }[];
+                        customerCount: number;
                         isConfigured: boolean;
-                        isOn: boolean;
-                        version: number;
+                        switches: {
+                            isOn: boolean;
+                            /** @enum {string} */
+                            name: "admin" | "shop" | "shop-bridge";
+                            version: number;
+                        }[];
                     };
                 };
             };
@@ -10520,7 +10611,7 @@ export interface operations {
                         application: string;
                         isOnOwnComputer: boolean;
                         returnHost: string;
-                        scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read")[];
+                        scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read" | "my-orders:read" | "my-orders:write" | "my-points:read" | "my-points:write" | "my-trade:read" | "my-trade:write" | "my-account:read" | "my-account:write")[];
                     };
                 };
             };
@@ -10547,7 +10638,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read")[];
+                    scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read" | "my-orders:read" | "my-orders:write" | "my-points:read" | "my-points:write" | "my-trade:read" | "my-trade:write" | "my-account:read" | "my-account:write")[];
                 };
             };
         };
@@ -10617,6 +10708,8 @@ export interface operations {
                 "application/json": {
                     expectedVersion: number;
                     isOn: boolean;
+                    /** @enum {string} */
+                    name: "admin" | "shop" | "shop-bridge";
                 };
             };
         };
@@ -17276,7 +17369,10 @@ export interface operations {
                 } | {
                     /** @default  */
                     note?: string;
-                    /** @default  */
+                    /**
+                     * @description One of customer_request, out_of_stock, customer_unreachable, payment_not_received, address_unserviceable, suspected_fraud, other; "other" needs a note.
+                     * @default
+                     */
                     reason?: string;
                     /** @enum {string} */
                     status: "CANCELLED";
@@ -28589,6 +28685,183 @@ export interface operations {
             };
         };
     };
+    ConnectionController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        connections: {
+                            application: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            id: number;
+                            /** Format: date-time */
+                            lastUsedAt: string | null;
+                            returnHost: string;
+                            scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read" | "my-orders:read" | "my-orders:write" | "my-points:read" | "my-points:write" | "my-trade:read" | "my-trade:write" | "my-account:read" | "my-account:write")[];
+                        }[];
+                        isOn: boolean;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ConnectionRequestController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: string;
+                        application: string;
+                        isOnOwnComputer: boolean;
+                        returnHost: string;
+                        scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read" | "my-orders:read" | "my-orders:write" | "my-points:read" | "my-points:write" | "my-trade:read" | "my-trade:write" | "my-account:read" | "my-account:write")[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ConnectionRequestController_allow_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read" | "my-orders:read" | "my-orders:write" | "my-points:read" | "my-points:write" | "my-trade:read" | "my-trade:write" | "my-account:read" | "my-account:write")[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        continueTo: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ConnectionRequestController_refuse_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        continueTo: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ConnectionController_withdraw_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connectionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     ConsentController_record_v1: {
         parameters: {
             query?: never;
@@ -29966,7 +30239,10 @@ export interface operations {
                 "application/json": {
                     /** @default  */
                     note?: string;
-                    /** @default  */
+                    /**
+                     * @description One of changed_mind, wrong_address, wrong_item, found_better_price, delivery_too_slow, duplicate_order, other; "other" needs a note.
+                     * @default
+                     */
                     reason?: string;
                 };
             };

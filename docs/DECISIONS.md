@@ -240,3 +240,27 @@ of it. A tool for each of 400 operations would fill the memory of every assistan
   their confirmations, and streams. Files are links: a photo for a minute, the labels of a batch on the admin site.
 
 `minisearch` finds the operations: it is small, has no dependencies and needs no service.
+
+## ADR-0017: Customers use the shop from Claude and ChatGPT at an address of their own
+
+Accepted on 2026-12-29. A customer should do from an application whatever the site lets them do. The bridge of ADR-0016 is
+already there, so this is about who comes in and what is theirs.
+
+- **A third endpoint, `/api/mcp/account`.** `/api/mcp` stays as it is, without a sign-in. Admins and customers get different
+  tools, scopes and instructions, and a token carries the address it is for, so one never opens the other. One address
+  with an optional sign-in was the alternative: Claude can do that, but one list of tools would have to serve strangers
+  and customers, and an application that never asks to sign in would hide what the account can do.
+- **The same OAuth server and the same tables.** A connection knows its audience. The consent page of customers is part of
+  the site, shows which account it is about, and wants no password again, like the rest of their account.
+- **A few tools for what customers do most, the bridge for the rest.** Assistants pick a tool with a clear name more
+  reliably than an operation they first have to find.
+- **Nothing of anybody else.** An operation runs as the route of the site, with the session of that customer, so the same
+  checks hold. A test goes through every operation with an id in its address, with two customers: the wrong one hears
+  exactly what they would hear about an id that does not exist, and nothing changes. A new route is refused by the
+  test until it has its case.
+- **Everything that counts is confirmed.** `own-change-rules.policy.ts` lists what is done at once, such as the wishlist, a
+  notice that is read, or the address book. No code of an authenticator app: customers have none, and no route of theirs
+  pays money out. A request for money back still waits for staff.
+- **Three switches.** Admins, customers, and the bridge for customers. With the last one off the usual tools stay.
+- **Left out** besides what ADR-0016 names: asking the assistant of the shop, and a new return, which needs a video of
+  opening the parcel. `return_order` says what can go back and leads to the page.

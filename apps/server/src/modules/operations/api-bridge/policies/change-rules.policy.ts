@@ -1,26 +1,6 @@
 import { InvalidRequestError } from '#common/domain/errors.js';
-
-type Input = Readonly<Record<string, unknown>>;
-
-/** A read whose answer says how things are now. */
-export interface ILook {
-  readonly operation: string;
-  readonly input: Input;
-  /** The one that counts, when the read answers a list. */
-  readonly isRecord?: (item: Input) => boolean;
-  /** Which list, when the answer has several. */
-  readonly list?: string;
-}
-
-/** How an application may change something. */
-export interface IChangeRule {
-  /** What will happen, for the person who confirms it. */
-  readonly sentence: string;
-  /** The shop pays, or commits a budget: a person enters the code of their authenticator app on a page of the shop. */
-  readonly isCodeRequired?: boolean | ((body: Input) => boolean);
-  /** What the confirmation shows and compares; left out: the record in the path, see `StateReader`. */
-  readonly looks?: (input: Input) => readonly ILook[];
-}
+import { type IChangeRule, type ILook, type Input, look } from './change-rule.js';
+import { OWN_AT_ONCE, OWN_CONFIRMED } from './own-change-rules.policy.js';
 
 /** Each is read and compared, so that nothing of a long list changes unseen. */
 const MAX_LOOKS = 50;
@@ -43,12 +23,6 @@ const refundOf = ({ refundId }: Input): ILook[] => [
     isRecord: ({ id }) => id === Number(refundId),
   },
 ];
-const look = (operation: string, ...names: string[]) => {
-  return (input: Input): ILook[] => [
-    { operation, input: Object.fromEntries(names.map((name) => [name, input[name]])) },
-  ];
-};
-
 /**
  * Everyday work that a later change puts right, that customers do not see, or that only makes the shop spend less: it is
  * done at once.
@@ -128,7 +102,7 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
   // What the agent and everybody else may do.
   'AdminAgentProposals.decide': {
     sentence: 'Duyệt, từ chối hoặc trả lời đề xuất của trợ lý AI',
-    // The route asks for the total of whatever costs something.
+    // The route asks for the total of whatever costs something or is of high risk.
     isCodeRequired: ({ confirmTotalVnd }) => confirmTotalVnd !== undefined,
     looks: ({ threadId, optionId }) => [
       {
@@ -290,10 +264,11 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
   },
 };
 
-export const isDoneAtOnce = (operation: string): boolean => AT_ONCE.has(operation);
+export const isDoneAtOnce = (operation: string): boolean => AT_ONCE.has(operation) || OWN_AT_ONCE.has(operation);
 
 /** `undefined`: nobody decided yet how an application may do this, so none does. */
-export const changeRuleOf = (operation: string): IChangeRule | undefined => CONFIRMED[operation];
+export const changeRuleOf = (operation: string): IChangeRule | undefined =>
+  CONFIRMED[operation] ?? OWN_CONFIRMED[operation];
 
 export const needsCode = ({ isCodeRequired: rule = false }: IChangeRule, body: Input): boolean =>
   typeof rule === 'function' ? rule(body) : rule;

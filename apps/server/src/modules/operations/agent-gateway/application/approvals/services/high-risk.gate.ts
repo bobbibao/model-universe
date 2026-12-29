@@ -38,17 +38,21 @@ export class HighRiskGate {
 
   async assertApproved(decision: IHighRiskDecision): Promise<void> {
     const { userId, hasStepUp, threadId, option, isEdited, confirmedTotalVnd } = decision;
-    if (!hasStepUp)
-      throw new ForbiddenError('Enter the password again before you approve this.', { reason: 'STEP_UP_REQUIRED' });
     // The total the person sees is the total that is signed.
     if (isEdited)
       throw new InvalidRequestError('A high-risk option cannot be edited. Answer the agent, and it proposes again.', {
         reason: 'HIGH_RISK_NOT_EDITABLE',
       });
     if (confirmedTotalVnd === null || confirmedTotalVnd !== option.total_vnd)
-      throw new InvalidRequestError('The total you typed is not the total of the option.', {
-        reason: 'TOTAL_NOT_CONFIRMED',
-      });
+      throw new InvalidRequestError(
+        `This option can cost ${option.total_vnd} VND, and that total has to be confirmed.`,
+        {
+          reason: 'TOTAL_NOT_CONFIRMED',
+        },
+      );
+    // After the total: a connected application learns that this one needs it, and with it the person enters a code.
+    if (!hasStepUp)
+      throw new ForbiddenError('Enter the password again before you approve this.', { reason: 'STEP_UP_REQUIRED' });
     const { values } = await this.settings.readAll();
     if (!values['approvals.high.two_person']) return;
     const actionsHash = createHash('sha256')

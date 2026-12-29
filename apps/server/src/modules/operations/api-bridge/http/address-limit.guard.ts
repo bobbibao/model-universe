@@ -14,7 +14,7 @@ export class AddressLimitGuard implements CanActivate {
   private readonly limiter;
 
   constructor(factory: RateLimiterFactory) {
-    this.limiter = factory.create({ keyPrefix: 'admin-mcp-address', points: MAX_REQUESTS, duration: WINDOW_SECONDS });
+    this.limiter = factory.create({ keyPrefix: 'connected-address', points: MAX_REQUESTS, duration: WINDOW_SECONDS });
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {

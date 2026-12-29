@@ -21,6 +21,25 @@ const LEFT_OUT: ReadonlySet<string> = new Set([
   'AdminSecondFactor.reset',
   // A stream never ends; `AdminNotifications.listLiveAlerts` answers the same.
   'AdminNotifications.streamAlerts',
+  'Notices.stream',
+  // The same for customers.
+  'Connection.list',
+  'Connection.withdraw',
+  'ConnectionRequest.allow',
+  'ConnectionRequest.get',
+  'ConnectionRequest.refuse',
+  // Another assistant, and what a browser does for itself.
+  'Assistant.chat',
+  'ClientErrors.report',
+  'Consent.record',
+  'Notices.subscribe',
+  'Notices.unsubscribe',
+  'Recommendations.record',
+  // The browser sends the file itself; `keep_photo` does that for an application.
+  'Upload.complete',
+  'Upload.start',
+  // Needs the video of opening the parcel, which nobody has as a link; `return_order` leads to the page that takes it.
+  'Return.request',
 ]);
 
 /** Everything of the sign-in, and what providers and browsers send by themselves. */

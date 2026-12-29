@@ -39,8 +39,12 @@ export const decideProposalSchema = z.discriminatedUnion('decision', [
   z.object({
     decision: z.literal('approve'),
     optionId: z.string().max(100),
-    /** The total of the option, typed by the person; only when it costs something. */
-    confirmTotalVnd: vndSchema.optional(),
+    confirmTotalVnd: z
+      .union([z.literal(0), vndSchema])
+      .optional()
+      .describe(
+        'The total of the option, typed by the person. Needed above 0, and for the tier "high" also when it is 0.',
+      ),
     note: note.optional(),
   }),
   z.object({ decision: z.literal('reject'), note: note.optional() }),

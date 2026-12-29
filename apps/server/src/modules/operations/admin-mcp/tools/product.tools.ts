@@ -6,7 +6,6 @@ import { CategoriesService } from '../../../catalog/categories/index.js';
 import { ConditionsFacade } from '../../../catalog/conditions/index.js';
 import { StockFacade } from '../../../catalog/inventory/index.js';
 import { ProductsFacade } from '../../../catalog/products/index.js';
-import { AdminTools, readTool } from './admin-tools.decorator.js';
 import { shopProductOf, shopProductPageOf } from './product.answers.js';
 import {
   catalogChoicesAnswerSchema,
@@ -18,12 +17,13 @@ import {
   shopProductsAnswerSchema,
   stockHistoryAnswerSchema,
 } from './product.schema.js';
+import { ConnectedTools, readTool } from '../../api-bridge/index.js';
 
 const PER_PAGE = 20;
 const MAX_CORRECTIONS = 20;
 
 /** The products as the admin site shows them, for the assistants of admins. */
-@AdminTools()
+@ConnectedTools()
 export class ProductTools {
   private readonly shopUrl: string;
 

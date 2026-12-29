@@ -6,8 +6,8 @@ import { GetConnectionRequestQuery, type IConnectionRequestView } from './get-co
 export class GetConnectionRequestHandler implements IQueryHandler<GetConnectionRequestQuery> {
   constructor(private readonly requests: ConnectionRequestReader) {}
 
-  async execute({ requestId, browser }: GetConnectionRequestQuery): Promise<IConnectionRequestView> {
-    const { request, application } = await this.requests.read(requestId, browser);
+  async execute({ requestId, audience, browser }: GetConnectionRequestQuery): Promise<IConnectionRequestView> {
+    const { request, application } = await this.requests.read(requestId, audience, browser);
     return {
       application: application.name,
       returnHost: new URL(request.returnAddress).host,

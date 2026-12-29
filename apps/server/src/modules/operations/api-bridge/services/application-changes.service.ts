@@ -10,7 +10,8 @@ import { ConflictError, InvalidRequestError, NotFoundError } from '#common/domai
 import { rememberApplication } from '#platform/context/acting-application.js';
 import type { IApplicationAtWork } from '../../connections/index.js';
 import { ApplicationChangeModel, type IOutcome } from '../models/application-change.model.js';
-import { changeRuleOf, type IChangeRule, isDoneAtOnce, needsCode } from '../policies/change-rules.policy.js';
+import type { IChangeRule } from '../policies/change-rule.js';
+import { changeRuleOf, isDoneAtOnce, needsCode } from '../policies/change-rules.policy.js';
 import { askedFacts, type IFact, knownFacts } from '../policies/change-summary.policy.js';
 import { assertBody, type OperationInput } from '../policies/operation-input.policy.js';
 import { type IOperation, OperationCatalogue } from './operation.catalogue.js';
@@ -38,7 +39,7 @@ interface IChangeSummary {
   readonly now: readonly IFact[];
 }
 
-interface IPreparedChange extends IChangeSummary {
+export interface IPreparedChange extends IChangeSummary {
   readonly id: string;
   readonly isCodeRequired: boolean;
   readonly expiresAt: Date;
@@ -70,7 +71,7 @@ export class ApplicationChangesService {
 
   /** The same key again gets the same answer, and nothing happens a second time. */
   async doAtOnce(id: string, input: OperationInput, requestKey: string, by: IApplicationAtWork): Promise<IOutcome> {
-    const operation = this.changeOf(id);
+    const operation = this.changeOf(id, by);
     if (!isDoneAtOnce(id))
       throw new InvalidRequestError(`${id} needs a confirmation. Use prepare_change, then confirm_change.`);
     await this.runner.assertAllowed(operation, by);
@@ -92,7 +93,7 @@ export class ApplicationChangesService {
 
   /** Changes nothing. What comes back is for the person. */
   async prepare(operationId: string, input: OperationInput, by: IApplicationAtWork): Promise<IPreparedChange> {
-    const operation = this.changeOf(operationId);
+    const operation = this.changeOf(operationId, by);
     const rule = this.ruleOf(operationId);
     await this.runner.assertAllowed(operation, by);
     const id = randomUUID();
@@ -120,7 +121,7 @@ export class ApplicationChangesService {
   /** For the page where a person enters the code. */
   async summarize(change: ApplicationChangeModel, by: IApplicationAtWork): Promise<IChangeSummary> {
     const rule = this.ruleOf(change.operation);
-    const operation = this.changeOf(change.operation);
+    const operation = this.changeOf(change.operation, by);
     // They see what they see on the admin site, whatever the application may see.
     const { shown } = await this.states.read(rule, operation, change.input, by, { isForPerson: true });
     return summaryOf(rule, change.input, shown);
@@ -146,7 +147,7 @@ export class ApplicationChangesService {
   ): Promise<IOutcome> {
     const { digest } = await this.states.read(
       this.ruleOf(change.operation),
-      this.changeOf(change.operation),
+      this.changeOf(change.operation, by),
       change.input,
       by,
     );
@@ -175,13 +176,14 @@ export class ApplicationChangesService {
   }
 
   private async run(change: ApplicationChangeModel, by: IApplicationAtWork, hasStepUp = false): Promise<IOutcome> {
-    const operation = this.changeOf(change.operation);
+    const operation = this.changeOf(change.operation, by);
     const { id, input } = change;
     const given = operation.files === null ? withKey(operation, input, id) : {};
     try {
       const answered = await this.runner.run(operation, given, by, {
         ...{ key: id, hasStepUp },
         files: operation.files === null ? [] : await this.fetch(input.links),
+        fields: input,
       });
       if (!('refusal' in answered)) {
         const outcome = { isDone: true, answer: 'link' in answered ? { link: answered.link } : answered.answer };
@@ -210,15 +212,16 @@ export class ApplicationChangesService {
 
   /** One line for the owner, beside what the module itself records. */
   private async record({ id, operation, isCodeRequired: hasCode }: ApplicationChangeModel, by: IApplicationAtWork) {
-    const { connectionId, application: name, userId } = by;
+    const { connectionId, application: name, audience, userId } = by;
     rememberApplication({ name, connectionId });
     await this.unitOfWork.run((transaction) =>
       this.auditLog.record(
         {
-          ...{ actorUserId: userId, action: 'adminMcp.run', entityType: 'operation', entityId: operation },
+          ...{ actorUserId: userId, action: audience === 'admin' ? 'adminMcp.run' : 'accountMcp.run' },
+          ...{ entityType: 'operation', entityId: operation },
           details: {
             changeId: id,
-            what: changeRuleOf(operation)?.sentence ?? this.changeOf(operation).summary,
+            what: changeRuleOf(operation)?.sentence ?? this.changeOf(operation, by).summary,
             hasCode,
           },
         },
@@ -237,8 +240,8 @@ export class ApplicationChangesService {
     );
   }
 
-  private changeOf(id: string): IOperation {
-    const operation = this.catalogue.get(id);
+  private changeOf(id: string, { audience }: IApplicationAtWork): IOperation {
+    const operation = this.catalogue.get(id, audience);
     if (operation.method === 'get') throw new InvalidRequestError(`${id} only reads. Use read_shop.`);
     return operation;
   }

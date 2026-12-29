@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { ConnectionScope } from '../../domain/connection-scope.js';
+import type { Audience, ConnectionScope } from '../../domain/connection-scope.js';
 import type { INewConnection } from '../../domain/connection.entity.js';
 
 /** The browser that asks: a request belongs to the one it started in, which holds a signed cookie of it. */
@@ -11,6 +11,7 @@ export interface IBrowser {
 /** An application waits for the answer of a person. */
 export interface IConnectionRequest {
   readonly id: string;
+  readonly audience: Audience;
   readonly clientId: string;
   readonly returnAddress: string;
   readonly scopes: readonly ConnectionScope[];
@@ -20,6 +21,7 @@ export interface IConnectionRequest {
 
 export interface IAccessToken {
   readonly grantId: string;
+  readonly audience: Audience;
   readonly clientId: string;
   readonly scopes: readonly ConnectionScope[];
   readonly expiresAt: Date;
@@ -30,8 +32,8 @@ export interface IAuthorizationServer {
   readonly isConfigured: boolean;
   /** What it calls itself: the address of the shop. */
   readonly issuer: string;
-  /** The endpoint its tokens are for. */
-  readonly resource: string;
+  /** The endpoints its tokens are for, each for one of them. */
+  readonly resources: Readonly<Record<Audience, string>>;
   /** Answers a request to one of the addresses of the sign-in. */
   handle(browser: IBrowser): Promise<void>;
   /** `null` when it does not wait in this browser, or no longer. */
@@ -43,7 +45,7 @@ export interface IAuthorizationServer {
     browser: IBrowser,
   ): Promise<void>;
   refuse(browser: IBrowser): Promise<void>;
-  /** `null` for anything that is no token of this server for this endpoint, or an old one. */
+  /** `null` for anything that is no token of this server, or an old one. */
   findAccessToken(token: string): Promise<IAccessToken | null>;
   /** Codes, tokens and requests whose time is over. */
   removeExpired(): Promise<void>;

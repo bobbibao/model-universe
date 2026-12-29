@@ -1,6 +1,6 @@
 import type { Request } from 'express';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { CONNECTION_SCOPES } from '#modules/operations/connections/index.js';
+import { SCOPES_OF } from '#modules/operations/connections/index.js';
 import { addOrder } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { insertRow } from '#test/support/insert-row.js';
@@ -9,7 +9,7 @@ import { type ConnectionsTestbed, createConnectionsTestbed, SHOP } from '../../c
 
 const CUSTOMER = { recipient_name: 'Trần Thị Bí Mật', phone: '0987654321', address: '12 Ngõ Kín', note: 'Gọi trước' };
 const SECRETS = [...Object.values(CUSTOMER), 'bimat@example.com'];
-const WITHOUT_PERSONAL = CONNECTION_SCOPES.filter((scope) => scope !== 'customers:read');
+const WITHOUT_PERSONAL = SCOPES_OF.admin.filter((scope) => scope !== 'customers:read');
 
 interface IRead {
   readonly isError: boolean;
@@ -58,7 +58,7 @@ beforeAll(async () => {
     ...{ original_name: 'a.jpg', mime_type: 'image/jpeg', size_bytes: 1, sha256: 'a' },
     uploaded_by_user_id: customerId,
   });
-  everything = await connect(CONNECTION_SCOPES);
+  everything = await connect(SCOPES_OF.admin);
   withoutPersonal = await connect(WITHOUT_PERSONAL);
   onlyProducts = await connect(['products:read']);
 });
@@ -164,7 +164,7 @@ it('asks for less instead of an answer nobody can read', async () => {
 
 it('may do what the person may do now, and nothing when they work here no more', async () => {
   const userId = await bed.addUser();
-  const token = await connect(CONNECTION_SCOPES, signedInAs({ userId, role: 'ADMIN', hasStepUp: true }));
+  const token = await connect(SCOPES_OF.admin, signedInAs({ userId, role: 'ADMIN', hasStepUp: true }));
   // Only an admin with the scope of the money may look at refunds.
   expect(await read(token, 'AdminRefund.list')).toMatchObject({
     isError: true,

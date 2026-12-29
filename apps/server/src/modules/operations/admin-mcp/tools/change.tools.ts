@@ -9,9 +9,6 @@ import { ProposePriceCommand } from '../application/commands/propose-price/propo
 import { ProposeStockCommand } from '../application/commands/propose-stock/propose-stock.command.js';
 import { UndoChangeCommand } from '../application/commands/undo-change/undo-change.command.js';
 import type { IRecordedChange, IRequester } from '../application/services/change.recorder.js';
-import { ChangeLimitGuard } from '../http/change-limit.guard.js';
-import { connectedApplication } from '../http/connected-application.js';
-import { AdminTools, PROPOSALS_PAGE, writeTool } from './admin-tools.decorator.js';
 import {
   type AddProductToolDto,
   addProductToolSchema,
@@ -26,11 +23,13 @@ import {
   type UndoChangeToolDto,
   undoChangeToolSchema,
 } from './change.schema.js';
+import { ChangeLimitGuard, connectedApplication, ConnectedTools } from '../../api-bridge/index.js';
+import { PROPOSALS_PAGE, writeTool } from './write-tool.js';
 
 type Pictures = [string, ...string[]];
 
 /** What the assistants of admins may change. Nothing here deletes, publishes, or changes a price or the stock. */
-@AdminTools()
+@ConnectedTools()
 @UseGuards(ChangeLimitGuard)
 export class ChangeTools {
   private readonly shopUrl: string;

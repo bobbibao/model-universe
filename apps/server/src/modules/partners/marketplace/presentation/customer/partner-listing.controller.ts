@@ -13,7 +13,7 @@ import {
 import { type Command, CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Idempotent } from '@nestjs/idempotency';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { ApiConsumes, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { InvalidRequestError } from '#common/domain/errors.js';
 import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
@@ -101,6 +101,16 @@ export class PartnerListingController {
   @HttpCode(200)
   @UseInterceptors(FilesInterceptor('files', MAX_PHOTOS, { limits: { fileSize: MAX_PHOTO_BYTES } }))
   @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['files', 'publicationConsent'],
+      properties: {
+        files: { type: 'array', items: { type: 'string', format: 'binary' }, maxItems: MAX_PHOTOS },
+        publicationConsent: { type: 'string', enum: ['true'] },
+      },
+    },
+  })
   @ApiOperation({ summary: 'Upload up to 10 pictures of the goods, with the consent to publish them' })
   @ApiOkResponse({ standardSchema: photosResponseSchema })
   upload(

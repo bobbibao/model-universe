@@ -15,6 +15,7 @@ import { AUTHORIZATION_SERVER } from './application/ports/authorization-server.i
 import { CONNECTION_SWITCH_REPOSITORY } from './application/ports/connection-switch.repository.interface.js';
 import { CONNECTION_REPOSITORY } from './application/ports/connection.repository.interface.js';
 import { GetConnectionRequestHandler } from './application/queries/get-connection-request/get-connection-request.handler.js';
+import { GetConnectionSettingsHandler } from './application/queries/get-connection-settings/get-connection-settings.handler.js';
 import { GetConnectionsHandler } from './application/queries/get-connections/get-connections.handler.js';
 import { ConnectionRequestReader } from './application/services/connection-request.reader.js';
 import { ConnectionChecker } from './application/services/connection.checker.js';
@@ -32,20 +33,28 @@ import { OauthRecordModel } from './infrastructure/persistence/oauth-record.mode
 import { OauthRecordRepository } from './infrastructure/persistence/oauth-record.repository.js';
 import { AdminConnectionRequestController } from './presentation/admin/admin-connection-request.controller.js';
 import { AdminConnectionController } from './presentation/admin/admin-connection.controller.js';
+import { ConnectionRequestController } from './presentation/customer/connection-request.controller.js';
+import { ConnectionController } from './presentation/customer/connection.controller.js';
 import { AuthorizationServerController } from './presentation/oauth/authorization-server.controller.js';
 import { ConnectionSwitchMiddleware } from './presentation/oauth/connection-switch.middleware.js';
 
-/** Everything of it that a visitor could find, the endpoint of `admin-mcp` included. */
-const ADDRESSES = [...WELL_KNOWN_PATHS, 'oauth/{*path}', 'mcp/admin'];
+/** Everything of it that a visitor could find, the endpoints of `admin-mcp` and `account-mcp` included. */
+const ADDRESSES = [...WELL_KNOWN_PATHS, 'oauth/{*path}', 'mcp/admin', 'mcp/account'];
 
-/** Applications of other companies that work with the shop in the name of an admin: who they are and what they may. */
+/** Applications of other companies that work with the shop in the name of an admin or a customer: who they are and what they may. */
 @Module({
   imports: [
     CqrsModule,
     IdentityModule,
     SequelizeModule.forFeature([ConnectionModel, ConnectionSettingModel, OauthRecordModel]),
   ],
-  controllers: [AuthorizationServerController, AdminConnectionController, AdminConnectionRequestController],
+  controllers: [
+    AuthorizationServerController,
+    AdminConnectionController,
+    AdminConnectionRequestController,
+    ConnectionController,
+    ConnectionRequestController,
+  ],
   providers: [
     { provide: AUTHORIZATION_SERVER, useClass: AuthorizationServer },
     { provide: CONNECTION_REPOSITORY, useClass: ConnectionRepository },
@@ -68,6 +77,7 @@ const ADDRESSES = [...WELL_KNOWN_PATHS, 'oauth/{*path}', 'mcp/admin'];
     SwitchConnectionsHandler,
     RemoveEndedRecordsHandler,
     GetConnectionsHandler,
+    GetConnectionSettingsHandler,
     GetConnectionRequestHandler,
     ConnectionsFacade,
   ],

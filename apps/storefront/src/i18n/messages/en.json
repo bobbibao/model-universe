@@ -555,7 +555,8 @@
     "partnerListings": "My listings",
     "seller": "Seller storefront",
     "saved": "Saved models",
-    "assistantMemory": "What the assistant remembers about you"
+    "assistantMemory": "What the assistant remembers about you",
+    "connections": "Connected applications"
   },
   "conditions": {
     "new": "New",
@@ -2351,6 +2352,7 @@
       "order_confirmed": "Order placed",
       "order_shipped": "Your order is on its way",
       "order_delivered": "Order delivered",
+      "connection_allowed": "An application was connected to your account",
       "loyalty_earned": "Member points added",
       "refund_update": "Refund update",
       "reservation_update": "Hold update",
@@ -2412,7 +2414,8 @@
         "restock": "Restock",
         "other": "Notice",
         "partner": "Seller",
-        "refund": "Refunds"
+        "refund": "Refunds",
+        "connection": "Connected applications"
       },
       "signInNote": "Please sign in to see your personal notifications.",
       "unreadCount": "{count} unread",
@@ -2544,7 +2547,9 @@
         "answer": "Use Address book to save and edit delivery details, then choose a saved address at checkout. Editing an address does not change an order already placed."
       }
     },
-    "guestIntro": "Sign in to follow your orders, explore membership rewards and keep your account details in one place."
+    "guestIntro": "Sign in to follow your orders, explore membership rewards and keep your account details in one place.",
+    "connectionsTitle": "Connected applications",
+    "connectionsNote": "Use the shop from Claude or ChatGPT, and disconnect at any time."
   },
   "profile": {
     "saveFailed": "Your changes could not be saved. Please try again.",
@@ -3737,5 +3742,49 @@
       "parcel": "Parcel {index}/{count}"
     },
     "cashPayment": "Verified cash payment"
+  },
+  "connections": {
+    "title": "Connected applications",
+    "intro": "Follow orders, spend points or reserve a kit right in Claude or ChatGPT. You choose what an application may do, and disconnect it at any time.",
+    "none": "No application is connected to your account yet.",
+    "isOff": "The shop has closed connections to other applications for now.",
+    "howTitle": "Connect an application",
+    "address": "The address to add to the application",
+    "copy": "Copy the address",
+    "copied": "Address copied.",
+    "steps": {
+      "claude": "Claude: in the settings, open Connectors and add a custom connector with this address.",
+      "chatgpt": "ChatGPT: in the settings, open Apps, turn on Developer mode, then add an app with this address."
+    },
+    "end": "Disconnect",
+    "endOne": "Disconnect {application}",
+    "endTitle": "Disconnect {application}?",
+    "endNote": "The application loses its access at once. To use it again, connect it from the start.",
+    "ended": "{application} is disconnected.",
+    "mayChange": "See and change: {area}",
+    "maySee": "Only see: {area}",
+    "neverUsed": "Not used yet.",
+    "lastUsed": "Last used {day}.",
+    "expires": "Ends {day}.",
+    "areas": {
+      "orders": "Orders, payments, reservations, returns and reviews",
+      "points": "Points, vouchers and offers",
+      "trade": "Buyback, pawn and selling",
+      "account": "Profile, addresses, wishlist and notifications"
+    },
+    "askTitle": "Let {application} into your account?",
+    "account": "Account",
+    "returnsTo": "Access goes to",
+    "ownComputer": "{returnHost} (the computer you are using)",
+    "ownComputerNote": "Allow this only if you have just pressed sign in in {application} on this computer.",
+    "mayDo": "What the application may do for you",
+    "see": "See",
+    "change": "Change",
+    "asksFirst": "Orders, cancellations, spending points and every agreement with the shop always ask you first. Money only moves when you pay at your bank.",
+    "ends": "Access ends after 90 days, or after 30 days without use. Changing your password also disconnects every application.",
+    "allow": "Allow",
+    "refuse": "Refuse",
+    "goneTitle": "This request has ended",
+    "goneNote": "Close this page and connect again from the application. Use one browser from start to end and answer within 15 minutes."
   }
 }

@@ -555,7 +555,8 @@
     "partnerListings": "Hàng đăng bán của tôi",
     "seller": "Gian hàng đối tác",
     "saved": "Mô hình yêu thích",
-    "assistantMemory": "Trợ lý nhớ gì về bạn"
+    "assistantMemory": "Trợ lý nhớ gì về bạn",
+    "connections": "Ứng dụng đã kết nối"
   },
   "conditions": {
     "new": "New",
@@ -2351,6 +2352,7 @@
       "order_confirmed": "Đặt hàng thành công",
       "order_shipped": "Đơn hàng đang được giao",
       "order_delivered": "Đơn hàng đã giao",
+      "connection_allowed": "Một ứng dụng vừa được kết nối với tài khoản của bạn",
       "loyalty_earned": "Đã cộng điểm thành viên",
       "refund_update": "Cập nhật hoàn tiền",
       "reservation_update": "Cập nhật giữ hàng",
@@ -2412,7 +2414,8 @@
         "restock": "Tồn kho",
         "other": "Thông báo",
         "partner": "Đối tác",
-        "refund": "Hoàn tiền"
+        "refund": "Hoàn tiền",
+        "connection": "Ứng dụng kết nối"
       },
       "signInNote": "Vui lòng đăng nhập để xem thông báo cá nhân của bạn.",
       "unreadCount": "{count} chưa đọc",
@@ -2544,7 +2547,9 @@
         "answer": "Dùng Sổ địa chỉ để lưu và chỉnh sửa thông tin, sau đó chọn địa chỉ đã lưu khi thanh toán. Việc sửa địa chỉ không thay đổi đơn đã đặt."
       }
     },
-    "guestIntro": "Đăng nhập để theo dõi đơn hàng, khám phá quyền lợi thành viên và quản lý tài khoản trong cùng một nơi."
+    "guestIntro": "Đăng nhập để theo dõi đơn hàng, khám phá quyền lợi thành viên và quản lý tài khoản trong cùng một nơi.",
+    "connectionsTitle": "Ứng dụng đã kết nối",
+    "connectionsNote": "Dùng shop từ Claude hoặc ChatGPT, và ngắt kết nối bất cứ lúc nào."
   },
   "profile": {
     "saveFailed": "Chưa thể lưu thay đổi. Vui lòng thử lại.",
@@ -3737,5 +3742,49 @@
       "parcel": "Kiện {index}/{count}"
     },
     "cashPayment": "Tiền mặt đã xác nhận"
+  },
+  "connections": {
+    "title": "Ứng dụng đã kết nối",
+    "intro": "Hỏi đơn hàng, đổi điểm hay giữ hàng ngay trong Claude hoặc ChatGPT. Bạn chọn ứng dụng được làm gì, và ngắt kết nối bất cứ lúc nào.",
+    "none": "Chưa có ứng dụng nào kết nối với tài khoản của bạn.",
+    "isOff": "Shop đang tạm đóng kết nối với ứng dụng bên ngoài.",
+    "howTitle": "Kết nối một ứng dụng",
+    "address": "Địa chỉ để thêm vào ứng dụng",
+    "copy": "Sao chép địa chỉ",
+    "copied": "Đã sao chép địa chỉ.",
+    "steps": {
+      "claude": "Claude: trong phần cài đặt, mở Connectors, thêm custom connector với địa chỉ này.",
+      "chatgpt": "ChatGPT: trong phần cài đặt, mở Apps, bật Developer mode, rồi thêm ứng dụng với địa chỉ này."
+    },
+    "end": "Ngắt kết nối",
+    "endOne": "Ngắt kết nối {application}",
+    "endTitle": "Ngắt kết nối {application}?",
+    "endNote": "Ứng dụng mất quyền ngay. Muốn dùng lại thì bạn kết nối lại từ đầu.",
+    "ended": "Đã ngắt kết nối {application}.",
+    "mayChange": "Xem và thay đổi: {area}",
+    "maySee": "Chỉ xem: {area}",
+    "neverUsed": "Chưa dùng.",
+    "lastUsed": "Dùng lần cuối {day}.",
+    "expires": "Hết hạn {day}.",
+    "areas": {
+      "orders": "Đơn hàng, thanh toán, giữ hàng, đổi trả và đánh giá",
+      "points": "Điểm, voucher và ưu đãi",
+      "trade": "Thu mua, cầm cố và đăng bán",
+      "account": "Hồ sơ, địa chỉ, yêu thích và thông báo"
+    },
+    "askTitle": "Cho {application} kết nối với tài khoản của bạn?",
+    "account": "Tài khoản",
+    "returnsTo": "Trả quyền về",
+    "ownComputer": "{returnHost} (máy tính bạn đang dùng)",
+    "ownComputerNote": "Chỉ cho phép khi chính bạn vừa bấm đăng nhập trong {application} trên máy này.",
+    "mayDo": "Ứng dụng được làm gì thay bạn",
+    "see": "Xem",
+    "change": "Thay đổi",
+    "asksFirst": "Đặt hàng, hủy, đổi điểm và mọi thỏa thuận với shop luôn hỏi bạn trước. Tiền chỉ đi khi bạn tự trả qua ngân hàng.",
+    "ends": "Quyền hết hạn sau 90 ngày, hoặc sau 30 ngày không dùng. Đổi mật khẩu cũng ngắt mọi ứng dụng.",
+    "allow": "Cho phép",
+    "refuse": "Từ chối",
+    "goneTitle": "Yêu cầu kết nối đã hết hạn",
+    "goneNote": "Hãy đóng trang này và kết nối lại từ ứng dụng. Dùng một trình duyệt từ đầu đến cuối và trả lời trong 15 phút."
   }
 }

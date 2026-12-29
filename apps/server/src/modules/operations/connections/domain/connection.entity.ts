@@ -1,4 +1,4 @@
-import type { ConnectionScope } from './connection-scope.js';
+import type { Audience, ConnectionScope } from './connection-scope.js';
 
 /** A connection is for a while: whoever still wants it allows it again. */
 export const MAX_DAYS = 90;
@@ -14,6 +14,7 @@ export interface IConnectionProps {
   readonly id: number;
   /** What the sign-in calls it; every token of the connection names it. */
   readonly grantId: string;
+  readonly audience: Audience;
   readonly userId: number;
   /** Of the account when it allowed the connection. A new role, password or authenticator app raises it. */
   readonly sessionVersion: number;
@@ -30,7 +31,7 @@ export type INewConnection = Omit<IConnectionProps, 'id' | 'lastUsedAt' | 'ended
 
 type AllowedConnection = Omit<INewConnection, 'createdAt' | 'expiresAt'>;
 
-/** The access of one application in the name of one admin. */
+/** The access of one application in the name of one person. */
 export class Connection {
   private constructor(readonly props: IConnectionProps) {}
 
@@ -44,7 +45,7 @@ export class Connection {
     return new Connection(props);
   }
 
-  /** `sessionVersion`: of the account now, `null` when it is no active admin any more. */
+  /** `sessionVersion`: of the account now, `null` when it may not sign in there any more. */
   isOpen(sessionVersion: number | null, now: Date): boolean {
     const { createdAt, lastUsedAt, expiresAt, endedAt } = this.props;
     const isInTime = expiresAt > now && daysAfter(lastUsedAt ?? createdAt, MAX_IDLE_DAYS) > now;

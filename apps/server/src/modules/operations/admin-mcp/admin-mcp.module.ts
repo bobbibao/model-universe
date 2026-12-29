@@ -1,9 +1,6 @@
-import { Module, UseGuards, VERSION_NEUTRAL } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
-import { McpModule as McpServerModule } from '@nestjs/mcp';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { ApiExcludeController } from '@nestjs/swagger';
-import { Public } from '#platform/auth/access.decorator.js';
 import { PublicWebReader } from '#platform/http/public-web.reader.js';
 import { CategoriesModule } from '../../catalog/categories/index.js';
 import { ConditionsModule } from '../../catalog/conditions/index.js';
@@ -12,10 +9,7 @@ import { MediaModule } from '../../catalog/media/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { IdentityModule } from '../../customers/identity/index.js';
 import { OrdersModule } from '../../sales/orders/index.js';
-import { ApiBridgeModule } from '../api-bridge/index.js';
-import { CONNECTION_SCOPES, ConnectionsFacade, ConnectionsModule } from '../connections/index.js';
-import { AddressLimitGuard } from './http/address-limit.guard.js';
-import { authInfoOf } from './http/connected-application.js';
+import { ApiBridgeModule, BridgeChangeTools, BridgeTools, connectedEndpoint } from '../api-bridge/index.js';
 import { AddDraftHandler } from './application/commands/add-draft/add-draft.handler.js';
 import { DecideProposalHandler } from './application/commands/decide-proposal/decide-proposal.handler.js';
 import { EditContentHandler } from './application/commands/edit-content/edit-content.handler.js';
@@ -34,8 +28,6 @@ import { ProposalModel } from './infrastructure/persistence/proposal.model.js';
 import { ProposalRepository } from './infrastructure/persistence/proposal.repository.js';
 import { PictureImporter } from './infrastructure/web/picture.importer.js';
 import { ApplicationProposalController } from './presentation/admin/application-proposal.controller.js';
-import { BridgeChangeTools } from './tools/bridge/bridge-change.tools.js';
-import { BridgeTools } from './tools/bridge/bridge.tools.js';
 import { ChangeTools } from './tools/change.tools.js';
 import { ConnectionTools } from './tools/connection.tools.js';
 import { OrderTools } from './tools/order.tools.js';
@@ -60,7 +52,6 @@ const INSTRUCTIONS =
     ApiBridgeModule,
     CategoriesModule,
     ConditionsModule,
-    ConnectionsModule,
     CqrsModule,
     IdentityModule,
     InventoryModule,
@@ -68,34 +59,13 @@ const INSTRUCTIONS =
     OrdersModule,
     ProductsModule,
     SequelizeModule.forFeature([ProductChangeModel, ProposalModel]),
-    McpServerModule.forRootAsync({
-      imports: [ConnectionsModule],
-      inject: [ConnectionsFacade],
-      useFactory: (connections: ConnectionsFacade) => ({
-        name: 'model-universe-admin',
-        title: 'Model Universe (quản trị)',
-        version: '1.0.0',
-        instructions: INSTRUCTIONS,
-        include: [AdminMcpModule],
-        auth: {
-          verifier: {
-            verifyAccessToken: async (token) => {
-              const application = await connections.verify(token);
-              return application && authInfoOf(token, connections.resource, application);
-            },
-          },
-          resource: connections.resource,
-          resourceName: 'Model Universe',
-          authorizationServers: [connections.issuer],
-          scopesSupported: [...CONNECTION_SCOPES],
-          // Each tool names its scope. One for the endpoint would be the only one applications ask for.
-        },
-      }),
+    connectedEndpoint({
+      audience: 'admin',
       path: 'mcp/admin',
-      // Applications keep the address people gave them.
-      endpointVersion: VERSION_NEUTRAL,
-      // The protocol describes its tools itself; the OpenAPI document leaves this route out.
-      decorators: [Public(), UseGuards(AddressLimitGuard), ApiExcludeController()],
+      name: 'model-universe-admin',
+      title: 'Model Universe (quản trị)',
+      instructions: INSTRUCTIONS,
+      include: () => AdminMcpModule,
     }),
   ],
   controllers: [ApplicationProposalController],

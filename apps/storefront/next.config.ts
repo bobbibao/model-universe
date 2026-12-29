@@ -9,6 +9,7 @@ const API_PATHS = [
   '/.well-known/oauth-authorization-server',
   '/.well-known/oauth-protected-resource',
   '/.well-known/oauth-protected-resource/api/mcp/admin',
+  '/.well-known/oauth-protected-resource/api/mcp/account',
 ];
 
 /** Where the shop runs, its proxy does this; a developer has no such proxy. */

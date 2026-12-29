@@ -10,8 +10,8 @@ type ApplicationWork =
 type DoneWork = ApplicationWork['items'][number];
 
 const PER_PAGE = 10;
-/** What the audit log calls everything an application did. */
-const ACTION = 'adminMcp.';
+/** What the audit log calls everything an application did, for an admin (`adminMcp.`) or a customer (`accountMcp.`). */
+const ACTION = 'Mcp.';
 /** The work that has a tool of its own; the rest says in its details what it was. */
 const TOOLS: Readonly<Record<string, string>> = {
   'adminMcp.add': 'Thêm sản phẩm nháp',
