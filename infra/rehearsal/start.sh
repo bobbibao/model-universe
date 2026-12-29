@@ -6,8 +6,8 @@
 #   mu-old-shop.enc and mu-old-shop.key   the copy, encrypted; or copy/ with old.dump, uploads/, images/, evidence/
 #   keys.env                              keys with the names of infra/platform.env.example; the secrets of the codespace
 #                                         with these names count too
-# It loads the copy the first time and with --new-copy, which throws away what was done in the rehearsal. The real shop
-# goes on: protect.sql keeps this one from closing its payments and parcels. No parcel is booked, no refund sent and
+# It loads the copy the first time, after a change of the tables and with --new-copy, which throws away what was done in
+# the rehearsal. The real shop goes on: protect.sql keeps this one from closing its payments and parcels. No parcel is booked, no refund sent and
 # nothing posted or advertised from here.
 set -euo pipefail
 
@@ -84,6 +84,7 @@ CI_READER_PASSWORD=$(secret)
 SHOP_AGENT_PASSWORD=$(secret)
 ENV
 fi
+grep -q '^CONNECTIONS_KEY=' "$private/made.env" || echo "CONNECTIONS_KEY=$(key)" >>"$private/made.env"
 {
   cat "$private/made.env"
   # Never a real parcel, and never money sent by the server.
@@ -156,13 +157,15 @@ load_copy() {
   step 'Tách bản thử khỏi shop thật'
   psql --dbname model_universe <rehearsal/protect.sql >/dev/null
   psql --dbname postgres --command 'drop database old_shop with (force)' </dev/null
-  touch "$private/is-loaded"
+  echo "$tables" >"$private/is-loaded"
 }
 
 mkdir -p "$private/report"
 step 'Bật cơ sở dữ liệu'
 compose up --detach --wait postgres redis
-if $is_new_copy || [[ ! -f "$private/is-loaded" ]]; then
+# A table that changed has no migration of its own yet, so the copy is loaded again.
+tables=$(cat ../apps/server/src/database/migrations/*.ts | sha256sum | cut -c1-16)
+if $is_new_copy || [[ "$(cat "$private/is-loaded" 2>/dev/null)" != "$tables" ]]; then
   rm -f "$private/is-loaded"
   load_copy
 fi

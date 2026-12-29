@@ -3,7 +3,16 @@ import { MAPPED_TABLES, schemaOf } from './mapping.js';
 
 /** Every schema the migrations create. */
 export const NEW_SCHEMAS: readonly string[] = [
-  ...new Set([...MAPPED_TABLES.map(schemaOf), 'platform', 'outbox', 'audit', 'media', 'mcp', 'analytics']),
+  ...new Set([
+    ...MAPPED_TABLES.map(schemaOf),
+    'platform',
+    'outbox',
+    'audit',
+    'media',
+    'mcp',
+    'connections',
+    'analytics',
+  ]),
 ];
 
 /** A row here was written by the new system itself, never by the load: the database is in use. */
