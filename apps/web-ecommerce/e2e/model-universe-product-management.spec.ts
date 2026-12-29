@@ -31,7 +31,7 @@ for (const locale of ['vi', 'en']) for (const width of [1440, 390]) {
     await page.getByRole('button', { name: labels.next, exact: true }).click();
     await page.getByRole('button', { name: labels.next, exact: true }).click();
     await expect(page.getByText(labels.validation.mainImageRequired, { exact: true })).toBeVisible();
-    await page.getByLabel(labels.chooseImage, { exact: false }).setInputFiles(path.resolve('public/images/catalog/strike-freedom-custom.webp'));
+    await page.locator('.compact-admin-create-card input[type="file"]').setInputFiles(path.resolve('public/images/catalog/strike-freedom-custom.webp'));
     await expect(page.getByRole('button', { name: labels.removeImage.replace('{label}', labels.mainImage), exact: true })).toBeVisible();
     await page.getByRole('button', { name: labels.next, exact: true }).click();
     await page.getByLabel(labels.sellingPrice, { exact: true }).fill('350000');

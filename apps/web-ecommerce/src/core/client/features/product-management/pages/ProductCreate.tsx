@@ -12,7 +12,8 @@ import Stepper from '@/components/Stepper/Stepper';
 import ProductApi from '@/core/client/api/Product';
 import { formatVND } from '@/shared/server/utils/utils';
 import { lastListPath } from '../productListState';
-import ProductImagesField, { ImageItem, imageFromUrl, uploadPendingImages } from '../components/ProductImagesField';
+import ProductImagesField from '../components/ProductImagesField';
+import { type ImageItem, imageFromUrl, uploadPendingImages } from '../productPhotos';
 import { BasicInfoFields, InventoryFields, PricingFields } from '../components/ProductFormSections';
 import {
   ProductFormErrors,
