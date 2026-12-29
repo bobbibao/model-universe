@@ -39,7 +39,7 @@ import {
 } from './application/sale-items/promoted-product.reader.interface.js';
 import type { IFilterChoices, ShopSort } from './application/search/product.catalog.interface.js';
 import type { IShelfFilter, IShelfSort } from './application/search/product.shelf.interface.js';
-import type { ISalePrices } from './application/sale-items/sale-prices.interface.js';
+import type { IProductSalePrice, ISalePrices } from './application/sale-items/sale-prices.interface.js';
 import { GetProductFiltersQuery } from './application/search/queries/get-product-filters/get-product-filters.query.js';
 import { GetProductPageQuery } from './application/search/queries/get-product-page/get-product-page.query.js';
 import {
@@ -97,8 +97,11 @@ export class ProductsFacade {
   }
 
   /** One product with everything staff see, its cost and supplier included. */
-  getForStaff(productId: number): Promise<IProductView> {
-    return this.queryBus.execute(new GetProductQuery(productId));
+  async getForStaff(productId: number): Promise<IProductView & IProductSalePrice> {
+    const product = await this.queryBus.execute(new GetProductQuery(productId));
+    const price = (await this.salePrices.prices.salePrices([product])).get(productId);
+    if (!price) throw new Error(`Product ${productId} has no sale price.`);
+    return { ...product, ...price };
   }
 
   /** The brands, scales and prices there are. */

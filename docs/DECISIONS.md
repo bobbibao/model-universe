@@ -169,6 +169,9 @@ Accepted on 2026-12-29. The owner asks for changes in Claude or ChatGPT, and the
 - **Tokens** are random words that mean nothing outside, are kept as hashes, and are looked up at every call. A withdrawal, a
   new password, a lost role or the switch therefore counts at once. An access token lives 15 minutes; a refresh token is
   good for one use, and its second use ends the connection. A connection ends after 30 days without use, and after 90.
+- **Orders without customers.** The tools read orders through `OrdersFacade.listFigures`, which selects the number, state,
+  total and lines and nothing else, and finds no order by a name, a phone number or a word of a note. The tools for
+  products name each field they answer; the import price, the supplier, papers and notes of staff are not among them.
 - **One secret,** `CONNECTIONS_KEY`, for the cookies of a sign-in. The library also wants a key for ID tokens. We give
   none, so that key is made at each start and thrown away.
 

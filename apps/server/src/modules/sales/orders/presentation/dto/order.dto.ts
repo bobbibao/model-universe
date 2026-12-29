@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
 import { ORDER_ATTENTIONS, ORDER_SORTS, ORDER_TABS } from '../../application/ports/order.reader.interface.js';
+import { ORDER_STATUSES } from '../../domain/order.entity.js';
 import { CUSTOMER_CANCEL_REASONS, STAFF_CANCEL_REASONS } from '../../domain/cancellation.policy.js';
 
 /** Which reasons and notes are allowed is a rule of the order: it answers `CANCEL_REASON_REQUIRED`. */
@@ -27,7 +28,7 @@ export const confirmedOrdersResponseSchema = z.object({
   refused: z.array(z.object({ id: z.int(), reason: z.string() })),
 });
 
-const status = z.enum(['PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']);
+const status = z.enum(ORDER_STATUSES);
 const salesChannel = z.enum(['WEBSITE', 'COUNTER', 'ASSISTED']);
 
 export const listOwnOrdersSchema = z.object({ tab: z.enum(ORDER_TABS).default('all'), ...pageQueryFields });

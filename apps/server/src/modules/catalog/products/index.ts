@@ -10,6 +10,7 @@ export type {
   IProductPageView,
   IProductUnitView,
 } from './application/search/queries/product-card.view.js';
+export type { IProductSalePrice } from './application/sale-items/sale-prices.interface.js';
 export { SHOP_SORTS } from './application/search/product.catalog.interface.js';
 export type { IPriceCounts, IProductPrices } from './domain/sale-items/product-prices.js';
 export type { ISaleItem } from './domain/sale-items/sale-item.js';

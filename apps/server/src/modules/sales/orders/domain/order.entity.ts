@@ -1,7 +1,8 @@
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import type { CustomerCancelReason, ICancellation, ICancelRequest, IStatedReason } from './cancellation.policy.js';
 
-export type OrderStatus = 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
+export const ORDER_STATUSES = ['PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export type OrderPaymentStatus = 'PENDING' | 'PAID';
 
 /** An unpaid order without its own deadline can be paid for this long. */
