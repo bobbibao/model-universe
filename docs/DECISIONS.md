@@ -193,7 +193,7 @@ Accepted on 2026-12-29. The owner asks for changes in Claude or ChatGPT, and the
   with exactly the fields ChatGPT asks for. Other applications ignore the mark.
 - **Such a link is a password.** It is read once, by the reader that knows only the public web, and is in no log, no
   answer and no table. There is no list of allowed hosts, because OpenAI names none.
-- **The address of an attached picture is its content** (`sent/<sha256>`). A repeated call therefore stores nothing twice,
+- **The address of an attached picture is its content** (`sent/<host of the shop>/<sha256>`). A repeated call therefore stores nothing twice,
   without a key and without a table, and the storage itself says what nobody used for a day.
 - **Codes for assistants.** The tools with pictures answer a refusal with a code, the reason and the next step.
 - **One secret,** `CONNECTIONS_KEY`, for the cookies of a sign-in. The library also wants a key for ID tokens. We give

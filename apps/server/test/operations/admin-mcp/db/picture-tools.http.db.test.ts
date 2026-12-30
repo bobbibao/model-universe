@@ -68,7 +68,7 @@ describe('upload_product_images', () => {
   ] as const)('keeps a %s', async (format, extension) => {
     const [image] = uploadedOf(await upload(attach(await photo(format))));
     expect(image).toMatchObject({ mimeType: `image/${format}`, width: 40, height: 20 });
-    expect(image!.url).toMatch(new RegExp(`^https://media\\.example/sent/[0-9a-f]{64}\\.${extension}$`));
+    expect(image!.url).toMatch(new RegExp(`^https://media\\.example/sent/shop\\.example/[0-9a-f]{64}\\.${extension}$`));
     const stored = bed.storage.objects.get(`public/${new URL(image!.url).pathname.slice(1)}`)!;
     expect(stored.length).toBe(image!.sizeBytes);
     expect((await sharp(stored).metadata()).format).toBe(format);
@@ -265,7 +265,7 @@ it('needs the right to change products', async () => {
   expect((await bed.callTool(reader, 'change_product_pictures', { input: {} })).status).toBe(403);
 });
 
-it('deletes after a day what no product took, and nothing a product showed once', async () => {
+it('deletes after a day what no product took, but nothing a product showed once or another shop stored', async () => {
   const productId = await bed.addKit();
   const [shown, replaced, unused, young] = await send(4);
   await change(productId, 'append', [replaced!]);
@@ -273,7 +273,11 @@ it('deletes after a day what no product took, and nothing a product showed once'
   const pathOf = (url: string) => `public/${new URL(url).pathname.slice(1)}`;
   for (const url of [shown!, replaced!, unused!])
     bed.storage.savedAt.set(pathOf(url), new Date(Date.now() - 25 * 60 * 60 * 1000));
+  const ofTheRealShop = 'public/sent/real.example/1.png';
+  bed.storage.objects.set(ofTheRealShop, await photo());
+  bed.storage.savedAt.set(ofTheRealShop, new Date(0));
   await bed.app.get(UnusedPicturesCleaner, { strict: false }).removeUnused();
+  expect(bed.storage.objects.has(ofTheRealShop)).toBe(true);
   const left = [shown!, replaced!, unused!, young!].map((url) => bed.storage.objects.has(pathOf(url)));
   expect(left).toEqual([true, true, false, true]);
 });

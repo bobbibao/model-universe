@@ -1,10 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { buffer } from 'node:stream/consumers';
 import { Inject, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError, NotFoundError, UnavailableError } from '#common/domain/errors.js';
 import { type IObjectStorage, OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
+import type { Env } from '#platform/config/env.schema.js';
 import type { IFileReader } from './application/ports/file-reader.interface.js';
 import { type IPhotoCleaner, type IPictureSize, PHOTO_CLEANER } from './application/ports/photo-cleaner.interface.js';
 import {
@@ -22,8 +24,6 @@ import type { IPrivateFile } from './domain/private-file.js';
 const PICTURES = 'pictures/';
 const CAMPAIGN_FILES = 'marketing/';
 const COPIES = 'shared/';
-/** What people sent through an application, for a product that takes it afterwards, or never does. */
-const SENT = 'sent/';
 
 /** The same content always has the same address. */
 const contentKey = (folder: string, { sha256, mimeType }: Pick<IPrivateFile, 'sha256' | 'mimeType'>): string =>
@@ -43,13 +43,22 @@ export interface ICheckedPicture extends IPictureSize {
 /** What other modules may ask of media. */
 @Injectable()
 export class MediaFacade {
+  /**
+   * What people sent through an application, for a product that takes it afterwards, or never does. A test copy of the
+   * shop can share the storage with the real one, and must not clear away what only the other one shows.
+   */
+  private readonly sentFolder: string;
+
   constructor(
     @Inject(PRIVATE_FILE_REPOSITORY) private readonly files: IPrivateFileRepository,
     @Inject(OBJECT_STORAGE) private readonly storage: IObjectStorage,
     @Inject(PHOTO_CLEANER) private readonly photos: IPhotoCleaner,
     private readonly readers: FileReaderRegistry,
     private readonly commandBus: CommandBus,
-  ) {}
+    config: ConfigService<Env, true>,
+  ) {
+    this.sentFolder = `sent/${new URL(config.get('SHOP_PUBLIC_URL', { infer: true })).hostname}/`;
+  }
 
   /**
    * Gives files to a record for good, in the order of their ids. `NotFoundError` when one does not exist, was uploaded by
@@ -166,7 +175,7 @@ export class MediaFacade {
 
   /** Everybody may see it from now on. The same picture sent again keeps its address, so a repeated call adds no file. */
   async saveSentPicture({ content, mimeType }: ICheckedPicture): Promise<string> {
-    const key = contentKey(SENT, { sha256: sha256Of(content), mimeType });
+    const key = contentKey(this.sentFolder, { sha256: sha256Of(content), mimeType });
     try {
       await this.storage.save('public', key, content, mimeType);
     } catch (cause) {
@@ -179,14 +188,14 @@ export class MediaFacade {
 
   /** The addresses of `saveSentPicture` that nobody sent again since. */
   async listSentPictures(before: Date): Promise<string[]> {
-    const sent = await this.storage.list('public', SENT);
+    const sent = await this.storage.list('public', this.sentFolder);
     return sent.filter(({ savedAt }) => savedAt < before).map(({ key }) => this.storage.publicUrl(key));
   }
 
   /** Only pictures of `saveSentPicture`; any other address is left alone. */
   async removeSentPicture(url: string): Promise<void> {
-    const prefix = this.storage.publicUrl(SENT);
-    if (url.startsWith(prefix)) await this.storage.remove('public', SENT + url.slice(prefix.length));
+    const prefix = this.storage.publicUrl(this.sentFolder);
+    if (url.startsWith(prefix)) await this.storage.remove('public', this.sentFolder + url.slice(prefix.length));
   }
 
   /** Whether somebody uploaded this picture to the shop; anything else is a picture from elsewhere. */
