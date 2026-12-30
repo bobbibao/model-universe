@@ -168,7 +168,7 @@ export class MediaFacade {
       throw new InvalidRequestError(`${name} is no JPG, PNG or WebP photo.`, { reason: 'FILE_TYPE' });
     const size = await this.photos.measure(content);
     const cleaned = size && (await this.photos.clean(content).catch(() => null));
-    if (!cleaned)
+    if (!size || !cleaned)
       throw new InvalidRequestError(`${name} is broken and cannot be opened.`, { reason: 'INVALID_IMAGE_CONTENT' });
     return { content: cleaned, mimeType, ...size };
   }
