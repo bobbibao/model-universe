@@ -83,7 +83,7 @@ export const CatalogToolbar = <TSort extends ProductSort, TSearch extends ISorte
             if (sort) change({ ...draft, sort });
           }}
         >
-          {sorts.map((value) => (
+          {sorts.map((value: ProductSort) => (
             <option key={value} value={value}>
               {t(value)}
             </option>

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { POSTGRES_INTEGER_MAX } from '#platform/http/request.schema.js';
 
-export const MAX_LINE = 255;
+const MAX_LINE = 255;
 export const MAX_NAME = 120;
 export const MAX_TEXT = 20_000;
 export const MAX_IMAGES = 10;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personal } from '#platform/http/personal.js';
 import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
 import { SHOWN_STATUSES } from '../policies/part-status.policy.js';
 import { amountQuerySchema, choicesOf, pageFields, searchSchema } from './fields.js';
@@ -52,8 +53,8 @@ export const partHistoryResponseSchema = z.object({
       id: z.int(),
       action: z.string(),
       actorName: z.string().nullable(),
-      /** The fields that changed, with what they were and became. */
-      changes: z.record(z.string(), z.object({ from: z.unknown(), to: z.unknown() })),
+      /** The fields that changed, with what they were and became; where a part is from can name a person. */
+      changes: personal(z.record(z.string(), z.object({ from: z.unknown(), to: z.unknown() }))),
       createdAt: z.iso.datetime(),
     }),
   ),

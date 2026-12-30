@@ -180,7 +180,7 @@ describe('buying a part', () => {
   let sequence = 0;
   const open = (part: PartDto, quantity: number, actor: IActor = customer, unitPriceVnd = part.listPriceVnd) =>
     bed.request('post', 'checkout/sessions', actor, {
-      requestKey: `part-${sequence++}`,
+      requestKey: `buy-part-${sequence++}`,
       items: [{ productId: part.id, quantity }],
       shipping,
       paymentPlan: 'full',

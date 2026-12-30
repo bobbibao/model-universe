@@ -68,7 +68,7 @@ test('a loose part goes from the desk to the shelf, into an order and back', asy
 
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   await expect(shelf).toContainText(sku);
-  await expect(shelf).toContainText(`${inVnd(PRICE_VND)}`);
+  await expect(shelf).toContainText(inVnd(PRICE_VND));
   await expect(shelf).toContainText('Còn 5 món');
   await expect(shelf).toContainText('Đã xác nhận lắp vừa');
   await page.getByRole('button', { name: 'Xem ảnh lớn' }).click();

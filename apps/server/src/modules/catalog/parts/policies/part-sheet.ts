@@ -10,7 +10,7 @@ export const SHOWN_COMPATIBILITY = ['confirmed', 'conditional'] as const satisfi
 
 export const DEFECT_SEVERITIES = ['light', 'medium', 'heavy'] as const;
 
-export interface ICompatibility {
+interface ICompatibility {
   readonly modelId: number;
   readonly status: CompatibilityStatus;
   /** What the condition is, or anything else about this model. */
@@ -23,7 +23,7 @@ export interface IPartDefect {
   readonly effect: string;
 }
 
-export interface IPartPackaging {
+interface IPartPackaging {
   readonly lengthCm: number;
   readonly widthCm: number;
   readonly heightCm: number;
