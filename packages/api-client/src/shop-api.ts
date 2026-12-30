@@ -1086,6 +1086,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/finance/capital": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the owner put into the shop and took back in a period, the newest first */
+        get: operations["AdminCapitalController_list_v1"];
+        put?: never;
+        /** Record capital: what the shop started with, what is added or taken back */
+        post: operations["AdminCapitalController_record_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/capital/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One capital entry */
+        get: operations["AdminCapitalController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/capital/{entryId}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a capital entry back with an opposite entry on the same day */
+        post: operations["AdminCapitalController_reverse_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/finance/cost-types": {
         parameters: {
             query?: never;
@@ -1155,6 +1207,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/finance/expense-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the shop still has to pay, the first on top; no report counts it */
+        get: operations["AdminExpenseDraftsController_list_v1"];
+        put?: never;
+        /** Note an expense that is not paid yet */
+        post: operations["AdminExpenseDraftsController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/expense-drafts/{draftId}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** It was paid: write it into the books on the day the money left */
+        post: operations["AdminExpenseDraftsController_pay_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/expense-drafts/{draftId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Drop an expense that will not be paid */
+        post: operations["AdminExpenseDraftsController_remove_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/finance/expenses": {
         parameters: {
             query?: never;
@@ -1182,7 +1286,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Take an expense back with an opposite entry on the same day */
+        /** Take an expense back with an opposite entry, on its day or on the day the money came back */
         post: operations["AdminExpensesController_reverse_v1"];
         delete?: never;
         options?: never;
@@ -1235,6 +1339,159 @@ export interface paths {
         put?: never;
         /** Write down what the goods of an order cost, as a new version */
         post: operations["AdminOrderReviewsController_save_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/profit-allocations/{allocationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One division of a profit with what was paid of it */
+        get: operations["AdminProfitController_getAllocation_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/profit-allocations/{allocationId}/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that the owner took money of their part; refused when the shop does not have it */
+        post: operations["AdminProfitController_pay_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/profit-allocations/{allocationId}/payouts/{payoutId}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a payment to the owner back: it waits to be paid again */
+        post: operations["AdminProfitController_reversePayout_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/profit-allocations/{allocationId}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the division of a week back, before anything of it is paid */
+        post: operations["AdminProfitController_reverseAllocation_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/profit-weeks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the weeks of a period earned and how it was divided, the newest first */
+        get: operations["AdminProfitController_listWeeks_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/profit-weeks/{weekStart}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One week with what the books say of it and its history; it is named by its Monday */
+        get: operations["AdminProfitController_getWeek_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/profit-weeks/{weekStart}/allocate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Divide the profit of a closed week: a part stays in the business, the rest is the owner’s */
+        post: operations["AdminProfitController_allocate_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/profit-weeks/{weekStart}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down what a finished week earned, as a new version */
+        post: operations["AdminProfitController_closeWeek_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Capital, spending and profit of a period, by week or month; this month unless told otherwise */
+        get: operations["AdminCapitalController_summary_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6709,6 +6966,32 @@ export interface components {
             userId: number;
             version: number;
         };
+        CapitalPeriod: {
+            addedVnd: number;
+            businessCapitalVnd: number;
+            closingCapitalVnd: number;
+            cumulativeProfitVnd: number;
+            distributedVnd: number;
+            /** Format: date */
+            from: string;
+            initialCapitalVnd: number;
+            internalCapitalVnd: number;
+            investmentOtherVnd: number;
+            missingWeeks: number;
+            netProfitVnd: number | null;
+            openingBusinessCapitalVnd: number;
+            openingCapitalVnd: number;
+            operatingVnd: number;
+            paidVnd: number;
+            pendingVnd: number;
+            purchaseVnd: number;
+            reinvestedVnd: number;
+            spentVnd: number;
+            /** Format: date */
+            to: string;
+            unallocatedVnd: number;
+            withdrawnVnd: number;
+        };
         CustomerStatistics: {
             cancelledOrders: number;
             cartAdds: number;
@@ -7652,7 +7935,7 @@ export interface components {
             expenseGroups: {
                 amountVnd: number;
                 /** @enum {string} */
-                category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER";
             }[];
             expenseVnd: number;
             grossMerchandiseVnd: number | null;
@@ -7723,6 +8006,22 @@ export interface components {
             shippingFeeVnd: number;
             units: number;
             visitors: number;
+        };
+        ProfitPayout: {
+            amountVnd: number;
+            /** Format: date-time */
+            createdAt: string;
+            fundAfterVnd: number | null;
+            fundBeforeVnd: number | null;
+            id: number;
+            isReversed: boolean;
+            note: string;
+            paidByUserId: number;
+            /** Format: date */
+            paidOn: string;
+            /** @enum {string} */
+            paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER";
+            reversesId: number | null;
         };
         RankedProduct: {
             cartAdds: number;
@@ -11437,6 +11736,220 @@ export interface operations {
             };
         };
     };
+    AdminCapitalController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                from?: string;
+                to?: string;
+                kind?: "OPENING" | "ADD" | "WITHDRAW";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        hasOpening: boolean;
+                        items: {
+                            amountVnd: number;
+                            contributor: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date */
+                            effectiveOn: string;
+                            id: number;
+                            isReversed: boolean;
+                            /** @enum {string} */
+                            kind: "OPENING" | "ADD" | "WITHDRAW";
+                            note: string;
+                            /** @enum {string} */
+                            paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER";
+                            recordedByUserId: number;
+                            reversesId: number | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCapitalController_record_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    contributor: string;
+                    /** Format: date */
+                    effectiveOn: string;
+                    /** @enum {string} */
+                    kind: "OPENING" | "ADD" | "WITHDRAW";
+                    note: string;
+                    /** @enum {string} */
+                    paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        contributor: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date */
+                        effectiveOn: string;
+                        id: number;
+                        /** @enum {string} */
+                        kind: "OPENING" | "ADD" | "WITHDRAW";
+                        note: string;
+                        /** @enum {string} */
+                        paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER";
+                        recordedByUserId: number;
+                        reversesId: number | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCapitalController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        contributor: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date */
+                        effectiveOn: string;
+                        id: number;
+                        isReversed: boolean;
+                        /** @enum {string} */
+                        kind: "OPENING" | "ADD" | "WITHDRAW";
+                        note: string;
+                        /** @enum {string} */
+                        paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER";
+                        recordedByUserId: number;
+                        reversesId: number | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCapitalController_reverse_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                entryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        contributor: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date */
+                        effectiveOn: string;
+                        id: number;
+                        /** @enum {string} */
+                        kind: "OPENING" | "ADD" | "WITHDRAW";
+                        note: string;
+                        /** @enum {string} */
+                        paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER";
+                        recordedByUserId: number;
+                        reversesId: number | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminCostTypesController_list_v1: {
         parameters: {
             query?: never;
@@ -11455,7 +11968,7 @@ export interface operations {
                         /** @enum {string} */
                         basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
                         /** @enum {string} */
-                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
                         id: number;
                         isActive: boolean;
                         name: string;
@@ -11489,7 +12002,7 @@ export interface operations {
                     /** @enum {string} */
                     basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
                     /** @enum {string} */
-                    category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                    category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
                     isActive: boolean;
                     name: string;
                     unit: string;
@@ -11507,7 +12020,7 @@ export interface operations {
                         /** @enum {string} */
                         basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
                         /** @enum {string} */
-                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
                         id: number;
                         isActive: boolean;
                         name: string;
@@ -11543,7 +12056,7 @@ export interface operations {
                     /** @enum {string} */
                     basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
                     /** @enum {string} */
-                    category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                    category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
                     expectedVersion: number;
                     isActive: boolean;
                     name: string;
@@ -11562,7 +12075,7 @@ export interface operations {
                         /** @enum {string} */
                         basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
                         /** @enum {string} */
-                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
                         id: number;
                         isActive: boolean;
                         name: string;
@@ -11657,6 +12170,223 @@ export interface operations {
             };
         };
     };
+    AdminExpenseDraftsController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        /** @enum {string} */
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
+                        costTypeId: number;
+                        documentCode: string | null;
+                        id: number;
+                        name: string;
+                        note: string;
+                        orderId: number | null;
+                        /** Format: date */
+                        plannedOn: string;
+                        quantity: number;
+                        recordedByUserId: number;
+                        unit: string;
+                        unitCostVnd: number;
+                        version: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminExpenseDraftsController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    costTypeId: number;
+                    /** @default null */
+                    documentCode?: string | null;
+                    note: string;
+                    /** @default null */
+                    orderId?: number | null;
+                    /** Format: date */
+                    plannedOn: string;
+                    quantity: number;
+                    unitCostVnd?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        /** @enum {string} */
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
+                        costTypeId: number;
+                        documentCode: string | null;
+                        id: number;
+                        name: string;
+                        note: string;
+                        orderId: number | null;
+                        /** Format: date */
+                        plannedOn: string;
+                        quantity: number;
+                        recordedByUserId: number;
+                        unit: string;
+                        unitCostVnd: number;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminExpenseDraftsController_pay_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    bankReference?: string | null;
+                    expectedVersion: number;
+                    /** Format: date */
+                    paidOn: string;
+                    /**
+                     * @default null
+                     * @enum {string|null}
+                     */
+                    paymentMethod?: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER" | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        bankReference: string | null;
+                        /** @enum {string} */
+                        basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                        buybackRequestId: number | null;
+                        /** @enum {string} */
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
+                        costTypeId: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        documentCode: string | null;
+                        /** @enum {string} */
+                        group: "PURCHASE" | "OPERATING" | "INVESTMENT_OTHER";
+                        id: number;
+                        /** Format: date */
+                        incurredOn: string;
+                        name: string;
+                        note: string;
+                        orderId: number | null;
+                        /** @enum {string|null} */
+                        paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER" | null;
+                        quantity: number;
+                        recordedByUserId: number;
+                        reversesId: number | null;
+                        typeVersion: number;
+                        unit: string;
+                        unitCostVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminExpenseDraftsController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        removed: true;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminExpensesController_list_v1: {
         parameters: {
             query?: {
@@ -11664,6 +12394,11 @@ export interface operations {
                 perPage?: number;
                 from?: string;
                 to?: string;
+                group?: "PURCHASE" | "OPERATING" | "INVESTMENT_OTHER";
+                category?: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
+                paymentMethod?: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER";
+                recordedByUserId?: number;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -11679,13 +12414,18 @@ export interface operations {
                     "application/json": {
                         items: {
                             amountVnd: number;
+                            bankReference: string | null;
                             /** @enum {string} */
                             basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                            buybackRequestId: number | null;
                             /** @enum {string} */
-                            category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                            category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
                             costTypeId: number;
                             /** Format: date-time */
                             createdAt: string;
+                            documentCode: string | null;
+                            /** @enum {string} */
+                            group: "PURCHASE" | "OPERATING" | "INVESTMENT_OTHER";
                             id: number;
                             /** Format: date */
                             incurredOn: string;
@@ -11693,6 +12433,8 @@ export interface operations {
                             name: string;
                             note: string;
                             orderId: number | null;
+                            /** @enum {string|null} */
+                            paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER" | null;
                             quantity: number;
                             recordedByUserId: number;
                             reversesId: number | null;
@@ -11729,13 +12471,22 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @default null */
+                    bankReference?: string | null;
                     costTypeId: number;
+                    /** @default null */
+                    documentCode?: string | null;
                     expectedTypeVersion?: number;
                     /** Format: date */
                     incurredOn: string;
                     note: string;
                     /** @default null */
                     orderId?: number | null;
+                    /**
+                     * @default null
+                     * @enum {string|null}
+                     */
+                    paymentMethod?: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER" | null;
                     quantity: number;
                     unitCostVnd?: number;
                 };
@@ -11749,19 +12500,26 @@ export interface operations {
                 content: {
                     "application/json": {
                         amountVnd: number;
+                        bankReference: string | null;
                         /** @enum {string} */
                         basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                        buybackRequestId: number | null;
                         /** @enum {string} */
-                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
                         costTypeId: number;
                         /** Format: date-time */
                         createdAt: string;
+                        documentCode: string | null;
+                        /** @enum {string} */
+                        group: "PURCHASE" | "OPERATING" | "INVESTMENT_OTHER";
                         id: number;
                         /** Format: date */
                         incurredOn: string;
                         name: string;
                         note: string;
                         orderId: number | null;
+                        /** @enum {string|null} */
+                        paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER" | null;
                         quantity: number;
                         recordedByUserId: number;
                         reversesId: number | null;
@@ -11796,6 +12554,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** Format: date */
+                    incurredOn?: string;
                     note: string;
                 };
             };
@@ -11808,19 +12568,26 @@ export interface operations {
                 content: {
                     "application/json": {
                         amountVnd: number;
+                        bankReference: string | null;
                         /** @enum {string} */
                         basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                        buybackRequestId: number | null;
                         /** @enum {string} */
-                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
                         costTypeId: number;
                         /** Format: date-time */
                         createdAt: string;
+                        documentCode: string | null;
+                        /** @enum {string} */
+                        group: "PURCHASE" | "OPERATING" | "INVESTMENT_OTHER";
                         id: number;
                         /** Format: date */
                         incurredOn: string;
                         name: string;
                         note: string;
                         orderId: number | null;
+                        /** @enum {string|null} */
+                        paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER" | null;
                         quantity: number;
                         recordedByUserId: number;
                         reversesId: number | null;
@@ -11942,19 +12709,26 @@ export interface operations {
                         discountVnd: number;
                         expenses: {
                             amountVnd: number;
+                            bankReference: string | null;
                             /** @enum {string} */
                             basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                            buybackRequestId: number | null;
                             /** @enum {string} */
-                            category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                            category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "MARKETING" | "TECHNOLOGY" | "OTHER" | "PURCHASE" | "EQUIPMENT";
                             costTypeId: number;
                             /** Format: date-time */
                             createdAt: string;
+                            documentCode: string | null;
+                            /** @enum {string} */
+                            group: "PURCHASE" | "OPERATING" | "INVESTMENT_OTHER";
                             id: number;
                             /** Format: date */
                             incurredOn: string;
                             name: string;
                             note: string;
                             orderId: number | null;
+                            /** @enum {string|null} */
+                            paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER" | null;
                             quantity: number;
                             recordedByUserId: number;
                             reversesId: number | null;
@@ -12064,6 +12838,597 @@ export interface operations {
                         note: string;
                         reviewedByUserId: number;
                         version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProfitController_getAllocation_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                allocationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        allocatedByUserId: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        eligibleVnd: number;
+                        id: number;
+                        isReversed: boolean;
+                        lossOffsetVnd: number;
+                        netProfitVnd: number;
+                        note: string;
+                        paidVnd: number;
+                        payouts: components["schemas"]["ProfitPayout"][];
+                        pendingVnd: number;
+                        reinvestBps: number;
+                        reinvestVnd: number;
+                        reversalNote: string | null;
+                        /** Format: date */
+                        weekStart: string;
+                        withdrawVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProfitController_pay_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                allocationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    fundBalanceVnd: number;
+                    note: string;
+                    /** Format: date */
+                    paidOn: string;
+                    /** @enum {string} */
+                    paymentMethod: "BANK_TRANSFER" | "CASH" | "E_WALLET" | "OTHER";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        allocatedByUserId: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        eligibleVnd: number;
+                        id: number;
+                        isReversed: boolean;
+                        lossOffsetVnd: number;
+                        netProfitVnd: number;
+                        note: string;
+                        paidVnd: number;
+                        payouts: components["schemas"]["ProfitPayout"][];
+                        pendingVnd: number;
+                        reinvestBps: number;
+                        reinvestVnd: number;
+                        reversalNote: string | null;
+                        /** Format: date */
+                        weekStart: string;
+                        withdrawVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProfitController_reversePayout_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                allocationId: number;
+                payoutId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        allocatedByUserId: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        eligibleVnd: number;
+                        id: number;
+                        isReversed: boolean;
+                        lossOffsetVnd: number;
+                        netProfitVnd: number;
+                        note: string;
+                        paidVnd: number;
+                        payouts: components["schemas"]["ProfitPayout"][];
+                        pendingVnd: number;
+                        reinvestBps: number;
+                        reinvestVnd: number;
+                        reversalNote: string | null;
+                        /** Format: date */
+                        weekStart: string;
+                        withdrawVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProfitController_reverseAllocation_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                allocationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        allocatedByUserId: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        eligibleVnd: number;
+                        id: number;
+                        isReversed: boolean;
+                        lossOffsetVnd: number;
+                        netProfitVnd: number;
+                        note: string;
+                        paidVnd: number;
+                        payouts: components["schemas"]["ProfitPayout"][];
+                        pendingVnd: number;
+                        reinvestBps: number;
+                        reinvestVnd: number;
+                        reversalNote: string | null;
+                        /** Format: date */
+                        weekStart: string;
+                        withdrawVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProfitController_listWeeks_v1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        allocation: {
+                            allocatedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            eligibleVnd: number;
+                            id: number;
+                            isReversed: boolean;
+                            lossOffsetVnd: number;
+                            netProfitVnd: number;
+                            note: string;
+                            paidVnd: number;
+                            payouts: components["schemas"]["ProfitPayout"][];
+                            pendingVnd: number;
+                            reinvestBps: number;
+                            reinvestVnd: number;
+                            reversalNote: string | null;
+                            /** Format: date */
+                            weekStart: string;
+                            withdrawVnd: number;
+                        } | null;
+                        eligibleVnd: number | null;
+                        isFinished: boolean;
+                        result: {
+                            closedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            netProfitVnd: number;
+                            note: string;
+                            /** @enum {string} */
+                            source: "REPORT" | "MANUAL";
+                            version: number;
+                        } | null;
+                        /** Format: date */
+                        weekEnd: string;
+                        /** Format: date */
+                        weekStart: string;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProfitController_getWeek_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        allocation: {
+                            allocatedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            eligibleVnd: number;
+                            id: number;
+                            isReversed: boolean;
+                            lossOffsetVnd: number;
+                            netProfitVnd: number;
+                            note: string;
+                            paidVnd: number;
+                            payouts: components["schemas"]["ProfitPayout"][];
+                            pendingVnd: number;
+                            reinvestBps: number;
+                            reinvestVnd: number;
+                            reversalNote: string | null;
+                            /** Format: date */
+                            weekStart: string;
+                            withdrawVnd: number;
+                        } | null;
+                        allocations: {
+                            allocatedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            eligibleVnd: number;
+                            id: number;
+                            isReversed: boolean;
+                            lossOffsetVnd: number;
+                            netProfitVnd: number;
+                            note: string;
+                            paidVnd: number;
+                            payouts: components["schemas"]["ProfitPayout"][];
+                            pendingVnd: number;
+                            reinvestBps: number;
+                            reinvestVnd: number;
+                            reversalNote: string | null;
+                            /** Format: date */
+                            weekStart: string;
+                            withdrawVnd: number;
+                        }[];
+                        eligibleVnd: number | null;
+                        isFinished: boolean;
+                        report: {
+                            cogsVnd: number | null;
+                            expenseVnd: number;
+                            netRevenueVnd: number;
+                            orders: number;
+                            profitVnd: number | null;
+                            quality: {
+                                mismatchOrders: number;
+                                missingCostUnits: number;
+                                missingDeliveryDates: number;
+                                missingListUnits: number;
+                                missingRestockUnits: number;
+                                partnerUnits: number;
+                                unreviewedOrders: number;
+                            };
+                        };
+                        result: {
+                            closedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            netProfitVnd: number;
+                            note: string;
+                            /** @enum {string} */
+                            source: "REPORT" | "MANUAL";
+                            version: number;
+                        } | null;
+                        results: {
+                            closedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            netProfitVnd: number;
+                            note: string;
+                            /** @enum {string} */
+                            source: "REPORT" | "MANUAL";
+                            version: number;
+                        }[];
+                        /** Format: date */
+                        weekEnd: string;
+                        /** Format: date */
+                        weekStart: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProfitController_allocate_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedEligibleVnd: number;
+                    note: string;
+                    reinvestBps: number;
+                    withdrawBps: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        allocatedByUserId: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        eligibleVnd: number;
+                        id: number;
+                        isReversed: boolean;
+                        lossOffsetVnd: number;
+                        netProfitVnd: number;
+                        note: string;
+                        paidVnd: number;
+                        payouts: components["schemas"]["ProfitPayout"][];
+                        pendingVnd: number;
+                        reinvestBps: number;
+                        reinvestVnd: number;
+                        reversalNote: string | null;
+                        /** Format: date */
+                        weekStart: string;
+                        withdrawVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProfitController_closeWeek_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedProfitVnd: number;
+                    expectedVersion: number;
+                    note: string;
+                    /** @enum {string} */
+                    source: "REPORT";
+                } | {
+                    expectedVersion: number;
+                    netProfitVnd: number;
+                    note: string;
+                    /** @enum {string} */
+                    source: "MANUAL";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        allocation: {
+                            allocatedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            eligibleVnd: number;
+                            id: number;
+                            isReversed: boolean;
+                            lossOffsetVnd: number;
+                            netProfitVnd: number;
+                            note: string;
+                            paidVnd: number;
+                            payouts: components["schemas"]["ProfitPayout"][];
+                            pendingVnd: number;
+                            reinvestBps: number;
+                            reinvestVnd: number;
+                            reversalNote: string | null;
+                            /** Format: date */
+                            weekStart: string;
+                            withdrawVnd: number;
+                        } | null;
+                        eligibleVnd: number | null;
+                        isFinished: boolean;
+                        result: {
+                            closedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            netProfitVnd: number;
+                            note: string;
+                            /** @enum {string} */
+                            source: "REPORT" | "MANUAL";
+                            version: number;
+                        } | null;
+                        /** Format: date */
+                        weekEnd: string;
+                        /** Format: date */
+                        weekStart: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCapitalController_summary_v1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                groupBy?: "week" | "month";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        groupBy: "week" | "month";
+                        periods: components["schemas"]["CapitalPeriod"][];
+                        stock: {
+                            /** Format: date-time */
+                            asOf: string;
+                            uncostedUnits: number;
+                            units: number;
+                            valueVnd: number;
+                        };
+                        total: components["schemas"]["CapitalPeriod"];
                     };
                 };
             };

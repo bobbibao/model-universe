@@ -274,6 +274,12 @@ describe('from the first offer to the sale', () => {
     });
     const second = { expectedVersion: paid.version, ...bed.transfer(2_075_000) };
     expect((await bed.post(payout, admin, second)).status).toBe(409);
+    expect(await bed.takeEvents()).toMatchObject([
+      {
+        ...{ type: 'tradeIn.BuybackPaid.v1', requestId: accepted.id, amountVnd: 2_075_000 },
+        externalReference: transfer.externalReference,
+      },
+    ]);
 
     const intake = { productId: model.productId, details: 'Nhập kho', actualPhotosVerified: true };
     const early = await bed.post(`admin/buyback/${paid.id}/intake`, admin, {
@@ -575,7 +581,10 @@ describe('a trade for a product of the shop', () => {
     });
     const accepted = await bed.buybackAct(offered, { action: 'accept' });
     expect(accepted.differenceTransfer).toMatchObject({ amountVnd: 625_000, memo: `TM${accepted.id}` });
+    await bed.takeEvents();
     const settled = await bed.buybackStaff(accepted, bed.transfer(625_000), 'payout');
+    // The customer pays the difference: nothing left the shop.
+    expect(await bed.takeEvents()).toEqual([]);
     expect(settled).toMatchObject({
       status: 'completed',
       payout: { amountVnd: 625_000, direction: 'customer_pays' },
@@ -598,10 +607,12 @@ describe('a trade for a product of the shop', () => {
     expect(early.body).toMatchObject({ reason: 'TRADE_REFUND_APPROVAL' });
     const approved = await bed.buybackStaff(offered, { action: 'approve_trade_refund' });
     const accepted = await bed.buybackAct(approved, { action: 'accept' });
+    await bed.takeEvents();
     expect(accepted.differenceTransfer).toBeNull();
     expect(await bed.buybackStaff(accepted, bed.transfer(300_000), 'payout')).toMatchObject({
       payout: { amountVnd: 300_000, direction: 'shop_pays' },
     });
+    expect(await bed.takeEvents()).toMatchObject([{ type: 'tradeIn.BuybackPaid.v1', amountVnd: 300_000 }]);
   });
 
   it('without a difference moves no money, and the unit can still pass its review', async () => {

@@ -32,6 +32,7 @@ const AT_ONCE: ReadonlySet<string> = new Set([
   ...['AdminNotifications.resolve', 'ApplicationProposal.reject', 'Pricing.withdrawCosts'],
   ...['AdminCompetitorCampaigns.add', 'AdminCompetitorPrices.add', 'AdminCompetitorPrices.import'],
   ...['AdminCompetitors.create', 'AdminCompetitors.update', 'AdminCostTypes.create', 'AdminCostTypes.update'],
+  ...['AdminExpenseDrafts.add', 'AdminExpenseDrafts.remove'],
   ...['AdminMarketing.addAsset', 'AdminMarketing.endCampaign', 'AdminMarketing.pauseAd'],
   ...['AdminMarketing.pauseAgentAds', 'AdminMarketingDrafts.change', 'AdminMarketingDrafts.create'],
   ...['AdminMarketingDrafts.end', 'AdminMarketingDrafts.pause', 'AdminPhotoText.findPlace', 'AdminPhotoText.save'],
@@ -99,6 +100,12 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
     sentence: 'Ghi nhận shop đã làm xong điều khách chọn cho đơn trả hàng',
     isCodeRequired: ({ isMoneyVerified }) => isMoneyVerified === true,
   },
+  'AdminCapital.record': {
+    sentence: 'Ghi vốn chủ shop góp vào hoặc rút ra',
+    isCodeRequired: ({ kind }) => kind === 'WITHDRAW',
+    looks: look('AdminCapital.list'),
+  },
+  'AdminProfit.pay': { sentence: 'Ghi nhận chủ shop đã nhận tiền lời', isCodeRequired: true },
   // What the agent and everybody else may do.
   'AdminAgentProposals.decide': {
     sentence: 'Duyệt, từ chối hoặc trả lời đề xuất của trợ lý AI',
@@ -128,6 +135,17 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
   },
 
   // Money that comes in, or is only asked for.
+  'AdminCapital.reverse': { sentence: 'Hủy một lần góp hoặc rút vốn bằng bút toán ngược' },
+  'AdminProfit.allocate': { sentence: 'Chia lợi nhuận của tuần: phần tái đầu tư và phần chủ shop rút' },
+  'AdminProfit.closeWeek': { sentence: 'Chốt lợi nhuận của một tuần' },
+  'AdminProfit.reverseAllocation': { sentence: 'Hủy lần chia lợi nhuận của một tuần' },
+  'AdminProfit.reversePayout': { sentence: 'Hủy một lần trả tiền lời, khoản đó chờ trả lại' },
+  'AdminExpenseDrafts.pay': {
+    sentence: 'Ghi nhận đã trả một khoản chi dự kiến',
+    looks: ({ draftId }) => [
+      { operation: 'AdminExpenseDrafts.list', input: {}, isRecord: ({ id }) => id === Number(draftId) },
+    ],
+  },
   'AdminExpenses.record': { sentence: 'Ghi một khoản chi' },
   'AdminExpenses.reverse': { sentence: 'Hủy một khoản chi bằng bút toán ngược' },
   'AdminOrderPayment.recordCollection': { sentence: 'Ghi nhận đã thu tiền khi giao hàng' },

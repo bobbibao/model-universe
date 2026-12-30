@@ -11,6 +11,7 @@ export * from './meeting.js';
 export * from './member-tier.js';
 export * from './pawn-loan.js';
 export * from './payment-plan.js';
+export * from './profit-split.js';
 export * from './recommendation-settings.js';
 export * from './return-window.js';
 export * from './review.js';

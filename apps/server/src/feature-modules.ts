@@ -18,6 +18,7 @@ import { AgentGatewayModule } from './modules/operations/agent-gateway/index.js'
 import { AuditModule } from './modules/operations/audit/index.js';
 import { ApiBridgeModule } from './modules/operations/api-bridge/index.js';
 import { ConnectionsModule } from './modules/operations/connections/index.js';
+import { CapitalModule } from './modules/operations/capital/index.js';
 import { FinanceModule } from './modules/operations/finance/index.js';
 import { ReconciliationModule } from './modules/operations/reconciliation/index.js';
 import { NotificationsModule } from './modules/operations/notifications/index.js';
@@ -63,6 +64,7 @@ export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   NotificationsModule,
   AgentGatewayModule,
   ReportingModule,
+  CapitalModule,
   McpModule,
   ConnectionsModule,
   ApiBridgeModule,

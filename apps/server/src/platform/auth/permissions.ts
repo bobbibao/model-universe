@@ -43,6 +43,7 @@ type AdminPermission =
   | 'agent:manage'
   | 'audit:manage'
   | 'audit:read'
+  | 'capital:manage'
   | 'connections:manage'
   | 'connections:switch'
   | 'finance:manage'
@@ -94,6 +95,8 @@ const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = {
 /** Nobody but the owner, whatever scopes an admin has. */
 const OWNER_ONLY: ReadonlySet<Permission> = new Set<Permission>([
   'refunds:confirm',
+  // What the owner put in and takes out, and how the profit is divided.
+  'capital:manage',
   'accounts:assign-scopes',
   'accounts:reset-second-factor',
   'connections:switch',

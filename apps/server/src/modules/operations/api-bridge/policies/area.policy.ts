@@ -26,6 +26,7 @@ const AREAS: Readonly<Record<Permission, ConnectionArea>> = {
   'refunds:manage': 'money',
   'refunds:confirm': 'money',
   'finance:manage': 'money',
+  'capital:manage': 'money',
   'reports:read': 'money',
 
   'trade-in:manage': 'trade',

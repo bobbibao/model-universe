@@ -55,7 +55,8 @@ export const expenseOf = (values: Partial<Expense> = {}): Expense => ({
   ...{ id: 11, name: 'Thùng carton', category: 'PACKAGING', basis: 'QUANTITY', unit: 'thùng', quantity: 2.5 },
   ...{ unitCostVnd: 8_000, amountVnd: 20_000, orderId: 5, incurredOn: '2026-12-10', note: 'Phiếu mua 01' },
   ...{ reversesId: null, isReversed: false, createdAt: AT, recordedByUserId: 7 },
-  ...{ costTypeId: 1, typeVersion: 3 },
+  ...{ costTypeId: 1, typeVersion: 3, group: 'OPERATING', buybackRequestId: null },
+  ...{ paymentMethod: null, documentCode: null, bankReference: null },
   ...values,
 });
 

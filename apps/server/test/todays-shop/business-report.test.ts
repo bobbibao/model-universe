@@ -56,11 +56,17 @@ const asToday = (facts: IReportFacts) => ({
   })),
 });
 
+/** Of these the live shop knows nothing. */
+const NEW_CATEGORIES = ['MARKETING', 'TECHNOLOGY'];
+
 /** Among equal products the live shop keeps the order of the database; the new report goes by id. */
-const byId = <T extends Pick<PeriodSummary, 'topProducts' | 'topProductsByRevenue'>>(summary: T) => {
+const comparable = <T extends Pick<PeriodSummary, 'topProducts' | 'topProductsByRevenue' | 'expenseGroups'>>(
+  summary: T,
+) => {
   const sorted = (products: PeriodSummary['topProducts']) => products.toSorted((a, b) => a.productId - b.productId);
   return {
     ...summary,
+    expenseGroups: summary.expenseGroups.filter(({ category }) => !NEW_CATEGORIES.includes(category)),
     topProducts: sorted(summary.topProducts),
     topProductsByRevenue: sorted(summary.topProductsByRevenue),
   };
@@ -182,8 +188,8 @@ it('counts every amount as the report of the live shop does', { timeout: 30_000 
       const period = periodOf({ from, to });
       const before = periodBefore(period);
       const expected = buildFinanceReport(asToday(facts), from, to);
-      expect(byId(summarize(facts, period))).toEqual(byId(expected.current));
-      expect(byId(summarize(facts, before))).toEqual(byId(expected.previous));
+      expect(comparable(summarize(facts, period))).toEqual(comparable(expected.current));
+      expect(comparable(summarize(facts, before))).toEqual(comparable(expected.previous));
       expect([before.from, before.to]).toEqual([expected.previousFrom, expected.previousTo]);
       expect(seriesOf(facts, period)).toEqual({ granularity: expected.granularity, points: expected.series });
     }),

@@ -22,3 +22,6 @@ export const businessTime = (day: string, clock = '00:00'): Date => {
 
 export const addDays = (day: string, count: number): string =>
   new Date(Date.parse(day) + count * DAY_MS).toISOString().slice(0, 10);
+
+/** The Monday of the week this day is in: the week of the shop starts then. */
+export const weekStartOf = (day: string): string => addDays(day, -((new Date(day).getUTCDay() + 6) % 7));

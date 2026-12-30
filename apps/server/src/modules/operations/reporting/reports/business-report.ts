@@ -1,6 +1,6 @@
 import { addDays } from '#common/domain/business-day.js';
 import { type IPeriod, periodOf } from '#common/domain/period.js';
-import { COST_CATEGORIES } from '../../finance/index.js';
+import { type CostCategory, PROFIT_COST_CATEGORIES } from '../../finance/index.js';
 
 export interface IReportedLine {
   readonly id: number;
@@ -61,7 +61,7 @@ export interface IReportFacts {
   }[];
   readonly expenses: readonly {
     readonly incurredAt: Date;
-    readonly category: (typeof COST_CATEGORIES)[number];
+    readonly category: CostCategory;
     readonly amountVnd: number;
   }[];
 }
@@ -147,7 +147,9 @@ export const summarize = (facts: IReportFacts, { startsAt, endsAt }: Pick<IPerio
   const delivered = facts.orders.filter(({ status, deliveredAt }) => status === 'DELIVERED' && within(deliveredAt));
   const refunds = facts.refunds.filter(({ createdAt }) => within(createdAt));
   const restocks = facts.restocks.filter(({ restockedAt }) => within(restockedAt));
-  const expenses = facts.expenses.filter(({ incurredAt }) => within(incurredAt));
+  const lowersProfit = (category: CostCategory) => PROFIT_COST_CATEGORIES.some((known) => known === category);
+  // Goods lower the profit when they are sold, as their cost; equipment is still there.
+  const expenses = facts.expenses.filter(({ incurredAt, category }) => within(incurredAt) && lowersProfit(category));
 
   const goods = countGoods(delivered);
   const knownCostVnd = goods.costVnd - sum(restocks, ({ costVnd }) => costVnd ?? 0);
@@ -220,7 +222,7 @@ export const summarize = (facts: IReportFacts, { startsAt, endsAt }: Pick<IPerio
       shippingSupportVnd,
       totalVnd: markdownVnd === null ? null : markdownVnd + orderDiscountVnd + shippingSupportVnd,
     },
-    expenseGroups: COST_CATEGORIES.map((category) => ({
+    expenseGroups: PROFIT_COST_CATEGORIES.map((category) => ({
       category,
       amountVnd: sum(
         expenses.filter((expense) => expense.category === category),

@@ -13,6 +13,8 @@ interface IDestination {
   readonly isForStaff?: boolean;
   /** Additional scope an admin needs to open this page. */
   readonly requiredScope?: 'finance' | 'compliance';
+  /** Of no concern to any admin but the owner. */
+  readonly isForOwner?: boolean;
   /** Where one of its records opens, when that is not below its own address. */
   readonly recordsPath?: string;
 }
@@ -43,6 +45,7 @@ const NAVIGATION: readonly INavigationGroup[] = [
         iconName: 'receipt',
         pages: [
           { path: '/finance', label: 'Chi phí & đối soát' },
+          { path: '/finance/capital', label: 'Vốn & lợi nhuận', isForOwner: true },
           { path: '/finance/refunds', label: 'Hoàn tiền', requiredScope: 'finance' },
         ],
       },
@@ -180,10 +183,14 @@ const AI_NAVIGATION: readonly INavigationGroup[] = [
 export const isInAiArea = (path: string | undefined): boolean => path === '/ai' || path?.startsWith('/ai/') === true;
 const areaOf = (path: string): WorkArea => (isInAiArea(path) ? 'ai' : 'shop');
 
-const mayOpen = (access: NavAccess, { path, isForStaff = false, requiredScope }: IDestination): boolean => {
+const mayOpen = (
+  access: NavAccess,
+  { path, isForStaff = false, isForOwner = false, requiredScope }: IDestination,
+): boolean => {
   if (access === 'ADMIN') return true;
   const person = access === 'STAFF' ? { role: access, isOwner: false, scopes: [] } : access;
   if (person.role !== 'ADMIN') return isForStaff && areasOf(person).includes(areaOf(path));
+  if (isForOwner) return person.isOwner;
   return requiredScope === undefined || person.isOwner || person.scopes.includes(requiredScope);
 };
 

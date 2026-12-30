@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { personal } from '#platform/http/personal.js';
 import { periodQueryFields } from '#platform/http/request.schema.js';
-import { COST_CATEGORIES } from '../../finance/index.js';
+import { PROFIT_COST_CATEGORIES } from '../../finance/index.js';
 
 const MAX_MONTHS = 24;
 const MAX_LIMIT = 20;
@@ -63,7 +63,7 @@ const periodSummarySchema = z
       totalVnd: z.int().nullable(),
       confirmedShopFundedVnd: z.int(),
     }),
-    expenseGroups: z.array(z.object({ category: z.enum(COST_CATEGORIES), amountVnd: z.int() })),
+    expenseGroups: z.array(z.object({ category: z.enum(PROFIT_COST_CATEGORIES), amountVnd: z.int() })),
     topProductsByRevenue: soldProductsSchema,
     topProducts: soldProductsSchema,
   })

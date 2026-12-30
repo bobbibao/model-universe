@@ -1,6 +1,7 @@
 # Business rules
 
-The rules of the shop that a person decides. Today: sale events. The other rules are still in
+The rules of the shop that a person decides. Today: sale events, and the owner's capital and profit on the new
+server. The other rules are still in
 `apps/web-ecommerce/docs/business/` and move to `docs/business/` with the cutover (`docs/RUNBOOK.md` section 15).
 
 ## Sale events and calculated catalog prices
@@ -84,3 +85,47 @@ Tests: unit pricing boundaries, tier arithmetic, combined profit floors and Viet
 `tests/db/sale-campaigns.test.ts` exercises real Postgres, idempotence/concurrency, quote parity, overlap/cancellation,
 scheduling, live margin checks, receipt age and API formula tampering. `e2e/sale-studio-ui.spec.ts` covers desktop/mobile
 in Vietnamese/English with mocked APIs. All database tests require an isolated `*_test` database and recreate data.
+
+## Capital, spending and the weekly profit
+
+On the new server only, at `/admin/finance` and, for the owner alone, `/admin/finance/capital`. Three kinds of money never
+mix: capital is not revenue, taking capital or profit out is not an expense, and paying for goods does not lower the profit.
+
+### Formulas
+
+- **Net contributed capital** = opening capital + added − taken back. **Business capital** = that + all reinvested profit.
+- **Net profit of a week** = what the owner closed: the profit of the report (net revenue − cost of the goods − expenses),
+  or an amount the owner checked by hand where the books cannot know it yet.
+- **Unallocated** = the net profit of all closed weeks, losses included, − everything that was divided.
+- **Eligible** = the smaller of the week's net profit and the unallocated profit, never below 0.
+- **Reinvested** = eligible × share, rounded half up to a whole VND. **The owner's part** = eligible − reinvested, so the two
+  parts are always the whole.
+- **Pending** = the owner's parts − what was paid of them.
+
+### Rules
+
+- A week runs from Monday to Sunday in Vietnam and can be closed after its Sunday. It belongs to the period its Monday is in.
+  A finished week nobody closed is counted as missing, never as a profit of 0.
+- A closed week can be corrected with a new version and a reason, but not while it is divided. A division can be taken back
+  while nothing of it is paid.
+- The owner types the share that stays; the rest is theirs. A payout is refused above what is pending or above the money the
+  owner counted in the shop just then: the system does not know the balance of the shop by itself.
+- Nothing in these books is changed or deleted. A mistake gets an opposite entry with a reason. A transfer is booked once in
+  all books of the shop, by its bank reference.
+- Opening capital is entered once and no entry is older than it. It leaves out the goods on the shelf.
+
+### What an expense does
+
+| Category | Group | Lowers the profit |
+|---|---|---|
+| Packaging, shipping, labour, operating, marketing, technology | Operating | on its day |
+| Other | Investment and other | on its day, as before |
+| Purchase of goods | Purchase | no: the goods do, as their cost, when they are sold |
+| Equipment | Investment and other | no |
+
+The owner decided on 30 December 2026 that equipment does not lower the profit and that "other" still does.
+What the shop pays a customer for a unit (buyback, or the difference of a trade) books itself as a purchase. Loans on a unit
+are not spending. Receipts of goods keep no payments, so an admin records what was paid for them, with the code of the document.
+
+Tests: `apps/server/test/operations/capital` (AC01 to AC22 of the specification of 13 December 2026, by name) and
+`packages/domain/tests/profit-split.test.ts`.
