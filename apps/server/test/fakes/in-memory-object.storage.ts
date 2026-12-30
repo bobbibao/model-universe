@@ -15,6 +15,8 @@ export class InMemoryObjectStorage implements IObjectStorage {
   /** Runs after the content was read and before it is copied. */
   onRead: (() => void) | undefined;
   isSetUp = true;
+  /** Where everybody reads the public files. On staging that is a folder of the shop's own domain. */
+  publicBase = 'https://media.example';
 
   isConfigured(): boolean {
     return this.isSetUp;
@@ -75,10 +77,10 @@ export class InMemoryObjectStorage implements IObjectStorage {
   }
 
   publicUrl(key: string): string {
-    return `https://media.example/${key}`;
+    return `${this.publicBase}/${key}`;
   }
 
   isPublicUrl(url: string): boolean {
-    return url.startsWith('https://media.example/');
+    return url.startsWith(`${this.publicBase}/`);
   }
 }

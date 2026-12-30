@@ -70,7 +70,9 @@ export class PictureImporter implements IPictureImporter {
   }
 
   ownAddress(address: string): string {
-    return address.startsWith(`${this.shopUrl}/`) ? address.slice(this.shopUrl.length) : address;
+    // A storage behind the domain of the shop, as on staging, keeps its whole addresses.
+    if (this.media.isUploadedPicture(address) || !address.startsWith(`${this.shopUrl}/`)) return address;
+    return address.slice(this.shopUrl.length);
   }
 
   /** An assistant copies addresses from one call to the next, and a wrong letter would show customers a hole. */

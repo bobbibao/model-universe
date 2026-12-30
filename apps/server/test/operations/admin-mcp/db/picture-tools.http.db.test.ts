@@ -173,6 +173,22 @@ describe('change_product_pictures', () => {
     expect(await picturesOf(productId)).toEqual([third, second]);
   });
 
+  it('works too when the storage stands behind the domain of the shop, as on staging', async () => {
+    const { publicBase } = bed.storage;
+    bed.storage.publicBase = 'https://shop.example/mu-media';
+    try {
+      const productId = await bed.addKit();
+      const [first, second] = await send(2);
+      const saved = bed.storage.objects.size;
+      expect((await change(productId, 'append', [first!, second!])).isError).toBeUndefined();
+      await change(productId, 'reorder', [second!, OLD_MAIN, first!]);
+      expect(await picturesOf(productId)).toEqual([second, OLD_MAIN, first]);
+      expect(bed.storage.objects.size).toBe(saved);
+    } finally {
+      bed.storage.publicBase = publicBase;
+    }
+  });
+
   it('takes a public address too, and is taken back by undo_change', async () => {
     const productId = await bed.addKit();
     bed.web.pictures.set('https://pictures.example/web.png', await photo());
