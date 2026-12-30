@@ -73,15 +73,21 @@ interface IWeeksTabProps {
   readonly isLoading: boolean;
 }
 
-/** What each week earned and where it went. A week runs from Monday to Sunday and belongs to the day it starts on. */
+/** What each week earned and where it went. A week that began before the period is listed too, because it may still wait. */
 export const WeeksTab = ({ weeks, isLoading }: IWeeksTabProps) => (
-  <DataTable
-    columns={COLUMNS}
-    data={weeks}
-    rowKey={({ weekStart }) => weekStart}
-    isLoading={isLoading}
-    emptyText="Không có tuần nào bắt đầu trong kỳ. Hãy chọn kỳ có ít nhất một thứ Hai."
-    storageKey="admin-profit-weeks"
-    labels={{ tableRegion: 'Lợi nhuận từng tuần', recordCount: (count) => `${count} tuần` }}
-  />
+  <div className="space-y-3">
+    <p className="text-sm text-muted dark:text-bodydark">
+      Tuần tính từ thứ Hai đến Chủ nhật. Tuần vắt qua hai kỳ có mặt ở cả hai, còn lợi nhuận của tuần tính vào kỳ có ngày
+      thứ Hai.
+    </p>
+    <DataTable
+      columns={COLUMNS}
+      data={weeks}
+      rowKey={({ weekStart }) => weekStart}
+      isLoading={isLoading}
+      emptyText="Không có tuần nào trong kỳ."
+      storageKey="admin-profit-weeks"
+      labels={{ tableRegion: 'Lợi nhuận từng tuần', recordCount: (count) => `${count} tuần` }}
+    />
+  </div>
 );
