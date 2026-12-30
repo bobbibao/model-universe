@@ -25,7 +25,7 @@ const ReviewForm = ({ formId, order, onSave }: IReviewFormProps) => {
   const [note, setNote] = useState('');
   const [isChecked, setIsChecked] = useState(false);
   const costOf = (lineId: number): number | null => costs[lineId] ?? null;
-  const isComplete = items.every(({ id }) => costOf(id) !== null);
+  const isComplete = items.every(({ id, stockCostVnd }) => costOf(id) !== null || stockCostVnd !== null);
 
   return (
     <form
@@ -44,7 +44,7 @@ const ReviewForm = ({ formId, order, onSave }: IReviewFormProps) => {
         });
       }}
     >
-      {items.map(({ id, productName, quantity, unitPriceVnd, partnerId }) => (
+      {items.map(({ id, productName, quantity, unitPriceVnd, partnerId, stockCostVnd }) => (
         <div key={id} className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
           <div>
             <p className="font-medium wrap-anywhere">
@@ -54,10 +54,20 @@ const ReviewForm = ({ formId, order, onSave }: IReviewFormProps) => {
               Giá bán <Money amountVnd={unitPriceVnd} size="sm" />
               {partnerId === null ? '' : ' · hàng của đối tác'}
             </p>
+            {stockCostVnd === null ? null : (
+              <p>
+                Giá vốn theo lô nhập kho: <Money amountVnd={stockCostVnd} size="sm" />
+                {quantity > 1 ? ` cho ${quantity} chiếc` : ''}
+              </p>
+            )}
           </div>
           <MoneyField
             label={`Giá vốn một chiếc, ${productName}`}
-            hint="Để trống khi chưa rõ. Nhập 0 chỉ khi thật sự không tốn tiền mua."
+            hint={
+              stockCostVnd === null
+                ? 'Để trống khi chưa rõ. Nhập 0 chỉ khi thật sự không tốn tiền mua.'
+                : 'Để trống để dùng giá theo lô. Chỉ nhập khi giá thật khác.'
+            }
             valueVnd={costOf(id)}
             onValueVndChange={(unitCostVnd) => {
               setCosts((current) => ({ ...current, [id]: unitCostVnd }));
@@ -89,7 +99,9 @@ const ReviewForm = ({ formId, order, onSave }: IReviewFormProps) => {
         hasError={isChecked && isReviewed && !isComplete}
         onChange={setIsReviewed}
       />
-      {isReviewed && !isComplete ? <Alert tone="warning">Hãy nhập giá vốn của mọi dòng hàng trước.</Alert> : null}
+      {isReviewed && !isComplete ? (
+        <Alert tone="warning">Trước hết hãy nhập giá vốn cho những dòng chưa có.</Alert>
+      ) : null}
       <TextAreaField
         label="Căn cứ đối soát"
         isRequired

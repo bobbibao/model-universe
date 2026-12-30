@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { IPeriod } from '#common/domain/period.js';
 import { periodBefore } from './business-report.js';
+import { LINE_COST, STOCK_VALUE } from './cost-of-goods.sql.js';
 import { bandOf, count, inPeriod, LINE_NET, LIVE, PLACED, SOLD_LINES, sumVnd } from './placed-orders.sql.js';
 import { SnapshotReader } from './snapshot.reader.js';
 import { bandsOf, type IBandRow } from './statistics.js';
@@ -15,16 +16,17 @@ const SLOW_DAYS = 60;
 const MAX_BRANDS = 8;
 
 /** The cost of a partner's goods is not ours to know. */
-const HAS_COST = 'product.partner_id IS NULL AND product.import_price_vnd > 0';
-const STOCK_VALUE = `product.stock * (CASE WHEN product.partner_id IS NULL THEN product.import_price_vnd ELSE 0 END)::float8`;
+const OWN_VALUE = `CASE WHEN product.partner_id IS NULL THEN ${STOCK_VALUE} ELSE 0 END`;
 const LISTED = 'NOT product.is_archived AND product.catalog_canonical_id IS NULL';
 const SOLD_PRODUCTS = `${SOLD_LINES} LEFT JOIN products.product product ON product.id = line.product_id`;
+const COSTED_PRODUCTS = `${SOLD_PRODUCTS} CROSS JOIN LATERAL (SELECT ${LINE_COST} AS vnd) cost`;
 const CATEGORY = 'LEFT JOIN categories.category category ON category.id = product.category_id';
 
 const ACTIVITY = `
   WITH sold AS (
-    SELECT line.product_id, sum(line.quantity)::integer AS units, ${sumVnd(LINE_NET)} AS net
-      FROM ${SOLD_LINES} WHERE ${PLACED} GROUP BY line.product_id),
+    SELECT line.product_id, sum(line.quantity)::integer AS units, ${sumVnd(LINE_NET)} AS net,
+           CASE WHEN bool_and(cost.vnd IS NOT NULL) THEN ${sumVnd('cost.vnd')} END AS cost
+      FROM ${COSTED_PRODUCTS} WHERE ${PLACED} GROUP BY line.product_id),
   interest AS (
     SELECT product_id, ${count(`event_type = 'product_view'`)} AS views, ${count(`event_type = 'add_to_cart'`)} AS carts,
            ${count(`event_type = 'wishlist_add'`)} AS wishes
@@ -35,7 +37,7 @@ const ACTIVITY = `
          coalesce(sold.units, 0) AS units, coalesce(sold.net, 0) AS "netSalesVnd",
          coalesce(interest.views, 0) AS views, coalesce(interest.carts, 0) AS "cartAdds",
          coalesce(interest.wishes, 0) AS wishes,
-         CASE WHEN ${HAS_COST} THEN coalesce(sold.units, 0) * product.import_price_vnd::float8 END AS "costVnd",
+         CASE WHEN sold.units IS NULL THEN 0 ELSE sold.cost END AS "costVnd",
          (SELECT coalesce(sum(line.quantity), 0)::integer FROM ${SOLD_LINES}
            WHERE line.product_id = product.id AND ${LIVE}
              AND sale.created_at >= now() - interval '90 days') AS "soldIn90Days"
@@ -53,16 +55,15 @@ const PRICE_BANDS = `
   SELECT ${bandOf('line.unit_price_vnd', PRICES)} AS band, sum(line.quantity)::integer AS count,
          ${sumVnd(LINE_NET)} AS "amountVnd"
     FROM ${SOLD_LINES} WHERE ${PLACED} GROUP BY band`;
-const COST = 'line.quantity * product.import_price_vnd::float8';
 const PROFIT = `
-  SELECT ${sumVnd(LINE_NET, HAS_COST)} AS "netSalesVnd", ${sumVnd(COST, HAS_COST)} AS "costVnd",
-         coalesce(sum(line.quantity) FILTER (WHERE ${HAS_COST}), 0)::integer AS "coveredUnits",
+  SELECT ${sumVnd(LINE_NET, 'cost.vnd IS NOT NULL')} AS "netSalesVnd", ${sumVnd('cost.vnd')} AS "costVnd",
+         coalesce(sum(line.quantity) FILTER (WHERE cost.vnd IS NOT NULL), 0)::integer AS "coveredUnits",
          coalesce(sum(line.quantity), 0)::integer AS units
-    FROM ${SOLD_PRODUCTS} WHERE ${PLACED}`;
+    FROM ${COSTED_PRODUCTS} WHERE ${PLACED}`;
 const CATEGORY_PROFITS = `
   SELECT coalesce(category.name, '') AS label, sum(line.quantity)::integer AS count,
-         ${sumVnd(`${LINE_NET} - ${COST}`)} AS "amountVnd"
-    FROM ${SOLD_PRODUCTS} ${CATEGORY} WHERE ${PLACED} AND ${HAS_COST}
+         ${sumVnd(`${LINE_NET} - cost.vnd`)} AS "amountVnd"
+    FROM ${COSTED_PRODUCTS} ${CATEGORY} WHERE ${PLACED} AND cost.vnd IS NOT NULL
    GROUP BY 1 ORDER BY "amountVnd" DESC, label`;
 const RECOMMENDATIONS = `
   SELECT ${count(`event_type = 'rec_impression'`)} AS impressions, ${count(`event_type = 'rec_click'`)} AS clicks,
@@ -73,17 +74,17 @@ const IS_PUBLISHED = `product.listing_status = 'published'`;
 const STOCK = `
   SELECT ${count(IS_PUBLISHED)} AS listed, ${count(`${IS_PUBLISHED} AND product.stock > 0`)} AS "inStock",
          ${count(`${IS_PUBLISHED} AND product.stock = 0`)} AS "outOfStock",
-         coalesce(sum(product.stock), 0)::integer AS units, ${sumVnd(STOCK_VALUE)} AS "valueAtCostVnd",
+         coalesce(sum(product.stock), 0)::integer AS units, ${sumVnd(OWN_VALUE)} AS "valueAtCostVnd",
          ${count(`product.stock > 0 AND product.created_at < now() - interval '${SLOW_DAYS} days' AND NOT EXISTS (
            SELECT 1 FROM orders.order_item line
             WHERE line.product_id = product.id AND line.created_at >= now() - interval '${SLOW_DAYS} days')`)} AS "slowMovers"
     FROM products.product product WHERE ${LISTED}`;
 const STOCK_AGES = `
   SELECT ${bandOf('extract(EPOCH FROM now() - product.created_at) / 86400', AGE_DAYS)} AS band, ${count()} AS count,
-         ${sumVnd(STOCK_VALUE)} AS "amountVnd"
+         ${sumVnd(OWN_VALUE)} AS "amountVnd"
     FROM products.product product WHERE ${LISTED} AND product.stock > 0 GROUP BY band`;
 const STOCK_BY_CATEGORY = `
-  SELECT coalesce(category.name, '') AS label, sum(product.stock)::integer AS count, ${sumVnd(STOCK_VALUE)} AS "amountVnd"
+  SELECT coalesce(category.name, '') AS label, sum(product.stock)::integer AS count, ${sumVnd(OWN_VALUE)} AS "amountVnd"
     FROM products.product product ${CATEGORY} WHERE ${LISTED} AND product.stock > 0
    GROUP BY 1 ORDER BY "amountVnd" DESC, count DESC, label`;
 

@@ -23,7 +23,8 @@ export class RestockLineHandler implements ICommandHandler<RestockLineCommand> {
       const sold = order.lines.find(({ id }) => id === orderItemId);
       if (!sold) throw new NotFoundError('The product of the return was not found.');
       const productId = await this.products.currentIdOf(sold.productId, transaction);
-      await this.stock.giveBack([{ productId, quantity }], { type: 'return_item', id: lineId }, transaction);
+      const cause = { type: 'return_item', id: lineId } as const;
+      await this.stock.giveBack([{ productId, quantity }], cause, transaction, { type: 'order', id: order.id });
       await this.auditLog.record(
         {
           actorUserId,

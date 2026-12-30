@@ -3,8 +3,10 @@ export interface IStockedProduct {
   readonly id: number;
   readonly name: string;
   readonly stock: number;
-  /** The latest price the shop paid; 0 when nobody knows it. */
-  readonly importPriceVnd: number;
+  /** What these units were bought for, as far as somebody knows it. */
+  readonly valueVnd: number;
+  /** How many of them nobody knows the cost of. */
+  readonly uncostedUnits: number;
   /** `null` when no receipt says when it came in. */
   readonly lastReceivedAt: Date | null;
 }
@@ -12,7 +14,7 @@ export interface IStockedProduct {
 const OLD_AFTER_MS = 90 * 86_400_000;
 const OLDEST_PRODUCTS = 8;
 
-/** What the shelf is worth at the latest cost, and what lies there longest: a hint, not the value in the books. */
+/** What the goods on the shelf cost, and what lies there longest: a hint, not the value in the books. */
 export const stockValue = (products: readonly IStockedProduct[], now: Date) => {
   const units = (items: readonly IStockedProduct[]) => items.reduce((total, { stock }) => total + stock, 0);
   const aging = products
@@ -23,8 +25,8 @@ export const stockValue = (products: readonly IStockedProduct[], now: Date) => {
   return {
     asOf: now,
     units: units(products),
-    referenceValueVnd: products.reduce((total, { stock, importPriceVnd }) => total + stock * importPriceVnd, 0),
-    uncostedUnits: units(products.filter(({ importPriceVnd }) => importPriceVnd <= 0)),
+    referenceValueVnd: products.reduce((total, { valueVnd }) => total + valueVnd, 0),
+    uncostedUnits: products.reduce((total, product) => total + product.uncostedUnits, 0),
     undatedUnits: units(products.filter(({ lastReceivedAt }) => lastReceivedAt === null)),
     aging,
   };

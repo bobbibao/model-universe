@@ -156,7 +156,7 @@ describe('order costs', () => {
     const save = screen.getByRole('button', { name: 'Lưu đối soát' });
     await userEvent.click(reviewed);
     await userEvent.click(save);
-    expect(screen.getByText('Hãy nhập giá vốn của mọi dòng hàng trước.')).toBeInTheDocument();
+    expect(screen.getByText('Trước hết hãy nhập giá vốn cho những dòng chưa có.')).toBeInTheDocument();
     expect(calls.some(({ call }) => isWrite(call))).toBe(false);
 
     await userEvent.click(reviewed);
@@ -164,6 +164,26 @@ describe('order costs', () => {
     expect(await screen.findByText('Đã lưu đối soát đơn MU5.')).toBeInTheDocument();
     expect(calls.find(({ call }) => isWrite(call))?.body).toEqual({
       ...{ expectedVersion: 0, costsReviewed: false, note: 'Phiếu nhập 7' },
+      items: [{ orderItemId: 51, unitCostVnd: null }],
+    });
+  });
+
+  it('leaves the cost to the stock, which knows what the units were bought for', async () => {
+    const items = detail.items.map((line) => ({ ...line, stockCostVnd: 1_700_000 }));
+    const calls = stubAdminApi({
+      ...books,
+      'GET finance/orders/5': () => ({ body: { ...detail, items } }),
+      'POST finance/orders/5/reviews': () => ({ body: {} }),
+    });
+    openAdmin(`/finance?tab=orders&${PERIOD}`);
+    await userEvent.click(await screen.findByRole('button', { name: 'Đối soát MU5' }));
+    expect(await screen.findByText(/Giá vốn theo lô nhập kho/)).toHaveTextContent(/1\.700\.000.*cho 2 chiếc/);
+    await userEvent.type(screen.getByLabelText(/Căn cứ đối soát/), 'Đã ghi phí giao');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Tôi đã kiểm tra giá vốn/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu đối soát' }));
+    expect(await screen.findByText('Đã lưu đối soát đơn MU5.')).toBeInTheDocument();
+    expect(calls.find(({ call }) => isWrite(call))?.body).toMatchObject({
+      costsReviewed: true,
       items: [{ orderItemId: 51, unitCostVnd: null }],
     });
   });

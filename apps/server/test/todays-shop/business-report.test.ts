@@ -44,7 +44,11 @@ const asToday = (facts: IReportFacts) => ({
   })),
   refunds: facts.refunds.map((refund) => ({ ...refund, createdAt: refund.createdAt.toISOString() })),
   cash: facts.cash.map((entry) => ({ ...entry, createdAt: entry.createdAt.toISOString() })),
-  restocks: facts.restocks.map(({ restockedAt, ...rest }) => ({ ...rest, createdAt: restockedAt.toISOString() })),
+  restocks: facts.restocks.map(({ restockedAt, quantity, costVnd }) => ({
+    createdAt: restockedAt.toISOString(),
+    quantity,
+    unitCostVnd: costVnd === null ? null : costVnd / quantity,
+  })),
   expenses: facts.expenses.map(({ incurredAt, category, amountVnd }) => ({
     incurredAt: incurredAt.toISOString(),
     categorySnapshot: category,
@@ -101,6 +105,8 @@ const toOrder = ({ lines, addsUp, review, order }: RandomOrder, index: number): 
     ...line,
     id: index * 10 + position,
     productName: `P${line.productId}`,
+    // It has no lots: there an admin enters every cost.
+    stockCostVnd: null,
   }));
   const subtotalVnd = items.reduce((total, { quantity, unitPriceVnd }) => total + quantity * unitPriceVnd, 0);
   const discountVnd = Math.min(order.discountVnd, subtotalVnd);
@@ -140,11 +146,16 @@ const randomFacts: fc.Arbitrary<IReportFacts> = fc.record({
     maxLength: 6,
   }),
   restocks: fc.array(
-    fc.record({
-      restockedAt: at,
-      quantity: fc.integer({ min: 1, max: 3 }),
-      unitCostVnd: fc.option(amount, { freq: 6 }),
-    }),
+    fc
+      .record({
+        restockedAt: at,
+        quantity: fc.integer({ min: 1, max: 3 }),
+        unitCostVnd: fc.option(amount, { freq: 6 }),
+      })
+      .map(({ unitCostVnd, ...rest }) => ({
+        ...rest,
+        costVnd: unitCostVnd === null ? null : unitCostVnd * rest.quantity,
+      })),
     { maxLength: 3 },
   ),
   expenses: fc.array(

@@ -11875,6 +11875,7 @@ export interface operations {
                                 productId: number;
                                 productName: string;
                                 quantity: number;
+                                stockCostVnd: number | null;
                                 unitPriceVnd: number;
                             }[];
                             recipientName: string;
@@ -11968,6 +11969,7 @@ export interface operations {
                             productId: number;
                             productName: string;
                             quantity: number;
+                            stockCostVnd: number | null;
                             unitPriceVnd: number;
                         }[];
                         recipientName: string;
