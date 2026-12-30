@@ -60,6 +60,7 @@ import {
 import {
   buybackEvidenceRequestedEvent,
   buybackOfferedEvent,
+  buybackPaidEvent,
   buybackReceivedEvent,
   conditionCaseDecidedEvent,
   pawnChangedEvent,
@@ -110,6 +111,7 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   guaranteeTransferRecordedEvent,
   tradeInRequestedEvent,
   tradeInEvidenceAddedEvent,
+  buybackPaidEvent,
   conditionCaseDecidedEvent,
   buybackEvidenceRequestedEvent,
   buybackOfferedEvent,

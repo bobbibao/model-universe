@@ -42,6 +42,22 @@ One word for one thing, in code, comments and conversation. Text for customers a
 | return to review | trả về chờ duyệt | An automatic refund that was not sent waits for a person | `returnToReview` |
 | bank confirmation | xác nhận của ngân hàng | The signed report that a payout really left the shop's account | `bankConfirmation` |
 
+## The owner's money and the weekly profit
+
+| Word | Vietnamese | Meaning | Today |
+|---|---|---|---|
+| capital | vốn góp | Money the owner puts into the shop, `ADD`, or takes back, `WITHDRAW`; never revenue and never an expense | |
+| opening capital | vốn ban đầu | What was put in before this book was kept, `OPENING`; entered once, without the goods on the shelf | |
+| net contributed capital | vốn góp ròng | Everything put in without what was taken back | |
+| business capital | vốn kinh doanh | Net contributed capital and the profit that stayed in the business | |
+| spending group | nhóm chi | How the owner looks at money that left: `PURCHASE`, `OPERATING`, `INVESTMENT_OTHER` | |
+| planned expense | khoản chờ thanh toán | Something the shop still has to pay; no report counts it before the money left (`expense_draft`) | |
+| profit week | tuần lợi nhuận | Monday to Sunday in Vietnam, named by its Monday | |
+| close a week | chốt lợi nhuận tuần | The owner writes down what a finished week earned; a correction is a new version | |
+| eligible profit | lợi nhuận được chia | The profit of a week that is left after the losses nobody made up for | |
+| allocation | lần chia lợi nhuận | How the eligible profit of a week is divided: the part that is reinvested and the owner's part, 100% together | |
+| owner payout | khoản rút lợi nhuận | Money the owner took of their part; unlike a refund payout the shop transfers nothing by it (`profit_payout`) | |
+
 ## Events
 
 | Word | Vietnamese | Meaning | Today |

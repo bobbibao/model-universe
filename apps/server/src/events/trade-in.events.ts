@@ -53,6 +53,18 @@ export const buybackOfferedEvent = defineEvent(
   }),
 );
 
+/** The shop paid a customer for the unit, or the difference of a trade. A customer who pays the difference is none. */
+export const buybackPaidEvent = defineEvent(
+  'tradeIn.BuybackPaid.v1',
+  z.object({
+    requestId: id,
+    amountVnd: z.int().positive(),
+    externalReference: z.string(),
+    paidAt: z.iso.datetime(),
+    actorUserId: id,
+  }),
+);
+
 /** The unit arrived in the shop. */
 export const buybackReceivedEvent = defineEvent(
   'tradeIn.BuybackReceived.v1',

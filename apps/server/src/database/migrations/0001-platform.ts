@@ -31,6 +31,7 @@ const SCHEMAS = [
   'admin_mcp',
   'api_bridge',
   'finance',
+  'capital',
   'policies',
   'notifications',
   'settings',

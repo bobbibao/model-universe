@@ -300,3 +300,22 @@ used it for every unit, sold ones too, and an admin typed the real cost of each 
 - **Prices look forward.** Voucher and sale limits keep the latest price: that is what the next unit will cost.
 
 Average cost was the alternative: fewer rows, but the cost of an order would be a price that nobody ever paid.
+
+## ADR-0018: The owner's capital and profit are a book of their own
+
+Proposed on 2026-12-30, after the owner's rules and specification of 13 December 2026 (version 1.2).
+
+- **A module beside the expenses.** `operations/capital` owns capital, weekly results, divisions and payouts. It asks
+  `FinanceFacade` what was spent and `ReportingFacade` what a period earned, and writes in neither. The formula of the profit
+  stays in the report alone.
+- **For the owner only.** `capital:manage` belongs to the owner, not to every admin. Expenses stay with the admins.
+- **Closing is an act, not a job.** A week has no profit until the owner says so, because the books often miss a cost that
+  only a person can add. The closed amount stays when the books change later; the page says that they differ.
+- **Losses first, across all weeks.** What can be divided comes from the running total, not from a loss field per week, so
+  closing weeks out of order or correcting an old one cannot give out the same profit twice. All writes take one lock.
+- **No balance of the shop.** A cash book needs every flow, deposits and refunds included. Until then the owner counts the
+  money at each payout, and both amounts are kept with it.
+- **Buyback payments come by an event** (`tradeIn.BuybackPaid.v1`), once per request. Payments from before are not added.
+
+A percentage kept in the settings was the alternative to typing it for each week. The specification asks for the choice each
+time, and a changed setting would raise the question which weeks it means.

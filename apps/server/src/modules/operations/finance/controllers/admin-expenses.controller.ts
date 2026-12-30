@@ -31,9 +31,9 @@ export class AdminExpensesController {
   @ApiOperation({ summary: 'What the shop spent in a period, the newest first; this month unless told otherwise' })
   @ApiOkResponse({ standardSchema: expensePageResponseSchema })
   list(
-    @Query({ schema: listExpensesSchema }) { from, to, ...page }: ListExpensesDto,
+    @Query({ schema: listExpensesSchema }) { from, to, page, perPage, ...filter }: ListExpensesDto,
   ): Promise<IPage<ListedExpenseDto>> {
-    return this.expenses.list(periodOf({ from, to }), page);
+    return this.expenses.list(periodOf({ from, to }), { page, perPage }, filter);
   }
 
   @Post()
@@ -50,14 +50,16 @@ export class AdminExpensesController {
 
   @Post(':expenseId/reverse')
   @Idempotent({ required: true })
-  @ApiOperation({ summary: 'Take an expense back with an opposite entry on the same day' })
+  @ApiOperation({
+    summary: 'Take an expense back with an opposite entry, on its day or on the day the money came back',
+  })
   @ApiCreatedResponse({ standardSchema: expenseResponseSchema })
   reverse(
     @Param('expenseId', { schema: idSchema }) id: number,
-    @Body({ schema: reverseExpenseSchema }) { note }: ReverseExpenseDto,
+    @Body({ schema: reverseExpenseSchema }) reversal: ReverseExpenseDto,
     @Headers('idempotency-key') requestKey: string,
     @CurrentActor() { userId: actorUserId }: IActor,
   ): Promise<ExpenseDto> {
-    return this.expenses.reverse(id, note, { actorUserId, requestKey });
+    return this.expenses.reverse(id, reversal, { actorUserId, requestKey });
   }
 }

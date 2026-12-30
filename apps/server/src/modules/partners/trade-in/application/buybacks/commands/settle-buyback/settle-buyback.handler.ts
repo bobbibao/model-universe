@@ -1,7 +1,9 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
+import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
+import { buybackPaidEvent } from '#events/trade-in.events.js';
 import { StockFacade } from '../../../../../../catalog/inventory/index.js';
 import { PaymentsFacade } from '../../../../../../sales/payments/index.js';
 import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../buyback.repository.interface.js';
@@ -19,6 +21,7 @@ export class SettleBuybackHandler implements ICommandHandler<SettleBuybackComman
     private readonly payments: PaymentsFacade,
     private readonly changer: BuybackChanger,
     private readonly tradeItems: TradeItemFinder,
+    @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
   ) {}
 
   execute({ change, transfer }: SettleBuybackCommand): Promise<void> {
@@ -35,7 +38,8 @@ export class SettleBuybackHandler implements ICommandHandler<SettleBuybackComman
         });
 
       buyback.assertVersion(expectedVersion);
-      const { direction } = buyback.settle(amountVnd, new Date());
+      const paidAt = new Date();
+      const { direction } = buyback.settle(amountVnd, paidAt);
       const { tradeQuote, finalOffer } = buyback.props;
       // An even trade moves no money, so the ledger has nothing to say about it; the history does.
       if (amountVnd > 0)
@@ -51,6 +55,10 @@ export class SettleBuybackHandler implements ICommandHandler<SettleBuybackComman
       }
       const details = { ...transfer, direction, acceptedOffer: finalOffer, ...(tradeQuote && { tradeQuote }) };
       await this.changer.record(buyback, actorUserId, { action: 'payout', details }, transaction);
+      if (amountVnd > 0 && direction === 'shop_pays') {
+        const payment = { requestId, amountVnd, externalReference, paidAt: paidAt.toISOString(), actorUserId };
+        await this.events.publish([buybackPaidEvent.of(payment)], { transaction });
+      }
     });
   }
 }

@@ -38,7 +38,8 @@ in `package.json`).
 | `growth/marketing`       | Posts on Facebook and paid ads, of admins and of the agent: approvals, the monthly ad budget, the kill switch, results                        |
 | `growth/mcp`             | The shop for AI assistants of other companies, at `/api/mcp`: tools that read products, prices, stock and policies; nothing personal          |
 | `operations/audit`       | Who did what, and the technical failures people ran into; `platform/audit` writes both logs                                                   |
-| `operations/finance`     | What the shop spends: cost types, the append-only book of expenses, and what the goods of each order really cost                              |
+| `operations/finance`     | What the shop spends: cost types, the append-only book of expenses, planned ones, and the real cost of the goods of an order                  |
+| `operations/capital`     | What the owner puts in and takes out, what each week earned, and how that profit is divided and paid; for the owner only                      |
 | `operations/connections` | Applications like Claude and ChatGPT that work for an admin or a customer: their sign-in (OAuth), what each may do, the switches of the owner |
 | `operations/api-bridge`  | The routes of our own API for those applications: which there are, running one as the person of a connection, and confirming a change         |
 | `operations/account-mcp` | The shop for the applications of its customers, at `/api/mcp/account`                                                                         |

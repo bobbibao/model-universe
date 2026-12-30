@@ -296,7 +296,12 @@ create or replace view payments.recorded_transfer as
   select null, 'other', amount_vnd, external_reference from trade_in.pawn_disposal_entry
     where external_reference is not null
   union all
-  select null, 'other', amount_vnd, external_reference from marketplace.partner_guarantee_payment;
+  select null, 'other', amount_vnd, external_reference from marketplace.partner_guarantee_payment
+  union all
+  -- An entry made of the payment of another module names the same transfer; one that was taken back is free again.
+  select null, 'other', amount_vnd, bank_reference from finance.finance_expense entry
+    where bank_reference is not null and source_type is null and reverses_id is null
+      and not exists (select 1 from finance.finance_expense taken where taken.reverses_id = entry.id);
 `;
 
 export const up: IMigration['up'] = async ({ sequelize, transaction }) => {

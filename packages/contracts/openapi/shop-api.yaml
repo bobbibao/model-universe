@@ -1613,6 +1613,122 @@ components:
         - review
         - listing
       type: object
+    CapitalPeriod:
+      additionalProperties: false
+      properties:
+        addedVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        businessCapitalVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        closingCapitalVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        cumulativeProfitVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        distributedVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        from:
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+          type: string
+        initialCapitalVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        internalCapitalVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        investmentOtherVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        missingWeeks:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        netProfitVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          nullable: true
+          type: integer
+        openingBusinessCapitalVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        openingCapitalVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        operatingVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        paidVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        pendingVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        purchaseVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        reinvestedVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        spentVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        to:
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+          type: string
+        unallocatedVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        withdrawnVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+      required:
+        - from
+        - to
+        - openingCapitalVnd
+        - initialCapitalVnd
+        - addedVnd
+        - withdrawnVnd
+        - closingCapitalVnd
+        - purchaseVnd
+        - operatingVnd
+        - investmentOtherVnd
+        - spentVnd
+        - netProfitVnd
+        - missingWeeks
+        - cumulativeProfitVnd
+        - reinvestedVnd
+        - distributedVnd
+        - unallocatedVnd
+        - paidVnd
+        - pendingVnd
+        - openingBusinessCapitalVnd
+        - internalCapitalVnd
+        - businessCapitalVnd
+      type: object
     CustomerStatistics:
       additionalProperties: false
       properties:
@@ -5209,6 +5325,8 @@ components:
                   - SHIPPING
                   - LABOUR
                   - OPERATING
+                  - MARKETING
+                  - TECHNOLOGY
                   - OTHER
                 type: string
             required:
@@ -5548,6 +5666,68 @@ components:
         - productViews
         - reviews
         - ratingAverage
+      type: object
+    ProfitPayout:
+      additionalProperties: false
+      properties:
+        amountVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        createdAt:
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+          type: string
+        fundAfterVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          nullable: true
+          type: integer
+        fundBeforeVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          nullable: true
+          type: integer
+        id:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        isReversed:
+          type: boolean
+        note:
+          type: string
+        paidByUserId:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        paidOn:
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+          type: string
+        paymentMethod:
+          enum:
+            - BANK_TRANSFER
+            - CASH
+            - E_WALLET
+            - OTHER
+          type: string
+        reversesId:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          nullable: true
+          type: integer
+      required:
+        - id
+        - amountVnd
+        - paidOn
+        - paymentMethod
+        - fundBeforeVnd
+        - fundAfterVnd
+        - note
+        - reversesId
+        - isReversed
+        - paidByUserId
+        - createdAt
       type: object
     RankedProduct:
       additionalProperties: false
@@ -13105,6 +13285,468 @@ paths:
       tags:
         - checkout
       x-permission: orders:process
+  /api/v1/admin/finance/capital:
+    get:
+      operationId: AdminCapitalController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: kind
+          required: false
+          schema:
+            enum:
+              - OPENING
+              - ADD
+              - WITHDRAW
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  hasOpening:
+                    type: boolean
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        contributor:
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        effectiveOn:
+                          format: date
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isReversed:
+                          type: boolean
+                        kind:
+                          enum:
+                            - OPENING
+                            - ADD
+                            - WITHDRAW
+                          type: string
+                        note:
+                          type: string
+                        paymentMethod:
+                          enum:
+                            - BANK_TRANSFER
+                            - CASH
+                            - E_WALLET
+                            - OTHER
+                          type: string
+                        recordedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reversesId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                      required:
+                        - id
+                        - kind
+                        - contributor
+                        - amountVnd
+                        - effectiveOn
+                        - paymentMethod
+                        - note
+                        - reversesId
+                        - recordedByUserId
+                        - createdAt
+                        - isReversed
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                  - hasOpening
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What the owner put into the shop and took back in a period, the newest first
+      tags:
+        - capital
+      x-permission: capital:manage
+    post:
+      operationId: AdminCapitalController_record_v1
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                amountVnd:
+                  maximum: 100000000000
+                  minimum: 1
+                  type: integer
+                contributor:
+                  maxLength: 100
+                  minLength: 1
+                  type: string
+                effectiveOn:
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  type: string
+                kind:
+                  enum:
+                    - OPENING
+                    - ADD
+                    - WITHDRAW
+                  type: string
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                paymentMethod:
+                  enum:
+                    - BANK_TRANSFER
+                    - CASH
+                    - E_WALLET
+                    - OTHER
+                  type: string
+              required:
+                - kind
+                - contributor
+                - amountVnd
+                - effectiveOn
+                - paymentMethod
+                - note
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  contributor:
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  effectiveOn:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  kind:
+                    enum:
+                      - OPENING
+                      - ADD
+                      - WITHDRAW
+                    type: string
+                  note:
+                    type: string
+                  paymentMethod:
+                    enum:
+                      - BANK_TRANSFER
+                      - CASH
+                      - E_WALLET
+                      - OTHER
+                    type: string
+                  recordedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reversesId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                required:
+                  - id
+                  - kind
+                  - contributor
+                  - amountVnd
+                  - effectiveOn
+                  - paymentMethod
+                  - note
+                  - reversesId
+                  - recordedByUserId
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "Record capital: what the shop started with, what is added or taken back"
+      tags:
+        - capital
+      x-permission: capital:manage
+  /api/v1/admin/finance/capital/{entryId}:
+    get:
+      operationId: AdminCapitalController_get_v1
+      parameters:
+        - in: path
+          name: entryId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  contributor:
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  effectiveOn:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isReversed:
+                    type: boolean
+                  kind:
+                    enum:
+                      - OPENING
+                      - ADD
+                      - WITHDRAW
+                    type: string
+                  note:
+                    type: string
+                  paymentMethod:
+                    enum:
+                      - BANK_TRANSFER
+                      - CASH
+                      - E_WALLET
+                      - OTHER
+                    type: string
+                  recordedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reversesId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                required:
+                  - id
+                  - kind
+                  - contributor
+                  - amountVnd
+                  - effectiveOn
+                  - paymentMethod
+                  - note
+                  - reversesId
+                  - recordedByUserId
+                  - createdAt
+                  - isReversed
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: One capital entry
+      tags:
+        - capital
+      x-permission: capital:manage
+  /api/v1/admin/finance/capital/{entryId}/reverse:
+    post:
+      operationId: AdminCapitalController_reverse_v1
+      parameters:
+        - in: path
+          name: entryId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - note
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  contributor:
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  effectiveOn:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  kind:
+                    enum:
+                      - OPENING
+                      - ADD
+                      - WITHDRAW
+                    type: string
+                  note:
+                    type: string
+                  paymentMethod:
+                    enum:
+                      - BANK_TRANSFER
+                      - CASH
+                      - E_WALLET
+                      - OTHER
+                    type: string
+                  recordedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reversesId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                required:
+                  - id
+                  - kind
+                  - contributor
+                  - amountVnd
+                  - effectiveOn
+                  - paymentMethod
+                  - note
+                  - reversesId
+                  - recordedByUserId
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Take a capital entry back with an opposite entry on the same day
+      tags:
+        - capital
+      x-permission: capital:manage
   /api/v1/admin/finance/cost-types:
     get:
       operationId: AdminCostTypesController_list_v1
@@ -13130,7 +13772,11 @@ paths:
                         - SHIPPING
                         - LABOUR
                         - OPERATING
+                        - MARKETING
+                        - TECHNOLOGY
                         - OTHER
+                        - PURCHASE
+                        - EQUIPMENT
                       type: string
                     id:
                       maximum: 9007199254740991
@@ -13195,7 +13841,11 @@ paths:
                     - SHIPPING
                     - LABOUR
                     - OPERATING
+                    - MARKETING
+                    - TECHNOLOGY
                     - OTHER
+                    - PURCHASE
+                    - EQUIPMENT
                   type: string
                 isActive:
                   type: boolean
@@ -13240,7 +13890,11 @@ paths:
                       - SHIPPING
                       - LABOUR
                       - OPERATING
+                      - MARKETING
+                      - TECHNOLOGY
                       - OTHER
+                      - PURCHASE
+                      - EQUIPMENT
                     type: string
                   id:
                     maximum: 9007199254740991
@@ -13312,7 +13966,11 @@ paths:
                     - SHIPPING
                     - LABOUR
                     - OPERATING
+                    - MARKETING
+                    - TECHNOLOGY
                     - OTHER
+                    - PURCHASE
+                    - EQUIPMENT
                   type: string
                 expectedVersion:
                   maximum: 9007199254740991
@@ -13362,7 +14020,11 @@ paths:
                       - SHIPPING
                       - LABOUR
                       - OPERATING
+                      - MARKETING
+                      - TECHNOLOGY
                       - OTHER
+                      - PURCHASE
+                      - EQUIPMENT
                     type: string
                   id:
                     maximum: 9007199254740991
@@ -13518,6 +14180,476 @@ paths:
       tags:
         - finance
       x-permission: finance:manage
+  /api/v1/admin/finance/expense-drafts:
+    get:
+      operationId: AdminExpenseDraftsController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    amountVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    category:
+                      enum:
+                        - PACKAGING
+                        - SHIPPING
+                        - LABOUR
+                        - OPERATING
+                        - MARKETING
+                        - TECHNOLOGY
+                        - OTHER
+                        - PURCHASE
+                        - EQUIPMENT
+                      type: string
+                    costTypeId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    documentCode:
+                      nullable: true
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    name:
+                      type: string
+                    note:
+                      type: string
+                    orderId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    plannedOn:
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                      type: string
+                    quantity:
+                      type: number
+                    recordedByUserId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    unit:
+                      type: string
+                    unitCostVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    version:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - costTypeId
+                    - orderId
+                    - name
+                    - category
+                    - unit
+                    - quantity
+                    - unitCostVnd
+                    - amountVnd
+                    - plannedOn
+                    - documentCode
+                    - note
+                    - recordedByUserId
+                    - version
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What the shop still has to pay, the first on top; no report counts it
+      tags:
+        - finance
+      x-permission: finance:manage
+    post:
+      operationId: AdminExpenseDraftsController_add_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                costTypeId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                documentCode:
+                  default: null
+                  maxLength: 200
+                  minLength: 1
+                  nullable: true
+                  type: string
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                orderId:
+                  default: null
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                plannedOn:
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  type: string
+                quantity:
+                  exclusiveMinimum: true
+                  maximum: 1000000
+                  minimum: 0
+                  multipleOf: 0.001
+                  type: number
+                unitCostVnd:
+                  maximum: 1000000000000
+                  minimum: 0
+                  type: integer
+              required:
+                - costTypeId
+                - quantity
+                - plannedOn
+                - note
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  category:
+                    enum:
+                      - PACKAGING
+                      - SHIPPING
+                      - LABOUR
+                      - OPERATING
+                      - MARKETING
+                      - TECHNOLOGY
+                      - OTHER
+                      - PURCHASE
+                      - EQUIPMENT
+                    type: string
+                  costTypeId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  documentCode:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  name:
+                    type: string
+                  note:
+                    type: string
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  plannedOn:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  quantity:
+                    type: number
+                  recordedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  unit:
+                    type: string
+                  unitCostVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - costTypeId
+                  - orderId
+                  - name
+                  - category
+                  - unit
+                  - quantity
+                  - unitCostVnd
+                  - amountVnd
+                  - plannedOn
+                  - documentCode
+                  - note
+                  - recordedByUserId
+                  - version
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Note an expense that is not paid yet
+      tags:
+        - finance
+      x-permission: finance:manage
+  /api/v1/admin/finance/expense-drafts/{draftId}/pay:
+    post:
+      operationId: AdminExpenseDraftsController_pay_v1
+      parameters:
+        - in: path
+          name: draftId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                bankReference:
+                  default: null
+                  nullable: true
+                  pattern: ^[A-Z0-9][A-Z0-9:/._-]{7,127}$
+                  type: string
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 1
+                  type: integer
+                paidOn:
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  type: string
+                paymentMethod:
+                  default: null
+                  enum:
+                    - BANK_TRANSFER
+                    - CASH
+                    - E_WALLET
+                    - OTHER
+                  nullable: true
+                  type: string
+              required:
+                - expectedVersion
+                - paidOn
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  bankReference:
+                    nullable: true
+                    type: string
+                  basis:
+                    enum:
+                      - ORDER
+                      - PARCEL
+                      - QUANTITY
+                      - ACTUAL
+                    type: string
+                  buybackRequestId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  category:
+                    enum:
+                      - PACKAGING
+                      - SHIPPING
+                      - LABOUR
+                      - OPERATING
+                      - MARKETING
+                      - TECHNOLOGY
+                      - OTHER
+                      - PURCHASE
+                      - EQUIPMENT
+                    type: string
+                  costTypeId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  documentCode:
+                    nullable: true
+                    type: string
+                  group:
+                    enum:
+                      - PURCHASE
+                      - OPERATING
+                      - INVESTMENT_OTHER
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  incurredOn:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  name:
+                    type: string
+                  note:
+                    type: string
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  paymentMethod:
+                    enum:
+                      - BANK_TRANSFER
+                      - CASH
+                      - E_WALLET
+                      - OTHER
+                    nullable: true
+                    type: string
+                  quantity:
+                    type: number
+                  recordedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reversesId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  typeVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  unit:
+                    type: string
+                  unitCostVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - costTypeId
+                  - typeVersion
+                  - orderId
+                  - name
+                  - category
+                  - group
+                  - basis
+                  - unit
+                  - quantity
+                  - unitCostVnd
+                  - amountVnd
+                  - incurredOn
+                  - paymentMethod
+                  - documentCode
+                  - bankReference
+                  - buybackRequestId
+                  - note
+                  - recordedByUserId
+                  - reversesId
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "It was paid: write it into the books on the day the money left"
+      tags:
+        - finance
+      x-permission: finance:manage
+  /api/v1/admin/finance/expense-drafts/{draftId}/remove:
+    post:
+      operationId: AdminExpenseDraftsController_remove_v1
+      parameters:
+        - in: path
+          name: draftId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 1
+                  type: integer
+              required:
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  removed:
+                    enum:
+                      - true
+                    type: boolean
+                required:
+                  - removed
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Drop an expense that will not be paid
+      tags:
+        - finance
+      x-permission: finance:manage
   /api/v1/admin/finance/expenses:
     get:
       operationId: AdminExpensesController_list_v1
@@ -13552,6 +14684,52 @@ paths:
             format: date
             pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
             type: string
+        - in: query
+          name: group
+          required: false
+          schema:
+            enum:
+              - PURCHASE
+              - OPERATING
+              - INVESTMENT_OTHER
+            type: string
+        - in: query
+          name: category
+          required: false
+          schema:
+            enum:
+              - PACKAGING
+              - SHIPPING
+              - LABOUR
+              - OPERATING
+              - MARKETING
+              - TECHNOLOGY
+              - OTHER
+              - PURCHASE
+              - EQUIPMENT
+            type: string
+        - in: query
+          name: paymentMethod
+          required: false
+          schema:
+            enum:
+              - BANK_TRANSFER
+              - CASH
+              - E_WALLET
+              - OTHER
+            type: string
+        - in: query
+          name: recordedByUserId
+          required: false
+          schema:
+            type: number
+        - in: query
+          name: q
+          required: false
+          schema:
+            default: ""
+            maxLength: 100
+            type: string
       responses:
         "200":
           content:
@@ -13567,6 +14745,9 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        bankReference:
+                          nullable: true
+                          type: string
                         basis:
                           enum:
                             - ORDER
@@ -13574,13 +14755,22 @@ paths:
                             - QUANTITY
                             - ACTUAL
                           type: string
+                        buybackRequestId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
                         category:
                           enum:
                             - PACKAGING
                             - SHIPPING
                             - LABOUR
                             - OPERATING
+                            - MARKETING
+                            - TECHNOLOGY
                             - OTHER
+                            - PURCHASE
+                            - EQUIPMENT
                           type: string
                         costTypeId:
                           maximum: 9007199254740991
@@ -13589,6 +14779,15 @@ paths:
                         createdAt:
                           format: date-time
                           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        documentCode:
+                          nullable: true
+                          type: string
+                        group:
+                          enum:
+                            - PURCHASE
+                            - OPERATING
+                            - INVESTMENT_OTHER
                           type: string
                         id:
                           maximum: 9007199254740991
@@ -13609,6 +14808,14 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        paymentMethod:
+                          enum:
+                            - BANK_TRANSFER
+                            - CASH
+                            - E_WALLET
+                            - OTHER
+                          nullable: true
+                          type: string
                         quantity:
                           type: number
                         recordedByUserId:
@@ -13637,12 +14844,17 @@ paths:
                         - orderId
                         - name
                         - category
+                        - group
                         - basis
                         - unit
                         - quantity
                         - unitCostVnd
                         - amountVnd
                         - incurredOn
+                        - paymentMethod
+                        - documentCode
+                        - bankReference
+                        - buybackRequestId
                         - note
                         - recordedByUserId
                         - reversesId
@@ -13694,10 +14906,21 @@ paths:
           application/json:
             schema:
               properties:
+                bankReference:
+                  default: null
+                  nullable: true
+                  pattern: ^[A-Z0-9][A-Z0-9:/._-]{7,127}$
+                  type: string
                 costTypeId:
                   maximum: 2147483647
                   minimum: 1
                   type: integer
+                documentCode:
+                  default: null
+                  maxLength: 200
+                  minLength: 1
+                  nullable: true
+                  type: string
                 expectedTypeVersion:
                   maximum: 9007199254740991
                   minimum: 1
@@ -13716,6 +14939,15 @@ paths:
                   minimum: 1
                   nullable: true
                   type: integer
+                paymentMethod:
+                  default: null
+                  enum:
+                    - BANK_TRANSFER
+                    - CASH
+                    - E_WALLET
+                    - OTHER
+                  nullable: true
+                  type: string
                 quantity:
                   exclusiveMinimum: true
                   maximum: 1000000
@@ -13744,6 +14976,9 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  bankReference:
+                    nullable: true
+                    type: string
                   basis:
                     enum:
                       - ORDER
@@ -13751,13 +14986,22 @@ paths:
                       - QUANTITY
                       - ACTUAL
                     type: string
+                  buybackRequestId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
                   category:
                     enum:
                       - PACKAGING
                       - SHIPPING
                       - LABOUR
                       - OPERATING
+                      - MARKETING
+                      - TECHNOLOGY
                       - OTHER
+                      - PURCHASE
+                      - EQUIPMENT
                     type: string
                   costTypeId:
                     maximum: 9007199254740991
@@ -13766,6 +15010,15 @@ paths:
                   createdAt:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  documentCode:
+                    nullable: true
+                    type: string
+                  group:
+                    enum:
+                      - PURCHASE
+                      - OPERATING
+                      - INVESTMENT_OTHER
                     type: string
                   id:
                     maximum: 9007199254740991
@@ -13784,6 +15037,14 @@ paths:
                     minimum: -9007199254740991
                     nullable: true
                     type: integer
+                  paymentMethod:
+                    enum:
+                      - BANK_TRANSFER
+                      - CASH
+                      - E_WALLET
+                      - OTHER
+                    nullable: true
+                    type: string
                   quantity:
                     type: number
                   recordedByUserId:
@@ -13812,12 +15073,17 @@ paths:
                   - orderId
                   - name
                   - category
+                  - group
                   - basis
                   - unit
                   - quantity
                   - unitCostVnd
                   - amountVnd
                   - incurredOn
+                  - paymentMethod
+                  - documentCode
+                  - bankReference
+                  - buybackRequestId
                   - note
                   - recordedByUserId
                   - reversesId
@@ -13857,6 +15123,10 @@ paths:
           application/json:
             schema:
               properties:
+                incurredOn:
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  type: string
                 note:
                   maxLength: 1000
                   minLength: 1
@@ -13876,6 +15146,9 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  bankReference:
+                    nullable: true
+                    type: string
                   basis:
                     enum:
                       - ORDER
@@ -13883,13 +15156,22 @@ paths:
                       - QUANTITY
                       - ACTUAL
                     type: string
+                  buybackRequestId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
                   category:
                     enum:
                       - PACKAGING
                       - SHIPPING
                       - LABOUR
                       - OPERATING
+                      - MARKETING
+                      - TECHNOLOGY
                       - OTHER
+                      - PURCHASE
+                      - EQUIPMENT
                     type: string
                   costTypeId:
                     maximum: 9007199254740991
@@ -13898,6 +15180,15 @@ paths:
                   createdAt:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  documentCode:
+                    nullable: true
+                    type: string
+                  group:
+                    enum:
+                      - PURCHASE
+                      - OPERATING
+                      - INVESTMENT_OTHER
                     type: string
                   id:
                     maximum: 9007199254740991
@@ -13916,6 +15207,14 @@ paths:
                     minimum: -9007199254740991
                     nullable: true
                     type: integer
+                  paymentMethod:
+                    enum:
+                      - BANK_TRANSFER
+                      - CASH
+                      - E_WALLET
+                      - OTHER
+                    nullable: true
+                    type: string
                   quantity:
                     type: number
                   recordedByUserId:
@@ -13944,12 +15243,17 @@ paths:
                   - orderId
                   - name
                   - category
+                  - group
                   - basis
                   - unit
                   - quantity
                   - unitCostVnd
                   - amountVnd
                   - incurredOn
+                  - paymentMethod
+                  - documentCode
+                  - bankReference
+                  - buybackRequestId
                   - note
                   - recordedByUserId
                   - reversesId
@@ -13964,7 +15268,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
-      summary: Take an expense back with an opposite entry on the same day
+      summary: Take an expense back with an opposite entry, on its day or on the day the money came back
       tags:
         - finance
       x-permission: finance:manage
@@ -14248,6 +15552,9 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        bankReference:
+                          nullable: true
+                          type: string
                         basis:
                           enum:
                             - ORDER
@@ -14255,13 +15562,22 @@ paths:
                             - QUANTITY
                             - ACTUAL
                           type: string
+                        buybackRequestId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
                         category:
                           enum:
                             - PACKAGING
                             - SHIPPING
                             - LABOUR
                             - OPERATING
+                            - MARKETING
+                            - TECHNOLOGY
                             - OTHER
+                            - PURCHASE
+                            - EQUIPMENT
                           type: string
                         costTypeId:
                           maximum: 9007199254740991
@@ -14270,6 +15586,15 @@ paths:
                         createdAt:
                           format: date-time
                           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        documentCode:
+                          nullable: true
+                          type: string
+                        group:
+                          enum:
+                            - PURCHASE
+                            - OPERATING
+                            - INVESTMENT_OTHER
                           type: string
                         id:
                           maximum: 9007199254740991
@@ -14288,6 +15613,14 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        paymentMethod:
+                          enum:
+                            - BANK_TRANSFER
+                            - CASH
+                            - E_WALLET
+                            - OTHER
+                          nullable: true
+                          type: string
                         quantity:
                           type: number
                         recordedByUserId:
@@ -14316,12 +15649,17 @@ paths:
                         - orderId
                         - name
                         - category
+                        - group
                         - basis
                         - unit
                         - quantity
                         - unitCostVnd
                         - amountVnd
                         - incurredOn
+                        - paymentMethod
+                        - documentCode
+                        - bankReference
+                        - buybackRequestId
                         - note
                         - recordedByUserId
                         - reversesId
@@ -14666,6 +16004,1507 @@ paths:
       tags:
         - finance
       x-permission: finance:manage
+  /api/v1/admin/finance/profit-allocations/{allocationId}:
+    get:
+      operationId: AdminProfitController_getAllocation_v1
+      parameters:
+        - in: path
+          name: allocationId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  allocatedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  eligibleVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isReversed:
+                    type: boolean
+                  lossOffsetVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  netProfitVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    type: string
+                  paidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  payouts:
+                    items:
+                      $ref: "#/components/schemas/ProfitPayout"
+                    type: array
+                  pendingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reinvestBps:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reinvestVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reversalNote:
+                    nullable: true
+                    type: string
+                  weekStart:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  withdrawVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - weekStart
+                  - netProfitVnd
+                  - lossOffsetVnd
+                  - eligibleVnd
+                  - reinvestBps
+                  - reinvestVnd
+                  - withdrawVnd
+                  - paidVnd
+                  - pendingVnd
+                  - note
+                  - isReversed
+                  - reversalNote
+                  - allocatedByUserId
+                  - createdAt
+                  - payouts
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: One division of a profit with what was paid of it
+      tags:
+        - capital
+      x-permission: capital:manage
+  /api/v1/admin/finance/profit-allocations/{allocationId}/payouts:
+    post:
+      operationId: AdminProfitController_pay_v1
+      parameters:
+        - in: path
+          name: allocationId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                amountVnd:
+                  maximum: 100000000000
+                  minimum: 1
+                  type: integer
+                fundBalanceVnd:
+                  maximum: 100000000000
+                  minimum: 0
+                  type: integer
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                paidOn:
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  type: string
+                paymentMethod:
+                  enum:
+                    - BANK_TRANSFER
+                    - CASH
+                    - E_WALLET
+                    - OTHER
+                  type: string
+              required:
+                - amountVnd
+                - fundBalanceVnd
+                - paidOn
+                - paymentMethod
+                - note
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  allocatedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  eligibleVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isReversed:
+                    type: boolean
+                  lossOffsetVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  netProfitVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    type: string
+                  paidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  payouts:
+                    items:
+                      $ref: "#/components/schemas/ProfitPayout"
+                    type: array
+                  pendingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reinvestBps:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reinvestVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reversalNote:
+                    nullable: true
+                    type: string
+                  weekStart:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  withdrawVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - weekStart
+                  - netProfitVnd
+                  - lossOffsetVnd
+                  - eligibleVnd
+                  - reinvestBps
+                  - reinvestVnd
+                  - withdrawVnd
+                  - paidVnd
+                  - pendingVnd
+                  - note
+                  - isReversed
+                  - reversalNote
+                  - allocatedByUserId
+                  - createdAt
+                  - payouts
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Record that the owner took money of their part; refused when the shop does not have it
+      tags:
+        - capital
+      x-permission: capital:manage
+  /api/v1/admin/finance/profit-allocations/{allocationId}/payouts/{payoutId}/reverse:
+    post:
+      operationId: AdminProfitController_reversePayout_v1
+      parameters:
+        - in: path
+          name: allocationId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: path
+          name: payoutId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - note
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  allocatedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  eligibleVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isReversed:
+                    type: boolean
+                  lossOffsetVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  netProfitVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    type: string
+                  paidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  payouts:
+                    items:
+                      $ref: "#/components/schemas/ProfitPayout"
+                    type: array
+                  pendingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reinvestBps:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reinvestVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reversalNote:
+                    nullable: true
+                    type: string
+                  weekStart:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  withdrawVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - weekStart
+                  - netProfitVnd
+                  - lossOffsetVnd
+                  - eligibleVnd
+                  - reinvestBps
+                  - reinvestVnd
+                  - withdrawVnd
+                  - paidVnd
+                  - pendingVnd
+                  - note
+                  - isReversed
+                  - reversalNote
+                  - allocatedByUserId
+                  - createdAt
+                  - payouts
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "Take a payment to the owner back: it waits to be paid again"
+      tags:
+        - capital
+      x-permission: capital:manage
+  /api/v1/admin/finance/profit-allocations/{allocationId}/reverse:
+    post:
+      operationId: AdminProfitController_reverseAllocation_v1
+      parameters:
+        - in: path
+          name: allocationId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - note
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  allocatedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  eligibleVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isReversed:
+                    type: boolean
+                  lossOffsetVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  netProfitVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    type: string
+                  paidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  payouts:
+                    items:
+                      $ref: "#/components/schemas/ProfitPayout"
+                    type: array
+                  pendingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reinvestBps:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reinvestVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reversalNote:
+                    nullable: true
+                    type: string
+                  weekStart:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  withdrawVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - weekStart
+                  - netProfitVnd
+                  - lossOffsetVnd
+                  - eligibleVnd
+                  - reinvestBps
+                  - reinvestVnd
+                  - withdrawVnd
+                  - paidVnd
+                  - pendingVnd
+                  - note
+                  - isReversed
+                  - reversalNote
+                  - allocatedByUserId
+                  - createdAt
+                  - payouts
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Take the division of a week back, before anything of it is paid
+      tags:
+        - capital
+      x-permission: capital:manage
+  /api/v1/admin/finance/profit-weeks:
+    get:
+      operationId: AdminProfitController_listWeeks_v1
+      parameters:
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    allocation:
+                      additionalProperties: false
+                      nullable: true
+                      properties:
+                        allocatedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        eligibleVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isReversed:
+                          type: boolean
+                        lossOffsetVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        netProfitVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          type: string
+                        paidVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        payouts:
+                          items:
+                            $ref: "#/components/schemas/ProfitPayout"
+                          type: array
+                        pendingVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reinvestBps:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reinvestVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reversalNote:
+                          nullable: true
+                          type: string
+                        weekStart:
+                          format: date
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                          type: string
+                        withdrawVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - weekStart
+                        - netProfitVnd
+                        - lossOffsetVnd
+                        - eligibleVnd
+                        - reinvestBps
+                        - reinvestVnd
+                        - withdrawVnd
+                        - paidVnd
+                        - pendingVnd
+                        - note
+                        - isReversed
+                        - reversalNote
+                        - allocatedByUserId
+                        - createdAt
+                        - payouts
+                      type: object
+                    eligibleVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    isFinished:
+                      type: boolean
+                    result:
+                      additionalProperties: false
+                      nullable: true
+                      properties:
+                        closedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        netProfitVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          type: string
+                        source:
+                          enum:
+                            - REPORT
+                            - MANUAL
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - version
+                        - netProfitVnd
+                        - source
+                        - note
+                        - closedByUserId
+                        - createdAt
+                      type: object
+                    weekEnd:
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                      type: string
+                    weekStart:
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                      type: string
+                  required:
+                    - weekStart
+                    - weekEnd
+                    - isFinished
+                    - result
+                    - allocation
+                    - eligibleVnd
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What the weeks of a period earned and how it was divided, the newest first
+      tags:
+        - capital
+      x-permission: capital:manage
+  /api/v1/admin/finance/profit-weeks/{weekStart}:
+    get:
+      operationId: AdminProfitController_getWeek_v1
+      parameters:
+        - in: path
+          name: weekStart
+          required: true
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  allocation:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      allocatedByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      eligibleVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      isReversed:
+                        type: boolean
+                      lossOffsetVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      netProfitVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      note:
+                        type: string
+                      paidVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      payouts:
+                        items:
+                          $ref: "#/components/schemas/ProfitPayout"
+                        type: array
+                      pendingVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      reinvestBps:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      reinvestVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      reversalNote:
+                        nullable: true
+                        type: string
+                      weekStart:
+                        format: date
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                      withdrawVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - id
+                      - weekStart
+                      - netProfitVnd
+                      - lossOffsetVnd
+                      - eligibleVnd
+                      - reinvestBps
+                      - reinvestVnd
+                      - withdrawVnd
+                      - paidVnd
+                      - pendingVnd
+                      - note
+                      - isReversed
+                      - reversalNote
+                      - allocatedByUserId
+                      - createdAt
+                      - payouts
+                    type: object
+                  allocations:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        allocatedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        eligibleVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isReversed:
+                          type: boolean
+                        lossOffsetVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        netProfitVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          type: string
+                        paidVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        payouts:
+                          items:
+                            $ref: "#/components/schemas/ProfitPayout"
+                          type: array
+                        pendingVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reinvestBps:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reinvestVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reversalNote:
+                          nullable: true
+                          type: string
+                        weekStart:
+                          format: date
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                          type: string
+                        withdrawVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - weekStart
+                        - netProfitVnd
+                        - lossOffsetVnd
+                        - eligibleVnd
+                        - reinvestBps
+                        - reinvestVnd
+                        - withdrawVnd
+                        - paidVnd
+                        - pendingVnd
+                        - note
+                        - isReversed
+                        - reversalNote
+                        - allocatedByUserId
+                        - createdAt
+                        - payouts
+                      type: object
+                    type: array
+                  eligibleVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  isFinished:
+                    type: boolean
+                  report:
+                    additionalProperties: false
+                    properties:
+                      cogsVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      expenseVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      netRevenueVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orders:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      profitVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      quality:
+                        additionalProperties: false
+                        properties:
+                          mismatchOrders:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          missingCostUnits:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          missingDeliveryDates:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          missingListUnits:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          missingRestockUnits:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          partnerUnits:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          unreviewedOrders:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - missingCostUnits
+                          - missingRestockUnits
+                          - missingListUnits
+                          - unreviewedOrders
+                          - partnerUnits
+                          - mismatchOrders
+                          - missingDeliveryDates
+                        type: object
+                    required:
+                      - netRevenueVnd
+                      - cogsVnd
+                      - expenseVnd
+                      - profitVnd
+                      - orders
+                      - quality
+                    type: object
+                  result:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      closedByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      netProfitVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      note:
+                        type: string
+                      source:
+                        enum:
+                          - REPORT
+                          - MANUAL
+                        type: string
+                      version:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - version
+                      - netProfitVnd
+                      - source
+                      - note
+                      - closedByUserId
+                      - createdAt
+                    type: object
+                  results:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        closedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        netProfitVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          type: string
+                        source:
+                          enum:
+                            - REPORT
+                            - MANUAL
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - version
+                        - netProfitVnd
+                        - source
+                        - note
+                        - closedByUserId
+                        - createdAt
+                      type: object
+                    type: array
+                  weekEnd:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  weekStart:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                required:
+                  - weekStart
+                  - weekEnd
+                  - isFinished
+                  - result
+                  - allocation
+                  - eligibleVnd
+                  - report
+                  - results
+                  - allocations
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: One week with what the books say of it and its history; it is named by its Monday
+      tags:
+        - capital
+      x-permission: capital:manage
+  /api/v1/admin/finance/profit-weeks/{weekStart}/allocate:
+    post:
+      operationId: AdminProfitController_allocate_v1
+      parameters:
+        - in: path
+          name: weekStart
+          required: true
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                expectedEligibleVnd:
+                  maximum: 100000000000
+                  minimum: 1
+                  type: integer
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                reinvestBps:
+                  maximum: 10000
+                  minimum: 0
+                  type: integer
+                withdrawBps:
+                  maximum: 10000
+                  minimum: 0
+                  type: integer
+              required:
+                - reinvestBps
+                - withdrawBps
+                - expectedEligibleVnd
+                - note
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  allocatedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  eligibleVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isReversed:
+                    type: boolean
+                  lossOffsetVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  netProfitVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    type: string
+                  paidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  payouts:
+                    items:
+                      $ref: "#/components/schemas/ProfitPayout"
+                    type: array
+                  pendingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reinvestBps:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reinvestVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reversalNote:
+                    nullable: true
+                    type: string
+                  weekStart:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  withdrawVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - weekStart
+                  - netProfitVnd
+                  - lossOffsetVnd
+                  - eligibleVnd
+                  - reinvestBps
+                  - reinvestVnd
+                  - withdrawVnd
+                  - paidVnd
+                  - pendingVnd
+                  - note
+                  - isReversed
+                  - reversalNote
+                  - allocatedByUserId
+                  - createdAt
+                  - payouts
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "Divide the profit of a closed week: a part stays in the business, the rest is the owner’s"
+      tags:
+        - capital
+      x-permission: capital:manage
+  /api/v1/admin/finance/profit-weeks/{weekStart}/close:
+    post:
+      operationId: AdminProfitController_closeWeek_v1
+      parameters:
+        - in: path
+          name: weekStart
+          required: true
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - properties:
+                    expectedProfitVnd:
+                      maximum: 100000000000
+                      minimum: -100000000000
+                      type: integer
+                    expectedVersion:
+                      maximum: 9007199254740991
+                      minimum: 0
+                      type: integer
+                    note:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                    source:
+                      enum:
+                        - REPORT
+                      type: string
+                  required:
+                    - expectedVersion
+                    - note
+                    - source
+                    - expectedProfitVnd
+                  type: object
+                - properties:
+                    expectedVersion:
+                      maximum: 9007199254740991
+                      minimum: 0
+                      type: integer
+                    netProfitVnd:
+                      maximum: 100000000000
+                      minimum: -100000000000
+                      type: integer
+                    note:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                    source:
+                      enum:
+                        - MANUAL
+                      type: string
+                  required:
+                    - expectedVersion
+                    - note
+                    - source
+                    - netProfitVnd
+                  type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  allocation:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      allocatedByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      eligibleVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      isReversed:
+                        type: boolean
+                      lossOffsetVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      netProfitVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      note:
+                        type: string
+                      paidVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      payouts:
+                        items:
+                          $ref: "#/components/schemas/ProfitPayout"
+                        type: array
+                      pendingVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      reinvestBps:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      reinvestVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      reversalNote:
+                        nullable: true
+                        type: string
+                      weekStart:
+                        format: date
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                      withdrawVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - id
+                      - weekStart
+                      - netProfitVnd
+                      - lossOffsetVnd
+                      - eligibleVnd
+                      - reinvestBps
+                      - reinvestVnd
+                      - withdrawVnd
+                      - paidVnd
+                      - pendingVnd
+                      - note
+                      - isReversed
+                      - reversalNote
+                      - allocatedByUserId
+                      - createdAt
+                      - payouts
+                    type: object
+                  eligibleVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  isFinished:
+                    type: boolean
+                  result:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      closedByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      netProfitVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      note:
+                        type: string
+                      source:
+                        enum:
+                          - REPORT
+                          - MANUAL
+                        type: string
+                      version:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - version
+                      - netProfitVnd
+                      - source
+                      - note
+                      - closedByUserId
+                      - createdAt
+                    type: object
+                  weekEnd:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  weekStart:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                required:
+                  - weekStart
+                  - weekEnd
+                  - isFinished
+                  - result
+                  - allocation
+                  - eligibleVnd
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Write down what a finished week earned, as a new version
+      tags:
+        - capital
+      x-permission: capital:manage
+  /api/v1/admin/finance/summary:
+    get:
+      operationId: AdminCapitalController_summary_v1
+      parameters:
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: groupBy
+          required: false
+          schema:
+            default: week
+            enum:
+              - week
+              - month
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  groupBy:
+                    enum:
+                      - week
+                      - month
+                    type: string
+                  periods:
+                    items:
+                      $ref: "#/components/schemas/CapitalPeriod"
+                    type: array
+                  stock:
+                    additionalProperties: false
+                    properties:
+                      asOf:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      uncostedUnits:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      units:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      valueVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - asOf
+                      - units
+                      - valueVnd
+                      - uncostedUnits
+                    type: object
+                  total:
+                    $ref: "#/components/schemas/CapitalPeriod"
+                required:
+                  - groupBy
+                  - total
+                  - periods
+                  - stock
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Capital, spending and profit of a period, by week or month; this month unless told otherwise
+      tags:
+        - capital
+      x-permission: capital:manage
   /api/v1/admin/incidents:
     get:
       operationId: AdminIncidentsController_list_v1
