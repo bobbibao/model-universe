@@ -123,7 +123,7 @@ mix: capital is not revenue, taking capital or profit out is not an expense, and
 | Purchase of goods | Purchase | no: the goods do, as their cost, when they are sold |
 | Equipment | Investment and other | no |
 
-The last two rows, and that "other" still lowers the profit, are working defaults the owner has not confirmed yet.
+The owner decided on 30 December 2026 that equipment does not lower the profit and that "other" still does.
 What the shop pays a customer for a unit (buyback, or the difference of a trade) books itself as a purchase. Loans on a unit
 are not spending. Receipts of goods keep no payments, so an admin records what was paid for them, with the code of the document.
 
