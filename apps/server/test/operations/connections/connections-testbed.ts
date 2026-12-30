@@ -3,7 +3,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request, { type Response } from 'supertest';
 import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
-import { type IPublicWebAnswer, PublicWebReader } from '#platform/http/public-web.reader.js';
+import { type IPublicWebAnswer, type IPublicWebLimits, PublicWebReader } from '#platform/http/public-web.reader.js';
 import { type Audience, SCOPES_OF } from '#modules/operations/connections/index.js';
 import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
 import { insertRow } from '#test/support/insert-row.js';
@@ -58,9 +58,10 @@ class FakeWeb {
   /** What ChatGPT says instead of a part of its document. */
   changesOfChatgpt: object = {};
 
-  read(address: string): Promise<IPublicWebAnswer> {
+  read(address: string, { maxBytes }: Pick<IPublicWebLimits, 'maxBytes'>): Promise<IPublicWebAnswer> {
     this.asked.push(address);
     const picture = this.pictures.get(address);
+    if (picture && picture.length > maxBytes) return Promise.reject(new RangeError(`More than ${maxBytes} bytes.`));
     if (picture) return Promise.resolve({ status: 200, headers: {}, content: picture });
     const found = DOCUMENTS.find(({ client_id: clientId }) => clientId === address);
     const changed = address === CHATGPT.clientId ? { ...found, ...this.changesOfChatgpt } : found;

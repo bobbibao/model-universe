@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type {
+  IListedObject,
   IObjectStorage,
   IStoredObject,
   IUploadTicket,
@@ -9,6 +10,8 @@ import type {
 /** Keeps the files in memory; `upload()` is the browser that follows an upload ticket. */
 export class InMemoryObjectStorage implements IObjectStorage {
   readonly objects = new Map<string, Uint8Array>();
+  /** When each file was last written; a test can make one older. */
+  readonly savedAt = new Map<string, Date>();
   /** Runs after the content was read and before it is copied. */
   onRead: (() => void) | undefined;
 
@@ -39,6 +42,7 @@ export class InMemoryObjectStorage implements IObjectStorage {
 
   save(area: StorageArea, key: string, content: Uint8Array): Promise<void> {
     this.objects.set(`${area}/${key}`, content);
+    this.savedAt.set(`${area}/${key}`, new Date());
     return Promise.resolve();
   }
 
@@ -52,6 +56,13 @@ export class InMemoryObjectStorage implements IObjectStorage {
   remove(area: StorageArea, key: string): Promise<void> {
     this.objects.delete(`${area}/${key}`);
     return Promise.resolve();
+  }
+
+  list(area: StorageArea, prefix: string): Promise<IListedObject[]> {
+    const paths = [...this.objects.keys()].filter((path) => path.startsWith(`${area}/${prefix}`));
+    return Promise.resolve(
+      paths.map((path) => ({ key: path.slice(area.length + 1), savedAt: this.savedAt.get(path) ?? new Date() })),
+    );
   }
 
   signDownload(key: string): Promise<string> {

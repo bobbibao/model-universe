@@ -20,3 +20,25 @@ it('leaves a picture alone that says nothing, or that nobody can open', async ()
   const broken = Buffer.from('ffd8ffe0', 'hex');
   expect(await cleaner.clean(broken)).toBe(broken);
 });
+
+it('measures a picture only when all of it opens', async () => {
+  for (const format of ['jpeg', 'png', 'webp'] as const) {
+    const photo = await plain().toFormat(format).toBuffer();
+    expect(await cleaner.measure(photo)).toEqual({ width: 40, height: 20 });
+  }
+  expect(await cleaner.measure(Buffer.from('89504e470d0a1a0a0000', 'hex'))).toBeNull();
+  const noise = { type: 'gaussian', mean: 128, sigma: 30 } as const;
+  const large = await sharp({ create: { width: 200, height: 200, channels: 3, background: '#c33', noise } })
+    .png()
+    .toBuffer();
+  expect(await cleaner.measure(large)).toEqual({ width: 200, height: 200 });
+  expect(await cleaner.measure(large.subarray(0, large.length / 2))).toBeNull();
+});
+
+it('opens no picture that would fill the memory', async () => {
+  const huge = await sharp({ create: { width: 12_000, height: 12_000, channels: 3, background: '#fff' } })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+  expect(huge.length).toBeLessThan(5 * 1024 * 1024);
+  expect(await cleaner.measure(huge)).toBeNull();
+});

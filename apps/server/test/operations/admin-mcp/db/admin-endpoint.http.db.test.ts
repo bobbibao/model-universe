@@ -12,22 +12,29 @@ afterAll(() => bed.app.close());
 
 const read = (text: string): unknown =>
   (JSON.parse(/^data: (\{.*)$/m.exec(text)?.[1] ?? text) as { readonly result: unknown }).result;
-const toolsOf = async (path: string, headers: Record<string, string> = {}) => {
+interface ITool {
+  readonly name: string;
+  readonly inputSchema: { readonly properties: Record<string, unknown>; readonly required: readonly string[] };
+  readonly _meta?: Record<string, unknown>;
+}
+const listTools = async (path: string, headers: Record<string, string> = {}) => {
   const answer = await bed
     .http()
     .post(path)
     .set({ Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18', ...headers })
     .send({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} })
     .expect(200);
-  return (read(answer.text) as { tools: { name: string }[] }).tools.map(({ name }) => name).toSorted();
+  return (read(answer.text) as { readonly tools: readonly ITool[] }).tools;
 };
+const toolsOf = async (path: string, headers?: Record<string, string>) =>
+  (await listTools(path, headers)).map(({ name }) => name).toSorted();
 
 it('has its own tools, and so has the endpoint for everybody', async () => {
   expect(await toolsOf('/api/mcp/admin', { Authorization: `Bearer ${token}` })).toEqual([
-    ...['add_product', 'change_shop', 'confirm_change', 'edit_product', 'find_operation', 'get_connection'],
-    ...['get_order', 'get_shop_product', 'get_stock_history', 'keep_photo', 'list_catalog_choices', 'list_orders'],
-    ...['list_proposals', 'list_shop_products', 'prepare_change', 'propose_price', 'propose_stock_change'],
-    ...['read_shop', 'undo_change'],
+    ...['add_product', 'change_product_pictures', 'change_shop', 'confirm_change', 'edit_product', 'find_operation'],
+    ...['get_connection', 'get_order', 'get_shop_product', 'get_stock_history', 'keep_photo'],
+    ...['list_catalog_choices', 'list_orders', 'list_proposals', 'list_shop_products', 'prepare_change'],
+    ...['propose_price', 'propose_stock_change', 'read_shop', 'undo_change', 'upload_product_images'],
   ]);
   const everybody = ['get_product', 'get_store_policies', 'list_product_filters', 'search_products'];
   expect(await toolsOf('/api/mcp')).toEqual(everybody);
@@ -65,4 +72,22 @@ it('slows down one connection that asks too often, and no other', async () => {
   await limiter.consume(String(last!.id), 300);
   expect((await bed.callTool(wild)).text).toMatch(/asked too often/);
   expect((await bed.callTool(calm)).text).not.toMatch(/asked too often/);
+});
+
+// ChatGPT stops a call by itself when a file goes into a field that is not declared like this.
+it('declares attached pictures the way ChatGPT hands files to a tool', async () => {
+  const tools = await listTools('/api/mcp/admin', { Authorization: `Bearer ${token}` });
+  const upload = tools.find(({ name }) => name === 'upload_product_images')!;
+  expect(upload._meta).toEqual({ 'openai/fileParams': ['images'] });
+  expect(upload.inputSchema.required).toEqual(['images']);
+  const { type, items } = upload.inputSchema.properties.images as {
+    readonly type: string;
+    readonly items: { readonly type: string; readonly required: string[]; readonly properties: object };
+  };
+  expect([type, items.type]).toEqual(['array', 'object']);
+  expect(items.required.toSorted()).toEqual(['download_url', 'file_id']);
+  expect(Object.keys(items.properties).toSorted()).toEqual(['download_url', 'file_id', 'file_name', 'mime_type']);
+  for (const property of Object.values(items.properties)) expect(property).toMatchObject({ type: 'string' });
+  // Any of these in the schema of a file, and ChatGPT refuses the tool without a word.
+  expect(JSON.stringify(items)).not.toMatch(/"(default|anyOf|oneOf|nullable|\$ref)"/);
 });

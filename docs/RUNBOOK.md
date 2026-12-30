@@ -656,12 +656,14 @@ promotions, the AI area, and accounts with the logs. **Personal data of customer
 it is off at first.** Without it the application sees "[ẩn]" in place of names, phone numbers, addresses, bank accounts and
 messages. Another choice later needs a new connection: withdraw the old one, and connect again.
 
-For products there are five more, which are easier for an assistant. None of them deletes, publishes or changes a price.
+For products there are seven more, which are easier for an assistant. None of them deletes, publishes or changes a price.
 
 | Tool | What it changes |
 |---|---|
 | `add_product` | Makes a draft, with pictures from links. An admin publishes it on the page of the product |
 | `edit_product` | Names, texts, brand, scale, category, condition and pictures. **On sale, customers see it at once** |
+| `upload_product_images` | Nothing on any product: it stores pictures attached to the conversation and answers their addresses |
+| `change_product_pictures` | The pictures of one product and nothing else: add, another main one, other ones, their order, take out. **On sale, customers see it at once** |
 | `propose_price`, `propose_stock_change` | Nothing yet: it waits for an admin, see "Approve a proposal" |
 | `undo_change` | Takes back a draft, an edit or an open proposal, if nobody changed it since |
 
@@ -689,6 +691,19 @@ the name and at the host the answer goes to, choose what it may do, and enter th
 
 Then ask the application: "Check the connection to the shop." It calls `get_connection`. Then: "Which products are about
 to sell out?"
+
+### Pictures from a conversation
+
+In ChatGPT an admin attaches pictures and says what they are for: "Add these to Zeta", "Make this the main picture", "Add
+a new product with these". ChatGPT calls `upload_product_images` and then the tool for the product, and asks before each.
+
+- **After an update of the shop that changes the tools, ChatGPT keeps the old ones.** On its page of plugins open the
+  connection, press **Refresh**, and start a new conversation. The tool has to be in the list there.
+- Up to 10 pictures at a time, JPG, PNG or WebP, up to 5 MB each. A HEIC photo of an iPhone has to be a JPG first.
+- The same picture sent twice is stored once. What no product takes within a day is deleted by the daily job
+  `remove-unused-pictures`; a picture that a product showed once stays, so that `undo_change` can bring it back.
+- Only ChatGPT hands over files. Claude has no way to give an attached file to a tool; there, give a public address.
+- "The tool failed internally" comes from ChatGPT itself, and the shop never heard of the call: refresh the connection.
 
 ### Approve a proposal
 
@@ -722,7 +737,7 @@ For the tools for products, tell the application "take that back". It works for 
 when the product says something else by now; then change it on its page. A draft that is taken back stays in the shop,
 hidden, and its SKU stays taken. An approved price or count is taken back with a new proposal.
 
-What an application did is in the audit log as `adminMcp.add`, `.edit`, `.propose_price`, `.propose_stock`, `.undo`,
+What an application did is in the audit log as `adminMcp.add`, `.edit`, `.upload`, `.propose_price`, `.propose_stock`, `.undo`,
 `.approved` and `.rejected`, with the person, the application and the number of the change. The table
 `admin_mcp.product_change` keeps what each one changed, before and after, and no row of it can be changed.
 
@@ -743,6 +758,11 @@ What an application did is in the audit log as `adminMcp.add`, `.edit`, `.propos
 | "This is still being done, or its answer got lost" | The shop failed in the middle. Look at the record on the admin site before you do it again |
 | 429 | More than 60 changes of one connection within 15 minutes, or too many wrong codes |
 | A picture is refused | It is not public over https, over 5 MB, slower than 10 seconds, or no JPG, PNG or WebP |
+| `INVALID_FILE_REFERENCE` | The application sent a name or a path instead of the file, or an address the shop does not have. Attach the picture again |
+| `FILE_DOWNLOAD_FAILED` | The link to the attached file was over, or the site of the picture did not answer. Send it again |
+| `FILE_TOO_LARGE`, `UNSUPPORTED_IMAGE_FORMAT`, `INVALID_IMAGE_CONTENT` | Over 5 MB; no JPG, PNG or WebP; broken or cut off |
+| `CONTENT_VERSION_CONFLICT` | Somebody changed the product meanwhile. The application reads it again |
+| `MEDIA_UPLOAD_FAILED`, `PRODUCT_IMAGE_UPDATE_FAILED` | The shop failed, and nothing was changed. The incidents on the admin site say why |
 
 ChatGPT has to identify itself with the address `https://chatgpt.com/oauth/client.json`, and signs every request for a
 token with a key from `https://chatgpt.com/oauth/jwks.json`. When the connection fails at the end, after the password,

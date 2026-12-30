@@ -14,6 +14,11 @@ export interface IStoredObject {
   readonly content: AsyncIterable<Uint8Array>;
 }
 
+export interface IListedObject {
+  readonly key: string;
+  readonly savedAt: Date;
+}
+
 export interface IObjectStorage {
   /** Lets a browser put one file of this type and size there. */
   signUpload(
@@ -31,6 +36,8 @@ export interface IObjectStorage {
     mimeType: string,
   ): Promise<boolean>;
   remove(area: StorageArea, key: string): Promise<void>;
+  /** The files whose key starts with this, each with the time it was last written. */
+  list(area: StorageArea, prefix: string): Promise<IListedObject[]>;
   signDownload(key: string, expiresInSeconds: number): Promise<string>;
   /** The address of a public file. */
   publicUrl(key: string): string;

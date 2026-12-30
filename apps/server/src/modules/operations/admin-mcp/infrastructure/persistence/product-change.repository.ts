@@ -41,6 +41,20 @@ export class ProductChangeRepository implements IProductChangeRepository {
     return row && toChange(row);
   }
 
+  async findRecordedPictures(urls: readonly string[]): Promise<ReadonlySet<string>> {
+    const rows = await this.sequelize.query<{ url: string }>(
+      `SELECT url FROM unnest(ARRAY[:urls]) AS url
+        WHERE EXISTS (
+          SELECT 1 FROM admin_mcp.product_change AS change
+           WHERE url IN (change.before ->> 'imageUrl', change.after ->> 'imageUrl')
+              OR change.before -> 'images' @> to_jsonb(url)
+              OR change.after -> 'images' @> to_jsonb(url)
+        )`,
+      { replacements: { urls: [...urls] }, type: QueryTypes.SELECT },
+    );
+    return new Set(rows.map(({ url }) => url));
+  }
+
   async add(change: INewProductChange, transaction: ITransaction): Promise<IProductChange> {
     return toChange(
       await ProductChangeModel.create({ ...change }, { transaction: toSequelizeTransaction(transaction) }),
