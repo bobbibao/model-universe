@@ -62,7 +62,12 @@ export const expenseOf = (values: Partial<Expense> = {}): Expense => ({
 export const bookedOrder = (values: Partial<BookedOrder> = {}): BookedOrder => ({
   ...{ id: 5, status: 'DELIVERED', salesChannel: 'WEBSITE', recipientName: 'An Nguyễn', subtotalVnd: 2_000_000 },
   ...{ discountVnd: 200_000, shippingFeeVnd: 0, shippingDiscountVnd: 0, taxVnd: 0, totalVnd: 1_800_000 },
-  items: [{ id: 51, productId: 3, partnerId: null, productName: 'HG Aerial', quantity: 2, unitPriceVnd: 1_000_000 }],
+  items: [
+    {
+      ...{ id: 51, productId: 3, partnerId: null, productName: 'HG Aerial' },
+      ...{ quantity: 2, unitPriceVnd: 1_000_000, stockCostVnd: null },
+    },
+  ],
   ...{ createdAt: AT, deliveredAt: AT, review: null },
   ...values,
 });

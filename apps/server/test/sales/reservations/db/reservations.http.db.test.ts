@@ -5,6 +5,7 @@ import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { StockFacade } from '#modules/catalog/inventory/index.js';
 import { FollowOrderOnOrderCancelledHandler } from '#modules/sales/reservations/application/event-handlers/follow-order-on-order-cancelled.handler.js';
 import { FollowOrderOnOrderCompletedHandler } from '#modules/sales/reservations/application/event-handlers/follow-order-on-order-completed.handler.js';
 import type { IHoldDetailView } from '#modules/sales/reservations/application/queries/get-hold/get-hold.query.js';
@@ -428,6 +429,8 @@ describe('the order of a hold', () => {
     expect(gateway.cancelled).toContain(gateway.created.at(-1)!.providerOrderCode);
     expect(confirmed.map((hold) => hold.orderId)).toEqual([orderId, orderId, orderId]);
     expect(confirmed[0]).toMatchObject({ status: 'fulfilling', depositTransferredVnd: 500_000 });
+    // With what they cost, so a cancelled order gives them back at the same price.
+    expect(await app.get(StockFacade).costsOfOrders([orderId!])).toMatchObject([{ productId, quantity: 1 }]);
     expect(await orderRow(orderId)).toMatchObject({
       user_id: 1,
       status: 'PROCESSING',

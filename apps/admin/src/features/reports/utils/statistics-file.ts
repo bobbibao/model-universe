@@ -125,7 +125,7 @@ export const placedOrderRows = (report: PlacedOrders): readonly Row[] => {
 const productRows = (title: string, products: readonly RankedProduct[]): Row[] => [
   [],
   [
-    ...[title, 'Tồn kho', 'Đã bán', 'Tiền hàng', 'Giá vốn hiện tại', 'Lượt xem'],
+    ...[title, 'Tồn kho', 'Đã bán', 'Tiền hàng', 'Giá vốn', 'Lượt xem'],
     ...['Thêm vào giỏ', 'Yêu thích', 'Bán trong 90 ngày'],
   ],
   ...products.map((product): Row => [
@@ -148,7 +148,7 @@ export const productStatisticsRows = (report: ProductStatistics): readonly Row[]
     ...sliceRows('Tình trạng', named(report.conditions, CONDITIONS)),
     ...sliceRows('Khoảng giá', bandSlices(report.priceBands, priceText)),
     [],
-    ['Lãi gộp ước tính theo giá vốn hiện tại', 'Giá trị'],
+    ['Lãi gộp ước tính theo giá vốn từng lô hàng', 'Giá trị'],
     ['Tiền hàng có giá vốn', profit.netSalesVnd],
     ['Giá vốn', profit.costVnd],
     ['Lãi gộp', profit.grossProfitVnd],

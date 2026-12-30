@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
+import { InventoryModule } from '../../catalog/inventory/index.js';
 import { OrdersModule } from '../../sales/orders/index.js';
 import { ShippingModule } from '../../sales/shipping/index.js';
 import { AdminCostTypesController } from './controllers/admin-cost-types.controller.js';
@@ -15,6 +16,7 @@ import { OrderReviewsService } from './services/order-reviews.service.js';
 
 @Module({
   imports: [
+    InventoryModule,
     OrdersModule,
     ShippingModule,
     SequelizeModule.forFeature([CostTypeModel, CostTypeChangeModel, ExpenseModel, OrderReviewModel]),

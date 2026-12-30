@@ -14,6 +14,7 @@ const line = (columns: Partial<IReportedLine> = {}): IReportedLine => ({
   quantity: 1,
   unitPriceVnd: 1_000_000,
   listPriceVnd: 1_100_000,
+  stockCostVnd: null,
   partnerId: null,
   ...columns,
 });
@@ -50,6 +51,22 @@ describe('the business report', () => {
       expenseVnd: 50_000,
       profitVnd: 350_000,
       marginPercent: 35,
+    });
+  });
+
+  it('takes the cost from the stock, unless an admin entered another one', () => {
+    const lines = [line({ id: 1, quantity: 2, stockCostVnd: 1_700_000 }), line({ id: 2, stockCostVnd: 500_000 })];
+    const review = { isComplete: true, unitCostsVnd: new Map([[2, 450_000]]) };
+    const amounts = { subtotalVnd: 3_000_000, totalVnd: 3_000_000 };
+    expect(inOctober({ orders: [order({ ...amounts, lines, review })] })).toMatchObject({
+      cogsVnd: 2_150_000,
+      profitVnd: 850_000,
+    });
+    // The other costs of the order still need somebody to look at them.
+    expect(inOctober({ orders: [order({ ...amounts, lines, review: null })] })).toMatchObject({
+      cogsVnd: 2_200_000,
+      profitVnd: null,
+      quality: { missingCostUnits: 0, unreviewedOrders: 1 },
     });
   });
 

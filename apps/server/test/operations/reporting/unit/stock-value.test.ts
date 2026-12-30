@@ -7,13 +7,18 @@ const product = (id: number, columns: Partial<IStockedProduct> = {}): IStockedPr
   id,
   name: `Kit ${id}`,
   stock: 2,
-  importPriceVnd: 500_000,
+  valueVnd: 1_000_000,
+  uncostedUnits: 0,
   lastReceivedAt: daysAgo(10),
   ...columns,
 });
 
-it('adds up the shelf at the latest cost and says what nobody knows', () => {
-  const products = [product(1), product(2, { importPriceVnd: 0 }), product(3, { stock: 5, lastReceivedAt: null })];
+it('adds up what the shelf cost and says what nobody knows', () => {
+  const products = [
+    product(1),
+    product(2, { valueVnd: 0, uncostedUnits: 2 }),
+    product(3, { stock: 5, valueVnd: 2_500_000, lastReceivedAt: null }),
+  ];
   expect(stockValue(products, NOW)).toEqual({
     asOf: NOW,
     units: 9,

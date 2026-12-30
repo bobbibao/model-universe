@@ -22,7 +22,7 @@ export class TransferStockHandler implements ICommandHandler<TransferStockComman
   execute({ transfer, transferredByUserId, requestKey }: TransferStockCommand): Promise<void> {
     const { fromProductId, toProductId, quantity } = transfer;
     return this.unitOfWork.run(async (transaction) => {
-      await this.products.lockSaleItems([fromProductId, toProductId], transaction);
+      await this.mover.coverWithLots([fromProductId, toProductId], transaction);
       // After the locks: the same request sent twice waits there for the first one.
       const known = await this.transfers.findByRequest(transferredByUserId, requestKey, transaction);
       if (known) {
@@ -32,8 +32,8 @@ export class TransferStockHandler implements ICommandHandler<TransferStockComman
       const unitCostVnd = await this.products.recordTransfer({ fromProductId, toProductId }, transaction);
       const id = await this.transfers.add({ ...transfer, unitCostVnd, transferredByUserId, requestKey }, transaction);
       const cause = { type: 'stock_transfer', id } as const;
-      await this.mover.move({ productId: fromProductId, quantityChange: -quantity }, cause, transaction);
-      await this.mover.move({ productId: toProductId, quantityChange: quantity }, cause, transaction);
+      const units = await this.mover.takeOut({ productId: fromProductId, quantity }, cause, transaction);
+      await this.mover.takeIn(toProductId, units, cause, transaction);
     });
   }
 }

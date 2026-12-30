@@ -65,7 +65,9 @@ export class StockAdjuster {
     for (const { productId, stockBefore, stock } of adjusted) {
       const { id } = await this.adjustments.add({ ...why, productId, stockBefore, stockAfter: stock }, transaction);
       const cause = { type: 'stock_adjustment', id } as const;
-      await this.mover.move({ productId, quantityChange: stock - stockBefore }, cause, transaction);
+      if (stock < stockBefore)
+        await this.mover.takeOut({ productId, quantity: stockBefore - stock }, cause, transaction);
+      else await this.mover.putBack({ productId, quantity: stock - stockBefore }, { cause, owner: cause }, transaction);
     }
     return adjusted;
   }

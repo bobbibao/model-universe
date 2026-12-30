@@ -53,7 +53,7 @@ export const ProductsTab = ({ report }: { readonly report: ProductStatistics }) 
   const { stock, recommendations } = report;
   return (
     <div className="space-y-6">
-      <Section title="Kho và lãi" note="Tồn kho lúc này; lãi gộp theo giá vốn hiện tại">
+      <Section title="Kho và lãi" note="Tồn kho lúc này; lãi gộp theo giá vốn từng lô hàng">
         <Figures figures={figuresOf(report)} />
         <Pair>
           <SliceList title="Hàng tồn theo thời gian đăng" slices={bandSlices(stock.ageDays, daysText)} unit="mẫu" />

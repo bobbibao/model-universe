@@ -38,6 +38,7 @@ export class ConfirmDeliveryHandler implements ICommandHandler<ConfirmDeliveryCo
 
       const { id, productId, quantity, isCouponReserved, couponBudgetVnd } = hold.props;
       // The goods left the stock when the hold started.
+      await this.stock.passOn({ type: 'reservation', id }, { type: 'order', id: orderId }, transaction);
       await this.stock.recordSold([{ productId, quantity }], transaction);
       if (isCouponReserved) {
         const { couponCode } = hold;

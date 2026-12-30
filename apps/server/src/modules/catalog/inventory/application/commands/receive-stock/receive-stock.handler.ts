@@ -6,6 +6,7 @@ import { InvalidRequestError } from '#common/domain/errors.js';
 import { stockReceivedEvent } from '#events/inventory.events.js';
 import { ProductsFacade } from '../../../../products/index.js';
 import { totalCostVnd } from '../../../domain/stock-import.js';
+import { knownCostVnd } from '../../../domain/stock-lot.js';
 import { type IStockImportRepository, STOCK_IMPORT_REPOSITORY } from '../../ports/stock-import.repository.interface.js';
 import { type ISupplierRepository, SUPPLIER_REPOSITORY } from '../../ports/supplier.repository.interface.js';
 import { StockMover } from '../../services/stock.mover.js';
@@ -34,17 +35,18 @@ export class ReceiveStockHandler implements ICommandHandler<ReceiveStockCommand>
           reason: 'SUPPLIER_UNAVAILABLE',
         });
 
+      const productIds = items.map(({ productId }) => productId);
+      await this.mover.coverWithLots(productIds, transaction);
       await this.products.recordReceipt(items, transaction);
       const { id } = await this.stockImports.add(
         { ...receipt, items, createdByUserId, requestKey, totalCostVnd: totalCostVnd(items) },
         transaction,
       );
-      for (const { productId, quantity } of items)
-        await this.mover.move({ productId, quantityChange: quantity }, { type: 'stock_import', id }, transaction);
-      await this.events.publish(
-        [stockReceivedEvent.of({ stockImportId: id, productIds: items.map(({ productId }) => productId) })],
-        { transaction },
-      );
+      for (const { productId, quantity, importPriceVnd } of items) {
+        const lot = { quantity, unitCostVnd: knownCostVnd(importPriceVnd), receivedAt: new Date() };
+        await this.mover.takeIn(productId, [lot], { type: 'stock_import', id }, transaction);
+      }
+      await this.events.publish([stockReceivedEvent.of({ stockImportId: id, productIds })], { transaction });
       return id;
     });
   }

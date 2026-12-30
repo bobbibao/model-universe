@@ -3,6 +3,8 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
+import { StockFacade } from '#modules/catalog/inventory/index.js';
 import { ExpensesService } from '#modules/operations/finance/services/expenses.service.js';
 import { addOrder, addWaybill } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
@@ -302,12 +304,28 @@ describe('what the goods of an order cost', () => {
   it('is complete only when every line is named once and has a cost', async () => {
     const { id, lineIds, review } = await addSale();
     const save = (body: object) => post(`orders/${id}/reviews`, body);
-    expect((await save(review(null, { costsReviewed: true }))).status).toBe(400);
+    const unknown = await save(review(null, { costsReviewed: true }));
+    expect(unknown.status).toBe(400);
+    expect(unknown.body).toMatchObject({ reason: 'LINE_COST_MISSING' });
     expect((await save(review(1_000, { note: '' }))).status).toBe(400);
     const twice = lineIds.map(() => ({ orderItemId: lineIds[0], unitCostVnd: 1_000 }));
     expect((await save(review(1_000, { items: twice }))).body).toMatchObject({ reason: 'ORDER_LINES_INCOMPLETE' });
     expect((await post('orders/999999/reviews', review(1_000))).status).toBe(404);
     expect((await get('orders/999999')).status).toBe(404);
+  });
+
+  it('comes from the stock when the admin enters no other', async () => {
+    const { id, lineIds, review } = await addSale();
+    const { items } = (await get(`orders/${id}`).expect(200)).body as { items: { productId: number }[] };
+    const unitOfWork = app.get<IUnitOfWork>(UNIT_OF_WORK);
+    const goods = items.map(({ productId }) => ({ productId, quantity: 1 }));
+    await unitOfWork.run((transaction) => app.get(StockFacade).take(goods, { type: 'order', id }, transaction));
+
+    const costs = lineIds.map((lineId) => ({ id: lineId, stockCostVnd: 500_000 }));
+    expect((await get(`orders/${id}`)).body).toMatchObject({ items: costs });
+    expect((await get(`orders?q=${id}`)).body).toMatchObject({ items: [{ id, items: costs }] });
+    const saved = await post(`orders/${id}/reviews`, review(null, { costsReviewed: true }));
+    expect(saved.body).toMatchObject({ version: 1, costsReviewed: true });
   });
 
   it('is saved once when two admins save at once', async () => {

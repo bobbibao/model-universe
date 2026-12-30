@@ -4,15 +4,20 @@ import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
 import type { IPeriod } from '#common/domain/period.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
+import { StockFacade } from '../../../catalog/inventory/index.js';
 import { type IBookedOrder, OrdersFacade } from '../../../sales/orders/index.js';
 import { type IBookedWaybill, ShippingFacade } from '../../../sales/shipping/index.js';
 import type { ExpenseDto } from '../dto/expense.dto.js';
 import { ExpensesService } from './expenses.service.js';
 import type { OrderReviewDto, ReviewOrderDto } from '../dto/order-review.dto.js';
 import { OrderReviewModel } from '../models/order-review.model.js';
-import { assertCoversOrder } from '../policies/order-review.policy.js';
+import { assertCostsKnown, assertCoversOrder, stockCostOf } from '../policies/order-review.policy.js';
 
-export interface IReviewedOrder extends IBookedOrder {
+interface ICostedOrder extends Omit<IBookedOrder, 'items'> {
+  readonly items: readonly (IBookedOrder['items'][number] & { readonly stockCostVnd: number | null })[];
+}
+
+export interface IReviewedOrder extends ICostedOrder {
   readonly review: OrderReviewDto | null;
 }
 
@@ -31,13 +36,17 @@ const toReview = (row: OrderReviewModel): OrderReviewDto => ({
   createdAt: (row.createdAt as Date).toISOString(),
 });
 
-/** What the goods of each order really cost, as an admin checked it. It never touches the order, its price or stock. */
+/**
+ * What the goods of each order cost by the stock, and as an admin checked it with the other costs. It never touches the order, its price or
+ * stock.
+ */
 @Injectable()
 export class OrderReviewsService {
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     private readonly orders: OrdersFacade,
     private readonly shipping: ShippingFacade,
+    private readonly stock: StockFacade,
     private readonly expenses: ExpensesService,
   ) {}
 
@@ -48,11 +57,13 @@ export class OrderReviewsService {
       order: [['version', 'ASC']],
     });
     const latest = new Map(rows.map((row) => [row.orderId, toReview(row)]));
-    return { ...found, items: found.items.map((order) => ({ ...order, review: latest.get(order.id) ?? null })) };
+    const orders = await this.withCosts(found.items);
+    return { ...found, items: orders.map((order) => ({ ...order, review: latest.get(order.id) ?? null })) };
   }
 
   async get(orderId: number): Promise<IReviewedOrderDetail> {
-    const order = await this.orders.findBooked(orderId);
+    const booked = await this.orders.findBooked(orderId);
+    const [order] = await this.withCosts(booked ? [booked] : []);
     if (!order) throw new NotFoundError('The order was not found.');
     const [expenses, rows, shipments] = await Promise.all([
       this.expenses.listOfOrder(orderId),
@@ -73,6 +84,11 @@ export class OrderReviewsService {
       if (expectedVersion !== (latest?.version ?? 0))
         throw new ConflictError('The review changed. Load it again.', { reason: 'ORDER_REVIEW_CHANGED' });
       assertCoversOrder(review.items, order.lines);
+      if (review.costsReviewed) {
+        const costs = await this.stock.costsOfOrders([orderId], unit);
+        const lines = order.lines.map((line) => ({ id: line.id, stockCostVnd: stockCostOf(orderId, line, costs) }));
+        assertCostsKnown(review.items, lines);
+      }
       return toReview(
         await OrderReviewModel.create(
           { ...review, orderId, version: expectedVersion + 1, actorUserId },
@@ -80,5 +96,13 @@ export class OrderReviewsService {
         ),
       );
     });
+  }
+
+  private async withCosts(orders: readonly IBookedOrder[]): Promise<ICostedOrder[]> {
+    const costs = await this.stock.costsOfOrders(orders.map(({ id }) => id));
+    return orders.map((order) => ({
+      ...order,
+      items: order.items.map((line) => ({ ...line, stockCostVnd: stockCostOf(order.id, line, costs) })),
+    }));
   }
 }

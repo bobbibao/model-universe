@@ -10,10 +10,12 @@ import {
   type IStockImportRepository,
   STOCK_IMPORT_REPOSITORY,
 } from './application/ports/stock-import.repository.interface.js';
+import { type IStockLotRepository, STOCK_LOT_REPOSITORY } from './application/ports/stock-lot.repository.interface.js';
 import { type IStockLedger, STOCK_LEDGER } from './application/ports/stock.ledger.interface.js';
 import { type IAdjustedStock, type ICountedProduct, StockAdjuster } from './application/services/stock.adjuster.js';
 import { StockMover } from './application/services/stock.mover.js';
 import type { AdjustmentReason, IStockAdjustment } from './domain/stock-adjustment.policy.js';
+import { type ICostOfGoods, knownCostVnd } from './domain/stock-lot.js';
 import { type IStockCause, type IStockItem, type IUnitSource, mergeStockItems } from './domain/stock-movement.js';
 
 /** What somebody counted, and why it differs from the books. */
@@ -35,19 +37,34 @@ export class StockFacade {
     private readonly mover: StockMover,
     private readonly adjuster: StockAdjuster,
     @Inject(STOCK_LEDGER) private readonly ledger: IStockLedger,
+    @Inject(STOCK_LOT_REPOSITORY) private readonly lots: IStockLotRepository,
     @Inject(STOCK_ADJUSTMENT_REPOSITORY) private readonly adjustments: IStockAdjustmentRepository,
     @Inject(STOCK_IMPORT_REPOSITORY) private readonly imports: IStockImportRepository,
   ) {}
 
   /** Takes all of it or throws `OutOfStockError`; let that error roll the transaction back. */
   async take(items: readonly IStockItem[], cause: IStockCause, transaction: ITransaction): Promise<void> {
-    for (const { productId, quantity } of mergeStockItems(items))
-      await this.mover.move({ productId, quantityChange: -quantity }, cause, transaction);
+    for (const item of mergeStockItems(items)) await this.mover.takeOut(item, cause, transaction);
   }
 
-  async giveBack(items: readonly IStockItem[], cause: IStockCause, transaction: ITransaction): Promise<void> {
-    for (const { productId, quantity } of mergeStockItems(items))
-      await this.mover.move({ productId, quantityChange: quantity }, cause, transaction);
+  /** The owner took them: the units go back to what they cost then. A return names its order. */
+  async giveBack(
+    items: readonly IStockItem[],
+    cause: IStockCause,
+    transaction: ITransaction,
+    owner: IStockCause = cause,
+  ): Promise<void> {
+    for (const item of mergeStockItems(items)) await this.mover.putBack(item, { cause, owner }, transaction);
+  }
+
+  /** Units that left the stock for a hold belong to its order from now on, with their cost. */
+  async passOn(from: IStockCause, to: IStockCause, transaction: ITransaction): Promise<void> {
+    await this.lots.passOn(await this.lots.listOwned(from, null, transaction), from, to, transaction);
+  }
+
+  /** What the goods of each order cost, the oldest units of a product first. */
+  costsOfOrders(orderIds: readonly number[], transaction?: ITransaction): Promise<ICostOfGoods[]> {
+    return this.lots.costsOfOrders(orderIds, transaction);
   }
 
   /**
@@ -59,13 +76,14 @@ export class StockFacade {
     transaction: ITransaction,
   ): Promise<void> {
     // The same request sent twice waits here for the first one.
-    await this.products.lockSaleItems([unit.productId], transaction);
+    await this.mover.coverWithLots([unit.productId], transaction);
     const known = await this.ledger.findUnit(source, transaction);
     if (known === unit.productId) return;
     if (known !== null)
       throw new ConflictError('The unit is already in stock as another product.', { reason: 'UNIT_ALREADY_MOVED' });
     await this.products.recordUnitReceipt(unit, transaction);
-    await this.mover.move({ productId: unit.productId, quantityChange: 1 }, source, transaction);
+    const lot = { quantity: 1, unitCostVnd: knownCostVnd(unit.unitCostVnd), receivedAt: new Date() };
+    await this.mover.takeIn(unit.productId, [lot], source, transaction);
   }
 
   /** The product a unit came in as; `null` when it did not yet. */
