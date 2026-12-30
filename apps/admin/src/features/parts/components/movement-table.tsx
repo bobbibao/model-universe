@@ -52,6 +52,7 @@ const COLUMNS: readonly IDataTableColumn<PartMovement>[] = [
   {
     key: 'cause',
     header: 'Lý do',
+    isEssential: true,
     className: 'min-w-44',
     render: ({ cause, causeId, reason, source, location }) =>
       [

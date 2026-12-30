@@ -38,7 +38,7 @@ export const changeTexts = (
     categoryId: nameOf,
     extraCategoryIds: (ids) => (ids as readonly number[]).map(nameOf).join(', ') || 'không có',
     conditionId: (id) => conditions.find((condition) => condition.id === id)?.name ?? `#${String(id)}`,
-    warehouseLocation: (location) => (location === null ? 'chưa có' : String(location)),
+    warehouseLocation: (location) => (location as string | null) ?? 'chưa có',
     listPriceVnd: (price) => formatVnd(Number(price)),
     sale: (sale) => (sale === null ? 'không có' : formatVnd((sale as { readonly priceVnd: number }).priceVnd)),
   };

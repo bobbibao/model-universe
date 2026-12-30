@@ -33,7 +33,7 @@ export const ConditionSection = ({ conditions, canManage, onChanged }: IConditio
     setIsChecked(true);
     if (!name.trim()) return;
     const { isDone } = await write(async () => {
-      const body = { name: name.trim(), nameEn: nameEn?.trim() || null, isNew, requiresDefect, isActive };
+      const body = { name: name.trim(), nameEn: (nameEn ?? '').trim() || null, isNew, requiresDefect, isActive };
       bodyOf(
         id === undefined
           ? await shopApi.POST('/api/v1/admin/part-conditions', { params: { header: headersFor(body) }, body })

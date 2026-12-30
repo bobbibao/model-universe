@@ -100,7 +100,7 @@ export const Page = () => {
             <Button
               variant="ghost"
               size="sm"
-              aria-label={`Thêm danh mục trong ${category.name}`}
+              aria-label={`Thêm con của ${category.name}`}
               onClick={() => {
                 clearProblem();
                 setEdited({ parentId: category.id });

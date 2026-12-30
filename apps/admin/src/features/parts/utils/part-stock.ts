@@ -3,7 +3,9 @@ import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import type { PartMovement } from './part';
 
-type Header = { readonly 'idempotency-key': string };
+interface IHeader {
+  readonly 'idempotency-key': string;
+}
 type Body<TOperation extends keyof operations> = operations[TOperation] extends {
   readonly requestBody: { readonly content: { readonly 'application/json': infer TBody } };
 }
@@ -13,15 +15,15 @@ type ReceiveRequest = Body<'AdminPartStockController_receive_v1'>;
 export type IssueRequest = Body<'AdminPartStockController_issue_v1'>;
 export type CountRequest = Body<'AdminPartStockController_count_v1'>;
 
-export const receivePart = async (partId: number, body: ReceiveRequest, header: Header) =>
+export const receivePart = async (partId: number, body: ReceiveRequest, header: IHeader) =>
   bodyOf(
     await shopApi.POST('/api/v1/admin/part-stock/{partId}/receipts', { params: { path: { partId }, header }, body }),
   );
-export const issuePart = async (partId: number, body: IssueRequest, header: Header) =>
+export const issuePart = async (partId: number, body: IssueRequest, header: IHeader) =>
   bodyOf(
     await shopApi.POST('/api/v1/admin/part-stock/{partId}/issues', { params: { path: { partId }, header }, body }),
   );
-export const countPart = async (partId: number, body: CountRequest, header: Header) =>
+export const countPart = async (partId: number, body: CountRequest, header: IHeader) =>
   bodyOf(await shopApi.POST('/api/v1/admin/part-stock/{partId}/count', { params: { path: { partId }, header }, body }));
 
 export const ISSUE_REASONS: Readonly<Record<IssueRequest['reason'], string>> = {

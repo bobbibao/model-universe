@@ -30,7 +30,7 @@ export const ModelPicker = ({ models, error, onChange }: IModelPickerProps) => {
     let isCurrent = true;
     const search = async (): Promise<void> => {
       try {
-        const query = { q: wanted, perPage: RESULTS, isActive: true };
+        const query = { q: wanted, perPage: RESULTS, isActive: 'true' };
         const { items } = bodyOf(await shopApi.GET('/api/v1/admin/part-models', { params: { query } }));
         if (!isCurrent) return;
         setFound(items);

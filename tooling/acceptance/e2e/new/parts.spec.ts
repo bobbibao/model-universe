@@ -40,6 +40,8 @@ const addPart = async (desk: Page, name: string, model: Readonly<{ code: string;
   await choose(form, 'Trạng thái', 'Đang bán');
   await form.getByRole('button', { name: 'Tạo và đăng bán' }).click();
   await expect(desk).toHaveURL(/\/admin\/parts\/\d+$/);
+  // The page of the part takes the place of the form a moment later.
+  await expect(form.getByLabel('SKU')).toHaveValue(/^UM-DL-VK-\d{4}$/);
   return form.getByLabel('SKU').inputValue();
 };
 
@@ -49,7 +51,6 @@ test('a loose part goes from the desk to the shelf, into an order and back', asy
   const name = `Kiếm thử ${width}`;
   const model = { code: `KIEM-${width.toUpperCase()}`, name: `Mẫu kiếm ${width}` };
   const sku = await addPart(desk, name, model);
-  expect(sku).toMatch(/^UM-DL-VK-\d{4}$/);
 
   await signUp(page, `do-le-${width}@test.example`);
   // Found by another name of the model, then narrowed and cleared.
