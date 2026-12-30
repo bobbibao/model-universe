@@ -53,6 +53,10 @@ export class S3ObjectStorage implements IObjectStorage {
     this.areas = options && { private: connect(options, 'private'), public: connect(options, 'public') };
   }
 
+  isConfigured(): boolean {
+    return this.areas !== null;
+  }
+
   async signUpload(
     key: string,
     { mimeType, sizeBytes }: { readonly mimeType: string; readonly sizeBytes: number },

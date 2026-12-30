@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { changeGallery, type Gallery, type PictureAction } from '#modules/operations/admin-mcp/domain/gallery.policy.js';
+import {
+  changeGallery,
+  type Gallery,
+  type PictureAction,
+} from '#modules/operations/admin-mcp/domain/gallery.policy.js';
 
 const GALLERY: Gallery = ['main', 'a', 'b'];
 const change = (action: PictureAction, pictures: readonly string[], isOldMainKept = true, gallery = GALLERY) =>

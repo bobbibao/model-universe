@@ -84,5 +84,6 @@ it('lists the files of one folder with the time they were written', async () => 
 });
 
 it('says so when no storage is set up', () => {
+  expect([storage.isConfigured(), new S3ObjectStorage(null).isConfigured()]).toEqual([true, false]);
   expect(() => new S3ObjectStorage(null).publicUrl('x')).toThrow('not set up');
 });

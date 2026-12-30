@@ -90,7 +90,6 @@ const changePicturesSchema = z.object({
 /** Pictures of products, from a conversation into the shop. Nothing here changes anything else of a product. */
 @ConnectedTools()
 @UseGuards(ChangeLimitGuard)
-@UseFilters(ToolProblemFilter)
 export class PictureTools {
   private readonly shopUrl: string;
 
@@ -113,6 +112,7 @@ export class PictureTools {
     ...writeTool({ destructiveHint: false, openWorldHint: true }),
     _meta: { 'openai/fileParams': ['images'] },
   })
+  @UseFilters(ToolProblemFilter)
   async uploadImages(
     { images: files }: z.output<typeof uploadImagesSchema>,
     context: McpContext,
@@ -137,6 +137,7 @@ export class PictureTools {
     outputSchema: changeAnswerSchema,
     ...writeTool({ destructiveHint: true, openWorldHint: true }),
   })
+  @UseFilters(ToolProblemFilter)
   async changePictures(
     { idempotencyKey: key, keepOldMain: isOldMainKept, ...change }: z.output<typeof changePicturesSchema>,
     context: McpContext,

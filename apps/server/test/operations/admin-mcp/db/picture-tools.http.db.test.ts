@@ -276,7 +276,12 @@ it('deletes after a day what no product took, but nothing a product showed once 
   const ofTheRealShop = 'public/sent/real.example/1.png';
   bed.storage.objects.set(ofTheRealShop, await photo());
   bed.storage.savedAt.set(ofTheRealShop, new Date(0));
-  await bed.app.get(UnusedPicturesCleaner, { strict: false }).removeUnused();
+  const cleaner = bed.app.get(UnusedPicturesCleaner, { strict: false });
+  bed.storage.isSetUp = false;
+  await cleaner.removeUnused();
+  expect(bed.storage.objects.has(pathOf(unused!))).toBe(true);
+  bed.storage.isSetUp = true;
+  await cleaner.removeUnused();
   expect(bed.storage.objects.has(ofTheRealShop)).toBe(true);
   const left = [shown!, replaced!, unused!, young!].map((url) => bed.storage.objects.has(pathOf(url)));
   expect(left).toEqual([true, true, false, true]);

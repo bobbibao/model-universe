@@ -20,6 +20,8 @@ export interface IListedObject {
 }
 
 export interface IObjectStorage {
+  /** Whether the shop has a storage. Without one, no file can be read or written. */
+  isConfigured(): boolean;
   /** Lets a browser put one file of this type and size there. */
   signUpload(
     key: string,

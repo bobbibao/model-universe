@@ -1,3 +1,4 @@
+import { crc32, deflateSync } from 'node:zlib';
 import sharp from 'sharp';
 import { expect, it } from 'vitest';
 import { PhotoCleaner } from '#modules/catalog/media/infrastructure/sharp/photo.cleaner.js';
@@ -5,6 +6,24 @@ import { PhotoCleaner } from '#modules/catalog/media/infrastructure/sharp/photo.
 const cleaner = new PhotoCleaner();
 const plain = () => sharp({ create: { width: 40, height: 20, channels: 3, background: '#c33' } });
 const PLACE = { IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '10/1 50/1 30/1' } };
+
+const pngPart = (type: string, data: Buffer): Buffer => {
+  const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+  const [length, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
+  length.writeUInt32BE(data.length);
+  sum.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, sum]);
+};
+
+/** A square with one bit for a pixel, written by hand: sharp needs seconds to make a large one. */
+const blackPng = (side: number): Buffer => {
+  const header = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]);
+  header.writeUInt32BE(side, 0);
+  header.writeUInt32BE(side, 4);
+  const rows = deflateSync(Buffer.alloc(side * (1 + Math.ceil(side / 8))));
+  const start = Buffer.from('89504e470d0a1a0a', 'hex');
+  return Buffer.concat([start, pngPart('IHDR', header), pngPart('IDAT', rows), pngPart('IEND', Buffer.alloc(0))]);
+};
 
 it.each(['jpeg', 'png', 'webp'] as const)('takes the place out of a %s photo and keeps it upright', async (format) => {
   const photo = await plain().withExif(PLACE).withMetadata({ orientation: 6 }).toFormat(format).toBuffer();
@@ -36,9 +55,8 @@ it('measures a picture only when all of it opens', async () => {
 });
 
 it('opens no picture that would fill the memory', async () => {
-  const huge = await sharp({ create: { width: 12_000, height: 12_000, channels: 3, background: '#fff' } })
-    .png({ compressionLevel: 9 })
-    .toBuffer();
+  expect(await cleaner.measure(blackPng(120))).toEqual({ width: 120, height: 120 });
+  const huge = blackPng(12_000);
   expect(huge.length).toBeLessThan(5 * 1024 * 1024);
   expect(await cleaner.measure(huge)).toBeNull();
 });

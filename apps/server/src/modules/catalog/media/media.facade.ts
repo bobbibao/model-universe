@@ -188,6 +188,7 @@ export class MediaFacade {
 
   /** The addresses of `saveSentPicture` that nobody sent again since. */
   async listSentPictures(before: Date): Promise<string[]> {
+    if (!this.storage.isConfigured()) return [];
     const sent = await this.storage.list('public', this.sentFolder);
     return sent.filter(({ savedAt }) => savedAt < before).map(({ key }) => this.storage.publicUrl(key));
   }

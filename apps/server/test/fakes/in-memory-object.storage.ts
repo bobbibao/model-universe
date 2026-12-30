@@ -14,6 +14,11 @@ export class InMemoryObjectStorage implements IObjectStorage {
   readonly savedAt = new Map<string, Date>();
   /** Runs after the content was read and before it is copied. */
   onRead: (() => void) | undefined;
+  isSetUp = true;
+
+  isConfigured(): boolean {
+    return this.isSetUp;
+  }
 
   signUpload(key: string, { mimeType }: { readonly mimeType: string }): Promise<IUploadTicket> {
     return Promise.resolve({ url: `https://storage.example/${key}`, headers: { 'content-type': mimeType } });
