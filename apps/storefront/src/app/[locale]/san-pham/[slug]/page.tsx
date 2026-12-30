@@ -10,6 +10,8 @@ import {
   type ProductPageView,
 } from '@/features/catalog/utils/data';
 import { seoConditionOf } from '@/features/catalog/utils/product-card';
+import { getPart } from '@/features/parts/utils/data';
+import { partPath } from '@/features/parts/utils/search';
 import { getProductReviews } from '@/features/reviews/utils/data';
 import { ProductReviewsSection } from '@/features/reviews/components/product-reviews-section';
 import { isEnglish, isLocale } from '@/i18n/config';
@@ -55,6 +57,9 @@ const resolveProductOrSuccessor = async (locale: string, slug: string): Promise<
   if (product?.slug === slug) return product;
   // An id, a public UUID, or a duplicate that became this product.
   if (product) permanentRedirect(`/${locale}/san-pham/${product.slug}`);
+  // Loose parts have pages of their own.
+  const part = await getPart(slug);
+  if (part) permanentRedirect(`/${locale}${partPath(part.slug)}`);
   const next = successorSlug(
     slug,
     (await listAllProducts()).map((row) => row.slug),

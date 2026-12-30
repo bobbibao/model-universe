@@ -82,14 +82,14 @@ export const Page = () => {
             label="Từ ngày"
             value={query.from ?? ''}
             onValueChange={(from) => {
-              show({ from: from || undefined });
+              show({ from: DAY.test(from) ? from : undefined });
             }}
           />
           <DateField
             label="Đến ngày"
             value={query.to ?? ''}
             onValueChange={(to) => {
-              show({ to: to || undefined });
+              show({ to: DAY.test(to) ? to : undefined });
             }}
           />
         </FilterBar>

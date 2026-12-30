@@ -36,7 +36,7 @@ describe('interactive parts of the frame', () => {
   it('marks the page in the header and switches the language on the same page', () => {
     renderHeader();
     const nav = within(screen.getByRole('navigation', { name: 'Điều hướng chính' }));
-    expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['Mô hình', 'Ưu đãi', 'Dịch vụ']);
+    expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['Mô hình', 'Đồ lẻ', 'Ưu đãi', 'Dịch vụ']);
     expect(nav.getByRole('link', { name: 'Mô hình' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'EN, Switch to English' })).toHaveAttribute(
       'href',

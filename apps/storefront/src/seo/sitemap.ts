@@ -5,12 +5,14 @@ import {
   type ProductCardView,
 } from '@/features/catalog/utils/data';
 import { GUIDES } from '@/features/guides/utils/data';
+import { listAllParts } from '@/features/parts/utils/data';
+import { partPath, PARTS_PATH } from '@/features/parts/utils/search';
 import { LOCALES } from '@/i18n/config';
 import { getStorefrontEnv } from '@/lib/shop/env';
 import { familyKey, sitemapXmlUrl } from './metadata';
 
 /** One sitemap for each kind of page, so that a search engine shows which kind it does not take up. */
-export const SITEMAP_KINDS = ['pages', 'categories', 'products', 'guides'] as const;
+export const SITEMAP_KINDS = ['pages', 'categories', 'products', 'parts', 'guides'] as const;
 export type SitemapKind = (typeof SITEMAP_KINDS)[number];
 
 export interface ISitemapPage {
@@ -45,6 +47,7 @@ const listPages = async (): Promise<readonly ISitemapPage[]> => {
   return [
     { path: '', lastModified: catalog },
     { path: '/cua-hang', lastModified: catalog },
+    { path: PARTS_PATH },
     { path: '/huong-dan', lastModified: latestGuide },
     ...[...PLAIN_PAGES, ...(hasAssistant ? ['/assistant'] : [])].map((path) => ({ path })),
   ];
@@ -75,10 +78,18 @@ const listProductPages = async (): Promise<readonly ISitemapPage[]> => {
   );
 };
 
+const listPartPages = async (): Promise<readonly ISitemapPage[]> =>
+  (await listAllParts()).map(({ slug, imageUrl, updatedAt }) => ({
+    path: partPath(slug),
+    lastModified: updatedAt,
+    images: [imageUrl],
+  }));
+
 const LISTS: Record<SitemapKind, () => Promise<readonly ISitemapPage[]>> = {
   pages: listPages,
   categories: listCategories,
   products: listProductPages,
+  parts: listPartPages,
   guides: () =>
     Promise.resolve(GUIDES.map(({ slug, updated }) => ({ path: `/huong-dan/${slug}`, lastModified: updated }))),
 };

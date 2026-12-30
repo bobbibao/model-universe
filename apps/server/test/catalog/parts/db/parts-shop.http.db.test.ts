@@ -67,10 +67,12 @@ describe('the shelf of loose parts', () => {
 
     expect(await namesIn(`model=${code}`)).toEqual(['Khiên chắn']);
     const page = await show(part);
+    // The bag and orders know only the id.
+    expect(await bed.send('get', `parts/${String(part.id)}`, null)).toEqual(page);
     expect(page).toMatchObject({
       ...{ sku: part.sku, listPriceVnd: 150_000, salePriceVnd: 150_000, discountPercent: 0, stock: 5, joint: '3 mm' },
-      category: { slug: 'kiem', name: 'Kiếm' },
-      condition: { key: 'new_from_kit' },
+      category: { slug: 'vu-khi-mo-hinh-kiem', name: 'Kiếm' },
+      condition: { key: 'new_from_kit', isNew: true },
       models: [
         { code, name: 'Đúng mẫu', status: 'confirmed', scale: '1/100' },
         { name: 'Cần gọt chốt', status: 'conditional', note: 'Gọt chốt 1 mm' },

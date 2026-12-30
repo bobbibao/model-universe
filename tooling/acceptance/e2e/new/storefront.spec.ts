@@ -5,6 +5,7 @@ import { fillAddress, orderCard, pathOf, placeOrder, putInBag, signIn, signUp } 
 const PUBLIC_PAGES = [
   '',
   '/cua-hang',
+  '/do-le',
   '/uu-dai',
   '/huong-dan',
   '/services',

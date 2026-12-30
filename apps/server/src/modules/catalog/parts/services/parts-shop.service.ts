@@ -24,6 +24,8 @@ import { type IPartRecord, PartRecords } from './part.records.js';
 const MAX_SUGGESTED = 6;
 /** No part has this id: a filter for something unknown finds nothing. */
 const NOTHING = 0;
+/** What still fits the ids of the database. */
+const ID = /^\d{1,9}$/;
 
 interface IShopLabels {
   /** Without hidden ones. */
@@ -56,7 +58,10 @@ const toCard = (record: IPartRecord, labels: IShopLabels): ShopPartCardDto => {
   return {
     ...{ id, slug: product.slug, sku: sheet.sku, name: sheet.name, imageUrl: sheet.imageUrl },
     category: category ? toLabel(category) : null,
-    condition: { key: condition?.key ?? '', name: condition?.name ?? '', nameEn: condition?.nameEn ?? null },
+    condition: {
+      ...{ key: condition?.key ?? '', name: condition?.name ?? '', nameEn: condition?.nameEn ?? null },
+      isNew: condition?.isNew ?? false,
+    },
     modelNames: modelsOf(record, labels).map(({ model }) => model.name),
     ...{ listPriceVnd: sheet.listPriceVnd, salePriceVnd: price?.salePriceVnd ?? sheet.listPriceVnd },
     discountPercent: Math.round(price?.discountPercent ?? 0),
@@ -86,8 +91,9 @@ export class PartsShopService {
     return { items: records.map((record) => toCard(record, labels)), page, perPage, total: found.total };
   }
 
-  async get(slug: string): Promise<ShopPartDto> {
-    const id = await this.products.findIdBySlug(slug);
+  /** By slug or by id. */
+  async get(key: string): Promise<ShopPartDto> {
+    const id = ID.test(key) ? Number(key) : await this.products.findIdBySlug(key);
     const [record] = id === null ? [] : await this.records.find([id]);
     if (record?.sheet.status !== 'selling') throw new NotFoundError('The part was not found.');
     const { sheet } = record;
@@ -125,7 +131,7 @@ export class PartsShopService {
       ...{ brandNames: [...brandNames], series: [...series], scales: [...scales], minPriceVnd, maxPriceVnd },
       conditions: conditions
         .filter(({ id }) => conditionIds.includes(id))
-        .map(({ key, name, nameEn }) => ({ key, name, nameEn })),
+        .map(({ key, name, nameEn, isNew }) => ({ key, name, nameEn, isNew })),
     };
   }
 

@@ -11,6 +11,7 @@ import { OwnModelLinks } from './product-services';
 import { SaveHeart } from './save-heart';
 import type { ProductUnitView } from '../utils/data';
 import { ProductHold } from './product-hold';
+import { QuantityPicker } from './quantity-picker';
 
 interface IUnitProps {
   readonly unit: ProductUnitView;
@@ -63,41 +64,6 @@ const SaveButton = ({ unit }: IUnitProps) => {
   );
 };
 
-interface IQuantityProps {
-  readonly quantity: number;
-  readonly stock: number;
-  readonly onChange: (quantity: number) => void;
-}
-
-const Quantity = ({ quantity, stock, onChange }: IQuantityProps) => {
-  const t = useTranslations('catalog');
-  return (
-    <div className="product-quantity" role="group" aria-label={t('quantity')}>
-      <button
-        type="button"
-        onClick={() => {
-          onChange(quantity - 1);
-        }}
-        disabled={quantity <= 1}
-        aria-label={t('decrease')}
-      >
-        −
-      </button>
-      <output aria-live="polite">{quantity}</output>
-      <button
-        type="button"
-        onClick={() => {
-          onChange(quantity + 1);
-        }}
-        disabled={quantity >= stock}
-        aria-label={t('increase')}
-      >
-        +
-      </button>
-    </div>
-  );
-};
-
 export interface IProductPurchaseProps extends IUnitProps {
   /** The model, whichever condition is chosen. */
   readonly listingId: number;
@@ -137,7 +103,7 @@ export const ProductPurchase = ({ unit, listingId, path, place }: IProductPurcha
       <div className={`product-purchase-actions${isInStock ? '' : ' is-restock'}`}>
         {isInStock ? (
           <>
-            <Quantity
+            <QuantityPicker
               quantity={quantity}
               stock={unit.stock}
               onChange={(next) => {

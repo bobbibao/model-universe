@@ -1,15 +1,29 @@
 import { useTranslations } from 'next-intl';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { type ReactNode, useEffect, useEffectEvent, useRef } from 'react';
 import { LineIcon } from '@/components/icons/line-icon';
-import { PRODUCT_SORTS, SEARCH_FIELD_ID } from '../utils/search';
-import type { useCatalogFilters } from '../hooks/use-catalog-filters';
+import type { IAddressFilters, IAddressSearch } from '@/hooks/use-address-filters';
+import { type ProductSort, SEARCH_FIELD_ID } from '../utils/search';
 
-export interface ICatalogToolbarProps {
-  readonly filters: ReturnType<typeof useCatalogFilters>;
+interface ISortedSearch<TSort extends ProductSort> extends IAddressSearch {
+  readonly sort: TSort;
+}
+
+export interface ICatalogToolbarProps<TSort extends ProductSort, TSearch extends ISortedSearch<TSort>> {
+  readonly filters: IAddressFilters<TSearch>;
+  readonly sorts: readonly TSort[];
+  /** What can be looked for. */
+  readonly searchLabel: string;
+  /** Under the field, such as suggestions. */
+  readonly children?: ReactNode;
 }
 
 /** The words are sent with Enter or the arrow, another order works at once. */
-export const CatalogToolbar = ({ filters: { draft, type, change, open } }: ICatalogToolbarProps) => {
+export const CatalogToolbar = <TSort extends ProductSort, TSearch extends ISortedSearch<TSort>>({
+  filters: { draft, type, change, open },
+  sorts,
+  searchLabel,
+  children,
+}: ICatalogToolbarProps<TSort, TSearch>) => {
   const t = useTranslations('catalog');
   const field = useRef<HTMLInputElement>(null);
 
@@ -36,7 +50,7 @@ export const CatalogToolbar = ({ filters: { draft, type, change, open } }: ICata
       >
         <LineIcon name="search" size={18} />
         <label className="sr-only" htmlFor={SEARCH_FIELD_ID}>
-          {t('search')}
+          {searchLabel}
         </label>
         <input
           ref={field}
@@ -44,16 +58,17 @@ export const CatalogToolbar = ({ filters: { draft, type, change, open } }: ICata
           type="search"
           name="q"
           className="mu-input"
-          placeholder={t('search')}
+          placeholder={searchLabel}
           maxLength={200}
           value={draft.q}
           onChange={(event) => {
             type(event.target.value);
           }}
         />
-        <button type="submit" aria-label={t('search')}>
+        <button type="submit" aria-label={searchLabel}>
           <LineIcon name="arrow" size={18} />
         </button>
+        {children}
       </form>
       <div className="catalog-sort">
         <label className="sr-only" htmlFor="filter-sort">
@@ -64,11 +79,11 @@ export const CatalogToolbar = ({ filters: { draft, type, change, open } }: ICata
           className="mu-input"
           value={draft.sort}
           onChange={(event) => {
-            const sort = PRODUCT_SORTS.find((value) => value === event.target.value);
+            const sort = sorts.find((value) => value === event.target.value);
             if (sort) change({ ...draft, sort });
           }}
         >
-          {PRODUCT_SORTS.map((value) => (
+          {sorts.map((value) => (
             <option key={value} value={value}>
               {t(value)}
             </option>

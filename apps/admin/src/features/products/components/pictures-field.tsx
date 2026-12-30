@@ -88,7 +88,17 @@ export const PicturesField = ({
         {hasGallery ? <span className="text-danger"> *</span> : null}
       </p>
       <div className="flex flex-wrap items-center gap-4">
-        {main ? <Thumbnail picture={main} label="Ảnh chính" /> : null}
+        {main ? (
+          <Thumbnail
+            picture={main}
+            label="Ảnh chính"
+            {...(!hasGallery && {
+              onRemove: () => {
+                onChange({ main: null, gallery });
+              },
+            })}
+          />
+        ) : null}
         {isDisabled ? null : (
           <FilePicker
             label={main ? 'Đổi ảnh chính' : 'Chọn ảnh chính'}

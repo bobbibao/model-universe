@@ -17,7 +17,8 @@ import {
 } from '../dto/part-shop.dto.js';
 import { PartsShopService } from '../services/parts-shop.service.js';
 
-const slugSchema = z
+/** The slug, or the id that lines of a bag and of orders know. */
+const keySchema = z
   .string()
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
   .max(300);
@@ -49,10 +50,10 @@ export class PartsController {
     return this.parts.suggest(q);
   }
 
-  @Get(':slug')
+  @Get(':key')
   @ApiOperation({ summary: 'One part on sale with the models it fits' })
   @ApiOkResponse({ standardSchema: shopPartResponseSchema })
-  get(@Param('slug', { schema: slugSchema }) slug: string): Promise<ShopPartDto> {
-    return this.parts.get(slug);
+  get(@Param('key', { schema: keySchema }) key: string): Promise<ShopPartDto> {
+    return this.parts.get(key);
   }
 }

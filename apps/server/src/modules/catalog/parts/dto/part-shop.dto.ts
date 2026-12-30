@@ -29,7 +29,7 @@ export type ListShopPartsDto = z.output<typeof listShopPartsSchema>;
 const nullableText = z.string().nullable();
 const labelSchema = z.object({ name: z.string(), nameEn: nullableText });
 const categorySchema = labelSchema.extend({ slug: z.string() });
-const conditionSchema = labelSchema.extend({ key: z.string() });
+const conditionSchema = labelSchema.extend({ key: z.string(), isNew: z.boolean() });
 
 const cardSchema = z.object({
   id: z.int(),

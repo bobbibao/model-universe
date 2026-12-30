@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import type { ProductCardView, ProductUnitView, PublicCategory } from '@/features/catalog/utils/data';
+import type { PartFilterChoices, PartView } from '@/features/parts/utils/data';
 import type { SaleEvent } from '@/features/sales/utils/data';
 
 export const CATEGORIES: readonly PublicCategory[] = [
@@ -123,6 +124,44 @@ export const saleEventOf = (id: number, status: 'running' | 'upcoming' | 'ended'
 });
 const EVENTS = [saleEventOf(1, 'running', -10), saleEventOf(2, 'upcoming', 24), saleEventOf(3, 'ended', -100)];
 
+const SWORDS = { slug: 'kiem', name: 'Kiếm', nameEn: 'Swords' };
+const WEAPONS = { slug: 'vu-khi', name: 'Vũ khí mô hình', nameEn: null };
+const FROM_KIT = { key: 'new_from_kit', name: 'Mới tháo bộ', nameEn: 'New, taken from a kit', isNew: true };
+
+export const partOf = (values: Partial<PartView> = {}): PartView => ({
+  ...{ id: 40, slug: 'kiem-destiny', sku: 'UM-DL-VK-0001', name: 'Kiếm Destiny', imageUrl: '/uploads/kiem.webp' },
+  ...{ category: SWORDS, categories: [SWORDS], condition: FROM_KIT, modelNames: ['MG Destiny', 'RG Destiny'] },
+  ...{ listPriceVnd: 200_000, salePriceVnd: 200_000, discountPercent: 0, saleEndsAt: null, stock: 3 },
+  ...{ updatedAt: '2026-12-22T02:00:00.000Z', images: ['/uploads/kiem-2.webp'], description: null },
+  models: [
+    {
+      ...{ code: 'MG-DESTINY', name: 'MG Destiny', brandName: 'Bandai', series: 'SEED Destiny', modelVersion: null },
+      ...{ scale: '1/100', imageUrl: null, status: 'confirmed', note: null },
+    },
+    {
+      ...{ code: 'RG-DESTINY', name: 'RG Destiny', brandName: 'Bandai', series: 'SEED Destiny', modelVersion: null },
+      ...{ scale: '1/144', imageUrl: null, status: 'conditional', note: 'Gọt chốt 1 mm' },
+    },
+  ],
+  ...{ compatibilityNote: null, defect: null, dimensions: '18 cm', joint: 'Chốt 3 mm' },
+  ...values,
+});
+export const PART_CHOICES: PartFilterChoices = {
+  categories: [
+    { ...WEAPONS, parentSlug: null, partCount: 2, imageUrl: null, description: null },
+    { ...SWORDS, parentSlug: 'vu-khi', partCount: 1, imageUrl: null, description: null },
+  ],
+  models: [{ code: 'MG-DESTINY', name: 'MG Destiny', imageUrl: null, partCount: 1 }],
+  ...{ brandNames: ['Bandai'], series: ['SEED Destiny'], scales: ['1/100', '1/144'], conditions: [FROM_KIT] },
+  ...{ minPriceVnd: 200_000, maxPriceVnd: 500_000 },
+};
+const answerAboutParts = (key: string | undefined): unknown => {
+  const part = partOf();
+  if (key === 'filters') return PART_CHOICES;
+  if (key === undefined) return { items: [part], page: 1, perPage: 12, total: 1 };
+  return [String(part.id), part.slug].includes(key) ? part : undefined;
+};
+
 const answerTo = ({ pathname, searchParams }: URL): unknown => {
   const [, , , resource, key, detail] = pathname.split('/');
   if (resource === 'categories') return CATEGORIES;
@@ -130,6 +169,7 @@ const answerTo = ({ pathname, searchParams }: URL): unknown => {
   if (resource === 'sales')
     return key ? EVENTS.find(({ id }) => String(id) === key) : EVENTS.filter(({ status }) => status === 'running');
   if (resource === 'sellers') return key === '4' ? { id: 4, displayName: 'Kệ Gundam An' } : undefined;
+  if (resource === 'parts') return answerAboutParts(key);
   if (resource !== 'products') return undefined;
   if (key === 'filters')
     return { brandNames: ['Bandai'], scales: ['1/100'], minListPriceVnd: 0, maxListPriceVnd: 1_000_000 };

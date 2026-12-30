@@ -4,13 +4,9 @@ import { isEnglish, type Locale } from '@/i18n/config';
 import { conditionLabel, conditionTypeLabel } from '../utils/condition-label';
 import type { IFilterChoices, PublicCategory } from '../utils/data';
 import type { ICatalogSearch } from '../utils/search';
+import { FilterChips, type IFilterChip } from './filter-chips';
 
-interface IChip {
-  readonly key: string;
-  readonly label: string;
-  /** The search without it. */
-  readonly without: ICatalogSearch;
-}
+type IChip = IFilterChip<ICatalogSearch>;
 
 export interface IAppliedFiltersProps {
   readonly search: ICatalogSearch;
@@ -60,28 +56,6 @@ const useChips = ({ search, choices, categories }: IAppliedFiltersProps): readon
 };
 
 /** What the address asks for, never the words still being typed. */
-export const AppliedFilters = (props: IAppliedFiltersProps) => {
-  const t = useTranslations('commerceUX');
-  const chips = useChips(props);
-  if (chips.length === 0) return null;
-  return (
-    <div className="catalog-applied" role="group" aria-label={t('appliedFilters')}>
-      {chips.map(({ key, label, without }) => (
-        <button
-          type="button"
-          key={key}
-          onClick={() => {
-            props.onChange({ ...without, page: 1 });
-          }}
-          aria-label={t('removeFilter', { name: label })}
-        >
-          {label}
-          <span aria-hidden="true">×</span>
-        </button>
-      ))}
-      <button type="button" className="catalog-clear" onClick={props.onReset}>
-        {t('clearFilters')}
-      </button>
-    </div>
-  );
-};
+export const AppliedFilters = (props: IAppliedFiltersProps) => (
+  <FilterChips chips={useChips(props)} onChange={props.onChange} onReset={props.onReset} />
+);

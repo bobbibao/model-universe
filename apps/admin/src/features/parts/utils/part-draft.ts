@@ -132,6 +132,9 @@ const isSaleAsked = ({ salePriceVnd, saleStartsAt, saleEndsAt }: IPartDraft): bo
 
 const BOX_LIMITS = { lengthCm: 200, widthCm: 200, heightCm: 200, weightGram: 50_000 } as const;
 
+/** What is typed and no moment yet stays a text of its own. */
+const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
 const saleErrors = (draft: IPartDraft): PartErrors => {
   if (!isSaleAsked(draft)) return {};
   const { salePriceVnd, listPriceVnd, saleStartsAt, saleEndsAt } = draft;
@@ -139,8 +142,8 @@ const saleErrors = (draft: IPartDraft): PartErrors => {
   return {
     ...(!salePriceVnd && { salePriceVnd: 'Nhập giá khuyến mãi.' }),
     ...(isTooHigh && { salePriceVnd: 'Giá khuyến mãi phải thấp hơn giá bán.' }),
-    ...(!saleStartsAt && { saleStartsAt: 'Chọn ngày bắt đầu.' }),
-    ...(!saleEndsAt && { saleEndsAt: 'Chọn ngày kết thúc.' }),
+    ...(!MOMENT.test(saleStartsAt) && { saleStartsAt: 'Chọn ngày bắt đầu.' }),
+    ...(!MOMENT.test(saleEndsAt) && { saleEndsAt: 'Chọn ngày kết thúc.' }),
     ...(saleStartsAt && saleEndsAt && saleStartsAt >= saleEndsAt && { saleEndsAt: 'Phải sau ngày bắt đầu.' }),
   };
 };

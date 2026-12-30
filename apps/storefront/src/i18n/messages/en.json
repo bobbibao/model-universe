@@ -24,7 +24,8 @@
     "bagCount": "{count, plural, one {# item} other {# items}}",
     "mainNav": "Main navigation",
     "menuNav": "Menu",
-    "quickNav": "Quick navigation"
+    "quickNav": "Quick navigation",
+    "parts": "Parts"
   },
   "footer": {
     "description": "A universe for Gundam builders and collectors. Discover, reserve, sell and collect with clarity at every step.",
@@ -268,7 +269,8 @@
     "services": "Services",
     "deals": "Deals",
     "home": "Home",
-    "assistant": "AI assistant"
+    "assistant": "AI assistant",
+    "parts": "Spare parts"
   },
   "pages": {
     "about": {
@@ -346,6 +348,12 @@
     "assistant": {
       "title": "AI Kit Assistant: Find and Compare Model Kits",
       "description": "Ask the Model Universe AI assistant to find Gunpla and mecha kits for your budget, compare models, read reviews and prepare your bag. It only recommends kits this shop sells."
+    },
+    "parts": {
+      "title": "Model Kit Spare Parts: Weapons, Arms, Legs",
+      "description": "Spare parts for model kits at Model Universe: weapons, arms, legs, heads and joints for Gunpla and mecha. Search by compatible model, with real photos and the state of each part.",
+      "partDescription": "{name}, a spare part that fits {models}. Real photos and a clear condition at Model Universe.",
+      "partAlone": "{name}, a model kit spare part with real photos and a clear condition at Model Universe."
     }
   },
   "catalog": {
@@ -3786,5 +3794,42 @@
     "refuse": "Refuse",
     "goneTitle": "This request has ended",
     "goneNote": "Close this page and connect again from the application. Use one browser from start to end and answer within 15 minutes."
+  },
+  "parts": {
+    "title": "Spare parts",
+    "intro": "Weapons, legs, arms, heads and other parts for model kits. Each one says which models it fits, what state it is in and how many are left.",
+    "results": "{count, plural, one {# part} other {# parts}}",
+    "search": "Part name, SKU or model name",
+    "suggestions": "Suggestions",
+    "partsFor": "Parts for",
+    "category": "Category",
+    "categories": "Categories of parts",
+    "all": "All",
+    "model": "Compatible model",
+    "series": "Series",
+    "inStock": "In stock",
+    "onSale": "On sale",
+    "fits": "Fits {names}",
+    "fitsUnlisted": "No compatible model is listed; message the shop to have it checked.",
+    "left": "{count} left",
+    "soldOut": "Sold out",
+    "soldOutNow": "This part is sold out.",
+    "view": "View details",
+    "loadFailed": "The parts could not be loaded. Please try again.",
+    "empty": "No matching parts yet.",
+    "emptyHint": "Remove a filter, or search by model name, brand or SKU.",
+    "price": "Price",
+    "details": "About this part",
+    "dimensions": "Dimensions",
+    "joint": "Joint",
+    "defect": "Known defect",
+    "light": "light",
+    "medium": "moderate",
+    "heavy": "heavy",
+    "models": "Compatible models",
+    "confirmed": "Confirmed to fit",
+    "conditional": "Fits with conditions",
+    "about": "Description",
+    "terms": "Delivery, payment and returns"
   }
 }
