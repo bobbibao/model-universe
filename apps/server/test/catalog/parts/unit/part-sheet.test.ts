@@ -124,7 +124,7 @@ describe('the status', () => {
         assertPublishable({ ...part, ...change });
       });
     expect(refusal({})).toBeNull();
-    expect(refusal({ hasRealPhoto: false })).toBe('REAL_PHOTO_REQUIRED');
+    expect(refusal({ hasRealPhoto: false })).toBe('PART_PHOTO_REQUIRED');
     expect(refusal({ listPriceVnd: 0 })).toBe('PART_PRICE_REQUIRED');
     expect(refusal({ isDefectRequired: true })).toBe('PART_DEFECT_REQUIRED');
   });

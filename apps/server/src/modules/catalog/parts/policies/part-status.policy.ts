@@ -30,7 +30,7 @@ export const assertStatusChange = (from: PartStatus, to: PartStatus): void => {
 
 export const assertPublishable = ({ hasRealPhoto, listPriceVnd, isDefectRequired, defect }: IPublishedPart): void => {
   if (!hasRealPhoto)
-    throw new ConflictError('A part needs a real photo before it goes on sale.', { reason: 'REAL_PHOTO_REQUIRED' });
+    throw new ConflictError('A part needs a real photo before it goes on sale.', { reason: 'PART_PHOTO_REQUIRED' });
   if (listPriceVnd < 1)
     throw new ConflictError('A part needs a price before it goes on sale.', { reason: 'PART_PRICE_REQUIRED' });
   if (isDefectRequired && !defect)

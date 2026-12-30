@@ -151,7 +151,7 @@ describe('the categories', () => {
     const { id } = await bed.add({ extraCategoryIds: [used!.id] });
     for (const inUse of [used!.id, bed.category('VK')])
       expect(await bed.send('delete', `admin/part-categories/${inUse}`, admin, undefined, 409)).toMatchObject({
-        reason: 'CATEGORY_IN_USE',
+        reason: 'PART_CATEGORY_IN_USE',
       });
     await bed.send('delete', `admin/part-categories/${empty!.id}`, admin, undefined, 204);
     const hidden = category({ code: 'Q1', name: 'Q1', isActive: false });
@@ -175,8 +175,8 @@ describe('the compatible models', () => {
     expect(await find('trieu 999')).toEqual([]);
     const again = (change: object) =>
       bed.send('post', 'admin/part-models', admin, { ...zhaoYun, brandName: 'Bandai', ...change }, 409);
-    expect(await again({ code: 'tv-01', name: 'Khác' })).toMatchObject({ reason: 'MODEL_CODE_TAKEN' });
-    expect(await again({ code: 'TV-02', name: 'triệu vân' })).toMatchObject({ reason: 'MODEL_EXISTS' });
+    expect(await again({ code: 'tv-01', name: 'Khác' })).toMatchObject({ reason: 'PART_MODEL_CODE_TAKEN' });
+    expect(await again({ code: 'TV-02', name: 'triệu vân' })).toMatchObject({ reason: 'PART_MODEL_EXISTS' });
 
     const { id } = await bed.add({ compatibility: [{ modelId: model.id, status: 'confirmed' }] });
     const hidden = { ...zhaoYun, brandName: 'Bandai', isActive: false };
@@ -265,8 +265,8 @@ describe('adding a part', () => {
   it('goes on sale only with a real photo, a price and its defect', async () => {
     const refuse = async (change: object) =>
       (await bed.send('post', 'admin/parts', admin, bed.sheet(change), 409)).reason;
-    expect(await refuse({ imageUrl: 'https://elsewhere.example/a.jpg' })).toBe('REAL_PHOTO_REQUIRED');
-    expect(await refuse({ imageUrl: '' })).toBe('REAL_PHOTO_REQUIRED');
+    expect(await refuse({ imageUrl: 'https://elsewhere.example/a.jpg' })).toBe('PART_PHOTO_REQUIRED');
+    expect(await refuse({ imageUrl: '' })).toBe('PART_PHOTO_REQUIRED');
     expect(await refuse({ listPriceVnd: 0 })).toBe('PART_PRICE_REQUIRED');
     const conditionId = bed.condition('cosmetic_defect');
     expect(await refuse({ conditionId })).toBe('PART_DEFECT_REQUIRED');
@@ -278,7 +278,7 @@ describe('adding a part', () => {
     const refuse = async (change: object) =>
       (await bed.send('post', 'admin/parts', admin, bed.sheet(change), 400)).reason;
     expect(await refuse({ categoryId: 999_999 })).toBe('CATEGORY_UNKNOWN');
-    expect(await refuse({ conditionId: 999_999 })).toBe('CONDITION_UNKNOWN');
+    expect(await refuse({ conditionId: 999_999 })).toBe('PART_CONDITION_UNKNOWN');
     expect(await refuse({ compatibility: [{ modelId: 999_999, status: 'confirmed' }] })).toBe('MODEL_UNKNOWN');
     const { id: modelId } = await bed.addModel();
     expect(await refuse({ compatibility: [{ modelId, status: 'conditional', note: ' ' }] })).toBe(

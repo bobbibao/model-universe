@@ -120,8 +120,8 @@ export class PartModelsService {
       transaction,
     });
     if (others.some((other) => other.code.toLowerCase() === code.toLowerCase()))
-      throw new ConflictError('Another model has this code.', { reason: 'MODEL_CODE_TAKEN' });
-    if (others.length) throw new ConflictError('This model exists already.', { reason: 'MODEL_EXISTS' });
+      throw new ConflictError('Another model has this code.', { reason: 'PART_MODEL_CODE_TAKEN' });
+    if (others.length) throw new ConflictError('This model exists already.', { reason: 'PART_MODEL_EXISTS' });
   }
 
   private async logged(

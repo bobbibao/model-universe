@@ -143,7 +143,8 @@ export class PartEditorService {
     assertConsistent(sheet);
     const groupCode = await this.categories.lockGroupCode([sheet.categoryId, ...sheet.extraCategoryIds], transaction);
     const condition = (await this.conditions.list(transaction)).find(({ id }) => id === sheet.conditionId);
-    if (!condition) throw new InvalidRequestError('Choose an existing condition.', { reason: 'CONDITION_UNKNOWN' });
+    if (!condition)
+      throw new InvalidRequestError('Choose an existing condition.', { reason: 'PART_CONDITION_UNKNOWN' });
     const modelIds = sheet.compatibility.map(({ modelId }) => modelId);
     if ((await this.models.byId(modelIds, transaction)).size !== modelIds.length)
       throw new InvalidRequestError('Choose existing models.', { reason: 'MODEL_UNKNOWN' });

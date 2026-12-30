@@ -41,6 +41,8 @@ import { partUserOf } from '../services/part-rights.js';
 import { PartsService } from '../services/parts.service.js';
 
 const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
+/** The cover and the others. */
+const MAX_PICTURES = MAX_IMAGES + 1;
 
 @ApiTags('parts')
 @Controller({ path: 'admin/parts', version: '1' })
@@ -61,16 +63,16 @@ export class AdminPartsController {
 
   @Post('pictures')
   @RequirePermission('parts:draft')
-  @UseInterceptors(FilesInterceptor('files', MAX_IMAGES, { limits: { fileSize: MAX_PICTURE_BYTES } }))
+  @UseInterceptors(FilesInterceptor('files', MAX_PICTURES, { limits: { fileSize: MAX_PICTURE_BYTES } }))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
       type: 'object',
       required: ['files'],
-      properties: { files: { type: 'array', items: { type: 'string', format: 'binary' }, maxItems: MAX_IMAGES } },
+      properties: { files: { type: 'array', items: { type: 'string', format: 'binary' }, maxItems: MAX_PICTURES } },
     },
   })
-  @ApiOperation({ summary: 'Upload up to 10 photos for parts, categories or models; answers with their addresses' })
+  @ApiOperation({ summary: 'Upload up to 11 photos for parts, categories or models; answers with their addresses' })
   @ApiCreatedResponse({ standardSchema: partPicturesResponseSchema })
   async uploadPictures(@UploadedFiles() files: readonly { readonly buffer: Buffer }[] | undefined): Promise<string[]> {
     if (!files?.length) throw new InvalidRequestError('Choose at least one picture.');

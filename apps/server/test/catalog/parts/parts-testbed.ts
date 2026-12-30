@@ -73,7 +73,12 @@ export class PartsTestbed {
 
   addModel(change: object = {}, actor = admin): Promise<PartModelDto> {
     const code = randomUUID().slice(0, 8);
-    return this.send('post', 'admin/part-models', actor, { code, name: `Model ${code}`, brandName: 'Bandai', ...change });
+    return this.send('post', 'admin/part-models', actor, {
+      code,
+      name: `Model ${code}`,
+      brandName: 'Bandai',
+      ...change,
+    });
   }
 
   /** On sale for 150,000 VND, with 5 units that cost 60,000 VND each, unless a test says otherwise. */

@@ -114,7 +114,7 @@ export class PartCategoriesService {
         (await PartCategoryLinkModel.count({ where: { categoryId: id }, transaction })) > 0;
       if (isUsed)
         throw new ConflictError('The category still has parts or categories. Hide it instead.', {
-          reason: 'CATEGORY_IN_USE',
+          reason: 'PART_CATEGORY_IN_USE',
         });
       const category = toCategory(row);
       await row.destroy({ transaction });

@@ -63,7 +63,7 @@ export class PartConditionsService {
       await this.sequelize.query('LOCK TABLE parts.part_condition IN SHARE ROW EXCLUSIVE MODE', { transaction });
       const others = await PartConditionModel.findAll({ where: { id: { [Op.ne]: ownId ?? 0 } }, transaction });
       if (others.some((other) => other.name.toLowerCase() === name.toLowerCase()))
-        throw new ConflictError('Another condition has this name.', { reason: 'CONDITION_NAME_TAKEN' });
+        throw new ConflictError('Another condition has this name.', { reason: 'PART_CONDITION_NAME_TAKEN' });
       return toCondition(await save(others, transaction));
     });
   }

@@ -10,6 +10,8 @@ interface IPicturesFieldProps {
   readonly onChange: (pictures: IPictures) => void;
   readonly error?: string | undefined;
   readonly isDisabled?: boolean;
+  /** Without one, the only picture may also be left out. */
+  readonly hasGallery?: boolean;
 }
 
 const Thumbnail = ({
@@ -77,11 +79,13 @@ export const PicturesField = ({
   onChange,
   error,
   isDisabled = false,
+  hasGallery = true,
 }: IPicturesFieldProps) => (
   <div className="flex flex-col gap-6">
     <div className="flex flex-col gap-3">
       <p className="text-sm font-medium">
-        Ảnh chính<span className="text-danger"> *</span>
+        {hasGallery ? 'Ảnh chính' : 'Ảnh'}
+        {hasGallery ? <span className="text-danger"> *</span> : null}
       </p>
       <div className="flex flex-wrap items-center gap-4">
         {main ? <Thumbnail picture={main} label="Ảnh chính" /> : null}
@@ -102,35 +106,37 @@ export const PicturesField = ({
         </p>
       ) : null}
     </div>
-    <div className="flex flex-col gap-3">
-      <p className="text-sm font-medium">
-        Các ảnh phụ ({gallery.length}/{MAX_GALLERY})
-      </p>
-      <div className="flex flex-wrap items-center gap-4">
-        {gallery.map((picture, index) => (
-          <Thumbnail
-            key={picture.url}
-            picture={picture}
-            label={`Ảnh phụ ${index + 1}`}
-            {...(!isDisabled && {
-              onRemove: () => {
-                onChange({ main, gallery: gallery.filter((other) => other !== picture) });
-              },
-            })}
-          />
-        ))}
-        {!isDisabled && gallery.length < MAX_GALLERY ? (
-          <FilePicker
-            label="Thêm ảnh phụ"
-            isMultiple
-            onPick={(files) => {
-              onChange({ main, gallery: [...gallery, ...files.map(pictureOf)].slice(0, MAX_GALLERY) });
-            }}
-          >
-            Thêm ảnh
-          </FilePicker>
-        ) : null}
+    {hasGallery ? (
+      <div className="flex flex-col gap-3">
+        <p className="text-sm font-medium">
+          Các ảnh phụ ({gallery.length}/{MAX_GALLERY})
+        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          {gallery.map((picture, index) => (
+            <Thumbnail
+              key={picture.url}
+              picture={picture}
+              label={`Ảnh phụ ${index + 1}`}
+              {...(!isDisabled && {
+                onRemove: () => {
+                  onChange({ main, gallery: gallery.filter((other) => other !== picture) });
+                },
+              })}
+            />
+          ))}
+          {!isDisabled && gallery.length < MAX_GALLERY ? (
+            <FilePicker
+              label="Thêm ảnh phụ"
+              isMultiple
+              onPick={(files) => {
+                onChange({ main, gallery: [...gallery, ...files.map(pictureOf)].slice(0, MAX_GALLERY) });
+              }}
+            >
+              Thêm ảnh
+            </FilePicker>
+          ) : null}
+        </div>
       </div>
-    </div>
+    ) : null}
   </div>
 );
