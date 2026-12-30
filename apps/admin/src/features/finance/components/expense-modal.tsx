@@ -3,14 +3,18 @@ import { useId, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { DateField, MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
 import { useWrite } from '../../../hooks/use-write';
-import { BASIS_LABELS, type CostType } from '../utils/cost';
-import { type ExpenseRecord, recordExpense } from '../utils/finance-writes';
+import { BASIS_LABELS, type CostType, isAsset } from '../utils/cost';
+import { type ExpenseRecord, type PlannedExpenseRecord, planExpense, recordExpense } from '../utils/finance-writes';
+import { NO_PAYMENT, paymentBody, paymentError, PaymentFields } from './payment-fields';
 
 export const NOTE_MAX = 1000;
+const DOCUMENT_MAX = 200;
 const MAX_QUANTITY = 1_000_000;
 
 interface IExpenseModalProps {
   readonly types: readonly CostType[];
+  /** Not paid yet: it waits in its own list, and no report counts it. */
+  readonly isPlanned?: boolean;
   readonly onClose: () => void;
   readonly onSaved: () => Promise<void>;
 }
@@ -23,8 +27,8 @@ const quantityOf = (text: string, { basis }: CostType): number | null => {
   return quantity > 0 && quantity <= MAX_QUANTITY ? quantity : null;
 };
 
-/** Writes down what the shop paid, with the price and unit of the cost type today. */
-export const ExpenseModal = ({ types, onClose, onSaved }: IExpenseModalProps) => {
+/** Writes down what the shop paid or has to pay, with the price and unit of the cost type today. */
+export const ExpenseModal = ({ types, isPlanned = false, onClose, onSaved }: IExpenseModalProps) => {
   const formId = useId();
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
@@ -33,6 +37,8 @@ export const ExpenseModal = ({ types, onClose, onSaved }: IExpenseModalProps) =>
   const [orderId, setOrderId] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [unitCostVnd, setUnitCostVnd] = useState<number | null>(null);
+  const [payment, setPayment] = useState(NO_PAYMENT);
+  const [documentCode, setDocumentCode] = useState('');
   const [note, setNote] = useState('');
   const [isChecked, setIsChecked] = useState(false);
   const usable = types.filter(({ isActive }) => isActive);
@@ -52,6 +58,7 @@ export const ExpenseModal = ({ types, onClose, onSaved }: IExpenseModalProps) =>
         : 'Nhập mã đơn, ví dụ MU123.',
     quantity: !type || typedQuantity !== null ? undefined : 'Nhập số lớn hơn 0, tối đa 3 số lẻ.',
     unitCost: unitCostVnd === null ? 'Nhập đơn giá, có thể là 0.' : undefined,
+    payment: isPlanned ? undefined : paymentError(payment),
     note: note.trim() ? undefined : 'Ghi chứng từ hoặc nội dung.',
   };
   const shown: Partial<typeof errors> = isChecked ? errors : {};
@@ -59,17 +66,30 @@ export const ExpenseModal = ({ types, onClose, onSaved }: IExpenseModalProps) =>
   const save = async (): Promise<void> => {
     setIsChecked(true);
     if (!type || typedQuantity === null || unitCostVnd === null || Object.values(errors).some(Boolean)) return;
-    const body: ExpenseRecord = {
-      ...{ costTypeId: type.id, expectedTypeVersion: type.version, quantity: typedQuantity, unitCostVnd },
-      ...{ orderId: orderNumber ? Number(orderNumber) : null, incurredOn: day, note: note.trim() },
+    const cost = {
+      ...{ costTypeId: type.id, quantity: typedQuantity, unitCostVnd },
+      ...{ orderId: orderNumber ? Number(orderNumber) : null, documentCode: documentCode.trim() || null },
+      note: note.trim(),
     };
     await write(async () => {
-      const { amountVnd } = await recordExpense(body, headersFor(body));
-      await onSaved();
-      notify({ tone: 'success', title: `Đã ghi nhận chi phí ${formatVnd(amountVnd)}.` });
+      if (isPlanned) {
+        const body: PlannedExpenseRecord = { ...cost, plannedOn: day };
+        const { amountVnd } = await planExpense(body, headersFor(body));
+        await onSaved();
+        notify({ tone: 'success', title: `Đã ghi khoản chờ thanh toán ${formatVnd(amountVnd)}.` });
+      } else {
+        const body: ExpenseRecord = {
+          ...cost,
+          ...{ expectedTypeVersion: type.version, incurredOn: day, ...paymentBody(payment) },
+        };
+        const { amountVnd } = await recordExpense(body, headersFor(body));
+        await onSaved();
+        notify({ tone: 'success', title: `Đã ghi nhận chi phí ${formatVnd(amountVnd)}.` });
+      }
       onClose();
     });
   };
+  const title = isPlanned ? 'Ghi khoản chờ thanh toán' : 'Ghi nhận chi phí';
 
   return (
     <Modal
@@ -78,11 +98,15 @@ export const ExpenseModal = ({ types, onClose, onSaved }: IExpenseModalProps) =>
       onOpenChange={() => {
         if (!isBusy) onClose();
       }}
-      title="Ghi nhận chi phí"
-      description="Chỉ ghi khoản cửa hàng thực chịu. Phí giao khách trả và ưu đãi đã nằm trong doanh thu."
+      title={title}
+      description={
+        isPlanned
+          ? 'Khoản này chưa vào báo cáo nào. Khi đã trả tiền, bấm Đã trả để đưa vào sổ chi phí.'
+          : 'Chỉ ghi khoản cửa hàng thực chịu. Phí giao khách trả và ưu đãi đã nằm trong doanh thu.'
+      }
       footer={
         <Button type="submit" form={formId} isLoading={isBusy} disabled={usable.length === 0}>
-          Ghi nhận chi phí
+          {title}
         </Button>
       }
     >
@@ -107,13 +131,20 @@ export const ExpenseModal = ({ types, onClose, onSaved }: IExpenseModalProps) =>
             }))}
             value={typeId}
             error={shown.type}
+            hint={type && isAsset(type.category) ? 'Tính là tiền ra, không trừ vào lợi nhuận.' : undefined}
             onValueChange={(next) => {
               setTypeId(next);
               setUnitCostVnd(usable.find(({ id }) => String(id) === next)?.unitCostVnd ?? null);
               setQuantity('1');
             }}
           />
-          <DateField label="Ngày phát sinh" isRequired value={day} error={shown.day} onValueChange={setDay} />
+          <DateField
+            label={isPlanned ? 'Ngày dự kiến trả' : 'Ngày phát sinh'}
+            isRequired
+            value={day}
+            error={shown.day}
+            onValueChange={setDay}
+          />
           <TextField
             label="Mã đơn hàng"
             hint={type?.basis === 'ORDER' ? undefined : 'Để trống với chi phí chung.'}
@@ -142,6 +173,14 @@ export const ExpenseModal = ({ types, onClose, onSaved }: IExpenseModalProps) =>
             valueVnd={unitCostVnd}
             error={shown.unitCost}
             onValueVndChange={setUnitCostVnd}
+          />
+          {isPlanned ? null : <PaymentFields value={payment} error={shown.payment} onChange={setPayment} />}
+          <TextField
+            label="Mã hóa đơn, phiếu nhập"
+            autoComplete="off"
+            maxLength={DOCUMENT_MAX}
+            value={documentCode}
+            onValueChange={setDocumentCode}
           />
         </div>
         <TextAreaField

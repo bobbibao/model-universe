@@ -26,7 +26,10 @@ const SWITCHES: Readonly<Record<string, ISwitches>> = {
   analytics: { tabs: true, periods: true },
   'analytics?tab=customers': { toggles: true },
   'analytics?tab=months': { choices: ['Khoảng thời gian'] },
-  finance: { tabs: true, periods: true },
+  finance: {
+    ...{ tabs: true, periods: true },
+    choices: ['Nhóm chi', 'Phân loại chi phí', 'Lọc theo cách trả tiền', 'Người ghi'],
+  },
   'finance/refunds': { tabs: true },
   alerts: { tabs: true, choices: ['Trạng thái'] },
   'alerts?tab=deliveries': { choices: ['Trạng thái'] },

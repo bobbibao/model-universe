@@ -13,13 +13,19 @@ import { useId, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { MoneyField, SelectField, TextField } from '../../../components/forms/fields';
 import { useWrite } from '../../../hooks/use-write';
-import { BASIS_LABELS, CATEGORY_LABELS, type CostBasis, type CostCategory, type CostType } from '../utils/cost';
+import {
+  BASIS_LABELS,
+  CATEGORY_LABELS,
+  type CostBasis,
+  type CostCategory,
+  type CostType,
+  isAsset,
+  optionsOf,
+} from '../utils/cost';
 import { type CostTypeFields, createCostType, removeCostType, updateCostType } from '../utils/finance-writes';
 
 const NAME_MAX = 100;
 const UNIT_MAX = 30;
-const optionsOf = <TValue extends string>(labels: Readonly<Record<TValue, string>>) =>
-  (Object.keys(labels) as TValue[]).map((value) => ({ value, label: labels[value] }));
 
 interface ICostTypeModalProps {
   /** `null` for a new one. */
@@ -90,6 +96,7 @@ const CostTypeModal = ({ type, onClose, onSaved }: ICostTypeModalProps) => {
           />
           <SelectField
             label="Phân loại"
+            hint={isAsset(category) ? 'Tính là tiền ra, không trừ vào lợi nhuận.' : undefined}
             options={optionsOf(CATEGORY_LABELS)}
             value={category}
             onValueChange={(next) => {

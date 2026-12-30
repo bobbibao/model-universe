@@ -21,7 +21,7 @@ export const changePercent = (now: number | null, before: number | null): number
   now === null || before === null || before === 0 ? null : ((now - before) / Math.abs(before)) * 100;
 
 /** What keeps the profit of the period unknown, in words; missing list prices only hide the price cuts. */
-export const gapsOf = ({ quality }: PeriodSummary): readonly string[] => {
+export const gapsOf = ({ quality }: Pick<PeriodSummary, 'quality'>): readonly string[] => {
   const gaps: readonly (readonly [number, string])[] = [
     [quality.missingCostUnits, 'sản phẩm thiếu giá vốn'],
     [quality.unreviewedOrders, 'đơn chưa rà soát chi phí'],

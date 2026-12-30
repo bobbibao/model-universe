@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { type Page } from '@playwright/test';
 import { type ShopUnderTest } from '../../src/recording/shop-under-test.ts';
-import { expect, open, test } from '../test.ts';
+import { expect, expectToFit, open, test } from '../test.ts';
 import { ADMIN_PAGES, continueAs, resume } from './admin-session.ts';
+import { expectAccess } from './expect-access.ts';
 import { customerOf, HOLD_RULE_VERSION, madeUpShop, MODELS, placePaidOrder, strictly } from './made-up-shop.ts';
 
 /** What customers did before somebody opens the admin site. */
@@ -30,9 +31,11 @@ test.describe('a guest', () => {
 test.describe('an admin trusted with money', () => {
   test.beforeEach(({ context }) => continueAs(context, 'finance'));
 
-  test('opens every page of the menu', async ({ page }) => {
+  test('opens every page of the menu, but not the capital of the owner', async ({ page }) => {
     test.setTimeout(120_000);
     for (const path of ADMIN_PAGES) await open(page, `/admin/${path}`);
+    await page.goto('/admin/finance/capital');
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
   });
 
   test('accepts a paid order and books its courier', async ({ page }, { project }) => {
@@ -101,6 +104,61 @@ test.describe('an admin trusted with money', () => {
 
     await open(page, '/vi/uu-dai');
     await expect(page.getByRole('main').getByText(`Mã nghiệm thu ${code}`).first()).toBeVisible();
+  });
+});
+
+/** The Monday of a finished week, counted back from today in Vietnam. */
+const mondayBefore = (weeks: number): string => {
+  const today = new Date(Date.now() + 7 * 3_600_000);
+  const sinceMonday = (today.getUTCDay() + 6) % 7;
+  return new Date(today.getTime() - (sinceMonday + weeks * 7) * 86_400_000).toISOString().slice(0, 'YYYY-MM-DD'.length);
+};
+
+test.describe('the owner', () => {
+  test.beforeEach(({ context }) => continueAs(context, 'admin'));
+
+  test('puts capital in, closes a week, divides its profit and takes their part', async ({ page }, { project }) => {
+    test.setTimeout(120_000);
+    // A week is divided once, so each width has its own.
+    const monday = mondayBefore(project.name === 'phone' ? 2 : 3);
+    const period = `from=${monday}&to=${monday}`;
+    const main = page.getByRole('main');
+    await open(page, `/admin/finance/capital?tab=book`);
+    await main.getByRole('button', { name: 'Nhập vốn' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel(/^Số tiền/).fill('20000000');
+    await dialog.getByLabel(/^Nội dung hoặc chứng từ/).fill(`Góp thử ${project.name}`);
+    await dialog.getByRole('button', { name: 'Xác nhận vào sổ' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(main.getByText(`Góp thử ${project.name}`)).toBeVisible();
+
+    await open(page, `/admin/finance/capital?tab=weeks&${period}`);
+    await main.getByRole('link', { name: /^Mở tuần/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/weeks/${monday}$`));
+    await expect(main.getByText('Chưa chốt')).toBeVisible();
+    // Nothing was sold that week, so the owner types what they know.
+    await main.getByRole('combobox', { name: /^Lấy lợi nhuận từ/ }).click();
+    await page.getByRole('option', { name: 'Số tôi đã kiểm tra' }).click();
+    await main.getByLabel(/^Lợi nhuận hoặc khoản lỗ/).fill('10000000');
+    await main.getByLabel(/^Căn cứ/).fill('Sổ tay của chủ');
+    await main.getByRole('button', { name: 'Chốt lợi nhuận tuần' }).click();
+
+    await main.getByLabel(/^Giữ lại kinh doanh/).fill('70');
+    await expect(main.getByText('3.000.000')).toBeVisible();
+    await main.getByLabel(/^Ghi chú/).fill('Chia 70/30');
+    await main.getByRole('button', { name: 'Chia lợi nhuận', exact: true }).click();
+    await main.getByLabel(/^Tiền cửa hàng đang có/).fill('5000000');
+    await main.getByLabel(/^Nội dung/).fill('Rút phần của tuần');
+    await main.getByRole('button', { name: 'Ghi đã rút lợi nhuận' }).click();
+    await expect(main.getByText('Phần của chủ ở tuần này đã trả hết.')).toBeVisible();
+    await expectToFit(page, 'a week that is divided');
+    await expectAccess(page, 'a week that is divided');
+
+    await open(page, `/admin/finance/capital?${period}`);
+    const profit = main.getByRole('region', { name: 'Lợi nhuận đã chốt' });
+    await expect(profit).toContainText('10.000.000');
+    await expect(profit).toContainText('7.000.000');
+    await expectAccess(page, 'the overview of the capital');
   });
 });
 
