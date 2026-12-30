@@ -319,3 +319,21 @@ Proposed on 2026-12-30, after the owner's rules and specification of 13 December
 
 A percentage kept in the settings was the alternative to typing it for each week. The specification asks for the choice each
 time, and a changed setting would raise the question which weeks it means.
+
+## ADR-0019: A loose part is a product of another kind
+
+Proposed on 2026-12-30, after the owner's rules and specification for loose parts of 22 December 2026.
+
+- **One row in `products.product`, `kind = 'part'`.** The bag, checkout, orders, stock, lots, returns and pictures work by
+  product id, so parts pass through them without a second copy. Every list of models says `kind = 'model'`, and so do
+  buyback, partners, the agent and automatic prices.
+- **What only a part has is in `catalog/parts`:** its tree of categories, the models it fits, its condition, defect, shelf
+  and status. The categories of the shop stay flat, with unique names, because its filters and old links rely on that.
+- **Compatible models are a list of their own,** not products: the shop sells parts of kits it never had.
+- **Sold out is not stored.** It is a part on sale without units left, so new units never put a hidden part back on sale.
+- **A sale of a part is a discount of the shop** with a reference of its own. The admin types the price; the percentage kept
+  is the exact one that gives it. The cost stays that of the lots (ADR-0017).
+- **Staff get what they need.** Four areas (collaborator, warehouse, warehouse costs, warehouse counts) open parts and nothing
+  else of the admin site. Prices, publishing and categories stay with the admins.
+
+A table of parts with its own bag lines and orders was the alternative: two of everything that moves money or stock.

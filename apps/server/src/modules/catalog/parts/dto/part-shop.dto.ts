@@ -3,7 +3,7 @@ import { pageQueryFields } from '#platform/http/request.schema.js';
 import { DEFECT_SEVERITIES, SHOWN_COMPATIBILITY } from '../policies/part-sheet.js';
 import { amountQuerySchema, choicesOf, pageFields, searchSchema } from './fields.js';
 
-export const PART_SHOP_SORTS = ['newest', 'price_asc', 'price_desc', 'name'] as const;
+const PART_SHOP_SORTS = ['newest', 'price_asc', 'price_desc', 'name'] as const;
 
 /** Values of one filter are alternatives; every filter has to match. */
 export const listShopPartsSchema = z.object({

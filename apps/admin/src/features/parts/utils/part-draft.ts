@@ -4,8 +4,8 @@ import type { IPictures } from '../../products/utils/pictures';
 import type { StockSource } from '../../stock/utils/stock-source';
 import type { CompatibilityStatus, DefectSeverity, Part, PartCondition, PartStatus } from './part';
 
-export type AddPartRequest = operations['AdminPartsController_add_v1']['requestBody']['content']['application/json'];
-export type EditPartRequest = operations['AdminPartsController_edit_v1']['requestBody']['content']['application/json'];
+type AddPartRequest = operations['AdminPartsController_add_v1']['requestBody']['content']['application/json'];
+type EditPartRequest = operations['AdminPartsController_edit_v1']['requestBody']['content']['application/json'];
 
 export interface IDraftModel {
   readonly modelId: number;

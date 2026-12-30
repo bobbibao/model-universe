@@ -146,7 +146,7 @@ export const partOf = (values: Partial<PartView> = {}): PartView => ({
   ...{ compatibilityNote: null, defect: null, dimensions: '18 cm', joint: 'Chốt 3 mm' },
   ...values,
 });
-export const PART_CHOICES: PartFilterChoices = {
+const PART_CHOICES: PartFilterChoices = {
   categories: [
     { ...WEAPONS, parentSlug: null, partCount: 2, imageUrl: null, description: null },
     { ...SWORDS, parentSlug: 'vu-khi', partCount: 1, imageUrl: null, description: null },

@@ -3,7 +3,7 @@ import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
 import { SHOWN_STATUSES } from '../policies/part-status.policy.js';
 import { amountQuerySchema, choicesOf, pageFields, searchSchema } from './fields.js';
 
-export const PART_LIST_SORTS = ['newest', 'name', 'price_asc', 'price_desc', 'stock_asc', 'stock_desc'] as const;
+const PART_LIST_SORTS = ['newest', 'name', 'price_asc', 'price_desc', 'stock_asc', 'stock_desc'] as const;
 
 export const listPartsSchema = z.object({
   ...pageQueryFields,

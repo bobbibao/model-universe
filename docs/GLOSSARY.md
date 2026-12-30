@@ -58,6 +58,19 @@ One word for one thing, in code, comments and conversation. Text for customers a
 | allocation | lần chia lợi nhuận | How the eligible profit of a week is divided: the part that is reinvested and the owner's part, 100% together | |
 | owner payout | khoản rút lợi nhuận | Money the owner took of their part; unlike a refund payout the shop transfers nothing by it (`profit_payout`) | |
 
+## Loose parts
+
+| Word | Vietnamese | Meaning | Today |
+|---|---|---|---|
+| part | đồ lẻ | A piece of a model kit sold by itself: a weapon, an arm, a joint; a product of the kind `part` | |
+| compatible model | mô hình tương thích | A kit a part fits, whether the shop sells it or not (`part_model`) | |
+| compatibility | mức tương thích | How sure the shop is that a part fits: `confirmed`, `conditional`, `unconfirmed` | |
+| part condition | tình trạng đồ lẻ | What state a part is in, from a list the admins keep; it says whether the part counts as new | |
+| receipt of a part | phiếu nhập | Units that come in with their source, cost and shelf | |
+| issue | xuất kho không qua đơn | Units that leave without an order, with a reason | |
+| count | kiểm kho | What somebody counted, without the units in orders | |
+| held units | đang trong đơn | Units of orders and open checkouts that still lie in the shop | |
+
 ## Events
 
 | Word | Vietnamese | Meaning | Today |

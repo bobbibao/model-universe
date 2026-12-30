@@ -9,7 +9,7 @@ type Body<TOperation extends keyof operations> = operations[TOperation] extends 
 }
   ? TBody
   : never;
-export type ReceiveRequest = Body<'AdminPartStockController_receive_v1'>;
+type ReceiveRequest = Body<'AdminPartStockController_receive_v1'>;
 export type IssueRequest = Body<'AdminPartStockController_issue_v1'>;
 export type CountRequest = Body<'AdminPartStockController_count_v1'>;
 

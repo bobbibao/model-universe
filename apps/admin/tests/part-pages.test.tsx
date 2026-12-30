@@ -26,7 +26,7 @@ const PART: Part = {
   ...{ id: 40, slug: 'kiem-destiny', version: 3, sku: 'UM-DL-VK-0001', isSkuFixed: true, name: 'Kiếm Destiny' },
   ...{ status: 'selling', shownStatus: 'selling', categoryId: 2, extraCategoryIds: [], compatibilityNote: null },
   compatibility: [{ modelId: 9, code: 'MG-DESTINY', name: 'MG Destiny', status: 'confirmed', note: null }],
-  ...{ conditionId: 1, defect: null, source: 'kit_breakdown', sourceNote: null, warehouseLocation: 'Kệ B2' },
+  ...{ conditionId: 1, defect: null, source: 'broken_kit', sourceNote: null, warehouseLocation: 'Kệ B2' },
   ...{ dimensions: null, joint: null, packaging: null, description: null, imageUrl: '/uploads/kiem.webp' },
   ...{ images: [], listPriceVnd: 200_000, sale: null, salePriceVnd: 200_000, sold: 2, costVnd: 120_000 },
   ...{ stock: { available: 4, held: 1, physical: 5 }, profit: { grossProfitVnd: 80_000, marginBps: 4000 } },
