@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { CommandBus } from '@nestjs/cqrs';
 import { Sequelize } from 'sequelize-typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -9,13 +10,16 @@ import type {
 } from '#modules/catalog/parts/dto/part-shop.dto.js';
 import type { PartDto } from '#modules/catalog/parts/dto/part.dto.js';
 import type { ICheckoutView } from '#modules/sales/checkout/application/queries/checkout.view.js';
+import type { IAdminReturnView } from '#modules/sales/returns/application/queries/return.view.js';
 import { RecordProviderPaymentCommand } from '#modules/sales/payments/application/commands/record-provider-payment/record-provider-payment.command.js';
 import { PAYMENT_GATEWAY } from '#modules/sales/payments/application/ports/payment-gateway.interface.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { ShippingFacade } from '#modules/sales/shipping/index.js';
 import { FakeDelivery } from '#test/fakes/fake-delivery.js';
 import { FakePaymentGateway, providerTransaction } from '#test/fakes/fake-payment-gateway.js';
+import { addOrder } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
+import { insertRow } from '#test/support/insert-row.js';
 import { startApi } from '#test/support/test-apps.js';
 import { admin, customer, PartsTestbed, stranger } from '../parts-testbed.js';
 
@@ -261,5 +265,38 @@ describe('buying a part', () => {
     const movements = await bed.send<{ items: object[] }>('get', `admin/part-stock/movements?partId=${part.id}`, admin);
     expect(movements.items.length).toBeGreaterThanOrEqual(3);
     expect(movements.items[0]).toMatchObject({ quantityChange: 2, stockAfter: 5, cause: 'order', causeId: orderId });
+  });
+
+  it('takes units back from a customer only after the shop saw them', async () => {
+    const part = await bed.add();
+    const paid = { status: 'DELIVERED', payment_status: 'PAID', delivered_at: new Date() };
+    const order = await addOrder(app.get(Sequelize), [part.id], paid);
+    const video = await insertRow(app.get(Sequelize), 'media.media_object', {
+      uploaded_by_user_id: customer.userId,
+      purpose: 'return',
+      upload_id: randomUUID(),
+      key: randomUUID(),
+      original_name: 'unboxing',
+      mime_type: 'video/mp4',
+      size_bytes: 100,
+      sha256: randomUUID(),
+    });
+    const { id, lines } = await bed.send<IAdminReturnView>('post', 'returns', customer, {
+      orderId: order.id,
+      lines: [{ orderItemId: order.lineIds[0], quantity: 1, reason: 'defective' }],
+      note: 'Chốt bị lỏng',
+      evidenceIds: [video],
+    });
+    const lineId = lines[0]!.id;
+    const restock = `admin/returns/${id}/items/${lineId}/restock`;
+    await bed.send('put', restock, admin, {}, 409);
+    expect(await stockOf(part)).toMatchObject({ available: 5 });
+    await bed.send('put', `admin/returns/${id}/intake`, admin, {
+      decision: 'RECEIVED',
+      findings: [{ lineId, condition: 'open_box', refundAmountVnd: 0 }],
+    });
+    expect(await stockOf(part)).toMatchObject({ available: 5 });
+    await bed.send('put', restock, admin, {});
+    expect(await stockOf(part)).toMatchObject({ available: 6 });
   });
 });
