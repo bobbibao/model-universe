@@ -16,7 +16,7 @@ export const PartCategoryNav = ({ categories, chosen }: IPartCategoryNavProps) =
   const t = useTranslations('parts');
   const locale = isEnglish(useLocale()) ? 'en' : 'vi';
   const current = chosen.length === 1 ? categories.find(({ slug }) => slug === chosen[0]) : undefined;
-  const isParent = categories.some(({ parentSlug }) => current !== undefined && parentSlug === current.slug);
+  const isParent = categories.some(({ parentSlug }) => parentSlug === current?.slug);
   const level = isParent ? current?.slug : (current?.parentSlug ?? null);
   const shown = categories.filter(({ parentSlug }) => parentSlug === level);
   if (shown.length === 0) return null;

@@ -24,5 +24,5 @@ export const usePartSuggestions = (text: string): PartSuggestions | null => {
     };
   }, [words]);
 
-  return found !== null && found.words === text.trim() ? found.suggestions : null;
+  return found?.words === text.trim() ? found.suggestions : null;
 };
