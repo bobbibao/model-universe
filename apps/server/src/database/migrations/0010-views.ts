@@ -15,7 +15,7 @@ const AUTO_AD_CAP_MAX_VND = 10_000_000; // ... and at most 10,000,000 VND a mont
 // Name -> select, created in this order: a view may read the views above it. `varchar` columns that were enums are cast
 // to `text`, the type the agent already gets.
 const VIEWS: Readonly<Record<string, string>> = {
-  // Sellable products only (not discontinued, not held back): what the agent may act on. `stocked_at` is the latest
+  // Sellable models only (no loose parts, not discontinued, not held back): what the agent may act on. `stocked_at` is the latest
   // stock arrival, else the product's creation: the start of "days in stock". Products may be uncategorized.
   stock_on_hand: `
     select p.sku, p.name, coalesce(c.name, 'Uncategorized') as category, p.stock as quantity,
@@ -29,7 +29,7 @@ const VIEWS: Readonly<Record<string, string>> = {
       join inventory.stock_import si on si.id = sii.stock_import_id
       group by sii.product_id
     ) li on li.product_id = p.id
-    where not p.is_archived and p.inventory_status = 'available'`,
+    where p.kind = 'model' and not p.is_archived and p.inventory_status = 'available'`,
 
   // Units sold per SKU over the last 30 days (orders not cancelled), for every product whatever its status.
   units_sold_30d: `
@@ -64,7 +64,7 @@ const VIEWS: Readonly<Record<string, string>> = {
           and o.created_at < least(d.ends_at, d.revoked_at)
       )`,
 
-  // Every product, sellable or not, with its effective price now (the highest running discount, as the storefront).
+  // Every model, sellable or not, with its effective price now (the highest running discount, as the storefront).
   catalog: `
     select p.sku, p.name, p.brand_name as brand, p.description, coalesce(c.slug, 'uncategorized') as category,
            coalesce(c.name, 'Uncategorized') as category_name, p.price_vnd, p.import_price_vnd as unit_cost_vnd,
@@ -81,7 +81,8 @@ const VIEWS: Readonly<Record<string, string>> = {
       from pricing.product_discount
       where revoked_at is null and starts_at <= now() and ends_at > now()
       group by product_id
-    ) d on d.product_id = p.id`,
+    ) d on d.product_id = p.id
+    where p.kind = 'model'`,
 
   // One row per day with orders (cancelled orders excluded). Gross profit is at today's unit cost, net of coupons.
   sales_daily: `

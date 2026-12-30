@@ -19,8 +19,9 @@ const MAX_SIMILAR = 72;
 const MAX_COMBINATIONS = 100;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-/** `isSellable` in SQL. */
+/** `isSellable` in SQL, of models only: loose parts have lists of their own. */
 const SELLABLE = {
+  kind: 'model',
   isArchived: false,
   inventoryStatus: 'available',
   listingStatus: 'published',
@@ -74,7 +75,7 @@ export class ProductCatalog implements IProductCatalog {
               coalesce(array_agg(DISTINCT scale) FILTER (WHERE scale IS NOT NULL), '{}') AS scales,
               coalesce(min(price_vnd), 0) AS "minListPriceVnd", coalesce(max(price_vnd), 0) AS "maxListPriceVnd"
        FROM products.product
-       WHERE NOT is_archived AND inventory_status = 'available' AND listing_status = 'published'
+       WHERE kind = 'model' AND NOT is_archived AND inventory_status = 'available' AND listing_status = 'published'
          AND catalog_canonical_id IS NULL`,
       { type: QueryTypes.SELECT },
     );

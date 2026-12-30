@@ -22,8 +22,7 @@ const STOCK_COST = `(
   SELECT coalesce(sum(lot.units_left * lot.unit_cost_vnd::bigint), 0)
          + greatest(product.stock - coalesce(sum(lot.units_left), 0), 0) * product.import_price_vnd
     FROM inventory.stock_lot lot WHERE lot.product_id = product.id AND lot.units_left > 0)`;
-const OWN_ON_SHELF =
-  'FROM products.product WHERE partner_id IS NULL AND catalog_canonical_id IS NULL AND NOT is_archived';
+const OWN_ON_SHELF = `FROM products.product WHERE kind = 'model' AND partner_id IS NULL AND catalog_canonical_id IS NULL AND NOT is_archived`;
 
 const STATES: Readonly<Record<(typeof SHELF_STATES)[number], WhereOptions>> = {
   active: { isArchived: false },
@@ -45,7 +44,7 @@ const COLUMNS: Readonly<Record<IShelfSort['by'], string>> = {
 
 const matches = ({ states, stockLevels, ...filter }: IShelfFilter): WhereOptions => ({
   [Op.and]: [
-    { catalogCanonicalId: null },
+    { kind: 'model', catalogCanonicalId: null },
     ...matchesFilter(filter),
     ...(states.length ? [{ [Op.or]: states.map((state) => STATES[state]) }] : []),
     ...(stockLevels.length ? [{ stock: { [Op.in]: [...stockLevels] } }] : []),

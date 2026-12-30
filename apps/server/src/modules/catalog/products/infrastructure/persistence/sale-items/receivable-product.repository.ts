@@ -24,6 +24,7 @@ export class ReceivableProductRepository implements IReceivableProductRepository
     });
     return rows.map((row) => ({
       id: row.id as number,
+      kind: row.kind,
       sku: row.sku,
       partnerId: row.partnerId,
       modelFamilyId: row.modelFamilyId,

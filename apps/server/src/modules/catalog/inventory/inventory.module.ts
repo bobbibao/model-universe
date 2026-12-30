@@ -18,15 +18,19 @@ import { ListStockAdjustmentsHandler } from './application/queries/list-stock-ad
 import { ListStockImportsHandler } from './application/queries/list-stock-imports/list-stock-imports.handler.js';
 import { ListSupplierOptionsHandler } from './application/queries/list-supplier-options/list-supplier-options.handler.js';
 import { ListSuppliersHandler } from './application/queries/list-suppliers/list-suppliers.handler.js';
+import { MOVEMENT_READER } from './application/ports/movement.reader.interface.js';
 import { StockImportPresenter } from './application/services/stock-import.presenter.js';
 import { StockAdjuster } from './application/services/stock.adjuster.js';
+import { StockHistory } from './application/services/stock.history.js';
 import { StockMover } from './application/services/stock.mover.js';
+import { StockReceiver } from './application/services/stock.receiver.js';
 import { StockAdjustmentRepository } from './infrastructure/persistence/stock/stock-adjustment.repository.js';
 import { StockImportRepository } from './infrastructure/persistence/imports/stock-import.repository.js';
 import { StockTransferRepository } from './infrastructure/persistence/stock/stock-transfer.repository.js';
 import { StockLotRepository } from './infrastructure/persistence/stock/stock-lot.repository.js';
 import { StockLedger } from './infrastructure/persistence/stock/stock.ledger.js';
 import { SupplierRepository } from './infrastructure/persistence/imports/supplier.repository.js';
+import { MovementReader } from './infrastructure/persistence/stock/movement.reader.js';
 import { StockAdjustmentModel } from './infrastructure/persistence/stock/stock-adjustment.model.js';
 import { StockImportItemModel } from './infrastructure/persistence/imports/stock-import-item.model.js';
 import { StockImportModel } from './infrastructure/persistence/imports/stock-import.model.js';
@@ -77,8 +81,11 @@ const HANDLERS = [
     { provide: STOCK_IMPORT_REPOSITORY, useClass: StockImportRepository },
     { provide: STOCK_ADJUSTMENT_REPOSITORY, useClass: StockAdjustmentRepository },
     { provide: STOCK_TRANSFER_REPOSITORY, useClass: StockTransferRepository },
+    { provide: MOVEMENT_READER, useClass: MovementReader },
     StockAdjuster,
+    StockHistory,
     StockMover,
+    StockReceiver,
     StockImportPresenter,
     ...HANDLERS,
     StockFacade,

@@ -21,6 +21,8 @@ export interface IOrderFiguresReader {
   /** The newest first. */
   list(filter: IOrderFiguresFilter, page: IPageRequest): Promise<IPage<IOrderFigures>>;
   find(orderId: number): Promise<IOrderFigures | null>;
+  /** Units of orders that did not leave the shop yet, by product; one without any is missing. */
+  unitsToShip(productIds: readonly number[]): Promise<ReadonlyMap<number, number>>;
 }
 
 export const ORDER_FIGURES_READER = Symbol('ORDER_FIGURES_READER');

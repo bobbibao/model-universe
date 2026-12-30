@@ -123,7 +123,7 @@ export class ProductsFacade {
     return byId(await this.items.find(productIds, transaction));
   }
 
-  /** Everything of the shop itself, not of partners, that customers can buy now. */
+  /** Every model of the shop itself, not of partners, that customers can buy now. */
   listOwnOnSale(): Promise<ISaleItem[]> {
     return this.items.listOwnOnSale();
   }

@@ -39,7 +39,7 @@ export class ProductPricesRepository implements IProductPricesRepository {
   constructor(private readonly sequelize: Sequelize) {}
 
   async search({ text, only, ids, page, perPage }: IPriceSearch): Promise<IPage<IProductPrices>> {
-    const conditions: WhereOptions[] = [{ partnerId: null, isArchived: false }];
+    const conditions: WhereOptions[] = [{ kind: 'model', partnerId: null, isArchived: false }];
     if (text !== undefined) {
       const contains = { [Op.iLike]: containsPattern(text) };
       conditions.push({ [Op.or]: [{ name: contains }, { sku: contains }] });
@@ -61,7 +61,7 @@ export class ProductPricesRepository implements IProductPricesRepository {
     );
     const [counts] = await this.sequelize.query<IPriceCounts>(
       `SELECT count(*)::int AS products, ${columns.join(', ')}
-       FROM products.product WHERE partner_id IS NULL AND NOT is_archived`,
+       FROM products.product WHERE kind = 'model' AND partner_id IS NULL AND NOT is_archived`,
       { type: QueryTypes.SELECT },
     );
     if (!counts) throw new Error('The products could not be counted.');

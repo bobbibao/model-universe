@@ -168,6 +168,11 @@ export class OrdersFacade {
     return this.figures.find(orderId);
   }
 
+  /** Units of orders that did not leave the shop yet, by product; one without any is missing. */
+  unitsToShip(productIds: readonly number[]): Promise<ReadonlyMap<number, number>> {
+    return this.figures.unitsToShip(productIds);
+  }
+
   /** What was bought, by order. */
   listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>> {
     return this.reader.listLines(orderIds);

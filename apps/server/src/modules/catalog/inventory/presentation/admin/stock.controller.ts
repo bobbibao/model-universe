@@ -78,7 +78,9 @@ export class StockController {
     @Headers('idempotency-key') requestKey: string,
     @CurrentActor() { userId }: IActor,
   ): Promise<IStockImportView> {
-    const id = await this.commandBus.execute(new ReceiveStockCommand(receipt, userId, requestKey));
+    const items = receipt.items.map((item) => ({ ...item, location: null }));
+    const goods = { ...receipt, source: null, items };
+    const id = await this.commandBus.execute(new ReceiveStockCommand(goods, userId, requestKey));
     return this.queryBus.execute(new GetStockImportQuery(id));
   }
 

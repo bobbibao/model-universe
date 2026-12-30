@@ -14,7 +14,7 @@ export class ProductPlacementRepository implements IProductPlacementRepository {
   async lockBySku(skus: readonly string[], transaction: ITransaction): Promise<IProductPlacement[]> {
     const inTransaction = toSequelizeTransaction(transaction);
     const rows = await ProductModel.findAll({
-      where: { sku: { [Op.in]: [...skus] } },
+      where: { kind: 'model', sku: { [Op.in]: [...skus] } },
       // The order in which an order locks them too.
       order: [['id', 'ASC']],
       transaction: inTransaction,
