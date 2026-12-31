@@ -28,6 +28,7 @@ const TAKES_VIDEO: ReadonlySet<FilePurpose> = new Set<FilePurpose>([
   'buyback',
   'buyback_inspection',
   'return',
+  'loyalty_claim',
   'review',
 ]);
 /** The shop's own papers. A customer uploads none, and reads one only when its module allows it. */

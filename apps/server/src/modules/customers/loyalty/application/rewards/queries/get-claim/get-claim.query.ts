@@ -9,6 +9,7 @@ export type ClaimEvidence = Pick<IPrivateFile, 'id' | 'originalName' | 'mimeType
 export interface IClaimView extends IClaim {
   readonly evidence: readonly ClaimEvidence[];
   /** Only for staff. */
+  readonly member: { readonly tier: string; readonly lifetime: number; readonly available: number } | null;
   readonly customer: Pick<IAccountContact, 'name' | 'email' | 'phone'> | null;
 }
 

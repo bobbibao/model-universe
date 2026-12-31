@@ -4,6 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
 import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
+import { addOrder } from '#test/fakes/order-rows.js';
 import { png } from '#test/fakes/pictures.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { insertRow } from '#test/support/insert-row.js';
@@ -36,8 +37,8 @@ beforeEach(() => addUser(++userId));
 const http = () => request(app.getHttpServer());
 const member = (id = userId) => signedInAs({ userId: id, role: 'USER' });
 /** What the browser does: start, send, complete. */
-const photo = async (actor = member(), purpose = 'loyalty_claim'): Promise<number> => {
-  const content = png(`${sequence++}`);
+const photo = async (actor = member(), purpose = 'loyalty_claim', sample = String(sequence++)): Promise<number> => {
+  const content = png(sample);
   const start = { purpose, mimeType: 'image/png', sizeBytes: content.length };
   const { body } = await http().post('/api/v1/uploads').set(actor).send(start).expect(201);
   const { uploadId, url } = body as { uploadId: string; url: string };
@@ -47,7 +48,7 @@ const photo = async (actor = member(), purpose = 'loyalty_claim'): Promise<numbe
   return (file.body as { id: number }).id;
 };
 const claimOf = (evidenceIds: readonly number[], body: object = {}) => ({
-  transactionReference: 'hoa-don-0001',
+  transactionReference: `hoa-don-${userId}-0001`,
   transactionDate: '2024-05-01T00:00:00Z',
   claimedVnd: 900_000,
   evidenceIds,
@@ -163,4 +164,125 @@ describe('the review', () => {
     await review(id).expect(409);
     expect(await ledger()).toEqual([]);
   });
+});
+
+describe('historical purchase evidence', () => {
+  it('accepts a purchase without an invoice and awards only the verified goods amount', async () => {
+    const id = await submitted({
+      transactionReference: undefined,
+      productName: 'Sample kit',
+      quantity: 2,
+      channel: 'Zalo',
+      claimedVnd: 2_000_000,
+    });
+    expect(await ledger()).toEqual([]);
+    await review(id, { decision: 'checking' }).expect(200);
+    await review(id, { decision: 'needs_evidence' }).expect(200);
+    const path = `${URL}/${id}/update`;
+    const extra = { action: 'supplement', evidenceIds: [await photo()] };
+    await http().post(path).send(extra).expect(401);
+    await http().post(path).set(member(ADMIN_ID)).send(extra).expect(404);
+    await http()
+      .post(path)
+      .set(member())
+      .send({ ...extra, evidenceIds: [] })
+      .expect(400);
+    await http()
+      .post(path)
+      .set(member())
+      .send({ ...extra, evidenceIds: [await photo(admin)] })
+      .expect(404);
+    for (let attempt = 0; attempt < 2; attempt += 1) await http().post(path).set(member()).send(extra).expect(200);
+    const detail = await review(id, { recognizedVnd: 1_800_000 }).expect(200);
+    expect(detail.body).toMatchObject({
+      productName: 'Sample kit',
+      quantity: 2,
+      channel: 'Zalo',
+      status: 'approved',
+      awardedPoints: 45,
+    });
+    expect((detail.body as { evidence: unknown[] }).evidence).toHaveLength(2);
+    await http().post(path).set(member()).send({ action: 'cancel' }).expect(409);
+    expect(await ledger()).toEqual([expect.objectContaining({ balance_delta: 45, lifetime_delta: 45 })]);
+  });
+
+  it('allows the owner to cancel a pending claim without credit', async () => {
+    const id = await submitted();
+    await http().post(`${URL}/${id}/update`).set(member()).send({ action: 'cancel' }).expect(200);
+    await review(id).expect(409);
+    expect(await ledger()).toEqual([]);
+  });
+});
+
+it('warns about matching proof without denying two distinct purchases', async () => {
+  const first = await submit(claimOf([await photo(member(), 'loyalty_claim', 'same')])).expect(201);
+  await addUser(++userId);
+  const second = await submit(claimOf([await photo(member(), 'loyalty_claim', 'same')])).expect(201);
+  const ids = [first, second].map((response) => (response.body as { id: number }).id);
+  const queue = await http().get(ADMIN_URL).set(admin).expect(200);
+  expect((queue.body as { repeatedEvidence: number[][] }).repeatedEvidence).toContainEqual(expect.arrayContaining(ids));
+  for (const id of ids) await review(id).expect(200);
+});
+
+it('accepts competing claims until the first approval and blocks another credit under a different reference', async () => {
+  const orderCode = 'SHARED-ORDER';
+  const first = await submitted({ orderCode });
+  await addUser(++userId);
+  const second = await submitted({ orderCode });
+  const results = await Promise.all([review(first), review(second)]);
+  expect(results.map((row) => row.status).sort()).toEqual([200, 409]);
+  await addUser(++userId);
+  await submit(claimOf([await photo()], { orderCode: orderCode.toLowerCase() })).expect(409);
+});
+
+it('blocks a website order even when staff enter another reference', async () => {
+  const order = await addOrder(sequelize, [], { user_id: userId });
+  const id = await submitted({ orderCode: `MU${order.id}` });
+  const queue = await http().get(ADMIN_URL).set(admin).expect(200);
+  expect(queue.body).toMatchObject({ recordedOrders: [order.id] });
+  await review(id).expect(409);
+  expect(await ledger()).toEqual([]);
+});
+
+it('appends a correction once and rolls back a withdrawal that exceeds the remaining wallet', async () => {
+  const id = await submitted();
+  await review(id).expect(200);
+  const correction = { decision: 'corrected', recognizedVnd: 400_000, requestKey: 'correct-once' };
+  await Promise.all([review(id, correction).expect(200), review(id, correction).expect(200)]);
+  expect(await ledger()).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ balance_delta: 22 }),
+      expect.objectContaining({ balance_delta: -12, lifetime_delta: -12 }),
+    ]),
+  );
+  expect(await ledger()).toHaveLength(2);
+  await http()
+    .post(`${ADMIN_URL}/adjustments`)
+    .set(admin)
+    .send({ userId, pointsDelta: -1, reason: 'Sample debit', requestKey: 'test-debit' })
+    .expect(200);
+  const refused = await review(id, { ...correction, requestKey: 'withdraw-all', recognizedVnd: 0 }).expect(409);
+  expect(refused.body).toMatchObject({ reason: 'CLAIM_INSUFFICIENT_POINTS' });
+  const detail = await http().get(`${URL}/${id}`).set(member()).expect(200);
+  expect(detail.body).toMatchObject({ awardedPoints: 10, recognizedVnd: 400_000 });
+  expect(await ledger()).toHaveLength(3);
+});
+
+it('raises the member tier and withdraws the credit without creating sales', async () => {
+  const id = await submitted({ claimedVnd: 6_000_000 });
+  await review(id, { recognizedVnd: 6_000_000 }).expect(200);
+  const balances = async () =>
+    ((await http().get('/api/v1/loyalty').set(member()).expect(200)).body as { balances: unknown }).balances;
+  expect(await balances()).toMatchObject({ available: 150, lifetime: 150, tier: { name: 'BRONZE' } });
+  const withdrawal = { decision: 'corrected', recognizedVnd: 0, requestKey: 'withdraw-credit' };
+  await review(id, withdrawal).expect(200);
+  await review(id, withdrawal).expect(200);
+  expect(await balances()).toMatchObject({ available: 0, lifetime: 0, tier: { name: 'MEMBER' } });
+  expect(await ledger()).toHaveLength(2);
+  expect(
+    await sequelize.query('SELECT id FROM orders."order" WHERE user_id=:userId', {
+      replacements: { userId },
+      type: QueryTypes.SELECT,
+    }),
+  ).toEqual([]);
 });

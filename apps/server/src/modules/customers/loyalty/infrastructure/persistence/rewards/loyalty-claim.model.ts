@@ -10,6 +10,13 @@ export class LoyaltyClaimModel extends Model {
   @Column({ type: DataType.INTEGER, allowNull: false }) declare claimedVnd: number;
   @Column(DataType.INTEGER) declare recognizedVnd: number | null;
   @Column(DataType.STRING) declare verifiedReference: string | null;
+  @Column(DataType.TEXT) declare productName: IClaim['productName'];
+  @Column(DataType.INTEGER) declare quantity: IClaim['quantity'];
+  @Column(DataType.TEXT) declare channel: IClaim['channel'];
+  @Column(DataType.TEXT) declare orderCode: IClaim['orderCode'];
+  @Column(DataType.TEXT) declare transferCode: IClaim['transferCode'];
+  @Column(DataType.TEXT) declare trackingCode: IClaim['trackingCode'];
+  @Column(DataType.INTEGER) declare awardedPoints: IClaim['awardedPoints'];
   @Column(DataType.TEXT) declare note: string | null;
   @Column(DataType.TEXT) declare reviewReason: string | null;
   @Column(DataType.INTEGER) declare reviewedByUserId: number | null;

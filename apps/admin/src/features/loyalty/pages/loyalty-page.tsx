@@ -1,5 +1,7 @@
-import { formatDate, FormPageSection, ListPage, Money, Tabs } from '@mu/ui';
-import type { ReactNode } from 'react';
+import { earnedPoints } from '@mu/domain';
+import { DateField, SelectField, TextField } from '../../../components/forms/fields';
+import { formatIsoDateInTimeZone, formatDate, FormPageSection, ListPage, Money, Tabs } from '@mu/ui';
+import { useState, type ReactNode } from 'react';
 import { Link, useLoaderData, useRevalidator } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
@@ -7,7 +9,7 @@ import { orderCode, orderPath } from '../../orders/utils/order';
 import { AddGiftForm } from '../components/add-gift-form';
 import { AdjustPointsForm } from '../components/adjust-points-form';
 import { GiftCard } from '../components/gift-card';
-import { claimPath, type LoyaltyQueue } from '../utils/loyalty';
+import { CLAIM_LABELS, recordedOrdersOf, relatedClaims, claimPath, type LoyaltyQueue } from '../utils/loyalty';
 
 export const loader = async (): Promise<LoyaltyQueue> => bodyOf(await shopApi.GET('/api/v1/admin/loyalty'));
 
@@ -20,7 +22,46 @@ const Rows = ({ emptyText, children }: { readonly emptyText: string; readonly ch
 
 /** What members wait for, and the two things only an admin does with points. */
 export const Page = () => {
-  const { claims, gifts, holds, customers } = useLoaderData<typeof loader>();
+  const queue = useLoaderData<typeof loader>();
+  const { claims, gifts, holds, customers } = queue;
+  const [search, setSearch] = useState('');
+  const [day, setDay] = useState('');
+  const [status, setStatus] = useState('');
+  const [sort, setSort] = useState('recent');
+  const related = relatedClaims(queue);
+  const suspects = new Set(
+    claims
+      .filter(
+        (item) => (related.get(item.id)?.size ?? 0) > 0 || recordedOrdersOf(item, queue.recordedOrders).length > 0,
+      )
+      .map((item) => item.id),
+  );
+  const visible = claims
+    .filter((item) => {
+      const person = customers[item.userId];
+      if (status === 'duplicates' ? !suspects.has(item.id) : status && item.status !== status) return false;
+      if (day && formatIsoDateInTimeZone(new Date(item.createdAt)) !== day) return false;
+      return [
+        `#${item.id}`,
+        person?.phone,
+        person?.email,
+        person?.name,
+        item.productName,
+        item.orderCode,
+        item.transferCode,
+        item.trackingCode,
+        item.transactionReference,
+      ].some((value) => value?.toLowerCase().includes(search.trim().toLowerCase()));
+    })
+    .sort((left, right) =>
+      sort === 'recent' ? right.id - left.id : (left.claimedVnd - right.claimedVnd) * (sort === 'low' ? 1 : -1),
+    );
+  const pending = claims.reduce(
+    (sum, item) =>
+      sum + (['submitted', 'needs_evidence', 'checking'].includes(item.status) ? earnedPoints(item.claimedVnd) : 0),
+    0,
+  );
+  const granted = claims.reduce((sum, item) => sum + (item.awardedPoints ?? 0), 0);
   const { revalidate } = useRevalidator();
   const nameOf = (userId: number): string => customers[userId]?.name ?? `Tài khoản #${userId}`;
   const { returnControlDays, orders } = holds;
@@ -60,18 +101,66 @@ export const Page = () => {
         </FormPageSection>
 
         <div className="grid items-start gap-4 lg:grid-cols-2">
-          <FormPageSection title={`Giao dịch cũ chờ duyệt (${claims.length})`} className="p-4 sm:p-5">
-            <Rows emptyText="Không có giao dịch chờ duyệt.">
-              {claims.map(({ id, userId, transactionReference, claimedVnd, createdAt }) => (
-                <li key={id} className="py-2.5 text-sm first:pt-0 last:pb-0">
-                  <Link to={claimPath(id)} className="font-medium wrap-anywhere underline">
-                    #{id} · {transactionReference}
-                  </Link>
-                  <p className="text-xs text-muted dark:text-bodydark">
-                    {nameOf(userId)} · <Money amountVnd={claimedVnd} size="sm" /> · gửi {formatDate(createdAt)}
-                  </p>
-                </li>
-              ))}
+          <FormPageSection
+            title="Duyệt tích điểm đơn hàng cũ"
+            description={`${pending} điểm chờ duyệt · ${granted} điểm đã cấp`}
+            className="p-4 sm:p-5"
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField
+                label="Tìm yêu cầu"
+                placeholder="Khách, liên hệ, sản phẩm hoặc mã"
+                value={search}
+                onValueChange={setSearch}
+              />
+              <DateField label="Ngày gửi" value={day} onValueChange={setDay} />
+              <SelectField
+                label="Trạng thái"
+                value={status}
+                onValueChange={setStatus}
+                emptyLabel="Tất cả"
+                options={[
+                  ...Object.entries(CLAIM_LABELS).map(([value, label]) => ({ value, label })),
+                  { value: 'duplicates', label: 'Có dấu hiệu trùng' },
+                ]}
+              />
+              <SelectField
+                label="Sắp xếp"
+                value={sort}
+                onValueChange={setSort}
+                options={[
+                  { value: 'recent', label: 'Mới nhất' },
+                  { value: 'high', label: 'Giá trị cao nhất' },
+                  { value: 'low', label: 'Giá trị thấp nhất' },
+                ]}
+              />
+            </div>
+            <Rows emptyText="Không có yêu cầu phù hợp.">
+              {visible.map(
+                ({
+                  id,
+                  userId,
+                  transactionReference,
+                  productName,
+                  orderCode: code,
+                  status: state,
+                  claimedVnd,
+                  createdAt,
+                }) => (
+                  <li key={id} className="py-2.5 text-sm first:pt-0 last:pb-0">
+                    <Link to={claimPath(id)} className="font-medium wrap-anywhere underline">
+                      #{id} · {productName ?? code ?? transactionReference}
+                    </Link>
+                    <p>
+                      {CLAIM_LABELS[state]}
+                      {suspects.has(id) ? ' · Kiểm tra trùng mã hoặc bằng chứng' : ''}
+                    </p>
+                    <p className="text-xs text-muted dark:text-bodydark">
+                      {nameOf(userId)} · <Money amountVnd={claimedVnd} size="sm" /> · gửi {formatDate(createdAt)}
+                    </p>
+                  </li>
+                ),
+              )}
             </Rows>
           </FormPageSection>
 

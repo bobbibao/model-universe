@@ -141,12 +141,13 @@ describe('policies', () => {
 
     await userEvent.clear(kept);
     await userEvent.type(kept, '85');
+    await userEvent.type(screen.getByLabelText(/Giá thu quy chuẩn/), 'PG-01 = 5400000');
     await userEvent.click(screen.getByRole('checkbox', { name: /Tôi duyệt đúng/ }));
     await userEvent.click(approve);
     expect(await screen.findByText('Đã duyệt chính sách ngưỡng lợi nhuận của mã ưu đãi.')).toBeInTheDocument();
     expect(calls.find(({ call }) => isWrite(call))?.body).toEqual({
       ...{ expectedVersion: 2, reason: 'Siết lại', isConfirmed: true },
-      settings: { ...policyOf().settings, keepPlainBps: 8500 },
+      settings: { ...policyOf().settings, keepPlainBps: 8500, buybackBySkuVnd: { 'PG-01': 5_400_000 } },
     });
   });
 

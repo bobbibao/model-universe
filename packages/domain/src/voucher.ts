@@ -27,8 +27,8 @@ export interface IVoucherLine {
   readonly listPriceVnd: number | null;
   /** The regular price during a sale event: a sale and a voucher together must keep the profit of the regular price. */
   readonly regularPriceVnd: number;
-  /** 0 when the shop does not know it. */
-  readonly unitCostVnd: number;
+  /** Voucher-only standard buyback, absent when the SKU needs an approved price. */
+  readonly voucherBuybackVnd: number | null;
   /** Goods of a partner take no benefit of the shop. */
   readonly isShopOwned: boolean;
 }
@@ -82,7 +82,7 @@ const countsFor = ({ eligibleSkus, excludedSkus }: IVoucher, { sku, quantity, is
 const termsRefusal = (voucher: IVoucher, lines: readonly IVoucherLine[], listTotalVnd: number) => {
   if (listTotalVnd <= 0) return 'SKU_INELIGIBLE';
   if (lines.some(({ listPriceVnd }) => !listPriceVnd || listPriceVnd < 0)) return 'MISSING_DATA';
-  if (voucher.isGuarded && !hasEveryCost(lines)) return 'MISSING_DATA';
+  if (lines.some(({ voucherBuybackVnd }) => voucherBuybackVnd === null || voucherBuybackVnd < 0)) return 'MISSING_DATA';
   if (voucher.minimumOrderVnd > listTotalVnd) return 'MINIMUM_ORDER';
   const products = new Set(lines.map(({ sku }) => sku)).size;
   if (voucher.cartType === 'single' && products !== 1) return 'CART_TYPE';
@@ -90,12 +90,10 @@ const termsRefusal = (voucher: IVoucher, lines: readonly IVoucherLine[], listTot
   return null;
 };
 
-const hasEveryCost = (lines: readonly IVoucherLine[]): boolean => lines.every(({ unitCostVnd }) => unitCostVnd > 0);
-
 export const evaluateVoucher = ({ voucher, rank, giftVnd, policy, ...input }: IVoucherInput): IVoucherEvaluation => {
   const lines = input.lines.filter((line) => countsFor(voucher, line));
   const listTotalVnd = sum(lines, ({ listPriceVnd }) => listPriceVnd ?? 0);
-  const costVnd = sum(lines, ({ unitCostVnd }) => unitCostVnd);
+  const costVnd = sum(lines, ({ voucherBuybackVnd }) => voucherBuybackVnd ?? 0);
   const regularVnd = sum(lines, ({ regularPriceVnd }) => regularPriceVnd);
   const standardProfitVnd = profitVnd(roundedRatio(regularVnd * STANDARD_PAID_BPS, 10_000), costVnd, 0, policy);
 
@@ -136,8 +134,7 @@ export const evaluateVoucher = ({ voucher, rank, giftVnd, policy, ...input }: IV
 
   const alone = { ...refused, voucherDiscountVnd, earnedPoints: earnedPoints(plainPaidVnd) };
   if (!rank) return alone;
-  // An exempted code got here without a cost or a standard profit, but the rank benefit is always measured.
-  if (!hasEveryCost(lines)) return { ...alone, rankRefusal: 'MISSING_DATA' };
+  // An exempted code can pass without standard profit, but the rank benefit is always measured.
   if (standardProfitVnd <= 0) return { ...alone, rankRefusal: 'NO_STANDARD_PROFIT' };
   const rankDiscountVnd = Math.min(roundedRatio(listTotalVnd * rank.bps, 10_000), rank.capVnd, plainPaidVnd);
   const stackPaidVnd = plainPaidVnd - rankDiscountVnd;

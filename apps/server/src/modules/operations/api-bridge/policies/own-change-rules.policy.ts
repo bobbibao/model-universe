@@ -46,6 +46,10 @@ export const OWN_CONFIRMED: Readonly<Record<string, IChangeRule>> = {
   },
 
   // Points.
+  'Claims.update': {
+    sentence: 'Bổ sung bằng chứng hoặc hủy yêu cầu tích điểm đơn hàng cũ',
+    looks: look('Claims.get', 'claimId'),
+  },
   'Claims.submit': { sentence: 'Xin cộng điểm cho lần mua trước đây' },
   'Membership.redeem': { sentence: 'Đổi điểm lấy phiếu giảm giá hoặc quà', looks: MEMBERSHIP },
   'Membership.requestDelivery': { sentence: 'Yêu cầu giao quà đổi điểm', looks: MEMBERSHIP },

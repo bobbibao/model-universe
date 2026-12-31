@@ -72,6 +72,14 @@ export const evaluateCheckout = (input: ICheckoutInput): ICheckoutBenefits => {
     if (before.listTotalVnd <= 0) return refuse('SKU_INELIGIBLE');
     if (before.listTotalVnd < terms.minimumOrderVnd) return refuse('MINIMUM_ORDER');
     if (giftVnd <= 0) return refuse('NO_SHIPPING_FEE');
+    if (
+      !accepted &&
+      lines.some(
+        (line) =>
+          line.isShopOwned && line.quantity > 0 && (line.voucherBuybackVnd === null || line.voucherBuybackVnd < 0),
+      )
+    )
+      return refuse('MISSING_DATA');
     if (!terms.isGuarded) return { shippingDiscountVnd: giftVnd };
     if (before.refusal) return refuse(before.refusal);
     const after = evaluate(goods, rank, giftVnd);

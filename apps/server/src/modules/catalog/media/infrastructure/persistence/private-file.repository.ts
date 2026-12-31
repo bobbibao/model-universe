@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Op, type WhereOptions } from 'sequelize';
+import type { FilePurpose } from '../../domain/upload.policy.js';
+import { Sequelize } from 'sequelize-typescript';
+import { Op, QueryTypes, type WhereOptions } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
@@ -24,6 +26,8 @@ const toFile = (row: MediaObjectModel): IPrivateFile => ({
 
 @Injectable()
 export class PrivateFileRepository implements IPrivateFileRepository {
+  constructor(private readonly sequelize: Sequelize) {}
+
   async add({ uploadId, ...file }: INewPrivateFile): Promise<IPrivateFile> {
     const [row] = await MediaObjectModel.findOrCreate({ where: { uploadId }, defaults: { uploadId, ...file } });
     return toFile(row);
@@ -37,6 +41,16 @@ export class PrivateFileRepository implements IPrivateFileRepository {
   async findWithKey(id: number): Promise<{ readonly file: IPrivateFile; readonly key: string } | null> {
     const row = await MediaObjectModel.findByPk(id);
     return row && { file: toFile(row), key: row.key };
+  }
+
+  async repeatedEvidence(purpose: FilePurpose): Promise<number[][]> {
+    const matches = await this.sequelize.query<{ ids: number[] }>(
+      `SELECT array_agg(DISTINCT record_id) AS ids FROM media.media_object
+       WHERE purpose=:purpose AND record_id IS NOT NULL
+       GROUP BY sha256 HAVING count(DISTINCT record_id)>1`,
+      { replacements: { purpose }, type: QueryTypes.SELECT },
+    );
+    return matches.map((match) => match.ids);
   }
 
   listByIds(ids: readonly number[], transaction?: ITransaction): Promise<IPrivateFile[]> {

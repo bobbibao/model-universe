@@ -1,6 +1,18 @@
 import { z } from 'zod';
 import { defineEvent } from './define-event.js';
 
+export const claimChangedEvent = defineEvent(
+  'loyalty.ClaimChanged.v1',
+  z.object({
+    userId: z.int().positive(),
+    claimId: z.int().positive(),
+    status: z.enum(['submitted', 'checking', 'needs_evidence', 'approved', 'rejected', 'cancelled', 'corrected']),
+    points: z.int(),
+    tier: z.string().nullable(),
+  }),
+);
+export type ClaimChangedPayload = z.infer<typeof claimChangedEvent.schema>;
+
 /** A member has more points to spend. */
 export const pointsEarnedEvent = defineEvent(
   'loyalty.PointsEarned.v1',

@@ -19,6 +19,7 @@ export interface IPrivateFileRepository {
   add(file: INewPrivateFile): Promise<IPrivateFile>;
   findByUpload(uploadId: string): Promise<IPrivateFile | null>;
   findWithKey(id: number): Promise<{ readonly file: IPrivateFile; readonly key: string } | null>;
+  repeatedEvidence(purpose: FilePurpose): Promise<number[][]>;
   listByIds(ids: readonly number[], transaction?: ITransaction): Promise<IPrivateFile[]>;
   /** The oldest first. */
   listOf(subject: IFileSubject, uploaderUserId?: number, transaction?: ITransaction): Promise<IPrivateFile[]>;

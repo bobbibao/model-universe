@@ -249,7 +249,10 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
   'AdminReservation.resolveDispute': { sentence: 'Kết thúc tranh chấp của lần giữ hàng' },
 
   // Promotions, points and the market.
-  'AdminClaims.review': { sentence: 'Duyệt hoặc từ chối điểm cho đơn mua trước đây' },
+  'AdminClaims.review': {
+    sentence: 'Xử lý yêu cầu hoặc điều chỉnh điểm đơn hàng cũ',
+    looks: look('AdminClaims.get', 'claimId'),
+  },
   'AdminCompetitorCampaigns.remove': { sentence: 'Xóa chương trình của đối thủ' },
   'AdminCompetitorPrices.remove': { sentence: 'Xóa một giá của đối thủ' },
   'AdminCompetitors.remove': { sentence: 'Xóa đối thủ cùng mọi giá đã ghi' },

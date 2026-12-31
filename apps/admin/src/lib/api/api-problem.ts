@@ -210,6 +210,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   PRODUCT_NOT_RECEIVABLE: 'Có sản phẩm đang tạm giữ kiểm tra nên chưa nhập kho được.',
   PUBLISH_BLOCKED: 'Chưa đủ điều kiện đăng bán. Hãy kiểm tra lại QC, giá S, tồn kho và ảnh thật.',
   PURCHASE_RECORDED: 'Giao dịch này đã có trong hệ thống nên điểm được cộng tự động.',
+  CLAIM_INSUFFICIENT_POINTS: 'Khách không đủ điểm để thu hồi. Số dư chưa thay đổi.',
   PURCHASE_REWARDED: 'Mã giao dịch này đã được cộng điểm rồi.',
   QC_REQUIRED: 'Hãy hoàn tất và đạt kiểm duyệt QC cho đúng sản phẩm này trước.',
   QUANTITY_DOES_NOT_FIT_BASIS: 'Lượng dùng không hợp với cách tính của loại chi phí này.',

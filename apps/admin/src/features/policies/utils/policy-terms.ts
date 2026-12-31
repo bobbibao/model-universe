@@ -1,4 +1,4 @@
-import { DEFAULT_VOUCHER_POLICY, RETURN_WINDOW_DAYS } from '@mu/domain';
+import { DEFAULT_VOUCHER_POLICY, parseVoucherBuybacks, RETURN_WINDOW_DAYS } from '@mu/domain';
 import { formatVnd } from '@mu/ui';
 import { percentText } from '../../../lib/utils/percent';
 import type { PolicyName } from './policy';
@@ -9,7 +9,7 @@ type Value = string | number;
 export interface ITerm {
   readonly key: string;
   readonly label: string;
-  readonly kind: 'choice' | 'whole' | 'percent' | 'money' | 'text';
+  readonly kind: 'choice' | 'whole' | 'percent' | 'money' | 'text' | 'buybacks';
   readonly options?: readonly { readonly value: Value; readonly label: string }[];
   /** A percentage is kept as basis points: 8000 is 80%. */
   readonly min?: number;
@@ -34,7 +34,7 @@ interface IPolicyTerms {
   readonly about: string;
   readonly terms: readonly ITerm[];
   /** What the form starts from while nothing is approved. */
-  readonly start?: Readonly<Record<string, Value>>;
+  readonly start?: Readonly<Record<string, unknown>>;
   /** The shop works with `start` until a first approval, instead of taking no new deals. */
   readonly isInForceByDefault?: boolean;
 }
@@ -72,6 +72,11 @@ export const POLICIES: Readonly<Record<PolicyName, IPolicyTerms>> = {
       range('percent', 'minimumMarginBps', 'Biên lãi ít nhất (%)', DEFAULT_VOUCHER_POLICY.minimumMarginBps, 5000),
       range('percent', 'feeBps', 'Phí trên tiền thu (%)', DEFAULT_VOUCHER_POLICY.feeBps, 2000),
       range('money', 'pointReserveVnd', 'Dự phòng mỗi điểm', DEFAULT_VOUCHER_POLICY.pointReserveVnd, 10_000),
+      {
+        key: 'buybackBySkuVnd',
+        kind: 'buybacks',
+        label: 'Giá thu quy chuẩn cho mã ưu đãi khi giá thành viên trên 5 triệu đồng',
+      },
       choice('pricingApproval', 'Giá được dùng để tính', {
         recorded: 'Giá đang bán, trừ khi khác giá đã duyệt',
         required: 'Chỉ giá đã duyệt',
@@ -149,13 +154,32 @@ export const POLICIES: Readonly<Record<PolicyName, IPolicyTerms>> = {
 
 /** The value as somebody types it. */
 export const typedOf = ({ kind }: ITerm, value: unknown): string => {
+  if (kind === 'buybacks')
+    return Object.entries(parseVoucherBuybacks(value) ?? {})
+      .map(([sku, amount]) => `${sku} = ${amount}`)
+      .join('\n');
   if (typeof value !== 'string' && typeof value !== 'number') return '';
   return kind === 'percent' ? String(Number(value) / 100).replace('.', ',') : String(value);
 };
 
 /** The value to approve; `null` when it is missing or out of its range. */
-export const valueOf = ({ kind, options, min = 0, max = Infinity }: ITerm, typed: string): Value | null => {
+export const valueOf = (
+  { kind, options, min = 0, max = Infinity }: ITerm,
+  typed: string,
+): Value | Readonly<Record<string, number>> | null => {
   const text = typed.trim();
+  if (kind === 'buybacks') {
+    const entries = new Map<string, number>();
+    for (const line of text.split('\n')) {
+      if (!line.trim()) continue;
+      const split = line.lastIndexOf('=');
+      const sku = line.slice(0, split).trim();
+      const price = line.slice(split + 1).trim();
+      if (split < 1 || entries.has(sku) || !/^\d+$/.test(price)) return null;
+      entries.set(sku, Number(price));
+    }
+    return parseVoucherBuybacks(Object.fromEntries(entries));
+  }
   if (kind === 'choice') return options?.find(({ value }) => String(value) === text)?.value ?? null;
   if (kind === 'text') return text.length >= min && text.length <= max ? text : null;
   const pattern = kind === 'percent' ? /^\d{1,3}(?:[.,]\d{1,2})?$/ : /^\d{1,9}$/;
@@ -170,6 +194,8 @@ const numberText = (kind: ITerm['kind'], value: number): string => {
 };
 
 export const rangeText = ({ kind, min = 0, max }: ITerm): string => {
+  if (kind === 'buybacks')
+    return 'Mỗi SKU một dòng, ví dụ PG-01 = 5400000. Nhập số đồng nguyên dương, tối đa 2 tỷ đồng. Để trống nếu chưa thiết lập.';
   if (kind === 'choice') return 'Hãy chọn.';
   if (kind === 'text') return `Cần ít nhất ${min} ký tự.`;
   if (max === undefined) return `Từ ${numberText(kind, min)} trở lên.`;
@@ -180,6 +206,12 @@ export const rangeText = ({ kind, min = 0, max }: ITerm): string => {
 
 /** An approved value in words; one this page does not know shows as it was saved. */
 export const shownOf = ({ kind, options }: ITerm, value: unknown): string => {
+  if (kind === 'buybacks')
+    return (
+      Object.entries(parseVoucherBuybacks(value) ?? {})
+        .map(([sku, amount]) => `${sku} · ${formatVnd(amount)}`)
+        .join(', ') || 'Chưa thiết lập'
+    );
   const option = options?.find((candidate) => candidate.value === value);
   if (option) return option.label;
   if (typeof value === 'number') return numberText(kind, value);

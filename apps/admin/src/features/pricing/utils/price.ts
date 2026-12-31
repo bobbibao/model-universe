@@ -16,7 +16,7 @@ export const tierText = (tier: string): string => TIER_LABELS[tier as MemberTier
 
 const REFUSAL_LABELS: Readonly<Record<VoucherRefusal, string>> = {
   SKU_INELIGIBLE: 'Không thuộc phạm vi của mã',
-  MISSING_DATA: 'Thiếu giá hoặc giá vốn',
+  MISSING_DATA: 'Thiếu giá bán hoặc giá thu quy chuẩn',
   MINIMUM_ORDER: 'Chưa đạt giá trị tối thiểu',
   CART_TYPE: 'Sai loại giỏ hàng',
   NO_STANDARD_PROFIT: 'Không có lợi nhuận chuẩn',

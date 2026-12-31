@@ -7,16 +7,23 @@ import {
   type ICheckoutInput,
   type IVoucher,
   type IVoucherLine,
+  listPriceVnd,
   memberTier,
+  parseVoucherPolicy,
+  voucherBuybackVnd,
 } from '../src/index.js';
 
 // Acceptance cases of the voucher rules v6.2 (TC01 to TC30); every other case is compared in legacy-parity.test.ts.
-const line = (listPriceVnd: number, unitCostVnd: number, changes: Partial<IVoucherLine> = {}): IVoucherLine => ({
+const line = (
+  listPriceVnd: number,
+  voucherBuybackVnd: number | null,
+  changes: Partial<IVoucherLine> = {},
+): IVoucherLine => ({
   sku: 'A',
   quantity: 1,
   listPriceVnd,
   regularPriceVnd: listPriceVnd,
-  unitCostVnd,
+  voucherBuybackVnd,
   isShopOwned: true,
   ...changes,
 });
@@ -32,6 +39,52 @@ const percent = (percentBps: number, capVnd: number | null = null): IVoucher => 
 });
 const DIAMOND = memberTier(10_000).benefit;
 const policy = DEFAULT_VOUCHER_POLICY;
+
+describe('voucher buyback', () => {
+  it.each([
+    [99_999, null],
+    [100_000, 0],
+    [500_000, 400_000],
+    [500_001, 300_001],
+    [1_000_000, 800_000],
+    [1_000_001, 750_001],
+    [1_500_000, 1_250_000],
+    [1_500_001, 1_150_001],
+    [2_000_000, 1_650_000],
+    [2_000_001, 1_550_001],
+    [3_000_000, 2_550_000],
+    [3_000_001, 2_500_001],
+    [5_000_000, 4_500_000],
+    [5_000_001, null],
+  ])('derives the voucher buyback for member price %i', (memberVnd, expected) => {
+    expect(voucherBuybackVnd(listPriceVnd(memberVnd), 'A', policy)).toBe(expected);
+  });
+
+  it('only uses the approved amount above five million for the matching SKU', () => {
+    const approved = parseVoucherPolicy({ ...policy, buybackBySkuVnd: { A: 4_200_000 } });
+    expect(voucherBuybackVnd(listPriceVnd(5_000_001), 'A', approved)).toBe(4_200_000);
+    expect(voucherBuybackVnd(listPriceVnd(5_000_001), 'B', approved)).toBeNull();
+    expect(voucherBuybackVnd(listPriceVnd(5_000_000), 'A', approved)).toBe(4_500_000);
+    for (const price of [-1, 1.5, '500000'])
+      expect(() => parseVoucherPolicy({ ...policy, buybackBySkuVnd: { A: price } })).toThrow();
+  });
+
+  it.each([true, false])('blocks missing buybacks but accepts zero (guarded %s)', (isGuarded) => {
+    const check = (memberVnd: number) => {
+      const listVnd = listPriceVnd(memberVnd);
+      return evaluateVoucher({
+        lines: [line(listVnd, voucherBuybackVnd(listVnd, 'A', policy))],
+        voucher: { ...percent(1000), isGuarded },
+        rank: null,
+        giftVnd: 0,
+        policy,
+      });
+    };
+    expect(check(99_999).refusal).toBe('MISSING_DATA');
+    expect(check(100_000).refusal).toBeNull();
+    expect(check(5_000_001).refusal).toBe('MISSING_DATA');
+  });
+});
 
 describe('voucher', () => {
   it.each([
@@ -93,6 +146,20 @@ describe('checkout', () => {
     shippingFeeVnd: 45_000,
     policy,
   };
+
+  it.each([true, false])('refuses shipping without a standard buyback (guarded %s)', (isGuarded) => {
+    expect(
+      evaluateCheckout({
+        ...input,
+        lines: [line(6_000_000, null)],
+        voucher: null,
+        freeShipping: { minimumOrderVnd: 0, maximumVnd: 30_000, isGuarded },
+      }),
+    ).toMatchObject({
+      shippingDiscountVnd: 0,
+      freeShippingRefusal: 'MISSING_DATA',
+    });
+  });
 
   it('pays the shipping up to its limit and counts it as a cost', () => {
     const benefits = evaluateCheckout(input);

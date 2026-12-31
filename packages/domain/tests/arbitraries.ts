@@ -43,7 +43,7 @@ const voucherLines = fc.array(
       quantity: price.quantity,
       listPriceVnd: hasPrice ? saleOf(price) : null,
       regularPriceVnd: price.priceVnd,
-      unitCostVnd: costOf(price),
+      voucherBuybackVnd: costOf(price) || null,
       isShopOwned,
     })),
   { minLength: 1, maxLength: 4 },

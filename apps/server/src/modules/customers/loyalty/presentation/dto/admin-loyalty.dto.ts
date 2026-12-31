@@ -44,6 +44,8 @@ export const loyaltyQueueResponseSchema = z.object({
     returnControlDays: z.int().nullable(),
     orders: z.array(z.object({ orderId: z.int(), userId: z.int(), points: z.int(), creditsAt: z.iso.datetime() })),
   }),
+  recordedOrders: z.array(z.int()),
+  repeatedEvidence: z.array(z.array(z.int())),
   claims: z.array(staffClaimResponseSchema),
   gifts: z.array(staffRewardResponseSchema),
   customers: z.record(

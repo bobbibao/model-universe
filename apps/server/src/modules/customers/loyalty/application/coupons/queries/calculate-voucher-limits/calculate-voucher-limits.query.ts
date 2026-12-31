@@ -5,14 +5,14 @@ import type { IVoucherLimits, pricesForMember } from '../../../../domain/coupons
 interface IKnownAmounts {
   readonly buybackVnd?: number | undefined;
   readonly targetMemberVnd?: number | undefined;
-  readonly unitCostVnd?: number | undefined;
+  readonly sku?: string | undefined;
 }
 
 export interface ICalculatorView {
   /** Selling prices for which the shop would pay this to buy the product. */
   readonly resaleCandidates: readonly IResaleCandidate[];
   readonly memberPrice: ReturnType<typeof pricesForMember> | null;
-  /** Needs the member price and the cost. */
+  /** Needs an approved SKU above the automatic price range. */
   readonly limits: IVoucherLimits | null;
 }
 

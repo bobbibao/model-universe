@@ -84,6 +84,10 @@ export class MediaFacade {
     return this.files.listOf(subject, uploaderUserId, transaction);
   }
 
+  repeatedEvidence(purpose: FilePurpose): Promise<number[][]> {
+    return this.files.repeatedEvidence(purpose);
+  }
+
   /** In the order of their ids; an unknown one is missing. */
   listByIds(fileIds: readonly number[], transaction?: ITransaction): Promise<IPrivateFile[]> {
     return this.files.listByIds(fileIds, transaction);

@@ -11,7 +11,7 @@ const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'] as const;
 type EvidenceType = (typeof PHOTO_TYPES | typeof VIDEO_TYPES)[number];
 
-const TAKES_VIDEO: ReadonlySet<EvidencePurpose> = new Set(['buyback', 'return', 'review']);
+const TAKES_VIDEO: ReadonlySet<EvidencePurpose> = new Set(['buyback', 'return', 'review', 'loyalty_claim']);
 
 export const takesVideo = (purpose: EvidencePurpose): boolean => TAKES_VIDEO.has(purpose);
 

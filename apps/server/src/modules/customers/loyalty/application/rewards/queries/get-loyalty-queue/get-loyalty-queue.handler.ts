@@ -1,6 +1,8 @@
+import { purchaseReferences, websiteOrderIds } from '../../../../domain/rewards/claim.entity.js';
 import { earnedPoints } from '@mu/domain';
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { MediaFacade } from '../../../../../../catalog/media/index.js';
 import { IdentityFacade } from '../../../../../identity/index.js';
 import { pointsCutoff, pointsDate, returnControlDays } from '../../../../domain/points/order-points.policy.js';
 import { CLAIM_REPOSITORY, type IClaimRepository } from '../../claim.repository.interface.js';
@@ -16,14 +18,16 @@ export class GetLoyaltyQueueHandler implements IQueryHandler<GetLoyaltyQueueQuer
     @Inject(PURCHASE_RECORDS) private readonly purchases: IPurchaseRecords,
     @Inject(REWARD_REPOSITORY) private readonly rewards: IRewardRepository,
     @Inject(CLAIM_REPOSITORY) private readonly claims: IClaimRepository,
+    private readonly media: MediaFacade,
     private readonly identity: IdentityFacade,
   ) {}
 
   async execute(): Promise<ILoyaltyQueueView> {
-    const [holds, open, submitted] = await Promise.all([
+    const [holds, open, submitted, repeatedEvidence] = await Promise.all([
       this.findHolds(),
       this.rewards.listOpenGifts(),
-      this.claims.listSubmitted(),
+      this.claims.listAll(),
+      this.media.repeatedEvidence('loyalty_claim'),
     ]);
     const claims = submitted.map(({ props }) => props);
     const gifts = open.map(({ props }) => props);
@@ -31,7 +35,8 @@ export class GetLoyaltyQueueHandler implements IQueryHandler<GetLoyaltyQueueQuer
     const customers = Object.fromEntries(
       [...people].map(([id, { name, email, phone }]) => [id, { id, name, email, phone }]),
     );
-    return { holds, claims, gifts, customers };
+    const recordedOrders = await this.purchases.existingOrderIds(websiteOrderIds(claims.flatMap(purchaseReferences)));
+    return { recordedOrders, repeatedEvidence, holds, claims, gifts, customers };
   }
 
   private async findHolds(): Promise<ILoyaltyQueueView['holds']> {

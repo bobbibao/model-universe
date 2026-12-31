@@ -38,6 +38,16 @@ export class PurchaseRecords implements IPurchaseRecords {
     return firstApprovedAt && { ...policy, firstApprovedAt };
   }
 
+  async existingOrderIds(ids: readonly number[], transaction?: ITransaction): Promise<number[]> {
+    if (!ids.length) return [];
+    const rows = await this.select<{ id: number }>(
+      'SELECT id FROM orders."order" WHERE id IN (:ids)',
+      { ids },
+      transaction,
+    );
+    return rows.map((row) => row.id);
+  }
+
   async findPurchase(orderId: number, transaction: ITransaction): Promise<IPurchase | null> {
     const [purchase] = await this.select<IPurchase>(
       `SELECT purchase.id AS "orderId", purchase.user_id AS "customerUserId", ${IS_COMPLETED} AS "isCompleted",

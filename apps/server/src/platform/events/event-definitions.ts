@@ -23,7 +23,12 @@ import {
   orderShippedEvent,
 } from '#events/orders.events.js';
 import { accountReferredEvent, profileCompletedEvent } from '#events/identity.events.js';
-import { pointsEarnedEvent, promotionProblemsFoundEvent, voucherExpiringEvent } from '#events/loyalty.events.js';
+import {
+  claimChangedEvent,
+  pointsEarnedEvent,
+  promotionProblemsFoundEvent,
+  voucherExpiringEvent,
+} from '#events/loyalty.events.js';
 import { stockReceivedEvent } from '#events/inventory.events.js';
 import { adsStoppedEvent } from '#events/marketing.events.js';
 import { paymentConfirmedEvent, paymentProblemDetectedEvent } from '#events/payments.events.js';
@@ -120,6 +125,7 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   pawnDueEvent,
   accountReferredEvent,
   profileCompletedEvent,
+  claimChangedEvent,
   pointsEarnedEvent,
   voucherExpiringEvent,
   contactReceivedEvent,

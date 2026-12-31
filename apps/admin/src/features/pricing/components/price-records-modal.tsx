@@ -183,7 +183,7 @@ export const PriceRecordsModal = ({ product, userId, onClose, onSaved }: IPriceR
     { label: 'Giá bán thực S', amountVnd: sellingPriceVnd },
     { label: 'Giá thu', amountVnd: buybackPriceVnd },
     { label: 'Giá nhập', amountVnd: importPriceVnd },
-    { label: 'Giá vốn để kiểm tra mã ưu đãi', amountVnd: product.unitCostVnd },
+    { label: 'Giá vốn để kiểm tra giá bán', amountVnd: product.unitCostVnd },
   ];
   return (
     <Modal

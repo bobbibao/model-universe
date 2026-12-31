@@ -5442,6 +5442,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/loyalty/claims/{claimId}/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Supply requested evidence or cancel an open claim */
+        post: operations["ClaimsController_update_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/loyalty/gifts/{redemptionId}/delivery": {
         parameters: {
             query?: never;
@@ -11954,7 +11971,7 @@ export interface operations {
             query?: {
                 buybackVnd?: string;
                 targetMemberVnd?: string;
-                unitCostVnd?: string;
+                sku?: string;
             };
             header?: never;
             path?: never;
@@ -11984,6 +12001,7 @@ export interface operations {
                             }[];
                             ruleVersion: string;
                             standardProfitVnd: number;
+                            voucherBuybackVnd: number;
                         } | null;
                         memberPrice: {
                             listPriceVnd: number;
@@ -12051,7 +12069,7 @@ export interface operations {
                             profitLossBps: number;
                             profitVnd: number;
                             sku: string;
-                            unitCostVnd: number;
+                            voucherBuybackVnd: number | null;
                         }[];
                         stacking: number;
                     };
@@ -14441,21 +14459,28 @@ export interface operations {
                 content: {
                     "application/json": {
                         claims: {
+                            awardedPoints: number | null;
+                            channel: string | null;
                             claimedVnd: number;
                             /** Format: date-time */
                             createdAt: string;
                             id: number;
                             note: string | null;
+                            orderCode: string | null;
+                            productName: string | null;
+                            quantity: number | null;
                             recognizedVnd: number | null;
                             reviewReason: string | null;
                             /** Format: date-time */
                             reviewedAt: string | null;
                             reviewedByUserId: number | null;
                             /** @enum {string} */
-                            status: "submitted" | "approved" | "rejected";
+                            status: "submitted" | "checking" | "needs_evidence" | "approved" | "rejected" | "cancelled";
+                            trackingCode: string | null;
                             /** Format: date-time */
                             transactionDate: string;
                             transactionReference: string;
+                            transferCode: string | null;
                             userId: number;
                             verifiedReference: string | null;
                         }[];
@@ -14506,6 +14531,8 @@ export interface operations {
                             }[];
                             returnControlDays: number | null;
                         };
+                        recordedOrders: number[];
+                        repeatedEvidence: number[][];
                     };
                 };
             };
@@ -14630,6 +14657,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        awardedPoints: number | null;
+                        channel: string | null;
                         claimedVnd: number;
                         /** Format: date-time */
                         createdAt: string;
@@ -14647,17 +14676,27 @@ export interface operations {
                             sizeBytes: number;
                         }[];
                         id: number;
+                        member: {
+                            available: number;
+                            lifetime: number;
+                            tier: string;
+                        } | null;
                         note: string | null;
+                        orderCode: string | null;
+                        productName: string | null;
+                        quantity: number | null;
                         recognizedVnd: number | null;
                         reviewReason: string | null;
                         /** Format: date-time */
                         reviewedAt: string | null;
                         reviewedByUserId: number | null;
                         /** @enum {string} */
-                        status: "submitted" | "approved" | "rejected";
+                        status: "submitted" | "checking" | "needs_evidence" | "approved" | "rejected" | "cancelled";
+                        trackingCode: string | null;
                         /** Format: date-time */
                         transactionDate: string;
                         transactionReference: string;
+                        transferCode: string | null;
                         userId: number;
                         verifiedReference: string | null;
                     };
@@ -14687,6 +14726,22 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
+                    decision: "corrected";
+                    reason: string;
+                    recognizedVnd: number;
+                    requestKey: string;
+                    /** @enum {boolean} */
+                    transactionVerified: true;
+                } | {
+                    /** @enum {string} */
+                    decision: "checking";
+                    reason: string;
+                } | {
+                    /** @enum {string} */
+                    decision: "needs_evidence";
+                    reason: string;
+                } | {
+                    /** @enum {string} */
                     decision: "rejected";
                     reason: string;
                 } | {
@@ -14707,6 +14762,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        awardedPoints: number | null;
+                        channel: string | null;
                         claimedVnd: number;
                         /** Format: date-time */
                         createdAt: string;
@@ -14724,17 +14781,27 @@ export interface operations {
                             sizeBytes: number;
                         }[];
                         id: number;
+                        member: {
+                            available: number;
+                            lifetime: number;
+                            tier: string;
+                        } | null;
                         note: string | null;
+                        orderCode: string | null;
+                        productName: string | null;
+                        quantity: number | null;
                         recognizedVnd: number | null;
                         reviewReason: string | null;
                         /** Format: date-time */
                         reviewedAt: string | null;
                         reviewedByUserId: number | null;
                         /** @enum {string} */
-                        status: "submitted" | "approved" | "rejected";
+                        status: "submitted" | "checking" | "needs_evidence" | "approved" | "rejected" | "cancelled";
+                        trackingCode: string | null;
                         /** Format: date-time */
                         transactionDate: string;
                         transactionReference: string;
+                        transferCode: string | null;
                         userId: number;
                         verifiedReference: string | null;
                     };
@@ -32978,20 +33045,27 @@ export interface operations {
                             used: number;
                         };
                         claims: {
+                            awardedPoints: number | null;
+                            channel: string | null;
                             claimedVnd: number;
                             /** Format: date-time */
                             createdAt: string;
                             id: number;
                             note: string | null;
+                            orderCode: string | null;
+                            productName: string | null;
+                            quantity: number | null;
                             recognizedVnd: number | null;
                             reviewReason: string | null;
                             /** Format: date-time */
                             reviewedAt: string | null;
                             /** @enum {string} */
-                            status: "submitted" | "approved" | "rejected";
+                            status: "submitted" | "checking" | "needs_evidence" | "approved" | "rejected" | "cancelled";
+                            trackingCode: string | null;
                             /** Format: date-time */
                             transactionDate: string;
                             transactionReference: string;
+                            transferCode: string | null;
                             userId: number;
                             verifiedReference: string | null;
                         }[];
@@ -33112,11 +33186,23 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @default null */
+                    channel?: string | null;
                     claimedVnd: number;
                     evidenceIds: number[];
                     note?: string | null;
+                    /** @default null */
+                    orderCode?: string | null;
+                    /** @default null */
+                    productName?: string | null;
+                    /** @default null */
+                    quantity?: number | null;
+                    /** @default null */
+                    trackingCode?: string | null;
                     transactionDate: string;
-                    transactionReference: string;
+                    transactionReference?: string;
+                    /** @default null */
+                    transferCode?: string | null;
                 };
             };
         };
@@ -33127,20 +33213,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        awardedPoints: number | null;
+                        channel: string | null;
                         claimedVnd: number;
                         /** Format: date-time */
                         createdAt: string;
                         id: number;
                         note: string | null;
+                        orderCode: string | null;
+                        productName: string | null;
+                        quantity: number | null;
                         recognizedVnd: number | null;
                         reviewReason: string | null;
                         /** Format: date-time */
                         reviewedAt: string | null;
                         /** @enum {string} */
-                        status: "submitted" | "approved" | "rejected";
+                        status: "submitted" | "checking" | "needs_evidence" | "approved" | "rejected" | "cancelled";
+                        trackingCode: string | null;
                         /** Format: date-time */
                         transactionDate: string;
                         transactionReference: string;
+                        transferCode: string | null;
                         userId: number;
                         verifiedReference: string | null;
                     };
@@ -33174,6 +33267,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        awardedPoints: number | null;
+                        channel: string | null;
                         claimedVnd: number;
                         /** Format: date-time */
                         createdAt: string;
@@ -33187,15 +33282,85 @@ export interface operations {
                         }[];
                         id: number;
                         note: string | null;
+                        orderCode: string | null;
+                        productName: string | null;
+                        quantity: number | null;
                         recognizedVnd: number | null;
                         reviewReason: string | null;
                         /** Format: date-time */
                         reviewedAt: string | null;
                         /** @enum {string} */
-                        status: "submitted" | "approved" | "rejected";
+                        status: "submitted" | "checking" | "needs_evidence" | "approved" | "rejected" | "cancelled";
+                        trackingCode: string | null;
                         /** Format: date-time */
                         transactionDate: string;
                         transactionReference: string;
+                        transferCode: string | null;
+                        userId: number;
+                        verifiedReference: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ClaimsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claimId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "cancel";
+                } | {
+                    /** @enum {string} */
+                    action: "supplement";
+                    evidenceIds: number[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        awardedPoints: number | null;
+                        channel: string | null;
+                        claimedVnd: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        note: string | null;
+                        orderCode: string | null;
+                        productName: string | null;
+                        quantity: number | null;
+                        recognizedVnd: number | null;
+                        reviewReason: string | null;
+                        /** Format: date-time */
+                        reviewedAt: string | null;
+                        /** @enum {string} */
+                        status: "submitted" | "checking" | "needs_evidence" | "approved" | "rejected" | "cancelled";
+                        trackingCode: string | null;
+                        /** Format: date-time */
+                        transactionDate: string;
+                        transactionReference: string;
+                        transferCode: string | null;
                         userId: number;
                         verifiedReference: string | null;
                     };

@@ -7,6 +7,7 @@ import {
   type IVoucherLine,
   type IVoucherPolicy,
   memberTier,
+  voucherBuybackVnd,
   VOUCHER_RULE_VERSION,
 } from '@mu/domain';
 import { Inject, Injectable } from '@nestjs/common';
@@ -101,7 +102,7 @@ export class BenefitCalculator {
     const voucher = await find('discount');
     const freeship = await find('freeship');
 
-    const goods = await this.goodsOf(shopLines, transaction);
+    const goods = await this.goodsOf(shopLines, voucher?.isCampaignCode ?? false, transaction);
     const rank = voucher?.isCampaignCode === false ? tier.benefit : null;
     const benefits = this.evaluate(goods, { voucher, freeship, rank, shippingFeeVnd });
     const context: IBenefitContext = {
@@ -137,7 +138,10 @@ export class BenefitCalculator {
     const shopLines = cart.lines.filter(({ item }) => item.partnerId === null);
     const subtotalVnd = shopLines.reduce((sum, { price, quantity }) => sum + price.salePriceVnd * quantity, 0);
     const tier = memberTier(await this.points.lifetimePoints(customerUserId));
-    const goods = await this.goodsOf(shopLines);
+    const goods = await this.goodsOf(
+      shopLines,
+      coupons.some((coupon) => coupon.isCampaignCode),
+    );
     const now = new Date();
     const resultOf = (coupon: Coupon): IVoucherResult => {
       const slot = coupon.props.benefitType;
@@ -165,7 +169,7 @@ export class BenefitCalculator {
       rank: tier.benefit,
       unpricedProductIds: shopLines.flatMap(({ item }, index) => {
         const line = goods.voucherLines[index];
-        return line?.listPriceVnd && line.unitCostVnd > 0 ? [] : item.id;
+        return line?.listPriceVnd && line.voucherBuybackVnd !== null ? [] : item.id;
       }),
     };
   }
@@ -185,7 +189,7 @@ export class BenefitCalculator {
     coupon: Coupon,
     shopLines: readonly (ICartLine & { readonly item: Pick<ISaleItem, 'name'> })[],
   ): Promise<IVoucherSimulation> {
-    const { voucherLines, policy } = await this.goodsOf(shopLines);
+    const { voucherLines, policy } = await this.goodsOf(shopLines, false);
     const goods = shopLines.flatMap(({ item: { name } }, index) => {
       const line = voucherLines[index];
       return line ? { name, line } : [];
@@ -193,24 +197,28 @@ export class BenefitCalculator {
     return simulateVoucher(coupon.voucher, goods, policy);
   }
 
-  private async goodsOf(shopLines: readonly ICartLine[], transaction?: ITransaction) {
+  private async goodsOf(shopLines: readonly ICartLine[], hasCampaign: boolean, transaction?: ITransaction) {
     const { policy, version: policyVersion } = await readVoucherPolicy(this.records, transaction);
-    const costs = await this.pricing.unitCosts(
-      shopLines.map(({ item }) => item),
-      transaction,
-    );
-    const voucherLines = await this.voucherLines(shopLines, costs, policy, transaction);
-    return { shopLines, voucherLines, costs, policy, policyVersion };
+    // Only agent codes in a sale event use accounting costs, under a different rule from vouchers.
+    const campaignCosts =
+      hasCampaign && shopLines.some(({ price }) => price.saleEventId !== null)
+        ? await this.pricing.unitCosts(
+            shopLines.map(({ item }) => item),
+            transaction,
+          )
+        : new Map<number, number>();
+    const voucherLines = await this.voucherLines(shopLines, policy, transaction);
+    return { shopLines, voucherLines, campaignCosts, policy, policyVersion };
   }
 
   private evaluate(
-    { shopLines, voucherLines, costs, policy }: Awaited<ReturnType<BenefitCalculator['goodsOf']>>,
+    { shopLines, voucherLines, campaignCosts, policy }: Awaited<ReturnType<BenefitCalculator['goodsOf']>>,
     { voucher, freeship, rank, shippingFeeVnd }: IChosenCodes,
   ): ICheckoutBenefits {
     return evaluateCheckout({
       lines: voucherLines,
       voucher: voucher?.isCampaignCode === false ? voucher.voucher : null,
-      campaignDiscountVnd: voucher?.isCampaignCode ? this.campaignDiscount(voucher, shopLines, costs) : null,
+      campaignDiscountVnd: voucher?.isCampaignCode ? this.campaignDiscount(voucher, shopLines, campaignCosts) : null,
       rank,
       freeShipping: freeship?.freeShipping ?? null,
       shippingFeeVnd,
@@ -220,7 +228,6 @@ export class BenefitCalculator {
 
   private async voucherLines(
     lines: readonly ICartLine[],
-    costs: ReadonlyMap<number, number>,
     policy: IVoucherPolicy,
     transaction?: ITransaction,
   ): Promise<IVoucherLine[]> {
@@ -234,7 +241,7 @@ export class BenefitCalculator {
         quantity,
         listPriceVnd: isTrustedListPrice(evidenceOf(item), policy.pricingApproval) ? price.salePriceVnd : null,
         regularPriceVnd: price.saleEventId === null ? price.salePriceVnd : item.listPriceVnd,
-        unitCostVnd: costs.get(item.id) ?? 0,
+        voucherBuybackVnd: voucherBuybackVnd(item.listPriceVnd, item.sku, policy),
         isShopOwned: true,
       };
     });

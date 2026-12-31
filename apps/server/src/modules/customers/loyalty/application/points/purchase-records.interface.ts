@@ -15,6 +15,7 @@ export type IHeldPurchase = Pick<IPurchase, 'orderId' | 'customerUserId' | 'deli
 export interface IPurchaseRecords {
   findPointsPolicy(transaction?: ITransaction): Promise<IPointsPolicyRecord | null>;
   /** `null` for a sale without an account, too. */
+  existingOrderIds(ids: readonly number[], transaction?: ITransaction): Promise<number[]>;
   findPurchase(orderId: number, transaction: ITransaction): Promise<IPurchase | null>;
   /** Completed orders without points or an open return, delivered in this time, the oldest first. */
   listWithoutPoints(deliveredFrom: Date, deliveredUntil: Date, limit: number): Promise<number[]>;

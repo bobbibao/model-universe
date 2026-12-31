@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Op } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
@@ -17,6 +18,13 @@ const toClaim = (row: LoyaltyClaimModel): Claim =>
     transactionReference: row.transactionReference,
     transactionDate: row.transactionDate,
     claimedVnd: row.claimedVnd,
+    productName: row.productName,
+    quantity: row.quantity,
+    channel: row.channel,
+    orderCode: row.orderCode,
+    transferCode: row.transferCode,
+    trackingCode: row.trackingCode,
+    awardedPoints: row.awardedPoints,
     note: row.note,
     recognizedVnd: row.recognizedVnd,
     verifiedReference: row.verifiedReference,
@@ -60,28 +68,49 @@ export class ClaimRepository implements IClaimRepository {
     return row && toClaim(row);
   }
 
-  async lockVerifiedReference(verifiedReference: string, transaction: ITransaction): Promise<boolean> {
+  async lockVerifiedReference(references: readonly string[], transaction: ITransaction): Promise<boolean> {
     const inTransaction = toSequelizeTransaction(transaction);
     await this.sequelize.query('SELECT pg_advisory_xact_lock(:lock)', {
       replacements: { lock: REVIEW_LOCK },
       transaction: inTransaction,
     });
-    return (await LoyaltyClaimModel.count({ where: { verifiedReference }, transaction: inTransaction })) > 0;
+    return this.hasReward(references, transaction);
+  }
+
+  async hasReward(references: readonly string[], transaction: ITransaction): Promise<boolean> {
+    if (!references.length) return false;
+    const match = { [Op.in]: [...references] };
+    return (
+      (await LoyaltyClaimModel.count({
+        where: {
+          status: 'approved',
+          [Op.or]: [
+            { verifiedReference: match },
+            { orderCode: match },
+            { trackingCode: match },
+            { transferCode: match },
+            { transactionReference: match },
+          ],
+        },
+        transaction: toSequelizeTransaction(transaction),
+      })) > 0
+    );
   }
 
   async save({ props }: Claim, transaction: ITransaction): Promise<void> {
-    const { id, status, recognizedVnd, verifiedReference, reviewReason, reviewedByUserId, reviewedAt } = props;
+    const { id, status, awardedPoints, recognizedVnd, verifiedReference, reviewReason, reviewedByUserId, reviewedAt } =
+      props;
     await LoyaltyClaimModel.update(
-      { status, recognizedVnd, verifiedReference, reviewReason, reviewedByUserId, reviewedAt },
+      { status, awardedPoints, recognizedVnd, verifiedReference, reviewReason, reviewedByUserId, reviewedAt },
       { where: { id }, transaction: toSequelizeTransaction(transaction) },
     );
   }
 
-  async listOf(userId: number, limit: number): Promise<Claim[]> {
-    return (await LoyaltyClaimModel.findAll({ where: { userId }, order: [['id', 'DESC']], limit })).map(toClaim);
+  async listOf(userId: number): Promise<Claim[]> {
+    return (await LoyaltyClaimModel.findAll({ where: { userId }, order: [['id', 'DESC']] })).map(toClaim);
   }
 
-  async listSubmitted(): Promise<Claim[]> {
-    return (await LoyaltyClaimModel.findAll({ where: { status: 'submitted' }, order: [['id', 'ASC']] })).map(toClaim);
+  async listAll(): Promise<Claim[]> {
+    return (await LoyaltyClaimModel.findAll({ order: [['id', 'ASC']] })).map(toClaim);
   }
 }

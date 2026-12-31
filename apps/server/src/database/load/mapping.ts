@@ -151,13 +151,19 @@ export const RESHAPED: Readonly<Record<string, IReshapedTable>> = {
 /** Columns the old shop has nothing for, by their new table; their default says so. */
 export const ADDED_COLUMNS: Readonly<Record<string, readonly string[]>> = {
   // Nobody was asked before: an ad platform never learns who placed an old order.
-  'orders.order': ['has_marketing_consent'],
-  // It sold models only, no loose parts.
-  'products.product': ['kind'],
+  'orders.order': ['has_marketing_consent', 'gifts'],
+  'checkout.checkout_session': ['gifts'],
+  // It sold models only, no loose parts, and did not say which are Metal Builds.
+  'products.product': ['kind', 'model_kind'],
   'inventory.stock_import': ['request_key', 'source'],
   'inventory.stock_import_item': ['location'],
   'finance.finance_cost_type': ['code'],
   'finance.finance_expense': ['payment_method', 'document_code', 'bank_reference', 'source_type', 'source_id'],
+  'identity.user': ['birth_date', 'referral_code'],
+  // The points of an approved claim are filled in from the ledger: claim-points.ts.
+  'loyalty.loyalty_claim': [
+    ...['product_name', 'quantity', 'channel', 'order_code', 'transfer_code', 'tracking_code', 'awarded_points'],
+  ],
   'identity.email_verification': ['sign_up_token_hash', 'sign_up_expires_at'],
   'marketing.ad_campaign': ['is_stop_pending'],
   'notifications.notification_delivery': ['mailbox'],

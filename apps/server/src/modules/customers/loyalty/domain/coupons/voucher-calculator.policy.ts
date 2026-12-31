@@ -7,6 +7,7 @@ import {
   MEMBER_TIERS,
   type MemberTierName,
   memberPriceVnd,
+  voucherBuybackVnd,
   VOUCHER_RULE_VERSION,
   type VoucherRefusal,
 } from '@mu/domain';
@@ -44,6 +45,7 @@ export interface IVoucherLimits {
   readonly ruleVersion: string;
   readonly listPriceVnd: number;
   readonly memberPriceVnd: number;
+  readonly voucherBuybackVnd: number;
   readonly standardProfitVnd: number;
   readonly minimumProfitVnd: number;
   /** The least a customer has to pay. */
@@ -53,9 +55,18 @@ export interface IVoucherLimits {
   readonly percents: readonly IPercentLimit[];
 }
 
-export const voucherLimits = (listVnd: number, unitCostVnd: number, policy: IVoucherPolicy): IVoucherLimits => {
+export const voucherLimits = (listVnd: number, sku: string, policy: IVoucherPolicy): IVoucherLimits | null => {
+  const buybackVnd = voucherBuybackVnd(listVnd, sku, policy);
+  if (buybackVnd === null) return null;
   const lines = [
-    { sku: '-', quantity: 1, listPriceVnd: listVnd, regularPriceVnd: listVnd, unitCostVnd, isShopOwned: true },
+    {
+      sku,
+      quantity: 1,
+      listPriceVnd: listVnd,
+      regularPriceVnd: listVnd,
+      voucherBuybackVnd: buybackVnd,
+      isShopOwned: true,
+    },
   ];
   const evaluate = (terms: Partial<IVoucher>, rank: typeof BEST_RANK = null) =>
     evaluateVoucher({ lines, voucher: voucherOf(terms), rank, giftVnd: 0, policy });
@@ -74,6 +85,7 @@ export const voucherLimits = (listVnd: number, unitCostVnd: number, policy: IVou
     ruleVersion: VOUCHER_RULE_VERSION,
     listPriceVnd: listVnd,
     memberPriceVnd: memberPriceVnd(listVnd),
+    voucherBuybackVnd: buybackVnd,
     standardProfitVnd,
     minimumProfitVnd: Math.max(Math.ceil((standardProfitVnd * policy.keepPlainBps) / 10_000), policy.minimumProfitVnd),
     minimumPaymentVnd: listVnd - maximumDiscountVnd,
@@ -128,7 +140,7 @@ export interface IVoucherSimulation {
     readonly sku: string;
     readonly name: string;
     readonly priceVnd: number;
-    readonly unitCostVnd: number;
+    readonly voucherBuybackVnd: number | null;
     readonly discountVnd: number;
     readonly profitVnd: number;
     readonly profitLossBps: number;
@@ -178,7 +190,7 @@ export const simulateVoucher = (
       sku: line.sku,
       name,
       priceVnd: line.listPriceVnd ?? 0,
-      unitCostVnd: line.unitCostVnd,
+      voucherBuybackVnd: line.voucherBuybackVnd,
       discountVnd: evaluation.voucherDiscountVnd,
       profitVnd: evaluation.plainProfitVnd,
       profitLossBps:

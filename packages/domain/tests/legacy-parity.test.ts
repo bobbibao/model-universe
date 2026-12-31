@@ -140,8 +140,9 @@ it('accepts the same voucher policies as the shop does today', async () => {
 const toLegacyCheckout = (input: domain.ICheckoutInput): legacyPromotions.CheckoutBenefitsInput => {
   const { voucher, rank, freeShipping } = input;
   return {
-    lines: input.lines.map(({ regularPriceVnd, isShopOwned, ...line }) => ({
+    lines: input.lines.map(({ regularPriceVnd, isShopOwned, voucherBuybackVnd, ...line }) => ({
       ...line,
+      unitCostVnd: voucherBuybackVnd ?? 0,
       standardListPriceVnd: regularPriceVnd,
       shopOwned: isShopOwned,
     })),
@@ -173,7 +174,14 @@ const toLegacyCheckout = (input: domain.ICheckoutInput): legacyPromotions.Checko
 /** Free shipping would take the rank benefit away: one cart in 3,000 does, so a run could miss it. */
 const CART_OF_RARE_REFUSAL: domain.ICheckoutInput = {
   lines: [
-    { sku: 'A', quantity: 2, listPriceVnd: 37_422, regularPriceVnd: 37_422, unitCostVnd: 20_582, isShopOwned: true },
+    {
+      sku: 'A',
+      quantity: 2,
+      listPriceVnd: 37_422,
+      regularPriceVnd: 37_422,
+      voucherBuybackVnd: 20_582,
+      isShopOwned: true,
+    },
   ],
   voucher: {
     ...{ percentBps: 400, fixedVnd: null, capVnd: 537_227, minimumOrderVnd: 0 },
@@ -197,7 +205,26 @@ it(
     const seen = new Set<string>();
     await fc.assert(
       fc.property(checkoutInputs, (input) => {
-        const legacy = legacyPromotions.evaluateCheckout(toLegacyCheckout(input));
+        // The previous engine only blocked missing costs on guarded codes. Require that check on missing buybacks.
+        const missing = input.lines.filter(
+          (line) => line.isShopOwned && line.quantity > 0 && line.voucherBuybackVnd === null,
+        );
+        const { voucher, freeShipping } = input;
+        const hasMissingInScope =
+          voucher &&
+          missing.some(
+            ({ sku }) =>
+              (!voucher.eligibleSkus?.length || voucher.eligibleSkus.includes(sku)) &&
+              !voucher.excludedSkus?.includes(sku),
+          );
+        const checked = hasMissingInScope ? { ...input, voucher: { ...voucher, isGuarded: true } } : input;
+        const initial = legacyPromotions.evaluateCheckout(toLegacyCheckout(checked));
+        const legacy =
+          freeShipping && missing.length && !initial.evaluation
+            ? legacyPromotions.evaluateCheckout(
+                toLegacyCheckout({ ...checked, freeShipping: { ...freeShipping, isGuarded: true } }),
+              )
+            : initial;
         const benefits = domain.evaluateCheckout(input);
         expect(benefits).toEqual({
           evaluation: legacy.evaluation && {

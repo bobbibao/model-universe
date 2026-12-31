@@ -378,3 +378,36 @@ test('goods that come in are for sale on the storefront', async ({ page, desk },
   }).toPass();
   await expect(page.getByRole('main').getByText('Chỉ còn 3 sản phẩm')).toBeVisible();
 });
+
+test('a historical purchase earns only the verified amount after private proof is reviewed', async ({ page, desk }, {
+  project,
+}) => {
+  await signIn(page, project.name);
+  const product = `Sample model ${project.name}`;
+  const address = '/vi/user-profile?section=membership';
+  await open(page, address);
+  const section = page.locator('details.membership-claim');
+  await section.locator('summary').click();
+  await section.getByLabel('Tên sản phẩm').fill(product);
+  await section.locator('input[name="transactionDate"]').fill('2024-05-01');
+  await section.getByLabel(/Tiền hàng đã trả/).fill('2000000');
+  await expect(section).toContainText('Dự kiến 50 điểm');
+  const submit = section.getByRole('button', { name: 'Gửi yêu cầu tích điểm' });
+  await expect(submit).toBeDisabled();
+  await section.locator('input[type=file]').setInputFiles(await filesOf(photo(1), video()));
+  await expect(section).toContainText(video().name);
+  await submit.click();
+  await expect(section.getByRole('listitem')).toContainText(product);
+  await open(desk, '/admin/loyalty');
+  await desk.getByRole('link', { name: new RegExp(product) }).click();
+  const panel = desk.getByRole('complementary', { name: 'Quyết định' });
+  await panel.getByLabel(/^Giá trị đã xác minh/).fill('1800000');
+  await panel.getByLabel(/^Mã giao dịch đã đối chiếu/).fill(`sample-invoice-${project.name}`);
+  await panel.getByRole('checkbox', { name: /Tôi đã xác minh/ }).check();
+  await panel.getByLabel(/^Lý do/).fill('Đã trừ phí giao hàng');
+  await panel.getByRole('button', { name: 'Duyệt và cộng điểm' }).click();
+  await expect(panel).toContainText('Điều chỉnh hoặc thu hồi');
+  await open(page, address);
+  await section.locator('summary').click();
+  await expect(section.getByRole('listitem')).toContainText('45 điểm');
+});

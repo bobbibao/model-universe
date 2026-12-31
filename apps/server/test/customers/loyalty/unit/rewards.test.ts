@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { websiteOrderIds } from '#modules/customers/loyalty/domain/rewards/claim.entity.js';
 import { memberBalances } from '#modules/customers/loyalty/domain/points/member-balances.js';
 import { pendingPoints } from '#modules/customers/loyalty/domain/points/order-points.policy.js';
 import { type IRedemption, Redemption } from '#modules/customers/loyalty/domain/rewards/redemption.entity.js';
@@ -102,4 +103,10 @@ describe('a gift', () => {
       gift({ giftProductId: null }).requestDelivery(shipping);
     }).toThrow('not found');
   });
+});
+
+it('matches website order numbers without mistaking an embedded invoice number for an order', () => {
+  expect(websiteOrderIds(['MU23', 'order:24', '#25', '26', 'INV-MU27', '123456789012345', '0'])).toEqual([
+    23, 24, 25, 26,
+  ]);
 });

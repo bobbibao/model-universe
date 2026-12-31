@@ -189,12 +189,17 @@ describe('comparing the codes for a cart', () => {
     expect(options.map(({ code }) => code)).toEqual(['TYPED']);
   });
 
-  it('names the goods without a cost and ignores what cannot be bought', async () => {
+  it('names only goods missing a voucher buyback and ignores what cannot be bought', async () => {
     await addCoupon('ANY');
     const costless = await addProduct(sequelize, { price_vnd: 1_111_111, import_price_vnd: 0 });
-    const items = [productId, costless].map((id) => ({ productId: id, quantity: 1 }));
+    expect(await compare({ items: [{ productId: costless, quantity: 1 }] })).toMatchObject({
+      bestCode: 'ANY',
+      unpricedProductIds: [],
+    });
+    const premium = await addProduct(sequelize, { price_vnd: 6_000_000 });
+    const items = [productId, costless, premium].map((id) => ({ productId: id, quantity: 1 }));
     expect(await compare({ items })).toMatchObject({
-      unpricedProductIds: [costless],
+      unpricedProductIds: [premium],
       options: [{ refusal: 'MISSING_DATA' }],
     });
     expect(await compare({ items: [{ productId, quantity: 999 }] })).toMatchObject({

@@ -454,6 +454,27 @@ it('opens the lots of the stock with what the newest receipts cost', async () =>
   ]);
 });
 
+it('remembers what an approved claim gave, so that a correction does not give it again', async () => {
+  const shop = await createOldShop();
+  const claim = (id: number, status: string, reference: string) =>
+    shop.insertRow('loyalty_claim', {
+      ...{ id: String(id), status: `'${status}'`, transactionReference: `'${reference}'` },
+      ...{ verifiedReference: status === 'approved' ? `'${reference}'` : 'null' },
+    });
+  const rows = [
+    shop.insertRow('user'),
+    ...[claim(1, 'approved', 'FB-1'), claim(2, 'submitted', 'FB-2')],
+    shop.insertRow('loyalty_ledger', { sourceReference: `'historical:FB-1'`, balanceDelta: '45', lifetimeDelta: '45' }),
+  ];
+  await query(shop.url, rows.join('\n'));
+  const targetUrl = await createDatabase();
+  await loadShop({ sourceUrl: shop.url, targetUrl, shouldReplace: false });
+  expect(await query(targetUrl, 'select id, awarded_points from loyalty.loyalty_claim order by id')).toEqual([
+    { id: 1, awarded_points: 45 },
+    { id: 2, awarded_points: null },
+  ]);
+});
+
 describe('a load that would lose or change something', () => {
   const expectNothingCommitted = async (targetUrl: string) => {
     const state = `select (select count(*)::int from identity."user") as users, last_value::int, is_called from orders.order_id_seq`;

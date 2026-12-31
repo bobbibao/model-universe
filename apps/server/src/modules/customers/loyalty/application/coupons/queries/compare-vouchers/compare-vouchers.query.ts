@@ -16,7 +16,7 @@ export interface IVoucherComparison {
   /** The codes the shop proposes. */
   readonly bestCode: string | null;
   readonly bestFreeshipCode: string | null;
-  /** The shop lacks a price or cost of these, so most codes refuse the whole cart. */
+  /** The shop lacks a price or standard buyback of these, so most codes refuse the whole cart. */
   readonly unpricedProductIds: readonly number[];
 }
 

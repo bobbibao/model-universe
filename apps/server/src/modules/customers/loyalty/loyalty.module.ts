@@ -7,6 +7,7 @@ import { PricingModule } from '../../catalog/pricing/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { IdentityModule } from '../identity/index.js';
 import { PoliciesModule } from '../../operations/policies/index.js';
+import { UpdateClaimHandler } from './application/rewards/commands/submit-claim/update-claim.handler.js';
 import { SubmitClaimHandler } from './application/rewards/commands/submit-claim/submit-claim.handler.js';
 import { ReviewClaimHandler } from './application/rewards/commands/review-claim/review-claim.handler.js';
 import { GetClaimHandler } from './application/rewards/queries/get-claim/get-claim.handler.js';
@@ -205,6 +206,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     SaveVoucherHandler,
     GetRecentRewardsHandler,
     SubmitClaimHandler,
+    UpdateClaimHandler,
     ReviewClaimHandler,
     GetClaimHandler,
     AdjustPointsHandler,

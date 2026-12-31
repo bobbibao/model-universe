@@ -13,7 +13,8 @@ export interface ILoyaltyQueueView {
       readonly creditsAt: Date;
     }[];
   };
-  /** Old purchases nobody checked yet. */
+  readonly recordedOrders: readonly number[];
+  readonly repeatedEvidence: readonly number[][];
   readonly claims: readonly IClaim[];
   /** Gifts that did not go out yet. */
   readonly gifts: readonly IRedemption[];

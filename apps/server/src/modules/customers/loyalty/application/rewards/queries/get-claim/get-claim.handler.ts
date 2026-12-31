@@ -4,11 +4,14 @@ import { NotFoundError } from '#common/domain/errors.js';
 import { MediaFacade } from '../../../../../../catalog/media/index.js';
 import { IdentityFacade } from '../../../../../identity/index.js';
 import { CLAIM_REPOSITORY, type IClaimRepository } from '../../claim.repository.interface.js';
+import { type IPointLedger, POINT_LEDGER } from '../../../points/point-ledger.interface.js';
+import { memberBalances } from '../../../../domain/points/member-balances.js';
 import { GetClaimQuery, type IClaimView } from './get-claim.query.js';
 
 @QueryHandler(GetClaimQuery)
 export class GetClaimHandler implements IQueryHandler<GetClaimQuery> {
   constructor(
+    @Inject(POINT_LEDGER) private readonly ledger: IPointLedger,
     @Inject(CLAIM_REPOSITORY) private readonly claims: IClaimRepository,
     private readonly media: MediaFacade,
     private readonly identity: IdentityFacade,
@@ -29,9 +32,10 @@ export class GetClaimHandler implements IQueryHandler<GetClaimQuery> {
       sizeBytes,
       createdAt,
     }));
-    if (reader !== 'staff') return { ...claim, evidence, customer: null };
+    if (reader !== 'staff') return { ...claim, evidence, member: null, customer: null };
     const contact = (await this.identity.contactsOf([claim.userId])).get(claim.userId);
     const customer = contact ? { name: contact.name, email: contact.email, phone: contact.phone } : null;
-    return { ...claim, evidence, customer };
+    const { tier, lifetime, available } = memberBalances(await this.ledger.totals(claim.userId));
+    return { ...claim, evidence, customer, member: { tier: tier.name, lifetime, available } };
   }
 }

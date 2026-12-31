@@ -16,7 +16,7 @@ const OPERATIONS: Readonly<Record<string, Readonly<Record<string, object>>>> = {
     'Addresses.change': { label: 'Của tôi', shipping: recipient, expectedVersion },
     'Addresses.remove': { expectedVersion },
   },
-  claimId: { 'Claims.get': {} },
+  claimId: { 'Claims.get': {}, 'Claims.update': { action: 'cancel' } },
   contractId: {
     'Pawn.get': {},
     'Pawn.act': { action: 'cancel', details, expectedVersion: 0 },

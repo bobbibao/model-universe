@@ -30,6 +30,7 @@ const refundPath = ({ purpose, targetId }: Readonly<Record<string, unknown>>): s
 /** Where the customer can act on a notice; `null` when there is nothing to open. */
 export const pathOf = (notice: Notice): string | null => {
   const { kind, entityId, details } = notice;
+  if (kind === 'loyalty_claim') return '/user-profile?section=membership';
   const id = String(entityId);
   switch (topicOf(notice)) {
     case 'order':

@@ -15,6 +15,7 @@ export const NEW_SCHEMAS: readonly string[] = [
     'api_bridge',
     'capital',
     'parts',
+    'gifts',
     'analytics',
   ]),
 ];

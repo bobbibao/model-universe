@@ -55,6 +55,8 @@ const gift = {
 };
 const queue = {
   holds: { returnControlDays: 7, orders: [{ orderId: 12, userId: 5, points: 25, creditsAt: AT }] },
+  recordedOrders: [],
+  repeatedEvidence: [],
   claims: [claim],
   gifts: [gift, { ...gift, id: 7, status: 'issued', shipping: null }],
   customers: { 3: { id: 3, name: 'Nguyễn An', email: 'an@test.example', phone: null } },
@@ -135,6 +137,7 @@ it('gives points for an old purchase only once somebody verified it, and refuses
     customer: queue.customers[3],
   };
   const { sent, user } = openPage('/loyalty/claims/4', {
+    'GET loyalty': () => ({ body: queue }),
     'GET loyalty/claims/4': () => ({ body: detail }),
     'POST loyalty/claims/4/review': () => ({
       status: 409,
@@ -166,4 +169,30 @@ it('gives points for an old purchase only once somebody verified it, and refuses
       { decision: 'rejected', reason: 'Đúng hóa đơn' },
     ]);
   });
+});
+
+it('flags repeated evidence and searches past claims by product', async () => {
+  const { user } = openPage('/loyalty', {
+    'GET loyalty': () => ({
+      body: {
+        ...queue,
+        repeatedEvidence: [[4, 8]],
+        claims: [
+          claim,
+          {
+            ...claim,
+            id: 8,
+            transactionReference: 'other-invoice',
+            productName: 'Sample model',
+            status: 'approved',
+            awardedPoints: 45,
+          },
+        ],
+      },
+    }),
+  });
+  expect(await screen.findAllByText(/Kiểm tra trùng mã hoặc bằng chứng/)).toHaveLength(2);
+  await user.type(screen.getByRole('textbox', { name: 'Tìm yêu cầu' }), 'sample');
+  expect(screen.queryByText(/HD-2024-001/)).toBeNull();
+  expect(screen.getByRole('link', { name: /Sample model/ })).toHaveAttribute('href', '/loyalty/claims/8');
 });

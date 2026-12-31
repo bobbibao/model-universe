@@ -11,13 +11,13 @@ export class CalculateVoucherLimitsHandler implements IQueryHandler<CalculateVou
   constructor(@Inject(SHOP_RECORDS) private readonly records: IShopRecords) {}
 
   async execute({ amounts }: CalculateVoucherLimitsQuery): Promise<ICalculatorView> {
-    const { buybackVnd, targetMemberVnd, unitCostVnd } = amounts;
+    const { buybackVnd, targetMemberVnd, sku } = amounts;
     const memberPrice = targetMemberVnd ? pricesForMember(targetMemberVnd) : null;
     const { policy } = await readVoucherPolicy(this.records);
     return {
       resaleCandidates: buybackVnd ? resaleCandidates(buybackVnd) : [],
       memberPrice,
-      limits: memberPrice && unitCostVnd ? voucherLimits(memberPrice.listPriceVnd, unitCostVnd, policy) : null,
+      limits: memberPrice ? voucherLimits(memberPrice.listPriceVnd, sku ?? '', policy) : null,
     };
   }
 }

@@ -1,8 +1,9 @@
 import type { operations } from '@mu/api-client';
+import { MAX_AUTO_VOUCHER_PRICE_VND } from '@mu/domain';
 import { Badge, Button, FormPageSection, Money } from '@mu/ui';
 import { useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
-import { MoneyField } from '../../../components/forms/fields';
+import { MoneyField, TextField } from '../../../components/forms/fields';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { percentText } from '../../../lib/utils/percent';
 import { shopApi } from '../../../lib/api/shop-api';
@@ -15,6 +16,7 @@ const Limits = ({ limits }: { readonly limits: NonNullable<Calculation['limits']
   <div className="space-y-4 text-sm">
     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {[
+        { label: 'Giá thu quy chuẩn cho mã ưu đãi', amountVnd: limits.voucherBuybackVnd },
         { label: 'Lợi nhuận chuẩn (giảm 10%)', amountVnd: limits.standardProfitVnd },
         { label: 'Lợi nhuận tối thiểu phải giữ', amountVnd: limits.minimumProfitVnd },
         { label: 'Khách phải trả ít nhất', amountVnd: limits.minimumPaymentVnd },
@@ -71,9 +73,16 @@ export const CalculatorSection = () => {
   const { write, isBusy, problem } = useWrite();
   const [buybackVnd, setBuybackVnd] = useState<number | null>(null);
   const [targetMemberVnd, setTargetMemberVnd] = useState<number | null>(null);
-  const [unitCostVnd, setUnitCostVnd] = useState<number | null>(null);
+  const [sku, setSku] = useState('');
+  const shouldAskSku = (targetMemberVnd ?? 0) > MAX_AUTO_VOUCHER_PRICE_VND;
   const [isChecked, setIsChecked] = useState(false);
-  const [result, setResult] = useState<{ readonly calculation: Calculation; readonly hasBuyback: boolean }>();
+  const [answer, setResult] = useState<{
+    readonly calculation: Calculation;
+    readonly hasBuyback: boolean;
+    readonly inputs: string;
+  }>();
+  const inputs = JSON.stringify([buybackVnd, targetMemberVnd, sku]);
+  const result = answer?.inputs === inputs ? answer : undefined;
   const isEmpty = !buybackVnd && !targetMemberVnd;
 
   const calculate = async (): Promise<void> => {
@@ -83,12 +92,12 @@ export const CalculatorSection = () => {
     const query = {
       ...(buybackVnd && { buybackVnd: String(buybackVnd) }),
       ...(targetMemberVnd && { targetMemberVnd: String(targetMemberVnd) }),
-      ...(unitCostVnd && { unitCostVnd: String(unitCostVnd) }),
+      ...(shouldAskSku && sku.trim() && { sku: sku.trim() }),
     };
     setResult(undefined);
     await write(async () => {
       const calculation = bodyOf(await shopApi.GET('/api/v1/admin/coupons/calculator', { params: { query } }));
-      setResult({ calculation, hasBuyback });
+      setResult({ calculation, hasBuyback, inputs });
     });
   };
 
@@ -111,16 +120,19 @@ export const CalculatorSection = () => {
         />
         <MoneyField
           label="Giá bán thực S (giá thành viên)"
-          hint="Để xem giá web R."
+          hint="Để xem giá web R và giới hạn mã ưu đãi theo giá thu quy chuẩn."
           valueVnd={targetMemberVnd}
           onValueVndChange={setTargetMemberVnd}
         />
-        <MoneyField
-          label="Giá vốn C, gồm chi phí"
-          hint="Nhập cùng S để xem mã ưu đãi giảm được bao nhiêu."
-          valueVnd={unitCostVnd}
-          onValueVndChange={setUnitCostVnd}
-        />
+        {shouldAskSku ? (
+          <TextField
+            label="SKU sản phẩm"
+            hint="Nhập SKU đã duyệt giá thu riêng trong chính sách mã ưu đãi."
+            value={sku}
+            onValueChange={setSku}
+            maxLength={255}
+          />
+        ) : null}
         {problem ? <Alert>{problem}</Alert> : null}
         <Button type="submit" isLoading={isBusy}>
           Tính giá
@@ -149,6 +161,13 @@ export const CalculatorSection = () => {
               Giá web R là <Money amountVnd={result.calculation.memberPrice.listPriceVnd} size="sm" />, thành viên trả{' '}
               <Money amountVnd={result.calculation.memberPrice.memberPriceVnd} size="sm" />.
             </p>
+          ) : null}
+          {result.calculation.memberPrice && !result.calculation.limits ? (
+            <Alert tone="warning">
+              {result.calculation.memberPrice.memberPriceVnd < 100_000
+                ? 'Giá thu quy chuẩn âm nên không thể dùng mã ưu đãi.'
+                : 'Chưa có giá thu quy chuẩn cho SKU này. Hãy kiểm tra chính sách mã ưu đãi.'}
+            </Alert>
           ) : null}
           {result.calculation.limits ? <Limits limits={result.calculation.limits} /> : null}
         </div>

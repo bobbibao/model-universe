@@ -20,6 +20,8 @@ const TermField = ({ term, typed, isChecked, onChange }: ITermFieldProps) => {
   const error = isChecked && valueOf(term, typed) === null ? rangeText(term) : undefined;
   const hint = error === undefined ? rangeText(term) : undefined;
   const common = { label, error, isRequired: true };
+  if (kind === 'buybacks')
+    return <TextAreaField label={label} hint={hint} error={error} rows={4} value={typed} onValueChange={onChange} />;
   if (kind === 'choice')
     return (
       <SelectField

@@ -138,6 +138,31 @@ describe('the benefits of a cart', () => {
     });
   });
 
+  it('quotes and locks the same voucher and rank regardless of import price and approved cost profile', async () => {
+    const { code } = await addCoupon({ discount_percent: 12 });
+    for (const importVnd of [600_000, 850_000]) {
+      const id = await addProduct(sequelize, { price_vnd: 1_111_111, import_price_vnd: importVnd });
+      if (importVnd === 850_000)
+        await insertRow(sequelize, 'pricing.product_cost_profile', {
+          product_id: id,
+          version: 1,
+          buy_in_vnd: 980_000,
+          status: 'APPROVED',
+          reason: 'Repair',
+          proposed_by_user_id: 9,
+          ...times,
+        });
+      const request = await cart({ couponCode: code }, DIAMOND, id);
+      const quote = await loyalty.quote(request);
+      expect(quote).toMatchObject({
+        voucherDiscountVnd: 133_333,
+        rankDiscountVnd: 22_222,
+        snapshot: { internal: { standardProfitVnd: 172_000, plainProfitVnd: 150_898, stackProfitVnd: 129_796 } },
+      });
+      expect(await unitOfWork.run((transaction) => loyalty.lock(request, transaction))).toEqual(quote);
+    }
+  });
+
   it('are none without a code, whatever the tier', async () => {
     expect(await loyalty.quote(await cart({}, DIAMOND))).toMatchObject({ discountVnd: 0, rank: null, snapshot: null });
   });
@@ -160,13 +185,13 @@ describe('the benefits of a cart', () => {
     });
   });
 
-  it('are refused for a product without a price or a cost the shop stands for, and for goods of a partner', async () => {
+  it('are refused for a product without a trusted price or a standard buyback, and for goods of a partner', async () => {
     const { code } = await addCoupon();
     const unverified = await addProduct(sequelize, { list_price_verified: false });
-    const withoutCost = await addProduct(sequelize, { import_price_vnd: 0 });
+    const premium = await addProduct(sequelize, { price_vnd: 6_000_000 });
     const quote = async (id: number) => loyalty.quote(await cart({ couponCode: code }, CUSTOMER, id));
     expect(await quote(unverified)).toMatchObject({ discountVnd: 0, voucherRefusal: 'SKU_INELIGIBLE' });
-    expect(await quote(withoutCost)).toMatchObject({ discountVnd: 0, voucherRefusal: 'MISSING_DATA' });
+    expect(await quote(premium)).toMatchObject({ discountVnd: 0, voucherRefusal: 'MISSING_DATA' });
     const request = await cart({ couponCode: code });
     const [line] = request.lines;
     await expect(
@@ -324,6 +349,21 @@ describe('the voucher policy', () => {
     expect(await loyalty.quote(await cart({ couponCode }))).toMatchObject({
       voucherRefusal: 'NOT_FOR_THIS_CART',
       policyVersion: 1,
+    });
+  });
+
+  it('applies the approved voucher amount by SKU until a lower member price returns it to the automatic range', async () => {
+    await approve({ ...strict, minimumProfitVnd: 50_000, buybackBySkuVnd: { PREMIUM: 4_600_000 } });
+    const id = await addProduct(sequelize, { sku: 'PREMIUM', price_vnd: 6_000_000 });
+    const quote = async () => loyalty.quote(await cart({ couponCode }, CUSTOMER, id));
+    expect(await quote()).toMatchObject({
+      voucherRefusal: null,
+      snapshot: { internal: { standardProfitVnd: 648_800 } },
+    });
+    await sequelize.query('UPDATE products.product SET price_vnd = 1111111 WHERE id = :id', { replacements: { id } });
+    expect(await quote()).toMatchObject({
+      voucherRefusal: null,
+      snapshot: { internal: { standardProfitVnd: 172_000 } },
     });
   });
 

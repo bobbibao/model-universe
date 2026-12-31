@@ -35,7 +35,7 @@ export class GetMembershipHandler implements IQueryHandler<GetMembershipQuery> {
       this.rewards.listRedemptions(userId, HISTORY_LENGTH),
       this.rewards.listActiveGifts(),
       this.purchases.listUnrewarded(userId),
-      this.claims.listOf(userId, HISTORY_LENGTH),
+      this.claims.listOf(userId),
     ]);
     const [coupons, products] = await Promise.all([
       this.coupons.listRewards(

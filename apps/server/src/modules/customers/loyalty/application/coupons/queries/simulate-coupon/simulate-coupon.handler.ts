@@ -20,7 +20,8 @@ export class SimulateCouponHandler implements IQueryHandler<SimulateCouponQuery>
     const coupon = await this.coupons.find(normalizeCouponCode(typed));
     if (!coupon) throw couponNotFound();
     const now = new Date();
-    const items = (await this.goods.list(now)).map(({ item }) => item).sort((a, b) => a.id - b.id);
+    const { items } = await this.goods.stockedItems();
+    items.sort((a, b) => a.id - b.id);
     const prices = await this.pricing.salePrices(items, { now });
     const lines = items.flatMap((item) => {
       const price = prices.get(item.id);

@@ -9,11 +9,17 @@ const me = { 'GET me': () => ({ body: signedIn('ADMIN') }) };
 
 describe('price tools', () => {
   const LIMITS = {
-    ...{ ruleVersion: 'v6.2', listPriceVnd: 1_111_111, memberPriceVnd: 1_000_000, standardProfitVnd: 272_000 },
-    ...{ minimumProfitVnd: 217_600, minimumPaymentVnd: 943_360, maximumDiscountVnd: 167_751, maximumDiscountBps: 1509 },
+    ...{
+      ruleVersion: 'v6.2',
+      listPriceVnd: 1_111_111,
+      memberPriceVnd: 1_000_000,
+      voucherBuybackVnd: 800_000,
+      standardProfitVnd: 172_000,
+    },
+    ...{ minimumProfitVnd: 137_600, minimumPaymentVnd: 964_480, maximumDiscountVnd: 146_631, maximumDiscountBps: 1319 },
     percents: [
-      { percent: 8, discountVnd: 88_889, profitVnd: 294_222, isAllowed: true, stacksWith: ['BRONZE', 'SILVER'] },
-      { percent: 25, discountVnd: 277_778, profitVnd: 110_933, isAllowed: false, stacksWith: [] },
+      { percent: 8, discountVnd: 88_889, profitVnd: 194_222, isAllowed: true, stacksWith: ['BRONZE', 'SILVER'] },
+      { percent: 25, discountVnd: 277_778, profitVnd: 10_933, isAllowed: false, stacksWith: [] },
     ],
   };
 
@@ -32,15 +38,20 @@ describe('price tools', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Tính giá' }));
     expect(screen.getByText('Nhập giá thu hoặc giá bán thực.')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/Giá bán thực S/), '1000000');
-    await userEvent.type(screen.getByLabelText(/Giá vốn C/), '700000');
+    expect(screen.queryByLabelText(/Giá vốn/)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Tính giá' }));
 
-    expect(await screen.findByText(/Giảm tối đa an toàn \(15,09%\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/Giảm tối đa an toàn \(13,19%\)/)).toBeInTheDocument();
     expect(screen.getByRole('row', { name: /^8%.*Đạt Đồng, Bạc$/ })).toBeInTheDocument();
     expect(screen.getByRole('row', { name: /^25%.*Không đạt/ })).toBeInTheDocument();
-    expect(calls.find(({ call }) => call === 'GET coupons/calculator')?.search).toBe(
-      '?targetMemberVnd=1000000&unitCostVnd=700000',
-    );
+    expect(calls.find(({ call }) => call === 'GET coupons/calculator')?.search).toBe('?targetMemberVnd=1000000');
+    await userEvent.type(screen.getByLabelText(/Giá bán thực S/), '0');
+    expect(screen.queryByText(/Giảm tối đa an toàn/)).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/SKU sản phẩm/), 'PG-01');
+    await userEvent.click(screen.getByRole('button', { name: 'Tính giá' }));
+    expect(calls.at(-1)?.search).toBe('?targetMemberVnd=10000000&sku=PG-01');
+    await userEvent.clear(screen.getByLabelText(/SKU sản phẩm/));
+    expect(screen.queryByText(/Giảm tối đa an toàn/)).not.toBeInTheDocument();
   });
 
   it('tries a code on the goods in stock and says why some refuse it', async () => {
@@ -60,7 +71,7 @@ describe('price tools', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tính thử' }));
 
     expect(await screen.findByText(/3\/9 sản phẩm còn hàng dùng được mã/)).toBeInTheDocument();
-    expect(screen.getByText('Thiếu giá hoặc giá vốn: 6 sản phẩm')).toBeInTheDocument();
+    expect(screen.getByText('Thiếu giá bán hoặc giá thu quy chuẩn: 6 sản phẩm')).toBeInTheDocument();
     expect(screen.getByText(/Không nên áp dụng cho toàn danh mục/)).toBeInTheDocument();
   });
 

@@ -216,3 +216,31 @@ describe('the points of a member', () => {
     expect(screen.queryByText('MU-THU')).toBeNull();
   });
 });
+
+it('estimates points before verification and submits private video proof without an invoice number', async () => {
+  const route = 'POST /api/v1/loyalty/claims';
+  const { callsOf } = open({
+    [MEMBERSHIP]: { body: membershipOf() },
+    [route]: { body: { id: 8 } },
+    'POST /api/v1/uploads': { body: { uploadId: 'sample', url: '/proof', headers: {} } },
+    'PUT /proof': {},
+    'POST /api/v1/uploads/sample/complete': { body: { id: 17 } },
+  });
+  fireEvent.click(await screen.findByText('Tích điểm đơn hàng cũ'));
+  fireEvent.change(screen.getByLabelText('Tên sản phẩm'), { target: { value: 'Sample kit' } });
+  fireEvent.change(screen.getByLabelText(/Tiền hàng đã trả/), { target: { value: '2000000' } });
+  expect(screen.getByText('Dự kiến 50 điểm')).toBeInTheDocument();
+  const submit = screen.getByRole('button', { name: 'Gửi yêu cầu tích điểm' });
+  expect(submit).toBeDisabled();
+  fireEvent.change(screen.getByLabelText(/Ngày mua/), { target: { value: '2024-04-01' } });
+  fireEvent.change(screen.getByLabelText(/Bằng chứng riêng tư/), {
+    target: { files: [new File(['sample'], 'proof.mp4', { type: 'video/mp4' })] },
+  });
+  await screen.findByText('proof.mp4');
+  fireEvent.click(submit);
+  await waitFor(() => {
+    expect(callsOf(route)).toEqual([
+      expect.objectContaining({ claimedVnd: 2000000, productName: 'Sample kit', orderCode: null, evidenceIds: [17] }),
+    ]);
+  });
+});

@@ -38,29 +38,27 @@ it('shows costs and profits only to people who manage loyalty', async () => {
 it('calculates from the amounts it gets', async () => {
   const calculate = async (query: string) => (await get(`calculator?${query}`).expect(200)).body as ICalculatorView;
   expect(await calculate('')).toEqual({ resaleCandidates: [], memberPrice: null, limits: null });
-  expect(await calculate('buybackVnd=2075000&targetMemberVnd=900000')).toEqual({
+  expect(await calculate('buybackVnd=2075000&targetMemberVnd=900000')).toMatchObject({
     resaleCandidates: [{ sellingPriceVnd: 2_500_000, marginVnd: 425_000 }],
     memberPrice: { listPriceVnd: 1_000_000, memberPriceVnd: 900_000 },
-    limits: null,
+    limits: { voucherBuybackVnd: 700_000, standardProfitVnd: 175_360, maximumDiscountVnd: 136_192 },
   });
-  expect((await calculate('targetMemberVnd=900000&unitCostVnd=500000')).limits).toMatchObject({
-    standardProfitVnd: 375_360,
-    maximumDiscountVnd: 177_312,
-  });
+  for (const memberVnd of [99_999, 5_000_001])
+    expect((await calculate(`targetMemberVnd=${memberVnd}`)).limits).toBeNull();
   for (const amount of ['0', '-1', '1.5', '1e5', '3000000000'])
     await get(`calculator?buybackVnd=${amount}`).expect(400);
 });
 
 it('tries a code on every product in stock, whatever its minimum order is', async () => {
-  // 15% off leaves 326,480 of the standard profit of 375,360 VND (points set aside): enough, also with the best tier.
-  await addProduct(sequelize, { sku: 'GOOD' });
-  await addProduct(sequelize, { sku: 'THIN', import_price_vnd: 850_000 });
-  await addProduct(sequelize, { sku: 'NO-COST', import_price_vnd: 0 });
+  for (const importVnd of [600_000, 850_000, 0]) {
+    await addProduct(sequelize, { sku: `KIT-${importVnd}`, price_vnd: 1_111_111, import_price_vnd: importVnd });
+  }
+  await addProduct(sequelize, { sku: 'PREMIUM', price_vnd: 6_000_000 });
   await addProduct(sequelize, { sku: 'SOLD-OUT', stock: 0 });
   const id = await insertRow(sequelize, 'loyalty.coupon', {
-    code: 'TRY15',
+    code: 'TRY12',
     title: '-',
-    discount_percent: 15,
+    discount_percent: 12,
     min_order_vnd: 5_000_000,
     start_date: new Date(),
     expiration_date: new Date(Date.now() + 86_400_000),
@@ -68,20 +66,34 @@ it('tries a code on every product in stock, whatever its minimum order is', asyn
     updated_at: new Date(),
   });
 
-  const { body } = (await get('try15/simulation').expect(200)) as { body: ISimulatedCoupon };
+  const { body } = (await get('try12/simulation').expect(200)) as { body: ISimulatedCoupon };
   expect(body).toMatchObject({
-    coupon: { id, code: 'TRY15', discountPercent: 15 },
-    evaluated: 3,
-    eligible: 1,
-    stacking: 1,
-    averageDiscountVnd: 150_000,
-    discountVnd: 150_000,
-    profitVnd: 326_480,
-    profitLossBps: 1302,
-    betterThanStandard: 1,
-    isFitForCatalogue: false,
-    samples: [{ sku: 'GOOD', priceVnd: 1_000_000, unitCostVnd: 500_000, isStacking: true }],
+    coupon: { id, code: 'TRY12', discountPercent: 12 },
+    evaluated: 4,
+    eligible: 3,
+    stacking: 3,
+    averageDiscountVnd: 133_333,
+    discountVnd: 399_999,
+    profitVnd: 3 * 150_898,
+    profitLossBps: 1227,
+    betterThanStandard: 3,
+    isFitForCatalogue: true,
+    samples: [600_000, 850_000, 0].map((importVnd) => ({
+      sku: `KIT-${importVnd}`,
+      priceVnd: 1_111_111,
+      voucherBuybackVnd: 800_000,
+      isStacking: true,
+      profitVnd: 150_898,
+    })),
+    refusals: { MISSING_DATA: 1 },
   });
-  expect(Object.values(body.refusals).reduce((sum, count) => sum + count, 0)).toBe(2);
+  const limits = await Promise.all(
+    [600_000, 850_000].map(async (importVnd) => {
+      const response = await get(`calculator?targetMemberVnd=1000000&sku=KIT-${importVnd}`).expect(200);
+      return (response.body as ICalculatorView).limits;
+    }),
+  );
+  expect(limits[0]).toEqual(limits[1]);
+  expect(limits[0]).toMatchObject({ voucherBuybackVnd: 800_000, maximumDiscountVnd: 146_631 });
   await get('UNKNOWN/simulation').expect(404);
 });

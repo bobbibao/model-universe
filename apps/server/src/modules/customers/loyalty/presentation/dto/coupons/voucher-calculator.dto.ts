@@ -8,7 +8,11 @@ const amount = z
   .refine((vnd) => vnd <= 2_000_000_000, 'Enter at most 2,000,000,000 VND.')
   .optional();
 
-export const calculatorSchema = z.object({ buybackVnd: amount, targetMemberVnd: amount, unitCostVnd: amount });
+export const calculatorSchema = z.object({
+  buybackVnd: amount,
+  targetMemberVnd: amount,
+  sku: z.string().trim().min(1).max(255).optional(),
+});
 export type CalculatorDto = z.output<typeof calculatorSchema>;
 
 export const calculatorResponseSchema = z.object({
@@ -19,6 +23,7 @@ export const calculatorResponseSchema = z.object({
       ruleVersion: z.string(),
       listPriceVnd: z.int(),
       memberPriceVnd: z.int(),
+      voucherBuybackVnd: z.int(),
       standardProfitVnd: z.int(),
       minimumProfitVnd: z.int(),
       minimumPaymentVnd: z.int(),
@@ -61,7 +66,7 @@ export const simulationResponseSchema = z.object({
       sku: z.string(),
       name: z.string(),
       priceVnd: z.int(),
-      unitCostVnd: z.int(),
+      voucherBuybackVnd: z.int().nullable(),
       discountVnd: z.int(),
       profitVnd: z.int(),
       profitLossBps: z.int(),

@@ -146,6 +146,7 @@ const OwnMembership = ({ onChange }: { readonly onChange?: ((overview: Membershi
             </p>
           ) : null}
 
+          <OldPurchase claims={overview.claims} onSent={load} />
           <div className="membership-top">
             <MemberCard
               member={{
@@ -224,7 +225,6 @@ const OwnMembership = ({ onChange }: { readonly onChange?: ((overview: Membershi
             />
           ) : null}
           <PointsHistory history={overview.history} rewards={overview.rewards} />
-          <OldPurchase claims={overview.claims} onSent={load} />
         </div>
       ) : null}
     </>

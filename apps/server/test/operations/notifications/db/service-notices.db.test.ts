@@ -9,7 +9,8 @@ import { contactReceivedEvent, productRestockedEvent, reviewPostedEvent } from '
 import { AnnounceContactReceivedHandler } from '#modules/operations/notifications/application/announcements/customers/announce-contact-received.handler.js';
 import { AnnounceReviewPostedHandler } from '#modules/operations/notifications/application/announcements/customers/announce-review-posted.handler.js';
 import { AnnounceProductRestockedHandler } from '#modules/operations/notifications/application/announcements/customers/announce-product-restocked.handler.js';
-import { voucherExpiringEvent } from '#events/loyalty.events.js';
+import { AnnounceClaimChangedHandler } from '#modules/operations/notifications/application/announcements/customers/announce-claim-changed.handler.js';
+import { claimChangedEvent, voucherExpiringEvent } from '#events/loyalty.events.js';
 import {
   guaranteeAcceptedEvent,
   guaranteeTransferRecordedEvent,
@@ -467,6 +468,15 @@ const cases = (): ICase[] => [
     }),
     customer: null,
     alert: { kind: 'return_requested', title: 'Khách từ chối phương án đổi trả #2' },
+  },
+  {
+    handler: AnnounceClaimChangedHandler,
+    event: claimChangedEvent.of({ userId: 1, claimId: 42, status: 'approved', points: 45, tier: 'GOLD' }),
+    customer: {
+      kind: 'loyalty_claim',
+      details: { reason: 'Tích điểm đơn hàng cũ #42 · Shop đã xác nhận và cộng 45 điểm. Bạn đã lên hạng GOLD.' },
+    },
+    alert: null,
   },
   {
     handler: AnnounceVoucherExpiringHandler,

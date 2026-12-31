@@ -87,6 +87,14 @@ const openForTrade = async (send: Send): Promise<void> => {
     ...{ priceBasis: 'net_merchandise', dayCutoff: 'elapsed_24h', extensionMode: 'original_start_tiers' },
     ruleVersion: HOLD_RULE_VERSION,
   });
+  await approve('loyalty', {
+    rewardTable: 'source_shared_v1',
+    stacking: 'v6.2',
+    refundRounding: 'cumulative_net',
+    lifetimeRefund: 'reverse_earned',
+    voucherExpiryDays: 30,
+    returnControlDays: 30,
+  });
   await approve('buyback', { inboundCod: 'not_supported' });
 };
 

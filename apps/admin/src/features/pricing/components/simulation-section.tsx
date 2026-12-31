@@ -32,8 +32,8 @@ const Result = ({ simulation }: { readonly simulation: Simulation }) => {
           Giảm trung bình <Money amountVnd={simulation.averageDiscountVnd} size="sm" />.
         </li>
         <li>
-          Lợi nhuận khi bán mỗi sản phẩm một chiếc: <Money amountVnd={simulation.profitVnd} size="sm" />, kém mức chuẩn{' '}
-          {percentText(simulation.profitLossBps)}.
+          Lợi nhuận theo giá thu quy chuẩn khi bán mỗi sản phẩm một chiếc:{' '}
+          <Money amountVnd={simulation.profitVnd} size="sm" />, kém mức chuẩn {percentText(simulation.profitLossBps)}.
         </li>
       </ul>
       {Object.keys(refusals).length > 0 ? (
@@ -57,12 +57,14 @@ const Result = ({ simulation }: { readonly simulation: Simulation }) => {
         <div>
           <h3 className="font-semibold">Ví dụ</h3>
           <ul className="divide-y divide-ivory-line dark:divide-strokedark">
-            {samples.map(({ sku, name, priceVnd, discountVnd, profitVnd, profitLossBps }) => (
+            {samples.map(({ sku, name, priceVnd, voucherBuybackVnd, discountVnd, profitVnd, profitLossBps }) => (
               <li key={sku} className="py-2">
                 <span className="font-medium wrap-anywhere">{name}</span>
                 <span className="block text-muted dark:text-bodydark">
-                  Giá <Money amountVnd={priceVnd} size="sm" />, giảm <Money amountVnd={discountVnd} size="sm" />, còn
-                  lãi <Money amountVnd={profitVnd} size="sm" /> (kém {percentText(profitLossBps)})
+                  Giá <Money amountVnd={priceVnd} size="sm" />, giá thu quy chuẩn{' '}
+                  {voucherBuybackVnd === null ? 'chưa thiết lập' : <Money amountVnd={voucherBuybackVnd} size="sm" />},
+                  giảm <Money amountVnd={discountVnd} size="sm" />, còn lãi <Money amountVnd={profitVnd} size="sm" />{' '}
+                  (kém {percentText(profitLossBps)})
                 </span>
               </li>
             ))}

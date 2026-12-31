@@ -12703,10 +12703,11 @@ paths:
             pattern: ^[1-9]\d{0,9}$
             type: string
         - in: query
-          name: unitCostVnd
+          name: sku
           required: false
           schema:
-            pattern: ^[1-9]\d{0,9}$
+            maxLength: 255
+            minLength: 1
             type: string
       responses:
         "200":
@@ -12779,10 +12780,15 @@ paths:
                         maximum: 9007199254740991
                         minimum: -9007199254740991
                         type: integer
+                      voucherBuybackVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
                     required:
                       - ruleVersion
                       - listPriceVnd
                       - memberPriceVnd
+                      - voucherBuybackVnd
                       - standardProfitVnd
                       - minimumProfitVnd
                       - minimumPaymentVnd
@@ -12951,15 +12957,16 @@ paths:
                           type: integer
                         sku:
                           type: string
-                        unitCostVnd:
+                        voucherBuybackVnd:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
+                          nullable: true
                           type: integer
                       required:
                         - sku
                         - name
                         - priceVnd
-                        - unitCostVnd
+                        - voucherBuybackVnd
                         - discountVnd
                         - profitVnd
                         - profitLossBps
@@ -18600,6 +18607,15 @@ paths:
                     items:
                       additionalProperties: false
                       properties:
+                        awardedPoints:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        channel:
+                          nullable: true
+                          type: string
+                          x-personal: true
                         claimedVnd:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -18616,6 +18632,19 @@ paths:
                           nullable: true
                           type: string
                           x-personal: true
+                        orderCode:
+                          nullable: true
+                          type: string
+                          x-personal: true
+                        productName:
+                          nullable: true
+                          type: string
+                          x-personal: true
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
                         recognizedVnd:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -18624,6 +18653,7 @@ paths:
                         reviewReason:
                           nullable: true
                           type: string
+                          x-personal: true
                         reviewedAt:
                           format: date-time
                           nullable: true
@@ -18637,15 +18667,27 @@ paths:
                         status:
                           enum:
                             - submitted
+                            - checking
+                            - needs_evidence
                             - approved
                             - rejected
+                            - cancelled
                           type: string
+                        trackingCode:
+                          nullable: true
+                          type: string
+                          x-personal: true
                         transactionDate:
                           format: date-time
                           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                           type: string
                         transactionReference:
                           type: string
+                          x-personal: true
+                        transferCode:
+                          nullable: true
+                          type: string
+                          x-personal: true
                         userId:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -18653,6 +18695,7 @@ paths:
                         verifiedReference:
                           nullable: true
                           type: string
+                          x-personal: true
                       required:
                         - id
                         - userId
@@ -18660,6 +18703,13 @@ paths:
                         - transactionReference
                         - transactionDate
                         - claimedVnd
+                        - productName
+                        - quantity
+                        - channel
+                        - orderCode
+                        - transferCode
+                        - trackingCode
+                        - awardedPoints
                         - note
                         - recognizedVnd
                         - verifiedReference
@@ -18843,8 +18893,24 @@ paths:
                       - returnControlDays
                       - orders
                     type: object
+                  recordedOrders:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  repeatedEvidence:
+                    items:
+                      items:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      type: array
+                    type: array
                 required:
                   - holds
+                  - recordedOrders
+                  - repeatedEvidence
                   - claims
                   - gifts
                   - customers
@@ -19049,6 +19115,15 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
+                  awardedPoints:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  channel:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   claimedVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -19109,10 +19184,42 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  member:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      available:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      lifetime:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      tier:
+                        type: string
+                    required:
+                      - tier
+                      - lifetime
+                      - available
+                    type: object
                   note:
                     nullable: true
                     type: string
                     x-personal: true
+                  orderCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  productName:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  quantity:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
                   recognizedVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -19121,6 +19228,7 @@ paths:
                   reviewReason:
                     nullable: true
                     type: string
+                    x-personal: true
                   reviewedAt:
                     format: date-time
                     nullable: true
@@ -19134,15 +19242,27 @@ paths:
                   status:
                     enum:
                       - submitted
+                      - checking
+                      - needs_evidence
                       - approved
                       - rejected
+                      - cancelled
                     type: string
+                  trackingCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   transactionDate:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                     type: string
                   transactionReference:
                     type: string
+                    x-personal: true
+                  transferCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   userId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -19150,6 +19270,7 @@ paths:
                   verifiedReference:
                     nullable: true
                     type: string
+                    x-personal: true
                 required:
                   - id
                   - userId
@@ -19157,6 +19278,13 @@ paths:
                   - transactionReference
                   - transactionDate
                   - claimedVnd
+                  - productName
+                  - quantity
+                  - channel
+                  - orderCode
+                  - transferCode
+                  - trackingCode
+                  - awardedPoints
                   - note
                   - recognizedVnd
                   - verifiedReference
@@ -19165,6 +19293,7 @@ paths:
                   - createdAt
                   - reviewedByUserId
                   - evidence
+                  - member
                   - customer
                 type: object
           description: ""
@@ -19196,6 +19325,59 @@ paths:
           application/json:
             schema:
               oneOf:
+                - properties:
+                    decision:
+                      enum:
+                        - corrected
+                      type: string
+                    reason:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                    recognizedVnd:
+                      maximum: 2147483647
+                      minimum: 0
+                      type: integer
+                    requestKey:
+                      pattern: ^[A-Za-z0-9:_.-]{8,128}$
+                      type: string
+                    transactionVerified:
+                      enum:
+                        - true
+                      type: boolean
+                  required:
+                    - decision
+                    - reason
+                    - recognizedVnd
+                    - requestKey
+                    - transactionVerified
+                  type: object
+                - properties:
+                    decision:
+                      enum:
+                        - checking
+                      type: string
+                    reason:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                  required:
+                    - decision
+                    - reason
+                  type: object
+                - properties:
+                    decision:
+                      enum:
+                        - needs_evidence
+                      type: string
+                    reason:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                  required:
+                    - decision
+                    - reason
+                  type: object
                 - properties:
                     decision:
                       enum:
@@ -19244,6 +19426,15 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
+                  awardedPoints:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  channel:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   claimedVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -19304,10 +19495,42 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  member:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      available:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      lifetime:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      tier:
+                        type: string
+                    required:
+                      - tier
+                      - lifetime
+                      - available
+                    type: object
                   note:
                     nullable: true
                     type: string
                     x-personal: true
+                  orderCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  productName:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  quantity:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
                   recognizedVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -19316,6 +19539,7 @@ paths:
                   reviewReason:
                     nullable: true
                     type: string
+                    x-personal: true
                   reviewedAt:
                     format: date-time
                     nullable: true
@@ -19329,15 +19553,27 @@ paths:
                   status:
                     enum:
                       - submitted
+                      - checking
+                      - needs_evidence
                       - approved
                       - rejected
+                      - cancelled
                     type: string
+                  trackingCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   transactionDate:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                     type: string
                   transactionReference:
                     type: string
+                    x-personal: true
+                  transferCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   userId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -19345,6 +19581,7 @@ paths:
                   verifiedReference:
                     nullable: true
                     type: string
+                    x-personal: true
                 required:
                   - id
                   - userId
@@ -19352,6 +19589,13 @@ paths:
                   - transactionReference
                   - transactionDate
                   - claimedVnd
+                  - productName
+                  - quantity
+                  - channel
+                  - orderCode
+                  - transferCode
+                  - trackingCode
+                  - awardedPoints
                   - note
                   - recognizedVnd
                   - verifiedReference
@@ -19360,6 +19604,7 @@ paths:
                   - createdAt
                   - reviewedByUserId
                   - evidence
+                  - member
                   - customer
                 type: object
           description: ""
@@ -67450,6 +67695,15 @@ paths:
                     items:
                       additionalProperties: false
                       properties:
+                        awardedPoints:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        channel:
+                          nullable: true
+                          type: string
+                          x-personal: true
                         claimedVnd:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -67466,6 +67720,19 @@ paths:
                           nullable: true
                           type: string
                           x-personal: true
+                        orderCode:
+                          nullable: true
+                          type: string
+                          x-personal: true
+                        productName:
+                          nullable: true
+                          type: string
+                          x-personal: true
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
                         recognizedVnd:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -67474,6 +67741,7 @@ paths:
                         reviewReason:
                           nullable: true
                           type: string
+                          x-personal: true
                         reviewedAt:
                           format: date-time
                           nullable: true
@@ -67482,15 +67750,27 @@ paths:
                         status:
                           enum:
                             - submitted
+                            - checking
+                            - needs_evidence
                             - approved
                             - rejected
+                            - cancelled
                           type: string
+                        trackingCode:
+                          nullable: true
+                          type: string
+                          x-personal: true
                         transactionDate:
                           format: date-time
                           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                           type: string
                         transactionReference:
                           type: string
+                          x-personal: true
+                        transferCode:
+                          nullable: true
+                          type: string
+                          x-personal: true
                         userId:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -67498,6 +67778,7 @@ paths:
                         verifiedReference:
                           nullable: true
                           type: string
+                          x-personal: true
                       required:
                         - id
                         - userId
@@ -67505,6 +67786,13 @@ paths:
                         - transactionReference
                         - transactionDate
                         - claimedVnd
+                        - productName
+                        - quantity
+                        - channel
+                        - orderCode
+                        - transferCode
+                        - trackingCode
+                        - awardedPoints
                         - note
                         - recognizedVnd
                         - verifiedReference
@@ -67900,6 +68188,12 @@ paths:
           application/json:
             schema:
               properties:
+                channel:
+                  default: null
+                  maxLength: 80
+                  minLength: 1
+                  nullable: true
+                  type: string
                 claimedVnd:
                   maximum: 2147483647
                   minimum: 1
@@ -67915,14 +68209,43 @@ paths:
                 note:
                   nullable: true
                   type: string
+                orderCode:
+                  default: null
+                  maxLength: 128
+                  minLength: 1
+                  nullable: true
+                  type: string
+                productName:
+                  default: null
+                  maxLength: 255
+                  minLength: 1
+                  nullable: true
+                  type: string
+                quantity:
+                  default: null
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                trackingCode:
+                  default: null
+                  maxLength: 128
+                  minLength: 1
+                  nullable: true
+                  type: string
                 transactionDate:
                   maxLength: 40
                   type: string
                 transactionReference:
                   pattern: ^[A-Za-z0-9:_.-]{8,128}$
                   type: string
+                transferCode:
+                  default: null
+                  maxLength: 128
+                  minLength: 1
+                  nullable: true
+                  type: string
               required:
-                - transactionReference
                 - transactionDate
                 - claimedVnd
                 - evidenceIds
@@ -67935,6 +68258,15 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
+                  awardedPoints:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  channel:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   claimedVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -67951,6 +68283,19 @@ paths:
                     nullable: true
                     type: string
                     x-personal: true
+                  orderCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  productName:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  quantity:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
                   recognizedVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -67959,6 +68304,7 @@ paths:
                   reviewReason:
                     nullable: true
                     type: string
+                    x-personal: true
                   reviewedAt:
                     format: date-time
                     nullable: true
@@ -67967,15 +68313,27 @@ paths:
                   status:
                     enum:
                       - submitted
+                      - checking
+                      - needs_evidence
                       - approved
                       - rejected
+                      - cancelled
                     type: string
+                  trackingCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   transactionDate:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                     type: string
                   transactionReference:
                     type: string
+                    x-personal: true
+                  transferCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   userId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -67983,6 +68341,7 @@ paths:
                   verifiedReference:
                     nullable: true
                     type: string
+                    x-personal: true
                 required:
                   - id
                   - userId
@@ -67990,6 +68349,13 @@ paths:
                   - transactionReference
                   - transactionDate
                   - claimedVnd
+                  - productName
+                  - quantity
+                  - channel
+                  - orderCode
+                  - transferCode
+                  - trackingCode
+                  - awardedPoints
                   - note
                   - recognizedVnd
                   - verifiedReference
@@ -68028,6 +68394,15 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
+                  awardedPoints:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  channel:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   claimedVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -68073,6 +68448,19 @@ paths:
                     nullable: true
                     type: string
                     x-personal: true
+                  orderCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  productName:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  quantity:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
                   recognizedVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -68081,6 +68469,7 @@ paths:
                   reviewReason:
                     nullable: true
                     type: string
+                    x-personal: true
                   reviewedAt:
                     format: date-time
                     nullable: true
@@ -68089,15 +68478,27 @@ paths:
                   status:
                     enum:
                       - submitted
+                      - checking
+                      - needs_evidence
                       - approved
                       - rejected
+                      - cancelled
                     type: string
+                  trackingCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   transactionDate:
                     format: date-time
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                     type: string
                   transactionReference:
                     type: string
+                    x-personal: true
+                  transferCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
                   userId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -68105,6 +68506,7 @@ paths:
                   verifiedReference:
                     nullable: true
                     type: string
+                    x-personal: true
                 required:
                   - id
                   - userId
@@ -68112,6 +68514,13 @@ paths:
                   - transactionReference
                   - transactionDate
                   - claimedVnd
+                  - productName
+                  - quantity
+                  - channel
+                  - orderCode
+                  - transferCode
+                  - trackingCode
+                  - awardedPoints
                   - note
                   - recognizedVnd
                   - verifiedReference
@@ -68131,6 +68540,173 @@ paths:
         - access_token: []
         - __Host-mu_admin: []
       summary: My claim with its photos
+      tags:
+        - loyalty
+  /api/v1/loyalty/claims/{claimId}/update:
+    post:
+      operationId: ClaimsController_update_v1
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - properties:
+                    action:
+                      enum:
+                        - cancel
+                      type: string
+                  required:
+                    - action
+                  type: object
+                - properties:
+                    action:
+                      enum:
+                        - supplement
+                      type: string
+                    evidenceIds:
+                      items:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      maxItems: 12
+                      minItems: 1
+                      type: array
+                  required:
+                    - action
+                    - evidenceIds
+                  type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  awardedPoints:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  channel:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  claimedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  orderCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  productName:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  quantity:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  recognizedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  reviewReason:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  reviewedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  status:
+                    enum:
+                      - submitted
+                      - checking
+                      - needs_evidence
+                      - approved
+                      - rejected
+                      - cancelled
+                    type: string
+                  trackingCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  transactionDate:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  transactionReference:
+                    type: string
+                    x-personal: true
+                  transferCode:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  verifiedReference:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                required:
+                  - id
+                  - userId
+                  - status
+                  - transactionReference
+                  - transactionDate
+                  - claimedVnd
+                  - productName
+                  - quantity
+                  - channel
+                  - orderCode
+                  - transferCode
+                  - trackingCode
+                  - awardedPoints
+                  - note
+                  - recognizedVnd
+                  - verifiedReference
+                  - reviewReason
+                  - reviewedAt
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Supply requested evidence or cancel an open claim
       tags:
         - loyalty
   /api/v1/loyalty/gifts/{redemptionId}/delivery:

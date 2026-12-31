@@ -1,3 +1,4 @@
+import { DEFAULT_VOUCHER_POLICY } from '@mu/domain';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
@@ -107,4 +108,13 @@ it('answers other modules and keeps the scopes of admins in the same history', a
   });
   const filtered = await request(app.getHttpServer()).get(`${URL}?name=buyback`).set(signedInAs(ADMIN)).expect(200);
   expect(filtered.body).toMatchObject({ total: 2, items: [{ version: 2 }, { version: 1 }] });
+});
+
+it('validates and returns the approved voucher buybacks by SKU', async () => {
+  await approve('voucher', { settings: { ...DEFAULT_VOUCHER_POLICY, buybackBySkuVnd: { PREMIUM: -1 } } }).expect(400);
+  const settings = { ...DEFAULT_VOUCHER_POLICY, buybackBySkuVnd: { PREMIUM: 4_600_000 } };
+  await approve('voucher', { settings }).expect(201);
+  const { body } = await request(app.getHttpServer()).get(`${URL}?name=voucher`).set(signedInAs(ADMIN)).expect(200);
+  expect(body).toMatchObject({ items: [{ version: 1, settings }] });
+  expect(await app.get(PoliciesFacade).findLatest('voucher')).toMatchObject({ version: 1, settings });
 });

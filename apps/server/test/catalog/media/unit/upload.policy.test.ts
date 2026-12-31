@@ -39,7 +39,8 @@ describe('what may be uploaded', () => {
         return false;
       }
     });
-    expect(withVideo).toEqual(['buyback', 'buyback_inspection', 'return']);
+    expect(withVideo).toEqual(['buyback', 'buyback_inspection', 'loyalty_claim', 'return']);
+    expect(() => acceptedType('loyalty_claim', video(100 * MEGABYTE + 1))).toThrow('100 MB');
     expect(() => acceptedType('return', video(100 * MEGABYTE + 1))).toThrow('100 MB');
   });
 

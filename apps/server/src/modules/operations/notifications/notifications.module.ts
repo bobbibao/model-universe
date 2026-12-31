@@ -36,6 +36,7 @@ import { AnnouncePawnChangedHandler } from './application/announcements/trade-in
 import { AnnouncePawnDueHandler } from './application/announcements/trade-in/announce-pawn-due.handler.js';
 import { AnnouncePaymentConfirmedHandler } from './application/announcements/payments/announce-payment-confirmed.handler.js';
 import { AnnouncePaymentProblemHandler } from './application/announcements/payments/announce-payment-problem.handler.js';
+import { AnnounceClaimChangedHandler } from './application/announcements/customers/announce-claim-changed.handler.js';
 import { AnnouncePointsEarnedHandler } from './application/announcements/customers/announce-points-earned.handler.js';
 import { AnnounceProductRestockedHandler } from './application/announcements/customers/announce-product-restocked.handler.js';
 import { AnnouncePromotionProblemsHandler } from './application/announcements/customers/announce-promotion-problems.handler.js';
@@ -177,6 +178,7 @@ import { NoticesController } from './presentation/customer/notices.controller.js
     AnnouncePawnDueHandler,
     AnnouncePaymentConfirmedHandler,
     AnnouncePaymentProblemHandler,
+    AnnounceClaimChangedHandler,
     AnnouncePointsEarnedHandler,
     AnnouncePromotionProblemsHandler,
     AnnounceRefundCompletedHandler,
