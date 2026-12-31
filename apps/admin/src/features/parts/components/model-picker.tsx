@@ -152,6 +152,18 @@ export const ModelPicker = ({ models, error, onChange }: IModelPickerProps) => {
           ))}
         </ul>
       )}
+      {models.length > 1 ? (
+        <Button
+          type="button"
+          variant="ghost"
+          className="self-start"
+          onClick={() => {
+            onChange([]);
+          }}
+        >
+          Bỏ tất cả mô hình
+        </Button>
+      ) : null}
       {isAdding ? (
         <ModelModal
           name={text.trim()}
