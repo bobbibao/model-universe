@@ -77,6 +77,10 @@ it('slows down one connection that asks too often, and no other', async () => {
 // ChatGPT stops a call by itself when a file goes into a field that is not declared like this.
 it('declares attached pictures the way ChatGPT hands files to a tool', async () => {
   const tools = await listTools('/api/mcp/admin', { Authorization: `Bearer ${token}` });
+  const keep = tools.find(({ name }) => name === 'keep_photo')!;
+  expect(keep._meta).toEqual({ 'openai/fileParams': ['photo'] });
+  // A photo or a link: which one is there, the shop checks itself.
+  expect(keep.inputSchema.required.toSorted()).toEqual(['idempotencyKey', 'purpose']);
   const upload = tools.find(({ name }) => name === 'upload_product_images')!;
   expect(upload._meta).toEqual({ 'openai/fileParams': ['images'] });
   expect(upload.inputSchema.required).toEqual(['images']);
@@ -90,4 +94,7 @@ it('declares attached pictures the way ChatGPT hands files to a tool', async () 
   for (const property of Object.values(items.properties)) expect(property).toMatchObject({ type: 'string' });
   // Any of these in the schema of a file, and ChatGPT refuses the tool without a word.
   expect(JSON.stringify(items)).not.toMatch(/"(default|anyOf|oneOf|nullable|\$ref)"/);
+  const { description, ...photo } = keep.inputSchema.properties.photo as Record<string, unknown>;
+  expect(description).toMatch(/attached here/);
+  expect(photo).toEqual(items);
 });

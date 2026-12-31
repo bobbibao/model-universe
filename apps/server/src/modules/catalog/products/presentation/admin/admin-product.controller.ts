@@ -166,7 +166,9 @@ export class AdminProductController {
 
   @Patch(':productId')
   @RequirePermission('products:draft')
-  @ApiOperation({ summary: 'Change a product; staff change only what is not on sale yet' })
+  @ApiOperation({
+    summary: 'Change a product, publish it for sale or hide it; staff change only what is not on sale yet',
+  })
   @ApiOkResponse({ standardSchema: productResponseSchema })
   async edit(
     @Param('productId', { schema: idSchema }) productId: number,

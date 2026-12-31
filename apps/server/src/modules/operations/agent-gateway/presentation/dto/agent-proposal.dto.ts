@@ -34,6 +34,24 @@ export const proposalResponseSchema = z.object({
   ),
 });
 
+export const searchCasesSchema = z.object({
+  q: z.string().trim().max(200).default(''),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+export type SearchCasesDto = z.output<typeof searchCasesSchema>;
+
+export const finishedCasesResponseSchema = z.array(
+  z.object({
+    threadId: z.string(),
+    kind: z.string().nullable(),
+    outcome: z.string().nullable(),
+    verdict: z.string().nullable(),
+    story: z.string(),
+    lessons: z.array(z.string()),
+    closedAt: z.iso.datetime(),
+  }),
+);
+
 const note = z.string().trim().min(1).max(1000);
 export const decideProposalSchema = z.discriminatedUnion('decision', [
   z.object({

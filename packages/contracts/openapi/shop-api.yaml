@@ -7097,6 +7097,77 @@ paths:
       tags:
         - agent
       x-permission: agent:manage
+  /api/v1/admin/agent/cases:
+    get:
+      operationId: AdminAgentCasesController_list_v1
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema:
+            default: ""
+            maxLength: 200
+            type: string
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            maximum: 50
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    closedAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    kind:
+                      nullable: true
+                      type: string
+                    lessons:
+                      items:
+                        type: string
+                      type: array
+                    outcome:
+                      nullable: true
+                      type: string
+                    story:
+                      type: string
+                    threadId:
+                      type: string
+                    verdict:
+                      nullable: true
+                      type: string
+                  required:
+                    - threadId
+                    - kind
+                    - outcome
+                    - verdict
+                    - story
+                    - lessons
+                    - closedAt
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The knowledge of the agent, its finished proposals with their measured results and lessons
+      tags:
+        - agent
+      x-permission: agent:read
   /api/v1/admin/agent/proposals:
     get:
       operationId: AdminAgentProposalsController_list_v1
@@ -42614,7 +42685,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
-      summary: Change a product; staff change only what is not on sale yet
+      summary: Change a product, publish it for sale or hide it; staff change only what is not on sale yet
       tags:
         - products
       x-permission: products:draft

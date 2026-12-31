@@ -6,6 +6,7 @@ export { ApplicationChangesService } from './services/application-changes.servic
 export { OperationCatalogue } from './services/operation.catalogue.js';
 export { PictureReader } from './services/picture.reader.js';
 export { type OperationAnswer, OperationRunner } from './services/operation.runner.js';
+export { attachedFileSchema } from './tools/attached-file.schema.js';
 export { outcomeAnswer, preparedAnswer, toolAnswer } from './tools/bridge-answer.js';
 export { BridgeChangeTools } from './tools/bridge-change.tools.js';
 export { BridgeTools } from './tools/bridge.tools.js';

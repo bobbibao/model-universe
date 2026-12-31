@@ -7,7 +7,7 @@ import type { IApplicationAtWork } from '#modules/operations/connections/index.j
 
 const ROOT = '/api/v1/admin';
 const operation = (id: string, method: IOperation['method'], path: string, names: string[] = []): IOperation => ({
-  ...{ id, method, path: `${ROOT}${path}`, summary: id, area: 'orders', body: null, files: null },
+  ...{ id, method, path: `${ROOT}${path}`, summary: id, area: 'orders', body: null, files: null, maxFiles: 1 },
   formFields: {},
   parameters: names.map((name) => ({
     ...{ name, in: path.includes(`{${name}}`) ? 'path' : 'query', isRequired: false, schema: {} },
