@@ -692,6 +692,26 @@ the name and at the host the answer goes to, choose what it may do, and enter th
 Then ask the application: "Check the connection to the shop." It calls `get_connection`. Then: "Which products are about
 to sell out?"
 
+### Choose when the application asks first
+
+Claude and ChatGPT draw their own page for this. The shop only says of each tool what it is called and whether it reads,
+changes or overwrites something. An admin has 11 tools that read and 10 that change something.
+
+- **Claude** (web or desktop): **Customize**, **Connectors**, the connection of the shop, **Tool permissions**. There
+  are two groups, read-only and write/delete. Each group and each tool gets **Always allow**, **Needs approval** (also
+  called **Always ask**) or **Blocked**.
+- **ChatGPT** has one choice for the whole connection, not one for each tool: **Settings**, **Plugins**, the connection,
+  **Permission**. It is **Always ask**, **Allow read-only tools**, **Allow low-risk tools** or, where offered, **Allow
+  all tools**. In the developer mode the page of the connection also turns single tools off.
+- **Keep `confirm_change` at asking.** It does every change that is prepared, from a price to an order. The shop does
+  not see whether a person said yes, only that the change was prepared. Where a code is needed, it still wants the code.
+- `change_shop`, `edit_product` and `change_product_pictures` take effect at once, so think twice there too.
+- `read_shop`, `change_shop`, `prepare_change` and `confirm_change` stand for many operations each. What an application
+  may do in one area, such as money, is chosen on the page of the shop where an admin allows the connection.
+
+After an update of the shop that changes the tools, press **Refresh** in ChatGPT. When Claude still shows the old ones,
+disconnect there and connect again.
+
 ### Pictures from a conversation
 
 In ChatGPT an admin attaches pictures and says what they are for: "Add these to Zeta", "Make this the main picture", "Add

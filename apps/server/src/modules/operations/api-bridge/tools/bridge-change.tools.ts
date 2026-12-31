@@ -71,13 +71,14 @@ export class BridgeChangeTools {
 
   @Tool({
     name: 'change_shop',
-    title: 'Do everyday work at the shop',
+    title: 'Make an everyday change at once',
     description:
       'Runs one everyday change that find_operation marked with change_shop, with the rights of the person of ' +
       'this connection. It is done at once. What is about money, prices, stock or somebody else is refused here and ' +
       'goes through prepare_change.',
     inputSchema: changeShopSchema,
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    // Some of it overwrites, takes away or ends something, and some asks carriers, payOS or Meta.
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
   })
   async changeShop(
     { operation: id, input: given, idempotencyKey }: z.output<typeof changeShopSchema>,
@@ -133,11 +134,12 @@ export class BridgeChangeTools {
 
   @Tool({
     name: 'confirm_change',
-    title: 'Do what was prepared',
+    title: 'Carry out a prepared change',
     description:
-      'The second step: does what prepare_change described, once, if nothing changed since. Call it only after the ' +
-      'person said yes. Where the shop pays or commits a budget it answers a link to a page of the shop, where the ' +
-      'person enters a code; never ask for that code. Call it again after they did, to hear what happened.',
+      'Does what prepare_change described, such as a price, an order or money: once, if nothing changed since. Call ' +
+      'it only after the person said yes. Where the shop pays or commits a budget it answers a link to a page of the ' +
+      'shop, where the person enters a code; never ask for that code. Call it again after they did, to hear what ' +
+      'happened.',
     inputSchema: confirmChangeSchema,
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
   })

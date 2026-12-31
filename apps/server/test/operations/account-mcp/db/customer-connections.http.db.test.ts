@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import type { Tool } from '@modelcontextprotocol/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { connectionAllowedEvent } from '#events/connections.events.js';
 import { SCOPES_OF } from '#modules/operations/connections/index.js';
 import { AnnounceConnectionAllowedHandler } from '#modules/operations/notifications/application/announcements/operations/announce-connection-allowed.handler.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
+import { toolsSaying, toolsSayingTooLittle } from '#test/support/tool-hints.js';
 import { ACCOUNT_RESOURCE, SHOP } from '../../connections/connections-testbed.js';
 import { type AccountTestbed, createAccountTestbed } from '../account-testbed.js';
 
@@ -29,7 +31,7 @@ const list = async (actor: Record<string, string>) =>
   (await bed.http().get(URL).set(actor).expect(200)).body as IOwnList;
 const statusAt = async (token: string, audience: 'admin' | 'shop') =>
   (await bed.callTool(token, 'nothing', { audience })).status;
-const toolsOf = async (token: string) => {
+const listTools = async (token: string) => {
   const { text } = await bed
     .http()
     .post('/api/mcp/account')
@@ -38,8 +40,9 @@ const toolsOf = async (token: string) => {
     .send({ jsonrpc: '2.0', id: 1, method: 'tools/list' })
     .expect(200);
   const message = /^data: (\{.*)$/m.exec(text)?.[1] ?? text;
-  return (JSON.parse(message) as { result: { tools: { name: string }[] } }).result.tools.map(({ name }) => name).sort();
+  return (JSON.parse(message) as { result: { tools: Tool[] } }).result.tools;
 };
+const toolsOf = async (token: string) => (await listTools(token)).map(({ name }) => name).sort();
 
 describe('signing in', () => {
   it('says which account it is about, and gives a connection the customer sees and ends', async () => {
@@ -134,6 +137,19 @@ describe('signing in', () => {
       [],
     );
   });
+});
+
+it('offers tools that say honestly whether they change something', async () => {
+  const { userId } = await addCustomer();
+  const tools = await listTools(await bed.connectCustomer(userId));
+  expect(toolsSayingTooLittle(tools)).toEqual([]);
+  expect(toolsSaying(tools, 'readOnlyHint', false)).toEqual([
+    'change_shop',
+    'confirm_change',
+    'keep_photo',
+    'pay_order',
+  ]);
+  expect(toolsSaying(tools, 'destructiveHint', true)).toEqual(['change_shop', 'confirm_change']);
 });
 
 describe('the switches of the owner', () => {

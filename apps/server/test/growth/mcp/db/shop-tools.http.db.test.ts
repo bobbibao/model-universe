@@ -7,6 +7,7 @@ import type { ProductAnswer } from '#modules/growth/mcp/tools/shop-tools.schema.
 import { addProduct } from '#test/fakes/product-rows.js';
 import { insertRow } from '#test/support/insert-row.js';
 import { startApi } from '#test/support/test-apps.js';
+import { toolsSaying, toolsSayingTooLittle } from '#test/support/tool-hints.js';
 
 const now = new Date();
 const times = { created_at: now, updated_at: now };
@@ -62,10 +63,9 @@ describe('the MCP endpoint', () => {
       'list_product_filters',
       'search_products',
     ]);
-    for (const { annotations, description } of tools) {
-      expect(annotations?.readOnlyHint).toBe(true);
-      expect(description).toBeTruthy();
-    }
+    expect(toolsSaying(tools, 'readOnlyHint', true)).toHaveLength(tools.length);
+    expect(toolsSayingTooLittle(tools)).toEqual([]);
+    for (const { description } of tools) expect(description).toBeTruthy();
   });
 
   it('refuses a page of another site', async () => {

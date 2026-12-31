@@ -228,6 +228,10 @@ of it. A tool for each of 400 operations would fill the memory of every assistan
   admin site reads it, and answers what will happen with the numbers of the shop. `confirm_change` takes the id of that
   answer: once, within ten minutes, by the same connection. It reads the record again and does nothing when anything in it
   is another one now. The expected values and versions a route has are checked by the route as well.
+- **Each tool says what its worst operation does.** Claude and ChatGPT sort tools by their hints and ask by them, so
+  `change_shop` counts as destructive: most of what it runs only adds, but some overwrites, takes away or ends
+  something. `prepare_change` counts as reading: it keeps what was asked for ten minutes and changes nothing of the
+  shop. A tool is never called read-only to spare a question. A test names the tools of each kind.
 - **Where the shop pays or commits a budget, a code.** Refunds, buybacks, pawns, ads, the settings of the agent and the
   policies wait for a page of the shop, where the person sees the same summary and enters a code of their authenticator
   app. Never in the chat: a page of ours shows what the shop will do, not what an assistant says about it, and the
