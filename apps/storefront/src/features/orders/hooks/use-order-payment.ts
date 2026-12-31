@@ -15,61 +15,96 @@ export const useOrderPayment = (order: Order) => {
   const problemText = useAccountProblem();
   const [payment, setPayment] = useState<OrderPayment>();
   const [isLoading, setIsLoading] = useState(false);
-  const [hasFailed, setHasFailed] = useState(false);
+  const [problem, setProblem] = useState<string>();
+  const [isChecking, setIsChecking] = useState(false);
+  const [checkProblem, setCheckProblem] = useState<string>();
   const [isOpening, setIsOpening] = useState(false);
   const opening = useRef(false);
   const requestId = useRef(0);
+  const checkId = useRef(0);
+  const activeCheck = useRef<number | null>(null);
   const isDue = isAwaitingPayment(order);
   const orderId = order.id;
-  const params = { path: { orderId } };
 
   const reload = useCallback(async (): Promise<void> => {
     if (!isDue) return;
     const ticket = ++requestId.current;
+    activeCheck.current = null;
     setIsLoading(true);
-    setHasFailed(false);
+    setIsChecking(false);
+    setProblem(undefined);
+    setCheckProblem(undefined);
     try {
       const next = await answerOf(
         visitorApi().GET('/api/v1/orders/{orderId}/payment', { params: { path: { orderId } } }),
       );
       if (ticket === requestId.current) setPayment(next);
-    } catch {
-      if (ticket === requestId.current) setHasFailed(true);
+    } catch (error) {
+      if (ticket === requestId.current) setProblem(problemText(error));
     } finally {
       if (ticket === requestId.current) setIsLoading(false);
     }
-  }, [orderId, isDue]);
+  }, [orderId, isDue, problemText]);
 
   useEffect(() => {
     if (!isDue) return undefined;
     void reload();
     return () => {
       requestId.current += 1;
+      activeCheck.current = null;
     };
   }, [reload, isDue]);
+
+  /** Asks the bank whether the money came. */
+  const check = useCallback(async (): Promise<boolean> => {
+    if (!isDue || activeCheck.current !== null) return false;
+    const generation = requestId.current;
+    const ticket = ++checkId.current;
+    activeCheck.current = ticket;
+    setIsChecking(true);
+    setCheckProblem(undefined);
+    try {
+      const next = await answerOf(
+        visitorApi().POST('/api/v1/orders/{orderId}/payment/reconcile', { params: { path: { orderId } } }),
+      );
+      if (generation !== requestId.current) return false;
+      if (!next.paid) return false;
+      setPayment(next);
+      return true;
+    } catch (error) {
+      if (generation === requestId.current) setCheckProblem(problemText(error));
+      return false;
+    } finally {
+      if (activeCheck.current === ticket) {
+        activeCheck.current = null;
+        setIsChecking(false);
+      }
+    }
+  }, [orderId, isDue, problemText]);
 
   return {
     payment: isDue ? payment : undefined,
     isDue,
     isLoading: isDue && isLoading,
-    hasFailed: isDue && hasFailed,
+    problem: isDue ? problem : undefined,
+    hasFailed: isDue && problem !== undefined,
+    isChecking: isDue && isChecking,
+    checkProblem: isDue ? checkProblem : undefined,
     isOpening,
     reload,
-    /** Asks the bank whether the money came. */
-    check: async (): Promise<boolean> => {
-      const next = await answerOf(visitorApi().POST('/api/v1/orders/{orderId}/payment/reconcile', { params }));
-      if (!next.paid) return false;
-      setPayment(next);
-      return true;
-    },
+    check,
     openLink: async (): Promise<PaymentLink | undefined> => {
       if (opening.current) return undefined;
       opening.current = true;
       setIsOpening(true);
       try {
         const link = await answerOf(
-          visitorApi().POST('/api/v1/orders/{orderId}/payment-link', { params, body: { locale } }),
+          visitorApi().POST('/api/v1/orders/{orderId}/payment-link', {
+            params: { path: { orderId } },
+            body: { locale },
+          }),
         );
+        setCheckProblem(undefined);
         setPayment((current) => current && { ...current, link });
         return link;
       } catch (error) {

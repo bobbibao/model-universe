@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/feedback/toast';
@@ -10,6 +10,7 @@ import SignUpPage from '@/app/[locale]/auth/signup/page';
 import UserProfilePage from '@/app/[locale]/user-profile/page';
 import { SessionProvider } from '@/features/session/components/session-provider';
 import { safeReturnPath, withoutLocale } from '@/features/session/utils/return-path';
+import { writeAccountDraft } from '@/lib/utils/account-draft';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
@@ -107,6 +108,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  sessionStorage.clear();
   window.history.replaceState(null, '', '/');
 });
 
@@ -250,6 +252,147 @@ describe('sign-up page', () => {
       ]);
     });
   });
+
+  it('drops an oversized referral link, rejects oversized typed codes, and allows sign-up when the referral check loses connection', async () => {
+    const baseApi = {
+      ...GUEST,
+      'POST /api/v1/auth/register/request-otp': {},
+      'POST /api/v1/auth/register/verify-otp': { body: { registrationToken: 'made-up-token' } },
+      'POST /api/v1/auth/register': { status: 201, body: { user: ACCOUNT } },
+    };
+    const reachProfile = async (ref: string) => {
+      show(await SignUpPage({ ...localeOf('vi'), searchParams: Promise.resolve({ ref }) }));
+      type(/^Email/, 'khach@shop.example');
+      press('Gửi mã OTP');
+      await screen.findByLabelText(/^Mã OTP/);
+      type(/^Mã OTP/, '123456');
+      press('Xác thực');
+      await screen.findByLabelText('Họ');
+    };
+    const fillRequiredProfile = (): void => {
+      type(/^Tên/, 'An');
+      type(/^Họ/, 'Nguyễn');
+      type(/^Giới tính/, 'F');
+      type(/^Số điện thoại/, '0900000001');
+      type(/^Địa chỉ/, '1 Đường Thử');
+      type(/^Mật khẩu/, 'made-up-password');
+      type(/^Nhập lại mật khẩu/, 'made-up-password');
+    };
+
+    const oversizedApi = fakeVisitorApi({
+      ...baseApi,
+      'GET /api/v1/promotions/referral': refusal(400, 'BAD_REQUEST'),
+    });
+    await reachProfile('A'.repeat(33));
+    expect(screen.getByLabelText(/^Mã giới thiệu/)).toHaveValue('');
+    fillRequiredProfile();
+
+    type(/^Mã giới thiệu/, 'B'.repeat(33));
+    press('Hoàn tất đăng ký');
+    expect(await screen.findByText(/^Không có mã giới thiệu này/)).toBeInTheDocument();
+    expect(oversizedApi.callsOf('GET /api/v1/promotions/referral')).toEqual([]);
+    expect(oversizedApi.callsOf('POST /api/v1/auth/register')).toEqual([]);
+
+    type(/^Mã giới thiệu/, '');
+    press('Hoàn tất đăng ký');
+    await waitFor(() => {
+      expect(oversizedApi.callsOf('POST /api/v1/auth/register')).toHaveLength(1);
+    });
+    expect(oversizedApi.callsOf('POST /api/v1/auth/register')[0]).not.toHaveProperty('referralCode');
+
+    cleanup();
+    const offlineApi = fakeVisitorApi({
+      ...baseApi,
+      'GET /api/v1/promotions/referral': () => {
+        throw new TypeError('Failed to fetch');
+      },
+    });
+    await reachProfile('HAKX7B');
+    fillRequiredProfile();
+    press('Hoàn tất đăng ký');
+    await waitFor(() => {
+      expect(offlineApi.callsOf('POST /api/v1/auth/register')).toMatchObject([{ referralCode: 'HAKX7B' }]);
+    });
+  });
+
+  it('validates the birth date range in Vietnam time in Vietnamese and English without calling the server', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      // 01:00 on 2026-12-31 in Vietnam (still 2026-12-30 in UTC).
+      vi.setSystemTime(new Date('2026-12-30T18:00:00.000Z'));
+      const api = fakeVisitorApi({
+        ...GUEST,
+        'POST /api/v1/auth/register/request-otp': {},
+        'POST /api/v1/auth/register/verify-otp': { body: { registrationToken: 'made-up-token' } },
+        'POST /api/v1/auth/register': { status: 201, body: { user: ACCOUNT } },
+      });
+
+      show(await SignUpPage({ ...localeOf('vi'), searchParams: Promise.resolve({}) }));
+      type(/^Email/, 'khach@shop.example');
+      press('Gửi mã OTP');
+      await screen.findByLabelText(/^Mã OTP/);
+      type(/^Mã OTP/, '123456');
+      press('Xác thực');
+      await screen.findByLabelText('Họ');
+      type(/^Tên/, 'An');
+      type(/^Họ/, 'Nguyễn');
+      type(/^Giới tính/, 'F');
+      type(/^Số điện thoại/, '0900000001');
+      type(/^Địa chỉ/, '1 Đường Thử');
+      type(/^Mật khẩu/, 'made-up-password');
+      type(/^Nhập lại mật khẩu/, 'made-up-password');
+
+      type(/^Ngày sinh/, '1899-12-31');
+      press('Hoàn tất đăng ký');
+      expect(
+        await screen.findByText('Ngày sinh không hợp lệ. Vui lòng chọn ngày từ 01/01/1900 đến hôm nay.'),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText(/^Ngày sinh/)).toHaveAttribute('aria-invalid', 'true');
+      expect(api.callsOf('POST /api/v1/auth/register')).toEqual([]);
+
+      type(/^Ngày sinh/, '2027-01-01');
+      press('Hoàn tất đăng ký');
+      expect(
+        await screen.findByText('Ngày sinh không hợp lệ. Vui lòng chọn ngày từ 01/01/1900 đến hôm nay.'),
+      ).toBeInTheDocument();
+      expect(api.callsOf('POST /api/v1/auth/register')).toEqual([]);
+
+      // Today in Vietnam (2026-12-31) is accepted.
+      type(/^Ngày sinh/, '2026-12-31');
+      press('Hoàn tất đăng ký');
+      await waitFor(() => {
+        expect(api.callsOf('POST /api/v1/auth/register')).toMatchObject([{ birthDate: '2026-12-31' }]);
+      });
+
+      cleanup();
+      const enApi = fakeVisitorApi({
+        ...GUEST,
+        'POST /api/v1/auth/register/request-otp': {},
+        'POST /api/v1/auth/register/verify-otp': { body: { registrationToken: 'made-up-token' } },
+        'POST /api/v1/auth/register': { status: 201, body: { user: ACCOUNT } },
+      });
+      show(await SignUpPage({ ...localeOf('en'), searchParams: Promise.resolve({}) }), 'en');
+      type(/^Email/, 'khach@shop.example');
+      press('Send code');
+      await screen.findByLabelText(/^Verification code/);
+      type(/^Verification code/, '123456');
+      press('Verify');
+      await screen.findByLabelText('Last name');
+      type(/^First name/, 'An');
+      type(/^Last name/, 'Nguyen');
+      type(/^Gender/, 'F');
+      type(/^Phone number/, '0900000001');
+      type(/^Address/, '1 Test Street');
+      type(/^Password/, 'made-up-password');
+      type(/^Repeat password/, 'made-up-password');
+      type(/^Date of birth/, '2027-01-01');
+      press('Create account');
+      expect(await screen.findByText('Enter a valid date of birth from 1900-01-01 to today.')).toBeInTheDocument();
+      expect(enApi.callsOf('POST /api/v1/auth/register')).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('sign-up page after it was loaded again', () => {
@@ -363,6 +506,60 @@ describe('account page', () => {
     expect(api.callsOf('PUT /api/v1/users/me')).toEqual([{ phone: '0911 222 333' }]);
   });
 
+  it('rejects out-of-range birth dates in the profile modal in Vietnamese and English without sending to the server', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-30T18:00:00.000Z'));
+      const api = fakeVisitorApi({
+        ...SIGNED_IN,
+        'GET /api/v1/loyalty': { body: MEMBERSHIP },
+        'PUT /api/v1/users/me': (body) => ({ body: { user: { ...ACCOUNT, ...(body as object) } } }),
+      });
+
+      await showAccount('account');
+      fireEvent.click(await screen.findByRole('button', { name: 'Cập nhật Ngày sinh' }));
+      const dialog = screen.getByRole('dialog', { name: 'Cập nhật Ngày sinh' });
+      const input = within(dialog).getByLabelText('Ngày sinh');
+      expect(input).toHaveAttribute('max', '2026-12-31');
+
+      fireEvent.change(input, { target: { value: '1899-05-20' } });
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cập nhật' }));
+      expect(
+        await within(dialog).findByText('Ngày sinh không hợp lệ. Vui lòng chọn ngày từ 01/01/1900 đến hôm nay.'),
+      ).toBeInTheDocument();
+      expect(input).toHaveAttribute('aria-invalid', 'true');
+      expect(api.callsOf('PUT /api/v1/users/me')).toEqual([]);
+
+      fireEvent.change(input, { target: { value: '2027-01-01' } });
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cập nhật' }));
+      expect(api.callsOf('PUT /api/v1/users/me')).toEqual([]);
+
+      fireEvent.change(input, { target: { value: '2026-12-31' } });
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cập nhật' }));
+      await waitFor(() => {
+        expect(api.callsOf('PUT /api/v1/users/me')).toEqual([{ birthDate: '2026-12-31' }]);
+      });
+
+      cleanup();
+      const enApi = fakeVisitorApi({
+        ...SIGNED_IN,
+        'GET /api/v1/loyalty': { body: MEMBERSHIP },
+        'PUT /api/v1/users/me': (body) => ({ body: { user: { ...ACCOUNT, ...(body as object) } } }),
+      });
+      show(await UserProfilePage({ ...localeOf('en'), searchParams: Promise.resolve({ section: 'account' }) }), 'en');
+      fireEvent.click(await screen.findByRole('button', { name: 'Update Date of birth' }));
+      const enDialog = screen.getByRole('dialog', { name: 'Update Date of birth' });
+      fireEvent.change(within(enDialog).getByLabelText('Date of birth'), { target: { value: '2027-01-01' } });
+      fireEvent.click(within(enDialog).getByRole('button', { name: 'Update' }));
+      expect(
+        await within(enDialog).findByText('Enter a valid date of birth from 1900-01-01 to today.'),
+      ).toBeInTheDocument();
+      expect(enApi.callsOf('PUT /api/v1/users/me')).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps the password form open when the current password is wrong', async () => {
     fakeVisitorApi({
       ...SIGNED_IN,
@@ -390,7 +587,9 @@ describe('account page', () => {
     expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument();
   });
 
-  it('signs out', async () => {
+  it('signs out and removes saved drafts for that account', async () => {
+    writeAccountDraft(ACCOUNT.id, 'address-book', { addressId: null, label: 'Nhà' });
+    writeAccountDraft(99, 'address-book', { addressId: null, label: 'Other' });
     const api = fakeVisitorApi({
       ...SIGNED_IN,
       'GET /api/v1/loyalty': { body: MEMBERSHIP },
@@ -400,6 +599,8 @@ describe('account page', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
     expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument();
     expect(api.callsOf('POST /api/v1/auth/logout')).toHaveLength(1);
+    expect(sessionStorage.getItem(`mu-draft:${String(ACCOUNT.id)}:address-book`)).toBeNull();
+    expect(sessionStorage.getItem('mu-draft:99:address-book')).not.toBeNull();
   });
 
   it('embeds the address book inside the account hub when section=addresses', async () => {
@@ -546,5 +747,185 @@ describe('address book', () => {
     shouldFail = false;
     fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
     expect(await screen.findByRole('heading', { name: 'Nhà' })).toBeInTheDocument();
+  });
+
+  it('sends the customer back to sign in when loading addresses answers 401', async () => {
+    location.pathname = '/account/addresses';
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      ...AREAS,
+      'GET /api/v1/addresses': { status: 401, body: { error: 'No.', code: 'unauthorized' } },
+    });
+    await showBook();
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/auth/signin?redirect=%2Faccount%2Faddresses');
+    });
+  });
+
+  it('shows the rate-limit message and lets the customer retry when loading addresses answers 429', async () => {
+    let isLimited = true;
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      ...AREAS,
+      'GET /api/v1/addresses': () =>
+        isLimited ? { status: 429, headers: { 'Retry-After': '120' } } : { body: [HOME] },
+    });
+    await showBook();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Bạn thao tác quá nhiều lần. Vui lòng thử lại sau 2 phút.');
+    isLimited = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByRole('heading', { name: 'Nhà' })).toBeInTheDocument();
+  });
+
+  it('preserves a new address draft and its request key across 401 sign-in and isolates other accounts', async () => {
+    location.pathname = '/account/addresses';
+    const firstApi = fakeVisitorApi({
+      ...SIGNED_IN,
+      ...AREAS,
+      'GET /api/v1/addresses': { body: [] },
+      'POST /api/v1/addresses': { status: 401, body: { error: 'Expired', code: 'unauthorized' } },
+    });
+    await showBook();
+    await addAddress();
+    type(/^Tên địa chỉ/, 'Công ty');
+    type(/^Ghi chú/, 'Gọi trước khi giao');
+    await chooseHome();
+    press('Gửi');
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/auth/signin?redirect=%2Faccount%2Faddresses');
+    });
+    const [firstSent] = firstApi.callsOf('POST /api/v1/addresses');
+    expect(firstSent).toMatchObject({
+      label: 'Công ty',
+      requestKey: expect.stringMatching(/^[A-Za-z0-9:_-]{8,128}$/),
+    });
+
+    // A different account must not see the saved draft.
+    cleanup();
+    fakeVisitorApi({
+      [ME]: { body: { user: { ...ACCOUNT, id: 99 } } },
+      ...AREAS,
+      'GET /api/v1/addresses': { body: [] },
+    });
+    await showBook();
+    expect(await screen.findByText('Bạn chưa lưu địa chỉ giao hàng.')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Tên địa chỉ/)).toBeNull();
+
+    // Returning as the original account restores the editor with all entered fields and reuses the request key.
+    cleanup();
+    const secondApi = fakeVisitorApi({
+      ...SIGNED_IN,
+      ...AREAS,
+      'GET /api/v1/addresses': { body: [] },
+      'POST /api/v1/addresses': { status: 201, body: HOME },
+    });
+    await showBook();
+    expect(await screen.findByLabelText(/^Tên địa chỉ/)).toHaveValue('Công ty');
+    expect(screen.getByLabelText(/^Họ tên người nhận/)).toHaveValue('An Nguyễn');
+    expect(screen.getByLabelText(/^Số điện thoại/)).toHaveValue('0900000001');
+    expect(screen.getByLabelText(/^Ghi chú/)).toHaveValue('Gọi trước khi giao');
+    expect(screen.getByLabelText(/^Số nhà, tên đường/)).toHaveValue('1 Đường Thử');
+
+    press('Gửi');
+    await waitFor(() => {
+      expect(secondApi.callsOf('POST /api/v1/addresses')).toHaveLength(1);
+    });
+    expect(secondApi.callsOf('POST /api/v1/addresses')[0]).toEqual(firstSent);
+    await waitFor(() => {
+      expect(sessionStorage.length).toBe(0);
+    });
+  });
+
+  it('restores edits to an existing address after 401 sign-in and clears the draft once saved', async () => {
+    location.pathname = '/account/addresses';
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      ...AREAS,
+      'GET /api/v1/addresses': { body: [HOME] },
+      'PUT /api/v1/addresses/3': { status: 401, body: { error: 'Expired', code: 'unauthorized' } },
+    });
+    await showBook();
+    expect(await screen.findByText('Đã lưu 1/20 địa chỉ')).toBeInTheDocument();
+    press('Sửa địa chỉ');
+    type(/^Số điện thoại/, '0911222333');
+    type(/^Số nhà, tên đường/, '2 Đường Khác');
+    press('Gửi');
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/auth/signin?redirect=%2Faccount%2Faddresses');
+    });
+
+    cleanup();
+    const secondApi = fakeVisitorApi({
+      ...SIGNED_IN,
+      ...AREAS,
+      'GET /api/v1/addresses': { body: [HOME] },
+      'PUT /api/v1/addresses/3': { body: HOME },
+    });
+    await showBook();
+    expect(await screen.findByLabelText(/^Số điện thoại/)).toHaveValue('0911222333');
+    expect(screen.getByLabelText(/^Số nhà, tên đường/)).toHaveValue('2 Đường Khác');
+    press('Gửi');
+    await waitFor(() => {
+      expect(secondApi.callsOf('PUT /api/v1/addresses/3')).toMatchObject([
+        { expectedVersion: 2, shipping: { phone: '0911222333', address: '2 Đường Khác' } },
+      ]);
+    });
+    await waitFor(() => {
+      expect(sessionStorage.length).toBe(0);
+    });
+  });
+
+  it('ignores a late 401 from the previous account address lookup after another account signs in', async () => {
+    location.pathname = '/account/addresses';
+    let currentUser = ACCOUNT;
+    const otherAddress = { ...HOME, id: 8, label: 'Văn phòng B' };
+    fakeVisitorApi({
+      ...AREAS,
+      [ME]: () => ({ body: { user: currentUser } }),
+      'GET /api/v1/addresses': { body: [otherAddress] },
+    });
+
+    let addressCalls = 0;
+    let markFirstStarted: (() => void) | undefined;
+    const firstStarted = new Promise<void>((resolve) => {
+      markFirstStarted = resolve;
+    });
+    let releaseFirst: (() => void) | undefined;
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (target: Request | string, init?: RequestInit): Promise<Response> => {
+      const url = typeof target === 'string' ? target : target.url;
+      const method = typeof target === 'string' ? (init?.method ?? 'GET') : target.method;
+      if (method === 'GET' && new URL(url, globalThis.location.href).pathname === '/api/v1/addresses') {
+        addressCalls += 1;
+        if (addressCalls === 1) {
+          markFirstStarted?.();
+          await new Promise<void>((resolve) => {
+            releaseFirst = resolve;
+          });
+          return new Response(JSON.stringify({ error: 'Expired', code: 'unauthorized' }), {
+            status: 401,
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+      }
+      return baseFetch(target, init);
+    });
+
+    await showBook();
+    await firstStarted;
+
+    currentUser = { ...ACCOUNT, id: 99, firstName: 'Bình', email: 'b@shop.example' };
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(await screen.findByRole('heading', { name: 'Văn phòng B' })).toBeInTheDocument();
+
+    await act(async () => {
+      releaseFirst?.();
+      await Promise.resolve();
+    });
+    expect(screen.getByRole('heading', { name: 'Văn phòng B' })).toBeInTheDocument();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 });

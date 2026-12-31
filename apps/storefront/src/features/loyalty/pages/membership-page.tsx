@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PromoIcon, type PromoIconName } from '@/components/icons/promo-icon';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { MemberCard } from '@/features/promotions/components/member-card';
@@ -79,41 +79,36 @@ export interface IMembershipPageProps {
   readonly onChange?: (overview: Membership) => void;
 }
 
-/** The points of a member and what they buy. */
-export const MembershipPage = ({ embedded = false, onChange }: IMembershipPageProps) => {
+const OwnMembership = ({ onChange }: { readonly onChange?: ((overview: Membership) => void) | undefined }) => {
   const t = useTranslations('loyalty');
   const common = useTranslations('common');
   const { locale, date } = useShopFormat();
-  const { status, account } = useSession();
   const problemText = useAccountProblem();
-  const tExperience = useTranslations('experience');
-  const router = useRouter();
-  const isElsewhere = account !== null && !embedded;
   const [overview, setOverview] = useState<Membership>();
   const [problem, setProblem] = useState<string>();
   const [gift, setGift] = useState<WalletItem>();
+  const requestId = useRef(0);
 
   const load = useCallback(async (): Promise<void> => {
-    if (!account || !embedded) return;
+    const ticket = ++requestId.current;
     setProblem(undefined);
     try {
       const next = await answerOf(visitorApi().GET('/api/v1/loyalty'));
+      if (ticket !== requestId.current) return;
       setOverview(next);
       onChange?.(next);
     } catch (error) {
+      if (ticket !== requestId.current) return;
       setProblem(problemText(error));
     }
-  }, [account, embedded, onChange, problemText]);
+  }, [onChange, problemText]);
 
   useEffect(() => {
-    setOverview(undefined);
     void load();
+    return () => {
+      requestId.current += 1;
+    };
   }, [load]);
-
-  // A member has this in the account.
-  useEffect(() => {
-    if (isElsewhere) router.replace('/user-profile?section=membership');
-  }, [isElsewhere, router]);
 
   const stats: readonly (readonly [string, number, PromoIconName])[] = overview
     ? [
@@ -123,39 +118,8 @@ export const MembershipPage = ({ embedded = false, onChange }: IMembershipPagePr
       ]
     : [];
 
-  if (isElsewhere)
-    return (
-      <p role="status" className="account-loading">
-        {common('loading')}
-      </p>
-    );
-
   return (
-    <section className={embedded ? 'account-membership service-workspace' : 'mu-wrap service-workspace py-12'}>
-      {embedded ? (
-        <div className="account-section-heading">
-          <div>
-            <h2>{t('title')}</h2>
-            <p>{t('intro')}</p>
-          </div>
-        </div>
-      ) : (
-        <ServiceHeader service="loyalty" title={t('title')} />
-      )}
-
-      {status !== 'loading' && !account ? (
-        <>
-          <ServiceTerms title={tExperience('serviceTerms')}>
-            <p>{t('intro')}</p>
-            <p>{t('earning')}</p>
-            <p className="mu-note">{t('benefits')}</p>
-          </ServiceTerms>
-          <Link href="/auth/signin?redirect=/services/loyalty" className="mu-button">
-            {t('signIn')}
-          </Link>
-        </>
-      ) : null}
-
+    <>
       {problem === undefined ? null : (
         <div role="alert" className="membership-notice">
           <span>{problem}</span>
@@ -171,7 +135,7 @@ export const MembershipPage = ({ embedded = false, onChange }: IMembershipPagePr
         </div>
       )}
 
-      {account && !overview && problem === undefined ? <div className="promo-skeleton" aria-busy="true" /> : null}
+      {!overview && problem === undefined ? <div className="promo-skeleton" aria-busy="true" /> : null}
 
       {overview ? (
         <div className="membership">
@@ -263,6 +227,58 @@ export const MembershipPage = ({ embedded = false, onChange }: IMembershipPagePr
           <OldPurchase claims={overview.claims} onSent={load} />
         </div>
       ) : null}
+    </>
+  );
+};
+
+/** The points of a member and what they buy. */
+export const MembershipPage = ({ embedded = false, onChange }: IMembershipPageProps) => {
+  const t = useTranslations('loyalty');
+  const common = useTranslations('common');
+  const { status, account } = useSession();
+  const tExperience = useTranslations('experience');
+  const router = useRouter();
+  const isElsewhere = account !== null && !embedded;
+
+  // A member has this in the account.
+  useEffect(() => {
+    if (isElsewhere) router.replace('/user-profile?section=membership');
+  }, [isElsewhere, router]);
+
+  if (isElsewhere)
+    return (
+      <p role="status" className="account-loading">
+        {common('loading')}
+      </p>
+    );
+
+  return (
+    <section className={embedded ? 'account-membership service-workspace' : 'mu-wrap service-workspace py-12'}>
+      {embedded ? (
+        <div className="account-section-heading">
+          <div>
+            <h2>{t('title')}</h2>
+            <p>{t('intro')}</p>
+          </div>
+        </div>
+      ) : (
+        <ServiceHeader service="loyalty" title={t('title')} />
+      )}
+
+      {status !== 'loading' && !account ? (
+        <>
+          <ServiceTerms title={tExperience('serviceTerms')}>
+            <p>{t('intro')}</p>
+            <p>{t('earning')}</p>
+            <p className="mu-note">{t('benefits')}</p>
+          </ServiceTerms>
+          <Link href="/auth/signin?redirect=/services/loyalty" className="mu-button">
+            {t('signIn')}
+          </Link>
+        </>
+      ) : null}
+
+      {account && embedded ? <OwnMembership key={account.id} onChange={onChange} /> : null}
     </section>
   );
 };

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { stopBrowserPush } from '@/features/notices/utils/browser-push';
 import { useSession } from '@/features/session/components/session-provider';
 import { answerOf, visitorApi } from '@/lib/api/visitor-api';
+import { clearAccountDrafts } from '@/lib/utils/account-draft';
 
 export interface ISignOutButtonProps {
   readonly className?: string;
@@ -11,7 +12,7 @@ export interface ISignOutButtonProps {
 /** Signs the customer out of the storefront, matching today's studio-signout control. */
 export const SignOutButton = ({ className = '' }: ISignOutButtonProps) => {
   const t = useTranslations('nav');
-  const { setAccount } = useSession();
+  const { account, setAccount } = useSession();
   const [isBusy, setIsBusy] = useState(false);
   const [isFailed, setIsFailed] = useState(false);
 
@@ -22,6 +23,7 @@ export const SignOutButton = ({ className = '' }: ISignOutButtonProps) => {
     try {
       await stopBrowserPush().catch(() => undefined);
       await answerOf(visitorApi().POST('/api/v1/auth/logout'));
+      clearAccountDrafts(account?.id);
       setAccount(null);
     } catch {
       setIsFailed(true);

@@ -58,13 +58,18 @@ const useMatch = (draft: IUnitDraft, onMatch: (match: ConditionMatch | null | un
   const tell = useRef(onMatch);
   tell.current = onMatch;
   const question = JSON.stringify(unitOf(draft));
+  const lastRun = useRef<string | undefined>(draft.match !== undefined ? `${question}|0` : undefined);
 
   useEffect(() => {
     let isCurrent = true;
     const show = (match: ConditionMatch | null | undefined): void => {
       if (isCurrent) tell.current(match);
     };
-    show(undefined);
+    const runKey = `${question}|${String(round)}`;
+    if (lastRun.current !== runKey) {
+      lastRun.current = runKey;
+      show(undefined);
+    }
     const timer = setTimeout(() => {
       const body = unitOf(draft);
       answerOf(visitorApi().POST('/api/v1/condition-cases/match', { body })).then(show, () => {
@@ -264,9 +269,12 @@ export const ConditionSelector = ({ service, draft, tree, onChange, onMatch }: I
         <p className="service-condition-hint">{t('condition.hint')}</p>
         {tree.state === 'loading' && <p role="status">{t('loading')}</p>}
         {tree.state === 'failed' && (
-          <button type="button" onClick={tree.reload}>
-            {t('retry')}
-          </button>
+          <div role="alert" className="service-condition-notice is-manual">
+            <span>{tree.error ?? t('catalog.failed')}</span>
+            <button type="button" onClick={tree.reload}>
+              {t('retry')}
+            </button>
+          </div>
         )}
         {tree.state === 'found' && (
           <ConditionDropdowns

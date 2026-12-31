@@ -1,15 +1,17 @@
 import type { IAddressDraft } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { type SyntheticEvent, useState } from 'react';
+import { type SyntheticEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { TextField } from '@/components/forms/text-field';
 import { useToast } from '@/components/feedback/toast';
 import type { IContact } from '@/features/checkout/utils/checkout';
 import { type ContactErrors, contactErrors } from '@/features/checkout/utils/shipping-errors';
 import { toDelivery } from '@/features/delivery/utils/areas';
 import { DeliveryAddressPicker } from '@/features/delivery/components/delivery-address-picker';
+import { useSession } from '@/features/session/components/session-provider';
 import { useRequestKey } from '@/hooks/use-request-key';
-import { answerOf, visitorApi } from '@/lib/api/visitor-api';
+import { answerOf, ApiProblem, visitorApi } from '@/lib/api/visitor-api';
 import { draftOf, type SavedAddress } from '../utils/address';
+import { ADDRESS_KEY_SCOPE, readAddressDraft, removeAddressDraft, writeAddressDraft } from '../utils/address-draft';
 import { useAccountProblem } from '../hooks/use-account-problem';
 
 const LABEL_MAX = 80;
@@ -20,8 +22,12 @@ const placeText = ({ street, communeName, districtName, provinceName }: Delivery
   [street, communeName, districtName, provinceName].filter(Boolean).join(', ');
 
 /** Sends a new address, or a changed one when nobody changed it meanwhile. */
-const useSaveAddress = (saved: SavedAddress | undefined) => {
-  const withKey = useRequestKey();
+const useSaveAddress = (saved: SavedAddress | undefined, accountId: number | undefined) => {
+  const keyStorage = useMemo(
+    () => (accountId === undefined ? undefined : { accountId, scope: ADDRESS_KEY_SCOPE }),
+    [accountId],
+  );
+  const withKey = useRequestKey(keyStorage);
   return (label: string, contact: IContact, note: string, delivery: Delivery): Promise<SavedAddress> => {
     const { street: address, communeName: ward, districtName: district, provinceName: city } = delivery;
     const shipping = { ...contact, note, address, ward, district, city };
@@ -53,18 +59,46 @@ export const AddressForm = ({ saved, onSaved, onCancel }: IAddressFormProps) => 
   const tCheckout = useTranslations('checkout');
   const tCommon = useTranslations('common');
   const { notify } = useToast();
+  const { account } = useSession();
+  const accountId = account?.id;
+  const targetId = saved?.id ?? null;
   const problemText = useAccountProblem();
-  const saveAddress = useSaveAddress(saved);
-  const [label, setLabel] = useState(saved?.label ?? '');
-  const [contact, setContact] = useState<IContact>({
-    recipientName: saved?.shipping.recipientName ?? '',
-    phone: saved?.shipping.phone ?? '',
+  const saveAddress = useSaveAddress(saved, accountId);
+  const [restored] = useState(() => {
+    const kept = accountId === undefined ? undefined : readAddressDraft(accountId);
+    return kept?.addressId === targetId ? kept : undefined;
   });
-  const [note, setNote] = useState(saved?.shipping.note ?? '');
-  const [place, setPlace] = useState<IAddressDraft>(() => (saved ? draftOf(saved) : {}));
+  const [label, setLabel] = useState(() => restored?.label ?? saved?.label ?? '');
+  const [contact, setContact] = useState<IContact>(
+    () =>
+      restored?.contact ?? {
+        recipientName: saved?.shipping.recipientName ?? '',
+        phone: saved?.shipping.phone ?? '',
+      },
+  );
+  const [note, setNote] = useState(() => restored?.note ?? saved?.shipping.note ?? '');
+  const [place, setPlace] = useState<IAddressDraft>(() => restored?.place ?? (saved ? draftOf(saved) : {}));
   const [errors, setErrors] = useState<ContactErrors>({});
   const [isPlaceMissing, setIsPlaceMissing] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+  const initialDraft = useRef(
+    JSON.stringify({
+      label: saved?.label ?? '',
+      contact: { recipientName: saved?.shipping.recipientName ?? '', phone: saved?.shipping.phone ?? '' },
+      note: saved?.shipping.note ?? '',
+      place: saved ? draftOf(saved) : {},
+    }),
+  );
+
+  useEffect(() => {
+    if (accountId === undefined) return;
+    const current = { label, contact, note, place };
+    if (JSON.stringify(current) === initialDraft.current) {
+      if (restored !== undefined) removeAddressDraft(accountId);
+      return;
+    }
+    writeAddressDraft(accountId, { addressId: targetId, ...current });
+  }, [accountId, targetId, label, contact, note, place, restored]);
 
   const save = async (event: SyntheticEvent): Promise<void> => {
     event.preventDefault();
@@ -75,8 +109,13 @@ export const AddressForm = ({ saved, onSaved, onCancel }: IAddressFormProps) => 
     if (Object.keys(wrong).length > 0 || delivery === null) return;
     setIsBusy(true);
     try {
-      await onSaved(await saveAddress(label.trim(), contact, note.trim(), delivery));
+      const savedAddress = await saveAddress(label.trim(), contact, note.trim(), delivery);
+      if (accountId !== undefined) removeAddressDraft(accountId);
+      await onSaved(savedAddress);
     } catch (error) {
+      if (accountId !== undefined && error instanceof ApiProblem && error.isSignedOut) {
+        writeAddressDraft(accountId, { addressId: targetId, label, contact, note, place });
+      }
       notify({ tone: 'danger', title: problemText(error) });
     } finally {
       setIsBusy(false);

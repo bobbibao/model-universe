@@ -4,7 +4,7 @@ import '../styles/account-hub.css';
 
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LineIcon, type LineIconName } from '@/components/icons/line-icon';
 import { TierPass } from '@/features/loyalty/components/tier-pass';
 import { useToast } from '@/components/feedback/toast';
@@ -13,6 +13,7 @@ import type { Membership } from '@/features/loyalty/utils/membership';
 import { type Account, useSession } from '@/features/session/components/session-provider';
 import { Link } from '@/i18n/navigation';
 import { answerOf, visitorApi } from '@/lib/api/visitor-api';
+import { todayInVietnam } from '@/lib/utils/birth-date';
 import { useAccountProblem } from '../hooks/use-account-problem';
 import { FieldModal } from '../components/field-modal';
 import { PasswordModal } from '../components/password-modal';
@@ -110,12 +111,16 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [overview, setOverview] = useState<Membership>();
   const [isFailed, setIsFailed] = useState(false);
+  const requestId = useRef(0);
 
   const loadMembership = useCallback(async (): Promise<void> => {
+    const ticket = ++requestId.current;
     setIsFailed(false);
     try {
-      setOverview(await answerOf(visitorApi().GET('/api/v1/loyalty')));
+      const next = await answerOf(visitorApi().GET('/api/v1/loyalty'));
+      if (ticket === requestId.current) setOverview(next);
     } catch (error) {
+      if (ticket !== requestId.current) return;
       problemText(error);
       setIsFailed(true);
     }
@@ -123,6 +128,9 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
 
   useEffect(() => {
     void loadMembership();
+    return () => {
+      requestId.current += 1;
+    };
   }, [loadMembership]);
 
   useEffect(() => {
@@ -666,7 +674,7 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
         label={editing ? profile(editing) : ''}
         initialValue={editing ? (user[editing] ?? '') : ''}
         type={editing === 'phone' ? 'tel' : editing === 'birthDate' ? 'date' : 'text'}
-        max={editing === 'birthDate' ? new Date().toISOString().slice(0, 10) : undefined}
+        max={editing === 'birthDate' ? todayInVietnam() : undefined}
         options={editing === 'gender' ? genders : undefined}
         autoComplete={editing ? FIELD_AUTO_COMPLETE[editing] : undefined}
         onClose={() => {

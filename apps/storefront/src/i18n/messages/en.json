@@ -667,6 +667,7 @@
       "address": "The address needs at least 4 characters.",
       "confirmPassword": "The passwords don't match.",
       "password": "The password needs at least {min} characters.",
+      "birthDate": "Enter a valid date of birth from 1900-01-01 to today.",
       "referralCode": "There is no such invite code. Check it or leave it empty."
     },
     "signIn": "Sign in",
@@ -772,6 +773,8 @@
     "ADDRESS_INCOMPLETE": "The province, the district or the ward is missing.",
     "signedOut": "Your session has ended. Please sign in again.",
     "offline": "The shop is unreachable. Check your connection and try again.",
+    "timeout": "The shop is taking too long to respond. Please try again.",
+    "conflict": "This information just changed. Reload the page and try again.",
     "other": "That did not work. Please try again in a few minutes.",
     "retryAfter": "{message} Try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "CART_EMPTY": "Your bag is empty.",
@@ -1489,6 +1492,8 @@
     "refusals": {
       "signedOut": "Your session has ended. Please sign in again.",
       "offline": "The shop cannot be reached. Check your connection and try again.",
+      "timeout": "The shop is taking too long to respond. Please try again.",
+      "conflict": "This information just changed. Reload the page and try again.",
       "other": "That did not work. Please try again in a few minutes.",
       "retryAfter": "{message} Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "TOO_MANY_REQUESTS": "Too many requests at once.",
@@ -2647,7 +2652,8 @@
     "newPassword": "New password",
     "confirmPassword": "Confirm new password",
     "choose": "Choose",
-    "birthDate": "Date of birth"
+    "birthDate": "Date of birth",
+    "invalidBirthDate": "Enter a valid date of birth from 1900-01-01 to today."
   },
   "sellerStore": {
     "verified": "Identity and payout account reviewed by Model Universe",
@@ -2866,6 +2872,8 @@
     "orderDueDeposit": "Pay the deposit to ship the order",
     "orderDueFull": "Pay for the order",
     "waitingOrder": "Waiting for your payment… This page updates when it arrives.",
+    "orderPaid": "Payment received. Updating your order…",
+    "orderPaidRefreshFailed": "Payment received, but the order could not be refreshed yet.",
     "expiredOrder": "The previous QR code expired.",
     "noQrYet": "The order is waiting for its QR payment.",
     "showQr": "Show the payment QR",

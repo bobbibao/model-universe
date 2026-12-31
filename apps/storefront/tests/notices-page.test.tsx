@@ -161,6 +161,67 @@ describe('the notices of a customer', () => {
     open({ [LIST]: refusal(429, 'TOO_MANY_REQUESTS') });
     expect((await screen.findByRole('alert')).textContent).toContain('Bạn thao tác quá nhiều lần.');
   });
+
+  it('clears notices and reloads for the replacement account on tab return', async () => {
+    let currentUser = ACCOUNT;
+    open({
+      'GET /api/v1/auth/me': () => ({ body: { user: currentUser } }),
+      [LIST]: () =>
+        currentUser.id === ACCOUNT.id
+          ? pageOf([noticeOf({ id: 1, kind: 'order_confirmed', details: { orderCode: 'DH40' } })])
+          : { status: 500, body: { error: 'fail' } },
+    });
+    expect(await screen.findByText('Đặt hàng thành công')).toBeInTheDocument();
+
+    currentUser = { ...ACCOUNT, id: 99, firstName: 'Bình', email: 'b@shop.example' };
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('Đặt hàng thành công')).toBeNull();
+  });
+
+  it('keeps the inbox frame and aside mounted while session is loading', async () => {
+    let resolveMe!: (response: Response) => void;
+    const mePending = new Promise<Response>((resolve) => {
+      resolveMe = resolve;
+    });
+    vi.stubGlobal('fetch', (target: Request | string): Promise<Response> => {
+      const { pathname } = new URL(typeof target === 'string' ? target : target.url);
+      if (pathname === '/api/v1/auth/me') return mePending;
+      return Promise.resolve(Response.json(pageOf([noticeOf({ kind: 'order_confirmed' })]).body));
+    });
+
+    renderPage(
+      <PageTexts
+        locale="vi"
+        namespaces={[
+          ...(['account', 'cancellation', 'common', 'customerTools', 'notices'] as const),
+          ...(['refundRequest', 'refusals', 'supportResolution'] as const),
+        ]}
+      >
+        <SessionProvider>
+          <NoticeList aside={<aside>Tiện ích bên phải</aside>} />
+        </SessionProvider>
+      </PageTexts>,
+    );
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Thông báo của bạn' })).toBeInTheDocument();
+    expect(screen.getByRole('tablist')).toBeInTheDocument();
+    const sidebar = screen.getByRole('complementary');
+    expect(sidebar).toHaveTextContent('Tiện ích bên phải');
+
+    await act(async () => {
+      resolveMe(Response.json({ user: ACCOUNT }));
+      await new Promise((done) => {
+        setTimeout(done, 0);
+      });
+    });
+
+    expect(await screen.findByText('Đặt hàng thành công')).toBeInTheDocument();
+    expect(screen.getByRole('complementary')).toBe(sidebar);
+  });
 });
 
 describe('what a notice opens', () => {
@@ -299,5 +360,29 @@ describe('how a customer hears from the shop', () => {
     expect(unsubscribe).toHaveBeenCalledOnce();
     expect(callsOf(`PUT ${SUBSCRIPTION}`)).toEqual([{ endpoint, keys }]);
     expect(callsOf(`DELETE ${SUBSCRIPTION}`)).toEqual([{ endpoint }]);
+  });
+
+  it('reloads notification preferences when another account signs in', async () => {
+    let currentUser = ACCOUNT;
+    const otherTopics = [
+      { topic: 'service', isRequired: true, ...ON },
+      { topic: 'voucher', isRequired: false, ...ON, hasEmail: false },
+    ];
+    openPreferences({
+      'GET /api/v1/auth/me': () => ({ body: { user: currentUser } }),
+      [PREFERENCES]: () => ({ body: { topics: currentUser.id === ACCOUNT.id ? topics : otherTopics, pushKey: null } }),
+    });
+    const voucher = within(await screen.findByRole('group', { name: 'Voucher sắp hết hạn' }));
+    expect(voucher.getByRole('checkbox', { name: 'Email' })).toBeChecked();
+
+    currentUser = { ...ACCOUNT, id: 99, firstName: 'Bình', email: 'b@shop.example' };
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    await waitFor(() => {
+      const nextVoucher = within(screen.getByRole('group', { name: 'Voucher sắp hết hạn' }));
+      expect(nextVoucher.getByRole('checkbox', { name: 'Email' })).not.toBeChecked();
+    });
   });
 });

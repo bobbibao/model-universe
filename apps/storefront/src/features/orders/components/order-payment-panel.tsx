@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PaymentQr } from '@/features/payment/components/payment-qr';
 import { clockOf, useSecondsLeft } from '@/features/payment/hooks/use-seconds-left';
 import { usePolling } from '@/hooks/use-polling';
@@ -14,19 +15,22 @@ interface IOnlinePaymentProps {
   readonly order: Order;
   readonly payment: OrderPayment;
   readonly isOpening: boolean;
+  readonly isChecking: boolean;
+  readonly checkProblem: string | undefined;
   readonly onOpen: () => void;
   readonly onAsk: () => Promise<void>;
 }
 
 /** The QR code of an order with its countdown. A new code is made only when the customer asks for one. */
-const OnlinePayment = ({ order, payment, isOpening, onOpen, onAsk }: IOnlinePaymentProps) => {
+const OnlinePayment = ({ order, payment, isOpening, isChecking, checkProblem, onOpen, onAsk }: IOnlinePaymentProps) => {
   const t = useTranslations('checkoutPayment');
+  const tCommon = useTranslations('common');
   const { dateTime } = useShownTime();
   const { link, paymentDueAt } = payment;
   const seconds = useSecondsLeft(link?.expiresAt, link?.serverTime);
   const dueSeconds = useSecondsLeft(paymentDueAt, link?.serverTime);
   const isShown = link !== null && seconds !== 0;
-  usePolling(onAsk, ASK_INTERVAL_MS, isShown);
+  usePolling(onAsk, ASK_INTERVAL_MS, isShown && checkProblem === undefined);
 
   if (Date.parse(paymentDueAt) <= Date.now())
     return (
@@ -46,10 +50,26 @@ const OnlinePayment = ({ order, payment, isOpening, onOpen, onAsk }: IOnlinePaym
       {isShown ? (
         <div className="checkout-qr">
           <PaymentQr payment={link} seconds={seconds ?? 0} />
-          <p className="checkout-qr-waiting">
-            <span className="checkout-qr-dot" aria-hidden="true" />
-            {t('waitingOrder')}
-          </p>
+          {checkProblem !== undefined ? (
+            <div role="alert">
+              <p className="text-sm text-danger">{checkProblem}</p>
+              <button
+                type="button"
+                className="mu-button mt-2"
+                disabled={isChecking}
+                onClick={() => {
+                  void onAsk();
+                }}
+              >
+                {tCommon('retry')}
+              </button>
+            </div>
+          ) : (
+            <p className="checkout-qr-waiting">
+              <span className="checkout-qr-dot" aria-hidden="true" />
+              {t('waitingOrder')}
+            </p>
+          )}
         </div>
       ) : (
         <>
@@ -71,14 +91,69 @@ export interface IOrderPaymentPanelProps {
 
 /** What an order still needs before the shop ships it: a QR code while online payment is on, else a transfer by hand. */
 export const OrderPaymentPanel = ({ order, onPaid }: IOrderPaymentPanelProps) => {
+  const t = useTranslations('checkoutPayment');
   const tCommon = useTranslations('common');
-  const { payment, isDue, isLoading, hasFailed, isOpening, reload, check, openLink } = useOrderPayment(order);
+  const {
+    payment,
+    isDue,
+    isLoading,
+    problem,
+    hasFailed,
+    isChecking,
+    checkProblem,
+    isOpening,
+    reload,
+    check,
+    openLink,
+  } = useOrderPayment(order);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [hasRefreshFailed, setHasRefreshFailed] = useState(false);
+  const refreshing = useRef(false);
+  const hasSyncedPaid = useRef(false);
+  const isMounted = useRef(true);
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
+  const refreshOrder = useCallback(async (): Promise<void> => {
+    if (refreshing.current) return;
+    refreshing.current = true;
+    setIsRefreshing(true);
+    setHasRefreshFailed(false);
+    try {
+      await onPaid();
+    } catch {
+      // The owner reports the refresh error; if the order stayed stale, the customer can retry here.
+    } finally {
+      refreshing.current = false;
+      if (isMounted.current) {
+        setIsRefreshing(false);
+        setHasRefreshFailed(true);
+      }
+    }
+  }, [onPaid]);
+
+  useEffect(() => {
+    hasSyncedPaid.current = false;
+    setHasRefreshFailed(false);
+  }, [order.id]);
+
+  useEffect(() => {
+    if (!payment?.paid || hasSyncedPaid.current) return;
+    hasSyncedPaid.current = true;
+    void refreshOrder();
+  }, [payment?.paid, refreshOrder]);
+
   if (!isDue) return null;
   if (!payment) {
     if (hasFailed)
       return (
         <section className="order-payment-qr" role="alert">
-          <p className="text-sm text-danger">{tCommon('error')}</p>
+          <p className="text-sm text-danger">{problem ?? tCommon('error')}</p>
           <button
             type="button"
             className="mu-button mt-2"
@@ -98,17 +173,39 @@ export const OrderPaymentPanel = ({ order, onPaid }: IOrderPaymentPanelProps) =>
       </section>
     ) : null;
   }
+  if (payment.paid) {
+    return (
+      <section className="order-payment-qr" role={hasRefreshFailed ? 'alert' : 'status'}>
+        <p>{t(hasRefreshFailed ? 'orderPaidRefreshFailed' : 'orderPaid')}</p>
+        <button
+          type="button"
+          className="mu-button mt-2"
+          disabled={isRefreshing}
+          onClick={() => {
+            void refreshOrder();
+          }}
+        >
+          {tCommon('retry')}
+        </button>
+      </section>
+    );
+  }
   if (!payment.onlinePayment) return <TransferInstructions order={order} payment={payment} />;
   return (
     <OnlinePayment
       order={order}
       payment={payment}
       isOpening={isOpening}
+      isChecking={isChecking}
+      checkProblem={checkProblem}
       onOpen={() => {
         void openLink();
       }}
       onAsk={async () => {
-        if (await check()) await onPaid();
+        if (await check()) {
+          hasSyncedPaid.current = true;
+          await refreshOrder();
+        }
       }}
     />
   );

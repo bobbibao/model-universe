@@ -71,6 +71,37 @@ describe('who is not signed in', () => {
     });
     window.history.replaceState(null, '', '/');
   });
+
+  it('shows an offline retry alert instead of spinning forever when session check fails on order history', async () => {
+    let isOffline = true;
+    fakeVisitorApi({
+      ...ordersOf(orderOf()),
+      [ME]: () => {
+        if (isOffline) throw new TypeError('Failed to fetch');
+        return { body: { user: ACCOUNT } };
+      },
+    });
+    show(await OrderHistoryPage(props()));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Chưa kết nối được cửa hàng. Kiểm tra kết nối và thử lại.');
+    isOffline = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByRole('article', { name: /Đơn MU21/ })).toBeInTheDocument();
+  });
+
+  it('shows a retry alert instead of spinning forever when session check fails on thank-you', async () => {
+    let isFailed = true;
+    fakeVisitorApi({
+      [ME]: () => (isFailed ? { status: 500 } : { body: { user: ACCOUNT } }),
+      [ORDER]: { body: orderOf() },
+      [SHIPMENTS]: { body: [] },
+    });
+    show(await ThankYouPage(props({ orderId: '21' })));
+    const alert = await screen.findByRole('alert');
+    isFailed = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByText('MU21')).toBeInTheDocument();
+  });
 });
 
 describe('after the payment page', () => {
@@ -231,6 +262,180 @@ describe('after the payment page', () => {
     });
     expect(callsOf('GET /api/v1/checkout/sessions/8')).toHaveLength(2);
   });
+
+  it('shows the reconciliation problem with retry on the thank-you page when checking payment fails', async () => {
+    const unpaidPayment = {
+      ...{ link: null, onlinePayment: true, paid: false, paymentDueAt: '2026-12-25T03:00:00.000Z' },
+      ...{ prepaidVnd: 0, upfrontDueVnd: 90_000, receivingAccount: null },
+    };
+    let isFailed = true;
+    const { callsOf } = fakeVisitorApi({
+      ...SIGNED_IN,
+      [ORDER]: () => ({ body: orderOf(isFailed ? { prepaidVnd: 0, transfers: [] } : { prepaidVnd: 90_000 }) }),
+      [SHIPMENTS]: { body: [] },
+      [PAYMENT]: { body: unpaidPayment },
+      [CHECK]: () =>
+        isFailed
+          ? refusal(429, 'TOO_MANY_REQUESTS', { 'Retry-After': '60' })
+          : { body: { ...unpaidPayment, paid: true, prepaidVnd: 90_000 } },
+    });
+    show(await ThankYouPage(props({ orderId: '21', payment: 'return' })));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Bạn thao tác quá nhiều lần. Vui lòng thử lại sau 1 phút.');
+    expect(callsOf(CHECK)).toHaveLength(1);
+
+    isFailed = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => {
+      expect(callsOf(CHECK)).toHaveLength(2);
+      expect(callsOf(ORDER)).toHaveLength(2);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+  });
+
+  it('stops polling and offers retry when a subsequent checkout session poll fails after OPEN', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-24T03:10:00.000Z'), toFake: ['Date', 'setInterval', 'clearInterval'] });
+    let attempt = 0;
+    const { callsOf } = fakeVisitorApi({
+      ...SIGNED_IN,
+      'GET /api/v1/checkout/sessions/8': () => {
+        attempt += 1;
+        if (attempt === 1) return { body: sessionOf({ status: 'OPEN', orderId: null }) };
+        if (attempt === 2) throw new TypeError('Failed to fetch');
+        return { body: sessionOf({ status: 'COMPLETED', orderId: 21 }) };
+      },
+    });
+    show(await ThankYouPage(props({ session: '8', payment: 'return' })));
+
+    expect(await screen.findByText(/^Đang chờ payOS xác nhận thanh toán/)).toBeInTheDocument();
+    expect(callsOf('GET /api/v1/checkout/sessions/8')).toHaveLength(1);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Chưa kết nối được cửa hàng. Kiểm tra kết nối và thử lại.');
+    expect(screen.queryByText(/^Đang chờ payOS xác nhận thanh toán/)).not.toBeInTheDocument();
+    expect(callsOf('GET /api/v1/checkout/sessions/8')).toHaveLength(2);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(9000);
+    });
+    expect(callsOf('GET /api/v1/checkout/sessions/8')).toHaveLength(2);
+
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/thank-you?orderId=21');
+    });
+    expect(callsOf('GET /api/v1/checkout/sessions/8')).toHaveLength(3);
+  });
+
+  it('does not overlap a slow initial checkout session check with polling', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-24T03:10:00.000Z'), toFake: ['Date', 'setInterval', 'clearInterval'] });
+    const { callsOf } = fakeVisitorApi({
+      ...SIGNED_IN,
+      'GET /api/v1/checkout/sessions/8': { body: sessionOf({ status: 'OPEN', orderId: null }) },
+    });
+    let sessionRequests = 0;
+    let markInitialStarted: (() => void) | undefined;
+    const initialStarted = new Promise<void>((resolve) => {
+      markInitialStarted = resolve;
+    });
+    let markSecondStarted: (() => void) | undefined;
+    const secondStarted = new Promise<void>((resolve) => {
+      markSecondStarted = resolve;
+    });
+    let releaseInitial: (() => void) | undefined;
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (target: Request | string, init?: RequestInit): Promise<Response> => {
+      const url = typeof target === 'string' ? target : target.url;
+      if (new URL(url, globalThis.location.href).pathname === '/api/v1/checkout/sessions/8') {
+        sessionRequests += 1;
+        if (sessionRequests === 1) {
+          markInitialStarted?.();
+          await new Promise<void>((resolve) => {
+            releaseInitial = resolve;
+          });
+        } else if (sessionRequests === 2) {
+          markSecondStarted?.();
+        }
+      }
+      return baseFetch(target, init);
+    });
+
+    show(await ThankYouPage(props({ session: '8', payment: 'return' })));
+    await initialStarted;
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(9000);
+    });
+    expect(sessionRequests).toBe(1);
+
+    releaseInitial?.();
+    expect(await screen.findByText(/^Đang chờ payOS xác nhận thanh toán/)).toBeInTheDocument();
+    expect(callsOf('GET /api/v1/checkout/sessions/8')).toHaveLength(1);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    await secondStarted;
+    expect(sessionRequests).toBe(2);
+  });
+
+  it('clears the previous customer order when another account signs in on tab return', async () => {
+    let currentUser = ACCOUNT;
+    fakeVisitorApi({
+      [ME]: () => ({ body: { user: currentUser } }),
+      [ORDER]: () =>
+        currentUser.id === ACCOUNT.id
+          ? { body: orderOf() }
+          : { status: 404, body: { error: 'Not found', code: 'not_found' } },
+      [SHIPMENTS]: { body: [] },
+    });
+
+    show(await ThankYouPage(props({ orderId: '21' })));
+    expect(await screen.findByText('MU21')).toBeInTheDocument();
+    expect(screen.getByText(/An Nguyễn · 0900000001/)).toBeInTheDocument();
+
+    currentUser = { ...ACCOUNT, id: 99, firstName: 'Bình', email: 'b@shop.example' };
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    expect(await screen.findByText(/^Chưa xác minh được đơn hàng/)).toBeInTheDocument();
+    expect(screen.queryByText('MU21')).not.toBeInTheDocument();
+    expect(screen.queryByText(/An Nguyễn/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/0900000001/)).not.toBeInTheDocument();
+  });
+
+  it('refreshes the order and updates paid amounts when payment status already reports paid', async () => {
+    let orderReads = 0;
+    const { callsOf } = fakeVisitorApi({
+      ...SIGNED_IN,
+      [ORDER]: () => {
+        orderReads += 1;
+        return { body: orderOf(orderReads === 1 ? { prepaidVnd: 0, transfers: [] } : { prepaidVnd: 90_000 }) };
+      },
+      [SHIPMENTS]: { body: [] },
+      [PAYMENT]: {
+        body: {
+          ...{ link: null, onlinePayment: true, paid: true, paymentDueAt: '2026-12-25T03:00:00.000Z' },
+          ...{ prepaidVnd: 90_000, upfrontDueVnd: 90_000, receivingAccount: null },
+        },
+      },
+      [CHECK]: { status: 500 },
+    });
+
+    show(await ThankYouPage(props({ orderId: '21' })));
+    await waitFor(() => {
+      expect(callsOf(ORDER)).toHaveLength(2);
+    });
+    expect(callsOf(CHECK)).toHaveLength(0);
+    const paidLabel = screen.getByText('Đã thanh toán');
+    expect(paidLabel.parentElement).toHaveTextContent('90.000 ₫');
+    expect(screen.queryByText('Cần thanh toán trước')).not.toBeInTheDocument();
+  });
 });
 
 describe('the orders of a customer', () => {
@@ -346,6 +551,77 @@ describe('the orders of a customer', () => {
     fireEvent.click(retry);
     expect(await screen.findByRole('article', { name: /Đơn MU21/ })).toBeInTheDocument();
   });
+
+  it('shows the rate-limit sentence inline when loading orders answers 429 without a reason', async () => {
+    fakeVisitorApi({
+      ...ordersOf(orderOf()),
+      'GET /api/v1/orders': { status: 429, headers: { 'Retry-After': '60' } },
+    });
+    show(await OrderHistoryPage(props()));
+    const retry = await screen.findByRole('button', { name: 'Thử lại' });
+    const alert = retry.closest('[role="alert"]');
+    expect(alert).toHaveTextContent('Bạn thao tác quá nhiều lần. Vui lòng thử lại sau 1 phút.');
+  });
+
+  it('ignores a late 401 from the previous account order refresh after another account signs in', async () => {
+    let currentUser = ACCOUNT;
+    const otherOrder = orderOf({ id: 35 });
+    const accountAOrders = ordersOf(orderOf({ status: 'SHIPPED' }));
+    const accountBOrders = ordersOf(otherOrder);
+    fakeVisitorApi({
+      ...accountAOrders,
+      [ME]: () => ({ body: { user: currentUser } }),
+      'GET /api/v1/orders': () =>
+        currentUser.id === ACCOUNT.id ? accountAOrders['GET /api/v1/orders'] : accountBOrders['GET /api/v1/orders'],
+      'GET /api/v1/orders/summary': () =>
+        currentUser.id === ACCOUNT.id
+          ? accountAOrders['GET /api/v1/orders/summary']
+          : accountBOrders['GET /api/v1/orders/summary'],
+      [SHIPMENTS]: { body: [shipmentOf()] },
+      'GET /api/v1/orders/35/shipments': { body: [] },
+      'POST /api/v1/orders/21/shipments/refresh': { body: { refreshed: true } },
+    });
+
+    let releaseStaleRefresh: (() => void) | undefined;
+    let markRefreshStarted: (() => void) | undefined;
+    const refreshStarted = new Promise<void>((resolve) => {
+      markRefreshStarted = resolve;
+    });
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (target: Request | string, init?: RequestInit): Promise<Response> => {
+      const url = typeof target === 'string' ? target : target.url;
+      const method = typeof target === 'string' ? (init?.method ?? 'GET') : target.method;
+      if (method === 'GET' && new URL(url, globalThis.location.href).pathname === '/api/v1/orders/21') {
+        markRefreshStarted?.();
+        await new Promise<void>((resolve) => {
+          releaseStaleRefresh = resolve;
+        });
+        return new Response(JSON.stringify({ error: 'Expired', code: 'unauthorized' }), {
+          status: 401,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      return baseFetch(target, init);
+    });
+
+    show(await OrderHistoryPage(props({ order: '21' })));
+    expect(await screen.findByText('TEST1')).toBeInTheDocument();
+    press('Cập nhật trạng thái mới nhất');
+    await refreshStarted;
+
+    currentUser = { ...ACCOUNT, id: 99, firstName: 'Bình', email: 'b@shop.example' };
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(await screen.findByRole('article', { name: /Đơn MU35/ })).toBeInTheDocument();
+
+    await act(async () => {
+      releaseStaleRefresh?.();
+      await Promise.resolve();
+    });
+    expect(screen.getByRole('article', { name: /Đơn MU35/ })).toBeInTheDocument();
+    expect(router.replace).not.toHaveBeenCalled();
+  });
 });
 
 describe('the money of an order', () => {
@@ -407,6 +683,101 @@ describe('the money of an order', () => {
     isFailed = false;
     fireEvent.click(retry);
     expect(await screen.findByRole('region', { name: 'Chờ chuyển khoản đặt cọc' })).toBeInTheDocument();
+  });
+
+  it('sends the customer back to sign in when loading payment details answers 401', async () => {
+    await showOrder(DUE, {
+      [PAYMENT]: { status: 401, body: { error: 'Expired', code: 'unauthorized' } },
+    });
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/auth/signin?redirect=%2Forder-history');
+    });
+  });
+
+  it('stops polling and offers retry when reconciling an order payment fails', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-24T03:10:00.000Z'), toFake: ['Date', 'setInterval', 'clearInterval'] });
+    const activePayment = paymentOf({ onlinePayment: true, link: sessionOf().payment })[PAYMENT].body;
+    let isFailed = true;
+    const { callsOf } = await showOrder(DUE, {
+      [PAYMENT]: { body: activePayment },
+      [CHECK]: () => (isFailed ? refusal(429, 'TOO_MANY_REQUESTS', { 'Retry-After': '60' }) : { body: activePayment }),
+    });
+
+    expect(await screen.findByTitle('Mã VietQR thanh toán')).toBeInTheDocument();
+    expect(screen.getByText('Đang chờ thanh toán… Trang tự cập nhật khi nhận được tiền.')).toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4000);
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Bạn thao tác quá nhiều lần. Vui lòng thử lại sau 1 phút.');
+    expect(screen.queryByText('Đang chờ thanh toán… Trang tự cập nhật khi nhận được tiền.')).not.toBeInTheDocument();
+    expect(callsOf(CHECK)).toHaveLength(1);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8000);
+    });
+    expect(callsOf(CHECK)).toHaveLength(1);
+
+    isFailed = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByText('Đang chờ thanh toán… Trang tự cập nhật khi nhận được tiền.')).toBeInTheDocument();
+    expect(callsOf(CHECK)).toHaveLength(2);
+  });
+
+  it('sends the customer back to sign in and stops polling when reconciling an order payment answers 401', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-24T03:10:00.000Z'), toFake: ['Date', 'setInterval', 'clearInterval'] });
+    const { callsOf } = await showOrder(DUE, {
+      ...paymentOf({ onlinePayment: true, link: sessionOf().payment }),
+      [CHECK]: { status: 401, body: { error: 'Expired', code: 'unauthorized' } },
+    });
+
+    expect(await screen.findByTitle('Mã VietQR thanh toán')).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4000);
+    });
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/auth/signin?redirect=%2Forder-history');
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8000);
+    });
+    expect(callsOf(CHECK)).toHaveLength(1);
+  });
+
+  it('confirms payment and offers retry instead of a new QR when refreshing the order fails after payment', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-24T03:10:00.000Z'), toFake: ['Date', 'setInterval', 'clearInterval'] });
+    const activePayment = paymentOf({ onlinePayment: true, link: sessionOf().payment })[PAYMENT].body;
+    const paidPayment = { ...activePayment, paid: true, link: null, prepaidVnd: 90_000 };
+    let summaryCalls = 0;
+    const { callsOf } = await showOrder(DUE, {
+      ...paymentOf({ onlinePayment: true, link: sessionOf().payment }),
+      [CHECK]: { body: paidPayment },
+      [ORDER]: { body: orderOf() },
+      'GET /api/v1/orders/summary': () => {
+        summaryCalls += 1;
+        if (summaryCalls === 2) return refusal(500, 'SERVER_ERROR');
+        return { body: { all: 1, to_pay: 0, to_ship: 1, shipping: 0, returns: 0 } };
+      },
+    });
+
+    expect(await screen.findByTitle('Mã VietQR thanh toán')).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4000);
+    });
+
+    const message = await screen.findByText('Đã nhận thanh toán nhưng chưa cập nhật được trạng thái đơn hàng.');
+    const alert = message.closest('[role="alert"]');
+    expect(alert).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Hiện mã QR thanh toán' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Đơn đang chờ thanh toán qua mã QR.')).not.toBeInTheDocument();
+    expect(callsOf(CHECK)).toHaveLength(1);
+
+    fireEvent.click(within(alert as HTMLElement).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByText('Đang chuẩn bị hàng')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Đã nhận thanh toán nhưng chưa cập nhật được trạng thái đơn hàng.'),
+    ).not.toBeInTheDocument();
   });
 
   it('asks for the account when the shop cannot pay back by itself', async () => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useSession } from '@/features/session/components/session-provider';
 import type { AnswerOf } from '@/lib/api/api-answer';
@@ -112,28 +112,34 @@ const BrowserPush = ({ pushKey, onProblem }: IBrowserPushProps) => {
   );
 };
 
-/** Which notices reach the customer, and where, styled in today's CustomerInbox sidebar card style. */
-export const NoticePreferences = () => {
+const OwnNoticePreferences = () => {
   const t = useTranslations('notices.preferences');
-  const { status } = useSession();
   const problemText = useAccountProblem();
   const [preferences, setPreferences] = useState<Preferences>();
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
-  const isSignedIn = status === 'signed-in';
+  const requestId = useRef(0);
+  const isMounted = useRef(true);
 
   const load = useCallback(async (): Promise<void> => {
+    const ticket = ++requestId.current;
     setProblem(undefined);
     try {
-      setPreferences(await answerOf(visitorApi().GET('/api/v1/notifications/preferences')));
+      const next = await answerOf(visitorApi().GET('/api/v1/notifications/preferences'));
+      if (ticket === requestId.current) setPreferences(next);
     } catch (error) {
-      setProblem(problemText(error));
+      if (ticket === requestId.current) setProblem(problemText(error));
     }
   }, [problemText]);
 
   useEffect(() => {
-    if (isSignedIn) void load();
-  }, [isSignedIn, load]);
+    isMounted.current = true;
+    void load();
+    return () => {
+      isMounted.current = false;
+      requestId.current += 1;
+    };
+  }, [load]);
 
   const change = async (choice: TopicChoice, channel: Channel, isOn: boolean): Promise<void> => {
     const { topic, hasInbox, hasEmail, hasPush } = choice;
@@ -141,15 +147,15 @@ export const NoticePreferences = () => {
     setProblem(undefined);
     try {
       const body = { topics: [{ topic, hasInbox, hasEmail, hasPush, [channel]: isOn }] };
-      setPreferences(await answerOf(visitorApi().PUT('/api/v1/notifications/preferences', { body })));
+      const next = await answerOf(visitorApi().PUT('/api/v1/notifications/preferences', { body }));
+      if (isMounted.current) setPreferences(next);
     } catch (error) {
-      setProblem(problemText(error));
+      if (isMounted.current) setProblem(problemText(error));
     } finally {
-      setIsBusy(false);
+      if (isMounted.current) setIsBusy(false);
     }
   };
 
-  if (!isSignedIn) return null;
   const pushKey = preferences?.pushKey ?? null;
   const channels = CHANNELS.filter(({ key }) => key !== 'hasPush' || pushKey !== null);
 
@@ -209,4 +215,10 @@ export const NoticePreferences = () => {
       </div>
     </aside>
   );
+};
+
+/** Which notices reach the customer, and where, styled in today's CustomerInbox sidebar card style. */
+export const NoticePreferences = () => {
+  const { account } = useSession();
+  return account ? <OwnNoticePreferences key={account.id} /> : null;
 };

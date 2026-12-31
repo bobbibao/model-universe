@@ -849,14 +849,63 @@
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-direction: column;
 }
-.product-tile-footer .restock-action > [role='status'],
-.product-tile-footer .restock-action > [role='alert'] {
+.product-tile-footer .restock-action > [role='status'] {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+.product-tile-saved-error,
+.product-detail-saved-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--mu-ink-soft, #475569);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.product-tile-saved-error {
+  padding: 0 16px 12px;
+}
+.product-detail-saved-error {
+  margin-top: 8px;
+}
+.product-tile-saved-error button,
+.product-detail-saved-error button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--mu-navy-900);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.product-tile-saved-error button:disabled,
+.product-detail-saved-error button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.product-tile-saved-error button:focus-visible,
+.product-detail-saved-error button:focus-visible {
+  outline: 2px solid var(--mu-emerald);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .product-tile-saved-error {
+    padding: 0 12px 10px;
+  }
+  .product-tile-saved-error button,
+  .product-detail-saved-error button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 /* --- Restock Alert Button (Out of Stock) --- */
@@ -921,6 +970,11 @@
 }
 .product-tile-alert-btn:active {
   transform: scale(0.98) translateY(0);
+}
+.product-tile-alert-btn:disabled {
+  opacity: 0.65;
+  cursor: progress;
+  transform: none;
 }
 .product-tile-alert-btn[aria-pressed='true'] {
   background: transparent !important;
@@ -1497,6 +1551,11 @@
 }
 .product-detail-alert-btn[aria-pressed='true']:hover {
   background: linear-gradient(135deg, #047857 0%, #064e3b 100%) !important;
+}
+.product-detail-alert-btn:disabled {
+  opacity: 0.65;
+  cursor: progress;
+  transform: none;
 }
 .detail-restock-hint {
   display: flex;

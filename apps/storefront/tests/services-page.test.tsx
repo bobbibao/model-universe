@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ServicesPage } from '@/features/services/pages/services-page';
@@ -152,5 +152,33 @@ describe('what a customer offered to the shop', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Xem nhanh' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('clears loaded requests and an open preview modal when another account signs in', async () => {
+    let currentUser = ACCOUNT;
+    open(
+      {
+        'GET /api/v1/auth/me': () => ({ body: { user: currentUser } }),
+        'GET /api/v1/buyback': () =>
+          currentUser.id === ACCOUNT.id ? { body: [buybackOf()] } : { status: 500, body: { error: 'fail' } },
+        'GET /api/v1/pawn': () =>
+          currentUser.id === ACCOUNT.id ? { body: [pawnOf()] } : { status: 500, body: { error: 'fail' } },
+        'GET /api/v1/buyback/5': { body: buybackOf() },
+      },
+      'history',
+    );
+    const card = (await screen.findAllByRole('heading', { name: 'HG Aerial' }))[0]?.closest('.group');
+    if (!(card instanceof HTMLElement)) throw new Error('No request.');
+    fireEvent.click(within(card).getByRole('button', { name: 'Xem nhanh' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+
+    currentUser = { ...ACCOUNT, id: 99, firstName: 'Bình', email: 'b@shop.example' };
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'HG Aerial' })).toBeNull();
   });
 });

@@ -54,20 +54,63 @@ const OwnCode = ({ referral: { code, friends, points } }: { readonly referral: M
 };
 
 export interface IReferralCardProps {
-  /** `undefined` for a guest. */
+  /** `undefined` for a guest or while personal promotions have not loaded yet. */
   readonly referral: MyPromotions['referral'] | undefined;
+  readonly isLoading?: boolean;
+  readonly loadError?: string | undefined;
   readonly isBusy: boolean;
   readonly onEnter: (code: string) => void;
+  readonly onRetry?: () => void;
 }
 
 /** A member brings friends with a code; both get points. */
-export const ReferralCard = ({ referral, isBusy, onEnter }: IReferralCardProps) => {
+export const ReferralCard = ({
+  referral,
+  isLoading = false,
+  loadError,
+  isBusy,
+  onEnter,
+  onRetry,
+}: IReferralCardProps) => {
   const t = useTranslations('promotions.referral');
+  const tCommon = useTranslations('common');
   const [typed, setTyped] = useState('');
 
   const enter = (event: SyntheticEvent): void => {
     event.preventDefault();
     if (typed.trim() !== '') onEnter(typed.trim());
+  };
+
+  const action = () => {
+    if (referral) return <OwnCode referral={referral} />;
+    if (loadError !== undefined) {
+      return (
+        <>
+          <p className="referral-brought">{loadError}</p>
+          {onRetry ? (
+            <div className="referral-actions">
+              <button type="button" className="referral-button" onClick={onRetry}>
+                {tCommon('retry')}
+              </button>
+            </div>
+          ) : null}
+        </>
+      );
+    }
+    if (isLoading) {
+      return (
+        <p className="referral-brought" role="status">
+          {tCommon('loading')}
+        </p>
+      );
+    }
+    return (
+      <div className="referral-actions">
+        <Link href="/auth/signin?redirect=/uu-dai" className="referral-button">
+          {t('signIn')}
+        </Link>
+      </div>
+    );
   };
 
   return (
@@ -78,15 +121,7 @@ export const ReferralCard = ({ referral, isBusy, onEnter }: IReferralCardProps) 
         <p className="referral-pitch">
           {t.rich('text', { ...REFERRAL_POINTS, points: (words) => <strong>{words}</strong> })}
         </p>
-        {referral ? (
-          <OwnCode referral={referral} />
-        ) : (
-          <div className="referral-actions">
-            <Link href="/auth/signin?redirect=/uu-dai" className="referral-button">
-              {t('signIn')}
-            </Link>
-          </div>
-        )}
+        {action()}
         <small className="referral-rules">{t('rules', { limit: REFERRAL_LIMIT, days: REFERRAL_LIMIT_DAYS })}</small>
         {referral?.canEnterCode ? (
           <form className="referral-enter" onSubmit={enter}>

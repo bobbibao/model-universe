@@ -8,10 +8,12 @@ import { type HistoryTab, ServiceHistoryToolbar } from '@/features/services/comp
 import { ServiceTerms } from '@/features/services/components/service-terms';
 import { useSession } from '@/features/session/components/session-provider';
 import { idParam } from '@/lib/utils/search-params';
+import { useRefusalText } from '@/hooks/use-refusal-text';
 import { useShopFormat } from '@/hooks/use-shop-format';
 import { useShownTime } from '@/hooks/use-shown-time';
 import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { type IRequestCard, RequestCards } from './request-cards';
+import { hasBasketDraft } from '../utils/basket-draft';
 import { buybackStatusGroup, type RequestGroup } from '../utils/request-groups';
 import { scrollToDetail } from '../utils/scroll-behavior';
 import { type Buyback, type BuybackSummary, isTrade } from '../utils/trade-in';
@@ -19,7 +21,7 @@ import { useBuybackStatusText } from '../hooks/use-buyback-status-text';
 import { usePages, useRequests } from '../hooks/use-requests';
 import { BuybackDetail } from './buyback-detail';
 import type { BuybackStep } from './buyback-steps';
-import { ServiceBasket } from './service-basket';
+import { ServiceBasket, useServiceBatch } from './service-basket';
 
 const PAGE_SIZE = 6;
 const GROUPS = ['active', 'action_needed', 'completed', 'closed'] as const satisfies readonly RequestGroup[];
@@ -275,14 +277,16 @@ const Requests = ({ rows, selected, isBusy, onOpen, take }: IRequestsProps) => {
   );
 };
 
-const Workspace = ({ service }: { readonly service: BuybackService }) => {
+const Workspace = ({ accountId, service }: { readonly accountId: number; readonly service: BuybackService }) => {
   const t = useTranslations('buyback');
   const common = useTranslations('common');
   const statusText = useBuybackStatusText();
   const search = useSearchParams();
   const productId = idParam(search.get('mau') ?? undefined);
   const linkedId = idParam(search.get('yeucau') ?? undefined);
-  const [view, setView] = useState<ViewTab>(productId === null ? 'requests' : 'new_request');
+  const [view, setView] = useState<ViewTab>(
+    productId !== null || (linkedId === null && hasBasketDraft(accountId, service)) ? 'new_request' : 'requests',
+  );
 
   const list = useCallback(async (): Promise<readonly BuybackSummary[]> => {
     const requests = await answerOf(visitorApi().GET('/api/v1/buyback'));
@@ -310,6 +314,14 @@ const Workspace = ({ service }: { readonly service: BuybackService }) => {
   const showNew = (): void => {
     setView('new_request');
   };
+  const onSent = useCallback(
+    (isAll: boolean) => {
+      void load();
+      if (isAll) setView('requests');
+    },
+    [load],
+  );
+  const batch = useServiceBatch(service, onSent);
 
   return (
     <>
@@ -328,14 +340,7 @@ const Workspace = ({ service }: { readonly service: BuybackService }) => {
       {view === 'new_request' && (
         <div className="space-y-6">
           <Process service={service} />
-          <ServiceBasket
-            service={service}
-            productId={productId}
-            onSent={(isAll) => {
-              void load();
-              if (isAll) setView('requests');
-            }}
-          />
+          <ServiceBasket service={service} productId={productId} batch={batch} />
         </div>
       )}
       {view === 'requests' && isLoading && !hasFailed && rows.length === 0 && (
@@ -361,7 +366,23 @@ export interface IBuybackWorkspaceProps {
 
 /** Sells a unit to the shop, or trades it for a product: what was sent, and the form for more. */
 export const BuybackWorkspace = ({ service, guest }: IBuybackWorkspaceProps) => {
-  const { account } = useSession();
+  const common = useTranslations('common');
+  const refusalText = useRefusalText();
+  const { account, status, error, refresh } = useSession();
   // Another person in the same tab starts with empty forms.
-  return account ? <Workspace key={account.id} service={service} /> : guest;
+  if (account) return <Workspace key={account.id} accountId={account.id} service={service} />;
+  if (status === 'failed') {
+    return (
+      <div
+        role="alert"
+        className="my-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200"
+      >
+        <p>{refusalText(error)}</p>
+        <button type="button" className="mu-button" onClick={() => void refresh()}>
+          {common('retry')}
+        </button>
+      </div>
+    );
+  }
+  return guest;
 };

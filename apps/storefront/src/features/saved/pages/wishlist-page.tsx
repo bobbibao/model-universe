@@ -10,6 +10,7 @@ import { WorkspaceHeader } from '@/components/layout/workspace-header';
 import { useAddToBag } from '@/features/bag/hooks/use-add-to-bag';
 import { useSession } from '@/features/session/components/session-provider';
 import { signInPath } from '@/features/session/utils/return-path';
+import { useRefusalText } from '@/hooks/use-refusal-text';
 import { Link, useRouter } from '@/i18n/navigation';
 import { RestockButton } from '../components/restock-button';
 import { type SavedProduct, useWishlist } from '../components/saved-products';
@@ -121,15 +122,29 @@ const SavedCard = ({ item }: { readonly item: SavedProduct }) => {
 const Body = () => {
   const t = useTranslations('wishlist');
   const tCommon = useTranslations('common');
-  const { items, error, isLoading, reload } = useWishlist();
+  const refusalText = useRefusalText('saved.refusals');
+  const { status, error: sessionError, refresh } = useSession();
+  const { items, error, errorText, isLoading, reload } = useWishlist();
+  if (status === 'failed')
+    return (
+      <div role="alert">
+        <EmptyState icon="heart" title={tCommon('error')} description={refusalText(sessionError)}>
+          <button type="button" className="mu-button" onClick={() => void refresh()}>
+            {tCommon('retry')}
+          </button>
+        </EmptyState>
+      </div>
+    );
   if (!items && error === undefined) return <Loading />;
   if (!items)
     return (
-      <EmptyState icon="heart" title={tCommon('error')} description={t('loadFailed')}>
-        <button type="button" className="mu-button" disabled={isLoading} onClick={() => void reload()}>
-          {isLoading ? tCommon('loading') : tCommon('retry')}
-        </button>
-      </EmptyState>
+      <div role="alert">
+        <EmptyState icon="heart" title={tCommon('error')} description={errorText ?? t('loadFailed')}>
+          <button type="button" className="mu-button" disabled={isLoading} onClick={() => void reload()}>
+            {isLoading ? tCommon('loading') : tCommon('retry')}
+          </button>
+        </EmptyState>
+      </div>
     );
   if (items.length === 0)
     return (

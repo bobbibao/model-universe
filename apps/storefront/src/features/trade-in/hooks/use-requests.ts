@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
+import { ApiProblem } from '@/lib/api/visitor-api';
 
 interface IKnownRequest {
   readonly id: number;
@@ -26,35 +27,52 @@ export const useRequests = <TSummary extends IKnownRequest, TRequest extends IKn
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const loadId = useRef(0);
+  const openId = useRef(0);
+  const isMounted = useRef(true);
 
   const load = useCallback(async (): Promise<void> => {
+    const ticket = ++loadId.current;
     try {
-      setRows(await list());
+      const next = await list();
+      if (ticket !== loadId.current) return;
+      setRows(next);
       setError(undefined);
     } catch (caught) {
+      if (ticket !== loadId.current) return;
       setError(problemText(caught));
     } finally {
-      setIsLoading(false);
+      if (ticket === loadId.current) setIsLoading(false);
     }
   }, [list, problemText]);
 
   const open = useCallback(
     async (id: number): Promise<void> => {
+      const ticket = ++openId.current;
       setIsBusy(true);
       try {
-        setSelected(await read(id));
+        const next = await read(id);
+        if (ticket !== openId.current) return;
+        setSelected(next);
         setError(undefined);
       } catch (caught) {
+        if (ticket !== openId.current) return;
         setError(problemText(caught));
       } finally {
-        setIsBusy(false);
+        if (ticket === openId.current) setIsBusy(false);
       }
     },
     [problemText, read],
   );
 
   useEffect(() => {
+    isMounted.current = true;
     void load();
+    return () => {
+      isMounted.current = false;
+      loadId.current += 1;
+      openId.current += 1;
+    };
   }, [load]);
   const isLinkedKnown = rows.some(({ id }) => id === linkedId);
   useEffect(() => {
@@ -66,9 +84,9 @@ export const useRequests = <TSummary extends IKnownRequest, TRequest extends IKn
     async (id: number): Promise<void> => {
       try {
         const next = await read(id);
-        setSelected((current) => (current?.id === id ? next : current));
+        if (isMounted.current) setSelected((current) => (current?.id === id ? next : current));
       } catch (caught) {
-        setError(problemText(caught));
+        if (isMounted.current) setError(problemText(caught));
       }
     },
     [problemText, read],
@@ -83,16 +101,18 @@ export const useRequests = <TSummary extends IKnownRequest, TRequest extends IKn
     setIsBusy(true);
     try {
       const next = await send();
+      if (!isMounted.current) return false;
       setSelected(next);
       if (doneText) notify({ tone: 'success', title: doneText(next) });
       await load();
       return true;
     } catch (error) {
+      if (!isMounted.current) return false;
       notify({ tone: 'danger', title: problemText(error) });
-      await open(selected.id);
+      if (error instanceof ApiProblem && error.isConflict) await open(selected.id);
       return false;
     } finally {
-      setIsBusy(false);
+      if (isMounted.current) setIsBusy(false);
     }
   };
 

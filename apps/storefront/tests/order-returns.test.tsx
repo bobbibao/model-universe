@@ -9,8 +9,9 @@ import { orderOf, ordersOf, returnOf } from './checkout-fixtures';
 import { renderPage } from './render-page';
 import { fakeVisitorApi, refusal } from './visitor-api';
 
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => router,
   usePathname: () => '/order-history',
   Link: ({
     href,
@@ -56,6 +57,8 @@ const returnsOf = (values: Partial<OrderReturns> = {}) => ({
 });
 
 beforeEach(() => {
+  router.push.mockReset();
+  router.replace.mockReset();
   vi.useFakeTimers({ now: new Date('2026-12-26T03:00:00.000Z'), toFake: ['Date'] });
 });
 afterEach(() => {
@@ -167,6 +170,16 @@ describe('the returns of an order', () => {
     isFailed = false;
     fireEvent.click(retry);
     expect(await screen.findByRole('button', { name: 'Gửi yêu cầu hỗ trợ' })).toBeInTheDocument();
+  });
+
+  it('sends the customer to sign in when loading order returns answers 401', async () => {
+    await show(
+      { status: 'DELIVERED' },
+      { 'GET /api/v1/returns/orders/21': { status: 401, body: { error: 'Expired', code: 'unauthorized' } } },
+    );
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/auth/signin?redirect=%2Forder-history');
+    });
   });
 
   it('sends only one return request when submitted twice', async () => {

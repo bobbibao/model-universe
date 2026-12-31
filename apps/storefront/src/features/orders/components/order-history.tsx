@@ -11,7 +11,9 @@ import { MyReviews } from '@/features/reviews/components/my-reviews';
 import { ReviewSheet } from '@/features/reviews/components/review-sheet';
 import { reviewDay } from '@/features/reviews/utils/review-day';
 import { useOwnReviews } from '@/features/reviews/hooks/use-own-reviews';
+import { useSession } from '@/features/session/components/session-provider';
 import { useRequiredAccount } from '@/features/session/hooks/use-required-account';
+import { useRefusalText } from '@/hooks/use-refusal-text';
 import { Link } from '@/i18n/navigation';
 import type { ReviewChance } from './order-card-items';
 import type { IOrderView } from '../utils/order';
@@ -151,7 +153,7 @@ const OwnOrders = ({ initialTab, initialOrderId, isEmbedded = false }: IOrderHis
   const [openId, setOpenId] = useState(initialOrderId);
   const [cancelling, setCancelling] = useState<IOrderView>();
   const [reviewView, setReviewView] = useState<ReviewView>('pending');
-  const { orders, total, counts, isLoading, hasFailed, load, reloadOne } = useOrderList(tab, page);
+  const { orders, total, counts, isLoading, problem, hasFailed, load, reloadOne } = useOrderList(tab, page);
 
   const countOf = (value: OrderTab): number => {
     if (value === 'to_review') return new Set(reviews.pending.map(({ orderId }) => orderId)).size;
@@ -184,7 +186,7 @@ const OwnOrders = ({ initialTab, initialOrderId, isEmbedded = false }: IOrderHis
       {isWrittenShown && <MyReviews reviews={reviews.posted} />}
       {!isWrittenShown && hasFailed && !isLoading && (
         <div className="purchases-empty" role="alert">
-          <p>{tCommon('error')}</p>
+          <p>{problem ?? tCommon('error')}</p>
           <button
             type="button"
             className="mu-button"
@@ -257,6 +259,27 @@ const OwnOrders = ({ initialTab, initialOrderId, isEmbedded = false }: IOrderHis
 
 /** The orders of the customer by what happens to them; each opens in place. */
 export const OrderHistory = (props: IOrderHistoryProps) => {
+  const tCommon = useTranslations('common');
+  const refusalText = useRefusalText();
   const account = useRequiredAccount();
-  return account ? <OwnOrders key={account.id} {...props} /> : <NoOrders tab="all" isLoading />;
+  const { status, error, refresh } = useSession();
+
+  if (account) return <OwnOrders key={account.id} {...props} />;
+  if (status === 'failed') {
+    return (
+      <div className="purchases-empty" role="alert">
+        <p>{refusalText(error)}</p>
+        <button
+          type="button"
+          className="mu-button"
+          onClick={() => {
+            void refresh();
+          }}
+        >
+          {tCommon('retry')}
+        </button>
+      </div>
+    );
+  }
+  return <NoOrders tab="all" isLoading />;
 };

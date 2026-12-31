@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import OrderHistoryPage from '@/app/[locale]/order-history/page';
@@ -89,6 +89,8 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  sessionStorage.clear();
+  window.history.replaceState(null, '', '/');
 });
 
 describe('the reviews of a product', () => {
@@ -207,6 +209,108 @@ describe('the reviews of a product', () => {
     send();
     expect(await screen.findByText('Đã hết hạn đánh giá mô hình này.')).toBeInTheDocument();
     expect(screen.getByLabelText(/^Tiêu đề/)).toHaveValue('Quá muộn');
+  });
+
+  it('does not re-fetch eligibility when opening the form and exposes a retryable error on initial failure', async () => {
+    let eligibilityCalls = 0;
+    const api = show(<ProductReviewsSection productId={3} rating={0} latest={pageOf([])} />, {
+      [ELIGIBILITY]: () => {
+        eligibilityCalls += 1;
+        if (eligibilityCalls === 1) return { status: 500 };
+        if (eligibilityCalls === 2) return { body: { canReview: true, reason: null } };
+        return { status: 500 };
+      },
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Chưa thực hiện được. Vui lòng thử lại sau ít phút.');
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Viết đánh giá/ }));
+    const form = write('Đang gõ');
+    expect(within(form).getByLabelText(/^Tiêu đề/)).toHaveValue('Đang gõ');
+    expect(api.callsOf(ELIGIBILITY)).toHaveLength(2);
+  });
+
+  it('preserves a review draft across sign-in, isolates accounts, reopens on return, and clears once posted', async () => {
+    const stored = { uploadId: 'u1', url: 'https://files.shop.example/put', headers: {}, expiresAt: '' };
+    show(<ProductReviewsSection productId={3} rating={0} latest={pageOf([])} />, {
+      [ELIGIBILITY]: { body: { canReview: true, reason: null } },
+      'POST /api/v1/uploads': { body: stored },
+      'PUT /put': {},
+      'POST /api/v1/uploads/u1/complete': { body: { id: 77 } },
+      [POST]: { status: 401, body: { error: 'Expired', code: 'unauthorized' } },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /^Viết đánh giá/ }));
+    const form = write('Rất đáng tiền');
+    fireEvent.click(within(form).getByRole('button', { name: '4 sao' }));
+    fireEvent.click(within(form).getByRole('button', { name: 'Đúng như mô tả' }));
+    fireEvent.change(within(form).getByLabelText(/^Chia sẻ chi tiết đánh giá/), {
+      target: { value: 'Khớp chắc, đóng gói kỹ.' },
+    });
+    const photo = new File(['x'], 'kit.webp', { type: 'image/webp' });
+    fireEvent.change(within(form).getByLabelText(/^Ảnh và video thật/), { target: { files: [photo] } });
+    await waitFor(() => {
+      expect(within(form).getByRole('button', { name: 'Gửi đánh giá' })).toBeEnabled();
+    });
+    send();
+    const alert = await within(form).findByRole('alert');
+    expect(alert).toHaveTextContent('Phiên đăng nhập đã hết. Hãy đăng nhập lại.');
+    const signInLink = within(alert).getByRole('link', { name: 'Đăng nhập' });
+    expect(signInLink).toHaveAttribute('href', '/auth/signin?redirect=%2Fsan-pham%2Fhg-aerial%23reviews');
+    const storedDraft = Array.from({ length: sessionStorage.length }, (_, i) =>
+      sessionStorage.getItem(sessionStorage.key(i)!),
+    ).join('\n');
+    expect(storedDraft).not.toContain('blob:');
+    expect(storedDraft).not.toContain('data:');
+
+    // Another account returning to the same product must not see the first account's draft.
+    cleanup();
+    window.history.replaceState(null, '', '/vi/san-pham/hg-aerial#reviews');
+    show(
+      <ProductReviewsSection productId={3} rating={0} latest={pageOf([])} />,
+      { [ELIGIBILITY]: { body: { canReview: true, reason: null } } },
+      { ...ACCOUNT, id: 99 },
+    );
+    expect(await screen.findByRole('heading', { name: 'Viết đánh giá của bạn' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Tiêu đề/)).toHaveValue('');
+
+    // Returning as the original account reopens the editor with all fields and attachment restored.
+    cleanup();
+    window.history.replaceState(null, '', '/vi/san-pham/hg-aerial#reviews');
+    let canReview = true;
+    const api = show(<ProductReviewsSection productId={3} rating={0} latest={pageOf([])} />, {
+      [ELIGIBILITY]: () => ({ body: { canReview, reason: canReview ? null : 'ALREADY_REVIEWED' } }),
+      [POST]: () => {
+        canReview = false;
+        return EARNED;
+      },
+    });
+    const restoredForm = (await screen.findByRole('heading', { name: 'Viết đánh giá của bạn' })).closest('form')!;
+    expect(within(restoredForm).getByLabelText(/^Tiêu đề/)).toHaveValue('Rất đáng tiền');
+    expect(within(restoredForm).getByLabelText(/^Chia sẻ chi tiết đánh giá/)).toHaveValue('Khớp chắc, đóng gói kỹ.');
+    expect(within(restoredForm).getByRole('button', { name: '4 sao' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(restoredForm).getByRole('button', { name: 'Đúng như mô tả' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(restoredForm.querySelector('img[src="/api/v1/files/77"]')).not.toBeNull();
+
+    send();
+    await waitFor(() => {
+      expect(api.callsOf(POST)).toEqual([
+        {
+          productId: 3,
+          rating: 4,
+          title: 'Rất đáng tiền',
+          content: 'Khớp chắc, đóng gói kỹ.',
+          fileIds: [77],
+          tags: [...LIKELY_TAGS, 'Đúng như mô tả'],
+        },
+      ]);
+    });
+    await waitFor(() => {
+      expect(sessionStorage.length).toBe(0);
+    });
   });
 });
 

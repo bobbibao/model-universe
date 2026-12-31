@@ -266,6 +266,20 @@ describe('the offers of a member', () => {
     expect(await screen.findByText('Chuỗi hiện tại: 2/7 ngày')).toBeInTheDocument();
   });
 
+  it('shows retry instead of sign-in on the referral card when member promotions fail to load', async () => {
+    let shouldFail = true;
+    open({ [MINE]: () => (shouldFail ? refusal(503, 'UNAVAILABLE') : { body: mineOf() }) });
+    await screen.findByRole('alert');
+
+    const referralSection = document.getElementById('referral')!;
+    expect(within(referralSection).queryByRole('link', { name: 'Đăng nhập để lấy mã' })).toBeNull();
+    const retryButton = within(referralSection).getByRole('button', { name: 'Thử lại' });
+
+    shouldFail = false;
+    fireEvent.click(retryButton);
+    expect(await within(referralSection).findByText('HAKX7B')).toBeInTheDocument();
+  });
+
   it('shows an unavailable notice without dead anchor links when promotions fail on the server', () => {
     fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: null } }, ...LISTS });
     renderPage(

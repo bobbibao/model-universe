@@ -3,6 +3,7 @@ import { type ChangeEvent, type SyntheticEvent, useEffect, useState } from 'reac
 import { Modal } from '@/components/dialogs/modal';
 import { SelectField } from '@/components/forms/select-field';
 import { TextField } from '@/components/forms/text-field';
+import { isValidBirthDate, OLDEST_BIRTH_DATE, todayInVietnam } from '@/lib/utils/birth-date';
 
 export interface IFieldModalProps {
   readonly isOpen: boolean;
@@ -47,13 +48,19 @@ export const FieldModal = ({
 
   const handleSubmit = async (event: SyntheticEvent): Promise<void> => {
     event.preventDefault();
-    if (!value.trim()) {
+    const trimmed = value.trim();
+    if (!trimmed) {
       setError(t('required', { field: label }));
       return;
     }
+    if (type === 'date' && !isValidBirthDate(trimmed)) {
+      setError(t('invalidBirthDate'));
+      return;
+    }
+    setError(undefined);
     setIsSubmitting(true);
     try {
-      const problem = await onSave(value.trim());
+      const problem = await onSave(trimmed);
       if (problem === undefined) onClose();
       else setError(problem);
     } catch {
@@ -81,7 +88,12 @@ export const FieldModal = ({
         {options ? (
           <SelectField {...field} options={options} placeholder={t('choose')} />
         ) : (
-          <TextField {...field} type={type} max={max} />
+          <TextField
+            {...field}
+            type={type}
+            min={type === 'date' ? OLDEST_BIRTH_DATE : undefined}
+            max={type === 'date' ? (max ?? todayInVietnam()) : max}
+          />
         )}
         <div className="flex justify-end gap-3">
           <button

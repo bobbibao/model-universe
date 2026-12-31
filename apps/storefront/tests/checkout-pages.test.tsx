@@ -156,6 +156,53 @@ describe('the bag', () => {
     expect(message).not.toHaveTextContent(/Tổng|Người nhận/);
   });
 
+  it('hides the order message while the quote refreshes and after a refresh fails, offering only the plain Zalo link', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve());
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator) as Navigator, { clipboard: { writeText } }));
+    const [baseLine] = quoteOf().lines;
+    let shouldFail = false;
+    fakeVisitorApi({
+      ...CHECKOUT,
+      [QUOTE]: (body) => {
+        if (shouldFail) return refusal(500, 'SERVER_ERROR');
+        const { items } = body as { items: readonly { readonly quantity: number }[] };
+        const quantity = items[0]?.quantity ?? 2;
+        return {
+          body: quoteOf({
+            lines: [{ ...baseLine!, quantity, lineTotalVnd: quantity * 500_000 }],
+            itemCount: quantity,
+          }),
+        };
+      },
+    });
+    show(await CartPage(props()));
+
+    await screen.findByText(/^Chào shop/);
+    expect(screen.getByRole('link', { name: 'Chép và mở Zalo' })).toBeInTheDocument();
+
+    shouldFail = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Giảm số lượng HG Aerial' }));
+    expect(screen.queryByText(/^Chào shop/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Chép tin nhắn' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Zalo' }));
+    expect(writeText).not.toHaveBeenCalled();
+
+    const retry = await screen.findByRole('button', { name: 'Thử lại' });
+    expect(screen.queryByText(/^Chào shop/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Chép tin nhắn' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Zalo' }));
+    expect(writeText).not.toHaveBeenCalled();
+
+    shouldFail = false;
+    fireEvent.click(retry);
+    const updatedMessage = await screen.findByText(/^Chào shop/);
+    expect(updatedMessage).toHaveTextContent('HG Aerial × 1');
+    fireEvent.click(screen.getByRole('button', { name: 'Chép tin nhắn' }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(expect.stringContaining('- HG Aerial × 1'));
+    });
+  });
+
   it('starts with the code of the link that led here', async () => {
     address.search = 'coupon=SALE10';
     const { callsOf } = fakeVisitorApi(CHECKOUT);

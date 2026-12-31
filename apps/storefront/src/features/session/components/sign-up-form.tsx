@@ -26,6 +26,7 @@ import {
 import { newPasswordField } from '../utils/new-password.schema';
 import { useCooldown } from '../hooks/use-cooldown';
 import { useGuestsOnly } from '../hooks/use-guests-only';
+import { isValidBirthDate, OLDEST_BIRTH_DATE, todayInVietnam } from '@/lib/utils/birth-date';
 import { emailField, textField } from '@/lib/utils/form-fields';
 
 const STEPS = ['email', 'code', 'profile'] as const;
@@ -156,6 +157,7 @@ const CodeStep = ({
 };
 
 const GENDERS = ['M', 'F'] as const;
+const REFERRAL_CODE_MAX = 32;
 
 interface IProfileFields {
   readonly firstName: string;
@@ -184,6 +186,8 @@ const ProfileStep = ({
   readonly onBack: () => void;
 }) => {
   const t = useTranslations('signUp');
+  const trimmedReferral = referralCode.trim();
+  const initialReferral = trimmedReferral.length <= REFERRAL_CODE_MAX ? trimmedReferral : '';
   const schema = useMemo(
     () =>
       z
@@ -193,8 +197,11 @@ const ProfileStep = ({
           gender: z.pipe(z.enum(['', ...GENDERS]), z.enum(GENDERS, t('errors.gender'))),
           phone: z.string().check(z.trim(), z.regex(PHONE_PATTERN, t('errors.phone'))),
           address: textField(HOME_ADDRESS_MIN, t('errors.address')),
-          birthDate: z.string(),
-          referralCode: z.string().check(z.trim()),
+          birthDate: z.string().check(
+            z.trim(),
+            z.refine((value) => value === '' || isValidBirthDate(value), { error: t('errors.birthDate') }),
+          ),
+          referralCode: z.string().check(z.trim(), z.maxLength(REFERRAL_CODE_MAX, t('errors.referralCode'))),
           password: newPasswordField(t('errors.password', { min: PASSWORD_MIN, max: PASSWORD_MAX })),
           confirmPassword: z.string(),
         })
@@ -216,7 +223,7 @@ const ProfileStep = ({
       phone: '',
       address: '',
       birthDate: '',
-      referralCode,
+      referralCode: initialReferral,
       password: '',
       confirmPassword: '',
     },
@@ -282,7 +289,8 @@ const ProfileStep = ({
         label={t('birthDate')}
         type="date"
         autoComplete="bday"
-        max={new Date().toISOString().slice(0, 10)}
+        min={OLDEST_BIRTH_DATE}
+        max={todayInVietnam()}
         error={errors.birthDate?.message}
       />
       <TextField
@@ -290,7 +298,7 @@ const ProfileStep = ({
         label={t('referralCode')}
         autoComplete="off"
         autoCapitalize="characters"
-        maxLength={32}
+        maxLength={REFERRAL_CODE_MAX}
         hint={t('referralHint', { points: REFERRAL_POINTS.newcomer })}
         error={errors.referralCode?.message}
       />

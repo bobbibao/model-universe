@@ -38,13 +38,13 @@ export const useOrderList = (tab: OrderTab, page: number) => {
   const [shown, setShown] = useState<IOrderPage>({ orders: [], total: 0 });
   const [counts, setCounts] = useState<Readonly<Record<string, number>>>({});
   const [isLoading, setIsLoading] = useState(true);
-  const [hasFailed, setHasFailed] = useState(false);
+  const [problem, setProblem] = useState<string>();
   const requestId = useRef(0);
 
   const load = useCallback(async (): Promise<void> => {
     const ticket = ++requestId.current;
     setIsLoading(true);
-    setHasFailed(false);
+    setProblem(undefined);
     try {
       const [orders, summary] = await Promise.all([
         tab === 'to_review' ? readToReview(page) : readTab(tab, page),
@@ -55,9 +55,10 @@ export const useOrderList = (tab: OrderTab, page: number) => {
       setCounts(summary);
     } catch (error) {
       if (ticket !== requestId.current) return;
+      const message = problemText(error);
       setShown({ orders: [], total: 0 });
-      setHasFailed(true);
-      notify({ tone: 'danger', title: problemText(error) });
+      setProblem(message);
+      notify({ tone: 'danger', title: message });
     } finally {
       if (ticket === requestId.current) setIsLoading(false);
     }
@@ -65,17 +66,27 @@ export const useOrderList = (tab: OrderTab, page: number) => {
 
   useEffect(() => {
     void load();
+    return () => {
+      requestId.current += 1;
+    };
   }, [load]);
 
   /** Shows one order as it is now, without moving the others. */
   const reloadOne = async (orderId: number): Promise<void> => {
-    const [fresh, summary] = await Promise.all([readOrder(orderId), readCounts()]);
-    setShown((current) => ({
-      ...current,
-      orders: current.orders.map((order) => (order.id === orderId ? fresh : order)),
-    }));
-    setCounts(summary);
+    const generation = requestId.current;
+    try {
+      const [fresh, summary] = await Promise.all([readOrder(orderId), readCounts()]);
+      if (generation !== requestId.current) return;
+      setShown((current) => ({
+        ...current,
+        orders: current.orders.map((order) => (order.id === orderId ? fresh : order)),
+      }));
+      setCounts(summary);
+    } catch (error) {
+      if (generation !== requestId.current) return;
+      notify({ tone: 'danger', title: problemText(error) });
+    }
   };
 
-  return { ...shown, counts, isLoading, hasFailed, load, reloadOne };
+  return { ...shown, counts, isLoading, problem, hasFailed: problem !== undefined, load, reloadOne };
 };

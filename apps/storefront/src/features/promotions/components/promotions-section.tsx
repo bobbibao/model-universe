@@ -124,7 +124,16 @@ export const PromotionsSection = ({ promotions, photo }: IPromotionsSectionProps
             onLanded={showPrize}
           />
         </section>
-        <ReferralCard referral={mine?.referral} isBusy={isBusy} onEnter={(code) => void enterCode(code)} />
+        <ReferralCard
+          referral={mine?.referral}
+          isLoading={!mine && loadError === undefined && (account !== null || status === 'loading')}
+          loadError={loadError}
+          isBusy={isBusy}
+          onEnter={(code) => void enterCode(code)}
+          onRetry={() => {
+            void reload();
+          }}
+        />
         <MissionList
           missions={missions}
           mine={mine?.missions}

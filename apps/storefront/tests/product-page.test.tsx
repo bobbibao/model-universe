@@ -5,12 +5,17 @@ import { ToastHost } from '@/components/feedback/toast';
 import { ProductImage } from '@/components/product/product-image';
 import ProductPage, { generateMetadata } from '@/app/[locale]/san-pham/[slug]/page';
 import { ProductDock } from '@/features/catalog/components/product-dock';
+import { ProductHold } from '@/features/catalog/components/product-hold';
+import { ProductPurchase } from '@/features/catalog/components/product-purchase';
 import { ProductDetailPage } from '@/features/catalog/pages/product-detail-page';
 import { shortConditionLabel, toProductCardData } from '@/features/catalog/utils/product-card';
+import { SavedProductsProvider } from '@/features/saved/components/saved-products';
+import { SessionProvider } from '@/features/session/components/session-provider';
 import { PageTexts } from '@/i18n/page-texts';
 import { ShopProductCard } from '@/features/catalog/components/shop-product-card';
 import { productOf, stubShopApi } from './fake-shop-api';
 import { renderPage } from './render-page';
+import { ACCOUNT } from './visitor-api';
 
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -54,9 +59,17 @@ const renderProduct = (page: ReactNode) => act(async () => renderPage(await page
 
 describe('the page of a product', () => {
   it('offers every condition of the model at one address', async () => {
-    const { container } = await renderProduct(ProductPage(propsOf('mg-rx-78-2-new', { 'tinh-trang': '11' })));
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', (request: Request) =>
+      new URL(request.url).pathname === '/api/v1/auth/me'
+        ? Promise.resolve(Response.json({ user: null }))
+        : baseFetch(request),
+    );
+    const { container } = await renderProduct(
+      <SessionProvider>{await ProductPage(propsOf('mg-rx-78-2-new', { 'tinh-trang': '11' }))}</SessionProvider>,
+    );
     expect(screen.queryByRole('button', { name: 'Thêm vào giỏ hàng' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Nhận thông báo khi có hàng' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Nhận thông báo khi có hàng' })).toHaveAttribute(
       'href',
       '/auth/signin?redirect=%2Fsan-pham%2Fmg-rx-78-2-new%3Ftinh-trang%3D11',
     );
@@ -386,6 +399,90 @@ describe('the page of a product', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'MG RX-78-2' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Thêm vào giỏ hàng' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Quà tặng kèm' })).not.toBeInTheDocument();
+  });
+
+  it('shows a retryable connection error instead of redirecting to sign-in when holding after a failed session check', async () => {
+    let calls = 0;
+    vi.stubGlobal('fetch', () => {
+      calls += 1;
+      return Promise.reject(new TypeError('Failed to fetch'));
+    });
+    router.push.mockReset();
+    renderPage(
+      <SessionProvider>
+        <ProductHold unit={productOf({ id: 10, isHoldable: true })} quantity={1} path="/san-pham/mg-rx-78-2-new" />
+      </SessionProvider>,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Đặt cọc giữ hàng/ }));
+    expect(await screen.findByText('Không kết nối được với shop. Hãy kiểm tra mạng rồi thử lại.')).toBeInTheDocument();
+    expect(router.push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Thử lại' })[0]!);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(calls).toBeGreaterThanOrEqual(2);
+  });
+
+  it('disables the product page save toggle when wishlist fails to load and recovers on retry', async () => {
+    let shouldFail = true;
+    let writes = 0;
+    vi.stubGlobal('fetch', (target: Request | string, init?: RequestInit): Promise<Response> => {
+      const request =
+        typeof target === 'string' ? new Request(new URL(target, globalThis.location.href), init) : target;
+      const { pathname } = new URL(request.url);
+      if (pathname === '/api/v1/auth/me') return Promise.resolve(Response.json({ user: ACCOUNT }));
+      if (pathname === '/api/v1/restocks') return Promise.resolve(Response.json([]));
+      if (pathname === '/api/v1/wishlist' && request.method === 'GET') {
+        if (shouldFail) return Promise.reject(new TypeError('Failed to fetch'));
+        return Promise.resolve(
+          Response.json([
+            {
+              id: 1,
+              productId: 10,
+              createdAt: '2026-12-24T03:00:00.000Z',
+              isAvailable: true,
+              product: {
+                slug: 'mg-rx-78-2-new',
+                name: 'MG RX-78-2',
+                brandName: 'Bandai',
+                imageUrl: '/uploads/rx-78.webp',
+                listPriceVnd: 1_000_000,
+                salePriceVnd: 1_000_000,
+                discountPercent: 0,
+                stock: 3,
+                partnerId: null,
+              },
+            },
+          ]),
+        );
+      }
+      writes += 1;
+      return Promise.resolve(Response.json({}));
+    });
+    const place = createRef<HTMLDivElement>();
+    renderPage(
+      <SessionProvider>
+        <SavedProductsProvider>
+          <ProductPurchase unit={productOf({ id: 10 })} listingId={10} path="/san-pham/mg-rx-78-2-new" place={place} />
+        </SavedProductsProvider>
+      </SessionProvider>,
+    );
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Không kết nối được với shop. Hãy kiểm tra mạng rồi thử lại.');
+    const saveButton = screen.getByRole('button', { name: 'Lưu MG RX-78-2 vào yêu thích' });
+    expect(saveButton).toBeDisabled();
+    fireEvent.click(saveButton);
+    expect(writes).toBe(0);
+
+    shouldFail = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByRole('button', { name: 'Bỏ MG RX-78-2 khỏi yêu thích', pressed: true })).toBeEnabled();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(writes).toBe(0);
   });
 });
 

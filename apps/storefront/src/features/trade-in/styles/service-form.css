@@ -137,6 +137,10 @@
   font-size: 14px;
   line-height: 1;
 }
+.evidence-grid li > button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .evidence-add {
   display: grid;
   place-items: center;
@@ -148,6 +152,12 @@
   background: #fbfaff;
   color: var(--mu-navy-800);
   cursor: pointer;
+}
+.evidence-add.is-disabled,
+.evidence-add:has(input:disabled) {
+  opacity: 0.5;
+  background: #f5f5f2;
+  cursor: not-allowed;
 }
 .evidence-grid li:has(.evidence-add) {
   border: 0;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useSession } from '@/features/session/components/session-provider';
 import { Link } from '@/i18n/navigation';
@@ -45,30 +45,63 @@ export const NoticeList = ({ embedded = false, aside }: INoticeListProps) => {
   const tTools = useTranslations('customerTools');
   const common = useTranslations('common');
   const { status, account } = useSession();
+  const accountId = account?.id;
   const problemText = useAccountProblem();
   const { count: unreadCount, latestId, setCount } = useUnreadNotices();
+  const [ownerId, setOwnerId] = useState(accountId);
   const [activeCategory, setActiveCategory] = useState<InboxCategory>('all');
   const [page, setPage] = useState(1);
   const [notices, setNotices] = useState<NoticePage>();
   const [problem, setProblem] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);
+  const requestId = useRef(0);
+  const isMounted = useRef(true);
+  const currentAccountId = useRef(accountId);
+
+  if (ownerId !== accountId) {
+    setOwnerId(accountId);
+    if (ownerId !== undefined) {
+      setActiveCategory('all');
+      setPage(1);
+      setNotices(undefined);
+      setProblem(undefined);
+      setIsBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    currentAccountId.current = accountId;
+  }, [accountId]);
 
   const load = useCallback(async (): Promise<void> => {
-    if (!account) return;
+    if (accountId === undefined) return;
+    const ticket = ++requestId.current;
     setProblem(undefined);
     try {
       const query = { page, perPage: PER_PAGE, ...(activeCategory === 'unread' && { isRead: 'false' as const }) };
       const found = await answerOf(visitorApi().GET('/api/v1/notifications', { params: { query } }));
+      if (ticket !== requestId.current) return;
       setNotices(found);
       setCount(found.unreadCount);
     } catch (error) {
+      if (ticket !== requestId.current) return;
       setProblem(problemText(error));
     }
-  }, [account, page, activeCategory, problemText, setCount]);
+  }, [accountId, page, activeCategory, problemText, setCount]);
 
   // Again whenever a notice arrives while the page is open.
   useEffect(() => {
     void load();
+    return () => {
+      requestId.current += 1;
+    };
   }, [load, latestId]);
 
   const filteredItems = useMemo(
@@ -77,33 +110,39 @@ export const NoticeList = ({ embedded = false, aside }: INoticeListProps) => {
   );
 
   const readOne = async (notice: Notice): Promise<void> => {
+    if (accountId === undefined) return;
+    const actorId = accountId;
     setProblem(undefined);
     setIsBusy(true);
     try {
       const answer = await markRead(notice);
+      if (!isMounted.current || currentAccountId.current !== actorId) return;
       setNotices(
         (current) =>
           current && { ...current, items: current.items.map((item) => (item.id === answer.id ? answer : item)) },
       );
       setCount(Math.max(0, unreadCount - 1));
     } catch (error) {
-      setProblem(problemText(error));
+      if (isMounted.current && currentAccountId.current === actorId) setProblem(problemText(error));
     } finally {
-      setIsBusy(false);
+      if (isMounted.current && currentAccountId.current === actorId) setIsBusy(false);
     }
   };
 
   const readAll = async (): Promise<void> => {
+    if (accountId === undefined) return;
+    const actorId = accountId;
     setProblem(undefined);
     setIsBusy(true);
     try {
       await answerOf(visitorApi().PUT('/api/v1/notifications/read'));
+      if (!isMounted.current || currentAccountId.current !== actorId) return;
       if (page === 1) await load();
       else setPage(1);
     } catch (error) {
-      setProblem(problemText(error));
+      if (isMounted.current && currentAccountId.current === actorId) setProblem(problemText(error));
     } finally {
-      setIsBusy(false);
+      if (isMounted.current && currentAccountId.current === actorId) setIsBusy(false);
     }
   };
 

@@ -20,6 +20,7 @@ export interface IEvidenceUploaderProps {
   readonly onFiles: (change: (files: readonly IUploadedFile[]) => readonly IUploadedFile[]) => void;
   readonly onUploading?: (isUploading: boolean) => void;
   readonly minPhotos?: number;
+  readonly isDisabled?: boolean;
 }
 
 /** The real photos of a unit as tiles, each uploaded as soon as it is chosen, and how many are still missing. */
@@ -29,6 +30,7 @@ export const EvidenceUploader = ({
   onFiles,
   onUploading,
   minPhotos = USUAL_MIN_PHOTOS,
+  isDisabled = false,
 }: IEvidenceUploaderProps) => {
   const t = useTranslations('itemCondition');
   const tRequests = useTranslations('requests');
@@ -36,6 +38,7 @@ export const EvidenceUploader = ({
   const problemText = useAccountProblem();
   const [progress, setProgress] = useState<string>();
   const photos = files.filter(({ mimeType }) => !isVideo(mimeType)).length;
+  const isAddDisabled = isDisabled || progress !== undefined;
 
   const add = async (file: File): Promise<void> => {
     const mimeType = evidenceTypeOf(purpose, file);
@@ -86,7 +89,9 @@ export const EvidenceUploader = ({
             <button
               type="button"
               aria-label={`${t('remove')} ${name}`}
+              disabled={isDisabled}
               onClick={() => {
+                if (isDisabled) return;
                 onFiles((current) => current.filter((file) => file.id !== id));
               }}
             >
@@ -96,15 +101,16 @@ export const EvidenceUploader = ({
         ))}
         {files.length < MAX_FILES && (
           <li>
-            <label className="evidence-add">
+            <label className={`evidence-add${isAddDisabled ? ' is-disabled' : ''}`}>
               <input
                 type="file"
                 multiple
                 accept={evidenceTypes(purpose).join(',')}
-                disabled={progress !== undefined}
+                disabled={isAddDisabled}
                 onChange={({ target }) => {
                   const chosen = [...(target.files ?? [])].slice(0, MAX_FILES - files.length);
                   target.value = '';
+                  if (isAddDisabled || chosen.length === 0) return;
                   void addAll(chosen);
                 }}
               />

@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Order } from '@/features/orders/utils/order';
+import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useShopFormat } from '@/hooks/use-shop-format';
 import { useShownTime } from '@/hooks/use-shown-time';
 import { answerOf, visitorApi } from '@/lib/api/visitor-api';
@@ -89,23 +90,24 @@ export const OrderReturnsPanel = ({ order, onChanged }: IOrderReturnsPanelProps)
   const t = useTranslations('returns');
   const tCommon = useTranslations('common');
   const { date } = useShownTime();
+  const problemText = useAccountProblem();
   const [returns, setReturns] = useState<OrderReturns>();
-  const [hasFailed, setHasFailed] = useState(false);
+  const [problem, setProblem] = useState<string>();
   const [isAsking, setIsAsking] = useState(false);
   const requestId = useRef(0);
   const orderId = order.id;
 
   const load = useCallback(async (): Promise<void> => {
     const ticket = ++requestId.current;
-    setHasFailed(false);
+    setProblem(undefined);
     const params = { path: { orderId } };
     try {
       const answer = await answerOf(visitorApi().GET('/api/v1/returns/orders/{orderId}', { params }));
       if (ticket === requestId.current) setReturns(answer);
-    } catch {
-      if (ticket === requestId.current) setHasFailed(true);
+    } catch (error) {
+      if (ticket === requestId.current) setProblem(problemText(error));
     }
-  }, [orderId]);
+  }, [orderId, problemText]);
 
   useEffect(() => {
     void load();
@@ -119,11 +121,11 @@ export const OrderReturnsPanel = ({ order, onChanged }: IOrderReturnsPanelProps)
   };
 
   if (!returns) {
-    if (!hasFailed) return null;
+    if (problem === undefined) return null;
     return (
       <div className="mt-6 space-y-2 border-t border-stroke pt-4 dark:border-store-card" role="alert">
         <h3 className="font-semibold">{t('title')}</h3>
-        <p className="text-sm text-danger">{tCommon('error')}</p>
+        <p className="text-sm text-danger">{problem}</p>
         <button
           type="button"
           className="mu-button mu-button-secondary"

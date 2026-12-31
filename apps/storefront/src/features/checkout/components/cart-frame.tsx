@@ -125,7 +125,8 @@ export const CartFrame = ({ totalVnd, upfrontVnd, action, banner, draft, childre
   const { quote, isAsking } = bag;
   const saved = savedOf(bag);
   const sidebarRef = useOwnHeight<HTMLElement>();
-  const message = useOrderMessage(quote, draft);
+  // Never show or copy an order message from a previous or failed quote.
+  const message = useOrderMessage(isAsking || bag.quoteError !== undefined ? undefined : quote, draft);
   // What cannot be bought now has no part in the total.
   const pricedCount = countOf(quote?.lines.filter(({ status }) => status === 'OK') ?? []);
   const isMemberPriced = codes !== null && (isAsking || !quote || isMemberCode(quote.couponCode));

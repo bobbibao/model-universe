@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/feedback/toast';
@@ -194,5 +194,25 @@ describe('the points of a member', () => {
     expect(walletStateOf(itemOf({ coupon: { ...coupon, reservedOrderId: 4 } }), now)).toBe('reserved');
     expect(walletStateOf(itemOf({ coupon: { ...coupon, reservedOrderId: 4, usedAt: NOW } }), now)).toBe('used');
     expect(walletStateOf({ ...GIFT, status: 'fulfilled' }, now)).toBe('fulfilled');
+  });
+
+  it('clears loaded points and vouchers when another account signs in', async () => {
+    let currentUser = ACCOUNT;
+    open({
+      'GET /api/v1/auth/me': () => ({ body: { user: currentUser } }),
+      [MEMBERSHIP]: () =>
+        currentUser.id === ACCOUNT.id
+          ? { body: membershipOf({ wallet: [itemOf()] }) }
+          : { status: 500, body: { error: 'fail' } },
+    });
+    expect(await screen.findByText('MU-THU')).toBeInTheDocument();
+
+    currentUser = { ...ACCOUNT, id: 99, firstName: 'Bình', email: 'b@shop.example' };
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('MU-THU')).toBeNull();
   });
 });

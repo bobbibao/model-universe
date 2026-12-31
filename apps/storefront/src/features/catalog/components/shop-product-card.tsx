@@ -7,6 +7,7 @@ import { ProductStage } from '@/components/product/product-stage';
 import { PromoIcon } from '@/components/icons/promo-icon';
 import { RestockButton } from '@/features/saved/components/restock-button';
 import { useWishlist } from '@/features/saved/components/saved-products';
+import { WishlistError } from '@/features/saved/components/wishlist-error';
 import { Link } from '@/i18n/navigation';
 import { AddToBagButton } from './add-to-bag-button';
 import { SaveHeart } from './save-heart';
@@ -64,16 +65,18 @@ const Photo = ({ product, isPriority = false }: IShopProductCardProps) => {
 
 const SaveButton = ({ product }: ICardPartProps) => {
   const t = useTranslations('commerceUX');
-  const { isSaved, isBusy, toggle } = useWishlist();
+  const { isSaved, isUnknown, isLoading, error, errorText, isBusy, toggle } = useWishlist();
   const productId = Number(product.id);
   const isOnList = isSaved(productId);
   return (
     <button
       type="button"
       className="product-tile-save"
-      aria-pressed={isOnList}
+      aria-pressed={isUnknown ? undefined : isOnList}
+      aria-busy={isUnknown && (error === undefined || isLoading) ? true : undefined}
       aria-label={t(isOnList ? 'unsaveProduct' : 'saveProduct', { name: product.name })}
-      disabled={isBusy(productId)}
+      title={isUnknown ? errorText : undefined}
+      disabled={isBusy(productId) || isUnknown}
       onClick={() => void toggle(productId)}
     >
       <SaveHeart size={18} />
@@ -210,6 +213,7 @@ export const ShopProductCard = ({ product, isPriority = false }: IShopProductCar
             />
           )}
         </div>
+        <WishlistError className="product-tile-saved-error" />
       </div>
     </div>
   );

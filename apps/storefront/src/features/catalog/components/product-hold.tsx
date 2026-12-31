@@ -1,9 +1,11 @@
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { useToast } from '@/components/feedback/toast';
 import { PromoIcon } from '@/components/icons/promo-icon';
 import { useSession } from '@/features/session/components/session-provider';
 import { signInPath } from '@/features/session/utils/return-path';
+import { useRefusalText } from '@/hooks/use-refusal-text';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { ProductUnitView } from '../utils/data';
 
@@ -21,8 +23,11 @@ export interface IProductHoldProps {
 /** A deposit keeps the goods for a while. */
 export const ProductHold = ({ unit, quantity, path }: IProductHoldProps) => {
   const t = useTranslations('catalog');
+  const tCommon = useTranslations('common');
+  const refusalText = useRefusalText('saved.refusals');
+  const { notify } = useToast();
   const router = useRouter();
-  const { status } = useSession();
+  const { status, error, refresh } = useSession();
   const [isWanted, setIsWanted] = useState(false);
   const isInStock = unit.stock > 0;
 
@@ -30,8 +35,21 @@ export const ProductHold = ({ unit, quantity, path }: IProductHoldProps) => {
   useEffect(() => {
     if (!isWanted || status === 'loading' || status === 'signed-in') return;
     setIsWanted(false);
+    if (status === 'failed') {
+      notify({
+        tone: 'danger',
+        title: refusalText(error),
+        action: {
+          label: tCommon('retry'),
+          onClick: () => {
+            void refresh();
+          },
+        },
+      });
+      return;
+    }
     router.push(signInPath(path));
-  }, [isWanted, status, router, path]);
+  }, [isWanted, status, error, refresh, notify, refusalText, tCommon, router, path]);
 
   return (
     <>

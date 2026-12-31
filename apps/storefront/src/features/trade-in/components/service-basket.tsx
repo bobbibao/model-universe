@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../styles/service-form.css';
 import '../styles/quick-valuation.css';
 import { ProductImage } from '@/components/product/product-image';
@@ -7,10 +7,20 @@ import { TextField } from '@/components/forms/text-field';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { EvidenceUploader } from '@/features/requests/components/evidence-uploader';
+import { useSession } from '@/features/session/components/session-provider';
 import { Link } from '@/i18n/navigation';
 import { useRequestKey } from '@/hooks/use-request-key';
 import { useShopFormat } from '@/hooks/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/api/visitor-api';
+import { answerOf, ApiProblem, visitorApi } from '@/lib/api/visitor-api';
+import {
+  basketKeyScope,
+  hasBasketDraft,
+  nextDraftCount,
+  readBasketDraft,
+  removeBasketDraft,
+  removeBasketKeys,
+  writeBasketDraft,
+} from '../utils/basket-draft';
 import { type IItemChoice, searchItems, searchModels, unitOfProduct } from '../utils/catalog-choices';
 import { ServiceIcon } from './service-icon';
 import { scrollBehavior } from '../utils/scroll-behavior';
@@ -40,9 +50,13 @@ const NEW_DRAFT: Omit<IUnitDraft, 'key'> = {
 };
 
 /** One request for each unit, with a key that stays the same when it is sent again. */
-const useSubmit = (service: TradeInService) => {
+const useSubmit = (service: TradeInService, accountId: number | undefined) => {
   const t = useTranslations('itemCondition');
-  const withKey = useRequestKey();
+  const keyStorage = useMemo(
+    () => (accountId === undefined ? undefined : { accountId, scope: basketKeyScope(service) }),
+    [accountId, service],
+  );
+  const withKey = useRequestKey(keyStorage);
 
   /** Whether the shop has all it needs. */
   return async (draft: IUnitDraft, tradeProductId: number | undefined): Promise<boolean> => {
@@ -242,6 +256,7 @@ const PhotosStep = ({ service, drafts, items, refused, isSending, onDrafts, onSe
             <EvidenceUploader
               purpose={service === 'pawn' ? 'pawn' : 'buyback'}
               files={draft.files}
+              isDisabled={isSending}
               onFiles={(change) => {
                 onDrafts((current) =>
                   current.map((each) => (each.key === draft.key ? { ...each, files: change(each.files) } : each)),
@@ -282,41 +297,224 @@ const PhotosStep = ({ service, drafts, items, refused, isSending, onDrafts, onSe
   );
 };
 
+interface IBatchSnapshot {
+  readonly id: number;
+  readonly drafts: Drafts;
+  readonly items: readonly IItemChoice[];
+  readonly isRequesting: boolean;
+  readonly isDone: boolean;
+}
+
+export interface IServiceBatch {
+  readonly isSending: boolean;
+  readonly refused: readonly string[];
+  readonly snapshot: IBatchSnapshot | undefined;
+  readonly send: (drafts: Drafts, items: readonly IItemChoice[], isRequesting: boolean) => Promise<void>;
+  readonly clearRefused: (key: string) => void;
+}
+
+/** Runs the send loop above the basket so switching tabs does not cancel an active batch. */
+export const useServiceBatch = (
+  service: TradeInService,
+  onSent?: (isAll: boolean) => void,
+  isEnabled = true,
+): IServiceBatch => {
+  const t = useTranslations('serviceBasket');
+  const { notify } = useToast();
+  const { account } = useSession();
+  const accountId = account?.id;
+  const problemText = useAccountProblem();
+  const submit = useSubmit(service, isEnabled ? accountId : undefined);
+  const [isSending, setIsSending] = useState(false);
+  const [refused, setRefused] = useState<readonly string[]>([]);
+  const [snapshot, setSnapshot] = useState<IBatchSnapshot>();
+  const isMounted = useRef(true);
+  const isSendingRef = useRef(false);
+  const batchId = useRef(0);
+  const currentAccountId = useRef(accountId);
+  const onSentRef = useRef(onSent);
+
+  useEffect(() => {
+    currentAccountId.current = accountId;
+  }, [accountId]);
+
+  useEffect(() => {
+    onSentRef.current = onSent;
+  }, [onSent]);
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
+  const clearRefused = useCallback((key: string): void => {
+    setRefused((current) => (current.includes(key) ? current.filter((each) => each !== key) : current));
+  }, []);
+
+  const send = async (
+    batchDrafts: Drafts,
+    batchItems: readonly IItemChoice[],
+    isRequesting: boolean,
+  ): Promise<void> => {
+    const batchAccountId = currentAccountId.current;
+    if (isSendingRef.current || batchDrafts.length === 0 || batchAccountId === undefined) return;
+    isSendingRef.current = true;
+    batchId.current += 1;
+    const currentBatchId = batchId.current;
+    setIsSending(true);
+    setRefused([]);
+    setSnapshot({ id: currentBatchId, drafts: batchDrafts, items: batchItems, isRequesting, isDone: false });
+
+    const accepted = new Set<string>();
+    const left: string[] = [];
+    let isMoreNeeded = false;
+    let signedOutError: unknown;
+
+    const remainingOf = () => {
+      const keep = batchDrafts.map(({ key }) => !accepted.has(key));
+      return {
+        remainingDrafts: batchDrafts.filter((_, index) => keep[index]),
+        remainingItems: batchItems.filter((_, index) => keep[index]),
+      };
+    };
+
+    const persistRemaining = (remainingDrafts: Drafts, remainingItems: readonly IItemChoice[]): void => {
+      if (remainingDrafts.length === 0) {
+        removeBasketDraft(batchAccountId, service);
+        removeBasketKeys(batchAccountId, service);
+        return;
+      }
+      writeBasketDraft(batchAccountId, service, { drafts: remainingDrafts, items: remainingItems, isRequesting });
+    };
+
+    const isAlive = (): boolean => isMounted.current && currentAccountId.current === batchAccountId;
+
+    for (const [index, draft] of batchDrafts.entries()) {
+      if (!isAlive()) break;
+      try {
+        if (!(await submit(draft, service === 'trade' ? batchItems[index]?.id : undefined))) isMoreNeeded = true;
+        accepted.add(draft.key);
+        const { remainingDrafts, remainingItems } = remainingOf();
+        // Remove each accepted unit from storage at once, before sending the next one.
+        if (isAlive() || hasBasketDraft(batchAccountId, service)) {
+          persistRemaining(remainingDrafts, remainingItems);
+        }
+        if (isAlive()) {
+          setSnapshot({
+            id: currentBatchId,
+            drafts: remainingDrafts,
+            items: remainingItems,
+            isRequesting,
+            isDone: false,
+          });
+        }
+      } catch (error) {
+        left.push(draft.key);
+        if (error instanceof ApiProblem && error.isSignedOut) {
+          left.push(...batchDrafts.slice(index + 1).map(({ key }) => key));
+          signedOutError = error;
+          break;
+        }
+        if (isAlive()) notify({ tone: 'danger', title: problemText(error) });
+      }
+    }
+
+    const { remainingDrafts, remainingItems } = remainingOf();
+    isSendingRef.current = false;
+    if (!isAlive()) return;
+    persistRemaining(remainingDrafts, remainingItems);
+    const sent = accepted.size;
+    if (sent > 0) notify({ tone: 'success', title: t(isMoreNeeded ? 'sentNeedsMore' : 'sent', { count: sent }) });
+    if (signedOutError !== undefined) {
+      setIsSending(false);
+      notify({ tone: 'danger', title: problemText(signedOutError) });
+      return;
+    }
+    setIsSending(false);
+    setRefused(left);
+    // What was refused stays, with its photos and the product it is traded for.
+    setSnapshot({
+      id: currentBatchId,
+      drafts: remainingDrafts,
+      items: remainingItems,
+      isRequesting: left.length > 0 && isRequesting,
+      isDone: true,
+    });
+    onSentRef.current?.(left.length === 0);
+  };
+
+  return { isSending, refused, snapshot, send, clearRefused };
+};
+
 export interface IServiceBasketProps {
   readonly service: TradeInService;
   /** A product the customer came from. */
   readonly productId: number | null;
   /** Something was sent; `isAll`: nothing of the form is left. */
-  readonly onSent: (isAll: boolean) => void;
+  readonly onSent?: (isAll: boolean) => void;
+  /** Shared send loop when the workspace keeps the batch alive across tab switches. */
+  readonly batch?: IServiceBatch;
 }
 
 /** The units a customer offers, their prices, then the photos: one request for each unit. */
-export const ServiceBasket = ({ service, productId, onSent }: IServiceBasketProps) => {
+export const ServiceBasket = ({ service, productId, onSent, batch }: IServiceBasketProps) => {
   const t = useTranslations('serviceBasket');
   const tForm = useTranslations('serviceForm');
-  const { notify } = useToast();
-  const problemText = useAccountProblem();
-  const submit = useSubmit(service);
+  const { account } = useSession();
+  const accountId = account?.id;
+  const ownBatch = useServiceBatch(service, onSent, batch === undefined);
+  const activeBatch = batch ?? ownBatch;
+  const { isSending, refused, snapshot } = activeBatch;
   const tree = useConditionNodes();
-  const [drafts, setDrafts] = useState<Drafts>([]);
-  const [items, setItems] = useState<readonly IItemChoice[]>([]);
-  const [refused, setRefused] = useState<readonly string[]>([]);
-  const [isSending, setIsSending] = useState(false);
+  const [restored] = useState(() =>
+    isSending && snapshot
+      ? { drafts: snapshot.drafts, items: snapshot.items, isRequesting: snapshot.isRequesting }
+      : accountId === undefined
+        ? undefined
+        : readBasketDraft(accountId, service),
+  );
+  const [drafts, setDrafts] = useState<Drafts>(() => restored?.drafts ?? []);
+  const [items, setItems] = useState<readonly IItemChoice[]>(() => restored?.items ?? []);
   /** How often the step with the photos was opened; 0 while it is closed. */
-  const [opened, setOpened] = useState(0);
-  const count = useRef(0);
+  const [opened, setOpened] = useState(() => (restored?.isRequesting && restored.drafts.length > 0 ? 1 : 0));
+  const [appliedSnapshot, setAppliedSnapshot] = useState(snapshot);
+  const count = useRef(nextDraftCount(restored?.drafts ?? []));
+  const wasRestored = useRef(isSending || (restored !== undefined && restored.drafts.length > 0));
+
+  if (snapshot !== appliedSnapshot) {
+    setAppliedSnapshot(snapshot);
+    if (snapshot !== undefined) {
+      setItems(snapshot.items);
+      setDrafts(snapshot.drafts);
+      if (snapshot.isDone && snapshot.drafts.length === 0) setOpened(0);
+    }
+  }
 
   const add = (values: Partial<IUnitDraft>): void => {
+    if (isSending) return;
     count.current += 1;
     const draft: IUnitDraft = { ...NEW_DRAFT, ...values, key: `row-${String(count.current)}` };
     setDrafts((current) => [...current, draft]);
   };
   const change: ChangeDraft = (key, values) => {
+    if (isSending) return;
     setDrafts((current) => current.map((draft) => (draft.key === key ? { ...draft, ...values } : draft)));
   };
 
   useEffect(() => {
-    if (productId === null) return undefined;
+    if (accountId === undefined || isSending) return;
+    if (drafts.length === 0 && items.length === 0) {
+      removeBasketDraft(accountId, service);
+      removeBasketKeys(accountId, service);
+      return;
+    }
+    writeBasketDraft(accountId, service, { drafts, items, isRequesting: opened > 0 });
+  }, [accountId, service, drafts, items, opened, isSending]);
+
+  useEffect(() => {
+    if (productId === null || wasRestored.current) return undefined;
     let isCurrent = true;
     unitOfProduct(productId).then(
       (unit) => {
@@ -328,30 +526,6 @@ export const ServiceBasket = ({ service, productId, onSent }: IServiceBasketProp
       isCurrent = false;
     };
   }, [productId]);
-
-  const send = async (): Promise<void> => {
-    setIsSending(true);
-    const left: string[] = [];
-    let isMoreNeeded = false;
-    for (const [index, draft] of drafts.entries()) {
-      try {
-        if (!(await submit(draft, service === 'trade' ? items[index]?.id : undefined))) isMoreNeeded = true;
-      } catch (error) {
-        left.push(draft.key);
-        notify({ tone: 'danger', title: problemText(error) });
-      }
-    }
-    setIsSending(false);
-    setRefused(left);
-    // What was refused stays, with its photos and the product it is traded for.
-    const isLeft = drafts.map(({ key }) => left.includes(key));
-    setItems((current) => current.filter((_, index) => isLeft[index]));
-    setDrafts((current) => current.filter(({ key }) => left.includes(key)));
-    const sent = drafts.length - left.length;
-    if (sent > 0) notify({ tone: 'success', title: t(isMoreNeeded ? 'sentNeedsMore' : 'sent', { count: sent }) });
-    if (left.length === 0) setOpened(0);
-    onSent(left.length === 0);
-  };
 
   const edit = (key: string): void => {
     const row = document.getElementById(`service-${key}`);
@@ -381,6 +555,8 @@ export const ServiceBasket = ({ service, productId, onSent }: IServiceBasketProp
                   tree={tree}
                   onChange={change}
                   onRemove={() => {
+                    if (isSending) return;
+                    activeBatch.clearRefused(draft.key);
                     setDrafts((current) => current.filter(({ key }) => key !== draft.key));
                   }}
                 />
@@ -408,7 +584,15 @@ export const ServiceBasket = ({ service, productId, onSent }: IServiceBasketProp
                 </button>
               </div>
             </div>
-            {service === 'trade' && <ShopItems items={items} units={drafts.length} onItems={setItems} />}
+            {service === 'trade' && (
+              <ShopItems
+                items={items}
+                units={drafts.length}
+                onItems={(next) => {
+                  if (!isSending) setItems(next);
+                }}
+              />
+            )}
           </div>
 
           <BasketSummary
@@ -441,8 +625,10 @@ export const ServiceBasket = ({ service, productId, onSent }: IServiceBasketProp
         >
           <PhotosStep
             {...{ service, drafts, items, refused, isSending }}
-            onDrafts={setDrafts}
-            onSend={() => void send()}
+            onDrafts={(next) => {
+              if (!isSending) setDrafts(next);
+            }}
+            onSend={() => void activeBatch.send(drafts, items, opened > 0)}
           />
         </RequestPanel>
       )}

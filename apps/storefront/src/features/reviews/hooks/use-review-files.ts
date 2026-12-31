@@ -7,10 +7,10 @@ export const MAX_FILES = 6;
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 /** The photos and videos of a review, uploaded as soon as they are chosen. */
-export const useReviewFiles = () => {
+export const useReviewFiles = (initialFiles: readonly IEvidence[] = []) => {
   const t = useTranslations('reviewForm');
   const { notify } = useToast();
-  const [files, setFiles] = useState<readonly IEvidence[]>([]);
+  const [files, setFiles] = useState<readonly IEvidence[]>(initialFiles);
   const [isUploading, setIsUploading] = useState(false);
 
   const isTaken = (file: File): boolean => {

@@ -6,6 +6,7 @@ import { useAddToBag } from '@/features/bag/hooks/use-add-to-bag';
 import { recordEvent } from '@/features/recommendations/utils/behavior';
 import { RestockButton } from '@/features/saved/components/restock-button';
 import { useWishlist } from '@/features/saved/components/saved-products';
+import { WishlistError } from '@/features/saved/components/wishlist-error';
 import { Link } from '@/i18n/navigation';
 import { OwnModelLinks } from './product-services';
 import { SaveHeart } from './save-heart';
@@ -46,17 +47,18 @@ const SoldOutBanner = () => {
 
 const SaveButton = ({ unit }: IUnitProps) => {
   const t = useTranslations('commerceUX');
-  const { isSaved, isBusy, toggle } = useWishlist();
+  const { isSaved, isUnknown, isLoading, error, errorText, isBusy, toggle } = useWishlist();
   const isOnList = isSaved(unit.id);
   const label = t(isOnList ? 'unsaveProduct' : 'saveProduct', { name: unit.name });
   return (
     <button
       type="button"
       onClick={() => void toggle(unit.id)}
-      aria-pressed={isOnList}
+      aria-pressed={isUnknown ? undefined : isOnList}
+      aria-busy={isUnknown && (error === undefined || isLoading) ? true : undefined}
       aria-label={label}
-      title={label}
-      disabled={isBusy(unit.id)}
+      title={isUnknown && errorText ? errorText : label}
+      disabled={isBusy(unit.id) || isUnknown}
       className="product-save-button"
     >
       <SaveHeart size={20} />
@@ -121,6 +123,7 @@ export const ProductPurchase = ({ unit, listingId, path, place }: IProductPurcha
         )}
         <SaveButton unit={unit} />
       </div>
+      <WishlistError className="product-detail-saved-error" />
       {unit.isHoldable ? <ProductHold unit={unit} quantity={quantity} path={path} /> : null}
       {isShopOwned ? <OwnModelLinks productId={unit.id} /> : null}
       {isInStock ? (
