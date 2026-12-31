@@ -68,10 +68,7 @@ export class BridgeRuns {
     this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
   }
 
-  async read(
-    { operation: id, input }: z.output<typeof operationSchema>,
-    context: McpContext,
-  ): Promise<CallToolResult> {
+  async read({ operation: id, input }: z.output<typeof operationSchema>, context: McpContext): Promise<CallToolResult> {
     const application = connectedApplication(context.authInfo);
     const operation = this.catalogue.get(id, application.audience);
     assertTool(context, id, toolOf(operation, application.audience));

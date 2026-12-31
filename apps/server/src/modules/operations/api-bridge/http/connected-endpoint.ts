@@ -40,7 +40,9 @@ export const connectedEndpoint = ({
         // An application that still knows one hears from it what became of it, and no other finds it.
         const isGone = (name: string) =>
           audience === 'admin' && RETIRED_ADMIN_TOOLS.has(name) && name !== calledTool(request);
-        const answers = await Promise.all(tools.map(({ name }) => !isGone(name) && isOffered(name, connections)));
+        const answers = await Promise.all(
+          tools.map(({ name }) => (isGone(name) ? Promise.resolve(false) : isOffered(name, connections))),
+        );
         return { tools: tools.filter((_, index) => answers[index]) };
       },
       auth: {

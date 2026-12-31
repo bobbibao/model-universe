@@ -71,8 +71,7 @@ export class ApplicationChangesService {
   /** The same key again gets the same answer, and nothing happens a second time. */
   async doAtOnce(id: string, input: OperationInput, requestKey: string, by: IApplicationAtWork): Promise<IOutcome> {
     const operation = this.changeOf(id, by);
-    if (!isDoneAtOnce(id))
-      throw new InvalidRequestError(`${id} needs a confirmation. Use prepare_change.`);
+    if (!isDoneAtOnce(id)) throw new InvalidRequestError(`${id} needs a confirmation. Use prepare_change.`);
     await this.runner.assertAllowed(operation, by);
     const { connectionId, userId } = by;
     const [change, isNew] = await ApplicationChangeModel.findOrCreate({
