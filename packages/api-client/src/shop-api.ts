@@ -227,6 +227,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/agent/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The knowledge of the agent, its finished proposals with their measured results and lessons */
+        get: operations["AdminAgentCasesController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/agent/proposals": {
         parameters: {
             query?: never;
@@ -3503,7 +3520,7 @@ export interface paths {
         delete: operations["AdminProductController_archive_v1"];
         options?: never;
         head?: never;
-        /** Change a product; staff change only what is not on sale yet */
+        /** Change a product, publish it for sale or hide it; staff change only what is not on sale yet */
         patch: operations["AdminProductController_edit_v1"];
         trace?: never;
     };
@@ -9063,6 +9080,46 @@ export interface operations {
                         template: string;
                         unhelped: number;
                     };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentCasesController_list_v1: {
+        parameters: {
+            query?: {
+                q?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        closedAt: string;
+                        kind: string | null;
+                        lessons: string[];
+                        outcome: string | null;
+                        story: string;
+                        threadId: string;
+                        verdict: string | null;
+                    }[];
                 };
             };
             /** @description Any error. */

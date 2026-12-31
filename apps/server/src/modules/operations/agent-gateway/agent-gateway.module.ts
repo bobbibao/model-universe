@@ -25,6 +25,7 @@ import { ForgetCustomerHandler } from './application/assistant/commands/forget-c
 import { DecideProposalHandler } from './application/approvals/commands/decide-proposal/decide-proposal.handler.js';
 import { GetProposalHandler } from './application/approvals/queries/get-proposal/get-proposal.handler.js';
 import { ListProposalsHandler } from './application/approvals/queries/list-proposals/list-proposals.handler.js';
+import { SearchCasesHandler } from './application/approvals/queries/search-cases/search-cases.handler.js';
 import { ForwardToAgentHandler } from './application/approvals/commands/forward-to-agent/forward-to-agent.handler.js';
 import { LearnFromCustomersHandler } from './application/assistant/commands/learn-from-customers/learn-from-customers.handler.js';
 import { PruneCustomerMemoryHandler } from './application/assistant/commands/prune-customer-memory/prune-customer-memory.handler.js';
@@ -84,6 +85,7 @@ import { CustomerMemoryRepository } from './infrastructure/persistence/assistant
 import { HighRiskApprovalRepository } from './infrastructure/persistence/high-risk-approval.repository.js';
 import { ShopStateReader } from './infrastructure/persistence/actions/shop-state.reader.js';
 import { AdminAgentActionsController } from './presentation/admin/admin-agent-actions.controller.js';
+import { AdminAgentCasesController } from './presentation/admin/admin-agent-cases.controller.js';
 import { AdminAgentProposalsController } from './presentation/admin/admin-agent-proposals.controller.js';
 import { AdminAgentServerController } from './presentation/admin/admin-agent-server.controller.js';
 import { AdminAgentSettingsController } from './presentation/admin/admin-agent-settings.controller.js';
@@ -139,6 +141,7 @@ import { ShippingModule } from '../../sales/shipping/index.js';
     AssistantController,
     CustomerMemoryController,
     AdminAgentActionsController,
+    AdminAgentCasesController,
     AdminAgentProposalsController,
     AdminAgentServerController,
     AdminAgentSettingsController,
@@ -220,6 +223,7 @@ import { ShippingModule } from '../../sales/shipping/index.js';
     ForwardToAgentHandler,
     GetProposalHandler,
     ListProposalsHandler,
+    SearchCasesHandler,
     LearnFromCustomersHandler,
     PruneCustomerMemoryHandler,
     SetAgentTaskStatusHandler,

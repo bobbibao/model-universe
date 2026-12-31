@@ -34,7 +34,7 @@ const toolOf = ({ id, method }: IOperation): string => {
 };
 
 const describe = (operation: IOperation, { scopes }: IConnectedApplication) => {
-  const { id, summary, area, parameters, body, files, formFields } = operation;
+  const { id, summary, area, parameters, body, files, maxFiles, formFields } = operation;
   const missing = missingScopes(operation, scopes);
   return {
     ...{ operation: id, summary, area, runWith: toolOf(operation) },
@@ -43,7 +43,9 @@ const describe = (operation: IOperation, { scopes }: IConnectedApplication) => {
       parameters.map(({ name, isRequired, schema }) => [name, { ...schema, ...(isRequired && { isRequired }) }]),
     ),
     ...(body && { moreInputs: body }),
-    ...(files !== null && { moreInputs: { links: 'https addresses of up to 10 pictures', ...formFields } }),
+    ...(files !== null && {
+      moreInputs: { links: `a list of https addresses: at most ${maxFiles}, up to 5 MB each`, ...formFields },
+    }),
   };
 };
 

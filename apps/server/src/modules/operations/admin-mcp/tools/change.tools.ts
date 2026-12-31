@@ -29,7 +29,10 @@ import { changeAnswerOf, PROPOSALS_PAGE, requesterOf, writeTool } from './write-
 
 type Pictures = [string, ...string[]];
 
-/** What the assistants of admins may change. Nothing here deletes, publishes, or changes a price or the stock. */
+/**
+ * What the assistants of admins may change without a confirmation. Nothing here deletes, publishes, or changes a price or
+ * the stock: the bridge does that, with one.
+ */
 @ConnectedTools()
 @UseGuards(ChangeLimitGuard)
 export class ChangeTools {
@@ -46,9 +49,9 @@ export class ChangeTools {
     name: 'add_product',
     title: 'Add a product as a draft',
     description:
-      'Adds a product no customer sees. An admin looks at it on the admin site and publishes it there; no tool can. It ' +
-      'has no stock. A model in another condition is a product of its own. Pictures the person attached go through ' +
-      'upload_product_images first.',
+      'Adds a product no customer sees, without stock. To publish it later the person does so on the admin site, or ' +
+      'here with AdminProduct.edit and isArchived false, through prepare_change and confirm_change. A model in another ' +
+      'condition is a product of its own. Pictures the person attached go through upload_product_images first.',
     inputSchema: addProductToolSchema,
     outputSchema: changeAnswerSchema,
     ...writeTool({ destructiveHint: false, openWorldHint: true }),
@@ -61,7 +64,10 @@ export class ChangeTools {
       pictures: pictures as Pictures,
     };
     const added = await this.commandBus.execute(new AddDraftCommand(draft, requesterOf(idempotencyKey, context)));
-    return this.answerOf(added, 'It is a draft. An admin checks and publishes it on its page of the admin site.');
+    return this.answerOf(
+      added,
+      'It is a draft. The person checks it on its page of the admin site, and publishes it there or asks for it here.',
+    );
   }
 
   @Tool({
@@ -108,7 +114,7 @@ export class ChangeTools {
     title: 'Propose a stock correction',
     description:
       'Proposes the number somebody counted. Nothing changes: an admin approves it on the admin site or not. Goods that ' +
-      'come in from a supplier are no correction; an admin takes them in on the admin site.',
+      'come in from a supplier are no correction: Stock.receive takes them in, through prepare_change.',
     inputSchema: proposeStockToolSchema,
     outputSchema: changeAnswerSchema,
     ...writeTool({ destructiveHint: false, openWorldHint: false }),

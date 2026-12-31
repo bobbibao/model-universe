@@ -25,11 +25,7 @@ const CONFIRM_WITHIN_MS = 10 * MINUTE_MS;
 /** For what was started: an application that lost the answer asks again. */
 const inOneDay = (): Date => new Date(Date.now() + 24 * 60 * MINUTE_MS);
 
-const MAX_LINKS = 10;
-const linksSchema = z
-  .array(z.url({ protocol: /^https$/ }))
-  .min(1)
-  .max(MAX_LINKS);
+const linksSchema = z.array(z.url({ protocol: /^https$/ })).min(1);
 
 interface IChangeSummary {
   readonly sentence: string;
@@ -182,7 +178,7 @@ export class ApplicationChangesService {
     try {
       const answered = await this.runner.run(operation, given, by, {
         ...{ key: id, hasStepUp },
-        files: operation.files === null ? [] : await this.fetch(input.links),
+        files: operation.files === null ? [] : await this.fetch(input.links, operation.maxFiles),
         fields: input,
       });
       if (!('refusal' in answered)) {
@@ -201,10 +197,10 @@ export class ApplicationChangesService {
     }
   }
 
-  private fetch(links: unknown): Promise<File[]> {
-    const addresses = linksSchema.safeParse(links);
+  private fetch(links: unknown, maxFiles: number): Promise<File[]> {
+    const addresses = linksSchema.max(maxFiles).safeParse(links);
     if (!addresses.success)
-      throw new InvalidRequestError(`Give 1 to ${MAX_LINKS} https addresses of pictures as "links".`);
+      throw new InvalidRequestError(`Give 1 to ${maxFiles} https addresses of pictures as "links".`);
     return Promise.all(
       addresses.data.map(async (address) => new File([new Uint8Array(await this.pictures.read(address))], 'picture')),
     );

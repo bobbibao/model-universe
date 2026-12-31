@@ -120,3 +120,38 @@ it('refuses or answers without a grant, and staff do neither', async () => {
   await decide({ decision: 'reject', note: 'Chưa' }).expect(204);
   expect(resumed()).toEqual({ type: 'reject', approver: '7', note: 'Chưa' });
 });
+
+it('shows what the agent learned from finished proposals, and only that part of its memory', async () => {
+  const cases = '/api/v1/admin/agent/cases';
+  const value = {
+    ...{ kind: 'dead_stock', outcome: 'measured', verdict: 'positive', strategy: 'discount', thread_id: T },
+    ...{ text: 'result: positive; Bán thêm 4', lessons: ['Giảm 10% là đủ'] },
+    closed_at: '2026-12-29T10:00:00.123456+00:00',
+  };
+  const item = { namespace: ['cases', 'dead_stock'], key: T, updated_at: '2026-12-30T10:00:00+00:00' };
+  agent.answer('POST /store/items/search', {
+    items: [
+      { ...item, value },
+      { ...item, key: 'old', value: {} },
+    ],
+  });
+  const { body } = await bed.http().get(cases).query({ q: 'tồn lâu' }).set(signedInAs(STAFF)).expect(200);
+  expect(body).toEqual([
+    {
+      ...{ threadId: T, kind: 'dead_stock', outcome: 'measured', verdict: 'positive' },
+      ...{ story: 'result: positive; Bán thêm 4', lessons: ['Giảm 10% là đủ'], closedAt: '2026-12-29T10:00:00.123Z' },
+    },
+    {
+      ...{ threadId: 'old', kind: null, outcome: null, verdict: null, story: '', lessons: [] },
+      closedAt: '2026-12-30T10:00:00.000Z',
+    },
+  ]);
+  expect(agent.received[0]!.body).toEqual({ namespace_prefix: ['cases'], limit: 20, query: 'tồn lâu' });
+  await bed.http().get(cases).query({ limit: 51 }).set(signedInAs(ADMIN)).expect(400);
+  await bed
+    .http()
+    .get(cases)
+    .set(signedInAs({ userId: 1, role: 'STAFF' }))
+    .expect(403);
+  await bed.http().get(cases).expect(401);
+});

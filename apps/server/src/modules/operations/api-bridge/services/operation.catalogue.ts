@@ -32,6 +32,8 @@ export interface IOperation {
   readonly body: Readonly<Record<string, unknown>> | null;
   /** The name of the files it takes; an application gives links to them. */
   readonly files: string | null;
+  /** How many of them at a time. */
+  readonly maxFiles: number;
   /** What a form with files takes besides. */
   readonly formFields: Readonly<Record<string, unknown>>;
   /** Where its answer holds something personal, see `personalPaths()`; `whole` when there is nothing else in it. */
@@ -114,6 +116,12 @@ const personalFor = (audience: Audience, id: string, paths: ReadonlySet<string>)
 
 /** A file of a form is written so in the document. */
 const isFile = (schema: unknown): boolean => JSON.stringify(schema).includes('"format":"binary"');
+/** Each is read from its address first, so an application gives no more than this at a time. */
+const MAX_FILES = 10;
+const maxFilesOf = (schema: unknown): number => {
+  const { type, maxItems = MAX_FILES } = (schema ?? {}) as { readonly type?: string; readonly maxItems?: number };
+  return type === 'array' ? Math.min(maxItems, MAX_FILES) : 1;
+};
 
 /**
  * What people can do through an application, straight from the OpenAPI document: admins every route of the admin site and
@@ -177,7 +185,7 @@ export class OperationCatalogue {
         const answers = Object.entries(responses).filter(([status]) => status.startsWith('2'));
         const schema = answers[0]?.[1].content['application/json']?.schema;
         const form = Object.entries(requestBody?.content['multipart/form-data']?.schema.properties ?? {});
-        const [files] = form.find(([, field]) => isFile(field)) ?? [];
+        const [files, filesSchema] = form.find(([, field]) => isFile(field)) ?? [];
         return {
           ...{ id, method, path, summary, area },
           parameters: parameters.flatMap(({ name, in: place, required: isRequired, schema: ofParameter }) =>
@@ -187,6 +195,7 @@ export class OperationCatalogue {
           ),
           body: requestBody?.content['application/json']?.schema ?? null,
           files: files ?? null,
+          maxFiles: maxFilesOf(filesSchema),
           formFields: Object.fromEntries(form.filter(([, field]) => !isFile(field))),
           personal: personalFor(audience, id, personalPaths(schema ?? {}, schemas)),
         };

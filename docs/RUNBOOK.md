@@ -642,7 +642,7 @@ sent?" it calls the first tool with "orders waiting", and the second with `Admin
 | `change_shop` | Does everyday work at once, such as adding a supplier |
 | `prepare_change` | Changes nothing. Says in Vietnamese what will happen, with the numbers of the shop |
 | `confirm_change` | Does what was prepared, once, within ten minutes, if nothing changed since. See "Confirm with a code" |
-| `keep_photo` | Keeps a photo from a link for the papers of the shop, such as the receipt of a refund |
+| `keep_photo` | Keeps a photo for the papers of the shop, such as the receipt of a refund: one attached in ChatGPT, or one from a link. Only the shop sees it |
 
 Prices, stock, cancelling, deleting, publishing, what customers are told and money are always prepared first. The lists are
 in `change-rules.policy.ts`. The limits of the shop, such as those of refunds and budgets, are the same as on the admin
@@ -660,7 +660,7 @@ For products there are seven more, which are easier for an assistant. None of th
 
 | Tool | What it changes |
 |---|---|
-| `add_product` | Makes a draft, with pictures from links. An admin publishes it on the page of the product |
+| `add_product` | Makes a draft, with pictures from links. It goes on sale on the page of the product, or with `AdminProduct.edit` after a confirmation |
 | `edit_product` | Names, texts, brand, scale, category, condition and pictures. **On sale, customers see it at once** |
 | `upload_product_images` | Nothing on any product: it stores pictures attached to the conversation and answers their addresses |
 | `change_product_pictures` | The pictures of one product and nothing else: add, another main one, other ones, their order, take out. **On sale, customers see it at once** |
@@ -697,6 +697,7 @@ to sell out?"
 In ChatGPT an admin attaches pictures and says what they are for: "Add these to Zeta", "Make this the main picture", "Add
 a new product with these". ChatGPT calls `upload_product_images` and then the tool for the product, and asks before each.
 
+- A receipt or another paper goes to `keep_photo`, one photo at a time. It never gets a public address.
 - **After an update of the shop that changes the tools, ChatGPT keeps the old ones.** On its page of plugins open the
   connection, press **Refresh**, and start a new conversation. The tool has to be in the list there.
 - Up to 10 pictures at a time, JPG, PNG or WebP, up to 5 MB each. A HEIC photo of an iPhone has to be a JPG first.

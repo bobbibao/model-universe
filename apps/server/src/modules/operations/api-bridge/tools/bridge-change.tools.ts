@@ -9,13 +9,14 @@ import { UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { type McpContext, Tool } from '@nestjs/mcp';
 import { z } from 'zod';
-import { ForbiddenError } from '#common/domain/errors.js';
+import { ForbiddenError, InvalidRequestError } from '#common/domain/errors.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { FILE_PURPOSES, MediaFacade } from '../../../catalog/media/index.js';
 import { ChangeLimitGuard } from '../http/change-limit.guard.js';
 import { connectedApplication } from '../http/connected-application.js';
 import { ApplicationChangesService } from '../services/application-changes.service.js';
 import { PictureReader } from '../services/picture.reader.js';
+import { attachedFileSchema } from './attached-file.schema.js';
 import { asText, outcomeAnswer, preparedAnswer } from './bridge-answer.js';
 import { ConnectedTools, readTool } from './connected-tools.decorator.js';
 
@@ -34,7 +35,13 @@ const changeShopSchema = z.object({
 });
 const prepareChangeSchema = z.object({ operation, input });
 const keepPhotoSchema = z.object({
-  link: z.url({ protocol: /^https$/ }).describe('A public address of a JPG, PNG or WebP picture up to 5 MB.'),
+  photo: attachedFileSchema
+    .optional()
+    .describe('The photo the person attached here: JPG, PNG or WebP, up to 5 MB. Left out when there is a link.'),
+  link: z
+    .url({ protocol: /^https$/ })
+    .optional()
+    .describe('In place of an attached photo: a public address of a JPG, PNG or WebP picture up to 5 MB.'),
   purpose: z.enum(FILE_PURPOSES).describe('What it shows. "refund_transfer": the receipt of a refund.'),
   idempotencyKey: z.uuid().describe('A new UUID for each photo.'),
 });
@@ -83,20 +90,22 @@ export class BridgeChangeTools {
     name: 'keep_photo',
     title: 'Keep a photo for the papers of the shop',
     description:
-      'Takes a photo from a link and keeps it where only the shop sees it: the receipt of a transfer, the inspection of ' +
-      'goods, the papers of a pawn. Answers the number that inputs such as photoIds and evidenceIds want. Pictures of ' +
-      'products go through AdminProduct.uploadPictures instead.',
+      'Takes a photo the person attached, or one from a link, and keeps it where only the shop sees it: the receipt of a ' +
+      'transfer, the inspection of goods, the papers of a pawn. Answers the number that inputs such as photoIds and ' +
+      'evidenceIds want. Never put such a photo at a public address first. Pictures of products do not belong here: ' +
+      'everybody may see those.',
     inputSchema: keepPhotoSchema,
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    _meta: { 'openai/fileParams': ['photo'] },
   })
   async keepPhoto(
-    { link, purpose, idempotencyKey: uploadId }: z.output<typeof keepPhotoSchema>,
+    { photo, link, purpose, idempotencyKey: uploadId }: z.output<typeof keepPhotoSchema>,
     { authInfo }: McpContext,
   ): Promise<CallToolResult> {
     const { userId, scopes, audience } = connectedApplication(authInfo);
     if (!scopes.some((scope) => scope.endsWith(':write')))
       throw new ForbiddenError('This connection may only read. The person can connect again and allow more.');
-    const content = await this.pictures.read(link);
+    const content = await this.contentOf(photo?.download_url, link);
     const { id } = await this.media.savePrivateFile(
       { userId, isAdmin: audience === 'admin' },
       { uploadId, purpose, name: 'photo' },
@@ -156,5 +165,12 @@ export class BridgeChangeTools {
         'The person has not confirmed it yet. Give them this link: they look at the change there and enter the code of ' +
         'their authenticator app. Then call confirm_change again.',
     });
+  }
+
+  /** The link to an attached file opens it for everybody, so no answer names it. */
+  private contentOf(attached: string | undefined, link: string | undefined): Promise<Uint8Array> {
+    if (attached !== undefined && link === undefined) return this.pictures.read(attached, 'The attached photo');
+    if (link !== undefined && attached === undefined) return this.pictures.read(link);
+    throw new InvalidRequestError('Give either the attached photo or a link to one.');
   }
 }

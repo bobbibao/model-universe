@@ -140,6 +140,91 @@ it('keeps a photo for the papers of the shop', async () => {
   );
 });
 
+describe('a photo somebody attached in ChatGPT', () => {
+  const LINK = 'https://files.example/receipt?sig=secret';
+  const attached = { download_url: LINK, file_id: 'file_1', mime_type: 'image/png', file_name: 'bien-lai.png' };
+  const keep = (input: object, by = token) =>
+    call('keep_photo', { purpose: 'refund_transfer', idempotencyKey: randomUUID(), ...input }, by);
+
+  it('is kept once for a key, where only the shop sees it', async () => {
+    bed.web.pictures.set(LINK, PNG);
+    const before = new Set(bed.storage.objects.keys());
+    const idempotencyKey = randomUUID();
+    const { body, isError, text } = await keep({ photo: attached, idempotencyKey });
+    expect(isError).toBe(false);
+    expect(text).not.toContain('files.example');
+    expect((await keep({ photo: attached, idempotencyKey })).body).toEqual(body);
+    const [file] = await bed.readRows('SELECT * FROM media.media_object WHERE id = :fileId', { fileId: body.fileId });
+    expect(file).toMatchObject({ purpose: 'refund_transfer', uploaded_by_user_id: bed.ownerId });
+    const added = [...bed.storage.objects.keys()].filter((key) => !before.has(key));
+    expect(added.length).toBeGreaterThan(0);
+    expect(added.filter((key) => key.startsWith('public/'))).toEqual([]);
+  });
+
+  it('is refused when it is no picture, too large or gone, without its link', async () => {
+    const refused = async (content: Buffer | null) => {
+      if (content) bed.web.pictures.set(LINK, content);
+      else bed.web.pictures.delete(LINK);
+      const { isError, text } = await keep({ photo: attached });
+      expect(isError).toBe(true);
+      expect(text).not.toMatch(/secret|files\.example/);
+      return text;
+    };
+    expect(await refused(Buffer.from('%PDF-1.7 bien lai'))).toContain('JPG, PNG or WebP');
+    expect(await refused(Buffer.alloc(5 * 1024 * 1024 + 1))).toContain('larger than 5 MB');
+    expect(await refused(null)).toContain('could not be read');
+  });
+
+  it('comes attached or as a link, not both, and not from a connection that only reads', async () => {
+    bed.web.pictures.set(LINK, PNG);
+    for (const input of [{}, { photo: attached, link: PICTURE }])
+      expect((await keep(input)).text).toContain('either the attached photo or a link');
+    expect((await keep({ photo: '/mnt/data/bien-lai.png' })).text).toMatch(/INVALID_FILE_REFERENCE/);
+    expect((await keep({ photo: attached }, await connect(['orders:read']))).text).toContain('may only read');
+  });
+});
+
+describe('publishing a product', () => {
+  const statusOf = async (productId: number) => {
+    const { is_archived: isArchived, listing_status: status } = await bed.rowOf(productId);
+    return { isArchived, status };
+  };
+
+  it('happens after a yes that says so, and hiding it again too', async () => {
+    const productId = await bed.addKit({ is_archived: true, listing_status: 'review' });
+    const { body } = await prepare('AdminProduct.edit', { productId, isArchived: false });
+    expect(body).toMatchObject({
+      sentence: 'Sửa, đăng bán hoặc ẩn sản phẩm, khách thấy ngay nếu không ẩn',
+      asked: expect.arrayContaining([{ label: 'Ẩn khỏi cửa hàng', value: 'không' }]) as unknown,
+      now: expect.arrayContaining([
+        { label: 'Ẩn khỏi cửa hàng', value: 'có' },
+        { label: 'Phải đăng bán từ hồ sơ thu mua hoặc cầm đồ', value: 'không' },
+      ]) as unknown,
+    });
+    expect(await statusOf(productId)).toEqual({ isArchived: true, status: 'review' });
+    expect(await confirm(body.changeId)).toMatchObject({ isError: false });
+    expect(await statusOf(productId)).toEqual({ isArchived: false, status: 'published' });
+    await confirm((await prepare('AdminProduct.archive', { productId })).body.changeId);
+    expect(await statusOf(productId)).toMatchObject({ isArchived: true });
+  });
+
+  it('is refused like on the admin site: a unit of a buyback, and a second-hand one without a real photo', async () => {
+    const hidden = { is_archived: true, listing_status: 'review' };
+    for (const [columns, reason] of [
+      [{ publication_requires_intake: true }, 'SOURCE_PUBLICATION_REQUIRED'],
+      [
+        { item_type_key: 'preowned', condition: 'preowned', image_url: 'https://elsewhere.example/a.png' },
+        'REAL_PHOTO_REQUIRED',
+      ],
+    ] as const) {
+      const productId = await bed.addKit({ ...hidden, ...columns });
+      const { body } = await prepare('AdminProduct.edit', { productId, isArchived: false });
+      expect(await confirm(body.changeId)).toMatchObject({ isError: true, body: { reason } });
+      expect(await statusOf(productId)).toEqual({ isArchived: true, status: 'review' });
+    }
+  });
+});
+
 describe('prepare_change and confirm_change', () => {
   it('says what will happen, changes nothing, and does it once after the yes', async () => {
     const categoryId = await addCategory();

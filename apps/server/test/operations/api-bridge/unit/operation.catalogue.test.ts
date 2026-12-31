@@ -90,6 +90,10 @@ it.each([
   ['who changed something audit log', 'AdminAuditEvents.list'],
   ['ad campaigns', 'AdminMarketing.campaigns'],
   ['proposals of the agent that wait', 'AdminAgentProposals.list'],
+  ['what the agent learned from finished proposals', 'AdminAgentCases.list'],
+  ['publish a draft product', 'AdminProduct.edit'],
+  ['put a hidden product on sale', 'AdminProduct.edit'],
+  ['take a product off sale', 'AdminProduct.archive'],
   ['customer accounts', 'AdminAccount.list'],
 ])('finds "%s"', (words, id) => {
   expect(catalogue.search(words, 8, 'admin').map((found) => found.id)).toContain(id);
@@ -105,4 +109,13 @@ it.each([
   ['sell my kit to the shop buyback', 'Buyback.submit'],
 ])('finds "%s" for a customer', (words, id) => {
   expect(catalogue.search(words, 8, 'shop').map((found) => found.id)).toContain(id);
+});
+
+it('says how many files each route takes', () => {
+  const taken = [...catalogue.all('admin').values()].filter(({ files }) => files !== null);
+  expect(Object.fromEntries(taken.map(({ id, maxFiles }) => [id, maxFiles]))).toEqual({
+    'AdminMarketing.addAsset': 1,
+    'AdminParts.uploadPictures': 10,
+    'AdminProduct.uploadPictures': 10,
+  });
 });
