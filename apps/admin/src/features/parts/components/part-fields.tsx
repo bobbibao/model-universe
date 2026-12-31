@@ -228,7 +228,7 @@ export const PartFields = ({
 
         <FormPageSection
           title="Kho và đóng gói"
-          description="Khách không thấy nguồn hàng và vị trí. Để trống cả bốn ô hộp thì phí giao tính theo hộp mặc định của cửa hàng."
+          description="Khách không thấy nguồn hàng và vị trí. Cỡ hộp dùng để tính phí giao, nên sửa theo hộp thật; để trống cả bốn ô thì tính như hộp của một mô hình."
           className="p-4 sm:p-5"
         >
           <div className="grid gap-3.5 sm:grid-cols-2">
