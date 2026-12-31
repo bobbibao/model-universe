@@ -74,6 +74,10 @@ const pages: readonly IPage[] = [
     path: '/ai/connections/confirm/:changeId',
     load: () => import('../features/connections/pages/confirm-change-page'),
   },
+  {
+    path: '/ai/connections/:connectionId',
+    load: () => import('../features/connections/pages/connection-scopes-page'),
+  },
   { path: '/ai/market', load: () => import('../features/ai/pages/market-page') },
   { path: '/coupons', load: () => import('../features/coupons/pages/coupon-list-page') },
   { path: '/loyalty', load: () => import('../features/loyalty/pages/loyalty-page') },

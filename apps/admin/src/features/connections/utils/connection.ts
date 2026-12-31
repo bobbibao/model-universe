@@ -41,6 +41,29 @@ const AREAS: readonly { readonly area: ScopeArea; readonly label: string; readon
   { area: 'shop', label: 'Tài khoản, liên hệ, thông báo, chính sách, nhật ký', short: 'tài khoản, nhật ký' },
 ];
 
+/** What an application may do now: what the person allowed, without what somebody blocked since. */
+export const openScopesOf = ({ scopes, blockedScopes }: Connection): readonly Scope[] =>
+  scopes.filter((scope) => !blockedScopes.includes(scope));
+
+/** What of `scopes` is allowed after one of them changes. Changing something needs to see it. */
+export const withScope = (
+  scopes: readonly Scope[],
+  allowed: readonly Scope[],
+  scope: Scope,
+  isWanted: boolean,
+): readonly Scope[] => {
+  const [area] = scope.split(':');
+  const isAlong = (known: Scope) => known === `${area}:${isWanted ? 'read' : 'write'}`;
+  return scopes.filter((known) => (known === scope || isAlong(known) ? isWanted : allowed.includes(known)));
+};
+
+/** The areas nobody allowed the application when it was connected. */
+export const missingAreasOf = (scopes: readonly Scope[]): readonly string[] =>
+  AREAS.flatMap(({ area, short }) => {
+    if (scopes.includes(`${area}:write`)) return [];
+    return [scopes.includes(`${area}:read`) ? `thay đổi ${short}` : short];
+  });
+
 /** The areas an application asks for. */
 export const areasOf = (scopes: readonly Scope[]) =>
   AREAS.flatMap(({ area, label }) => {

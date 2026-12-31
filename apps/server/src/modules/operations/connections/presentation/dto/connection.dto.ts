@@ -11,7 +11,10 @@ const connectionSchema = z.object({
   id: z.int(),
   application: z.string(),
   returnHost: z.string(),
+  /** What was allowed when the application was connected. */
   scopes,
+  /** Of these, what it may not do until somebody allows it again. */
+  blockedScopes: scopes,
   allowedBy: z.string(),
   createdAt: z.iso.datetime(),
   expiresAt: z.iso.datetime(),
@@ -34,7 +37,7 @@ export const ownConnectionsResponseSchema = z.object({
   isOn: z.boolean(),
   /** What a customer enters in the application. */
   address: z.string(),
-  connections: z.array(connectionSchema.omit({ allowedBy: true })),
+  connections: z.array(connectionSchema.omit({ allowedBy: true, blockedScopes: true })),
 });
 
 export const switchConnectionsSchema = z.object({
@@ -43,6 +46,14 @@ export const switchConnectionsSchema = z.object({
   expectedVersion: z.int().min(0),
 });
 export type SwitchConnectionsDto = z.output<typeof switchConnectionsSchema>;
+
+export const changeScopesSchema = z.object({
+  /** What it may do from now on, of what was allowed when it was connected. */
+  scopes,
+  /** What it may do now, as the person saw it. */
+  expectedScopes: scopes,
+});
+export type ChangeScopesDto = z.output<typeof changeScopesSchema>;
 
 export const connectionRequestResponseSchema = z.object({
   application: z.string(),

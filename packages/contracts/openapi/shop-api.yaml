@@ -11254,6 +11254,34 @@ paths:
                           type: string
                         application:
                           type: string
+                        blockedScopes:
+                          items:
+                            enum:
+                              - products:read
+                              - products:write
+                              - orders:read
+                              - orders:write
+                              - money:read
+                              - money:write
+                              - trade:read
+                              - trade:write
+                              - promotion:read
+                              - promotion:write
+                              - ai:read
+                              - ai:write
+                              - shop:read
+                              - shop:write
+                              - customers:read
+                              - my-orders:read
+                              - my-orders:write
+                              - my-points:read
+                              - my-points:write
+                              - my-trade:read
+                              - my-trade:write
+                              - my-account:read
+                              - my-account:write
+                            type: string
+                          type: array
                         createdAt:
                           format: date-time
                           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -11306,6 +11334,7 @@ paths:
                         - application
                         - returnHost
                         - scopes
+                        - blockedScopes
                         - allowedBy
                         - createdAt
                         - expiresAt
@@ -11746,6 +11775,98 @@ paths:
       security:
         - __Host-mu_admin: []
       summary: End a connection at once, with all its tokens
+      tags:
+        - connections
+      x-permission: connections:manage
+  /api/v1/admin/connections/{connectionId}/scopes:
+    put:
+      operationId: AdminConnectionController_changeScopes_v1
+      parameters:
+        - in: path
+          name: connectionId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                expectedScopes:
+                  items:
+                    enum:
+                      - products:read
+                      - products:write
+                      - orders:read
+                      - orders:write
+                      - money:read
+                      - money:write
+                      - trade:read
+                      - trade:write
+                      - promotion:read
+                      - promotion:write
+                      - ai:read
+                      - ai:write
+                      - shop:read
+                      - shop:write
+                      - customers:read
+                      - my-orders:read
+                      - my-orders:write
+                      - my-points:read
+                      - my-points:write
+                      - my-trade:read
+                      - my-trade:write
+                      - my-account:read
+                      - my-account:write
+                    type: string
+                  type: array
+                scopes:
+                  items:
+                    enum:
+                      - products:read
+                      - products:write
+                      - orders:read
+                      - orders:write
+                      - money:read
+                      - money:write
+                      - trade:read
+                      - trade:write
+                      - promotion:read
+                      - promotion:write
+                      - ai:read
+                      - ai:write
+                      - shop:read
+                      - shop:write
+                      - customers:read
+                      - my-orders:read
+                      - my-orders:write
+                      - my-points:read
+                      - my-points:write
+                      - my-trade:read
+                      - my-trade:write
+                      - my-account:read
+                      - my-account:write
+                    type: string
+                  type: array
+              required:
+                - scopes
+                - expectedScopes
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Block parts of what a connection may do, or open them again, which needs the password
       tags:
         - connections
       x-permission: connections:manage

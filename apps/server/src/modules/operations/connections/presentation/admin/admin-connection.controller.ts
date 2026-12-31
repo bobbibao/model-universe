@@ -5,6 +5,7 @@ import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
+import { ChangeScopesCommand } from '../../application/commands/change-scopes/change-scopes.command.js';
 import { SwitchConnectionsCommand } from '../../application/commands/switch-connections/switch-connections.command.js';
 import { WithdrawConnectionCommand } from '../../application/commands/withdraw-connection/withdraw-connection.command.js';
 import {
@@ -17,6 +18,8 @@ import {
 } from '../../application/queries/get-connection-settings/get-connection-settings.query.js';
 import { ConnectionsFacade } from '../../connections.facade.js';
 import {
+  type ChangeScopesDto,
+  changeScopesSchema,
   connectionsResponseSchema,
   type SwitchConnectionsDto,
   switchConnectionsSchema,
@@ -70,5 +73,18 @@ export class AdminConnectionController {
     @CurrentActor() { userId, isOwner = false }: IActor,
   ): Promise<void> {
     return this.commandBus.execute(new WithdrawConnectionCommand(connectionId, { userId, isOwner }, 'admin'));
+  }
+
+  @Put(':connectionId/scopes')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Block parts of what a connection may do, or open them again, which needs the password' })
+  @ApiNoContentResponse()
+  changeScopes(
+    @Param('connectionId', { schema: idSchema }) connectionId: number,
+    @Body({ schema: changeScopesSchema }) { scopes, expectedScopes }: ChangeScopesDto,
+    @CurrentActor() { userId, isOwner = false, hasStepUp = false }: IActor,
+  ): Promise<void> {
+    const actor = { userId, isOwner, hasStepUp };
+    return this.commandBus.execute(new ChangeScopesCommand(connectionId, scopes, expectedScopes, actor));
   }
 }

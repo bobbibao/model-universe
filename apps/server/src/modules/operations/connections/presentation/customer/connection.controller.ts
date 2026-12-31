@@ -16,7 +16,7 @@ import { ownConnectionsResponseSchema } from '../dto/connection.dto.js';
 interface IOwnConnections {
   readonly isOn: boolean;
   readonly address: string;
-  readonly connections: readonly Omit<IConnectionView, 'allowedBy'>[];
+  readonly connections: readonly Omit<IConnectionView, 'allowedBy' | 'blockedScopes'>[];
 }
 
 /** The applications a customer let into their account. */

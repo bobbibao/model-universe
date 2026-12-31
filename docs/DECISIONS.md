@@ -215,6 +215,14 @@ of it. A tool for each of 400 operations would fill the memory of every assistan
   makes of itself; `read_shop` runs one that reads, `change_shop` one of everyday work, and `prepare_change` with
   `confirm_change` all others. A new route is there without another line. The hand-written tools stay
   where they are easier to use.
+- **For admins the three that run something are there for each area** (since 2026-12-31): `read_orders`, `change_orders`,
+  `confirm_orders` and so on. Claude lets a person allow, ask or block tool by tool, and one tool for all areas left them
+  one choice for all. `area.policy.ts` has the names, and a tool refuses the work of another area. That makes 38 tools
+  in place of 21, which is as far as we go: assistants choose worse among more. Customers keep the three.
+- **What a person allowed can be narrowed, and only opened again up to that.** `connection.blocked_scopes` holds what
+  somebody took away on the page of the connection; `ConnectionsFacade` subtracts it at every call, so no tool knows of
+  it and every application is held to it. Asking first is left to the application: the shop cannot see an answer given
+  there, and a page must not offer what the server cannot keep.
 - **The same way in as the admin site.** An operation is a request over HTTP to the same process, so its guards, schemas,
   limits and filters are the same. `ActingFor` tells the guard who asks: an id made for that one request, which means
   nothing outside this process and nothing after it. The token of a connection still opens no route by itself.
@@ -229,8 +237,8 @@ of it. A tool for each of 400 operations would fill the memory of every assistan
   answer: once, within ten minutes, by the same connection. It reads the record again and does nothing when anything in it
   is another one now. The expected values and versions a route has are checked by the route as well.
 - **Each tool says what its worst operation does.** Claude and ChatGPT sort tools by their hints and ask by them, so
-  `change_shop` counts as destructive: most of what it runs only adds, but some overwrites, takes away or ends
-  something. `prepare_change` counts as reading: it keeps what was asked for ten minutes and changes nothing of the
+  the tools that change at once count as destructive: most of what they run only adds, but some overwrites, takes away
+  or ends something. `prepare_change` counts as reading: it keeps what was asked for ten minutes and changes nothing of the
   shop. A tool is never called read-only to spare a question. A test names the tools of each kind.
 - **Where the shop pays or commits a budget, a code.** Refunds, buybacks, pawns, ads, the settings of the agent and the
   policies wait for a page of the shop, where the person sees the same summary and enters a code of their authenticator

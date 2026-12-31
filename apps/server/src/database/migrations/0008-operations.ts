@@ -326,8 +326,8 @@ create table if not exists settings.config (
 
 // "connection_setting": what the owner turned on or off, a row for each switch once it was touched: 1 the applications of
 // admins, 2 those of customers, 3 all that customers can do. "connection": what a person allowed an application; the
-// audience is "admin" or "shop". "oauth_record": codes, tokens and requests of the sign-in, by the SHA-256 of what the
-// application holds.
+// audience is "admin" or "shop", and of the scopes they allowed those in "blocked_scopes" do not count. "oauth_record":
+// codes, tokens and requests of the sign-in, by the SHA-256 of what the application holds.
 const CONNECTIONS = `
 create table if not exists connections.connection_setting (
   id integer primary key check (id between 1 and 3),
@@ -344,6 +344,7 @@ create table if not exists connections.connection (
   client_id text not null,
   return_host text not null,
   scopes text[] not null,
+  blocked_scopes text[] not null default '{}',
   created_at timestamptz not null,
   expires_at timestamptz not null,
   last_used_at timestamptz,

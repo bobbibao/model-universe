@@ -965,6 +965,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/connections/{connectionId}/scopes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Block parts of what a connection may do, or open them again, which needs the password */
+        put: operations["AdminConnectionController_changeScopes_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/contacts": {
         parameters: {
             query?: never;
@@ -11138,6 +11155,7 @@ export interface operations {
                         connections: {
                             allowedBy: string;
                             application: string;
+                            blockedScopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read" | "my-orders:read" | "my-orders:write" | "my-points:read" | "my-points:write" | "my-trade:read" | "my-trade:write" | "my-account:read" | "my-account:write")[];
                             /** Format: date-time */
                             createdAt: string;
                             /** Format: date-time */
@@ -11426,6 +11444,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminConnectionController_changeScopes_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connectionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedScopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read" | "my-orders:read" | "my-orders:write" | "my-points:read" | "my-points:write" | "my-trade:read" | "my-trade:write" | "my-account:read" | "my-account:write")[];
+                    scopes: ("products:read" | "products:write" | "orders:read" | "orders:write" | "money:read" | "money:write" | "trade:read" | "trade:write" | "promotion:read" | "promotion:write" | "ai:read" | "ai:write" | "shop:read" | "shop:write" | "customers:read" | "my-orders:read" | "my-orders:write" | "my-points:read" | "my-points:write" | "my-trade:read" | "my-trade:write" | "my-account:read" | "my-account:write")[];
+                };
+            };
+        };
         responses: {
             204: {
                 headers: {

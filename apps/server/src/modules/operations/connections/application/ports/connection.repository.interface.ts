@@ -1,5 +1,5 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import type { Audience } from '../../domain/connection-scope.js';
+import type { Audience, ConnectionScope } from '../../domain/connection-scope.js';
 import type { Connection, ConnectionEnd, INewConnection } from '../../domain/connection.entity.js';
 
 export interface IConnectionRepository {
@@ -21,6 +21,14 @@ export interface IConnectionRepository {
     },
     transaction: ITransaction,
   ): Promise<Connection | null>;
+  /** One that did not end, kept from other changes until the transaction is over; `userId`: only of this person. */
+  lock(
+    id: number,
+    audience: Audience,
+    userId: number | undefined,
+    transaction: ITransaction,
+  ): Promise<Connection | null>;
+  block(id: number, scopes: readonly ConnectionScope[], transaction: ITransaction): Promise<void>;
   /** Remembered to the minute. */
   markUsed(id: number, now: Date): Promise<void>;
 }

@@ -638,11 +638,26 @@ sent?" it calls the first tool with "orders waiting", and the second with `Admin
 | Tool | What it does |
 |---|---|
 | `find_operation` | Finds operations of our API by a few words, with what each one takes and which tool runs it |
-| `read_shop` | Runs one that reads, as the admin of the connection. A file comes as a link |
-| `change_shop` | Does everyday work at once, such as adding a supplier |
+| `read_…` | Runs one that reads, as the admin of the connection. A file comes as a link |
+| `change_…` | Does everyday work at once, such as adding a supplier |
 | `prepare_change` | Changes nothing. Says in Vietnamese what will happen, with the numbers of the shop |
-| `confirm_change` | Does what was prepared, once, within ten minutes, if nothing changed since. See "Confirm with a code" |
+| `confirm_…` | Does what was prepared, once, within ten minutes, if nothing changed since. See "Confirm with a code" |
 | `keep_photo` | Keeps a photo for the papers of the shop, such as the receipt of a refund: one attached in ChatGPT, or one from a link. Only the shop sees it |
+
+The three with "…" are there once for each area an admin allows, so that Claude shows a line for each and a person can
+allow, ask or block area by area:
+
+| Area | To read | At once | After a yes |
+|---|---|---|---|
+| Products, stock and prices | `read_products` | `change_products` | `confirm_products` |
+| Orders, shipping and returns | `read_orders` | `change_orders` | `confirm_orders` |
+| Money, refunds and reports | `read_money` | `change_money` | `confirm_money` |
+| Trade-in, pawn, reservations and partners | `read_trade` | nothing is done at once | `confirm_trade` |
+| Promotions, ads and the market | `read_promotions` | `change_promotions` | `confirm_promotions` |
+| The AI area | `read_assistant` | `change_assistant` | `confirm_assistant` |
+| Accounts, contacts, notices and the audit log | `read_accounts` | `change_accounts` | `confirm_accounts` |
+
+None does the work of another area: the shop refuses it and names the right tool.
 
 Prices, stock, cancelling, deleting, publishing, what customers are told and money are always prepared first. The lists are
 in `change-rules.policy.ts`. The limits of the shop, such as those of refunds and budgets, are the same as on the admin
@@ -654,7 +669,7 @@ authenticator app; to edit an option, use the inbox.
 The page where an admin allows a connection has two boxes for each area, to see and to change: products, orders, money, trade-in and pawns,
 promotions, the AI area, and accounts with the logs. **Personal data of customers and partners has a box of its own, and
 it is off at first.** Without it the application sees "[ẩn]" in place of names, phone numbers, addresses, bank accounts and
-messages. Another choice later needs a new connection: withdraw the old one, and connect again.
+messages. What is allowed there can be narrowed later, see the next part.
 
 For products there are seven more, which are easier for an assistant. None of them deletes, publishes or changes a price.
 
@@ -692,10 +707,26 @@ the name and at the host the answer goes to, choose what it may do, and enter th
 Then ask the application: "Check the connection to the shop." It calls `get_connection`. Then: "Which products are about
 to sell out?"
 
+### Change what a connection may do
+
+**Vận hành AI**, **Ứng dụng kết nối**, **Chỉnh** beside the connection (`/admin/ai/connections/<number>`). The page has a
+line for each area under **Chỉ xem** and under **Thay đổi**, and one above them for all: **Cho phép** or **Chặn**.
+
+- It counts from the next call on, in every tool and for every application, whatever the application itself is set to.
+  The application keeps its connection and need not connect again. A blocked area answers "it lacks orders:read".
+- It opens again only what the admin had allowed when they connected. For more, connect again.
+- To block needs no password. To open something again needs it, as when connecting.
+- Who blocks seeing an area blocks changing it too. What was prepared there before is not done any more.
+- An admin changes their own connections, the owner those of all. Each change is in the audit log
+  (`connections.changeScopes`). No application can do it.
+- "Ask me first" is not on this page: the shop does not see whether somebody said yes in the application, so only the
+  application can keep that promise. The confirmations and codes of the shop stay, whatever is allowed here.
+
 ### Choose when the application asks first
 
 Claude and ChatGPT draw their own page for this. The shop only says of each tool what it is called and whether it reads,
-changes or overwrites something. An admin has 11 tools that read and 10 that change something.
+changes or overwrites something. An admin has 17 tools that read and 21 that change something. Claude chooses among tools
+less well from 30 to 50 on, so think twice before adding more, and block what is not needed.
 
 - **Claude** (web or desktop): **Customize**, **Connectors**, the connection of the shop, **Tool permissions**. There
   are two groups, read-only and write/delete. Each group and each tool gets **Always allow**, **Needs approval** (also
@@ -703,14 +734,15 @@ changes or overwrites something. An admin has 11 tools that read and 10 that cha
 - **ChatGPT** has one choice for the whole connection, not one for each tool: **Settings**, **Plugins**, the connection,
   **Permission**. It is **Always ask**, **Allow read-only tools**, **Allow low-risk tools** or, where offered, **Allow
   all tools**. In the developer mode the page of the connection also turns single tools off.
-- **Keep `confirm_change` at asking.** It does every change that is prepared, from a price to an order. The shop does
+- **Keep the tools `confirm_…` at asking.** They do every change that is prepared, from a price to an order. The shop does
   not see whether a person said yes, only that the change was prepared. Where a code is needed, it still wants the code.
-- `change_shop`, `edit_product` and `change_product_pictures` take effect at once, so think twice there too.
-- `read_shop`, `change_shop`, `prepare_change` and `confirm_change` stand for many operations each. What an application
-  may do in one area, such as money, is chosen on the page of the shop where an admin allows the connection.
+- The tools `change_…`, `edit_product` and `change_product_pictures` take effect at once, so think twice there too.
+- `prepare_change` reads for all areas and changes nothing. What an application may do in one area, such as money, is
+  chosen on the page of the shop, see above.
 
 After an update of the shop that changes the tools, press **Refresh** in ChatGPT. When Claude still shows the old ones,
-disconnect there and connect again.
+disconnect there and connect again. `read_shop`, `change_shop` and `confirm_change` were the tools for all areas; for admins
+they only answer that the connection has to be refreshed.
 
 ### Pictures from a conversation
 
@@ -752,7 +784,7 @@ and the module that did it writes its own line beside it.
 
 ### Take a change back
 
-A change of `change_shop` and `confirm_change` is taken back like on the admin site: with another change.
+A change of the tools `change_…` and `confirm_…` is taken back like on the admin site: with another change.
 
 For the tools for products, tell the application "take that back". It works for what the same admin had changed, by any application, and is refused
 when the product says something else by now; then change it on its page. A draft that is taken back stays in the shop,
@@ -766,7 +798,8 @@ What an application did is in the audit log as `adminMcp.add`, `.edit`, `.upload
 
 | What you see | Why |
 |---|---|
-| "it lacks orders:read" or another right | The admin did not tick that area. Withdraw the connection and connect again |
+| "it lacks orders:read" or another right | The admin did not tick that area, or somebody blocked it since. Open it with **Chỉnh**; when the page says it was not allowed when connecting, withdraw the connection and connect again |
+| "read_shop is no longer there" | The application still knows the tools of before. Refresh the connection there, and begin a new conversation |
 | An application does not find something of the admin site | Its operation has a poor summary (`@ApiOperation`), or is left out in `exceptions.policy.ts` |
 | 404 at every address | The switch is off, or the key is missing |
 | "Cửa hàng không nhận ứng dụng này" | The application is not on the list (`known-application.policy.ts`), or its document could not be read, which the log of the api says |

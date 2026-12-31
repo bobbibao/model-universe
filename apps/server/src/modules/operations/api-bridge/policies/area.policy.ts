@@ -1,5 +1,5 @@
 import type { Permission } from '#platform/auth/permissions.js';
-import type { ConnectionArea } from '../../connections/index.js';
+import type { Audience, ConnectionArea } from '../../connections/index.js';
 
 /** Which right of a connection an operation needs, by the permission it asks of the person. */
 const AREAS: Readonly<Record<Permission, ConnectionArea>> = {
@@ -100,3 +100,39 @@ const OWN_AREAS: Readonly<Record<string, ConnectionArea>> = {
 export const ownAreaOf = (path: string): ConnectionArea | undefined => OWN_AREAS[path.split('/')[3] ?? ''];
 
 export const areaOf = (permission: Permission): ConnectionArea => AREAS[permission];
+
+type AdminArea = Exclude<ConnectionArea, `my-${string}`>;
+export type ToolWork = 'change' | 'confirm' | 'read';
+
+interface IAreaTools {
+  /** How the names of its tools end. */
+  readonly name: string;
+  /** For people, on the page of the application where they choose what it may do. */
+  readonly label: string;
+  /** Has work that is done at once, and whether some of that asks a carrier, payOS or Meta or shows on the site. */
+  readonly atOnce: 'inside' | 'outside' | null;
+}
+
+/** An application shows its person one line for each tool, so what admins open area by area has tools area by area. */
+export const AREA_TOOLS: Readonly<Record<AdminArea, IAreaTools>> = {
+  products: { name: 'products', label: 'products, stock and prices', atOnce: 'outside' },
+  orders: { name: 'orders', label: 'orders, shipping and returns', atOnce: 'outside' },
+  money: { name: 'money', label: 'money, refunds and reports', atOnce: 'outside' },
+  trade: { name: 'trade', label: 'trade-in, pawn, reservations and partners', atOnce: null },
+  promotion: { name: 'promotions', label: 'promotions, ads and the market', atOnce: 'outside' },
+  ai: { name: 'assistant', label: 'the AI assistant of the shop', atOnce: 'inside' },
+  shop: { name: 'accounts', label: 'accounts, contacts, notices and the audit log', atOnce: 'inside' },
+};
+
+/** The tools of customers, who have few areas and little in each. */
+const WHOLE_SHOP: Readonly<Record<ToolWork, string>> = {
+  change: 'change_shop',
+  confirm: 'confirm_change',
+  read: 'read_shop',
+};
+/** Admins had them too, before there was one for each area. */
+export const RETIRED_ADMIN_TOOLS: ReadonlySet<string> = new Set(Object.values(WHOLE_SHOP));
+
+/** The tool that does this work in this area. What everybody may read (`null`) is mostly about products. */
+export const areaToolOf = (audience: Audience, area: ConnectionArea | null, work: ToolWork): string =>
+  audience === 'shop' ? WHOLE_SHOP[work] : `${work}_${AREA_TOOLS[(area ?? 'products') as AdminArea].name}`;

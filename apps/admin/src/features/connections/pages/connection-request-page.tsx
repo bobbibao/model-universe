@@ -8,7 +8,7 @@ import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { ApiProblem } from '../../../lib/api/api-problem';
 import { shopApi } from '../../../lib/api/shop-api';
 import { focusFirstError } from '../../../lib/focus/focus-first-error';
-import { areasOf, type ConnectionRequest, PERSONAL_SCOPE, type Scope } from '../utils/connection';
+import { areasOf, type ConnectionRequest, PERSONAL_SCOPE, type Scope, withScope } from '../utils/connection';
 
 const PATH = '/api/v1/admin/connections/requests/{requestId}';
 
@@ -62,19 +62,13 @@ const RequestForm = ({ requestId, request }: { readonly requestId: string; reado
     });
   };
 
-  /** Changing something needs to see it. */
-  const change = (scope: Scope, isWanted: boolean): void => {
-    const [area] = scope.split(':');
-    const isAlong = (known: Scope) => known === `${area}:${isWanted ? 'read' : 'write'}` && scope !== PERSONAL_SCOPE;
-    setAllowed(scopes.filter((known) => (known === scope || isAlong(known) ? isWanted : allowed.includes(known))));
-  };
   const choice = (scope: Scope, label: string, description?: string) => (
     <Checkbox
       label={label}
       description={description}
       checked={allowed.includes(scope)}
       onCheckedChange={(checked) => {
-        change(scope, checked === true);
+        setAllowed(withScope(scopes, allowed, scope, checked === true));
       }}
     />
   );

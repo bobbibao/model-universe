@@ -1,6 +1,9 @@
 import { beforeAll, expect, it } from 'vitest';
 import { ApiDocument } from '#platform/http/api-document.js';
 import { OperationCatalogue } from '#modules/operations/api-bridge/services/operation.catalogue.js';
+import { AREA_TOOLS } from '#modules/operations/api-bridge/policies/area.policy.js';
+import { changeRuleOf } from '#modules/operations/api-bridge/policies/change-rules.policy.js';
+import { toolOf } from '#modules/operations/api-bridge/tools/bridge.runs.js';
 import { LOAD_TIMEOUT_MS, readApiDocument } from '../api-document.js';
 
 type Document = Awaited<ReturnType<typeof readApiDocument>>;
@@ -14,7 +17,8 @@ const catalogueOf = (document: Document): OperationCatalogue => {
 /** Routes of the admin site an application does not get, each with its reason in `exceptions.policy.ts`. */
 const LEFT_OUT = [
   ...['AdminAccount.changeRole', 'AdminApplicationChange.approve', 'AdminApplicationChange.get'],
-  ...['AdminApplicationChange.refuse', 'AdminConnection.change', 'AdminConnection.list', 'AdminConnection.withdraw'],
+  ...['AdminApplicationChange.refuse', 'AdminConnection.change', 'AdminConnection.changeScopes'],
+  ...['AdminConnection.list', 'AdminConnection.withdraw'],
   ...['AdminConnectionRequest.allow', 'AdminConnectionRequest.get', 'AdminConnectionRequest.refuse'],
   ...['AdminMcp.change', 'AdminNotifications.streamAlerts', 'AdminScope.assign', 'AdminSecondFactor.reset'],
   ...['AdminSession.beginSetup', 'AdminSession.confirmSetup', 'AdminSession.me', 'AdminSession.signIn'],
@@ -118,4 +122,20 @@ it('says how many files each route takes', () => {
     'AdminParts.uploadPictures': 10,
     'AdminProduct.uploadPictures': 10,
   });
+});
+
+it('has a tool in its area for every operation of admins, and no tool that stands for none', () => {
+  const all = [...catalogue.all('admin').values()];
+  const areas = Object.values(AREA_TOOLS);
+  const withTool = areas.flatMap(({ name, atOnce }) => [`read_${name}`, ...(atOnce ? [`change_${name}`] : [])]);
+  const used = new Set(all.map((operation) => toolOf(operation, 'admin')));
+  expect([...used].toSorted()).toEqual([...withTool, 'prepare_change'].toSorted());
+  // Each area has something that is prepared first, too.
+  const prepared = new Set(all.filter(({ id }) => changeRuleOf(id)).map(({ area }) => area));
+  expect([...prepared].toSorted()).toEqual(Object.keys(AREA_TOOLS).toSorted());
+});
+
+it('keeps the few tools of customers', () => {
+  const used = new Set([...catalogue.all('shop').values()].map((operation) => toolOf(operation, 'shop')));
+  expect([...used].toSorted()).toEqual(['change_shop', 'prepare_change', 'read_shop']);
 });

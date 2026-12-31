@@ -31,10 +31,15 @@ const toolsOf = async (path: string, headers?: Record<string, string>) =>
 
 it('has its own tools, and so has the endpoint for everybody', async () => {
   expect(await toolsOf('/api/mcp/admin', { Authorization: `Bearer ${token}` })).toEqual([
-    ...['add_product', 'change_product_pictures', 'change_shop', 'confirm_change', 'edit_product', 'find_operation'],
+    ...['add_product', 'change_accounts', 'change_assistant', 'change_money', 'change_orders'],
+    ...['change_product_pictures', 'change_products', 'change_promotions'],
+    ...['confirm_accounts', 'confirm_assistant', 'confirm_money', 'confirm_orders', 'confirm_products'],
+    ...['confirm_promotions', 'confirm_trade', 'edit_product', 'find_operation'],
     ...['get_connection', 'get_order', 'get_shop_product', 'get_stock_history', 'keep_photo'],
     ...['list_catalog_choices', 'list_orders', 'list_proposals', 'list_shop_products', 'prepare_change'],
-    ...['propose_price', 'propose_stock_change', 'read_shop', 'undo_change', 'upload_product_images'],
+    ...['propose_price', 'propose_stock_change'],
+    ...['read_accounts', 'read_assistant', 'read_money', 'read_orders', 'read_products', 'read_promotions'],
+    ...['read_trade', 'undo_change', 'upload_product_images'],
   ]);
   const everybody = ['get_product', 'get_store_policies', 'list_product_filters', 'search_products'];
   expect(await toolsOf('/api/mcp')).toEqual(everybody);

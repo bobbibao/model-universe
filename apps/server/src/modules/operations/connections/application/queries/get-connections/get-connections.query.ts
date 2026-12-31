@@ -5,7 +5,9 @@ export interface IConnectionView {
   readonly id: number;
   readonly application: string;
   readonly returnHost: string;
+  /** What the person allowed, with what is blocked now. */
   readonly scopes: readonly ConnectionScope[];
+  readonly blockedScopes: readonly ConnectionScope[];
   /** Who allowed it, in whose name it works. */
   readonly allowedBy: string;
   readonly createdAt: Date;

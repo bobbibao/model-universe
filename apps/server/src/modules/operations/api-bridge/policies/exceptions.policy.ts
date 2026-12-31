@@ -11,6 +11,7 @@ const LEFT_OUT: ReadonlySet<string> = new Set([
   'AdminApplicationChange.get',
   'AdminApplicationChange.refuse',
   'AdminConnection.change',
+  'AdminConnection.changeScopes',
   'AdminConnection.list',
   'AdminConnection.withdraw',
   'AdminConnectionRequest.allow',

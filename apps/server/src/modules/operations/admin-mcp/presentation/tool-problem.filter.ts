@@ -33,7 +33,8 @@ const NEXT_STEPS: Readonly<Record<string, string>> = {
     'answers. When that is not possible, ask the person to attach the picture again.',
   INVALID_IMAGE_CONTENT: 'Ask the person to open the picture, save it again and attach the new file.',
   MEDIA_UPLOAD_FAILED: AGAIN,
-  PERMISSION_DENIED: 'The person can connect again on the admin site and allow changes of products.',
+  PERMISSION_DENIED:
+    'The person can allow changes of products on the page of this connection on the admin site, or connect again.',
   PRODUCT_IMAGE_UPDATE_FAILED: AGAIN,
   PRODUCT_NOT_FOUND: 'Find the product with list_shop_products and use its id.',
   UNSUPPORTED_IMAGE_FORMAT: 'Ask the person for a JPG, PNG or WebP picture. A HEIC photo has to be saved as JPG first.',

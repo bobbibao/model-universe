@@ -1,3 +1,4 @@
+import { InvalidRequestError } from '#common/domain/errors.js';
 import type { Audience, ConnectionScope } from './connection-scope.js';
 
 /** A connection is for a while: whoever still wants it allows it again. */
@@ -20,14 +21,17 @@ export interface IConnectionProps {
   readonly sessionVersion: number;
   readonly clientId: string;
   readonly returnHost: string;
+  /** What the person allowed when they let the application in. It never grows. */
   readonly scopes: readonly ConnectionScope[];
+  /** Those of them somebody took away again, until they give them back. */
+  readonly blockedScopes: readonly ConnectionScope[];
   readonly createdAt: Date;
   readonly expiresAt: Date;
   readonly lastUsedAt: Date | null;
   readonly endedAt: Date | null;
 }
 
-export type INewConnection = Omit<IConnectionProps, 'id' | 'lastUsedAt' | 'endedAt'>;
+export type INewConnection = Omit<IConnectionProps, 'id' | 'blockedScopes' | 'lastUsedAt' | 'endedAt'>;
 
 type AllowedConnection = Omit<INewConnection, 'createdAt' | 'expiresAt'>;
 
@@ -43,6 +47,26 @@ export class Connection {
   /** For repositories only. */
   static restore(props: IConnectionProps): Connection {
     return new Connection(props);
+  }
+
+  /** What it may do now. */
+  get openScopes(): readonly ConnectionScope[] {
+    const { scopes, blockedScopes } = this.props;
+    return scopes.filter((scope) => !blockedScopes.includes(scope));
+  }
+
+  /** What is blocked when only `wanted` stays open: less than the person allowed, or all of it again, never more. */
+  blockedBeside(wanted: readonly ConnectionScope[]): ConnectionScope[] {
+    const { scopes } = this.props;
+    if (wanted.some((scope) => !scopes.includes(scope)))
+      throw new InvalidRequestError('Nobody allowed this when the application was connected.', {
+        reason: 'CONNECTION_SCOPES',
+      });
+    const blocked = scopes.filter((scope) => !wanted.includes(scope));
+    // Changing something needs to see it.
+    const isHalf = blocked.some((scope) => wanted.some((known) => known === scope.replace(/:read$/, ':write')));
+    if (isHalf) throw new InvalidRequestError('Who may change an area sees it too.', { reason: 'CONNECTION_SCOPES' });
+    return blocked;
   }
 
   /** `sessionVersion`: of the account now, `null` when it may not sign in there any more. */

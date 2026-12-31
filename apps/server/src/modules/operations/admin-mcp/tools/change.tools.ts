@@ -50,8 +50,8 @@ export class ChangeTools {
     title: 'Add a product as a draft',
     description:
       'Adds a product no customer sees, without stock. To publish it later the person does so on the admin site, or ' +
-      'here with AdminProduct.edit and isArchived false, through prepare_change and confirm_change. A model in another ' +
-      'condition is a product of its own. Pictures the person attached go through upload_product_images first.',
+      'here with AdminProduct.edit and isArchived false, through prepare_change and confirm_products. A model in ' +
+      'another condition is a product of its own. Pictures the person attached go through upload_product_images first.',
     inputSchema: addProductToolSchema,
     outputSchema: changeAnswerSchema,
     ...writeTool({ destructiveHint: false, openWorldHint: true }),
