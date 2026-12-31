@@ -1,11 +1,16 @@
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { PromoIcon } from '@/components/icons/promo-icon';
-import { HoldRequestDialog } from '@/features/holds/components/hold-request-dialog';
 import { useSession } from '@/features/session/components/session-provider';
 import { signInPath } from '@/features/session/utils/return-path';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { ProductUnitView } from '../utils/data';
+
+const HoldRequestDialog = dynamic(
+  () => import('@/features/holds/components/hold-request-dialog').then((panel) => panel.HoldRequestDialog),
+  { ssr: false },
+);
 
 export interface IProductHoldProps {
   readonly unit: ProductUnitView;

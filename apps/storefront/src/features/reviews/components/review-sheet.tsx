@@ -79,12 +79,15 @@ export const ReviewSheet = ({ items, initialProductId, onReviewed, onClose }: IR
   const t = useTranslations('reviewRewards');
   const [activeId, setActiveId] = useState(initialProductId);
   const close = useRef(onClose);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const active = items.find(({ productId }) => productId === activeId);
 
   useEffect(() => {
     close.current = onClose;
   }, [onClose]);
   useEffect(() => {
+    const opener = document.activeElement;
+    closeButton.current?.focus();
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') close.current();
     };
@@ -93,6 +96,7 @@ export const ReviewSheet = ({ items, initialProductId, onReviewed, onClose }: IR
     return () => {
       globalThis.removeEventListener('keydown', onKeyDown);
       unlock();
+      if (opener instanceof HTMLElement) opener.focus();
     };
   }, []);
 
@@ -121,7 +125,13 @@ export const ReviewSheet = ({ items, initialProductId, onReviewed, onClose }: IR
           ) : (
             <span />
           )}
-          <button type="button" className="review-sheet-close" onClick={onClose} aria-label={t('close')}>
+          <button
+            type="button"
+            ref={closeButton}
+            className="review-sheet-close"
+            onClick={onClose}
+            aria-label={t('close')}
+          >
             <svg {...LINE} strokeLinecap="round">
               <path d="M5 5l10 10M15 5L5 15" />
             </svg>

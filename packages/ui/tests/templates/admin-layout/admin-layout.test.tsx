@@ -46,7 +46,9 @@ describe('AdminLayout', () => {
     expect(screen.getByText('Trợ lý vận hành')).toBeInTheDocument();
 
     const root = container.querySelector('[data-slot="admin-layout"]');
-    expect(root).toHaveClass('bg-whiten', 'dark:bg-boxdark-2');
+    expect(root).toHaveClass('bg-cream', 'dark:bg-boxdark-2');
+    // Without this, hidden inputs of a long form make the document scroll past the layout.
+    expect(screen.getByRole('main')).toHaveClass('relative', 'md:overflow-y-auto');
   });
 
   it('omits header and sidebar wrappers when not provided', () => {

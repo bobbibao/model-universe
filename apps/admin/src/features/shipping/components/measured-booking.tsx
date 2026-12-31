@@ -34,6 +34,7 @@ export const MeasuredBooking = ({ orderId, parcelIndex, parcel, onChanged }: IMe
   const [isChecked, setIsChecked] = useState(false);
   const [quotes, setQuotes] = useState<Quotes>();
   const [carrierId, setCarrierId] = useState('');
+  const [pendingAction, setPendingAction] = useState<'compare' | 'book' | null>(null);
 
   const measured = (): MeasuredPackage | null => {
     setIsChecked(true);
@@ -48,23 +49,36 @@ export const MeasuredBooking = ({ orderId, parcelIndex, parcel, onChanged }: IMe
   const compare = async (): Promise<void> => {
     const measuredPackage = measured();
     if (!measuredPackage) return;
-    await write(async () => {
-      const found = await quoteParcel(orderId, { parcelIndex, package: measuredPackage });
-      setQuotes(found);
-      setCarrierId(String(found[0]?.carrierId ?? ''));
-    });
+    setPendingAction('compare');
+    try {
+      await write(async () => {
+        const found = await quoteParcel(orderId, { parcelIndex, package: measuredPackage });
+        setQuotes(found);
+        setCarrierId(String(found[0]?.carrierId ?? ''));
+      });
+    } finally {
+      setPendingAction(null);
+    }
   };
 
   const book = async (): Promise<void> => {
     const measuredPackage = measured();
     if (!measuredPackage) return;
-    const wish = { parcelIndex, package: measuredPackage, carrierId: carrierId ? Number(carrierId) : null };
-    const { isDone } = await write(async () => {
-      await bookWaybill(orderId, { ...wish, requestKey: headersFor(wish)['idempotency-key'] });
-    });
-    // Also after a refusal: the carrier may not have said whether it made the waybill.
-    await onChanged();
-    if (isDone) notify({ tone: 'success', title: 'Đã tạo vận đơn.' });
+    setPendingAction('book');
+    try {
+      const wish = { parcelIndex, package: measuredPackage, carrierId: carrierId ? Number(carrierId) : null };
+      const { isDone } = await write(async () => {
+        try {
+          await bookWaybill(orderId, { ...wish, requestKey: headersFor(wish)['idempotency-key'] });
+        } finally {
+          // A carrier may have created the waybill without answering.
+          await onChanged().catch(() => undefined);
+        }
+      });
+      if (isDone) notify({ tone: 'success', title: 'Đã tạo vận đơn.' });
+    } finally {
+      setPendingAction(null);
+    }
   };
 
   return (
@@ -85,6 +99,7 @@ export const MeasuredBooking = ({ orderId, parcelIndex, parcel, onChanged }: IMe
         checked={isFragile}
         onCheckedChange={(checked) => {
           setIsFragile(checked === true);
+          setQuotes(undefined);
         }}
       />
       {quotes ? (
@@ -108,10 +123,15 @@ export const MeasuredBooking = ({ orderId, parcelIndex, parcel, onChanged }: IMe
       ) : null}
       {problem ? <Alert>{problem}</Alert> : null}
       <div className="flex flex-wrap gap-3">
-        <Button variant="secondary" isLoading={isBusy && !quotes} disabled={isBusy} onClick={() => void compare()}>
+        <Button
+          variant="secondary"
+          isLoading={isBusy && pendingAction === 'compare'}
+          disabled={isBusy}
+          onClick={() => void compare()}
+        >
           So sánh phí
         </Button>
-        <Button isLoading={isBusy && quotes !== undefined} disabled={isBusy || !quotes} onClick={() => void book()}>
+        <Button isLoading={isBusy && pendingAction === 'book'} disabled={isBusy || !quotes} onClick={() => void book()}>
           Tạo vận đơn cho kiện này
         </Button>
       </div>

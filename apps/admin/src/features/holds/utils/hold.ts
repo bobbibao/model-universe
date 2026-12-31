@@ -22,8 +22,8 @@ export const holdPath = (id: number): string => `/reservations/${id}`;
 export const HOLD_STATUSES: Readonly<Record<HoldStatus, { readonly label: string; readonly look: StatusKey }>> = {
   awaiting_payment: { label: 'Chờ xác nhận tiền', look: 'warning' },
   holding: { label: 'Đang giữ', look: 'info' },
-  fully_paid: { label: 'Đã thanh toán đủ', look: 'paid' },
-  PAID_IN_FULL: { label: 'Đã trả đủ', look: 'paid' },
+  fully_paid: { label: 'Đã thanh toán đủ (quy tắc cũ)', look: 'paid' },
+  PAID_IN_FULL: { label: 'Đã thanh toán đủ', look: 'paid' },
   delivery_requested: { label: 'Khách muốn nhận hàng', look: 'warning' },
   fulfilling: { label: 'Đang thực hiện đơn', look: 'info' },
   completed: { label: 'Hoàn tất', look: 'paid' },

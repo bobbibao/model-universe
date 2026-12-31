@@ -12,9 +12,11 @@ import {
   Tabs,
   useToast,
 } from '@mu/ui';
-import { type ReactNode, useState } from 'react';
-import { Link, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
+import { type ReactNode, type RefObject, useRef, useState } from 'react';
+import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { assertDone } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
@@ -26,6 +28,7 @@ import {
   ALL,
   type Delivery,
   DELIVERY_STATUSES,
+  fetchDeliveries,
   loadAlerts,
   type Notice,
   PER_PAGE,
@@ -66,47 +69,42 @@ const Card = ({ title, at, text, children }: ICardProps) => (
   </li>
 );
 
-/** What staff have to look at, and whether the shop's messages went out. */
-export const Page = () => {
-  const data = useLoaderData<typeof loadAlerts>();
-  const [search, setSearch] = useSearchParams();
-  const isLoading = useNavigation().state === 'loading';
-  const { revalidate } = useRevalidator();
-  const { notify } = useToast();
-  const { write, headersFor, problem } = useWrite();
-  const [busyId, setBusyId] = useState<number>();
+interface IDeliveryTableProps {
+  readonly containerRef: RefObject<HTMLElement | null>;
+  readonly page: number;
+  readonly status: Delivery['status'] | undefined;
+  readonly busyDeliveryId: number | undefined;
+  readonly isBusy: boolean;
+  readonly reloadKey: number;
+  readonly onRetry: (id: number) => void;
+  readonly onPageChange: (page: number, replace?: boolean) => void;
+}
 
-  const change = (next: Readonly<Record<string, string>>): void => {
-    setSearch({ ...Object.fromEntries(search), ...next });
-  };
-  const act = async (id: number, done: string, call: () => Promise<void>): Promise<void> => {
-    setBusyId(id);
-    await write(async () => {
-      await call();
-      await revalidate();
-      notify({ tone: 'success', title: done });
-    });
-    setBusyId(undefined);
-  };
-  const resolve = (alertId: number): Promise<void> =>
-    act(alertId, 'Đã đánh dấu đã xử lý.', async () => {
-      assertDone(
-        await shopApi.PUT('/api/v1/admin/notifications/alerts/{alertId}/resolution', {
-          params: { path: { alertId } },
-          headers: headersFor(['resolve', alertId]),
-        }),
-      );
-    });
-  const retry = (deliveryId: number): void => {
-    void act(deliveryId, 'Tin sẽ được gửi lại trong giây lát.', async () => {
-      assertDone(
-        await shopApi.PUT('/api/v1/admin/notifications/deliveries/{deliveryId}/retry', {
-          params: { path: { deliveryId } },
-          headers: headersFor(['retry', deliveryId]),
-        }),
-      );
-    });
-  };
+const DeliveryTable = ({
+  containerRef,
+  page,
+  status,
+  busyDeliveryId,
+  isBusy,
+  reloadKey,
+  onRetry,
+  onPageChange,
+}: IDeliveryTableProps) => {
+  const {
+    data: deliveries,
+    isLoading,
+    problem,
+    reload,
+  } = useMeasuredList({
+    containerRef,
+    page,
+    queryKey: `${status ?? ALL}:${reloadKey}`,
+    layoutKey: 'deliveries',
+    onPageChange: (nextPage) => {
+      onPageChange(nextPage, true);
+    },
+    load: (requestedPage, perPage) => fetchDeliveries(requestedPage, perPage, status),
+  });
 
   const columns: readonly IDataTableColumn<Delivery>[] = [
     {
@@ -131,18 +129,102 @@ export const Page = () => {
       key: 'status',
       header: 'Trạng thái',
       className: 'min-w-56',
-      render: (delivery) => <MessageStates messages={[delivery]} busyId={busyId} onRetry={retry} />,
+      render: (delivery) => (
+        <MessageStates messages={[delivery]} busyId={busyDeliveryId} isDisabled={isBusy} onRetry={onRetry} />
+      ),
     },
     { key: 'attemptCount', header: 'Số lần gửi' },
   ];
 
-  const pagesOf = ({ page, total }: { readonly page: number; readonly total: number }) => ({
-    page,
+  return (
+    <>
+      {problem ? (
+        <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+          {problem}
+        </LoadProblem>
+      ) : null}
+      <DataTable
+        columns={columns}
+        data={deliveries?.items ?? []}
+        rowKey={({ id }) => id}
+        isLoading={isLoading}
+        emptyText={
+          status
+            ? `Không có tin nào ở trạng thái “${DELIVERY_STATUSES.find(({ value }) => value === status)?.label}”.`
+            : 'Chưa có tin nào được gửi. Tin gửi qua email, Telegram hoặc trình duyệt sẽ hiện tại đây.'
+        }
+        pagination={deliveries ? paginationOf(deliveries) : undefined}
+        onPageChange={(nextPage) => {
+          onPageChange(nextPage);
+        }}
+        labels={{ tableRegion: 'Tin đã gửi', recordCount: (count) => `${count} tin` }}
+      />
+    </>
+  );
+};
+
+/** What staff have to look at, and whether the shop's messages went out. */
+export const Page = () => {
+  const data = useLoaderData<typeof loadAlerts>();
+  const [search, setSearch] = useSearchParams();
+  const { revalidate } = useRevalidator();
+  const { notify } = useToast();
+  const { write, headersFor, isBusy, problem } = useWrite();
+  const pageContainer = useRef<HTMLElement>(null);
+  const [busyAction, setBusyAction] = useState<{ readonly kind: 'alert' | 'delivery'; readonly id: number }>();
+  const [reloadKey, setReloadKey] = useState(0);
+  const busyDeliveryId = busyAction?.kind === 'delivery' ? busyAction.id : undefined;
+
+  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+
+  const change = (next: Readonly<Record<string, string>>, replace = false): void => {
+    setSearch({ ...Object.fromEntries(search), ...next }, { replace });
+  };
+  const act = async (
+    kind: 'alert' | 'delivery',
+    id: number,
+    done: string,
+    call: () => Promise<void>,
+  ): Promise<void> => {
+    await write(async () => {
+      setBusyAction({ kind, id });
+      try {
+        await call();
+        await revalidate();
+        setReloadKey((count) => count + 1);
+        notify({ tone: 'success', title: done });
+      } finally {
+        setBusyAction(undefined);
+      }
+    });
+  };
+  const resolve = (alertId: number): Promise<void> =>
+    act('alert', alertId, 'Đã đánh dấu đã xử lý.', async () => {
+      assertDone(
+        await shopApi.PUT('/api/v1/admin/notifications/alerts/{alertId}/resolution', {
+          params: { path: { alertId } },
+          headers: headersFor(['resolve', alertId]),
+        }),
+      );
+    });
+  const retry = (deliveryId: number): void => {
+    void act('delivery', deliveryId, 'Tin sẽ được gửi lại trong giây lát.', async () => {
+      assertDone(
+        await shopApi.PUT('/api/v1/admin/notifications/deliveries/{deliveryId}/retry', {
+          params: { path: { deliveryId } },
+          headers: headersFor(['retry', deliveryId]),
+        }),
+      );
+    });
+  };
+
+  const pagesOf = ({ page: currentPage, total }: { readonly page: number; readonly total: number }) => ({
+    page: currentPage,
     total,
     totalPages: Math.max(1, Math.ceil(total / PER_PAGE)),
   });
-  const turnPage = (page: number): void => {
-    change({ page: String(page) });
+  const turnPage = (nextPage: number, replace = false): void => {
+    change({ page: String(nextPage) }, replace);
   };
   const listOf = (shown: { readonly page: number; readonly total: number }, empty: string, cards: ReactNode) =>
     shown.total === 0 ? (
@@ -158,6 +240,7 @@ export const Page = () => {
   const isDeliveries = data.tab === 'deliveries';
   return (
     <ListPage
+      ref={pageContainer}
       isFitted={isDeliveries}
       title="Cảnh báo vận hành"
       subtitle={isDeliveries ? undefined : 'Mỗi cảnh báo cũng được gửi vào nhóm Telegram theo chủ đề.'}
@@ -190,10 +273,12 @@ export const Page = () => {
       {data.tab === 'alerts'
         ? listOf(
             data.alerts,
-            'Không có cảnh báo.',
+            data.status === 'resolved'
+              ? 'Chưa có cảnh báo nào đã xử lý.'
+              : 'Không có cảnh báo nào cần xem. Cảnh báo mới về đơn hàng, tồn kho hoặc vận hành sẽ hiện tại đây.',
             data.alerts.items.map(({ id, title, createdAt, content, orderId, productId, status, deliveries }) => (
               <Card key={id} title={title} at={createdAt} text={content}>
-                <MessageStates messages={deliveries} busyId={busyId} onRetry={retry} />
+                <MessageStates messages={deliveries} busyId={busyDeliveryId} isDisabled={isBusy} onRetry={retry} />
                 <div className="flex flex-wrap items-center gap-2.5">
                   {orderId === null ? null : (
                     <Button variant="secondary" size="sm" asChild>
@@ -206,7 +291,12 @@ export const Page = () => {
                     </Button>
                   )}
                   {status === 'open' ? (
-                    <Button size="sm" disabled={busyId !== undefined} onClick={() => void resolve(id)}>
+                    <Button
+                      size="sm"
+                      isLoading={busyAction?.kind === 'alert' && busyAction.id === id}
+                      disabled={isBusy}
+                      onClick={() => void resolve(id)}
+                    >
                       Đánh dấu đã xử lý
                     </Button>
                   ) : (
@@ -220,7 +310,7 @@ export const Page = () => {
       {data.tab === 'notices'
         ? listOf(
             data.notices,
-            'Chưa có thông báo nào.',
+            'Chưa có thông báo nào. Thông báo từ AI và chiến dịch quảng cáo sẽ hiện tại đây.',
             data.notices.items.map(({ id, subject, message, severity, createdAt, deliveries }) => (
               <Card
                 key={id}
@@ -234,7 +324,7 @@ export const Page = () => {
                 text={message}
               >
                 {deliveries.length > 0 ? (
-                  <MessageStates messages={deliveries} busyId={busyId} onRetry={retry} />
+                  <MessageStates messages={deliveries} busyId={busyDeliveryId} isDisabled={isBusy} onRetry={retry} />
                 ) : (
                   <p className="text-xs text-muted dark:text-bodydark">
                     Không gửi tin: thông báo lặp lại hoặc đã quá số tin trong ngày.
@@ -245,15 +335,15 @@ export const Page = () => {
           )
         : null}
       {data.tab === 'deliveries' ? (
-        <DataTable
-          columns={columns}
-          data={data.deliveries.items}
-          rowKey={({ id }) => id}
-          isLoading={isLoading}
-          emptyText="Không có tin nào."
-          pagination={paginationOf(data.deliveries)}
+        <DeliveryTable
+          containerRef={pageContainer}
+          page={page}
+          status={data.status}
+          busyDeliveryId={busyDeliveryId}
+          isBusy={isBusy}
+          reloadKey={reloadKey}
+          onRetry={retry}
           onPageChange={turnPage}
-          labels={{ tableRegion: 'Tin đã gửi', recordCount: (count) => `${count} tin` }}
         />
       ) : null}
     </ListPage>

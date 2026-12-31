@@ -34,10 +34,10 @@ describe('the categories', () => {
       'POST categories': () => ({ status: 201, body: GUNPLA }),
     });
     await user.click(await screen.findByRole('button', { name: 'Thêm nhóm' }));
-    await user.click(await screen.findByRole('button', { name: 'Lưu' }));
+    await user.click(await screen.findByRole('button', { name: 'Lưu nhóm' }));
     expect(await screen.findByText('Vui lòng nhập tên nhóm sản phẩm.')).toBeInTheDocument();
     await user.type(screen.getByLabelText(/Tên nhóm/), 'Gunpla');
-    await user.click(screen.getByRole('button', { name: 'Lưu' }));
+    await user.click(screen.getByRole('button', { name: 'Lưu nhóm' }));
     expect(await screen.findByText('Đã lưu Gunpla.')).toBeInTheDocument();
     expect(calls.find(({ call }) => call === 'POST categories')).toMatchObject({
       body: { name: 'Gunpla', slug: '' },
@@ -69,6 +69,29 @@ describe('the condition library', () => {
       isActive: false,
     });
   });
+
+  it('validates required fields and lets staff clear and enter a sort order cleanly', async () => {
+    const { calls, user } = openPage('/products/conditions', {
+      'GET condition-nodes': () => ({ body: [] }),
+      'POST condition-nodes': () => ({ status: 201, body: node(2, 'Trầy xước', { sortOrder: 25 }) }),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Lưu nhánh' }));
+    expect(await screen.findByText('Nhập tên tiếng Việt.')).toBeInTheDocument();
+    expect(calls.filter(({ call }) => call === 'POST condition-nodes')).toEqual([]);
+
+    await user.type(screen.getByLabelText(/Tên tiếng Việt/), 'Trầy xước');
+    const order = screen.getByLabelText('Thứ tự hiển thị');
+    await user.clear(order);
+    expect(order).toHaveValue(null);
+    await user.type(order, '25');
+    await user.click(screen.getByRole('button', { name: 'Lưu nhánh' }));
+
+    expect(await screen.findByText('Đã lưu Trầy xước.')).toBeInTheDocument();
+    expect(calls.find(({ call }) => call === 'POST condition-nodes')?.body).toMatchObject({
+      nameVi: 'Trầy xước',
+      sortOrder: 25,
+    });
+  });
 });
 
 describe('the stock page', () => {
@@ -95,6 +118,9 @@ describe('the stock page', () => {
     });
     await user.type(await screen.findByLabelText('Thêm sản phẩm'), 'mẫu');
     const found = await screen.findByRole('list', { name: 'Sản phẩm tìm thấy' });
+    // Never what is off sale.
+    const search = calls.find(({ call }) => call === 'GET products')?.search;
+    expect(new URLSearchParams(search).getAll('state')).toEqual(['active', 'review']);
     await user.click(within(found).getByRole('button'));
     await user.clear(screen.getByLabelText('Số lượng'));
     await user.type(screen.getByLabelText('Số lượng'), '2');

@@ -65,7 +65,7 @@ describe('the suppliers page', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Thêm nhà cung cấp' }));
     const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu nhà cung cấp' }));
     expect(await within(dialog).findByText('Vui lòng nhập tên nhà cung cấp.')).toBeInTheDocument();
     expect(calls.filter(({ call }) => call === 'POST suppliers')).toHaveLength(0);
 
@@ -75,10 +75,10 @@ describe('the suppliers page', () => {
     await user.type(within(dialog).getByLabelText('Email'), 'Minh@Supplier.Example');
     await user.type(within(dialog).getByLabelText('Website'), 'https://mn.example');
 
-    await user.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu nhà cung cấp' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Có quá nhiều yêu cầu cùng lúc.');
 
-    await user.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu nhà cung cấp' }));
     expect(await screen.findByText('Đã lưu nhà cung cấp Motor Nuclear VN.')).toBeInTheDocument();
 
     const posts = calls.filter(({ call }) => call === 'POST suppliers');
@@ -104,7 +104,7 @@ describe('the suppliers page', () => {
     await user.click(await screen.findByRole('button', { name: 'Sửa Bandai Distributors' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('checkbox'));
-    await user.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu nhà cung cấp' }));
 
     expect(await screen.findByText('Đã lưu nhà cung cấp Bandai Distributors.')).toBeInTheDocument();
     expect(calls.find(({ call }) => call === 'PUT suppliers/2')?.body).toMatchObject({

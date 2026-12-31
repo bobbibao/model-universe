@@ -19,6 +19,6 @@ export const Alert = ({ tone = 'danger', children }: IAlertProps) => (
     className={cn('flex items-start gap-3 rounded-control border px-4 py-3 text-sm', TONES[tone])}
   >
     <Icon name={tone === 'info' ? 'info' : 'alert'} size={18} className="mt-0.5 shrink-0" />
-    <div className="min-w-0 flex-1">{children}</div>
+    <div className="min-w-0 flex-1 wrap-anywhere whitespace-pre-line">{children}</div>
   </div>
 );

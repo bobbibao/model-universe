@@ -35,7 +35,7 @@ export const TreeLine = ({
         aria-expanded={isOpen}
         aria-label={`${isOpen ? 'Đóng' : 'Mở'} nhánh ${node.nameVi}`}
         onClick={onToggle}
-        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-muted hover:bg-fill dark:text-bodydark dark:hover:bg-meta-4"
+        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-muted hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-bodydark dark:hover:bg-meta-4"
       >
         <Icon name={isOpen ? 'chevron-down' : 'chevron-right'} size={16} />
       </button>

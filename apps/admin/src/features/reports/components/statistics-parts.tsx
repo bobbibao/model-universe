@@ -53,7 +53,7 @@ const valueOf = ({ now, unit }: IFigure) => {
 };
 
 export const Figures = ({ figures }: { readonly figures: readonly IFigure[] }) => (
-  <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
     {figures.map((figure) => (
       <StatCard
         key={figure.label}

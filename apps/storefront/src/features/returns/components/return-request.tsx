@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { type SyntheticEvent, useState } from 'react';
+import { type SyntheticEvent, useRef, useState } from 'react';
 import { Modal } from '@/components/dialogs/modal';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
@@ -167,12 +167,14 @@ export const ReturnRequest = ({ order, lines, initial, onClose, onRequested }: I
   const [note, setNote] = useState(initial?.note ?? '');
   const [problem, setProblem] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);
+  const busy = useRef(false);
   const evidence = useEvidence('return', () => {
     setProblem(undefined);
   });
 
   const send = async (event: SyntheticEvent): Promise<void> => {
     event.preventDefault();
+    if (busy.current || evidence.isUploading) return;
     const complete = toLines(
       wanted,
       evidence.files.some(({ mimeType }) => isVideo(mimeType)),
@@ -181,6 +183,7 @@ export const ReturnRequest = ({ order, lines, initial, onClose, onRequested }: I
       setProblem(t(complete));
       return;
     }
+    busy.current = true;
     setIsBusy(true);
     try {
       const body = { orderId: order.id, lines: complete, note: note.trim() || null, evidenceIds: evidence.ids };
@@ -189,13 +192,18 @@ export const ReturnRequest = ({ order, lines, initial, onClose, onRequested }: I
       onRequested();
     } catch (error) {
       notify({ tone: 'danger', title: problemText(error) });
+      busy.current = false;
       setIsBusy(false);
     }
   };
 
+  const close = (): void => {
+    if (!isBusy && !evidence.isUploading) onClose();
+  };
+
   const shownProblem = problem ?? evidence.problem;
   return (
-    <Modal title={t('requestTitle', { id: orderCode(order.id) })} onClose={onClose} size="lg">
+    <Modal title={t('requestTitle', { id: orderCode(order.id) })} onClose={close} size="lg">
       <form onSubmit={(event) => void send(event)} className="flex flex-col gap-4">
         <p className="text-sm text-body">{t('intro')}</p>
         {order.items.map(({ id, productName }) => (
@@ -231,8 +239,9 @@ export const ReturnRequest = ({ order, lines, initial, onClose, onRequested }: I
         <div className="flex justify-end gap-3">
           <button
             type="button"
-            onClick={onClose}
-            className="rounded-md px-4 py-2 font-medium text-body hover:underline"
+            disabled={isBusy || evidence.isUploading}
+            onClick={close}
+            className="rounded-md px-4 py-2 font-medium text-body hover:underline disabled:opacity-60"
           >
             {tCommon('cancel')}
           </button>

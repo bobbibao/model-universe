@@ -20,24 +20,25 @@ const toPhoto = ({ id, name, slug, imageUrl }: IBannerProduct): IBannerPhoto => 
   ...{ id, name, imageUrl, href: `/san-pham/${slug}` },
 });
 
+const isRealPhoto = ({ imageUrl, stock }: IBannerProduct): boolean =>
+  imageUrl.trim() !== '' && !imageUrl.includes('placehold.co') && stock > 0;
+
 /** What the first banner shows: only photos the shop took itself, that of the fourth product as the large one. */
 export const shopPhotos = (
   products: readonly IBannerProduct[],
   mediaUrl: string | undefined,
 ): readonly IBannerPhoto[] => {
   const isShopPhoto = (url: string): boolean => mediaUrl !== undefined && url.startsWith(`${mediaUrl}/`);
-  const own = products.filter(({ imageUrl }) => isShopPhoto(imageUrl));
+  const own = products.filter(({ imageUrl, stock }) => isShopPhoto(imageUrl) && stock > 0);
   const fourth = products[LEAD];
-  const lead = fourth && isShopPhoto(fourth.imageUrl) ? fourth : own.find(({ stock }) => stock > 0);
-  const others = own.filter((product) => product !== lead && product.stock > 0);
+  const lead = fourth && isShopPhoto(fourth.imageUrl) && fourth.stock > 0 ? fourth : own[0];
+  const others = own.filter((product) => product !== lead);
   return [...(lead ? [lead] : []), ...others].slice(0, PHOTOS).map(toPhoto);
 };
 
 /** Three products for each banner, starting further down the list for each. Only what a customer can buy is shown. */
 export const bannerPhotos = (products: readonly IBannerProduct[], offset = 0): readonly IBannerPhoto[] => {
-  const shown = products.filter(
-    ({ imageUrl, stock }) => imageUrl !== '' && !imageUrl.includes('placehold.co') && stock > 0,
-  );
+  const shown = products.filter(isRealPhoto);
   return Array.from({ length: Math.min(PHOTOS, shown.length) }, (_, index) => shown[(offset + index) % shown.length])
     .filter((product) => product !== undefined)
     .map(toPhoto);
@@ -47,7 +48,10 @@ export const bannerPhotos = (products: readonly IBannerProduct[], offset = 0): r
 export const salePhotos = (
   onSale: readonly IBannerProduct[],
   products: readonly IBannerProduct[],
-): readonly IBannerPhoto[] => (onSale.length > 0 ? onSale.slice(0, PHOTOS).map(toPhoto) : bannerPhotos(products));
+): readonly IBannerPhoto[] => {
+  const shown = onSale.filter(isRealPhoto);
+  return shown.length > 0 ? shown.slice(0, PHOTOS).map(toPhoto) : bannerPhotos(products);
+};
 
 /** The codes everybody can type, then the ones to save that are not all gone. */
 export const vouchersOfToday = ({ standing, drops }: Promotions): readonly Voucher[] =>

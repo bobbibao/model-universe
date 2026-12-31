@@ -97,7 +97,15 @@ const NAVIGATION: readonly INavigationGroup[] = [
           { path: '/contacts', label: 'Tin nhắn liên hệ', isForStaff: true },
         ],
       },
-      { path: '/loyalty', label: 'Thành viên', iconName: 'crown' },
+      {
+        path: '/loyalty',
+        label: 'Thành viên',
+        iconName: 'crown',
+        pages: [
+          { path: '/loyalty', label: 'Điểm và quà' },
+          { path: '/loyalty/wheel', label: 'Vòng quay may mắn' },
+        ],
+      },
       { path: '/reservations', label: 'Giữ hàng', iconName: 'calendar', isForStaff: true },
       { path: '/buyback', label: 'Thẩm định thu mua', iconName: 'exchange' },
       { path: '/pawn', label: 'Lưu giữ cầm cố', iconName: 'shield' },
@@ -107,15 +115,16 @@ const NAVIGATION: readonly INavigationGroup[] = [
       { path: '/commerce/policies', label: 'Chính sách nghiệp vụ', iconName: 'book' },
       {
         path: '/pricing',
-        label: 'Định giá và voucher',
+        label: 'Định giá và mã ưu đãi',
         iconName: 'percent',
         pages: [
-          { path: '/pricing', label: 'Tính giá và thử voucher' },
+          { path: '/pricing', label: 'Tính giá và thử mã ưu đãi' },
           { path: '/pricing/approvals', label: 'Duyệt giá và giá vốn' },
           { path: '/pricing/reconciliation', label: 'Đối soát khuyến mãi' },
         ],
       },
       { path: '/sales', label: 'Sự kiện sale', iconName: 'ticket' },
+      { path: '/gifts', label: 'Quà tặng kèm', iconName: 'gift' },
       {
         path: '/alerts',
         label: 'Cảnh báo và nhật ký',

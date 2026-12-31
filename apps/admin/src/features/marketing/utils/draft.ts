@@ -4,7 +4,7 @@ import { bodyOf } from '../../../lib/api/api-answer';
 import { ApiProblem } from '../../../lib/api/api-problem';
 import { shopApi } from '../../../lib/api/shop-api';
 import { instantOf, shopClock } from '../../../lib/dates/shop-clock';
-import { type MarketingStatus, pageQueryOf } from './marketing';
+import { type MarketingStatus } from './marketing';
 import { postedPhotoUrl } from './photo-text';
 
 type DraftPage = operations['AdminMarketingDraftsController_list_v1']['responses'][200]['content']['application/json'];
@@ -153,7 +153,7 @@ export const errorsOf = (form: IDraftForm): DraftErrors => {
     name: form.name.trim() ? undefined : 'Vui lòng nhập tên chiến dịch.',
     linkPath: /^\/(?!\/)[^\s\\]*$/.test(form.linkPath.trim())
       ? undefined
-      : 'Hãy nhập đường dẫn trong shop, bắt đầu bằng dấu /.',
+      : 'Hãy nhập đường dẫn trong cửa hàng, bắt đầu bằng dấu /.',
     durationDays:
       Number.isInteger(days) && days >= 1 && days <= MAX_AD_DAYS ? undefined : `Từ 1 đến ${MAX_AD_DAYS} ngày.`,
     dailyBudgetVnd: (form.dailyBudgetVnd ?? 0) <= MAX_BUDGET_VND ? undefined : 'Ngân sách vượt mức hệ thống cho phép.',
@@ -265,8 +265,8 @@ export const withProducts = (options: MarketingOptions, form: IDraftForm, skus: 
 export const statusOf = ({ status, campaignStatus, adStatus, postStatus }: Draft): MarketingStatus =>
   campaignStatus === 'ended' ? 'ended' : (adStatus ?? postStatus ?? campaignStatus ?? status);
 
-export const loadDrafts = async ({ request }: LoaderFunctionArgs): Promise<DraftPage> =>
-  bodyOf(await shopApi.GET('/api/v1/admin/marketing/drafts', { params: { query: pageQueryOf(request) } }));
+export const fetchDrafts = async (page: number, perPage: number): Promise<DraftPage> =>
+  bodyOf(await shopApi.GET('/api/v1/admin/marketing/drafts', { params: { query: { page, perPage } } }));
 
 const loadDraft = async (id: string): Promise<Draft> => {
   if (!/^[1-9]\d{0,8}$/.test(id)) throw new ApiProblem(new Response(null, { status: 404 }), undefined);

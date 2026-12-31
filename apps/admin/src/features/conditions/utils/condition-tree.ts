@@ -8,7 +8,7 @@ export type ConditionNode =
 
 export type ItemType = ConditionNode['itemTypes'][number];
 
-export const ITEM_TYPE_LABELS: Readonly<Record<ItemType, string>> = { new: 'New', preowned: '2hand' };
+export const ITEM_TYPE_LABELS: Readonly<Record<ItemType, string>> = { new: 'Hàng mới', preowned: 'Đã qua sử dụng' };
 
 export const ITEM_TYPE_OPTIONS: readonly { readonly value: ItemType; readonly label: string }[] = [
   { value: 'new', label: ITEM_TYPE_LABELS.new },

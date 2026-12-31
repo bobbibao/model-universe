@@ -176,7 +176,7 @@ export const Competitors = ({ competitors }: { readonly competitors: readonly Co
         title={form?.id === undefined ? 'Thêm đối thủ' : 'Sửa đối thủ'}
         footer={
           <Button type="submit" form={formId} isLoading={isBusy}>
-            Lưu
+            Lưu đối thủ
           </Button>
         }
       >

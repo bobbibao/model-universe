@@ -31,10 +31,10 @@ export const MultiFilter = <TValue extends string>({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`${label}: ${shown}`}
-        className="inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-control border border-field bg-surface px-3.5 py-2.5 text-left text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-44 dark:border-form-strokedark dark:bg-form-input dark:text-white"
+        className="inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-control border border-admin-line bg-surface px-3 py-2 text-left text-sm text-ink transition focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand sm:w-40 dark:border-form-strokedark dark:bg-form-input dark:text-white"
       >
         <span className="truncate">{shown}</span>
-        <Icon name="chevron-down" size={16} />
+        <Icon name="chevron-down" size={14} className="shrink-0 text-brand dark:text-brand-glow" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         {options.map((option) => (

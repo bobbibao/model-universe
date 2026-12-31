@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { readCustomers } from '../src/features/reports/utils/customer-insights';
@@ -83,6 +83,11 @@ describe('dashboard', () => {
     openAdmin('/dashboard');
 
     expect(await screen.findAllByText(/1\.234\.000/)).toHaveLength(2);
+    const revenueCell = within(screen.getByRole('region', { name: 'Tổng quan nhanh' })).getByText(
+      'Doanh thu thuần',
+    ).parentElement;
+    expect(revenueCell).toHaveClass('min-w-0');
+    expect(revenueCell?.querySelector('span')).toHaveClass('max-sm:text-base');
     expect(screen.getByText(/37,4%/)).toBeInTheDocument();
     expect(screen.queryByText(/còn điểm cần đối chiếu/)).not.toBeInTheDocument();
   });
@@ -151,9 +156,13 @@ describe('analytics', () => {
     const calls = stubAdminApi(answers);
     const { address } = openAdmin('/analytics?tab=months&months=99');
 
-    expect(await screen.findByRole('link', { name: 'HG Aerial' })).toHaveAttribute('href', '/products/3');
+    const product = await screen.findByRole('link', { name: 'HG Aerial' });
+    expect(product).toHaveAttribute('href', '/products/3');
+    expect(product).toHaveClass('max-sm:min-h-11');
     expect(screen.getByText('Chưa có khách mua hàng bằng tài khoản.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('combobox', { name: 'Khoảng thời gian' }));
+    const spanSelect = screen.getByRole('combobox', { name: 'Khoảng thời gian' });
+    expect(spanSelect.parentElement).toHaveClass('flex-col', 'sm:flex-row');
+    await userEvent.click(spanSelect);
     await userEvent.click(await screen.findByRole('option', { name: '24 tháng gần đây' }));
     await waitFor(() => {
       expect(address()).toBe('/analytics?tab=months&months=24');
@@ -185,6 +194,12 @@ describe('analytics', () => {
       ...['Tổng quan', 'Doanh thu', 'Sản phẩm', 'Khách hàng', 'Khuyến mãi', 'Vận hành', 'Nhiều tháng'],
     ]);
     expect(screen.getByText('Lãi gộp ước tính').closest('li')).toHaveTextContent(/0\s₫/);
+    const figuresGrid = screen
+      .getAllByText('Tiền hàng đã đặt')
+      .find((node) => node.closest('article') !== null)
+      ?.closest('article')?.parentElement;
+    expect(figuresGrid).toHaveClass('grid-cols-1', 'sm:grid-cols-2');
+    expect(figuresGrid).not.toHaveClass('grid-cols-2');
     const hours = screen.getByRole('region', { name: 'Bản đồ giờ đặt đơn' });
     const sunday = within(within(hours).getByRole('row', { name: /^Chủ nhật/ })).getAllByRole('cell');
     expect(sunday.map((cell) => cell.textContent)).toEqual(
@@ -245,6 +260,32 @@ describe('analytics', () => {
     expect(table).not.toHaveTextContent('Lê Bảo');
     expect(table).toHaveTextContent('Nguyễn Đức Ân');
     expect(screen.getByRole('button', { name: 'Tải 1 khách (CSV)' })).toBeEnabled();
+  });
+
+  it('clamps the customer directory page when returning to a smaller segment', async () => {
+    const manyCustomers = [
+      ...Array.from({ length: 24 }, (_, index) =>
+        customerOf({ userId: index + 10, name: `Khách mới ${index + 1}`, segment: 'new' }),
+      ),
+      customerOf({ userId: 2, name: 'Nguyễn Đức Ân', segment: 'at_risk' }),
+    ];
+    stubAdminApi({
+      ...reports,
+      'GET reports/customers': () => ({ body: { ...customerStatistics, customers: manyCustomers } }),
+    });
+    const { goBack } = openAdmin('/analytics?tab=customers&group=at_risk');
+
+    const table = await screen.findByRole('region', { name: 'Danh sách khách hàng' });
+    expect(table).toHaveTextContent('Nguyễn Đức Ân');
+    await userEvent.click(screen.getByRole('button', { name: 'Tất cả (25)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Trang 2' }));
+    expect(table).toHaveTextContent('Khách mới 21');
+
+    await act(goBack);
+    await waitFor(() => {
+      expect(table).toHaveTextContent('Nguyễn Đức Ân');
+    });
+    expect(table).not.toHaveTextContent('Không có khách nào.');
   });
 });
 

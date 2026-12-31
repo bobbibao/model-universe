@@ -72,9 +72,9 @@ describe('posting a review', () => {
     const answers = await Promise.all([post(opened, { content: ' ' }), post(model), post(opened)]);
 
     expect(answers.map(({ status }) => status).sort()).toEqual([201, 409, 409]);
-    expect(answers.find(({ status }) => status === 201)?.body).toMatchObject({ points: 15 });
+    expect(answers.find(({ status }) => status === 201)?.body).toMatchObject({ points: 5 });
     expect(before).toEqual({ points: 0, entries: 0 });
-    expect(await pointsOf(1)).toEqual({ points: 15, entries: 1 });
+    expect(await pointsOf(1)).toEqual({ points: 5, entries: 1 });
     expect(await select(`SELECT rating, review_count FROM products.product WHERE id = ${model}`)).toEqual({
       rating: 4.5,
       review_count: 2,
@@ -108,7 +108,7 @@ describe('posting a review', () => {
 
     const { body } = await post(productId, { fileIds }).expect(201);
 
-    expect(body).toMatchObject({ points: 40 });
+    expect(body).toMatchObject({ points: 15 });
     const { id } = body as { id: number };
     await app.get(MediaFacade).publish({ purpose: 'review', recordId: id });
     await app.get(MediaFacade).publish({ purpose: 'review', recordId: id });
@@ -161,8 +161,15 @@ describe('the lists', () => {
     await post(model, { content: 'Khớp chắc' }, buyer).expect(201);
     expect((await get('reviews/pending', buyer).expect(200)).body).toEqual([]);
     expect((await get('reviews/mine', buyer).expect(200)).body).toMatchObject([
-      { productId: model, productName: 'Zaku', content: 'Khớp chắc', points: 15, media: [] },
+      { productId: model, productName: 'Zaku', content: 'Khớp chắc', points: 5, media: [] },
     ]);
+    // A review from when it gave more still says what it gave.
+    await sequelize.query(`
+      ALTER TABLE loyalty.loyalty_ledger DISABLE TRIGGER USER;
+      UPDATE loyalty.loyalty_ledger SET balance_delta = 15 WHERE user_id = 3;
+      ALTER TABLE loyalty.loyalty_ledger ENABLE TRIGGER USER;
+    `);
+    expect((await get('reviews/mine', buyer).expect(200)).body).toMatchObject([{ points: 15 }]);
     expect((await get('reviews/mine', stranger).expect(200)).body).toEqual([]);
   });
 

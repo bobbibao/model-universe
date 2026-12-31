@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getFilterChoices, getPublicCategories, listProducts } from '@/features/catalog/utils/data';
+import {
+  EMPTY_FILTER_CHOICES,
+  getFilterChoices,
+  getPublicCategories,
+  listProducts,
+} from '@/features/catalog/utils/data';
 import { CatalogPage } from '@/features/catalog/pages/catalog-page';
 import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/utils/search';
 import { isLocale } from '@/i18n/config';
@@ -43,8 +48,8 @@ export default async function Page({ params, searchParams }: IShopPageProps) {
   const base = getSiteUrl();
   const search = parseCatalogSearch(await searchParams);
   const [categories, choices, products] = await Promise.all([
-    getPublicCategories(),
-    getFilterChoices(),
+    getPublicCategories().catch(() => []),
+    getFilterChoices().catch(() => EMPTY_FILTER_CHOICES),
     // The page says that it has no answer and tries again.
     listProducts(toProductListQuery(search)).catch(() => null),
   ]);

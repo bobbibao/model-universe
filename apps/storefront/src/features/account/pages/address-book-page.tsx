@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfirmModal } from '@/components/dialogs/confirm-modal';
 import { LineIcon } from '@/components/icons/line-icon';
 import { useToast } from '@/components/feedback/toast';
+import { useSession } from '@/features/session/components/session-provider';
 import { useRequiredAccount } from '@/features/session/hooks/use-required-account';
 import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import { placeOf, type SavedAddress } from '../utils/address';
@@ -246,9 +247,22 @@ const OwnAddresses = ({ isEmbedded = false }: IAddressBookPageProps) => {
 /** The addresses an account delivers to: the checkout offers them, here they are changed. */
 export const AddressBookPage = (props: IAddressBookPageProps) => {
   const t = useTranslations('common');
-  return useRequiredAccount() ? (
-    <OwnAddresses {...props} />
-  ) : (
+  const account = useRequiredAccount();
+  const { status, refresh } = useSession();
+
+  if (account) return <OwnAddresses {...props} />;
+  if (status === 'failed') {
+    return (
+      <section className={props.isEmbedded ? 'address-book is-embedded' : 'address-book mu-wrap mu-section'}>
+        <LoadFailed
+          onRetry={() => {
+            void refresh();
+          }}
+        />
+      </section>
+    );
+  }
+  return (
     <p role="status" className="mu-note">
       {t('loading')}
     </p>

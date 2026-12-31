@@ -7,7 +7,7 @@ const LABELS: Readonly<Record<string, string>> = {
   title: 'Tiêu đề',
   description: 'Mô tả công việc',
   due_in_days: 'Hạn xử lý (ngày)',
-  add_items: 'Mục bổ sung vào checklist (mỗi dòng một mục)',
+  add_items: 'Mục bổ sung vào danh sách kiểm tra (mỗi dòng một mục)',
   name: 'Tên chiến dịch',
   budget_vnd: 'Ngân sách chiến dịch',
   min_order_vnd: 'Đơn tối thiểu',
@@ -86,7 +86,10 @@ export const ActionFields = ({ fields, edits, invalid, onEdit }: IActionFieldsPr
       const edit = (next: string): void => {
         onEdit({ ...edits, [field]: next });
       };
-      const shared = { label: fieldLabel(field), error: invalid.includes(field) ? 'Hãy nhập một số.' : undefined };
+      const shared = {
+        label: fieldLabel(field),
+        error: invalid.includes(field) ? 'Hãy nhập một số hợp lệ (ví dụ: 10).' : undefined,
+      };
       if (isMoney(field))
         return (
           <MoneyField

@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { type RefObject, useEffect, useState } from 'react';
 
-const TARGET = '.product-add-button, .product-purchase-actions .restock-action a';
+const TARGET = '.product-add-button, .product-purchase-actions .restock-action :is(a, button)';
 
 export interface IProductDockProps {
   readonly name: string;

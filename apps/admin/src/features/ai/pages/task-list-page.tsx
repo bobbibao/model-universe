@@ -1,8 +1,11 @@
 import type { operations } from '@mu/api-client';
 import { Badge, Button, DataTable, formatDateTime, type IDataTableColumn, ListPage, Tabs, useToast } from '@mu/ui';
-import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
+import { useRef } from 'react';
+import { useSearchParams } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
-import { paginationOf, rowsInWindow, TABS_PX } from '../../../lib/utils/list-size';
+import { LoadProblem } from '../../../components/feedback/load-problem';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
+import { paginationOf } from '../../../lib/utils/list-size';
 import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
@@ -23,28 +26,44 @@ const FILTERS = [
   { value: 'ALL', label: 'Tất cả' },
 ] as const;
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const search = new URL(request.url).searchParams;
-  const filter = FILTERS.find(({ value }) => value === search.get('status'))?.value ?? 'OPEN';
-  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
-  const query = { page, perPage: rowsInWindow(TABS_PX), ...(filter !== 'ALL' && { status: filter }) };
-  return { filter, tasks: bodyOf(await shopApi.GET('/api/v1/admin/agent/tasks', { params: { query } })) };
-};
-
 export const Page = () => {
-  const { filter, tasks } = useLoaderData<typeof loader>();
-  const [, setSearch] = useSearchParams();
-  const { revalidate } = useRevalidator();
-  const isLoading = useNavigation().state === 'loading';
+  const [search, setSearch] = useSearchParams();
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const pageContainer = useRef<HTMLElement>(null);
+
+  const filter = FILTERS.find(({ value }) => value === search.get('status'))?.value ?? 'OPEN';
+  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+
+  const show = (status: string, nextPage = 1, replace = false): void => {
+    setSearch({ ...(status !== 'OPEN' && { status }), ...(nextPage > 1 && { page: String(nextPage) }) }, { replace });
+  };
+
+  const {
+    data: tasks,
+    isLoading,
+    problem: loadProblem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page,
+    queryKey: filter,
+    layoutKey: filter,
+    onPageChange: (nextPage) => {
+      show(filter, nextPage, true);
+    },
+    load: async (requestedPage, perPage) => {
+      const query = { page: requestedPage, perPage, ...(filter !== 'ALL' && { status: filter }) };
+      return bodyOf(await shopApi.GET('/api/v1/admin/agent/tasks', { params: { query } }));
+    },
+  });
 
   const setStatus = async ({ id, title }: Task, status: 'OPEN' | 'DONE'): Promise<void> => {
     const { isDone } = await write(async () => {
       assertDone(
         await shopApi.PUT('/api/v1/admin/agent/tasks/{id}/status', { params: { path: { id } }, body: { status } }),
       );
-      await revalidate();
+      await reload();
     });
     if (isDone) notify({ tone: 'success', title: `${status === 'DONE' ? 'Đã xong' : 'Đã mở lại'}: ${title}` });
   };
@@ -95,20 +114,16 @@ export const Page = () => {
     },
   ];
 
-  const show = (status: string, page = 1): void => {
-    setSearch({ ...(status !== 'OPEN' && { status }), ...(page > 1 && { page: String(page) }) });
-  };
-
   const table = (
     <DataTable
       columns={columns}
-      data={tasks.items}
+      data={tasks?.items ?? []}
       rowKey={({ id }) => id}
       isLoading={isLoading}
-      emptyText="Không có công việc nào."
-      pagination={paginationOf(tasks)}
-      onPageChange={(page) => {
-        show(filter, page);
+      emptyText="Không có công việc nào. Việc AI giao cho các bộ phận sau khi đề xuất được duyệt sẽ hiện tại đây."
+      pagination={tasks ? paginationOf(tasks) : undefined}
+      onPageChange={(nextPage) => {
+        show(filter, nextPage);
       }}
       labels={{ tableRegion: 'Công việc từ AI', recordCount: (count) => `${count} công việc` }}
     />
@@ -116,10 +131,22 @@ export const Page = () => {
 
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title="Công việc từ AI"
       subtitle="Việc AI nhờ mọi người làm sau khi một đề xuất được duyệt."
-      banner={problem ? <Alert>{problem}</Alert> : undefined}
+      banner={
+        problem || loadProblem ? (
+          <div className="space-y-2">
+            {problem ? <Alert>{problem}</Alert> : null}
+            {loadProblem ? (
+              <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+                {loadProblem}
+              </LoadProblem>
+            ) : null}
+          </div>
+        ) : undefined
+      }
     >
       <Tabs
         value={filter}

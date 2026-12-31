@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { contentVersionOf } from '#modules/catalog/products/domain/products/product-content.js';
-import { type IProductProps, Product } from '#modules/catalog/products/domain/products/product.entity.js';
+import {
+  type IBulkEdit,
+  type IProductProps,
+  Product,
+} from '#modules/catalog/products/domain/products/product.entity.js';
 import type { ICatalogPlace, IProductSheet } from '#modules/catalog/products/domain/products/product-sheet.js';
 
 const ADMIN = { userId: 9, isAdmin: true };
@@ -14,6 +18,7 @@ const sheet: IProductSheet = {
   name: 'RX-78-2',
   brandName: 'Bandai',
   modelCode: null,
+  modelKind: null,
   scale: '1/144',
   description: null,
   descriptionEn: null,
@@ -85,6 +90,23 @@ describe('a new product', () => {
       weight: '1.25 kg (cả hộp)',
       dimensions: '30 × 20 × 10 cm (hộp)',
     });
+  });
+});
+
+describe('the kind of a model', () => {
+  it('says that a Metal Build comes assembled, and a kit does not', () => {
+    const product = add(ADMIN, { changes: { modelKind: 'metal_build' } });
+    expect(product.props.assemblyState).toBe('assembled');
+    product.edit({ sheet: { name: 'Zaku' } }, NEW, ADMIN, FACTS);
+    expect(product.props.assemblyState).toBe('assembled');
+    product.edit({ sheet: { modelKind: 'kit' } }, NEW, ADMIN, FACTS);
+    expect(product.props).toMatchObject({ modelKind: 'kit', assemblyState: 'unassembled' });
+  });
+
+  it('leaves alone how far a used kit was built', () => {
+    const product = having({ assemblyState: 'painted' });
+    product.edit({ sheet: { modelKind: 'kit' } }, NEW, ADMIN, FACTS);
+    expect(product.props.assemblyState).toBe('painted');
   });
 });
 
@@ -185,4 +207,68 @@ describe('editing', () => {
       having({ partnerId: 7 }).edit({ sheet: {} }, NEW, ADMIN, FACTS);
     }).toThrow('partner');
   });
+});
+
+describe('a change to many products', () => {
+  const inBulk = (product: Product, edit: IBulkEdit, facts = FACTS): IProductProps => {
+    product.editInBulk(edit, product.props.updatedAt, facts);
+    return product.props;
+  };
+  const review = { needsReview: true };
+
+  it('takes a product off sale, which is not featured any more, also while it needs a review', () => {
+    const off = { isArchived: true, isFeatured: false };
+    expect(inBulk(having({ isFeatured: true, ...review }), { isArchived: true })).toMatchObject(off);
+    expect(() => inBulk(having(review), { isArchived: true, isServiceReference: false })).toThrow('Check the type');
+  });
+
+  it('puts a product back on sale, whatever hid it', () => {
+    const onSale = { isArchived: false, listingStatus: 'published' };
+    expect(inBulk(having({ isArchived: true, listingStatus: 'draft' }), { isArchived: false })).toMatchObject(onSale);
+    expect(inBulk(having({ listingStatus: 'hidden' }), { isArchived: false })).toMatchObject(onSale);
+    const back = having({ isArchived: true });
+    expect(inBulk(back, { isArchived: false, isFeatured: true })).toMatchObject({ ...onSale, isFeatured: true });
+  });
+
+  it.each([
+    [{ isMerged: true }, 'PRODUCT_MERGED'],
+    [{ requiresIntake: true }, 'SOURCE_PUBLICATION_REQUIRED'],
+    [{ itemType: 'preowned' }, 'REAL_PHOTO_REQUIRED'],
+    [review, 'CATALOG_REVIEW_REQUIRED'],
+  ] as const)('keeps %j off sale, as the editor does', (changes, reason) => {
+    const product = having({ ...changes, isArchived: true });
+    const facts = { ...FACTS, isPictureUploaded: false };
+    expect(() => inBulk(product, { isArchived: false }, facts)).toThrow(expect.objectContaining({ reason }));
+    expect(product.props.isArchived).toBe(true);
+  });
+
+  it('leaves goods of a partner and what somebody changed since alone, also to take them off sale', () => {
+    const partners = having({ partnerId: 7 });
+    expect(() => inBulk(partners, { isArchived: true })).toThrow('A partner manages');
+    expect(() => {
+      add().editInBulk({ isArchived: true }, new Date(0), FACTS);
+    }).toThrow('Somebody changed');
+  });
+
+  it('features only what customers can buy', () => {
+    for (const hidden of [
+      { isArchived: true },
+      { inventoryStatus: 'quarantine' },
+      { listingStatus: 'hidden' },
+    ] as const)
+      expect(() => inBulk(having(hidden), { isFeatured: true })).toThrow('on sale');
+    expect(() => inBulk(add(), { isFeatured: true, inventoryStatus: 'recycle' })).toThrow('on sale');
+  });
+
+  it('sets the state of the stock and the use for quotes', () => {
+    const changes = { inventoryStatus: 'quarantine', isServiceReference: false } as const;
+    expect(inBulk(add(), changes)).toMatchObject({ ...changes, isArchived: false });
+  });
+});
+
+it('refuses to publish a merged product in the editor', () => {
+  const edit = { sheet: {}, isArchived: false };
+  expect(() => {
+    having({ isMerged: true, isArchived: true }).edit(edit, NEW, ADMIN, FACTS);
+  }).toThrow('merged');
 });

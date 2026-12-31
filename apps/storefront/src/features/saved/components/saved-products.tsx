@@ -51,8 +51,8 @@ export const useWishlist = () => {
       answerOf(visitorApi().DELETE('/api/v1/wishlist/{itemId}', { params: { path: { itemId: id } } })),
     );
 
-  const toggle = async (productId: number, name: string): Promise<void> => {
-    if (!isMember(t('signInTitle'), t('signInHint'))) return;
+  const toggle = async (productId: number): Promise<void> => {
+    if (!isMember(t('signInTitle'))) return;
     const saved = itemOf(productId);
     const isDone = saved
       ? await remove(saved)
@@ -62,7 +62,6 @@ export const useWishlist = () => {
     notify({
       tone: saved ? 'plain' : 'success',
       title: t(saved ? 'removedTitle' : 'savedTitle'),
-      description: saved ? t('removedHint') : t('savedHint', { name }),
       action: {
         label: t('viewSaved'),
         onClick: () => {
@@ -84,7 +83,7 @@ export const useRestocks = () => {
     restocks.items?.some((restock) => restock.productId === productId && restock.isActive) ?? false;
 
   const toggle = async (productId: number): Promise<void> => {
-    if (!isMember(t('signInForAlert'), t('signInHint'))) return;
+    if (!isMember(t('signInForAlert'))) return;
     const isActive = !isWaiting(productId);
     const isDone = await restocks.change(productId, () =>
       answerOf(

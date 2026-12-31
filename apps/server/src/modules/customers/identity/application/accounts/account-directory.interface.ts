@@ -52,6 +52,8 @@ export interface IAccountDirectory {
   /** Whether this person signs in with Google. */
   isGoogleLinked(userId: number): Promise<boolean>;
   findEmail(userId: number, transaction?: ITransaction): Promise<string | null>;
+  /** The code of a member, as typed while signing up; it can name nobody. */
+  findSignUpCode(userId: number): Promise<string | null>;
   /** The accounts with this in their email address. */
   listIdsByEmail(part: string): Promise<number[]>;
   /** Raised by whatever ends the sessions of an account; `null` for an account that may not sign in there. */

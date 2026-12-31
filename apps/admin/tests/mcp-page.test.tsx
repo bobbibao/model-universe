@@ -43,11 +43,11 @@ it('closes the door, a tool, or lowers the limit, each against the version on th
   const limit = screen.getByLabelText(/Số tin mỗi địa chỉ/);
   await user.clear(limit);
   await user.type(limit, '900');
-  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  await user.click(screen.getByRole('button', { name: 'Lưu giới hạn' }));
   expect(screen.getByText('Nhập từ 30 đến 600.')).toBeInTheDocument();
   await user.clear(limit);
   await user.type(limit, '100');
-  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  await user.click(screen.getByRole('button', { name: 'Lưu giới hạn' }));
 
   const same = { isOn: true, messageLimit: 600, closedTools: ['get_product'], expectedVersion: 4 };
   await vi.waitFor(() => {
@@ -68,6 +68,6 @@ it('says so when somebody else changed it first', async () => {
 it('shows staff of the AI area the figures, and nothing to change', async () => {
   openPage({ 'GET me': () => ({ body: { ...signedIn('STAFF'), scopes: ['ai'] } }) });
   expect(await screen.findByRole('switch', { name: /Mở cho trợ lý AI bên ngoài/ })).toBeDisabled();
-  expect(screen.queryByRole('button', { name: 'Lưu' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Lưu giới hạn' })).not.toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Về quản trị cửa hàng' })).not.toBeInTheDocument();
 });

@@ -48,8 +48,9 @@ const validateDraft = (draft: ISupplierDraft): ISupplierFieldErrors => {
   const website = draft.website.trim();
   return {
     ...(draft.name.trim() === '' && { name: 'Vui lòng nhập tên nhà cung cấp.' }),
-    ...(phone !== '' && !PHONE_PATTERN.test(phone) && { contactPhone: 'Số điện thoại không hợp lệ.' }),
-    ...(email !== '' && !EMAIL_PATTERN.test(email) && { contactEmail: 'Địa chỉ email không hợp lệ.' }),
+    ...(phone !== '' && !PHONE_PATTERN.test(phone) && { contactPhone: 'Nhập số điện thoại gồm 8 đến 15 chữ số.' }),
+    ...(email !== '' &&
+      !EMAIL_PATTERN.test(email) && { contactEmail: 'Nhập đúng địa chỉ email, ví dụ ten@congty.vn.' }),
     ...(website !== '' && !isValidHttpUrl(website) && { website: 'Website phải bắt đầu bằng http:// hoặc https://.' }),
   };
 };
@@ -128,7 +129,7 @@ export const SupplierModal = ({ supplier, onClose, onSaved }: ISupplierModalProp
             Hủy
           </Button>
           <Button type="submit" form={formId} isLoading={isBusy}>
-            Lưu
+            Lưu nhà cung cấp
           </Button>
         </>
       }

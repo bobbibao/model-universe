@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/feedback/toast';
@@ -85,6 +85,16 @@ describe('the pawn page', () => {
     });
     await press(/^Hợp đồng #9: nhắc trước 5 ngày/);
     expect(await screen.findByRole('heading', { name: 'HG Aerial', level: 2 })).toBeInTheDocument();
+  });
+
+  it('shows an error message with retry when contracts fail to load', async () => {
+    let shouldFail = true;
+    open(null, { [LIST]: () => (shouldFail ? { status: 500 } : { body: [pawnOf(QUOTED_PAWN)] }) });
+    const alert = await screen.findByRole('alert');
+    expect(screen.queryByRole('heading', { name: 'Chưa có yêu cầu nào' })).toBeNull();
+    shouldFail = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByRole('button', { name: /#9/ })).toBeInTheDocument();
   });
 
   it('accepts the loan with both conditions', async () => {

@@ -15,6 +15,7 @@ const account = Account.restore({
   phone: null,
   address: null,
   gender: null,
+  birthDate: null,
   avatar: null,
   role: 'USER',
   commerceScopes: [],

@@ -1,10 +1,13 @@
-import { act, fireEvent, screen } from '@testing-library/react';
-import { type AnchorHTMLAttributes, createRef, type ReactNode } from 'react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { type AnchorHTMLAttributes, createRef, type ReactNode, startTransition } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/feedback/toast';
+import { ProductImage } from '@/components/product/product-image';
 import ProductPage, { generateMetadata } from '@/app/[locale]/san-pham/[slug]/page';
 import { ProductDock } from '@/features/catalog/components/product-dock';
+import { ProductDetailPage } from '@/features/catalog/pages/product-detail-page';
 import { shortConditionLabel, toProductCardData } from '@/features/catalog/utils/product-card';
+import { PageTexts } from '@/i18n/page-texts';
 import { ShopProductCard } from '@/features/catalog/components/shop-product-card';
 import { productOf, stubShopApi } from './fake-shop-api';
 import { renderPage } from './render-page';
@@ -47,9 +50,11 @@ const propsOf = (slug: string, searchParams = {}) => ({
   searchParams: Promise.resolve(searchParams),
 });
 
+const renderProduct = (page: ReactNode) => act(async () => renderPage(await page));
+
 describe('the page of a product', () => {
   it('offers every condition of the model at one address', async () => {
-    const { container } = renderPage(await ProductPage(propsOf('mg-rx-78-2-new', { 'tinh-trang': '11' })));
+    const { container } = await renderProduct(ProductPage(propsOf('mg-rx-78-2-new', { 'tinh-trang': '11' })));
     expect(screen.queryByRole('button', { name: 'Thêm vào giỏ hàng' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Nhận thông báo khi có hàng' })).toHaveAttribute(
       'href',
@@ -79,7 +84,7 @@ describe('the page of a product', () => {
   });
 
   it('puts the chosen condition into the bag, but no more than the shop has', async () => {
-    renderPage(
+    await renderProduct(
       <>
         {await ProductPage(propsOf('mg-rx-78-2-new'))}
         <ToastHost closeLabel="Đóng thông báo" />
@@ -102,7 +107,7 @@ describe('the page of a product', () => {
   });
 
   it('says what comes with the purchase, and what to do with a model one has already', async () => {
-    renderPage(await ProductPage(propsOf('mg-rx-78-2-new')));
+    await renderProduct(ProductPage(propsOf('mg-rx-78-2-new')));
     expect(screen.getByText(/^Miễn phí vận chuyển tới 30\.000/)).toBeInTheDocument();
     // A member pays 10% less, so the points are for that.
     expect(screen.getByText(/^Giá thành viên 900\.000/)).toBeInTheDocument();
@@ -154,6 +159,71 @@ describe('the page of a product', () => {
     expect(screen.queryByRole('button', { name: /^Chọn & mua/ })).not.toBeInTheDocument();
   });
 
+  it('focuses the signed-in restock button from the dock on a sold-out product', () => {
+    let see: (isIntersecting: boolean) => void = vi.fn();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+        constructor(callback: (entries: readonly Pick<IntersectionObserverEntry, 'isIntersecting'>[]) => void) {
+          see = (isIntersecting) => {
+            callback([{ isIntersecting }]);
+          };
+        }
+      },
+    );
+    const place = createRef<HTMLDivElement>();
+    renderPage(
+      <>
+        <div ref={place} tabIndex={-1}>
+          <div className="product-purchase-actions is-restock">
+            <div className="restock-action">
+              <button type="button">Nhận thông báo khi có hàng</button>
+            </div>
+          </div>
+        </div>
+        <ProductDock name="MG RX-78-2" condition="2hand" price="700.000 ₫" isInStock={false} place={place} />
+      </>,
+    );
+    place.current!.scrollIntoView = vi.fn();
+    act(() => {
+      see(false);
+    });
+    const dockButtons = screen.getAllByRole('button', { name: 'Nhận thông báo khi có hàng' });
+    fireEvent.click(dockButtons[1]!);
+    expect(dockButtons[0]).toHaveFocus();
+  });
+
+  it('reads the seller link from the selected unit and falls back on blank image URLs', () => {
+    const listing = productOf({ id: 10, partnerId: null });
+    const partnerUnit = { ...productOf({ id: 10, partnerId: 4 }), href: '/san-pham/mg-rx-78-2' };
+    renderPage(
+      <PageTexts locale="vi" namespaces={['experience', 'recommendations', 'sellerStore']}>
+        <ProductDetailPage
+          locale="vi"
+          listingId={10}
+          product={{
+            ...listing,
+            description: null,
+            descriptionEn: null,
+            descriptionVi: null,
+            weight: null,
+            dimensions: null,
+          }}
+          units={[partnerUnit]}
+          related={[]}
+        />
+        <ProductImage src="   " alt="Blank picture" />
+      </PageTexts>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Xem gian hàng đối tác' })).toHaveAttribute('href', '/sellers/4');
+    expect(screen.getByRole('img', { name: 'Blank picture' }).getAttribute('src')).toMatch(
+      /\/images\/store\/product-placeholder\.svg$/,
+    );
+  });
+
   it('names the first condition as the canonical address', async () => {
     const metadata = await generateMetadata(propsOf('mg-rx-78-2-2hand'));
     expect(metadata.alternates?.canonical).toBe('https://shop.example/vi/san-pham/mg-rx-78-2-new');
@@ -165,6 +235,157 @@ describe('the page of a product', () => {
     ['what was never sold', 'something-else', '404'],
   ])('answers %s', async (_, slug, answer) => {
     await expect(generateMetadata(propsOf(slug))).rejects.toThrow(answer);
+  });
+
+  it('keeps structured data aligned with displayed price, discount end date, rating and valid images', async () => {
+    const unit = productOf({
+      id: 50,
+      slug: 'sazabi-ver-ka',
+      name: 'MG Sazabi Ver.Ka',
+      imageUrl: '   ',
+      images: ['/uploads/sazabi.webp'],
+      listPriceVnd: 2_000_000,
+      salePriceVnd: 2_000_000,
+      discountPercent: 0,
+      rating: 0,
+      reviewCount: 2,
+    });
+    const saleUnit = productOf({
+      id: 51,
+      slug: 'sazabi-ver-ka-sale',
+      name: 'MG Sazabi Ver.Ka',
+      imageUrl: '   ',
+      images: [],
+      listPriceVnd: 2_000_000,
+      salePriceVnd: 1_600_000,
+      discountPercent: 20,
+      discountEndsAt: '2027-01-15T12:00:00.000Z',
+      rating: 4.666,
+      reviewCount: 3,
+    });
+    vi.stubGlobal('fetch', (request: Request) => {
+      const { pathname } = new URL(request.url);
+      if (pathname.endsWith('/reviews'))
+        return Promise.resolve(
+          Response.json({ items: [], page: 1, perPage: 5, total: 0, ratingCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } }),
+        );
+      if (pathname.endsWith('/related')) return Promise.resolve(Response.json([]));
+      const chosen = pathname.endsWith('/sazabi-ver-ka-sale') ? saleUnit : unit;
+      return Promise.resolve(
+        Response.json({
+          ...chosen,
+          description: 'Kit',
+          descriptionEn: null,
+          descriptionVi: null,
+          weight: null,
+          dimensions: null,
+          products: [chosen],
+        }),
+      );
+    });
+
+    const meta = await generateMetadata(propsOf('sazabi-ver-ka'));
+    expect(meta.openGraph?.images).toEqual([
+      { url: 'https://shop.example/uploads/sazabi.webp', alt: 'MG Sazabi Ver.Ka' },
+    ]);
+    expect(meta.description).toContain('2.000.000');
+
+    const { container: c1 } = await renderProduct(ProductPage(propsOf('sazabi-ver-ka')));
+    const [schema1] = JSON.parse(c1.querySelector('script')?.textContent ?? '') as [Record<string, unknown>];
+    expect(schema1.image).toEqual(['https://shop.example/uploads/sazabi.webp']);
+    expect(schema1.aggregateRating).toBeUndefined();
+    expect(schema1.offers).toMatchObject([{ price: 2_000_000, priceValidUntil: '2027-12-31' }]);
+
+    const { container: c2 } = await renderProduct(ProductPage(propsOf('sazabi-ver-ka-sale')));
+    const [schema2] = JSON.parse(c2.querySelector('script')?.textContent ?? '') as [Record<string, unknown>];
+    expect(schema2.image).toEqual([expect.stringMatching(/^https:\/\/shop\.example\/images\/store\/og-cover\.jpg/)]);
+    expect(schema2.aggregateRating).toMatchObject({ ratingValue: 4.7, reviewCount: 3 });
+    expect(schema2.offers).toMatchObject([{ price: 1_600_000, priceValidUntil: '2027-01-15' }]);
+  });
+
+  it('offers the product before the gifts arrive', async () => {
+    const baseFetch = globalThis.fetch;
+    let sendGifts!: (response: Response) => void;
+    const gifts = new Promise<Response>((resolve) => {
+      sendGifts = resolve;
+    });
+    vi.stubGlobal('fetch', (request: Request) =>
+      new URL(request.url).pathname === '/api/v1/gifts' ? gifts : baseFetch(request),
+    );
+
+    await renderProduct(ProductPage(propsOf('mg-rx-78-2-new')));
+    expect(screen.getByRole('button', { name: 'Thêm vào giỏ hàng' })).toBeEnabled();
+    expect(screen.queryByRole('region', { name: 'Quà tặng kèm' })).toBeNull();
+    sendGifts(Response.json([{ id: 1, name: 'Sticker', imageUrl: null, minOrderVnd: 0, isPerItem: false }]));
+    expect(await screen.findByText('Sticker')).toBeInTheDocument();
+  });
+
+  it('shows server gifts with minimum order amount and per-item notes on the product page', async () => {
+    const baseFetch = globalThis.fetch;
+    const requestedGifts: string[] = [];
+    vi.stubGlobal('fetch', (request: Request) => {
+      const url = new URL(request.url);
+      if (url.pathname === '/api/v1/gifts') {
+        requestedGifts.push(url.search);
+        return Promise.resolve(
+          Response.json([
+            {
+              id: 1,
+              name: 'Móc khóa Gundam',
+              imageUrl: '/uploads/keychain.webp',
+              minOrderVnd: 500_000,
+              isPerItem: false,
+            },
+            { id: 2, name: 'Bộ sticker RX-78', imageUrl: null, minOrderVnd: 0, isPerItem: true },
+          ]),
+        );
+      }
+      return baseFetch(request);
+    });
+
+    await renderProduct(ProductPage(propsOf('mg-rx-78-2-new')));
+    expect(requestedGifts).toEqual(['?productId=10']);
+    const region = await screen.findByRole('region', { name: 'Quà tặng kèm' });
+    expect(within(region).getByText('Móc khóa Gundam')).toBeInTheDocument();
+    expect(within(region).getByText('cho đơn từ 500.000 ₫')).toBeInTheDocument();
+    expect(within(region).getByRole('img', { name: 'Móc khóa Gundam' })).toBeInTheDocument();
+    expect(within(region).getByText('Bộ sticker RX-78')).toBeInTheDocument();
+    expect(within(region).getByText('mỗi sản phẩm một quà')).toBeInTheDocument();
+    expect(region.querySelectorAll('.included-gift-thumb.is-fallback svg')).toHaveLength(1);
+
+    let finishNavigation!: () => void;
+    const navigation = new Promise<void>((resolve) => {
+      finishNavigation = resolve;
+    });
+    router.push.mockImplementationOnce(() => {
+      startTransition(() => navigation);
+    });
+    fireEvent.click(screen.getAllByRole('radio')[1]!);
+    try {
+      expect(screen.getAllByRole('radio')[1]).toBeChecked();
+      expect(screen.queryByRole('region', { name: 'Quà tặng kèm' })).toBeNull();
+    } finally {
+      await act(() => {
+        finishNavigation();
+        return navigation;
+      });
+    }
+  });
+
+  it('renders the product page normally without gifts when the gifts request fails', async () => {
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', (request: Request) => {
+      const url = new URL(request.url);
+      if (url.pathname === '/api/v1/gifts') {
+        return Promise.resolve(Response.json({ error: 'Down.', code: 'unavailable' }, { status: 503 }));
+      }
+      return baseFetch(request);
+    });
+
+    await renderProduct(ProductPage(propsOf('mg-rx-78-2-new')));
+    expect(screen.getByRole('heading', { level: 1, name: 'MG RX-78-2' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thêm vào giỏ hàng' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Quà tặng kèm' })).not.toBeInTheDocument();
   });
 });
 

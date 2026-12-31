@@ -17,7 +17,19 @@ import { ClaimsController } from './presentation/customer/claims.controller.js';
 import { AdminClaimsController } from './presentation/admin/admin-claims.controller.js';
 import { CheckInHandler } from './application/points/commands/check-in/check-in.handler.js';
 import { SpinWheelHandler } from './application/points/commands/spin-wheel/spin-wheel.handler.js';
+import { AddWheelPrizeHandler } from './application/points/commands/add-wheel-prize/add-wheel-prize.handler.js';
+import { ChangeWheelPrizeHandler } from './application/points/commands/change-wheel-prize/change-wheel-prize.handler.js';
+import { RemoveWheelPrizeHandler } from './application/points/commands/remove-wheel-prize/remove-wheel-prize.handler.js';
+import { ListWheelPrizesHandler } from './application/points/queries/list-wheel-prizes/list-wheel-prizes.handler.js';
+import { GetWheelStatisticsHandler } from './application/points/queries/get-wheel-statistics/get-wheel-statistics.handler.js';
+import { WHEEL_REPOSITORY } from './application/points/wheel.repository.interface.js';
+import { WheelPrizeModel } from './infrastructure/persistence/points/wheel-prize.model.js';
+import { WheelRepository } from './infrastructure/persistence/points/wheel.repository.js';
+import { AdminWheelController } from './presentation/admin/admin-wheel.controller.js';
 import { ClaimMissionHandler } from './application/points/commands/claim-mission/claim-mission.handler.js';
+import { CheckReferralCodeHandler } from './application/points/queries/check-referral-code/check-referral-code.handler.js';
+import { RedeemReferralHandler } from './application/points/commands/redeem-referral/redeem-referral.handler.js';
+import { RedeemReferralOnAccountReferredHandler } from './application/points/commands/redeem-referral/redeem-referral-on-account-referred.handler.js';
 import { SaveVoucherHandler } from './application/coupons/commands/save-voucher/save-voucher.handler.js';
 import { GetRecentRewardsHandler } from './application/rewards/queries/get-recent-rewards/get-recent-rewards.handler.js';
 import { MISSION_RECORDS } from './application/points/mission-records.interface.js';
@@ -120,6 +132,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
       LoyaltyGiftModel,
       LoyaltyClaimModel,
       LoyaltyRedemptionModel,
+      WheelPrizeModel,
     ]),
   ],
   controllers: [
@@ -133,6 +146,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     AdminCouponsController,
     AdminLoyaltyController,
     AdminClaimsController,
+    AdminWheelController,
   ],
   providers: [
     { provide: MISSION_RECORDS, useClass: MissionRecords },
@@ -142,6 +156,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     { provide: CLAIM_REPOSITORY, useClass: ClaimRepository },
     { provide: REWARD_REPOSITORY, useClass: RewardRepository },
     { provide: COUPON_REPOSITORY, useClass: CouponRepository },
+    { provide: WHEEL_REPOSITORY, useClass: WheelRepository },
     { provide: POINT_LEDGER, useClass: PointLedger },
     { provide: SHOP_RECORDS, useClass: ShopRecords },
     { provide: PURCHASE_RECORDS, useClass: PurchaseRecords },
@@ -179,7 +194,14 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     PreviewCouponHandler,
     CheckInHandler,
     SpinWheelHandler,
+    AddWheelPrizeHandler,
+    ChangeWheelPrizeHandler,
+    RemoveWheelPrizeHandler,
+    ListWheelPrizesHandler,
+    GetWheelStatisticsHandler,
     ClaimMissionHandler,
+    CheckReferralCodeHandler,
+    RedeemReferralHandler,
     SaveVoucherHandler,
     GetRecentRewardsHandler,
     SubmitClaimHandler,
@@ -200,6 +222,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     RecountPointsOnRefundCompletedHandler,
     RecountPointsOnSaleRefundedHandler,
     RewardProfileOnProfileCompletedHandler,
+    RedeemReferralOnAccountReferredHandler,
     LoyaltyFacade,
   ],
   exports: [LoyaltyFacade],

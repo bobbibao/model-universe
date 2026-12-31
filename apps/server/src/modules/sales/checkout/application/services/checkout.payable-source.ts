@@ -59,12 +59,14 @@ export class CheckoutPayableSource implements IPayableSource {
     if (!session) throw new NotFoundError('The requested record was not found.');
     const { customerUserId, request, plan, shippingQuote, attribution, hasMarketingConsent, totalVnd } = session.props;
     // The order takes over what the checkout held. After the countdown it takes what is still there, or nothing.
-    await this.closer.giveBackHold(session, transaction);
+    // The promised gifts go along even when the shop took them off meanwhile.
+    const heldGifts = await this.closer.giveBackHold(session, transaction);
     const isFull = receipt.agreedUpfrontVnd >= totalVnd;
     const orderId = await this.maker.make(
       {
         customerUserId,
         plan,
+        heldGifts,
         shippingQuote: shippingQuote as IShippingQuote | null,
         request: {
           ...request,

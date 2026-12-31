@@ -13,8 +13,8 @@ const DARK_CLASS_NAME = 'dark';
 export const useColorMode = (
   storageKey: string = DEFAULT_STORAGE_KEY,
 ): readonly [ColorMode, (value: ColorMode | ((prev: ColorMode) => ColorMode)) => void] => {
-  const [storedMode, setColorMode] = useLocalStorage<ColorMode>(storageKey, 'dark');
-  const colorMode: ColorMode = storedMode === 'light' ? 'light' : 'dark';
+  const [storedMode, setColorMode] = useLocalStorage<ColorMode>(storageKey, 'light');
+  const colorMode: ColorMode = storedMode === 'dark' ? 'dark' : 'light';
 
   useEffect(() => {
     if (typeof document === 'undefined') {

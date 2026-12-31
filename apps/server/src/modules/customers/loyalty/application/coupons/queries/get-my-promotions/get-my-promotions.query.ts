@@ -20,6 +20,15 @@ export interface IMyPromotionsView {
   readonly spunToday: boolean;
   /** `ready`: done, so its points can be taken unless they were already. */
   readonly missions: readonly { readonly key: Mission; readonly claimed: boolean; readonly ready: boolean }[];
+  readonly referral: {
+    /** For friends who sign up. */
+    readonly code: string;
+    /** Whom I got points for, and how many. */
+    readonly friends: number;
+    readonly points: number;
+    /** I am new and entered no code yet. */
+    readonly canEnterCode: boolean;
+  };
   /** The vouchers of the page I saved, with their codes. */
   readonly saved: readonly { readonly couponId: number; readonly code: string }[];
 }

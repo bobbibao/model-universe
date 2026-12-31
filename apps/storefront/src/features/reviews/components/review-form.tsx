@@ -55,6 +55,7 @@ export const ReviewForm = ({ productId, variant = 'page', onPosted }: IReviewFor
 
   const send = async (event: SyntheticEvent): Promise<void> => {
     event.preventDefault();
+    if (isSending || media.isUploading) return;
     const isMissing = title.trim() === '';
     setIsTitleMissing(isMissing);
     if (isMissing) return;
@@ -102,6 +103,7 @@ export const ReviewForm = ({ productId, variant = 'page', onPosted }: IReviewFor
         value={title}
         onChange={(event) => {
           setTitle(event.target.value);
+          if (isTitleMissing && event.target.value.trim() !== '') setIsTitleMissing(false);
         }}
         error={isTitleMissing ? t('titleRequired') : undefined}
       />

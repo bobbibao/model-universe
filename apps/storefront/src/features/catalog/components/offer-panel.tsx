@@ -1,6 +1,7 @@
 import { earnedPoints, freeShippingTierFor, memberPriceVnd } from '@mu/domain';
 import { useCountdown } from '@mu/ui';
 import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { compactCount, PriceTag } from '@/components/product/price-tag';
 import { PromoIcon, type PromoIconName } from '@/components/icons/promo-icon';
 import { Link } from '@/i18n/navigation';
@@ -128,8 +129,12 @@ const Benefits = ({ unit }: IUnitProps) => {
   );
 };
 
+interface IOfferPanelProps extends IUnitProps {
+  readonly gifts?: ReactNode;
+}
+
 /** What the chosen one costs, how many are left, and what somebody who buys it at the shop gets beside it. */
-export const OfferPanel = ({ unit }: IUnitProps) => {
+export const OfferPanel = ({ unit, gifts }: IOfferPanelProps) => {
   const t = useTranslations('product.offer');
   const tTile = useTranslations('productTile');
   const locale = useLocale();
@@ -162,6 +167,7 @@ export const OfferPanel = ({ unit }: IUnitProps) => {
           </p>
         ) : null}
       </div>
+      {gifts}
       {isShopOwned ? <Benefits unit={unit} /> : <p className="offer-note">{t('partnerNote')}</p>}
     </section>
   );

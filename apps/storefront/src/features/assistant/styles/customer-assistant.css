@@ -15,52 +15,6 @@
   --agent-line: #345345;
   --agent-accent: #85dfb7;
 }
-.agent-launcher {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 22px 13px 14px;
-  border: 1px solid #b4d6c3;
-  border-radius: 50px;
-  background: #163d31;
-  color: #fff;
-  box-shadow: 0 8px 30px #163d3130;
-  transition: transform 0.2s;
-}
-.agent-launcher:hover {
-  transform: translateY(-3px);
-}
-/* Two buttons want the same corner: the quick contact stands above. On phones the assistant is in the navigation. */
-@media (min-width: 641px) {
-  body:has(.agent-launcher) .ch-fab {
-    bottom: 112px;
-  }
-}
-.agent-launcher strong,
-.agent-launcher small {
-  display: block;
-  text-align: left;
-}
-.agent-launcher small {
-  font-size: 11px;
-  color: #b5d4c6;
-}
-.agent-spark,
-.agent-avatar {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  background: var(--mu-emerald-soft);
-  color: #214634;
-  font-size: 26px;
-  flex-shrink: 0;
-}
 .agent-backdrop {
   position: fixed;
   inset: 0;
@@ -85,8 +39,8 @@
 .agent-panel-header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 18px 22px;
+  gap: 16px;
+  padding: 16px 24px;
   border-bottom: 1px solid var(--agent-line);
   background: var(--agent-surface);
   flex-shrink: 0;
@@ -134,12 +88,6 @@
 .agent-welcome {
   padding: 4px 2px 12px;
 }
-.agent-welcome-mark {
-  display: block;
-  color: var(--agent-accent);
-  font-size: 45px;
-  margin-bottom: 10px;
-}
 .agent-eyebrow {
   font-size: 10px;
   font-weight: 600;
@@ -147,11 +95,11 @@
   color: var(--agent-accent);
 }
 .agent-welcome h2 {
-  font-size: 32px;
+  font-size: 28px;
   line-height: 1.2;
   letter-spacing: -1px;
   font-weight: 600;
-  margin: 12px 0;
+  margin: 0 0 12px;
 }
 .agent-welcome > p {
   color: var(--agent-muted);
@@ -159,21 +107,25 @@
   line-height: 1.65;
 }
 .agent-starters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 24px 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 16px;
 }
 .agent-starters button {
   display: flex;
   align-items: center;
-  gap: 7px;
-  text-align: left;
-  padding: 14px 10px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 1px solid var(--agent-line);
-  border-radius: 14px;
+  border-radius: 22px;
   background: var(--agent-soft);
-  font-size: 12px;
+  font-size: 14px;
+}
+.agent-starters svg {
+  flex: none;
+  color: var(--agent-accent);
 }
 .agent-starters strong {
   flex: 1;
@@ -194,6 +146,9 @@
   min-width: 0;
 }
 .agent-message-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--agent-muted);
   font-size: 11px;
   margin-bottom: 7px;
@@ -207,7 +162,7 @@
   padding: 12px 16px;
 }
 .agent-message-user .agent-message-label {
-  text-align: right;
+  justify-content: flex-end;
 }
 .agent-answer {
   overflow-wrap: anywhere;
@@ -279,7 +234,7 @@
   border: 1px solid var(--agent-line);
   border-radius: 17px;
   background: var(--agent-soft);
-  padding: 10px;
+  padding: 8px 8px 8px 14px;
   gap: 8px;
 }
 .agent-input-wrap:focus-within {
@@ -289,27 +244,36 @@
 .agent-input-wrap textarea {
   width: 100%;
   resize: none;
+  /* As tall as the question. */
+  field-sizing: content;
+  min-height: 40px;
   max-height: 130px;
   border: 0;
   background: transparent;
   outline: none;
-  font-size: 14px;
-  padding: 3px;
+  font-size: 15px;
+  line-height: 24px;
+  padding: 8px 0;
 }
 .agent-send {
-  width: 36px;
-  height: 36px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   border-radius: 12px;
-  background: #163d31;
+  background: var(--mu-navy-950);
   color: #fff;
-  font-size: 24px;
   flex-shrink: 0;
+}
+.agent-send > svg {
+  transform: rotate(-90deg);
 }
 .agent-send:disabled {
   opacity: 0.4;
 }
 .agent-composer-note {
-  font-size: 10px;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--agent-muted);
   text-align: center;
   margin-top: 8px;
@@ -642,8 +606,7 @@
   max-width: 80%;
 }
 .customer-agent button:focus-visible,
-.customer-agent a:focus-visible,
-.agent-launcher:focus-visible {
+.customer-agent a:focus-visible {
   outline: 3px solid #7ac8a7;
   outline-offset: 3px;
 }
@@ -711,20 +674,6 @@
   }
 }
 @media (max-width: 639px) {
-  .agent-launcher {
-    bottom: max(16px, env(safe-area-inset-bottom));
-    right: 12px;
-    padding: 10px 16px 10px 10px;
-    gap: 8px;
-  }
-  .agent-launcher small {
-    display: none;
-  }
-  .agent-spark {
-    width: 32px;
-    height: 32px;
-    font-size: 23px;
-  }
   .agent-panel {
     inset: 0;
     width: 100%;
@@ -752,14 +701,11 @@
     font-size: 16px;
   }
   .agent-welcome h2 {
-    font-size: 29px;
+    font-size: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .agent-thinking-dots {
     animation: none;
-  }
-  .agent-launcher {
-    transition: none;
   }
 }

@@ -8,7 +8,7 @@ import { shopApi } from '../../../lib/api/shop-api';
 import { type Category, loadCategories } from '../../categories/utils/categories';
 import { ConditionPicker } from '../../conditions/components/condition-picker';
 import { type ConditionNode, ITEM_TYPE_OPTIONS, loadConditionNodes } from '../../conditions/utils/condition-tree';
-import { INVENTORY_STATUS_LABELS, type InventoryStatus } from '../utils/product';
+import { INVENTORY_STATUS_OPTIONS, MODEL_KIND_OPTIONS } from '../utils/product';
 import { type DraftErrors, hasBox, type IProductDraft } from '../utils/product-draft';
 
 export type Supplier =
@@ -29,12 +29,6 @@ export const loadProductChoices = async (): Promise<IProductChoices> => {
   return { nodes, categories, suppliers };
 };
 
-const INVENTORY_STATUSES: readonly InventoryStatus[] = ['available', 'quarantine', 'donation_pending', 'recycle'];
-const INVENTORY_STATUS_OPTIONS = INVENTORY_STATUSES.map((value) => ({
-  value,
-  label: INVENTORY_STATUS_LABELS[value],
-}));
-
 const MAX_LINE_LENGTH = 255;
 const MAX_TEXT_LENGTH = 20_000;
 
@@ -54,6 +48,7 @@ interface IProductFieldsProps {
   /** What follows from the price; only for a product the server knows. */
   readonly prices?: ReactNode;
   readonly isIdentityLocked?: boolean;
+  readonly isNew?: boolean;
   /** Staff prepare a product; an admin puts it on sale. */
   readonly canPublish: boolean;
 }
@@ -66,6 +61,7 @@ export const ProductFields = ({
   pictures,
   prices,
   isIdentityLocked = false,
+  isNew = false,
   canPublish,
 }: IProductFieldsProps) => {
   const hasConditionError = Boolean(errors.conditionPercent);
@@ -130,6 +126,18 @@ export const ProductFields = ({
                         value={draft.scale}
                         onValueChange={(scale) => {
                           onChange({ scale });
+                        }}
+                      />
+                      <SelectField
+                        label="Loại mô hình"
+                        isRequired={isNew}
+                        placeholder="Metal Build hay kit?"
+                        {...(!isNew && { emptyLabel: 'Chưa phân loại' })}
+                        options={MODEL_KIND_OPTIONS}
+                        value={draft.modelKind}
+                        error={errors.modelKind}
+                        onValueChange={(modelKind) => {
+                          onChange({ modelKind });
                         }}
                       />
                       <SelectField

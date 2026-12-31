@@ -23,8 +23,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   BRAND_NOT_APPROVED:
     'Hãy duyệt tài liệu thương hiệu trước. Trước đó các năng lực bán hàng chỉ được tắt hoặc quan sát.',
   BUDGET_EXCEEDED: 'Vượt ngân sách quảng cáo còn lại của tháng. Hãy giảm ngân sách hoặc số ngày.',
-  BULK_PRODUCT_CHANGED:
-    'Có sản phẩm vừa thay đổi hoặc không đủ điều kiện, nên chưa sản phẩm nào được sửa. Hãy tải lại và chọn lại.',
+  BULK_PRODUCT_CHANGED: 'Có sản phẩm không còn nữa, nên chưa sản phẩm nào được sửa. Hãy tải lại và chọn lại.',
   CALLS_CHANGED: 'Thao tác chờ duyệt đã thay đổi. Hãy tải lại trang.',
   CAMPAIGN_CLOSED: 'Chiến dịch này đã kết thúc.',
   CANCEL_REASON_REQUIRED: 'Hãy chọn lý do; lý do khác hoặc lời từ chối cần ít nhất 10 ký tự.',
@@ -51,7 +50,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   COMPETITOR_NOT_FOUND: 'Đối thủ này không còn trong danh sách. Hãy tải lại trang.',
   COMPETITOR_PRICE_INVALID:
     'Giá chưa hợp lệ. Hãy kiểm tra sản phẩm, ngày quan sát; chỉ theo dõi tự động được trang trên website riêng của đối thủ.',
-  COMPLIANCE_SCOPE_REQUIRED: 'Việc này cần quyền pháp lý do chủ cửa hàng cấp.',
+  COMPLIANCE_SCOPE_REQUIRED: 'Việc này cần quyền pháp chế do chủ cửa hàng cấp.',
   CONDITION_CASE_PENDING: 'Hãy duyệt tổ hợp tình trạng và giá bán thực S trước khi báo giá.',
   CONDITION_CHANGED: 'Tình trạng vừa được người khác sửa. Hãy tải lại trước khi lưu.',
   CONDITION_EXISTS: 'Đã có tình trạng mang mã này.',
@@ -117,6 +116,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   NOT_A_DRAFT: 'Hồ sơ này đã được xử lý. Hãy tải lại trang.',
   NOT_EARNED_YET: 'Có năng lực chưa đủ kết quả tốt để tự làm.',
   NOT_FOR_COURIER: 'Đơn này không giao qua đơn vị vận chuyển.',
+  NOT_ON_SALE: 'Chỉ sản phẩm đang bán mới bật nổi bật được.',
   NOT_THE_SAME_MODEL: 'Chỉ chuyển được giữa hai tổ hợp đã kiểm tra của cùng một mẫu.',
   NO_CANCEL_REQUEST: 'Khách không còn yêu cầu hủy đơn này. Hãy tải lại trang.',
   NO_CARRIER: 'Chưa có hãng nào giao tới địa chỉ này. Hãy kiểm tra lại địa chỉ.',
@@ -204,6 +204,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
   PRICE_FILE_INVALID: 'Có dòng chưa đúng nên chưa giá nào được nhập.',
   PRICE_FILE_SIZE: 'Mỗi tệp chứa từ 1 đến 1.000 giá.',
   PRICE_FILE_UNREADABLE: 'Không đọc được tệp này. Hãy lưu lại dưới dạng CSV.',
+  PRODUCT_CHANGED: 'Vừa được sửa ở nơi khác. Hãy tải lại danh sách.',
+  PRODUCT_MERGED: 'Sản phẩm này đã gộp vào sản phẩm khác.',
   PRODUCT_NOT_FOUND: 'Có sản phẩm không còn tồn tại.',
   PRODUCT_NOT_RECEIVABLE: 'Có sản phẩm đang tạm giữ kiểm tra nên chưa nhập kho được.',
   PUBLISH_BLOCKED: 'Chưa đủ điều kiện đăng bán. Hãy kiểm tra lại QC, giá S, tồn kho và ảnh thật.',
@@ -282,6 +284,9 @@ const MESSAGES: Readonly<Record<string, string>> = {
   WEEK_NOT_FINISHED: 'Tuần chưa kết thúc nên chưa chốt được.',
   WRONG_PAYMENT_DAY: 'Chọn ngày từ tuần đó đến hôm nay.',
   WRONG_SECOND_FACTOR: 'Mã không đúng hoặc đã được dùng. Hãy nhập mã mới nhất trong ứng dụng.',
+  GIFT_PRODUCT_INVALID: 'Chỉ chọn được sản phẩm của cửa hàng, không chọn hàng của đối tác.',
+  GIFT_STOCK_TOO_LOW: 'Kho quà không còn đủ số lượng để trừ. Hãy tải lại rồi thử lại.',
+  WHEEL_FULL: 'Vòng quay chỉ đủ chỗ cho 12 giải. Hãy tắt bớt một giải trước.',
 };
 
 /** For a refusal without a reason of its own. */
@@ -309,13 +314,15 @@ export class ApiProblem extends Error {
   readonly reason: string | undefined;
   /** The fields it is about. */
   readonly paths: readonly string[];
+  readonly details: NonNullable<ApiError['details']>;
 
   constructor(response: Response, error: ApiError | undefined) {
     super(`${textOf(error)}${waitText(response)}`);
     this.name = 'ApiProblem';
     this.status = response.status;
     this.reason = error?.reason;
-    this.paths = error?.details?.map(({ path }) => path) ?? [];
+    this.details = error?.details ?? [];
+    this.paths = this.details.map(({ path }) => path);
   }
 }
 
@@ -327,8 +334,23 @@ export class LeftOut extends Error {
   }
 }
 
+const MAX_NAMED = 5;
+
+/** A write for many that changed nothing, because the server refused some of them: a line for each, up to a few. */
+export class RefusedTogether extends Error {
+  constructor(heading: string, noun: string, { details }: ApiProblem, nameOf: (index: number) => string | undefined) {
+    const lines = details.slice(0, MAX_NAMED).map(({ path, reason = '' }) => {
+      const index = Number(/^items\.(\d+)/.exec(path)?.[1]);
+      return `${nameOf(index) ?? path}: ${MESSAGES[reason] ?? MESSAGES_BY_CODE.conflict ?? FALLBACK}`;
+    });
+    const more = details.length - lines.length;
+    super([heading, ...lines, ...(more > 0 ? [`… và ${more} ${noun} khác.`] : [])].join('\n'));
+    this.name = 'RefusedTogether';
+  }
+}
+
 export const problemMessage = (error: unknown): string => {
-  if (error instanceof ApiProblem || error instanceof LeftOut) return error.message;
+  if (error instanceof ApiProblem || error instanceof LeftOut || error instanceof RefusedTogether) return error.message;
   // What `fetch` throws when no answer came.
   if (error instanceof TypeError) return 'Không kết nối được với máy chủ. Hãy kiểm tra mạng rồi thử lại.';
   return FALLBACK;

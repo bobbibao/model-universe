@@ -1,7 +1,8 @@
 import { Button, formatDateTime, FormField, FormPageSection, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { ConfirmField, DateTimeField, SelectField, TextAreaField } from '../../../components/forms/fields';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { isPicture, PICTURE_ACCEPT, uploadPrivatePicture } from '../../../lib/api/private-upload';
 import { instantOf } from '../../../lib/dates/shop-clock';
@@ -61,6 +62,7 @@ export const PawnGovernanceSection = ({ value, canFinance, canCompliance, onChan
     choices.push('resolve_dispute');
   }
 
+  const form = useRef<HTMLFormElement>(null);
   const [action, setAction] = useState<GovernanceAction>(choices[0] ?? 'mark_dispute');
   const [details, setDetails] = useState('');
   const [servedAt, setServedAt] = useState('');
@@ -80,6 +82,7 @@ export const PawnGovernanceSection = ({ value, canFinance, canCompliance, onChan
   const evidenceIds = uploadedIds.map(({ id }) => id);
 
   const handleUpload = async (files: FileList | null): Promise<void> => {
+    if (isUploading) return;
     const picked = Array.from(files ?? []).slice(0, 12 - uploadedIds.length);
     if (picked.length === 0) return;
     if (picked.some((file) => !isPicture(file))) {
@@ -103,21 +106,26 @@ export const PawnGovernanceSection = ({ value, canFinance, canCompliance, onChan
   };
 
   const submit = (): void => {
+    if (isUploading) return;
     const trimmed = details.trim();
     if (!trimmed || (isFileRequired && evidenceIds.length === 0)) {
       setIsChecked(true);
+      focusFirstError(form);
       return;
     }
     if (selectedAction === 'verify_documents' && (!isIdentityVerified || !isOwnershipVerified)) {
       setIsChecked(true);
+      focusFirstError(form);
       return;
     }
     if (selectedAction === 'record_notice' && (!servedAt || !eligibleAt || !isNoticeVerified)) {
       setIsChecked(true);
+      focusFirstError(form);
       return;
     }
     if (selectedAction === 'title_transfer' && !isTransferVerified) {
       setIsChecked(true);
+      focusFirstError(form);
       return;
     }
     setIsChecked(false);
@@ -172,19 +180,16 @@ export const PawnGovernanceSection = ({ value, canFinance, canCompliance, onChan
           });
           break;
       }
-    }).then(({ isDone }) => {
-      if (isDone) {
-        setDetails('');
-        setUploadedIds([]);
-        setServedAt('');
-        setEligibleAt('');
-        setIsIdentityVerified(false);
-        setIsOwnershipVerified(false);
-        setIsNoticeVerified(false);
-        setIsTransferVerified(false);
-        notify({ tone: 'success', title: 'Đã lưu hồ sơ kiểm soát.' });
-        void onChanged();
-      }
+      setDetails('');
+      setUploadedIds([]);
+      setServedAt('');
+      setEligibleAt('');
+      setIsIdentityVerified(false);
+      setIsOwnershipVerified(false);
+      setIsNoticeVerified(false);
+      setIsTransferVerified(false);
+      notify({ tone: 'success', title: 'Đã lưu hồ sơ kiểm soát.' });
+      await onChanged();
     });
   };
 
@@ -242,8 +247,12 @@ export const PawnGovernanceSection = ({ value, canFinance, canCompliance, onChan
       </dl>
 
       <details className="rounded-control border border-ivory-line p-3 dark:border-strokedark">
-        <summary className="cursor-pointer text-sm font-semibold">Ghi nhận hồ sơ kiểm soát</summary>
+        <summary className="inline-flex min-h-11 w-full cursor-pointer items-center text-sm font-semibold">
+          Ghi nhận hồ sơ kiểm soát
+        </summary>
         <form
+          ref={form}
+          noValidate
           className="mt-4 flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();
@@ -255,6 +264,7 @@ export const PawnGovernanceSection = ({ value, canFinance, canCompliance, onChan
 
           <SelectField
             label="Thao tác kiểm soát"
+            isDisabled={isUploading || isBusy}
             value={selectedAction}
             options={choices.map((key) => ({ value: key, label: ACTION_TITLES[key] }))}
             onValueChange={(next) => {

@@ -10,7 +10,7 @@ import type { RecommendationSettings } from '../utils/recommendation';
 
 const SWITCHES = [
   { key: 'isEnabled', label: 'Bật gợi ý sản phẩm trên toàn cửa hàng' },
-  { key: 'preferInStockPreowned', label: 'Ưu tiên sản phẩm có bản 2hand sẵn kho' },
+  { key: 'preferInStockPreowned', label: 'Ưu tiên sản phẩm có bản đã qua sử dụng sẵn kho' },
   { key: 'enableFreeshipGapAddons', label: 'Gợi ý mua kèm để đạt ưu đãi vận chuyển' },
 ] as const;
 const LIMITS = [

@@ -2,10 +2,12 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ServicesPage } from '@/features/services/pages/services-page';
+import { MediaGallery } from '@/features/services/components/media-gallery';
 import { SessionProvider } from '@/features/session/components/session-provider';
+import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
 import { buybackOf, DECIDED_TRADE, pawnOf } from './trade-in-fixtures';
-import { ACCOUNT, fakeVisitorApi } from './visitor-api';
+import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
 vi.mock('@/i18n/navigation', () => ({
   Link: ({
@@ -58,6 +60,31 @@ describe('the services of the shop', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Xem tất cả câu hỏi' }));
     expect(screen.getAllByRole('article')).toHaveLength(8);
   });
+  it('keeps the chosen tab in the address', () => {
+    open(GUEST);
+    fireEvent.click(screen.getByRole('button', { name: 'Hỏi đáp' }));
+    expect(globalThis.location.search).toBe('?tab=faq');
+    fireEvent.click(screen.getByRole('button', { name: 'Dịch vụ' }));
+    expect(globalThis.location.search).toBe('');
+  });
+
+  it('moves focus into the media lightbox and returns it when closed', async () => {
+    renderPage(
+      <PageTexts locale="vi" namespaces={['mediaGallery']}>
+        <MediaGallery title="Ảnh mẫu" files={[{ id: 1, originalName: 'front.jpg', mimeType: 'image/jpeg' }]} />
+      </PageTexts>,
+    );
+    const trigger = screen.getByRole('button', { name: /front\.jpg/ });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    const dialog = await screen.findByRole('dialog', { name: 'front.jpg' });
+    expect(within(dialog).getByRole('button', { name: /Đóng/ })).toHaveFocus();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    expect(trigger).toHaveFocus();
+  });
 });
 
 describe('what a customer offered to the shop', () => {
@@ -102,5 +129,28 @@ describe('what a customer offered to the shop', () => {
     await waitFor(() => {
       expect(dialog).not.toBeInTheDocument();
     });
+  });
+
+  it('shows an error with retry instead of an empty list when requests fail to load', async () => {
+    let shouldFail = true;
+    open(
+      {
+        ...MEMBER,
+        'GET /api/v1/buyback': () => (shouldFail ? refusal(503, 'UNAVAILABLE') : { body: [buybackOf()] }),
+        'GET /api/v1/pawn': () => (shouldFail ? refusal(503, 'UNAVAILABLE') : { body: [] }),
+        'GET /api/v1/buyback/5': refusal(503, 'UNAVAILABLE'),
+      },
+      'history',
+    );
+    const alert = await screen.findByRole('alert');
+    expect(alert).toBeInTheDocument();
+    expect(screen.queryByText('Bạn chưa có yêu cầu dịch vụ nào')).toBeNull();
+
+    shouldFail = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByRole('heading', { name: 'HG Aerial' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xem nhanh' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 });

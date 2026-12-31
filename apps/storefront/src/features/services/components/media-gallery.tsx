@@ -14,6 +14,23 @@ interface IGalleryFile {
 /** A shorter move, or one that goes up or down more than sideways, turns no page. */
 const SWIPE_PX = 40;
 const SWIPE_SLOPE = 1.5;
+const FOCUSABLE = 'button:not([disabled]), a[href], video[controls], [tabindex="0"]';
+
+const keepFocusIn = (event: KeyboardEvent, dialog: HTMLElement | null): void => {
+  const controls = [...(dialog?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
+  const first = controls[0];
+  const last = controls.at(-1);
+  if (!first || !last) {
+    event.preventDefault();
+    dialog?.focus();
+  } else if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+};
 
 interface ILightboxProps {
   readonly files: readonly IGalleryFile[];
@@ -26,6 +43,8 @@ interface ILightboxProps {
 /** One file as large as the window, with the others below it. Arrow keys and a swipe turn the pages. */
 const Lightbox = ({ files, index, badge, onIndex, onClose }: ILightboxProps) => {
   const t = useTranslations('mediaGallery');
+  const dialog = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const swipeStart = useRef<{ readonly x: number; readonly y: number } | null>(null);
   const file = files[index];
   const count = files.length;
@@ -36,12 +55,21 @@ const Lightbox = ({ files, index, badge, onIndex, onClose }: ILightboxProps) => 
     [count, index, onIndex],
   );
 
-  useEffect(() => lockPageScroll(), []);
+  useEffect(() => {
+    const before = document.activeElement;
+    const unlock = lockPageScroll();
+    (closeButton.current ?? dialog.current)?.focus();
+    return () => {
+      unlock();
+      if (before instanceof HTMLElement) before.focus();
+    };
+  }, []);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') onClose();
       if (event.key === 'ArrowRight') turn(1);
       if (event.key === 'ArrowLeft') turn(-1);
+      if (event.key === 'Tab') keepFocusIn(event, dialog.current);
     };
     globalThis.addEventListener('keydown', onKeyDown);
     return () => {
@@ -68,6 +96,8 @@ const Lightbox = ({ files, index, badge, onIndex, onClose }: ILightboxProps) => 
   if (!file) return null;
   return (
     <div
+      ref={dialog}
+      tabIndex={-1}
       className="fixed inset-0 flex flex-col justify-between p-4 text-white animate-fadeIn"
       style={{
         backgroundColor: 'rgba(15, 23, 42, 0.96)',
@@ -108,6 +138,7 @@ const Lightbox = ({ files, index, badge, onIndex, onClose }: ILightboxProps) => 
             <span className="max-[640px]:hidden">{t('openTab')} </span>↗
           </a>
           <button
+            ref={closeButton}
             type="button"
             onClick={onClose}
             aria-label={t('close')}

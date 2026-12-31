@@ -34,6 +34,7 @@ export interface ISearchBoxProps extends Omit<
   readonly onClear?: (() => void) | undefined;
   readonly clearLabel?: string | undefined;
   readonly isLoading?: boolean | undefined;
+  readonly hasLeadingIcon?: boolean | undefined;
   readonly inputClassName?: string | undefined;
 }
 
@@ -47,6 +48,7 @@ export const SearchBox = ({
   onClear,
   clearLabel = DEFAULT_CLEAR_LABEL,
   isLoading = false,
+  hasLeadingIcon = true,
   disabled: isDisabled = false,
   className,
   inputClassName,
@@ -114,7 +116,7 @@ export const SearchBox = ({
         disabled={isDisabled}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
-        leadingAddon={<Icon name="search" size={16} />}
+        leadingAddon={hasLeadingIcon ? <Icon name="search" size={16} /> : undefined}
         className={cn(rightPaddingClass, inputClassName)}
         {...restProps}
       />

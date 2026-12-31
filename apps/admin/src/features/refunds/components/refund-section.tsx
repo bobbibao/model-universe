@@ -2,6 +2,7 @@ import { Button, formatVnd, FormPageSection, Skeleton, useToast } from '@mu/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { useWrite } from '../../../hooks/use-write';
 import {
@@ -29,14 +30,18 @@ export const RefundSection = ({ kind, id, refundableVnd, canManage, onRequested 
   const { write, headersFor, isBusy, problem } = useWrite();
   const [preview, setPreview] = useState<RefundPreview>();
   const [loadProblem, setLoadProblem] = useState<string>();
+  const [isLoading, setIsLoading] = useState(canManage);
 
   const load = useCallback(async (): Promise<void> => {
     if (!canManage) return;
+    setIsLoading(true);
     try {
       setPreview(await loadRefundPreview({ kind, id }));
       setLoadProblem(undefined);
     } catch (error) {
       setLoadProblem(problemMessage(error));
+    } finally {
+      setIsLoading(false);
     }
   }, [canManage, kind, id]);
 
@@ -62,7 +67,11 @@ export const RefundSection = ({ kind, id, refundableVnd, canManage, onRequested 
   return (
     <FormPageSection title="Hoàn tiền cho khách">
       {canManage && !preview && !loadProblem ? <Skeleton className="h-24 rounded-control" /> : null}
-      {loadProblem ? <Alert>{loadProblem}</Alert> : null}
+      {loadProblem ? (
+        <LoadProblem isLoading={isLoading} onRetry={() => void load()}>
+          {loadProblem}
+        </LoadProblem>
+      ) : null}
       {preview && obstacle === null ? (
         <div className="space-y-3 text-sm">
           <p>

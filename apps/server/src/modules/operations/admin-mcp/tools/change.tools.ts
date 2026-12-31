@@ -60,7 +60,8 @@ export class ChangeTools {
   async addProduct(asked: AddProductToolDto, context: McpContext): Promise<ChangeAnswer> {
     const { idempotencyKey, sellingPriceVnd, pictures, condition: itemType, conditionNodeIds, ...sheet } = asked;
     const draft = {
-      ...{ sheet, sellingPriceVnd, place: { itemType, conditionNodeIds } },
+      // The assistant is not asked whether it is a kit or a Metal Build; the admin says so.
+      ...{ sheet: { ...sheet, modelKind: null }, sellingPriceVnd, place: { itemType, conditionNodeIds } },
       pictures: pictures as Pictures,
     };
     const added = await this.commandBus.execute(new AddDraftCommand(draft, requesterOf(idempotencyKey, context)));

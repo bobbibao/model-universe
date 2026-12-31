@@ -111,7 +111,7 @@ const DEFAULT_DATA_TABLE_LABELS: IDataTableLabels = {
   loading: 'Đang tải…',
   empty: 'Không có dữ liệu.',
   compactRows: 'Hàng gọn',
-  columns: 'Cột',
+  columns: 'Cột hiển thị',
   restoreColumns: 'Khôi phục cột mặc định',
   tableRegion: 'Bảng dữ liệu',
   recordCount: (count) => `${count} bản ghi`,
@@ -140,7 +140,7 @@ const formatCellValue = (value: unknown): string => {
 };
 
 const SortIndicator = ({ direction }: { readonly direction: DataTableSortDirection | undefined }): JSX.Element => (
-  <span aria-hidden="true" className="ml-1.5 inline-flex flex-col text-[8px] leading-[8px]">
+  <span aria-hidden="true" className="ml-1 inline-flex flex-col text-[8px] leading-[8px]">
     <span className={direction === 'asc' ? 'text-brand dark:text-brand-glow' : 'opacity-35'}>▲</span>
     <span className={direction === 'desc' ? 'text-brand dark:text-brand-glow' : 'opacity-35'}>▼</span>
   </span>
@@ -199,6 +199,7 @@ const DataTableView = <TData extends RowData>({
     return internalSorting;
   }, [internalSorting, isManualSorting, sort]);
 
+  const recordCount = labels?.recordCount ?? DEFAULT_DATA_TABLE_LABELS.recordCount;
   const resolvedLabels: IDataTableLabels = {
     loading: labels?.loading ?? DEFAULT_DATA_TABLE_LABELS.loading,
     empty: labels?.empty ?? DEFAULT_DATA_TABLE_LABELS.empty,
@@ -206,9 +207,11 @@ const DataTableView = <TData extends RowData>({
     columns: labels?.columns ?? DEFAULT_DATA_TABLE_LABELS.columns,
     restoreColumns: labels?.restoreColumns ?? DEFAULT_DATA_TABLE_LABELS.restoreColumns,
     tableRegion: labels?.tableRegion ?? DEFAULT_DATA_TABLE_LABELS.tableRegion,
-    recordCount: labels?.recordCount ?? DEFAULT_DATA_TABLE_LABELS.recordCount,
+    recordCount,
     openRecord: labels?.openRecord ?? DEFAULT_DATA_TABLE_LABELS.openRecord,
-    paginationSummary: labels?.paginationSummary ?? DEFAULT_DATA_TABLE_LABELS.paginationSummary,
+    paginationSummary:
+      labels?.paginationSummary ??
+      ((page, totalPages, total) => `Trang ${page}/${Math.max(1, totalPages)} · ${recordCount(total)}`),
     pagination: labels?.pagination,
   };
 
@@ -237,9 +240,6 @@ const DataTableView = <TData extends RowData>({
           id: column.key,
           accessorFn: (row) =>
             column.accessorFn !== undefined ? column.accessorFn(row) : readRowValue(row, column.key),
-          header: () => column.header,
-          cell: (context) =>
-            column.render !== undefined ? column.render(context.row.original) : formatCellValue(context.getValue()),
           enableSorting: column.isSortable === true,
           enableHiding: !isLockedColumn,
         };
@@ -298,21 +298,22 @@ const DataTableView = <TData extends RowData>({
     (tableColumn) => columnByKey.get(tableColumn.id)?.isSelection !== true,
   )?.id;
 
-  const cellPaddingClass = isCompactActive ? 'px-3 py-1 text-xs' : 'h-14 px-3 py-1.5 text-sm';
-  const headerPaddingClass = 'px-3 py-1.5 text-xs';
+  const cellPaddingClass = isCompactActive ? 'px-3 py-1 text-xs' : 'px-3 py-2 text-[13px]';
+  const headerPaddingClass = 'h-11 px-3 py-2 text-[11px]';
 
-  const count =
-    summary !== false ? (
-      <span role="status" aria-live="polite" className="text-xs font-medium text-ink-muted dark:text-bodydark">
-        {isLoading ? resolvedLabels.loading : (summary ?? resolvedLabels.recordCount(pagination?.total ?? data.length))}
-      </span>
-    ) : null;
+  const shouldShowToolbarCount =
+    summary !== false && !(isFitted && onPageChange !== undefined && summary === undefined);
+  const count = shouldShowToolbarCount ? (
+    <span role="status" aria-live="polite" className="text-xs font-medium text-admin-muted dark:text-bodydark">
+      {isLoading ? resolvedLabels.loading : (summary ?? resolvedLabels.recordCount(pagination?.total ?? data.length))}
+    </span>
+  ) : null;
   const viewMenu = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control px-2.5 text-xs font-medium text-ink-muted transition-colors duration-150 ease-mu hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-bodydark dark:hover:bg-meta-4 dark:hover:text-white"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border border-admin-line bg-surface px-3 text-xs font-medium whitespace-nowrap text-ink transition-colors duration-150 ease-mu hover:bg-cream-soft focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand dark:border-strokedark dark:bg-boxdark dark:text-bodydark1 dark:hover:bg-meta-4 dark:hover:text-white"
         >
           <Icon name="columns" size={16} />
           <span>{resolvedLabels.columns}</span>
@@ -368,15 +369,15 @@ const DataTableView = <TData extends RowData>({
       aria-busy={isLoading ? true : undefined}
       className={cn(
         isFitted
-          ? 'flex min-w-0 flex-1 flex-col lg:min-h-72'
-          : 'overflow-hidden rounded-card border border-ivory-line bg-surface shadow-mu-sm dark:border-strokedark dark:bg-boxdark',
+          ? 'flex min-w-0 flex-1 flex-col md:min-h-0'
+          : 'overflow-hidden rounded-[var(--radius-table)] border border-admin-line bg-surface shadow-[var(--shadow-admin-card)] dark:border-strokedark dark:bg-boxdark',
         className,
       )}
     >
       {!isFitted && !shouldMergeToolbar && (hasTitle || hasActions) ? (
         <div
           data-slot="data-table-toolbar"
-          className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory-line px-4 py-3.5 dark:border-strokedark"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-admin-line px-3 py-3 dark:border-strokedark"
         >
           {hasTitle ? <h2 className="text-base font-semibold text-ink dark:text-white">{title}</h2> : <span />}
           {hasActions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -385,7 +386,7 @@ const DataTableView = <TData extends RowData>({
 
       {pageToolbar ? (
         <>
-          {pageToolbar.countSlot ? createPortal(count, pageToolbar.countSlot) : null}
+          {pageToolbar.countSlot && count ? createPortal(count, pageToolbar.countSlot) : null}
           {pageToolbar.viewSlot
             ? createPortal(
                 <>
@@ -399,9 +400,9 @@ const DataTableView = <TData extends RowData>({
       ) : (
         <div
           data-slot="data-table-viewbar"
-          className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory-line px-3 py-1 dark:border-strokedark"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-admin-line p-3 dark:border-strokedark"
         >
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             {count}
             {shouldMergeToolbar && hasActions ? (
               <div className="flex flex-wrap items-center gap-2">{actions}</div>
@@ -412,12 +413,13 @@ const DataTableView = <TData extends RowData>({
       )}
 
       <div
+        data-slot="data-table-scroll"
         role="region"
         aria-label={typeof title === 'string' ? title : resolvedLabels.tableRegion}
         tabIndex={0}
         className={cn(
           'relative max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand',
-          isFitted ? 'lg:min-h-0 lg:flex-1 lg:overflow-y-auto' : '',
+          isFitted ? 'md:min-h-0 md:flex-1 md:overflow-y-auto' : '',
         )}
       >
         <table id={tableId} className="w-full border-collapse text-left">
@@ -426,7 +428,7 @@ const DataTableView = <TData extends RowData>({
             {table.getHeaderGroups().map((headerGroup) => (
               <tr
                 key={headerGroup.id}
-                className="border-b border-ivory-line text-ink-muted dark:border-strokedark dark:text-bodydark"
+                className="border-b border-admin-line text-admin-muted dark:border-strokedark dark:text-bodydark"
               >
                 {headerGroup.headers.map((header) => {
                   const definition = columnByKey.get(header.column.id);
@@ -448,9 +450,9 @@ const DataTableView = <TData extends RowData>({
                       scope="col"
                       aria-sort={ariaSort}
                       className={cn(
-                        'font-medium whitespace-nowrap select-none',
+                        'bg-cream-soft font-semibold normal-case tracking-normal whitespace-nowrap select-none shadow-[inset_0_-1px_0_var(--color-admin-line)] dark:bg-boxdark-2 dark:shadow-[inset_0_-1px_0_var(--color-strokedark)]',
                         // It stays while the rows of a list that fills the window pass under it.
-                        isFitted ? 'sticky top-0 z-10 bg-whiten dark:bg-boxdark-2' : 'bg-cream/65 dark:bg-meta-4/60',
+                        isFitted ? 'sticky top-0 z-10' : '',
                         headerPaddingClass,
                         definition?.className,
                       )}
@@ -460,13 +462,13 @@ const DataTableView = <TData extends RowData>({
                           type="button"
                           disabled={isLoading}
                           onClick={header.column.getToggleSortingHandler()}
-                          className="inline-flex min-h-11 cursor-pointer items-center text-left text-inherit transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-55 dark:hover:text-white"
+                          className="inline-flex min-h-7 cursor-pointer items-center text-left text-inherit transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-55 max-sm:min-h-11 dark:hover:text-white"
                         >
-                          <table.FlexRender header={header} />
+                          {definition?.header}
                           <SortIndicator direction={sortDirection} />
                         </button>
                       ) : (
-                        <table.FlexRender header={header} />
+                        definition?.header
                       )}
                     </th>
                   );
@@ -484,7 +486,7 @@ const DataTableView = <TData extends RowData>({
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={visibleColumnCount} className="px-4 py-12 text-center text-ink-muted dark:text-bodydark">
+                <td colSpan={visibleColumnCount} className="px-4 py-12 text-center text-admin-muted dark:text-bodydark">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Icon name="box" size={32} className="opacity-70" />
                     <p className="text-sm">{emptyText ?? resolvedLabels.empty}</p>
@@ -505,21 +507,29 @@ const DataTableView = <TData extends RowData>({
                         : undefined
                     }
                     className={cn(
-                      'border-b border-ivory-line/80 last:border-b-0 dark:border-strokedark',
-                      onRowClick !== undefined
-                        ? 'cursor-pointer transition-colors hover:bg-cream/55 dark:hover:bg-meta-4/60'
-                        : '',
+                      'h-[var(--table-row-height,58px)] border-b border-admin-line bg-surface transition-colors last:border-b-0 hover:bg-cream-soft dark:border-strokedark dark:bg-boxdark dark:hover:bg-meta-4/50',
+                      onRowClick !== undefined ? 'cursor-pointer' : '',
                     )}
                   >
                     {row.getVisibleCells().map((cell) => {
                       const definition = columnByKey.get(cell.column.id);
                       const isPrimaryOpenCell =
                         onRowClick !== undefined && cell.column.id === firstVisibleContentColumnId;
+                      // Called here, not through FlexRender: that mounts the cell anew, and drops its focus, whenever a page
+                      // builds its columns while it renders.
+                      const content =
+                        definition?.render !== undefined
+                          ? definition.render(row.original)
+                          : formatCellValue(cell.getValue());
 
                       return (
                         <td
                           key={cell.id}
-                          className={cn('text-ink dark:text-bodydark1', cellPaddingClass, definition?.className)}
+                          className={cn(
+                            'align-middle text-ink tabular-nums dark:text-bodydark1',
+                            cellPaddingClass,
+                            definition?.className,
+                          )}
                         >
                           {isPrimaryOpenCell ? (
                             <button
@@ -531,10 +541,10 @@ const DataTableView = <TData extends RowData>({
                               }}
                               className="cursor-pointer text-left font-medium text-ink underline decoration-dotted underline-offset-4 transition-colors hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-white dark:hover:text-brand-glow"
                             >
-                              <table.FlexRender cell={cell} />
+                              {content}
                             </button>
                           ) : (
-                            <table.FlexRender cell={cell} />
+                            content
                           )}
                         </td>
                       );
@@ -561,7 +571,7 @@ const DataTableView = <TData extends RowData>({
               : resolvedLabels.loading
           }
           labels={resolvedLabels.pagination}
-          className="shrink-0 border-t border-ivory-line px-3 py-1.5 dark:border-strokedark"
+          className="shrink-0 border-t border-admin-line bg-surface px-3 py-2 dark:border-strokedark dark:bg-boxdark"
         />
       ) : null}
     </div>

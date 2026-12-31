@@ -3,6 +3,7 @@ import {
   findPublicCategory,
   getPublicProduct,
   isIndexableCategory,
+  listAllProducts,
   listFeaturedProducts,
   listProducts,
 } from '@/features/catalog/utils/data';
@@ -41,6 +42,29 @@ describe('the catalog over the API', () => {
 
   it('keeps empty and internal categories out of the index', () => {
     expect(CATEGORIES.filter(isIndexableCategory).map(({ slug }) => slug)).toEqual(['mo-hinh-gunpla']);
+  });
+
+  it('fetches catalog pages after the first concurrently in listAllProducts', async () => {
+    const requestedPages: number[] = [];
+    let releasePage2: (() => void) | undefined;
+    const page2Gate = new Promise<void>((resolve) => {
+      releasePage2 = resolve;
+    });
+
+    vi.stubGlobal('fetch', (request: Request) => {
+      const page = Number(new URL(request.url).searchParams.get('page') ?? 1);
+      requestedPages.push(page);
+      const body = { items: [productOf({ id: page })], page, perPage: 100, total: 250 };
+      if (page === 2) return page2Gate.then(() => Response.json(body));
+      return Promise.resolve(Response.json(body));
+    });
+
+    const pending = listAllProducts();
+    await vi.waitFor(() => {
+      expect(requestedPages).toEqual([1, 2, 3]);
+    });
+    releasePage2?.();
+    expect((await pending).map(({ id }) => id)).toEqual([1, 2, 3]);
   });
 });
 

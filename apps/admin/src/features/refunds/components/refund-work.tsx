@@ -1,4 +1,4 @@
-import { Button, formatVnd, useToast } from '@mu/ui';
+import { Button, formatVnd, type IToastInput, useToast } from '@mu/ui';
 import { type ChangeEvent, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
@@ -26,6 +26,7 @@ const Decision = ({ refund: { id, version }, onChanged }: IWorkProps) => {
   const container = useRef<HTMLDivElement>(null);
   const [reason, setReason] = useState('');
   const [isChecked, setIsChecked] = useState(false);
+  const [pending, setPending] = useState<'approve' | 'reject'>();
 
   const decide = async (isApproved: boolean): Promise<void> => {
     setIsChecked(true);
@@ -34,19 +35,24 @@ const Decision = ({ refund: { id, version }, onChanged }: IWorkProps) => {
       return;
     }
     await write(async () => {
-      const body = { isApproved, reason: reason.trim(), expectedVersion: version };
-      bodyOf(
-        await shopApi.POST('/api/v1/admin/refunds/{refundId}/decision', {
-          params: { path: { refundId: id } },
-          headers: headersFor(body),
-          body,
-        }),
-      );
-      await onChanged();
-      notify({
-        tone: 'success',
-        title: isApproved ? `Đã duyệt hồ sơ #${id}, chờ chuyển tiền.` : `Đã từ chối hồ sơ #${id}.`,
-      });
+      setPending(isApproved ? 'approve' : 'reject');
+      try {
+        const body = { isApproved, reason: reason.trim(), expectedVersion: version };
+        bodyOf(
+          await shopApi.POST('/api/v1/admin/refunds/{refundId}/decision', {
+            params: { path: { refundId: id } },
+            headers: headersFor(body),
+            body,
+          }),
+        );
+        await onChanged();
+        notify({
+          tone: 'success',
+          title: isApproved ? `Đã duyệt hồ sơ #${id}, chờ chuyển tiền.` : `Đã từ chối hồ sơ #${id}.`,
+        });
+      } finally {
+        setPending(undefined);
+      }
     });
   };
 
@@ -63,10 +69,15 @@ const Decision = ({ refund: { id, version }, onChanged }: IWorkProps) => {
       />
       {problem ? <Alert>{problem}</Alert> : null}
       <div className="flex flex-wrap gap-3">
-        <Button isLoading={isBusy} onClick={() => void decide(true)}>
+        <Button isLoading={pending === 'approve'} disabled={isBusy} onClick={() => void decide(true)}>
           Duyệt, chờ chuyển tiền
         </Button>
-        <Button variant="secondary" disabled={isBusy} onClick={() => void decide(false)}>
+        <Button
+          variant="secondary"
+          isLoading={pending === 'reject'}
+          disabled={isBusy}
+          onClick={() => void decide(false)}
+        >
           Từ chối
         </Button>
       </div>
@@ -74,8 +85,25 @@ const Decision = ({ refund: { id, version }, onChanged }: IWorkProps) => {
   );
 };
 
+/** States that leave the refund open although the customer has no money yet. */
+const PAYOUT_TROUBLE: Readonly<Record<string, string>> = {
+  ON_HOLD: 'payOS đang tạm giữ lệnh chi, khách chưa nhận được tiền. Hãy xử lý trong payOS rồi kiểm tra lại.',
+  REVERSED: 'Tiền đã bị trả về, khách chưa nhận được. Hãy đối soát trong payOS trước khi làm tiếp.',
+};
+
+/** What to announce once payOS answered. */
+const payoutNews = ({ id, status, payout }: Refund): IToastInput => {
+  if (status === 'rejected')
+    return { tone: 'danger', title: `Lệnh chi payOS cho hồ sơ #${id} thất bại. Khách chưa được hoàn tiền.` };
+  if (status === 'completed') return { tone: 'success', title: `Đã hoàn tiền cho hồ sơ #${id}.` };
+  const trouble = payout && PAYOUT_TROUBLE[payout.state];
+  if (trouble) return { tone: 'danger', title: `Hồ sơ #${id}: ${trouble}` };
+  return { tone: 'info', title: `Lệnh chi cho hồ sơ #${id} đang chờ ngân hàng xác nhận.` };
+};
+
 const payoutText = ({ payout, isAutomatic, amountVnd }: Refund): string => {
-  if (payout) return 'Lệnh chi đã gửi payOS. Gửi lại luôn dùng cùng mã nên không chuyển hai lần.';
+  if (payout && !payout.providerId) return 'Hãy kiểm tra payOS trước khi gửi lại lệnh chi cùng mã.';
+  if (payout) return PAYOUT_TROUBLE[payout.state] ?? 'payOS đã nhận lệnh chi. Đang chờ ngân hàng xác nhận.';
   return isAutomatic
     ? 'Hệ thống tự gửi lệnh chi trong vài phút. Chỉ gửi tay nếu khoản này đứng yên quá lâu.'
     : `Chuyển đúng ${formatVnd(amountVnd)} vào tài khoản ở trên.`;
@@ -83,27 +111,37 @@ const payoutText = ({ payout, isAutomatic, amountVnd }: Refund): string => {
 
 const Payout = ({ refund, onChanged }: IWorkProps) => {
   const { notify } = useToast();
-  const { write, headersFor, isBusy, problem } = useWrite();
+  const { write, headersFor, isBusy, problem, clearProblem } = useWrite();
+  const checking = useWrite();
   const [isVerified, setIsVerified] = useState(false);
   const { id, version, payout } = refund;
   // Once payOS named the transfer there is nothing left to send.
   const isSendable = !payout?.providerId;
+  const isAnyBusy = isBusy || checking.isBusy;
+  const shownProblem = problem ?? checking.problem;
   const params = { path: { refundId: id } };
 
   const send = async (): Promise<void> => {
+    if (checking.isBusy) return;
+    checking.clearProblem();
     await write(async () => {
       const body = { expectedVersion: version };
       const headers = headersFor(body);
-      bodyOf(await shopApi.POST('/api/v1/admin/refunds/{refundId}/payout', { params, headers, body }));
+      const answer = await shopApi.POST('/api/v1/admin/refunds/{refundId}/payout', { params, headers, body });
+      // The refund was marked as sent before payOS answered: show that, and the button to check it.
+      if (['PAYOUT_UNCONFIRMED', 'PAYOUT_MISMATCH'].includes(answer.error?.reason ?? '')) await onChanged();
+      const answered = bodyOf(answer);
       await onChanged();
-      notify({ tone: 'success', title: 'Đã gửi lệnh chi. Hồ sơ xong khi ngân hàng xác nhận.' });
+      notify(payoutNews(answered));
     });
   };
   const check = async (): Promise<void> => {
-    await write(async () => {
-      bodyOf(await shopApi.POST('/api/v1/admin/refunds/{refundId}/payout/check', { params }));
+    if (isBusy) return;
+    clearProblem();
+    await checking.write(async () => {
+      const answered = bodyOf(await shopApi.POST('/api/v1/admin/refunds/{refundId}/payout/check', { params }));
       await onChanged();
-      notify({ tone: 'info', title: 'Đã hỏi payOS kết quả mới nhất.' });
+      notify(payoutNews(answered));
     });
   };
 
@@ -117,15 +155,15 @@ const Payout = ({ refund, onChanged }: IWorkProps) => {
           onChange={setIsVerified}
         />
       ) : null}
-      {problem ? <Alert>{problem}</Alert> : null}
+      {shownProblem ? <Alert>{shownProblem}</Alert> : null}
       <div className="flex flex-wrap gap-3">
         {isSendable ? (
-          <Button disabled={!isVerified} isLoading={isBusy} onClick={() => void send()}>
+          <Button disabled={!isVerified || isAnyBusy} isLoading={isBusy} onClick={() => void send()}>
             {payout ? 'Gửi lại cùng mã payOS' : 'Chuyển tiền qua payOS'}
           </Button>
         ) : null}
         {payout ? (
-          <Button variant="secondary" disabled={isBusy} onClick={() => void check()}>
+          <Button variant="secondary" disabled={isAnyBusy} isLoading={checking.isBusy} onClick={() => void check()}>
             Kiểm tra payOS
           </Button>
         ) : null}
@@ -139,6 +177,7 @@ const OwnerConfirmation = ({ refund: { id, amountVnd }, onChanged }: IWorkProps)
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
   const form = useRef<HTMLFormElement>(null);
+  const uploadedPhotos = useRef<{ readonly files: readonly File[]; readonly ids: readonly number[] } | null>(null);
   const [reference, setReference] = useState('');
   const [photos, setPhotos] = useState<readonly File[]>([]);
   const [isVerified, setIsVerified] = useState(false);
@@ -146,6 +185,7 @@ const OwnerConfirmation = ({ refund: { id, amountVnd }, onChanged }: IWorkProps)
   const errors = { reference: referenceError(reference), photos: photos.length === 0 };
 
   const choose = ({ target }: ChangeEvent<HTMLInputElement>): void => {
+    uploadedPhotos.current = null;
     setPhotos([...(target.files ?? [])].filter(isPicture).slice(0, MAX_PHOTOS));
   };
 
@@ -156,7 +196,11 @@ const OwnerConfirmation = ({ refund: { id, amountVnd }, onChanged }: IWorkProps)
       return;
     }
     await write(async () => {
-      const photoIds = await Promise.all(photos.map((photo) => uploadPrivatePicture(photo, 'refund_transfer')));
+      const photoIds =
+        uploadedPhotos.current?.files === photos
+          ? [...uploadedPhotos.current.ids]
+          : await Promise.all(photos.map((photo) => uploadPrivatePicture(photo, 'refund_transfer')));
+      uploadedPhotos.current = { files: photos, ids: photoIds };
       const body = { externalReference: reference.trim(), photoIds };
       bodyOf(
         await shopApi.POST('/api/v1/admin/refunds/{refundId}/confirmation', {
@@ -165,6 +209,7 @@ const OwnerConfirmation = ({ refund: { id, amountVnd }, onChanged }: IWorkProps)
           body,
         }),
       );
+      uploadedPhotos.current = null;
       await onChanged();
       notify({ tone: 'success', title: `Đã xác nhận hoàn ${formatVnd(amountVnd)}.` });
     });
@@ -195,6 +240,7 @@ const OwnerConfirmation = ({ refund: { id, amountVnd }, onChanged }: IWorkProps)
           type="file"
           accept={PICTURE_ACCEPT}
           multiple
+          disabled={isBusy}
           aria-invalid={isChecked && errors.photos ? true : undefined}
           className="mt-1.5 block min-h-11 w-full min-w-0 font-normal file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-control file:border file:border-solid file:border-line-strong file:bg-fill file:px-4 file:font-medium dark:file:border-strokedark dark:file:bg-boxdark-2 dark:file:text-bodydark1"
           onChange={choose}

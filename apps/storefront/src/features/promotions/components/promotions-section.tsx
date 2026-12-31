@@ -13,6 +13,7 @@ import { useMyPromotions } from '../hooks/use-my-promotions';
 import { CheckInCard } from './check-in-card';
 import { LuckyWheel } from './lucky-wheel';
 import { MissionList } from './mission-list';
+import { ReferralCard } from './referral-card';
 import { VoucherList } from './voucher-list';
 
 export interface IPromotionsSectionProps {
@@ -23,10 +24,11 @@ export interface IPromotionsSectionProps {
 /** The offers of the shop with what the signed-in member did, saved and can still get today. */
 export const PromotionsSection = ({ promotions, photo }: IPromotionsSectionProps) => {
   const t = useTranslations('promotions');
+  const tCommon = useTranslations('common');
   const tReward = useTranslations('rewardCelebration');
   const { notify } = useToast();
   const { account, status } = useSession();
-  const { mine, isBusy, take, give, save, savedCodeOf, reload } = useMyPromotions();
+  const { mine, loadError, isBusy, take, give, save, savedCodeOf, reload } = useMyPromotions();
   const { loyaltyOpen: isOpen, standing, drops, wheelPrizes, missions } = promotions;
 
   const prizeText = (label: string): string => {
@@ -57,8 +59,6 @@ export const PromotionsSection = ({ promotions, photo }: IPromotionsSectionProps
   };
 
   const claimMission = async (mission: Promotions['missions'][number]['key']): Promise<void> => {
-    if (mission === 'share' && 'share' in navigator)
-      navigator.share({ title: 'Model Universe', url: globalThis.location.origin }).catch(() => undefined);
     const path = { mission };
     const result = await take(() =>
       answerOf(visitorApi().POST('/api/v1/promotions/missions/{mission}', { params: { path } })),
@@ -66,11 +66,31 @@ export const PromotionsSection = ({ promotions, photo }: IPromotionsSectionProps
     if (result) give({ title: tReward('missionTitle'), points: result.points });
   };
 
+  const enterCode = async (code: string): Promise<void> => {
+    const result = await take(() => answerOf(visitorApi().POST('/api/v1/promotions/referral', { body: { code } })));
+    if (result) give({ title: tReward('referralTitle'), points: result.points });
+  };
+
   const aside = () => {
     if (mine)
       return (
         <div className="promo-hero-aside">
           <MemberCard member={mine.member} />
+        </div>
+      );
+    if (loadError !== undefined)
+      return (
+        <div className="promo-hero-aside promo-card" role="alert">
+          <p>{loadError}</p>
+          <button
+            type="button"
+            className="promo-button"
+            onClick={() => {
+              void reload();
+            }}
+          >
+            {tCommon('retry')}
+          </button>
         </div>
       );
     if (account || status === 'loading') return <div className="promo-hero-aside promo-skeleton" aria-hidden="true" />;
@@ -83,7 +103,7 @@ export const PromotionsSection = ({ promotions, photo }: IPromotionsSectionProps
   return (
     <div className="promo-screen">
       <PromotionsHero aside={aside()}>
-        <TodayList mine={mine} openCount={openCount} />
+        <TodayList mine={mine} isWheelOpen={wheelPrizes.length > 0} openCount={openCount} />
       </PromotionsHero>
       <div className="promo-page">
         <VoucherList
@@ -96,7 +116,7 @@ export const PromotionsSection = ({ promotions, photo }: IPromotionsSectionProps
         <section id="daily" className="promo-section promo-daily">
           <CheckInCard checkIn={mine?.checkIn} isOpen={isOpen} isBusy={isBusy} onCheckIn={() => void checkIn()} />
           <LuckyWheel
-            prizes={wheelPrizes.map(prizeText)}
+            prizes={wheelPrizes.map(({ id, label }) => ({ id, label: prizeText(label) }))}
             isOpen={isOpen}
             isDone={mine?.spunToday ?? false}
             isBusy={isBusy}
@@ -104,6 +124,7 @@ export const PromotionsSection = ({ promotions, photo }: IPromotionsSectionProps
             onLanded={showPrize}
           />
         </section>
+        <ReferralCard referral={mine?.referral} isBusy={isBusy} onEnter={(code) => void enterCode(code)} />
         <MissionList
           missions={missions}
           mine={mine?.missions}

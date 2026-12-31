@@ -221,16 +221,17 @@
   align-items: center;
   gap: 10px;
 }
-/* The logo, cut out of the tier's foil. */
+/* The owner's mark with all of its lines: its white shapes in the tier's foil, its black lines the card behind them. */
 .tier-pass-logo,
 .tier-foil-logo {
   display: block;
   flex: none;
-  width: 40px;
-  height: 43px;
+  width: 48px;
+  aspect-ratio: 480 / 512;
   background: var(--pass-foil);
   -webkit-mask: url('/brand/logo-mark.png') center / contain no-repeat;
   mask: url('/brand/logo-mark.png') center / contain no-repeat;
+  mask-mode: luminance;
 }
 .tier-pass-wordmark {
   display: grid;

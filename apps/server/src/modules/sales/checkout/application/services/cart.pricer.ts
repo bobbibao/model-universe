@@ -1,8 +1,10 @@
+import type { IGivenGift } from '#common/domain/given-gift.js';
 import { Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { LoyaltyFacade } from '../../../../customers/loyalty/index.js';
 import { type ISalePrice, PricingFacade } from '../../../../catalog/pricing/index.js';
 import { type ISaleItem, ProductsFacade } from '../../../../catalog/products/index.js';
+import { GiftsFacade } from '../../../gifts/index.js';
 import { cartLine, type ICartItem, type ICartLine, mergeCartItems } from '../../domain/cart.js';
 import type { IQuoteContent } from '../../domain/cart-quote.js';
 
@@ -30,6 +32,7 @@ export interface IOrderableLine extends IPricedLine {
 export interface IPricedCart {
   readonly lines: readonly IPricedLine[];
   readonly benefits: Awaited<ReturnType<LoyaltyFacade['quote']>>;
+  readonly gifts: readonly IGivenGift[];
 }
 
 /** What a cart costs now, computed from the database. */
@@ -39,11 +42,17 @@ export class CartPricer {
     private readonly products: ProductsFacade,
     private readonly pricing: PricingFacade,
     private readonly loyalty: LoyaltyFacade,
+    private readonly gifts: GiftsFacade,
   ) {}
 
   async price(cart: ICart): Promise<IPricedCart> {
     const lines = await this.findLines(cart.items);
-    return { lines, benefits: await this.loyalty.quote({ ...cart, lines: lines.filter(isOrderable) }) };
+    const orderable = lines.filter(isOrderable);
+    const [benefits, gifts] = await Promise.all([
+      this.loyalty.quote({ ...cart, lines: orderable }),
+      this.gifts.findFor(orderable.filter(({ item }) => item.partnerId === null)),
+    ]);
+    return { lines, benefits, gifts };
   }
 
   findLines(items: readonly ICartItem[]): Promise<IPricedLine[]> {
@@ -73,11 +82,15 @@ export const isOrderable = (line: IPricedLine): line is IOrderableLine =>
   line.status === 'OK' && line.item !== null && line.price !== null;
 
 /** What a quote of this cart binds the shop to. */
-export const quoteContent = (customerUserId: number | null, { lines, benefits }: IPricedCart): IQuoteContent => ({
+export const quoteContent = (
+  customerUserId: number | null,
+  { lines, benefits, gifts }: IPricedCart,
+): IQuoteContent => ({
   customerUserId,
   items: lines
     .filter(isOrderable)
     .map(({ productId, quantity, price }) => ({ productId, quantity, unitVnd: price.salePriceVnd })),
+  gifts,
   couponCode: benefits.voucherRefusal ? null : benefits.couponCode,
   freeshipCode: benefits.freeshipRefusal ? null : benefits.freeshipCode,
   voucherDiscountVnd: benefits.voucherDiscountVnd,

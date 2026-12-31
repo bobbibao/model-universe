@@ -1,3 +1,4 @@
+import type { IGivenGift } from '#common/domain/given-gift.js';
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
 import type { ICartItem } from '../../domain/cart.js';
 import type { ICheckoutRequest, IDeliveryPlan } from '../../domain/checkout-request.js';
@@ -23,6 +24,7 @@ export class CheckoutSessionModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false }) declare status: CheckoutStatus;
   @Column({ type: DataType.DATE, allowNull: false }) declare expiresAt: Date;
   @Column(DataType.JSONB) declare stockHolds: readonly ICartItem[] | null;
+  @Column({ type: DataType.JSONB, allowNull: false, defaultValue: [] }) declare gifts: readonly IGivenGift[];
   @Column(DataType.DATE) declare holdReleasedAt: Date | null;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare paidVnd: number;
   @Column(DataType.TEXT) declare paymentReference: string | null;

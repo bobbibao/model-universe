@@ -218,12 +218,14 @@ answer. It takes the first of these that it finds, in the environment or in `.en
 | `LLM_PROFILE=scripted` | none: a few answers written beforehand, to try the buttons |
 
 `pnpm dev --colab` needs [uv](https://docs.astral.sh/uv/) and Colab Pro. It uses Google's own `google-colab-cli`, which
-asks to sign in the first time and keeps the sign-in in the keychain of the machine. It rents an L4, runs Ollama there and
-opens an SSH tunnel to it, so only this machine reaches the models. The start takes five to seven minutes longer. The
-model answers two questions at a time, so a customer does not wait for the work of the admin site. When the line to Colab
-breaks, the command connects again by itself. Colab counts compute units until the machine is given back: with Ctrl+C, or
-by itself after 30 minutes without a question. It is for development only; the terms of Colab do not allow serving a shop
-from it.
+asks to sign in the first time and keeps the sign-in in the keychain of the machine. It rents an L4. When Google has
+none left (HTTP 503) it asks for an A100, which costs more, and then for a T4 with the smaller `qwen3.5:9b`; a model
+named in `LLM_MODEL` is never changed, so a T4 is left out then. `pnpm dev --colab=A100` asks for that one first, and
+with `--wait` for no other, until Google has one. It runs Ollama there and opens an SSH tunnel to it, so only this
+machine reaches the models. The start takes five to seven minutes longer. The model answers two questions at a time, so
+a customer does not wait for the work of the admin site. When the line to Colab breaks, the command connects again by
+itself. Colab counts compute units until the machine is given back: with Ctrl+C, or by itself after 30 minutes without a
+question. It is for development only; the terms of Colab do not allow serving a shop from it.
 
 Without any, greetings, the state of an order and the bag still get an answer, because code writes those. No schedule of
 the agent runs here: press **Chạy phát hiện ngay** in the inbox. After a change of `apps/agent-service`, restart it with

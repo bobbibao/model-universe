@@ -17,7 +17,7 @@ import type {
   IReadOrder,
   OrderTab,
 } from '../../application/ports/order.reader.interface.js';
-import type { IOrderLine } from '../../domain/order.entity.js';
+import type { IOrder, IOrderLine } from '../../domain/order.entity.js';
 import { OrderModel } from './order.model.js';
 import { LINES, PAID_FOR_COURIER, toOrder } from './to-order.js';
 
@@ -119,6 +119,11 @@ export class OrderReader implements IOrderReader {
   async listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>> {
     const rows = await OrderModel.findAll({ where: { id: [...new Set(orderIds)] }, include: [LINES] });
     return new Map(rows.map((row) => [row.id as number, toOrder(row).props.lines]));
+  }
+
+  async listGifts(orderIds: readonly number[]): Promise<ReadonlyMap<number, IOrder['gifts']>> {
+    const rows = await OrderModel.findAll({ attributes: ['id', 'gifts'], where: { id: [...new Set(orderIds)] } });
+    return new Map(rows.filter(({ gifts }) => gifts.length > 0).map(({ id, gifts }) => [id as number, gifts]));
   }
 
   listOfCustomer(

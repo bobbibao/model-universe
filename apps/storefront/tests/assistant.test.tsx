@@ -3,8 +3,9 @@ import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AssistantPage from '@/app/[locale]/assistant/page';
 import { AskAbout } from '@/features/assistant/components/ask-about';
-import { AssistantLauncher } from '@/features/assistant/components/assistant-launcher';
+import { AssistantWindow } from '@/features/assistant/components/assistant-window';
 import { AssistantProvider } from '@/features/assistant/components/assistant-provider';
+import { AssistantLauncher } from '@/features/assistant/components/assistant-launcher';
 import { SavedProductsProvider } from '@/features/saved/components/saved-products';
 import { SessionProvider } from '@/features/session/components/session-provider';
 import { orderOf } from './checkout-fixtures';
@@ -83,7 +84,7 @@ const wrap = (children: ReactNode) => (
 const open = async (answers: Parameters<typeof fakeVisitorApi>[0]) => {
   const api = fakeVisitorApi(answers);
   renderPage(wrap(await AssistantPage({ params: Promise.resolve({ locale: 'vi' }) })));
-  await screen.findByText('Bạn đang tìm mô hình nào?');
+  await screen.findByText('Mình giúp gì được cho bạn?');
   return api;
 };
 const question = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Tin nhắn cho trợ lý' });
@@ -191,7 +192,7 @@ describe('a conversation with the assistant', () => {
     expect(screen.getAllByText('Chào bạn.')).toHaveLength(2);
     press('Chat mới');
     press('Xóa chat');
-    expect(screen.getByText('Bạn đang tìm mô hình nào?')).toBeInTheDocument();
+    expect(screen.getByText('Mình giúp gì được cho bạn?')).toBeInTheDocument();
     expect(screen.queryByText('Chào bạn.')).not.toBeInTheDocument();
   });
 
@@ -375,21 +376,29 @@ describe('what the assistant proposes', () => {
 });
 
 describe('the button of the assistant', () => {
-  const button = <AssistantLauncher locale="vi" label="Trợ lý chọn kit" openLabel="Mở trợ lý chọn kit" />;
+  const button = (
+    <>
+      <AssistantLauncher label="Trợ lý Model Universe" />
+      <AssistantWindow locale="vi" />
+    </>
+  );
+  const openAssistant = (): void => {
+    fireEvent.click(screen.getByRole('button', { name: /Trợ lý Model Universe/ }));
+  };
 
   it('opens the conversation on any page, which goes on when it was closed', async () => {
     page.path = '/cua-hang';
     fakeVisitorApi({ ...GUEST, [CHAT]: lines(replyOf()) });
     renderPage(wrap(button));
-    press('Mở trợ lý chọn kit');
-    expect(await screen.findByRole('dialog', { name: 'Trợ lý mô hình' })).toBeInTheDocument();
+    openAssistant();
+    expect(await screen.findByRole('dialog', { name: 'Trợ lý Model Universe' })).toBeInTheDocument();
     ask('Xin chào');
     await screen.findByText('Chào bạn.');
     press('Thu gọn trợ lý');
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-    press('Mở trợ lý chọn kit');
+    openAssistant();
     expect(await screen.findByText('Chào bạn.')).toBeInTheDocument();
   });
 
@@ -408,10 +417,41 @@ describe('the button of the assistant', () => {
     expect(await screen.findByRole('textbox', { name: 'Tin nhắn cho trợ lý' })).toHaveValue('Mẫu này thế nào?');
   });
 
-  it.each(['/assistant', '/auth/signin'])('stays away from %s', (path) => {
+  it.each(['/auth/signin', '/assistant', '/cart'])('stays away from %s', (path) => {
     page.path = path;
     fakeVisitorApi(GUEST);
     renderPage(wrap(button));
-    expect(screen.queryByRole('button', { name: 'Mở trợ lý chọn kit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Trợ lý Model Universe/ })).not.toBeInTheDocument();
+  });
+
+  it('gives way to the footer, and comes back above it', () => {
+    page.path = '/cua-hang';
+    let report: IntersectionObserverCallback | undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+        constructor(callback: IntersectionObserverCallback) {
+          report = callback;
+        }
+      },
+    );
+    fakeVisitorApi(GUEST);
+    const { container } = renderPage(
+      wrap(
+        <>
+          <footer className="mu-footer" />
+          {button}
+        </>,
+      ),
+    );
+    const reach = (isIntersecting: boolean): void => {
+      act(() => report?.([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver));
+    };
+    reach(true);
+    expect(container.querySelector('.agent-launcher')).toHaveAttribute('data-away', 'true');
+    reach(false);
+    expect(container.querySelector('.agent-launcher')).toHaveAttribute('data-away', 'false');
   });
 });

@@ -229,34 +229,13 @@
   font-weight: 600;
   transition: background 0.18s;
 }
-.mu-shell .mu-button-secondary:hover {
-  background: #60708718;
-}
 
-.agent-launcher {
-  background: #163652;
-  border-color: #3bc79a50;
-  box-shadow: 0 8px 30px #102a4325;
-  z-index: 50;
-}
-.agent-launcher small {
-  color: #aebccf;
-}
-.agent-launcher .agent-spark {
-  background: #3bc79a;
-  color: #102a43;
-}
 .customer-agent {
   --agent-ink: #101a2c;
   --agent-muted: #607087;
   --agent-soft: #f5f1e8;
   --agent-line: #dce4ec;
   --agent-accent: #126e78;
-}
-@media (max-width: 640px) {
-  .agent-launcher {
-    display: none;
-  }
 }
 
 .mu-panel {

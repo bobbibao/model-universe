@@ -2,7 +2,6 @@ import type { operations } from '@mu/api-client';
 import type { IDataTableSortState } from '@mu/ui';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
-import { rowsInWindow } from '../../../lib/utils/list-size';
 
 type ListQuery = NonNullable<operations['SupplierController_list_v1']['parameters']['query']>;
 type ListResponse = operations['SupplierController_list_v1']['responses'][200]['content']['application/json'];
@@ -30,7 +29,7 @@ export interface ISupplierQuery {
 const wholeNumber = (value: string | null): number | undefined =>
   value !== null && /^\d{1,9}$/.test(value) ? Number(value) : undefined;
 
-const readSupplierQuery = (search: URLSearchParams): ISupplierQuery => ({
+export const readSupplierQuery = (search: URLSearchParams): ISupplierQuery => ({
   page: Math.max(1, wholeNumber(search.get('page')) ?? 1),
   q: search.get('q')?.trim() ?? '',
   status: STATUS_OPTIONS.find(({ value }) => value === search.get('status'))?.value ?? 'all',
@@ -45,9 +44,9 @@ export const supplierSearch = ({ page, q, status, sort, direction }: ISupplierQu
   ...(page > 1 && { page: String(page) }),
 });
 
-const requestOf = ({ page, q, status, sort, direction }: ISupplierQuery): ListQuery => ({
+const requestOf = ({ page, q, status, sort, direction }: ISupplierQuery, perPage: number): ListQuery => ({
   page,
-  perPage: rowsInWindow(),
+  perPage,
   sort,
   direction,
   status,
@@ -58,8 +57,5 @@ export const toSortState = ({ sort, direction }: ISupplierQuery): IDataTableSort
 
 export const isSortKey = (key: string): key is SupplierSortKey => SORT_KEYS.some((sortKey) => sortKey === key);
 
-export const loadSuppliers = async (requestUrl: string) => {
-  const query = readSupplierQuery(new URL(requestUrl).searchParams);
-  const suppliers = bodyOf(await shopApi.GET('/api/v1/admin/suppliers', { params: { query: requestOf(query) } }));
-  return { query, suppliers };
-};
+export const fetchSuppliers = async (query: ISupplierQuery, perPage: number): Promise<ListResponse> =>
+  bodyOf(await shopApi.GET('/api/v1/admin/suppliers', { params: { query: requestOf(query, perPage) } }));

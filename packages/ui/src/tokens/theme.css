@@ -47,10 +47,13 @@
   --color-gold-soft: #f4ead3;
 
   --color-cream: #f5f1e8;
+  --color-cream-soft: #faf7f0;
   --color-paper: #f5f1e8;
   --color-ivory: #f5f1e8;
   --color-ivory-card: #fffdf8;
   --color-ivory-line: #e6dccb;
+  --color-admin-line: #e8e1d3;
+  --color-admin-muted: #586878;
 
   --color-surface: #ffffff;
   --color-fill: #ede7da;
@@ -139,14 +142,16 @@
   --text-title-xsm: 18px;
   --text-title-xsm--line-height: 24px;
 
-  /* Radii by component scale: controls 10px, cards 14px, panels 20px */
-  --radius-control: 10px;
+  /* Radii by component scale: controls 8px, tables 10px, cards 14px, panels 20px */
+  --radius-control: 8px;
+  --radius-table: 10px;
   --radius-card: 14px;
   --radius-panel: 20px;
 
   /* Elevation & shadows */
   --shadow-mu-sm: 0 1px 2px rgb(16 42 67 / 0.05);
   --shadow-mu-md: 0 8px 24px rgb(16 42 67 / 0.08);
+  --shadow-admin-card: 0 4px 24px rgb(35 52 82 / 0.024);
   --shadow-default: 0px 8px 13px -3px rgba(0, 0, 0, 0.07);
   --shadow-card: 0px 1px 3px rgba(0, 0, 0, 0.12);
   --shadow-card-2: 0px 1px 2px rgba(0, 0, 0, 0.05);
@@ -165,12 +170,14 @@
 
 /* On the dark ground of the admin site the lighter tones are the readable ones. */
 .dark {
+  color-scheme: dark;
   --text-color-brand: var(--color-brand-glow);
   --text-color-danger: #fda4af;
   --text-color-success: var(--color-brand-glow);
 }
 
 :root {
+  color-scheme: light;
   --mu-navy-950: #102a43;
   --mu-navy-900: #173654;
   --mu-navy-800: #1f4466;
@@ -200,7 +207,7 @@
   --mu-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --mu-hover: 150ms;
   --mu-press: 90ms;
-  --mu-r-control: 10px;
+  --mu-r-control: 8px;
   --mu-r-card: 14px;
   --mu-r-panel: 20px;
   --mu-font: var(--font-ui, 'Be Vietnam Pro'), 'Segoe UI', system-ui, sans-serif;

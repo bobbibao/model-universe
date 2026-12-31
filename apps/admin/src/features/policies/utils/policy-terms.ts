@@ -49,7 +49,7 @@ export const POLICIES: Readonly<Record<PolicyName, IPolicyTerms>> = {
     terms: [
       choice('rewardTable', 'Bảng đổi thưởng', { source_shared_v1: 'Bảng chung, bản 1' }),
       choice('stacking', 'Kết hợp ưu đãi', {
-        'v6.2': 'Quy tắc v6.2: một mã chính và một ưu đãi hạng',
+        'v6.2': 'Một mã chính và một ưu đãi hạng',
         marketplace_v1: 'Cộng dồn kiểu sàn (đã thay)',
         one_primary: 'Chỉ một ưu đãi chính',
       }),
@@ -62,9 +62,9 @@ export const POLICIES: Readonly<Record<PolicyName, IPolicyTerms>> = {
     ],
   },
   voucher: {
-    title: 'Ngưỡng lợi nhuận của voucher',
+    title: 'Ngưỡng lợi nhuận của mã ưu đãi',
     about:
-      'Mọi voucher phải qua các ngưỡng này. Chỉ đặt được bằng hoặc chặt hơn quy tắc v6.2. "Chỉ giá đã duyệt" chặn mã trên sản phẩm chưa có giá được duyệt.',
+      'Mọi mã ưu đãi phải đạt các ngưỡng này. Chỉ đặt được bằng hoặc chặt hơn ngưỡng mặc định. "Chỉ giá đã duyệt" chặn mã trên sản phẩm chưa có giá được duyệt.',
     terms: [
       range('percent', 'keepPlainBps', 'Giữ lại khi dùng riêng mã (%)', DEFAULT_VOUCHER_POLICY.keepPlainBps, 10_000),
       range('percent', 'keepStackBps', 'Giữ lại khi cộng ưu đãi hạng (%)', DEFAULT_VOUCHER_POLICY.keepStackBps, 10_000),
@@ -126,11 +126,11 @@ export const POLICIES: Readonly<Record<PolicyName, IPolicyTerms>> = {
   marketplace: {
     title: 'Đối tác bán hàng',
     about:
-      'Phí bán hàng cố định và thời gian chờ trước khi trả tiền cho đối tác. Ký quỹ 10% là khoản riêng. Phí giao tính theo từng người bán. Tiền đang tranh chấp được giữ lại.',
+      'Phí bán hàng cố định và thời gian chờ trước khi trả tiền cho đối tác. Tiền đảm bảo 10% là khoản riêng. Phí giao tính theo từng đối tác. Tiền đang tranh chấp được giữ lại.',
     terms: [
       rates('commissionBasisPoints', 'Phí bán hàng', [500, 600, 700, 800, 1000, 1200]),
-      rates('guaranteeBasisPoints', 'Ký quỹ của người bán', [1000]),
-      choice('guaranteeRounding', 'Làm tròn ký quỹ', {
+      rates('guaranteeBasisPoints', 'Tiền đảm bảo của đối tác', [1000]),
+      choice('guaranteeRounding', 'Làm tròn tiền đảm bảo', {
         ceil: 'Làm tròn lên',
         floor: 'Làm tròn xuống',
         ...ONE_NEAREST,

@@ -74,7 +74,7 @@ const CancelRequest = ({
           {[CANCEL_REASON_LABELS[cancelRequest.reason], cancelRequest.note].filter(Boolean).join(' – ')}
         </p>
       </div>
-      <Button variant="danger" className="w-full" onClick={onAccept}>
+      <Button variant="danger" className="w-full" disabled={isBusy} onClick={onAccept}>
         Chấp nhận và hủy đơn
       </Button>
       <TextAreaField
@@ -167,7 +167,7 @@ export const ProcessSection = ({ order, canCancel, onChanged }: IProcessSectionP
         <Button
           variant={isWaiting ? 'secondary' : 'primary'}
           className="w-full"
-          disabled={isBlocked}
+          disabled={isBlocked || isBusy}
           onClick={() => {
             setIsMoving(true);
           }}
@@ -192,6 +192,7 @@ export const ProcessSection = ({ order, canCancel, onChanged }: IProcessSectionP
         <Button
           variant="ghost"
           className="w-full text-danger"
+          disabled={isBusy}
           onClick={() => {
             setCancelling('staff');
           }}
@@ -219,7 +220,7 @@ export const ProcessSection = ({ order, canCancel, onChanged }: IProcessSectionP
           onOpenChange={setIsMoving}
           title={`Chuyển đơn ${orderCode(order.id)} sang ${STATUS_LABELS[next]}?`}
           description="Khách thấy trạng thái mới ngay."
-          confirmLabel="Chuyển"
+          confirmLabel={`Chuyển sang ${STATUS_LABELS[next]}`}
           cancelLabel="Để sau"
           onConfirm={moveOn}
         />

@@ -66,9 +66,15 @@ const Workspace = () => {
   return (
     <>
       {error === undefined ? null : (
-        <button type="button" className="mu-button mt-5" onClick={() => void reload()}>
-          {tCommon('retry')}
-        </button>
+        <div
+          role="alert"
+          className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200"
+        >
+          <p>{problemText(error)}</p>
+          <button type="button" className="mu-button" onClick={() => void reload()}>
+            {tCommon('retry')}
+          </button>
+        </div>
       )}
       {partner === undefined && error === undefined && (
         <p className="mu-note mt-5" role="status">

@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
+import { IncludedGifts } from '@/components/product/included-gifts';
 import { ProductImage } from '@/components/product/product-image';
 import { ShowroomCard } from '@/features/checkout/components/showroom-card';
 import { useShowroom } from '@/features/checkout/hooks/use-delivery-facts';
@@ -46,7 +47,7 @@ const Destination = ({ order }: IPlacedOrderProps) => {
   );
 };
 
-const Items = ({ order: { items }, prices }: IPlacedOrderProps & { readonly prices: ShownPrices }) => {
+const Items = ({ order: { items, gifts }, prices }: IPlacedOrderProps & { readonly prices: ShownPrices }) => {
   const t = useTranslations('checkout.thanks');
   const { money } = useShopFormat();
   return (
@@ -71,6 +72,7 @@ const Items = ({ order: { items }, prices }: IPlacedOrderProps & { readonly pric
           );
         })}
       </ul>
+      <IncludedGifts gifts={gifts} size="compact" className="thanks-gifts" />
     </section>
   );
 };
@@ -86,9 +88,10 @@ const OUTCOMES: Readonly<Record<string, 'cancelled' | 'pending'>> = { cancel: 'c
 /** A placed order: what happens next, how to pay what is due, where it goes and what it costs. */
 export const PlacedOrderPanel = ({ order, outcome, onPaid }: IPlacedOrderPanelProps) => {
   const t = useTranslations('checkout');
+  const tCommon = useTranslations('common');
   const tPayment = useTranslations('fulfillment.payment');
   const { account } = useSession();
-  const { payment, isOpening, check, openLink } = useOrderPayment(order);
+  const { payment, hasFailed, isOpening, reload, check, openLink } = useOrderPayment(order);
   const prices = shownPricesOf(order);
   const isDue = payment !== undefined;
 
@@ -112,6 +115,20 @@ export const PlacedOrderPanel = ({ order, outcome, onPaid }: IPlacedOrderPanelPr
         order={order}
         firstName={account?.firstName ?? order.recipientName.split(' ').findLast(Boolean) ?? ''}
       />
+      {hasFailed && !payment && (
+        <div className="thanks-status" role="alert">
+          <p>{tCommon('error')}</p>
+          <button
+            type="button"
+            className="mu-button"
+            onClick={() => {
+              void reload();
+            }}
+          >
+            {tCommon('retry')}
+          </button>
+        </div>
+      )}
       {payment && !payment.paid && (
         <div className="thanks-status" role="status">
           <p>{tPayment(OUTCOMES[outcome ?? ''] ?? 'due')}</p>

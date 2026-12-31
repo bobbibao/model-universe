@@ -21,13 +21,15 @@ export interface IStorePaginationProps {
 export const StorePagination = ({ page, perPage, total, unit = 'items', onPageChange }: IStorePaginationProps) => {
   const t = useTranslations('common');
   const last = Math.ceil(total / perPage);
-  if (last <= 1) return null;
-  const range = { from: (page - 1) * perPage + 1, to: Math.min(page * perPage, total), total };
+  if (last <= 0 || (last <= 1 && page <= 1)) return null;
+  const isBeyond = page > last;
+  const from = (page - 1) * perPage + 1;
+  const range = { from, to: Math.min(page * perPage, total), total };
   return (
     <nav className="store-pagination" aria-label={t('pagination')}>
       <p className="store-pagination-summary">
         <strong>{t('pagePosition', { page, total: last })}</strong>
-        <span>{t(unit === 'orders' ? 'orderRange' : 'itemRange', range)}</span>
+        {from <= total ? <span>{t(unit === 'orders' ? 'orderRange' : 'itemRange', range)}</span> : null}
       </p>
       <div className="store-pagination-dock">
         <button
@@ -36,20 +38,20 @@ export const StorePagination = ({ page, perPage, total, unit = 'items', onPageCh
           aria-label={t('previous')}
           disabled={page <= 1}
           onClick={() => {
-            onPageChange(page - 1);
+            onPageChange(isBeyond ? last : page - 1);
           }}
         >
           <LineIcon name="arrow" size={17} />
           <span>{t('previous')}</span>
         </button>
         <ol>
-          {pagesAround(page, last).map((item, index) =>
+          {pagesAround(isBeyond ? last : page, last).map((item, index) =>
             item === 'gap' ? (
               <li key={`gap-${String(index)}`} className="store-pagination-gap" aria-hidden="true">
                 …
               </li>
             ) : (
-              <li key={item} data-near={Math.abs(item - page) <= 1}>
+              <li key={item} data-near={Math.abs(item - (isBeyond ? last : page)) <= 1}>
                 <button
                   type="button"
                   aria-label={t('goToPage', { page: item })}

@@ -6,8 +6,6 @@ import type { ReturnCase } from '../utils/return';
 type Terms = NonNullable<ReturnCase['resolutionTerms']>;
 type ReplacementTerms = NonNullable<Terms['replacement']>;
 
-const CONDITIONS: Readonly<Record<string, string>> = { new: 'New', preowned: '2hand' };
-
 /** The other model a customer gets, with its exact condition. */
 const Replacement = ({ replacement }: { readonly replacement: ReplacementTerms }) => {
   const t = useTranslations('catalog');
@@ -20,7 +18,8 @@ const Replacement = ({ replacement }: { readonly replacement: ReplacementTerms }
       </div>
       <div>
         <p className="mu-note">
-          {name} · {sku} · {quantity} · {scale} · {CONDITIONS[condition] ?? condition}
+          {name} · {sku} · {quantity} · {scale} ·{' '}
+          {condition === 'new' ? t('new') : condition === 'preowned' ? t('preowned') : condition}
         </p>
         <p className="mu-note">
           {t('assembly')}: {t.has(assemblyState) ? t(assemblyState) : assemblyState}

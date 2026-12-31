@@ -5,6 +5,7 @@ import {
   draftOf,
   EMPTY_DRAFT,
   errorsOf,
+  errorsOfNew,
 } from '../src/features/products/utils/product-draft';
 import { readProductQuery, requestOf } from '../src/features/products/utils/product-query';
 import { product } from './catalog-fixtures';
@@ -12,6 +13,13 @@ import { product } from './catalog-fixtures';
 describe('the form of a product', () => {
   it('asks for what every product needs', () => {
     expect(Object.keys(errorsOf(EMPTY_DRAFT))).toEqual(['name', 'brandName', 'sku', 'sellingPriceVnd']);
+  });
+
+  it('asks whether a new product is a Metal Build or a kit, and lets an older one stay unsorted', () => {
+    expect(errorsOfNew(EMPTY_DRAFT)).toHaveProperty('modelKind');
+    const older = draftOf(product({ modelKind: null }));
+    expect(errorsOf(older)).toEqual({});
+    expect(bodyOfDraft(older).modelKind).toBeNull();
   });
 
   it('wants the whole box or none of it', () => {
@@ -38,9 +46,9 @@ describe('the form of a product', () => {
 describe('the address of the product list', () => {
   it('leaves out what it does not know', () => {
     const query = readProductQuery(new URLSearchParams('state=x&sort=price&category=1.5&page=0&stock=0&q= mg '));
-    expect(requestOf(query)).toEqual({
+    expect(requestOf(query, 10)).toEqual({
       page: 1,
-      perPage: 7,
+      perPage: 10,
       sort: 'createdAt',
       direction: 'desc',
       q: 'mg',

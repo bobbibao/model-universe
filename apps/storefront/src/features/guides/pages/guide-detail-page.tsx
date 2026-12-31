@@ -1,29 +1,35 @@
+import { formatDate } from '@mu/ui';
 import { FaqList } from '@/components/faq/faq-list';
+import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
+import { textsFor } from '@/i18n/texts';
 import { getStorefrontEnv } from '@/lib/shop/env';
 import type { IGuide } from '../utils/data';
 
 const CRUMB = 'hover:underline max-[640px]:-my-3 max-[640px]:inline-block max-[640px]:py-3';
 
 /** The direct answer first, which a search or an AI answer quotes; then the sections, the questions and what to see. */
-export const GuideDetailPage = ({ guide }: { readonly guide: IGuide }) => {
+export const GuideDetailPage = ({ guide, locale = 'vi' }: { readonly guide: IGuide; readonly locale?: Locale }) => {
   const { hasAssistant } = getStorefrontEnv();
+  const t = textsFor(locale, 'pages.guides');
+  const tCrumbs = textsFor(locale, 'crumbs');
+  const tCommon = textsFor(locale, 'common');
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 text-slate-800">
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-slate-500">
+      <nav aria-label={tCommon('breadcrumb')} className="mb-4 text-sm text-slate-500">
         <Link href="/" className={CRUMB}>
-          Trang chủ
+          {tCrumbs('home')}
         </Link>
         {' / '}
         <Link href="/huong-dan" className={CRUMB}>
-          Hướng dẫn
+          {tCrumbs('guides')}
         </Link>
       </nav>
       <h1 className="text-3xl font-bold leading-tight text-slate-900">{guide.title}</h1>
       <p className="mt-2 text-sm text-slate-500">
-        Model Universe · Cập nhật{' '}
-        <time dateTime={guide.updated}>{guide.updated.split('-').toReversed().join('/')}</time>
+        Model Universe · {t('updated')}{' '}
+        <time dateTime={guide.updated}>{formatDate(`${guide.updated}T00:00:00Z`, { locale })}</time>
       </p>
       <p className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5 text-lg leading-relaxed">{guide.answer}</p>
 
@@ -47,13 +53,13 @@ export const GuideDetailPage = ({ guide }: { readonly guide: IGuide }) => {
 
       <section className="mt-12" aria-labelledby="guide-questions">
         <h2 id="guide-questions" className="mb-4 text-2xl font-medium tracking-tight text-slate-900">
-          Câu hỏi thường gặp
+          {t('faq')}
         </h2>
         <FaqList items={guide.questions.map((item, index) => ({ id: String(index + 1), ...item }))} />
       </section>
 
       <section className="mt-10 rounded-xl border border-slate-200 p-5">
-        <h2 className="text-lg font-semibold text-slate-900">Xem tiếp</h2>
+        <h2 className="text-lg font-semibold text-slate-900">{t('seeNext')}</h2>
         <ul className="mt-3 space-y-2">
           {guide.related
             .filter(({ path }) => hasAssistant || path !== '/assistant')

@@ -2,6 +2,7 @@ import { Button, DataTable, formatDate, type IDataTableColumn, Money, SearchBox 
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { downloadCsv } from '../../../lib/utils/csv';
+import { slicePage } from '../../../lib/utils/page-slice';
 import { tierText } from '../../pricing/utils/price';
 import {
   type Customer,
@@ -66,6 +67,7 @@ export const CustomerDirectory = ({ report }: { readonly report: CustomerStatist
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<Sort>();
   const found = findCustomers(report.customers, { segment, words });
+  const { items: visible, pagination } = slicePage(sorted(found, sort), page, PER_PAGE);
   const show = (change: () => void) => () => {
     change();
     setPage(1);
@@ -132,12 +134,15 @@ export const CustomerDirectory = ({ report }: { readonly report: CustomerStatist
       </div>
       <DataTable
         columns={COLUMNS}
-        data={sorted(found, sort).slice((page - 1) * PER_PAGE, page * PER_PAGE)}
+        data={visible}
         rowKey={({ userId }) => userId}
         emptyText="Không có khách nào."
         sort={sort}
-        onSortChange={setSort}
-        pagination={{ page, total: found.length, totalPages: Math.max(1, Math.ceil(found.length / PER_PAGE)) }}
+        onSortChange={(next) => {
+          setSort(next);
+          setPage(1);
+        }}
+        pagination={pagination}
         onPageChange={setPage}
         labels={{ tableRegion: 'Danh sách khách hàng', recordCount: (count) => `${count} khách` }}
       />

@@ -12,7 +12,7 @@ export const ErrorPage = () => {
   const reference = useReportedError(error);
   const description = isPageCrash(error) ? CRASH_DESCRIPTION : problemMessage(error);
   return (
-    <main className="flex min-h-screen items-center justify-center bg-whiten p-4 dark:bg-boxdark-2 dark:text-bodydark1">
+    <main className="flex min-h-screen items-center justify-center bg-cream p-4 text-ink dark:bg-boxdark-2 dark:text-bodydark1">
       <title>Đã có lỗi xảy ra | Model Universe</title>
       <EmptyState
         iconName="alert"

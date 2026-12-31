@@ -29,21 +29,20 @@ const printInFrame = (url: string): void => {
 };
 
 /** Prints labels and shows them in a tab of their own. */
-export const useLabels = (onChanged: () => Promise<void>) => {
+export const useLabels = (onChanged: (batch: PrintedBatch) => Promise<void>) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
 
-  const print = async (shipmentIds: number[], size: LabelSize): Promise<PrintedBatch | undefined> => {
+  const print = async (shipmentIds: number[], size: LabelSize): Promise<void> => {
     const tab = openTab();
     let batch: PrintedBatch | undefined;
     const { isDone } = await write(async () => {
       batch = await printLabels(shipmentIds, size);
       tab.show(labelsPath(batch.id));
-      await onChanged();
+      await onChanged(batch);
       notify({ tone: 'success', title: `Đã tạo đợt in #${batch.id} với ${batch.labelCount} nhãn.` });
     });
     if (!isDone && !batch) tab.close();
-    return batch;
   };
 
   const printPdf = (batchId: number): void => {

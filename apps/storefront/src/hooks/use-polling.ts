@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-/** Calls `ask` again and again while `isActive`, never twice at once. What fails is asked again the next time. */
+/** Calls `ask` again and again while `isActive` and the page is visible, never twice at once. */
 export const usePolling = (ask: () => Promise<void>, intervalMs: number, isActive: boolean): void => {
   const latest = useRef(ask);
   useEffect(() => {
@@ -10,8 +10,10 @@ export const usePolling = (ask: () => Promise<void>, intervalMs: number, isActiv
   useEffect(() => {
     if (!isActive) return undefined;
     let isAsking = false;
-    const timer = setInterval(() => {
-      if (isAsking) return;
+    let timer: ReturnType<typeof setInterval> | undefined;
+
+    const poll = (): void => {
+      if (isAsking || document.visibilityState === 'hidden') return;
       isAsking = true;
       latest
         .current()
@@ -19,9 +21,29 @@ export const usePolling = (ask: () => Promise<void>, intervalMs: number, isActiv
         .finally(() => {
           isAsking = false;
         });
-    }, intervalMs);
-    return () => {
+    };
+    const stop = (): void => {
       clearInterval(timer);
+      timer = undefined;
+    };
+    const start = (): void => {
+      if (timer !== undefined || document.visibilityState === 'hidden') return;
+      timer = setInterval(poll, intervalMs);
+    };
+    const onVisibilityChange = (): void => {
+      if (document.visibilityState === 'hidden') {
+        stop();
+        return;
+      }
+      poll();
+      start();
+    };
+
+    start();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [intervalMs, isActive]);
 };

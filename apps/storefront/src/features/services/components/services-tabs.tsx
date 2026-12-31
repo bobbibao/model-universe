@@ -19,6 +19,18 @@ export const ServicesTabs = ({ initialTab, ...panels }: IServicesTabsProps) => {
   const t = useTranslations('serviceGuide');
   const title = useTranslations('services')('title');
   const [active, setActive] = useState<Tab>(TABS.find(({ key }) => key === initialTab)?.key ?? 'services');
+
+  const choose = (key: Tab): void => {
+    setActive(key);
+    const url = new URL(globalThis.location.href);
+    if (key === 'services') url.searchParams.delete('tab');
+    else {
+      url.searchParams.set('tab', key);
+      url.hash = '';
+    }
+    globalThis.history.replaceState(globalThis.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  };
+
   return (
     <div className="mu-wrap store-workspace sv-body">
       <nav className="sg-tabs" aria-label={title}>
@@ -28,7 +40,7 @@ export const ServicesTabs = ({ initialTab, ...panels }: IServicesTabsProps) => {
             type="button"
             aria-pressed={active === key}
             onClick={() => {
-              setActive(key);
+              choose(key);
             }}
           >
             {t(label)}

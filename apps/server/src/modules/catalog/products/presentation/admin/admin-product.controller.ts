@@ -94,7 +94,9 @@ export class AdminProductController {
   @RequirePermission('products:manage')
   @Idempotent({ required: true })
   @ApiHeader({ name: 'idempotency-key', required: true })
-  @ApiOperation({ summary: 'Give up to 50 products the same conditions, or feature them: all or none' })
+  @ApiOperation({
+    summary: 'Make the same change to up to 500 products: all or none; `details` names each one refused',
+  })
   @ApiOkResponse({ standardSchema: bulkResultResponseSchema })
   editInBulk(
     @Body({ schema: editProductsInBulkSchema }) { items, changes }: EditProductsInBulkDto,

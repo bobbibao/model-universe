@@ -128,7 +128,7 @@ export const Page = () => {
         columns={columns}
         data={categories}
         rowKey={({ id }) => id}
-        emptyText="Chưa có nhóm sản phẩm nào."
+        emptyText='Chưa có nhóm sản phẩm nào. Bấm "Thêm nhóm" để tạo nhóm đầu tiên.'
         labels={{ tableRegion: 'Các nhóm sản phẩm', recordCount: (count) => `${count} nhóm` }}
       />
       <Modal
@@ -139,7 +139,7 @@ export const Page = () => {
         title={draft?.id === undefined ? 'Thêm nhóm sản phẩm' : 'Sửa nhóm sản phẩm'}
         footer={
           <Button type="submit" form={formId} isLoading={isBusy}>
-            Lưu
+            Lưu nhóm
           </Button>
         }
       >

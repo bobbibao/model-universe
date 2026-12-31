@@ -84,13 +84,13 @@ export const FilterBar = ({
       className={cn(
         isInToolbar
           ? ''
-          : 'rounded-card border border-ivory-line bg-surface p-2.5 shadow-mu-sm dark:border-strokedark dark:bg-boxdark',
+          : 'rounded-[var(--radius-table)] border border-admin-line bg-surface p-3 shadow-[var(--shadow-admin-card)] dark:border-strokedark dark:bg-boxdark',
         className,
       )}
       {...restProps}
     >
       {hasTopRow ? (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className={cn('flex flex-wrap items-center gap-2', isInToolbar ? 'md:flex-nowrap' : '')}>
           {hasSearch ? (
             <SearchBox
               value={searchValue}
@@ -99,18 +99,19 @@ export const FilterBar = ({
               placeholder={searchPlaceholder}
               clearLabel={resolvedLabels.clearSearchLabel}
               isLoading={isSearchLoading}
-              className={cn('flex-1 sm:max-w-sm', isInToolbar ? 'min-w-40 max-sm:basis-full' : 'min-w-[220px]')}
+              hasLeadingIcon={false}
+              className={cn('min-w-44 flex-1', isInToolbar ? 'max-md:basis-full' : '')}
             />
           ) : null}
 
           {hasChildren ? (
-            <div data-slot="filter-bar-controls" className="flex flex-wrap items-center gap-2.5">
+            <div data-slot="filter-bar-controls" className="flex flex-wrap items-center gap-2">
               {children}
             </div>
           ) : null}
 
           {hasTrailingControls ? (
-            <div data-slot="filter-bar-trailing" className="ml-auto flex flex-wrap items-center gap-2.5">
+            <div data-slot="filter-bar-trailing" className="ml-auto flex flex-wrap items-center gap-2">
               {hasSortControl ? sortControl : null}
               {hasActions ? actions : null}
             </div>
@@ -125,7 +126,7 @@ export const FilterBar = ({
           data-slot="filter-bar-chips"
           className={cn(
             'flex flex-wrap items-center gap-2',
-            hasTopRow ? (isInToolbar ? 'mt-2' : 'mt-3 border-t border-ivory-line pt-3 dark:border-strokedark') : '',
+            hasTopRow ? (isInToolbar ? 'mt-2' : 'mt-3 border-t border-admin-line pt-3 dark:border-strokedark') : '',
           )}
         >
           {activeFilters.map((chip) => (

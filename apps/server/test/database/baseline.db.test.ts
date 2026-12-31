@@ -13,6 +13,7 @@ const TABLES_BY_SCHEMA: Readonly<Record<string, string>> = {
   inventory: 'stock_import stock_import_item supplier stock_movement stock_adjustment stock_transfer',
   checkout: 'checkout_session',
   orders: 'order order_item',
+  gifts: 'gift',
   payments: 'payment_link order_prepayment order_receipt order_refund payment_source',
   refunds: 'money_operation',
   reservations: 'reservation reservation_event reservation_payment',
@@ -23,7 +24,7 @@ const TABLES_BY_SCHEMA: Readonly<Record<string, string>> = {
   identity: 'user email_verification customer_address consent_log session',
   loyalty: `
     loyalty_ledger loyalty_claim loyalty_gift loyalty_redemption coupon voucher_claim sale_campaign
-    promotion_audit promotion_reconciliation`,
+    promotion_audit promotion_reconciliation wheel_prize`,
   engagement: 'review wishlist_item restock_subscription recommendation_event contact_message',
   trade_in: 'buyback_request buyback_event buyback_payout pawn_contract pawn_event pawn_payment pawn_disposal_entry',
   marketplace: `
@@ -145,6 +146,8 @@ const insertOneRowPerTable = async () => {
 
 beforeAll(async () => {
   sequelize = new Sequelize(await createDatabase(), { logging: false });
+  // The only table that a migration fills.
+  await run('delete from loyalty.wheel_prize');
   await insertOneRowPerTable();
 });
 afterAll(() => sequelize.close());

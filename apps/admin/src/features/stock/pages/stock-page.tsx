@@ -58,7 +58,7 @@ export const Page = () => {
         data={items}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Chưa có phiếu nhập kho nào."
+        emptyText="Chưa có phiếu nhập kho nào. Các phiếu nhập hàng từ nhà cung cấp sẽ hiện tại đây."
         onRowClick={setOpened}
         pagination={{ page, total, totalPages: Math.max(1, Math.ceil(total / IMPORTS_PER_PAGE)) }}
         onPageChange={(next) => {

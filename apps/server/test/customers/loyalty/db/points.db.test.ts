@@ -145,13 +145,13 @@ describe('the points of a review and a profile', () => {
         .run((transaction) =>
           app.get(LoyaltyFacade).rewardReview(userId, { reviewId: userId, productId: 1, hasMedia: true }, transaction),
         );
-    expect(await reward()).toEqual({ points: 40, balance: 40 });
-    expect(await reward()).toEqual({ points: 40, balance: 40 });
+    expect(await reward()).toEqual({ points: 15, balance: 15 });
+    expect(await reward()).toEqual({ points: 15, balance: 15 });
     const completeProfile = () =>
       app.get(RewardProfileOnProfileCompletedHandler).handle(delivered(profileCompletedEvent.of({ userId })));
     await Promise.all([completeProfile(), completeProfile()]);
     expect(await ledger()).toEqual([
-      { source_reference: `review:${userId}`, balance_delta: 40 },
+      { source_reference: `review:${userId}`, balance_delta: 15 },
       { source_reference: `profile_completion:${userId}`, balance_delta: 50 },
     ]);
   });

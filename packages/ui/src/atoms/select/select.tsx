@@ -6,7 +6,7 @@ import { type JSX, type Ref } from 'react';
 import { cn } from '../../lib/cn';
 
 export const selectTriggerVariants = cva(
-  'inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-control border border-field bg-surface px-3.5 py-2.5 text-left text-sm text-ink transition focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-whiter dark:disabled:bg-boxdark-2 disabled:opacity-60 data-[placeholder]:text-muted dark:data-[placeholder]:text-bodydark dark:border-form-strokedark dark:bg-form-input dark:text-white',
+  'inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-control border border-admin-line bg-surface px-3 py-2 text-left text-sm text-ink transition focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-whiter dark:disabled:bg-boxdark-2 disabled:opacity-60 data-[placeholder]:text-admin-muted dark:data-[placeholder]:text-bodydark dark:border-form-strokedark dark:bg-form-input dark:text-white',
   {
     variants: {
       selectSize: {
@@ -124,14 +124,14 @@ export const Select = ({
         <span className="truncate">
           <SelectPrimitive.Value placeholder={resolvedPlaceholder} />
         </span>
-        <SelectPrimitive.Icon className="inline-flex shrink-0 text-muted dark:text-bodydark">
+        <SelectPrimitive.Icon className="inline-flex shrink-0 text-brand dark:text-brand-glow">
           <svg
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.8"
             aria-hidden="true"
-            className="h-4 w-4"
+            className="h-3.5 w-3.5"
           >
             <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -142,7 +142,7 @@ export const Select = ({
           position="popper"
           sideOffset={4}
           className={cn(
-            'z-50 max-h-80 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-control border border-line bg-surface text-ink shadow-mu-md dark:border-form-strokedark dark:bg-boxdark dark:text-white',
+            'z-50 max-h-80 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-control border border-admin-line bg-surface text-ink shadow-mu-md dark:border-form-strokedark dark:bg-boxdark dark:text-white',
             contentClassName,
           )}
         >

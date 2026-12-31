@@ -1,5 +1,6 @@
 import { Query } from '@nestjs/cqrs';
 import type { ICouponSupply } from '../../../../domain/coupons/coupon.entity.js';
+import type { IWheelPrize } from '../../../../domain/points/wheel.policy.js';
 import type { Mission } from '../../../../domain/points/mission.policy.js';
 import type { ISaleEventView } from '../../../sales/queries/sale-event.view.js';
 import type { IVoucherView } from '../voucher.view.js';
@@ -18,7 +19,8 @@ export interface IPromotionsView {
   /** Codes everybody can type. */
   readonly standing: readonly IVoucherView[];
   readonly drops: readonly IDropView[];
-  readonly wheelPrizes: readonly string[];
+  /** In their order on the wheel; none while it is closed. */
+  readonly wheelPrizes: readonly Pick<IWheelPrize, 'id' | 'label'>[];
   readonly missions: readonly { readonly key: Mission; readonly points: number }[];
   /** With up to 12 products each. */
   readonly events: readonly ISaleEventView[];

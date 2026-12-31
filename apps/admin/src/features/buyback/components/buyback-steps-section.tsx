@@ -70,11 +70,8 @@ const RequestEvidenceForm = ({ value, onDone }: IStepFormProps) => {
             expectedVersion: value.version,
             details: trimmed,
           });
-        }).then(({ isDone }) => {
-          if (isDone) {
-            setDetails('');
-            void onDone('Đã gửi yêu cầu bổ sung ảnh/video.');
-          }
+          setDetails('');
+          await onDone('Đã gửi yêu cầu bổ sung ảnh/video.');
         });
       }}
     >
@@ -111,6 +108,7 @@ const PreliminaryOfferForm = ({ value, onDone }: IStepFormProps) => {
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
+          if (isCasePending) return;
           const trimmed = details.trim();
           if (!trimmed) {
             setHasMissing(true);
@@ -125,12 +123,9 @@ const PreliminaryOfferForm = ({ value, onDone }: IStepFormProps) => {
               details: trimmed,
               ...(amountVnd !== null && amountVnd > 0 ? { amountVnd } : {}),
             });
-          }).then(({ isDone }) => {
-            if (isDone) {
-              setDetails('');
-              setAmountVnd(null);
-              void onDone('Đã gửi báo giá sơ bộ cho khách.');
-            }
+            setDetails('');
+            setAmountVnd(null);
+            await onDone('Đã gửi báo giá sơ bộ cho khách.');
           });
         }}
       >
@@ -192,12 +187,9 @@ const ReceiveUnitForm = ({ value, onDone }: IStepFormProps) => {
             details: trimmed,
             handoverVerified: true,
           });
-        }).then(({ isDone }) => {
-          if (isDone) {
-            setDetails('');
-            setIsVerified(false);
-            void onDone('Đã xác nhận nhận mô hình.');
-          }
+          setDetails('');
+          setIsVerified(false);
+          await onDone('Đã xác nhận nhận mô hình.');
         });
       }}
     >
@@ -224,6 +216,8 @@ const ReceiveUnitForm = ({ value, onDone }: IStepFormProps) => {
   );
 };
 
+const MAX_INSPECTION_FILES = 12;
+
 const FinalOfferForm = ({ value, onDone }: IStepFormProps) => {
   const form = useRef<HTMLFormElement>(null);
   const [inspected, setInspected] = useState<readonly BuybackIssue[]>(
@@ -241,10 +235,16 @@ const FinalOfferForm = ({ value, onDone }: IStepFormProps) => {
 
   const hasConditionCase = value.conditionCase !== null;
   const totalMediaCount = inspectionIds.length + value.inspectionEvidence.length;
+  const remaining = MAX_INSPECTION_FILES - inspectionIds.length;
 
   const uploadFiles = async (files: FileList | null): Promise<void> => {
-    const picked = Array.from(files ?? []).slice(0, 12);
+    if (isUploading) return;
+    const picked = Array.from(files ?? []);
     if (picked.length === 0) return;
+    if (picked.length > remaining) {
+      setUploadProblem(`Bạn có thể chọn thêm tối đa ${remaining} tệp. Hãy chọn lại.`);
+      return;
+    }
     if (picked.some((file) => !isEvidenceFile(file))) {
       setUploadProblem('Chỉ nhận ảnh JPG, PNG, WebP hoặc video MP4, WebM, MOV.');
       return;
@@ -272,6 +272,7 @@ const FinalOfferForm = ({ value, onDone }: IStepFormProps) => {
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
+          if (isUploading) return;
           const trimmed = details.trim();
           if (!trimmed || (hasConditionCase && !isConditionConfirmed)) {
             setIsChecked(true);
@@ -290,13 +291,10 @@ const FinalOfferForm = ({ value, onDone }: IStepFormProps) => {
               seriousDamage: hasSeriousDamage,
               ...(amountVnd !== null && amountVnd > 0 ? { amountVnd } : {}),
             });
-          }).then(({ isDone }) => {
-            if (isDone) {
-              setDetails('');
-              setAmountVnd(null);
-              setInspectionIds([]);
-              void onDone('Đã gửi giá chốt sau kiểm hàng.');
-            }
+            setDetails('');
+            setAmountVnd(null);
+            setInspectionIds([]);
+            await onDone('Đã gửi giá chốt sau kiểm hàng.');
           });
         }}
       >
@@ -306,7 +304,7 @@ const FinalOfferForm = ({ value, onDone }: IStepFormProps) => {
 
         <FormField
           label="Video mở kiện và ảnh kiểm hàng"
-          hint={`Đã có ${totalMediaCount} tệp kiểm hàng (bắt buộc trước khi gửi giá chốt).`}
+          hint={`Đã có ${totalMediaCount} tệp kiểm hàng (bắt buộc trước khi gửi giá chốt). Có thể thêm ${remaining} tệp nữa (tối đa ${MAX_INSPECTION_FILES} tệp mới).`}
         >
           {(attrs) => (
             <input
@@ -314,7 +312,7 @@ const FinalOfferForm = ({ value, onDone }: IStepFormProps) => {
               type="file"
               multiple
               accept={EVIDENCE_ACCEPT}
-              disabled={isUploading || isBusy}
+              disabled={isUploading || isBusy || remaining === 0}
               className="block min-h-11 w-full min-w-0 text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-control file:border file:border-solid file:border-line-strong file:bg-fill file:px-4 file:font-medium dark:file:border-strokedark dark:file:bg-boxdark-2 dark:file:text-bodydark1"
               onChange={(event) => {
                 void uploadFiles(event.target.files).finally(() => {
@@ -449,8 +447,8 @@ const TradeRefundApprovalBox = ({ value, onDone }: IStepFormProps) => {
   return (
     <div className="flex flex-col gap-3 rounded-control border border-warning/40 bg-warning/10 p-3">
       <p className="text-sm font-medium">
-        Đổi hàng có khoản shop trả lại khách <Money amountVnd={Math.abs(quote.differenceVnd)} size="sm" />. Cần Admin
-        duyệt trước khi khách chấp nhận.
+        Đổi hàng có khoản cửa hàng trả lại khách <Money amountVnd={Math.abs(quote.differenceVnd)} size="sm" />. Cần quản
+        trị viên duyệt trước khi khách chấp nhận.
       </p>
       {problem ? <Alert>{problem}</Alert> : null}
       <Button
@@ -459,12 +457,11 @@ const TradeRefundApprovalBox = ({ value, onDone }: IStepFormProps) => {
         onClick={() => {
           void write(async () => {
             await actOnBuyback(value.id, { action: 'approve_trade_refund', expectedVersion: value.version });
-          }).then(({ isDone }) => {
-            if (isDone) void onDone('Đã duyệt khoản shop trả lại.');
+            await onDone('Đã duyệt khoản cửa hàng trả lại.');
           });
         }}
       >
-        Duyệt khoản shop trả lại
+        Duyệt khoản cửa hàng trả lại
       </Button>
     </div>
   );
@@ -493,12 +490,12 @@ const SettlementForm = ({ value, onDone }: IStepFormProps) => {
   const isCustomerPays = isTrade && difference !== null && difference > 0;
 
   const amountLabel = !isTrade
-    ? 'Số tiền shop chuyển khách (VND)'
+    ? 'Số tiền cửa hàng chuyển khách (VND)'
     : isCustomerPays
       ? 'Khoản chênh lệch khách trả thêm (VND)'
       : isEvenTrade
         ? 'Chênh lệch (VND, ngang giá là 0)'
-        : 'Khoản chênh lệch shop trả khách (VND)';
+        : 'Khoản chênh lệch cửa hàng trả khách (VND)';
   const referenceLabel = isEvenTrade
     ? 'Mã biên nhận bàn giao'
     : isCustomerPays
@@ -507,7 +504,7 @@ const SettlementForm = ({ value, onDone }: IStepFormProps) => {
   const confirmLabel = isEvenTrade
     ? 'Tôi xác nhận hai bên ngang giá, không có khoản tiền nào cần chuyển.'
     : isCustomerPays
-      ? 'Tôi đã xác minh shop nhận đủ đúng số tiền này trên sao kê.'
+      ? 'Tôi đã xác minh cửa hàng nhận đủ đúng số tiền này trên sao kê.'
       : 'Tôi đã xác minh đúng số tiền này đã chuyển cho khách.';
   const submitLabel = !isTrade
     ? 'Xác nhận đã thanh toán'
@@ -543,8 +540,7 @@ const SettlementForm = ({ value, onDone }: IStepFormProps) => {
             details: note,
             moneyVerified: true,
           });
-        }).then(({ isDone }) => {
-          if (isDone) void onDone('Đã ghi nhận tất toán.');
+          await onDone('Đã ghi nhận tất toán.');
         });
       }}
     >
@@ -622,8 +618,7 @@ const ReturnStepForm = ({ value, onDone }: IStepFormProps) => {
               inboundReference: tracking,
               handoverVerified: true,
             });
-          }).then(({ isDone }) => {
-            if (isDone) void onDone('Đã xác nhận gửi trả mô hình.');
+            await onDone('Đã xác nhận gửi trả mô hình.');
           });
         }}
       >
@@ -670,11 +665,8 @@ const ReturnStepForm = ({ value, onDone }: IStepFormProps) => {
             expectedVersion: value.version,
             details: trimmed,
           });
-        }).then(({ isDone }) => {
-          if (isDone) {
-            setDetails('');
-            void onDone('Đã gửi điều kiện hoàn trả cho khách.');
-          }
+          setDetails('');
+          await onDone('Đã gửi điều kiện hoàn trả cho khách.');
         });
       }}
     >
@@ -740,7 +732,7 @@ export const BuybackStepsSection = ({ value, onChanged }: IBuybackStepsSectionPr
         {status === 'returning' ? <ReturnStepForm value={value} onChanged={onChanged} onDone={handleDone} /> : null}
         {status === 'completed' ? (
           <p className="text-sm text-muted dark:text-bodydark">
-            Đã tất toán. Thực hiện kiểm duyệt QC, nhập kho và đăng bán ở cột bên trái.
+            Đã tất toán. Thực hiện kiểm duyệt, nhập kho và đăng bán ở cột bên trái.
           </p>
         ) : null}
         {status === 'cancelled' ? (

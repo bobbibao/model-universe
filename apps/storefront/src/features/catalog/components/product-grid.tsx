@@ -6,8 +6,8 @@ const GRID = 'catalog-product-grid grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-
 
 export const ProductGrid = ({ products }: { readonly products: readonly ProductCardView[] }) => (
   <div className={GRID}>
-    {products.map((product) => (
-      <ShopProductCard key={product.id} product={toProductCardData(product)} />
+    {products.map((product, index) => (
+      <ShopProductCard key={product.id} product={toProductCardData(product)} isPriority={index === 0} />
     ))}
   </div>
 );

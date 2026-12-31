@@ -2,7 +2,7 @@ import type { operations } from '@mu/api-client';
 import type { LoaderFunctionArgs } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
-import { rowsInWindow, TABS_PX } from '../../../lib/utils/list-size';
+import type { StaffRole } from '../../session/utils/session';
 import { loadSettings, settingOf } from '../utils/agent-settings';
 
 type AnswerOf<TName extends keyof operations> = operations[TName] extends {
@@ -26,7 +26,16 @@ export type MarketSource = AnswerOf<'AdminMarketController_listSources_v1'>[numb
 
 export const MAX_LENGTHS = { name: 100, notes: 2_000, title: 255, address: 255 } as const;
 
-const pageOf = (search: URLSearchParams): number => Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+export const marketEmptyText = (
+  role: StaffRole,
+  competitors: readonly Competitor[],
+  message: string,
+  instruction: string,
+): string => {
+  if (role !== 'ADMIN') return message;
+  if (competitors.length === 0) return 'Hãy thêm đối thủ trước ở mục “Đối thủ”.';
+  return `${message} ${instruction}`;
+};
 
 export const competitorOptions = (competitors: readonly Competitor[]) =>
   competitors.map(({ id, name }) => ({ value: String(id), label: name }));
@@ -52,25 +61,20 @@ const loadTrends = async () => {
   };
 };
 
+export const fetchCompetitorPrices = async (page: number, perPage: number): Promise<PricePage> =>
+  bodyOf(await shopApi.GET('/api/v1/admin/market/prices', { params: { query: { page, perPage } } }));
+
+export const fetchCompetitorCampaigns = async (page: number, perPage: number): Promise<CampaignPage> =>
+  bodyOf(await shopApi.GET('/api/v1/admin/market/campaigns', { params: { query: { page, perPage } } }));
+
 /** Only what the open tab shows. */
 export const loadMarket = async ({ request }: LoaderFunctionArgs) => {
   const search = new URL(request.url).searchParams;
-  const query = { page: pageOf(search), perPage: rowsInWindow(TABS_PX) };
   switch (search.get('tab')) {
-    case 'prices': {
-      const [competitors, prices] = await Promise.all([
-        loadCompetitors(),
-        shopApi.GET('/api/v1/admin/market/prices', { params: { query } }),
-      ]);
-      return { tab: 'prices', competitors, prices: bodyOf(prices) } as const;
-    }
-    case 'campaigns': {
-      const [competitors, campaigns] = await Promise.all([
-        loadCompetitors(),
-        shopApi.GET('/api/v1/admin/market/campaigns', { params: { query } }),
-      ]);
-      return { tab: 'campaigns', competitors, campaigns: bodyOf(campaigns) } as const;
-    }
+    case 'prices':
+      return { tab: 'prices', competitors: await loadCompetitors() } as const;
+    case 'campaigns':
+      return { tab: 'campaigns', competitors: await loadCompetitors() } as const;
     case 'trends':
       return { tab: 'trends', ...(await loadTrends()) } as const;
     default:

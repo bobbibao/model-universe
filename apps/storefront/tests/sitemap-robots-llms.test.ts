@@ -5,8 +5,8 @@ import robots from '@/app/robots';
 import { GET as getSitemapIndex } from '@/app/sitemap.xml/route';
 import { GET as getSitemapFile } from '@/app/sitemaps/[file]/route';
 import { GUIDES } from '@/features/guides/utils/data';
-import { SITEMAP_KINDS, type SitemapKind } from '@/seo/sitemap';
-import { stubShopApi, stubShopApiFailure } from './fake-shop-api';
+import { SITEMAP_KINDS, sitemapXml, type SitemapKind } from '@/seo/sitemap';
+import { productOf, stubShopApi, stubShopApiFailure } from './fake-shop-api';
 
 const getSitemap = (file: string): Promise<Response> =>
   getSitemapFile(new Request(`https://modeluniverse.vn/sitemaps/${file}`), { params: Promise.resolve({ file }) });
@@ -96,8 +96,35 @@ describe('sitemap, robots, manifest, and llms.txt', () => {
     expect(config.sitemap).toBe('https://modeluniverse.vn/sitemap.xml');
     const firstRule = Array.isArray(config.rules) ? config.rules[0] : config.rules;
     expect(firstRule?.disallow).toEqual(
-      expect.arrayContaining(['/api/', '/*/admin', '/*/admin/*', '/*/cart', '/*/reservations']),
+      expect.arrayContaining([
+        '/api/',
+        '/*/admin',
+        '/*/admin/*',
+        '/*/cart',
+        '/*/reservations',
+        '/*/services/reserve',
+        '/*/partner',
+        '/*/partner/*',
+      ]),
     );
+    expect(firstRule?.disallow).not.toContain('/*/services/partner');
+  });
+
+  it('drops blank slugs and normalizes product image URLs in sitemaps', async () => {
+    const broken = productOf({ id: 99, slug: '   ', imageUrl: '/uploads/x.webp' });
+    const blankImage = productOf({ id: 100, slug: 'valid-kit', imageUrl: '   ' });
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(Response.json({ items: [broken, blankImage], page: 1, perPage: 100, total: 2 })),
+    );
+    const { pages, xml } = await sitemapOf('products');
+    expect(pages).toEqual([
+      'https://modeluniverse.vn/vi/san-pham/valid-kit',
+      'https://modeluniverse.vn/en/san-pham/valid-kit',
+    ]);
+    expect(xml).not.toContain('<image:loc>');
+    expect(
+      sitemapXml('https://modeluniverse.vn', [{ path: '/san-pham/valid-kit', images: ['uploads/a.webp'] }]),
+    ).toContain('<image:loc>https://modeluniverse.vn/uploads/a.webp</image:loc>');
   });
 
   it('publishes a web app manifest pointing at /vi', () => {

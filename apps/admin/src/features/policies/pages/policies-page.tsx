@@ -14,7 +14,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 const StateBadge = ({ name, current }: { readonly name: PolicyName; readonly current: Policy | undefined }) => {
   if (current) return <StatusBadge status="active" label={`Bản ${current.version}`} />;
   return POLICIES[name].isInForceByDefault ? (
-    <StatusBadge status="info" label="Mặc định v6.2" />
+    <StatusBadge status="info" label="Mặc định" />
   ) : (
     <StatusBadge status="warning" label="Chưa duyệt" />
   );
@@ -49,7 +49,7 @@ const History = ({ name, versions }: { readonly name: PolicyName; readonly versi
         ) : (
           <p>
             {POLICIES[name].isInForceByDefault
-              ? 'Chưa có bản nào. Voucher đang được kiểm tra bằng ngưỡng mặc định của quy tắc v6.2.'
+              ? 'Chưa có bản nào. Mã ưu đãi đang được kiểm tra theo ngưỡng mặc định của hệ thống.'
               : 'Chưa có bản nào, nên cửa hàng chưa nhận giao dịch mới loại này.'}
           </p>
         )}

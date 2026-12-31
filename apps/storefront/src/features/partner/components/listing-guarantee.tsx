@@ -207,9 +207,15 @@ export const ListingGuarantee = ({ listing, onLock }: IListingGuaranteeProps) =>
       </div>
       <p className="mu-note">{t('intro')}</p>
       {error === undefined ? null : (
-        <button type="button" className="mu-button-secondary" onClick={() => void reload()}>
-          {tCommon('refresh')}
-        </button>
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200"
+        >
+          <p>{problemText(error)}</p>
+          <button type="button" className="mu-button-secondary" onClick={() => void reload()}>
+            {tCommon('retry')}
+          </button>
+        </div>
       )}
       {error === undefined && !detail ? <p role="status">{tCommon('loading')}</p> : null}
       {error === undefined && detail ? recordsOf(detail) : null}

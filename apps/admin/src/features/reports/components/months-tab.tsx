@@ -49,7 +49,7 @@ export const MonthsTab = ({ months, monthly, products, customers, distributions,
       <LineChartCard
         title={`${MEASURES[measure]} theo tháng`}
         headerAction={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Select
               aria-label="Khoảng thời gian"
               className="w-40"
@@ -80,7 +80,7 @@ export const MonthsTab = ({ months, monthly, products, customers, distributions,
           <ol className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
             {products.map(({ productId, name, quantity, revenueVnd }) => (
               <li key={productId} className="flex justify-between gap-4 py-1.5">
-                <Link to={`/products/${productId}`} className="wrap-anywhere hover:underline">
+                <Link to={`/products/${productId}`} className="wrap-anywhere hover:underline max-sm:min-h-11">
                   {name}
                 </Link>
                 <span className="shrink-0 text-right">

@@ -22,6 +22,7 @@ const UNKNOWN_IDENTITY = {
   weight: null,
   dimensions: null,
   packaging: null,
+  modelKind: null,
 };
 
 /** A unit nobody has checked yet: staff describe it before it goes on sale. */

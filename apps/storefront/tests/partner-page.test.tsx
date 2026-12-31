@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/feedback/toast';
@@ -88,6 +88,15 @@ describe('applying to sell', () => {
       'href',
       '/auth/signin?redirect=%2Fservices%2Fpartner',
     );
+  });
+
+  it('shows an error message with retry when the profile fails to load', async () => {
+    let shouldFail = true;
+    open({ [PROFILE]: () => (shouldFail ? { status: 500 } : { body: { partner: VERIFIED } }) });
+    const alert = await screen.findByRole('alert');
+    shouldFail = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByRole('heading', { name: 'Kệ Gundam' })).toBeInTheDocument();
   });
 
   it('starts with what the account knows and sends a complete application', async () => {

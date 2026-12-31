@@ -9,6 +9,7 @@ export const ACCOUNT: Account = {
   phone: '0900000001',
   address: '1 Đường Thử, Quận 1',
   gender: 'F',
+  birthDate: null,
   avatar: null,
   role: 'USER',
   commerceScopes: [],

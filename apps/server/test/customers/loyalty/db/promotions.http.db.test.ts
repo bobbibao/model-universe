@@ -10,7 +10,7 @@ import { startApi } from '#test/support/test-apps.js';
 
 const URL = '/api/v1/promotions';
 const DAY_MS = 86_400_000;
-const PERKS = ['checkin', 'wheel', 'missions/share', 'vouchers/1/claim'];
+const PERKS = ['checkin', 'wheel', 'missions/review', 'vouchers/1/claim'];
 
 let app: Awaited<ReturnType<typeof startApi>>;
 let sequelize: Sequelize;
@@ -75,7 +75,10 @@ it('needs a signed-in customer', async () => {
 });
 
 it('gives nothing before the owner approved the loyalty policy', async () => {
-  for (const perk of ['checkin', 'wheel', 'missions/share']) {
+  await sequelize.query(`UPDATE identity."user" SET phone = '0901234567', address = 'Huế' WHERE id = :userId`, {
+    replacements: { userId },
+  });
+  for (const perk of ['checkin', 'wheel', 'missions/complete_profile']) {
     const { status, body } = await take(perk);
     expect([status, body]).toMatchObject([409, { reason: 'POLICY_APPROVAL_REQUIRED' }]);
   }
@@ -137,7 +140,7 @@ describe('with an approved policy', () => {
   });
 
   it('gives the points of a mission once, and only when it is done', async () => {
-    await take('missions/unknown').expect(404);
+    await take('missions/share').expect(404);
     for (const mission of ['complete_profile', 'first_order', 'review'])
       expect((await take(`missions/${mission}`).expect(409)).body).toMatchObject({ reason: 'MISSION_INCOMPLETE' });
     await sequelize.query(`UPDATE identity."user" SET phone = '0901234567', address = 'Huế' WHERE id = :userId`, {
@@ -154,14 +157,13 @@ describe('with an approved policy', () => {
     });
     for (const [mission, points] of [
       ['complete_profile', 20],
-      ['review', 15],
-      ['share', 5],
+      ['review', 10],
     ] as const) {
       const results = await Promise.all([take(`missions/${mission}`), take(`missions/${mission}`)]);
       expect(results.map(({ status }) => status).sort()).toEqual([200, 409]);
       expect(results.find(({ status }) => status === 200)?.body).toEqual({ mission, points });
     }
-    expect((await ledger()).reduce((sum, entry) => sum + entry.balance_delta, 0)).toBe(40);
+    expect((await ledger()).reduce((sum, entry) => sum + entry.balance_delta, 0)).toBe(30);
   });
 
   it('shows the points that came while the member was away', async () => {

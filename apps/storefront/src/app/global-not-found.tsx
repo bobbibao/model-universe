@@ -5,7 +5,11 @@ import NotFound from './[locale]/not-found';
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const t = await getTranslations('notFound');
-  return { title: `${t('title')} | Model Universe` };
+  return {
+    title: `${t('title')} | Model Universe`,
+    description: t('text'),
+    robots: { index: false, follow: false },
+  };
 };
 
 /**

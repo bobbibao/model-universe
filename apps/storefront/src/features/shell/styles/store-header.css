@@ -218,10 +218,3 @@
     --brand-word: 16px;
   }
 }
-
-/* Mobile already exposes the assistant in its navigation; keep the same space free of duplicate controls. */
-@media (max-width: 640px) {
-  body:has(.store-header) .agent-launcher {
-    display: none;
-  }
-}

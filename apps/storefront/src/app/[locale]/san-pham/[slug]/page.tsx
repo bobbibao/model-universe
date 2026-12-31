@@ -2,10 +2,13 @@ import { SITE_NAME } from '@/lib/shop/contact';
 import { formatVnd } from '@mu/ui';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { Suspense } from 'react';
+import { ProductGifts } from '@/features/catalog/components/product-gifts';
 import { ProductDetailPage } from '@/features/catalog/pages/product-detail-page';
 import {
   getPublicProduct,
   listAllProducts,
+  listProductGifts,
   listRelatedProducts,
   type ProductPageView,
 } from '@/features/catalog/utils/data';
@@ -22,7 +25,14 @@ import { unitPath } from '@/lib/shop/product-path';
 import type { PageSearchParams } from '@/lib/utils/search-params';
 import { breadcrumbSchema, organizationId, productSpecifications, RETURN_POLICY } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
-import { canonicalOption, pageMetadata, productSeoDescription, productSeoTitle, successorSlug } from '@/seo/metadata';
+import {
+  canonicalOption,
+  OG_IMAGE,
+  pageMetadata,
+  productSeoDescription,
+  productSeoTitle,
+  successorSlug,
+} from '@/seo/metadata';
 
 /** Prices and stock are those of the moment. */
 export const dynamic = 'force-dynamic';
@@ -42,6 +52,9 @@ const ITEM_CONDITIONS: Record<string, string> = {
 
 const toAbsoluteUrl = (base: string, url: string): string =>
   url.startsWith('http://') || url.startsWith('https://') ? url : `${base}${url.startsWith('/') ? '' : '/'}${url}`;
+
+const productImages = (base: string, imageUrl: string, images: readonly string[]): readonly string[] =>
+  [...new Set([imageUrl, ...images].map((url) => url.trim()).filter(Boolean))].map((url) => toAbsoluteUrl(base, url));
 
 const formatSku = (raw?: string | null, fallback?: string | number): string => {
   const val = (raw ?? (fallback !== undefined ? `MU-${fallback}` : '')).trim();
@@ -85,7 +98,7 @@ export async function generateMetadata(props: IProductPageProps): Promise<Metada
   const { locale, product, canonical } = await productForSeo(props);
   const base = getSiteUrl();
   const uiLocale = isEnglish(locale) ? 'en' : 'vi';
-  const imageUrl = product.imageUrl ? toAbsoluteUrl(base, product.imageUrl) : undefined;
+  const imageUrl = productImages(base, product.imageUrl, product.images)[0];
 
   return pageMetadata(base, {
     locale,
@@ -95,18 +108,33 @@ export async function generateMetadata(props: IProductPageProps): Promise<Metada
       rating: product.rating,
       reviewCount: product.reviewCount,
     }),
-    keywords: [
-      product.name,
-      product.brandName,
-      product.modelCode ?? '',
-      product.scale ? `mô hình ${product.scale}` : '',
-      `mô hình ${product.brandName}`,
-      product.condition === 'new' ? `${product.name} new` : `${product.name} 2hand`,
-      'mô hình lắp ráp',
-    ].filter(Boolean),
+    keywords: isEnglish(locale)
+      ? [
+          product.name,
+          product.brandName,
+          product.modelCode ?? '',
+          product.scale ? `${product.scale} model kit` : '',
+          `${product.brandName} model kit`,
+          product.condition === 'new' ? `${product.name} new` : `${product.name} pre-owned`,
+          'model kit',
+        ].filter(Boolean)
+      : [
+          product.name,
+          product.brandName,
+          product.modelCode ?? '',
+          product.scale ? `mô hình ${product.scale}` : '',
+          `mô hình ${product.brandName}`,
+          product.condition === 'new' ? `${product.name} new` : `${product.name} 2hand`,
+          'mô hình lắp ráp',
+        ].filter(Boolean),
     image: imageUrl ? { url: imageUrl, alt: product.name } : undefined,
   });
 }
+
+const renderGifts = async (productId: number) => {
+  const gifts = await listProductGifts(productId).catch(() => []);
+  return <ProductGifts gifts={gifts} />;
+};
 
 export default async function Page(props: IProductPageProps) {
   const { locale, page, product, canonical } = await productForSeo(props);
@@ -120,6 +148,7 @@ export default async function Page(props: IProductPageProps) {
   const description =
     [isEnglish(locale) ? product.descriptionEn : product.descriptionVi, product.description].find(Boolean) ??
     productSeoDescription(product, locale, formatVnd(product.salePriceVnd, locale));
+  const images = productImages(base, product.imageUrl, product.images);
 
   const productSchema = {
     '@context': 'https://schema.org',
@@ -129,18 +158,26 @@ export default async function Page(props: IProductPageProps) {
     sku: formatSku(product.sku, product.id),
     mpn: formatSku([product.modelCode, product.sku].find(Boolean), product.id),
     additionalProperty: productSpecifications(product, locale),
-    image: [...new Set([product.imageUrl, ...product.images].filter(Boolean))].map((img) => toAbsoluteUrl(base, img)),
+    image: images.length > 0 ? images : [`${base}${OG_IMAGE.path}`],
     description,
     brand: {
       '@type': 'Brand',
       name: product.brandName,
     },
-    category: product.category?.name ?? (product.scale ? `Mô hình lắp ráp tỷ lệ ${product.scale}` : 'Mô hình lắp ráp'),
-    ...(product.reviewCount > 0
+    category:
+      product.category?.name ??
+      (isEnglish(locale)
+        ? product.scale
+          ? `${product.scale} scale model kit`
+          : 'Model kit'
+        : product.scale
+          ? `Mô hình lắp ráp tỷ lệ ${product.scale}`
+          : 'Mô hình lắp ráp'),
+    ...(product.reviewCount > 0 && product.rating > 0
       ? {
           aggregateRating: {
             '@type': 'AggregateRating',
-            ratingValue: product.rating,
+            ratingValue: Math.round(product.rating * 10) / 10,
             reviewCount: product.reviewCount,
             bestRating: 5,
             worstRating: 1,
@@ -165,7 +202,7 @@ export default async function Page(props: IProductPageProps) {
       sku: formatSku(unit.sku, unit.id),
       priceCurrency: 'VND',
       price: unit.salePriceVnd,
-      priceValidUntil: '2027-12-31',
+      priceValidUntil: unit.discountEndsAt?.slice(0, 10) ?? '2027-12-31',
       availability: unit.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       itemCondition: ITEM_CONDITIONS[seoConditionOf(unit)] ?? ITEM_CONDITIONS.preowned,
       seller: {
@@ -207,6 +244,11 @@ export default async function Page(props: IProductPageProps) {
             .toSorted((a, b) => a.id - b.id)
             .map((unit) => ({ ...unit, href: unitPath(canonical, unit.id) }))}
           related={related}
+          gifts={
+            <Suspense key={product.id} fallback={null}>
+              {renderGifts(product.id)}
+            </Suspense>
+          }
           hasAssistant={getStorefrontEnv().hasAssistant}
           reviews={reviews ? <ProductReviewsSection productId={page.id} rating={page.rating} latest={reviews} /> : null}
         />

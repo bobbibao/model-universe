@@ -1,10 +1,12 @@
 export type ErrorCode =
   'invalid_request' | 'unauthorized' | 'forbidden' | 'not_found' | 'conflict' | 'rate_limited' | 'unavailable';
 
-interface IErrorDetail {
+export interface IErrorDetail {
   /** The field in the request, such as `lines.0.sku`. */
   readonly path: string;
   readonly message: string;
+  /** Like the reason of the whole error, when each entry of a list has one of its own. */
+  readonly reason?: string;
 }
 
 interface IDomainErrorOptions extends ErrorOptions {

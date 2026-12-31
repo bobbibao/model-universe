@@ -149,7 +149,7 @@ export const ReturnCasePanel = ({ returnId, onAnswered }: IReturnCasePanelProps)
 
   return (
     <section className="mt-5 space-y-4 border-t border-slate-200 pt-5">
-      <h3 className="text-xl font-bold">{t(state === 'accepted' || state === 'resolved' ? 'title' : 'outcome')}</h3>
+      <h4 className="text-xl font-bold">{t(state === 'accepted' || state === 'resolved' ? 'title' : 'outcome')}</h4>
       <p role="status" className="mu-note">
         {t(`state.${state}`)}
       </p>

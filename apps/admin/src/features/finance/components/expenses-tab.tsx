@@ -1,9 +1,10 @@
 import { Button, DataTable, type IDataTableColumn, Modal, Money, useToast } from '@mu/ui';
-import { type ReactNode, useId, useState } from 'react';
+import { type ReactNode, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { DateField, TextAreaField } from '../../../components/forms/fields';
 import { useWrite } from '../../../hooks/use-write';
+import { useReturnFocus } from '../../../lib/focus/focus-management';
 import { orderCode, orderPath } from '../../orders/utils/order';
 import { dayText } from '../../reports/utils/report';
 import { CATEGORY_LABELS, type CostType, PAYMENT_LABELS } from '../utils/cost';
@@ -44,7 +45,7 @@ const ReversalModal = ({ expense, onClose, onSaved }: IReversalModalProps) => {
       onOpenChange={() => {
         if (!isBusy) onClose();
       }}
-      title={`Đảo chi phí #${expense.id}`}
+      title={`Đảo khoản #${expense.id}`}
       description="Khoản gốc vẫn được giữ. Hãy ghi nhận lại với thông tin đúng nếu cần."
       footer={
         <Button type="submit" form={formId} variant="danger" isLoading={isBusy}>
@@ -174,8 +175,11 @@ interface IExpensesTabProps {
 
 /** What the shop spent in the period. */
 export const ExpensesTab = ({ expenses, types, isLoading, toolbar, onPageChange, onSaved }: IExpensesTabProps) => {
+  const container = useRef<HTMLDivElement>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [reversed, setReversed] = useState<Expense>();
+
+  useReturnFocus(isAdding || reversed !== undefined, container);
   const { items, page, total } = expenses;
   const actions: IDataTableColumn<Expense> = {
     key: 'actions',
@@ -185,24 +189,24 @@ export const ExpensesTab = ({ expenses, types, isLoading, toolbar, onPageChange,
         <Button
           size="sm"
           variant="ghost"
-          aria-label={`Đảo chi phí #${expense.id}`}
+          aria-label={`Đảo khoản #${expense.id}`}
           onClick={() => {
             setReversed(expense);
           }}
         >
-          Đảo
+          Đảo khoản
         </Button>
       ) : null,
   };
   return (
-    <>
+    <div ref={container}>
       {toolbar}
       <DataTable
         columns={[...COLUMNS, actions]}
         data={items}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Chưa ghi nhận chi phí nào trong kỳ."
+        emptyText='Chưa ghi nhận chi phí nào trong kỳ. Bấm "Ghi nhận chi phí" để thêm khoản chi đầu tiên.'
         pagination={{ page, total, totalPages: Math.max(1, Math.ceil(total / PER_PAGE)) }}
         onPageChange={onPageChange}
         storageKey="admin-expenses"
@@ -236,6 +240,6 @@ export const ExpensesTab = ({ expenses, types, isLoading, toolbar, onPageChange,
           }}
         />
       ) : null}
-    </>
+    </div>
   );
 };

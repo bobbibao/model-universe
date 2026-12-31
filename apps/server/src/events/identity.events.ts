@@ -9,3 +9,9 @@ export const profileCompletedEvent = defineEvent(
   'identity.ProfileCompleted.v1',
   z.object({ userId: z.int().positive() }),
 );
+
+/** A new customer signed up with the code of a member. Nobody checked the code yet. */
+export const accountReferredEvent = defineEvent(
+  'identity.AccountReferred.v1',
+  z.object({ userId: z.int().positive(), code: z.string() }),
+);

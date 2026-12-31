@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { ProductImage } from '@/components/product/product-image';
 import { useToast } from '@/components/feedback/toast';
 import { useNoticesOf } from '@/features/notices/hooks/use-notices-of';
@@ -23,12 +23,6 @@ const DEADLINE_KINDS: ReadonlySet<string> = new Set(['reservation_deadline']);
 const HOURS_PER_DAY = 24;
 /** Below this width the open hold is under the whole list. */
 const NARROW = '(max-width: 1023px)';
-
-const CALLS: IRequestCalls<HoldSummary, Hold> = {
-  list: () => answerOf(visitorApi().GET('/api/v1/reservations')),
-  read: (reservationId) =>
-    answerOf(visitorApi().GET('/api/v1/reservations/{reservationId}', { params: { path: { reservationId } } })),
-};
 
 interface IOpenProps {
   readonly onOpen: (id: number) => void;
@@ -109,11 +103,31 @@ const HoldCards = ({
 
 const Workspace = () => {
   const t = useTranslations('reservation');
+  const tCommon = useTranslations('common');
   const tRequests = useTranslations('requests');
   const { notify } = useToast();
   const linkedId = idParam(useSearchParams().get('hold') ?? undefined);
-  const { rows, selected, isBusy, hasFailed, load, open, refresh, show, step } = useRequests(CALLS, null);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const calls = useMemo<IRequestCalls<HoldSummary, Hold>>(
+    () => ({
+      list: async () => {
+        try {
+          return await answerOf(visitorApi().GET('/api/v1/reservations'));
+        } finally {
+          setIsLoaded(true);
+        }
+      },
+      read: (reservationId) =>
+        answerOf(visitorApi().GET('/api/v1/reservations/{reservationId}', { params: { path: { reservationId } } })),
+    }),
+    [],
+  );
+  const { rows, selected, isBusy, hasFailed, load, open, refresh, show, step } = useRequests(calls, null);
   const selectedId = selected?.id;
+  const retry = (): void => {
+    void load();
+    if (linkedId !== null && selected === null) void open(linkedId);
+  };
 
   // A hold that was just asked for opens straight away, with how to pay for it.
   useEffect(() => {
@@ -183,11 +197,19 @@ const Workspace = () => {
     <>
       <DeadlineNotices onOpen={(id) => void open(id)} />
       {hasFailed && (
-        <button type="button" className="mu-button" onClick={() => void load()}>
-          {t('retry')}
-        </button>
+        <div className="mu-panel mb-4 space-y-3 p-6" role="alert">
+          <p className="text-sm text-danger">{tCommon('error')}</p>
+          <button type="button" className="mu-button" onClick={retry}>
+            {t('retry')}
+          </button>
+        </div>
       )}
-      {!hasFailed && rows.length === 0 && <NoHolds />}
+      {!hasFailed && !isLoaded && rows.length === 0 && (
+        <p className="mu-note py-8" role="status">
+          {tCommon('loading')}
+        </p>
+      )}
+      {!hasFailed && isLoaded && rows.length === 0 && <NoHolds />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <HoldCards rows={rows} selectedId={selectedId} onOpen={(id) => void open(id)} />
         {selected && steps && (
@@ -218,7 +240,14 @@ export interface IHoldWorkspaceProps {
 
 /** The holds of a customer, and the open one with everything they can do about it. */
 export const HoldWorkspace = ({ guest }: IHoldWorkspaceProps) => {
-  const { account } = useSession();
+  const tCommon = useTranslations('common');
+  const { account, status } = useSession();
+  if (status === 'loading')
+    return (
+      <p className="mu-note py-8" role="status">
+        {tCommon('loading')}
+      </p>
+    );
   // Another person in the same tab starts with empty forms.
   return account ? <Workspace key={account.id} /> : guest;
 };

@@ -45,7 +45,7 @@ export const Page = () => {
       subtitle={`Tháng ${month}/${year}`}
       stats={
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Doanh thu của shop" amountVnd={card.revenueVnd} detail={paceText(card)} />
+          <StatCard label="Doanh thu của cửa hàng" amountVnd={card.revenueVnd} detail={paceText(card)} />
           <StatCard label="Doanh thu từ chiến dịch của AI" amountVnd={card.attributedRevenueVnd} />
           <StatCard
             label="Lợi nhuận gộp tăng thêm (đã đo)"
@@ -65,7 +65,7 @@ export const Page = () => {
         columns={COLUMNS}
         data={card.platforms}
         rowKey={({ platform }) => platform}
-        emptyText="Chưa có quảng cáo nào chạy trong tháng."
+        emptyText="Tháng này chưa có kết quả quảng cáo theo nền tảng."
         labels={{ tableRegion: 'Quảng cáo theo nền tảng', recordCount: (count) => `${count} nền tảng` }}
       />
     </ListPage>

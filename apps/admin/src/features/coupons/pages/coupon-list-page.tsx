@@ -11,14 +11,17 @@ import {
   StatusBadge,
   useToast,
 } from '@mu/ui';
-import { useState } from 'react';
-import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
+import { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
+import { useReturnFocus } from '../../../lib/focus/focus-management';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useSearchText } from '../../../hooks/use-search-text';
 import { useWrite } from '../../../hooks/use-write';
-import { paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
+import { paginationOf } from '../../../lib/utils/list-size';
 import { type CouponRow, couponState, isEditable, removeCoupon } from '../utils/coupon';
 import { CouponForm } from '../components/coupon-form';
 
@@ -38,13 +41,6 @@ const readQuery = (search: URLSearchParams) => ({
   page: Math.max(1, Math.trunc(Number(search.get('page'))) || 1),
 });
 type CouponQuery = ReturnType<typeof readQuery>;
-
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const query = readQuery(new URL(request.url).searchParams);
-  const { status, ...asked } = query;
-  const sent = { ...asked, perPage: rowsInWindow(), ...(status && { status }) };
-  return { query, coupons: bodyOf(await shopApi.GET('/api/v1/admin/coupons', { params: { query: sent } })) };
-};
 
 const BenefitText = ({ coupon }: { readonly coupon: CouponRow }) => {
   const { benefitType, fixedAmountVnd, discountPercent, maxDiscountVnd, maxShippingVnd, minOrderVnd } = coupon;
@@ -133,15 +129,21 @@ type Opened =
   { readonly kind: 'form'; readonly coupon?: CouponRow } | { readonly kind: 'remove'; readonly coupon: CouponRow };
 
 export const Page = () => {
-  const { query, coupons } = useLoaderData<typeof loader>();
-  const [, setSearch] = useSearchParams();
-  const { revalidate } = useRevalidator();
-  const isLoading = useNavigation().state === 'loading';
+  const [search, setSearch] = useSearchParams();
   const { notify } = useToast();
-  const { write, problem } = useWrite();
+  const { write, problem, clearProblem } = useWrite();
+  const pageContainer = useRef<HTMLElement>(null);
   const [opened, setOpened] = useState<Opened>();
 
-  const show = (change: Partial<CouponQuery>): void => {
+  useReturnFocus(opened !== undefined, pageContainer);
+
+  const open = (next: Opened): void => {
+    clearProblem();
+    setOpened(next);
+  };
+
+  const query = readQuery(search);
+  const show = (change: Partial<CouponQuery>, replace = false): void => {
     const next = { ...query, page: 1, ...change };
     setSearch(
       {
@@ -151,19 +153,44 @@ export const Page = () => {
         ...(next.direction === 'asc' && { direction: 'asc' }),
         ...(next.page > 1 && { page: String(next.page) }),
       },
-      { replace: 'search' in change },
+      { replace: replace || 'search' in change },
     );
   };
-  const [text, setText] = useSearchText(query.search, (search) => {
-    show({ search });
+  const [text, setText] = useSearchText(query.search, (q) => {
+    show({ search: q });
   });
+
+  const {
+    data: coupons,
+    isLoading,
+    problem: loadProblem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page: query.page,
+    queryKey: JSON.stringify({
+      search: query.search,
+      status: query.status,
+      sort: query.sort,
+      direction: query.direction,
+    }),
+    onPageChange: (page) => {
+      show({ page }, true);
+    },
+    load: async (page, perPage) => {
+      const { status, ...asked } = query;
+      const sent = { ...asked, page, perPage, ...(status && { status }) };
+      return bodyOf(await shopApi.GET('/api/v1/admin/coupons', { params: { query: sent } }));
+    },
+  });
+
   const close = (): void => {
     setOpened(undefined);
   };
   const remove = async ({ id, code }: CouponRow): Promise<void> => {
     await write(async () => {
       await removeCoupon(id);
-      await revalidate();
+      await reload();
       notify({ tone: 'success', title: `Đã xóa mã ${code}.` });
     });
   };
@@ -180,7 +207,7 @@ export const Page = () => {
             variant="ghost"
             aria-label={`Sửa mã ${coupon.code}`}
             onClick={() => {
-              setOpened({ kind: 'form', coupon });
+              open({ kind: 'form', coupon });
             }}
           >
             Sửa
@@ -190,7 +217,7 @@ export const Page = () => {
             variant="ghost"
             aria-label={`Xóa mã ${coupon.code}`}
             onClick={() => {
-              setOpened({ kind: 'remove', coupon });
+              open({ kind: 'remove', coupon });
             }}
           >
             Xóa
@@ -203,12 +230,25 @@ export const Page = () => {
 
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title="Mã ưu đãi"
+      banner={
+        problem || loadProblem ? (
+          <div className="space-y-2">
+            {problem ? <Alert>{problem}</Alert> : null}
+            {loadProblem ? (
+              <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+                {loadProblem}
+              </LoadProblem>
+            ) : null}
+          </div>
+        ) : undefined
+      }
       actions={
         <Button
           onClick={() => {
-            setOpened({ kind: 'form' });
+            open({ kind: 'form' });
           }}
         >
           Thêm mã
@@ -234,26 +274,25 @@ export const Page = () => {
         </FilterBar>
       }
     >
-      {problem ? <Alert>{problem}</Alert> : null}
       <DataTable
         columns={[...COLUMNS, actions]}
-        data={coupons.items}
+        data={coupons?.items ?? []}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Không có mã phù hợp."
+        emptyText='Không có mã ưu đãi phù hợp. Các mã giảm giá và miễn phí vận chuyển sẽ hiện tại đây; bấm "Thêm mã" để tạo mới.'
         sort={{ key: query.sort, direction: query.direction }}
         onSortChange={({ key, direction }) => {
           const sort = SORTS.find((known) => known === key);
           if (sort) show({ sort, direction });
         }}
-        pagination={paginationOf(coupons)}
+        pagination={coupons ? paginationOf(coupons) : undefined}
         onPageChange={(next) => {
           show({ page: next });
         }}
         storageKey="admin-coupons"
         labels={{ tableRegion: 'Danh sách mã ưu đãi', recordCount: (count) => `${count} mã` }}
       />
-      {opened?.kind === 'form' ? <CouponForm coupon={opened.coupon} onClose={close} onSaved={revalidate} /> : null}
+      {opened?.kind === 'form' ? <CouponForm coupon={opened.coupon} onClose={close} onSaved={reload} /> : null}
       {opened?.kind === 'remove' ? (
         <ConfirmDialog
           isOpen

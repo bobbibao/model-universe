@@ -1,8 +1,9 @@
 'use client';
 
 import { REVIEW_POINTS, REVIEW_WITH_MEDIA_POINTS } from '@mu/domain';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useSession } from '@/features/session/components/session-provider';
@@ -12,8 +13,9 @@ import { MediaButtons, ProductReview } from './product-review';
 import { RatingStars } from './rating-stars';
 import { RatingSummary } from './rating-summary';
 import { type ProductReviews, type ReviewMedia, REVIEWS_PER_PAGE } from '../utils/review';
-import { ReviewForm } from './review-form';
-import { ReviewPreview } from './review-preview';
+import type { ReviewForm } from './review-form';
+
+const ReviewPreview = dynamic(() => import('./review-preview').then((panel) => panel.ReviewPreview), { ssr: false });
 
 const PHOTOS = 8;
 const SECTION_ID = 'reviews';
@@ -25,26 +27,37 @@ export interface IProductReviewsSectionProps {
   readonly latest: ProductReviews;
 }
 
-/** Only decides whether the form is offered; the shop checks it again when a review comes. */
+/** Only decides whether the form is offered; loads the form only for an eligible buyer. */
 const useCanReview = (productId: number) => {
   const { account } = useSession();
-  const [canReview, setCanReview] = useState(false);
+  const [form, setForm] = useState<{ readonly Form: typeof ReviewForm }>();
+  const latestCall = useRef(0);
   const memberId = account?.id;
   const ask = useCallback(async (): Promise<void> => {
+    latestCall.current += 1;
+    const call = latestCall.current;
+    if (memberId === undefined) {
+      setForm(undefined);
+      return;
+    }
     const params = { path: { productId } };
-    const isOpen =
-      memberId !== undefined &&
-      (await answerOf(visitorApi().GET('/api/v1/reviews/eligibility/{productId}', { params })).then(
-        (answer) => answer.canReview,
-        () => false,
-      ));
-    setCanReview(isOpen);
+    const isOpen = await answerOf(visitorApi().GET('/api/v1/reviews/eligibility/{productId}', { params })).then(
+      (answer) => answer.canReview,
+      () => false,
+    );
+    if (latestCall.current !== call) return;
+    if (!isOpen) {
+      setForm(undefined);
+      return;
+    }
+    const { ReviewForm: Form } = await import('./review-form');
+    if (latestCall.current === call) setForm({ Form });
   }, [memberId, productId]);
 
   useEffect(() => {
     void ask();
   }, [ask]);
-  return { canReview, ask };
+  return { canReview: form !== undefined, ReviewFormComponent: form?.Form, ask };
 };
 
 /** The pages after the first one, which came with the page. */
@@ -101,7 +114,7 @@ export const ProductReviewsSection = ({ productId, rating, latest }: IProductRev
   const tCommon = useTranslations('common');
   const router = useRouter();
   const { status } = useSession();
-  const { canReview, ask } = useCanReview(productId);
+  const { canReview, ReviewFormComponent, ask } = useCanReview(productId);
   const { reviews, hasMore, isLoading, showMore, forget } = useOlderReviews(productId, latest);
   const [isWriting, setIsWriting] = useState(false);
   const [shown, setShown] = useState<ReviewMedia>();
@@ -141,9 +154,9 @@ export const ProductReviewsSection = ({ productId, rating, latest }: IProductRev
         ) : null}
       </header>
 
-      {canReview && isWriting ? (
+      {ReviewFormComponent && isWriting ? (
         <div className="product-reviews-form">
-          <ReviewForm
+          <ReviewFormComponent
             productId={productId}
             onPosted={() => {
               setIsWriting(false);

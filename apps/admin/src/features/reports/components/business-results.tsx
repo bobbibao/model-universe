@@ -129,7 +129,7 @@ const BestSellers = ({ report: { current } }: { readonly report: BusinessReport 
   return (
     <BarChartCard
       title="Mô hình bán chạy"
-      subtitle="Hàng đã giao trong kỳ. Tiền hàng tính trước voucher và hoàn tiền."
+      subtitle="Hàng đã giao trong kỳ. Tiền hàng tính trước mã ưu đãi và hoàn tiền."
       headerAction={
         <Select
           aria-label="Xếp hạng theo"

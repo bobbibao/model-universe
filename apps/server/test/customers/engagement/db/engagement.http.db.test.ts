@@ -21,6 +21,10 @@ beforeAll(async () => {
     `INSERT INTO identity."user" (id, email, password_hash, first_name, last_name, is_active, created_at, updated_at)
      SELECT id, id || '@test.example', '-', 'Test', 'User', id < 4, now(), now() FROM generate_series(1, 4) id`,
   );
+  await sequelize.query(
+    `INSERT INTO marketplace.partner_profile (id, user_id, request_key, request_digest, application, current_evidence_ids, created_at, updated_at)
+     VALUES (7, 4, '-', '-', '{}', '[]', now(), now())`,
+  );
 });
 afterAll(() => app.close());
 beforeEach(() =>
@@ -64,6 +68,17 @@ describe('wishlist', () => {
       { productId, isAvailable: false, product: { name: 'RX-78-2', salePriceVnd: 1_000_000, stock: 0 } },
     ]);
     expect((await send('get', 'wishlist', stranger).expect(200)).body).toEqual([]);
+  });
+
+  it('says whose goods they are, as those of a partner have no member price', async () => {
+    const own = await addProduct(sequelize);
+    const partners = await addProduct(sequelize, { partner_id: 7 });
+    for (const productId of [own, partners]) await send('post', 'wishlist', customer, { productId }).expect(200);
+    const { body } = await send('get', 'wishlist', customer).expect(200);
+    expect(body).toMatchObject([
+      { productId: partners, product: { partnerId: 7 } },
+      { productId: own, product: { partnerId: null } },
+    ]);
   });
 
   it('refuses a product that is not sold, and an item of somebody else', async () => {

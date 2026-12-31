@@ -39,7 +39,7 @@ const orderInsights = ({ current, hours }: PlacedOrders): (IInsight | false)[] =
     busiest !== undefined && {
       tone: 'good',
       title: `Giờ chốt đơn: ${WEEKDAYS[busiest.weekday]} ${busiest.hour}:00`,
-      text: 'Khung giờ có nhiều đơn nhất. Nên lên bài, chạy live hoặc mở sale lúc này.',
+      text: 'Khung giờ có nhiều đơn nhất. Nên lên bài, phát trực tiếp hoặc mở đợt giảm giá lúc này.',
     },
     conversion !== null && {
       tone: 'info',
@@ -49,7 +49,7 @@ const orderInsights = ({ current, hours }: PlacedOrders): (IInsight | false)[] =
     cancelled >= HIGH_CANCEL_PERCENT && {
       tone: 'warning',
       title: `Tỉ lệ hủy ${percentText(cancelled)}`,
-      text: 'Cao hơn mức thường gặp. Xem lý do hủy ở tab Vận hành.',
+      text: 'Cao hơn mức thường gặp. Xem lý do hủy ở mục Vận hành.',
     },
   ];
 };
@@ -68,7 +68,7 @@ const productInsights = ({ bestSellers: [best], toRestock, stock }: ProductStati
   stock.slowMovers > 0 && {
     tone: 'warning',
     title: `${countText(stock.slowMovers)} mẫu tồn lâu`,
-    text: 'Còn hàng nhưng hơn 60 ngày chưa bán. Có thể đưa vào đợt sale.',
+    text: 'Còn hàng nhưng hơn 60 ngày chưa bán. Có thể đưa vào đợt giảm giá.',
   },
 ];
 
@@ -76,7 +76,7 @@ const customerInsights = ({ checkouts: { abandoned } }: CustomerStatistics): (II
   abandoned.length > 0 && {
     tone: 'warning',
     title: `${abandoned.length} khách bỏ dở thanh toán`,
-    text: `Giỏ ${formatVnd(abandoned.reduce((sum, { totalVnd }) => sum + totalVnd, 0))} chưa trả. Danh sách ở tab Khách hàng.`,
+    text: `Giỏ ${formatVnd(abandoned.reduce((sum, { totalVnd }) => sum + totalVnd, 0))} chưa trả. Danh sách ở mục Khách hàng.`,
   },
 ];
 

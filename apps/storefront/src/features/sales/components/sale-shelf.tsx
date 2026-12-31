@@ -58,26 +58,53 @@ export const SaleShelf = ({ events, renderedAt, isFull = false }: ISaleShelfProp
   const [chosenId, setChosenId] = useState<number>();
   const [now, setNow] = useState(() => Date.parse(renderedAt));
 
+  const hasLive = events.some(({ endsAt }) => Date.parse(endsAt) > now);
+
   useEffect(() => {
     setChosenId(Number(new URLSearchParams(globalThis.location.search).get('event')));
-    const timer = setInterval(() => {
-      setNow(Date.now());
-    }, MINUTE_MS / 2);
-    return () => {
-      clearInterval(timer);
-    };
   }, []);
 
-  const event = events.find(({ id }) => id === chosenId) ?? events[0];
-  if (!event || Date.parse(event.endsAt) <= now) return null;
+  useEffect(() => {
+    if (!hasLive) return undefined;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const stop = (): void => {
+      clearInterval(timer);
+      timer = undefined;
+    };
+    const start = (): void => {
+      if (timer !== undefined || document.visibilityState === 'hidden') return;
+      timer = setInterval(() => {
+        setNow(Date.now());
+      }, MINUTE_MS / 2);
+    };
+    const onVisibilityChange = (): void => {
+      if (document.visibilityState === 'hidden') {
+        stop();
+        return;
+      }
+      setNow(Date.now());
+      start();
+    };
+
+    start();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [hasLive]);
+
+  const live = events.filter(({ endsAt }) => Date.parse(endsAt) > now);
+  const event = live.find(({ id }) => id === chosenId) ?? live[0];
+  if (!event) return null;
   const { products } = event;
 
   return (
     <section className="sale-zone mu-wrap mu-section" aria-label={t('events')}>
       <SaleHero event={event} minutesLeft={Math.floor((Date.parse(event.endsAt) - now) / MINUTE_MS)} />
-      {events.length > 1 ? (
+      {live.length > 1 ? (
         <div className="sale-tabs" aria-label={t('choose')}>
-          {events.map(({ id, title, products: { length } }) => (
+          {live.map(({ id, title, products: { length } }) => (
             <button
               type="button"
               aria-pressed={id === event.id}

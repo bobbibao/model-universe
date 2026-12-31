@@ -40,7 +40,7 @@ const PAGE = '/ai/connections/proposals';
 const APPROVE = 'POST application-proposals/4/approve';
 const rowOf = async (name: RegExp) => {
   const table = await screen.findByRole('region', { name: 'Đề xuất từ ứng dụng' });
-  return within(within(table).getByRole('row', { name }));
+  return within(await within(table).findByRole('row', { name }));
 };
 
 it('shows what an application proposes, and approves it after a question', async () => {
@@ -95,6 +95,6 @@ it('is linked from the inbox of the agent while something waits', async () => {
 
 it('leaves the inbox as it was when nothing waits', async () => {
   open('/ai/inbox', { 'GET application-proposals': () => pageOf([]) });
-  expect(await screen.findByText('Không có đề xuất nào chờ duyệt.')).toBeInTheDocument();
+  expect(await screen.findByText(/^Không có đề xuất nào chờ duyệt\./)).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: /đề xuất giá hoặc tồn kho/ })).not.toBeInTheDocument();
 });

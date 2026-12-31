@@ -105,13 +105,17 @@ export const PasswordModal = ({ isOpen, onClose }: IPasswordModalProps) => {
           error={error}
         />
         <div className="flex justify-end gap-3">
-          <button type="button" onClick={close} className="rounded-md px-4 py-2 font-medium text-body hover:underline">
+          <button
+            type="button"
+            onClick={close}
+            className="min-h-11 rounded-md px-4 py-2 font-medium text-body hover:underline"
+          >
             {t('cancel')}
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-md bg-brand px-4 py-2 font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60"
+            className="min-h-11 rounded-md bg-brand px-4 py-2 font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60"
           >
             {isSubmitting ? t('updating') : t('update')}
           </button>

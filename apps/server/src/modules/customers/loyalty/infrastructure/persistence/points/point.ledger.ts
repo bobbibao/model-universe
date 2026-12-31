@@ -3,7 +3,7 @@ import { Op, QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IPointLedger } from '../../../application/points/point-ledger.interface.js';
+import type { IFriendsBrought, IPointLedger } from '../../../application/points/point-ledger.interface.js';
 import type { ICheckIn } from '../../../domain/points/daily-games.policy.js';
 import type { ILedgerEntry, INewLedgerEntry, IOrderLedgerEntry } from '../../../domain/points/ledger-entry.js';
 import type { ILedgerTotals } from '../../../domain/points/member-balances.js';
@@ -83,6 +83,27 @@ export class PointLedger implements IPointLedger {
       where: { sourceReference: [...sourceReferences] },
     });
     return new Set(rows.map(({ sourceReference }) => sourceReference));
+  }
+
+  async pointsFrom(sourceReferences: readonly string[]): Promise<ReadonlyMap<string, number>> {
+    const rows = await LoyaltyLedgerModel.findAll({
+      attributes: ['sourceReference', 'balanceDelta'],
+      where: { sourceReference: [...sourceReferences] },
+    });
+    return new Map(rows.map(({ sourceReference, balanceDelta }) => [sourceReference, balanceDelta]));
+  }
+
+  async friendsBrought(userId: number, since?: Date, transaction?: ITransaction): Promise<IFriendsBrought> {
+    const [row] = await this.sequelize.query<IFriendsBrought>(
+      `SELECT count(*)::int AS friends, coalesce(sum(balance_delta), 0)::int AS points FROM loyalty.loyalty_ledger
+        WHERE user_id = :userId AND source_reference LIKE 'referral:friend:%' AND created_at >= :since`,
+      {
+        replacements: { userId, since: since ?? new Date(0) },
+        type: QueryTypes.SELECT,
+        transaction: transaction ? toSequelizeTransaction(transaction) : null,
+      },
+    );
+    return row ?? { friends: 0, points: 0 };
   }
 
   async find(sourceReference: string, transaction: ITransaction): Promise<ILedgerEntry | null> {

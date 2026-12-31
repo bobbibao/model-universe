@@ -46,7 +46,7 @@ describe('the menu of the admin site', () => {
   it('leaves out the groups and lists without a page for staff', () => {
     const menu = menuOf('STAFF', '/orders');
     expect(menu.map(({ key }) => key)).toEqual(['overview', 'operations']);
-    expect(menu.flatMap(({ items }) => items.map(({ label }) => label))).not.toContain('Định giá và voucher');
+    expect(menu.flatMap(({ items }) => items.map(({ label }) => label))).not.toContain('Định giá và mã ưu đãi');
   });
 
   it('has each address and each key once for an admin', () => {

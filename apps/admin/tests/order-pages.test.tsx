@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Order } from '../src/features/orders/utils/order';
@@ -44,14 +44,20 @@ describe('the orders', () => {
 
   it('shows what waits for the shop and opens each kind', async () => {
     const { sentTo, user, address } = openPage('/orders?q=an&status=SHIPPED&page=3', LIST);
-    expect(await screen.findByRole('link', { name: 'MU2' })).toHaveAttribute('href', '/orders/2');
+    const orderLink = await screen.findByRole('link', { name: 'MU2' });
+    expect(orderLink).toHaveAttribute('href', '/orders/2');
+    expect(orderLink.parentElement).toHaveClass('max-sm:min-h-11');
+    expect(orderLink.parentElement).not.toHaveClass('min-h-11');
+    const searchInput = screen.getByPlaceholderText('Tìm mã đơn, tên, số điện thoại…');
+    expect(searchInput).toHaveValue('an');
     expect(screen.getAllByText('Khách yêu cầu hủy').length).toBeGreaterThan(0);
     expect(sentTo('GET orders')[0]?.search).toContain(
-      'page=3&perPage=7&sort=createdAt&direction=desc&q=an&status=SHIPPED',
+      'page=3&perPage=10&sort=createdAt&direction=desc&q=an&status=SHIPPED',
     );
     await user.click(screen.getByRole('link', { name: /Còn phải thu/ }));
     await waitFor(() => {
       expect(address()).toBe('/orders?attention=unpaid');
+      expect(searchInput).toHaveValue('');
     });
   });
 
@@ -79,6 +85,56 @@ describe('the orders', () => {
     expect(await screen.findByText(/Chưa xác nhận được: MU2/)).toBeInTheDocument();
     expect(sentTo('POST orders/confirm')[0]?.body).toEqual({ orderIds: [2] });
   });
+
+  it('shows each refused order and its Vietnamese reason in a dismissible warning above the list', async () => {
+    const { user } = openPage('/orders?attention=to_confirm', {
+      ...LIST,
+      'GET orders': () => ({
+        body: { items: [orderRow(2), orderRow(3)], page: 1, perPage: 20, total: 2 },
+      }),
+      'POST orders/confirm': () => ({
+        body: {
+          confirmed: [],
+          refused: [
+            { id: 2, reason: 'PREPAYMENT_REQUIRED' },
+            { id: 3, reason: 'CANCEL_REQUEST_PENDING' },
+          ],
+        },
+      }),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận 2 đơn trên trang' }));
+    expect(await screen.findByText('Chưa xác nhận được 2 đơn:')).toBeInTheDocument();
+    const lines = screen.getAllByRole('listitem');
+    expect(
+      lines.some((item) => item.textContent === 'MU2: Khách chưa chuyển khoản trước nên đơn chưa đi tiếp được.'),
+    ).toBe(true);
+    expect(lines.some((item) => item.textContent === 'MU3: Khách đang yêu cầu hủy. Hãy xử lý yêu cầu hủy trước.')).toBe(
+      true,
+    );
+    await user.click(screen.getByRole('button', { name: 'Đóng cảnh báo' }));
+    expect(screen.queryByText('Chưa xác nhận được 2 đơn:')).not.toBeInTheDocument();
+  });
+
+  it('offers a retry button when a later list load fails', async () => {
+    let attempts = 0;
+    const { sentTo, user } = openPage('/orders', {
+      ...LIST,
+      'GET orders': () => {
+        attempts += 1;
+        if (attempts === 2) return { status: 500, body: { code: 'internal', message: 'error' } };
+        return { body: { items: rows, page: attempts === 1 ? 1 : 2, perPage: 10, total: 25 } };
+      },
+    });
+    expect(await screen.findByRole('link', { name: 'MU2' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Trang 2' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Chưa thực hiện được.');
+    await user.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => {
+      expect(sentTo('GET orders')).toHaveLength(3);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+  });
 });
 
 describe('one order', () => {
@@ -98,6 +154,34 @@ describe('one order', () => {
     });
     await user.click(await screen.findByRole('button', { name: 'Xác nhận đơn' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Hãy xử lý yêu cầu hủy trước.');
+  });
+
+  it('sends confirmation once on rapid double-click and disables cancelling while busy', async () => {
+    let releaseConfirm: (() => void) | undefined;
+    const { sentTo } = openOrder(orderOf(), {
+      'POST orders/confirm': () => ({ body: { confirmed: [21], refused: [] } }),
+    });
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (input: Request | string, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.url;
+      if (url.endsWith('/orders/confirm')) {
+        await new Promise<void>((resolve) => {
+          releaseConfirm = resolve;
+        });
+      }
+      return baseFetch(input, init);
+    });
+    const confirm = await screen.findByRole('button', { name: 'Xác nhận đơn' });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Hủy đơn' })).toBeDisabled();
+    });
+    releaseConfirm?.();
+    await waitFor(() => {
+      expect(screen.getByText('Đã xác nhận đơn.')).toBeInTheDocument();
+    });
+    expect(sentTo('POST orders/confirm')).toHaveLength(1);
   });
 
   it('waits for the upfront transfer and takes one that arrived outside the QR payment once', async () => {
@@ -160,7 +244,7 @@ describe('one order', () => {
       'PUT orders/21/status': () => ({ body: orderOf({ status: 'SHIPPED' }) }),
     });
     await user.click(await screen.findByRole('button', { name: 'Chuyển sang Đang giao' }));
-    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Chuyển' }));
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Chuyển sang Đang giao' }));
     await waitFor(() => {
       expect(sentTo('PUT orders/21/status')[0]?.body).toEqual({ status: 'SHIPPED' });
     });
@@ -248,6 +332,35 @@ describe('the messages of an order', () => {
     await waitFor(() => {
       expect(sentTo('PUT notifications/deliveries/8/retry')).toHaveLength(1);
     });
+  });
+
+  it('keeps retry disabled on rapid double-click until the first request settles', async () => {
+    let releaseRetry: (() => void) | undefined;
+    const { sentTo } = openOrder(orderOf(), {
+      ...messages,
+      'PUT notifications/deliveries/8/retry': () => ({ body: { ...FAILED, status: 'pending' } }),
+    });
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (input: Request | string, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.url;
+      if (url.endsWith('/deliveries/8/retry')) {
+        await new Promise<void>((resolve) => {
+          releaseRetry = resolve;
+        });
+      }
+      return baseFetch(input, init);
+    });
+    const retryButton = await screen.findByRole('button', { name: 'Gửi lại' });
+    fireEvent.click(retryButton);
+    fireEvent.click(retryButton);
+    await waitFor(() => {
+      expect(retryButton).toBeDisabled();
+    });
+    releaseRetry?.();
+    await waitFor(() => {
+      expect(screen.getByText('Tin sẽ được gửi lại sau ít giây.')).toBeInTheDocument();
+    });
+    expect(sentTo('PUT notifications/deliveries/8/retry')).toHaveLength(1);
   });
 
   it('are only read by staff', async () => {

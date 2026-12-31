@@ -51,7 +51,7 @@ export class ProductEditor {
 
     await this.products.save(product, transaction);
     await this.placer.remember(product, transaction);
-    await this.shareIdentity(product, place.modelFamilyId, transaction);
+    await this.shareIdentity(product, before, place.modelFamilyId, transaction);
     const details = { fields: changedFields(before, product.props), pricesBefore: prices, prices: pricesOf(product) };
     await this.auditLog.record(
       { actorUserId: editor.userId, action: 'products.edit', entityType: 'product', entityId: productId, details },
@@ -61,9 +61,17 @@ export class ProductEditor {
   }
 
   /** Every condition of a model shows the same name, texts and box. */
-  private async shareIdentity({ identity }: Product, modelFamilyId: number, transaction: ITransaction): Promise<void> {
+  private async shareIdentity(
+    { identity, props: { assemblyState } }: Product,
+    { modelKind }: IProductProps,
+    modelFamilyId: number,
+    transaction: ITransaction,
+  ): Promise<void> {
     const { name, brandName, modelCode, scale } = identity;
     await this.conditions.renameFamily(modelFamilyId, { name, brandName, modelCode, scale, identity }, transaction);
-    await this.products.saveIdentity(modelFamilyId, identity, transaction);
+    // A Metal Build comes assembled, a kit does not: units of the model follow when that was corrected.
+    const isCorrected = identity.modelKind !== modelKind && [identity.modelKind, modelKind].includes('metal_build');
+    const shared = { ...identity, ...(isCorrected && { assemblyState }) };
+    await this.products.saveIdentity(modelFamilyId, shared, transaction);
   }
 }

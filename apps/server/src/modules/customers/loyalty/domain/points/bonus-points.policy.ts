@@ -28,6 +28,8 @@ const bonusEntry = (
   details: { ...details, points },
 });
 
+export const reviewReference = (reviewId: number): string => `review:${reviewId}`;
+
 export const reviewEntry = (
   userId: number,
   { reviewId, productId, hasMedia }: IReviewForPoints,
@@ -36,7 +38,7 @@ export const reviewEntry = (
   const points = reviewPoints(hasMedia);
   return bonusEntry(userId, policyVersion, {
     points,
-    sourceReference: `review:${reviewId}`,
+    sourceReference: reviewReference(reviewId),
     reason: hasMedia
       ? `Thưởng +${points} điểm cho đánh giá sản phẩm kèm ảnh/video thực tế.`
       : `Thưởng +${points} điểm cho đánh giá sản phẩm đã mua.`,

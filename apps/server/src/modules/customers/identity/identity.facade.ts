@@ -68,6 +68,11 @@ export class IdentityFacade {
     return this.directory.findEmail(userId, transaction);
   }
 
+  /** Which code of a member this person typed while signing up; it can name nobody. */
+  findSignUpCode(userId: number): Promise<string | null> {
+    return this.directory.findSignUpCode(userId);
+  }
+
   /** Whose email address has this in it, to find what belongs to them. */
   listIdsByEmail(part: string): Promise<number[]> {
     return this.directory.listIdsByEmail(part);

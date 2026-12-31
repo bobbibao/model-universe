@@ -1,6 +1,8 @@
+import type { IGivenGift } from '#common/domain/given-gift.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { StockFacade } from '../../../../catalog/inventory/index.js';
+import { GiftsFacade } from '../../../gifts/index.js';
 import { PaymentsFacade } from '../../../payments/index.js';
 import type { CheckoutSession } from '../../domain/checkout-session.entity.js';
 import {
@@ -15,6 +17,7 @@ export class CheckoutCloser {
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(CHECKOUT_SESSION_REPOSITORY) private readonly sessions: ICheckoutSessionRepository,
     private readonly stock: StockFacade,
+    private readonly gifts: GiftsFacade,
     private readonly payments: PaymentsFacade,
   ) {}
 
@@ -29,12 +32,15 @@ export class CheckoutCloser {
 
   /** The caller holds the lock on the checkout and changed its state. */
   async saveEnded(session: CheckoutSession, transaction: ITransaction): Promise<void> {
-    await this.giveBackHold(session, transaction);
+    const gifts = await this.giveBackHold(session, transaction);
+    if (gifts) await this.gifts.giveBack(gifts, transaction);
     await this.sessions.save(session, transaction);
   }
 
-  async giveBackHold(session: CheckoutSession, transaction: ITransaction): Promise<void> {
-    const { id } = session.props;
+  /** Gives back the goods and answers with the gifts, for the caller to use or give back; `undefined` when nothing is held. */
+  async giveBackHold(session: CheckoutSession, transaction: ITransaction): Promise<readonly IGivenGift[] | undefined> {
+    const { id, holdReleasedAt, heldGifts } = session.props;
     await this.stock.giveBack(session.releaseHold(new Date()), { type: 'checkout_session', id }, transaction);
+    return holdReleasedAt === null ? heldGifts : undefined;
   }
 }

@@ -28,6 +28,7 @@ import { GetOwnOrderHandler } from './application/queries/get-own-order/get-own-
 import { OrderMover } from './application/services/order.mover.js';
 import { ReturnRegistry } from './application/services/return.registry.js';
 import { WaybillRegistry } from './application/services/waybill.registry.js';
+import { GiftsModule } from '../gifts/index.js';
 import { OrderCanceller } from './application/services/order.canceller.js';
 import { OrderPayableSource } from './application/services/order.payable-source.js';
 import { OrderItemModel } from './infrastructure/persistence/order-item.model.js';
@@ -43,6 +44,7 @@ import { OrderController } from './presentation/customer/order.controller.js';
 @Module({
   imports: [
     CqrsModule,
+    GiftsModule,
     IdentityModule,
     InventoryModule,
     LoyaltyModule,

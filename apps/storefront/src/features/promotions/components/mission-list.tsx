@@ -4,7 +4,7 @@ import type { MyPromotions, Promotions } from '../utils/promotions';
 
 type Mission = Promotions['missions'][number];
 
-const ICONS = { complete_profile: 'user', first_order: 'bag', review: 'star', share: 'share' } as const;
+const ICONS = { complete_profile: 'user', first_order: 'bag', review: 'star' } as const;
 
 export interface IMissionListProps {
   readonly missions: Promotions['missions'];
@@ -41,7 +41,7 @@ export const MissionList = ({ missions, mine, isOpen, isBusy, onClaim }: IMissio
           const { key, points } = mission;
           const state = mine?.find((own) => own.key === key);
           const isClaimed = state?.claimed ?? false;
-          const isReady = (state?.ready ?? false) || key === 'share';
+          const isReady = state?.ready ?? false;
           return (
             <li key={key} className={isClaimed ? 'is-done' : isReady ? 'is-ready' : ''}>
               <span className="mission-icon" aria-hidden="true">

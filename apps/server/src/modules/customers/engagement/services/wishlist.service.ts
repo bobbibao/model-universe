@@ -28,14 +28,14 @@ export class WishlistService {
       const product = products.get(productId);
       const price = prices.get(productId);
       if (!product || !price) return [];
-      const { slug, name, brandName, imageUrl, listPriceVnd, stock, isSellable } = product;
+      const { partnerId, slug, name, brandName, imageUrl, listPriceVnd, stock, isSellable } = product;
       const { salePriceVnd, discountPercent } = price;
       return {
         id: row.id as number,
         productId,
         createdAt: (row.createdAt as Date).toISOString(),
         isAvailable: isSellable,
-        product: { slug, name, brandName, imageUrl, listPriceVnd, salePriceVnd, discountPercent, stock },
+        product: { partnerId, slug, name, brandName, imageUrl, listPriceVnd, salePriceVnd, discountPercent, stock },
       };
     });
   }

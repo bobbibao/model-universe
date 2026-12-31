@@ -64,6 +64,7 @@ type AdminPermission =
   | 'connections:manage'
   | 'connections:switch'
   | 'finance:manage'
+  | 'gifts:manage'
   | 'inventory:manage'
   | 'loyalty:manage'
   | 'market:manage'

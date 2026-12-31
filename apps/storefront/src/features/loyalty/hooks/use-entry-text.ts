@@ -22,6 +22,8 @@ export const useEntryText = (rewards: Membership['rewards']): ((entry: PointsEnt
         // Points for a review or a complete profile are earned too.
         const action = textIn(details, 'action');
         if (action === 'review_reward') return { title: t('entries.review'), detail: null };
+        if (action === 'referral_friend') return { title: t('entries.referralFriend'), detail: null };
+        if (action === 'referral_welcome') return { title: t('entries.referralWelcome'), detail: null };
         if (action === 'profile_completion') return { title: t('entries.profile'), detail: null };
         if (order === null || eligibleVnd === null) return { title, detail: null };
         return {

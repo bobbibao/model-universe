@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { row } from './catalog-fixtures';
@@ -93,6 +93,21 @@ describe('the money of a cancelled order', () => {
     expect(screen.queryByRole('link', { name: 'Mở danh sách hoàn tiền' })).not.toBeInTheDocument();
   });
 
+  it('offers a retry button when loading the refund preview fails', async () => {
+    let attempts = 0;
+    const { user } = openPage('/orders/21', {
+      ...CANCELLED,
+      [PREVIEW_CALL]: () => {
+        attempts += 1;
+        return attempts === 1 ? { status: 500, body: { code: 'internal', message: 'error' } } : { body: PREVIEW };
+      },
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Chưa thực hiện được.');
+    await user.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByRole('button', { name: 'Lập yêu cầu hoàn về tài khoản này' })).toBeInTheDocument();
+  });
+
   it('asks for the split of a refund after the delivery when the server needs it', async () => {
     const { sentTo, user } = openPage('/orders/21', {
       'GET orders/21': () => ({ body: orderOf({ status: 'DELIVERED' }) }),
@@ -127,6 +142,21 @@ describe('the refunds after a delivery', () => {
     });
     expect(await screen.findByText('Không còn khoản nào có thể hoàn.')).toBeInTheDocument();
     expect(screen.queryByText('Ghi nhận khoản đã hoàn')).not.toBeInTheDocument();
+  });
+
+  it('offers a retry button when loading post-delivery refunds fails', async () => {
+    let attempts = 0;
+    const { user } = openPage('/orders/21', {
+      'GET orders/21': () => ({ body: orderOf({ status: 'DELIVERED' }) }),
+      'GET orders/21/sale-refunds': () => {
+        attempts += 1;
+        return attempts === 1 ? { status: 500, body: { code: 'internal', message: 'error' } } : { body: SALE_REFUNDS };
+      },
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Chưa thực hiện được.');
+    await user.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByText(/FT-MADE-UP-1/)).toBeInTheDocument();
   });
 });
 
@@ -183,11 +213,55 @@ describe('the list of refunds', () => {
 
   it('only asks payOS again once it named the transfer', async () => {
     const payout = { referenceId: 'MU-RF-4', state: 'PROCESSING', providerId: 'made-up' } as const;
-    openPage('/finance/refunds', {
+    let releaseCheck: (() => void) | undefined;
+    const { user } = openPage('/finance/refunds', {
       'GET refunds': () => ({ body: refundPage(refundOf({ status: 'approved', payout })) }),
+      'POST refunds/4/payout/check': () => ({ body: refundOf({ status: 'approved', payout }) }),
     });
-    expect(await screen.findByRole('button', { name: 'Kiểm tra payOS' })).toBeEnabled();
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (input: Request | string, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.url;
+      if (url.endsWith('/payout/check')) {
+        await new Promise<void>((resolve) => {
+          releaseCheck = resolve;
+        });
+      }
+      return baseFetch(input, init);
+    });
+    const checkButton = await screen.findByRole('button', { name: 'Kiểm tra payOS' });
+    expect(checkButton).toBeEnabled();
     expect(screen.queryByRole('button', { name: /Gửi lại|Chuyển tiền/ })).not.toBeInTheDocument();
+    await user.click(checkButton);
+    expect(checkButton).toHaveAttribute('aria-busy', 'true');
+    releaseCheck?.();
+    expect(await screen.findByText('Lệnh chi cho hồ sơ #4 đang chờ ngân hàng xác nhận.')).toBeInTheDocument();
+  });
+
+  it('shows the pending state on the reject button rather than the approve button', async () => {
+    let releaseDecision: (() => void) | undefined;
+    const { user } = openPage('/finance/refunds', {
+      'GET refunds': () => ({ body: refundPage(refundOf()) }),
+      'POST refunds/4/decision': () => ({ body: refundOf({ status: 'rejected' }) }),
+    });
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (input: Request | string, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.url;
+      if (url.endsWith('/decision')) {
+        await new Promise<void>((resolve) => {
+          releaseDecision = resolve;
+        });
+      }
+      return baseFetch(input, init);
+    });
+    const approve = await screen.findByRole('button', { name: 'Duyệt, chờ chuyển tiền' });
+    const reject = screen.getByRole('button', { name: 'Từ chối' });
+    await user.type(screen.getByLabelText(/^Lý do quyết định/), 'Sai tài khoản');
+    await user.click(reject);
+    expect(reject).toHaveAttribute('aria-busy', 'true');
+    expect(approve).not.toHaveAttribute('aria-busy');
+    expect(approve).toBeDisabled();
+    releaseDecision?.();
+    expect(await screen.findByText('Đã từ chối hồ sơ #4.')).toBeInTheDocument();
   });
 
   it('leaves refunds by hand to the owner', async () => {
@@ -223,6 +297,155 @@ describe('the list of refunds', () => {
       ...{ externalReference: 'FT-MADE-UP-3', photoIds: [40] },
     });
   });
+
+  it('keeps the same Idempotency-Key when retrying owner confirmation and changes it after edits', async () => {
+    let uploads = 0;
+    let confirmations = 0;
+    const { sentTo, user } = openPage(
+      '/finance/refunds',
+      {
+        'GET refunds': () => ({ body: refundPage(refundOf({ status: 'approved' }), { isManual: true }) }),
+        'POST /api/v1/uploads': () => {
+          uploads += 1;
+          return {
+            status: 201,
+            body: { uploadId: `u-${uploads}`, url: `/made-up-storage/u-${uploads}`, headers: {} },
+          };
+        },
+        'PUT /made-up-storage/u-1': () => ({}),
+        'POST /api/v1/uploads/u-1/complete': () => ({ status: 201, body: { id: 40 } }),
+        'POST refunds/4/confirmation': () => {
+          confirmations += 1;
+          return confirmations < 3 ? refusal(503, 'PAYMENT_UNAVAILABLE') : { body: refundOf({ status: 'completed' }) };
+        },
+      },
+      { isOwner: true },
+    );
+    const refInput = await screen.findByLabelText(/^Mã giao dịch ngân hàng/);
+    await user.type(refInput, 'FT-MADE-UP-3');
+    await user.upload(screen.getByLabelText('Ảnh giao dịch'), new File(['x'], 'a.png', { type: 'image/png' }));
+    await user.click(screen.getByRole('checkbox', { name: /Tôi đã chuyển đủ 90\.000/ }));
+    const submit = screen.getByRole('button', { name: 'Xác nhận đã hoàn tiền' });
+
+    await user.click(submit);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Chưa kết nối được payOS.');
+    await user.click(submit);
+    await waitFor(() => {
+      expect(sentTo('POST refunds/4/confirmation')).toHaveLength(2);
+    });
+    expect(uploads).toBe(1);
+
+    await user.clear(refInput);
+    await user.type(refInput, 'FT-MADE-UP-4');
+    await user.click(submit);
+    expect(await screen.findByText(/Đã xác nhận hoàn 90\.000/)).toBeInTheDocument();
+
+    const keys = sentTo('POST refunds/4/confirmation').map(({ requestKey }) => requestKey);
+    expect(keys[0]).toBeTruthy();
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).not.toBe(keys[0]);
+  });
+
+  it.each([
+    ['rejected', 'FAILED', 'Lệnh chi payOS cho hồ sơ #4 thất bại. Khách chưa được hoàn tiền.'],
+    ['completed', 'SUCCEEDED', 'Đã hoàn tiền cho hồ sơ #4.'],
+    ['approved', 'PROCESSING', 'Lệnh chi cho hồ sơ #4 đang chờ ngân hàng xác nhận.'],
+  ] as const)('reports the %s payout status from the server response', async (status, state, title) => {
+    let refund = refundOf({ status: 'approved' });
+    const { user } = openPage('/finance/refunds', {
+      'GET refunds': () => ({ body: refundPage(refund) }),
+      'POST refunds/4/payout': () => {
+        refund = refundOf({ status, version: 4, payout: { referenceId: 'MU-RF-4', state, providerId: 'made-up' } });
+        return { body: refund };
+      },
+    });
+    await user.click(await screen.findByRole('checkbox', { name: /Tôi đã đối chiếu/ }));
+    await user.click(screen.getByRole('button', { name: 'Chuyển tiền qua payOS' }));
+    expect(await screen.findByText(title)).toBeInTheDocument();
+    expect(screen.queryByText(/Đã gửi lệnh chi/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['rejected', 'FAILED', 'Lệnh chi payOS cho hồ sơ #4 thất bại. Khách chưa được hoàn tiền.'],
+    ['approved', 'ON_HOLD', /^Hồ sơ #4: payOS đang tạm giữ lệnh chi, khách chưa nhận được tiền/],
+    ['approved', 'REVERSED', /^Hồ sơ #4: Tiền đã bị trả về, khách chưa nhận được/],
+  ] as const)('says that the customer has no money yet when a check finds %s, %s', async (status, state, title) => {
+    const payout = { referenceId: 'MU-RF-4', providerId: 'made-up' };
+    let refund = refundOf({ status: 'approved', payout: { ...payout, state: 'PROCESSING' } });
+    const { user } = openPage('/finance/refunds', {
+      'GET refunds': () => ({ body: refundPage(refund) }),
+      'POST refunds/4/payout/check': () => {
+        refund = refundOf({ status, version: 4, payout: { ...payout, state } });
+        return { body: refund };
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Kiểm tra payOS' }));
+    expect(await screen.findByText(title)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/đang chờ ngân hàng xác nhận/i)).not.toBeInTheDocument();
+    });
+  });
+
+  it.each([
+    ['PAYOUT_UNCONFIRMED', 'Chưa rõ kết quả lệnh chi.'],
+    ['PAYOUT_MISMATCH', 'Kết quả của payOS không khớp hồ sơ hoàn tiền.'],
+  ])('keeps the warning of %s and sends the version of the refreshed refund', async (reason, warning) => {
+    const payout = { referenceId: 'MU-RF-4', state: 'SUBMITTING' } as const;
+    let refund = refundOf({ status: 'approved' });
+    const { sentTo, user } = openPage('/finance/refunds', {
+      'GET refunds': () => ({ body: refundPage(refund) }),
+      'POST refunds/4/payout': () => {
+        if (!refund.payout) {
+          refund = refundOf({ status: 'approved', version: 3, payout });
+          return refusal(503, reason);
+        }
+        refund = refundOf({
+          status: 'approved',
+          version: 5,
+          payout: { ...payout, state: 'PROCESSING', providerId: 'made-up' },
+        });
+        return { body: refund };
+      },
+      'POST refunds/4/payout/check': () => refusal(409, 'PAYOUT_NOT_FOUND'),
+    });
+    await user.click(await screen.findByRole('checkbox', { name: /Tôi đã đối chiếu/ }));
+    await user.click(screen.getByRole('button', { name: 'Chuyển tiền qua payOS' }));
+    const check = await screen.findByRole('button', { name: 'Kiểm tra payOS' });
+    expect(await screen.findByRole('alert')).toHaveTextContent(warning);
+
+    await user.click(check);
+    expect(await screen.findByRole('alert')).toHaveTextContent('payOS chưa thấy lệnh chi này.');
+
+    await user.click(screen.getByRole('button', { name: 'Gửi lại cùng mã payOS' }));
+    expect(await screen.findByText('Lệnh chi cho hồ sơ #4 đang chờ ngân hàng xác nhận.')).toBeInTheDocument();
+    expect(sentTo('POST refunds/4/payout')[1]?.body).toEqual({ expectedVersion: 3 });
+    const keys = sentTo('POST refunds/4/payout').map(({ requestKey }) => requestKey);
+    expect(keys).toHaveLength(2);
+    // Another body: the server refuses a key it knows with a different one. payOS pays a reference once.
+    expect(keys[1]).not.toBe(keys[0]);
+  });
+
+  it('removes resend when a check finds the transfer at payOS', async () => {
+    const payout = { referenceId: 'MU-RF-4', state: 'SUBMITTING' } as const;
+    let refund = refundOf({ status: 'approved', payout });
+    const { user } = openPage('/finance/refunds', {
+      'GET refunds': () => ({ body: refundPage(refund) }),
+      'POST refunds/4/payout/check': () => {
+        refund = refundOf({
+          status: 'approved',
+          version: 3,
+          payout: { ...payout, state: 'PROCESSING', providerId: 'made-up' },
+        });
+        return { body: refund };
+      },
+    });
+    expect(await screen.findByRole('button', { name: 'Gửi lại cùng mã payOS' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Kiểm tra payOS' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: /Gửi lại|Chuyển tiền/ })).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: 'Kiểm tra payOS' })).toBeEnabled();
+  });
 });
 
 describe('the returns', () => {
@@ -230,14 +453,41 @@ describe('the returns', () => {
     const { sentTo, user, address } = openPage('/returns', {
       'GET returns': () => ({ body: { items: [returnOf()], page: 1, perPage: 20, total: 1 } }),
     });
-    expect(await screen.findByRole('link', { name: '#5' })).toHaveAttribute('href', '/returns/5');
-    expect(sentTo('GET returns')[0]?.search).toBe('?page=1&perPage=9&status=REQUESTED');
+    const returnLink = await screen.findByRole('link', { name: '#5' });
+    expect(returnLink).toHaveAttribute('href', '/returns/5');
+    expect(returnLink.parentElement).toHaveClass('max-sm:min-h-11');
+    expect(returnLink.parentElement).not.toHaveClass('min-h-11');
+    const orderLink = screen.getByRole('link', { name: 'MU21' });
+    expect(orderLink).toHaveClass('max-sm:min-h-11');
+    expect(orderLink).not.toHaveClass('min-h-11');
+    expect(sentTo('GET returns')[0]?.search).toBe('?page=1&perPage=10&status=REQUESTED');
     await user.click(screen.getByRole('combobox', { name: 'Trạng thái' }));
     await user.click(await screen.findByRole('option', { name: 'Tất cả trạng thái' }));
     await waitFor(() => {
       expect(address()).toBe('/returns?status=all');
     });
-    expect(sentTo('GET returns').at(-1)?.search).toBe('?page=1&perPage=9');
+    expect(sentTo('GET returns').at(-1)?.search).toBe('?page=1&perPage=10');
+  });
+
+  it('offers a retry button when a later return list load fails', async () => {
+    let attempts = 0;
+    const { sentTo, user } = openPage('/returns', {
+      'GET returns': () => {
+        attempts += 1;
+        if (attempts === 2) return { status: 500, body: { code: 'internal', message: 'error' } };
+        return { body: { items: [returnOf()], page: 1, perPage: 10, total: 1 } };
+      },
+    });
+    expect(await screen.findByRole('link', { name: '#5' })).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: 'Trạng thái' }));
+    await user.click(await screen.findByRole('option', { name: 'Tất cả trạng thái' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Chưa thực hiện được.');
+    await user.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => {
+      expect(sentTo('GET returns')).toHaveLength(3);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
   });
 
   it('takes the goods in at a condition and an amount', async () => {

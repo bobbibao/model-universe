@@ -3,6 +3,11 @@ import type { ICheckIn } from '../../domain/points/daily-games.policy.js';
 import type { ILedgerEntry, INewLedgerEntry, IOrderLedgerEntry } from '../../domain/points/ledger-entry.js';
 import type { ILedgerTotals } from '../../domain/points/member-balances.js';
 
+export interface IFriendsBrought {
+  readonly friends: number;
+  readonly points: number;
+}
+
 export interface IPointLedger {
   /** Every point the member ever earned, less those of returned goods; the tier follows them. */
   lifetimePoints(userId: number, transaction?: ITransaction): Promise<number>;
@@ -16,6 +21,10 @@ export interface IPointLedger {
   lastCheckIn(userId: number, transaction?: ITransaction): Promise<ICheckIn | null>;
   /** Which of these sources the ledger has. */
   listExisting(sourceReferences: readonly string[]): Promise<ReadonlySet<string>>;
+  /** The points each of these sources gave; one that gave none is missing. */
+  pointsFrom(sourceReferences: readonly string[]): Promise<ReadonlyMap<string, number>>;
+  /** The friends this member got points for. */
+  friendsBrought(userId: number, since?: Date, transaction?: ITransaction): Promise<IFriendsBrought>;
   find(sourceReference: string, transaction: ITransaction): Promise<ILedgerEntry | null>;
   /** Nobody else changes the points of the member until the transaction ends. */
   lockMember(userId: number, transaction: ITransaction): Promise<void>;

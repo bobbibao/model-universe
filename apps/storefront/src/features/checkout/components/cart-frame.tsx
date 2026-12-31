@@ -8,8 +8,10 @@ import { countOf, type IBagItem } from '@/features/bag/utils/bag';
 import { CartContactHelp } from '@/features/contact/components/cart-contact-help';
 import { signInPath } from '@/features/session/utils/return-path';
 import { Link } from '@/i18n/navigation';
+import { useOwnHeight } from '@/hooks/use-own-height';
 import { useShopFormat } from '@/hooks/use-shop-format';
-import { type DeliveryMethod, isMemberCode, memberSavingVnd } from '../utils/checkout';
+import { type DeliveryMethod, type ICheckoutDraft, isMemberCode, memberSavingVnd } from '../utils/checkout';
+import { useOrderMessage } from '../hooks/use-order-message';
 import type { IChosenCodes, PricedBag } from '../hooks/use-priced-bag';
 import { VoucherSection } from './voucher-section';
 import { CartLines } from './cart-lines';
@@ -109,17 +111,21 @@ export interface ICartFrameProps extends IOffersProps {
   /** The one step to go on, in the summary and in the bar of a phone. */
   readonly action: (className: string) => ReactNode;
   readonly banner?: ReactNode;
+  /** What the customer filled in; a guest has no form. */
+  readonly draft?: ICheckoutDraft;
   /** The form of the delivery and the payment. */
   readonly children?: ReactNode;
 }
 
 /** The goods, what comes under them, and the total with the way on. */
-export const CartFrame = ({ totalVnd, upfrontVnd, action, banner, children, ...offers }: ICartFrameProps) => {
+export const CartFrame = ({ totalVnd, upfrontVnd, action, banner, draft, children, ...offers }: ICartFrameProps) => {
   const t = useTranslations('checkout');
   const { money } = useShopFormat();
   const { items, bag, method, codes } = offers;
   const { quote, isAsking } = bag;
   const saved = savedOf(bag);
+  const sidebarRef = useOwnHeight<HTMLElement>();
+  const message = useOrderMessage(quote, draft);
   // What cannot be bought now has no part in the total.
   const pricedCount = countOf(quote?.lines.filter(({ status }) => status === 'OK') ?? []);
   const isMemberPriced = codes !== null && (isAsking || !quote || isMemberCode(quote.couponCode));
@@ -139,10 +145,17 @@ export const CartFrame = ({ totalVnd, upfrontVnd, action, banner, children, ...o
       {banner}
       <div className="cart-workspace-layout">
         <div className="cart-main">
-          <CartLines items={items} quote={quote} isMemberPriced={isMemberPriced} />
+          <CartLines
+            items={items}
+            quote={quote}
+            isMemberPriced={isMemberPriced}
+            isLoading={isAsking && !quote}
+            hasError={bag.quoteError !== undefined}
+            onRetry={bag.askAgain}
+          />
           {children}
         </div>
-        <aside className="cart-sidebar" aria-label={t('summaryTitle')}>
+        <aside ref={sidebarRef} className="cart-sidebar" aria-label={t('summaryTitle')}>
           <section className="cart-order-summary" aria-busy={isAsking}>
             <header className="cart-summary-head">
               <h2>{t('summaryTitle')}</h2>
@@ -151,7 +164,7 @@ export const CartFrame = ({ totalVnd, upfrontVnd, action, banner, children, ...o
             <CartOffers {...offers} />
             <CartTotals {...{ bag, method, totalVnd, upfrontVnd }} action={action('mu-button cart-review-button')} />
           </section>
-          <CartContactHelp />
+          <CartContactHelp message={message} />
         </aside>
       </div>
       <div className="cart-mobile-bar">

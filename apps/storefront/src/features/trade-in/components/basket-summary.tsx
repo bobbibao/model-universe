@@ -163,7 +163,7 @@ export const BasketSummary = ({
                       <span className="qv-summary-copy">
                         <strong>{name || t('nameNeeded')}</strong>
                         <small>
-                          {draft.itemType === 'new' ? 'New' : '2hand'} · {conditionOf(draft)}
+                          {tForm(`itemTypes.${draft.itemType}`)} · {conditionOf(draft)}
                           {draft.note.trim() ? ` · ${t('hasNote')}` : null}
                         </small>
                       </span>

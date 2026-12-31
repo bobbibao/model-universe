@@ -65,7 +65,7 @@ describe('admin prints and exports parity', () => {
 
     await user.click(screen.getByRole('button', { name: 'In 1 nhãn' }));
     expect(await screen.findByRole('heading', { name: 'Đợt in #99 · 1 nhãn' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'In đợt 99' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'In nhãn đợt 99' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Tải PDF của đợt 99' })).toHaveAttribute(
       'href',
       '/api/v1/admin/shipping/print-batches/99/labels.pdf',
@@ -99,7 +99,7 @@ describe('admin prints and exports parity', () => {
     openAdmin('/orders/21');
     expect(await screen.findByRole('button', { name: 'In tem GHN' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'In lại phiếu giao hàng' })).toBeInTheDocument();
-    expect(screen.getByText(/Dán tem lên kiện trước khi shipper tới lấy/)).toBeInTheDocument();
+    expect(screen.getByText(/Dán tem lên kiện trước khi người lấy hàng tới nhận/)).toBeInTheDocument();
     const printLinks = screen.getAllByRole('link', { name: 'In nhiều đơn cùng lúc' });
     expect(printLinks[0]).toHaveAttribute('href', '/shipping/print');
   });

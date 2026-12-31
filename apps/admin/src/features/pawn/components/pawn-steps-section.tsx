@@ -1,10 +1,11 @@
 import { BANKS } from '@mu/domain';
 import { Button, FormField, FormPageSection, Input, Money, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { ConfirmField, MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
 import { useWrite } from '../../../hooks/use-write';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
 import type { ProductRow } from '../../products/utils/product';
 import { ProductPicker } from '../../products/components/product-picker';
 import { isConditionCasePending, type Pawn } from '../utils/pawn';
@@ -30,6 +31,7 @@ const ACCOUNT_NUMBER = /^\d{4,34}$/;
 const DAY_MS = 86_400_000;
 
 const QuoteForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinance'>) => {
+  const form = useRef<HTMLFormElement>(null);
   const { terms, webQuote } = value;
   const [appraisalVnd, setAppraisalVnd] = useState<number | null>(
     terms?.appraisalVnd ?? webQuote?.referencePriceVnd ?? null,
@@ -43,25 +45,36 @@ const QuoteForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinanc
   const [isChecked, setIsChecked] = useState(false);
   const { write, isBusy, problem } = useWrite();
   const isCasePending = isConditionCasePending(value);
-  const parsedDays = Math.trunc(Number(termDays));
-  const isValidDays = Number.isInteger(parsedDays) && parsedDays >= 1 && parsedDays <= 365;
+  const trimmedDays = termDays.trim();
+  const parsedDays = /^\d+$/.test(trimmedDays) ? Number(trimmedDays) : Number.NaN;
+  const daysError = (() => {
+    if (trimmedDays === '') return 'Từ 1 đến 365 ngày.';
+    const numeric = Number(trimmedDays);
+    if (!Number.isFinite(numeric) || numeric < 1 || numeric > 365) return 'Từ 1 đến 365 ngày.';
+    if (!Number.isInteger(numeric) || !/^\d+$/.test(trimmedDays)) return 'Nhập số nguyên từ 1 đến 365 ngày.';
+    return undefined;
+  })();
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
+        if (isCasePending) return;
         const trimmed = details.trim();
         if (
           appraisalVnd === null ||
           appraisalVnd <= 0 ||
           principalVnd === null ||
           principalVnd <= 0 ||
-          !isValidDays ||
+          daysError !== undefined ||
           !disposalChoice ||
           !trimmed
         ) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
@@ -75,8 +88,7 @@ const QuoteForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinanc
             disposalAfterGrace: disposalChoice === 'yes',
             details: trimmed,
           });
-        }).then(({ isDone }) => {
-          if (isDone) void onChanged();
+          await onChanged();
         });
       }}
     >
@@ -102,11 +114,7 @@ const QuoteForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinanc
         onValueVndChange={setPrincipalVnd}
         isDisabled={isCasePending}
       />
-      <FormField
-        label="Thời hạn cầm (ngày)"
-        isRequired
-        error={isChecked && !isValidDays ? 'Từ 1 đến 365 ngày.' : undefined}
-      >
+      <FormField label="Thời hạn cầm (ngày)" isRequired error={isChecked ? daysError : undefined}>
         {(attrs) => (
           <Input
             {...attrs}
@@ -114,6 +122,7 @@ const QuoteForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinanc
             inputMode="numeric"
             min={1}
             max={365}
+            step={1}
             value={termDays}
             disabled={isCasePending}
             onChange={(event) => {
@@ -151,6 +160,7 @@ const QuoteForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinanc
 };
 
 const ConfirmContractForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinance'>) => {
+  const form = useRef<HTMLFormElement>(null);
   const [contractReference, setContractReference] = useState('');
   const [isSigned, setIsSigned] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
@@ -158,12 +168,15 @@ const ConfirmContractForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         const ref = contractReference.trim();
         if (!ref || !isSigned) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
@@ -174,8 +187,7 @@ const ConfirmContractForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 
             contractReference: ref,
             bilateralSignatureVerified: true,
           });
-        }).then(({ isDone }) => {
-          if (isDone) void onChanged();
+          await onChanged();
         });
       }}
     >
@@ -203,6 +215,7 @@ const ConfirmContractForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 
 };
 
 const ReceiveAssetForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinance'>) => {
+  const form = useRef<HTMLFormElement>(null);
   const [custodyReference, setCustodyReference] = useState('');
   const [details, setDetails] = useState('');
   const [isHandoverVerified, setIsHandoverVerified] = useState(false);
@@ -213,13 +226,17 @@ const ReceiveAssetForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'ca
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
+        if (!hasVerifiedDocuments) return;
         const custody = custodyReference.trim();
         const note = details.trim();
         if (!custody || !note || !isHandoverVerified || !isConditionMatched) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
@@ -232,8 +249,7 @@ const ReceiveAssetForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'ca
             handoverVerified: true,
             conditionMatchesAgreement: true,
           });
-        }).then(({ isDone }) => {
-          if (isDone) void onChanged();
+          await onChanged();
         });
       }}
     >
@@ -294,6 +310,7 @@ const MoneyTransferForm = ({
     readonly details: string;
   }) => Promise<void>;
 }) => {
+  const form = useRef<HTMLFormElement>(null);
   const [amountVnd, setAmountVnd] = useState<number | null>(defaultAmountVnd);
   const [externalReference, setExternalReference] = useState('');
   const [details, setDetails] = useState('');
@@ -304,6 +321,8 @@ const MoneyTransferForm = ({
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
@@ -311,15 +330,15 @@ const MoneyTransferForm = ({
         const note = details.trim();
         if (amountVnd === null || amountVnd <= 0 || refError || !note || !isMoneyVerified) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
-        void write(() => onSend({ amountVnd, externalReference: ref, details: note })).then(({ isDone }) => {
-          if (isDone) {
-            setExternalReference('');
-            setDetails('');
-            setIsMoneyVerified(false);
-          }
+        void write(async () => {
+          await onSend({ amountVnd, externalReference: ref, details: note });
+          setExternalReference('');
+          setDetails('');
+          setIsMoneyVerified(false);
         });
       }}
     >
@@ -362,6 +381,7 @@ const MoneyTransferForm = ({
 };
 
 const ExtensionDecisionForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinance'>) => {
+  const form = useRef<HTMLFormElement>(null);
   const [decision, setDecision] = useState<'yes' | 'no' | ''>('');
   const [details, setDetails] = useState('');
   const [isChecked, setIsChecked] = useState(false);
@@ -374,12 +394,15 @@ const ExtensionDecisionForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         const trimmed = details.trim();
         if (!decision || !trimmed) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
@@ -390,18 +413,15 @@ const ExtensionDecisionForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps
             accepted: decision === 'yes',
             details: trimmed,
           });
-        }).then(({ isDone }) => {
-          if (isDone) {
-            setDetails('');
-            setDecision('');
-            void onChanged();
-          }
+          setDetails('');
+          setDecision('');
+          await onChanged();
         });
       }}
     >
       <h3 className="text-sm font-semibold">Quyết định yêu cầu gia hạn</h3>
       {problem ? <Alert>{problem}</Alert> : null}
-      {isCreditShort ? <Alert tone="warning">Cần ghi nhận đủ credit gia hạn trước khi chấp nhận gia hạn.</Alert> : null}
+      {isCreditShort ? <Alert tone="warning">Cần ghi nhận đủ tiền gia hạn trước khi chấp nhận gia hạn.</Alert> : null}
       <SelectField
         label="Quyết định gia hạn"
         isRequired
@@ -430,6 +450,7 @@ const ExtensionDecisionForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps
 };
 
 const CreditRefundForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinance'>) => {
+  const form = useRef<HTMLFormElement>(null);
   const surplusVnd = value.balance.surplusCreditVnd ?? 0;
   const [amountVnd, setAmountVnd] = useState<number | null>(surplusVnd);
   const [bank, setBank] = useState('');
@@ -445,6 +466,8 @@ const CreditRefundForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'ca
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3 border-t border-ivory-line pt-4 dark:border-strokedark"
       onSubmit={(event) => {
         event.preventDefault();
@@ -459,6 +482,7 @@ const CreditRefundForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'ca
           !trimmedReason
         ) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
@@ -469,21 +493,18 @@ const CreditRefundForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'ca
         };
         void write(async () => {
           await requestPawnCreditRefund(value.id, body, headersFor(body));
-        }).then(({ isDone }) => {
-          if (isDone) {
-            setReason('');
-            void onChanged();
-          }
+          setReason('');
+          await onChanged();
         });
       }}
     >
-      <h3 className="text-sm font-semibold">Lập yêu cầu hoàn credit dư</h3>
+      <h3 className="text-sm font-semibold">Lập yêu cầu hoàn tiền gia hạn dư</h3>
       <p className="text-sm text-muted dark:text-bodydark">
-        Credit dư chưa dùng: <Money amountVnd={surplusVnd} size="sm" />.
+        Tiền gia hạn dư chưa dùng: <Money amountVnd={surplusVnd} size="sm" />.
       </p>
       {problem ? <Alert>{problem}</Alert> : null}
       <MoneyField
-        label="Số tiền hoàn credit (VND)"
+        label="Số tiền gia hạn cần hoàn (VND)"
         isRequired
         valueVnd={amountVnd}
         error={isChecked && (amountVnd === null || amountVnd <= 0) ? 'Hãy nhập số tiền hoàn.' : undefined}
@@ -515,7 +536,7 @@ const CreditRefundForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'ca
         onValueChange={setHolder}
       />
       <TextAreaField
-        label="Lý do hoàn credit dư"
+        label="Lý do hoàn tiền gia hạn dư"
         isRequired
         maxLength={1000}
         value={reason}
@@ -523,13 +544,14 @@ const CreditRefundForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'ca
         onValueChange={setReason}
       />
       <Button type="submit" isLoading={isBusy}>
-        Lập yêu cầu hoàn credit
+        Lập yêu cầu hoàn tiền gia hạn
       </Button>
     </form>
   );
 };
 
 const HandbackForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinance'>) => {
+  const form = useRef<HTMLFormElement>(null);
   const [details, setDetails] = useState('');
   const [isHandoverVerified, setIsHandoverVerified] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
@@ -537,12 +559,15 @@ const HandbackForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFin
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         const trimmed = details.trim();
         if (!trimmed || !isHandoverVerified) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
@@ -553,8 +578,7 @@ const HandbackForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFin
             details: trimmed,
             handoverVerified: true,
           });
-        }).then(({ isDone }) => {
-          if (isDone) void onChanged();
+          await onChanged();
         });
       }}
     >
@@ -582,6 +606,7 @@ const HandbackForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFin
 };
 
 const DisposeForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinance'>) => {
+  const form = useRef<HTMLFormElement>(null);
   const [disposalReference, setDisposalReference] = useState('');
   const [details, setDetails] = useState('');
   const [isEligibilityVerified, setIsEligibilityVerified] = useState(false);
@@ -613,13 +638,17 @@ const DisposeForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFina
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
+        if (!isReady) return;
         const ref = disposalReference.trim();
         const note = details.trim();
         if (!ref || !note || !isEligibilityVerified || !isAuthorized) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
@@ -632,8 +661,7 @@ const DisposeForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFina
             contractEligibilityVerified: true,
             authorized: true,
           });
-        }).then(({ isDone }) => {
-          if (isDone) void onChanged();
+          await onChanged();
         });
       }}
     >
@@ -682,6 +710,7 @@ const DisposeForm = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFina
 };
 
 const DisposedStockForms = ({ value, onChanged }: Omit<IPawnStepsSectionProps, 'canFinance'>) => {
+  const form = useRef<HTMLFormElement>(null);
   const [pickedProduct, setPickedProduct] = useState<ProductRow | null>(null);
   const [details, setDetails] = useState('');
   const [isActualPhotosVerified, setIsActualPhotosVerified] = useState(false);
@@ -695,27 +724,27 @@ const DisposedStockForms = ({ value, onChanged }: Omit<IPawnStepsSectionProps, '
   if (value.productId === null) {
     return (
       <form
+        ref={form}
+        noValidate
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           const trimmed = details.trim();
           if (!pickedProduct || !trimmed || !isActualPhotosVerified) {
             setIsChecked(true);
+            focusFirstError(form);
             return;
           }
           setIsChecked(false);
-          void intakeWrite
-            .write(async () => {
-              await takePawnIntoStock(value.id, {
-                expectedVersion: value.version,
-                productId: pickedProduct.id,
-                details: trimmed,
-                actualPhotosVerified: true,
-              });
-            })
-            .then(({ isDone }) => {
-              if (isDone) void onChanged();
+          void intakeWrite.write(async () => {
+            await takePawnIntoStock(value.id, {
+              expectedVersion: value.version,
+              productId: pickedProduct.id,
+              details: trimmed,
+              actualPhotosVerified: true,
             });
+            await onChanged();
+          });
         }}
       >
         <h3 className="text-sm font-semibold">Nhập kho (tin nháp)</h3>
@@ -756,24 +785,24 @@ const DisposedStockForms = ({ value, onChanged }: Omit<IPawnStepsSectionProps, '
 
   return (
     <form
+      ref={form}
+      noValidate
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (!isPublishVerified) {
           setIsChecked(true);
+          focusFirstError(form);
           return;
         }
         setIsChecked(false);
-        void publishWrite
-          .write(async () => {
-            await publishPawnListing(value.id, {
-              expectedVersion: value.version,
-              actualPhotosVerified: true,
-            });
-          })
-          .then(({ isDone }) => {
-            if (isDone) void onChanged();
+        void publishWrite.write(async () => {
+          await publishPawnListing(value.id, {
+            expectedVersion: value.version,
+            actualPhotosVerified: true,
           });
+          await onChanged();
+        });
       }}
     >
       <h3 className="text-sm font-semibold">Đăng bán sản phẩm đã nhập kho</h3>
@@ -860,15 +889,15 @@ export const PawnStepsSection = ({ value, canFinance, onChanged }: IPawnStepsSec
                 details,
                 moneyVerified: true,
               });
-              void doneWith('Đã ghi nhận giải ngân.')();
+              await doneWith('Đã ghi nhận giải ngân.')();
             }}
           />
         ) : null}
 
         {canFinance && canExtensionCredit ? (
           <MoneyTransferForm
-            title="Ghi nhận credit gia hạn"
-            submitLabel="Ghi nhận credit đã nhận"
+            title="Ghi nhận tiền gia hạn"
+            submitLabel="Ghi nhận tiền gia hạn đã nhận"
             defaultAmountVnd={extensionRequest.creditDueVnd ?? null}
             onSend={async ({ amountVnd, externalReference, details }) => {
               await recordPawnExtensionCredit(value.id, {
@@ -878,7 +907,7 @@ export const PawnStepsSection = ({ value, canFinance, onChanged }: IPawnStepsSec
                 details,
                 moneyVerified: true,
               });
-              void doneWith('Đã ghi nhận credit gia hạn.')();
+              await doneWith('Đã ghi nhận tiền gia hạn.')();
             }}
           />
         ) : null}
@@ -900,7 +929,7 @@ export const PawnStepsSection = ({ value, canFinance, onChanged }: IPawnStepsSec
                 details,
                 moneyVerified: true,
               });
-              void doneWith('Đã ghi nhận thanh toán chuộc.')();
+              await doneWith('Đã ghi nhận thanh toán chuộc.')();
             }}
           />
         ) : null}
@@ -908,7 +937,7 @@ export const PawnStepsSection = ({ value, canFinance, onChanged }: IPawnStepsSec
         {canHandback ? <HandbackForm value={value} onChanged={doneWith('Đã xác nhận hoàn trả tài sản.')} /> : null}
         {canDispose ? <DisposeForm value={value} onChanged={doneWith('Đã chuyển hợp đồng sang thanh lý.')} /> : null}
         <DisposedStockForms value={value} onChanged={doneWith('Đã cập nhật trạng thái hàng thanh lý.')} />
-        <CreditRefundForm value={value} onChanged={doneWith('Đã lập yêu cầu hoàn credit dư.')} />
+        <CreditRefundForm value={value} onChanged={doneWith('Đã lập yêu cầu hoàn tiền gia hạn dư.')} />
 
         {status === 'returned' || status === 'cancelled' ? (
           <p className="text-sm text-muted dark:text-bodydark">Hợp đồng đã đóng, không còn thao tác thêm.</p>

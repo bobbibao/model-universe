@@ -93,6 +93,26 @@ describe('a sale at the counter', () => {
     ]);
   });
 
+  it('clears stale customer results on search error and clears the error when emptied', async () => {
+    let shouldFail = false;
+    const { user } = openSale({
+      'GET direct-sales/customers': () =>
+        shouldFail ? { status: 500, body: { code: 'internal', message: 'error' } } : { body: [CUSTOMER] },
+    });
+    const searchBox = await screen.findByLabelText(/^Tìm khách đã có tài khoản/);
+    await user.type(searchBox, 'an');
+    expect(await screen.findByRole('button', { name: /An Nguyễn/ })).toBeInTheDocument();
+
+    shouldFail = true;
+    await user.clear(searchBox);
+    await user.type(searchBox, 'zz');
+    expect(await screen.findByText(/Chưa thực hiện được/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /An Nguyễn/ })).not.toBeInTheDocument();
+
+    await user.clear(searchBox);
+    expect(screen.queryByText(/Chưa thực hiện được/)).not.toBeInTheDocument();
+  });
+
   it('offers no goods of a partner, and none that are not there', async () => {
     const { user } = openSale({ [QUOTE]: quoteOf(500_000, 1) });
     await pick(user, /HG Aerial/);

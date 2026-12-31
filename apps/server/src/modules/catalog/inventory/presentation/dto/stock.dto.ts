@@ -4,6 +4,8 @@ import { STOCK_SOURCES } from '../../domain/stock-import.js';
 import { ADJUSTMENT_REASONS, MAX_STOCK } from '../../domain/stock-adjustment.policy.js';
 
 const MAX_LINES = 50;
+/** As many as the product list lets an admin choose. */
+const MAX_ADJUSTED = 500;
 const MAX_QUANTITY = 100_000;
 const MAX_NOTE_LENGTH = 500;
 const MAX_TRANSFER_REASON_LENGTH = 2000;
@@ -18,11 +20,11 @@ const noteSchema = z
   .default(null)
   .transform((note) => (note === '' ? null : note));
 /** A list in which each product is once. */
-const productLines = <TLine extends z.ZodType<{ productId: number }>>(line: TLine) =>
+const productLines = <TLine extends z.ZodType<{ productId: number }>>(line: TLine, maxLines = MAX_LINES) =>
   z
     .array(line)
     .min(1)
-    .max(MAX_LINES)
+    .max(maxLines)
     .refine((lines) => new Set(lines.map(({ productId }) => productId)).size === lines.length, {
       error: 'Name each product once.',
     });
@@ -89,7 +91,7 @@ export const adjustStockSchema = z
     reason: z.enum(ADJUSTMENT_REASONS),
     note: noteSchema,
     /** With the stock the admin saw: when it changed since, nothing is corrected. */
-    items: productLines(z.object({ productId: productIdSchema, expectedStock: z.int().min(0) })),
+    items: productLines(z.object({ productId: productIdSchema, expectedStock: z.int().min(0) }), MAX_ADJUSTED),
   })
   .refine(({ reason, note }) => reason !== 'other' || (note?.length ?? 0) >= MIN_EXPLANATION_LENGTH, {
     path: ['note'],

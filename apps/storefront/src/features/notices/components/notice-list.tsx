@@ -249,6 +249,7 @@ export const NoticeList = ({ embedded = false, aside }: INoticeListProps) => {
             <NoticeCard
               key={notice.id}
               notice={notice}
+              headingLevel={embedded ? 3 : 2}
               isBusy={isBusy}
               onRead={() => {
                 void readOne(notice);

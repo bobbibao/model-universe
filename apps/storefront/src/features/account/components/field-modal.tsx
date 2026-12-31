@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
-import { type SyntheticEvent, useEffect, useState } from 'react';
+import { type ChangeEvent, type SyntheticEvent, useEffect, useState } from 'react';
 import { Modal } from '@/components/dialogs/modal';
+import { SelectField } from '@/components/forms/select-field';
 import { TextField } from '@/components/forms/text-field';
 
 export interface IFieldModalProps {
@@ -10,7 +11,11 @@ export interface IFieldModalProps {
   readonly onClose: () => void;
   readonly onSave: (value: string) => Promise<string | undefined>;
   /** Input type and autofill hint, so a phone field opens the number keypad on phones. */
-  readonly type?: 'text' | 'tel';
+  readonly type?: 'text' | 'tel' | 'date';
+  /** The last day a date can be. */
+  readonly max?: string | undefined;
+  /** A list to choose from in place of a line to type. */
+  readonly options?: readonly { readonly value: string; readonly label: string }[] | undefined;
   readonly autoComplete?: string | undefined;
 }
 
@@ -23,6 +28,8 @@ export const FieldModal = ({
   onSave,
   type = 'text',
   autoComplete,
+  max,
+  options,
 }: IFieldModalProps) => {
   const t = useTranslations('profile');
   const [value, setValue] = useState(initialValue);
@@ -56,6 +63,12 @@ export const FieldModal = ({
     }
   };
 
+  const field = {
+    ...{ label, value, error, autoComplete, name: 'value', autoFocus: true },
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      setValue(event.target.value);
+    },
+  };
   return (
     <Modal title={t('updateField', { field: label })} onClose={onClose}>
       <form
@@ -65,18 +78,11 @@ export const FieldModal = ({
         className="flex flex-col gap-4"
         noValidate
       >
-        <TextField
-          label={label}
-          name="value"
-          type={type}
-          autoComplete={autoComplete}
-          value={value}
-          onChange={(event) => {
-            setValue(event.target.value);
-          }}
-          error={error}
-          autoFocus
-        />
+        {options ? (
+          <SelectField {...field} options={options} placeholder={t('choose')} />
+        ) : (
+          <TextField {...field} type={type} max={max} />
+        )}
         <div className="flex justify-end gap-3">
           <button
             type="button"

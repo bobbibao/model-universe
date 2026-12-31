@@ -209,7 +209,7 @@ export const WaybillCard = ({ canManage, ...props }: IWaybillProps & { readonly 
         <p className="text-muted dark:text-bodydark">
           {isLive
             ? 'Dán tem của hãng lên kiện để người lấy hàng quét mã. Phiếu đóng gói để trong thùng.'
-            : 'Dán tem lên kiện trước khi shipper tới lấy.'}{' '}
+            : 'Dán tem lên kiện trước khi người lấy hàng tới nhận.'}{' '}
           <Link to="/shipping/print" className="font-medium underline">
             In nhiều đơn cùng lúc
           </Link>

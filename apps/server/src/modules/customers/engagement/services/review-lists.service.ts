@@ -1,10 +1,11 @@
-import { reviewDeadline, reviewPoints, reviewWindowStart } from '@mu/domain';
+import { reviewDeadline, reviewWindowStart } from '@mu/domain';
 import { Injectable } from '@nestjs/common';
 import { Op, type Order } from 'sequelize';
 import { NotFoundError } from '#common/domain/errors.js';
 import { ProductsFacade } from '../../../catalog/products/index.js';
 import { OrdersFacade } from '../../../sales/orders/index.js';
 import { IdentityFacade } from '../../identity/index.js';
+import { LoyaltyFacade } from '../../loyalty/index.js';
 import type {
   LatestReviewsDto,
   OwnReviewsDto,
@@ -43,6 +44,7 @@ export class ReviewListsService {
     private readonly products: ProductsFacade,
     private readonly orders: OrdersFacade,
     private readonly identity: IdentityFacade,
+    private readonly loyalty: LoyaltyFacade,
   ) {}
 
   /** What the customer received lately and did not review yet, a model once, the latest order first. */
@@ -77,7 +79,10 @@ export class ReviewListsService {
 
   async listOwn(userId: number): Promise<OwnReviewsDto> {
     const rows = await ReviewModel.findAll({ where: { userId }, order: LATEST_FIRST, limit: MAX_OWN });
-    const listings = await this.products.findListings(rows.map(({ productId }) => productId));
+    const [listings, points] = await Promise.all([
+      this.products.findListings(rows.map(({ productId }) => productId)),
+      this.loyalty.pointsOfReviews(rows.map((row) => row.id as number)),
+    ]);
     return rows.flatMap((row) => {
       const listing = listings.get(row.productId);
       if (!listing) return [];
@@ -90,7 +95,7 @@ export class ReviewListsService {
         productSlug: listing.slug,
         imageUrl: listing.imageUrl,
         media,
-        points: reviewPoints(media.length > 0),
+        points: points.get(row.id as number) ?? 0,
       };
     });
   }

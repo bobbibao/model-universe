@@ -15,22 +15,23 @@ import {
 import { useMemo, useRef, useState } from 'react';
 import {
   Link,
-  type LoaderFunctionArgs,
+  type ShouldRevalidateFunction,
   useLoaderData,
-  useNavigation,
   useOutletContext,
   useRevalidator,
   useSearchParams,
 } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { useReturnFocus } from '../../../lib/focus/focus-management';
 import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useSearchText } from '../../../hooks/use-search-text';
 import { useWrite } from '../../../hooks/use-write';
-import { FIGURES_PX, paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
+import { paginationOf } from '../../../lib/utils/list-size';
 import type { IAdminSession } from '../../session/utils/session';
-import { type AccountRow, customerName, customerPath, ROLE_LABELS, ROLES } from '../utils/customer';
+import { type AccountRow, ADMIN_SCOPE_LABELS, customerName, customerPath, ROLE_LABELS, ROLES } from '../utils/customer';
 
 const ALL = 'all';
 const STATUSES = [
@@ -71,22 +72,12 @@ const toSearch = ({ q, role, status, segment, sort, direction, page }: CustomerQ
 
 const NO_FILTERS = { q: '', role: 'USER', status: undefined, segment: undefined, page: 1 } as const;
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const query = readQuery(new URL(request.url).searchParams);
-  const { q, role, status, segment, ...rest } = query;
-  const wanted = {
-    ...rest,
-    perPage: rowsInWindow(FIGURES_PX),
-    ...(q && { q }),
-    ...(role && { role }),
-    ...(status && { status }),
-  };
-  const [accounts, stats] = await Promise.all([
-    shopApi.GET('/api/v1/admin/users', { params: { query: { ...wanted, ...(segment && { segment }) } } }),
-    shopApi.GET('/api/v1/admin/users/stats'),
-  ]);
-  return { query, accounts: bodyOf(accounts), stats: bodyOf(stats) };
-};
+export const loader = async () => ({
+  stats: bodyOf(await shopApi.GET('/api/v1/admin/users/stats')),
+});
+
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl }) =>
+  currentUrl.pathname !== nextUrl.pathname || currentUrl.href === nextUrl.href;
 
 type Change = { readonly account: AccountRow } & (
   { readonly role: AccountRow['role'] } | { readonly isActive: boolean }
@@ -97,7 +88,7 @@ const questionOf = (change: Change) => {
   if ('role' in change)
     return {
       title: `Đổi vai trò của ${name} thành ${ROLE_LABELS[change.role].toLowerCase()}?`,
-      description: 'Người này phải đăng nhập lại. Quyền Finance và Compliance đã cấp cũng bị gỡ.',
+      description: `Người này phải đăng nhập lại. Quyền ${ADMIN_SCOPE_LABELS.finance} và ${ADMIN_SCOPE_LABELS.compliance} đã cấp cũng bị gỡ.`,
       confirmLabel: 'Đổi vai trò',
     };
   return change.isActive
@@ -120,10 +111,9 @@ const send = async (change: Change): Promise<void> => {
 };
 
 export const Page = () => {
-  const { query, accounts, stats } = useLoaderData<typeof loader>();
+  const { stats } = useLoaderData<typeof loader>();
   const { id: ownId } = useOutletContext<IAdminSession>();
-  const [, setSearch] = useSearchParams();
-  const isLoading = useNavigation().state === 'loading';
+  const [search, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const { write, problem } = useWrite();
@@ -132,18 +122,56 @@ export const Page = () => {
 
   useReturnFocus(change !== undefined, pageContainer);
 
-  const show = (next: Partial<CustomerQuery>): void => {
-    setSearch(toSearch({ ...query, page: 1, ...next }), { replace: 'q' in next });
+  const query = readQuery(search);
+  const queryKey = JSON.stringify({
+    q: query.q,
+    role: query.role,
+    status: query.status,
+    segment: query.segment,
+    sort: query.sort,
+    direction: query.direction,
+  });
+
+  const show = (next: Partial<CustomerQuery>, replace = false): void => {
+    setSearch(toSearch({ ...query, page: 1, ...next }), { replace: replace || 'q' in next });
   };
   const [text, setText] = useSearchText(query.q, (q) => {
     show({ q });
+  });
+
+  const {
+    data: accounts,
+    isLoading,
+    problem: loadProblem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page: query.page,
+    queryKey,
+    onPageChange: (page) => {
+      show({ page }, true);
+    },
+    load: async (page, perPage) => {
+      const { q, role, status, segment, sort, direction } = query;
+      const wanted = {
+        page,
+        perPage,
+        sort,
+        direction,
+        ...(q && { q }),
+        ...(role && { role }),
+        ...(status && { status }),
+        ...(segment && { segment }),
+      };
+      return bodyOf(await shopApi.GET('/api/v1/admin/users', { params: { query: wanted } }));
+    },
   });
 
   const confirm = async (): Promise<void> => {
     if (!change) return;
     const { isDone } = await write(async () => {
       await send(change);
-      await revalidate();
+      await Promise.all([revalidate(), reload()]);
     });
     setChange(undefined);
     if (isDone) notify({ tone: 'success', title: `Đã cập nhật tài khoản ${customerName(change.account)}.` });
@@ -158,14 +186,14 @@ export const Page = () => {
         isEssential: true,
         className: 'min-w-40',
         render: (account) => (
-          <>
-            <Link to={customerPath(account.id)} className="font-medium hover:underline">
+          <div className="relative flex flex-col justify-center max-sm:min-h-11">
+            <Link to={customerPath(account.id)} className="font-medium after:absolute after:inset-0 hover:underline">
               {customerName(account)}
             </Link>
             <span className="line-clamp-1 text-xs break-all text-muted dark:text-bodydark">
               #{account.id} · {account.email}
             </span>
-          </>
+          </div>
         ),
       },
       {
@@ -251,6 +279,18 @@ export const Page = () => {
       ref={pageContainer}
       isFitted
       title="Khách hàng"
+      banner={
+        problem || loadProblem ? (
+          <div className="space-y-2">
+            {problem ? <Alert>{problem}</Alert> : null}
+            {loadProblem ? (
+              <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+                {loadProblem}
+              </LoadProblem>
+            ) : null}
+          </div>
+        ) : undefined
+      }
       stats={
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           {SEGMENTS.map(({ value, stat, label, iconName }) => {
@@ -306,19 +346,18 @@ export const Page = () => {
         </FilterBar>
       }
     >
-      {problem ? <Alert>{problem}</Alert> : null}
       <DataTable
         columns={columns}
-        data={accounts.items}
+        data={accounts?.items ?? []}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Không có khách hàng phù hợp."
+        emptyText="Không có tài khoản nào phù hợp. Tài khoản khách đăng ký và nhân viên cửa hàng sẽ hiện tại đây."
         sort={{ key: query.sort, direction: query.direction }}
         onSortChange={({ key, direction }) => {
           const sort = SORTS.find((known) => known === key);
           if (sort) show({ sort, direction });
         }}
-        pagination={paginationOf(accounts)}
+        pagination={accounts ? paginationOf(accounts) : undefined}
         onPageChange={(page) => {
           show({ page });
         }}

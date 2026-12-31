@@ -66,6 +66,7 @@ const useCheckForm = ({ draft, isCourier, delivery, bag, showroom }: CheckoutFor
 
   const missingText = (): string | null => {
     if (isCourier && !delivery) return tFulfillment('addressRequired');
+    if (isCourier && bag.offerError !== undefined) return tFulfillment('feeFailed');
     if (isCourier && !bag.offer) return tFulfillment('feeQuoting');
     if (!isCourier && !showroom) return tMeeting('noShowroom');
     return !isCourier && !draft.visit.date ? tFulfillment('meetingDateRequired') : null;
@@ -155,7 +156,7 @@ export const CustomerBag = ({ account }: { readonly account: Account }) => {
   const action = (className: string) => (
     <button
       type="button"
-      disabled={!pending && (bag.isAsking || !bag.quote || bag.quote.hasIssues)}
+      disabled={!pending && (bag.isAsking || bag.quoteError !== undefined || !bag.quote || bag.quote.hasIssues)}
       className={className}
       onClick={() => {
         if (pending) checkout.show();
@@ -176,6 +177,7 @@ export const CustomerBag = ({ account }: { readonly account: Account }) => {
           totalVnd,
           upfrontVnd,
           action,
+          draft,
           method: draft.method,
           codes: form.codes,
           onCodes: form.setCodes,
@@ -198,7 +200,12 @@ export const CustomerBag = ({ account }: { readonly account: Account }) => {
           <div className="cart-delivery-body">
             {isCourier ? (
               <DeliveryAddress draft={draft} onChange={change} errors={errors}>
-                <CarrierQuoteLine offer={bag.offer} isAsking={bag.isFeeAsked} />
+                <CarrierQuoteLine
+                  offer={bag.offer}
+                  isAsking={bag.isFeeAsked}
+                  hasError={bag.offerError !== undefined}
+                  onRetry={bag.askAgain}
+                />
               </DeliveryAddress>
             ) : (
               <MeetingSection draft={draft} onChange={change} errors={errors} showroom={form.showroom} />

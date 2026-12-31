@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { LineIcon } from '@/components/icons/line-icon';
 import { Modal } from '@/components/dialogs/modal';
+import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useSession } from '@/features/session/components/session-provider';
 import {
   type Buyback,
@@ -85,25 +86,41 @@ const useItems = ({ buybacks, pawns }: IRequests): readonly IServiceItem[] => {
   ].toSorted((one, other) => other.createdAt.localeCompare(one.createdAt));
 };
 
-const requestsOf = async (): Promise<IRequests> => {
+const requestsOf = async (
+  problemText: (error: unknown) => string,
+): Promise<{ readonly data: IRequests | null; readonly problem: string | undefined }> => {
   const api = visitorApi();
-  const [buybacks, pawns] = await Promise.all([
-    answerOf(api.GET('/api/v1/buyback')).catch(() => []),
-    answerOf(api.GET('/api/v1/pawn')).catch(() => []),
+  const [buybacksResult, pawnsResult] = await Promise.allSettled([
+    answerOf(api.GET('/api/v1/buyback')),
+    answerOf(api.GET('/api/v1/pawn')),
   ]);
-  return { buybacks, pawns };
+  const buybacks = buybacksResult.status === 'fulfilled' ? buybacksResult.value : null;
+  const pawns = pawnsResult.status === 'fulfilled' ? pawnsResult.value : null;
+  const firstFailure: unknown =
+    buybacksResult.status === 'rejected'
+      ? buybacksResult.reason
+      : pawnsResult.status === 'rejected'
+        ? pawnsResult.reason
+        : undefined;
+  const problem = firstFailure === undefined ? undefined : problemText(firstFailure);
+  if (buybacks === null && pawns === null) return { data: null, problem };
+  return { data: { buybacks: buybacks ?? [], pawns: pawns ?? [] }, problem };
 };
 
 /** Everything the customer offered to the shop: sold, traded or pawned. */
 export const ServiceHistory = () => {
   const t = useTranslations('serviceHub');
+  const tCommon = useTranslations('common');
   const { account } = useSession();
   const accountId = account?.id;
   const { money } = useShopFormat();
   const { date } = useShownTime();
+  const problemText = useAccountProblem();
   const buybackStatusText = useBuybackStatusText();
-  const [requests, setRequests] = useState(NO_REQUESTS);
+  const [requests, setRequests] = useState<IRequests | null>(null);
+  const [problem, setProblem] = useState<string>();
   const [isLoading, setIsLoading] = useState(false);
+  const [previewId, setPreviewId] = useState<number | null>(null);
   const [text, setText] = useState('');
   const [service, setService] = useState<(typeof SERVICES)[number]>('all');
   const [group, setGroup] = useState<(typeof GROUPS)[number]>('all');
@@ -112,21 +129,37 @@ export const ServiceHistory = () => {
 
   const load = useCallback(async (): Promise<void> => {
     setIsLoading(true);
-    setRequests(await requestsOf());
+    setProblem(undefined);
+    const { data, problem: nextProblem } = await requestsOf(problemText);
+    if (data !== null) setRequests(data);
+    setProblem(nextProblem);
     setIsLoading(false);
-  }, []);
+  }, [problemText]);
   useEffect(() => {
     if (accountId !== undefined) void load();
+    else {
+      setRequests(null);
+      setProblem(undefined);
+    }
   }, [accountId, load]);
 
   const openPreview = async (id: number): Promise<void> => {
-    const request = await answerOf(
-      visitorApi().GET('/api/v1/buyback/{requestId}', { params: { path: { requestId: id } } }),
-    ).catch(() => null);
-    setPreview(request);
+    if (previewId !== null) return;
+    setPreviewId(id);
+    setProblem(undefined);
+    try {
+      const request = await answerOf(
+        visitorApi().GET('/api/v1/buyback/{requestId}', { params: { path: { requestId: id } } }),
+      );
+      setPreview(request);
+    } catch (error) {
+      setProblem(problemText(error));
+    } finally {
+      setPreviewId(null);
+    }
   };
 
-  const items = useItems(requests);
+  const items = useItems(requests ?? NO_REQUESTS);
   const countOf = (wanted: RequestGroup): number => items.filter((item) => item.group === wanted).length;
   const wanted = text.trim().toLowerCase();
   const found = items.filter(
@@ -279,8 +312,30 @@ export const ServiceHistory = () => {
               ))}
             </div>
           </div>
+          {problem !== undefined && (
+            <div
+              role="alert"
+              className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/50 p-4 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/20 dark:text-rose-300"
+            >
+              <p className="font-semibold">{problem}</p>
+              <button
+                type="button"
+                onClick={() => void load()}
+                disabled={isLoading}
+                className="font-bold text-slate-900 underline max-[640px]:min-h-11 max-[640px]:px-2 dark:text-white"
+              >
+                {tCommon('retry')}
+              </button>
+            </div>
+          )}
           <div className="mt-6">
-            {found.length === 0 ? (
+            {requests === null && isLoading ? (
+              <div className="rounded-xl border border-slate-200/80 bg-white p-8 text-center dark:border-strokedark dark:bg-boxdark">
+                <p role="status" className="text-xs text-slate-500 dark:text-slate-400">
+                  {tCommon('loading')}
+                </p>
+              </div>
+            ) : requests === null ? null : found.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-10 text-center text-xs text-slate-500 dark:border-strokedark dark:bg-meta-4/10">
                 <div className="mx-auto mb-2 text-slate-300 dark:text-slate-600">
                   <LineIcon name="box" size={32} />
@@ -375,10 +430,11 @@ export const ServiceHistory = () => {
                             {item.service !== 'pawn' && (
                               <button
                                 type="button"
+                                disabled={previewId !== null}
                                 onClick={() => void openPreview(item.id)}
-                                className="rounded-md bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-700 hover:bg-slate-200 max-[640px]:min-h-11 max-[640px]:px-3 dark:bg-meta-4 dark:text-slate-200"
+                                className="rounded-md bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-60 max-[640px]:min-h-11 max-[640px]:px-3 dark:bg-meta-4 dark:text-slate-200"
                               >
-                                {t('quickView')}
+                                {previewId === item.id ? t('refreshing') : t('quickView')}
                               </button>
                             )}
                             <Link

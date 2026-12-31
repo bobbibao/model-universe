@@ -15,9 +15,9 @@ export const buttonVariants = cva(
         lg: 'min-h-12 px-6 text-base',
       },
       variant: {
-        primary: 'bg-brand text-brand-ink hover:bg-brand-deep',
+        primary: 'bg-brand font-semibold text-brand-ink hover:bg-brand-deep',
         secondary:
-          'border border-line-strong bg-surface text-ink hover:border-brand-deep hover:bg-fill/40 dark:border-form-strokedark dark:bg-boxdark dark:text-white',
+          'border border-admin-line bg-surface text-ink hover:border-brand hover:bg-cream-soft dark:border-form-strokedark dark:bg-boxdark dark:text-white',
         navy: 'bg-navy-950 text-white hover:bg-navy-900',
         ghost: 'bg-transparent text-ink hover:bg-fill dark:text-bodydark1 dark:hover:bg-meta-4',
         danger: 'bg-danger text-white hover:opacity-90',

@@ -1,9 +1,10 @@
 import type { operations } from '@mu/api-client';
 import { DataTable, type IDataTableColumn, ListPage, Money, StatCard, StatusBadge } from '@mu/ui';
-import { type ReactNode, useState } from 'react';
-import { Link, useLoaderData } from 'react-router';
+import { type ReactNode, useRef } from 'react';
+import { Link, type ShouldRevalidateFunction, useLoaderData, useSearchParams } from 'react-router';
+import { useTablePageSize } from '../../../hooks/use-table-page-size';
 import { bodyOf } from '../../../lib/api/api-answer';
-import { FIGURES_PX, rowsInWindow } from '../../../lib/utils/list-size';
+import { PHONE_ROWS } from '../../../lib/utils/list-size';
 import { slicePage } from '../../../lib/utils/page-slice';
 import { shopApi } from '../../../lib/api/shop-api';
 import { orderCode, orderPath } from '../../orders/utils/order';
@@ -13,6 +14,10 @@ type Reconciliation =
   operations['AdminLoyaltyController_listReconciliations_v1']['responses'][200]['content']['application/json'][number];
 
 export const loader = async () => bodyOf(await shopApi.GET('/api/v1/admin/loyalty/reconciliations'));
+
+/** Paging happens on the loaded list; only re-fetch when entering the page or explicitly revalidating. */
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl }) =>
+  currentUrl.pathname !== nextUrl.pathname || currentUrl.href === nextUrl.href;
 
 const givenVnd = ({ voucherDiscountVnd, rankDiscountVnd, shippingDiscountVnd }: Reconciliation['report']['orders']) =>
   voucherDiscountVnd + rankDiscountVnd + shippingDiscountVnd;
@@ -88,7 +93,7 @@ const COLUMNS: readonly IDataTableColumn<Reconciliation>[] = [
       <>
         <Money amountVnd={givenVnd(orders)} size="sm" />
         <Small>
-          Voucher <Money amountVnd={orders.voucherDiscountVnd} size="sm" /> · Hạng{' '}
+          Mã ưu đãi <Money amountVnd={orders.voucherDiscountVnd} size="sm" /> · Hạng{' '}
           <Money amountVnd={orders.rankDiscountVnd} size="sm" /> · Phí giao{' '}
           <Money amountVnd={orders.shippingDiscountVnd} size="sm" />
         </Small>
@@ -120,11 +125,26 @@ const COLUMNS: readonly IDataTableColumn<Reconciliation>[] = [
 /** What the shop gave away each day, and what does not add up. The server checks the day before each night. */
 export const Page = () => {
   const rows = useLoaderData<typeof loader>();
-  const [page, setPage] = useState(1);
+  const [search, setSearch] = useSearchParams();
+  const pageContainer = useRef<HTMLElement>(null);
+  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
   const [latest] = rows;
-  const { items, pagination } = slicePage(rows, page, rowsInWindow(latest ? FIGURES_PX : 0));
+
+  const showPage = (nextPage: number, replace = false): void => {
+    setSearch(nextPage > 1 ? { page: String(nextPage) } : {}, { preventScrollReset: true, replace });
+  };
+
+  const pageSize = useTablePageSize(pageContainer, {
+    page,
+    layoutKey: Boolean(latest),
+    onPageSizeChange: (nextPage) => {
+      showPage(nextPage, true);
+    },
+  });
+  const { items, pagination } = slicePage(rows, page, pageSize || PHONE_ROWS);
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title="Đối soát khuyến mãi"
       stats={
@@ -161,7 +181,9 @@ export const Page = () => {
         rowKey={({ id }) => id}
         emptyText="Chưa có kỳ đối soát nào. Kỳ đầu tiên chạy sau nửa đêm."
         pagination={pagination}
-        onPageChange={setPage}
+        onPageChange={(nextPage) => {
+          showPage(nextPage);
+        }}
         storageKey="admin-promotion-reconciliation"
         labels={{ tableRegion: 'Đối soát theo ngày', recordCount: (count) => `${count} ngày` }}
       />

@@ -20,6 +20,7 @@ export const customerPageResponseSchema = z.object({
     phone: personal(z.string().nullable()),
     address: personal(z.string().nullable()),
     gender: z.enum(['M', 'F']).nullable(),
+    birthDate: personal(z.iso.date().nullable()),
     avatar: personal(z.string().nullable()),
     role: z.enum(['USER', 'STAFF', 'ADMIN']),
     isActive: z.boolean(),

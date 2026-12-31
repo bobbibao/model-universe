@@ -75,9 +75,9 @@ export class AccountRepository implements IAccountRepository {
   }
 
   async save({ props }: Account, transaction: ITransaction): Promise<Account> {
-    const { id, firstName, lastName, phone, address, role, commerceScopes, isActive } = props;
+    const { id, firstName, lastName, phone, address, gender, birthDate, role, commerceScopes, isActive } = props;
     const [, [row]] = await UserModel.update(
-      { firstName, lastName, phone, address, role, commerceScopes, isActive },
+      { firstName, lastName, phone, address, gender, birthDate, role, commerceScopes, isActive },
       { where: { id }, returning: true, transaction: toSequelizeTransaction(transaction) },
     );
     if (!row) throw new Error(`Account ${id} does not exist.`);

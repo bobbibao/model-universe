@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { matchRoutes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -121,6 +121,43 @@ describe('the frame of the admin site', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Đăng xuất' }));
     expect(await screen.findByRole('heading', { name: 'Đăng nhập quản trị' })).toBeInTheDocument();
     expect(address()).toBe('/login');
+  });
+
+  it('defaults to light mode even when the system prefers dark, and keeps a user choice', async () => {
+    window.localStorage.clear();
+    document.body.classList.remove('dark');
+    document.documentElement.classList.remove('dark');
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-color-scheme: dark)',
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }));
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
+    openAdmin('/');
+    const toggle = await screen.findByRole('button', { name: 'Dùng giao diện tối' });
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains('dark')).toBe(false);
+      expect(document.body.classList.contains('dark')).toBe(false);
+    });
+
+    await userEvent.click(toggle);
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+      expect(document.body.classList.contains('dark')).toBe(true);
+      expect(window.localStorage.getItem('color-theme')).toBe('"dark"');
+    });
+    cleanup();
+
+    openAdmin('/');
+    expect(await screen.findByRole('button', { name: 'Dùng giao diện sáng' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+      expect(document.body.classList.contains('dark')).toBe(true);
+    });
+    window.localStorage.clear();
   });
 
   it('offers another try when the server does not answer', async () => {

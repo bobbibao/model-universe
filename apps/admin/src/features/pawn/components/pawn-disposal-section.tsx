@@ -1,7 +1,8 @@
 import { Button, formatDateTime, formatVnd, FormField, FormPageSection, Money, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { ConfirmField, MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { isPicture, PICTURE_ACCEPT, uploadPrivatePicture } from '../../../lib/api/private-upload';
 import { useWrite } from '../../../hooks/use-write';
@@ -16,6 +17,7 @@ interface IPawnDisposalSectionProps {
 }
 
 interface ICostDraft {
+  readonly id: string;
   readonly description: string;
   readonly amountVnd: number | null;
   readonly evidenceId: number | null;
@@ -29,6 +31,11 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
   const { notify } = useToast();
   const disposal = value.disposal;
   const statement = value.disposalStatement;
+
+  const offerForm = useRef<HTMLFormElement>(null);
+  const executeForm = useRef<HTMLFormElement>(null);
+  const repayForm = useRef<HTMLFormElement>(null);
+  const surplusForm = useRef<HTMLFormElement>(null);
 
   const [orderItemId, setOrderItemId] = useState('');
   const [costs, setCosts] = useState<readonly ICostDraft[]>([]);
@@ -66,8 +73,8 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
 
   if (value.status !== 'disposed' || !disposal) return null;
 
-  const uploadCostEvidence = async (index: number, file: File | undefined): Promise<void> => {
-    if (!file) return;
+  const uploadCostEvidence = async (costId: string, file: File | undefined): Promise<void> => {
+    if (!file || isUploadingCost) return;
     if (!isPicture(file)) {
       setUploadProblem('Chỉ nhận ảnh JPG, PNG hoặc WebP cho chứng từ chi phí.');
       return;
@@ -76,7 +83,9 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
     setUploadProblem(undefined);
     try {
       const id = await uploadPrivatePicture(file, 'pawn_settlement');
-      setCosts((rows) => rows.map((row, at) => (at === index ? { ...row, evidenceId: id, fileName: file.name } : row)));
+      setCosts((rows) =>
+        rows.map((row) => (row.id === costId ? { ...row, evidenceId: id, fileName: file.name } : row)),
+      );
     } catch (error) {
       setUploadProblem(problemMessage(error));
     } finally {
@@ -153,9 +162,12 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
 
       {canOffer ? (
         <form
+          ref={offerForm}
+          noValidate
           className="flex flex-col gap-3 border-t border-ivory-line pt-4 dark:border-strokedark"
           onSubmit={(event) => {
             event.preventDefault();
+            if (isUploadingCost || disposal.sales.length === 0) return;
             const pickedId = Number(orderItemId);
             const trimmedAgreement = agreementText.trim();
             const hasIncompleteCost = costs.some(
@@ -164,29 +176,25 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
             );
             if (!pickedId || !trimmedAgreement || hasIncompleteCost) {
               setIsOfferChecked(true);
+              focusFirstError(offerForm);
               return;
             }
             setIsOfferChecked(false);
-            void offerWrite
-              .write(async () => {
-                await offerPawnDisposal(value.id, {
-                  expectedVersion: value.version,
-                  orderItemId: pickedId,
-                  costs: costs.map((cost) => ({
-                    description: cost.description.trim(),
-                    amountVnd: cost.amountVnd ?? 1,
-                    evidenceId: cost.evidenceId ?? 1,
-                  })),
-                  agreementText: trimmedAgreement,
-                });
-              })
-              .then(({ isDone }) => {
-                if (isDone) {
-                  setCosts([]);
-                  notify({ tone: 'success', title: 'Đã lập phụ lục thanh lý.' });
-                  void onChanged();
-                }
+            void offerWrite.write(async () => {
+              await offerPawnDisposal(value.id, {
+                expectedVersion: value.version,
+                orderItemId: pickedId,
+                costs: costs.map((cost) => ({
+                  description: cost.description.trim(),
+                  amountVnd: cost.amountVnd ?? 1,
+                  evidenceId: cost.evidenceId ?? 1,
+                })),
+                agreementText: trimmedAgreement,
               });
+              setCosts([]);
+              notify({ tone: 'success', title: 'Đã lập phụ lục thanh lý.' });
+              await onChanged();
+            });
           }}
         >
           <h3 className="text-sm font-semibold">Lập phụ lục thanh lý</h3>
@@ -213,7 +221,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
 
           {costs.map((cost, index) => (
             <fieldset
-              key={index}
+              key={cost.id}
               className="flex flex-col gap-3 rounded-control border border-ivory-line p-3 dark:border-strokedark"
             >
               <legend className="px-1 text-xs font-semibold">Chi phí có chứng từ #{index + 1}</legend>
@@ -224,7 +232,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
                 value={cost.description}
                 error={isOfferChecked && !cost.description.trim() ? 'Hãy nhập nội dung chi phí.' : undefined}
                 onValueChange={(description) => {
-                  setCosts((rows) => rows.map((row, at) => (at === index ? { ...row, description } : row)));
+                  setCosts((rows) => rows.map((row) => (row.id === cost.id ? { ...row, description } : row)));
                 }}
               />
               <MoneyField
@@ -237,7 +245,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
                     : undefined
                 }
                 onValueVndChange={(amountVnd) => {
-                  setCosts((rows) => rows.map((row, at) => (at === index ? { ...row, amountVnd } : row)));
+                  setCosts((rows) => rows.map((row) => (row.id === cost.id ? { ...row, amountVnd } : row)));
                 }}
               />
               <FormField
@@ -255,7 +263,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
                     className="block w-full text-sm"
                     onChange={(event) => {
                       const file = event.target.files?.[0];
-                      void uploadCostEvidence(index, file).finally(() => {
+                      void uploadCostEvidence(cost.id, file).finally(() => {
                         event.target.value = '';
                       });
                     }}
@@ -268,7 +276,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
                   variant="ghost"
                   size="sm"
                   onClick={() => {
-                    setCosts((rows) => rows.filter((_, at) => at !== index));
+                    setCosts((rows) => rows.filter((row) => row.id !== cost.id));
                   }}
                 >
                   Bỏ chi phí này
@@ -284,7 +292,10 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
               size="sm"
               disabled={costs.length >= 12 || offerWrite.isBusy}
               onClick={() => {
-                setCosts((rows) => [...rows, { description: '', amountVnd: null, evidenceId: null, fileName: '' }]);
+                setCosts((rows) => [
+                  ...rows,
+                  { id: crypto.randomUUID(), description: '', amountVnd: null, evidenceId: null, fileName: '' },
+                ]);
               }}
             >
               Thêm chi phí có chứng từ
@@ -375,31 +386,29 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
 
           {statement.status === 'accepted' ? (
             <form
+              ref={executeForm}
+              noValidate
               className="flex flex-col gap-3 border-t border-ivory-line pt-3 dark:border-strokedark"
               onSubmit={(event) => {
                 event.preventDefault();
                 const ref = amendmentReference.trim();
                 if (!ref || !isSignaturesVerified) {
                   setIsExecuteChecked(true);
+                  focusFirstError(executeForm);
                   return;
                 }
                 setIsExecuteChecked(false);
-                void executeWrite
-                  .write(async () => {
-                    await executePawnDisposal(value.id, {
-                      expectedVersion: value.version,
-                      amendmentReference: ref,
-                      bilateralSignatureVerified: true,
-                    });
-                  })
-                  .then(({ isDone }) => {
-                    if (isDone) {
-                      setAmendmentReference('');
-                      setIsSignaturesVerified(false);
-                      notify({ tone: 'success', title: 'Đã kiểm tra chữ ký và đối soát tiền bán.' });
-                      void onChanged();
-                    }
+                void executeWrite.write(async () => {
+                  await executePawnDisposal(value.id, {
+                    expectedVersion: value.version,
+                    amendmentReference: ref,
+                    bilateralSignatureVerified: true,
                   });
+                  setAmendmentReference('');
+                  setIsSignaturesVerified(false);
+                  notify({ tone: 'success', title: 'Đã kiểm tra chữ ký và đối soát tiền bán.' });
+                  await onChanged();
+                });
               }}
             >
               {executeWrite.problem ? <Alert>{executeWrite.problem}</Alert> : null}
@@ -429,6 +438,8 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
 
       {canRepay ? (
         <form
+          ref={repayForm}
+          noValidate
           className="flex flex-col gap-3 border-t border-ivory-line pt-4 dark:border-strokedark"
           onSubmit={(event) => {
             event.preventDefault();
@@ -442,6 +453,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
               !isRepayVerified
             ) {
               setIsRepayChecked(true);
+              focusFirstError(repayForm);
               return;
             }
             setIsRepayChecked(false);
@@ -453,19 +465,14 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
               details: note,
               moneyVerified: true as const,
             };
-            void repayWrite
-              .write(async () => {
-                await recordPawnDisposalPayment(value.id, body, repayWrite.headersFor(body));
-              })
-              .then(({ isDone }) => {
-                if (isDone) {
-                  setRepayReference('');
-                  setRepayDetails('');
-                  setIsRepayVerified(false);
-                  notify({ tone: 'success', title: 'Đã ghi nhận trả dư nợ thanh lý.' });
-                  void onChanged();
-                }
-              });
+            void repayWrite.write(async () => {
+              await recordPawnDisposalPayment(value.id, body, repayWrite.headersFor(body));
+              setRepayReference('');
+              setRepayDetails('');
+              setIsRepayVerified(false);
+              notify({ tone: 'success', title: 'Đã ghi nhận trả dư nợ thanh lý.' });
+              await onChanged();
+            });
           }}
         >
           <h3 className="text-sm font-semibold">Xác nhận trả dư nợ thanh lý</h3>
@@ -513,6 +520,8 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
 
       {canRequestSurplus ? (
         <form
+          ref={surplusForm}
+          noValidate
           className="flex flex-col gap-3 border-t border-ivory-line pt-4 dark:border-strokedark"
           onSubmit={(event) => {
             event.preventDefault();
@@ -522,6 +531,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
             const reason = surplusReason.trim();
             if (surplusAmountVnd === null || surplusAmountVnd <= 0 || !bank || !number || !holder || !reason) {
               setIsSurplusChecked(true);
+              focusFirstError(surplusForm);
               return;
             }
             setIsSurplusChecked(false);
@@ -531,17 +541,12 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
               reason,
               account: { bank, number, holder },
             };
-            void surplusWrite
-              .write(async () => {
-                await recordPawnDisposalPayment(value.id, body, surplusWrite.headersFor(body));
-              })
-              .then(({ isDone }) => {
-                if (isDone) {
-                  setSurplusReason('');
-                  notify({ tone: 'success', title: 'Đã lập yêu cầu trả tiền dư thanh lý.' });
-                  void onChanged();
-                }
-              });
+            void surplusWrite.write(async () => {
+              await recordPawnDisposalPayment(value.id, body, surplusWrite.headersFor(body));
+              setSurplusReason('');
+              notify({ tone: 'success', title: 'Đã lập yêu cầu trả tiền dư thanh lý.' });
+              await onChanged();
+            });
           }}
         >
           <h3 className="text-sm font-semibold">Lập yêu cầu trả tiền dư thanh lý</h3>

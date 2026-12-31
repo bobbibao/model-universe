@@ -1,18 +1,19 @@
 import { Button, Checkbox, FormPageSection, Skeleton, useToast } from '@mu/ui';
 import { useEffect, useRef, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
 import { TextAreaField, TextField } from '../../../components/forms/fields';
 import { focusFirstError } from '../../../lib/focus/focus-first-error';
 import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
-import type { Customer } from '../utils/customer';
+import { ADMIN_SCOPE_LABELS, type Customer } from '../utils/customer';
 
 const SCOPES = {
   ADMIN: [
-    { value: 'finance', label: 'Finance: kiểm tiền, duyệt hoàn tiền' },
-    { value: 'compliance', label: 'Compliance: pháp lý, quyền sở hữu' },
+    { value: 'finance', label: `${ADMIN_SCOPE_LABELS.finance}: kiểm tiền, duyệt hoàn tiền` },
+    { value: 'compliance', label: `${ADMIN_SCOPE_LABELS.compliance}: pháp lý, quyền sở hữu` },
   ],
   STAFF: [
     { value: 'shop', label: 'Bán hàng: đơn hàng, sản phẩm, giao hàng' },
@@ -42,6 +43,7 @@ const ScopesForm = ({ userId, role }: { readonly userId: number; readonly role: 
   const form = useRef<HTMLFormElement>(null);
   const [scopes, setScopes] = useState<readonly Scope[]>();
   const [loadProblem, setLoadProblem] = useState<string>();
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [reason, setReason] = useState('');
   const [isChecked, setIsChecked] = useState(false);
 
@@ -58,9 +60,19 @@ const ScopesForm = ({ userId, role }: { readonly userId: number; readonly role: 
     return () => {
       isGone = true;
     };
-  }, [userId, role]);
+  }, [userId, role, loadAttempt]);
 
-  if (loadProblem) return <Alert>{loadProblem}</Alert>;
+  if (loadProblem)
+    return (
+      <LoadProblem
+        onRetry={() => {
+          setLoadProblem(undefined);
+          setLoadAttempt((attempt) => attempt + 1);
+        }}
+      >
+        {loadProblem}
+      </LoadProblem>
+    );
   if (!scopes) return <Skeleton className="h-24" />;
 
   const isNowhere = role === 'STAFF' && scopes.length === 0;
@@ -184,7 +196,7 @@ export const AccessSection = ({ account: { id, role }, isOwn }: IAccessSectionPr
   if (role !== 'ADMIN' && isOwn) return null;
   return (
     <FormPageSection title="Quyền và xác thực" description="Chỉ chủ cửa hàng thấy phần này.">
-      {isOwn ? <Alert tone="info">Chủ cửa hàng luôn có đủ quyền tài chính và pháp lý.</Alert> : null}
+      {isOwn ? <Alert tone="info">Chủ cửa hàng luôn có đủ quyền tài chính và pháp chế.</Alert> : null}
       {!isOwn && role !== 'USER' ? <ScopesForm key={role} userId={id} role={role} /> : null}
       {isOwn ? null : <SecondFactorForm userId={id} />}
     </FormPageSection>

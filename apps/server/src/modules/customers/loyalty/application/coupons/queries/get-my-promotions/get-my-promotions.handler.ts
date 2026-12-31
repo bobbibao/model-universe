@@ -1,10 +1,13 @@
 import { memberTier } from '@mu/domain';
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { checkInReward, nextCheckIn, spinReference } from '../../../../domain/points/daily-games.policy.js';
+import { checkInReward, nextCheckIn } from '../../../../domain/points/daily-games.policy.js';
+import { spinReference } from '../../../../domain/points/wheel.policy.js';
 import { memberBalances } from '../../../../domain/points/member-balances.js';
 import { MISSIONS, missionReference } from '../../../../domain/points/mission.policy.js';
+import { isNewAccount, referralCodeOf, welcomeReference } from '../../../../domain/points/referral.policy.js';
 import { pendingPoints } from '../../../../domain/points/order-points.policy.js';
+import { IdentityFacade } from '../../../../../identity/index.js';
 import { COUPON_REPOSITORY, type ICouponRepository } from '../../coupon.repository.interface.js';
 import { type IMissionRecords, MISSION_RECORDS } from '../../../points/mission-records.interface.js';
 import { type IPointLedger, POINT_LEDGER } from '../../../points/point-ledger.interface.js';
@@ -18,12 +21,17 @@ export class GetMyPromotionsHandler implements IQueryHandler<GetMyPromotionsQuer
     @Inject(PURCHASE_RECORDS) private readonly purchases: IPurchaseRecords,
     @Inject(MISSION_RECORDS) private readonly missions: IMissionRecords,
     @Inject(COUPON_REPOSITORY) private readonly coupons: ICouponRepository,
+    private readonly identity: IdentityFacade,
   ) {}
 
   async execute({ userId }: GetMyPromotionsQuery): Promise<IMyPromotionsView> {
     const now = new Date();
-    const references = [spinReference(userId, now), ...MISSIONS.map(({ key }) => missionReference(key, userId))];
-    const [totals, policy, purchases, last, taken, done, drops] = await Promise.all([
+    const references = [
+      spinReference(userId, now),
+      welcomeReference(userId),
+      ...MISSIONS.map(({ key }) => missionReference(key, userId)),
+    ];
+    const [totals, policy, purchases, last, taken, done, drops, brought, account, signUpCode] = await Promise.all([
       this.ledger.totals(userId),
       this.purchases.findPointsPolicy(),
       this.purchases.listUnrewarded(userId),
@@ -31,6 +39,9 @@ export class GetMyPromotionsHandler implements IQueryHandler<GetMyPromotionsQuer
       this.ledger.listExisting(references),
       this.missions.listDone(userId),
       this.coupons.listDrops(now),
+      this.ledger.friendsBrought(userId),
+      this.identity.findAccount(userId),
+      this.identity.findSignUpCode(userId),
     ]);
     const saved = await this.coupons.listClaimed(
       userId,
@@ -56,6 +67,15 @@ export class GetMyPromotionsHandler implements IQueryHandler<GetMyPromotionsQuer
         claimed: taken.has(missionReference(key, userId)),
         ready: done.has(key),
       })),
+      referral: {
+        ...brought,
+        code: referralCodeOf(userId),
+        canEnterCode:
+          account !== null &&
+          !signUpCode &&
+          isNewAccount(account.createdAt, now) &&
+          !taken.has(welcomeReference(userId)),
+      },
       saved: drops
         .filter(({ coupon }) => saved.has(coupon.props.id))
         .map(({ coupon: { props } }) => ({ couponId: props.id, code: props.code })),

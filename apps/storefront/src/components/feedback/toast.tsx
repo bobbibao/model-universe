@@ -15,8 +15,8 @@ interface IToastAction {
 interface IToastInput {
   /** The same id again takes the place of the first. */
   readonly id?: string | undefined;
-  readonly title?: ReactNode;
-  readonly description?: ReactNode;
+  /** One short line: beside an action it is cut off where it does not fit. */
+  readonly title: ReactNode;
   readonly tone?: ToastTone | undefined;
   readonly durationMs?: number | undefined;
   readonly action?: IToastAction | undefined;
@@ -117,12 +117,12 @@ const CloseButton = ({
   </button>
 );
 
-interface IToastCardProps extends Pick<IToastInput, 'title' | 'description' | 'action'> {
+interface IToastCardProps extends Pick<IToastInput, 'title' | 'action'> {
   readonly closeToast: () => void;
 }
 
 /** With an action a tap anywhere on the card does what its button says; without one it is only a message. */
-const ToastCard = ({ title, description, action, closeToast }: IToastCardProps) => {
+const ToastCard = ({ title, action, closeToast }: IToastCardProps) => {
   const run = (event: MouseEvent): void => {
     event.stopPropagation();
     closeToast();
@@ -132,8 +132,7 @@ const ToastCard = ({ title, description, action, closeToast }: IToastCardProps) 
     <div className={`mu-toast-wrapper${action ? ' is-navigable' : ''}`} onClick={action ? run : undefined}>
       <div className={`mu-toast-body-inner ${action ? 'has-action' : ''}`}>
         <div className="mu-toast-content">
-          {title && description ? <div className="mu-toast-title">{title}</div> : null}
-          <div className="mu-toast-message">{description ?? title}</div>
+          <div className="mu-toast-message">{title}</div>
         </div>
         {action ? (
           <button type="button" className="mu-toast-action" onClick={run}>

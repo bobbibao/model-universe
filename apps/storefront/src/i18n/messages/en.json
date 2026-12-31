@@ -11,7 +11,7 @@
     "signingOut": "Signing out…",
     "logoutFailed": "Sign out failed. Please try again.",
     "shop": "Shop models",
-    "assistant": "Kit assistant",
+    "assistant": "Model Universe assistant",
     "about": "Our universe",
     "contact": "Contact",
     "search": "Search kits",
@@ -79,7 +79,12 @@
     "topicOther": "Other",
     "messagePlaceholder": "For example: Does the MG Sazabi Ver.Ka still have all its accessories?",
     "privacy": "Your details are only used to reply to you.",
-    "cartHelp": "Need help ordering? Call {phone} or chat on Zalo.",
+    "cartMessagePaste": "Copied. Paste it into Zalo.",
+    "cartMessageCopied": "Message copied.",
+    "cartMessageFailed": "It could not be copied. Select the message to copy it.",
+    "cartMessageTitle": "Your Zalo message",
+    "cartMessageSend": "Copy and open Zalo",
+    "cartMessageCopy": "Copy message",
     "footerShop": "Shop",
     "footerSupport": "Customer support",
     "footerContact": "Contact",
@@ -94,8 +99,6 @@
     "quickShortZalo": "Zalo",
     "quickShortMessenger": "Messenger",
     "addressLine": "730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), Ho Chi Minh City",
-    "floatingOpen": "Quick contact",
-    "floatingClose": "Close quick contact",
     "sent": "Thank you for your message. We will reply as soon as we can."
   },
   "studioContent": {
@@ -270,6 +273,7 @@
     "deals": "Deals",
     "home": "Home",
     "assistant": "AI assistant",
+    "guides": "Guides",
     "parts": "Spare parts"
   },
   "pages": {
@@ -346,8 +350,18 @@
       "description": "Model kits on sale in a Model Universe sale event, from real stock."
     },
     "assistant": {
-      "title": "AI Kit Assistant: Find and Compare Model Kits",
+      "title": "AI Assistant: Find and Compare Model Kits",
       "description": "Ask the Model Universe AI assistant to find Gunpla and mecha kits for your budget, compare models, read reviews and prepare your bag. It only recommends kits this shop sells."
+    },
+    "guides": {
+      "title": "Model Kit Guides: Choosing, Building and Care",
+      "description": "Practical guides for model kit builders: what Gunpla is, HG/RG/MG/PG grades, choosing your first kit, basic tools, buying pre-owned, Chinese kits and display care.",
+      "heading": "Model kit guides",
+      "intro": "Short, practical answers to what builders ask before buying, assembling, caring for or selling model kits.",
+      "readGuide": "Read guide",
+      "updated": "Updated",
+      "faq": "Frequently asked questions",
+      "seeNext": "Read next"
     },
     "parts": {
       "title": "Model Kit Spare Parts: Weapons, Arms, Legs",
@@ -375,7 +389,9 @@
     "inStock": "Available now",
     "soldOut": "Sold out",
     "new": "New",
+    "preowned": "Pre-owned",
     "empty": "No matching models. Try other filters or another keyword.",
+    "pageOutOfRange": "There are no models on this page.",
     "maxPrice": "Maximum price",
     "minPrice": "Minimum price",
     "priceRange": "Your budget · VND",
@@ -423,7 +439,7 @@
   },
   "product": {
     "addedToBag": "Added to your bag",
-    "viewBag": "View bag",
+    "viewBag": "View",
     "addMaximum": "You can add up to {count} more models.",
     "stockLimit": "Your bag already contains all available units.",
     "offer": {
@@ -445,6 +461,12 @@
       "pointsText": "Once the order is complete. Trade points for vouchers; higher tiers take up to 2% more off a voucher.",
       "more": "Collect more vouchers",
       "partnerNote": "Partner listing: shop vouchers do not apply."
+    },
+    "gifts": {
+      "title": "Included gifts",
+      "free": "Free",
+      "minOrder": "for orders from {amount}",
+      "perItem": "one gift per item"
     },
     "condition": "Condition",
     "soldOut": {
@@ -481,8 +503,9 @@
     "promises": "Shop promises"
   },
   "shell": {
-    "closeToast": "Đóng thông báo",
-    "scrollPage": "Scroll page"
+    "closeToast": "Close notification",
+    "scrollPage": "Scroll page",
+    "skipToContent": "Skip to content"
   },
   "promises": {
     "showroom": "Visit the showroom or call {phone}",
@@ -643,7 +666,8 @@
       "phone": "Enter a valid phone number.",
       "address": "The address needs at least 4 characters.",
       "confirmPassword": "The passwords don't match.",
-      "password": "The password needs at least {min} characters."
+      "password": "The password needs at least {min} characters.",
+      "referralCode": "There is no such invite code. Check it or leave it empty."
     },
     "signIn": "Sign in",
     "sendingCode": "Sending code...",
@@ -651,7 +675,10 @@
     "submitting": "Creating account...",
     "codeSent": "The OTP code is on its way to your email.",
     "emailVerified": "Your email is verified.",
-    "done": "Your account has been created."
+    "done": "Your account has been created.",
+    "birthDate": "Date of birth (optional)",
+    "referralCode": "Invite code (optional)",
+    "referralHint": "Got a code from a friend? You get {points} points right away."
   },
   "tiers": {
     "MEMBER": "Member",
@@ -822,6 +849,7 @@
     "STOCK_CHANGED": "The quantity just changed because of a sale. Look at it again, then save.",
     "CHECKIN_DONE": "You have checked in today.",
     "WHEEL_DONE": "You have spun today. See you tomorrow.",
+    "WHEEL_CLOSED": "The wheel is resting for now. Please come back later.",
     "MISSION_INCOMPLETE": "You have not done this mission yet.",
     "MISSION_DONE": "You already have the points of this mission.",
     "DROP_NOT_OPEN": "The voucher is not open yet. Come back at the time shown.",
@@ -831,9 +859,25 @@
     "CUSTOMERS_ONLY": "Only customer accounts get this offer.",
     "NOT_RECEIVED": "Only customers who received this model can review it.",
     "ALREADY_REVIEWED": "You have already reviewed this model.",
-    "WINDOW_CLOSED": "The time to review this model is over."
+    "WINDOW_CLOSED": "The time to review this model is over.",
+    "REFERRAL_UNKNOWN": "There is no such invite code.",
+    "REFERRAL_OWN": "This is your own code.",
+    "REFERRAL_NOT_OLDER": "The code must belong to somebody who joined before you.",
+    "REFERRAL_TOO_LATE": "Only accounts from the last 7 days can enter a code.",
+    "REFERRAL_USED": "You have entered an invite code already."
   },
   "checkout": {
+    "message": {
+      "greeting": "Hello, I need help with my order:",
+      "line": "{name} × {quantity}",
+      "lineUnavailable": "{name} × {quantity} (shown as not available)",
+      "codes": "Codes: {value}",
+      "recipient": "Recipient: {value}",
+      "phone": "Phone: {value}",
+      "address": "Address: {value}",
+      "visit": "Pick up at the shop: {value}",
+      "note": "Note: {value}"
+    },
     "goods": "Goods",
     "free": "Free",
     "total": "Total to pay",
@@ -948,7 +992,7 @@
     "cancelOrderConfirm": "Cancel order {id} before dispatch?",
     "partnerItem": "Partner merchandise",
     "shopBenefitsOnly": "Vouchers and member benefits apply to Model Universe merchandise only. Eligible merchandise: {amount}.",
-    "paidToast": "Payment received. Your order has been created.",
+    "paidToast": "Paid. Your order is created.",
     "resumePayment": "Continue payment",
     "payNow": "Pay",
     "confirmPay": "Pay with a QR code",
@@ -963,6 +1007,7 @@
       "add": "Add a new address",
       "latest": "Latest",
       "loading": "Loading saved addresses…",
+      "loadFailed": "Could not load your saved addresses. Try again or enter a new address.",
       "newTitle": "New delivery address"
     },
     "refundLabel": "Refund",
@@ -1211,7 +1256,9 @@
       "keptAmount": "Counted on {amount} of goods you kept",
       "day": "Day {day} in a row",
       "prize": "You won {prize}",
-      "purchase": "Purchase of {amount} confirmed by the shop"
+      "purchase": "Purchase of {amount} confirmed by the shop",
+      "referralFriend": "A friend signed up with your code",
+      "referralWelcome": "Entered an invite code"
     },
     "claimSent": "Sent for the shop to verify. Points are added once staff approve it.",
     "wheelPrizePoints": "+{points} pts",
@@ -1383,7 +1430,7 @@
     "changesSaved": "Changes saved. Status: {status}.",
     "conditions": {
       "new": "New",
-      "preowned": "2hand"
+      "preowned": "Pre-owned"
     },
     "states": {
       "unassembled": "Unassembled",
@@ -1437,8 +1484,7 @@
   "saved": {
     "signInForAlert": "Sign in for a stock alert",
     "signIn": "Sign in",
-    "signInHint": "The list is kept in your account.",
-    "alertStarted": "Stock alert on. We will tell you when the model is back.",
+    "alertStarted": "We will tell you when it is back.",
     "alertStopped": "Stock alert stopped.",
     "refusals": {
       "signedOut": "Your session has ended. Please sign in again.",
@@ -1468,13 +1514,14 @@
     "nav": {
       "vouchers": "Vouchers",
       "daily": "Daily",
+      "referral": "Invite friends",
       "missions": "Missions",
       "tiers": "Membership tiers"
     },
     "joinTitle": "Sign in for offers",
     "joinText": "Save vouchers, check in, spin and earn points on every order.",
     "signIn": "Sign in",
-    "signInFirst": "Please sign in to get offers.",
+    "signInFirst": "Sign in to get offers",
     "streakLabel": "Current streak: {streak}/{total} days",
     "checkinTitle": "Daily check-in",
     "checkinText": "Check in 7 days in a row for a 30,000 VND free-shipping code.",
@@ -1487,6 +1534,7 @@
     "spin": "Spin",
     "spinning": "Spinning…",
     "spunToday": "Spun today",
+    "wheelClosed": "The wheel is resting",
     "wheelWon": "You won: {prize}",
     "dropsTitle": "Vouchers",
     "dropsText": "Choose and save vouchers for your order.",
@@ -1522,10 +1570,6 @@
       "review": {
         "title": "Write a review",
         "text": "Review a model (30+ characters)."
-      },
-      "share": {
-        "title": "Tell a friend",
-        "text": "Share Model Universe with friends."
       }
     },
     "claim": "Claim",
@@ -1553,7 +1597,25 @@
     "openVouchers": "{count, plural, =0 {No vouchers waiting to be saved} one {# voucher waiting to be saved} other {# vouchers waiting to be saved}}",
     "saved": "Saved",
     "useNow": "Use now",
-    "copiedShort": "Copied"
+    "copiedShort": "Copied",
+    "loadFailed": "Offers could not be loaded right now. Please reload the page.",
+    "referral": {
+      "title": "Bring another builder along",
+      "text": "When a friend signs up with your code, you get <points>{referrer} points</points> and they get <points>{newcomer} points</points>.",
+      "rules": "Up to {limit} friends in {days} days. The points are for rewards and do not count for your tier.",
+      "yourCode": "Your code",
+      "copy": "Copy the invite code",
+      "copied": "Invite code copied",
+      "copyFailed": "The code could not be copied. Please select and copy it by hand.",
+      "linkCopied": "Invite link copied",
+      "share": "Send to a friend",
+      "shareText": "Sign up at Model Universe with the code {code} and get {points} points.",
+      "brought": "{friends} signed up, you got {points} points.",
+      "signIn": "Sign in to get your code",
+      "enterLabel": "Did a friend invite you? Enter the code within your first {days} days.",
+      "enterPlaceholder": "Invite code",
+      "enter": "Get points"
+    }
   },
   "voucherTerms": {
     "benefitLabel": "Benefit",
@@ -1613,12 +1675,10 @@
     "topRated": "Top rated"
   },
   "assistant": {
-    "open": "Open the kit assistant",
-    "launcher": "Kit assistant",
-    "launcherNote": "Find your next build",
-    "unavailable": "The kit assistant is currently unavailable. You can keep shopping and try again later.",
+    "launcher": "Model Universe assistant",
+    "unavailable": "The assistant is currently unavailable. You can keep shopping and try again later.",
     "timeout": "The assistant took longer than expected. Please try again or keep shopping.",
-    "name": "Kit assistant",
+    "name": "Model Universe assistant",
     "panelNote": "Catalog research and shopping support",
     "workspaceTitle": "Your next build starts with a conversation.",
     "workspaceEyebrow": "FIND YOUR NEXT BUILD",
@@ -1630,7 +1690,7 @@
     "featureAct": "You confirm every action",
     "featureActNote": "Review bag changes, checkout and support requests before submitting.",
     "explore": "Explore models",
-    "workspaceLabel": "Kit assistant",
+    "workspaceLabel": "Model Universe assistant",
     "workspaceNote": "Information sourced from the shop",
     "storeScope": "Shop sources only",
     "openWorkspace": "Open assistant workspace",
@@ -1645,7 +1705,6 @@
     "addPrompt": "Propose adding 1 model #{id} ({name}) to my bag.",
     "researchProduct": "Ask about this model",
     "researchProductPrompt": "Tell me about model #{id} ({name}) using shop information.",
-    "welcomeEyebrow": "YOUR KIT ASSISTANT",
     "welcomeTitle": "What would you like to build?",
     "welcomeNote": "Explore suitable models and review every proposed action before confirming.",
     "welcomeExample": "Try “Find HG kits under 1 million VND” or “Compare these two models”.",
@@ -1682,7 +1741,7 @@
     "clearChat": "Clear chat",
     "keepChat": "Keep conversation",
     "messageLabel": "Message the assistant",
-    "messagePlaceholder": "Which model are you looking for?",
+    "messagePlaceholder": "Ask about models, orders, offers…",
     "sendMessage": "Send message",
     "composerNote": "The assistant suggests; you decide. Prices and stock are checked when you act."
   },
@@ -1829,6 +1888,8 @@
     "remove": "Remove",
     "previous": "Previous",
     "next": "Next",
+    "slide": "Slide {number}",
+    "breadcrumb": "Breadcrumb",
     "refresh": "Refresh",
     "copyFailed": "Could not copy. Select it and copy it by hand."
   },
@@ -1901,6 +1962,8 @@
       "memo": "Memo: {memo}",
       "qrExpires": "The QR is valid until {date}. Keep the amount and memo unchanged.",
       "openCheckout": "Open the payment page",
+      "qrExpired": "This QR code has expired. Create a new QR code to continue.",
+      "newQr": "Create a new QR",
       "amount": "Amount to transfer (VND)",
       "createQr": "Create payment QR",
       "sync": "Check received payment",
@@ -2348,6 +2411,7 @@
     "markRead": "Mark as read",
     "read": "Read",
     "restockPreferences": "Stock alert preferences",
+    "restockLoadFailed": "Could not load your stock alerts. Please try again.",
     "noAlerts": "No stock alerts saved.",
     "unavailableItem": "Listing unavailable",
     "alertActive": "Waiting for this item to be available.",
@@ -2524,7 +2588,6 @@
       "memberCode": "Member ID:",
       "personalTitle": "Personal details",
       "personalNote": "Your profile",
-      "defaultBadge": "Default",
       "contactTitle": "Contact & delivery",
       "contactNote": "Verified details",
       "accountEmail": "Account email",
@@ -2534,8 +2597,8 @@
     },
     "supportEyebrow": "WE ARE HERE TO HELP",
     "supportTitle": "Good builds start with good support.",
-    "supportIntro": "Ask the kit assistant about products or your account. Sensitive actions still need your confirmation.",
-    "openAssistant": "Talk to the kit assistant",
+    "supportIntro": "Ask the assistant about products or your account. Sensitive actions still need your confirmation.",
+    "openAssistant": "Talk to the assistant",
     "orderHelp": "Help with an order",
     "orderHelpIntro": "Open your order details to check its status and available cancellation or return options.",
     "contactShop": "Contact the shop",
@@ -2582,7 +2645,9 @@
     "changePassword": "Change password",
     "oldPassword": "Current password",
     "newPassword": "New password",
-    "confirmPassword": "Confirm new password"
+    "confirmPassword": "Confirm new password",
+    "choose": "Choose",
+    "birthDate": "Date of birth"
   },
   "sellerStore": {
     "verified": "Identity and payout account reviewed by Model Universe",
@@ -2590,6 +2655,7 @@
     "separateSeller": "These models belong to this partner. Model Universe vouchers and membership discounts apply only to shop-owned merchandise.",
     "listings": "Published models ({count})",
     "empty": "This seller has no publicly available listings.",
+    "pageOutOfRange": "There are no models on this page.",
     "view": "View seller storefront"
   },
   "assistantActions": {
@@ -2717,7 +2783,7 @@
     }
   },
   "address": {
-    "masterDataUnavailable": "The address list could not be loaded. Please try again later.",
+    "masterDataUnavailable": "The address list could not be loaded. Please try again.",
     "province": "Province/City",
     "provincePlaceholder": "Search province/city",
     "ward": "Ward/Commune",
@@ -2727,6 +2793,9 @@
     "streetPlaceholder": "e.g. 12 Le Loi",
     "useMyLocation": "Use my location",
     "locating": "Locating…",
+    "locationDenied": "Location access was denied; you can choose the area and enter the address below.",
+    "locationUnavailable": "Your location is unavailable right now; you can choose the area and enter the address below.",
+    "locationTimeout": "Finding your location took too long; you can try again or enter the address below.",
     "district": "District",
     "districtPlaceholder": "Search district",
     "chooseDistrictFirst": "Choose the district first",
@@ -2899,6 +2968,7 @@
   "homePromotions": {
     "bannerLabel": "Featured offers",
     "endsIn": "Ends in",
+    "days": "{count}d",
     "flashUpTo": "Up to {percent}% off, while stocks last.",
     "shopNow": "Shop now",
     "vouchersKicker": "Daily voucher drops",
@@ -3074,7 +3144,7 @@
       "note": "The shop confirms the amount after inspection. Interest and term are shown before you agree.",
       "terms": "The pawn amount is 50% of the shop's real selling price for that condition, final after inspection. The shop keeps the model until you redeem it under the contract both sides sign."
     },
-    "intro": "Choose a model and New/2hand. Select a priced combination or describe its condition for an individual inspection quote.",
+    "intro": "Choose a model and New/Pre-owned. Select a priced combination or describe its condition for an individual inspection quote.",
     "models": "Your models",
     "yourModels": "Models you give",
     "shopItems": "Items you want",
@@ -3147,16 +3217,14 @@
     "checkinTitle": "Day {day} check-in",
     "checkinGiftTitle": "Day {day} check-in gift",
     "missionTitle": "Mission complete",
-    "savedTitle": "Code saved to your wallet"
+    "savedTitle": "Code saved to your wallet",
+    "referralTitle": "Invite code entered"
   },
   "wishlistToast": {
     "savedTitle": "Saved",
-    "savedHint": "{name}",
     "removedTitle": "Removed from saved",
-    "removedHint": "The kit is no longer in your list.",
     "signInTitle": "Sign in to save kits",
-    "signInHint": "Your saved kits are kept in your account.",
-    "viewSaved": "View saved"
+    "viewSaved": "View"
   },
   "reviewRewards": {
     "close": "Close",
@@ -3403,6 +3471,10 @@
   },
   "serviceForm": {
     "itemType": "Item type",
+    "itemTypes": {
+      "new": "New",
+      "preowned": "Pre-owned"
+    },
     "noIssues": "No issues recorded",
     "checking": "Checking…",
     "outsideCatalog": "Model outside the catalog",
@@ -3501,7 +3573,7 @@
       "reviewNote": "Review note:",
       "sendEvidence": "Send additional evidence"
     },
-    "disposalAccrual": "Tôi hiểu số liệu là dự kiến tại thời điểm báo giá; lãi theo hợp đồng tiếp tục đến khi thực trả đủ. Khi phân bổ, sổ ghi số thực tế và phần còn thiếu/tiền dư để đối soát."
+    "disposalAccrual": "I understand these figures are estimates as of the statement date; contractual interest continues until paid in full. On allocation, the ledger records actual amounts and any shortfall or surplus for reconciliation."
   },
   "conditionPicker": {
     "more": "More about {name} (optional)",
@@ -3595,6 +3667,7 @@
       "visitChangePending": "A request to come on {date}, {slot} awaits the shop."
     },
     "feeQuoting": "Comparing carriers…",
+    "feeFailed": "Could not calculate the shipping fee. Please try again.",
     "etaLabel": "Expected delivery",
     "etaDays": "{min}–{max} days",
     "etaDay": "{days, plural, one {# day} other {# days}}",
@@ -3686,7 +3759,7 @@
     "paidSplit": "Paid {paid} · On delivery {rest}",
     "total": "Order total:",
     "browseModels": "Browse kits",
-    "buyAgainUnavailable": "The models of this order are out of stock now.",
+    "buyAgainUnavailable": "This order is sold out",
     "shipment": {
       "CREATED": "Waybill created",
       "AWAITING_PICKUP": "Waiting for the carrier",

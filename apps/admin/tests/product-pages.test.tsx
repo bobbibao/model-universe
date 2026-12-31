@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Product } from '../src/features/products/utils/product';
@@ -21,7 +21,14 @@ const openPage = (path: string, answers: Answers = {}, role: 'ADMIN' | 'STAFF' =
   return { calls, user: userEvent.setup(), ...openAdmin(path) };
 };
 
+const blocked = (details: readonly object[]) => ({
+  status: 409,
+  body: { error: '-', code: 'conflict', reason: 'BULK_PRODUCT_BLOCKED', details },
+});
+
 const editor = (shown: Product): Answers => ({
+  'GET products/1': () => ({ body: shown }),
+  'GET products/1/stock-adjustments': () => ({ body: [] }),
   'GET products/5': () => ({ body: shown }),
   'GET products/5/stock-adjustments': () => ({ body: [] }),
 });
@@ -31,6 +38,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -52,22 +61,84 @@ describe('the product list', () => {
     expect(searches.at(-1)).toContain('sort=stock&direction=asc');
   });
 
-  it('changes the chosen products of the shop at once and says why when it is refused', async () => {
+  it('changes the chosen products of the shop at once and names the one that was refused', async () => {
     const { calls, user } = openPage('/products', {
       ...list,
-      'POST products/bulk': () => refusal(409, 'BULK_PRODUCT_CHANGED'),
+      'POST products/bulk': () => blocked([{ path: 'items.0', message: '-', reason: 'CATALOG_REVIEW_REQUIRED' }]),
     });
     expect(await screen.findByRole('checkbox', { name: 'Chọn Mẫu 2' })).toBeDisabled();
     await user.click(screen.getByRole('checkbox', { name: 'Chọn Mẫu 1' }));
     await user.click(screen.getByRole('button', { name: 'Sửa hàng loạt' }));
     const dialog = within(await screen.findByRole('dialog'));
-    await user.click(dialog.getByRole('combobox', { name: 'Nổi bật' }));
-    await user.click(await screen.findByRole('option', { name: 'Bật nổi bật' }));
-    await user.click(dialog.getByRole('button', { name: 'Áp dụng cho 1 sản phẩm' }));
-    expect(await dialog.findByRole('alert')).toHaveTextContent('chưa sản phẩm nào được sửa');
+    const choose = async (name: string, option: string) => {
+      await user.click(dialog.getByRole('combobox', { name }));
+      await user.click(await screen.findByRole('option', { name: option }));
+    };
+    const save = dialog.getByRole('button', { name: 'Áp dụng cho 1 sản phẩm' });
+    await choose('Nổi bật', 'Bật nổi bật');
+    await choose('Trạng thái bán', 'Ngưng bán (ẩn khỏi cửa hàng)');
+    expect(save).toBeDisabled();
+    await choose('Trạng thái bán', 'Bán lại (hiện trên cửa hàng)');
+    await choose('Trạng thái kho', 'Cách ly kiểm tra');
+    await choose('Báo giá thu mua, trade và cầm cố', 'Không dùng');
+    await user.click(save);
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'Chưa cập nhật sản phẩm nào vì: #1 Mẫu 1: Hãy kiểm tra và lưu loại hàng',
+    );
     expect(calls.at(-1)).toMatchObject({
       call: 'POST products/bulk',
-      body: { items: [{ productId: 1, expectedUpdatedAt: row(1).updatedAt }], changes: { isFeatured: true } },
+      body: {
+        items: [{ productId: 1, expectedUpdatedAt: row(1).updatedAt }],
+        changes: { isArchived: false, inventoryStatus: 'quarantine', isServiceReference: false, isFeatured: true },
+      },
+    });
+  });
+
+  it('takes chosen products off sale after one question', async () => {
+    const { calls, user } = openPage('/products', {
+      ...list,
+      'POST products/bulk': () => ({ body: { selectedCount: 1, updatedCount: 1 } }),
+    });
+    await user.click(await screen.findByRole('checkbox', { name: 'Chọn Mẫu 1' }));
+    await user.click(screen.getByRole('button', { name: 'Ngưng bán' }));
+    expect(calls.some(({ call }) => call === 'POST products/bulk')).toBe(false);
+    await user.click(await screen.findByRole('button', { name: 'Ngưng bán 1 sản phẩm' }));
+    expect(await screen.findByText('Đã ngưng bán 1 sản phẩm.')).toBeInTheDocument();
+    expect(calls.find(({ call }) => call === 'POST products/bulk')?.body).toMatchObject({
+      changes: { isArchived: true },
+    });
+    expect(screen.queryByRole('button', { name: 'Bán lại' })).not.toBeInTheDocument();
+  });
+
+  it('shows as many rows as chosen, also the next time', async () => {
+    const { calls, user } = openPage('/products', list);
+    await user.click(await screen.findByRole('combobox', { name: 'Số dòng mỗi trang' }));
+    await user.click(await screen.findByRole('option', { name: 'Tất cả' }));
+    const lastSearch = () => calls.filter(({ call }) => call === 'GET products').at(-1)?.search;
+    await waitFor(() => {
+      expect(lastSearch()).toContain('perPage=500');
+    });
+    cleanup();
+    const again = openPage('/products', list);
+    await screen.findByRole('link', { name: 'Mẫu 1' });
+    expect(again.calls.find(({ call }) => call === 'GET products')?.search).toContain('perPage=500');
+  });
+
+  it('is the same list, at the same row, after a product; the menu opens the plain one', async () => {
+    const { user, address } = openPage('/products?q=mẫu&state=active&page=2', { ...list, ...editor(product()) });
+    await screen.findByRole('link', { name: 'Mẫu 1' });
+    const table = () => screen.getByRole('region', { name: 'Danh sách sản phẩm' });
+    table().scrollTop = 240;
+    const before = address();
+    await user.click(screen.getByRole('link', { name: 'Mẫu 1' }));
+    await user.click(await screen.findByRole('link', { name: 'Về danh sách' }));
+    await screen.findByRole('link', { name: 'Mẫu 1' });
+    expect(address()).toBe(before);
+    expect(table().scrollTop).toBe(240);
+
+    await user.click(screen.getByRole('link', { name: 'Danh mục mô hình' }));
+    await waitFor(() => {
+      expect(address()).toBe('/products');
     });
   });
 
@@ -205,7 +276,9 @@ describe('a new product', () => {
     await user.type(screen.getByLabelText(/Thương hiệu/), 'Bandai');
     await user.type(screen.getByLabelText(/^SKU/), 'MG-01');
     await user.type(screen.getByLabelText(/Giá bán thực S/), '500000');
-    await user.upload(screen.getByLabelText('Chọn ảnh chính'), new File(['x'], 'a.png', { type: 'image/png' }));
+    await user.click(screen.getByRole('combobox', { name: /Loại mô hình/ }));
+    await user.click(await screen.findByRole('option', { name: /Metal Build/ }));
+    await user.upload(screen.getByLabelText('Thêm ảnh'), new File(['x'], 'a.png', { type: 'image/png' }));
     await user.click(screen.getByRole('button', { name: 'Tạo sản phẩm' }));
     expect(await screen.findByText(/Không kết nối được với máy chủ/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Tạo sản phẩm' }));
@@ -216,7 +289,11 @@ describe('a new product', () => {
     const [first, second] = calls.filter(({ call }) => call === 'POST products');
     expect(first?.requestKey).toBeTruthy();
     expect(second?.requestKey).toBe(first?.requestKey);
-    expect(second?.body).toMatchObject({ imageUrl: 'https://media.example/a.png', sellingPriceVnd: 500_000 });
+    expect(second?.body).toMatchObject({
+      imageUrl: 'https://media.example/a.png',
+      sellingPriceVnd: 500_000,
+      modelKind: 'metal_build',
+    });
   });
 });
 

@@ -1,8 +1,9 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import type { AnchorHTMLAttributes, ReactNode } from 'react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { type AnchorHTMLAttributes, type ReactNode, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OrderHistoryPage from '@/app/[locale]/order-history/page';
 import ThankYouPage from '@/app/[locale]/thank-you/page';
+import { ThankYouPage as ThankYouView } from '@/features/orders/pages/thank-you-page';
 import type { Order } from '@/features/orders/utils/order';
 import { SessionProvider } from '@/features/session/components/session-provider';
 import { CANCEL_REQUEST, orderOf, ordersOf, quoteOf, sessionOf, shipmentOf } from './checkout-fixtures';
@@ -10,8 +11,9 @@ import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+const useRouterMock = vi.hoisted(() => vi.fn(() => router));
 vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => router,
+  useRouter: useRouterMock,
   usePathname: () => '/order-history',
   Link: ({
     href,
@@ -49,6 +51,7 @@ const showOrder = async (values: Partial<Order>, answers: Parameters<typeof fake
 beforeEach(() => {
   router.push.mockReset();
   router.replace.mockReset();
+  useRouterMock.mockImplementation(() => router);
   vi.useFakeTimers({ now: new Date('2026-12-24T03:10:00.000Z'), toFake: ['Date'] });
 });
 afterEach(() => {
@@ -128,6 +131,105 @@ describe('after the payment page', () => {
     fakeVisitorApi({ ...SIGNED_IN, [ORDER]: { status: 404, body: { error: 'x', code: 'not_found' } } });
     show(await ThankYouPage(props({ orderId: '21' })));
     expect(await screen.findByText(/^Chưa xác minh được đơn hàng/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Giỏ hàng' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Xem đơn hàng của bạn' })).toHaveAttribute('href', '/order-history');
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument();
+  });
+
+  it('offers retry without falsely claiming payment failed when checking a session errors', async () => {
+    let isFailed = true;
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      'GET /api/v1/checkout/sessions/8': () =>
+        isFailed ? refusal(500, 'SERVER_ERROR') : { body: sessionOf({ status: 'COMPLETED', orderId: 21 }) },
+    });
+    show(await ThankYouPage(props({ session: '8', payment: 'return' })));
+
+    const retry = await screen.findByRole('button', { name: 'Thử lại' });
+    expect(screen.queryByText(/^Đã nhận tiền nhưng không tạo được đơn/)).not.toBeInTheDocument();
+    isFailed = false;
+    fireEvent.click(retry);
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/thank-you?orderId=21');
+    });
+  });
+
+  it('keeps the placed order panel visible while reading the order again after a payment', async () => {
+    const unpaidPayment = {
+      ...{ link: null, onlinePayment: true, paid: false, paymentDueAt: '2026-12-25T03:00:00.000Z' },
+      ...{ prepaidVnd: 0, upfrontDueVnd: 90_000, receivingAccount: null },
+    };
+    let orderReads = 0;
+    const { callsOf } = fakeVisitorApi({
+      ...SIGNED_IN,
+      [ORDER]: () => ({ body: orderOf(orderReads === 1 ? { prepaidVnd: 0, transfers: [] } : { prepaidVnd: 90_000 }) }),
+      [SHIPMENTS]: { body: [] },
+      [PAYMENT]: { body: unpaidPayment },
+      [CHECK]: { body: { ...unpaidPayment, paid: true, prepaidVnd: 90_000 } },
+    });
+    let releaseReload: (() => void) | undefined;
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (target: Request | string, init?: RequestInit): Promise<Response> => {
+      const url = typeof target === 'string' ? target : target.url;
+      const method = typeof target === 'string' ? (init?.method ?? 'GET') : target.method;
+      if (method === 'GET' && new URL(url, globalThis.location.href).pathname === '/api/v1/orders/21') {
+        orderReads += 1;
+        if (orderReads === 2) {
+          await new Promise<void>((resolve) => {
+            releaseReload = resolve;
+          });
+        }
+      }
+      return baseFetch(target, init);
+    });
+
+    show(await ThankYouPage(props({ orderId: '21' })));
+    await waitFor(() => {
+      expect(releaseReload).toBeDefined();
+    });
+    expect(screen.getByText('MU21')).toBeInTheDocument();
+    expect(document.querySelector('.thanks-spinner')).toBeNull();
+
+    releaseReload?.();
+    await waitFor(() => {
+      expect(callsOf(ORDER)).toHaveLength(2);
+    });
+    expect(screen.getByText('MU21')).toBeInTheDocument();
+  });
+
+  it('sends no further session check on rerender after a failure until retry is pressed', async () => {
+    useRouterMock.mockImplementation(() => ({ push: router.push, replace: router.replace }));
+    let isFailed = true;
+    const { callsOf } = fakeVisitorApi({
+      ...SIGNED_IN,
+      'GET /api/v1/checkout/sessions/8': () =>
+        isFailed ? refusal(500, 'SERVER_ERROR') : { body: sessionOf({ status: 'COMPLETED', orderId: 21 }) },
+    });
+    let setOutcome: ((next: string) => void) | undefined;
+    const Harness = () => {
+      const [outcome, update] = useState('return');
+      setOutcome = update;
+      return <ThankYouView locale="vi" orderId={null} sessionId={8} outcome={outcome} />;
+    };
+    show(<Harness />);
+
+    expect(await screen.findByRole('button', { name: 'Thử lại' })).toBeInTheDocument();
+    expect(callsOf('GET /api/v1/checkout/sessions/8')).toHaveLength(1);
+
+    act(() => {
+      setOutcome?.('cancel');
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument();
+    });
+    expect(callsOf('GET /api/v1/checkout/sessions/8')).toHaveLength(1);
+
+    isFailed = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/thank-you?orderId=21');
+    });
+    expect(callsOf('GET /api/v1/checkout/sessions/8')).toHaveLength(2);
   });
 });
 
@@ -212,6 +314,38 @@ describe('the orders of a customer', () => {
     });
     expect(JSON.parse(localStorage.getItem('cart') ?? '')).toEqual([{ productId: 3, quantity: 1 }]);
   });
+
+  it('ignores a second buy-again click while quoting and adds items once', async () => {
+    const [line] = quoteOf().lines;
+    const { callsOf } = await showOrder(
+      { status: 'CANCELLED', prepaidVnd: 0 },
+      { 'POST /api/v1/cart/quote': { body: quoteOf({ lines: [{ ...line!, availableStock: 5 }] }) } },
+    );
+    const button = await screen.findByRole('button', { name: 'Mua lại' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(router.push).toHaveBeenCalledWith('/cart');
+    });
+    expect(callsOf('POST /api/v1/cart/quote')).toHaveLength(1);
+    expect(JSON.parse(localStorage.getItem('cart') ?? '')).toEqual([{ productId: 3, quantity: 2 }]);
+  });
+
+  it('shows an error with retry instead of an empty list when loading orders fails', async () => {
+    let isFailed = true;
+    fakeVisitorApi({
+      ...ordersOf(orderOf()),
+      'GET /api/v1/orders': () =>
+        isFailed ? refusal(500, 'SERVER_ERROR') : { body: { items: [orderOf()], total: 1 } },
+    });
+    show(await OrderHistoryPage(props()));
+
+    const retry = await screen.findByRole('button', { name: 'Thử lại' });
+    expect(screen.queryByText('Bạn chưa có đơn hàng nào.')).not.toBeInTheDocument();
+    isFailed = false;
+    fireEvent.click(retry);
+    expect(await screen.findByRole('article', { name: /Đơn MU21/ })).toBeInTheDocument();
+  });
 });
 
 describe('the money of an order', () => {
@@ -262,6 +396,19 @@ describe('the money of an order', () => {
     expect(screen.queryByRole('button', { name: 'Hiện mã QR thanh toán' })).not.toBeInTheDocument();
   });
 
+  it('shows an error with retry when loading payment details fails', async () => {
+    let isFailed = true;
+    const account = { bankName: 'Test Bank', accountNumber: '000000000000', accountHolder: 'MODEL UNIVERSE TEST' };
+    await showOrder(DUE, {
+      [PAYMENT]: () => (isFailed ? refusal(500, 'SERVER_ERROR') : paymentOf({ receivingAccount: account })[PAYMENT]),
+    });
+
+    const retry = await screen.findByRole('button', { name: 'Thử lại' });
+    isFailed = false;
+    fireEvent.click(retry);
+    expect(await screen.findByRole('region', { name: 'Chờ chuyển khoản đặt cọc' })).toBeInTheDocument();
+  });
+
   it('asks for the account when the shop cannot pay back by itself', async () => {
     const refund = 'POST /api/v1/orders/21/refunds';
     let isAsked = false;
@@ -302,5 +449,77 @@ describe('the money of an order', () => {
         account: { bank: '970416', number: '00001111', holder: 'AN NGUYEN' },
       },
     ]);
+  });
+
+  it('formats dates as DD/MM/YYYY on /en and keeps heading order without skips', async () => {
+    fakeVisitorApi({
+      ...ordersOf(orderOf({ status: 'DELIVERED', createdAt: '2026-12-24T03:10:00.000Z' })),
+      'GET /api/v1/returns/orders/21': {
+        body: {
+          refusal: null,
+          deadline: '2027-01-25T03:00:00.000Z',
+          lines: [{ orderItemId: 1, returnable: 1 }],
+          returns: [],
+        },
+      },
+    });
+    const page = await OrderHistoryPage({
+      params: Promise.resolve({ locale: 'en' }),
+      searchParams: Promise.resolve({ order: '21' }),
+    });
+    renderPage(<SessionProvider>{page}</SessionProvider>, 'en');
+
+    const orderHeading = await screen.findByRole('heading', { level: 2, name: /Order MU21/ });
+    expect(orderHeading).toHaveTextContent('24/12/2026');
+    expect(orderHeading).not.toHaveTextContent('12/24/2026');
+    const returnsHeading = await screen.findByRole('heading', { level: 3, name: 'Returns and model support' });
+    expect(returnsHeading).toBeInTheDocument();
+
+    const levels = screen.getAllByRole('heading').map((heading) => Number(heading.tagName.slice(1)));
+    expect(levels[0]).toBe(1);
+    for (let index = 1; index < levels.length; index += 1) {
+      expect(levels[index]! - levels[index - 1]!).toBeLessThanOrEqual(1);
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open a support case' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByRole('heading', { level: 2 })).toBeInTheDocument();
+  });
+
+  it('shows included gifts on order history, order details, and the thank-you page', async () => {
+    const gifts = [
+      { giftId: 1, name: 'Móc khóa Gundam', imageUrl: '/uploads/keychain.webp', quantity: 2 },
+      { giftId: 2, name: 'Sticker RX-78', imageUrl: null, quantity: 1 },
+    ];
+    const order = orderOf({ gifts });
+    fakeVisitorApi(ordersOf(order));
+    const { unmount } = show(await OrderHistoryPage(props()));
+
+    const card = within(await screen.findByRole('article', { name: /Đơn MU21/ }));
+    const cardGifts = card.getByRole('region', { name: 'Quà tặng kèm' });
+    expect(within(cardGifts).getByText('Móc khóa Gundam')).toBeInTheDocument();
+    expect(within(cardGifts).getByText('× 2')).toBeInTheDocument();
+    expect(within(cardGifts).getByText('Sticker RX-78')).toBeInTheDocument();
+    expect(within(cardGifts).getAllByText('Miễn phí')).toHaveLength(2);
+    expect(cardGifts.querySelectorAll('.included-gift-thumb.is-fallback svg')).toHaveLength(1);
+    expect(within(cardGifts).queryAllByRole('link')).toEqual([]);
+    expect(within(cardGifts).queryAllByRole('button')).toEqual([]);
+
+    fireEvent.click(card.getByRole('button', { name: 'Xem chi tiết' }));
+    expect(card.getAllByRole('region', { name: 'Quà tặng kèm' })).toHaveLength(1);
+    const levels = screen.getAllByRole('heading').map((heading) => Number(heading.tagName.slice(1)));
+    expect(levels[0]).toBe(1);
+    for (let index = 1; index < levels.length; index += 1) {
+      expect(levels[index]! - levels[index - 1]!).toBeLessThanOrEqual(1);
+    }
+    unmount();
+
+    fakeVisitorApi({ ...SIGNED_IN, [ORDER]: { body: order }, [SHIPMENTS]: { body: [] } });
+    show(await ThankYouPage(props({ orderId: '21' })));
+    const thanksGifts = await screen.findByRole('region', { name: 'Quà tặng kèm' });
+    expect(within(thanksGifts).getByText('Móc khóa Gundam')).toBeInTheDocument();
+    expect(within(thanksGifts).getByText('× 2')).toBeInTheDocument();
+    expect(within(thanksGifts).getAllByText('Miễn phí')).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: /2 mô hình/ })).toBeInTheDocument();
   });
 });

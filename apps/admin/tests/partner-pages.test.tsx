@@ -232,6 +232,27 @@ describe('partners directory and review', () => {
     });
     expect(calls.filter(({ call }) => isWrite(call))).toHaveLength(0);
   });
+
+  it('shows empty history text and clears stale decision errors when switching actions', async () => {
+    stubAdminApi({
+      'GET me': () => ({ body: signedIn('ADMIN') }),
+      'GET partners/11': () => ({ body: partnerOf({ events: [] }) }),
+      'POST partners/11/actions': () => refusal(409, 'PARTNER_STATE_CHANGED'),
+    });
+    const user = userEvent.setup();
+    openAdmin('/partners/11');
+
+    expect(await screen.findByText('Chưa có lịch sử xử lý nào.')).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: /Thao tác/ }));
+    await user.click(await screen.findByRole('option', { name: 'Từ chối hồ sơ' }));
+    await user.type(screen.getByLabelText(/Lý do/), 'Thiếu giấy tờ');
+    await user.click(screen.getByRole('button', { name: 'Lưu quyết định' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/vừa thay đổi/);
+
+    await user.click(screen.getByRole('combobox', { name: /Thao tác/ }));
+    await user.click(await screen.findByRole('option', { name: 'Yêu cầu bổ sung hồ sơ' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });
 
 describe('partner listings and guarantee', () => {
@@ -317,5 +338,32 @@ describe('partner listings and guarantee', () => {
     });
     expect(posts[0]?.requestKey).toBeTruthy();
     expect(posts[1]?.requestKey).toBe(posts[0]?.requestKey);
+  });
+
+  it('renders Vietnamese label for bank_review_requested in listing history', async () => {
+    stubAdminApi({
+      'GET me': () => ({ body: signedIn('ADMIN') }),
+      'GET partner-listings/21': () => ({
+        body: listingOf({
+          events: [
+            {
+              id: 2,
+              listingId: 21,
+              partnerId: 11,
+              actorUserId: 40,
+              action: 'bank_review_requested',
+              version: 3,
+              details: {},
+              createdAt: AT,
+            },
+          ],
+        }),
+      }),
+      'GET partner-listings/21/guarantee': () => ({ body: guaranteeDetailOf({ guarantees: [], transfer: null }) }),
+    });
+    openAdmin('/partner-listings/21');
+
+    expect(await screen.findByText('Ẩn tin vì đối tác yêu cầu đổi tài khoản nhận tiền')).toBeInTheDocument();
+    expect(screen.queryByText('bank_review_requested')).not.toBeInTheDocument();
   });
 });

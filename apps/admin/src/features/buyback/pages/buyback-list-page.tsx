@@ -9,9 +9,11 @@ import {
   Select,
   StatusBadge,
 } from '@mu/ui';
-import { Link, type LoaderFunctionArgs, useLoaderData, useNavigation, useSearchParams } from 'react-router';
+import { useRef } from 'react';
+import { Link, type ShouldRevalidateFunction, useLoaderData, useNavigation, useSearchParams } from 'react-router';
 import { useSearchText } from '../../../hooks/use-search-text';
-import { rowsInWindow } from '../../../lib/utils/list-size';
+import { useTablePageSize } from '../../../hooks/use-table-page-size';
+import { PHONE_ROWS } from '../../../lib/utils/list-size';
 import { slicePage } from '../../../lib/utils/page-slice';
 import {
   BUYBACK_STATUS_LABELS,
@@ -31,7 +33,7 @@ type RequestKind = (typeof KINDS)[number];
 const KIND_LABELS: Readonly<Record<RequestKind, string>> = {
   all: 'Thu mua & Đổi hàng',
   buyback: 'Thu mua',
-  trade: 'Đổi hàng (Trade)',
+  trade: 'Đổi hàng',
 };
 
 interface IBuybackQuery {
@@ -41,25 +43,11 @@ interface IBuybackQuery {
   readonly page: number;
 }
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const search = new URL(request.url).searchParams;
-  const status = STATUSES.find((known) => known === search.get('status'));
-  const kind = KINDS.find((known) => known === search.get('kind')) ?? 'all';
-  const queryText = search.get('q')?.trim() ?? '';
-  const all = await loadBuybacks();
-  const needle = queryText.toLocaleLowerCase('vi');
-  const found = all.filter((row) => {
-    if (status && row.status !== status) return false;
-    if (kind === 'trade' && row.tradeProductId === null) return false;
-    if (kind === 'buyback' && row.tradeProductId !== null) return false;
-    if (!needle) return true;
-    const haystack = [row.code, row.asset.name, row.asset.modelCode, row.inboundReference ?? '']
-      .join(' ')
-      .toLocaleLowerCase('vi');
-    return haystack.includes(needle);
-  });
-  return { status, kind, queryText, ...slicePage(found, Number(search.get('page')), rowsInWindow()) };
-};
+export const loader = () => loadBuybacks();
+
+/** Filtering and paging happen on the loaded list; only re-fetch when entering the page or explicitly revalidating. */
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl }) =>
+  currentUrl.pathname !== nextUrl.pathname || currentUrl.href === nextUrl.href;
 
 const COLUMNS: readonly IDataTableColumn<BuybackRow>[] = [
   {
@@ -74,7 +62,7 @@ const COLUMNS: readonly IDataTableColumn<BuybackRow>[] = [
             {code}
           </Link>
           <Badge tone={tradeProductId !== null ? 'brand' : 'neutral'}>
-            {tradeProductId !== null ? 'Trade' : 'Thu mua'}
+            {tradeProductId !== null ? 'Đổi hàng' : 'Thu mua'}
           </Badge>
         </div>
         <span className="block text-xs text-muted dark:text-bodydark">{formatDateTime(createdAt)}</span>
@@ -111,7 +99,7 @@ const COLUMNS: readonly IDataTableColumn<BuybackRow>[] = [
   },
   {
     key: 'offer',
-    header: 'Giá (VND)',
+    header: 'Giá',
     className: 'text-right',
     render: ({ finalOffer, preliminaryOffer, estimate }) => {
       if (finalOffer) {
@@ -144,11 +132,17 @@ const COLUMNS: readonly IDataTableColumn<BuybackRow>[] = [
 ];
 
 export const Page = () => {
-  const { status, kind, queryText, items, pagination } = useLoaderData<typeof loader>();
-  const [, setSearch] = useSearchParams();
+  const all = useLoaderData<typeof loader>();
+  const [search, setSearch] = useSearchParams();
   const isLoading = useNavigation().state === 'loading';
+  const pageContainer = useRef<HTMLElement>(null);
 
-  const show = (change: Partial<IBuybackQuery>): void => {
+  const status = STATUSES.find((known) => known === search.get('status'));
+  const kind = KINDS.find((known) => known === search.get('kind')) ?? 'all';
+  const queryText = search.get('q')?.trim() ?? '';
+  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+
+  const show = (change: Partial<IBuybackQuery>, replace = false): void => {
     const next = { status, kind, q: queryText, page: 1, ...change };
     setSearch(
       {
@@ -157,15 +151,36 @@ export const Page = () => {
         ...(next.q && { q: next.q }),
         ...(next.page > 1 && { page: String(next.page) }),
       },
-      { replace: 'q' in change },
+      { replace: replace || 'q' in change },
     );
   };
   const [text, setText] = useSearchText(queryText, (q) => {
     show({ q });
   });
 
+  const pageSize = useTablePageSize(pageContainer, {
+    page,
+    onPageSizeChange: (nextPage) => {
+      show({ page: nextPage }, true);
+    },
+  });
+
+  const needle = queryText.toLocaleLowerCase('vi');
+  const found = all.filter((row) => {
+    if (status && row.status !== status) return false;
+    if (kind === 'trade' && row.tradeProductId === null) return false;
+    if (kind === 'buyback' && row.tradeProductId !== null) return false;
+    if (!needle) return true;
+    const haystack = [row.code, row.asset.name, row.asset.modelCode, row.inboundReference ?? '']
+      .join(' ')
+      .toLocaleLowerCase('vi');
+    return haystack.includes(needle);
+  });
+  const { items, pagination } = slicePage(found, page, pageSize || PHONE_ROWS);
+
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title="Thu mua & đổi hàng"
       filters={
@@ -205,7 +220,7 @@ export const Page = () => {
         data={items}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Không có yêu cầu thu mua nào phù hợp."
+        emptyText="Chưa có yêu cầu thu mua hoặc đổi hàng nào phù hợp. Yêu cầu khách gửi sẽ hiện tại đây."
         pagination={pagination}
         onPageChange={(page) => {
           show({ page });

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '@/components/feedback/toast';
@@ -284,5 +284,17 @@ describe('one listing', () => {
     await waitFor(() => {
       expect(api.callsOf(SETTLE)).toContainEqual({ action: 'cancel', guaranteeId: 12 });
     });
+  });
+
+  it('shows an error message with retry when guarantee details fail to load', async () => {
+    let shouldFail = true;
+    open('tin=9', {
+      [LISTING]: { body: listingOf({ status: 'approved' }) },
+      [GUARANTEE]: () => (shouldFail ? { status: 500 } : { body: { ...NO_GUARANTEE, quote: QUOTE } }),
+    });
+    const alert = await screen.findByRole('alert');
+    shouldFail = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByText(/300\.000/)).toBeInTheDocument();
   });
 });

@@ -554,6 +554,9 @@
   cursor: zoom-in;
   border-radius: 16px;
 }
+.product-gallery-expand:disabled {
+  cursor: default;
+}
 .product-gallery-expand .studio-detail-stage {
   border-radius: 16px;
   border: 1px solid #e5e4dc;

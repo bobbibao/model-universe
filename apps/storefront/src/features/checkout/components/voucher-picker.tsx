@@ -10,10 +10,6 @@ import type { IVoucherReason } from '../hooks/use-voucher-reason';
 export const VOUCHER_KINDS = ['discount', 'freeship'] as const satisfies readonly VoucherKind[];
 export type VoucherChoice = Readonly<Record<VoucherKind, string | null>>;
 
-const MILLION = 1_000_000;
-const shortAmount = (amountVnd: number): string =>
-  amountVnd >= MILLION ? `${String(amountVnd / MILLION)}TR` : `${String(Math.round(amountVnd / 1000))}K`;
-
 const savingOf = ({ discountVnd, rankDiscountVnd }: VoucherOption): number => discountVnd + rankDiscountVnd;
 
 interface ITicketProps {
@@ -29,7 +25,7 @@ interface ITicketProps {
 const Ticket = ({ option, reason, isBest, isActive, areTermsOpen, onPick, onToggleTerms }: ITicketProps) => {
   const t = useTranslations('voucherPicker');
   const tReasons = useTranslations('voucherReasons');
-  const { money, locale } = useShopFormat();
+  const { money, shortMoney, locale } = useShopFormat();
   const { code, title, benefitType, minOrderVnd, maxDiscountVnd, discountVnd, rankDiscountVnd } = option;
   const isShipping = benefitType === 'freeship';
   const expiresAt = new Date(option.expiresAt);
@@ -53,7 +49,7 @@ const Ticket = ({ option, reason, isBest, isActive, areTermsOpen, onPick, onTogg
           <span className="pick-stub">
             <PromoIcon name={isShipping ? 'truck' : 'percent'} size={16} />
             <strong>
-              {isShipping ? shortAmount(option.maxShippingVnd ?? 0) : `${String(option.discountPercent)}%`}
+              {isShipping ? shortMoney(option.maxShippingVnd ?? 0) : `${String(option.discountPercent)}%`}
             </strong>
           </span>
           <span className="pick-body">
@@ -216,7 +212,7 @@ export const VoucherPicker = ({
         </button>
       </form>
 
-      <div className="picker-tabs" role="tablist">
+      <div className="picker-tabs" role="tablist" aria-label={t('title')}>
         {VOUCHER_KINDS.map((kind) => (
           <button
             key={kind}

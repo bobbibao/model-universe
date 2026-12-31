@@ -6,6 +6,7 @@ const AT = '2026-12-24T03:00:00.000Z';
 
 const base: Omit<Order, 'transfers' | 'refundableVnd'> = {
   ...{ id: 21, userId: 7, status: 'PROCESSING', salesChannel: 'WEBSITE', directSale: null, createdByUserId: null },
+  gifts: [],
   items: [
     {
       ...{ id: 1, productId: 3, productName: 'HG Aerial', imageUrl: '/uploads/a.webp', quantity: 2 },

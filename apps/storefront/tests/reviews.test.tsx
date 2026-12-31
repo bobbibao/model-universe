@@ -141,6 +141,7 @@ describe('the reviews of a product', () => {
     expect(api.callsOf(POST)).toEqual([]);
 
     const dialog = write('  Rất đẹp ');
+    expect(screen.queryByText('Vui lòng nhập tiêu đề đánh giá.')).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: '4 sao' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Đúng như mô tả' }));
     send();
@@ -169,7 +170,7 @@ describe('the reviews of a product', () => {
     const dialog = write('Có ảnh');
     const photo = new File(['x'], 'kit.webp', { type: 'image/webp' });
     fireEvent.change(within(dialog).getByLabelText(/^Ảnh và video thật/), { target: { files: [photo] } });
-    expect(await within(dialog).findByText('+40 điểm')).toBeInTheDocument();
+    expect(await within(dialog).findByText('+15 điểm')).toBeInTheDocument();
     await waitFor(() => {
       expect(within(dialog).getByRole('button', { name: 'Gửi đánh giá' })).toBeEnabled();
     });
@@ -178,6 +179,22 @@ describe('the reviews of a product', () => {
       expect(api.callsOf(POST)).toMatchObject([{ fileIds: [77] }]);
     });
     expect(api.callsOf('POST /api/v1/uploads')).toMatchObject([{ purpose: 'review', mimeType: 'image/webp' }]);
+  });
+
+  it('falls back to the author initial when an avatar image fails to load', () => {
+    const latest = pageOf([reviewOf(1, { author: 'Minh', authorAvatar: 'https://broken.example/avatar.jpg' })]);
+    const { container } = renderPage(
+      <PageTexts locale="vi" namespaces={['refusals', 'requests', 'reviewForm', 'reviewRewards', 'reviews']}>
+        <SessionProvider>
+          <ProductReviewsSection productId={3} rating={5} latest={latest} />
+        </SessionProvider>
+      </PageTexts>,
+    );
+    const avatar = container.querySelector('img[src="https://broken.example/avatar.jpg"]');
+    expect(avatar).not.toBeNull();
+    fireEvent.error(avatar!);
+    expect(container.querySelector('img[src="https://broken.example/avatar.jpg"]')).toBeNull();
+    expect(screen.getByText('M')).toBeInTheDocument();
   });
 
   it('keeps the words when the shop refuses', async () => {
@@ -260,6 +277,14 @@ describe('the reviews on the home page', () => {
     expect(screen.getByText('Great value')).toBeInTheDocument();
     expect(screen.getByText('lạ')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /HG Aerial/ })).toHaveAttribute('href', '/san-pham/hg-aerial');
+  });
+
+  it('shows the placeholder image when a reviewed product has no photo or a broken one', () => {
+    const { container } = renderPage(
+      <HomeReviews locale="vi" reviews={[{ ...REVIEW, product: { ...REVIEW.product, imageUrl: '' } }]} />,
+    );
+    const img = container.querySelector('.home-review-thumb img');
+    expect(img?.getAttribute('src')).toMatch(/\/images\/store\/product-placeholder\.svg$/);
   });
 
   it('are left out when there are none', () => {

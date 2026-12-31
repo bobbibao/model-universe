@@ -7,16 +7,18 @@ import type { IShowcasePhoto } from '@/features/showcase/utils/showcase-photos';
 import { Link } from '@/i18n/navigation';
 import { CHECK_IN_POINTS, type MyPromotions } from '../utils/promotions';
 
-const SECTIONS = ['vouchers', 'daily', 'missions', 'tiers'] as const;
+const SECTIONS = ['vouchers', 'daily', 'referral', 'missions', 'tiers'] as const;
 
 export interface IPromotionsHeroProps {
   /** What is worth doing today. */
   readonly children?: ReactNode;
   /** The card of the member, or the way to become one. */
   readonly aside?: ReactNode;
+  /** False when the page could not load the sections below. */
+  readonly hasAnchors?: boolean;
 }
 
-export const PromotionsHero = ({ children, aside }: IPromotionsHeroProps) => {
+export const PromotionsHero = ({ children, aside, hasAnchors = true }: IPromotionsHeroProps) => {
   const t = useTranslations('promotions');
   return (
     <section className="promo-hero" aria-labelledby="promo-title">
@@ -28,15 +30,17 @@ export const PromotionsHero = ({ children, aside }: IPromotionsHeroProps) => {
         </div>
         {aside}
       </div>
-      <div className="promo-hero-inner">
-        <nav className="promo-anchors" aria-label={t('sections')}>
-          {SECTIONS.map((section) => (
-            <a key={section} href={`#${section}`}>
-              {t(`nav.${section}`)}
-            </a>
-          ))}
-        </nav>
-      </div>
+      {hasAnchors ? (
+        <div className="promo-hero-inner">
+          <nav className="promo-anchors" aria-label={t('sections')}>
+            {SECTIONS.map((section) => (
+              <a key={section} href={`#${section}`}>
+                {t(`nav.${section}`)}
+              </a>
+            ))}
+          </nav>
+        </div>
+      ) : null}
     </section>
   );
 };
@@ -65,11 +69,12 @@ const TodayLink = ({ href, icon, title, text, isDone = false }: ITodayLinkProps)
 export interface ITodayListProps {
   /** `undefined` for a guest. */
   readonly mine: Pick<MyPromotions, 'checkIn' | 'spunToday'> | undefined;
+  readonly isWheelOpen: boolean;
   /** The vouchers this visitor can still save. */
   readonly openCount: number;
 }
 
-export const TodayList = ({ mine, openCount }: ITodayListProps) => {
+export const TodayList = ({ mine, isWheelOpen, openCount }: ITodayListProps) => {
   const t = useTranslations('promotions');
   const checkIn = mine?.checkIn;
   return (
@@ -85,13 +90,15 @@ export const TodayList = ({ mine, openCount }: ITodayListProps) => {
             : t('checkinNow', { points: checkIn?.nextReward.points ?? CHECK_IN_POINTS[0] })
         }
       />
-      <TodayLink
-        href="#daily"
-        icon="wheel"
-        isDone={mine?.spunToday ?? false}
-        title={t('wheelTitle')}
-        text={t(mine?.spunToday ? 'spunToday' : 'wheelReady')}
-      />
+      {isWheelOpen ? (
+        <TodayLink
+          href="#daily"
+          icon="wheel"
+          isDone={mine?.spunToday ?? false}
+          title={t('wheelTitle')}
+          text={t(mine?.spunToday ? 'spunToday' : 'wheelReady')}
+        />
+      ) : null}
       <TodayLink
         href="#vouchers"
         icon="ticket"

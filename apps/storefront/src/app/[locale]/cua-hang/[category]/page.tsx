@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
+  EMPTY_FILTER_CHOICES,
   findPublicCategory,
   getFilterChoices,
   getPublicCategories,
@@ -66,8 +67,8 @@ export default async function Page({ params, searchParams }: ICategoryProductsPa
   const base = getSiteUrl();
   const search = parseCatalogSearch(await searchParams, found.slug);
   const [categories, choices, products] = await Promise.all([
-    getPublicCategories(),
-    getFilterChoices(),
+    getPublicCategories().catch(() => []),
+    getFilterChoices().catch(() => EMPTY_FILTER_CHOICES),
     // The page says that it has no answer and tries again.
     listProducts(toProductListQuery(search)).catch(() => null),
   ]);

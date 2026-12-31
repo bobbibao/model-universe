@@ -1,6 +1,7 @@
 import { Button, DataTable, formatDate, type IDataTableColumn, Money, StatusBadge } from '@mu/ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { useReturnFocus } from '../../../lib/focus/focus-management';
 import { CHANNEL_LABELS, orderCode, orderPath, STATUS_LABELS } from '../../orders/utils/order';
 import { type BookedOrder, type BookedOrderPage, PER_PAGE } from '../utils/finance-query';
 import { ReviewModal } from './review-modal';
@@ -12,14 +13,14 @@ const COLUMNS: readonly IDataTableColumn<BookedOrder>[] = [
     isEssential: true,
     className: 'whitespace-nowrap',
     render: ({ id, createdAt, salesChannel }) => (
-      <>
-        <Link to={orderPath(id)} className="font-medium hover:underline">
+      <div className="relative flex flex-col justify-center max-sm:min-h-11">
+        <Link to={orderPath(id)} className="font-medium after:absolute after:inset-0 hover:underline">
           {orderCode(id)}
         </Link>
         <span className="block text-xs text-muted dark:text-bodydark">
           {formatDate(createdAt)} · {CHANNEL_LABELS[salesChannel]}
         </span>
-      </>
+      </div>
     ),
   },
   { key: 'recipientName', header: 'Khách hàng', render: ({ recipientName }) => recipientName },
@@ -62,7 +63,10 @@ interface IOrderReviewsTabProps {
 
 /** The orders placed in the period, and whether their costs are known. */
 export const OrderReviewsTab = ({ orders, isLoading, toolbar, onPageChange, onSaved }: IOrderReviewsTabProps) => {
+  const container = useRef<HTMLDivElement>(null);
   const [reviewedId, setReviewedId] = useState<number>();
+
+  useReturnFocus(reviewedId !== undefined, container);
   const { items, page, total } = orders;
   const actions: IDataTableColumn<BookedOrder> = {
     key: 'actions',
@@ -81,7 +85,7 @@ export const OrderReviewsTab = ({ orders, isLoading, toolbar, onPageChange, onSa
     ),
   };
   return (
-    <>
+    <div ref={container}>
       <DataTable
         columns={[...COLUMNS, actions]}
         data={items}
@@ -103,6 +107,6 @@ export const OrderReviewsTab = ({ orders, isLoading, toolbar, onPageChange, onSa
           }}
         />
       ) : null}
-    </>
+    </div>
   );
 };

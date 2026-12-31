@@ -12,6 +12,7 @@ describe('hooks', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -56,30 +57,47 @@ describe('hooks', () => {
   });
 
   describe('useColorMode', () => {
-    it('toggles .dark on document.body and document.documentElement and cleans up on unmount', () => {
+    it('defaults to light without a stored choice even when the system prefers dark, and persists user toggles', () => {
       expect(COLOR_MODES).toEqual(['light', 'dark']);
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === '(prefers-color-scheme: dark)',
+        media: query,
+        onchange: null,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      }));
 
       const { result, unmount } = renderHook(() => useColorMode('test-theme'));
-      expect(result.current[0]).toBe('dark');
-      expect(document.body.classList.contains('dark')).toBe(true);
-      expect(document.documentElement.classList.contains('dark')).toBe(true);
-
-      act(() => {
-        result.current[1]('light');
-      });
       expect(result.current[0]).toBe('light');
       expect(document.body.classList.contains('dark')).toBe(false);
       expect(document.documentElement.classList.contains('dark')).toBe(false);
-      expect(window.localStorage.getItem('test-theme')).toBe('"light"');
+
+      act(() => {
+        result.current[1]('dark');
+      });
+      expect(result.current[0]).toBe('dark');
+      expect(document.body.classList.contains('dark')).toBe(true);
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+      expect(window.localStorage.getItem('test-theme')).toBe('"dark"');
 
       act(() => {
         result.current[1]((prev) => (prev === 'dark' ? 'light' : 'dark'));
       });
-      expect(result.current[0]).toBe('dark');
+      expect(result.current[0]).toBe('light');
+      expect(document.body.classList.contains('dark')).toBe(false);
+      expect(document.documentElement.classList.contains('dark')).toBe(false);
+
+      unmount();
+
+      // Restores a stored dark choice on subsequent mount and cleans up on unmount.
+      window.localStorage.setItem('test-theme', JSON.stringify('dark'));
+      const restored = renderHook(() => useColorMode('test-theme'));
+      expect(restored.result.current[0]).toBe('dark');
       expect(document.body.classList.contains('dark')).toBe(true);
       expect(document.documentElement.classList.contains('dark')).toBe(true);
 
-      unmount();
+      restored.unmount();
       expect(document.body.classList.contains('dark')).toBe(false);
       expect(document.documentElement.classList.contains('dark')).toBe(false);
     });

@@ -172,17 +172,21 @@ export const Page = () => {
     >
       <Facts partner={partner} />
       <FormPageSection title="Lịch sử">
-        <ol className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
-          {[...partner.events].reverse().map(({ id, action, details, createdAt }) => (
-            <li key={id} className="space-y-0.5 py-3 first:pt-0 last:pb-0">
-              <p className="font-medium">{PARTNER_EVENT_LABELS[action] ?? action}</p>
-              <p className="text-muted dark:text-bodydark">{formatDateTime(createdAt)}</p>
-              {typeof details.reason === 'string' && details.reason ? (
-                <p className="wrap-anywhere text-muted dark:text-bodydark">{details.reason}</p>
-              ) : null}
-            </li>
-          ))}
-        </ol>
+        {partner.events.length === 0 ? (
+          <p className="text-sm text-muted dark:text-bodydark">Chưa có lịch sử xử lý nào.</p>
+        ) : (
+          <ol className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+            {[...partner.events].reverse().map(({ id, action, details, createdAt }) => (
+              <li key={id} className="space-y-0.5 py-3 first:pt-0 last:pb-0">
+                <p className="font-medium">{PARTNER_EVENT_LABELS[action] ?? action}</p>
+                <p className="text-muted dark:text-bodydark">{formatDateTime(createdAt)}</p>
+                {typeof details.reason === 'string' && details.reason ? (
+                  <p className="wrap-anywhere text-muted dark:text-bodydark">{details.reason}</p>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        )}
       </FormPageSection>
     </DetailPage>
   );

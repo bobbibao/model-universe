@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Modal } from '@/components/dialogs/modal';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
@@ -63,12 +63,14 @@ export const CancelOrderModal = ({ order, onCancelled, onClose }: ICancelOrderMo
   const [reason, setReason] = useState<Reason>();
   const [note, setNote] = useState('');
   const [isBusy, setIsBusy] = useState(false);
+  const busy = useRef(false);
   const isRequest = needsCancelRequest(order);
   const isNoteNeeded = reason === 'other';
   const isNoteShort = isNoteNeeded && note.trim().length < NOTE_MIN;
 
   const cancel = async (): Promise<void> => {
-    if (reason === undefined) return;
+    if (reason === undefined || busy.current) return;
+    busy.current = true;
     setIsBusy(true);
     try {
       const params = { path: { orderId: order.id } };
@@ -80,20 +82,26 @@ export const CancelOrderModal = ({ order, onCancelled, onClose }: ICancelOrderMo
       onClose();
     } catch (error) {
       notify({ tone: 'danger', title: problemText(error) });
+      busy.current = false;
       setIsBusy(false);
     }
+  };
+
+  const close = (): void => {
+    if (!isBusy) onClose();
   };
 
   return (
     <Modal
       title={tCheckout('cancelOrderConfirm', { id: orderCode(order.id) })}
-      onClose={onClose}
+      onClose={close}
       footer={
         <>
           <button
             type="button"
-            onClick={onClose}
-            className="rounded-md px-4 py-2 font-medium text-body hover:underline"
+            disabled={isBusy}
+            onClick={close}
+            className="rounded-md px-4 py-2 font-medium text-body hover:underline disabled:opacity-60"
           >
             {t('keep')}
           </button>

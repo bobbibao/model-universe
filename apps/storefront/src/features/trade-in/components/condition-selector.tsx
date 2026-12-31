@@ -19,10 +19,7 @@ import {
 } from '../utils/trade-in';
 import type { IConditionNodes } from '../hooks/use-condition-nodes';
 
-const ITEM_TYPES = [
-  { value: 'new', name: 'New' },
-  { value: 'preowned', name: '2hand' },
-] as const;
+const ITEM_TYPES = ['new', 'preowned'] as const;
 const SHOWN_COMBINATIONS = 4;
 const MATCH_PAUSE_MS = 250;
 /** The keys that move between the two types: the first, the last, or the other one. */
@@ -153,7 +150,7 @@ export const ConditionSelector = ({ service, draft, tree, onChange, onMatch }: I
             radios[next === 'new' ? 0 : 1]?.focus();
           }}
         >
-          {ITEM_TYPES.map(({ value, name }) => (
+          {ITEM_TYPES.map((value) => (
             <button
               key={value}
               type="button"
@@ -164,7 +161,7 @@ export const ConditionSelector = ({ service, draft, tree, onChange, onMatch }: I
                 chooseType(value);
               }}
             >
-              {name}
+              {t(`itemTypes.${value}`)}
             </button>
           ))}
         </div>

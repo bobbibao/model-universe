@@ -21,7 +21,7 @@ interface IListingModerationSectionProps {
 
 export const ListingModerationSection = ({ listing, onChanged }: IListingModerationSectionProps) => {
   const { notify } = useToast();
-  const { write, isBusy, problem } = useWrite();
+  const { write, isBusy, problem, clearProblem } = useWrite();
   const actions: readonly ModerationAction[] = listing.status === 'review' ? ['approve', 'reject', 'hide'] : ['hide'];
   const [action, setAction] = useState<ModerationAction | ''>('');
   const [isPhotosChecked, setIsPhotosChecked] = useState(false);
@@ -86,6 +86,7 @@ export const ListingModerationSection = ({ listing, onChanged }: IListingModerat
           onValueChange={(next) => {
             setAction(next);
             setIsChecked(false);
+            clearProblem();
           }}
         />
         {action === 'approve' ? (

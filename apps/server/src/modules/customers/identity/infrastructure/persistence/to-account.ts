@@ -11,6 +11,7 @@ export const toAccount = (row: UserModel): Account =>
     phone: row.phone,
     address: row.address,
     gender: row.gender,
+    birthDate: row.birthDate,
     avatar: row.avatar,
     role: row.role,
     commerceScopes: row.commerceScopes,

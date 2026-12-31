@@ -48,7 +48,7 @@ const saleToAnnounce = (events: readonly SaleEvent[]): SaleEvent | undefined =>
 export const SaleSplash = () => {
   const isHidden = HIDDEN_ON.test(usePathname());
   const isAsked = useRef(false);
-  const { content, isClosing, show, close } = useOverlay<IAnnouncement>(LEAVE_MS);
+  const { content, isClosing, show, close, dialog } = useOverlay<IAnnouncement>(LEAVE_MS);
 
   useEffect(() => {
     if (isHidden || isAsked.current) return undefined;
@@ -76,6 +76,7 @@ export const SaleSplash = () => {
   const { event, Burst, Card } = content;
   return (
     <div
+      ref={dialog}
       className={`sale-fx${isClosing ? ' is-closing' : ''}`}
       role="dialog"
       aria-modal="true"

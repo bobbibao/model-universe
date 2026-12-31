@@ -64,7 +64,7 @@ it('saves the changed weights and leaves what the page does not show as it was',
   expect(saved()).toEqual([]);
   await user.clear(relevance);
   await user.type(relevance, '40');
-  await user.click(screen.getByRole('checkbox', { name: /Ưu tiên sản phẩm có bản 2hand/ }));
+  await user.click(screen.getByRole('checkbox', { name: /Ưu tiên sản phẩm có bản đã qua sử dụng/ }));
   await user.click(screen.getByRole('button', { name: 'Lưu cài đặt' }));
   await waitFor(() => {
     expect(saved()).toEqual([

@@ -1,9 +1,10 @@
 import { nextHoldPaymentVnd } from '@mu/domain';
 import { useLocale, useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
-import { type SyntheticEvent, useState } from 'react';
+import { type SyntheticEvent, useRef, useState } from 'react';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
+import { useSecondsLeft } from '@/features/payment/hooks/use-seconds-left';
 import { isEnglish } from '@/i18n/config';
 import type { PostAnswerOf } from '@/lib/api/api-answer';
 import { usePolling } from '@/hooks/use-polling';
@@ -73,30 +74,48 @@ export const HoldPayment = ({ hold, onChange }: IHoldPaymentProps) => {
   const { notify } = useToast();
   const problemText = useAccountProblem();
   const [isBusy, setIsBusy] = useState(false);
+  const busy = useRef(false);
   const [link, setLink] = useState<PaymentLink>();
   const { id, totalVnd, paidVnd, remainingVnd, minimumInitialVnd, isOnlinePayment } = hold;
   const params = { path: { reservationId: id } };
+  const seconds = useSecondsLeft(link?.expiresAt, link?.serverTime);
+  const isExpired = link !== undefined && seconds === 0;
 
-  const askForMoney = async (): Promise<void> => {
+  const askForMoney = async (): Promise<boolean> => {
     const next = await answerOf(
       visitorApi().POST('/api/v1/reservations/{reservationId}/payment/reconcile', { params }),
     );
     // Money that did not fit counts as well: the page then says that the shop looks at it.
-    if (next.paidVnd === paidVnd && next.unallocatedVnd === hold.unallocatedVnd) return;
+    if (next.paidVnd === paidVnd && next.unallocatedVnd === hold.unallocatedVnd) return false;
     setLink(undefined);
     onChange(next);
+    return true;
   };
-  usePolling(askForMoney, ASK_INTERVAL_MS, link !== undefined);
+  usePolling(
+    async () => {
+      await askForMoney();
+    },
+    ASK_INTERVAL_MS,
+    link !== undefined,
+  );
 
-  const send = async (step: () => Promise<void>): Promise<void> => {
+  const send = async (step: () => Promise<unknown>): Promise<void> => {
+    if (busy.current) return;
+    busy.current = true;
     setIsBusy(true);
     try {
       await step();
     } catch (error) {
       notify({ tone: 'danger', title: problemText(error) });
     } finally {
+      busy.current = false;
       setIsBusy(false);
     }
+  };
+  const replaceExpiredQr = (): void => {
+    void send(async () => {
+      if (!(await askForMoney())) setLink(undefined);
+    });
   };
   // The field takes only an amount that can be paid.
   const openQr = (event: SyntheticEvent<HTMLFormElement>): void => {
@@ -115,7 +134,17 @@ export const HoldPayment = ({ hold, onChange }: IHoldPaymentProps) => {
         {paidVnd >= minimumInitialVnd ? t('topUp') : t('minimum', { amount: money(minimumInitialVnd) })}
       </p>
       {!isOnlinePayment && <ByHand hold={hold} />}
-      {isOnlinePayment && link && <ByQr link={link} />}
+      {isOnlinePayment && link && !isExpired && <ByQr link={link} />}
+      {isOnlinePayment && isExpired && (
+        <div className="space-y-3">
+          <p className="text-sm text-danger" role="alert">
+            {t('qrExpired')}
+          </p>
+          <button type="button" className="mu-button" disabled={isBusy} onClick={replaceExpiredQr}>
+            {t('newQr')}
+          </button>
+        </div>
+      )}
       {isOnlinePayment && !link && (
         <form className="flex flex-wrap items-end gap-3" onSubmit={openQr}>
           <label className="mu-field min-w-0 flex-[1_1_12rem]">

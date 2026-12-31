@@ -73,19 +73,22 @@ export const CalculatorSection = () => {
   const [targetMemberVnd, setTargetMemberVnd] = useState<number | null>(null);
   const [unitCostVnd, setUnitCostVnd] = useState<number | null>(null);
   const [isChecked, setIsChecked] = useState(false);
-  const [result, setResult] = useState<Calculation>();
+  const [result, setResult] = useState<{ readonly calculation: Calculation; readonly hasBuyback: boolean }>();
   const isEmpty = !buybackVnd && !targetMemberVnd;
 
   const calculate = async (): Promise<void> => {
     setIsChecked(true);
     if (isEmpty) return;
+    const hasBuyback = Boolean(buybackVnd);
     const query = {
       ...(buybackVnd && { buybackVnd: String(buybackVnd) }),
       ...(targetMemberVnd && { targetMemberVnd: String(targetMemberVnd) }),
       ...(unitCostVnd && { unitCostVnd: String(unitCostVnd) }),
     };
+    setResult(undefined);
     await write(async () => {
-      setResult(bodyOf(await shopApi.GET('/api/v1/admin/coupons/calculator', { params: { query } })));
+      const calculation = bodyOf(await shopApi.GET('/api/v1/admin/coupons/calculator', { params: { query } }));
+      setResult({ calculation, hasBuyback });
     });
   };
 
@@ -114,25 +117,25 @@ export const CalculatorSection = () => {
         />
         <MoneyField
           label="Giá vốn C, gồm chi phí"
-          hint="Nhập cùng S để xem voucher giảm được bao nhiêu."
+          hint="Nhập cùng S để xem mã ưu đãi giảm được bao nhiêu."
           valueVnd={unitCostVnd}
           onValueVndChange={setUnitCostVnd}
         />
         {problem ? <Alert>{problem}</Alert> : null}
         <Button type="submit" isLoading={isBusy}>
-          Tính
+          Tính giá
         </Button>
       </form>
       {result ? (
         <div className="space-y-4" role="status">
-          {buybackVnd && result.resaleCandidates.length === 0 ? (
+          {result.hasBuyback && result.calculation.resaleCandidates.length === 0 ? (
             <p className="text-sm">Không có S nào ứng với đúng giá thu này.</p>
           ) : null}
-          {result.resaleCandidates.length > 0 ? (
+          {result.calculation.resaleCandidates.length > 0 ? (
             <div className="space-y-1 text-sm">
               <h3 className="font-semibold">Giá bán thực S cho giá thu này</h3>
               <ul>
-                {result.resaleCandidates.map(({ sellingPriceVnd, marginVnd }) => (
+                {result.calculation.resaleCandidates.map(({ sellingPriceVnd, marginVnd }) => (
                   <li key={sellingPriceVnd}>
                     <Money amountVnd={sellingPriceVnd} size="sm" />, chênh lệch{' '}
                     <Money amountVnd={marginVnd} size="sm" />
@@ -141,13 +144,13 @@ export const CalculatorSection = () => {
               </ul>
             </div>
           ) : null}
-          {result.memberPrice ? (
+          {result.calculation.memberPrice ? (
             <p className="text-sm">
-              Giá web R là <Money amountVnd={result.memberPrice.listPriceVnd} size="sm" />, thành viên trả{' '}
-              <Money amountVnd={result.memberPrice.memberPriceVnd} size="sm" />.
+              Giá web R là <Money amountVnd={result.calculation.memberPrice.listPriceVnd} size="sm" />, thành viên trả{' '}
+              <Money amountVnd={result.calculation.memberPrice.memberPriceVnd} size="sm" />.
             </p>
           ) : null}
-          {result.limits ? <Limits limits={result.limits} /> : null}
+          {result.calculation.limits ? <Limits limits={result.calculation.limits} /> : null}
         </div>
       ) : null}
     </FormPageSection>

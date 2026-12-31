@@ -63,14 +63,20 @@ const CHOICES = {
   },
 };
 
-const open = (service: 'sell' | 'trade', search: string, answers: Parameters<typeof fakeVisitorApi>[0]) => {
+const open = (
+  service: 'sell' | 'trade',
+  search: string,
+  answers: Parameters<typeof fakeVisitorApi>[0],
+  locale: 'vi' | 'en' = 'vi',
+) => {
   address.search = search;
   const api = fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: ACCOUNT } }, [LIST]: { body: [] }, ...answers });
   renderPage(
     <SessionProvider>
-      <BuybackPage locale="vi" service={service} faqTitle="Câu hỏi" questions={[]} />
+      <BuybackPage locale={locale} service={service} faqTitle="Câu hỏi" questions={[]} />
       <ToastHost closeLabel="Đóng" />
     </SessionProvider>,
+    locale,
   );
   return api;
 };
@@ -174,6 +180,19 @@ describe('sending a unit', () => {
     expect(sent).not.toHaveProperty('modelFamilyId');
   });
 
+  it('says Pre-owned instead of 2hand in ConditionSelector and BasketSummary on English pages', async () => {
+    open('sell', '', CHOICES, 'en');
+    await press('New buyback request');
+    await press('Model outside the catalog');
+    write(/^Model name/, 'Custom Kit');
+    const preownedRadio = screen.getByRole('radio', { name: 'Pre-owned' });
+    fireEvent.click(preownedRadio);
+    expect(preownedRadio).toHaveAttribute('aria-checked', 'true');
+    const summary = within(screen.getByRole('complementary', { name: 'Your request' }));
+    expect(summary.getByText(/Pre-owned/)).toBeInTheDocument();
+    expect(screen.queryByText(/2hand/i)).toBeNull();
+  });
+
   it('prices the conditions the shop sells already, and takes others from the tree', async () => {
     const { callsOf } = open('sell', '', CHOICES);
     await press('Gửi yêu cầu Thu mua');
@@ -238,7 +257,9 @@ describe('the requests of a service', () => {
   it('offers to try again when the shop does not answer', async () => {
     const answers = [{ status: 500 }, { body: [buybackOf()] }];
     open('sell', '', { [LIST]: () => answers.shift() ?? {} });
-    await press('Thử lại');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toBeInTheDocument();
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
     expect(await screen.findByRole('button', { name: /TM5/ })).toBeInTheDocument();
   });
 });

@@ -22,6 +22,8 @@ components:
                 type: string
               path:
                 type: string
+              reason:
+                type: string
             required:
               - path
               - message
@@ -8569,6 +8571,12 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      birthDate:
+                        format: date
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                        x-personal: true
                       commerceScopes:
                         items:
                           enum:
@@ -8629,6 +8637,7 @@ paths:
                       - phone
                       - address
                       - gender
+                      - birthDate
                       - avatar
                       - role
                       - commerceScopes
@@ -8707,6 +8716,12 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      birthDate:
+                        format: date
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                        x-personal: true
                       commerceScopes:
                         items:
                           enum:
@@ -8767,6 +8782,7 @@ paths:
                       - phone
                       - address
                       - gender
+                      - birthDate
                       - avatar
                       - role
                       - commerceScopes
@@ -8837,6 +8853,12 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      birthDate:
+                        format: date
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                        x-personal: true
                       commerceScopes:
                         items:
                           enum:
@@ -8897,6 +8919,7 @@ paths:
                       - phone
                       - address
                       - gender
+                      - birthDate
                       - avatar
                       - role
                       - commerceScopes
@@ -10436,6 +10459,12 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      birthDate:
+                        format: date
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                        x-personal: true
                       commerceScopes:
                         items:
                           enum:
@@ -10496,6 +10525,7 @@ paths:
                       - phone
                       - address
                       - gender
+                      - birthDate
                       - avatar
                       - role
                       - commerceScopes
@@ -17725,6 +17755,423 @@ paths:
       tags:
         - capital
       x-permission: capital:manage
+  /api/v1/admin/gifts:
+    get:
+      operationId: AdminGiftsController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    givenCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    imageUrl:
+                      nullable: true
+                      type: string
+                    isActive:
+                      type: boolean
+                    isPerItem:
+                      type: boolean
+                    minOrderVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    name:
+                      type: string
+                    productIds:
+                      items:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      type: array
+                    products:
+                      items:
+                        additionalProperties: false
+                        properties:
+                          id:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          imageUrl:
+                            type: string
+                          name:
+                            type: string
+                        required:
+                          - id
+                          - name
+                          - imageUrl
+                        type: object
+                      type: array
+                    stock:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - name
+                    - imageUrl
+                    - minOrderVnd
+                    - productIds
+                    - isPerItem
+                    - isActive
+                    - stock
+                    - givenCount
+                    - products
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The gifts that come with orders, those that are off included
+      tags:
+        - gifts
+      x-permission: gifts:manage
+    post:
+      operationId: AdminGiftsController_add_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                imageUrl:
+                  maxLength: 500
+                  nullable: true
+                  pattern: ^(\/uploads\/|https?:\/\/[^\s/])
+                  type: string
+                isActive:
+                  type: boolean
+                isPerItem:
+                  type: boolean
+                minOrderVnd:
+                  maximum: 2147483647
+                  minimum: 0
+                  type: integer
+                name:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                productIds:
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 500
+                  type: array
+                stock:
+                  maximum: 100000
+                  minimum: 0
+                  type: integer
+              required:
+                - name
+                - imageUrl
+                - minOrderVnd
+                - productIds
+                - isPerItem
+                - isActive
+                - stock
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  givenCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    nullable: true
+                    type: string
+                  isActive:
+                    type: boolean
+                  isPerItem:
+                    type: boolean
+                  minOrderVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  name:
+                    type: string
+                  productIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - name
+                  - imageUrl
+                  - minOrderVnd
+                  - productIds
+                  - isPerItem
+                  - isActive
+                  - stock
+                  - givenCount
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a gift
+      tags:
+        - gifts
+      x-permission: gifts:manage
+  /api/v1/admin/gifts/{giftId}:
+    delete:
+      operationId: AdminGiftsController_remove_v1
+      parameters:
+        - in: path
+          name: giftId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Delete a gift; orders that have it keep it
+      tags:
+        - gifts
+      x-permission: gifts:manage
+    put:
+      operationId: AdminGiftsController_change_v1
+      parameters:
+        - in: path
+          name: giftId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                imageUrl:
+                  maxLength: 500
+                  nullable: true
+                  pattern: ^(\/uploads\/|https?:\/\/[^\s/])
+                  type: string
+                isActive:
+                  type: boolean
+                isPerItem:
+                  type: boolean
+                minOrderVnd:
+                  maximum: 2147483647
+                  minimum: 0
+                  type: integer
+                name:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                productIds:
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 500
+                  type: array
+              required:
+                - name
+                - imageUrl
+                - minOrderVnd
+                - productIds
+                - isPerItem
+                - isActive
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  givenCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    nullable: true
+                    type: string
+                  isActive:
+                    type: boolean
+                  isPerItem:
+                    type: boolean
+                  minOrderVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  name:
+                    type: string
+                  productIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - name
+                  - imageUrl
+                  - minOrderVnd
+                  - productIds
+                  - isPerItem
+                  - isActive
+                  - stock
+                  - givenCount
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Replace the terms of a gift; its stock changes on its own
+      tags:
+        - gifts
+      x-permission: gifts:manage
+  /api/v1/admin/gifts/{giftId}/stock:
+    post:
+      operationId: AdminGiftsController_changeStock_v1
+      parameters:
+        - in: path
+          name: giftId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                change:
+                  maximum: 100000
+                  minimum: -100000
+                  type: integer
+              required:
+                - change
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  givenCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    nullable: true
+                    type: string
+                  isActive:
+                    type: boolean
+                  isPerItem:
+                    type: boolean
+                  minOrderVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  name:
+                    type: string
+                  productIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - name
+                  - imageUrl
+                  - minOrderVnd
+                  - productIds
+                  - isPerItem
+                  - isActive
+                  - stock
+                  - givenCount
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add pieces that came in, or with a minus take off lost ones
+      tags:
+        - gifts
+      x-permission: gifts:manage
   /api/v1/admin/incidents:
     get:
       operationId: AdminIncidentsController_list_v1
@@ -24614,6 +25061,30 @@ paths:
                             - DIRECT_MEETING
                           nullable: true
                           type: string
+                        gifts:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              giftId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              imageUrl:
+                                nullable: true
+                                type: string
+                              name:
+                                type: string
+                              quantity:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                            required:
+                              - giftId
+                              - name
+                              - imageUrl
+                              - quantity
+                            type: object
+                          type: array
                         handoverCode:
                           nullable: true
                           type: string
@@ -24777,6 +25248,7 @@ paths:
                         - salesChannel
                         - directSale
                         - items
+                        - gifts
                         - subtotalVnd
                         - discountVnd
                         - shippingFeeVnd
@@ -25170,6 +25642,30 @@ paths:
                       - DIRECT_MEETING
                     nullable: true
                     type: string
+                  gifts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        giftId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          nullable: true
+                          type: string
+                        name:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - giftId
+                        - name
+                        - imageUrl
+                        - quantity
+                      type: object
+                    type: array
                   handoverCode:
                     nullable: true
                     type: string
@@ -25379,6 +25875,7 @@ paths:
                   - salesChannel
                   - directSale
                   - items
+                  - gifts
                   - subtotalVnd
                   - discountVnd
                   - shippingFeeVnd
@@ -25643,6 +26140,30 @@ paths:
                       - DIRECT_MEETING
                     nullable: true
                     type: string
+                  gifts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        giftId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          nullable: true
+                          type: string
+                        name:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - giftId
+                        - name
+                        - imageUrl
+                        - quantity
+                      type: object
+                    type: array
                   handoverCode:
                     nullable: true
                     type: string
@@ -25852,6 +26373,7 @@ paths:
                   - salesChannel
                   - directSale
                   - items
+                  - gifts
                   - subtotalVnd
                   - discountVnd
                   - shippingFeeVnd
@@ -31310,6 +31832,30 @@ paths:
                       - DIRECT_MEETING
                     nullable: true
                     type: string
+                  gifts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        giftId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          nullable: true
+                          type: string
+                        name:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - giftId
+                        - name
+                        - imageUrl
+                        - quantity
+                      type: object
+                    type: array
                   handoverCode:
                     nullable: true
                     type: string
@@ -31519,6 +32065,7 @@ paths:
                   - salesChannel
                   - directSale
                   - items
+                  - gifts
                   - subtotalVnd
                   - discountVnd
                   - shippingFeeVnd
@@ -40134,7 +40681,7 @@ paths:
           required: false
           schema:
             default: 10
-            maximum: 100
+            maximum: 500
             minimum: 1
             type: integer
         - in: query
@@ -40618,6 +41165,13 @@ paths:
                   maximum: 2147483647
                   minimum: 1
                   type: integer
+                modelKind:
+                  default: null
+                  enum:
+                    - kit
+                    - metal_build
+                  nullable: true
+                  type: string
                 name:
                   maxLength: 255
                   minLength: 1
@@ -40789,6 +41343,8 @@ paths:
                     type: boolean
                   isIdentityLocked:
                     type: boolean
+                  isMerged:
+                    type: boolean
                   isServiceReference:
                     type: boolean
                   itemType:
@@ -40814,6 +41370,12 @@ paths:
                     minimum: -9007199254740991
                     nullable: true
                     type: integer
+                  modelKind:
+                    enum:
+                      - kit
+                      - metal_build
+                    nullable: true
+                    type: string
                   name:
                     type: string
                   needsReview:
@@ -41064,6 +41626,7 @@ paths:
                   - slug
                   - brandName
                   - modelCode
+                  - modelKind
                   - scale
                   - description
                   - descriptionEn
@@ -41092,6 +41655,7 @@ paths:
                   - sold
                   - listingStatus
                   - requiresIntake
+                  - isMerged
                   - salesChannel
                   - ownershipVerifiedAt
                   - ownershipReference
@@ -41138,7 +41702,18 @@ paths:
                         type: integer
                       maxItems: 100
                       type: array
+                    inventoryStatus:
+                      enum:
+                        - available
+                        - quarantine
+                        - donation_pending
+                        - recycle
+                      type: string
+                    isArchived:
+                      type: boolean
                     isFeatured:
+                      type: boolean
+                    isServiceReference:
                       type: boolean
                     itemType:
                       enum:
@@ -41162,7 +41737,7 @@ paths:
                       - productId
                       - expectedUpdatedAt
                     type: object
-                  maxItems: 50
+                  maxItems: 500
                   minItems: 1
                   type: array
               required:
@@ -41198,7 +41773,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
-      summary: "Give up to 50 products the same conditions, or feature them: all or none"
+      summary: "Make the same change to up to 500 products: all or none; `details` names each one refused"
       tags:
         - products
       x-permission: products:manage
@@ -41873,6 +42448,8 @@ paths:
                     type: boolean
                   isIdentityLocked:
                     type: boolean
+                  isMerged:
+                    type: boolean
                   isServiceReference:
                     type: boolean
                   itemType:
@@ -41898,6 +42475,12 @@ paths:
                     minimum: -9007199254740991
                     nullable: true
                     type: integer
+                  modelKind:
+                    enum:
+                      - kit
+                      - metal_build
+                    nullable: true
+                    type: string
                   name:
                     type: string
                   needsReview:
@@ -42148,6 +42731,7 @@ paths:
                   - slug
                   - brandName
                   - modelCode
+                  - modelKind
                   - scale
                   - description
                   - descriptionEn
@@ -42176,6 +42760,7 @@ paths:
                   - sold
                   - listingStatus
                   - requiresIntake
+                  - isMerged
                   - salesChannel
                   - ownershipVerifiedAt
                   - ownershipReference
@@ -42321,6 +42906,12 @@ paths:
                   type: array
                 modelCode:
                   maxLength: 255
+                  nullable: true
+                  type: string
+                modelKind:
+                  enum:
+                    - kit
+                    - metal_build
                   nullable: true
                   type: string
                 name:
@@ -42486,6 +43077,8 @@ paths:
                     type: boolean
                   isIdentityLocked:
                     type: boolean
+                  isMerged:
+                    type: boolean
                   isServiceReference:
                     type: boolean
                   itemType:
@@ -42511,6 +43104,12 @@ paths:
                     minimum: -9007199254740991
                     nullable: true
                     type: integer
+                  modelKind:
+                    enum:
+                      - kit
+                      - metal_build
+                    nullable: true
+                    type: string
                   name:
                     type: string
                   needsReview:
@@ -42761,6 +43360,7 @@ paths:
                   - slug
                   - brandName
                   - modelCode
+                  - modelKind
                   - scale
                   - description
                   - descriptionEn
@@ -42789,6 +43389,7 @@ paths:
                   - sold
                   - listingStatus
                   - requiresIntake
+                  - isMerged
                   - salesChannel
                   - ownershipVerifiedAt
                   - ownershipReference
@@ -43033,6 +43634,8 @@ paths:
                     type: boolean
                   isIdentityLocked:
                     type: boolean
+                  isMerged:
+                    type: boolean
                   isServiceReference:
                     type: boolean
                   itemType:
@@ -43058,6 +43661,12 @@ paths:
                     minimum: -9007199254740991
                     nullable: true
                     type: integer
+                  modelKind:
+                    enum:
+                      - kit
+                      - metal_build
+                    nullable: true
+                    type: string
                   name:
                     type: string
                   needsReview:
@@ -43308,6 +43917,7 @@ paths:
                   - slug
                   - brandName
                   - modelCode
+                  - modelKind
                   - scale
                   - description
                   - descriptionEn
@@ -43336,6 +43946,7 @@ paths:
                   - sold
                   - listingStatus
                   - requiresIntake
+                  - isMerged
                   - salesChannel
                   - ownershipVerifiedAt
                   - ownershipReference
@@ -43484,6 +44095,8 @@ paths:
                     type: boolean
                   isIdentityLocked:
                     type: boolean
+                  isMerged:
+                    type: boolean
                   isServiceReference:
                     type: boolean
                   itemType:
@@ -43509,6 +44122,12 @@ paths:
                     minimum: -9007199254740991
                     nullable: true
                     type: integer
+                  modelKind:
+                    enum:
+                      - kit
+                      - metal_build
+                    nullable: true
+                    type: string
                   name:
                     type: string
                   needsReview:
@@ -43759,6 +44378,7 @@ paths:
                   - slug
                   - brandName
                   - modelCode
+                  - modelKind
                   - scale
                   - description
                   - descriptionEn
@@ -43787,6 +44407,7 @@ paths:
                   - sold
                   - listingStatus
                   - requiresIntake
+                  - isMerged
                   - salesChannel
                   - ownershipVerifiedAt
                   - ownershipReference
@@ -56381,7 +57002,7 @@ paths:
                       - productId
                       - expectedStock
                     type: object
-                  maxItems: 50
+                  maxItems: 500
                   minItems: 1
                   type: array
                 note:
@@ -57520,6 +58141,12 @@ paths:
                           nullable: true
                           type: string
                           x-personal: true
+                        birthDate:
+                          format: date
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                          type: string
+                          x-personal: true
                         commerceScopes:
                           items:
                             enum:
@@ -57590,6 +58217,7 @@ paths:
                         - phone
                         - address
                         - gender
+                        - birthDate
                         - avatar
                         - role
                         - commerceScopes
@@ -57708,6 +58336,12 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      birthDate:
+                        format: date
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                        x-personal: true
                       createdAt:
                         format: date-time
                         pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -57753,6 +58387,7 @@ paths:
                       - phone
                       - address
                       - gender
+                      - birthDate
                       - avatar
                       - role
                       - isActive
@@ -58250,6 +58885,12 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      birthDate:
+                        format: date
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                        x-personal: true
                       commerceScopes:
                         items:
                           enum:
@@ -58310,6 +58951,7 @@ paths:
                       - phone
                       - address
                       - gender
+                      - birthDate
                       - avatar
                       - role
                       - commerceScopes
@@ -58399,6 +59041,12 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      birthDate:
+                        format: date
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                        x-personal: true
                       commerceScopes:
                         items:
                           enum:
@@ -58459,6 +59107,7 @@ paths:
                       - phone
                       - address
                       - gender
+                      - birthDate
                       - avatar
                       - role
                       - commerceScopes
@@ -58482,6 +59131,691 @@ paths:
       tags:
         - identity
       x-permission: accounts:manage
+  /api/v1/admin/wheel/prizes:
+    get:
+      operationId: AdminWheelController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    isActive:
+                      type: boolean
+                    label:
+                      type: string
+                    prize:
+                      oneOf:
+                        - additionalProperties: false
+                          properties:
+                            kind:
+                              enum:
+                                - points
+                              type: string
+                            points:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - kind
+                            - points
+                          type: object
+                        - additionalProperties: false
+                          properties:
+                            kind:
+                              enum:
+                                - voucher
+                              type: string
+                            maxDiscountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            minOrderVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            percent:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - kind
+                            - percent
+                            - maxDiscountVnd
+                            - minOrderVnd
+                          type: object
+                        - additionalProperties: false
+                          properties:
+                            kind:
+                              enum:
+                                - freeship
+                              type: string
+                            maxShippingVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            minOrderVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - kind
+                            - maxShippingVnd
+                            - minOrderVnd
+                          type: object
+                        - additionalProperties: false
+                          properties:
+                            kind:
+                              enum:
+                                - none
+                              type: string
+                          required:
+                            - kind
+                          type: object
+                    validDays:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    weight:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - label
+                    - weight
+                    - prize
+                    - validDays
+                    - isActive
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The prizes of the lucky wheel, those that are off included
+      tags:
+        - loyalty
+      x-permission: loyalty:manage
+    post:
+      operationId: AdminWheelController_add_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                isActive:
+                  type: boolean
+                label:
+                  maxLength: 40
+                  minLength: 1
+                  type: string
+                prize:
+                  oneOf:
+                    - properties:
+                        kind:
+                          enum:
+                            - points
+                          type: string
+                        points:
+                          maximum: 500
+                          minimum: 1
+                          type: integer
+                      required:
+                        - kind
+                        - points
+                      type: object
+                    - properties:
+                        kind:
+                          enum:
+                            - voucher
+                          type: string
+                        maxDiscountVnd:
+                          maximum: 500000
+                          minimum: 1
+                          type: integer
+                        minOrderVnd:
+                          maximum: 2147483647
+                          minimum: 0
+                          type: integer
+                        percent:
+                          maximum: 25
+                          minimum: 1
+                          type: integer
+                      required:
+                        - kind
+                        - percent
+                        - maxDiscountVnd
+                        - minOrderVnd
+                      type: object
+                    - properties:
+                        kind:
+                          enum:
+                            - freeship
+                          type: string
+                        maxShippingVnd:
+                          maximum: 100000
+                          minimum: 1
+                          type: integer
+                        minOrderVnd:
+                          maximum: 2147483647
+                          minimum: 0
+                          type: integer
+                      required:
+                        - kind
+                        - maxShippingVnd
+                        - minOrderVnd
+                      type: object
+                    - properties:
+                        kind:
+                          enum:
+                            - none
+                          type: string
+                      required:
+                        - kind
+                      type: object
+                validDays:
+                  maximum: 90
+                  minimum: 1
+                  type: integer
+                weight:
+                  maximum: 10000
+                  minimum: 1
+                  type: integer
+              required:
+                - label
+                - weight
+                - prize
+                - validDays
+                - isActive
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  label:
+                    type: string
+                  prize:
+                    oneOf:
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - points
+                            type: string
+                          points:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - kind
+                          - points
+                        type: object
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - voucher
+                            type: string
+                          maxDiscountVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          minOrderVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          percent:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - kind
+                          - percent
+                          - maxDiscountVnd
+                          - minOrderVnd
+                        type: object
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - freeship
+                            type: string
+                          maxShippingVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          minOrderVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - kind
+                          - maxShippingVnd
+                          - minOrderVnd
+                        type: object
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - none
+                            type: string
+                        required:
+                          - kind
+                        type: object
+                  validDays:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  weight:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - label
+                  - weight
+                  - prize
+                  - validDays
+                  - isActive
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a prize to the wheel
+      tags:
+        - loyalty
+      x-permission: loyalty:manage
+  /api/v1/admin/wheel/prizes/{prizeId}:
+    delete:
+      operationId: AdminWheelController_remove_v1
+      parameters:
+        - in: path
+          name: prizeId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Take a prize off the wheel for good; what was won stays
+      tags:
+        - loyalty
+      x-permission: loyalty:manage
+    put:
+      operationId: AdminWheelController_change_v1
+      parameters:
+        - in: path
+          name: prizeId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                isActive:
+                  type: boolean
+                label:
+                  maxLength: 40
+                  minLength: 1
+                  type: string
+                prize:
+                  oneOf:
+                    - properties:
+                        kind:
+                          enum:
+                            - points
+                          type: string
+                        points:
+                          maximum: 500
+                          minimum: 1
+                          type: integer
+                      required:
+                        - kind
+                        - points
+                      type: object
+                    - properties:
+                        kind:
+                          enum:
+                            - voucher
+                          type: string
+                        maxDiscountVnd:
+                          maximum: 500000
+                          minimum: 1
+                          type: integer
+                        minOrderVnd:
+                          maximum: 2147483647
+                          minimum: 0
+                          type: integer
+                        percent:
+                          maximum: 25
+                          minimum: 1
+                          type: integer
+                      required:
+                        - kind
+                        - percent
+                        - maxDiscountVnd
+                        - minOrderVnd
+                      type: object
+                    - properties:
+                        kind:
+                          enum:
+                            - freeship
+                          type: string
+                        maxShippingVnd:
+                          maximum: 100000
+                          minimum: 1
+                          type: integer
+                        minOrderVnd:
+                          maximum: 2147483647
+                          minimum: 0
+                          type: integer
+                      required:
+                        - kind
+                        - maxShippingVnd
+                        - minOrderVnd
+                      type: object
+                    - properties:
+                        kind:
+                          enum:
+                            - none
+                          type: string
+                      required:
+                        - kind
+                      type: object
+                validDays:
+                  maximum: 90
+                  minimum: 1
+                  type: integer
+                weight:
+                  maximum: 10000
+                  minimum: 1
+                  type: integer
+              required:
+                - label
+                - weight
+                - prize
+                - validDays
+                - isActive
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  label:
+                    type: string
+                  prize:
+                    oneOf:
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - points
+                            type: string
+                          points:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - kind
+                          - points
+                        type: object
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - voucher
+                            type: string
+                          maxDiscountVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          minOrderVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          percent:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - kind
+                          - percent
+                          - maxDiscountVnd
+                          - minOrderVnd
+                        type: object
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - freeship
+                            type: string
+                          maxShippingVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          minOrderVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - kind
+                          - maxShippingVnd
+                          - minOrderVnd
+                        type: object
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - none
+                            type: string
+                        required:
+                          - kind
+                        type: object
+                  validDays:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  weight:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - label
+                  - weight
+                  - prize
+                  - validDays
+                  - isActive
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Replace the terms of a prize, for the spins from now on
+      tags:
+        - loyalty
+      x-permission: loyalty:manage
+  /api/v1/admin/wheel/statistics:
+    get:
+      operationId: AdminWheelController_statistics_v1
+      parameters:
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  days:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        day:
+                          format: date
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                          type: string
+                        spins:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - day
+                        - spins
+                      type: object
+                    type: array
+                  from:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  players:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  prizes:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        discountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          enum:
+                            - points
+                            - voucher
+                            - freeship
+                            - none
+                          type: string
+                        label:
+                          type: string
+                        points:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        revenueVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        usedVouchers:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        vouchers:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        wins:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - label
+                        - kind
+                        - wins
+                        - points
+                        - vouchers
+                        - usedVouchers
+                        - discountVnd
+                        - revenueVnd
+                      type: object
+                    type: array
+                  to:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                required:
+                  - from
+                  - to
+                  - players
+                  - prizes
+                  - days
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What the wheel gave, and what came of its vouchers
+      tags:
+        - loyalty
+      x-permission: loyalty:manage
   /api/v1/assistant/chat:
     post:
       operationId: AssistantController_chat_v1
@@ -61931,6 +63265,8 @@ paths:
                               type: string
                             path:
                               type: string
+                            reason:
+                              type: string
                           required:
                             - path
                             - message
@@ -62198,6 +63534,12 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      birthDate:
+                        format: date
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                        x-personal: true
                       commerceScopes:
                         items:
                           enum:
@@ -62258,6 +63600,7 @@ paths:
                       - phone
                       - address
                       - gender
+                      - birthDate
                       - avatar
                       - role
                       - commerceScopes
@@ -62321,6 +63664,12 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      birthDate:
+                        format: date
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                        x-personal: true
                       commerceScopes:
                         items:
                           enum:
@@ -62381,6 +63730,7 @@ paths:
                       - phone
                       - address
                       - gender
+                      - birthDate
                       - avatar
                       - role
                       - commerceScopes
@@ -62444,6 +63794,10 @@ paths:
                   maxLength: 1000
                   minLength: 4
                   type: string
+                birthDate:
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  type: string
                 firstName:
                   maxLength: 255
                   minLength: 1
@@ -62463,6 +63817,9 @@ paths:
                   type: string
                 phone:
                   pattern: ^\+?[0-9\s.-]{8,15}$
+                  type: string
+                referralCode:
+                  maxLength: 32
                   type: string
                 registrationToken:
                   maxLength: 128
@@ -62493,6 +63850,12 @@ paths:
                         x-personal: true
                       avatar:
                         nullable: true
+                        type: string
+                        x-personal: true
+                      birthDate:
+                        format: date
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
                         type: string
                         x-personal: true
                       commerceScopes:
@@ -62555,6 +63918,7 @@ paths:
                       - phone
                       - address
                       - gender
+                      - birthDate
                       - avatar
                       - role
                       - commerceScopes
@@ -64001,6 +65365,30 @@ paths:
                       - NOT_FOR_THIS_CART
                     nullable: true
                     type: string
+                  gifts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        giftId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          nullable: true
+                          type: string
+                        name:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - giftId
+                        - name
+                        - imageUrl
+                        - quantity
+                      type: object
+                    type: array
                   hasIssues:
                     type: boolean
                   isOnlinePayment:
@@ -64199,6 +65587,7 @@ paths:
                 required:
                   - quote
                   - lines
+                  - gifts
                   - subtotalVnd
                   - benefitSubtotalVnd
                   - discountVnd
@@ -65936,6 +67325,60 @@ paths:
       summary: "Read a private file: sends the browser to an address that works for a minute"
       tags:
         - media
+  /api/v1/gifts:
+    get:
+      operationId: GiftsController_list_v1
+      parameters:
+        - in: query
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    imageUrl:
+                      nullable: true
+                      type: string
+                    isPerItem:
+                      type: boolean
+                    minOrderVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                    - imageUrl
+                    - minOrderVnd
+                    - isPerItem
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The gifts that come with a product now, and from which order on
+      tags:
+        - gifts
   /api/v1/loyalty:
     get:
       operationId: MembershipController_get_v1
@@ -67831,6 +69274,30 @@ paths:
                             - DIRECT_MEETING
                           nullable: true
                           type: string
+                        gifts:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              giftId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              imageUrl:
+                                nullable: true
+                                type: string
+                              name:
+                                type: string
+                              quantity:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                            required:
+                              - giftId
+                              - name
+                              - imageUrl
+                              - quantity
+                            type: object
+                          type: array
                         handoverCode:
                           nullable: true
                           type: string
@@ -68081,6 +69548,7 @@ paths:
                         - salesChannel
                         - directSale
                         - items
+                        - gifts
                         - subtotalVnd
                         - discountVnd
                         - shippingFeeVnd
@@ -68589,6 +70057,30 @@ paths:
                       - DIRECT_MEETING
                     nullable: true
                     type: string
+                  gifts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        giftId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          nullable: true
+                          type: string
+                        name:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - giftId
+                        - name
+                        - imageUrl
+                        - quantity
+                      type: object
+                    type: array
                   handoverCode:
                     nullable: true
                     type: string
@@ -68839,6 +70331,7 @@ paths:
                   - salesChannel
                   - directSale
                   - items
+                  - gifts
                   - subtotalVnd
                   - discountVnd
                   - shippingFeeVnd
@@ -69110,6 +70603,30 @@ paths:
                       - DIRECT_MEETING
                     nullable: true
                     type: string
+                  gifts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        giftId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          nullable: true
+                          type: string
+                        name:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - giftId
+                        - name
+                        - imageUrl
+                        - quantity
+                      type: object
+                    type: array
                   handoverCode:
                     nullable: true
                     type: string
@@ -69360,6 +70877,7 @@ paths:
                   - salesChannel
                   - directSale
                   - items
+                  - gifts
                   - subtotalVnd
                   - discountVnd
                   - shippingFeeVnd
@@ -76760,7 +78278,6 @@ paths:
                             - complete_profile
                             - first_order
                             - review
-                            - share
                           type: string
                         points:
                           maximum: 9007199254740991
@@ -76928,7 +78445,18 @@ paths:
                     type: array
                   wheelPrizes:
                     items:
-                      type: string
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        label:
+                          type: string
+                      required:
+                        - id
+                        - label
+                      type: object
                     type: array
                 required:
                   - loyaltyOpen
@@ -77086,7 +78614,6 @@ paths:
                             - complete_profile
                             - first_order
                             - review
-                            - share
                           type: string
                         ready:
                           type: boolean
@@ -77096,6 +78623,27 @@ paths:
                         - ready
                       type: object
                     type: array
+                  referral:
+                    additionalProperties: false
+                    properties:
+                      canEnterCode:
+                        type: boolean
+                      code:
+                        type: string
+                      friends:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      points:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - code
+                      - friends
+                      - points
+                      - canEnterCode
+                    type: object
                   saved:
                     items:
                       additionalProperties: false
@@ -77118,6 +78666,7 @@ paths:
                   - checkIn
                   - spunToday
                   - missions
+                  - referral
                   - saved
                 type: object
           description: ""
@@ -77176,6 +78725,84 @@ paths:
         - access_token: []
         - __Host-mu_admin: []
       summary: Take the points of a mission I did
+      tags:
+        - loyalty
+  /api/v1/promotions/referral:
+    get:
+      operationId: PromotionsController_checkReferralCode_v1
+      parameters:
+        - in: query
+          name: code
+          required: true
+          schema:
+            maxLength: 32
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  isValid:
+                    type: boolean
+                required:
+                  - isValid
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+        - {}
+      summary: Whether a member has this code to bring friends
+      tags:
+        - loyalty
+    post:
+      operationId: PromotionsController_redeemReferral_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                code:
+                  maxLength: 32
+                  type: string
+              required:
+                - code
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  points:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - points
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Enter the code of the member who brought me; both of us get points
       tags:
         - loyalty
   /api/v1/promotions/rewards/recent:
@@ -77302,10 +78929,6 @@ paths:
                   couponCode:
                     nullable: true
                     type: string
-                  index:
-                    maximum: 9007199254740991
-                    minimum: -9007199254740991
-                    type: integer
                   label:
                     type: string
                   prize:
@@ -77376,8 +78999,12 @@ paths:
                         required:
                           - kind
                         type: object
+                  prizeId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                 required:
-                  - index
+                  - prizeId
                   - label
                   - prize
                   - couponCode
@@ -84723,9 +86350,18 @@ paths:
                   maxLength: 1000
                   minLength: 4
                   type: string
+                birthDate:
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  type: string
                 firstName:
                   maxLength: 255
                   minLength: 1
+                  type: string
+                gender:
+                  enum:
+                    - M
+                    - F
                   type: string
                 lastName:
                   maxLength: 255
@@ -84752,6 +86388,12 @@ paths:
                         x-personal: true
                       avatar:
                         nullable: true
+                        type: string
+                        x-personal: true
+                      birthDate:
+                        format: date
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
                         type: string
                         x-personal: true
                       commerceScopes:
@@ -84814,6 +86456,7 @@ paths:
                       - phone
                       - address
                       - gender
+                      - birthDate
                       - avatar
                       - role
                       - commerceScopes
@@ -84834,7 +86477,7 @@ paths:
       security:
         - access_token: []
         - __Host-mu_admin: []
-      summary: Change the name, phone or address of the signed-in person; only the given fields change
+      summary: Change the profile of the signed-in person; only the given fields change
       tags:
         - identity
   /api/v1/users/me/checkout-contact:
@@ -85811,6 +87454,11 @@ paths:
                           type: integer
                         name:
                           type: string
+                        partnerId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
                         salePriceVnd:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -85822,6 +87470,7 @@ paths:
                           minimum: -9007199254740991
                           type: integer
                       required:
+                        - partnerId
                         - slug
                         - name
                         - brandName

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { POLICIES, typedOf, valueOf } from '../src/features/policies/utils/policy-terms';
@@ -75,11 +75,17 @@ describe('sales', () => {
     ).toEqual(['Kìm cắt nhựa']);
   });
 
-  it('asks before it stops a sale', async () => {
+  it('asks before it stops a sale and returns focus when cancelled', async () => {
     const calls = stubAdminApi({ ...shop, 'POST sales/5/cancel': () => ({ body: campaignOf() }) });
     openAdmin('/sales');
-    await userEvent.click(await screen.findByRole('button', { name: 'Dừng Tuần lễ Gunpla' }));
+    const stopButton = await screen.findByRole('button', { name: 'Dừng Tuần lễ Gunpla' });
+    await userEvent.click(stopButton);
     expect(calls.some(({ call }) => isWrite(call))).toBe(false);
+    await userEvent.click(await screen.findByRole('button', { name: 'Để chạy tiếp' }));
+    await waitFor(() => {
+      expect(stopButton).toHaveFocus();
+    });
+    await userEvent.click(stopButton);
     await userEvent.click(await screen.findByRole('button', { name: 'Dừng sự kiện' }));
     expect(await screen.findByText(/Đã dừng Tuần lễ Gunpla/)).toBeInTheDocument();
   });
@@ -137,7 +143,7 @@ describe('policies', () => {
     await userEvent.type(kept, '85');
     await userEvent.click(screen.getByRole('checkbox', { name: /Tôi duyệt đúng/ }));
     await userEvent.click(approve);
-    expect(await screen.findByText('Đã duyệt chính sách ngưỡng lợi nhuận của voucher.')).toBeInTheDocument();
+    expect(await screen.findByText('Đã duyệt chính sách ngưỡng lợi nhuận của mã ưu đãi.')).toBeInTheDocument();
     expect(calls.find(({ call }) => isWrite(call))?.body).toEqual({
       ...{ expectedVersion: 2, reason: 'Siết lại', isConfirmed: true },
       settings: { ...policyOf().settings, keepPlainBps: 8500 },
@@ -152,14 +158,14 @@ describe('policies', () => {
     });
     const { address } = openAdmin('/commerce/policies');
     const nav = await screen.findByRole('navigation', { name: 'Chính sách' });
-    expect(within(nav).getByRole('link', { name: /voucher.*Mặc định v6\.2/ })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: /mã ưu đãi.*Mặc định/ })).toBeInTheDocument();
     await userEvent.click(within(nav).getByRole('link', { name: /Cầm cố mô hình.*Chưa duyệt/ }));
     expect(await screen.findByLabelText(/Căn cứ pháp lý/)).toBeInTheDocument();
     expect(address()).toBe('/commerce/policies?name=pawn');
     await userEvent.type(screen.getByLabelText(/Lý do duyệt/), 'Theo chủ cửa hàng');
     await userEvent.click(screen.getByRole('checkbox', { name: /Tôi duyệt đúng/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Duyệt chính sách' }));
-    expect(await screen.findByText('Việc này cần quyền pháp lý do chủ cửa hàng cấp.')).toBeInTheDocument();
+    expect(await screen.findByText('Việc này cần quyền pháp chế do chủ cửa hàng cấp.')).toBeInTheDocument();
   });
 
   it.each([

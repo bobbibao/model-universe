@@ -34,9 +34,8 @@ export const meetingConfirmedNotice = (
     {
       badge: 'Lịch hẹn Showroom',
       title: subject,
-      subtitle: `Model Universe xác nhận lịch giao dịch trực tiếp cho đơn hàng ${code}.`,
       message: [
-        `Xin chào ${order.recipientName}, lịch giao dịch trực tiếp tại showroom của bạn đã được xác nhận. Vui lòng kiểm tra thông tin chi tiết dưới đây:`,
+        `Xin chào ${order.recipientName}, shop hẹn gặp bạn tại showroom. Vui lòng kiểm tra thông tin dưới đây:`,
       ],
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },
@@ -67,12 +66,9 @@ export const handoverNotice = (order: IOrder, balanceVnd: number, shopUrl: strin
       badge: 'Giao dịch hoàn tất',
       title: subject,
       subtitle: 'Cảm ơn bạn đã mua sắm tại Model Universe!',
-      message: [
-        `Xin chào ${order.recipientName}, đơn hàng ${code} đã được bàn giao thành công. Chúc bạn có trải nghiệm tuyệt vời cùng mẫu mô hình mới!`,
-      ],
+      message: [`Xin chào ${order.recipientName}, chúc bạn có trải nghiệm tuyệt vời cùng mẫu mô hình mới!`],
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },
-        { label: 'Trạng thái', value: 'Đã nhận hàng thành công' },
         {
           label: 'Số tiền thanh toán tại chỗ',
           value: balanceVnd > 0 ? vndText(balanceVnd) : 'Đã thanh toán đủ',

@@ -33,7 +33,7 @@ const SOURCE_LABELS: Readonly<Record<Customer['phones'][number]['sources'][numbe
   order: 'Đơn hàng',
   address_book: 'Sổ địa chỉ',
   hold: 'Giữ hàng',
-  contact: 'Form liên hệ',
+  contact: 'Biểu mẫu liên hệ',
 };
 const TIER_LABELS: Readonly<Record<string, string>> = {
   MEMBER: 'Thành viên',
@@ -159,6 +159,7 @@ export const Page = () => {
     `Đăng ký ${formatDate(account.createdAt)}`,
     ...(account.isGoogleLinked ? ['Đăng nhập Google'] : []),
     ...(account.gender ? [account.gender === 'M' ? 'Nam' : 'Nữ'] : []),
+    ...(account.birthDate ? [`Sinh ${account.birthDate.split('-').reverse().join('/')}`] : []),
   ];
 
   return (
@@ -268,7 +269,7 @@ export const Page = () => {
       />
       <RowsSection
         title="Giữ hàng"
-        emptyText="Không có."
+        emptyText="Khách chưa có lượt giữ hàng nào."
         rows={holds.map(({ id, productName, status, paidVnd, totalVnd, createdAt }) => ({
           key: id,
           text: (
@@ -283,8 +284,8 @@ export const Page = () => {
         }))}
       />
       <RowsSection
-        title={`Đổi trả (${stats.returns})`}
-        emptyText="Không có."
+        title={`Trả hàng và hỗ trợ (${stats.returns})`}
+        emptyText="Khách chưa có yêu cầu trả hàng và hỗ trợ nào."
         rows={returns.map(({ id, orderId, status, createdAt }) => ({
           key: id,
           text: (

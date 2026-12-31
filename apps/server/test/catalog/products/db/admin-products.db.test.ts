@@ -184,6 +184,17 @@ describe('editing a product', () => {
     expect(entry).toMatchObject({ action: 'products.edit', details: { fields: ['name', 'images'] } });
   });
 
+  it('sorts a model as a Metal Build with all its conditions', async () => {
+    const base = await add({ modelKind: 'kit' });
+    const { id } = (await post(`/${base.id}/conditions`, { itemType: 'preowned', sellingPriceVnd: 450_000 }))
+      .body as IProductView;
+    expect(await get(id)).toMatchObject({ modelKind: 'kit', assemblyState: 'unassembled' });
+    expect((await patch(base.id, { modelKind: 'metal_build' })).status).toBe(200);
+    for (const productId of [base.id, id])
+      expect(await get(productId)).toMatchObject({ modelKind: 'metal_build', assemblyState: 'assembled' });
+    expect((await patch(base.id, { modelKind: 'figure' })).status).toBe(400);
+  });
+
   it('takes a new price only with the list price that was seen', async () => {
     const { id } = await add();
     const price = { sellingPriceVnd: 1_800_000 };
@@ -288,21 +299,82 @@ describe('changing many products', () => {
     expect(await get(product.id)).toMatchObject({ ...changes, sellingPriceVnd: 900_000, stock: 0 });
   });
 
-  it('changes nothing when one product does not qualify', async () => {
+  it('changes nothing when one product does not qualify, and names each with its reason', async () => {
     const good = await add();
     const stale = { ...(await add()), updatedAt: '2020-01-01T00:00:00.000Z' };
     const withoutPhoto = await add({ imageUrl: 'https://elsewhere.example/1.jpg' });
     const hidden = await add({ isArchived: true });
-    for (const [wrong, changes] of [
-      [stale, { isFeatured: true }],
-      [hidden, { isFeatured: true }],
-      [withoutPhoto, { itemType: 'preowned' }],
-      [{ ...good, id: 999_999 }, { isFeatured: true }],
+    for (const [wrong, changes, reason] of [
+      [stale, { isFeatured: true }, 'PRODUCT_CHANGED'],
+      [hidden, { isFeatured: true }, 'NOT_ON_SALE'],
+      [withoutPhoto, { itemType: 'preowned' }, 'REAL_PHOTO_REQUIRED'],
     ] as const) {
-      const answer = await post('/bulk', { items: itemsOf(good, wrong), changes });
-      expect(answer.body).toMatchObject({ reason: 'BULK_PRODUCT_CHANGED' });
+      const { body } = await post('/bulk', { items: itemsOf(good, wrong), changes });
+      expect(body).toMatchObject({ reason: 'BULK_PRODUCT_BLOCKED', details: [{ path: 'items.1', reason }] });
     }
+    const gone = { ...good, id: 999_999 };
+    const answer = await post('/bulk', { items: itemsOf(good, gone), changes: { isFeatured: true } });
+    expect(answer.body).toMatchObject({ reason: 'BULK_PRODUCT_CHANGED' });
     expect(await get(good.id)).toMatchObject({ isFeatured: false, itemType: 'new' });
+  });
+
+  it('takes products off sale and puts them back, once for each request', async () => {
+    const products = [await add({ isFeatured: true }), await add()];
+    const off = { items: itemsOf(...products), changes: { isArchived: true } };
+    const key = randomUUID();
+    const send = () => http().post(`${PATH}/bulk`).set(admin).set('Idempotency-Key', key).send(off);
+    expect((await send()).body).toEqual({ selectedCount: 2, updatedCount: 2 });
+    expect((await send()).body).toEqual({ selectedCount: 2, updatedCount: 2 });
+    const hidden = await Promise.all(products.map(({ id }) => get(id)));
+    for (const product of hidden) expect(product).toMatchObject({ isArchived: true, isFeatured: false });
+    expect((await audited(products[0]!.id)).at(-1)).toMatchObject({ details: { isArchived: true } });
+
+    const back = { isArchived: false, inventoryStatus: 'available', isServiceReference: false };
+    expect((await post('/bulk', { items: itemsOf(...hidden), changes: back })).status).toBe(200);
+    expect(await get(products[1]!.id)).toMatchObject({ ...back, listingStatus: 'published' });
+  });
+
+  it('refuses goods that may not go on sale together with all the others', async () => {
+    const good = await add({ isArchived: true });
+    const merged = await add({ isArchived: true });
+    await sequelize.query('UPDATE products.product SET catalog_canonical_id = :good WHERE id = :merged', {
+      replacements: { good: good.id, merged: merged.id },
+    });
+    const pawned = await add({ isArchived: true });
+    await insertRow(sequelize, 'trade_in.pawn_contract', {
+      user_id: 1,
+      request_key: randomUUID(),
+      request_digest: '-',
+      asset: '{}',
+      product_id: pawned.id,
+      status: 'active',
+      governance: '{}',
+      created_at: new Date(),
+      updated_at: new Date(),
+    });
+    const { body } = await post('/bulk', { items: itemsOf(good, merged, pawned), changes: { isArchived: false } });
+    expect(body).toMatchObject({
+      details: [
+        { path: 'items.1', reason: 'PRODUCT_MERGED' },
+        { path: 'items.2', reason: 'OWNERSHIP_UNSETTLED' },
+      ],
+    });
+    expect((await get(good.id)).isArchived).toBe(true);
+  });
+
+  it('takes 500 products, and no more', async () => {
+    const itemsUpTo = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({
+        productId: 1_000_000 + index,
+        expectedUpdatedAt: new Date().toISOString(),
+      }));
+    const changes = { isArchived: true };
+    expect((await post('/bulk', { items: itemsUpTo(500), changes })).body).toMatchObject({
+      reason: 'BULK_PRODUCT_CHANGED',
+    });
+    expect((await post('/bulk', { items: itemsUpTo(501), changes })).status).toBe(400);
+    const both = { isArchived: true, isFeatured: true };
+    expect((await post('/bulk', { items: itemsOf(await add()), changes: both })).status).toBe(400);
   });
 });
 

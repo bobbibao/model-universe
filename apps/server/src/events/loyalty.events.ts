@@ -7,7 +7,7 @@ export const pointsEarnedEvent = defineEvent(
   z.object({
     userId: z.int().positive(),
     points: z.int().positive(),
-    source: z.enum(['order', 'review', 'profile']),
+    source: z.enum(['order', 'review', 'profile', 'referral', 'welcome']),
     /** The order, the review or the member. */
     entityId: z.int().positive(),
   }),

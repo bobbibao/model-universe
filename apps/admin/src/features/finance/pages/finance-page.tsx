@@ -95,7 +95,7 @@ export const Page = () => {
       subtitle="Ghi chi phí, đối soát giá vốn của từng đơn và xem nơi sổ sách chưa khớp."
       actions={
         <Button asChild size="sm" variant="secondary">
-          <Link to="/dashboard">Xem báo cáo</Link>
+          <Link to="/dashboard">Về bảng điều hành</Link>
         </Button>
       }
     >

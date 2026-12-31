@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { LineIcon } from '@/components/icons/line-icon';
+import { IncludedGifts } from '@/components/product/included-gifts';
 import { ProductImage } from '@/components/product/product-image';
 import { useShopFormat } from '@/hooks/use-shop-format';
 import { type CartQuote, type DeliveryOffer, isMemberCode, tierOfBenefit } from '../utils/checkout';
@@ -85,6 +86,7 @@ export const OrderConfirmSummary = ({
         <Thumbs lines={quote.lines} />
         <strong>{t('items', { count: itemCount })}</strong>
       </section>
+      <IncludedGifts gifts={quote.gifts} size="compact" className="order-confirm-gifts" />
 
       <section className="order-confirm-row">
         <LineIcon name={offer ? 'truck' : 'pin'} size={18} />

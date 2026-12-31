@@ -3,6 +3,7 @@ import { SaleShelf } from '@/features/sales/components/sale-shelf';
 import type { IShowcasePhoto } from '@/features/showcase/utils/showcase-photos';
 import type { Locale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
+import { textsFor } from '@/i18n/texts';
 import { PromotionsSection } from '../components/promotions-section';
 import type { Promotions } from '../utils/promotions';
 import { PromotionsHero } from '../components/promotions-hero';
@@ -25,7 +26,12 @@ export const DealsPage = ({ locale, promotions, events, renderedAt, photo }: IDe
         <PromotionsSection promotions={promotions} photo={photo} />
       ) : (
         <div className="promo-screen">
-          <PromotionsHero />
+          <PromotionsHero hasAnchors={false} />
+          <div className="promo-page">
+            <p role="alert" className="promo-empty">
+              {textsFor(locale, 'promotions')('loadFailed')}
+            </p>
+          </div>
         </div>
       )}
     </PageTexts>

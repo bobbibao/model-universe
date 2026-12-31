@@ -178,6 +178,11 @@ export class OrdersFacade {
     return this.reader.listLines(orderIds);
   }
 
+  /** The gifts that go into the parcel, by order; an order without any is missing. */
+  listGifts(orderIds: readonly number[]): Promise<ReadonlyMap<number, IOrder['gifts']>> {
+    return this.reader.listGifts(orderIds);
+  }
+
   /** Placed before then and still waiting for the shop to confirm them, the oldest first. */
   async listToConfirm(placedBefore: Date, limit: number): Promise<IOrder[]> {
     return (await this.orders.listToConfirm(placedBefore, limit)).map(({ props }) => props);

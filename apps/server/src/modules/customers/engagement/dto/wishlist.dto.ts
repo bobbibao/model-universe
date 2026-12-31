@@ -13,6 +13,8 @@ export const wishlistResponseSchema = z.array(
     /** `false`: the product is no longer on sale. It says nothing about the stock. */
     isAvailable: z.boolean(),
     product: z.object({
+      /** `null` for goods of the shop, which alone have a member price. */
+      partnerId: z.int().nullable(),
       slug: z.string(),
       name: z.string(),
       brandName: z.string(),

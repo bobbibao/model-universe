@@ -1,7 +1,8 @@
 import {
-  getFilterChoices,
-  listFeaturedProducts,
+  FEATURED_PRODUCT_COUNT,
+  getProductFilters,
   listProducts,
+  mergeFeaturedProducts,
   type ProductListQuery,
 } from '@/features/catalog/utils/data';
 import { toProductCardData } from '@/features/catalog/utils/product-card';
@@ -41,18 +42,24 @@ const shelfOf = (query: ProductListQuery) =>
 
 /** In the order in which a shopper decides: what is sold, the offers, what others buy and say, then what is new. */
 export const HomePage = async ({ locale }: IHomePageProps) => {
-  const [featured, promotions, events, bestSellers, newest, goodPrices, brands, reviews] = await Promise.all([
-    listFeaturedProducts().catch(() => []),
+  const [featuredPicked, promotions, events, bestSellerItems, newest, goodPrices, brands, reviews] = await Promise.all([
+    listProducts({ isFeatured: 'true', sort: 'newest', perPage: FEATURED_PRODUCT_COUNT })
+      .then(({ items }) => items)
+      .catch(() => []),
     getPromotions().catch(() => null),
     listSaleEvents().catch(() => []),
-    shelfOf({ sort: 'best_selling' }),
+    listProducts({ isInStock: 'true', perPage: SHELF, sort: 'best_selling' })
+      .then(({ items }) => items)
+      .catch(() => []),
     shelfOf({ sort: 'newest' }),
     shelfOf({ sort: 'best_selling', maxListPriceVnd: GOOD_PRICE_VND }),
-    getFilterChoices()
+    getProductFilters()
       .then(({ brandNames }) => brandNames)
       .catch(() => []),
     listLatestReviews().catch(() => []),
   ]);
+  const featured = mergeFeaturedProducts(featuredPicked, bestSellerItems);
+  const bestSellers = bestSellerItems.map(toProductCardData);
   const tHome = textsFor(locale, 'home');
   const tExperience = textsFor(locale, 'experience');
   const t = textsFor(locale, 'homePage');

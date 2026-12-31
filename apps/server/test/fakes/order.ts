@@ -33,5 +33,6 @@ export const order = (facts: Partial<IOrder> = {}): Order =>
     deliveredAt: null,
     createdAt,
     lines: [],
+    gifts: [],
     ...facts,
   });

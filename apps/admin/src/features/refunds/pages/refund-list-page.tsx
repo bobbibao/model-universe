@@ -199,7 +199,9 @@ export const Page = () => {
                 <ul className="space-y-3">
                   {refunds.map((refund) => (
                     <RefundCard
-                      key={`${refund.id} ${refund.version}`}
+                      key={
+                        refund.status === 'approved' && !page.isManual ? refund.id : `${refund.id} ${refund.version}`
+                      }
                       refund={refund}
                       page={page}
                       onChanged={handleChanged}

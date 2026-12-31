@@ -1,13 +1,15 @@
 import type { operations } from '@mu/api-client';
 import { Badge, Button, DataTable, formatDateTime, type IDataTableColumn, ListPage } from '@mu/ui';
-import { type SubmitEvent, useState } from 'react';
-import { type LoaderFunctionArgs, useLoaderData, useNavigation, useSearchParams } from 'react-router';
+import { type SubmitEvent, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
 import { DateField, SelectField, TextField } from '../../../components/forms/fields';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
-import { FIGURES_PX, paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
+import { paginationOf } from '../../../lib/utils/list-size';
 
 type Events = operations['AdminAuditEventsController_list_v1']['responses'][200]['content']['application/json'];
 type AuditEvent = Events['items'][number];
@@ -34,26 +36,6 @@ type Filters = Readonly<Record<(typeof FILTERS)[number], string>>;
 
 const filtersOf = (search: URLSearchParams): Filters =>
   Object.fromEntries(FILTERS.map((name) => [name, search.get(name)?.trim() ?? ''])) as Filters;
-
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const search = new URL(request.url).searchParams;
-  const filters = filtersOf(search);
-  const outcome = OUTCOMES.find(({ value }) => value === filters.outcome)?.value;
-  const actorUserId = /^[1-9]\d{0,8}$/.test(filters.actorUserId) ? Number(filters.actorUserId) : undefined;
-  const { action, entityType, entityId, from, to } = filters;
-  const query = {
-    page: Math.max(1, Math.trunc(Number(search.get('page'))) || 1),
-    perPage: rowsInWindow(FIGURES_PX),
-    ...(action && { action }),
-    ...(entityType && { entityType }),
-    ...(entityId && { entityId }),
-    ...(actorUserId && { actorUserId }),
-    ...(outcome && { outcome }),
-    ...(from && { from }),
-    ...(to && { to }),
-  };
-  return { filters, events: bodyOf(await shopApi.GET('/api/v1/admin/audit/events', { params: { query } })) };
-};
 
 const COLUMNS: readonly IDataTableColumn<AuditEvent>[] = [
   {
@@ -128,7 +110,7 @@ const FilterForm = ({ filters }: { readonly filters: Filters }) => {
     <form aria-label="Lọc nhật ký" className="grid items-start gap-2.5 sm:grid-cols-2 xl:grid-cols-4" onSubmit={apply}>
       <TextField
         label="Thao tác"
-        placeholder="Ví dụ: refunds. hoặc price"
+        placeholder="refunds.confirmByOwner (xác nhận hoàn tiền)"
         maxLength={MAX_TEXT_LENGTH}
         value={form.action}
         onValueChange={(action) => {
@@ -137,7 +119,7 @@ const FilterForm = ({ filters }: { readonly filters: Filters }) => {
       />
       <TextField
         label="Loại đối tượng"
-        placeholder="Ví dụ: order"
+        placeholder="refund (khoản hoàn tiền)"
         maxLength={MAX_TEXT_LENGTH}
         value={form.entityType}
         onValueChange={(entityType) => {
@@ -205,10 +187,46 @@ const FilterForm = ({ filters }: { readonly filters: Filters }) => {
 
 /** Who did what in the shop, and proof that nobody rewrote it. */
 export const Page = () => {
-  const { filters, events } = useLoaderData<typeof loader>();
   const [search, setSearch] = useSearchParams();
   const { write, isBusy, problem } = useWrite();
+  const pageContainer = useRef<HTMLElement>(null);
   const [checked, setChecked] = useState<Check>();
+
+  const filters = filtersOf(search);
+  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+  const filterKey = JSON.stringify(filters);
+
+  const {
+    data: events,
+    isLoading,
+    problem: loadProblem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page,
+    queryKey: filterKey,
+    onPageChange: (nextPage) => {
+      setSearch({ ...Object.fromEntries(search), page: String(nextPage) }, { replace: true });
+    },
+    load: async (requestedPage, perPage) => {
+      const outcome = OUTCOMES.find(({ value }) => value === filters.outcome)?.value;
+      const actorUserId = /^[1-9]\d{0,8}$/.test(filters.actorUserId) ? Number(filters.actorUserId) : undefined;
+      const { action, entityType, entityId, from, to } = filters;
+      const query = {
+        page: requestedPage,
+        perPage,
+        ...(action && { action }),
+        ...(entityType && { entityType }),
+        ...(entityId && { entityId }),
+        ...(actorUserId && { actorUserId }),
+        ...(outcome && { outcome }),
+        ...(from && { from }),
+        ...(to && { to }),
+      };
+      return bodyOf(await shopApi.GET('/api/v1/admin/audit/events', { params: { query } }));
+    },
+  });
+
   const check = (): Promise<unknown> =>
     write(async () => {
       setChecked(undefined);
@@ -223,6 +241,7 @@ export const Page = () => {
 
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title="Nhật ký thao tác"
       actions={
@@ -231,9 +250,14 @@ export const Page = () => {
         </Button>
       }
       banner={
-        problem || checked ? (
+        problem || loadProblem || checked ? (
           <>
             {problem ? <Alert>{problem}</Alert> : null}
+            {loadProblem ? (
+              <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+                {loadProblem}
+              </LoadProblem>
+            ) : null}
             {broken.map((line) => (
               <Alert key={line}>{line}</Alert>
             ))}
@@ -241,15 +265,15 @@ export const Page = () => {
           </>
         ) : undefined
       }
-      filters={<FilterForm key={JSON.stringify(filters)} filters={filters} />}
+      filters={<FilterForm key={filterKey} filters={filters} />}
     >
       <DataTable
         columns={COLUMNS}
-        data={events.items}
+        data={events?.items ?? []}
         rowKey={({ id }) => id}
-        isLoading={useNavigation().state === 'loading'}
-        emptyText="Không có dòng nào khớp."
-        pagination={paginationOf(events)}
+        isLoading={isLoading}
+        emptyText="Không có dòng nhật ký nào khớp. Nhật ký thao tác của nhân viên và hệ thống hiện tại đây; hãy thử bỏ bớt bộ lọc."
+        pagination={events ? paginationOf(events) : undefined}
         onPageChange={(page) => {
           setSearch({ ...Object.fromEntries(search), page: String(page) });
         }}

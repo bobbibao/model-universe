@@ -25,7 +25,7 @@ import {
 } from './application/coupons/coupon.repository.interface.js';
 import { type IPointLedger, POINT_LEDGER } from './application/points/point-ledger.interface.js';
 import { BenefitCalculator, type ICartRequest } from './application/coupons/benefit.calculator.js';
-import type { IReviewForPoints } from './domain/points/bonus-points.policy.js';
+import { type IReviewForPoints, reviewReference } from './domain/points/bonus-points.policy.js';
 import type { ICartBenefits, IUsedCoupons } from './domain/coupons/cart-benefits.js';
 import type { Coupon, ICouponHolder } from './domain/coupons/coupon.entity.js';
 
@@ -101,6 +101,12 @@ export class LoyaltyFacade {
   /** In the transaction that saves a review of a received product; its member gets the points once. */
   rewardReview(userId: number, review: IReviewForPoints, transaction: ITransaction): Promise<IReviewReward> {
     return this.commandBus.execute(new RewardReviewCommand(userId, review, transaction));
+  }
+
+  /** What each of these reviews gave, by review id; the points for a review changed over time. */
+  async pointsOfReviews(reviewIds: readonly number[]): Promise<ReadonlyMap<number, number>> {
+    const points = await this.ledger.pointsFrom(reviewIds.map(reviewReference));
+    return new Map(reviewIds.map((id) => [id, points.get(reviewReference(id)) ?? 0]));
   }
 
   /** Ends the running codes the agent made for a marketing campaign; answers how many. Safe to repeat. */

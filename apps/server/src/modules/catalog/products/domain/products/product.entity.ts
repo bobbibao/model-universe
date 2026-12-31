@@ -2,7 +2,14 @@ import { buybackPriceVnd, listPriceVnd } from '@mu/domain';
 import { ConflictError, ForbiddenError, InvalidRequestError } from '#common/domain/errors.js';
 import type { ItemType } from './item-type.policy.js';
 import { contentVersionOf } from './product-content.js';
-import { boxTexts, type ICatalogPlace, type IModelIdentity, identityOf, type IProductSheet } from './product-sheet.js';
+import {
+  boxTexts,
+  type ICatalogPlace,
+  type IModelIdentity,
+  identityOf,
+  type InventoryStatus,
+  type IProductSheet,
+} from './product-sheet.js';
 
 /** Staff prepare products; an admin decides what goes on sale. */
 export interface IEditor {
@@ -40,6 +47,8 @@ export interface IProductProps extends IProductSheet, IPrices {
   readonly isArchived: boolean;
   /** A unit of a customer: it is published from its buyback or pawn, after the check there. */
   readonly requiresIntake: boolean;
+  /** It became one with another product, which is sold in its place. */
+  readonly isMerged: boolean;
   readonly salesChannel: string;
   readonly ownershipVerifiedAt: Date | null;
   readonly ownershipReference: string | null;
@@ -69,6 +78,15 @@ export interface IProductChanges {
   readonly expectedContentVersion?: string | undefined;
   /** Changes what is named and nothing else: no other save publishes the product or approves its price by the way. */
   readonly isListingKept?: boolean;
+}
+
+/** What is left out stays as it is. */
+export interface IBulkEdit {
+  readonly place?: ICatalogPlace | undefined;
+  readonly isFeatured?: boolean | undefined;
+  readonly isArchived?: boolean | undefined;
+  readonly inventoryStatus?: InventoryStatus | undefined;
+  readonly isServiceReference?: boolean | undefined;
 }
 
 /** What the product itself does not know. */
@@ -103,7 +121,11 @@ const consistent = <TSheet extends IProductSheet>(sheet: TSheet, itemType: ItemT
   ...sheet,
   ...(sheet.packaging && boxTexts(sheet.packaging)),
   ...(itemType === 'new' && { conditionPercent: null }),
+  ...(sheet.modelKind === 'metal_build' && sheet.assemblyState === 'unassembled' && { assemblyState: 'assembled' }),
 });
+
+const isPublished = ({ isArchived, listingStatus }: IProductProps): boolean =>
+  !isArchived && listingStatus === 'published';
 
 const assertPictured = (itemType: ItemType, { isPictureUploaded }: Pick<IProductFacts, 'isPictureUploaded'>): void => {
   if (itemType === 'preowned' && !isPictureUploaded)
@@ -136,6 +158,7 @@ export class Product {
       listingStatus: editor.isAdmin ? (isHidden ? 'draft' : 'published') : 'review',
       isArchived: isHidden,
       requiresIntake,
+      isMerged: false,
       salesChannel,
       ownershipVerifiedAt: null,
       ownershipReference: null,
@@ -184,13 +207,14 @@ export class Product {
     if (isListingKept) this.assertSorted();
     if (!editor.isAdmin) this.assertDraft(isArchived);
     const isHidden = !editor.isAdmin || (isArchived ?? this.current.isArchived);
-    if (this.current.requiresIntake && !isHidden)
-      throw new ConflictError('Publish this unit from its buyback or pawn.', { reason: 'SOURCE_PUBLICATION_REQUIRED' });
+    if (!isHidden) this.assertMayBeSold();
     this.assertMayMove(place, facts);
     if (!isHidden) assertPictured(place.itemType, facts);
 
+    const isMetalBuildBefore = this.current.modelKind === 'metal_build';
+    const isKitNow = isMetalBuildBefore && sheet.modelKind !== undefined && sheet.modelKind !== 'metal_build';
     this.change({
-      ...consistent({ ...this.current, ...sheet }, place.itemType),
+      ...consistent({ ...this.current, ...(isKitNow && { assemblyState: 'unassembled' }), ...sheet }, place.itemType),
       ...place,
       needsReview: false,
       isArchived: isHidden,
@@ -200,28 +224,37 @@ export class Product {
     this.price(sellingPriceVnd, expectedListPriceVnd, editor);
   }
 
-  /** One change to many products: only their place in the catalog and whether they are featured. */
-  editInBulk(
-    { place, isFeatured }: { readonly place: ICatalogPlace | null; readonly isFeatured: boolean | undefined },
-    expectedUpdatedAt: Date,
-    facts: IProductFacts,
-  ): void {
-    const { partnerId, updatedAt, isArchived, inventoryStatus, listingStatus } = this.current;
-    const isOnSale = !isArchived && inventoryStatus === 'available' && listingStatus === 'published';
-    const isLocked = place !== null && this.isMove(place) && this.isUsed(facts);
-    const isWithoutPhoto = place?.itemType === 'preowned' && !isArchived && !facts.isPictureUploaded;
-    if (
-      partnerId !== null ||
-      this.current.needsReview ||
-      +updatedAt !== +expectedUpdatedAt ||
-      (isFeatured && !isOnSale) ||
-      isLocked ||
-      isWithoutPhoto
-    )
-      throw new ConflictError('Products changed or do not qualify. Reload and choose them again.', {
-        reason: 'BULK_PRODUCT_CHANGED',
+  /** One change to many products, the same for each. Taking a product off sale is always possible for the shop's own. */
+  editInBulk(edit: IBulkEdit, expectedUpdatedAt: Date, facts: IProductFacts): void {
+    this.assertOfShop();
+    const { place, isFeatured, isArchived, inventoryStatus, isServiceReference } = edit;
+    const { current } = this;
+    if (+current.updatedAt !== +expectedUpdatedAt)
+      throw new ConflictError('Somebody changed the product since it was shown.', { reason: 'PRODUCT_CHANGED' });
+    const others = [place, isFeatured, inventoryStatus, isServiceReference];
+    const isOnlyArchived = isArchived === true && others.every((change) => change === undefined);
+    if (current.needsReview && !isOnlyArchived)
+      throw new ConflictError('Check the type and conditions of the product first.', {
+        reason: 'CATALOG_REVIEW_REQUIRED',
       });
-    this.change({ ...place, ...(isFeatured !== undefined && { isFeatured }) });
+    if (place) this.assertMayMove(place, facts);
+
+    const isPublishing = isArchived === false && !isPublished(current);
+    if (isPublishing) this.assertMayBeSold();
+    const next: IProductProps = {
+      ...current,
+      ...place,
+      ...(inventoryStatus !== undefined && { inventoryStatus }),
+      ...(isServiceReference !== undefined && { isServiceReference }),
+      ...(isFeatured !== undefined && { isFeatured }),
+      ...(isArchived !== undefined && { isArchived }),
+      ...(isArchived && { isFeatured: false }),
+      ...(isPublishing && { listingStatus: 'published' }),
+    };
+    if (isPublishing || (place && !next.isArchived)) assertPictured(next.itemType, facts);
+    if (isFeatured && !(isPublished(next) && next.inventoryStatus === 'available'))
+      throw new ConflictError('Only a product on sale can be featured.', { reason: 'NOT_ON_SALE' });
+    this.current = next;
   }
 
   /** Gives an older product its place, so that another condition of the model can be added. */
@@ -284,6 +317,13 @@ export class Product {
   private statusAfter(isHidden: boolean, { isAdmin }: IEditor): string {
     if (!isAdmin) return 'review';
     return isHidden ? this.current.listingStatus : 'published';
+  }
+
+  private assertMayBeSold(): void {
+    if (this.current.isMerged)
+      throw new ConflictError('The product was merged into another one.', { reason: 'PRODUCT_MERGED' });
+    if (this.current.requiresIntake)
+      throw new ConflictError('Publish this unit from its buyback or pawn.', { reason: 'SOURCE_PUBLICATION_REQUIRED' });
   }
 
   private assertDraft(isArchived: boolean | undefined): void {

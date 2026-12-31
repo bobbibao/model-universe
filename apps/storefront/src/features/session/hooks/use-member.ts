@@ -5,19 +5,18 @@ import { useSession } from '../components/session-provider';
 import { signInPath } from '../utils/return-path';
 
 /** `true` when somebody is signed in; a guest is offered to sign in and to come back to this page. */
-export const useMember = (): ((title: string, hint?: string) => boolean) => {
+export const useMember = (): ((title: string) => boolean) => {
   const t = useTranslations('saved');
   const { status } = useSession();
   const { notify } = useToast();
   const router = useRouter();
   const pathname = usePathname();
 
-  return (title, hint) => {
+  return (title) => {
     if (status === 'signed-in') return true;
     if (status === 'loading') return false;
     notify({
       title,
-      description: hint,
       action: {
         label: t('signIn'),
         onClick: () => {

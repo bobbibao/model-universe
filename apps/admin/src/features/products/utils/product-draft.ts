@@ -1,7 +1,7 @@
 import type { operations } from '@mu/api-client';
 import { SHOP_TIME_ZONE } from '@mu/ui';
 import type { ItemType } from '../../conditions/utils/condition-tree';
-import type { InventoryStatus, Product } from './product';
+import type { InventoryStatus, ModelKind, Product } from './product';
 
 type AddRequest = operations['AdminProductController_add_v1']['requestBody']['content']['application/json'];
 
@@ -10,6 +10,7 @@ export interface IProductDraft {
   readonly name: string;
   readonly brandName: string;
   readonly modelCode: string;
+  readonly modelKind: ModelKind | '';
   readonly scale: string;
   readonly categoryId: string;
   readonly supplierId: string;
@@ -40,6 +41,7 @@ export const EMPTY_DRAFT: IProductDraft = {
   name: '',
   brandName: '',
   modelCode: '',
+  modelKind: '',
   scale: '',
   categoryId: '',
   supplierId: '',
@@ -79,6 +81,7 @@ export const draftOf = (product: Product): IProductDraft => {
     name: product.name,
     brandName: product.brandName,
     modelCode: product.modelCode ?? '',
+    modelKind: product.modelKind ?? '',
     scale: product.scale ?? '',
     categoryId: numberText(product.categoryId),
     supplierId: numberText(product.supplierId),
@@ -136,6 +139,12 @@ export const errorsOf = (draft: IProductDraft): DraftErrors => ({
     )),
 });
 
+/** An older product may stay unsorted; a new one says what it is. */
+export const errorsOfNew = (draft: IProductDraft): DraftErrors => ({
+  ...errorsOf(draft),
+  ...(!draft.modelKind && { modelKind: 'Vui lòng chọn Metal Build hay kit lắp ráp.' }),
+});
+
 const textOrNull = (text: string): string | null => text.trim() || null;
 const idOrNull = (id: string): number | null => (id === '' ? null : Number(id));
 
@@ -157,6 +166,7 @@ export const bodyOfDraft = (draft: IProductDraft) =>
     name: draft.name.trim(),
     brandName: draft.brandName.trim(),
     modelCode: textOrNull(draft.modelCode),
+    modelKind: draft.modelKind || null,
     scale: textOrNull(draft.scale),
     categoryId: idOrNull(draft.categoryId),
     supplierId: idOrNull(draft.supplierId),

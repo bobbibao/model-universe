@@ -6,6 +6,7 @@ import { ProductHold } from '@/features/catalog/components/product-hold';
 import { HoldsPage } from '@/features/holds/pages/holds-page';
 import { deadlineTextOf, mainAmountOf } from '@/features/holds/utils/hold';
 import { HoldRequestDialog } from '@/features/holds/components/hold-request-dialog';
+import { hasOpenDialog } from '@/lib/dom/open-dialog';
 import { refundableVnd } from '@/features/requests/utils/refund';
 import { SessionProvider } from '@/features/session/components/session-provider';
 import { PageTexts } from '@/i18n/page-texts';
@@ -34,10 +35,16 @@ vi.mock('@/i18n/navigation', () => ({
 const LIST = 'GET /api/v1/reservations';
 const HOLD = 'GET /api/v1/reservations/5';
 const LINK = 'POST /api/v1/reservations/5/payment-link';
+const RECONCILE = 'POST /api/v1/reservations/5/payment/reconcile';
 const DELIVERY = 'POST /api/v1/reservations/5/delivery';
 const REFUND = 'POST /api/v1/reservations/5/refunds';
 const QUOTE = 'POST /api/v1/reservations/quote';
 const CREATE = 'POST /api/v1/reservations';
+const EXPIRED_LINK = {
+  ...{ qrCode: 'made-up-qr', bankBin: '970416', accountNumber: '0000000000', accountName: 'SHOP EXAMPLE' },
+  ...{ amountVnd: 200_000, description: 'MUH5', checkoutUrl: 'https://pay.example/5' },
+  ...{ expiresAt: '2020-01-01T00:00:00.000Z', serverTime: '2020-01-01T00:05:00.000Z' },
+};
 const VOUCHERS = {
   'POST /api/v1/vouchers/evaluate': {
     body: {
@@ -84,6 +91,7 @@ beforeEach(() => {
   router.push.mockReset();
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -106,6 +114,27 @@ describe('the button that asks for a hold', () => {
     await waitFor(() => {
       expect(router.push.mock.calls).toEqual(user ? [] : [['/auth/signin?redirect=%2Fsan-pham%2Fhg-aerial']]);
     });
+  });
+
+  it('moves focus into StoreDialog, marks it open, and returns focus on close', async () => {
+    show(button, answers);
+    const trigger = screen.getByRole('button', { name: /^Đặt cọc giữ hàng/ });
+    await waitFor(() => {
+      expect(trigger).toBeEnabled();
+    });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const dialog = await screen.findByRole('dialog');
+    expect(hasOpenDialog()).toBe(true);
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Đóng' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    expect(hasOpenDialog()).toBe(false);
+    expect(trigger).toHaveFocus();
   });
 });
 
@@ -211,6 +240,78 @@ describe('the holds of a customer', () => {
     await press('Tạo QR thanh toán');
     expect(await screen.findByText(/MUH5/)).toBeInTheDocument();
     expect(callsOf(LINK)).toEqual([{ amountVnd: 200_000, locale: 'vi' }]);
+  });
+
+  it('lets the customer create a new QR when the hold QR expires and prevents double creation', async () => {
+    const { callsOf } = open(holdOf(), { [LINK]: { body: EXPIRED_LINK }, [RECONCILE]: { body: holdOf() } });
+    const form = (await screen.findByRole('button', { name: 'Tạo QR thanh toán' })).closest('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+
+    expect(await screen.findByText('Mã QR đã hết hạn. Hãy tạo mã QR mới để tiếp tục.')).toBeInTheDocument();
+    expect(callsOf(LINK)).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo mã QR mới' }));
+    expect(await screen.findByRole('button', { name: 'Tạo QR thanh toán' })).toBeInTheDocument();
+    expect(callsOf(RECONCILE)).toHaveLength(1);
+  });
+
+  it('keeps polling after the QR expires and shows money that arrives late', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const paid = holdOf({ ...RUNNING_HOLD, status: 'PAID_IN_FULL', paidVnd: 1_000_000, remainingVnd: 0 });
+    const { callsOf } = open(holdOf(), { [LINK]: { body: EXPIRED_LINK }, [RECONCILE]: { body: paid } });
+    const form = (await screen.findByRole('button', { name: 'Tạo QR thanh toán' })).closest('form')!;
+    fireEvent.submit(form);
+    expect(await screen.findByText('Mã QR đã hết hạn. Hãy tạo mã QR mới để tiếp tục.')).toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await screen.findByText('#5 · Đã trả đủ')).toBeInTheDocument();
+    expect(callsOf(RECONCILE)).toHaveLength(1);
+    expect(screen.queryByText('Mã QR đã hết hạn. Hãy tạo mã QR mới để tiếp tục.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tạo QR thanh toán' })).not.toBeInTheDocument();
+  });
+
+  it('checks payment before offering a new QR and creates no second link when money has come', async () => {
+    const paid = holdOf({ ...RUNNING_HOLD, status: 'PAID_IN_FULL', paidVnd: 1_000_000, remainingVnd: 0 });
+    const { callsOf } = open(holdOf(), { [LINK]: { body: EXPIRED_LINK }, [RECONCILE]: { body: paid } });
+    const form = (await screen.findByRole('button', { name: 'Tạo QR thanh toán' })).closest('form')!;
+    fireEvent.submit(form);
+    expect(await screen.findByText('Mã QR đã hết hạn. Hãy tạo mã QR mới để tiếp tục.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo mã QR mới' }));
+    expect(await screen.findByText('#5 · Đã trả đủ')).toBeInTheDocument();
+    expect(callsOf(RECONCILE)).toHaveLength(1);
+    expect(callsOf(LINK)).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Tạo QR thanh toán' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the expired QR state and shows the refusal when checking payment fails', async () => {
+    const { callsOf } = open(holdOf(), {
+      [LINK]: { body: EXPIRED_LINK },
+      [RECONCILE]: refusal(503, 'PAYMENT_UNAVAILABLE'),
+    });
+    const form = (await screen.findByRole('button', { name: 'Tạo QR thanh toán' })).closest('form')!;
+    fireEvent.submit(form);
+    expect(await screen.findByText('Mã QR đã hết hạn. Hãy tạo mã QR mới để tiếp tục.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo mã QR mới' }));
+    expect(await screen.findByText(/^Chưa mở được thanh toán/)).toBeInTheDocument();
+    expect(callsOf(RECONCILE)).toHaveLength(1);
+    expect(screen.getByText('Mã QR đã hết hạn. Hãy tạo mã QR mới để tiếp tục.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tạo mã QR mới' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Tạo QR thanh toán' })).not.toBeInTheDocument();
+  });
+
+  it('shows an error alert with retry when loading holds fails', async () => {
+    let isFailed = true;
+    open(null, {
+      [LIST]: () => (isFailed ? refusal(500, 'SERVER_ERROR') : { body: [holdOf()] }),
+    });
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByRole('button', { name: 'Thử lại' })).toBeInTheDocument();
+    expect(screen.queryByText('Bộ sưu tập bắt đầu từ một mô hình.')).not.toBeInTheDocument();
+    isFailed = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByRole('button', { name: /HG Aerial/ })).toBeInTheDocument();
   });
 
   it('names the next deposit and the memo when the customer pays by hand', async () => {

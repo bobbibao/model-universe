@@ -1,9 +1,11 @@
 import { Button, DataTable, formatDate, type IDataTableColumn, Modal, useToast } from '@mu/ui';
-import { useId, useState } from 'react';
-import { useOutletContext, useRevalidator, useSearchParams } from 'react-router';
+import { type RefObject, useId, useState } from 'react';
+import { useOutletContext, useSearchParams } from 'react-router';
 import type { IAdminSession } from '../../session/utils/session';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
 import { DateField, SelectField, TextField } from '../../../components/forms/fields';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { paginationOf } from '../../../lib/utils/list-size';
@@ -13,7 +15,9 @@ import {
   type CampaignPage,
   type Competitor,
   competitorOptions,
+  fetchCompetitorCampaigns,
   isWebAddress,
+  marketEmptyText,
   MAX_LENGTHS,
   textOrNull,
 } from '../utils/market';
@@ -71,13 +75,12 @@ const COLUMNS: readonly IDataTableColumn<Campaign>[] = [
 ];
 
 interface ICompetitorCampaignsProps {
+  readonly containerRef: RefObject<HTMLElement | null>;
   readonly competitors: readonly Competitor[];
-  readonly campaigns: CampaignPage;
 }
 
-export const CompetitorCampaigns = ({ competitors, campaigns }: ICompetitorCampaignsProps) => {
-  const [, setSearch] = useSearchParams();
-  const { revalidate } = useRevalidator();
+export const CompetitorCampaigns = ({ containerRef, competitors }: ICompetitorCampaignsProps) => {
+  const [search, setSearch] = useSearchParams();
   const { role } = useOutletContext<IAdminSession>();
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem, clearProblem } = useWrite();
@@ -87,6 +90,23 @@ export const CompetitorCampaigns = ({ competitors, campaigns }: ICompetitorCampa
   const [removal, setRemoval] = useState<IRemoval>();
   const found = form ? errorsOf(form) : undefined;
   const errors = isChecked ? found : undefined;
+
+  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+  const {
+    data: campaigns,
+    isLoading,
+    problem: loadProblem,
+    reload,
+  } = useMeasuredList({
+    containerRef,
+    page,
+    queryKey: 'campaigns',
+    layoutKey: 'campaigns',
+    onPageChange: (nextPage) => {
+      setSearch({ tab: 'campaigns', ...(nextPage > 1 && { page: String(nextPage) }) }, { replace: true });
+    },
+    load: fetchCompetitorCampaigns,
+  });
 
   const change = (next: Partial<Form>): void => {
     if (form) setForm({ ...form, ...next });
@@ -107,7 +127,7 @@ export const CompetitorCampaigns = ({ competitors, campaigns }: ICompetitorCampa
     };
     const { isDone } = await write(async () => {
       bodyOf(await shopApi.POST(PATH, { headers: headersFor(body), body }));
-      await revalidate();
+      await reload();
     });
     if (!isDone) return;
     setForm(undefined);
@@ -118,7 +138,7 @@ export const CompetitorCampaigns = ({ competitors, campaigns }: ICompetitorCampa
     const { isDone } = await write(async () => {
       const params = { path: { campaignId } };
       bodyOf(await shopApi.POST(`${PATH}/{campaignId}/remove`, { params, headers: headersFor(campaignId) }));
-      await revalidate();
+      await reload();
     });
     if (isDone) notify({ tone: 'success', title: 'Đã xóa chương trình.' });
   };
@@ -153,11 +173,22 @@ export const CompetitorCampaigns = ({ competitors, campaigns }: ICompetitorCampa
   return (
     <>
       {problem && !form ? <Alert>{problem}</Alert> : null}
+      {loadProblem ? (
+        <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+          {loadProblem}
+        </LoadProblem>
+      ) : null}
       <DataTable
         columns={role === 'ADMIN' ? columns : columns.filter(({ key }) => key !== 'actions')}
-        data={campaigns.items}
+        data={campaigns?.items ?? []}
         rowKey={({ id }) => id}
-        emptyText="Chưa có chương trình nào."
+        isLoading={isLoading}
+        emptyText={marketEmptyText(
+          role,
+          competitors,
+          'Chưa có chương trình nào.',
+          'Bấm "Thêm chương trình" để ghi lại khuyến mãi của đối thủ.',
+        )}
         actions={
           role === 'ADMIN' ? (
             <Button
@@ -173,7 +204,7 @@ export const CompetitorCampaigns = ({ competitors, campaigns }: ICompetitorCampa
             </Button>
           ) : undefined
         }
-        pagination={paginationOf(campaigns)}
+        pagination={campaigns ? paginationOf(campaigns) : undefined}
         onPageChange={(page) => {
           setSearch({ tab: 'campaigns', page: String(page) });
         }}

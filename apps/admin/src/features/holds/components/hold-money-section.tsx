@@ -64,6 +64,7 @@ const ReversalForm = ({ hold, onChanged }: IWorkProps) => {
         {hold.orderId === null ? ' Lượt giữ hàng bị hủy và hàng quay lại kho bán.' : null}
       </p>
       <VerifiedMoneyForm
+        key={hold.paidVnd}
         amountVnd={hold.paidVnd}
         amountHint={`Tối đa ${formatVnd(hold.paidVnd)}.`}
         amountLabel="Số tiền bị lấy lại"

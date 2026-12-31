@@ -88,7 +88,7 @@ export const ApprovalForm = ({ name, current, canApprove = true, onSaved }: IApp
 
   return (
     <FormPageSection title={title} description={about}>
-      {!canApprove ? <Alert tone="info">Duyệt chính sách cầm cố cần quyền pháp lý do chủ cửa hàng cấp.</Alert> : null}
+      {!canApprove ? <Alert tone="info">Duyệt chính sách cầm cố cần quyền pháp chế do chủ cửa hàng cấp.</Alert> : null}
       <form
         noValidate
         className="space-y-5"

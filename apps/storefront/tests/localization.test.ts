@@ -1,6 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import en from '@/i18n/messages/en.json';
 import vi from '@/i18n/messages/vi.json';
+
+const VIETNAMESE_LETTER =
+  /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ]/;
+const ALLOWED_EN_PROPER_NAMES = ['Lê Đức Thọ', 'An Hội Đông', 'Gò Vấp', 'Vũ Trụ Mô Hình'];
 
 function flattenMessages(dictionary: Record<string, unknown>, prefix = ''): Record<string, string> {
   return Object.fromEntries(
@@ -41,5 +47,19 @@ describe('storefront localization dictionaries', () => {
         ...(child && typeof child === 'object' ? findDotted(child as Record<string, unknown>, `${path}${key}/`) : []),
       ]);
     expect(findDotted(dictionary)).toEqual([]);
+  });
+
+  test('English messages contain no untranslated Vietnamese text', () => {
+    const leaks = Object.entries(flattenMessages(en)).flatMap(([key, message]) => {
+      const withoutProperNames = ALLOWED_EN_PROPER_NAMES.reduce((text, name) => text.replaceAll(name, ''), message);
+      return VIETNAMESE_LETTER.test(withoutProperNames) ? [`${key}: ${message}`] : [];
+    });
+    expect(leaks).toEqual([]);
+  });
+
+  test('product placeholder SVG contains no hardcoded Vietnamese text', () => {
+    const svg = readFileSync(join(process.cwd(), 'public/images/store/product-placeholder.svg'), 'utf8');
+    expect(svg).not.toContain('Chưa có ảnh');
+    expect(VIETNAMESE_LETTER.test(svg)).toBe(false);
   });
 });

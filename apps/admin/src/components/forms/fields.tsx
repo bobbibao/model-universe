@@ -1,5 +1,6 @@
 import { Checkbox, DateTimeInput, FormField, Input, MoneyInput, Select, type ISelectOption, Textarea } from '@mu/ui';
 import type { ComponentProps, ReactNode } from 'react';
+import { useId } from 'react';
 
 interface IFieldProps {
   readonly label: ReactNode;
@@ -150,18 +151,35 @@ interface IConfirmFieldProps {
   readonly label: ReactNode;
   readonly isChecked: boolean;
   readonly hasError?: boolean | undefined;
+  readonly error?: string | undefined;
   readonly onChange: (isChecked: boolean) => void;
 }
 
+const DEFAULT_CONFIRM_ERROR = 'Hãy đánh dấu xác nhận.';
+
 /** What somebody has to vouch for before a write. */
-export const ConfirmField = ({ label, isChecked, hasError = false, onChange }: IConfirmFieldProps) => (
-  <Checkbox
-    label={label}
-    required
-    hasError={hasError}
-    checked={isChecked}
-    onCheckedChange={(checked) => {
-      onChange(checked === true);
-    }}
-  />
-);
+export const ConfirmField = ({ label, isChecked, hasError = false, error, onChange }: IConfirmFieldProps) => {
+  const errorId = useId();
+  const message = error ?? (hasError && !isChecked ? DEFAULT_CONFIRM_ERROR : undefined);
+  const isInvalid = hasError || message !== undefined;
+
+  return (
+    <div className="flex w-full min-w-0 flex-col">
+      <Checkbox
+        label={label}
+        required
+        hasError={isInvalid}
+        aria-describedby={message ? errorId : undefined}
+        checked={isChecked}
+        onCheckedChange={(checked) => {
+          onChange(checked === true);
+        }}
+      />
+      {message ? (
+        <p id={errorId} role="alert" className="mt-1 text-sm text-danger">
+          {message}
+        </p>
+      ) : null}
+    </div>
+  );
+};

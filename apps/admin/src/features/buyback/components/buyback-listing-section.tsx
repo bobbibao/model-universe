@@ -1,9 +1,10 @@
 import { Button, Checkbox, FormPageSection, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { ConfirmField, TextAreaField } from '../../../components/forms/fields';
 import { useWrite } from '../../../hooks/use-write';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
 import type { ProductRow } from '../../products/utils/product';
 import { ProductPicker } from '../../products/components/product-picker';
 import {
@@ -26,6 +27,8 @@ const initialChecks = (value: Buyback): Readonly<Record<ListingCheck, boolean>> 
 
 export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSectionProps) => {
   const { notify } = useToast();
+  const qcForm = useRef<HTMLFormElement>(null);
+  const intakeForm = useRef<HTMLFormElement>(null);
   const [pickedProduct, setPickedProduct] = useState<ProductRow | null>(null);
   const [checks, setChecks] = useState<Readonly<Record<ListingCheck, boolean>>>(() => initialChecks(value));
   const [qcNotes, setQcNotes] = useState('');
@@ -45,17 +48,22 @@ export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSecti
   const isPublished = listing !== null && !listing.isArchived;
 
   return (
-    <FormPageSection title="Kiểm duyệt trước đăng bán (QC), nhập kho & đăng bán">
+    <FormPageSection title="Kiểm duyệt trước đăng bán, nhập kho & đăng bán">
       {review ? (
         <Alert tone={isPassed ? 'info' : 'warning'}>
           <p className="font-medium">
             {review.invalidatedAt
-              ? (REVIEW_VOID_LABELS[review.invalidatedReason ?? 'superseded'] ?? 'Lần QC trước không còn hiệu lực.')
+              ? (REVIEW_VOID_LABELS[review.invalidatedReason ?? 'superseded'] ??
+                'Lần kiểm duyệt trước không còn hiệu lực.')
               : review.result === 'passed'
-                ? 'QC đạt: có thể nhập kho thành tin nháp.'
-                : 'QC chưa đạt.'}
+                ? 'Kiểm duyệt đạt: có thể nhập kho thành tin nháp.'
+                : 'Kiểm duyệt chưa đạt.'}
           </p>
-          {review.failed.length > 0 ? <p className="mt-1">Chưa đạt: {review.failed.join(', ')}</p> : null}
+          {review.failed.length > 0 ? (
+            <p className="mt-1">
+              Chưa đạt: {review.failed.map((code) => LISTING_CHECK_LABELS[code as ListingCheck] ?? code).join(' · ')}
+            </p>
+          ) : null}
           {review.notes ? <p className="mt-1 whitespace-pre-line">{review.notes}</p> : null}
         </Alert>
       ) : null}
@@ -72,12 +80,15 @@ export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSecti
 
       {!isPublished ? (
         <form
+          ref={qcForm}
+          noValidate
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
             const trimmed = qcNotes.trim();
             if (productId === null || !trimmed) {
               setHasMissingQc(true);
+              focusFirstError(qcForm);
               return;
             }
             setHasMissingQc(false);
@@ -93,7 +104,7 @@ export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSecti
               .then(({ isDone }) => {
                 if (isDone) {
                   setQcNotes('');
-                  notify({ tone: 'success', title: 'Đã lưu kết quả kiểm duyệt QC.' });
+                  notify({ tone: 'success', title: 'Đã lưu kết quả kiểm duyệt.' });
                   void onChanged();
                 }
               });
@@ -109,28 +120,28 @@ export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSecti
                 </Link>
                 .
               </p>
-              <ProductPicker label="Sản phẩm để kiểm duyệt QC" onPick={setPickedProduct} />
+              <ProductPicker label="Sản phẩm để kiểm duyệt" onPick={setPickedProduct} />
               {pickedProduct ? (
                 <p className="text-sm font-medium">
                   Đang chọn: {pickedProduct.name} ({pickedProduct.sku})
                 </p>
               ) : productId !== null ? (
                 <p className="text-sm text-muted dark:text-bodydark">
-                  Đang dùng sản phẩm #{productId} từ lần QC trước.
+                  Đang dùng sản phẩm #{productId} từ lần kiểm duyệt trước.
                 </p>
               ) : null}
             </div>
           ) : null}
 
           <ul className="flex flex-col gap-2">
-            {LISTING_CHECKS.map((check) => {
+            {LISTING_CHECKS.map((check, index) => {
               const isSystem = SYSTEM_QC_CHECKS.has(check);
               return (
                 <li key={check}>
                   <Checkbox
                     label={
                       <span>
-                        <strong>{check}</strong> {LISTING_CHECK_LABELS[check]}
+                        <strong>Mục {index + 1}:</strong> {LISTING_CHECK_LABELS[check]}
                         {isSystem ? ' (hệ thống tự kiểm)' : ''}
                       </span>
                     }
@@ -147,18 +158,20 @@ export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSecti
           </ul>
 
           <TextAreaField
-            label="Ghi chú, bằng chứng và ngoại lệ QC"
+            label="Ghi chú, bằng chứng và ngoại lệ kiểm duyệt"
             isRequired
             maxLength={1500}
             value={qcNotes}
-            error={hasMissingQc && !qcNotes.trim() ? 'Hãy nhập ghi chú kiểm duyệt QC.' : undefined}
+            error={hasMissingQc && !qcNotes.trim() ? 'Hãy nhập ghi chú kiểm duyệt.' : undefined}
             onValueChange={setQcNotes}
           />
-          {hasMissingQc && productId === null ? <Alert>Hãy chọn sản phẩm trước khi lưu kết quả QC.</Alert> : null}
+          {hasMissingQc && productId === null ? (
+            <Alert>Hãy chọn sản phẩm trước khi lưu kết quả kiểm duyệt.</Alert>
+          ) : null}
 
           <div>
             <Button type="submit" isLoading={qcWrite.isBusy} disabled={productId === null}>
-              Lưu kết quả QC
+              Lưu kết quả kiểm duyệt
             </Button>
           </div>
         </form>
@@ -166,12 +179,15 @@ export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSecti
 
       {!listing && review && isPassed ? (
         <form
+          ref={intakeForm}
+          noValidate
           className="flex flex-col gap-3 border-t border-ivory-line pt-4 dark:border-strokedark"
           onSubmit={(event) => {
             event.preventDefault();
             const trimmed = intakeNotes.trim();
             if (!trimmed || !isActualPhotosVerified) {
               setHasMissingIntake(true);
+              focusFirstError(intakeForm);
               return;
             }
             setHasMissingIntake(false);
@@ -225,7 +241,7 @@ export const BuybackListingSection = ({ value, onChanged }: IBuybackListingSecti
         <div className="flex flex-col gap-3 border-t border-ivory-line pt-4 dark:border-strokedark">
           <h3 className="text-sm font-semibold">Đăng bán</h3>
           <p className="text-sm text-muted dark:text-bodydark">
-            Kiểm cuối: QC còn hiệu lực, giá S đã duyệt, đúng 1 chiếc trong kho và ít nhất 3 ảnh thật.
+            Kiểm cuối: kiểm duyệt còn hiệu lực, giá S đã duyệt, đúng 1 chiếc trong kho và ít nhất 3 ảnh thật.
           </p>
           {publishWrite.problem ? <Alert>{publishWrite.problem}</Alert> : null}
           <div>

@@ -1,6 +1,17 @@
+import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { Mascot } from '@/components/brand/mascot';
 import { Link } from '@/i18n/navigation';
+
+export const generateMetadata = async (): Promise<Metadata> => {
+  const t = await getTranslations('notFound');
+  return {
+    title: t('title'),
+    description: t('text'),
+    robots: { index: false, follow: false },
+  };
+};
 
 export default function NotFound() {
   const t = useTranslations('notFound');

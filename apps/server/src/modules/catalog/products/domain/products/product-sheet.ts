@@ -3,6 +3,9 @@ import type { IPackaging } from '../sale-items/sale-item.js';
 
 export const ASSEMBLY_STATES = ['unassembled', 'partially_assembled', 'assembled', 'painted'] as const;
 type AssemblyState = (typeof ASSEMBLY_STATES)[number];
+/** `kit`: the customer puts it together. `metal_build`: it comes assembled. */
+export const MODEL_KINDS = ['kit', 'metal_build'] as const;
+export type ModelKind = (typeof MODEL_KINDS)[number];
 export const INVENTORY_STATUSES = ['available', 'quarantine', 'donation_pending', 'recycle'] as const;
 export type InventoryStatus = (typeof INVENTORY_STATUSES)[number];
 
@@ -11,6 +14,8 @@ export interface IModelIdentity {
   readonly name: string;
   readonly brandName: string;
   readonly modelCode: string | null;
+  /** `null` for older products nobody has sorted yet. */
+  readonly modelKind: ModelKind | null;
   readonly scale: string | null;
   readonly description: string | null;
   readonly descriptionEn: string | null;
@@ -60,6 +65,7 @@ export const identityOf = (sheet: IModelIdentity): IModelIdentity => ({
   name: sheet.name,
   brandName: sheet.brandName,
   modelCode: sheet.modelCode,
+  modelKind: sheet.modelKind,
   scale: sheet.scale,
   description: sheet.description,
   descriptionEn: sheet.descriptionEn,

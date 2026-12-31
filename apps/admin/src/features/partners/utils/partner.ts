@@ -77,6 +77,7 @@ export const LISTING_EVENT_LABELS: Readonly<Record<string, string>> = {
   hidden: 'Ẩn tin bán',
   seller_suspended: 'Ẩn tin vì đối tác bị tạm ngưng',
   seller_closed: 'Ẩn tin vì đối tác đóng tài khoản',
+  bank_review_requested: 'Ẩn tin vì đối tác yêu cầu đổi tài khoản nhận tiền',
   published: 'Công bố mở bán',
   guarantee_accepted: 'Đối tác đồng ý điều khoản tiền đảm bảo',
   guarantee_cancelled: 'Hủy điều khoản tiền đảm bảo chưa chuyển tiền',
@@ -85,8 +86,8 @@ export const LISTING_EVENT_LABELS: Readonly<Record<string, string>> = {
 };
 
 export const CONDITION_LABELS: Readonly<Record<Listing['condition'], string>> = {
-  new: 'Hàng mới (New)',
-  preowned: 'Đã qua sử dụng (2hand)',
+  new: 'Hàng mới',
+  preowned: 'Đã qua sử dụng',
 };
 
 export const ASSEMBLY_LABELS: Readonly<Record<Listing['assemblyState'], string>> = {

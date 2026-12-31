@@ -1,4 +1,5 @@
 import { ListPage, Tabs } from '@mu/ui';
+import { useRef } from 'react';
 import { useLoaderData, useSearchParams } from 'react-router';
 import { CompetitorCampaigns } from '../components/competitor-campaigns';
 import { CompetitorPrices } from '../components/competitor-prices';
@@ -19,8 +20,10 @@ const TABS = [
 export const Page = () => {
   const data = useLoaderData<typeof loadMarket>();
   const [, setSearch] = useSearchParams();
+  const pageContainer = useRef<HTMLElement>(null);
   return (
     <ListPage
+      ref={pageContainer}
       isFitted={data.tab !== 'trends'}
       title="Dữ liệu thị trường"
       {...(data.tab === 'trends' && {
@@ -39,8 +42,10 @@ export const Page = () => {
       }
     >
       {data.tab === 'competitors' ? <Competitors competitors={data.competitors} /> : null}
-      {data.tab === 'prices' ? <CompetitorPrices {...data} /> : null}
-      {data.tab === 'campaigns' ? <CompetitorCampaigns {...data} /> : null}
+      {data.tab === 'prices' ? <CompetitorPrices containerRef={pageContainer} competitors={data.competitors} /> : null}
+      {data.tab === 'campaigns' ? (
+        <CompetitorCampaigns containerRef={pageContainer} competitors={data.competitors} />
+      ) : null}
       {data.tab === 'trends' ? <Trends {...data} /> : null}
     </ListPage>
   );

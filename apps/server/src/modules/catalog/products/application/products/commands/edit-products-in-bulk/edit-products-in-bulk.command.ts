@@ -1,10 +1,10 @@
 import { Command } from '@nestjs/cqrs';
 import type { ItemType } from '../../../../domain/products/item-type.policy.js';
+import type { IBulkEdit } from '../../../../domain/products/product.entity.js';
 
-export interface IBulkChanges {
+export interface IBulkChanges extends Omit<IBulkEdit, 'place'> {
   readonly itemType?: ItemType | undefined;
   readonly conditionNodeIds?: readonly number[] | undefined;
-  readonly isFeatured?: boolean | undefined;
 }
 
 export interface IBulkResult {

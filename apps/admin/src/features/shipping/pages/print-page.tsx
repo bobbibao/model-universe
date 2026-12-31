@@ -56,15 +56,17 @@ const COLUMNS: readonly IDataTableColumn<Label>[] = [
     isEssential: true,
     className: 'whitespace-nowrap',
     render: ({ orderId, orderCode, parcelIndex, parcelCount, cartonCode, createdAt }) => (
-      <>
-        <Link to={orderPath(orderId)} className="font-medium hover:underline">
-          {orderCode}
-        </Link>
-        {parcelCount > 1 ? ` · kiện ${parcelIndex}/${parcelCount}` : ''}
+      <div className="relative flex flex-col justify-center max-sm:min-h-11">
+        <span>
+          <Link to={orderPath(orderId)} className="font-medium after:absolute after:inset-0 hover:underline">
+            {orderCode}
+          </Link>
+          {parcelCount > 1 ? ` · kiện ${parcelIndex}/${parcelCount}` : ''}
+        </span>
         <span className="block text-xs text-muted dark:text-bodydark">
           {[cartonCode && `Thùng ${cartonCode}`, formatDateTime(createdAt)].filter(Boolean).join(' · ')}
         </span>
-      </>
+      </div>
     ),
   },
   {
@@ -129,14 +131,16 @@ interface ICreatedBatch {
 
 interface IQueueProps {
   readonly labels: readonly Label[];
+  readonly size: LabelSize;
+  readonly onSizeChange: (size: LabelSize) => void;
   readonly isLoading: boolean;
-  readonly onPrinted: (batch: ICreatedBatch) => Promise<void>;
+  /** Kept by the page: the list may change, and with it this component, while labels are being made. */
+  readonly printing: Pick<ReturnType<typeof useLabels>, 'print' | 'isBusy' | 'problem'>;
 }
 
 /** The labels to print now. Those never printed are chosen to begin with. */
-const Queue = ({ labels, isLoading, onPrinted }: IQueueProps) => {
-  const { print, isBusy, problem } = useLabels(() => Promise.resolve());
-  const [size, setSize] = useState<LabelSize>('A6');
+const Queue = ({ labels, size, onSizeChange, isLoading, printing }: IQueueProps) => {
+  const { print, isBusy, problem } = printing;
   const [page, setPage] = useState(1);
   const [left, setLeft] = useState<ReadonlySet<number>>(
     () => new Set(labels.filter(({ printedAt }) => printedAt).map(({ shipmentId }) => shipmentId)),
@@ -191,7 +195,7 @@ const Queue = ({ labels, isLoading, onPrinted }: IQueueProps) => {
         data={visibleLabels}
         rowKey={({ shipmentId }) => shipmentId}
         isLoading={isLoading}
-        emptyText="Không có kiện nào cần in."
+        emptyText="Không có kiện nào cần in. Các đơn đã tạo vận đơn và chờ lấy hàng sẽ hiện tại đây."
         pagination={pagination}
         onPageChange={setPage}
         storageKey="admin-print-queue"
@@ -204,7 +208,7 @@ const Queue = ({ labels, isLoading, onPrinted }: IQueueProps) => {
               value={size}
               options={SIZE_OPTIONS}
               onValueChange={(next) => {
-                setSize(SIZE_OPTIONS.find(({ value }) => value === next)?.value ?? 'A6');
+                onSizeChange(SIZE_OPTIONS.find(({ value }) => value === next)?.value ?? 'A6');
               }}
             />
             <Button
@@ -215,9 +219,7 @@ const Queue = ({ labels, isLoading, onPrinted }: IQueueProps) => {
                 void print(
                   chosen.map(({ shipmentId }) => shipmentId),
                   size,
-                ).then((batch) => {
-                  if (batch) void onPrinted({ id: batch.id, labelCount: batch.labelCount });
-                });
+                );
               }}
             >
               In {chosen.length} nhãn
@@ -236,6 +238,7 @@ export const Page = () => {
   const { revalidate } = useRevalidator();
   const page = useRef<HTMLDivElement>(null);
   const isLoading = useNavigation().state === 'loading';
+  const [size, setSize] = useState<LabelSize>('A6');
   const [currentBatch, setCurrentBatch] = useState<ICreatedBatch>();
   const currentActions = useLabels(() => Promise.resolve());
 
@@ -253,6 +256,7 @@ export const Page = () => {
     armFocus();
     await revalidate();
   };
+  const printing = useLabels(handlePrinted);
 
   return (
     <ListPage
@@ -261,7 +265,7 @@ export const Page = () => {
       subtitle="Chọn các kiện còn ở cửa hàng và in một lần. PDF mở ở thẻ mới: in với tỉ lệ 100% và đúng khổ giấy đã chọn."
       banner={<OrdersToBook orders={ordersWithoutWaybill} onChanged={revalidate} />}
       filters={
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex w-full min-w-0 flex-wrap items-end gap-3">
           <FormField label="Ngày tạo vận đơn" className="w-full sm:w-44">
             {(attrs) => (
               <DateTimeInput
@@ -287,6 +291,7 @@ export const Page = () => {
           <Tabs
             listLabel="Trạng thái in"
             variant="pill"
+            className="max-w-full"
             value={query.state}
             onValueChange={(state) => {
               show({ state: state as PrintState });
@@ -304,10 +309,12 @@ export const Page = () => {
       ) : null}
       <div className="space-y-4">
         <Queue
-          key={labels.map(({ shipmentId, printCount }) => `${shipmentId}:${printCount}`).join()}
+          key={queueKey}
           labels={labels}
+          size={size}
+          onSizeChange={setSize}
           isLoading={isLoading}
-          onPrinted={handlePrinted}
+          printing={printing}
         />
         {currentBatch ? (
           <FormPageSection

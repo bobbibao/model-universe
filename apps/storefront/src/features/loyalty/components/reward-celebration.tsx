@@ -21,7 +21,7 @@ interface ICelebration extends Awaited<ReturnType<typeof loadParts>> {
 
 /** Once in the frame of every page: celebrates points and codes over the whole screen. */
 export const RewardCelebration = () => {
-  const { content, isClosing, show, close } = useOverlay<ICelebration>(LEAVE_MS);
+  const { content, isClosing, show, close, dialog } = useOverlay<ICelebration>(LEAVE_MS);
   const run = useRef(0);
   useAwayRewards();
 
@@ -44,6 +44,7 @@ export const RewardCelebration = () => {
   if (!content) return null;
   return (
     <div
+      ref={dialog}
       className={`reward-fx${isClosing ? ' is-closing' : ''}`}
       role="dialog"
       aria-modal="true"

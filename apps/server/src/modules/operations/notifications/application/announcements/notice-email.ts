@@ -17,6 +17,8 @@ export interface IDetailRow {
 
 /** All of it is plain text; what people typed is escaped here. */
 export interface INoticeEmail {
+  /** When it is not the title. */
+  readonly subject?: string;
   readonly badge: string;
   readonly title: string;
   readonly subtitle?: string;
@@ -29,6 +31,38 @@ export interface INoticeEmail {
 
 const DEFAULT_NOTE =
   'Đăng nhập tài khoản Model Universe để xem đầy đủ chi tiết và tiến trình xử lý. Không chia sẻ mật khẩu hoặc OTP.';
+
+const PREVIEW_LENGTH = 140;
+
+const wordsOf = (text: string): string =>
+  ` ${text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()} `;
+
+/** Whether the heading holds this word for word. A bare number proves nothing: it can be of something else. */
+const isSaidIn = (heading: string, text: string): boolean => {
+  if (/^#\d+$/.test(text)) return [...heading.matchAll(/#\d+/g)].some(([code]) => code === text);
+  return /\p{L}/u.test(text) && wordsOf(heading).includes(wordsOf(text));
+};
+
+/** What the subject does not say yet: the facts, the important ones first, then the text. */
+const previewOf = ({
+  subject = '',
+  title,
+  subtitle,
+  message = [],
+  details = [],
+  note = DEFAULT_NOTE,
+}: INoticeEmail) => {
+  const heading = `${subject} ${title}`;
+  const facts = [...details.filter((row) => row.isHighlighted), ...details.filter((row) => !row.isHighlighted)]
+    .filter(({ value }) => value !== '' && !isSaidIn(heading, value))
+    .map(({ label, value }) => `${label}: ${value}`);
+  const texts = [subtitle ?? '', ...message].filter((text) => text !== '' && !isSaidIn(heading, text));
+  const preview = ([...facts, ...texts].join(' · ') || note).replace(/\s+/g, ' ');
+  return preview.length > PREVIEW_LENGTH ? `${preview.slice(0, PREVIEW_LENGTH - 1).trimEnd()}…` : preview;
+};
 
 const detailTable = (rows: readonly IDetailRow[]): string => {
   if (!rows.length) return '';
@@ -48,13 +82,14 @@ const detailTable = (rows: readonly IDetailRow[]): string => {
 
 export const renderNotice = (notice: INoticeEmail, shopUrl: string): string => {
   const { badge, title, subtitle, message = [], details = [], action, note = DEFAULT_NOTE } = notice;
+  const news = details.filter(({ value }) => !isSaidIn(title, value));
   return renderEmail(
     {
-      preheader: escapeHtml(subtitle ?? title),
+      preheader: escapeHtml(previewOf(notice)),
       badge: escapeHtml(badge),
       title: escapeHtml(title),
       ...(subtitle !== undefined && { subtitle: escapeHtml(subtitle) }),
-      contentHtml: message.map((text) => paragraph(escapeHtml(text))).join('') + detailTable(details),
+      contentHtml: message.map((text) => paragraph(escapeHtml(text))).join('') + detailTable(news),
       actionButton: { text: escapeHtml(action.text), url: action.url },
       noteHtml: escapeHtml(note),
     },

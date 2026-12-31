@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useTakeOrdered } from '@/features/bag/hooks/use-take-ordered';
@@ -28,12 +28,13 @@ const usePlacedOrder = (orderId: number | null) => {
 
   const load = useCallback(async (): Promise<void> => {
     if (orderId === null) return;
+    setOrder((current) => (current?.id === orderId ? current : undefined));
     try {
       const placed = await readOrder(orderId);
       setOrder(placed);
       trackPurchase(placed);
     } catch (error) {
-      setOrder(null);
+      setOrder((current) => (current?.id === orderId ? current : null));
       notify({ tone: 'danger', title: problemText(error) });
     }
   }, [orderId, notify, problemText]);
@@ -46,29 +47,44 @@ const usePlacedOrder = (orderId: number | null) => {
 };
 
 /** Back from the payment page: the order exists once the bank has confirmed the transfer. */
-const useReturnedCheckout = (sessionId: number | null): SessionStatus | undefined => {
+const useReturnedCheckout = (sessionId: number | null) => {
   const router = useRouter();
   const takeOrdered = useTakeOrdered();
   const [status, setStatus] = useState<SessionStatus>();
-  const isWaiting = sessionId !== null && (status === undefined || status === 'OPEN' || status === 'PAID');
+  const [hasFailed, setHasFailed] = useState(false);
+  const isWaiting =
+    sessionId !== null && !hasFailed && (status === undefined || status === 'OPEN' || status === 'PAID');
+  const latest = useRef({ router, takeOrdered });
+  useEffect(() => {
+    latest.current = { router, takeOrdered };
+  }, [router, takeOrdered]);
 
-  const ask = async (): Promise<void> => {
+  const ask = useCallback(async (): Promise<void> => {
     if (sessionId === null) return;
     const params = { path: { sessionId } };
     const answer = await answerOf(visitorApi().GET('/api/v1/checkout/sessions/{sessionId}', { params }));
+    setHasFailed(false);
     setStatus(answer.status);
     if (answer.orderId === null) return;
-    void takeOrdered(answer.orderId);
-    router.replace(thankYouPath(answer.orderId));
-  };
-  useEffect(() => {
-    ask().catch(() => {
-      setStatus('FAILED');
-    });
-    // Once; the polling goes on.
+    void latest.current.takeOrdered(answer.orderId);
+    latest.current.router.replace(thankYouPath(answer.orderId));
   }, [sessionId]);
+
+  const check = useCallback(async (): Promise<void> => {
+    if (sessionId === null) return;
+    setHasFailed(false);
+    try {
+      await ask();
+    } catch {
+      setHasFailed(true);
+    }
+  }, [sessionId, ask]);
+
+  useEffect(() => {
+    void check();
+  }, [check]);
   usePolling(ask, ASK_INTERVAL_MS, isWaiting);
-  return status;
+  return { status, hasFailed, retry: check };
 };
 
 const returnedKey = (status: SessionStatus, hasGivenUp: boolean) => {
@@ -90,21 +106,59 @@ const Waiting = () => {
 
 const OwnOrder = ({ orderId, sessionId, outcome }: IThankYouProps) => {
   const t = useTranslations('checkout');
+  const tCommon = useTranslations('common');
   const tPayment = useTranslations('checkoutPayment');
   const { order, load } = usePlacedOrder(orderId);
-  const status = useReturnedCheckout(orderId === null ? sessionId : null);
+  const session = useReturnedCheckout(orderId === null ? sessionId : null);
   if (order) return <PlacedOrderPanel order={order} outcome={outcome} onPaid={load} />;
 
-  const isLoading = status === undefined && (sessionId !== null || (orderId !== null && order === undefined));
+  const { status, hasFailed } = session;
+  const isLoading =
+    !hasFailed && status === undefined && (sessionId !== null || (orderId !== null && order === undefined));
   return (
     <div className="thanks-hero is-waiting">
       {isLoading ? (
         <Waiting />
       ) : (
         <>
-          <h1>{t('title')}</h1>
-          <p>{status ? tPayment('returnTitle') : t('validationOrder')}</p>
+          <h1>{status || hasFailed ? tPayment('returnTitle') : t('historyTitle')}</h1>
+          {!status && !hasFailed && <p role="alert">{t('validationOrder')}</p>}
         </>
+      )}
+      {!isLoading && !status && !hasFailed && (
+        <div className="thanks-status">
+          {orderId !== null && (
+            <button
+              type="button"
+              className="mu-button"
+              onClick={() => {
+                void load();
+              }}
+            >
+              {tCommon('retry')}
+            </button>
+          )}
+          <Link href="/order-history" className={orderId !== null ? 'mu-button-secondary' : 'mu-button'}>
+            {t('history')}
+          </Link>
+        </div>
+      )}
+      {hasFailed && (
+        <div className="thanks-status" role="alert">
+          <p>{tCommon('error')}</p>
+          <button
+            type="button"
+            className="mu-button"
+            onClick={() => {
+              void session.retry();
+            }}
+          >
+            {tCommon('retry')}
+          </button>
+          <Link href="/cart" className="mu-button-secondary">
+            {tPayment('backToCart')}
+          </Link>
+        </div>
       )}
       {status && (
         <div className="thanks-status" role="status">

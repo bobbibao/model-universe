@@ -24,7 +24,11 @@ interface ICardPartProps {
   readonly product: IShopProductCardData;
 }
 
-const Photo = ({ product }: ICardPartProps) => {
+export interface IShopProductCardProps extends ICardPartProps {
+  readonly isPriority?: boolean | undefined;
+}
+
+const Photo = ({ product, isPriority = false }: IShopProductCardProps) => {
   const t = useTranslations('catalog');
   const tTile = useTranslations('productTile');
   const { stock, discountPercent, salePriceVnd, listPriceVnd } = product;
@@ -35,13 +39,14 @@ const Photo = ({ product }: ICardPartProps) => {
       <ProductStage
         src={product.imageUrl}
         alt={product.name}
+        priority={isPriority}
         sizes="(min-width: 1440px) 320px, (min-width: 1024px) 28vw, (min-width: 640px) 33vw, 50vw"
         className="studio-card-stage"
       />
       <div className="product-tile-badges">
         <div className="tile-condition-badges">
           <span className={`tile-condition ${product.isNew ? 'is-new' : 'is-preowned'}`}>
-            {product.isNew ? t('new') : product.conditionBadge}
+            {product.isNew ? t('new') : product.conditionBadge.replace(/^2hand\b/, t('preowned'))}
           </span>
         </div>
         {stock <= 0 ? <span className="tile-soldout">{t('soldOut')}</span> : null}
@@ -69,7 +74,7 @@ const SaveButton = ({ product }: ICardPartProps) => {
       aria-pressed={isOnList}
       aria-label={t(isOnList ? 'unsaveProduct' : 'saveProduct', { name: product.name })}
       disabled={isBusy(productId)}
-      onClick={() => void toggle(productId, product.name)}
+      onClick={() => void toggle(productId)}
     >
       <SaveHeart size={18} />
     </button>
@@ -162,11 +167,11 @@ const Availability = ({ product: { stock, sold, discountEndsAt, discountPercent 
 };
 
 /** The card of a product with its heart and the way into the bag; a sold-out one offers to tell when it is back. */
-export const ShopProductCard = ({ product }: ICardPartProps) => {
+export const ShopProductCard = ({ product, isPriority = false }: IShopProductCardProps) => {
   const isSoldOut = product.stock <= 0;
   return (
     <div className={`mu-product product-tile group flex flex-col ${isSoldOut ? 'is-out-of-stock is-soldout' : ''}`}>
-      <Photo product={product} />
+      <Photo product={product} isPriority={isPriority} />
       <SaveButton product={product} />
       <div className="product-tile-body">
         <Tags product={product} />

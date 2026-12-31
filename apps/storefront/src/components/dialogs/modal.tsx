@@ -96,9 +96,9 @@ export const Modal = ({
         }`}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-stroke px-6 py-4 dark:border-strokedark">
-          <h3 id={titleId} className="text-lg font-semibold text-black dark:text-white">
+          <h2 id={titleId} className="text-lg font-semibold text-black dark:text-white">
             {title}
-          </h3>
+          </h2>
           <button
             type="button"
             onClick={onClose}

@@ -383,7 +383,15 @@ describe('keyboard and focus accessibility across daily staff workflows', () => 
           items: [
             {
               ...{ id: 3, email: 'an@test.example', firstName: 'An', lastName: 'Nguyễn', phone: '0901234567' },
-              ...{ address: '12 Lê Lợi', gender: null, avatar: null, role: 'USER', commerceScopes: [], isActive: true },
+              ...{
+                address: '12 Lê Lợi',
+                gender: null,
+                birthDate: null,
+                avatar: null,
+                role: 'USER',
+                commerceScopes: [],
+                isActive: true,
+              },
               ...{ createdAt: AT, updatedAt: AT, completedOrders: 2, lastDeliveredAt: AT },
             },
           ],

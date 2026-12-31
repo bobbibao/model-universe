@@ -91,7 +91,7 @@ export const DisputeSection = ({ canDispute, canSettle, ...work }: IDisputeSecti
       ) : null}
       {isDisputed && canSettle ? <ResolveForm {...work} /> : null}
       {isDisputed && !canSettle ? (
-        <p className="text-sm text-muted dark:text-bodydark">Cần người có quyền tuân thủ ghi quyết định xử lý.</p>
+        <p className="text-sm text-muted dark:text-bodydark">Cần người có quyền pháp chế ghi quyết định xử lý.</p>
       ) : null}
       {!isDisputed && canDispute ? (
         <Folded title="Đánh dấu tranh chấp">

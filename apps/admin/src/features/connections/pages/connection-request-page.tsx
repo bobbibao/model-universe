@@ -36,13 +36,24 @@ const RequestForm = ({ requestId, request }: { readonly requestId: string; reado
   const [allowed, setAllowed] = useState<readonly Scope[]>(scopes.filter((scope) => scope !== PERSONAL_SCOPE));
   const [password, setPassword] = useState('');
   const [isChecked, setIsChecked] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'allow' | 'refuse'>();
   const [isLeaving, setIsLeaving] = useState(false);
   const params = { path: { requestId } };
+  const isPending = isBusy || isLeaving;
 
-  const answer = async (send: () => Promise<{ readonly continueTo: string }>): Promise<void> => {
+  const answer = async (
+    action: 'allow' | 'refuse',
+    send: () => Promise<{ readonly continueTo: string }>,
+  ): Promise<void> => {
     let next = '';
     const { isDone } = await write(async () => {
-      next = (await send()).continueTo;
+      setPendingAction(action);
+      try {
+        next = (await send()).continueTo;
+      } catch (error) {
+        setPendingAction(undefined);
+        throw error;
+      }
     });
     if (!isDone) return;
     // The buttons stay off while the browser goes back to the application.
@@ -56,7 +67,7 @@ const RequestForm = ({ requestId, request }: { readonly requestId: string; reado
       focusFirstError(form);
       return;
     }
-    await answer(async () => {
+    await answer('allow', async () => {
       assertDone(await shopApi.POST('/api/v1/admin/auth/step-up', { body: { password } }));
       return bodyOf(await shopApi.POST(`${PATH}/allow`, { params, body: { scopes: [...allowed] } }));
     });
@@ -127,13 +138,18 @@ const RequestForm = ({ requestId, request }: { readonly requestId: string; reado
       />
       {problem ? <Alert>{problem}</Alert> : null}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" isLoading={isBusy || isLeaving} disabled={scopes.length === 0}>
+        <Button
+          type="submit"
+          isLoading={isPending && pendingAction === 'allow'}
+          disabled={isPending || scopes.length === 0}
+        >
           Cho phép
         </Button>
         <Button
           variant="secondary"
-          disabled={isBusy || isLeaving}
-          onClick={() => void answer(async () => bodyOf(await shopApi.POST(`${PATH}/refuse`, { params })))}
+          isLoading={isPending && pendingAction === 'refuse'}
+          disabled={isPending}
+          onClick={() => void answer('refuse', async () => bodyOf(await shopApi.POST(`${PATH}/refuse`, { params })))}
         >
           Từ chối
         </Button>

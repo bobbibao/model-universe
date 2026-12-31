@@ -200,6 +200,7 @@ describe('sign-in page', () => {
 
 describe('sign-up page', () => {
   it('confirms the email address, then creates the account', async () => {
+    let isCodeValid = false;
     const api = fakeVisitorApi({
       ...GUEST,
       'POST /api/v1/auth/register/request-otp': {},
@@ -207,9 +208,10 @@ describe('sign-up page', () => {
         (body as { otp: string }).otp === '123456'
           ? { body: { registrationToken: 'made-up-token' } }
           : refusal(400, 'WRONG_CODE'),
+      'GET /api/v1/promotions/referral': () => ({ body: { isValid: isCodeValid } }),
       'POST /api/v1/auth/register': { status: 201, body: { user: ACCOUNT } },
     });
-    show(await SignUpPage(localeOf('vi')));
+    show(await SignUpPage({ ...localeOf('vi'), searchParams: Promise.resolve({ ref: 'HAKX7B' }) }));
 
     type(/^Email/, 'khach@shop.example');
     press('Gửi mã OTP');
@@ -225,7 +227,28 @@ describe('sign-up page', () => {
     expect(await screen.findByLabelText('Họ')).toBeInTheDocument();
     press('Hoàn tất đăng ký');
     expect(await screen.findByText('Vui lòng chọn giới tính.')).toBeInTheDocument();
+
+    // The code of the link is filled in; a wrong one is put right before the account exists.
+    expect(screen.getByLabelText(/^Mã giới thiệu/)).toHaveValue('HAKX7B');
+    type(/^Tên/, 'An');
+    type(/^Họ/, 'Nguyễn');
+    type(/^Giới tính/, 'F');
+    type(/^Ngày sinh/, '1998-05-20');
+    type(/^Số điện thoại/, '0900000001');
+    type(/^Địa chỉ/, '1 Đường Thử');
+    type(/^Mật khẩu/, 'made-up-password');
+    type(/^Nhập lại mật khẩu/, 'made-up-password');
+    press('Hoàn tất đăng ký');
+    expect(await screen.findByText(/^Không có mã giới thiệu này/)).toBeInTheDocument();
     expect(api.callsOf('POST /api/v1/auth/register')).toEqual([]);
+    isCodeValid = true;
+    type(/^Mã giới thiệu/, 'GOOD22');
+    press('Hoàn tất đăng ký');
+    await waitFor(() => {
+      expect(api.callsOf('POST /api/v1/auth/register')).toMatchObject([
+        { birthDate: '1998-05-20', referralCode: 'GOOD22', gender: 'F' },
+      ]);
+    });
   });
 });
 
@@ -235,7 +258,7 @@ describe('sign-up page after it was loaded again', () => {
       ...GUEST,
       'POST /api/v1/auth/register/request-otp': refusal(429, 'CODE_JUST_SENT', { 'Retry-After': '40' }),
     });
-    show(await SignUpPage(localeOf('vi')));
+    show(await SignUpPage({ ...localeOf('vi'), searchParams: Promise.resolve({ ref: 'HAKX7B' }) }));
     type(/^Email/, 'khach@shop.example');
     press('Gửi mã OTP');
     expect(await screen.findByLabelText(/^Mã OTP/)).toBeInTheDocument();
@@ -299,6 +322,29 @@ describe('account page', () => {
     expect(screen.queryByText('Thông tin cá nhân')).not.toBeInTheDocument();
   });
 
+  it('keeps the requested section in the sign-in redirect for a guest', async () => {
+    fakeVisitorApi(GUEST);
+    await showAccount('orders');
+    expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toHaveAttribute(
+      'href',
+      '/auth/signin?redirect=%2Fuser-profile%3Fsection%3Dorders',
+    );
+  });
+
+  it('shows a retry alert instead of guest sign-in when the session check fails', async () => {
+    let shouldFail = true;
+    fakeVisitorApi({
+      [ME]: () => (shouldFail ? { status: 500 } : { body: { user: ACCOUNT } }),
+      'GET /api/v1/loyalty': { body: MEMBERSHIP },
+    });
+    await showAccount();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Chưa tải được tài khoản.');
+    shouldFail = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByText('Đồng')).toBeInTheDocument();
+  });
+
   it('shows the details and the points of the server, and sends only what changed', async () => {
     const api = fakeVisitorApi({
       ...SIGNED_IN,
@@ -325,6 +371,9 @@ describe('account page', () => {
     });
     await showAccount('account');
     fireEvent.click(await screen.findByRole('button', { name: 'Đổi mật khẩu' }));
+    const dialog = screen.getByRole('dialog', { name: 'Đổi mật khẩu' });
+    expect(within(dialog).getByRole('button', { name: 'Hủy' }).className).toContain('min-h-11');
+    expect(within(dialog).getByRole('button', { name: 'Cập nhật' }).className).toContain('min-h-11');
     type(/^Mật khẩu hiện tại/, 'wrong-password');
     type(/^Mật khẩu mới/, 'made-up-password-2');
     type(/^Nhập lại mật khẩu mới/, 'made-up-password-2');
@@ -375,9 +424,9 @@ describe('address book', () => {
   };
   const chooseHome = async (): Promise<void> => {
     fireEvent.focus(screen.getByLabelText(/^Tỉnh\/Thành phố/));
-    fireEvent.click(await screen.findByRole('button', { name: 'Thành phố Hồ Chí Minh' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Thành phố Hồ Chí Minh' }));
     fireEvent.focus(screen.getByLabelText(/^Phường\/Xã/));
-    fireEvent.click(await screen.findByRole('button', { name: 'Phường Bến Nghé' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Phường Bến Nghé' }));
     type(/^Số nhà, tên đường/, '1 Đường Thử');
   };
 
@@ -483,5 +532,19 @@ describe('address book', () => {
     await waitFor(() => {
       expect(api.callsOf('POST /api/v1/addresses/3/remove')).toEqual([{ expectedVersion: 2 }]);
     });
+  });
+
+  it('shows a retry alert instead of hanging on loading when the session check fails', async () => {
+    let shouldFail = true;
+    fakeVisitorApi({
+      ...AREAS,
+      [ME]: () => (shouldFail ? { status: 500 } : { body: { user: ACCOUNT } }),
+      'GET /api/v1/addresses': { body: [HOME] },
+    });
+    await showBook();
+    const alert = await screen.findByRole('alert');
+    shouldFail = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByRole('heading', { name: 'Nhà' })).toBeInTheDocument();
   });
 });

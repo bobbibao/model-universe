@@ -9,16 +9,19 @@ import {
   StatusBadge,
   useToast,
 } from '@mu/ui';
-import { useState } from 'react';
-import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
+import { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { useSearchText } from '../../../hooks/use-search-text';
 import { useWrite } from '../../../hooks/use-write';
 import { paginationOf } from '../../../lib/utils/list-size';
 import {
+  fetchSuppliers,
   type ISupplierQuery,
   isSortKey,
-  loadSuppliers,
+  readSupplierQuery,
   STATUS_OPTIONS,
   type Supplier,
   supplierSearch,
@@ -28,36 +31,48 @@ import {
 import { SupplierModal } from '../components/supplier-modal';
 import { removeSupplier } from '../utils/supplier-writes';
 
-export const loader = ({ request }: LoaderFunctionArgs) => loadSuppliers(request.url);
-
 export const Page = () => {
-  const { query, suppliers } = useLoaderData<typeof loader>();
-  const [, setSearch] = useSearchParams();
-  const { revalidate } = useRevalidator();
+  const [search, setSearch] = useSearchParams();
   const { notify } = useToast();
-  const isLoading = useNavigation().state === 'loading';
   const { write, problem, clearProblem } = useWrite();
+  const pageContainer = useRef<HTMLElement>(null);
   const [modalTarget, setModalTarget] = useState<Supplier | null | undefined>();
   const [removed, setRemoved] = useState<Supplier>();
 
-  const show = (changes: Partial<ISupplierQuery>): void => {
-    setSearch(supplierSearch({ ...query, page: 1, ...changes }), { replace: 'q' in changes });
+  const query = readSupplierQuery(search);
+  const show = (changes: Partial<ISupplierQuery>, replace = false): void => {
+    setSearch(supplierSearch({ ...query, page: 1, ...changes }), { replace: replace || 'q' in changes });
   };
 
   const [text, setText] = useSearchText(query.q, (q) => {
     show({ q });
   });
 
+  const {
+    data: suppliers,
+    isLoading,
+    problem: loadProblem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page: query.page,
+    queryKey: JSON.stringify({ q: query.q, status: query.status, sort: query.sort, direction: query.direction }),
+    onPageChange: (page) => {
+      show({ page }, true);
+    },
+    load: (page, perPage) => fetchSuppliers({ ...query, page }, perPage),
+  });
+
   const remove = async (supplier: Supplier): Promise<void> => {
     const { isDone } = await write(async () => {
       await removeSupplier(supplier.id);
-      await revalidate();
+      await reload();
     });
     if (isDone) notify({ tone: 'success', title: `Đã xóa nhà cung cấp ${supplier.name}.` });
   };
 
   const columns: readonly IDataTableColumn<Supplier>[] = [
-    { key: 'id', header: 'ID', isSortable: true, className: 'tabular-nums whitespace-nowrap' },
+    { key: 'id', header: 'Mã', isSortable: true, className: 'tabular-nums whitespace-nowrap' },
     { key: 'name', header: 'Tên', isSortable: true, isEssential: true, className: 'min-w-48 font-medium' },
     { key: 'contactName', header: 'Người liên hệ', isSortable: true, render: ({ contactName }) => contactName ?? '—' },
     { key: 'contactPhone', header: 'Số điện thoại', render: ({ contactPhone }) => contactPhone ?? '—' },
@@ -123,6 +138,7 @@ export const Page = () => {
 
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title="Nhà cung cấp"
       actions={
@@ -135,7 +151,18 @@ export const Page = () => {
           Thêm nhà cung cấp
         </Button>
       }
-      banner={problem ? <Alert>{problem}</Alert> : undefined}
+      banner={
+        problem || loadProblem ? (
+          <div className="space-y-2">
+            {problem ? <Alert>{problem}</Alert> : null}
+            {loadProblem ? (
+              <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+                {loadProblem}
+              </LoadProblem>
+            ) : null}
+          </div>
+        ) : undefined
+      }
       filters={
         <FilterBar
           className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent"
@@ -158,15 +185,15 @@ export const Page = () => {
     >
       <DataTable
         columns={columns}
-        data={suppliers.items}
+        data={suppliers?.items ?? []}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Chưa có nhà cung cấp nào."
+        emptyText='Chưa có nhà cung cấp nào. Bấm "Thêm nhà cung cấp" để tạo mới.'
         sort={toSortState(query)}
         onSortChange={({ key, direction }) => {
           if (isSortKey(key)) show({ sort: key, direction });
         }}
-        pagination={paginationOf(suppliers)}
+        pagination={suppliers ? paginationOf(suppliers) : undefined}
         onPageChange={(next) => {
           show({ page: next });
         }}
@@ -180,9 +207,7 @@ export const Page = () => {
           onClose={() => {
             setModalTarget(undefined);
           }}
-          onSaved={async () => {
-            await revalidate();
-          }}
+          onSaved={reload}
         />
       ) : null}
       {removed ? (

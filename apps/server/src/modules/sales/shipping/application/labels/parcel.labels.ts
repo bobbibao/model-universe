@@ -22,6 +22,7 @@ export class ParcelLabels {
     const lines = await this.orders.listLines(
       waybills.filter((waybill) => !parcelOf(waybill)).map(({ orderId }) => orderId),
     );
+    const gifts = await this.orders.listGifts(waybills.map(({ orderId }) => orderId));
     return waybills.map((waybill) => {
       const { orderId, recipient, package: box, carrierName, carrierCode, trackingNumber } = waybill;
       const parcel = parcelOf(waybill);
@@ -44,7 +45,14 @@ export class ParcelLabels {
         address: addressLineOf(recipient),
         codAmountVnd: waybill.codAmountVnd,
         note: recipient.note,
-        items: items.map(({ name, quantity }) => ({ name, quantity })),
+        items: [
+          ...items.map(({ name, quantity }) => ({ name, quantity })),
+          // In the first parcel, for whoever packs it.
+          ...(waybill.parcelIndex === 1 ? (gifts.get(orderId) ?? []) : []).map(({ name, quantity }) => ({
+            name: `Quà tặng: ${name}`,
+            quantity,
+          })),
+        ],
         printedAt: waybill.printedAt,
         printCount: waybill.printCount,
         createdAt: waybill.createdAt,

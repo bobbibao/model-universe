@@ -68,9 +68,15 @@ it('lists the holds and shows those of one status', async () => {
     'GET reservations': () => ({ body: [holdOf(), holdOf({ id: 6, status: 'cancel_requested', isDisputed: true })] }),
   });
   openAdmin('/reservations?status=cancel_requested');
-  expect(await screen.findByRole('link', { name: 'H6' })).toHaveAttribute('href', '/reservations/6');
+  const holdLink = await screen.findByRole('link', { name: 'H6' });
+  expect(holdLink).toHaveAttribute('href', '/reservations/6');
+  expect(holdLink.parentElement).toHaveClass('max-sm:min-h-11');
+  expect(holdLink.parentElement).not.toHaveClass('min-h-11');
   expect(screen.getByText('Đang tranh chấp')).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'H5' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('combobox', { name: 'Trạng thái' }));
+  expect(screen.getByRole('option', { name: 'Đã thanh toán đủ' })).toBeVisible();
+  expect(screen.getByRole('option', { name: 'Đã thanh toán đủ (quy tắc cũ)' })).toBeVisible();
 });
 
 describe('money of a hold', () => {
@@ -164,6 +170,31 @@ describe('money of a hold', () => {
     expect(await screen.findByText(/Đang có tranh chấp/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Lập yêu cầu hoàn tiền' })).not.toBeInTheDocument();
   });
+
+  it('resets the reversal form to the remaining paid amount after a partial reversal', async () => {
+    let paidVnd = 200_000;
+    const { user } = openHold(holdOf({ paidVnd }), {
+      'GET reservations/5': () => ({ body: holdOf({ paidVnd }) }),
+      'POST reservations/5/payment-reversals': () => {
+        paidVnd = 150_000;
+        return { body: holdOf({ paidVnd }) };
+      },
+    });
+    const form = await unfold(user, 'Ngân hàng lấy lại tiền');
+    const amount = form.getByLabelText(/^Số tiền bị lấy lại/);
+    await user.clear(amount);
+    await user.type(amount, '50000');
+    await user.type(form.getByLabelText(/^Mã giao dịch lấy lại tiền/), 'REV-2026-01');
+    await user.type(form.getByLabelText(/^Thông tin đối chiếu/), 'Sao kê trừ lại');
+    await user.click(form.getByRole('checkbox'));
+    await user.click(form.getByRole('button', { name: 'Ghi nhận tiền bị lấy lại' }));
+    expect(await screen.findByText('Đã ghi nhận khoản tiền bị lấy lại.')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(form.getByLabelText(/^Số tiền bị lấy lại/)).toHaveValue('150.000');
+    });
+    expect(form.getByLabelText(/^Mã giao dịch lấy lại tiền/)).toHaveValue('');
+    expect(form.getByRole('checkbox')).not.toBeChecked();
+  });
 });
 
 describe('the goods of a hold', () => {
@@ -217,7 +248,7 @@ describe('the goods of a hold', () => {
 describe('a dispute', () => {
   it('is settled by compliance only', async () => {
     openHold(holdOf({ isDisputed: true }));
-    expect(await screen.findByText(/Cần người có quyền tuân thủ/)).toBeInTheDocument();
+    expect(await screen.findByText(/Cần người có quyền pháp chế/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/^Căn cứ giải quyết/)).not.toBeInTheDocument();
   });
 

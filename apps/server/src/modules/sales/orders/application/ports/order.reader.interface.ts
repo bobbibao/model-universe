@@ -115,6 +115,8 @@ export interface IOrderReader {
   listOnTheirWay(limit: number): Promise<IReadOrder[]>;
   /** What was bought, by order. */
   listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>>;
+  /** By order; one without gifts is missing. */
+  listGifts(orderIds: readonly number[]): Promise<ReadonlyMap<number, IOrder['gifts']>>;
   /** `returnedOrderIds`: they belong to the tab `returns` too. */
   listOfCustomer(
     customerUserId: number,

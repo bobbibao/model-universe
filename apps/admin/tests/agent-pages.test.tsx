@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -78,6 +78,7 @@ const threadOf = (id: string, status: string, values?: object) => ({
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   sessionStorage.clear();
 });
@@ -96,13 +97,63 @@ describe('the inbox of the agent', () => {
       expect.objectContaining({ metadata: { graph: 'improvement' }, status: 'interrupted' }),
     );
     await user.click(screen.getByRole('tab', { name: 'Đã đóng' }));
-    expect(await screen.findByText('Không có đề xuất nào.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Không có đề xuất nào. Các đề xuất cải tiến của AI sẽ hiện tại đây.'),
+    ).toBeInTheDocument();
     expect(address()).toBe('/ai/inbox?status=closed');
   });
 
   it('says when the AI service does not answer', async () => {
     openPage('/ai/inbox', { [`POST ${SERVER}/threads/search`]: () => refusal(503, 'AGENT_UNAVAILABLE') });
     expect(await screen.findByText(/Dịch vụ AI tạm thời không trả lời/)).toBeInTheDocument();
+  });
+
+  it('keeps the list when a refresh in the background fails, and asks again on request', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let answer: () => object = () => ({ body: [threadOf('t1', 'interrupted', { stage: 'reviewing' })] });
+    openPage('/ai/inbox', { [`POST ${SERVER}/threads/search`]: () => answer() });
+    expect(await screen.findByRole('link', { name: 'Đề xuất t1' })).toBeInTheDocument();
+
+    answer = () => refusal(503, 'AGENT_UNAVAILABLE');
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(await screen.findByText(/Dịch vụ AI tạm thời không trả lời/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Đề xuất t1' })).toBeInTheDocument();
+
+    const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => {
+      const retry = screen.getByRole('button', { name: 'Thử lại' });
+      expect(retry).toBeEnabled();
+      expect(retry).toHaveFocus();
+    });
+
+    answer = () => ({ body: [threadOf('t2', 'interrupted', { stage: 'reviewing' })] });
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByRole('link', { name: 'Đề xuất t2' })).toBeInTheDocument();
+    expect(screen.queryByText(/Dịch vụ AI tạm thời không trả lời/)).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Hộp phê duyệt' })).toHaveFocus();
+    });
+  });
+
+  it('does not move focus when a background refresh clears the problem on its own', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let answer: () => object = () => ({ body: [threadOf('t1', 'interrupted', { stage: 'reviewing' })] });
+    openPage('/ai/inbox', { [`POST ${SERVER}/threads/search`]: () => answer() });
+    const link = await screen.findByRole('link', { name: 'Đề xuất t1' });
+    link.focus();
+
+    answer = () => refusal(503, 'AGENT_UNAVAILABLE');
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(await screen.findByText(/Dịch vụ AI tạm thời không trả lời/)).toBeInTheDocument();
+
+    answer = () => ({ body: [threadOf('t1', 'interrupted', { stage: 'reviewing' })] });
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    await waitFor(() => {
+      expect(screen.queryByText(/Dịch vụ AI tạm thời không trả lời/)).not.toBeInTheDocument();
+    });
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(link).toHaveFocus();
   });
 });
 
@@ -140,7 +191,7 @@ describe('a proposal', () => {
     const { sent, user } = openProposal();
     await user.type(await screen.findByLabelText('Mức giảm (%)'), 'x');
     await user.click(screen.getByRole('button', { name: 'Duyệt phương án' }));
-    expect(screen.getByText('Hãy nhập một số.')).toBeInTheDocument();
+    expect(screen.getByText('Hãy nhập một số hợp lệ (ví dụ: 10).')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Từ chối' }));
     expect(screen.getByText(/^Hãy ghi lý do/)).toBeInTheDocument();
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
@@ -183,6 +234,52 @@ describe('a proposal', () => {
       }),
     ]);
   });
+
+  it('keeps the edited decision and note when the AI service errors mid-stream', async () => {
+    const { user } = openProposal({
+      [RUN]: () => ({
+        events: [
+          { event: 'values', data: { stage: 'acting' } },
+          { event: 'error', data: 'failed' },
+        ],
+      }),
+    });
+    const percent = await screen.findByLabelText('Mức giảm (%)');
+    await user.clear(percent);
+    await user.type(percent, '18');
+    await user.type(screen.getByLabelText('Ghi chú'), 'Giữ lại ghi chú này');
+    await user.click(screen.getByRole('button', { name: 'Duyệt phương án' }));
+    await user.click(await screen.findByRole('button', { name: 'Duyệt' }));
+    expect(
+      await screen.findByText('AI gặp lỗi khi xử lý quyết định. Hãy tải lại trang để kiểm tra trạng thái rồi thử lại.'),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Mức giảm (%)')).toHaveValue('18');
+    expect(screen.getByLabelText('Ghi chú')).toHaveValue('Giữ lại ghi chú này');
+  });
+
+  it('shows Vietnamese channel names instead of raw channel codes in planned actions', async () => {
+    const channelReview = {
+      ...review,
+      options: [
+        {
+          ...discount,
+          actions: [
+            action('switch_channel', { to_channel: 'web', skus: ['MG-1'] }),
+            { ...action('switch_channel', { to_channel: 'outlet', skus: ['MG-2'] }), action_id: 'move-2' },
+            action('update_sop_checklist', { sop_id: 'QT-01', add_items: ['Chụp góc hộp'] }),
+          ],
+        },
+      ],
+    };
+    openPage('/ai/threads/t1', {
+      [`GET ${SERVER}/threads/t1`]: () => ({ body: threadOf('t1', 'interrupted') }),
+      [`GET ${SERVER}/threads/t1/state`]: () => ({ body: stateOf({ stage: 'reviewing' }, channelReview) }),
+      [`POST ${SERVER}/threads/t1/history`]: () => ({ body: [stateOf({ stage: 'reviewing' })] }),
+    });
+    expect(await screen.findByText('Trang bán hàng')).toBeInTheDocument();
+    expect(screen.getByText(/Bổ sung vào quy trình QT-01: Chụp góc hộp/)).toBeInTheDocument();
+    expect(screen.getByText('Kênh bán giảm giá')).toBeInTheDocument();
+  });
 });
 
 describe('the copilot', () => {
@@ -219,6 +316,34 @@ describe('the copilot', () => {
     ]);
   });
 
+  it('keeps the typed question and hides the empty starter screen when the AI service does not answer', async () => {
+    const { user } = openPage('/ai/copilot', {
+      [`POST ${SERVER}/threads`]: () => refusal(503, 'AGENT_UNAVAILABLE'),
+    });
+    const box = await screen.findByLabelText('Câu hỏi hoặc công việc');
+    await user.type(box, 'Kiểm tra hàng tồn lâu{Enter}');
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Dịch vụ AI tạm thời không trả lời/);
+    expect(box).toHaveValue('Kiểm tra hàng tồn lâu');
+    expect(screen.queryByText('Hôm nay mình cùng làm gì?')).not.toBeInTheDocument();
+  });
+
+  it('keeps tool review edits when resuming fails', async () => {
+    const waiting = stateOf({ messages: MESSAGES }, toolReview);
+    const { user } = openPage('/ai/copilot?chat=c4', {
+      [`GET ${SERVER}/threads/c4/state`]: () => ({ body: waiting }),
+      [`POST ${SERVER}/threads/c4/history`]: () => ({ body: [waiting] }),
+      [`POST ${SERVER}/threads/c4/runs/stream`]: () => refusal(503, 'AGENT_UNAVAILABLE'),
+    });
+    const card = within(await screen.findByRole('region', { name: 'Cần bạn duyệt' }));
+    await user.click(card.getByText('Sửa trước khi duyệt'));
+    const days = card.getByLabelText('Thời gian (ngày)');
+    await user.clear(days);
+    await user.type(days, '5');
+    await user.click(card.getByRole('button', { name: 'Gửi quyết định' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Dịch vụ AI tạm thời không trả lời/);
+    expect(card.getByLabelText('Thời gian (ngày)')).toHaveValue('5');
+  });
+
   // Another chat than above: the client shares a read of the same chat that is still on its way.
   it('changes nothing before each call has its answer', async () => {
     const RUN = `POST ${SERVER}/threads/c2/runs/stream`;
@@ -253,6 +378,29 @@ describe('the copilot', () => {
       expect(screen.getByLabelText('Câu hỏi hoặc công việc')).toBeEnabled();
       expect(screen.getByRole('button', { name: 'Gửi' })).toBeInTheDocument();
     });
+  });
+
+  it('shows Vietnamese tool names while the assistant uses tools', async () => {
+    const withTool = {
+      messages: [
+        ...MESSAGES,
+        {
+          id: 'm2',
+          type: 'ai',
+          content: '',
+          tool_calls: [
+            { id: 'tc1', name: 'create_coupon', args: {} },
+            { id: 'tc2', name: 'get_sales_summary', args: {} },
+          ],
+        },
+      ],
+    };
+    openPage('/ai/copilot?chat=c5', {
+      [`GET ${SERVER}/threads/c5/state`]: () => ({ body: stateOf(withTool) }),
+      [`POST ${SERVER}/threads/c5/history`]: () => ({ body: [stateOf(withTool)] }),
+    });
+    expect(await screen.findByText('Đang dùng: Tạo mã ưu đãi, Xem tổng kết bán hàng')).toBeInTheDocument();
+    expect(screen.queryByText(/create_coupon/)).not.toBeInTheDocument();
   });
 
   it('lets a person edit the fields of the contract', () => {
@@ -366,7 +514,7 @@ describe('the settings of the agent', () => {
     });
     await user.click(await screen.findByRole('switch', { name: /Doanh thu mục tiêu/ }));
     await user.click(screen.getByRole('button', { name: 'Lưu mục tiêu' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Hãy điền đủ các ô');
+    expect(screen.getByRole('alert')).toHaveTextContent('Hãy điền đầy đủ các ô');
     expect(sent('PUT agent/settings')).toEqual([]);
     await user.type(screen.getByRole('textbox', { name: /^Doanh thu mục tiêu/ }), '90000000');
     await user.click(screen.getByRole('button', { name: 'Lưu mục tiêu' }));
@@ -443,17 +591,43 @@ describe('the settings of the customer assistant', () => {
     });
   });
 
-  it('stay on the page when the agent does not answer', async () => {
-    open({ 'GET agent/assistant/reflexes': () => refusal(503, 'AGENT_UNAVAILABLE') });
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+  it('stay on the overview and explain when the AI service does not answer, with a retry', async () => {
+    let isUp = false;
+    const { user } = open(
+      {
+        [`POST ${SERVER}/threads/search`]: () =>
+          isUp ? { body: [threadOf('t1', 'interrupted')] } : refusal(503, 'AGENT_UNAVAILABLE'),
+      },
+      '/ai',
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Dịch vụ AI tạm thời không trả lời/);
+    expect(screen.getByRole('region', { name: 'Trợ lý đã làm gì' })).toBeInTheDocument();
+    isUp = true;
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('Mở hộp phê duyệt')).toBeInTheDocument();
+  });
+
+  it('stay on the page when the agent does not answer, and let staff retry reflexes', async () => {
+    let isUp = false;
+    const { user } = open({
+      'GET agent/assistant/reflexes': () => (isUp ? { body: [REFLEX] } : refusal(503, 'AGENT_UNAVAILABLE')),
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Dịch vụ AI tạm thời không trả lời/);
     expect(screen.getByRole('button', { name: 'Lưu ngân sách' })).toBeInTheDocument();
+    isUp = true;
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByRole('switch', { name: 'Dùng câu: đơn # đâu' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('have no limit of a day until an admin sets an amount', async () => {
     const { sent, user } = open();
     await user.click(await screen.findByRole('switch', { name: 'Giới hạn chi phí mỗi ngày' }));
     await user.click(screen.getByRole('button', { name: 'Lưu ngân sách' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Hãy điền đủ các ô');
+    expect(screen.getByRole('alert')).toHaveTextContent('Hãy điền đầy đủ các ô');
     await user.type(screen.getByRole('textbox', { name: /^Tối đa mỗi ngày/ }), '50000');
     await user.click(screen.getByRole('button', { name: 'Lưu ngân sách' }));
     await waitFor(() => {
@@ -469,7 +643,7 @@ describe('the settings of the customer assistant', () => {
     await user.click(screen.getByRole('switch', { name: 'Tự xóa sau một thời gian' }));
     await user.type(screen.getByRole('textbox', { name: /^Số ngày giữ/ }), '1.5');
     await user.click(screen.getByRole('button', { name: 'Lưu trí nhớ' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Hãy điền đủ các ô');
+    expect(screen.getByRole('alert')).toHaveTextContent('Hãy điền đầy đủ các ô');
     await user.clear(screen.getByRole('textbox', { name: /^Số ngày giữ/ }));
     await user.type(screen.getByRole('textbox', { name: /^Số ngày giữ/ }), '180');
     await user.click(screen.getByRole('button', { name: 'Lưu trí nhớ' }));

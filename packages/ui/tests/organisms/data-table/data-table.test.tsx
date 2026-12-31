@@ -94,7 +94,7 @@ describe('DataTable', () => {
       <DataTable columns={COLUMNS} data={ROWS} rowKey={(row) => row.id} storageKey="test-kits-table" />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Cột' }));
+    await user.click(screen.getByRole('button', { name: 'Cột hiển thị' }));
     const compactItem = screen.getByRole('menuitemcheckbox', { name: 'Hàng gọn' });
     expect(compactItem).toHaveAttribute('aria-checked', 'false');
     await user.click(compactItem);
@@ -114,7 +114,7 @@ describe('DataTable', () => {
 
     expect(screen.queryByRole('columnheader', { name: /Stock/ })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Cột' }));
+    await user.click(screen.getByRole('button', { name: 'Cột hiển thị' }));
     expect(screen.getByRole('menuitemcheckbox', { name: 'Hàng gọn' })).toHaveAttribute('aria-checked', 'true');
     await user.click(screen.getByRole('menuitem', { name: 'Khôi phục cột mặc định' }));
     expect(screen.getByRole('columnheader', { name: /Stock/ })).toBeInTheDocument();
@@ -136,5 +136,26 @@ describe('DataTable', () => {
     rerender(<DataTable columns={COLUMNS} data={[]} rowKey={(row) => row.id} emptyText="Nothing in stock." />);
 
     expect(screen.getByText('Nothing in stock.')).toBeInTheDocument();
+  });
+
+  it('keeps the controls of a row and a header when the page builds its columns again', () => {
+    const columnsOf = (): readonly IDataTableColumn<IKitRow>[] => [
+      ...COLUMNS,
+      {
+        key: 'actions',
+        header: <input type="checkbox" aria-label="Pick all" />,
+        render: ({ name }) => <button type="button">Edit {name}</button>,
+      },
+    ];
+    const { rerender } = render(<DataTable columns={columnsOf()} data={ROWS} rowKey={(row) => row.id} />);
+    const edit = screen.getByRole('button', { name: 'Edit Zaku II' });
+    const pickAll = screen.getByRole('checkbox', { name: 'Pick all' });
+    edit.focus();
+
+    rerender(<DataTable columns={columnsOf()} data={ROWS} rowKey={(row) => row.id} />);
+
+    expect(screen.getByRole('button', { name: 'Edit Zaku II' })).toBe(edit);
+    expect(edit).toHaveFocus();
+    expect(screen.getByRole('checkbox', { name: 'Pick all' })).toBe(pickAll);
   });
 });

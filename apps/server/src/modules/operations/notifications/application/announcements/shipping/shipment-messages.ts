@@ -54,8 +54,10 @@ export const waybillNotice = (
   const carrierName = carrierOf(parcel);
   const trackingNumber = parcel.trackingCode ?? '';
   const { codAmountVnd } = parcel;
+  const subject = `Đơn ${code} đã có mã vận đơn ${carrierName} ${trackingNumber}`;
   const html = renderNotice(
     {
+      subject,
       badge: 'Vận đơn',
       title: `Đơn hàng ${code} đã có mã vận đơn`,
       message: [
@@ -91,7 +93,7 @@ export const waybillNotice = (
       status: `Chờ ${carrierName} lấy hàng`,
       trackingUrl: trackingOf(parcel, order.id, shopUrl),
     },
-    email: { subject: `Đơn ${code} đã có mã vận đơn ${carrierName} ${trackingNumber}`, html, mailbox: 'orders' },
+    email: { subject, html, mailbox: 'orders' },
   };
 };
 
@@ -130,8 +132,7 @@ export const parcelMovedNotice = (
     {
       badge: 'Cập nhật vận chuyển',
       title,
-      subtitle: `Kiện hàng cho đơn ${code} vừa có trạng thái mới từ đơn vị giao vận.`,
-      message: [`Xin chào ${order.recipientName}, đơn hàng ${code} của bạn hiện đang ở trạng thái: ${text}.`],
+      message: [`Xin chào ${order.recipientName}, bạn có thể xem hành trình của kiện hàng bằng nút bên dưới.`],
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },
         { label: 'Đơn vị vận chuyển', value: carrierName },

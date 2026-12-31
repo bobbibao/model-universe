@@ -8,6 +8,7 @@ import type { IProposalDecision, IProposalOption, IProposalReview } from '../uti
 
 interface IReviewPanelProps {
   readonly review: IProposalReview;
+  readonly isBusy?: boolean;
   readonly problem: string | undefined;
   /** The password belongs to an option of high risk. */
   readonly onDecide: (decision: IProposalDecision, password?: string) => Promise<void>;
@@ -49,7 +50,7 @@ const Facts = ({ tier, needs_human: needsCare, estimate, brand }: IProposalOptio
 };
 
 /** The answer to a proposal. What an approval covers is signed by the server from the proposal it has, not from here. */
-export const ReviewPanel = ({ review, problem, onDecide }: IReviewPanelProps) => {
+export const ReviewPanel = ({ review, isBusy = false, problem, onDecide }: IReviewPanelProps) => {
   const [optionId, setOptionId] = useState(review.recommended_option_id);
   const [edits, setEdits] = useState<Edits>({});
   const [note, setNote] = useState('');
@@ -149,6 +150,7 @@ export const ReviewPanel = ({ review, problem, onDecide }: IReviewPanelProps) =>
         {(error ?? problem) ? <Alert>{error ?? problem}</Alert> : null}
         <div className="flex flex-wrap gap-3">
           <Button
+            disabled={isBusy}
             onClick={() => {
               ask('approve');
             }}
@@ -158,6 +160,7 @@ export const ReviewPanel = ({ review, problem, onDecide }: IReviewPanelProps) =>
           <Button
             variant="secondary"
             className="text-danger"
+            disabled={isBusy}
             onClick={() => {
               ask('reject');
             }}
@@ -167,6 +170,7 @@ export const ReviewPanel = ({ review, problem, onDecide }: IReviewPanelProps) =>
           {review.allowed_decisions.includes('respond') ? (
             <Button
               variant="ghost"
+              disabled={isBusy}
               onClick={() => {
                 ask('respond');
               }}

@@ -123,14 +123,14 @@ export const Page = () => {
   const { role } = useOutletContext<IAdminSession>();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
-  const { write, problem } = useWrite();
+  const { write, isBusy, problem } = useWrite();
   const [live, setLive] = useState<IProposalValues>();
   const values = { ...proposal.values, ...live };
   const { opportunity, decision, measurement, outcome, lessons = [], steps = [] } = values;
   const analysis = review ?? values.proposal;
   const options = review?.options ?? values.options?.filter(({ violations = [] }) => violations.length === 0) ?? [];
-  const isWaiting = proposal.status === 'interrupted' && !live;
-  const stage = isWaiting ? 'reviewing' : values.stage;
+  const isWaiting = proposal.status === 'interrupted';
+  const stage = isWaiting && !live ? 'reviewing' : values.stage;
   const kind = proposal.kind ?? opportunity?.kind;
 
   const answer = async (said: IProposalDecision, password?: string): Promise<void> => {
@@ -142,7 +142,10 @@ export const Page = () => {
         notify(
           isHandled
             ? { tone: 'success', title: 'Đã ghi nhận quyết định.' }
-            : { tone: 'danger', title: 'AI gặp lỗi khi xử lý quyết định.' },
+            : {
+                tone: 'danger',
+                title: 'AI gặp lỗi khi xử lý quyết định. Hãy tải lại trang để kiểm tra trạng thái rồi thử lại.',
+              },
         );
       } finally {
         setLive(undefined);
@@ -169,7 +172,7 @@ export const Page = () => {
       aside={
         <div className="flex flex-col gap-6">
           {review && isWaiting && role === 'ADMIN' ? (
-            <ReviewPanel key={proposal.updatedAt} review={review} problem={problem} onDecide={answer} />
+            <ReviewPanel key={proposal.updatedAt} review={review} isBusy={isBusy} problem={problem} onDecide={answer} />
           ) : null}
           {isWaiting && role !== 'ADMIN' ? <Alert tone="info">Đề xuất này chờ quản trị viên duyệt.</Alert> : null}
           <FormPageSection title="Tóm tắt">

@@ -45,9 +45,23 @@ describe('the own profile', () => {
     expect((await stored(other.id)).first_name).toBe('Mới');
   });
 
+  it('changes the gender and the birth date, and keeps the day as it is', async () => {
+    const { cookie } = await signedIn();
+    expect((await put({ gender: 'F', birthDate: '1998-05-20' }, cookie)).status).toBe(200);
+    const { body } = await put({ gender: 'M' }, cookie);
+    expect(body).toMatchObject({ user: { gender: 'M', birthDate: '1998-05-20' } });
+  });
+
   it('refuses a wrong field or none, and saves nothing', async () => {
     const { id, cookie } = await signedIn();
-    for (const wrong of [{ firstName: ' ' }, { lastName: null }, { phone: 'x' }, { address: 'abc' }]) {
+    for (const wrong of [
+      { firstName: ' ' },
+      { lastName: null },
+      { phone: 'x' },
+      { address: 'abc' },
+      { gender: 'X' },
+      { birthDate: '2999-01-01' },
+    ]) {
       const response = await put({ firstName: 'Lan', ...wrong }, cookie);
       expect(response.status).toBe(400);
       expect(response.body).toMatchObject({ details: [{ path: Object.keys(wrong)[0] }] });

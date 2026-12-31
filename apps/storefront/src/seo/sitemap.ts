@@ -55,16 +55,19 @@ const listPages = async (): Promise<readonly ISitemapPage[]> => {
 
 const listCategories = async (): Promise<readonly ISitemapPage[]> => {
   const [categories, products] = await Promise.all([getPublicCategories(), listAllProducts()]);
-  return categories.filter(isIndexableCategory).map(({ id, slug }) => ({
-    path: `/cua-hang/${slug}`,
-    lastModified: latest(products.filter(({ category }) => category?.id === id).map(({ updatedAt }) => updatedAt)),
-  }));
+  return categories
+    .filter((category) => isIndexableCategory(category) && category.slug.trim() !== '')
+    .map(({ id, slug }) => ({
+      path: `/cua-hang/${slug}`,
+      lastModified: latest(products.filter(({ category }) => category?.id === id).map(({ updatedAt }) => updatedAt)),
+    }));
 };
 
 /** One address for a model of a seller: its page shows every condition, so the newest change of any of them counts. */
 const listProductPages = async (): Promise<readonly ISitemapPage[]> => {
   const models = new Map<string, ProductCardView[]>();
   for (const product of (await listAllProducts()).toSorted((one, other) => one.id - other.id)) {
+    if (product.slug.trim() === '') continue;
     const units = models.get(familyKey(product));
     if (units) units.push(product);
     else models.set(familyKey(product), [product]);
@@ -73,7 +76,7 @@ const listProductPages = async (): Promise<readonly ISitemapPage[]> => {
     units.slice(0, 1).map(({ slug }) => ({
       path: `/san-pham/${slug}`,
       lastModified: latest(units.map(({ updatedAt }) => updatedAt)),
-      images: [...new Set(units.map(({ imageUrl }) => imageUrl).filter((url) => url !== ''))],
+      images: [...new Set(units.map(({ imageUrl }) => imageUrl.trim()).filter(Boolean))],
     })),
   );
 };
@@ -101,7 +104,8 @@ const lastmod = (date: string | undefined): string => (date === undefined ? '' :
 
 /** Every page in both languages; each names the other, as its own `<head>` does. */
 export const sitemapXml = (base: string, pages: readonly ISitemapPage[]): string => {
-  const absolute = (url: string): string => (/^https?:\/\//.test(url) ? url : `${base}${url}`);
+  const absolute = (url: string): string =>
+    /^https?:\/\//.test(url) ? url : `${base}${url.startsWith('/') ? '' : '/'}${url}`;
   const entries = pages.flatMap(({ path, lastModified, images = [] }) => {
     const alternates = [...LOCALES.map((locale) => [locale, locale] as const), ['x-default', 'vi'] as const]
       .map(([language, locale]) => {

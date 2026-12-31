@@ -3,8 +3,8 @@ import { reviewDeadline, reviewPoints, reviewWindowStart } from '../src/index.js
 
 describe('reviews of received products', () => {
   it('earn more with a photo or a video', () => {
-    expect(reviewPoints(false)).toBe(15);
-    expect(reviewPoints(true)).toBe(40);
+    expect(reviewPoints(false)).toBe(5);
+    expect(reviewPoints(true)).toBe(15);
   });
 
   it('are taken for 14 days after the delivery', () => {

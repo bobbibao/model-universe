@@ -76,5 +76,6 @@ export class OrderModel extends Model {
   @Column(DataType.TEXT) declare clickIdType: string | null;
   @Column(DataType.TEXT) declare landingPath: string | null;
   @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false }) declare hasMarketingConsent: boolean;
+  @Column({ type: DataType.JSONB, allowNull: false, defaultValue: [] }) declare gifts: IOrder['gifts'];
   @HasMany(() => OrderItemModel, 'orderId') declare items: OrderItemModel[];
 }

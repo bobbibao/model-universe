@@ -7,7 +7,7 @@ const isDisabledControl = (element: HTMLElement): boolean =>
     element instanceof HTMLTextAreaElement) &&
   element.disabled;
 
-const isLostFocus = (): boolean => {
+export const isLostFocus = (): boolean => {
   const active = document.activeElement;
   if (!active || active === document.body || active === document.documentElement) return true;
   if (!active.isConnected) return true;
@@ -15,27 +15,35 @@ const isLostFocus = (): boolean => {
 };
 
 /** Runs after React commits and any portal/dialog cleanup settles. */
-const afterPaint = (fn: () => void): void => {
+export const afterPaint = (fn: () => void): void => {
   requestAnimationFrame(() => {
     requestAnimationFrame(fn);
   });
+};
+
+/** Moves focus immediately to the main heading of `root` (or `root` itself when it has none). */
+export const focusContainerHeading = (root: HTMLElement): HTMLElement => {
+  const target = root.querySelector<HTMLElement>('h1, h2, h3') ?? root;
+  if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+  target.focus();
+  return target;
 };
 
 /** Moves focus to the main heading of a section or step so keyboard users never fall back to the page body. */
 export const focusHeading = (container: RefObject<HTMLElement | null>): void => {
   afterPaint(() => {
     const root = container.current;
-    if (!root) return;
-    const target = root.querySelector<HTMLElement>('h1, h2, h3') ?? root;
-    if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
-    target.focus();
+    if (!root?.isConnected) return;
+    focusContainerHeading(root);
   });
 };
 
 /** After a local state change that removes or disables the active button, rescues focus back to its section. */
 export const focusWhenLost = (container: RefObject<HTMLElement | null>): void => {
   afterPaint(() => {
-    if (isLostFocus()) focusHeading(container);
+    const root = container.current;
+    if (!root?.isConnected) return;
+    if (isLostFocus()) focusContainerHeading(root);
   });
 };
 
@@ -50,7 +58,9 @@ export const useRescueFocus = (container: RefObject<HTMLElement | null>, watch: 
     if (!isArmed.current) return;
     isArmed.current = false;
     afterPaint(() => {
-      if (isLostFocus()) focusHeading(container);
+      const root = container.current;
+      if (!root?.isConnected) return;
+      if (isLostFocus()) focusContainerHeading(root);
     });
   }, [container, watch]);
 

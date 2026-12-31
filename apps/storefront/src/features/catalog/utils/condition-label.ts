@@ -9,10 +9,11 @@ export const conditionLabel = (id: number, nodes: IFilterChoices['conditionNodes
     .map(({ nameEn, nameVi }) => (locale === 'en' ? nameEn : nameVi) || nameVi)
     .join(' / ');
 
-/** The first two are called the same in both languages, whatever staff name them. */
-const FIXED_LABELS: Readonly<Record<string, string>> = { new: 'New', preowned: '2hand' };
+/** English pages use "Pre-owned"; Vietnamese uses "2hand". */
+export const itemTypeLabel = (itemType: 'new' | 'preowned', locale: Locale = 'vi'): string =>
+  itemType === 'new' ? 'New' : locale === 'en' ? 'Pre-owned' : '2hand';
 
-export const conditionTypeLabel = (key: string, types: IFilterChoices['conditionTypes'], locale: Locale): string =>
-  FIXED_LABELS[key] ?? types.find((type) => type.key === key)?.[locale === 'en' ? 'nameEn' : 'nameVi'] ?? key;
-
-export const itemTypeLabel = (itemType: 'new' | 'preowned'): string => (itemType === 'new' ? 'New' : '2hand');
+export const conditionTypeLabel = (key: string, types: IFilterChoices['conditionTypes'], locale: Locale): string => {
+  if (key === 'new' || key === 'preowned') return itemTypeLabel(key, locale);
+  return types.find((type) => type.key === key)?.[locale === 'en' ? 'nameEn' : 'nameVi'] ?? key;
+};

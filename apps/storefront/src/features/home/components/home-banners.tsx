@@ -89,12 +89,13 @@ const ShopSlide = ({ photos }: Pick<ISlideProps, 'photos'>) => {
 };
 
 const Clock = ({ endsAt, label }: { readonly endsAt: string; readonly label: string }) => {
+  const t = useTranslations('homePromotions');
   const countdown = useCountdown(endsAt);
   if (!countdown) return null;
   return (
     <span className="banner-clock">
       <small>{label}</small>
-      {countdown.days > 0 ? <b>{countdown.days}d</b> : null}
+      {countdown.days > 0 ? <b>{t('days', { count: countdown.days })}</b> : null}
       {countdown.clock.split(':').map((part, index) => (
         <b key={index}>{part}</b>
       ))}

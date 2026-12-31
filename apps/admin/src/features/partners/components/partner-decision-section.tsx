@@ -53,7 +53,7 @@ interface IPartnerDecisionSectionProps {
 
 export const PartnerDecisionSection = ({ partner, onChanged }: IPartnerDecisionSectionProps) => {
   const { notify } = useToast();
-  const { write, isBusy, problem } = useWrite();
+  const { write, isBusy, problem, clearProblem } = useWrite();
   const actions = availableActionsOf(partner);
   const [action, setAction] = useState<DecisionAction | ''>('');
   const [maxListings, setMaxListings] = useState<number | null>(partner.maxListings);
@@ -144,6 +144,7 @@ export const PartnerDecisionSection = ({ partner, onChanged }: IPartnerDecisionS
           onValueChange={(next) => {
             setAction(next);
             setIsChecked(false);
+            clearProblem();
           }}
         />
         {needsLimits(action) ? (

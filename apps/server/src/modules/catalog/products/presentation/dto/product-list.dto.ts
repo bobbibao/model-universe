@@ -5,6 +5,8 @@ import { SHELF_SORTS, SHELF_STATES } from '../../application/search/product.shel
 import { ASSEMBLY_STATES, INVENTORY_STATUSES } from '../../domain/products/product-sheet.js';
 
 const MAX_CHOICES = 50;
+/** The whole catalog on one screen, to choose products for a change to many. */
+const MAX_SHELF_PAGE = 500;
 
 const text = z.string().trim().max(200);
 const itemType = z.enum(['new', 'preowned']);
@@ -55,6 +57,7 @@ export const listShelfByModelSchema = z.object({
 export type ListShelfByModelDto = z.output<typeof listShelfByModelSchema>;
 
 export const listShelfSchema = listShelfByModelSchema.extend({
+  perPage: z.coerce.number().int().min(1).max(MAX_SHELF_PAGE).default(10),
   sort: z.enum(SHELF_SORTS).default('id'),
   direction: z.enum(['asc', 'desc']).default('asc'),
 });

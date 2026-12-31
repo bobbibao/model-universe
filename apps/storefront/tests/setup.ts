@@ -25,8 +25,12 @@ if (typeof window !== 'undefined') {
     this.open = false;
   };
   // Nor does it know popovers.
-  HTMLElement.prototype.showPopover = vi.fn();
-  HTMLElement.prototype.hidePopover = vi.fn();
+  HTMLElement.prototype.showPopover = vi.fn(function showPopover(this: HTMLElement) {
+    this.style.display = 'block';
+  });
+  HTMLElement.prototype.hidePopover = vi.fn(function hidePopover(this: HTMLElement) {
+    this.style.display = '';
+  });
   if (!('matchMedia' in window)) {
     Object.defineProperty(window, 'matchMedia', {
       writable: true,

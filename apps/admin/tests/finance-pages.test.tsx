@@ -115,15 +115,37 @@ describe('expenses', () => {
       'POST finance/expenses/11/reverse': () => ({ body: { id: 14 } }),
     });
     openAdmin(`/finance?${PERIOD}`);
-    const buttons = await screen.findAllByRole('button', { name: /Đảo chi phí/ });
-    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual(['Đảo chi phí #11']);
-    await userEvent.click(screen.getByRole('button', { name: 'Đảo chi phí #11' }));
+    const buttons = await screen.findAllByRole('button', { name: /Đảo khoản/ });
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual(['Đảo khoản #11']);
+    await userEvent.click(screen.getByRole('button', { name: 'Đảo khoản #11' }));
     await userEvent.type(await screen.findByLabelText(/Lý do điều chỉnh/), 'Nhập sai');
     await userEvent.click(screen.getByRole('button', { name: 'Đảo khoản này' }));
 
     expect(await screen.findByText('Đã đảo chi phí #11.')).toBeInTheDocument();
     const [sent] = calls.filter(({ call }) => call === 'POST finance/expenses/11/reverse');
     expect(sent).toMatchObject({ body: { note: 'Nhập sai' }, requestKey: expect.any(String) as string });
+  });
+
+  it('returns focus to the button that opened an expense or reversal dialog', async () => {
+    stubAdminApi(books);
+    const user = userEvent.setup();
+    openAdmin(`/finance?${PERIOD}`);
+
+    const addButton = await screen.findByRole('button', { name: 'Ghi nhận chi phí' });
+    await user.click(addButton);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(addButton).toHaveFocus();
+    });
+
+    const reverseButton = screen.getByRole('button', { name: 'Đảo khoản #11' });
+    await user.click(reverseButton);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(reverseButton).toHaveFocus();
+    });
   });
 });
 
@@ -211,6 +233,28 @@ describe('cost types', () => {
     expect(await screen.findByText('Đã xóa Thùng carton khỏi danh mục.')).toBeInTheDocument();
     expect(calls.find(({ call }) => isWrite(call))?.body).toEqual({ expectedVersion: 3 });
   });
+
+  it('returns focus to the button that opened a cost type modal or removal dialog', async () => {
+    stubAdminApi(books);
+    const user = userEvent.setup();
+    openAdmin('/finance?tab=types');
+
+    const editButton = await screen.findByRole('button', { name: 'Sửa Thùng carton' });
+    await user.click(editButton);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(editButton).toHaveFocus();
+    });
+
+    const removeButton = screen.getByRole('button', { name: 'Xóa Thùng carton' });
+    await user.click(removeButton);
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Giữ lại' }));
+    await waitFor(() => {
+      expect(removeButton).toHaveFocus();
+    });
+  });
 });
 
 describe('order costs', () => {
@@ -230,6 +274,7 @@ describe('order costs', () => {
     await userEvent.click(reviewed);
     await userEvent.click(save);
     expect(screen.getByText('Trước hết hãy nhập giá vốn cho những dòng chưa có.')).toBeInTheDocument();
+    expect(screen.queryByText('Hãy đánh dấu xác nhận.')).not.toBeInTheDocument();
     expect(calls.some(({ call }) => isWrite(call))).toBe(false);
 
     await userEvent.click(reviewed);
@@ -275,6 +320,23 @@ describe('order costs', () => {
     expect(reviewed).not.toBeChecked();
   });
 
+  it('lets staff retry when loading an order review fails', async () => {
+    let tries = 0;
+    stubAdminApi({
+      ...books,
+      'GET finance/orders/5': () => {
+        tries += 1;
+        return tries === 1 ? refusal(500, 'INTERNAL') : { body: detail };
+      },
+    });
+    openAdmin(`/finance?tab=orders&${PERIOD}`);
+    await userEvent.click(await screen.findByRole('button', { name: 'Đối soát MU5' }));
+    const dialog = await screen.findByRole('dialog');
+    const retry = await within(dialog).findByRole('button', { name: 'Thử lại' });
+    await userEvent.click(retry);
+    expect(await within(dialog).findByLabelText(/Căn cứ đối soát/)).toBeInTheDocument();
+  });
+
   it('goes back to the tab before', async () => {
     stubAdminApi(books);
     const { address, goBack } = openAdmin(`/finance?tab=expenses&${PERIOD}`);
@@ -287,11 +349,30 @@ describe('order costs', () => {
   it('searches within the period', async () => {
     const calls = stubAdminApi(books);
     const { address } = openAdmin(`/finance?tab=orders&${PERIOD}`);
-    await userEvent.type(await screen.findByRole('searchbox', { name: 'Tìm đơn để đối soát' }), 'MU5{Enter}');
+    const search = await screen.findByRole('searchbox', { name: 'Tìm đơn để đối soát' });
+    const orderLink = screen.getByRole('link', { name: 'MU5' });
+    expect(orderLink.parentElement).toHaveClass('relative', 'max-sm:min-h-11');
+    expect(orderLink).toHaveClass('after:absolute', 'after:inset-0');
+    expect(orderLink.parentElement).not.toHaveClass('min-h-11');
+    await userEvent.type(search, 'MU5{Enter}');
     await waitFor(() => {
       expect(address()).toBe(`/finance?tab=orders&${PERIOD}&q=MU5`);
     });
     expect(calls.findLast(({ call }) => call === 'GET finance/orders')?.search).toContain('q=MU5');
+  });
+
+  it('returns focus to the review button after closing the order review dialog', async () => {
+    stubAdminApi({ ...books, 'GET finance/orders/5': () => ({ body: detail }) });
+    const user = userEvent.setup();
+    openAdmin(`/finance?tab=orders&${PERIOD}`);
+
+    const reviewButton = await screen.findByRole('button', { name: 'Đối soát MU5' });
+    await user.click(reviewButton);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(reviewButton).toHaveFocus();
+    });
   });
 });
 
@@ -302,6 +383,7 @@ describe('differences', () => {
       'GET finance/differences': () => ({
         body: [
           { kind: 'order_deposit', recordId: 5, productId: null, expected: 90_000, actual: 0 },
+          { kind: 'hold_deposit', recordId: 14, productId: null, expected: 200_000, actual: 100_000 },
           { kind: 'product_stock', recordId: 3, productId: 3, expected: 4, actual: 5 },
         ],
       }),
@@ -311,6 +393,8 @@ describe('differences', () => {
     const money = await screen.findByRole('region', { name: 'Tiền trả trước của đơn' });
     expect(money).toHaveTextContent(/Đơn ghi 90\.000\s₫ · Sổ thanh toán 0\s₫/);
     expect(within(money).getByRole('link', { name: 'MU5' })).toHaveAttribute('href', '/orders/5');
+    const hold = screen.getByRole('region', { name: 'Tiền cọc giữ hàng' });
+    expect(within(hold).getByRole('link', { name: 'Phiếu giữ #14' })).toHaveAttribute('href', '/reservations/14');
     const stock = screen.getByRole('region', { name: 'Tồn kho của sản phẩm' });
     expect(stock).toHaveTextContent('Theo sổ kho 4 chiếc · Đang ghi 5 chiếc');
   });

@@ -243,7 +243,11 @@ export const Page = () => {
       banner={problem ? <Alert>{problem}</Alert> : undefined}
     >
       {items.length === 0 ? (
-        <EmptyState iconName="megaphone" title="AI chưa tạo chiến dịch nào" />
+        <EmptyState
+          iconName="megaphone"
+          title="AI chưa tạo chiến dịch nào"
+          description="Chiến dịch khuyến mãi và quảng cáo do AI tạo sẽ hiện tại đây."
+        />
       ) : (
         <div className="flex flex-col gap-6">
           {items.map((campaign) => (

@@ -5,7 +5,7 @@ import { Alert } from '../../../components/feedback/alert';
 import { focusWhenLost } from '../../../lib/focus/focus-management';
 import { useWrite } from '../../../hooks/use-write';
 import { orderPath } from '../../orders/utils/order';
-import { loadDelivery, parcelsToBook } from '../utils/delivery';
+import { bookingOf, loadDelivery, parcelsToBook } from '../utils/delivery';
 import { bookWaybill } from '../utils/delivery-writes';
 
 interface IWaitingOrder {
@@ -28,19 +28,24 @@ export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
   const section = useRef<HTMLElement>(null);
-  const [bookingId, setBookingId] = useState<number>();
-  if (orders.length === 0) return null;
+  const [booking, setBooking] = useState<IWaitingOrder>();
+  const alert = problem && booking ? <Alert>{`Đơn ${booking.orderCode} · ${problem}`}</Alert> : null;
+  if (orders.length === 0) return alert;
 
-  const book = async ({ orderId, orderCode, isOnItsWay }: IWaitingOrder): Promise<void> => {
-    setBookingId(orderId);
+  const book = async (order: IWaitingOrder): Promise<void> => {
+    const { orderId, orderCode, isOnItsWay } = order;
     const { isDone } = await write(async () => {
-      for (const parcelIndex of parcelsToBook(await loadDelivery(orderId), isOnItsWay))
-        await bookWaybill(orderId, {
-          parcelIndex,
-          requestKey: headersFor({ orderId, parcelIndex })['idempotency-key'],
-        });
+      setBooking(order);
+      try {
+        const delivery = await loadDelivery(orderId);
+        for (const parcelIndex of parcelsToBook(delivery, isOnItsWay)) {
+          const requestKey = headersFor(bookingOf(delivery, orderId, parcelIndex))['idempotency-key'];
+          await bookWaybill(orderId, { parcelIndex, requestKey });
+        }
+      } finally {
+        await onChanged().catch(() => undefined);
+      }
     });
-    await onChanged();
     focusWhenLost(section);
     if (isDone) notify({ tone: 'success', title: `Đã tạo vận đơn cho ${orderCode}.` });
   };
@@ -52,7 +57,7 @@ export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
       title={`${orders.length} đơn đã trả trước nhưng chưa đủ vận đơn`}
       description="Hệ thống tự thử lại với đơn đã xác nhận mà chưa gửi kiện nào. Bạn cũng có thể tạo ngay tại đây."
     >
-      {problem ? <Alert>{problem}</Alert> : null}
+      {alert}
       <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
         {orders.map((order) => {
           const { orderId, orderCode, isPlanned, isOnItsWay, missingParcels, recipientName, address } = order;
@@ -75,7 +80,7 @@ export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
                 <Button
                   size="sm"
                   aria-label={`Tạo vận đơn cho ${orderCode}`}
-                  isLoading={isBusy && bookingId === orderId}
+                  isLoading={isBusy && booking?.orderId === orderId}
                   disabled={isBusy}
                   onClick={() => void book(order)}
                 >

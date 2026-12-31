@@ -1,6 +1,6 @@
 /** Points for a review of a received product: more when it shows the model in photos or video. */
-export const REVIEW_POINTS = 15;
-export const REVIEW_WITH_MEDIA_POINTS = 40;
+export const REVIEW_POINTS = 5;
+export const REVIEW_WITH_MEDIA_POINTS = 15;
 
 export const reviewPoints = (hasMedia: boolean): number => (hasMedia ? REVIEW_WITH_MEDIA_POINTS : REVIEW_POINTS);
 

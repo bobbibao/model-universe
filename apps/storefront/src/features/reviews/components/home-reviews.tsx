@@ -1,4 +1,5 @@
 import { PromoIcon } from '@/components/icons/promo-icon';
+import { ProductImage } from '@/components/product/product-image';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
@@ -38,7 +39,9 @@ const HomeReview = ({ locale, review }: { readonly locale: Locale; readonly revi
         })}
       </p>
       <Link href={`/san-pham/${product.slug}`} className="home-review-product">
-        {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" width={48} height={48} /> : null}
+        <span className="home-review-thumb">
+          <ProductImage src={product.imageUrl} alt="" sizes="48px" className="object-cover" />
+        </span>
         <span>
           <strong>{product.name}</strong>
           <small>

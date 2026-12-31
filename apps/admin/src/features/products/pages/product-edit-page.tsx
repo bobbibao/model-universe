@@ -18,6 +18,7 @@ import { useWrite } from '../../../hooks/use-write';
 import { type IAdminSession, maySettleDisputes } from '../../session/utils/session';
 import { ModelProducts } from '../components/model-products';
 import { OwnershipSection } from '../components/ownership-section';
+import { lastList, RETURN_STATE } from '../utils/list-place';
 import { picturesOf, uploadPictures } from '../utils/pictures';
 import { PicturesField } from '../components/pictures-field';
 import { photoTextPath } from '../../marketing/utils/photo-text';
@@ -162,7 +163,7 @@ const ProductEditor = ({ product, choices, isAdmin }: IProductEditorProps) => {
 
   const check = async (): Promise<void> => {
     setIsChecked(true);
-    if (Object.keys(errors).length > 0) focusFirstError(fields);
+    if (Object.keys(errors).length > 0 || !pictures.main) focusFirstError(fields);
     else if (changes.isArchived === false) setQuestion('publish');
     else await save();
   };
@@ -171,7 +172,7 @@ const ProductEditor = ({ product, choices, isAdmin }: IProductEditorProps) => {
     await write(async () => {
       assertDone(await shopApi.DELETE(PATH, { params: { path: { productId: product.id } } }));
       guard.release();
-      await navigate('/products');
+      await navigate(lastList(), { state: RETURN_STATE });
       notify({ tone: 'success', title: `Đã ngừng bán ${product.name}.` });
     });
   };
@@ -190,7 +191,9 @@ const ProductEditor = ({ product, choices, isAdmin }: IProductEditorProps) => {
         actions={
           <>
             <Button asChild variant="ghost">
-              <Link to="/products">Về danh sách</Link>
+              <Link to={lastList()} state={RETURN_STATE}>
+                Về danh sách
+              </Link>
             </Button>
             {isAdmin && product.partnerId === null ? (
               <Button asChild variant="secondary">
@@ -258,7 +261,14 @@ const ProductEditor = ({ product, choices, isAdmin }: IProductEditorProps) => {
             choices={choices}
             isIdentityLocked={product.isIdentityLocked}
             canPublish={isAdmin || lock !== undefined}
-            pictures={<PicturesField pictures={pictures} onChange={setPictures} isDisabled={lock !== undefined} />}
+            pictures={
+              <PicturesField
+                pictures={pictures}
+                onChange={setPictures}
+                error={isChecked && !pictures.main ? 'Vui lòng chọn ảnh chính.' : undefined}
+                isDisabled={lock !== undefined}
+              />
+            }
             prices={
               <>
                 <dl className="divide-y divide-ivory-line rounded-control bg-fill px-3.5 py-1.5 text-sm dark:divide-strokedark dark:bg-boxdark-2">

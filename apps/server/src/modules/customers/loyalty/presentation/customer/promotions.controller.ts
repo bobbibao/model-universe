@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
@@ -6,6 +6,7 @@ import { ForbiddenError } from '#common/domain/errors.js';
 import { Public, SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { LimitRequests } from '#platform/http/request-limit.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { CheckInCommand, type ICheckInResult } from '../../application/points/commands/check-in/check-in.command.js';
 import {
@@ -16,7 +17,15 @@ import {
   type ISavedVoucher,
   SaveVoucherCommand,
 } from '../../application/coupons/commands/save-voucher/save-voucher.command.js';
-import { type SpinResult, SpinWheelCommand } from '../../application/points/commands/spin-wheel/spin-wheel.command.js';
+import {
+  type IReferralResult,
+  RedeemReferralCommand,
+} from '../../application/points/commands/redeem-referral/redeem-referral.command.js';
+import {
+  CheckReferralCodeQuery,
+  type IReferralCodeCheck,
+} from '../../application/points/queries/check-referral-code/check-referral-code.query.js';
+import { type ISpinResult, SpinWheelCommand } from '../../application/points/commands/spin-wheel/spin-wheel.command.js';
 import {
   GetMyPromotionsQuery,
   type IMyPromotionsView,
@@ -33,6 +42,10 @@ import {
   checkInResponseSchema,
   missionResponseSchema,
   recentRewardsResponseSchema,
+  referralCheckResponseSchema,
+  type ReferralCodeDto,
+  referralCodeSchema,
+  referralResponseSchema,
   savedVoucherResponseSchema,
   spinResponseSchema,
 } from '../dto/coupons/promotions.dto.js';
@@ -88,7 +101,7 @@ export class PromotionsController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Spin the wheel of today' })
   @ApiOkResponse({ standardSchema: spinResponseSchema })
-  async spin(@CurrentActor() actor: IActor): Promise<SpinResult> {
+  async spin(@CurrentActor() actor: IActor): Promise<ISpinResult> {
     return this.commandBus.execute(new SpinWheelCommand(customerId(actor)));
   }
 
@@ -101,6 +114,27 @@ export class PromotionsController {
     @CurrentActor() actor: IActor,
   ): Promise<IMissionResult> {
     return this.commandBus.execute(new ClaimMissionCommand(customerId(actor), mission));
+  }
+
+  @Get('referral')
+  @Public()
+  @LimitRequests({ name: 'referral-check', max: 60 })
+  @ApiOperation({ summary: 'Whether a member has this code to bring friends' })
+  @ApiOkResponse({ standardSchema: referralCheckResponseSchema })
+  checkReferralCode(@Query({ schema: referralCodeSchema }) { code }: ReferralCodeDto): Promise<IReferralCodeCheck> {
+    return this.queryBus.execute(new CheckReferralCodeQuery(code));
+  }
+
+  @Post('referral')
+  @LimitRequests({ name: 'referral', max: 30 })
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Enter the code of the member who brought me; both of us get points' })
+  @ApiOkResponse({ standardSchema: referralResponseSchema })
+  async redeemReferral(
+    @Body({ schema: referralCodeSchema }) { code }: ReferralCodeDto,
+    @CurrentActor() actor: IActor,
+  ): Promise<IReferralResult> {
+    return this.commandBus.execute(new RedeemReferralCommand(customerId(actor), code));
   }
 
   @Post('vouchers/:couponId/claim')

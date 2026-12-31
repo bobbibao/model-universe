@@ -23,30 +23,34 @@ export const useRequests = <TSummary extends IKnownRequest, TRequest extends IKn
   const problemText = useAccountProblem();
   const [rows, setRows] = useState<readonly TSummary[]>([]);
   const [selected, setSelected] = useState<TRequest | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
-  const [hasFailed, setHasFailed] = useState(false);
+  const [error, setError] = useState<string>();
 
   const load = useCallback(async (): Promise<void> => {
     try {
       setRows(await list());
-      setHasFailed(false);
-    } catch {
-      setHasFailed(true);
+      setError(undefined);
+    } catch (caught) {
+      setError(problemText(caught));
+    } finally {
+      setIsLoading(false);
     }
-  }, [list]);
+  }, [list, problemText]);
 
   const open = useCallback(
     async (id: number): Promise<void> => {
       setIsBusy(true);
       try {
         setSelected(await read(id));
-      } catch {
-        setHasFailed(true);
+        setError(undefined);
+      } catch (caught) {
+        setError(problemText(caught));
       } finally {
         setIsBusy(false);
       }
     },
-    [read],
+    [problemText, read],
   );
 
   useEffect(() => {
@@ -63,11 +67,11 @@ export const useRequests = <TSummary extends IKnownRequest, TRequest extends IKn
       try {
         const next = await read(id);
         setSelected((current) => (current?.id === id ? next : current));
-      } catch {
-        setHasFailed(true);
+      } catch (caught) {
+        setError(problemText(caught));
       }
     },
-    [read],
+    [problemText, read],
   );
 
   /**
@@ -92,7 +96,19 @@ export const useRequests = <TSummary extends IKnownRequest, TRequest extends IKn
     }
   };
 
-  return { rows, selected, isBusy, hasFailed, load, open, refresh, show: setSelected, step };
+  return {
+    rows,
+    selected,
+    isLoading,
+    isBusy,
+    error,
+    hasFailed: error !== undefined,
+    load,
+    open,
+    refresh,
+    show: setSelected,
+    step,
+  };
 };
 
 /** The pages of a list, which follow the request that is open. */

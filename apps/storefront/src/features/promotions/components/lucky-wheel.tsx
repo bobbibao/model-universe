@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { isMotionReduced } from '@/hooks/use-count-up';
-import type { Spin } from '../utils/promotions';
+import type { Promotions, Spin } from '../utils/promotions';
 
 const TURNS = 5;
 const TURN_MS = 4200;
@@ -19,8 +19,14 @@ const pointAt = (degrees: number, radius: number): string => {
   return `${(100 + radius * Math.cos(angle)).toFixed(2)} ${(100 + radius * Math.sin(angle)).toFixed(2)}`;
 };
 
+/** A single prize fills the circle, which one arc cannot draw. */
+const fieldOf = (start: number, slice: number): string =>
+  slice >= FULL_CIRCLE
+    ? 'M100 4 A96 96 0 1 1 100 196 A96 96 0 1 1 100 4 Z'
+    : `M100 100 L${pointAt(start, 96)} A96 96 0 ${slice > FULL_CIRCLE / 2 ? '1' : '0'} 1 ${pointAt(start + slice, 96)} Z`;
+
 export interface ILuckyWheelProps {
-  readonly prizes: readonly string[];
+  readonly prizes: Promotions['wheelPrizes'];
   readonly isOpen: boolean;
   readonly isDone: boolean;
   readonly isBusy: boolean;
@@ -32,7 +38,8 @@ export interface ILuckyWheelProps {
 
 export const LuckyWheel = ({ prizes, isOpen, isDone, isBusy, onSpin, onLanded }: ILuckyWheelProps) => {
   const t = useTranslations('promotions');
-  const isSpent = isDone || !isOpen;
+  const isClosed = !isOpen || prizes.length === 0;
+  const isSpent = isDone || isClosed;
   const [angle, setAngle] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -52,8 +59,15 @@ export const LuckyWheel = ({ prizes, isOpen, isDone, isBusy, onSpin, onLanded }:
       setIsSpinning(false);
       return;
     }
+    const index = prizes.findIndex(({ id }) => id === result.prizeId);
+    if (index < 0) {
+      // The shop changed the wheel after this page was loaded, so there is no field to stop on.
+      setIsSpinning(false);
+      onLanded(result);
+      return;
+    }
     // Stops with the middle of the field below the pointer at the top.
-    const target = FULL_CIRCLE - (result.index * slice + slice / 2);
+    const target = FULL_CIRCLE - (index * slice + slice / 2);
     setAngle((current) => current - (current % FULL_CIRCLE) + TURNS * FULL_CIRCLE + target);
     timer.current = setTimeout(
       () => {
@@ -74,17 +88,12 @@ export const LuckyWheel = ({ prizes, isOpen, isDone, isBusy, onSpin, onLanded }:
         <div className="lucky-wheel-dial">
           <span className="lucky-wheel-pointer" aria-hidden="true" />
           <svg viewBox="0 0 200 200" style={{ transform: `rotate(${String(angle)}deg)` }} aria-hidden="true">
-            {prizes.map((prize, index) => {
+            {prizes.map(({ id, label }, index) => {
               const start = index * slice;
               const { fill, text } = FIELDS[index % FIELDS.length] ?? FIELDS[0];
               return (
-                <g key={prize}>
-                  <path
-                    d={`M100 100 L${pointAt(start, 96)} A96 96 0 0 1 ${pointAt(start + slice, 96)} Z`}
-                    fill={fill}
-                    stroke="#dcdcd4"
-                    strokeWidth="0.8"
-                  />
+                <g key={id}>
+                  <path d={fieldOf(start, slice)} fill={fill} stroke="#dcdcd4" strokeWidth="0.8" />
                   <text
                     x="100"
                     y="34"
@@ -92,7 +101,7 @@ export const LuckyWheel = ({ prizes, isOpen, isDone, isBusy, onSpin, onLanded }:
                     textAnchor="middle"
                     fill={text}
                   >
-                    {prize}
+                    {label}
                   </text>
                 </g>
               );
@@ -107,7 +116,7 @@ export const LuckyWheel = ({ prizes, isOpen, isDone, isBusy, onSpin, onLanded }:
           disabled={isSpent || isBusy || isSpinning}
           onClick={() => void spin()}
         >
-          {isSpinning ? t('spinning') : t(isSpent ? 'spunToday' : 'spin')}
+          {isSpinning ? t('spinning') : t(isClosed ? 'wheelClosed' : isDone ? 'spunToday' : 'spin')}
         </button>
       </div>
     </article>

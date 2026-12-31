@@ -1,24 +1,22 @@
-import { SHOP_TIME_ZONE, useCountdown } from '@mu/ui';
+import { SHOP_TIME_ZONE, type UiLocale, useCountdown } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { PromoIcon } from '@/components/icons/promo-icon';
 import { useToast } from '@/components/feedback/toast';
 import { useRouter } from '@/i18n/navigation';
-import { useShopFormat } from '@/hooks/use-shop-format';
+import { shortAmount, useShopFormat } from '@/hooks/use-shop-format';
 import { VoucherTermsModal } from './voucher-terms';
 import { type Drop, isDrop, takenPercent, type Voucher } from '../utils/promotions';
 
 const HOT_PERCENT = 70;
 const COPIED_FOR_MS = 2000;
-const MILLION = 1_000_000;
 
-/** 30.000 ₫ is `30K` and 2.000.000 ₫ is `2TR` on the stub. */
-const shortAmount = (amountVnd: number): string =>
-  amountVnd >= MILLION ? `${String(amountVnd / MILLION)}TR` : `${String(Math.round(amountVnd / 1000))}K`;
-
-const stubValue = ({ benefitType, maxShippingVnd, fixedAmountVnd, discountPercent }: Voucher): string => {
-  if (benefitType === 'freeship') return shortAmount(maxShippingVnd ?? 0);
-  return fixedAmountVnd > 0 ? shortAmount(fixedAmountVnd) : `${String(discountPercent)}%`;
+const stubValue = (
+  { benefitType, maxShippingVnd, fixedAmountVnd, discountPercent }: Voucher,
+  locale: UiLocale,
+): string => {
+  if (benefitType === 'freeship') return shortAmount(maxShippingVnd ?? 0, locale);
+  return fixedAmountVnd > 0 ? shortAmount(fixedAmountVnd, locale) : `${String(discountPercent)}%`;
 };
 
 const yearOf = (at: Date): string => at.toLocaleDateString('en-GB', { year: 'numeric', timeZone: SHOP_TIME_ZONE });
@@ -123,7 +121,7 @@ export const VoucherTicket = ({ voucher, savedCode, isBusy, onSave }: IVoucherTi
     >
       <div className="voucher-stub">
         <PromoIcon name={isShipping ? 'truck' : 'percent'} size={18} />
-        <strong>{stubValue(voucher)}</strong>
+        <strong>{stubValue(voucher, locale)}</strong>
         <small>{t(isShipping ? 'freeship' : 'discount')}</small>
       </div>
       <div className="voucher-body">

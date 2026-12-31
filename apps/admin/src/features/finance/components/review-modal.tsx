@@ -1,6 +1,7 @@
 import { Button, formatDateTime, Modal, Money, Spinner, useToast } from '@mu/ui';
 import { useEffect, useId, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
 import { ConfirmField, MoneyField, TextAreaField } from '../../../components/forms/fields';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { useWrite } from '../../../hooks/use-write';
@@ -141,6 +142,7 @@ export const ReviewModal = ({ orderId, onClose, onSaved }: IReviewModalProps) =>
   const { write, headersFor, isBusy, problem } = useWrite();
   const [order, setOrder] = useState<BookedOrderDetail>();
   const [loadProblem, setLoadProblem] = useState<string>();
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     let isCurrent = true;
@@ -155,7 +157,7 @@ export const ReviewModal = ({ orderId, onClose, onSaved }: IReviewModalProps) =>
     return () => {
       isCurrent = false;
     };
-  }, [orderId]);
+  }, [orderId, loadAttempt]);
 
   const save = async (request: ReviewRequest): Promise<void> => {
     await write(async () => {
@@ -182,7 +184,16 @@ export const ReviewModal = ({ orderId, onClose, onSaved }: IReviewModalProps) =>
       }
     >
       <div className="space-y-4">
-        {loadProblem ? <Alert>{loadProblem}</Alert> : null}
+        {loadProblem ? (
+          <LoadProblem
+            onRetry={() => {
+              setLoadProblem(undefined);
+              setLoadAttempt((attempt) => attempt + 1);
+            }}
+          >
+            {loadProblem}
+          </LoadProblem>
+        ) : null}
         {!order && !loadProblem ? <Spinner label="Đang tải đơn hàng" /> : null}
         {order ? <ReviewForm formId={formId} order={order} onSave={(request) => void save(request)} /> : null}
         {problem ? <Alert>{problem}</Alert> : null}

@@ -48,14 +48,14 @@ export const BUYBACK_NEXT_STEPS: Readonly<Record<BuybackStatus, string>> = {
   submitted:
     'Xem ảnh và tình trạng khách khai, duyệt tổ hợp tình trạng nếu cần, rồi gửi giá sơ bộ hoặc yêu cầu thêm ảnh.',
   need_more_evidence: 'Đang chờ khách gửi thêm ảnh hoặc video. Có thể gửi giá sơ bộ ngay nếu đã đủ thông tin.',
-  quoted: 'Đã gửi giá sơ bộ, đang chờ khách gửi mô hình về shop. Có thể sửa giá sơ bộ nếu cần.',
+  quoted: 'Đã gửi giá sơ bộ, đang chờ khách gửi mô hình về cửa hàng. Có thể sửa giá sơ bộ nếu cần.',
   awaiting_item: 'Khách đã gửi mô hình. Khi nhận được kiện, kiểm tra đúng mô hình rồi xác nhận để bắt đầu kiểm định.',
   inspecting: 'Quay video mở hộp, kiểm tra hiện vật, tải lên rồi gửi giá chốt.',
   reinspection_requested: 'Khách yêu cầu kiểm tra lại. Xem ghi chú của khách, kiểm tra lại rồi gửi giá chốt mới.',
   awaiting_acceptance: 'Đã gửi giá chốt, đang chờ khách đồng ý. Có thể sửa giá chốt nếu cần.',
   awaiting_payout: 'Khách đã đồng ý giá chốt. Chuyển tiền hoặc xác nhận chênh lệch rồi ghi lại mã giao dịch.',
   returning: 'Khách không đồng ý giá. Gửi điều kiện hoàn trả, sau khi khách đồng ý thì gửi trả mô hình.',
-  completed: 'Đã thanh toán. Kiểm tra chất lượng (QC) và nhập kho để đăng bán.',
+  completed: 'Đã thanh toán. Kiểm tra chất lượng và nhập kho để đăng bán.',
   cancelled: 'Yêu cầu đã đóng, không cần thao tác thêm.',
 };
 
@@ -100,13 +100,14 @@ export const ISSUE_TYPES = Object.keys(ISSUE_TYPE_LABELS) as readonly BuybackIss
 export const MANUAL_REVIEW_LABELS: Readonly<
   Record<NonNullable<NonNullable<Buyback['estimate']>['manualReview']>, string>
 > = {
-  no_reference_price: 'Chưa khớp mô hình trong danh mục: Admin định giá.',
-  reference_not_approved: 'Giá bán mục tiêu S của mô hình chưa được Admin duyệt: Admin định giá.',
-  price_too_low: 'Giá bán thực từ 100.000đ trở xuống hoặc giá thu tối thiểu không thấp hơn giá bán: Admin định giá.',
-  issues_declared: 'Có lỗi hoặc thiếu phụ kiện: Admin xem và báo giá riêng, không trừ tự động.',
-  above_tier_table: 'Giá tham chiếu vượt ngưỡng bảng tự động: shop thẩm định riêng.',
-  zero_estimate: 'Khoản trừ lớn hơn giá thu cơ bản: shop xem xét riêng.',
-  serious_damage: 'Hư hỏng nghiêm trọng: Admin kiểm tra và báo giá riêng.',
+  no_reference_price: 'Chưa khớp mô hình trong danh mục: quản trị viên định giá.',
+  reference_not_approved: 'Giá bán mục tiêu S của mô hình chưa được quản trị viên duyệt: quản trị viên định giá.',
+  price_too_low:
+    'Giá bán thực từ 100.000đ trở xuống hoặc giá thu tối thiểu không thấp hơn giá bán: quản trị viên định giá.',
+  issues_declared: 'Có lỗi hoặc thiếu phụ kiện: quản trị viên xem và báo giá riêng, không trừ tự động.',
+  above_tier_table: 'Giá tham chiếu vượt ngưỡng bảng tự động: cửa hàng thẩm định riêng.',
+  zero_estimate: 'Khoản trừ lớn hơn giá thu cơ bản: cửa hàng xem xét riêng.',
+  serious_damage: 'Hư hỏng nghiêm trọng: quản trị viên kiểm tra và báo giá riêng.',
 };
 
 export const LISTING_CHECKS: readonly ListingCheck[] = [
@@ -144,14 +145,14 @@ export const LISTING_CHECK_LABELS: Readonly<Record<ListingCheck, string>> = {
   QC03: 'Đúng SKU, hãng, mã kit, biến thể, màu, tỉ lệ và mã chiếc/lô; nghi giả mạo thì cách ly.',
   QC04: 'Đã kiểm phụ kiện, hộp, part, khớp, sơn/custom, lỗi và mức độ nguyên bản; mô tả công khai trung thực.',
   QC05: 'Khách có quyền bán/đổi, nguồn gốc và chứng từ hợp lệ; không phải hàng đang cầm, chưa giải chấp hay tranh chấp.',
-  QC06: 'Admin đã xác nhận giá thu cuối và khách đã chấp nhận (im lặng không phải đồng ý).',
-  QC07: 'Đã thanh toán/đối soát giao dịch thu hoặc Trade có chứng từ, không thanh toán trùng.',
+  QC06: 'Quản trị viên đã xác nhận giá thu cuối và khách đã chấp nhận (im lặng không phải đồng ý).',
+  QC07: 'Đã thanh toán/đối soát giao dịch thu mua hoặc đổi hàng có chứng từ, không thanh toán trùng.',
   QC08: 'Đúng một chiếc, chưa từng nhập hay đăng trùng.',
-  QC09: 'Giá vốn H đã xác nhận bằng phiếu nhập/chi trả; phí sửa, đóng gói, ship có chứng từ; không ghi đè vốn cũ.',
-  QC10: 'Giá bán mục tiêu S > 0 đã được Admin duyệt.',
+  QC09: 'Giá vốn H đã xác nhận bằng phiếu nhập/chi trả; phí sửa, đóng gói, vận chuyển có chứng từ; không ghi đè vốn cũ.',
+  QC10: 'Giá bán mục tiêu S > 0 đã được quản trị viên duyệt.',
   QC11: 'Giá niêm yết R là giá THẬT có nguồn, hoặc bán đúng S khi chưa có R; không lấy S/0,9 để tạo giảm giá ảo.',
-  QC12: 'Đã kiểm lợi nhuận sau voucher, hạng, quà, phí ship và dự phòng điểm; thiếu dữ liệu thì không duyệt.',
-  QC13: 'Tồn thực khả dụng, giữ hàng chống bán trùng, quyền sở hữu của shop đã xác nhận.',
+  QC12: 'Đã kiểm lợi nhuận sau mã ưu đãi, hạng, quà, phí giao và dự phòng điểm; thiếu dữ liệu thì không duyệt.',
+  QC13: 'Tồn thực khả dụng, giữ hàng chống bán trùng, quyền sở hữu của cửa hàng đã xác nhận.',
   QC14: 'Đã đo khối lượng/kích thước kiện hàng khi cần (số mặc định theo tỉ lệ chỉ là ước tính).',
   QC15: 'Ảnh, tên và mô tả không lộ số điện thoại, hóa đơn, địa chỉ, giá vốn hay thông tin khách.',
   QC16: 'Người duyệt, thời điểm và lý do/bằng chứng ngoại lệ được lưu để hậu kiểm.',
@@ -165,32 +166,32 @@ export const TRADE_QUOTE_STATUS_LABELS: Readonly<Record<NonNullable<Buyback['tra
 };
 
 export const REVIEW_VOID_LABELS: Readonly<Record<string, string>> = {
-  superseded: 'Lần QC này đã được thay bằng lần mới.',
-  listing_changed: 'QC hết hiệu lực: ảnh, giá, SKU hoặc tình trạng đã đổi sau khi duyệt. Cần duyệt lại.',
+  superseded: 'Lần kiểm duyệt này đã được thay bằng lần mới.',
+  listing_changed: 'Kiểm duyệt hết hiệu lực: ảnh, giá, SKU hoặc tình trạng đã đổi sau khi duyệt. Cần duyệt lại.',
 };
 
 export const EVENT_LABELS: Readonly<Record<string, string>> = {
   submitted: 'Khách gửi yêu cầu',
-  request_evidence: 'Shop yêu cầu bổ sung ảnh/video',
+  request_evidence: 'Cửa hàng yêu cầu bổ sung ảnh/video',
   add_evidence: 'Khách bổ sung ảnh/video',
   condition_case_resolved: 'Duyệt tổ hợp tình trạng và giá S',
   condition_case_needs_evidence: 'Yêu cầu bổ sung ảnh cho tổ hợp tình trạng',
   condition_case_rejected: 'Từ chối tổ hợp tình trạng',
   preliminary_offer: 'Gửi giá sơ bộ',
-  send_item: 'Khách gửi mô hình về shop',
-  received: 'Shop xác nhận đã nhận mô hình',
+  send_item: 'Khách gửi mô hình về cửa hàng',
+  received: 'Cửa hàng xác nhận đã nhận mô hình',
   final_offer: 'Gửi giá chốt sau kiểm hàng',
   request_review: 'Khách yêu cầu kiểm tra lại',
-  approve_trade_refund: 'Duyệt khoản shop trả lại khi đổi hàng',
+  approve_trade_refund: 'Duyệt khoản cửa hàng trả lại khi đổi hàng',
   accept: 'Khách đồng ý giá chốt',
   reject: 'Khách từ chối giá chốt',
   payout: 'Ghi nhận thanh toán / tất toán đổi hàng',
   return_offer: 'Gửi điều kiện hoàn trả',
   accept_return: 'Khách đồng ý hoàn trả',
-  return_dispatched: 'Shop đã gửi trả mô hình',
+  return_dispatched: 'Cửa hàng đã gửi trả mô hình',
   intake: 'Nhập kho thành tin nháp',
-  qc_passed: 'Kiểm duyệt QC: đạt',
-  qc_failed: 'Kiểm duyệt QC: chưa đạt',
+  qc_passed: 'Kiểm duyệt trước đăng bán: đạt',
+  qc_failed: 'Kiểm duyệt trước đăng bán: chưa đạt',
   published: 'Đăng bán trên cửa hàng',
   cancel: 'Hủy yêu cầu',
 };

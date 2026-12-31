@@ -17,11 +17,11 @@ const SHOWN = 5;
 /** What a customer is told about an order; the titles are those of the inbox. */
 const KIND_LABELS: Readonly<Record<string, string>> = {
   order_confirmed: 'Đặt hàng thành công',
-  order_cancelled: 'Đơn hàng đã được huỷ',
-  order_cancel_rejected: 'Yêu cầu huỷ đơn chưa được chấp nhận',
+  order_cancelled: 'Đơn hàng đã được hủy',
+  order_cancel_rejected: 'Yêu cầu hủy đơn chưa được chấp nhận',
   order_shipped: 'Đơn hàng đang được giao',
   order_delivered: 'Đơn hàng đã giao',
-  order_meeting_deposit: 'Đặt cọc đơn GDTT thành công',
+  order_meeting_deposit: 'Đặt cọc đơn nhận tại cửa hàng thành công',
   order_cod_deposit: 'Đã xác nhận thanh toán trước',
   order_meeting_confirmed: 'Lịch giao dịch đã được xác nhận',
   order_handover_completed: 'Đã bàn giao đơn hàng',
@@ -31,10 +31,10 @@ const KIND_LABELS: Readonly<Record<string, string>> = {
   order_shipment_out_for_delivery: 'Đơn hàng đang được giao',
   order_shipment_delivered: 'Giao hàng thành công',
   order_shipment_failed: 'Đơn hàng chưa được giao thành công',
-  order_shipment_returning: 'Đơn hàng đang hoàn về shop',
-  order_shipment_returned: 'Đơn hàng đã hoàn về shop',
+  order_shipment_returning: 'Đơn hàng đang hoàn về cửa hàng',
+  order_shipment_returned: 'Đơn hàng đã hoàn về cửa hàng',
   order_shipment_exception: 'Đơn hàng gặp sự cố vận chuyển',
-  order_return_received: 'Shop đã nhận hàng trả lại',
+  order_return_received: 'Cửa hàng đã nhận hàng trả lại',
   order_return_rejected: 'Yêu cầu trả hàng bị từ chối',
 };
 
@@ -65,14 +65,17 @@ export const MessagesSection = ({ messages, canRetry, onChanged }: IMessagesSect
   if (rows.length === 0) return null;
 
   const retry = async (deliveryId: number): Promise<void> => {
-    setBusyId(deliveryId);
     await write(async () => {
-      const params = { path: { deliveryId } };
-      bodyOf(await shopApi.PUT('/api/v1/admin/notifications/deliveries/{deliveryId}/retry', { params }));
-      await onChanged();
-      notify({ tone: 'success', title: 'Tin sẽ được gửi lại sau ít giây.' });
+      setBusyId(deliveryId);
+      try {
+        const params = { path: { deliveryId } };
+        bodyOf(await shopApi.PUT('/api/v1/admin/notifications/deliveries/{deliveryId}/retry', { params }));
+        await onChanged();
+        notify({ tone: 'success', title: 'Tin sẽ được gửi lại sau ít giây.' });
+      } finally {
+        setBusyId(undefined);
+      }
     });
-    setBusyId(undefined);
   };
 
   return (

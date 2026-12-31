@@ -5,9 +5,7 @@ import type { IMissionRecords } from '../../../application/points/mission-record
 import type { Mission } from '../../../domain/points/mission.policy.js';
 
 const DONE = `
-  SELECT 'share' AS mission
-  UNION ALL
-  SELECT 'complete_profile' FROM identity."user"
+  SELECT 'complete_profile' AS mission FROM identity."user"
    WHERE id = :userId AND coalesce(phone, '') <> '' AND coalesce(address, '') <> ''
   UNION ALL
   SELECT 'first_order' WHERE EXISTS

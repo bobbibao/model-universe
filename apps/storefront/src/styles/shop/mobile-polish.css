@@ -95,19 +95,6 @@
     bottom: calc(max(var(--mu-bottom-nav-h, 76px), env(safe-area-inset-bottom)) + 8px);
   }
 }
-@media (max-width: 640px) {
-  .mu-shell .ch-fab {
-    bottom: calc(var(--mu-bottom-nav-h, calc(72px + env(safe-area-inset-bottom))) + 12px);
-  }
-  /* Raised over the product buy bar only while that bar is on screen; otherwise it sat mid-screen over the page
-     (the offers row's count on the live product page). */
-  .mu-shell .ch-fab.is-raised {
-    bottom: calc(var(--mu-bottom-nav-h, calc(72px + env(safe-area-inset-bottom))) + 12px);
-  }
-  .mu-shell:has(.product-dock) .ch-fab.is-raised {
-    bottom: calc(var(--mu-bottom-nav-h, calc(72px + env(safe-area-inset-bottom))) + 96px);
-  }
-}
 
 /* Order history ("Đơn mua"): the status tabs stuck at top: 0, which is under the store's sticky header (z-index 60),
    so once the list scrolled they slid out of sight behind it. Stick them just below the header instead. */
@@ -935,9 +922,6 @@
   .ch-topic-picker.ch-topic-picker button {
     min-height: 44px;
   }
-  .ch-pill.ch-pill {
-    height: 44px;
-  }
 }
 
 /* Shop filter panel on phones (read in code at 360/390px; the panel was opened on the live shop page at 500px): the
@@ -1103,15 +1087,7 @@
         textarea:not([readonly])
       ):focus
     )
-    :is(
-      .mu-mobile-nav,
-      .ch-fab,
-      .agent-launcher,
-      .qv-mobile-track,
-      .cart-mobile-bar,
-      .product-dock,
-      .mu-floating-scrollbar
-    ) {
+    :is(.mu-mobile-nav, .qv-mobile-track, .cart-mobile-bar, .product-dock, .mu-floating-scrollbar) {
     visibility: hidden;
   }
 }

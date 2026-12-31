@@ -1,10 +1,11 @@
 import { Button, DataTable, formatDateTime, type IDataTableColumn, ListPage } from '@mu/ui';
-import { Link, useLoaderData, useNavigation, useSearchParams } from 'react-router';
+import { useRef } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { LoadProblem } from '../../../components/feedback/load-problem';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { paginationOf } from '../../../lib/utils/list-size';
-import { CHANNELS, type Draft, draftPath, DRAFTS_PATH, loadDrafts, statusOf } from '../utils/draft';
+import { CHANNELS, type Draft, draftPath, DRAFTS_PATH, fetchDrafts, statusOf } from '../utils/draft';
 import { MarketingStatusBadge } from '../components/marketing-status';
-
-export { loadDrafts as loader };
 
 const COLUMNS: readonly IDataTableColumn<Draft>[] = [
   {
@@ -30,12 +31,37 @@ const COLUMNS: readonly IDataTableColumn<Draft>[] = [
 
 /** The posts and ads that admins write themselves. */
 export const Page = () => {
-  const drafts = useLoaderData<typeof loadDrafts>();
-  const [, setSearch] = useSearchParams();
+  const [search, setSearch] = useSearchParams();
+  const pageContainer = useRef<HTMLElement>(null);
+  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+
+  const {
+    data: drafts,
+    isLoading,
+    problem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page,
+    queryKey: '',
+    onPageChange: (nextPage) => {
+      setSearch(nextPage > 1 ? { page: String(nextPage) } : {}, { replace: true });
+    },
+    load: fetchDrafts,
+  });
+
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title="Chiến dịch của nhân viên"
+      banner={
+        problem ? (
+          <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+            {problem}
+          </LoadProblem>
+        ) : undefined
+      }
       actions={
         <Button asChild>
           <Link to={`${DRAFTS_PATH}/new`}>Chiến dịch mới</Link>
@@ -44,13 +70,13 @@ export const Page = () => {
     >
       <DataTable
         columns={COLUMNS}
-        data={drafts.items}
+        data={drafts?.items ?? []}
         rowKey={({ id }) => id}
-        isLoading={useNavigation().state === 'loading'}
+        isLoading={isLoading}
         emptyText="Chưa có chiến dịch nào. Hãy bắt đầu với một bản nháp mới."
-        pagination={paginationOf(drafts)}
+        pagination={drafts ? paginationOf(drafts) : undefined}
         onPageChange={(next) => {
-          setSearch({ page: String(next) });
+          setSearch(next > 1 ? { page: String(next) } : {});
         }}
         labels={{ tableRegion: 'Các chiến dịch', recordCount: (count) => `${count} chiến dịch` }}
       />

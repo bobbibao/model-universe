@@ -65,6 +65,7 @@ export const Page = () => {
   const [leaving, setLeaving] = useState<Connection>();
 
   const isOn = switches.some((known) => known.name === 'admin' && known.isOn);
+  const canSwitch = isOwner && !isBusy && (isOn || isConfigured);
 
   const change = async ({ name, version }: ConnectionSwitch, isWanted: boolean): Promise<void> => {
     const { isDone, reason } = await write(async () => {
@@ -137,7 +138,8 @@ export const Page = () => {
           {isOwner ? null : <p className="text-sm text-muted dark:text-bodydark">Chỉ chủ cửa hàng bật và tắt được.</p>}
           {isConfigured ? null : (
             <Alert tone="warning">
-              Máy chủ chưa có khóa CONNECTIONS_KEY nên chưa bật được. Hãy báo người quản lý hệ thống.
+              Máy chủ chưa cấu hình khóa kết nối ứng dụng nên chưa bật được. Hãy báo người quản lý hệ thống thiết lập
+              rồi tải lại trang.
             </Alert>
           )}
           {isOn ? (
@@ -160,7 +162,11 @@ export const Page = () => {
         rowKey={({ id }) => String(id)}
         labels={{ tableRegion: 'Các kết nối', recordCount: (count) => `${count} kết nối` }}
         emptyText={
-          isOn ? 'Chưa có ứng dụng nào. Thêm địa chỉ ở trên vào ứng dụng, rồi cho phép.' : 'Chưa có ứng dụng nào.'
+          isOn
+            ? 'Chưa có ứng dụng nào. Thêm địa chỉ ở trên vào ứng dụng, rồi cho phép.'
+            : canSwitch
+              ? 'Chưa có ứng dụng nào. Bật mục Cho phép ở trên để bắt đầu kết nối ứng dụng.'
+              : 'Chưa có ứng dụng nào.'
         }
       />
       <ApplicationLog work={work} />

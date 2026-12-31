@@ -97,29 +97,32 @@ export const ReviewReminder = () => {
     };
   }, [customerId, isHidden]);
 
-  if (isSheetOpen && sheet)
-    return (
-      <sheet.Sheet
-        items={pending}
-        onReviewed={(productId) => {
-          setPending((current) => current.filter((item) => item.productId !== productId));
-        }}
-        onClose={() => {
-          setIsSheetOpen(false);
-        }}
-      />
-    );
-  if (isHidden) return null;
+  if (isHidden && !isSheetOpen) return null;
   return (
-    <ReminderCard
-      items={pending}
-      onReview={() => {
-        setIsSheetOpen(true);
-      }}
-      onLater={() => {
-        pause(pending.length);
-        setPending([]);
-      }}
-    />
+    <>
+      {isHidden ? null : (
+        <ReminderCard
+          items={pending}
+          onReview={() => {
+            setIsSheetOpen(true);
+          }}
+          onLater={() => {
+            pause(pending.length);
+            setPending([]);
+          }}
+        />
+      )}
+      {isSheetOpen && sheet ? (
+        <sheet.Sheet
+          items={pending}
+          onReviewed={(productId) => {
+            setPending((current) => current.filter((item) => item.productId !== productId));
+          }}
+          onClose={() => {
+            setIsSheetOpen(false);
+          }}
+        />
+      ) : null}
+    </>
   );
 };

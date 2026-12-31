@@ -50,8 +50,13 @@ export const viewport: Viewport = {
   themeColor: '#102a43',
 };
 
-export function generateMetadata(): Metadata {
-  return buildRootMetadata(getStorefrontEnv());
+export async function generateMetadata({
+  params,
+}: {
+  readonly params: Promise<{ readonly locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return buildRootMetadata(getStorefrontEnv(), isLocale(locale) ? locale : 'vi');
 }
 
 export function generateStaticParams(): { locale: string }[] {

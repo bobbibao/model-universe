@@ -75,7 +75,7 @@ export const OPERATIONS: readonly {
 ];
 
 export const CONDITIONS: Labels = {
-  ...{ new: 'Hàng mới', preowned: 'Hàng 2hand', incomplete: 'Thiếu phụ kiện', defective: 'Có lỗi' },
+  ...{ new: 'Hàng mới', preowned: 'Đã qua sử dụng', incomplete: 'Thiếu phụ kiện', defective: 'Có lỗi' },
 };
 
 export const named = (slices: readonly Slice[], labels: Labels = {}): Slice[] =>

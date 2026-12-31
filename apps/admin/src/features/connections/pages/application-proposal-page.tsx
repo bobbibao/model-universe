@@ -9,20 +9,15 @@ import {
   Tabs,
   useToast,
 } from '@mu/ui';
-import { useState } from 'react';
-import {
-  Link,
-  type LoaderFunctionArgs,
-  useLoaderData,
-  useNavigation,
-  useRevalidator,
-  useSearchParams,
-} from 'react-router';
+import { useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { useWrite } from '../../../hooks/use-write';
 import { assertDone } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
-import { paginationOf, rowsInWindow, TABS_PX } from '../../../lib/utils/list-size';
+import { paginationOf } from '../../../lib/utils/list-size';
 import { type ApplicationProposal, changeLines, loadProposals } from '../utils/application-proposal';
 
 const STATES = {
@@ -37,14 +32,6 @@ const FILTERS = [
   { value: 'rejected', label: STATES.rejected.label },
   { value: 'all', label: 'Tất cả' },
 ] as const;
-
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const search = new URL(request.url).searchParams;
-  const filter = FILTERS.find(({ value }) => value === search.get('state'))?.value ?? 'open';
-  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
-  const query = { page, perPage: rowsInWindow(TABS_PX), ...(filter !== 'all' && { state: filter }) };
-  return { filter, proposals: await loadProposals(query) };
-};
 
 const COLUMNS: readonly IDataTableColumn<ApplicationProposal>[] = [
   {
@@ -80,10 +67,31 @@ const COLUMNS: readonly IDataTableColumn<ApplicationProposal>[] = [
 
 /** Prices and counts that Claude or ChatGPT proposed. Nothing changes before somebody approves it here. */
 export const Page = () => {
-  const { filter, proposals } = useLoaderData<typeof loader>();
-  const [, setSearch] = useSearchParams();
-  const { revalidate } = useRevalidator();
-  const isLoading = useNavigation().state === 'loading';
+  const [search, setSearch] = useSearchParams();
+  const pageContainer = useRef<HTMLElement>(null);
+  const filter = FILTERS.find(({ value }) => value === search.get('state'))?.value ?? 'open';
+  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+
+  const show = (state: string, nextPage = 1, replace = false): void => {
+    setSearch({ ...(state !== 'open' && { state }), ...(nextPage > 1 && { page: String(nextPage) }) }, { replace });
+  };
+
+  const {
+    data: proposals,
+    isLoading,
+    problem: loadProblem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page,
+    queryKey: filter,
+    layoutKey: filter,
+    onPageChange: (nextPage) => {
+      show(filter, nextPage, true);
+    },
+    load: (requestedPage, perPage) =>
+      loadProposals({ page: requestedPage, perPage, ...(filter !== 'all' && { state: filter }) }),
+  });
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
   const [asked, setAsked] = useState<ApplicationProposal>();
@@ -103,7 +111,7 @@ export const Page = () => {
     if (isDone)
       notify({ tone: 'success', title: `${decision === 'approve' ? 'Đã duyệt' : 'Đã từ chối'}: ${productName}` });
     // A refusal means that something is another one now.
-    await revalidate();
+    await reload();
   };
 
   const columns: readonly IDataTableColumn<ApplicationProposal>[] = [
@@ -159,19 +167,16 @@ export const Page = () => {
     ...COLUMNS,
   ];
 
-  const show = (state: string, page = 1): void => {
-    setSearch({ ...(state !== 'open' && { state }), ...(page > 1 && { page: String(page) }) });
-  };
   const table = (
     <DataTable
       columns={columns}
-      data={proposals.items}
+      data={proposals?.items ?? []}
       rowKey={({ id }) => String(id)}
       isLoading={isLoading}
       emptyText={filter === 'open' ? 'Không có đề xuất nào chờ duyệt.' : 'Không có đề xuất nào.'}
-      pagination={paginationOf(proposals)}
-      onPageChange={(page) => {
-        show(filter, page);
+      pagination={proposals && paginationOf(proposals)}
+      onPageChange={(nextPage) => {
+        show(filter, nextPage);
       }}
       labels={{ tableRegion: 'Đề xuất từ ứng dụng', recordCount: (count) => `${count} đề xuất` }}
     />
@@ -179,10 +184,22 @@ export const Page = () => {
 
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title="Đề xuất từ ứng dụng"
       subtitle="Giá và tồn kho mà Claude hoặc ChatGPT đề xuất. Chưa có gì thay đổi cho tới khi bạn duyệt."
-      banner={problem ? <Alert>{problem}</Alert> : undefined}
+      banner={
+        problem || loadProblem ? (
+          <div className="space-y-2">
+            {problem ? <Alert>{problem}</Alert> : null}
+            {loadProblem ? (
+              <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+                {loadProblem}
+              </LoadProblem>
+            ) : null}
+          </div>
+        ) : undefined
+      }
     >
       <Tabs
         value={filter}

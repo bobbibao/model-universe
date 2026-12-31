@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { DeliveryEta } from '@/components/product/delivery-eta';
+import { IncludedGifts } from '@/components/product/included-gifts';
 import { LineIcon } from '@/components/icons/line-icon';
 import { OrderReturnsPanel } from '@/features/returns/components/order-returns-panel';
 import { useShopFormat } from '@/hooks/use-shop-format';
@@ -28,16 +29,16 @@ interface IOrderProps {
   readonly state: OrderState;
 }
 
-const CardHeader = ({ order, state }: IOrderProps) => {
+const CardHeader = ({ order, state, heading: Heading }: IOrderProps & { readonly heading: 'h2' | 'h3' }) => {
   const t = useTranslations('purchases');
   const { dateTime } = useShownTime();
   const returnState = returnStateOf(order);
   return (
     <header className="order-card-header">
-      <span id={`order-${String(order.id)}`}>
+      <Heading id={`order-${String(order.id)}`} className="m-0 text-base font-normal">
         <strong>{t('orderCode', { code: orderCode(order.id) })}</strong>
         <small>{dateTime(order.createdAt)}</small>
-      </span>
+      </Heading>
       <span className={`order-state is-${returnState === null ? state : 'return'}`}>
         {returnState === null ? t(`state.${state}`) : t(`returnState.${returnState}`)}
       </span>
@@ -77,13 +78,23 @@ const CardTotal = ({ order }: Pick<IOrderProps, 'order'>) => {
 
 interface IActionsProps extends IOrderProps {
   readonly isOpen: boolean;
+  readonly isBuyingAgain?: boolean;
   readonly onToggle: (isOpen: boolean) => void;
   readonly onBuyAgain: () => void;
   readonly onCancel: () => void;
 }
 
-const CardActions = ({ order, state, isOpen, onToggle, onBuyAgain, onCancel }: IActionsProps) => {
+const CardActions = ({
+  order,
+  state,
+  isOpen,
+  isBuyingAgain = false,
+  onToggle,
+  onBuyAgain,
+  onCancel,
+}: IActionsProps) => {
   const t = useTranslations('purchases.actions');
+  const tCommon = useTranslations('common');
   const tCancellation = useTranslations('cancellation');
   const isTracked = state === 'awaitingPickup' || state === 'shipping';
   return (
@@ -100,8 +111,8 @@ const CardActions = ({ order, state, isOpen, onToggle, onBuyAgain, onCancel }: I
         </button>
       )}
       {(state === 'delivered' || state === 'cancelled') && (
-        <button type="button" className="mu-button" onClick={onBuyAgain}>
-          {t('buyAgain')}
+        <button type="button" className="mu-button" disabled={isBuyingAgain} onClick={onBuyAgain}>
+          {isBuyingAgain ? tCommon('processing') : t('buyAgain')}
         </button>
       )}
       {canCancel(order) && (
@@ -141,13 +152,14 @@ const CardDetail = ({ order, prices, onChanged }: IDetailProps) => (
 export interface IOrderCardProps extends Omit<IActionsProps, 'state'> {
   /** The last day to review what arrived. */
   readonly reviewBy: string | null;
+  readonly heading?: 'h2' | 'h3';
   readonly chanceOf: (productId: number) => ReviewChance;
   readonly onReview: (productId: number) => void;
   readonly onChanged: () => Promise<void>;
 }
 
 /** One order: its goods, its total, what happens next and what the customer can do now. */
-export const OrderCard = ({ reviewBy, chanceOf, onReview, onChanged, ...actions }: IOrderCardProps) => {
+export const OrderCard = ({ reviewBy, heading = 'h2', chanceOf, onReview, onChanged, ...actions }: IOrderCardProps) => {
   const t = useTranslations('reviewRewards');
   const { order, isOpen } = actions;
   const state = stateOf(order);
@@ -156,7 +168,7 @@ export const OrderCard = ({ reviewBy, chanceOf, onReview, onChanged, ...actions 
   const prices = shownPricesOf(order);
   return (
     <article className={`order-card is-${state}`} aria-labelledby={`order-${String(order.id)}`}>
-      <CardHeader order={order} state={state} />
+      <CardHeader order={order} state={state} heading={heading} />
       {next !== null && (
         <p className="order-card-next">
           <LineIcon name="truck" size={16} />
@@ -172,6 +184,12 @@ export const OrderCard = ({ reviewBy, chanceOf, onReview, onChanged, ...actions 
         prices={prices}
         chanceOf={state === 'delivered' ? chanceOf : undefined}
         onReview={onReview}
+      />
+      <IncludedGifts
+        gifts={order.gifts}
+        size="compact"
+        heading={heading === 'h3' ? 'h4' : 'h3'}
+        className="order-card-gifts"
       />
       <CardTotal order={order} />
       <CardActions {...actions} state={state} />

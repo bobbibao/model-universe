@@ -1,5 +1,5 @@
 import { Badge, Button, DataTable, formatDateTime, type IDataTableColumn, ListPage, Tabs, useToast } from '@mu/ui';
-import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import {
   Link,
   type LoaderFunctionArgs,
@@ -11,9 +11,12 @@ import {
 } from 'react-router';
 import type { IAdminSession } from '../../session/utils/session';
 import { Alert } from '../../../components/feedback/alert';
-import { rowsInWindow, TABS_PX } from '../../../lib/utils/list-size';
+import { LoadProblem } from '../../../components/feedback/load-problem';
+import { useTablePageSize } from '../../../hooks/use-table-page-size';
+import { PHONE_ROWS } from '../../../lib/utils/list-size';
 import { slicePage } from '../../../lib/utils/page-slice';
 import { useWrite } from '../../../hooks/use-write';
+import { useFreshProposals } from '../hooks/use-fresh-proposals';
 import { kindLabel, OUTCOMES, severityOf, STAGES } from '../utils/agent-labels';
 import {
   detectNow,
@@ -23,9 +26,6 @@ import {
   type ProposalFilter,
   proposalPath,
 } from '../utils/proposal';
-
-/** The agent works on what it found in the background. */
-const REFRESH_MS = 10_000;
 
 const FILTER_LABELS: Readonly<Record<ProposalFilter, string>> = {
   reviewing: 'Chờ duyệt',
@@ -95,27 +95,24 @@ interface IProposalListProps {
 
 /** What the agent found and proposes. */
 export const ProposalList = ({ title, usual, notice }: IProposalListProps) => {
-  const { filter, proposals } = useLoaderData<Awaited<ReturnType<ReturnType<typeof proposalLoader>>>>();
+  const { filter, proposals: loaded } = useLoaderData<Awaited<ReturnType<ReturnType<typeof proposalLoader>>>>();
   const [, setSearch] = useSearchParams();
   const { role } = useOutletContext<IAdminSession>();
-  const { state, revalidate } = useRevalidator();
+  const { revalidate } = useRevalidator();
+  const { proposals, problem: loadProblem, isRefreshing, refresh } = useFreshProposals(filter, loaded);
   const isLoading = useNavigation().state === 'loading';
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const pageContainer = useRef<HTMLElement>(null);
   const [page, setPage] = useState(1);
-  const { items, pagination } = slicePage(proposals, page, rowsInWindow(TABS_PX));
-
-  const refresh = useEffectEvent(() => {
-    if (document.visibilityState === 'visible' && state === 'idle') void revalidate();
+  const pageSize = useTablePageSize(pageContainer, {
+    page,
+    layoutKey: filter,
+    onPageSizeChange: (nextPage) => {
+      setPage(nextPage);
+    },
   });
-  useEffect(() => {
-    const timer = setInterval(() => {
-      refresh();
-    }, REFRESH_MS);
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
+  const { items, pagination } = slicePage(proposals, page, pageSize || PHONE_ROWS);
 
   const detect = async (): Promise<void> => {
     const { isDone } = await write(async () => {
@@ -131,7 +128,11 @@ export const ProposalList = ({ title, usual, notice }: IProposalListProps) => {
       data={items}
       rowKey={({ id }) => id}
       isLoading={isLoading}
-      emptyText={filter === 'reviewing' ? 'Không có đề xuất nào chờ duyệt.' : 'Không có đề xuất nào.'}
+      emptyText={
+        filter === 'reviewing'
+          ? 'Không có đề xuất nào chờ duyệt. Đề xuất mới AI phát hiện cần bạn xem xét sẽ hiện tại đây.'
+          : 'Không có đề xuất nào. Các đề xuất cải tiến của AI sẽ hiện tại đây.'
+      }
       pagination={pagination}
       onPageChange={setPage}
       labels={{ tableRegion: title, recordCount: (count) => `${count} đề xuất` }}
@@ -140,6 +141,7 @@ export const ProposalList = ({ title, usual, notice }: IProposalListProps) => {
 
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title={title}
       actions={
@@ -149,7 +151,19 @@ export const ProposalList = ({ title, usual, notice }: IProposalListProps) => {
           </Button>
         ) : undefined
       }
-      banner={problem ? <Alert>{problem}</Alert> : notice}
+      banner={
+        problem || loadProblem || notice ? (
+          <div className="space-y-2">
+            {notice}
+            {problem ? <Alert>{problem}</Alert> : null}
+            {loadProblem ? (
+              <LoadProblem isLoading={isRefreshing} onRetry={() => void refresh()}>
+                {loadProblem}
+              </LoadProblem>
+            ) : null}
+          </div>
+        ) : undefined
+      }
     >
       <Tabs
         value={filter}

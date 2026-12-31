@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { personal } from '#platform/http/personal.js';
 import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
 import { ORDER_ATTENTIONS, ORDER_SORTS, ORDER_TABS } from '../../application/ports/order.reader.interface.js';
+import { givenGiftsResponseSchema } from '../../../gifts/index.js';
 import { ORDER_STATUSES } from '../../domain/order.entity.js';
 import { CUSTOMER_CANCEL_REASONS, STAFF_CANCEL_REASONS } from '../../domain/cancellation.policy.js';
 
@@ -84,6 +85,7 @@ const orderSchema = z.object({
       modelSnapshot: json,
     }),
   ),
+  gifts: givenGiftsResponseSchema,
   subtotalVnd: z.int(),
   discountVnd: z.int(),
   shippingFeeVnd: z.int(),

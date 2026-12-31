@@ -12,17 +12,12 @@ import {
   useDebouncedValue,
   useToast,
 } from '@mu/ui';
-import { useEffect, useEffectEvent, useState } from 'react';
-import {
-  Link,
-  type LoaderFunctionArgs,
-  useLoaderData,
-  useNavigation,
-  useRevalidator,
-  useSearchParams,
-} from 'react-router';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
-import { paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
+import { LoadProblem } from '../../../components/feedback/load-problem';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
+import { paginationOf } from '../../../lib/utils/list-size';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
@@ -59,16 +54,6 @@ const STATUSES: Readonly<
 };
 
 const tierLabel = (tier: string): string => Object.entries(TIERS).find(([name]) => name === tier)?.[1].label ?? tier;
-
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const search = new URL(request.url).searchParams;
-  const text = search.get('q')?.trim().slice(0, 100) ?? '';
-  const writeClass = WRITE_CLASSES.find(({ value }) => value === search.get('class'))?.value;
-  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
-  const query = { page, perPage: rowsInWindow(), ...(text && { text }), ...(writeClass && { writeClass }) };
-  const actions = bodyOf(await shopApi.GET('/api/v1/admin/agent/actions', { params: { query } }));
-  return { text, writeClass, actions };
-};
 
 const COLUMNS: readonly IDataTableColumn<Action>[] = [
   {
@@ -141,19 +126,27 @@ const COLUMNS: readonly IDataTableColumn<Action>[] = [
 
 /** Every write of the agent, who allowed it, and the way back. */
 export const Page = () => {
-  const { text, writeClass, actions } = useLoaderData<typeof loader>();
-  const [, setSearch] = useSearchParams();
-  const { revalidate } = useRevalidator();
-  const isLoading = useNavigation().state === 'loading';
+  const [searchParams, setSearch] = useSearchParams();
   const { notify } = useToast();
   const { write, problem } = useWrite();
+  const pageContainer = useRef<HTMLElement>(null);
   const [reverted, setReverted] = useState<Action>();
+
+  const text = searchParams.get('q')?.trim().slice(0, 100) ?? '';
+  const writeClass = WRITE_CLASSES.find(({ value }) => value === searchParams.get('class'))?.value;
+  const page = Math.max(1, Math.trunc(Number(searchParams.get('page'))) || 1);
   const [typed, setTyped] = useState(text);
 
-  const show = (change: { readonly q?: string; readonly class?: string | undefined; readonly page?: number }): void => {
-    const { q = text, page = 1 } = change;
+  const show = (
+    change: { readonly q?: string; readonly class?: string | undefined; readonly page?: number },
+    replace = false,
+  ): void => {
+    const { q = text, page: nextPage = 1 } = change;
     const wanted = 'class' in change ? change.class : writeClass;
-    setSearch({ ...(q && { q }), ...(wanted && { class: wanted }), ...(page > 1 && { page: String(page) }) });
+    setSearch(
+      { ...(q && { q }), ...(wanted && { class: wanted }), ...(nextPage > 1 && { page: String(nextPage) }) },
+      { replace: replace || 'q' in change },
+    );
   };
   const wanted = useDebouncedValue(typed.trim(), SEARCH_DELAY_MS);
   const search = useEffectEvent((q: string) => {
@@ -163,10 +156,28 @@ export const Page = () => {
     search(wanted);
   }, [wanted]);
 
+  const {
+    data: actions,
+    isLoading,
+    problem: loadProblem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page,
+    queryKey: JSON.stringify({ text, writeClass }),
+    onPageChange: (nextPage) => {
+      show({ page: nextPage }, true);
+    },
+    load: async (requestedPage, perPage) => {
+      const query = { page: requestedPage, perPage, ...(text && { text }), ...(writeClass && { writeClass }) };
+      return bodyOf(await shopApi.GET('/api/v1/admin/agent/actions', { params: { query } }));
+    },
+  });
+
   const revert = async ({ idempotencyKey: key }: Action): Promise<void> => {
     const { isDone } = await write(async () => {
       bodyOf(await shopApi.POST('/api/v1/admin/agent/actions/{key}/revert', { params: { path: { key } } }));
-      await revalidate();
+      await reload();
     });
     if (isDone) notify({ tone: 'success', title: 'Đã hoàn tác.' });
   };
@@ -195,9 +206,21 @@ export const Page = () => {
 
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title="Nhật ký của AI"
-      banner={problem ? <Alert>{problem}</Alert> : undefined}
+      banner={
+        problem || loadProblem ? (
+          <div className="space-y-2">
+            {problem ? <Alert>{problem}</Alert> : null}
+            {loadProblem ? (
+              <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+                {loadProblem}
+              </LoadProblem>
+            ) : null}
+          </div>
+        ) : undefined
+      }
       filters={
         <FilterBar
           searchValue={typed}
@@ -218,11 +241,11 @@ export const Page = () => {
     >
       <DataTable
         columns={columns}
-        data={actions.items}
+        data={actions?.items ?? []}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Chưa có thao tác nào."
-        pagination={paginationOf(actions)}
+        emptyText="Chưa có thao tác nào. Mọi thay đổi AI thực hiện trên cửa hàng sẽ được ghi lại tại đây."
+        pagination={actions ? paginationOf(actions) : undefined}
         onPageChange={(page) => {
           show({ page });
         }}

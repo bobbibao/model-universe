@@ -153,6 +153,55 @@ describe('the returns of an order', () => {
     expect(await screen.findByText(/^Đã hết thời hạn gửi yêu cầu/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Gửi yêu cầu hỗ trợ' })).not.toBeInTheDocument();
   });
+
+  it('shows an error with retry when loading order returns fails', async () => {
+    let isFailed = true;
+    await show(
+      { status: 'DELIVERED' },
+      {
+        'GET /api/v1/returns/orders/21': () =>
+          isFailed ? refusal(500, 'SERVER_ERROR') : returnsOf()['GET /api/v1/returns/orders/21'],
+      },
+    );
+    const retry = await screen.findByRole('button', { name: 'Thử lại' });
+    isFailed = false;
+    fireEvent.click(retry);
+    expect(await screen.findByRole('button', { name: 'Gửi yêu cầu hỗ trợ' })).toBeInTheDocument();
+  });
+
+  it('sends only one return request when submitted twice', async () => {
+    const { callsOf } = await show(
+      { status: 'DELIVERED' },
+      {
+        ...returnsOf(),
+        'POST /api/v1/uploads': {
+          status: 201,
+          body: {
+            ...{ uploadId: '4b0f3f0e-0000-4000-8000-000000000001', url: 'https://files.example/made-up-storage/a' },
+            ...{ headers: { 'Content-Type': 'video/mp4' }, expiresAt: '2026-12-26T03:05:00.000Z' },
+          },
+        },
+        [STORAGE]: {},
+        'POST /api/v1/uploads/4b0f3f0e-0000-4000-8000-000000000001/complete': { status: 201, body: { id: 40 } },
+        [REQUEST]: { status: 201, body: caseOf() },
+      },
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Gửi yêu cầu hỗ trợ' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Hỗ trợ · Đơn MU21' }));
+    fireEvent.change(dialog.getByLabelText(/^Số lượng/), { target: { value: '1' } });
+    fireEvent.change(dialog.getByLabelText('Lý do'), { target: { value: 'defective' } });
+    fireEvent.change(dialog.getByLabelText(/^Video mở hàng/), {
+      target: { files: [new File(['x'], 'mo-hang.mp4', { type: 'video/mp4' })] },
+    });
+    expect(await dialog.findByText(/^mo-hang\.mp4/)).toBeInTheDocument();
+    const form = dialog.getByRole('button', { name: 'Gửi' }).closest('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(callsOf(REQUEST)).toHaveLength(1);
+  });
 });
 
 describe('the visit to the shop', () => {

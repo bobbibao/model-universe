@@ -101,6 +101,12 @@
   border: 1px solid #e2e2d9;
   border-radius: 100px;
 }
+/* An outline stays one: the dark fill of the main button would swallow its dark words. */
+.mu-shell .mu-button-secondary:hover {
+  border-color: var(--mu-navy-900);
+  background: color-mix(in srgb, var(--mu-navy-900) 5%, transparent);
+  transform: none;
+}
 .mu-shell .mu-input,
 .mu-shell .mu-field input,
 .mu-shell .mu-field select,
@@ -693,16 +699,6 @@ body:has(.mu-shell) .customer-agent {
   --agent-soft: #f6f6f4;
   --agent-line: #e7e7e1;
   --agent-accent: #163652;
-}
-body:has(.mu-shell) .agent-launcher {
-  background: #102a43;
-  border-color: #163652;
-  border-radius: 100px;
-}
-body:has(.mu-shell) .agent-spark,
-body:has(.mu-shell) .agent-avatar {
-  background: var(--mu-emerald-glow);
-  color: #102a43;
 }
 body:has(.mu-shell) .agent-panel {
   border-radius: 26px;

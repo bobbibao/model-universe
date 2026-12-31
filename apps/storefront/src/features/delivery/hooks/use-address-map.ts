@@ -81,7 +81,11 @@ export const useAddressMap = ({ isOpen, position, onPick }: IAddressMapOptions):
       'AttributionControl.ToggleAttribution': t('mapAttribution'),
     };
     const open = async (): Promise<void> => {
-      const [library, style] = await Promise.all([import('maplibre-gl'), styleOfShop()]);
+      const [library, style] = await Promise.all([
+        import('maplibre-gl'),
+        styleOfShop(),
+        import('maplibre-gl/dist/maplibre-gl.css'),
+      ]);
       if (isGone || !element.current) return;
       const { latitude, longitude } = latest.current.position ?? HO_CHI_MINH_CITY;
       const map = new library.Map({

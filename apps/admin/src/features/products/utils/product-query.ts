@@ -1,6 +1,5 @@
 import type { operations } from '@mu/api-client';
 import type { IDataTableSortState } from '@mu/ui';
-import { FIGURES_PX, rowsInWindow } from '../../../lib/utils/list-size';
 
 type ListQuery = NonNullable<operations['ProductShelfController_list_v1']['parameters']['query']>;
 type SortKey = NonNullable<ListQuery['sort']>;
@@ -59,9 +58,12 @@ export const productSearch = ({
   ...(page > 1 && { page: String(page) }),
 });
 
-export const requestOf = ({ page, q, categoryId, state, stock, sort, direction }: IProductQuery): ListQuery => ({
+export const requestOf = (
+  { page, q, categoryId, state, stock, sort, direction }: IProductQuery,
+  perPage: number,
+): ListQuery => ({
   page,
-  perPage: rowsInWindow(FIGURES_PX),
+  perPage,
   sort,
   direction,
   ...(q && { q }),

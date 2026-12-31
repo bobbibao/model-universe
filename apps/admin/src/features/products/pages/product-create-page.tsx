@@ -9,10 +9,11 @@ import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
 import type { IAdminSession } from '../../session/utils/session';
+import { lastList, RETURN_STATE } from '../utils/list-place';
 import { NO_PICTURES, uploadPictures } from '../utils/pictures';
 import { PicturesField } from '../components/pictures-field';
 import { productPath } from '../utils/product';
-import { bodyOfDraft, EMPTY_DRAFT, errorsOf } from '../utils/product-draft';
+import { bodyOfDraft, EMPTY_DRAFT, errorsOfNew } from '../utils/product-draft';
 import { loadProductChoices, ProductFields } from '../components/product-fields';
 import { ProductPicker } from '../components/product-picker';
 
@@ -32,7 +33,7 @@ export const Page = () => {
   const [isChecked, setIsChecked] = useState(false);
   const { question, release } = useUnsavedGuard(draft !== EMPTY_DRAFT || pictures !== NO_PICTURES);
 
-  const errors = errorsOf(draft);
+  const errors = errorsOfNew(draft);
   const hasErrors = Object.keys(errors).length > 0 || !pictures.main;
 
   const save = async (): Promise<void> => {
@@ -82,7 +83,9 @@ export const Page = () => {
         footerActions={
           <>
             <Button asChild variant="ghost">
-              <Link to="/products">Thoát</Link>
+              <Link to={lastList()} state={RETURN_STATE}>
+                Thoát
+              </Link>
             </Button>
             <Button type="submit" isLoading={isBusy}>
               Tạo sản phẩm
@@ -96,6 +99,7 @@ export const Page = () => {
       >
         <fieldset ref={fields} disabled={isBusy} className="flex min-w-0 flex-col gap-4">
           <ProductFields
+            isNew
             draft={draft}
             onChange={(change) => {
               setDraft((current) => ({ ...current, ...change }));

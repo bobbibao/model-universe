@@ -88,6 +88,7 @@ export class ConfirmDeliveryHandler implements ICommandHandler<ConfirmDeliveryCo
         checkoutDigest: null,
         attribution: null,
         hasMarketingConsent: false,
+        gifts: [],
         lines: [{ productId, productName, imageUrl, quantity, unitPriceVnd, snapshot }],
       },
       transaction,

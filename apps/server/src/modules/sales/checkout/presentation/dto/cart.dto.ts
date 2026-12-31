@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { idSchema, POSTGRES_INTEGER_MAX } from '#platform/http/request.schema.js';
 import { deliveryAddressSchema } from '../../../../customers/profile/index.js';
+import { givenGiftsResponseSchema } from '../../../gifts/index.js';
 import { MAX_CART_LINES, MAX_LINE_QUANTITY } from '../../domain/cart.js';
 
 export const couponCodeSchema = z
@@ -81,6 +82,7 @@ export const cartResponseSchema = z.object({
         .nullable(),
     }),
   ),
+  gifts: givenGiftsResponseSchema,
   subtotalVnd: z.int(),
   benefitSubtotalVnd: z.int(),
   discountVnd: z.int(),

@@ -30,8 +30,6 @@ export const refundNotice = (facts: IRefundFacts, status: keyof typeof STATUSES,
     {
       badge: 'Hoàn tiền & Đối soát',
       title,
-      subtitle: `Cập nhật trạng thái đối soát và hoàn tiền cho yêu cầu #${refundId}.`,
-      message: [`Yêu cầu hoàn tiền #${refundId} của bạn hiện có trạng thái mới: ${text}.`],
       details: [
         { label: 'Mã yêu cầu', value: `#${refundId}`, isHighlighted: true },
         { label: 'Trạng thái', value: text },

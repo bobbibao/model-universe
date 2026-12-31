@@ -70,4 +70,13 @@ export const parcelsToBook = (delivery: Delivery, isOnItsWay = false): readonly 
   return sent.size === 0 ? [] : planned.filter((index) => !sent.has(index));
 };
 
+/**
+ * What one booking is, for its request key: the server takes a key it knows as handled, also when that waybill was
+ * cancelled since, so a cancelled waybill makes the next booking another one.
+ */
+export const bookingOf = ({ shipments }: Delivery, orderId: number, parcelIndex: number): object => {
+  const cancelled = shipments.filter((bill) => bill.parcelIndex === parcelIndex && bill.status === 'CANCELLED');
+  return { orderId, parcelIndex, lastCancelledId: Math.max(0, ...cancelled.map(({ id }) => id)) };
+};
+
 export const kg = (gram: number): string => `${(gram / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} kg`;

@@ -101,7 +101,7 @@ it('shows a member the own points, streak, spin and missions', async () => {
     details: JSON.stringify({ date: shopDate(inDays(-1)), day: 3 }),
   });
   await addEntry(MEMBER, { kind: 'wheel', source_reference: `wheel:${MEMBER}:${today}:1` });
-  await addEntry(MEMBER, { kind: 'mission', source_reference: `mission:share:${MEMBER}` });
+  await addEntry(MEMBER, { kind: 'mission', source_reference: `mission:review:${MEMBER}` });
 
   const before = await mine();
   expect(before).toMatchObject({
@@ -109,7 +109,7 @@ it('shows a member the own points, streak, spin and missions', async () => {
     checkIn: { doneToday: false, streak: 3, nextReward: { day: 4 } },
     spunToday: true,
   });
-  expect(before.missions.filter(({ claimed }) => claimed).map(({ key }) => key)).toEqual(['share']);
+  expect(before.missions.filter(({ claimed }) => claimed).map(({ key }) => key)).toEqual(['review']);
 
   await addEntry(MEMBER, { kind: 'checkin', details: JSON.stringify({ date: today, day: 4 }) });
   expect((await mine()).checkIn).toMatchObject({ doneToday: true, streak: 4, nextReward: { day: 5 } });

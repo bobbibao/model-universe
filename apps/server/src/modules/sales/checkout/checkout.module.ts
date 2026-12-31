@@ -10,6 +10,7 @@ import { ProductsModule } from '../../catalog/products/index.js';
 import { IdentityModule } from '../../customers/identity/index.js';
 import { LoyaltyModule } from '../../customers/loyalty/index.js';
 import { ProfileModule } from '../../customers/profile/index.js';
+import { GiftsModule } from '../gifts/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { PaymentsFacade, PaymentsModule } from '../payments/index.js';
 import { ShippingModule } from '../shipping/index.js';
@@ -45,6 +46,7 @@ import { CheckoutController } from './presentation/customer/checkout.controller.
 @Module({
   imports: [
     CqrsModule,
+    GiftsModule,
     IdentityModule,
     InventoryModule,
     LoyaltyModule,

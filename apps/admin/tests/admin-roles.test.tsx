@@ -91,7 +91,7 @@ describe('admin role and scope access', () => {
 
     openAdmin('/commerce/policies?name=pawn');
     expect(
-      await screen.findByText('Duyệt chính sách cầm cố cần quyền pháp lý do chủ cửa hàng cấp.'),
+      await screen.findByText('Duyệt chính sách cầm cố cần quyền pháp chế do chủ cửa hàng cấp.'),
     ).toBeInTheDocument();
   });
 
@@ -122,6 +122,7 @@ describe('admin role and scope access', () => {
             phone: null,
             address: null,
             gender: null,
+            birthDate: null,
             role: 'ADMIN',
             status: 'ACTIVE',
             emailVerifiedAt: null,
@@ -159,7 +160,7 @@ describe('admin role and scope access', () => {
     });
 
     openAdmin('/customers/7');
-    expect(await screen.findByText('Chủ cửa hàng luôn có đủ quyền tài chính và pháp lý.')).toBeInTheDocument();
+    expect(await screen.findByText('Chủ cửa hàng luôn có đủ quyền tài chính và pháp chế.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Lưu quyền' })).not.toBeInTheDocument();
   });
 });

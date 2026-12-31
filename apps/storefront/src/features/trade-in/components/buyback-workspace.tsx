@@ -289,7 +289,7 @@ const Workspace = ({ service }: { readonly service: BuybackService }) => {
     return requests.filter((request) => isTrade(request) === (service === 'trade'));
   }, [service]);
   const calls = useMemo(() => ({ list, read: readRequest }), [list]);
-  const { rows, selected, isBusy, hasFailed, load, open, step } = useRequests(calls, linkedId);
+  const { rows, selected, isLoading, isBusy, error, hasFailed, load, open, step } = useRequests(calls, linkedId);
   const selectedId = selected?.id;
 
   useEffect(() => {
@@ -313,10 +313,16 @@ const Workspace = ({ service }: { readonly service: BuybackService }) => {
 
   return (
     <>
-      {hasFailed && (
-        <button type="button" className="mu-button mb-5" onClick={() => void load()}>
-          {common('retry')}
-        </button>
+      {error !== undefined && (
+        <div
+          role="alert"
+          className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200"
+        >
+          <p>{error}</p>
+          <button type="button" className="mu-button" onClick={() => void load()}>
+            {common('retry')}
+          </button>
+        </div>
       )}
       <ViewTabs service={service} count={rows.length} view={view} onView={setView} />
       {view === 'new_request' && (
@@ -332,7 +338,14 @@ const Workspace = ({ service }: { readonly service: BuybackService }) => {
           />
         </div>
       )}
-      {view === 'requests' && !hasFailed && rows.length === 0 && <NoRequests service={service} onNew={showNew} />}
+      {view === 'requests' && isLoading && !hasFailed && rows.length === 0 && (
+        <p className="mu-note my-8" role="status">
+          {common('loading')}
+        </p>
+      )}
+      {view === 'requests' && !isLoading && !hasFailed && rows.length === 0 && (
+        <NoRequests service={service} onNew={showNew} />
+      )}
       {view === 'requests' && rows.length > 0 && (
         <Requests rows={rows} selected={selected} isBusy={isBusy} onOpen={(id) => void open(id)} take={take} />
       )}

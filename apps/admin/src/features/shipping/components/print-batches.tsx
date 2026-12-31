@@ -31,13 +31,13 @@ export const BatchActions = ({ batchId, isBusy, onPrint, onCarrierLabels }: IBat
     <Button
       size="sm"
       variant="primary"
-      aria-label={`In đợt ${batchId}`}
+      aria-label={`In nhãn đợt ${batchId}`}
       disabled={isBusy}
       onClick={() => {
         onPrint(batchId);
       }}
     >
-      In
+      In nhãn
     </Button>
     <Button asChild size="sm" variant="secondary">
       <a href={labelsPath(batchId)} download aria-label={`Tải PDF của đợt ${batchId}`}>
@@ -74,7 +74,9 @@ export const PrintBatches = ({ batches }: { readonly batches: readonly IBatch[] 
   return (
     <FormPageSection title="Các đợt in gần đây">
       {problem ? <Alert>{problem}</Alert> : null}
-      {batches.length === 0 ? <p className="text-sm">Chưa có đợt in nào.</p> : null}
+      {batches.length === 0 ? (
+        <p className="text-sm">Chưa có đợt in nào. Các đợt in phiếu giao hàng gần đây sẽ hiện tại đây.</p>
+      ) : null}
       <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
         {batches.map(({ id, size, labelCount, reprintCount, createdAt, createdBy }) => (
           <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">

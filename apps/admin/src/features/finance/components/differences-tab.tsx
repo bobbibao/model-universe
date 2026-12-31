@@ -1,6 +1,7 @@
 import { formatVnd } from '@mu/ui';
 import { Link, useOutletContext } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { holdPath } from '../../holds/utils/hold';
 import { orderCode, orderPath } from '../../orders/utils/order';
 import { type IAdminSession, mayManageRefunds } from '../../session/utils/session';
 import type { Difference } from '../utils/finance-query';
@@ -14,7 +15,7 @@ interface IKind {
 }
 
 const ofOrder = ({ recordId }: Difference) => ({ text: orderCode(recordId), to: orderPath(recordId) });
-const ofHold = ({ recordId }: Difference) => ({ text: `Phiếu giữ #${recordId}`, to: '/reservations' });
+const ofHold = ({ recordId }: Difference) => ({ text: `Phiếu giữ #${recordId}`, to: holdPath(recordId) });
 
 const KINDS: Readonly<Record<Difference['kind'], IKind>> = {
   order_deposit: { title: 'Tiền trả trước của đơn', expected: 'Đơn ghi', actual: 'Sổ thanh toán', linkOf: ofOrder },

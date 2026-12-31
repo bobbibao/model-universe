@@ -221,7 +221,7 @@ export const articleSchema = (base: string, locale: string, guide: IArticleSchem
     headline: guide.title,
     description: guide.description,
     abstract: guide.answer,
-    inLanguage: 'vi',
+    inLanguage: isEnglish(locale) ? 'en' : 'vi',
     dateModified: guide.updated,
     datePublished: guide.published,
     mainEntityOfPage: url,

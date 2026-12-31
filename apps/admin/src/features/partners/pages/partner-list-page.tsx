@@ -78,7 +78,8 @@ export const Page = () => {
             Danh tính: {identityVerifiedAt ? 'Đã xác minh' : 'Chưa xác minh'}
           </p>
           <p className={isBankChangePending ? 'text-warning' : bankVerifiedAt ? 'text-success' : 'text-muted'}>
-            Tài khoản: {isBankChangePending ? 'Chờ duyệt đổi TK' : bankVerifiedAt ? 'Đã xác minh' : 'Chưa xác minh'}
+            Tài khoản:{' '}
+            {isBankChangePending ? 'Chờ duyệt đổi tài khoản' : bankVerifiedAt ? 'Đã xác minh' : 'Chưa xác minh'}
           </p>
         </div>
       ),
@@ -188,7 +189,7 @@ export const Page = () => {
         data={queue.rows}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Chưa có hồ sơ đối tác nào."
+        emptyText="Chưa có hồ sơ đối tác nào. Hồ sơ đăng ký làm đối tác sẽ hiện tại đây."
         pagination={{ page: query.page, total: queue.count, totalPages }}
         onPageChange={(next) => {
           show({ page: next });

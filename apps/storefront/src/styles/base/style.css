@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+
   body {
     @apply relative z-1 bg-whiten font-satoshi text-base font-normal text-body;
   }

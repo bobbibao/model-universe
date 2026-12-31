@@ -41,7 +41,7 @@ interface IStep {
 
 /** From the goods sold to the profit; every amount is the server's. */
 export const stepsToProfit = (summary: PeriodSummary): readonly IStep[] => [
-  { label: 'Tiền hàng trước voucher', amountVnd: summary.soldMerchandiseVnd },
+  { label: 'Tiền hàng trước mã ưu đãi', amountVnd: summary.soldMerchandiseVnd },
   { label: 'Giảm giá đơn và thành viên', amountVnd: -summary.orderDiscountVnd },
   { label: 'Hoàn tiền hàng trong kỳ', amountVnd: -summary.merchandiseRefundVnd },
   { label: 'Phí giao khách trả, sau ưu đãi và hoàn', amountVnd: summary.netShippingVnd },

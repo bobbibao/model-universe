@@ -1,7 +1,9 @@
 import { isInConditionBranch } from '@mu/domain';
 import { Button, Checkbox, FormField } from '@mu/ui';
+import { useRef, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
 import { type ConditionNode, ITEM_TYPE_OPTIONS, pathLabel } from '../utils/condition-tree';
 import type { ConditionDraft } from '../utils/condition-writes';
 
@@ -22,6 +24,7 @@ const AVAILABILITY = [
 
 const MAX_NAME_LENGTH = 120;
 const MAX_DESCRIPTION_LENGTH = 2000;
+const WHOLE_NUMBER = /^-?\d{1,9}$/;
 
 interface IConditionFormProps {
   readonly nodes: readonly ConditionNode[];
@@ -47,6 +50,10 @@ export const ConditionForm = ({
   onAddChild,
   onRemove,
 }: IConditionFormProps) => {
+  const form = useRef<HTMLFormElement>(null);
+  const [sortOrderText, setSortOrderText] = useState(() => String(draft.sortOrder));
+  const [isChecked, setIsChecked] = useState(false);
+
   const set = (change: Partial<ConditionDraft>): void => {
     onDraftChange({ ...draft, ...change });
   };
@@ -54,12 +61,22 @@ export const ConditionForm = ({
     .filter(({ id }) => !node || !isInConditionBranch(id, node.id, nodes))
     .map(({ id }) => ({ value: String(id), label: pathLabel(id, nodes) }));
 
+  const nameError = !draft.nameVi.trim() ? 'Nhập tên tiếng Việt.' : undefined;
+  const sortOrderError = WHOLE_NUMBER.test(sortOrderText.trim()) ? undefined : 'Nhập số nguyên.';
+  const itemTypesError = draft.itemTypes.length === 0 ? 'Chọn ít nhất một loại hàng.' : undefined;
+
   return (
     <form
+      ref={form}
       noValidate
       className="flex flex-col gap-5 rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm dark:border-strokedark dark:bg-boxdark"
       onSubmit={(event) => {
         event.preventDefault();
+        setIsChecked(true);
+        if (nameError || sortOrderError || itemTypesError) {
+          focusFirstError(form);
+          return;
+        }
         onSave();
       }}
     >
@@ -77,6 +94,7 @@ export const ConditionForm = ({
           isRequired
           maxLength={MAX_NAME_LENGTH}
           value={draft.nameVi}
+          error={isChecked ? nameError : undefined}
           onValueChange={(nameVi) => {
             set({ nameVi });
           }}
@@ -102,9 +120,12 @@ export const ConditionForm = ({
           label="Thứ tự hiển thị"
           type="number"
           step={1}
-          value={String(draft.sortOrder)}
-          onValueChange={(sortOrder) => {
-            set({ sortOrder: Math.trunc(Number(sortOrder)) });
+          value={sortOrderText}
+          error={isChecked ? sortOrderError : undefined}
+          onValueChange={(next) => {
+            setSortOrderText(next);
+            const trimmed = next.trim();
+            if (WHOLE_NUMBER.test(trimmed)) set({ sortOrder: Number(trimmed) });
           }}
         />
         <SelectField
@@ -123,12 +144,13 @@ export const ConditionForm = ({
             set({ selectionMode: selectionMode || 'multiple' });
           }}
         />
-        <FormField label="Loại hàng áp dụng" isRequired>
+        <FormField label="Loại hàng áp dụng" isRequired error={isChecked ? itemTypesError : undefined}>
           <div className="flex min-h-11 flex-wrap items-center gap-5">
             {ITEM_TYPE_OPTIONS.map(({ value, label }) => (
               <Checkbox
                 key={value}
                 label={label}
+                hasError={isChecked && Boolean(itemTypesError)}
                 checked={draft.itemTypes.includes(value)}
                 onCheckedChange={(checked) => {
                   const others = draft.itemTypes.filter((itemType) => itemType !== value);

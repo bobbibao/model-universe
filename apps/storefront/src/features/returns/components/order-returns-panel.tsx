@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Order } from '@/features/orders/utils/order';
 import { useShopFormat } from '@/hooks/use-shop-format';
 import { useShownTime } from '@/hooks/use-shown-time';
@@ -87,33 +87,62 @@ export interface IOrderReturnsPanelProps {
 /** The returns of a delivered order, and a new one while its time runs. */
 export const OrderReturnsPanel = ({ order, onChanged }: IOrderReturnsPanelProps) => {
   const t = useTranslations('returns');
+  const tCommon = useTranslations('common');
   const { date } = useShownTime();
   const [returns, setReturns] = useState<OrderReturns>();
+  const [hasFailed, setHasFailed] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
+  const requestId = useRef(0);
   const orderId = order.id;
 
   const load = useCallback(async (): Promise<void> => {
+    const ticket = ++requestId.current;
+    setHasFailed(false);
     const params = { path: { orderId } };
-    setReturns(await answerOf(visitorApi().GET('/api/v1/returns/orders/{orderId}', { params })));
+    try {
+      const answer = await answerOf(visitorApi().GET('/api/v1/returns/orders/{orderId}', { params }));
+      if (ticket === requestId.current) setReturns(answer);
+    } catch {
+      if (ticket === requestId.current) setHasFailed(true);
+    }
   }, [orderId]);
 
   useEffect(() => {
-    // The order is whole without its returns.
-    load().catch(() => undefined);
+    void load();
+    return () => {
+      requestId.current += 1;
+    };
   }, [load]);
 
   const reload = (): void => {
     Promise.all([load(), onChanged()]).catch(() => undefined);
   };
 
-  if (!returns) return null;
+  if (!returns) {
+    if (!hasFailed) return null;
+    return (
+      <div className="mt-6 space-y-2 border-t border-stroke pt-4 dark:border-store-card" role="alert">
+        <h3 className="font-semibold">{t('title')}</h3>
+        <p className="text-sm text-danger">{tCommon('error')}</p>
+        <button
+          type="button"
+          className="mu-button mu-button-secondary"
+          onClick={() => {
+            void load();
+          }}
+        >
+          {tCommon('retry')}
+        </button>
+      </div>
+    );
+  }
   const { refusal, deadline, lines } = returns;
   const isOpen = refusal === null;
   return (
     <div className="mt-6 border-t border-stroke pt-4 dark:border-store-card">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h4 className="font-semibold">{t('title')}</h4>
+          <h3 className="font-semibold">{t('title')}</h3>
           <p className="text-sm text-body dark:text-store-muted">
             {isOpen && deadline ? t('deadline', { date: date(deadline) }) : t('windowClosed')}
           </p>

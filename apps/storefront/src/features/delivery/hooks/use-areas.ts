@@ -1,33 +1,50 @@
 import type { AddressMode, IAddressDraft, IAddressUnit } from '@mu/ui';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { IAreaLists } from '../utils/areas';
 
 const NOTHING: readonly never[] = [];
 
+interface IAreaListResult {
+  readonly units: readonly IAddressUnit[];
+  readonly hasFailed: boolean;
+}
+
+interface IAreaListState {
+  readonly by: unknown;
+  readonly round: number;
+  readonly units: readonly IAddressUnit[];
+  readonly hasFailed: boolean;
+}
+
 /** The list `load` answers with, empty until then. `load` is `null` while its parent area is not chosen. */
-const useAreaList = (
-  load: (() => Promise<readonly IAddressUnit[]>) | null,
-  onFail: () => void,
-): readonly IAddressUnit[] => {
-  const [loaded, setLoaded] = useState<{ readonly by: unknown; readonly units: readonly IAddressUnit[] }>();
+const useAreaList = (load: (() => Promise<readonly IAddressUnit[]>) | null, round: number): IAreaListResult => {
+  const [state, setState] = useState<IAreaListState>();
+  const loadedBy = useRef<unknown>(undefined);
 
   useEffect(() => {
-    if (!load) return undefined;
+    if (!load) {
+      loadedBy.current = undefined;
+      return undefined;
+    }
+    if (loadedBy.current === load) return undefined;
     let isCurrent = true;
     load().then(
       (units) => {
-        if (isCurrent) setLoaded({ by: load, units });
+        if (!isCurrent) return;
+        loadedBy.current = load;
+        setState({ by: load, round, units, hasFailed: false });
       },
       () => {
-        if (isCurrent) onFail();
+        if (isCurrent) setState({ by: load, round, units: NOTHING, hasFailed: true });
       },
     );
     return () => {
       isCurrent = false;
     };
-  }, [load, onFail]);
+  }, [load, round]);
 
-  return loaded?.by === load ? loaded.units : NOTHING;
+  if (!load || state?.by !== load) return { units: NOTHING, hasFailed: false };
+  return { units: state.units, hasFailed: state.hasFailed && state.round === round };
 };
 
 /** A code of the other areas is never sent: those since July 2025 begin with a P. */
@@ -38,25 +55,26 @@ const provinceOf = (mode: AddressMode, provinceCode: string | undefined): string
 
 /** What a customer chooses from: the areas inside the ones already chosen. */
 export const useAreas = (lists: IAreaLists, mode: AddressMode, { provinceCode, districtCode }: IAddressDraft) => {
-  const [hasFailed, setHasFailed] = useState(false);
-  const [fail] = useState(() => () => {
-    setHasFailed(true);
-  });
+  const [round, setRound] = useState(0);
+  const retry = useCallback((): void => {
+    setRound((count) => count + 1);
+  }, []);
   const isNew = mode === 'new';
   const province = provinceOf(mode, provinceCode);
   const parentCode = isNew ? province : (districtCode ?? null);
 
   const provinces = useAreaList(
     useMemo(() => () => lists.provinces(mode), [lists, mode]),
-    fail,
+    round,
   );
   const districts = useAreaList(
     useMemo(() => (isNew || province === null ? null : () => lists.districts(province)), [lists, isNew, province]),
-    fail,
+    round,
   );
   const wards = useAreaList(
     useMemo(() => (parentCode ? () => lists.wards(mode, parentCode) : null), [lists, mode, parentCode]),
-    fail,
+    round,
   );
-  return { provinces, districts, wards, hasFailed };
+  const hasFailed = provinces.hasFailed || districts.hasFailed || wards.hasFailed;
+  return { provinces: provinces.units, districts: districts.units, wards: wards.units, hasFailed, retry };
 };

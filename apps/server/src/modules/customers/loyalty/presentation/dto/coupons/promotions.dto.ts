@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ledgerKindSchema } from '../reward.dto.js';
+import { wheelPrizeKindResponseSchema } from '../wheel.dto.js';
 
 export const checkInResponseSchema = z.object({
   day: z.int(),
@@ -9,19 +10,10 @@ export const checkInResponseSchema = z.object({
 });
 
 export const spinResponseSchema = z.object({
-  index: z.int(),
+  /** The field of the wheel it stops on. */
+  prizeId: z.int(),
   label: z.string(),
-  prize: z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('points'), points: z.int() }),
-    z.object({
-      kind: z.literal('voucher'),
-      percent: z.int(),
-      maxDiscountVnd: z.int(),
-      minOrderVnd: z.int(),
-    }),
-    z.object({ kind: z.literal('freeship'), maxShippingVnd: z.int(), minOrderVnd: z.int() }),
-    z.object({ kind: z.literal('none') }),
-  ]),
+  prize: wheelPrizeKindResponseSchema,
   couponCode: z.string().nullable(),
 });
 
@@ -37,3 +29,9 @@ export const recentRewardsResponseSchema = z.object({
   latestId: z.int(),
   rewards: z.array(z.object({ id: z.int(), points: z.int(), kind: ledgerKindSchema, reason: z.string() })),
 });
+
+const referralCode = z.string().trim().max(32);
+export const referralCodeSchema = z.object({ code: referralCode });
+export type ReferralCodeDto = z.output<typeof referralCodeSchema>;
+export const referralResponseSchema = z.object({ points: z.int() });
+export const referralCheckResponseSchema = z.object({ isValid: z.boolean() });

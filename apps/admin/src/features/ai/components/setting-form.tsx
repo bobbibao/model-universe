@@ -27,7 +27,8 @@ export const SettingForm = ({ title, saveLabel, version, change, onSaved, childr
       await onSaved();
     });
   };
-  const shown = isIncomplete && change === null ? 'Hãy điền đủ các ô bằng số.' : problem;
+  const shown =
+    isIncomplete && change === null ? 'Hãy điền đầy đủ các ô bắt buộc bằng số hợp lệ rồi lưu lại.' : problem;
   return (
     <FormPageSection title={title}>
       <form

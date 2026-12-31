@@ -89,8 +89,13 @@ it('has a switch for admins, one for customers and one for all they can do', asy
 });
 
 it('shows another admin their own, and the switches only to look at', async () => {
-  open('/ai/connections', { 'GET me': () => ({ body: { ...signedIn('ADMIN'), isOwner: false } }) });
+  const switches = VIEW.switches.map((known) => ({ ...known, isOn: false }));
+  open('/ai/connections', {
+    'GET me': () => ({ body: { ...signedIn('ADMIN'), isOwner: false } }),
+    'GET connections': () => ({ body: { ...VIEW, switches, connections: [] } }),
+  });
   for (const known of await screen.findAllByRole('switch')) expect(known).toBeDisabled();
+  expect(screen.getByText('Chưa có ứng dụng nào.')).toBeVisible();
   expect(screen.getByText('Chỉ chủ cửa hàng bật và tắt được.')).toBeVisible();
   expect(screen.getAllByText('Kết nối của bạn')[0]).toBeVisible();
 });
@@ -100,7 +105,8 @@ it('says what is missing when the server has no key', async () => {
   const body = { ...VIEW, switches, isConfigured: false, connections: [] };
   open('/ai/connections', { 'GET connections': () => ({ body }) });
   for (const known of await screen.findAllByRole('switch')) expect(known).toBeDisabled();
-  expect(screen.getByText(/chưa có khóa CONNECTIONS_KEY/)).toBeVisible();
+  expect(screen.getByText(/chưa cấu hình khóa kết nối ứng dụng/)).toBeVisible();
+  expect(screen.getByText('Chưa có ứng dụng nào.')).toBeVisible();
   expect(screen.queryByText(VIEW.address)).not.toBeInTheDocument();
 });
 
@@ -229,12 +235,16 @@ it('allows nothing at all only as a refusal', async () => {
   expect(sent()).toEqual([]);
 });
 
-it('refuses without a password', async () => {
+it('refuses without a password and marks only the refuse button busy', async () => {
   const { sent, user } = openRequest();
-  await user.click(await screen.findByRole('button', { name: 'Từ chối' }));
+  const refuseButton = await screen.findByRole('button', { name: 'Từ chối' });
+  const allowButton = screen.getByRole('button', { name: 'Cho phép' });
+  await user.click(refuseButton);
   await vi.waitFor(() => {
     expect(assign).toHaveBeenCalledOnce();
   });
+  expect(refuseButton).toHaveAttribute('aria-busy', 'true');
+  expect(allowButton).not.toHaveAttribute('aria-busy');
   expect(sent()).toEqual([[`POST ${REQUEST_CALL}/refuse`, undefined]]);
 });
 

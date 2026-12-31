@@ -162,5 +162,20 @@ describe('storefront SEO', () => {
       google: 'google-token',
       other: { 'msvalidate.01': 'bing-token' },
     });
+
+    const englishRoot = buildRootMetadata(
+      {
+        siteUrl: base,
+        apiUrl: 'https://api.example',
+        mediaUrl: undefined,
+        hasAssistant: false,
+        tagIds: getStorefrontEnv({ NODE_ENV: 'test' }).tagIds,
+        googleSiteVerification: undefined,
+        bingSiteVerification: undefined,
+      },
+      'en',
+    );
+    expect(englishRoot.description).toContain('new and pre-owned model kits');
+    expect(englishRoot.openGraph?.locale).toBe('en_US');
   });
 });

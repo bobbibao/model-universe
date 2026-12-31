@@ -13,7 +13,8 @@ export const OWN_AT_ONCE: ReadonlySet<string> = new Set([
   ...['Addresses.add', 'Addresses.change', 'Profile.saveCheckoutContact', 'Profile.update'],
   ...['Restocks.follow', 'Wishlist.add', 'Wishlist.remove'],
   ...['Notices.markAllRead', 'Notices.markRead', 'Notices.savePreferences'],
-  ...['Promotions.checkIn', 'Promotions.claimMission', 'Promotions.saveVoucher', 'Promotions.spin'],
+  ...['Promotions.checkIn', 'Promotions.claimMission', 'Promotions.redeemReferral'],
+  ...['Promotions.saveVoucher', 'Promotions.spin'],
   // Asks payOS or a carrier how things stand, or opens the QR of an amount that is agreed.
   ...['OrderPayment.createLink', 'OrderPayment.reconcile', 'OwnShipment.refresh', 'Reservation.reconcile'],
   ...['PartnerListing.create'],

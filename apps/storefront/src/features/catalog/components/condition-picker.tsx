@@ -18,7 +18,7 @@ interface IUnitProps {
 const OptionCard = ({ unit }: IUnitProps) => {
   const t = useTranslations('catalog');
   const tProduct = useTranslations('product.units');
-  const { money } = useShopFormat();
+  const { locale, money } = useShopFormat();
   const { itemType, conditionPercent, conditionLabels, conditionNote, stock } = unit;
   return (
     <span className="condition-option-card">
@@ -28,7 +28,7 @@ const OptionCard = ({ unit }: IUnitProps) => {
       </span>
       <span className="condition-option-description">
         <span className={`condition-chip is-${itemType}`}>
-          {itemTypeLabel(itemType)}
+          {itemTypeLabel(itemType, locale)}
           {conditionPercent ? ` · ${String(conditionPercent)}%` : ''}
         </span>
         <span className="condition-option-note">
@@ -60,6 +60,7 @@ const useFacts = (unit: ProductUnitView): readonly string[] => {
 
 const Details = ({ unit, isOnlyOne }: IUnitProps & { readonly isOnlyOne: boolean }) => {
   const t = useTranslations('product.units');
+  const { locale } = useShopFormat();
   const facts = useFacts(unit);
   const className = `condition-details is-${unit.itemType}`;
   if (facts.length > 0)
@@ -75,7 +76,7 @@ const Details = ({ unit, isOnlyOne }: IUnitProps & { readonly isOnlyOne: boolean
     );
   return isOnlyOne ? (
     <div className={className}>
-      <span className={`condition-chip is-${unit.itemType}`}>{itemTypeLabel(unit.itemType)}</span>
+      <span className={`condition-chip is-${unit.itemType}`}>{itemTypeLabel(unit.itemType, locale)}</span>
       <p>{t('noIssues')}</p>
     </div>
   ) : null;

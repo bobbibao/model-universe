@@ -11,7 +11,8 @@ const stateOf = ({ isActive, notifiedAt }: Restock): 'alertActive' | 'alertSent'
 /** The sold-out products a customer asked about, styled in today's CustomerInbox sidebar card. */
 export const RestockList = () => {
   const t = useTranslations('customerTools');
-  const { items, isBusy, toggle } = useRestocks();
+  const tCommon = useTranslations('common');
+  const { items, error, isLoading, reload, isBusy, toggle } = useRestocks();
 
   return (
     <aside className="min-w-0 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-5 dark:border-strokedark dark:bg-boxdark">
@@ -21,6 +22,26 @@ export const RestockList = () => {
       </div>
 
       <div className="mt-3 space-y-2.5">
+        {items === undefined && error === undefined ? (
+          <p className="py-4 text-center text-xs text-slate-400" role="status">
+            {tCommon('loading')}
+          </p>
+        ) : null}
+
+        {items === undefined && error !== undefined ? (
+          <div role="alert" className="py-4 text-center text-xs text-slate-500 dark:text-slate-300">
+            <p>{t('restockLoadFailed')}</p>
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={() => void reload()}
+              className="mt-2 inline-flex min-h-11 items-center font-semibold underline disabled:opacity-50"
+            >
+              {isLoading ? tCommon('loading') : tCommon('retry')}
+            </button>
+          </div>
+        ) : null}
+
         {items?.length === 0 ? <p className="py-4 text-center text-xs text-slate-400">{t('noAlerts')}</p> : null}
 
         {items?.map((row) => (
@@ -29,9 +50,9 @@ export const RestockList = () => {
             className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 p-2.5 dark:border-strokedark dark:bg-meta-4/30"
           >
             <div className="min-w-0 pr-2">
-              <h4 className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">
+              <h3 className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">
                 {row.product?.name ?? t('unavailableItem')}
-              </h4>
+              </h3>
               <span className="text-[11px] text-slate-400">{t(stateOf(row))}</span>
             </div>
 

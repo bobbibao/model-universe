@@ -1,33 +1,39 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useTransition } from 'react';
+import { StorePagination } from '@/components/layout/store-pagination';
 import { useRouter } from '@/i18n/navigation';
 
 export interface ISellerPagerProps {
   readonly sellerId: number;
   readonly page: number;
-  readonly pageCount: number;
+  readonly perPage: number;
+  readonly total: number;
 }
 
-export const SellerPager = ({ sellerId, page, pageCount }: ISellerPagerProps) => {
-  const t = useTranslations('common');
+const scrollToTop = (): void => {
+  const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: isStill ? 'auto' : 'smooth' });
+};
+
+export const SellerPager = ({ sellerId, page, perPage, total }: ISellerPagerProps) => {
   const router = useRouter();
-  const pageButton = (target: number, label: string, isDisabled: boolean) => (
-    <button
-      type="button"
-      className="mu-button mu-button-secondary"
-      disabled={isDisabled}
-      onClick={() => {
-        router.push(`/sellers/${String(sellerId)}${target > 1 ? `?page=${String(target)}` : ''}`, { scroll: false });
-      }}
-    >
-      {label}
-    </button>
-  );
+  const [isPending, startTransition] = useTransition();
   return (
-    <div className="mt-6 flex gap-3">
-      {pageButton(page - 1, t('previous'), page <= 1)}
-      {pageButton(page + 1, t('next'), page >= pageCount)}
+    <div aria-busy={isPending}>
+      <StorePagination
+        page={page}
+        perPage={perPage}
+        total={total}
+        onPageChange={(target) => {
+          startTransition(() => {
+            router.push(`/sellers/${String(sellerId)}${target > 1 ? `?page=${String(target)}` : ''}`, {
+              scroll: false,
+            });
+          });
+          scrollToTop();
+        }}
+      />
     </div>
   );
 };

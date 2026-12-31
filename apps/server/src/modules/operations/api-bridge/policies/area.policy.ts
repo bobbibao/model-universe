@@ -44,6 +44,7 @@ const AREAS: Readonly<Record<Permission, ConnectionArea>> = {
   'reservations:compliance': 'trade',
   'marketplace:manage': 'trade',
 
+  'gifts:manage': 'promotion',
   'loyalty:manage': 'promotion',
   'marketing:manage': 'promotion',
   'market:read': 'promotion',

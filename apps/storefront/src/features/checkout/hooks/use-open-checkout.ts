@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useTakeOrdered } from '@/features/bag/hooks/use-take-ordered';
@@ -46,6 +46,8 @@ export const useOpenCheckout = () => {
   const [session, setSession] = useState<CheckoutSession>();
   const [isShown, setIsShown] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const cancelling = useRef(false);
   const id = session?.id;
   const isWaiting = session !== undefined && WAITING.has(session.status);
 
@@ -64,11 +66,15 @@ export const useOpenCheckout = () => {
 
   const load = useCallback(async (): Promise<void> => {
     const last = remembered();
-    const known = last === null ? undefined : await readSession(last).catch(() => undefined);
+    const [known, openList] = await Promise.all([
+      last === null ? Promise.resolve(undefined) : readSession(last).catch(() => undefined),
+      answerOf(visitorApi().GET('/api/v1/checkout/sessions')).catch(() => []),
+    ]);
     if (known) take(known);
     if (known?.status === 'COMPLETED') return;
-    const [open] = await answerOf(visitorApi().GET('/api/v1/checkout/sessions'));
-    if (open) take(open);
+    const [open] = openList;
+    // Both were asked at once: of the same checkout, the list may tell the older state.
+    if (open && open.id !== known?.id) take(open);
   }, [take]);
 
   useEffect(() => {
@@ -94,6 +100,7 @@ export const useOpenCheckout = () => {
     isWaiting,
     isShown,
     isLoading,
+    isCancelling,
     load,
     /** Shows a checkout that was just opened. */
     open: (next: CheckoutSession): void => {
@@ -108,12 +115,17 @@ export const useOpenCheckout = () => {
       setIsShown(false);
     },
     cancel: async (): Promise<void> => {
-      if (id === undefined) return;
+      if (id === undefined || cancelling.current) return;
+      cancelling.current = true;
+      setIsCancelling(true);
       const params = { path: { sessionId: id } };
       try {
         take(await answerOf(visitorApi().POST('/api/v1/checkout/sessions/{sessionId}/cancel', { params })));
       } catch (error) {
         notify({ tone: 'danger', title: problemText(error) });
+      } finally {
+        cancelling.current = false;
+        setIsCancelling(false);
       }
     },
   };

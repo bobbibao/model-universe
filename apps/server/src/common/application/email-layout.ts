@@ -12,8 +12,11 @@ export const HAIRLINE = '#e4e9f0';
 const GROUND = '#eef2f7';
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
+// Mail programs fill the line next to the subject with what follows, which is the name of the shop and the title again.
+const PREVIEW_END = '&#847;&zwnj;&nbsp;'.repeat(100);
+
 export interface IEmailContent {
-  /** What mail programs show next to the subject. */
+  /** What mail programs show next to the subject, so never the subject again. */
   readonly preheader: string;
   readonly badge: string;
   readonly title: string;
@@ -66,7 +69,7 @@ export const renderEmail = (
 </head>
 <body style="margin: 0; padding: 0; background-color: ${GROUND};">
   <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: ${GROUND}; opacity: 0;">
-    ${preheader}
+    ${preheader}${PREVIEW_END}
   </div>
 
   <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: ${GROUND};">

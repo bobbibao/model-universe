@@ -59,7 +59,7 @@ export const depositNotice = (order: IOrder, delivery: IOrderDelivery, shopUrl: 
     {
       badge: isMeeting ? 'Đơn hàng GDTT' : 'Đơn hàng mới',
       title: subject,
-      subtitle: `Model Universe đã xác nhận khoản thanh toán trước cho đơn hàng ${code}.`,
+      ...(!isMeeting && { subtitle: 'Shop đã nhận khoản thanh toán trước của bạn.' }),
       message: [
         isMeeting
           ? `Xin chào ${order.recipientName}, đơn hàng giao dịch trực tiếp tại showroom của bạn đã được ghi nhận. Shop sẽ chuẩn bị mô hình và xác nhận lịch hẹn giao dịch với bạn.`

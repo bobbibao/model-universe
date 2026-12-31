@@ -78,7 +78,10 @@ const Workspace = () => {
   const common = useTranslations('common');
   const search = useSearchParams();
   const linkedId = idParam(search.get('yeucau') ?? undefined);
-  const { rows, selected, isBusy, hasFailed, load, open, refresh, step } = useRequests(CALLS, linkedId);
+  const { rows, selected, isLoading, isBusy, error, hasFailed, load, open, refresh, step } = useRequests(
+    CALLS,
+    linkedId,
+  );
   const ids = useMemo(() => rows.map(({ id }) => id), [rows]);
   const { page, pages, setPage, from, to } = usePages(ids, PAGE_SIZE, selected?.id);
   const cards = useCards(rows.slice(from, to));
@@ -146,14 +149,25 @@ const Workspace = () => {
 
   return (
     <>
-      {hasFailed && (
-        <button type="button" className="mu-button mb-5" onClick={() => void load()}>
-          {common('retry')}
-        </button>
+      {error !== undefined && (
+        <div
+          role="alert"
+          className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200"
+        >
+          <p>{error}</p>
+          <button type="button" className="mu-button" onClick={() => void load()}>
+            {common('retry')}
+          </button>
+        </div>
       )}
       <ServiceBasket service="pawn" productId={idParam(search.get('mau') ?? undefined)} onSent={() => void load()} />
       <DueNotices onOpen={(id) => void open(id)} />
-      {!hasFailed && rows.length === 0 && <ServiceEmpty>{t('empty')}</ServiceEmpty>}
+      {isLoading && !hasFailed && rows.length === 0 && (
+        <p className="mu-note my-6" role="status">
+          {common('loading')}
+        </p>
+      )}
+      {!isLoading && !hasFailed && rows.length === 0 && <ServiceEmpty>{t('empty')}</ServiceEmpty>}
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
         <div className="space-y-3 lg:sticky lg:top-24">
           {rows.length === 0 ? (

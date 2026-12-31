@@ -10,32 +10,19 @@ import {
   StatusBadge,
   useToast,
 } from '@mu/ui';
-import { useState } from 'react';
-import { type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
+import { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
-import { paginationOf, rowsInWindow } from '../../../lib/utils/list-size';
+import { paginationOf } from '../../../lib/utils/list-size';
 import { useSearchText } from '../../../hooks/use-search-text';
 import { useWrite } from '../../../hooks/use-write';
 import { CONTACT_LABELS, CONTACT_LOOKS, CONTACT_STATUSES, type ContactMessage } from '../utils/contact';
 
 const ALL = 'all';
-
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const search = new URL(request.url).searchParams;
-  const q = search.get('q')?.trim() ?? '';
-  const status = CONTACT_STATUSES.find((known) => known === search.get('status'));
-  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
-  const query = { page, perPage: rowsInWindow(), ...(q && { q }), ...(status && { status }) };
-  const isAllWaiting = status === 'NEW' && !q;
-  const [messages, waiting] = await Promise.all([
-    shopApi.GET('/api/v1/admin/contacts', { params: { query } }),
-    isAllWaiting ? null : shopApi.GET('/api/v1/admin/contacts', { params: { query: { status: 'NEW', perPage: 1 } } }),
-  ]);
-  const list = bodyOf(messages);
-  return { q, status, messages: list, waitingCount: waiting ? bodyOf(waiting).total : list.total };
-};
 
 const ContactBadge = ({ status }: Pick<ContactMessage, 'status'>) => (
   <StatusBadge status={CONTACT_LOOKS[status]} label={CONTACT_LABELS[status]} />
@@ -43,27 +30,58 @@ const ContactBadge = ({ status }: Pick<ContactMessage, 'status'>) => (
 
 /** What people wrote in the contact form of the shop. */
 export const Page = () => {
-  const { q, status, messages, waitingCount } = useLoaderData<typeof loader>();
-  const [, setSearch] = useSearchParams();
-  const isLoading = useNavigation().state === 'loading';
-  const { revalidate } = useRevalidator();
+  const [search, setSearch] = useSearchParams();
   const { notify } = useToast();
   const { write, isBusy, problem, clearProblem } = useWrite();
+  const pageContainer = useRef<HTMLElement>(null);
   const [opened, setOpened] = useState<ContactMessage>();
 
-  const show = (next: { readonly q?: string; readonly status?: string | undefined; readonly page?: number }): void => {
+  const q = search.get('q')?.trim() ?? '';
+  const status = CONTACT_STATUSES.find((known) => known === search.get('status'));
+  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+
+  const show = (
+    next: { readonly q?: string; readonly status?: string | undefined; readonly page?: number },
+    replace = false,
+  ): void => {
     const wanted = { q, status, ...next };
     setSearch(
       {
         ...(wanted.q && { q: wanted.q }),
         ...(wanted.status && { status: wanted.status }),
-        ...(wanted.page && { page: String(wanted.page) }),
+        ...(wanted.page && wanted.page > 1 && { page: String(wanted.page) }),
       },
-      { replace: 'q' in next },
+      { replace: replace || 'q' in next },
     );
   };
   const [text, setText] = useSearchText(q, (wanted) => {
     show({ q: wanted });
+  });
+
+  const {
+    data,
+    isLoading,
+    problem: loadProblem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page,
+    queryKey: JSON.stringify({ q, status }),
+    onPageChange: (nextPage) => {
+      show({ page: nextPage }, true);
+    },
+    load: async (requestedPage, perPage) => {
+      const query = { page: requestedPage, perPage, ...(q && { q }), ...(status && { status }) };
+      const isAllWaiting = status === 'NEW' && !q;
+      const [messages, waiting] = await Promise.all([
+        shopApi.GET('/api/v1/admin/contacts', { params: { query } }),
+        isAllWaiting
+          ? null
+          : shopApi.GET('/api/v1/admin/contacts', { params: { query: { status: 'NEW', perPage: 1 } } }),
+      ]);
+      const list = bodyOf(messages);
+      return { messages: list, waitingCount: waiting ? bodyOf(waiting).total : list.total };
+    },
   });
   const open = (message: ContactMessage | undefined): void => {
     clearProblem();
@@ -77,18 +95,18 @@ export const Page = () => {
       isEssential: true,
       className: 'min-w-40',
       render: (message) => (
-        <>
+        <div className="relative flex flex-col justify-center max-sm:min-h-11">
           <button
             type="button"
-            className="line-clamp-1 text-left font-medium hover:underline"
+            className="rounded-sm text-left font-medium after:absolute after:inset-0 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             onClick={() => {
               open(message);
             }}
           >
-            {message.name}
+            <span className="line-clamp-1">{message.name}</span>
           </button>
           <span className="line-clamp-1 text-xs break-all text-muted dark:text-bodydark">{message.email}</span>
-        </>
+        </div>
       ),
     },
     {
@@ -115,7 +133,7 @@ export const Page = () => {
           body: { status: current === 'NEW' ? 'HANDLED' : 'NEW' },
         }),
       );
-      await revalidate();
+      await reload();
     });
     if (!isDone) return;
     notify({
@@ -127,9 +145,17 @@ export const Page = () => {
 
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title="Tin nhắn liên hệ"
-      subtitle={`${waitingCount} tin mới`}
+      subtitle={data ? `${data.waitingCount} tin mới` : undefined}
+      banner={
+        loadProblem ? (
+          <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+            {loadProblem}
+          </LoadProblem>
+        ) : undefined
+      }
       filters={
         <FilterBar
           className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent"
@@ -155,11 +181,11 @@ export const Page = () => {
     >
       <DataTable
         columns={columns}
-        data={messages.items}
+        data={data?.messages.items ?? []}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Không có tin nhắn phù hợp."
-        pagination={paginationOf(messages)}
+        emptyText="Không có tin nhắn phù hợp. Tin nhắn khách gửi từ trang liên hệ của cửa hàng sẽ hiện tại đây."
+        pagination={data ? paginationOf(data.messages) : undefined}
         onPageChange={(page) => {
           show({ page });
         }}
@@ -170,7 +196,7 @@ export const Page = () => {
         isOpen={opened !== undefined}
         title={opened ? `Tin nhắn từ ${opened.name}` : ''}
         onOpenChange={(isOpen) => {
-          if (!isOpen) open(undefined);
+          if (!isOpen && !isBusy) open(undefined);
         }}
         footer={
           opened ? (
@@ -184,11 +210,14 @@ export const Page = () => {
           <div className="flex flex-col gap-4 text-sm">
             {problem ? <Alert>{problem}</Alert> : null}
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <a href={`mailto:${opened.email}`} className="wrap-anywhere underline">
+              <a
+                href={`mailto:${opened.email}`}
+                className="inline-flex items-center wrap-anywhere underline max-sm:min-h-11"
+              >
                 {opened.email}
               </a>
               {opened.phone ? (
-                <a href={`tel:${opened.phone}`} className="underline">
+                <a href={`tel:${opened.phone}`} className="inline-flex items-center underline max-sm:min-h-11">
                   {opened.phone}
                 </a>
               ) : null}

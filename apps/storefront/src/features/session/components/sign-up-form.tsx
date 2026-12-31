@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { REFERRAL_POINTS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -162,6 +163,8 @@ interface IProfileFields {
   readonly gender: (typeof GENDERS)[number] | '';
   readonly phone: string;
   readonly address: string;
+  readonly birthDate: string;
+  readonly referralCode: string;
   readonly password: string;
   readonly confirmPassword: string;
 }
@@ -171,9 +174,12 @@ interface IProfileValues extends IProfileFields {
 }
 
 const ProfileStep = ({
+  referralCode,
   onRegister,
   onBack,
 }: {
+  /** Of the link somebody shared. */
+  readonly referralCode: string;
   readonly onRegister: (profile: IProfileValues) => Promise<void>;
   readonly onBack: () => void;
 }) => {
@@ -187,6 +193,8 @@ const ProfileStep = ({
           gender: z.pipe(z.enum(['', ...GENDERS]), z.enum(GENDERS, t('errors.gender'))),
           phone: z.string().check(z.trim(), z.regex(PHONE_PATTERN, t('errors.phone'))),
           address: textField(HOME_ADDRESS_MIN, t('errors.address')),
+          birthDate: z.string(),
+          referralCode: z.string().check(z.trim()),
           password: newPasswordField(t('errors.password', { min: PASSWORD_MIN, max: PASSWORD_MAX })),
           confirmPassword: z.string(),
         })
@@ -198,7 +206,7 @@ const ProfileStep = ({
         ),
     [t],
   );
-  const { register, handleSubmit, formState } = useForm<IProfileFields, unknown, IProfileValues>({
+  const { register, handleSubmit, formState, setError } = useForm<IProfileFields, unknown, IProfileValues>({
     resolver: zodResolver(schema),
     shouldFocusError: false,
     defaultValues: {
@@ -207,11 +215,29 @@ const ProfileStep = ({
       gender: '',
       phone: '',
       address: '',
+      birthDate: '',
+      referralCode,
       password: '',
       confirmPassword: '',
     },
   });
   const { errors, isSubmitting } = formState;
+
+  /** A mistyped code is put right here: once the account exists, its points would be lost without a word. */
+  const submit = async (values: IProfileValues): Promise<void> => {
+    if (values.referralCode !== '') {
+      const query = { code: values.referralCode };
+      const { isValid } = await answerOf(visitorApi().GET('/api/v1/promotions/referral', { params: { query } })).catch(
+        // The account matters more than the check.
+        () => ({ isValid: true }),
+      );
+      if (!isValid) {
+        setError('referralCode', { message: t('errors.referralCode') });
+        return;
+      }
+    }
+    await onRegister(values);
+  };
 
   return (
     <form
@@ -219,7 +245,7 @@ const ProfileStep = ({
       noValidate
       className="grid grid-cols-1 gap-5 sm:grid-cols-2"
       onSubmit={(event) => {
-        void handleSubmit(onRegister)(event);
+        void handleSubmit(submit)(event);
       }}
     >
       <TextField
@@ -250,6 +276,23 @@ const ProfileStep = ({
         type="tel"
         autoComplete="tel"
         error={errors.phone?.message}
+      />
+      <TextField
+        {...register('birthDate')}
+        label={t('birthDate')}
+        type="date"
+        autoComplete="bday"
+        max={new Date().toISOString().slice(0, 10)}
+        error={errors.birthDate?.message}
+      />
+      <TextField
+        {...register('referralCode')}
+        label={t('referralCode')}
+        autoComplete="off"
+        autoCapitalize="characters"
+        maxLength={32}
+        hint={t('referralHint', { points: REFERRAL_POINTS.newcomer })}
+        error={errors.referralCode?.message}
       />
       <TextField
         {...register('address')}
@@ -284,7 +327,7 @@ const ProfileStep = ({
   );
 };
 
-export const SignUpForm = () => {
+export const SignUpForm = ({ referralCode }: { readonly referralCode: string }) => {
   const t = useTranslations('signUp');
   const router = useRouter();
   useGuestsOnly('/');
@@ -321,8 +364,12 @@ export const SignUpForm = () => {
 
   const createAccount = async (values: IProfileValues): Promise<void> => {
     await send(async () => {
-      const { firstName, lastName, gender, phone, address, password } = values;
-      const body = { registrationToken, firstName, lastName, gender, phone, address, password };
+      const { firstName, lastName, gender, phone, address, password, birthDate, referralCode: code } = values;
+      const body = {
+        ...{ registrationToken, firstName, lastName, gender, phone, address, password },
+        ...(birthDate && { birthDate }),
+        ...(code && { referralCode: code }),
+      };
       try {
         const { user } = await answerOf(visitorApi().POST('/api/v1/auth/register', { body }));
         notify({ tone: 'success', title: t('done') });
@@ -356,7 +403,9 @@ export const SignUpForm = () => {
           onChangeEmail={backToEmail}
         />
       ) : null}
-      {step === 'profile' ? <ProfileStep onRegister={createAccount} onBack={backToEmail} /> : null}
+      {step === 'profile' ? (
+        <ProfileStep referralCode={referralCode} onRegister={createAccount} onBack={backToEmail} />
+      ) : null}
       <p className="mt-6 text-center text-body dark:text-store-muted">
         {t('haveAccount')}{' '}
         <Link href="/auth/signin" className="-my-3 inline-block py-3 font-medium text-brand-hover hover:underline">

@@ -49,7 +49,11 @@ export const Page = () => {
       }
     >
       {cases.length === 0 ? (
-        <EmptyState iconName="book" title="Chưa có tình huống nào" />
+        <EmptyState
+          iconName="book"
+          title="Chưa có tình huống nào"
+          description="Các đề xuất đã hoàn tất và bài học AI rút ra sẽ được lưu tại đây."
+        />
       ) : (
         <ul className="grid gap-4 lg:grid-cols-2">
           {cases.map(({ key, kind, outcome, verdict, lessons = [], closed_at: closedAt, updatedAt }) => (

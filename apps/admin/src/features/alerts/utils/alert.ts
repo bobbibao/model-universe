@@ -2,7 +2,6 @@ import type { operations } from '@mu/api-client';
 import type { LoaderFunctionArgs } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
-import { rowsInWindow, TABS_PX } from '../../../lib/utils/list-size';
 
 type AlertPage =
   operations['AdminNotificationsController_listAlerts_v1']['responses'][200]['content']['application/json'];
@@ -44,6 +43,17 @@ export const CHANNELS: Readonly<Record<Delivery['channel'], string>> = {
 export const isStuck = ({ status }: Pick<Delivery, 'status'>): boolean =>
   status === 'failed' || status === 'skipped' || status === 'cancelled';
 
+export const fetchDeliveries = async (
+  page: number,
+  perPage: number,
+  status: Delivery['status'] | undefined,
+): Promise<DeliveryPage> =>
+  bodyOf(
+    await shopApi.GET('/api/v1/admin/notifications/deliveries', {
+      params: { query: { page, perPage, ...(status && { status }) } },
+    }),
+  );
+
 /** Only what the open tab shows. */
 export const loadAlerts = async ({ request }: LoaderFunctionArgs) => {
   const search = new URL(request.url).searchParams;
@@ -53,10 +63,7 @@ export const loadAlerts = async ({ request }: LoaderFunctionArgs) => {
   switch (search.get('tab')) {
     case 'deliveries': {
       const status = DELIVERY_STATUSES.find(({ value }) => value === wanted)?.value;
-      const deliveries = await shopApi.GET('/api/v1/admin/notifications/deliveries', {
-        params: { query: { page, perPage: rowsInWindow(TABS_PX), ...(status && { status }) } },
-      });
-      return { tab: 'deliveries', status, deliveries: bodyOf(deliveries) } as const;
+      return { tab: 'deliveries', status } as const;
     }
     case 'notices':
       return {

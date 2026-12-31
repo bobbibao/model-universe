@@ -256,6 +256,10 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
   'AdminCoupons.add': { sentence: 'Tạo mã giảm giá' },
   'AdminCoupons.change': { sentence: 'Đổi điều kiện của mã giảm giá' },
   'AdminCoupons.remove': { sentence: 'Xóa mã giảm giá' },
+  'AdminGifts.add': { sentence: 'Thêm quà tặng kèm, đơn hàng đủ điều kiện được tặng ngay nếu đang bật' },
+  'AdminGifts.change': { sentence: 'Đổi quà tặng kèm hoặc điều kiện tặng, có hiệu lực ngay' },
+  'AdminGifts.changeStock': { sentence: 'Nhập thêm hoặc trừ số quà tặng trong kho' },
+  'AdminGifts.remove': { sentence: 'Xóa quà tặng kèm' },
   'AdminLoyalty.addGift': { sentence: 'Thêm quà đổi điểm', looks: look('AdminProduct.get', 'productId') },
   'AdminLoyalty.adjust': { sentence: 'Sửa điểm của khách', looks: look('AdminCustomers.read', 'userId') },
   'AdminLoyalty.catchUp': { sentence: 'Cộng điểm cho các đơn hoàn tất trước đây' },
@@ -275,6 +279,9 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
     sentence: 'Giảm giá các sản phẩm này trong một thời gian',
     looks: ({ productIds }) => eachOf('AdminProduct.get', 'productId', productIds),
   },
+  'AdminWheel.add': { sentence: 'Thêm phần thưởng vào vòng quay may mắn' },
+  'AdminWheel.change': { sentence: 'Đổi phần thưởng của vòng quay, áp dụng cho các lượt quay từ bây giờ' },
+  'AdminWheel.remove': { sentence: 'Bỏ phần thưởng khỏi vòng quay; phần khách đã trúng vẫn giữ' },
 
   // The shop itself.
   'AdminAccount.changeStatus': {

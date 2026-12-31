@@ -1,5 +1,7 @@
 'use client';
 
+import { LineIcon } from '@/components/icons/line-icon';
+import { MascotFace } from '@/components/brand/mascot-face';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
@@ -15,9 +17,9 @@ const QUESTION_MAX = 3000;
 /** As long as the reader is this close to the end, new words scroll into view. */
 const NEAR_END_PX = 90;
 const STARTERS = [
-  { icon: '⌕', title: 'findTitle', prompt: 'findPrompt' },
-  { icon: '▤', title: 'ordersTitle', prompt: 'ordersPrompt' },
-  { icon: '✎', title: 'draftTitle', prompt: 'draftPrompt' },
+  { icon: 'search', title: 'findTitle', prompt: 'findPrompt' },
+  { icon: 'orders', title: 'ordersTitle', prompt: 'ordersPrompt' },
+  { icon: 'edit', title: 'draftTitle', prompt: 'draftPrompt' },
 ] as const;
 
 const useChatProblem = (): ((error: unknown) => string) => {
@@ -36,10 +38,6 @@ const Welcome = ({ onChoose }: { readonly onChoose: (question: string) => void }
   const t = useTranslations('assistant');
   return (
     <div className="agent-welcome">
-      <span className="agent-welcome-mark" aria-hidden="true">
-        ✦
-      </span>
-      <span className="agent-eyebrow">{t('welcomeEyebrow')}</span>
       <h2>{t('welcomeTitle')}</h2>
       <p>{t('welcomeNote')}</p>
       <div className="agent-starters">
@@ -51,9 +49,8 @@ const Welcome = ({ onChoose }: { readonly onChoose: (question: string) => void }
               onChoose(t(prompt));
             }}
           >
-            <span aria-hidden="true">{icon}</span>
+            <LineIcon name={icon} size={17} />
             <strong>{t(title)}</strong>
-            <span aria-hidden="true">↗</span>
           </button>
         ))}
       </div>
@@ -162,18 +159,20 @@ const Composer = ({ onSend }: { readonly onSend: () => void }) => {
 
   return (
     <div className="agent-composer">
-      <div className="agent-composer-tools">
-        <button
-          type="button"
-          className="agent-text-button"
-          disabled={isAnswering || messages.length === 0}
-          onClick={() => {
-            setIsAsking(true);
-          }}
-        >
-          {t('newChat')}
-        </button>
-      </div>
+      {messages.length === 0 ? null : (
+        <div className="agent-composer-tools">
+          <button
+            type="button"
+            className="agent-text-button"
+            disabled={isAnswering}
+            onClick={() => {
+              setIsAsking(true);
+            }}
+          >
+            {t('newChat')}
+          </button>
+        </div>
+      )}
       {isAsking ? (
         <div className="agent-reset-confirm">
           <span>{t('clearQuestion')}</span>
@@ -201,7 +200,7 @@ const Composer = ({ onSend }: { readonly onSend: () => void }) => {
           ref={field}
           aria-label={t('messageLabel')}
           placeholder={t('messagePlaceholder')}
-          rows={2}
+          rows={1}
           maxLength={QUESTION_MAX}
           value={question}
           onChange={(event) => {
@@ -218,7 +217,7 @@ const Composer = ({ onSend }: { readonly onSend: () => void }) => {
           aria-label={t('sendMessage')}
           disabled={isAnswering || question.trim() === ''}
         >
-          ↑
+          <LineIcon name="arrow" size={18} />
         </button>
       </form>
       <p className="agent-composer-note">{t('composerNote')}</p>
@@ -240,7 +239,9 @@ export const AssistantChat = ({ isFull = false }: IAssistantChatProps) => {
   const newestQuestion = messages.findLastIndex(({ role }) => role === 'user');
 
   useEffect(() => {
-    if (isFollowing && log.current) log.current.scrollTop = log.current.scrollHeight;
+    // The welcome is read from its start.
+    const hasBegun = messages.length > 0 || answer !== undefined || error !== undefined;
+    if (isFollowing && hasBegun && log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [messages, answer, error, isFollowing]);
 
   return (
@@ -262,7 +263,16 @@ export const AssistantChat = ({ isFull = false }: IAssistantChatProps) => {
         >
           {messages.map(({ id, role, text, reply }, index) => (
             <article key={id} className={`agent-message agent-message-${role}`}>
-              <div className="agent-message-label">{role === 'user' ? t('you') : `✦ ${t('name')}`}</div>
+              <div className="agent-message-label">
+                {role === 'user' ? (
+                  t('you')
+                ) : (
+                  <>
+                    <MascotFace size={24} />
+                    {t('name')}
+                  </>
+                )}
+              </div>
               <AssistantAnswer text={text} />
               {reply ? (
                 <>
@@ -288,7 +298,10 @@ export const AssistantChat = ({ isFull = false }: IAssistantChatProps) => {
           <>
             {answer.text === '' && answer.products.length === 0 ? null : (
               <article className="agent-message agent-message-assistant">
-                <div className="agent-message-label">✦ {t('name')}</div>
+                <div className="agent-message-label">
+                  <MascotFace size={24} />
+                  {t('name')}
+                </div>
                 {answer.text === '' ? null : <AssistantAnswer text={answer.text} />}
                 <AssistantProducts products={answer.products} />
               </article>

@@ -11,6 +11,7 @@ interface IWriteResult {
 export const useWrite = () => {
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
+  const inFlight = useRef(false);
   const attempt = useRef<{ readonly body: string; readonly key: string } | null>(null);
 
   /** The same body keeps its Idempotency-Key until it went through, so a retry after a lost answer writes nothing twice. */
@@ -21,6 +22,8 @@ export const useWrite = () => {
   }, []);
 
   const write = useCallback(async (action: () => Promise<void>): Promise<IWriteResult> => {
+    if (inFlight.current) return { isDone: false };
+    inFlight.current = true;
     setIsBusy(true);
     setProblem(undefined);
     try {
@@ -31,6 +34,7 @@ export const useWrite = () => {
       setProblem(problemMessage(error));
       return { isDone: false, reason: error instanceof ApiProblem ? error.reason : undefined };
     } finally {
+      inFlight.current = false;
       setIsBusy(false);
     }
   }, []);

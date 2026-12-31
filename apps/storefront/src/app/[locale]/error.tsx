@@ -2,10 +2,18 @@
 
 import { reportPageError } from '@mu/api-client';
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from '@/i18n/navigation';
 import '@/styles/components/error-page.css';
+
+const subscribeNoop = () => () => undefined;
+const useIsClient = (): boolean =>
+  useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
 
 export default function ErrorPage({
   error,
@@ -15,12 +23,13 @@ export default function ErrorPage({
   readonly reset: () => void;
 }) {
   const t = useTranslations('errorPage');
+  const isClient = useIsClient();
   useEffect(() => {
     // Next.js hides the message of a failure on the server; the digest finds it in the log.
     const detail = [error.digest, error.stack].filter(Boolean).join('\n');
     reportPageError({ message: error.message, code: 'PAGE_CRASH', detail });
   }, [error]);
-  return createPortal(
+  const content = (
     <main className="page-error flex min-h-screen flex-col items-center justify-center bg-white px-4 text-center text-black dark:bg-store dark:text-store-text">
       <p className="text-6xl font-extrabold text-danger">{t('badge')}</p>
       <h1 className="mt-4 text-3xl font-bold">{t('title')}</h1>
@@ -40,7 +49,7 @@ export default function ErrorPage({
           {t('home')}
         </Link>
       </div>
-    </main>,
-    document.body,
+    </main>
   );
+  return isClient ? createPortal(content, document.body) : content;
 }

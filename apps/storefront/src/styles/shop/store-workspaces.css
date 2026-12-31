@@ -340,21 +340,15 @@
 }
 .cart-sidebar {
   display: grid;
-  gap: 16px;
+  gap: 12px;
   position: sticky;
-  top: 88px;
+  /* Taller than a short screen, it moves up with the page until its end shows, and nothing in it is cut off. */
+  top: min(88px, calc(100vh - var(--own-height, 0px) - 12px));
   min-width: 0;
-  /* The whole summary stays reachable on short screens: it scrolls inside the sticky column. */
-  max-height: calc(100vh - 100px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 @media (max-width: 1023px) {
   .cart-sidebar {
     position: static;
-    max-height: none;
-    overflow: visible;
   }
 }
 /* --- Order summary: compact, scannable, one screen ------------------------------------------------------------ */
@@ -493,6 +487,9 @@
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid #f0f0ed;
+}
+.cart-totals > .cart-summary-lines {
+  margin-top: 0;
 }
 .cart-order-summary .cart-totals-title {
   display: none;

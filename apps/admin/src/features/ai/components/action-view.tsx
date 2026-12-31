@@ -16,6 +16,10 @@ const PLATFORMS: Readonly<Record<string, string>> = {
   google: 'Google Tìm kiếm',
   tiktok: 'TikTok',
 };
+const CHANNELS: Readonly<Record<string, string>> = {
+  web: 'Trang bán hàng',
+  outlet: 'Kênh bán giảm giá',
+};
 const STOCK_STATUSES: Readonly<Record<string, string>> = {
   restock: 'nhập lại kho',
   available: 'mở bán',
@@ -62,11 +66,14 @@ const SENTENCES: Readonly<Record<string, (body: Body) => ReactNode>> = {
       {body.category ? <strong>cả nhóm {text(body.category)}</strong> : <Skus of={body.skus} />}
     </>
   ),
-  switch_channel: (body) => (
-    <>
-      Chuyển sang kênh <strong>{text(body.to_channel)}</strong> <Skus of={body.skus} />
-    </>
-  ),
+  switch_channel: (body) => {
+    const channel = text(body.to_channel);
+    return (
+      <>
+        Chuyển sang kênh <strong>{CHANNELS[channel] ?? channel}</strong> <Skus of={body.skus} />
+      </>
+    );
+  },
   adjust_inventory: (body) => (
     <>
       {text(body.sku)}: <strong>{STOCK_STATUSES[text(body.new_status)] ?? text(body.new_status)}</strong>
@@ -82,7 +89,7 @@ const SENTENCES: Readonly<Record<string, (body: Body) => ReactNode>> = {
   ),
   update_sop_checklist: (body) => (
     <>
-      Bổ sung vào {text(body.sop_id)}: {list(body.add_items).join('; ')}
+      Bổ sung vào quy trình {text(body.sop_id)}: {list(body.add_items).join('; ')}
     </>
   ),
   create_campaign: (body) => (
@@ -101,7 +108,7 @@ const SENTENCES: Readonly<Record<string, (body: Body) => ReactNode>> = {
   end_promotion: (body) => <>Kết thúc khuyến mãi{because(body)}</>,
   create_post: (body) => (
     <>
-      Đăng bài trên Fanpage{body.scheduled_at ? ` lúc ${formatDateTime(text(body.scheduled_at))}` : null}
+      Đăng bài trên trang Facebook{body.scheduled_at ? ` lúc ${formatDateTime(text(body.scheduled_at))}` : null}
       <Preview title="Bài đăng">
         <span className="whitespace-pre-line">{text(body.message)}</span>
         {body.link_path ? (

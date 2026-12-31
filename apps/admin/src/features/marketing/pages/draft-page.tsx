@@ -75,7 +75,7 @@ const questionOf = (step: DraftStep, form: IDraftForm): IQuestion => {
           }
         : {
             title: 'Đăng bài này?',
-            description: 'Bài sẽ xuất hiện trên Facebook của shop ngay sau khi xác nhận.',
+            description: 'Bài sẽ xuất hiện trên Facebook của cửa hàng ngay sau khi xác nhận.',
             label: 'Đăng bài',
           };
     case 'activate':
@@ -139,9 +139,9 @@ const SentActions = ({ draft, onStep }: ISentActionsProps) => (
   </>
 );
 
-/** Writes a post or an ad, sends it, and controls it afterwards. */
-export const Page = () => {
-  const loaded = useLoaderData<typeof loadDraftPage>();
+type LoadedDraftPage = Awaited<ReturnType<typeof loadDraftPage>>;
+
+const DraftEditor = ({ loaded }: { readonly loaded: LoadedDraftPage }) => {
   const { draft, start } = loaded;
   const navigate = useNavigate();
   const { revalidate } = useRevalidator();
@@ -157,6 +157,9 @@ export const Page = () => {
   const [isSuggesting, setIsSuggesting] = useState(false);
   /** A new draft was saved, but could not be sent: its own page tells why. */
   const { state: arrivedWith } = useLocation() as { readonly state: unknown };
+  const [arrivedProblem, setArrivedProblem] = useState<string | undefined>(() =>
+    typeof arrivedWith === 'string' ? arrivedWith : undefined,
+  );
 
   const isSent = draft?.status === 'submitted';
   const isChanged = form !== saved;
@@ -172,7 +175,7 @@ export const Page = () => {
   const mode = options.modes[form.channel];
   const errors = errorsOf(form);
   const shown = isChecked ? errors : {};
-  const shownProblem = problem ?? (typeof arrivedWith === 'string' ? arrivedWith : undefined);
+  const shownProblem = problem ?? arrivedProblem;
 
   const change = (next: Partial<IDraftForm>): void => {
     setForm((current) => ({ ...current, ...next }));
@@ -193,6 +196,7 @@ export const Page = () => {
 
   const save = async (): Promise<void> => {
     if (!isValid()) return;
+    setArrivedProblem(undefined);
     await write(async () => {
       const { id } = await store();
       notify({ tone: 'success', title: 'Đã lưu bản nháp.' });
@@ -209,6 +213,7 @@ export const Page = () => {
   };
 
   const publish = async (): Promise<void> => {
+    setArrivedProblem(undefined);
     await write(async () => {
       const kept = draft && !isChanged ? draft : await store();
       let refusal: string | undefined;
@@ -234,6 +239,7 @@ export const Page = () => {
       return;
     }
     if (!draft) return;
+    setArrivedProblem(undefined);
     await write(async () => {
       await moveDraft(draft.id, wanted, headersFor([draft.id, wanted]));
       await revalidate();
@@ -354,6 +360,7 @@ export const Page = () => {
                 ...current,
                 mediaKeys: isPost ? [...current.mediaKeys, ...keys] : keys.slice(0, 1),
               }));
+              setMissing([]);
             }}
           />
         )}
@@ -369,7 +376,7 @@ export const Page = () => {
           <div className="grid gap-5 sm:grid-cols-2">
             <TextField
               className="sm:col-span-2"
-              label="Trang trong shop mà khách sẽ mở"
+              label="Trang trong cửa hàng mà khách sẽ mở"
               maxLength={LIMITS.linkPath}
               value={form.linkPath}
               error={shown.linkPath}
@@ -436,4 +443,12 @@ export const Page = () => {
       {question}
     </FormPage>
   );
+};
+
+/** Writes a post or an ad, sends it, and controls it afterwards. */
+export const Page = () => {
+  const loaded = useLoaderData<typeof loadDraftPage>();
+  const { search } = useLocation();
+  const source = new URLSearchParams(search).get('from') ?? '';
+  return <DraftEditor key={`${loaded.draft?.id ?? 'new'}:${source}`} loaded={loaded} />;
 };

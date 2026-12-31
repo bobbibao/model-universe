@@ -34,14 +34,14 @@ interface IShopUnit {
 }
 
 /** One unit of the shop, told apart from other units of the same model. */
-const unitCondition = ({ itemType, conditionLabels }: IShopUnit): string =>
-  [itemType === 'new' ? 'New' : '2hand', conditionLabels.map(shortConditionLabel).join(', ')]
+const unitCondition = ({ itemType, conditionLabels }: IShopUnit, preownedLabel: string): string =>
+  [itemType === 'new' ? 'New' : preownedLabel, conditionLabels.map(shortConditionLabel).join(', ')]
     .filter(Boolean)
     .join(' · ');
 
 /** Products of the shop itself that it can hand over now, at the price a member pays in a trade. */
 export const searchItems =
-  (money: (amountVnd: number) => string) =>
+  (money: (amountVnd: number) => string, preownedLabel = '2hand') =>
   async (text: string): Promise<readonly IItemChoice[]> => {
     const known = { isInStock: 'true', perPage: FOUND } as const;
     const query = text === '' ? { ...known, sort: 'best_selling' as const } : { ...known, q: text };
@@ -51,7 +51,7 @@ export const searchItems =
       .map((item) => {
         const { id, name, brandName, imageUrl, listPriceVnd } = item;
         const priceVnd = memberPriceVnd(listPriceVnd);
-        const condition = unitCondition(item);
+        const condition = unitCondition(item, preownedLabel);
         const hint = `${brandName} · ${condition}`;
         return { id, name, imageUrl, condition, hint, memberPriceVnd: priceVnd, price: money(priceVnd) };
       });

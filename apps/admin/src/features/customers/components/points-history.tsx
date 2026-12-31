@@ -9,7 +9,7 @@ const KIND_LABELS: Readonly<Record<Entry['kind'], string>> = {
   earn: 'Mua hàng hoàn tất',
   reverse: 'Tính lại điểm do hoàn tiền',
   redeem: 'Đổi điểm',
-  adjust: 'Shop điều chỉnh',
+  adjust: 'Cửa hàng điều chỉnh',
   historical: 'Giao dịch cũ đã xác minh',
   checkin: 'Điểm danh',
   wheel: 'Vòng quay may mắn',
@@ -18,6 +18,8 @@ const KIND_LABELS: Readonly<Record<Entry['kind'], string>> = {
 /** Points for a review or a complete profile are earned too. */
 const ACTION_LABELS: Readonly<Record<string, string>> = {
   review_reward: 'Thưởng đánh giá sản phẩm',
+  referral_friend: 'Bạn bè đăng ký bằng mã giới thiệu',
+  referral_welcome: 'Nhập mã giới thiệu',
   profile_completion: 'Thưởng hoàn thiện hồ sơ',
 };
 

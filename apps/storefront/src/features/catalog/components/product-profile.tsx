@@ -1,5 +1,6 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { isEnglish } from '@/i18n/config';
 import { itemTypeLabel } from '../utils/condition-label';
 import type { ProductUnitView } from '../utils/data';
 
@@ -69,6 +70,7 @@ const Checklist = ({ unit }: { readonly unit: ProductUnitView }) => {
 
 export const ProductProfile = ({ unit }: { readonly unit: ProductUnitView }) => {
   const t = useTranslations('catalog');
+  const locale = isEnglish(useLocale()) ? 'en' : 'vi';
   const { brandName, modelCode, scale, itemType, assemblyState, boxCondition, stock, sku } = unit;
   return (
     <section className="product-story product-profile" aria-labelledby="product-profile-title">
@@ -77,7 +79,7 @@ export const ProductProfile = ({ unit }: { readonly unit: ProductUnitView }) => 
         <Fact label={t('brand')}>{brandName}</Fact>
         {modelCode ? <Fact label={t('modelCode')}>{modelCode}</Fact> : null}
         {scale ? <Fact label={t('scale')}>{scale}</Fact> : null}
-        <Fact label={t('condition')}>{itemTypeLabel(itemType)}</Fact>
+        <Fact label={t('condition')}>{itemTypeLabel(itemType, locale)}</Fact>
         <Fact label={t('assembly')}>{t(assemblyState)}</Fact>
         {boxCondition ? <Fact label={t('box')}>{boxCondition}</Fact> : null}
         <Fact label={t('availability')}>

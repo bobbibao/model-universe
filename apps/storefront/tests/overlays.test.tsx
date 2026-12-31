@@ -6,14 +6,12 @@ import { ConsentSettings } from '@/features/shell/components/footer-buttons';
 import { MarketingTags } from '@/features/consent/components/marketing-tags';
 import { hasTags } from '@/features/consent/utils/tags';
 import { trackAdd, trackPurchase, trackView } from '@/features/consent/utils/tracking';
-import { QuickContact } from '@/features/contact/components/quick-contact';
 import { RewardCelebration } from '@/features/loyalty/components/reward-celebration';
 import { SaleSplash } from '@/features/sales/components/sale-splash';
 import { SessionProvider } from '@/features/session/components/session-provider';
 import { getStorefrontEnv } from '@/lib/shop/env';
 import { orderOf } from './checkout-fixtures';
 import { saleEventOf } from './fake-shop-api';
-import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi } from './visitor-api';
 
@@ -68,34 +66,6 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
-});
-
-describe('the button to reach the shop', () => {
-  it('opens the channels, and closes with Escape or a press beside it', () => {
-    renderPage(
-      <PageTexts locale="vi" namespaces={['contactHub']}>
-        <QuickContact />
-      </PageTexts>,
-    );
-    const open = (): void => {
-      fireEvent.click(screen.getByRole('button', { name: 'Liên hệ nhanh' }));
-    };
-    open();
-    expect(screen.getByRole('link', { name: /Gọi hotline/ })).toHaveAttribute('href', expect.stringMatching(/^tel:/));
-    expect(screen.getByRole('link', { name: /Nhắn Zalo/ })).toHaveAttribute('target', '_blank');
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('link', { name: /Nhắn Zalo/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Liên hệ nhanh' })).toHaveFocus();
-    open();
-    fireEvent.pointerDown(document.body);
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-  });
-
-  it.each(['/contact', '/cart', '/assistant', '/thank-you'])('stays away from %s', (pathname) => {
-    place.pathname = pathname;
-    renderPage(<QuickContact />);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-  });
 });
 
 describe('the announcement of a sale', () => {

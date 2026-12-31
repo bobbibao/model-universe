@@ -139,54 +139,82 @@
   pointer-events: none;
 }
 .carousel-dots {
+  --dot: 7px;
+  --dot-active: 30px;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 4px;
-  margin-top: 14px;
+  margin-top: 8px;
 }
+/* The button is the target of a thumb; the mark itself is drawn inside it. */
 .carousel-dots button {
-  box-sizing: content-box;
-  width: 8px;
-  height: 8px;
-  padding: 20px 8px;
-  border-radius: 999px;
-  background-color: #d6d3c9;
-  background-clip: content-box;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 44px;
   border: 0;
+  background: none;
   cursor: pointer;
+}
+.carousel-dots button::before {
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mu-navy-950) 22%, transparent);
+  content: '';
   transition:
-    width 0.3s,
-    background-color 0.3s;
+    transform var(--mu-hover) var(--mu-ease),
+    background-color var(--mu-hover) var(--mu-ease);
+}
+.carousel-dots button:not(.is-active):hover::before {
+  background: color-mix(in srgb, var(--mu-navy-950) 55%, transparent);
+  transform: scale(1.3);
 }
 .carousel-dots button.is-active {
-  width: 26px;
-  background-color: var(--p-ink);
+  width: calc(var(--dot-active) + 16px);
+}
+.carousel-dots button.is-active::before {
+  width: var(--dot-active);
+  background: var(--mu-emerald);
+  animation: carousel-dot-grow 260ms var(--mu-ease);
+}
+.carousel-dots button:focus-visible {
+  outline: 2px solid var(--mu-emerald);
+  outline-offset: -8px;
+  border-radius: 999px;
+}
+@keyframes carousel-dot-grow {
+  from {
+    width: var(--dot);
+  }
 }
 @keyframes carousel-fill {
   from {
-    transform: scaleX(0);
+    clip-path: inset(0 100% 0 0 round 999px);
   }
   to {
-    transform: scaleX(1);
+    clip-path: inset(0 0 0 0 round 999px);
   }
 }
-.carousel.is-autoplay .carousel-dots button.is-active {
-  position: relative;
-  overflow: hidden;
-  background-color: #d6d3c9;
+/* It fills up until the next slide comes. */
+.carousel.is-autoplay .carousel-dots button.is-active::before {
+  background: color-mix(in srgb, var(--mu-navy-950) 14%, transparent);
 }
 .carousel.is-autoplay .carousel-dots button.is-active::after {
-  content: '';
   position: absolute;
-  inset: 20px 8px;
-  border-radius: inherit;
-  background: var(--p-ink);
-  transform-origin: left;
+  top: calc(50% - var(--dot) / 2);
+  left: calc(50% - var(--dot-active) / 2);
+  width: var(--dot-active);
+  height: var(--dot);
+  border-radius: 999px;
+  background: var(--mu-emerald);
+  content: '';
   animation: carousel-fill var(--autoplay, 6s) linear both;
 }
 .carousel.is-autoplay:hover .carousel-dots button.is-active::after {
-  animation-play-state: paused;
+  /* The slide stays while the pointer is on it, and its time starts anew afterwards. */
+  animation: none;
 }
 
 /* --- Price --------------------------------------------------------------------------------------------------- */
@@ -603,6 +631,52 @@
   font-size: 13px;
   color: var(--p-muted);
 }
+.offer-gifts {
+  padding: 14px 20px;
+  border-top: 1px solid var(--p-line);
+  background: var(--mu-surface);
+}
+.offer-gifts-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--p-ink);
+}
+.offer-gifts-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.offer-gift-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.offer-gift-row .included-gift-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+.offer-gift-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.offer-gift-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--p-ink);
+  overflow-wrap: anywhere;
+}
+.offer-gift-rule {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--p-muted);
+}
 .offer-more {
   display: flex;
   align-items: center;
@@ -916,8 +990,7 @@
   background: rgb(255 255 255 / 0.06);
 }
 .member-medal .tier-foil-logo {
-  width: 36px;
-  height: 38px;
+  width: 46px;
 }
 .member-card[data-tier] .member-card-head > span:nth-child(2) strong {
   background: var(--pass-foil);
@@ -1712,6 +1785,207 @@
   background: var(--mu-paper);
 }
 
+/* Bringing a friend: what both get on the left, the code to give away on the right. */
+.referral-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 48px;
+  border-radius: var(--mu-r-panel);
+  color: #fff;
+  background: linear-gradient(100deg, #0d2137 0%, #0a1a2b 60%, #071420 100%);
+}
+/* The mascot looks out of the night on the right and fades towards the words. */
+.referral-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 52%;
+  background: url('/brand/mascot/mascot-color-1200.webp') 50% 5% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%);
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+}
+.referral-card h2 {
+  max-width: 16ch;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: #fff;
+}
+.referral-pitch {
+  max-width: 40ch;
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #c3cfdb;
+}
+.referral-pitch strong {
+  font-weight: 600;
+  white-space: nowrap;
+  color: #7ee8bd;
+}
+.referral-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.referral-code {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding: 0 6px 0 18px;
+  border: 1px dashed rgb(255 255 255 / 0.38);
+  border-radius: var(--mu-r-control);
+  background: rgb(7 20 32 / 0.6);
+}
+.referral-code small {
+  font-size: 13px;
+  color: #a9b6c5;
+}
+.referral-code strong {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  user-select: all;
+}
+.referral-code button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: #c3cfdb;
+}
+.referral-code button:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+}
+.referral-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 24px;
+  border-radius: var(--mu-r-control);
+  font-size: 16px;
+  font-weight: 600;
+  color: #0a1a2b;
+  background: #fff;
+  transition: background-color var(--mu-hover) var(--mu-ease);
+}
+.referral-button:hover {
+  background: #dcf5ea;
+}
+.referral-button.is-quiet {
+  min-height: 48px;
+  color: #fff;
+  background: rgb(255 255 255 / 0.14);
+}
+.referral-button.is-quiet:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+.referral-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.referral-card :is(button, a, input):focus-visible {
+  outline: 2px solid #7ee8bd;
+  outline-offset: 2px;
+}
+.referral-brought {
+  margin-top: 16px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.referral-rules {
+  display: block;
+  max-width: 60ch;
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #a9b6c5;
+}
+.referral-enter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  max-width: 460px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+.referral-enter label {
+  flex: 1 0 100%;
+  font-size: 15px;
+}
+.referral-enter input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: var(--mu-r-control);
+  font-size: 16px;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgb(7 20 32 / 0.6);
+}
+.referral-enter input::placeholder {
+  text-transform: none;
+  color: #a9b6c5;
+}
+@media (max-width: 1000px) {
+  .referral-card {
+    padding: 40px 32px;
+  }
+  .referral-art {
+    width: 46%;
+  }
+  .referral-pitch,
+  .referral-rules {
+    max-width: 34ch;
+  }
+  .referral-actions {
+    max-width: 300px;
+  }
+  .referral-enter {
+    max-width: 360px;
+  }
+  .referral-code,
+  .referral-actions .referral-button {
+    width: 100%;
+  }
+  .referral-code button {
+    margin-left: auto;
+  }
+}
+@media (max-width: 700px) {
+  /* The picture on top, the words under it. */
+  .referral-card {
+    padding: 188px 20px 24px;
+  }
+  .referral-art {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 230px;
+    background-position: 50% 6%;
+    -webkit-mask-image: linear-gradient(#000 45%, transparent);
+    mask-image: linear-gradient(#000 45%, transparent);
+  }
+  .referral-pitch,
+  .referral-rules,
+  .referral-actions,
+  .referral-enter {
+    max-width: none;
+  }
+}
+
 /* Tier table: white, hairlines, the member's own column tinted. */
 .tier-table-wrap {
   overflow-x: auto;
@@ -2002,7 +2276,8 @@
   align-content: center;
   justify-items: start;
   gap: 16px;
-  padding: 24px 0 24px 32px;
+  /* Clear of the arrow at the edge. */
+  padding: 24px 0 24px 56px;
 }
 .banner-kicker {
   display: inline-flex;
@@ -3531,6 +3806,7 @@ button.voucher-row:hover {
   .ticker-track,
   .tile-scarce i,
   .offer-proof .is-scarce i,
+  .carousel-dots button::before,
   .carousel-dots button::after,
   .member-track-bar i,
   .lucky-wheel-dial svg {

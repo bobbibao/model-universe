@@ -99,7 +99,7 @@ export const Page = () => {
         data={queue.rows}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Chưa có tin đăng nào của đối tác."
+        emptyText="Chưa có tin đăng nào của đối tác. Sản phẩm đối tác gửi duyệt và đang mở bán sẽ hiện tại đây."
         pagination={{ page, total: queue.count, totalPages }}
         onPageChange={(next) => {
           setSearch(next > 1 ? { page: String(next) } : {});

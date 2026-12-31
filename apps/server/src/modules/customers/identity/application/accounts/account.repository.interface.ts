@@ -12,6 +12,8 @@ export interface INewAccount extends Pick<
   IAccountProps,
   'email' | 'firstName' | 'lastName' | 'gender' | 'phone' | 'address'
 > {
+  readonly birthDate?: string | undefined;
+  readonly referralCode?: string | undefined;
   readonly passwordHash: string;
   /** Left out: a customer. */
   readonly role?: AccountRole;

@@ -1,10 +1,12 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HomeBanners } from '@/features/home/components/home-banners';
 import { HomePage } from '@/features/home/pages/home-page';
-import { bannerPhotos, shopPhotos, vouchersOfToday } from '@/features/home/utils/data';
+import { bannerPhotos, salePhotos, shopPhotos, vouchersOfToday } from '@/features/home/utils/data';
 import type { Promotions } from '@/features/promotions/utils/promotions';
 import { SessionProvider } from '@/features/session/components/session-provider';
+import { PageTexts } from '@/i18n/page-texts';
 import { RX_78, RX_78_USED, stubShopApi, stubShopApiFailure } from './fake-shop-api';
 import { renderPage } from './render-page';
 import { fakeVisitorApi } from './visitor-api';
@@ -31,6 +33,7 @@ const openHome = async (locale: 'vi' | 'en' = 'vi') => {
 };
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   localStorage.clear();
 });
@@ -53,6 +56,17 @@ describe('the home page', () => {
     expect(screen.getByText('Nhận tới 83% giá bán thực')).toBeInTheDocument();
   });
 
+  it('does not request best sellers twice or fetch unused condition trees on home load', async () => {
+    const { askedFor } = stubShopApi();
+    await openHome();
+    const calls = askedFor();
+    const plainBestSellers = calls.filter(
+      (url) => url.startsWith('products?') && url.includes('sort=best_selling') && !url.includes('maxListPriceVnd='),
+    );
+    expect(plainBestSellers).toHaveLength(1);
+    expect(calls.some((url) => url.startsWith('condition-types') || url.startsWith('condition-nodes'))).toBe(false);
+  });
+
   it('puts a product of a shelf into the bag, but no more than the shop has', async () => {
     stubShopApi();
     await openHome();
@@ -69,6 +83,36 @@ describe('the home page', () => {
     expect(screen.getByRole('link', { name: 'Flash sale' })).toHaveAttribute('href', '/uu-dai#sale');
     expect(screen.queryByRole('heading', { name: 'New arrivals' })).not.toBeInTheDocument();
   });
+
+  it('writes countdown days in the language of the banner', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-24T00:00:00.000Z'));
+    const sale = {
+      href: '/su-kien/1',
+      title: 'Flash Sale',
+      maximumPercent: 25,
+      endsAt: '2026-12-26T05:00:00.000Z',
+    };
+    const photos = { shop: [], sale: [], vouchers: [], freeship: [], member: [] };
+
+    const { unmount } = renderPage(
+      <PageTexts locale="vi" namespaces={['home', 'homePromotions', 'tiers']}>
+        <HomeBanners sale={sale} photos={photos} />
+      </PageTexts>,
+      'vi',
+    );
+    expect(screen.getByText('2 ngày')).toBeInTheDocument();
+    expect(screen.queryByText('2d')).toBeNull();
+    unmount();
+
+    renderPage(
+      <PageTexts locale="en" namespaces={['home', 'homePromotions', 'tiers']}>
+        <HomeBanners sale={sale} photos={photos} />
+      </PageTexts>,
+      'en',
+    );
+    expect(screen.getByText('2d')).toBeInTheDocument();
+  });
 });
 
 describe('what the home page chooses', () => {
@@ -78,13 +122,23 @@ describe('what the home page chooses', () => {
     expect(bannerPhotos([RX_78_USED])).toEqual([]);
   });
 
-  it('opens with photos of the shop only, the fourth product first', () => {
+  it('opens with photos of the shop only, the fourth product first when in stock', () => {
     const own = 'https://media.example';
     const products = [1, 2, 3, 4].map((id) => ({ ...RX_78, id, imageUrl: `${own}/uploads/${String(id)}.webp` }));
     const elsewhere = { ...RX_78, id: 5, imageUrl: 'https://maker.example/uploads/5.webp' };
     expect(shopPhotos([...products, elsewhere], own).map(({ id }) => id)).toEqual([4, 1, 2]);
+    const soldOutFourth = [...products.slice(0, 3), { ...products[3]!, stock: 0 }];
+    expect(shopPhotos(soldOutFourth, own).map(({ id }) => id)).toEqual([1, 2, 3]);
     expect(shopPhotos([elsewhere], own)).toEqual([]);
     expect(shopPhotos(products, undefined)).toEqual([]);
+  });
+
+  it('skips sold-out or pictureless sale items on the sale banner and falls back to in-stock kits', () => {
+    const missing = { ...RX_78, id: 20, imageUrl: '  ' };
+    const soldOut = { ...RX_78, id: 21, stock: 0 };
+    const fallback = { ...RX_78, id: 22, imageUrl: '/uploads/ok.webp' };
+    expect(salePhotos([missing, soldOut], [fallback]).map(({ id }) => id)).toEqual([22]);
+    expect(salePhotos([missing, fallback], []).map(({ id }) => id)).toEqual([22]);
   });
 
   it('leaves out the vouchers that are all gone', () => {

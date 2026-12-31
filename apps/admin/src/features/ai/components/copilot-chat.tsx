@@ -24,8 +24,46 @@ const messageText = ({ content }: Message): string =>
 const Words = ({ text }: { readonly text: string }) =>
   text.split(/\*\*([^*\n]+)\*\*/).map((part, index) => (index % 2 === 1 ? <strong key={index}>{part}</strong> : part));
 
+const TOOL_LABELS: Readonly<Record<string, string>> = {
+  find_dead_stock: 'Tìm hàng tồn lâu',
+  get_stock: 'Xem tồn kho',
+  get_kpis: 'Xem chỉ số kinh doanh',
+  get_sales_summary: 'Xem tổng kết bán hàng',
+  get_sku_performance: 'Xem kết quả bán hàng theo mã sản phẩm',
+  get_goal_pacing: 'Xem tiến độ đạt mục tiêu',
+  get_active_promotions: 'Xem khuyến mãi đang áp dụng',
+  get_campaign_performance: 'Xem hiệu quả chiến dịch',
+  get_market_trends: 'Xem xu hướng thị trường',
+  get_upcoming_events: 'Xem sự kiện sắp tới',
+  get_policy_limits: 'Xem giới hạn theo chính sách',
+  list_marketing_assets: 'Xem tư liệu quảng cáo',
+  check_copy: 'Kiểm tra nội dung quảng cáo',
+  search_products: 'Tìm sản phẩm',
+  get_product: 'Xem sản phẩm',
+  list_product_filters: 'Xem danh mục sản phẩm',
+  get_store_policies: 'Đọc chính sách cửa hàng',
+  apply_discount: 'Giảm giá sản phẩm',
+  switch_channel: 'Chuyển kênh bán',
+  adjust_inventory: 'Đổi trạng thái kho',
+  create_task: 'Giao việc cho nhân viên',
+  update_sop_checklist: 'Cập nhật danh sách kiểm tra',
+  create_campaign: 'Tạo chiến dịch',
+  create_coupon: 'Tạo mã ưu đãi',
+  end_promotion: 'Kết thúc khuyến mãi',
+  create_post: 'Đăng bài Facebook',
+  create_ad: 'Tạo quảng cáo',
+  activate_ad: 'Bật quảng cáo',
+  pause_ad: 'Tạm dừng quảng cáo',
+  set_ad_budget: 'Đổi ngân sách quảng cáo',
+  set_ad_optimization: 'Tối ưu quảng cáo theo đơn hàng',
+  write_file: 'Lưu ghi nhớ',
+  edit_file: 'Cập nhật ghi nhớ',
+};
+
+const toolLabel = (name: string): string => TOOL_LABELS[name] ?? name;
+
 const toolNames = (message: Message): readonly string[] =>
-  message.type === 'ai' ? (message.tool_calls ?? []).map(({ name }) => name) : [];
+  message.type === 'ai' ? (message.tool_calls ?? []).map(({ name }) => toolLabel(name)) : [];
 
 const Bubble = ({ message }: { readonly message: Message }) => {
   const text = messageText(message);
@@ -62,8 +100,21 @@ interface ICopilotChatProps {
 export const CopilotChat = ({ chatId, onStarted, onFinished }: ICopilotChatProps) => {
   const [draft, setDraft] = useState(readDraft);
   const [problem, setProblem] = useState<{ readonly chatId: string | null; readonly text: string }>();
+  const [pendingReview, setPendingReview] = useState<{
+    readonly chatId: string | null;
+    readonly review: IToolReview;
+  }>();
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const draftRef = useRef(draft);
+  const unsent = useRef<string | null>(null);
+
+  const write = (text: string): void => {
+    draftRef.current = text;
+    setDraft(text);
+    keepDraft(text);
+  };
+
   const { messages, interrupt, isLoading, isThreadLoading, submit, stop } = useStream<
     { messages: Message[] },
     { InterruptType: IToolReview }
@@ -72,12 +123,20 @@ export const CopilotChat = ({ chatId, onStarted, onFinished }: ICopilotChatProps
     assistantId: COPILOT_GRAPH,
     threadId: chatId,
     onThreadId: onStarted,
-    onFinish: onFinished,
+    onFinish: () => {
+      unsent.current = null;
+      setPendingReview(undefined);
+      onFinished();
+    },
     onError: (error) => {
+      const failed = unsent.current;
+      unsent.current = null;
+      if (failed && draftRef.current === '') write(failed);
       setProblem({ chatId, text: problemMessage(error) });
     },
   });
-  const review = interrupt?.value;
+  const review = interrupt?.value ?? (isLoading && pendingReview?.chatId === chatId ? pendingReview.review : undefined);
+  const shownProblem = problem?.chatId === chatId ? problem.text : undefined;
 
   useEffect(() => {
     const element = log.current;
@@ -85,20 +144,17 @@ export const CopilotChat = ({ chatId, onStarted, onFinished }: ICopilotChatProps
       element.scrollTop = element.scrollHeight;
   }, [messages, review]);
 
-  const write = (text: string): void => {
-    setDraft(text);
-    keepDraft(text);
-  };
-
   const send = async (): Promise<void> => {
     const content = draft.trim();
     if (!content || isLoading || review) return;
     setProblem(undefined);
+    unsent.current = content;
     write('');
     await submit({ messages: [{ type: 'human', content }] });
   };
 
   const decide = async (decisions: readonly ToolDecision[]): Promise<void> => {
+    if (review) setPendingReview({ chatId, review });
     setProblem(undefined);
     await submit(undefined, { command: { resume: { decisions } } });
   };
@@ -113,7 +169,12 @@ export const CopilotChat = ({ chatId, onStarted, onFinished }: ICopilotChatProps
         tabIndex={0}
         className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4"
       >
-        {messages.length === 0 && !isLoading && !isThreadLoading ? (
+        {isThreadLoading ? (
+          <p role="status" className="text-sm text-muted dark:text-bodydark">
+            Đang tải cuộc trò chuyện…
+          </p>
+        ) : null}
+        {messages.length === 0 && !isLoading && !isThreadLoading && !shownProblem ? (
           <EmptyState
             className="my-auto"
             iconName="spark"
@@ -142,7 +203,7 @@ export const CopilotChat = ({ chatId, onStarted, onFinished }: ICopilotChatProps
           <Bubble key={message.id ?? index} message={message} />
         ))}
         {isLoading ? <p className="text-sm text-muted dark:text-bodydark">Trợ lý đang xử lý…</p> : null}
-        {review && !isLoading ? (
+        {review ? (
           <ToolReviewCard
             key={messages.length}
             review={review}
@@ -150,7 +211,7 @@ export const CopilotChat = ({ chatId, onStarted, onFinished }: ICopilotChatProps
             onDecide={(said) => void decide(said)}
           />
         ) : null}
-        {problem?.chatId === chatId ? <Alert>{problem.text}</Alert> : null}
+        {shownProblem ? <Alert>{shownProblem}</Alert> : null}
       </div>
       <form
         className="flex items-end gap-2 border-t border-ivory-line p-3 dark:border-strokedark"
@@ -178,7 +239,15 @@ export const CopilotChat = ({ chatId, onStarted, onFinished }: ICopilotChatProps
           }}
         />
         {isLoading ? (
-          <Button type="button" variant="secondary" onClick={() => void stop()}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              unsent.current = null;
+              setPendingReview(undefined);
+              void stop();
+            }}
+          >
             Dừng
           </Button>
         ) : (

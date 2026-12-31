@@ -1,10 +1,13 @@
-import { screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SaleEventPage from '@/app/[locale]/su-kien/[id]/page';
 import DealsPage from '@/app/[locale]/uu-dai/page';
-import { stubShopApi, stubShopApiFailure } from './fake-shop-api';
+import { SaleShelf } from '@/features/sales/components/sale-shelf';
+import { SaleSplash } from '@/features/sales/components/sale-splash';
+import { saleEventOf, stubShopApi, stubShopApiFailure } from './fake-shop-api';
 import { renderPage } from './render-page';
+import { fakeVisitorApi } from './visitor-api';
 
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -67,7 +70,100 @@ describe('sale events', () => {
     expect(screen.getByText('Sự kiện ưu đãi này đã kết thúc.')).toBeInTheDocument();
   });
 
+  it('keeps showing a running sale when an earlier event in the list has ended', () => {
+    renderPage(
+      <SaleShelf
+        events={[saleEventOf(1, 'ended', -100), saleEventOf(2, 'running', -2)]}
+        renderedAt={new Date().toISOString()}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Sale 2' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Sale 1/ })).toBeNull();
+  });
+
+  it('skips intervals when no sale is live and pauses SaleShelf countdown on hidden tabs', () => {
+    vi.useFakeTimers();
+    const setSpy = vi.spyOn(globalThis, 'setInterval');
+    const clearSpy = vi.spyOn(globalThis, 'clearInterval');
+    const shelfIntervals = () => setSpy.mock.calls.filter(([, delay]) => delay === 30_000);
+    try {
+      const { unmount } = renderPage(
+        <SaleShelf events={[saleEventOf(1, 'ended', -100)]} renderedAt={new Date().toISOString()} />,
+      );
+      expect(shelfIntervals()).toHaveLength(0);
+      unmount();
+
+      renderPage(<SaleShelf events={[saleEventOf(1, 'running', -2)]} renderedAt={new Date().toISOString()} />);
+      expect(shelfIntervals()).toHaveLength(1);
+
+      const clearsBeforeHide = clearSpy.mock.calls.length;
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      fireEvent(document, new Event('visibilitychange'));
+      expect(clearSpy.mock.calls.length).toBeGreaterThan(clearsBeforeHide);
+
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      fireEvent(document, new Event('visibilitychange'));
+      expect(shelfIntervals()).toHaveLength(2);
+    } finally {
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      setSpy.mockRestore();
+      clearSpy.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
   it.each(['99', 'abc', '0'])('has no page for %s', async (id) => {
     await expect(eventPage(id)).rejects.toThrow('404');
+  });
+
+  it('traps Tab focus inside SaleSplash and returns focus on Escape', async () => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    fakeVisitorApi({ 'GET /api/v1/sales': { body: [saleEventOf(1, 'running', -2)] } });
+    vi.spyOn(globalThis, 'matchMedia').mockImplementation(
+      (media) =>
+        ({
+          matches: true,
+          media,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
+    try {
+      renderPage(
+        <>
+          <button type="button">Outside trigger</button>
+          <SaleSplash />
+        </>,
+        'en',
+      );
+      const trigger = screen.getByRole('button', { name: 'Outside trigger' });
+      trigger.focus();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1700);
+        await vi.dynamicImportSettled();
+      });
+      const dialog = screen.getByRole('dialog');
+      const closeButton = within(dialog).getByRole('button', { name: 'Close' });
+      const laterButton = within(dialog).getByRole('button', { name: 'Maybe later' });
+
+      laterButton.focus();
+      fireEvent.keyDown(window, { key: 'Tab' });
+      expect(closeButton).toHaveFocus();
+
+      fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+      expect(laterButton).toHaveFocus();
+
+      fireEvent.keyDown(window, { key: 'Escape' });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10);
+      });
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(trigger).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+      localStorage.clear();
+    }
   });
 });

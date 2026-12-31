@@ -235,7 +235,7 @@ const MissedForm = ({ order, onChanged }: IVisitFormProps) => {
       />
       {problem ? <Alert>{problem}</Alert> : null}
       <Button type="submit" variant="secondary" isLoading={isBusy}>
-        Ghi nhận
+        Ghi nhận chưa diễn ra
       </Button>
     </form>
   );

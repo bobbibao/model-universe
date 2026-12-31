@@ -45,10 +45,11 @@ export const DateTimeInput = ({
     input.current?.setCustomValidity(isWrong ? t('invalid') : '');
   }, [value, min, max, t]);
 
-  // Below the field, else above it, else where the whole calendar fits.
+  // Below the field, else above it, else where the whole calendar fits. Focus enters the calendar and returns on close.
   useLayoutEffect(() => {
     if (!isOpen || !popup.current || !input.current) return undefined;
     const panel = popup.current;
+    const before = document.activeElement === input.current ? input.current : trigger.current;
     panel.showPopover();
     const { width, height } = panel.getBoundingClientRect();
     const { left, top, bottom } = input.current.getBoundingClientRect();
@@ -59,8 +60,17 @@ export const DateTimeInput = ({
       left: Math.max(EDGE_PX, Math.min(left, innerWidth - width - EDGE_PX)),
       top: bottom + GAP_PX <= lowest ? bottom + GAP_PX : beside,
     });
+    const initial = panel.querySelector<HTMLElement>(
+      'button.is-selected:not([disabled]), button:not([disabled]), select:not([disabled]), input:not([disabled])',
+    );
+    initial?.focus();
     return () => {
+      const shouldRestore =
+        document.activeElement === null ||
+        document.activeElement === document.body ||
+        panel.contains(document.activeElement);
       panel.hidePopover();
+      if (shouldRestore && before?.isConnected) before.focus();
     };
   }, [isOpen]);
 
@@ -72,7 +82,6 @@ export const DateTimeInput = ({
       event.preventDefault();
       event.stopPropagation();
       setIsOpen(false);
-      trigger.current?.focus();
     };
     document.addEventListener('keydown', onKey, true);
     return () => {
@@ -82,7 +91,6 @@ export const DateTimeInput = ({
 
   const close = (): void => {
     setIsOpen(false);
-    trigger.current?.focus();
   };
 
   return (

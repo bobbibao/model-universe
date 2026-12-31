@@ -52,7 +52,7 @@ const SaveButton = ({ unit }: IUnitProps) => {
   return (
     <button
       type="button"
-      onClick={() => void toggle(unit.id, unit.name)}
+      onClick={() => void toggle(unit.id)}
       aria-pressed={isOnList}
       aria-label={label}
       title={label}

@@ -28,11 +28,14 @@ const StaffOffers = ({ offer: { options, carrier } }: { readonly offer: Delivery
 export interface ICarrierQuoteLineProps {
   readonly offer: DeliveryOffer | undefined;
   readonly isAsking: boolean;
+  readonly hasError?: boolean;
+  readonly onRetry?: () => void;
 }
 
 /** The carrier for this address, its fee and its days. The shop takes the cheapest, so customers choose none. */
-export const CarrierQuoteLine = ({ offer, isAsking }: ICarrierQuoteLineProps) => {
+export const CarrierQuoteLine = ({ offer, isAsking, hasError = false, onRetry }: ICarrierQuoteLineProps) => {
   const t = useTranslations('fulfillment');
+  const tCommon = useTranslations('common');
   const { money } = useShopFormat();
   const { account } = useSession();
   const answer = isAsking ? undefined : offer;
@@ -44,6 +47,10 @@ export const CarrierQuoteLine = ({ offer, isAsking }: ICarrierQuoteLineProps) =>
         <span>
           {isAsking ? (
             <strong>{t('feeQuoting')}</strong>
+          ) : hasError ? (
+            <strong role="alert" className="text-danger">
+              {t('feeFailed')}
+            </strong>
           ) : answer ? (
             <>
               <strong>{carrier ? carrier.carrierName : t('feeEstimated', { amount: money(answer.feeVnd) })}</strong>
@@ -55,6 +62,11 @@ export const CarrierQuoteLine = ({ offer, isAsking }: ICarrierQuoteLineProps) =>
             <small>{t('carrierPending')}</small>
           )}
         </span>
+        {!isAsking && hasError && onRetry && (
+          <button type="button" className="store-text-link" onClick={onRetry}>
+            {tCommon('retry')}
+          </button>
+        )}
         {answer && carrier && <b>{money(answer.feeVnd)}</b>}
       </div>
       {carrier?.estimatedDelivery && <DeliveryEta estimate={carrier.estimatedDelivery} />}

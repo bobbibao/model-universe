@@ -49,7 +49,7 @@ export class AccountMailer implements IAccountMailer {
     const url = `${this.shopUrl}/${locale}/auth/reset-password#token=${token}`;
     const html = renderEmail(
       {
-        preheader: 'Yêu cầu đặt lại mật khẩu Model Universe',
+        preheader: `Liên kết có hiệu lực trong ${validMinutes} phút. Không phải bạn yêu cầu? Hãy bỏ qua email này.`,
         badge: 'Khôi phục tài khoản',
         title: 'Đặt lại mật khẩu',
         subtitle: `Liên kết có hiệu lực trong ${validMinutes} phút.`,

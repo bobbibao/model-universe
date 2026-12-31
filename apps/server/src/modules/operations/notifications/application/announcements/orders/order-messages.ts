@@ -51,6 +51,7 @@ const moneyRows = (order: IOrder, paidVnd: number, leftVnd: number): IDetailRow[
     label: `${quantity} × ${productName}`,
     value: vndText(quantity * unitPriceVnd),
   })),
+  ...order.gifts.map(({ name, quantity }) => ({ label: `${quantity} × ${name}`, value: 'Quà tặng' })),
   { label: 'Tạm tính', value: vndText(order.subtotalVnd) },
   ...(order.discountVnd ? [{ label: 'Giảm giá', value: `−${vndText(order.discountVnd)}` }] : []),
   ...(order.shippingFeeVnd ? [{ label: 'Phí giao hàng', value: vndText(order.shippingFeeVnd) }] : []),
@@ -65,8 +66,10 @@ export const orderPlacedNotice = (order: IOrder, delivery: IOrderDelivery, shopU
   const paidVnd = Math.min(order.prepaidVnd, order.totalVnd);
   const leftVnd = order.totalVnd - paidVnd;
   const way = order.fulfillmentMethod === 'DIRECT_MEETING' ? 'Nhận trực tiếp tại showroom' : 'Giao hàng tận nơi';
+  const subject = `Xác nhận đơn hàng ${code} thành công`;
   const html = renderNotice(
     {
+      subject,
       badge: 'Đơn hàng mới',
       title: 'Đặt hàng thành công',
       subtitle: `Đơn hàng ${code} đã được ghi nhận.`,
@@ -92,13 +95,13 @@ export const orderPlacedNotice = (order: IOrder, delivery: IOrderDelivery, shopU
     entityId: order.id,
     dedupeKey: `order:${order.id}:placed`,
     details: { orderCode: transferMemo(order.id), total: order.totalVnd },
-    email: { subject: `Xác nhận đơn hàng ${code} thành công`, html, mailbox: 'orders' },
+    email: { subject, html, mailbox: 'orders' },
   };
 };
 
 /** Who, how much, how it is paid and delivered, and what staff do next. */
 export const orderPlacedAlert = (order: IOrder): IAlert => {
-  const { prepaidVnd, upfrontDueVnd, totalVnd, lines } = order;
+  const { prepaidVnd, upfrontDueVnd, totalVnd, lines, gifts } = order;
   const isWaiting = prepaidVnd < upfrontDueVnd;
   const payment = () => {
     if (isWaiting) return `Chờ khách chuyển khoản ${vndText(upfrontDueVnd)}`;
@@ -117,6 +120,9 @@ export const orderPlacedAlert = (order: IOrder): IAlert => {
     lines: [
       `Khách: ${order.recipientName} · ${order.phone}`,
       `${count} mô hình: ${names.join(', ')}${lines.length > ALERT_PRODUCTS ? '…' : ''}`,
+      ...(gifts.length > 0
+        ? [`Quà tặng kèm: ${gifts.map(({ name, quantity }) => `${quantity} × ${name}`).join(', ')}`]
+        : []),
       `Thanh toán: ${payment()}`,
       `Nhận hàng: ${order.fulfillmentMethod === 'DIRECT_MEETING' ? 'tại showroom' : 'giao tận nơi'}`,
       isWaiting ? 'Xác nhận đơn sau khi nhận đủ tiền.' : 'Việc tiếp theo: kiểm tra và xác nhận đơn.',
@@ -138,8 +144,7 @@ export const orderCancelledNotice = (order: IOrder, isToSource: boolean, shopUrl
     {
       badge: 'Huỷ đơn hàng',
       title: `Đơn hàng ${code} đã được huỷ`,
-      subtitle: 'Thông báo xác nhận huỷ đơn và đối soát hoàn tiền.',
-      message: [`Đơn hàng ${code} của bạn đã được huỷ.`, ...(refundVnd > 0 ? [refundText] : [])],
+      message: refundVnd > 0 ? [refundText] : [],
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },
         { label: 'Lý do huỷ', value: why },
@@ -219,8 +224,6 @@ export const cancelRejectedNotice = (order: IOrder, note: string, shopUrl: strin
     {
       badge: 'Yêu cầu huỷ đơn',
       title,
-      subtitle: 'Phản hồi từ bộ phận quản trị đơn hàng Model Universe.',
-      message: [`Cửa hàng chưa thể chấp thuận yêu cầu huỷ đơn ${code} của bạn.`],
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },
         { label: 'Lý do từ chối', value: note },
@@ -247,7 +250,7 @@ export const orderShippedNotice = (order: IOrder, shopUrl: string): ICustomerNot
   const notice = {
     badge: 'Đã xuất kho',
     title,
-    message: [`Đơn hàng ${code} của bạn đã được đóng gói và bàn giao cho đơn vị vận chuyển.`],
+    message: ['Shop đã đóng gói xong. Bạn có thể xem tiến trình đơn trong tài khoản của mình.'],
     details: [{ label: 'Mã đơn hàng', value: code, isHighlighted: true }],
     action: openOrder(shopUrl),
   };
@@ -268,7 +271,7 @@ export const orderDeliveredNotice = (order: IOrder, shopUrl: string): ICustomerN
     badge: 'Giao hàng thành công',
     title,
     message: [
-      `Đơn hàng ${code} của bạn đã được giao hoàn tất. Bạn có thể kiểm tra sản phẩm và gửi đánh giá để nhận tới +40 điểm thưởng tích lũy (Model Universe Rewards).`,
+      'Bạn có thể kiểm tra sản phẩm và gửi đánh giá để nhận tới +40 điểm thưởng tích lũy (Model Universe Rewards).',
     ],
     details: [{ label: 'Mã đơn hàng', value: code, isHighlighted: true }],
     action: openOrder(shopUrl),

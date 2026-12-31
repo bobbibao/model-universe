@@ -15,28 +15,30 @@ export interface IProductImageProps {
 
 // Automatically choose responsive format for remote CDNs (e.g. Shopee _tn.webp for thumbnails).
 const optimizedUrl = (url?: string | null): string => {
-  if (!url) return PRODUCT_IMAGE_PLACEHOLDER;
+  const clean = url?.trim();
+  if (!clean) return PRODUCT_IMAGE_PLACEHOLDER;
   // Shopee CDN: append _tn.webp to return ~25KB WebP thumbnail instead of 500KB+ raw JPEG
-  if (url.includes('susercontent.com/file/') && !url.includes('_tn')) {
-    return `${url}_tn.webp`;
+  if (clean.includes('susercontent.com/file/') && !clean.includes('_tn')) {
+    return `${clean}_tn.webp`;
   }
-  return url;
+  return clean;
 };
 
 // Fills its (relatively positioned) parent. Images are served unoptimized by Next.js because uploads
 // are served directly by Express static middleware and external CDNs are served directly without server overhead.
 export const ProductImage = ({ src, alt, className = 'object-cover', sizes, priority = false }: IProductImageProps) => {
-  const initialUrl = optimizedUrl(src);
+  const cleanSrc = src?.trim();
+  const initialUrl = optimizedUrl(cleanSrc);
   const [currentSrc, setCurrentSrc] = useState(initialUrl);
 
   useEffect(() => {
-    setCurrentSrc(optimizedUrl(src));
-  }, [src]);
+    setCurrentSrc(optimizedUrl(cleanSrc));
+  }, [cleanSrc]);
 
   const handleError = () => {
     // If the optimized CDN url failed, try original src before falling back to placeholder
-    if (src && currentSrc !== src && currentSrc !== PRODUCT_IMAGE_PLACEHOLDER) {
-      setCurrentSrc(src);
+    if (cleanSrc && currentSrc !== cleanSrc && currentSrc !== PRODUCT_IMAGE_PLACEHOLDER) {
+      setCurrentSrc(cleanSrc);
     } else {
       setCurrentSrc(PRODUCT_IMAGE_PLACEHOLDER);
     }

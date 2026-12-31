@@ -23,7 +23,7 @@ export class ProfileController {
   constructor(private readonly commandBus: CommandBus) {}
 
   @Put()
-  @ApiOperation({ summary: 'Change the name, phone or address of the signed-in person; only the given fields change' })
+  @ApiOperation({ summary: 'Change the profile of the signed-in person; only the given fields change' })
   @ApiOkResponse({ standardSchema: accountResponseSchema })
   async update(
     @CurrentActor() { userId }: IActor,

@@ -35,7 +35,13 @@ export const PriceRange = ({ minPrice, maxPrice, limitVnd, onChange }: IPriceRan
   const finish = (field: PriceField): void => {
     const text = typed[field];
     setTyped({ ...typed, [field]: undefined });
-    if (text !== undefined) slide(field, Number(text));
+    if (text === undefined) return;
+    if (text.trim() === '') {
+      slide(field, field === 'minPrice' ? 0 : limitVnd);
+      return;
+    }
+    const priceVnd = Number(text);
+    if (Number.isFinite(priceVnd)) slide(field, priceVnd);
   };
 
   return (

@@ -1,3 +1,4 @@
+import type { IGivenGift } from '#common/domain/given-gift.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import type { CustomerCancelReason, ICancellation, ICancelRequest, IStatedReason } from './cancellation.policy.js';
 
@@ -67,6 +68,8 @@ export interface IOrder {
   readonly deliveredAt: Date | null;
   readonly createdAt: Date;
   readonly lines: readonly IOrderLine[];
+  /** What the shop adds for free. */
+  readonly gifts: readonly IGivenGift[];
 }
 
 export class Order {

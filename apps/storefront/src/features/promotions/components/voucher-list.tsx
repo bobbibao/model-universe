@@ -23,7 +23,7 @@ export const VoucherList = ({ standing, drops, savedCodeOf, isBusy, onSave }: IV
           <h2>{t('dropsTitle')}</h2>
           <p>{t('dropsText')}</p>
         </div>
-        <div className="promo-segments" role="tablist">
+        <div className="promo-segments" role="tablist" aria-label={t('dropsTitle')}>
           {FILTERS.map((kind) => (
             <button
               key={kind}

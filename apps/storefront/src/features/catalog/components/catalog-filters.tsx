@@ -6,11 +6,6 @@ import type { IFilterChoices } from '../utils/data';
 import { ASSEMBLY_STATES, type ICatalogSearch } from '../utils/search';
 import { PriceRange } from './price-range';
 
-const ITEM_TYPES = [
-  { value: 'new', label: 'New' },
-  { value: 'preowned', label: '2hand' },
-] as const;
-
 export interface ICatalogFiltersProps {
   readonly search: ICatalogSearch;
   readonly choices: IFilterChoices;
@@ -46,7 +41,10 @@ export const CatalogFilters = ({ search, choices, priceLimitVnd, onChange }: ICa
       <div className="catalog-filter-grid">
         <FilterMultiSelect
           label={t('itemType')}
-          options={ITEM_TYPES}
+          options={[
+            { value: 'new', label: t('new') },
+            { value: 'preowned', label: t('preowned') },
+          ]}
           values={search.condition}
           onChange={(condition) => {
             update({ condition });

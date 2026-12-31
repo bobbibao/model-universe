@@ -9,9 +9,11 @@ import {
   Select,
   StatusBadge,
 } from '@mu/ui';
-import { Link, type LoaderFunctionArgs, useLoaderData, useNavigation, useSearchParams } from 'react-router';
+import { useRef } from 'react';
+import { Link, type ShouldRevalidateFunction, useLoaderData, useNavigation, useSearchParams } from 'react-router';
 import { useSearchText } from '../../../hooks/use-search-text';
-import { rowsInWindow } from '../../../lib/utils/list-size';
+import { useTablePageSize } from '../../../hooks/use-table-page-size';
+import { PHONE_ROWS } from '../../../lib/utils/list-size';
 import { slicePage } from '../../../lib/utils/page-slice';
 import {
   CONDITION_CASE_STATUS_LABELS,
@@ -41,31 +43,11 @@ interface IPawnQuery {
   readonly page: number;
 }
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const search = new URL(request.url).searchParams;
-  const status = STATUSES.find((known) => known === search.get('status'));
-  const attention = OVERDUE_FILTERS.find((known) => known === search.get('attention')) ?? 'all';
-  const queryText = search.get('q')?.trim() ?? '';
-  const all = await loadPawns();
-  const needle = queryText.toLocaleLowerCase('vi');
-  const found = all.filter((row) => {
-    if (status && row.status !== status) return false;
-    if (attention === 'overdue' && !row.isOverdue) return false;
-    if (attention === 'disputed' && !row.governance.disputed) return false;
-    if (!needle) return true;
-    const haystack = [
-      row.code,
-      row.asset.name,
-      row.asset.modelCode,
-      row.contractReference ?? '',
-      row.custodyReference ?? '',
-    ]
-      .join(' ')
-      .toLocaleLowerCase('vi');
-    return haystack.includes(needle);
-  });
-  return { status, attention, queryText, ...slicePage(found, Number(search.get('page')), rowsInWindow()) };
-};
+export const loader = () => loadPawns();
+
+/** Filtering and paging happen on the loaded list; only re-fetch when entering the page or explicitly revalidating. */
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl }) =>
+  currentUrl.pathname !== nextUrl.pathname || currentUrl.href === nextUrl.href;
 
 const COLUMNS: readonly IDataTableColumn<PawnRow>[] = [
   {
@@ -92,7 +74,7 @@ const COLUMNS: readonly IDataTableColumn<PawnRow>[] = [
         <span className="line-clamp-1 font-medium">{asset.name}</span>
         <span className="line-clamp-1 text-xs text-muted dark:text-bodydark">
           {asset.modelCode}
-          {contractReference ? ` · HĐ ${contractReference}` : ''}
+          {contractReference ? ` · Hợp đồng ${contractReference}` : ''}
           {custodyReference ? ` · Lưu giữ ${custodyReference}` : ''}
         </span>
       </div>
@@ -133,11 +115,17 @@ const COLUMNS: readonly IDataTableColumn<PawnRow>[] = [
 ];
 
 export const Page = () => {
-  const { status, attention, queryText, items, pagination } = useLoaderData<typeof loader>();
-  const [, setSearch] = useSearchParams();
+  const all = useLoaderData<typeof loader>();
+  const [search, setSearch] = useSearchParams();
   const isLoading = useNavigation().state === 'loading';
+  const pageContainer = useRef<HTMLElement>(null);
 
-  const show = (change: Partial<IPawnQuery>): void => {
+  const status = STATUSES.find((known) => known === search.get('status'));
+  const attention = OVERDUE_FILTERS.find((known) => known === search.get('attention')) ?? 'all';
+  const queryText = search.get('q')?.trim() ?? '';
+  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+
+  const show = (change: Partial<IPawnQuery>, replace = false): void => {
     const next = { status, attention, q: queryText, page: 1, ...change };
     setSearch(
       {
@@ -146,15 +134,42 @@ export const Page = () => {
         ...(next.q && { q: next.q }),
         ...(next.page > 1 && { page: String(next.page) }),
       },
-      { replace: 'q' in change },
+      { replace: replace || 'q' in change },
     );
   };
   const [text, setText] = useSearchText(queryText, (q) => {
     show({ q });
   });
 
+  const pageSize = useTablePageSize(pageContainer, {
+    page,
+    onPageSizeChange: (nextPage) => {
+      show({ page: nextPage }, true);
+    },
+  });
+
+  const needle = queryText.toLocaleLowerCase('vi');
+  const found = all.filter((row) => {
+    if (status && row.status !== status) return false;
+    if (attention === 'overdue' && !row.isOverdue) return false;
+    if (attention === 'disputed' && !row.governance.disputed) return false;
+    if (!needle) return true;
+    const haystack = [
+      row.code,
+      row.asset.name,
+      row.asset.modelCode,
+      row.contractReference ?? '',
+      row.custodyReference ?? '',
+    ]
+      .join(' ')
+      .toLocaleLowerCase('vi');
+    return haystack.includes(needle);
+  });
+  const { items, pagination } = slicePage(found, page, pageSize || PHONE_ROWS);
+
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
       title="Lưu giữ cầm cố"
       filters={
@@ -194,7 +209,7 @@ export const Page = () => {
         data={items}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Không có hợp đồng cầm cố nào phù hợp."
+        emptyText="Chưa có hợp đồng cầm cố nào phù hợp. Yêu cầu cầm cố khách gửi sẽ hiện tại đây."
         pagination={pagination}
         onPageChange={(page) => {
           show({ page });

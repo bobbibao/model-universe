@@ -6,18 +6,19 @@ import { bodyOf } from '../../../lib/api/api-answer';
 import { ApiProblem } from '../../../lib/api/api-problem';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
+import { MAX_LENGTHS } from '../utils/market';
 
 const PATH = '/api/v1/admin/market/prices';
 const MAX_SHOWN = 20;
 
 const COLUMNS: Readonly<Record<string, string>> = {
-  competitor: 'chưa có đối thủ này, hãy thêm trước',
-  sku: 'không có sản phẩm mang mã này, hoặc thiếu cả mã lẫn đường dẫn',
-  url: 'đường dẫn không hợp lệ',
-  title: 'tên không hợp lệ',
-  price_vnd: 'giá không hợp lệ',
+  competitor: 'chưa có đối thủ này, hãy thêm đối thủ trước rồi nhập lại',
+  sku: 'không có sản phẩm mang mã này, hoặc thiếu cả mã sản phẩm lẫn đường dẫn',
+  url: `đường dẫn cần bắt đầu bằng http:// hoặc https:// và dài tối đa ${MAX_LENGTHS.address} ký tự`,
+  title: 'hãy nhập tên sản phẩm hợp lệ',
+  price_vnd: 'giá phải là số nguyên từ 1 đến 1.000.000.000 đồng',
   observed_at: 'ngày phải viết theo dạng 2026-09-30',
-  observedAt: 'ngày ở trong tương lai',
+  observedAt: 'ngày ở trong tương lai, hãy chọn hôm nay hoặc ngày trước đó',
 };
 
 /** `12.price_vnd` names a row, as a spreadsheet counts it, and a column. */
@@ -27,7 +28,7 @@ const rowProblem = (path: string): string => {
 };
 
 /** Many prices at once, in a file that follows the template: all of them, or none. */
-export const PriceImport = () => {
+export const PriceImport = ({ onImported }: { readonly onImported?: () => Promise<void> }) => {
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem, clearProblem } = useWrite();
@@ -46,7 +47,7 @@ export const PriceImport = () => {
           setRows([...new Set(error.paths.map(rowProblem))]);
         throw error;
       }
-      await revalidate();
+      await (onImported ? onImported() : revalidate());
     });
   };
 
@@ -54,7 +55,7 @@ export const PriceImport = () => {
     <>
       <a
         href={`${PATH}/template`}
-        className="inline-flex min-h-9 items-center px-1 text-sm font-medium whitespace-nowrap hover:underline"
+        className="inline-flex min-h-9 items-center px-1 text-sm font-medium whitespace-nowrap hover:underline max-sm:min-h-11"
       >
         Tải tệp mẫu
       </a>

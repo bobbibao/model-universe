@@ -71,8 +71,33 @@ export interface IOrderPaymentPanelProps {
 
 /** What an order still needs before the shop ships it: a QR code while online payment is on, else a transfer by hand. */
 export const OrderPaymentPanel = ({ order, onPaid }: IOrderPaymentPanelProps) => {
-  const { payment, isOpening, check, openLink } = useOrderPayment(order);
-  if (!payment) return null;
+  const tCommon = useTranslations('common');
+  const { payment, isDue, isLoading, hasFailed, isOpening, reload, check, openLink } = useOrderPayment(order);
+  if (!isDue) return null;
+  if (!payment) {
+    if (hasFailed)
+      return (
+        <section className="order-payment-qr" role="alert">
+          <p className="text-sm text-danger">{tCommon('error')}</p>
+          <button
+            type="button"
+            className="mu-button mt-2"
+            onClick={() => {
+              void reload();
+            }}
+          >
+            {tCommon('retry')}
+          </button>
+        </section>
+      );
+    return isLoading ? (
+      <section className="order-payment-qr">
+        <p className="mu-note" role="status">
+          {tCommon('loading')}
+        </p>
+      </section>
+    ) : null;
+  }
   if (!payment.onlinePayment) return <TransferInstructions order={order} payment={payment} />;
   return (
     <OnlinePayment

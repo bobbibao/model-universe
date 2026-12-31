@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { businessDay } from '#common/domain/business-day.js';
 import { personal } from '#platform/http/personal.js';
 import { ACCOUNT_ROLES, ACCOUNT_SCOPES, EMAIL_PATTERN } from '../../domain/account.entity.js';
 
@@ -19,6 +20,10 @@ export const phoneSchema = z
   .regex(/^\+?[0-9\s.-]{8,15}$/, 'Enter a valid phone number.');
 export const homeAddressSchema = z.string().trim().min(4).max(1000);
 export const genderSchema = z.enum(['M', 'F']);
+const OLDEST_BIRTH_DATE = '1900-01-01';
+export const birthDateSchema = z.iso
+  .date()
+  .refine((day) => day >= OLDEST_BIRTH_DATE && day <= businessDay(new Date()), 'Enter a day in the past.');
 
 export const accountSchema = z.object({
   id: z.int(),
@@ -28,6 +33,7 @@ export const accountSchema = z.object({
   phone: personal(z.string().nullable()),
   address: personal(z.string().nullable()),
   gender: genderSchema.nullable(),
+  birthDate: personal(z.iso.date().nullable()),
   avatar: personal(z.string().nullable()),
   role: z.enum(ACCOUNT_ROLES),
   commerceScopes: z.array(z.enum(ACCOUNT_SCOPES)),

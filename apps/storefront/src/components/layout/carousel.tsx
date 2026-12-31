@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Children, useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
@@ -27,6 +28,7 @@ export const Carousel = ({
   hasArrows = true,
   isDragFree = false,
 }: ICarouselProps) => {
+  const t = useTranslations('common');
   // Read after mount so the server and the first client render agree.
   const [isStill, setIsStill] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -80,6 +82,8 @@ export const Carousel = ({
     };
   }, [api, sync]);
   const slides = Children.toArray(children);
+  // Reserve the dot strip from SSR/first paint so it does not push content down once Embla mounts.
+  const dotCount = snaps.length > 0 ? snaps.length : slides.length;
   return (
     <div
       className={`carousel ${className}${autoplayMs && !isStill ? ' is-autoplay' : ''}`}
@@ -108,7 +112,7 @@ export const Carousel = ({
           <button
             type="button"
             className="carousel-arrow is-prev"
-            aria-label="Previous"
+            aria-label={t('previous')}
             disabled={!canPrev}
             onClick={() => api?.scrollPrev()}
           >
@@ -119,7 +123,7 @@ export const Carousel = ({
           <button
             type="button"
             className="carousel-arrow is-next"
-            aria-label="Next"
+            aria-label={t('next')}
             disabled={!canNext}
             onClick={() => api?.scrollNext()}
           >
@@ -129,14 +133,14 @@ export const Carousel = ({
           </button>
         </>
       )}
-      {hasDots && snaps.length > 1 && (
+      {hasDots && dotCount > 1 && (
         <div className="carousel-dots">
-          {snaps.map((_, index) => (
+          {Array.from({ length: dotCount }, (_, index) => (
             <button
               type="button"
               key={index === selected ? `active-${selected}` : index}
               className={index === selected ? 'is-active' : ''}
-              aria-label={`Slide ${index + 1}`}
+              aria-label={t('slide', { number: index + 1 })}
               aria-current={index === selected}
               onClick={() => api?.scrollTo(index)}
             />

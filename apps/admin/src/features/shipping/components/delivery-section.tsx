@@ -4,7 +4,7 @@ import { Alert } from '../../../components/feedback/alert';
 import { useRescueFocus } from '../../../lib/focus/focus-management';
 import { useWrite } from '../../../hooks/use-write';
 import { awaitsUpfront, hasOpenCancelRequest, type Order } from '../../orders/utils/order';
-import { type Delivery, parcelsToBook, waybillOf } from '../utils/delivery';
+import { bookingOf, type Delivery, parcelsToBook, waybillOf } from '../utils/delivery';
 import { bookWaybill, refreshTracking } from '../utils/delivery-writes';
 import { MeasuredBooking } from './measured-booking';
 import { PackagePlanPart } from './package-plan';
@@ -20,7 +20,8 @@ interface IDeliverySectionProps {
 /** The parcels of an order a courier brings: how they are packed, and the waybill of each. */
 export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeliverySectionProps) => {
   const { notify } = useToast();
-  const { write, headersFor, isBusy, problem } = useWrite();
+  const { write, headersFor, isBusy, problem, clearProblem } = useWrite();
+  const refreshing = useWrite();
   const section = useRef<HTMLElement>(null);
   const { plan, shipments } = delivery;
   const isOrderOpen = order.status === 'PROCESSING';
@@ -30,6 +31,8 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
   const isUnderway = shipments.some(
     ({ mode, status }) => mode === 'live' && !['DELIVERED', 'RETURNED', 'CANCELLED'].includes(status),
   );
+  const isAnyBusy = isBusy || refreshing.isBusy;
+  const shownProblem = problem ?? refreshing.problem;
   const armFocus = useRescueFocus(section, `${order.status}:${shipments.length}:${plan?.version ?? ''}`);
 
   const handleChanged = async (): Promise<void> => {
@@ -39,17 +42,26 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
 
   /** One parcel after the other: a refusal leaves the waybills made before it as they are. */
   const bookAll = async (): Promise<void> => {
+    if (refreshing.isBusy) return;
+    refreshing.clearProblem();
     const { isDone } = await write(async () => {
-      for (const parcelIndex of missing)
-        await bookWaybill(order.id, { parcelIndex, requestKey: headersFor({ parcelIndex })['idempotency-key'] });
+      try {
+        for (const parcelIndex of missing) {
+          const requestKey = headersFor(bookingOf(delivery, order.id, parcelIndex))['idempotency-key'];
+          await bookWaybill(order.id, { parcelIndex, requestKey });
+        }
+      } finally {
+        // Also after a refusal: earlier parcels may have theirs, or a carrier did not answer.
+        await handleChanged().catch(() => undefined);
+      }
     });
-    // Also after a refusal: earlier parcels may have theirs, or a carrier did not answer.
-    await handleChanged();
     if (isDone) notify({ tone: 'success', title: `Đã tạo ${missing.length} vận đơn.` });
   };
 
   const refresh = async (): Promise<void> => {
-    await write(async () => {
+    if (isBusy) return;
+    clearProblem();
+    await refreshing.write(async () => {
       await refreshTracking(order.id);
       await handleChanged();
       notify({ tone: 'success', title: 'Đã hỏi lại các hãng. Mỗi vận đơn được hỏi nhiều nhất một lần mỗi phút.' });
@@ -63,7 +75,13 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
       title="Giao hàng"
       actions={
         isUnderway ? (
-          <Button size="sm" variant="secondary" disabled={isBusy} onClick={() => void refresh()}>
+          <Button
+            size="sm"
+            variant="secondary"
+            isLoading={refreshing.isBusy}
+            disabled={isAnyBusy}
+            onClick={() => void refresh()}
+          >
             Cập nhật hành trình
           </Button>
         ) : undefined
@@ -93,7 +111,7 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
       ) : null}
       {canBook && plan ? (
         <div className="space-y-2">
-          <Button isLoading={isBusy} onClick={() => void bookAll()}>
+          <Button isLoading={isBusy} disabled={isAnyBusy} onClick={() => void bookAll()}>
             Tạo vận đơn cho {missing.length} kiện
           </Button>
           <p className="text-sm text-muted dark:text-bodydark">
@@ -101,7 +119,7 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
           </p>
         </div>
       ) : null}
-      {problem ? <Alert>{problem}</Alert> : null}
+      {shownProblem ? <Alert>{shownProblem}</Alert> : null}
       {canBook
         ? missing.map((parcelIndex) => {
             const booking = (

@@ -10,7 +10,7 @@ import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IProductRepository } from '../../../application/products/product.repository.interface.js';
 import { itemTypeOf } from '../../../domain/products/item-type.policy.js';
 import { Product } from '../../../domain/products/product.entity.js';
-import type { IModelIdentity } from '../../../domain/products/product-sheet.js';
+import type { IModelIdentity, IProductSheet } from '../../../domain/products/product-sheet.js';
 import { ProductImageModel } from './product-image.model.js';
 import { ProductModel } from './product.model.js';
 
@@ -22,6 +22,7 @@ export const toProduct = (row: ProductModel, images: readonly string[]): Product
     name: row.name,
     brandName: row.brandName,
     modelCode: row.modelCode,
+    modelKind: row.modelKind,
     scale: row.scale,
     description: row.description,
     descriptionEn: row.descriptionEn,
@@ -59,6 +60,7 @@ export const toProduct = (row: ProductModel, images: readonly string[]): Product
     listingStatus: row.listingStatus,
     isArchived: row.isArchived,
     requiresIntake: row.publicationRequiresIntake,
+    isMerged: row.catalogCanonicalId !== null,
     salesChannel: row.salesChannel,
     ownershipVerifiedAt: row.ownershipVerifiedAt,
     ownershipReference: row.ownershipReference,
@@ -177,7 +179,11 @@ export class ProductRepository implements IProductRepository {
     return this.findId({ combinationKey }, transaction);
   }
 
-  async saveIdentity(modelFamilyId: number, identity: IModelIdentity, transaction: ITransaction): Promise<void> {
+  async saveIdentity(
+    modelFamilyId: number,
+    identity: IModelIdentity & Partial<Pick<IProductSheet, 'assemblyState'>>,
+    transaction: ITransaction,
+  ): Promise<void> {
     await ProductModel.update(
       { ...identity },
       { where: { modelFamilyId }, transaction: toSequelizeTransaction(transaction) },

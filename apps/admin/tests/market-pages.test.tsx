@@ -27,6 +27,26 @@ afterEach(() => {
 });
 
 describe('market data', () => {
+  it.each([
+    ['prices', 'Chưa có giá đối thủ nào.'],
+    ['campaigns', 'Chưa có chương trình nào.'],
+  ])('omits unavailable actions for staff viewing %s', async (tab, message) => {
+    openPage(`/ai/market?tab=${tab}`, {
+      'GET me': () => ({ body: { ...signedIn('STAFF'), scopes: ['ai'] } }),
+      'GET market/competitors': () => ({ body: [ABC] }),
+      [`GET market/${tab}`]: () => ({ body: NOTHING }),
+    });
+    expect(await screen.findByText(message)).toBeVisible();
+  });
+
+  it.each(['prices', 'campaigns'])('asks admins to add a competitor before entering %s', async (tab) => {
+    openPage(`/ai/market?tab=${tab}`, {
+      'GET market/competitors': () => ({ body: [] }),
+      [`GET market/${tab}`]: () => ({ body: NOTHING }),
+    });
+    expect(await screen.findByText('Hãy thêm đối thủ trước ở mục “Đối thủ”.')).toBeVisible();
+  });
+
   it('takes a competitor with a full address only', async () => {
     const { sent, user } = openPage('/ai/market', {
       'GET market/competitors': () => ({ body: [] }),
@@ -35,12 +55,12 @@ describe('market data', () => {
     await user.click(await screen.findByRole('button', { name: 'Thêm đối thủ' }));
     await user.type(screen.getByLabelText(/^Tên đối thủ/), 'Hobby ABC');
     await user.type(screen.getByLabelText('Website riêng'), 'abc.example');
-    await user.click(screen.getByRole('button', { name: 'Lưu' }));
+    await user.click(screen.getByRole('button', { name: 'Lưu đối thủ' }));
     expect(screen.getByText(/Hãy nhập địa chỉ đầy đủ/)).toBeInTheDocument();
     expect(sent('POST market/competitors')).toEqual([]);
     await user.clear(screen.getByLabelText('Website riêng'));
     await user.type(screen.getByLabelText('Website riêng'), 'https://abc.example');
-    await user.click(screen.getByRole('button', { name: 'Lưu' }));
+    await user.click(screen.getByRole('button', { name: 'Lưu đối thủ' }));
     expect(await screen.findByText('Đã lưu Hobby ABC.')).toBeInTheDocument();
     expect(sent('POST market/competitors')).toEqual([
       { name: 'Hobby ABC', website: 'https://abc.example', notes: null, isActive: true },
@@ -92,7 +112,11 @@ describe('market data', () => {
           error: 'no',
           code: 'invalid_request',
           reason: 'PRICE_FILE_INVALID',
-          details: [{ path: '12.price_vnd', message: 'x' }],
+          details: [
+            { path: '12.price_vnd', message: 'x' },
+            { path: '13.url', message: 'x' },
+            { path: '14.title', message: 'x' },
+          ],
         },
       }),
     });
@@ -100,16 +124,36 @@ describe('market data', () => {
       await screen.findByLabelText('Tệp CSV giá đối thủ'),
       new File(['a'], 'gia.csv', { type: 'text/csv' }),
     );
-    expect(await screen.findByText('Dòng 12: giá không hợp lệ')).toBeInTheDocument();
+    expect(await screen.findByText('Dòng 12: giá phải là số nguyên từ 1 đến 1.000.000.000 đồng')).toBeVisible();
+    expect(screen.getByText(/Dòng 13: .*https:.*255 ký tự/)).toBeVisible();
+    expect(screen.getByText('Dòng 14: hãy nhập tên sản phẩm hợp lệ')).toBeVisible();
   });
 });
 
 describe('the campaigns of the agent', () => {
+  it('describes monthly ad results by platform', async () => {
+    const card = {
+      month: '2026-12',
+      revenueVnd: 0,
+      attributedRevenueVnd: 0,
+      incrementalProfitVnd: 0,
+      spendVnd: 0,
+      adCapVnd: 0,
+      targetVnd: null,
+      paceVnd: null,
+      outcomes: {},
+      platforms: [],
+    };
+    openPage('/ai/growth', { 'GET marketing/scorecard': () => ({ body: card }) });
+    expect(await screen.findByText('Tháng này chưa có kết quả quảng cáo theo nền tảng.')).toBeVisible();
+  });
+
   it('can all be stopped at once, and what is not confirmed is said', async () => {
     const { sent, user } = openPage('/ai/campaigns', {
       'GET marketing/campaigns': () => ({ body: { ...NOTHING, activeAds: 2 } }),
       'POST marketing/ads/pause': () => ({ body: { stoppedAds: 1, unconfirmedAds: 1 } }),
     });
+    expect(await screen.findByText('Chiến dịch khuyến mãi và quảng cáo do AI tạo sẽ hiện tại đây.')).toBeVisible();
     await user.click(await screen.findByRole('button', { name: 'Tạm dừng toàn bộ quảng cáo' }));
     expect(sent('POST marketing/ads/pause')).toHaveLength(0);
     await user.click(await screen.findByRole('button', { name: 'Tạm dừng tất cả' }));
@@ -141,6 +185,38 @@ describe('a post or an ad of an admin', () => {
     ...state,
   });
 
+  it('keeps the list when its next page cannot be loaded, and loads that page on request', async () => {
+    let isDown = false;
+    let page = 1;
+    const { user } = openPage('/marketing', {
+      'GET marketing/drafts': () =>
+        isDown
+          ? refusal(500, 'INTERNAL_ERROR')
+          : { body: { items: [draftOf({ name: `Bài trang ${String(page)}` })], page, perPage: 10, total: 30 } },
+    });
+    expect(await screen.findByText('Bài trang 1')).toBeInTheDocument();
+    isDown = true;
+    await user.click(screen.getByRole('button', { name: 'Trang 2' }));
+    const retry = await screen.findByRole('button', { name: 'Thử lại' });
+    expect(screen.getByText('Bài trang 1')).toBeInTheDocument();
+
+    await user.click(retry);
+    await waitFor(() => {
+      const nextRetry = screen.getByRole('button', { name: 'Thử lại' });
+      expect(nextRetry).not.toBe(retry);
+      expect(nextRetry).toHaveFocus();
+    });
+
+    isDown = false;
+    page = 2;
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByText('Bài trang 2')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Chiến dịch của nhân viên' })).toHaveFocus();
+    });
+  });
+
   it('is saved, then sent after a question; a refusal keeps the draft', async () => {
     const { sent, user, address } = openPage('/marketing/new', {
       'GET marketing/options': () => ({ body: OPTIONS }),
@@ -152,7 +228,7 @@ describe('a post or an ad of an admin', () => {
     await user.click(screen.getByRole('button', { name: 'Đăng bài' }));
     expect(screen.getByText('Viết nội dung bài đăng.')).toBeInTheDocument();
     await user.click(screen.getByRole('checkbox', { name: /Freedom/ }));
-    expect(screen.getByLabelText(/Trang trong shop/)).toHaveValue('/san-pham/9');
+    expect(screen.getByLabelText(/Trang trong cửa hàng/)).toHaveValue('/san-pham/9');
     await user.type(screen.getByLabelText('Nội dung bài đăng'), 'Đã về');
     await user.click(screen.getByRole('button', { name: 'Đăng bài' }));
     const dialog = within(await screen.findByRole('alertdialog'));
@@ -163,6 +239,27 @@ describe('a post or an ad of an admin', () => {
     expect(sent('POST marketing/drafts')).toMatchObject([
       { name: 'Hàng mới', skus: ['MG-9'], mediaKeys: ['product:MG-9'], linkPath: '/san-pham/9', scheduledAt: null },
     ]);
+  });
+
+  it('clears the failed initial publish banner once saved or published later', async () => {
+    let isPlatformUp = false;
+    const { user } = openPage('/marketing/new', {
+      'GET marketing/options': () => ({ body: OPTIONS }),
+      'GET marketing/drafts/7': () => ({ body: draftOf({}, isPlatformUp ? { status: 'submitted' } : {}) }),
+      'POST marketing/drafts': () => ({ status: 201, body: draftOf() }),
+      'PUT marketing/drafts/7': () => ({ body: draftOf() }),
+      'POST marketing/drafts/7/publish': () =>
+        isPlatformUp ? { body: draftOf({}, { status: 'submitted' }) } : refusal(503, 'PLATFORM_ERROR'),
+    });
+    await user.type(await screen.findByLabelText(/^Tên chiến dịch/), 'Hàng mới');
+    await user.type(screen.getByLabelText('Nội dung bài đăng'), 'Đã về');
+    await user.click(screen.getByRole('button', { name: 'Đăng bài' }));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Đăng bài' }));
+    expect(await screen.findByText(/nền tảng quảng cáo đang báo lỗi/)).toBeInTheDocument();
+    isPlatformUp = true;
+    await user.click(screen.getByRole('button', { name: 'Lưu bản nháp' }));
+    expect(await screen.findByText('Đã lưu bản nháp.')).toBeInTheDocument();
+    expect(screen.queryByText(/nền tảng quảng cáo đang báo lỗi/)).not.toBeInTheDocument();
   });
 
   it('costs money only after its own question', async () => {

@@ -135,12 +135,14 @@ const Body = ({ notice }: IOneNotice) => {
 };
 
 export interface INoticeCardProps extends IOneNotice {
+  readonly headingLevel?: 2 | 3;
   readonly isBusy: boolean;
   readonly onRead: () => void;
 }
 
 /** One thing the shop told this customer, and the way to act on it. */
-export const NoticeCard = ({ notice, isBusy, onRead }: INoticeCardProps) => {
+export const NoticeCard = ({ notice, headingLevel = 2, isBusy, onRead }: INoticeCardProps) => {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const t = useTranslations('customerTools');
   const { short } = useShownTime();
   const { kind, readAt, createdAt } = notice;
@@ -162,11 +164,11 @@ export const NoticeCard = ({ notice, isBusy, onRead }: INoticeCardProps) => {
           <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-bold text-slate-600 dark:bg-meta-4 dark:text-slate-300">
             {t(`inboxUi.categories.${topicOf(notice)}`)}
           </span>
-          <h3
+          <Heading
             className={`text-xs sm:text-sm ${isUnread ? 'font-bold text-slate-900 dark:text-white' : 'font-medium text-slate-700 dark:text-slate-300'}`}
           >
             {t.has(kindKey) ? t(kindKey) : t('notification')}
-          </h3>
+          </Heading>
         </div>
         <span className="flex-shrink-0 text-[11px] text-slate-400">{short(createdAt)}</span>
       </div>

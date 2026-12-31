@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { useRef, useState } from 'react';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useAddToBag } from '@/features/bag/hooks/use-add-to-bag';
@@ -7,14 +8,19 @@ import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { Order } from '../utils/order';
 
 /** Puts the goods of an order in the bag once more, at today's price and as far as the shop has them. */
-export const useBuyAgain = (): ((order: Order) => Promise<void>) => {
+export const useBuyAgain = () => {
   const t = useTranslations('purchases');
   const router = useRouter();
   const { notify } = useToast();
   const problemText = useAccountProblem();
   const addToBag = useAddToBag();
+  const [busyOrderId, setBusyOrderId] = useState<number | null>(null);
+  const busy = useRef(false);
 
-  return async (order) => {
+  const buyAgain = async (order: Order): Promise<void> => {
+    if (busy.current) return;
+    busy.current = true;
+    setBusyOrderId(order.id);
     try {
       const items = order.items.map(({ productId, quantity }) => ({ productId, quantity }));
       const { lines } = await answerOf(visitorApi().POST('/api/v1/cart/quote', { body: { items } }));
@@ -39,6 +45,11 @@ export const useBuyAgain = (): ((order: Order) => Promise<void>) => {
       });
     } catch (error) {
       notify({ tone: 'danger', title: problemText(error) });
+    } finally {
+      busy.current = false;
+      setBusyOrderId(null);
     }
   };
+
+  return { buyAgain, busyOrderId };
 };

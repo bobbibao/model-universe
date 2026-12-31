@@ -24,8 +24,9 @@ export const useMyPromotions = () => {
     () => (memberId === undefined ? Promise.resolve(null) : answerOf(visitorApi().GET('/api/v1/promotions/mine'))),
     [memberId],
   );
-  const { request, reload } = useRequest<MyPromotions | null>(ask);
+  const { request, error, reload } = useRequest<MyPromotions | null>(ask);
   const mine = memberId === undefined ? undefined : (request ?? undefined);
+  const loadError = memberId === undefined || error === undefined ? undefined : problemText(error);
 
   /** One thing at a time; `null` when the shop refused it or nobody is signed in. */
   const take = async <TAnswer>(send: () => Promise<TAnswer>): Promise<TAnswer | null> => {
@@ -58,7 +59,7 @@ export const useMyPromotions = () => {
   };
 
   return {
-    ...{ mine, isBusy, take, give, save, reload },
+    ...{ mine, loadError, isBusy, take, give, save, reload },
     savedCodeOf: ({ id }: Pick<Voucher, 'id'>) => mine?.saved.find(({ couponId }) => couponId === id)?.code,
   };
 };

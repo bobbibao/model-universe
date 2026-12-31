@@ -38,7 +38,7 @@ export class QuoteCartHandler implements IQueryHandler<QuoteCartQuery> {
 
   async execute({ cart, isCourierDelivery }: QuoteCartQuery): Promise<ICartView> {
     const priced = await this.pricer.price(cart);
-    const { lines, benefits } = priced;
+    const { lines, benefits, gifts } = priced;
     const { couponCode, freeshipCode } = quoteContent(cart.customerUserId, priced);
     const hasIssues = !lines.every(isOrderable);
     const goodsVnd = subtotalVnd(lines);
@@ -48,6 +48,7 @@ export class QuoteCartHandler implements IQueryHandler<QuoteCartQuery> {
     return {
       quote: hasIssues ? null : this.signer.sign(quoteContent(cart.customerUserId, priced)),
       lines: lines.map(toLineView),
+      gifts,
       subtotalVnd: goodsVnd,
       benefitSubtotalVnd: subtotalVnd(lines.filter(({ item }) => item?.partnerId === null)),
       discountVnd,

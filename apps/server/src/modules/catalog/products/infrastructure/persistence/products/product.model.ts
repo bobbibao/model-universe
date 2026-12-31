@@ -1,6 +1,6 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
 import type { ItemType } from '../../../domain/products/item-type.policy.js';
-import type { InventoryStatus, IProductSheet } from '../../../domain/products/product-sheet.js';
+import type { InventoryStatus, IProductSheet, ModelKind } from '../../../domain/products/product-sheet.js';
 import type { IPackaging } from '../../../domain/sale-items/sale-item.js';
 
 @Table({ schema: 'products', tableName: 'product', underscored: true })
@@ -16,6 +16,7 @@ export class ProductModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false }) declare imageUrl: string;
   @Column(DataType.TEXT) declare scale: string | null;
   @Column(DataType.TEXT) declare modelCode: string | null;
+  @Column(DataType.TEXT) declare modelKind: ModelKind | null;
   @Column(DataType.TEXT) declare description: string | null;
   @Column(DataType.TEXT) declare descriptionEn: string | null;
   @Column(DataType.TEXT) declare descriptionVi: string | null;

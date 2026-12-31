@@ -181,7 +181,7 @@ export const Trends = ({ keywords, sources, events }: Omit<TrendData, 'tab'>) =>
         columns={EVENT_COLUMNS}
         data={events}
         rowKey={({ id }) => id}
-        emptyText="Chưa có sự kiện nào."
+        emptyText="Chưa có sự kiện bán lẻ nào sắp tới. Các dịp mua sắm lớn sẽ hiện tại đây để AI chuẩn bị trước."
         labels={{ tableRegion: 'Sự kiện bán lẻ sắp tới', recordCount: (count) => `${count} sự kiện` }}
       />
     </>

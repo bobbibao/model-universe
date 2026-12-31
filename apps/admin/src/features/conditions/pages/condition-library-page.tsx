@@ -1,7 +1,8 @@
 import { Button, ConfirmDialog, EmptyState, ListPage, SearchBox, Switch, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLoaderData, useRevalidator } from 'react-router';
 import { useWrite } from '../../../hooks/use-write';
+import { focusHeading } from '../../../lib/focus/focus-management';
 import { ConditionForm } from '../components/condition-form';
 import { type ConditionNode, loadConditionNodes, pathLabel, searchRows, treeRows } from '../utils/condition-tree';
 import { addCondition, changeCondition, type ConditionDraft, removeCondition } from '../utils/condition-writes';
@@ -55,9 +56,11 @@ export const Page = () => {
   const { notify } = useToast();
   const { openIds, toggle } = useOpenBranches();
   const { write, headersFor, isBusy, problem, clearProblem } = useWrite();
+  const pageContainer = useRef<HTMLDivElement>(null);
   const [text, setText] = useState('');
   const [hasRetired, setHasRetired] = useState(false);
   const [nodeId, setNodeId] = useState<number>();
+  const [editKey, setEditKey] = useState(0);
   const [draft, setDraft] = useState<ConditionDraft>(() => newDraft(null, nodes));
   const [question, setQuestion] = useState<Question>();
 
@@ -69,6 +72,7 @@ export const Page = () => {
   const edit = (next: ConditionNode | undefined, nextDraft: ConditionDraft): void => {
     setNodeId(next?.id);
     setDraft(nextDraft);
+    setEditKey((key) => key + 1);
     clearProblem();
   };
 
@@ -94,13 +98,15 @@ export const Page = () => {
     });
     if (!isDone) return;
     edit(undefined, newDraft(null, nodes));
+    focusHeading(pageContainer);
     notify({ tone: 'success', title: `Đã xóa ${removed.nameVi}.` });
   };
 
   return (
     <ListPage
+      ref={pageContainer}
       title="Tình trạng sản phẩm"
-      subtitle="Dùng chung cho sản phẩm, thu mua, trade và cầm cố."
+      subtitle="Dùng chung cho sản phẩm, thu mua, đổi hàng và cầm cố."
       actions={
         <Button
           onClick={() => {
@@ -141,7 +147,7 @@ export const Page = () => {
                     onClick={() => {
                       edit(row.node, draftOf(row.node));
                     }}
-                    className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left text-sm hover:text-brand-deep dark:hover:text-brand-glow"
+                    className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 rounded-control text-left text-sm hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:hover:text-brand-glow"
                   >
                     <span className={row.node.isActive ? '' : 'text-muted line-through'}>
                       {isSearching ? pathLabel(row.node.id, nodes) : row.node.nameVi}
@@ -158,10 +164,16 @@ export const Page = () => {
               size="sm"
               tone="plain"
               title={isSearching ? 'Không tìm thấy tình trạng' : 'Chưa có tình trạng nào'}
+              description={
+                isSearching
+                  ? 'Hãy thử từ khóa khác hoặc bật "Hiện nhánh ngừng dùng".'
+                  : 'Bấm "Thêm nhánh gốc" để tạo nhánh tình trạng đầu tiên.'
+              }
             />
           )}
         </section>
         <ConditionForm
+          key={editKey}
           nodes={nodes}
           node={node}
           draft={draft}

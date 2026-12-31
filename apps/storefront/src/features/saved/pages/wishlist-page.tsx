@@ -110,7 +110,7 @@ const SavedCard = ({ item }: { readonly item: SavedProduct }) => {
         <p className="wishlist-brand">{brandName}</p>
         <h2>{isAvailable ? <Link href={href}>{name}</Link> : name}</h2>
         <div className="wishlist-price">
-          <PriceTag {...product} hasMemberPrice />
+          <PriceTag {...product} hasMemberPrice={product.partnerId === null} />
         </div>
         <BuyButton item={item} />
       </div>
@@ -121,13 +121,13 @@ const SavedCard = ({ item }: { readonly item: SavedProduct }) => {
 const Body = () => {
   const t = useTranslations('wishlist');
   const tCommon = useTranslations('common');
-  const { items, error, reload } = useWishlist();
+  const { items, error, isLoading, reload } = useWishlist();
   if (!items && error === undefined) return <Loading />;
   if (!items)
     return (
       <EmptyState icon="heart" title={tCommon('error')} description={t('loadFailed')}>
-        <button type="button" className="mu-button" onClick={() => void reload()}>
-          {tCommon('retry')}
+        <button type="button" className="mu-button" disabled={isLoading} onClick={() => void reload()}>
+          {isLoading ? tCommon('loading') : tCommon('retry')}
         </button>
       </EmptyState>
     );

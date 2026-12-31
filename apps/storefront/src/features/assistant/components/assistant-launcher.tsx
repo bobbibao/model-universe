@@ -1,80 +1,56 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { useToast } from '@/components/feedback/toast';
-import type { Locale } from '@/i18n/config';
-import { loadMessages } from '@/i18n/load-messages';
-import type { StorefrontMessages } from '@/i18n/messages';
+import { useEffect, useState } from 'react';
+import { MascotFace } from '@/components/brand/mascot-face';
 import { usePathname } from '@/i18n/navigation';
-import { useRefusalText } from '@/hooks/use-refusal-text';
-import type { AssistantPanel } from './assistant-panel';
+import '../styles/assistant-launcher.css';
 import { useAssistant } from './assistant-provider';
 
-interface IPanel {
-  readonly Panel: typeof AssistantPanel;
-  readonly messages: StorefrontMessages;
-}
+/** Its own page, somebody who signs in, and the bag, where the order button stands in the same corner. */
+const HIDDEN_ON = /^\/(?:assistant|auth|cart)(?:\/|$)/;
 
-const loadPanel = async (locale: Locale): Promise<IPanel> => {
-  const [panel, messages] = await Promise.all([import('./assistant-panel'), loadMessages(locale)]);
-  return { Panel: panel.AssistantPanel, messages };
-};
-
-/** The page of the assistant is the conversation itself; somebody who signs in has something else to do. */
-const isHiddenOn = (pathname: string): boolean => pathname === '/assistant' || pathname.startsWith('/auth/');
+/** How far above the foot of the window the button stands. */
+const FOOT_MARGIN = '0px 0px -24px 0px';
 
 export interface IAssistantLauncherProps {
-  readonly locale: Locale;
   readonly label: string;
-  readonly openLabel: string;
-  readonly note?: string | undefined;
 }
 
-/** The floating assistant launcher matching today's agent-launcher button. */
-export const AssistantLauncher = ({ locale, label, openLabel, note }: IAssistantLauncherProps) => {
+/** The one floating button of the pages. On phones the assistant is in the navigation instead. */
+export const AssistantLauncher = ({ label }: IAssistantLauncherProps) => {
   const pathname = usePathname();
-  const { notify } = useToast();
-  const problemText = useRefusalText('saved.refusals');
-  const [panel, setPanel] = useState<IPanel>();
-  const { isPanelOpen: isOpen, setIsPanelOpen: setIsOpen } = useAssistant();
-  const isMissing = isOpen && panel === undefined;
-  const close = useCallback((): void => {
-    setIsOpen(false);
-  }, [setIsOpen]);
+  const { setIsPanelOpen } = useAssistant();
+  const [isAtFooter, setIsAtFooter] = useState(false);
 
+  // Nothing may cover the footer.
   useEffect(() => {
-    if (!isMissing) return;
-    loadPanel(locale).then(setPanel, () => {
-      setIsOpen(false);
-      notify({ tone: 'danger', title: problemText(new TypeError('The assistant was not loaded.')) });
-    });
-  }, [isMissing, locale, setIsOpen, notify, problemText]);
+    const footer = document.querySelector('.mu-footer');
+    if (!footer) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsAtFooter(entries.at(-1)?.isIntersecting ?? false);
+      },
+      { rootMargin: FOOT_MARGIN },
+    );
+    observer.observe(footer);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
-  if (isHiddenOn(pathname)) return null;
-
+  if (HIDDEN_ON.test(pathname)) return null;
   return (
-    <>
-      {isOpen && panel ? (
-        <panel.Panel locale={locale} messages={panel.messages} onClose={close} />
-      ) : (
-        <button
-          type="button"
-          className="agent-launcher"
-          aria-haspopup="dialog"
-          aria-label={openLabel}
-          onClick={() => {
-            setIsOpen(true);
-          }}
-        >
-          <span aria-hidden="true" className="agent-spark">
-            ✦
-          </span>
-          <span>
-            <strong>{label}</strong>
-            {note ? <small>{note}</small> : null}
-          </span>
-        </button>
-      )}
-    </>
+    <button
+      type="button"
+      className="agent-launcher"
+      data-away={String(isAtFooter)}
+      aria-haspopup="dialog"
+      onClick={() => {
+        setIsPanelOpen(true);
+      }}
+    >
+      <MascotFace size={52} />
+      {label}
+    </button>
   );
 };

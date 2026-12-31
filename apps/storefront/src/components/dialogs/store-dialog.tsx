@@ -30,11 +30,18 @@ export const StoreDialog = ({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
+    const before = document.activeElement;
     if (!dialog.open) dialog.showModal();
+    if (!dialog.contains(document.activeElement)) {
+      dialog
+        .querySelector<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), [tabindex="0"]')
+        ?.focus();
+    }
     const unlock = lockPageScroll();
     return () => {
       unlock();
       if (dialog.open) dialog.close();
+      if (before instanceof HTMLElement && before.isConnected) before.focus();
     };
   }, []);
 

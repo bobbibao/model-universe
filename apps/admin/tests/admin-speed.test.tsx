@@ -82,12 +82,12 @@ describe('admin loading and speed', () => {
 
     openAdmin('/reservations');
     expect(await screen.findByRole('link', { name: 'H1' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'H9' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'H10' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'H10' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'H11' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Trang 2' }));
-    expect(await screen.findByRole('link', { name: 'H10' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'H18' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'H11' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'H20' })).toBeInTheDocument();
     expect(calls.filter(({ call }) => call === 'GET reservations')).toHaveLength(1);
   });
 

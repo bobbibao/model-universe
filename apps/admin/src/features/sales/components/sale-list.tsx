@@ -1,8 +1,9 @@
 import { Button, ConfirmDialog, formatDateTime, FormPageSection, StatusBadge, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { useCopy } from '../../../hooks/use-copy';
 import { useWrite } from '../../../hooks/use-write';
+import { useReturnFocus } from '../../../lib/focus/focus-management';
 import { briefOf, cancelSale, type SaleCampaign, salePath, STATE_LABELS, stateOf } from '../utils/sale';
 
 interface ISaleListProps {
@@ -15,7 +16,10 @@ export const SaleList = ({ campaigns, onSaved }: ISaleListProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const copy = useCopy();
+  const section = useRef<HTMLElement>(null);
   const [stopping, setStopping] = useState<SaleCampaign>();
+
+  useReturnFocus(stopping !== undefined, section);
 
   const stop = async ({ id, title }: SaleCampaign): Promise<void> => {
     await write(async () => {
@@ -29,9 +33,11 @@ export const SaleList = ({ campaigns, onSaved }: ISaleListProps) => {
     copy(briefOf(campaign, globalThis.location.origin), 'Đã sao chép thông tin để viết bài.');
 
   return (
-    <FormPageSection title="Các sự kiện" className="p-4 sm:p-5">
+    <FormPageSection ref={section} title="Các sự kiện" className="p-4 sm:p-5">
       {problem ? <Alert>{problem}</Alert> : null}
-      {campaigns.length === 0 ? <p className="text-sm">Chưa có sự kiện nào.</p> : null}
+      {campaigns.length === 0 ? (
+        <p className="text-sm">Chưa có sự kiện nào. Các đợt giảm giá đã lên lịch hoặc đã chạy sẽ hiện tại đây.</p>
+      ) : null}
       <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
         {campaigns.map((campaign) => {
           const { id, title, startsAt, endsAt, kind, products } = campaign;

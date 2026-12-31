@@ -68,6 +68,11 @@ export class AccountDirectory implements IAccountDirectory {
     return row?.email ?? null;
   }
 
+  async findSignUpCode(userId: number): Promise<string | null> {
+    const row = await UserModel.findByPk(userId, { attributes: ['referralCode'] });
+    return row?.referralCode ?? null;
+  }
+
   async listIdsByEmail(part: string): Promise<number[]> {
     const rows = await UserModel.findAll({
       attributes: ['id'],

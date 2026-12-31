@@ -1,3 +1,5 @@
+import { LineIcon } from '@/components/icons/line-icon';
+import { MascotFace } from '@/components/brand/mascot-face';
 import { useSearchParams } from 'next/navigation';
 import { NextIntlClientProvider, useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef } from 'react';
@@ -65,18 +67,16 @@ const PanelDrawer = ({ onClose }: Pick<IAssistantPanelProps, 'onClose'>) => {
         aria-labelledby="customer-agent-title"
       >
         <header className="agent-panel-header">
-          <div className="agent-avatar" aria-hidden="true">
-            ✦
-          </div>
+          <MascotFace size={48} />
           <div>
             <h2 id="customer-agent-title">{t('name')}</h2>
             <p>{t('panelNote')}</p>
           </div>
           <Link href="/assistant" onClick={onClose} title={t('openWorkspace')} aria-label={t('openWorkspace')}>
-            ↗
+            <LineIcon name="expand" size={18} />
           </Link>
           <button type="button" onClick={onClose} aria-label={t('closePanel')}>
-            ×
+            <LineIcon name="close" size={18} />
           </button>
         </header>
         <AssistantChat />

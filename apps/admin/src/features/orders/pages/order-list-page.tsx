@@ -2,6 +2,8 @@ import {
   Button,
   DataTable,
   formatDateTime,
+  Icon,
+  IconButton,
   type IDataTableColumn,
   type IStatCardProps,
   ListPage,
@@ -9,20 +11,22 @@ import {
   StatCard,
   useToast,
 } from '@mu/ui';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   createSearchParams,
   Link,
-  type LoaderFunctionArgs,
+  type ShouldRevalidateFunction,
   useLoaderData,
-  useNavigation,
   useRevalidator,
   useSearchParams,
 } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
 import { focusWhenLost } from '../../../lib/focus/focus-management';
 import { bodyOf } from '../../../lib/api/api-answer';
+import { LeftOut, problemMessage } from '../../../lib/api/api-problem';
 import { shopApi } from '../../../lib/api/shop-api';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { useWrite } from '../../../hooks/use-write';
 import { paginationOf } from '../../../lib/utils/list-size';
 import { CHANNEL_LABELS, isConfirmable, orderCode, orderPath, type OrderRow } from '../utils/order';
@@ -39,14 +43,12 @@ import {
 } from '../utils/order-query';
 import { OrderStateBadge } from '../components/order-status';
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const query = readOrderQuery(new URL(request.url).searchParams);
-  const [orders, stats] = await Promise.all([
-    shopApi.GET('/api/v1/admin/orders', { params: { query: requestOf(query) } }),
-    shopApi.GET('/api/v1/admin/orders/stats'),
-  ]);
-  return { query, orders: bodyOf(orders), stats: bodyOf(stats) };
-};
+export const loader = async () => ({
+  stats: bodyOf(await shopApi.GET('/api/v1/admin/orders/stats')),
+});
+
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl }) =>
+  currentUrl.pathname !== nextUrl.pathname || currentUrl.href === nextUrl.href;
 
 const PaymentText = ({ order }: { readonly order: OrderRow }) => {
   if (order.status === 'CANCELLED') return <span className="text-muted dark:text-bodydark">Đơn đã hủy</span>;
@@ -66,23 +68,25 @@ const COLUMNS: readonly IDataTableColumn<OrderRow>[] = [
     isEssential: true,
     className: 'whitespace-nowrap',
     render: ({ id, createdAt }) => (
-      <>
-        <Link to={orderPath(id)} className="font-medium hover:underline">
+      <div className="relative flex flex-col justify-center max-sm:min-h-11">
+        <Link to={orderPath(id)} className="font-medium after:absolute after:inset-0 hover:underline">
           {orderCode(id)}
         </Link>
         <span className="block text-xs text-muted dark:text-bodydark">{formatDateTime(createdAt)}</span>
-      </>
+      </div>
     ),
   },
   {
     key: 'customer',
     header: 'Khách hàng',
     isEssential: true,
-    className: 'min-w-36',
+    className: 'min-w-36 max-w-44 sm:max-w-56',
     render: ({ recipientName, phone, customer }) => (
       <>
-        <span className="font-medium">{recipientName}</span>
-        <span className="block text-xs text-muted dark:text-bodydark">{phone || customer?.email}</span>
+        <span className="block truncate font-medium" title={recipientName}>
+          {recipientName}
+        </span>
+        <span className="block truncate text-xs text-muted dark:text-bodydark">{phone || customer?.email}</span>
       </>
     ),
   },
@@ -90,8 +94,8 @@ const COLUMNS: readonly IDataTableColumn<OrderRow>[] = [
     key: 'totalVnd',
     header: 'Giá trị đơn',
     isSortable: true,
-    className: 'whitespace-nowrap',
-    render: ({ totalVnd }) => <Money amountVnd={totalVnd} size="sm" />,
+    className: 'text-right whitespace-nowrap',
+    render: ({ totalVnd }) => <Money amountVnd={totalVnd} size="sm" className="font-semibold" />,
   },
   {
     key: 'payment',
@@ -126,24 +130,53 @@ const SHORTCUTS = {
 } as const satisfies Readonly<Record<string, Shortcut>>;
 
 export const Page = () => {
-  const { query, orders, stats } = useLoaderData<typeof loader>();
-  const { items } = orders;
-  const [, setSearch] = useSearchParams();
+  const { stats } = useLoaderData<typeof loader>();
+  const [search, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const pageContainer = useRef<HTMLDivElement>(null);
-  const isLoading = useNavigation().state === 'loading';
-  const confirmable = items.filter(isConfirmable);
+  const [refusedOrders, setRefusedOrders] = useState<Awaited<ReturnType<typeof confirmOrders>>['refused']>([]);
 
-  const show = (next: Partial<IOrderQuery>): void => {
-    setSearch(orderSearch({ ...query, page: 1, ...next }), { replace: 'q' in next });
+  const query = readOrderQuery(search);
+  const queryKey = JSON.stringify({
+    q: query.q,
+    status: query.status,
+    channel: query.channel,
+    attention: query.attention,
+    sort: query.sort,
+    direction: query.direction,
+  });
+
+  const show = (next: Partial<IOrderQuery>, replace = false): void => {
+    setSearch(orderSearch({ ...query, page: 1, ...next }), { replace: replace || 'q' in next });
   };
+
+  const {
+    data: orders,
+    isLoading,
+    problem: loadProblem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page: query.page,
+    queryKey,
+    onPageChange: (page) => {
+      show({ page }, true);
+    },
+    load: async (page, perPage) =>
+      bodyOf(await shopApi.GET('/api/v1/admin/orders', { params: { query: requestOf({ ...query, page }, perPage) } })),
+  });
+
+  const items = orders?.items ?? [];
+  const confirmable = items.filter(isConfirmable);
 
   const confirmAll = async (): Promise<void> => {
     await write(async () => {
+      setRefusedOrders([]);
       const { confirmed, refused } = await confirmOrders(confirmable.map(({ id }) => id));
-      await revalidate();
+      setRefusedOrders(refused);
+      await Promise.all([revalidate(), reload()]);
       focusWhenLost(pageContainer);
       notify({
         tone: refused.length > 0 ? 'warning' : 'success',
@@ -174,9 +207,49 @@ export const Page = () => {
       ref={pageContainer}
       isFitted
       title="Đơn hàng"
+      banner={
+        problem || loadProblem || refusedOrders.length > 0 ? (
+          <div className="space-y-2">
+            {problem ? <Alert>{problem}</Alert> : null}
+            {loadProblem ? (
+              <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+                {loadProblem}
+              </LoadProblem>
+            ) : null}
+            {refusedOrders.length > 0 ? (
+              <Alert tone="warning">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-medium">Chưa xác nhận được {refusedOrders.length} đơn:</p>
+                    <ul className="max-h-40 space-y-0.5 overflow-y-auto">
+                      {refusedOrders.map(({ id, reason }) => (
+                        <li key={id} className="wrap-anywhere">
+                          <span className="font-medium">{orderCode(id)}</span>: {problemMessage(new LeftOut(reason))}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <IconButton
+                    aria-label="Đóng cảnh báo"
+                    variant="ghost"
+                    size="md"
+                    className="-my-1.5 -mr-2 shrink-0"
+                    onClick={() => {
+                      setRefusedOrders([]);
+                      focusWhenLost(pageContainer);
+                    }}
+                  >
+                    <Icon name="close" size={16} />
+                  </IconButton>
+                </div>
+              </Alert>
+            ) : null}
+          </div>
+        ) : undefined
+      }
       actions={
         <Button asChild>
-          <Link to="/orders/new">Tạo đơn</Link>
+          <Link to="/orders/new">+ Tạo đơn</Link>
         </Button>
       }
       stats={
@@ -205,18 +278,17 @@ export const Page = () => {
       }
       filters={<OrderFilters query={query} isLoading={isLoading} onChange={show} />}
     >
-      {problem ? <Alert>{problem}</Alert> : null}
       <DataTable
         columns={COLUMNS}
         data={items}
         rowKey={({ id }) => id}
         isLoading={isLoading}
-        emptyText="Không có đơn hàng phù hợp."
+        emptyText="Không có đơn hàng phù hợp. Đơn khách đặt trên cửa hàng và đơn bán trực tiếp sẽ hiện tại đây."
         sort={toSortState(query)}
         onSortChange={({ key, direction }) => {
           if (isSortKey(key)) show({ sort: key, direction });
         }}
-        pagination={paginationOf(orders)}
+        pagination={orders ? paginationOf(orders) : undefined}
         onPageChange={(next) => {
           show({ page: next });
         }}

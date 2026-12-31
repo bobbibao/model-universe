@@ -59,6 +59,11 @@ export const INTENDED_DIFFERENCES: readonly IIntendedDifference[] = [
     reason: `${STAFF_READS} The record asked for does not exist.`,
   },
   {
+    request: /^stranger POST \/api\/promotions\/missions\/share$/,
+    newServer: 404,
+    reason: 'Nobody can check that somebody shared the shop: a code that brings friends replaces the mission.',
+  },
+  {
     request: /^(?:customer|stranger) POST \/api\/(?:orders|reservations)\/<id>\/refund-request$/,
     today: 403,
     newServer: 404,

@@ -1,11 +1,20 @@
 import { z } from 'zod';
-import { accountSchema, homeAddressSchema, nameSchema, phoneSchema } from './account-fields.js';
+import {
+  accountSchema,
+  birthDateSchema,
+  genderSchema,
+  homeAddressSchema,
+  nameSchema,
+  phoneSchema,
+} from './account-fields.js';
 
 export const updateProfileSchema = z.object({
   firstName: nameSchema.optional(),
   lastName: nameSchema.optional(),
   phone: phoneSchema.optional(),
   address: homeAddressSchema.optional(),
+  gender: genderSchema.optional(),
+  birthDate: birthDateSchema.optional(),
 });
 export type UpdateProfileDto = z.output<typeof updateProfileSchema>;
 export const accountResponseSchema = z.object({ user: accountSchema });

@@ -1,8 +1,9 @@
 import { Button, Checkbox, FormPageSection, formatVnd, Modal, useToast } from '@mu/ui';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { TextField } from '../../../components/forms/fields';
 import { useWrite } from '../../../hooks/use-write';
+import { useReturnFocus } from '../../../lib/focus/focus-management';
 import { kg } from '../utils/delivery';
 import { type Carton, saveCarton } from '../utils/setup';
 import {
@@ -160,9 +161,14 @@ interface ICartonsSectionProps {
 
 /** The cartons the shop packs with. One that earlier orders used stays and is only taken out of use. */
 export const CartonsSection = ({ cartons, onSaved }: ICartonsSectionProps) => {
+  const section = useRef<HTMLElement>(null);
   const [edited, setEdited] = useState<Carton | null>();
+
+  useReturnFocus(edited !== undefined, section);
+
   return (
     <FormPageSection
+      ref={section}
       title="Thùng carton"
       description="Thùng không xóa được vì đơn cũ còn dùng, chỉ ngừng dùng."
       actions={

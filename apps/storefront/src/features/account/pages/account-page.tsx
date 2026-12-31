@@ -29,13 +29,16 @@ const SECTIONS = [
 ] as const satisfies readonly (readonly [string, LineIconName])[];
 
 export type AccountSection = (typeof SECTIONS)[number][0];
-type EditableField = 'lastName' | 'firstName' | 'phone' | 'address';
-const FIELDS: readonly EditableField[] = ['lastName', 'firstName', 'phone', 'address'];
+/** What a complete profile has, for its points. */
+const FIELDS = ['lastName', 'firstName', 'phone', 'address'] as const;
+type EditableField = (typeof FIELDS)[number] | 'gender' | 'birthDate';
 const FIELD_AUTO_COMPLETE: Readonly<Record<EditableField, string>> = {
   lastName: 'family-name',
   firstName: 'given-name',
   phone: 'tel',
   address: 'street-address',
+  gender: 'sex',
+  birthDate: 'bday',
 };
 
 const QUICK_KEYS = ['orders', 'addresses', 'inbox', 'support'] as const;
@@ -129,6 +132,10 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
   const fullName = `${user.lastName} ${user.firstName}`.trim();
   const initials = `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase() || 'MU';
   const completed = FIELDS.filter((key) => Boolean(user[key]?.trim())).length;
+  const genders = [
+    { value: 'M', label: profile('male') },
+    { value: 'F', label: profile('female') },
+  ];
   const href = (key: AccountSection): string => `/user-profile?section=${key}`;
 
   const saveField = async (value: string): Promise<string | undefined> => {
@@ -407,21 +414,43 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
                         </span>
                       </button>
 
-                      <div className="flex items-center justify-between rounded-xl p-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing('gender');
+                        }}
+                        aria-label={profile('updateField', { field: profile('gender') })}
+                        className="group flex w-full items-center justify-between rounded-xl p-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-meta-4"
+                      >
                         <div>
                           <span className="text-xs font-semibold text-slate-400">{profile('gender')}</span>
                           <strong className="block text-sm font-bold text-slate-800 dark:text-white">
-                            {user.gender === 'M'
-                              ? profile('male')
-                              : user.gender === 'F'
-                                ? profile('female')
-                                : profile('unknown')}
+                            {genders.find(({ value }) => value === user.gender)?.label ?? profile('unknown')}
                           </strong>
                         </div>
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-meta-4 dark:text-slate-400">
-                          {t('profileCard.defaultBadge')}
+                        <span className="text-xs font-semibold text-slate-800 opacity-80 group-hover:opacity-100 dark:text-slate-400">
+                          {t('edit')} ↗
                         </span>
-                      </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing('birthDate');
+                        }}
+                        aria-label={profile('updateField', { field: profile('birthDate') })}
+                        className="group flex w-full items-center justify-between rounded-xl p-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-meta-4"
+                      >
+                        <div>
+                          <span className="text-xs font-semibold text-slate-400">{profile('birthDate')}</span>
+                          <strong className="block text-sm font-bold text-slate-800 dark:text-white">
+                            {user.birthDate?.split('-').reverse().join('/') ?? profile('unknown')}
+                          </strong>
+                        </div>
+                        <span className="text-xs font-semibold text-slate-800 opacity-80 group-hover:opacity-100 dark:text-slate-400">
+                          {t('edit')} ↗
+                        </span>
+                      </button>
                     </div>
                   </div>
                 </article>
@@ -636,7 +665,9 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
         isOpen={editing !== null}
         label={editing ? profile(editing) : ''}
         initialValue={editing ? (user[editing] ?? '') : ''}
-        type={editing === 'phone' ? 'tel' : 'text'}
+        type={editing === 'phone' ? 'tel' : editing === 'birthDate' ? 'date' : 'text'}
+        max={editing === 'birthDate' ? new Date().toISOString().slice(0, 10) : undefined}
+        options={editing === 'gender' ? genders : undefined}
         autoComplete={editing ? FIELD_AUTO_COMPLETE[editing] : undefined}
         onClose={() => {
           setEditing(null);
@@ -661,8 +692,10 @@ export interface IAccountPageProps {
 /** Today's /user-profile hub with sidebar navigation, collector pass, profile modals, and embedded tools. */
 export const AccountPage = ({ requestedSection, hasAssistant }: IAccountPageProps) => {
   const t = useTranslations('accountHub');
+  const tAccount = useTranslations('account');
+  const common = useTranslations('common');
   const profile = useTranslations('profile');
-  const { status, account } = useSession();
+  const { status, account, refresh } = useSession();
 
   if (status === 'loading') {
     return (
@@ -672,7 +705,35 @@ export const AccountPage = ({ requestedSection, hasAssistant }: IAccountPageProp
     );
   }
 
+  if (status === 'failed') {
+    return (
+      <section className="mu-wrap account-hub account-guest" role="alert">
+        <span className="account-avatar" aria-hidden="true">
+          <LineIcon name="shield" size={32} />
+        </span>
+        <p className="studio-kicker">{t('eyebrow')}</p>
+        <h1>{t('title')}</h1>
+        <p>{tAccount('loadFailed')}</p>
+        <button
+          type="button"
+          className="mu-button"
+          onClick={() => {
+            void refresh();
+          }}
+        >
+          {common('retry')}
+        </button>
+      </section>
+    );
+  }
+
+  const normalized = normalizeSection(requestedSection);
+
   if (!account) {
+    const signInHref =
+      requestedSection && normalized !== 'overview'
+        ? `/auth/signin?redirect=${encodeURIComponent(`/user-profile?section=${normalized}`)}`
+        : '/auth/signin?redirect=/user-profile';
     return (
       <section className="mu-wrap account-hub account-guest">
         <span className="account-avatar" aria-hidden="true">
@@ -681,7 +742,7 @@ export const AccountPage = ({ requestedSection, hasAssistant }: IAccountPageProp
         <p className="studio-kicker">{t('eyebrow')}</p>
         <h1>{t('title')}</h1>
         <p>{t('guestIntro')}</p>
-        <Link href="/auth/signin?redirect=/user-profile" className="mu-button">
+        <Link href={signInHref} className="mu-button">
           {profile('signIn')} <LineIcon name="arrow" size={18} />
         </Link>
         <Link href="/contact" className="studio-text-link">
@@ -691,12 +752,5 @@ export const AccountPage = ({ requestedSection, hasAssistant }: IAccountPageProp
     );
   }
 
-  return (
-    <AccountWorkspace
-      key={account.id}
-      user={account}
-      section={normalizeSection(requestedSection)}
-      hasAssistant={hasAssistant}
-    />
-  );
+  return <AccountWorkspace key={account.id} user={account} section={normalized} hasAssistant={hasAssistant} />;
 };

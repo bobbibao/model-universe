@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
-import { checkInReward, drawPrize, WHEEL_ROLLS } from '#modules/customers/loyalty/domain/points/daily-games.policy.js';
+import { FIRST_PRIZES } from '#database/migrations/0011-wheel-prizes.js';
+import { checkInReward } from '#modules/customers/loyalty/domain/points/daily-games.policy.js';
 import { MISSION_POINTS } from '#modules/customers/loyalty/domain/points/mission.policy.js';
+import { drawPrize, rollsOf } from '#modules/customers/loyalty/domain/points/wheel.policy.js';
 import { VOUCHER_REWARDS } from '#modules/customers/loyalty/domain/rewards/reward.policy.js';
 import { LOYALTY_REWARDS, promotions } from './rules.js';
 
@@ -12,16 +14,18 @@ it('every day of a streak has its reward of today', () => {
 });
 
 it('every number of the wheel has its prize of today', () => {
-  expect(WHEEL_ROLLS).toBe(1000);
-  for (let roll = 0; roll < WHEEL_ROLLS; roll++) {
+  expect(rollsOf(FIRST_PRIZES)).toBe(1000);
+  for (let roll = 0; roll < 1000; roll++) {
     const { index, label, prize } = promotions.wheelPrize(roll);
-    expect(drawPrize(roll)).toEqual({ index, label, prize });
+    const drawn = drawPrize(FIRST_PRIZES, roll);
+    expect(drawn).toMatchObject({ label, prize });
+    expect(FIRST_PRIZES.indexOf(drawn)).toBe(index);
   }
 });
 
-it('every mission has its points of today', () => {
+it('every mission has its points of today, but a review gives less and a code for friends replaces sharing', () => {
   const points = Object.entries(promotions.MISSIONS).map(([key, mission]) => [key, mission.points]);
-  expect(Object.fromEntries(points)).toEqual(MISSION_POINTS);
+  expect(Object.fromEntries(points)).toEqual({ ...MISSION_POINTS, review: 15, share: 5 });
 });
 
 it('the table of rewards is the one of today', () => {

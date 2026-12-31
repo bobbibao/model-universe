@@ -50,7 +50,7 @@ export const DashboardBand = ({ session, report }: IDashboardBandProps) => {
             <span className="inline-block size-2 rounded-full bg-success" aria-hidden="true" />
             <h2 className="font-semibold tracking-wider text-ivory/80 uppercase">Bảng điều hành</h2>
             <span>
-              · {formatDate(now)} · {clock.clock.slice(0, 5)} GMT+7
+              · {formatDate(now)} · {clock.clock.slice(0, 5)} giờ Việt Nam
             </span>
             {report ? (
               <span className="hidden sm:inline">
@@ -83,16 +83,16 @@ export const DashboardBand = ({ session, report }: IDashboardBandProps) => {
 
       {report && current && previous ? (
         <dl className="grid grid-cols-2 divide-y divide-white/10 border-t border-white/10 sm:grid-cols-3 sm:divide-x xl:grid-cols-[1.35fr_repeat(5,minmax(0,1fr))] xl:divide-y-0">
-          <div className="px-4 py-3">
+          <div className="min-w-0 px-3 py-3 sm:px-4">
             <dt className="text-xs text-ivory/70">Doanh thu thuần</dt>
-            <dd className="mt-0.5 text-lg font-semibold text-brand-glow tabular-nums">
-              <Money amountVnd={current.netRevenueVnd} size="lg" className="text-brand-glow" />
+            <dd className="mt-0.5 text-base font-semibold text-brand-glow tabular-nums sm:text-lg">
+              <Money amountVnd={current.netRevenueVnd} size="lg" className="text-brand-glow max-sm:text-base" />
             </dd>
             <dd className="mt-0.5 text-xs text-ivory/65">
               {deltaText(current.netRevenueVnd, previous.netRevenueVnd) ?? 'Chưa có kỳ trước'}
             </dd>
           </div>
-          <div className="px-4 py-3">
+          <div className="min-w-0 px-3 py-3 sm:px-4">
             <dt className="text-xs text-ivory/70">Tiền thu ròng</dt>
             <dd className="mt-0.5 text-base font-semibold text-white tabular-nums">
               <Money amountVnd={current.verifiedCashNetVnd} size="md" className="text-white" />
@@ -101,7 +101,7 @@ export const DashboardBand = ({ session, report }: IDashboardBandProps) => {
               {deltaText(current.verifiedCashNetVnd, previous.verifiedCashNetVnd) ?? 'Đã xác nhận'}
             </dd>
           </div>
-          <div className="px-4 py-3">
+          <div className="min-w-0 px-3 py-3 sm:px-4">
             <dt className="text-xs text-ivory/70">Lợi nhuận</dt>
             <dd className="mt-0.5 text-base font-semibold text-white tabular-nums">
               {current.profitVnd === null ? (
@@ -116,15 +116,15 @@ export const DashboardBand = ({ session, report }: IDashboardBandProps) => {
                 : `Biên ${current.marginPercent.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`}
             </dd>
           </div>
-          <div className="px-4 py-3">
+          <div className="min-w-0 px-3 py-3 sm:px-4">
             <dt className="text-xs text-ivory/70">Đã giao</dt>
             <dd className="mt-0.5 text-base font-semibold text-white tabular-nums">{countText(current.orders)} đơn</dd>
             <dd className="mt-0.5 text-xs text-ivory/65">
               {current.cancelledOrders} hủy · {current.refundedOrders} hoàn
             </dd>
           </div>
-          <div className="px-4 py-3">
-            <dt className="text-xs text-ivory/70">Giá trị đơn TB</dt>
+          <div className="min-w-0 px-3 py-3 sm:px-4">
+            <dt className="text-xs text-ivory/70">Giá trị đơn trung bình</dt>
             <dd className="mt-0.5 text-base font-semibold text-white tabular-nums">
               {current.aovVnd === null ? '—' : <Money amountVnd={current.aovVnd} size="md" className="text-white" />}
             </dd>
@@ -132,7 +132,7 @@ export const DashboardBand = ({ session, report }: IDashboardBandProps) => {
               Chi phí <Money amountVnd={current.expenseVnd} size="sm" className="text-ivory/80" />
             </dd>
           </div>
-          <div className="px-4 py-3">
+          <div className="min-w-0 px-3 py-3 sm:px-4">
             <dt className="text-xs text-ivory/70">Vốn tồn kho</dt>
             <dd className="mt-0.5 text-base font-semibold text-white tabular-nums">
               <Money amountVnd={report.stock.referenceValueVnd} size="md" className="text-white" />

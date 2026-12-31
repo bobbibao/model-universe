@@ -307,6 +307,12 @@ describe('the products as staff see them', () => {
     expect(await page(3)).toMatchObject({ items: [], total: 3, summary: { models: 3, products: 4 } });
   });
 
+  it('fit on one page of 500 for staff', async () => {
+    expect(await read('admin/products?perPage=500', staff)).toMatchObject({ perPage: 500 });
+    const tooMany = request(app.getHttpServer()).get('/api/v1/admin/products?perPage=501').set(staff);
+    expect((await tooMany).status).toBe(400);
+  });
+
   it('are counted with what the stock is worth', async () => {
     interface IStats {
       totals: Record<string, number>;

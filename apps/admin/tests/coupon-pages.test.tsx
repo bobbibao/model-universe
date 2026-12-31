@@ -142,7 +142,7 @@ it('adds a free shipping code and keeps the form when the code is taken', async 
   ]);
 });
 
-it('says why a used code cannot be deleted', async () => {
+it('says why a used code cannot be deleted and clears the alert when starting another action', async () => {
   const { user } = openPage('/coupons', {
     'GET coupons': () => pageOf(coupon),
     'DELETE coupons/1': () => ({ status: 409, body: { code: 'conflict', message: '-', reason: 'COUPON_IN_USE' } }),
@@ -151,6 +151,10 @@ it('says why a used code cannot be deleted', async () => {
   const dialog = within(await screen.findByRole('alertdialog'));
   await user.click(dialog.getByRole('button', { name: 'Xóa mã' }));
   expect(await screen.findByText(/Hãy tạm dừng thay vì xóa/)).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Thêm mã' }));
+  expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  expect(screen.queryByText(/Hãy tạm dừng thay vì xóa/)).not.toBeInTheDocument();
 });
 
 it('asks for the codes the address describes', async () => {
@@ -160,6 +164,6 @@ it('asks for the codes the address describes', async () => {
   await screen.findByRole('button', { name: 'Sửa mã ZAKU15' });
   const search = calls.find(({ call }) => call === 'GET coupons')?.search;
   expect(Object.fromEntries(new URLSearchParams(search))).toEqual({
-    ...{ search: 'zaku', status: 'inactive', sort: 'code', direction: 'asc', page: '2', perPage: '9' },
+    ...{ search: 'zaku', status: 'inactive', sort: 'code', direction: 'asc', page: '2', perPage: '10' },
   });
 });

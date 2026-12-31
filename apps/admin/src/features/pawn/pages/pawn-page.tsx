@@ -127,13 +127,13 @@ export const Page = () => {
               </dd>
             </div>
             <div>
-              <dt className="text-muted dark:text-bodydark">Credit gia hạn khả dụng</dt>
+              <dt className="text-muted dark:text-bodydark">Tiền gia hạn khả dụng</dt>
               <dd>
                 <Money amountVnd={balance.availableCreditVnd ?? 0} size="sm" />
               </dd>
             </div>
             <div>
-              <dt className="text-muted dark:text-bodydark">Credit dư chưa dùng</dt>
+              <dt className="text-muted dark:text-bodydark">Tiền gia hạn dư chưa dùng</dt>
               <dd>
                 <Money amountVnd={balance.surplusCreditVnd ?? 0} size="sm" />
               </dd>
@@ -159,7 +159,7 @@ export const Page = () => {
               <dd className="font-medium">{formatDateTime(extensionRequest.proposedDueAt)}</dd>
             </div>
             <div>
-              <dt className="text-muted dark:text-bodydark">Credit gia hạn (đã nhận / cần)</dt>
+              <dt className="text-muted dark:text-bodydark">Tiền gia hạn (đã nhận / cần)</dt>
               <dd className="font-medium">
                 <Money amountVnd={extensionRequest.creditReceivedVnd} size="sm" /> /{' '}
                 {extensionRequest.creditDueVnd !== undefined ? (
@@ -188,7 +188,7 @@ export const Page = () => {
             </div>
           </dl>
           <p className="text-xs text-muted dark:text-bodydark">
-            Nội dung chuyển khoản credit gia hạn: <strong>CC{value.id} GIA HAN</strong>.
+            Nội dung chuyển khoản tiền gia hạn: <strong>CC{value.id} GIA HAN</strong>.
           </p>
         </FormPageSection>
       ) : null}
@@ -250,7 +250,7 @@ export const Page = () => {
           {webQuote ? (
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-muted dark:text-bodydark">Giá tham chiếu S (trên web)</dt>
+                <dt className="text-muted dark:text-bodydark">Giá bán thực S tham chiếu</dt>
                 <dd>
                   {webQuote.referencePriceVnd !== null ? (
                     <Money amountVnd={webQuote.referencePriceVnd} size="sm" />
@@ -260,9 +260,13 @@ export const Page = () => {
                 </dd>
               </div>
               <div>
-                <dt className="text-muted dark:text-bodydark">Mức cầm dự kiến web (C50)</dt>
+                <dt className="text-muted dark:text-bodydark">Mức cầm dự kiến (50% giá bán thực)</dt>
                 <dd className="font-semibold">
-                  {webQuote.amountVnd !== null ? <Money amountVnd={webQuote.amountVnd} size="sm" /> : 'Admin thẩm định'}
+                  {webQuote.amountVnd !== null ? (
+                    <Money amountVnd={webQuote.amountVnd} size="sm" />
+                  ) : (
+                    'Quản trị viên thẩm định'
+                  )}
                 </dd>
               </div>
             </dl>

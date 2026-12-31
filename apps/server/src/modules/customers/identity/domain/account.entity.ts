@@ -28,6 +28,8 @@ export interface IAccountProps {
   readonly phone: string | null;
   readonly address: string | null;
   readonly gender: 'M' | 'F' | null;
+  /** A day, `1998-05-20`. */
+  readonly birthDate: string | null;
   readonly avatar: string | null;
   readonly role: AccountRole;
   /** Of an admin what else they may do, of staff where they work. */
@@ -43,6 +45,8 @@ export interface IProfileChange {
   readonly lastName?: string | undefined;
   readonly phone?: string | undefined;
   readonly address?: string | undefined;
+  readonly gender?: 'M' | 'F' | undefined;
+  readonly birthDate?: string | undefined;
 }
 
 /** A customer, staff member or admin. The password hash is not part of it. */
@@ -93,8 +97,8 @@ export class Account {
     return SCOPES_OF_ROLE[role].filter((scope) => commerceScopes.includes(scope));
   }
 
-  changeProfile({ firstName, lastName, phone, address }: IProfileChange): void {
-    if ([firstName, lastName, phone, address].every((field) => field === undefined))
+  changeProfile({ firstName, lastName, phone, address, gender, birthDate }: IProfileChange): void {
+    if ([firstName, lastName, phone, address, gender, birthDate].every((field) => field === undefined))
       throw new InvalidRequestError('Name at least one field to change.', { reason: 'NOTHING_TO_CHANGE' });
     this.current = {
       ...this.current,
@@ -102,6 +106,8 @@ export class Account {
       lastName: lastName ?? this.current.lastName,
       phone: phone ?? this.current.phone,
       address: address ?? this.current.address,
+      gender: gender ?? this.current.gender,
+      birthDate: birthDate ?? this.current.birthDate,
     };
   }
 

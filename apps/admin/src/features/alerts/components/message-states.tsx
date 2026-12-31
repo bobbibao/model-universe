@@ -5,12 +5,14 @@ interface IMessageStatesProps {
   readonly messages: readonly MessageState[];
   /** The message that is being sent again. */
   readonly busyId: number | undefined;
+  /** Disables retrying while another action on the page is running. */
+  readonly isDisabled?: boolean;
   /** Left out for who may only read. */
   readonly onRetry: ((deliveryId: number) => void) | undefined;
 }
 
 /** Whether each message went out, and another try for one that did not. */
-export const MessageStates = ({ messages, busyId, onRetry }: IMessageStatesProps) => (
+export const MessageStates = ({ messages, busyId, isDisabled = false, onRetry }: IMessageStatesProps) => (
   <ul className="flex flex-col gap-1.5 text-sm">
     {messages.map((message) => {
       const state = DELIVERY_STATUSES.find(({ value }) => value === message.status);
@@ -25,7 +27,8 @@ export const MessageStates = ({ messages, busyId, onRetry }: IMessageStatesProps
             <Button
               variant="ghost"
               size="sm"
-              disabled={busyId !== undefined}
+              isLoading={busyId === message.id}
+              disabled={isDisabled || busyId !== undefined}
               onClick={() => {
                 onRetry(message.id);
               }}

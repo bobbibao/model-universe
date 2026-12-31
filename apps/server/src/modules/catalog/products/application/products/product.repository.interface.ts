@@ -1,6 +1,6 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { Product } from '../../domain/products/product.entity.js';
-import type { IModelIdentity } from '../../domain/products/product-sheet.js';
+import type { IModelIdentity, IProductSheet } from '../../domain/products/product-sheet.js';
 
 export interface IProductRepository {
   nextId(transaction: ITransaction): Promise<number>;
@@ -13,7 +13,11 @@ export interface IProductRepository {
   findIdBySku(sku: string, transaction: ITransaction): Promise<number | null>;
   findIdByCombination(combinationKey: string, transaction: ITransaction): Promise<number | null>;
   /** Every product of a model carries the same identity. */
-  saveIdentity(modelFamilyId: number, identity: IModelIdentity, transaction: ITransaction): Promise<void>;
+  saveIdentity(
+    modelFamilyId: number,
+    identity: IModelIdentity & Partial<Pick<IProductSheet, 'assemblyState'>>,
+    transaction: ITransaction,
+  ): Promise<void>;
 }
 
 export const PRODUCT_REPOSITORY = Symbol('PRODUCT_REPOSITORY');

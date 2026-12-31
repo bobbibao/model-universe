@@ -1,8 +1,14 @@
 import { z } from 'zod';
 import { POSTGRES_INTEGER_MAX, vndSchema } from '#platform/http/request.schema.js';
-import { ASSEMBLY_STATES, INVENTORY_STATUSES, type IProductSheet } from '../../domain/products/product-sheet.js';
+import {
+  ASSEMBLY_STATES,
+  INVENTORY_STATUSES,
+  type IProductSheet,
+  MODEL_KINDS,
+} from '../../domain/products/product-sheet.js';
 
-const MAX_BULK = 50;
+/** The whole catalog on one screen. */
+const MAX_BULK = 500;
 const MAX_CONDITIONS = 100;
 const MAX_IMAGES = 10;
 const MAX_ITEMS = 30;
@@ -61,6 +67,7 @@ const sheetFields = {
   brandName: line,
   sku: line,
   modelCode: optionalText(MAX_LINE),
+  modelKind: z.enum(MODEL_KINDS).nullable(),
   scale: optionalText(MAX_LINE),
   description: optionalText(MAX_TEXT),
   descriptionEn: optionalText(MAX_TEXT),
@@ -115,6 +122,7 @@ export const addProductSchema = z.strictObject({
   ...sheetFields,
   ...newUnitFields,
   modelCode: sheetFields.modelCode.default(null),
+  modelKind: sheetFields.modelKind.default(null),
   scale: sheetFields.scale.default(null),
   description: sheetFields.description.default(null),
   descriptionEn: sheetFields.descriptionEn.default(null),
@@ -169,8 +177,15 @@ export const editProductsInBulkSchema = z.strictObject({
       itemType: itemType.optional(),
       conditionNodeIds: conditionNodeIds.optional(),
       isFeatured: z.boolean().optional(),
+      isArchived: z.boolean().optional(),
+      inventoryStatus: z.enum(INVENTORY_STATUSES).optional(),
+      isServiceReference: z.boolean().optional(),
     })
-    .refine((changes) => Object.keys(changes).length > 0, { error: 'Choose what to change.' }),
+    .refine((changes) => Object.keys(changes).length > 0, { error: 'Choose what to change.' })
+    .refine(({ isArchived, isFeatured }) => !(isArchived && isFeatured), {
+      path: ['isFeatured'],
+      error: 'A product off sale is never featured.',
+    }),
 });
 export type EditProductsInBulkDto = z.output<typeof editProductsInBulkSchema>;
 
@@ -208,6 +223,7 @@ export const productResponseSchema = z.object({
   slug: z.string(),
   brandName: z.string(),
   modelCode: nullableText,
+  modelKind: z.enum(MODEL_KINDS).nullable(),
   scale: nullableText,
   description: nullableText,
   descriptionEn: nullableText,
@@ -245,6 +261,7 @@ export const productResponseSchema = z.object({
   sold: z.int(),
   listingStatus: z.string(),
   requiresIntake: z.boolean(),
+  isMerged: z.boolean(),
   salesChannel: z.string(),
   ownershipVerifiedAt: time.nullable(),
   ownershipReference: nullableText,

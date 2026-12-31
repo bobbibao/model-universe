@@ -160,14 +160,6 @@
   min-width: 0;
 }
 
-.mu-toast-title {
-  font-weight: 600;
-  font-size: 13px;
-  line-height: 1.35;
-  color: inherit;
-  margin-bottom: 1px;
-}
-
 .mu-toast-message {
   font-size: 12.5px;
   font-weight: 400;
@@ -211,11 +203,6 @@
    looking like a second button. */
 .mu-toast-body-inner.has-action {
   gap: 12px;
-}
-.mu-toast-body-inner.has-action .mu-toast-title {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .mu-toast-body-inner.has-action .mu-toast-message {
   overflow: hidden;

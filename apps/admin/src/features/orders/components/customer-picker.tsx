@@ -14,9 +14,13 @@ interface ICustomerPickerProps {
 /** Finds the account of a customer. Somebody without one is sold to as a guest. */
 export const CustomerPicker = ({ hint, onPick }: ICustomerPickerProps) => {
   const [text, setText] = useState('');
-  const wanted = useDebouncedValue(text.trim());
-  const [found, setFound] = useState<readonly CustomerMatch[]>();
-  const [problem, setProblem] = useState<string>();
+  const trimmed = text.trim();
+  const wanted = useDebouncedValue(trimmed);
+  const [result, setResult] = useState<{
+    readonly query: string;
+    readonly customers?: readonly CustomerMatch[];
+    readonly problem?: string;
+  }>();
 
   useEffect(() => {
     if (wanted.length < SEARCH_MIN) return;
@@ -24,11 +28,9 @@ export const CustomerPicker = ({ hint, onPick }: ICustomerPickerProps) => {
     const search = async (): Promise<void> => {
       try {
         const customers = await findCustomers(wanted);
-        if (!isCurrent) return;
-        setFound(customers);
-        setProblem(undefined);
+        if (isCurrent) setResult({ query: wanted, customers });
       } catch (error) {
-        if (isCurrent) setProblem(problemMessage(error));
+        if (isCurrent) setResult({ query: wanted, problem: problemMessage(error) });
       }
     };
     void search();
@@ -36,6 +38,12 @@ export const CustomerPicker = ({ hint, onPick }: ICustomerPickerProps) => {
       isCurrent = false;
     };
   }, [wanted]);
+
+  const isActive = trimmed.length >= SEARCH_MIN;
+  const active = isActive && result?.query === trimmed ? result : undefined;
+  const isSearching = isActive && active === undefined;
+  const found = active?.customers;
+  const problem = active?.problem;
 
   return (
     <div className="flex flex-col gap-2">
@@ -46,9 +54,17 @@ export const CustomerPicker = ({ hint, onPick }: ICustomerPickerProps) => {
         autoComplete="off"
         value={text}
         error={problem}
-        onValueChange={setText}
+        onValueChange={(next) => {
+          setText(next);
+          if (next.trim().length < SEARCH_MIN) setResult(undefined);
+        }}
       />
-      {text.trim().length >= SEARCH_MIN && found ? (
+      {isSearching ? (
+        <p role="status" className="text-xs text-muted dark:text-bodydark">
+          Đang tìm…
+        </p>
+      ) : null}
+      {found ? (
         <>
           <p role="status" className="sr-only">
             {found.length === 0 ? 'Không tìm thấy khách hàng.' : `Tìm thấy ${found.length} khách hàng.`}

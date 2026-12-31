@@ -39,7 +39,8 @@ export interface INewSale extends IDirectSale, Pick<IOrder, 'totalVnd'> {
 }
 
 /** An order of the website whose prices, stock and vouchers were checked by the module that places it. */
-export interface INewOrder extends OrderAmounts, Pick<IOrder, 'couponCode' | 'freeshipCode' | 'fulfillmentMethod'> {
+export interface INewOrder
+  extends OrderAmounts, Pick<IOrder, 'couponCode' | 'freeshipCode' | 'fulfillmentMethod' | 'gifts'> {
   readonly customerUserId: number;
   readonly paymentPlan: 'deposit' | 'full';
   readonly paymentDueAt: Date | null;

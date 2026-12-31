@@ -1,7 +1,7 @@
 import { formatDateTime, formatVnd, FormPageSection, Money, Skeleton } from '@mu/ui';
 import type { operations } from '@mu/api-client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { shopApi } from '../../../lib/api/shop-api';
@@ -19,15 +19,19 @@ interface ISaleRefundSectionProps {
 export const SaleRefundSection = ({ order, onRecorded }: ISaleRefundSectionProps) => {
   const [saleRefunds, setSaleRefunds] = useState<SaleRefunds>();
   const [problem, setProblem] = useState<string>();
+  const [isLoading, setIsLoading] = useState(true);
   const { id: orderId } = order;
 
   const load = useCallback(async (): Promise<void> => {
+    setIsLoading(true);
     try {
       const params = { path: { orderId } };
       setSaleRefunds(bodyOf(await shopApi.GET('/api/v1/admin/orders/{orderId}/sale-refunds', { params })));
       setProblem(undefined);
     } catch (error) {
       setProblem(problemMessage(error));
+    } finally {
+      setIsLoading(false);
     }
   }, [orderId]);
 
@@ -41,7 +45,11 @@ export const SaleRefundSection = ({ order, onRecorded }: ISaleRefundSectionProps
   return (
     <FormPageSection title="Hoàn tiền sau khi giao">
       {!saleRefunds && !problem ? <Skeleton className="h-16 rounded-control" /> : null}
-      {problem ? <Alert>{problem}</Alert> : null}
+      {problem ? (
+        <LoadProblem isLoading={isLoading} onRetry={() => void load()}>
+          {problem}
+        </LoadProblem>
+      ) : null}
       {saleRefunds && saleRefunds.refunds.length > 0 ? (
         <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
           {saleRefunds.refunds.map(({ id, merchandiseVnd, shippingVnd, externalReference, reason, createdAt }) => (

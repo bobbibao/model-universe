@@ -1,3 +1,4 @@
+import { MascotFace } from '@/components/brand/mascot-face';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { PageTexts } from '@/i18n/page-texts';
@@ -43,9 +44,7 @@ export const AssistantPage = ({ locale }: { readonly locale: Locale }) => {
       </aside>
       <section className="agent-workspace-chat" aria-label={t('workspaceLabel')}>
         <header className="agent-panel-header">
-          <div className="agent-avatar" aria-hidden="true">
-            ✦
-          </div>
+          <MascotFace size={48} />
           <div>
             <h2>{t('name')}</h2>
             <p>{t('workspaceNote')}</p>

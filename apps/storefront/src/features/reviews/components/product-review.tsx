@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { type ProductReview as Review, quickTagOf, type ReviewMedia } from '../utils/review';
 import { reviewDay } from '../utils/review-day';
 import { RatingStars } from './rating-stars';
@@ -39,10 +40,24 @@ export const MediaButtons = ({ media, hasPlayMark = false, onOpen }: IMediaButto
   });
 };
 
-const Avatar = ({ name, src }: { readonly name: string; readonly src: string | null }) =>
-  src ? (
-    <img src={src} alt="" width={AVATAR_PX} height={AVATAR_PX} className="rounded-full object-cover" />
-  ) : (
+const Avatar = ({ name, src }: { readonly name: string; readonly src: string | null }) => {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const cleanSrc = src?.trim() ?? '';
+  if (cleanSrc !== '' && failedSrc !== cleanSrc) {
+    return (
+      <img
+        src={cleanSrc}
+        alt=""
+        width={AVATAR_PX}
+        height={AVATAR_PX}
+        className="rounded-full object-cover"
+        onError={() => {
+          setFailedSrc(cleanSrc);
+        }}
+      />
+    );
+  }
+  return (
     <span
       style={{ width: AVATAR_PX, height: AVATAR_PX }}
       className="flex items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-ink"
@@ -50,6 +65,7 @@ const Avatar = ({ name, src }: { readonly name: string; readonly src: string | n
       {name.charAt(0).toUpperCase() || '?'}
     </span>
   );
+};
 
 export interface IProductReviewProps {
   readonly review: Review;

@@ -140,7 +140,7 @@ export const AttentionBoard = ({ attention, role }: IAttentionBoardProps) => {
             <Link
               key={to}
               to={to}
-              className="rounded-full border border-ivory-line bg-ivory-tint px-2.5 py-1 font-medium text-ink transition-colors hover:border-brand hover:text-brand dark:border-strokedark dark:bg-boxdark-2 dark:text-white"
+              className="inline-flex min-h-11 items-center rounded-full border border-ivory-line bg-ivory-tint px-3 font-medium text-ink transition-colors hover:border-brand hover:text-brand dark:border-strokedark dark:bg-boxdark-2 dark:text-white"
             >
               {label}
             </Link>

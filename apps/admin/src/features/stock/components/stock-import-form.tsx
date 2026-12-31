@@ -10,6 +10,8 @@ import type { Supplier } from '../../products/components/product-fields';
 import { ProductPicker } from '../../products/components/product-picker';
 import { receiveStock, type StockImportRequest } from '../utils/stock-import';
 
+/** Nobody restocks what is off sale; what staff added waits for an admin and may come in before. */
+const RESTOCKED = ['active', 'review'] as const;
 const MAX_LINES = 50;
 const MAX_NOTE_LENGTH = 500;
 
@@ -212,6 +214,7 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
         {lines.length < MAX_LINES ? (
           <ProductPicker
             label="Thêm sản phẩm"
+            states={RESTOCKED}
             error={isChecked && lines.length === 0 ? 'Hãy thêm ít nhất một sản phẩm.' : undefined}
             takenIds={lines.map(({ product }) => product.id)}
             onPick={(product) => {

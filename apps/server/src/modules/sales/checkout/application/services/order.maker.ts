@@ -1,9 +1,11 @@
+import type { IGivenGift } from '#common/domain/given-gift.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import { StockFacade } from '../../../../catalog/inventory/index.js';
 import { IdentityFacade } from '../../../../customers/identity/index.js';
 import { LoyaltyFacade } from '../../../../customers/loyalty/index.js';
+import { GiftsFacade } from '../../../gifts/index.js';
 import { type INewOrder, OrdersFacade } from '../../../orders/index.js';
 import type { IShippingQuote } from '../../../shipping/index.js';
 import { subtotalVnd } from '../../domain/cart.js';
@@ -22,11 +24,14 @@ export interface IOrderDraft {
   readonly request: ICheckoutRequest;
   readonly plan: IDeliveryPlan;
   readonly shippingQuote: Pick<IShippingQuote, 'feeVnd'> | null;
+  /** Already taken for this customer; left out, the order takes what there is for its goods. */
+  readonly heldGifts?: readonly IGivenGift[] | undefined;
 }
 
 interface ICheckedCart {
   readonly lines: readonly IOrderableLine[];
   readonly benefits: IPricedCart['benefits'];
+  readonly gifts: readonly IGivenGift[];
   readonly totals: IOrderTotals;
 }
 
@@ -41,6 +46,7 @@ export class OrderMaker {
     private readonly orders: OrdersFacade,
     private readonly stock: StockFacade,
     private readonly loyalty: LoyaltyFacade,
+    private readonly gifts: GiftsFacade,
     private readonly identity: IdentityFacade,
   ) {}
 
@@ -65,10 +71,11 @@ export class OrderMaker {
       return line;
     });
     const benefits = await this.loyalty.lock({ ...request, customerUserId, lines, shippingFeeVnd }, transaction);
-    if (quoteId !== null) this.signer.assertCurrent(quoteId, quoteContent(customerUserId, { lines, benefits }));
+    const gifts = draft.heldGifts ?? (await this.gifts.lockFor(lines, transaction));
+    if (quoteId !== null) this.signer.assertCurrent(quoteId, quoteContent(customerUserId, { lines, benefits, gifts }));
     const { discountVnd, shippingDiscountVnd } = benefits;
     const amounts = { subtotalVnd: subtotalVnd(lines), discountVnd, shippingFeeVnd, shippingDiscountVnd };
-    return { lines, benefits, totals: orderTotals(amounts, request, this.planner.codLimitVnd(plan)) };
+    return { lines, benefits, gifts, totals: orderTotals(amounts, request, this.planner.codLimitVnd(plan)) };
   }
 
   /** The order, with its stock taken and its vouchers used. Answers with its id. */
@@ -79,7 +86,7 @@ export class OrderMaker {
     quoteId: string | null = null,
   ): Promise<number> {
     const { customerUserId, request, plan, shippingQuote } = draft;
-    const { lines, benefits, totals } = await this.check(draft, transaction, quoteId);
+    const { lines, benefits, gifts, totals } = await this.check(draft, transaction, quoteId);
     const { subtotalVnd: goodsVnd, discountVnd, shippingFeeVnd, shippingDiscountVnd, totalVnd, upfrontDueVnd } = totals;
     const orderId = await this.orders.place(
       {
@@ -103,12 +110,14 @@ export class OrderMaker {
         area: plan.area,
         note: request.shipping.note,
         lines: lines.map(toOrderLine),
+        gifts,
       },
       transaction,
     );
     await this.stock.take(lines, { type: 'order', id: orderId }, transaction);
     await this.stock.recordSold(lines, transaction);
     await this.loyalty.reserve(benefits, { type: 'order', id: orderId }, transaction);
+    if (!draft.heldGifts) await this.gifts.take(gifts, transaction);
     const contact = { ...plan.recipient, isDeliveryAddress: plan.meetingPlace === null };
     await this.identity.learnFromOrder(customerUserId, contact, transaction);
     return orderId;

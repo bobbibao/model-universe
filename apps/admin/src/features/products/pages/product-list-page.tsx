@@ -7,19 +7,21 @@ import {
   Image,
   ListPage,
   Money,
+  Select,
   StatCard,
   useToast,
 } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Link,
-  type LoaderFunctionArgs,
+  type ShouldRevalidateFunction,
   useLoaderData,
-  useNavigation,
   useOutletContext,
   useRevalidator,
   useSearchParams,
 } from 'react-router';
+import { Alert } from '../../../components/feedback/alert';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { paginationOf } from '../../../lib/utils/list-size';
@@ -29,6 +31,10 @@ import type { IAdminSession } from '../../session/utils/session';
 import { BulkEditModal } from '../components/bulk-edit-modal';
 import { productPath, type ProductRow } from '../utils/product';
 import { ProductFilters } from '../components/product-filters';
+import { type ProductChange, SelectionBar } from '../components/selection-bar';
+import { SaleStateModal } from '../components/sale-state-modal';
+import { useListPlace } from '../hooks/use-list-place';
+import { LIST_SIZES, MAX_SHELF_ROWS, rememberedSize, rememberSize, toListSize } from '../utils/list-place';
 import {
   type IProductQuery,
   isSortKey,
@@ -40,20 +46,18 @@ import {
 import { conditionText, ProductStatus } from '../components/product-status';
 import { StockAdjustmentModal } from '../components/stock-adjustment-modal';
 
-/** As many as the server takes in one change. */
-const MAX_SELECTED = 50;
-
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const query = readProductQuery(new URL(request.url).searchParams);
-  const [found, categories, nodes, figures] = await Promise.all([
-    shopApi.GET('/api/v1/admin/products', { params: { query: requestOf(query) } }),
+export const loader = async () => {
+  const [categories, nodes, figures] = await Promise.all([
     loadCategories(),
     loadConditionNodes(),
     // Only for an admin: what the stock is worth is not for staff.
     shopApi.GET('/api/v1/admin/products/stats').catch(() => undefined),
   ]);
-  return { query, categories, nodes, products: bodyOf(found), totals: figures?.data?.totals };
+  return { categories, nodes, totals: figures?.data?.totals };
 };
+
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl }) =>
+  currentUrl.pathname !== nextUrl.pathname || currentUrl.href === nextUrl.href;
 
 const COLUMNS: readonly IDataTableColumn<ProductRow>[] = [
   {
@@ -66,7 +70,7 @@ const COLUMNS: readonly IDataTableColumn<ProductRow>[] = [
         alt=""
         fit="contain"
         className="size-full"
-        containerClassName="size-10 rounded-control bg-fill"
+        containerClassName="size-10 rounded-[6px] bg-cream-soft"
       />
     ),
   },
@@ -78,10 +82,14 @@ const COLUMNS: readonly IDataTableColumn<ProductRow>[] = [
     className: 'min-w-56',
     render: ({ id, name, sku }) => (
       <>
-        <Link to={productPath(id)} className="line-clamp-1 font-medium hover:underline" title={name}>
+        <Link
+          to={productPath(id)}
+          className="line-clamp-1 font-semibold text-ink hover:underline dark:text-white"
+          title={name}
+        >
           {name}
         </Link>
-        <span className="line-clamp-1 text-xs break-all text-muted dark:text-bodydark">
+        <span className="line-clamp-1 text-xs break-all text-admin-muted dark:text-bodydark">
           #{id} · {sku}
         </span>
       </>
@@ -92,12 +100,12 @@ const COLUMNS: readonly IDataTableColumn<ProductRow>[] = [
     key: 'listPriceVnd',
     header: 'Giá bán',
     isSortable: true,
-    className: 'whitespace-nowrap',
+    className: 'text-right whitespace-nowrap',
     render: ({ sellingPriceVnd, salePriceVnd, listPriceVnd, discountPercent }) => (
       <>
-        <Money amountVnd={sellingPriceVnd ?? salePriceVnd} size="sm" />
+        <Money amountVnd={sellingPriceVnd ?? salePriceVnd} size="sm" className="font-semibold" />
         {discountPercent > 0 ? (
-          <span className="block text-xs text-muted dark:text-bodydark">
+          <span className="block text-xs text-admin-muted dark:text-bodydark">
             <Money amountVnd={listPriceVnd} size="xs" tone="muted" isStrikethrough /> -{Math.round(discountPercent)}%
           </span>
         ) : null}
@@ -108,34 +116,71 @@ const COLUMNS: readonly IDataTableColumn<ProductRow>[] = [
     key: 'stock',
     header: 'Tồn kho',
     isSortable: true,
-    render: ({ stock }) => <span className={stock === 0 ? 'font-medium text-danger' : ''}>{stock}</span>,
+    className: 'text-right whitespace-nowrap',
+    render: ({ stock }) => <span className={stock === 0 ? 'font-semibold text-danger' : ''}>{stock}</span>,
   },
-  { key: 'sold', header: 'Đã bán', isSortable: true },
+  { key: 'sold', header: 'Đã bán', isSortable: true, className: 'text-right whitespace-nowrap' },
   {
     key: 'receivedAt',
     header: 'Ngày nhập',
     isSortable: true,
+    className: 'whitespace-nowrap',
     render: ({ receivedAt }) => formatDate(receivedAt),
   },
   { key: 'status', header: 'Trạng thái', render: (product) => <ProductStatus {...product} /> },
 ];
 
 export const Page = () => {
-  const { query, categories, nodes, products, totals } = useLoaderData<typeof loader>();
-  const { items, summary } = products;
+  const { categories, nodes, totals } = useLoaderData<typeof loader>();
   const { role } = useOutletContext<IAdminSession>();
-  const [, setSearch] = useSearchParams();
+  const [search, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
-  const isLoading = useNavigation().state === 'loading';
+  const pageContainer = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<ReadonlyMap<number, ProductRow>>(new Map());
-  const [change, setChange] = useState<'edit' | 'stock'>();
+  const [change, setChange] = useState<ProductChange>();
 
-  const show = (next: Partial<IProductQuery>): void => {
+  const [size, setSize] = useState(rememberedSize);
+
+  const query = readProductQuery(search);
+  const queryKey = JSON.stringify({
+    q: query.q,
+    categoryId: query.categoryId,
+    state: query.state,
+    stock: query.stock,
+    sort: query.sort,
+    direction: query.direction,
+  });
+
+  const show = (next: Partial<IProductQuery>, replace = false): void => {
     const isFilterChange = Object.keys(next).some((key) => key !== 'page' && key !== 'sort' && key !== 'direction');
     if (isFilterChange && selected.size > 0) setSelected(new Map());
-    setSearch(productSearch({ ...query, page: 1, ...next }), { replace: 'q' in next });
+    setSearch(productSearch({ ...query, page: 1, ...next }), { replace: replace || 'q' in next });
   };
+
+  const {
+    data: products,
+    isLoading,
+    problem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page: query.page,
+    queryKey,
+    fixedRows: LIST_SIZES.find(({ value }) => value === size)?.rows,
+    onPageChange: (page) => {
+      show({ page }, true);
+    },
+    load: async (page, perPage) =>
+      bodyOf(
+        await shopApi.GET('/api/v1/admin/products', { params: { query: requestOf({ ...query, page }, perPage) } }),
+      ),
+  });
+
+  useListPlace(pageContainer, products !== undefined);
+
+  const items = products?.items ?? [];
+  const summary = products?.summary;
 
   const select = (rows: readonly ProductRow[], isChosen: boolean): void => {
     const next = new Map(selected);
@@ -143,8 +188,8 @@ export const Page = () => {
       if (isChosen) next.set(row.id, row);
       else next.delete(row.id);
     }
-    if (next.size > MAX_SELECTED) {
-      notify({ tone: 'warning', title: `Chỉ chọn tối đa ${MAX_SELECTED} sản phẩm mỗi lần.` });
+    if (next.size > MAX_SHELF_ROWS) {
+      notify({ tone: 'warning', title: `Chỉ chọn tối đa ${MAX_SHELF_ROWS} sản phẩm mỗi lần.` });
       return;
     }
     setSelected(next);
@@ -152,7 +197,7 @@ export const Page = () => {
 
   /** What was chosen shows its values from before the change, so nothing stays chosen. */
   const finish = async (): Promise<void> => {
-    await revalidate();
+    await Promise.all([revalidate(), reload()]);
     setSelected(new Map());
   };
 
@@ -186,14 +231,19 @@ export const Page = () => {
 
   return (
     <ListPage
+      ref={pageContainer}
       isFitted
+      // Room below the last row for the bar of the chosen products.
+      className={chosen.length > 0 ? 'max-md:pb-36' : undefined}
       title="Danh mục mô hình"
+      banner={problem ? <Alert>{problem}</Alert> : undefined}
       stats={
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           <StatCard
             label="Số lượng tồn kho"
-            value={summary.stock}
-            detail={`${summary.models} mẫu · ${summary.products} sản phẩm`}
+            isLoading={!summary}
+            value={summary?.stock ?? 0}
+            detail={summary ? `${summary.models} mẫu · ${summary.products} sản phẩm` : undefined}
             iconName="box"
           />
           {totals ? (
@@ -222,17 +272,30 @@ export const Page = () => {
       }
       actions={
         <Button asChild>
-          <Link to="/products/create">Thêm sản phẩm</Link>
+          <Link to="/products/create">+ Thêm sản phẩm</Link>
         </Button>
       }
       filters={
-        <ProductFilters
-          query={query}
-          categories={categories}
-          stockLevels={summary.stockLevels}
-          isLoading={isLoading}
-          onChange={show}
-        />
+        <>
+          <div className={chosen.length > 0 ? 'md:hidden' : undefined}>
+            <ProductFilters
+              query={query}
+              categories={categories}
+              stockLevels={summary?.stockLevels ?? []}
+              isLoading={isLoading}
+              onChange={show}
+            />
+          </div>
+          {chosen.length > 0 ? (
+            <SelectionBar
+              count={chosen.length}
+              onChange={setChange}
+              onClear={() => {
+                setSelected(new Map());
+              }}
+            />
+          ) : null}
+        </>
       }
     >
       <DataTable
@@ -245,46 +308,41 @@ export const Page = () => {
         onSortChange={({ key, direction }) => {
           if (isSortKey(key)) show({ sort: key, direction });
         }}
-        pagination={paginationOf(products)}
+        pagination={products ? paginationOf(products) : undefined}
         onPageChange={(next) => {
           show({ page: next });
         }}
         storageKey="admin-products"
         labels={{ tableRegion: 'Danh sách sản phẩm', recordCount: (count) => `${count} sản phẩm` }}
-        actions={
-          chosen.length > 0 ? (
-            <>
-              <span className="text-sm font-medium">Đã chọn {chosen.length}</span>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setChange('edit');
-                }}
-              >
-                Sửa hàng loạt
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  setChange('stock');
-                }}
-              >
-                Điều chỉnh tồn
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setSelected(new Map());
-                }}
-              >
-                Bỏ chọn
-              </Button>
-            </>
-          ) : undefined
+        paginationSummary={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {products
+              ? `Trang ${products.page}/${paginationOf(products).totalPages} · ${products.total} sản phẩm`
+              : null}
+            <Select
+              aria-label="Số dòng mỗi trang"
+              className="w-40"
+              options={LIST_SIZES}
+              value={size}
+              onValueChange={(value) => {
+                const next = toListSize(value);
+                rememberSize(next);
+                setSize(next);
+              }}
+            />
+          </span>
         }
       />
+      {change === 'stop' || change === 'resume' ? (
+        <SaleStateModal
+          change={change}
+          products={chosen}
+          onClose={() => {
+            setChange(undefined);
+          }}
+          onSaved={finish}
+        />
+      ) : null}
       {change === 'edit' ? (
         <BulkEditModal
           products={chosen}

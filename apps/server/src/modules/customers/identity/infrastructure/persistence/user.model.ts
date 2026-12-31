@@ -13,6 +13,10 @@ export class UserModel extends Model {
   @Column(DataType.TEXT) declare phone: string | null;
   @Column(DataType.TEXT) declare address: string | null;
   @Column(DataType.TEXT) declare gender: 'M' | 'F' | null;
+  /** `1998-05-20`. */
+  @Column(DataType.DATEONLY) declare birthDate: string | null;
+  /** Typed while signing up. */
+  @Column(DataType.STRING(32)) declare referralCode: string | null;
   @Column(DataType.TEXT) declare avatar: string | null;
   @Column({ type: DataType.TEXT, allowNull: false, defaultValue: 'USER' }) declare role: AccountRole;
   @Column({ type: DataType.JSONB, allowNull: false, defaultValue: [] }) declare commerceScopes: AccountScope[];

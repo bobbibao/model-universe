@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { isWrite, refusal, signedIn, stubAdminApi } from './fake-admin-api';
@@ -29,11 +29,11 @@ describe('price tools', () => {
       }),
     });
     openAdmin('/pricing');
-    await userEvent.click(await screen.findByRole('button', { name: 'Tính' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Tính giá' }));
     expect(screen.getByText('Nhập giá thu hoặc giá bán thực.')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/Giá bán thực S/), '1000000');
     await userEvent.type(screen.getByLabelText(/Giá vốn C/), '700000');
-    await userEvent.click(screen.getByRole('button', { name: 'Tính' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Tính giá' }));
 
     expect(await screen.findByText(/Giảm tối đa an toàn \(15,09%\)/)).toBeInTheDocument();
     expect(screen.getByRole('row', { name: /^8%.*Đạt Đồng, Bạc$/ })).toBeInTheDocument();
@@ -56,12 +56,44 @@ describe('price tools', () => {
       }),
     });
     openAdmin('/pricing');
-    await userEvent.type(await screen.findByLabelText(/Mã giảm giá/), 'SALE10');
+    await userEvent.type(await screen.findByLabelText(/Mã ưu đãi/), 'SALE10');
     await userEvent.click(screen.getByRole('button', { name: 'Tính thử' }));
 
     expect(await screen.findByText(/3\/9 sản phẩm còn hàng dùng được mã/)).toBeInTheDocument();
     expect(screen.getByText('Thiếu giá hoặc giá vốn: 6 sản phẩm')).toBeInTheDocument();
     expect(screen.getByText(/Không nên áp dụng cho toàn danh mục/)).toBeInTheDocument();
+  });
+
+  it('does not show an empty buyback note while typing and clears stale results on error', async () => {
+    let calls = 0;
+    stubAdminApi({
+      ...me,
+      'GET coupons/calculator': () => {
+        calls += 1;
+        if (calls === 1) {
+          return {
+            body: {
+              resaleCandidates: [],
+              memberPrice: { listPriceVnd: 1_111_111, memberPriceVnd: 1_000_000 },
+              limits: null,
+            },
+          };
+        }
+        return { status: 500, body: { code: 'internal', message: '-' } };
+      },
+    });
+    const user = userEvent.setup();
+    openAdmin('/pricing');
+    await user.type(await screen.findByLabelText(/Giá bán thực S/), '1000000');
+    await user.click(screen.getByRole('button', { name: 'Tính giá' }));
+    expect(await screen.findByText(/Giá web R là/)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/Giá thu B/), '500000');
+    expect(screen.queryByText('Không có S nào ứng với đúng giá thu này.')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Tính giá' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Chưa thực hiện được/);
+    expect(screen.queryByText(/Giá web R là/)).not.toBeInTheDocument();
   });
 });
 
@@ -142,10 +174,38 @@ describe('price approvals', () => {
     await userEvent.type(screen.getByPlaceholderText('Tên hoặc SKU'), 'aerial');
     await waitFor(() => {
       expect(address()).toBe('/pricing/approvals?q=aerial&filter=pending');
+      expect(calls.findLast(({ call }) => call === 'GET pricing/products')?.search).toBe(
+        '?page=1&perPage=10&q=aerial&filter=pending',
+      );
     });
-    expect(calls.findLast(({ call }) => call === 'GET pricing/products')?.search).toBe(
-      '?page=1&perPage=7&q=aerial&filter=pending',
-    );
+  });
+
+  it('does not reopen the price modal after an approved item leaves a filtered list and reappears under all items', async () => {
+    let listCalls = 0;
+    const unapproved = productPrices({ sellingPriceApprovedAt: null });
+    const approved = productPrices();
+    stubAdminApi({
+      ...me,
+      'GET pricing/products': () => {
+        listCalls += 1;
+        if (listCalls === 1) return { body: pricePage(unapproved) };
+        if (listCalls === 2) return { body: pricePage() };
+        return { body: pricePage(approved) };
+      },
+      'POST pricing/products/3/selling-price/approval': () => ({ status: 204 }),
+    });
+    const user = userEvent.setup();
+    openAdmin('/pricing/approvals?filter=sellingPriceUnapproved');
+
+    const dialog = await openRecords();
+    await user.click(within(dialog).getByRole('button', { name: /Duyệt S 420\.000/ }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('link', { name: /Tất cả sản phẩm/ }));
+    expect(await screen.findByRole('button', { name: 'Xem và duyệt HG Aerial' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
 
@@ -180,5 +240,61 @@ describe('promotion reconciliation', () => {
       'href',
       '/pricing/approvals?filter=mismatched',
     );
+  });
+
+  it('keeps the page number in the address and returns to it on back navigation', async () => {
+    const orders = {
+      ...{ orders: 2, withBenefits: 1, stackValid: 0, voucherOnly: 1, cancelled: 0 },
+      ...{ voucherDiscountVnd: 10_000, rankDiscountVnd: 0, shippingDiscountVnd: 0 },
+    };
+    const points = {
+      earned: 10,
+      reversed: 0,
+      redeemed: 0,
+      availablePoints: 100,
+      membersInDebt: 0,
+      reserveVnd: 1_000,
+    };
+    const rows = Array.from({ length: 12 }, (_, index) => {
+      const dayNum = String(24 - index).padStart(2, '0');
+      const day = `2026-12-${dayNum}`;
+      return {
+        id: index + 1,
+        day,
+        problemCount: index === 10 ? 1 : 0,
+        createdAt: `${day}T18:00:00.000Z`,
+        report: {
+          from: '',
+          to: '',
+          policyVersion: null,
+          orders,
+          points,
+          problems: {
+            negativeProfitOrderIds: index === 10 ? [55] : [],
+            doubleEarnedOrderIds: [],
+            changedPriceProductIds: [],
+          },
+        },
+      };
+    });
+    const calls = stubAdminApi({
+      ...me,
+      'GET loyalty/reconciliations': () => ({ body: rows }),
+      'GET pricing/products': () => ({ body: pricePage() }),
+    });
+    const user = userEvent.setup();
+    const { address, goBack } = openAdmin('/pricing/reconciliation');
+
+    expect(await screen.findByText('15/12/2026')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'MU55' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Trang 2' }));
+    expect(await screen.findByRole('link', { name: 'MU55' })).toBeInTheDocument();
+    expect(address()).toBe('/pricing/reconciliation?page=2');
+    expect(calls.filter(({ call }) => call === 'GET loyalty/reconciliations')).toHaveLength(1);
+
+    await act(goBack);
+    expect(address()).toBe('/pricing/reconciliation');
+    expect(await screen.findByText('15/12/2026')).toBeInTheDocument();
   });
 });

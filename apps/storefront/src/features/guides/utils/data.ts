@@ -1,3 +1,5 @@
+import { isEnglish } from '@/i18n/config';
+
 interface IGuideSection {
   readonly heading: string;
   readonly paragraphs: readonly string[];
@@ -326,4 +328,306 @@ export const GUIDES: readonly IGuide[] = [
   },
 ] as const;
 
-export const findGuide = (slug: string): IGuide | undefined => GUIDES.find((guide) => guide.slug === slug);
+export const ENGLISH_GUIDES: readonly IGuide[] = [
+  {
+    slug: 'gunpla-la-gi-phan-biet-hg-rg-mg-pg',
+    title: 'What Is Gunpla? HG, RG, MG, PG, SD and EG Compared',
+    description:
+      'Gunpla are Bandai Gundam plastic model kits. Compare HG, RG, MG, PG, SD and EG grades by scale, detail and difficulty to pick the right kit.',
+    answer:
+      'Gunpla (Gundam Plastic Model) are Bandai snap-fit plastic kits assembled by cutting parts from runners and joining them without glue. Grades differ by scale and detail: HG 1/144 is beginner-friendly, RG 1/144 packs high detail, MG 1/100 adds an inner frame, PG 1/60 is largest and most complex, SD is chibi, and EG is built for first-timers.',
+    published: '2026-11-14',
+    updated: '2026-11-14',
+    sections: [
+      {
+        heading: 'Gunpla grades and scales',
+        paragraphs: [
+          'Scale tells you how much smaller the model is than its in-story height: 1/144 stands about 12–14 cm tall, 1/100 around 18–20 cm, and 1/60 roughly 30 cm.',
+        ],
+        list: [
+          'EG (Entry Grade), 1/144: few parts, tool-free snap-fit assembly. Ideal for a first build.',
+          'HG (High Grade), 1/144: the widest line-up and most popular grade, usually finished in one session.',
+          'RG (Real Grade), 1/144: HG size with MG-level colour separation and mechanical detail; tiny parts require patience.',
+          'MG (Master Grade), 1/100: full inner frame, wider articulation and richer mechanical detail.',
+          'PG (Perfect Grade), 1/60: largest, most intricate kits, usually suited to experienced builders.',
+          'SD (Super Deformed): stylised big-head proportions, non-scale and quick to assemble.',
+        ],
+      },
+      {
+        heading: 'Choosing the right grade for your build',
+        paragraphs: [
+          'Pick HG if you want fast builds and a large shelf. Pick MG for a centrepiece with strong mechanical presence. RG suits builders who love detail in compact space, while PG is a long-term project.',
+          'Beyond Bandai, many third-party studios release original mecha kits, such as Chinese brands Motor Nuclear, CangDao and Moshow.',
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'Do Gunpla kits need glue or paint?',
+        answer:
+          'No. Gunpla parts are moulded in colour and snap together without glue. Painting, panel lining and topcoating are optional finishing steps.',
+      },
+      {
+        question: 'What is the difference between 1/144 HG and RG?',
+        answer:
+          'They share the same height, but RG has far more parts, finer colour separation and more complex joints. HG has fewer parts, making it faster and easier to build.',
+      },
+    ],
+    related: [
+      { label: 'Browse all models in stock', path: '/cua-hang' },
+      { label: 'Which model kit should beginners buy first?', path: '/huong-dan/nguoi-moi-nen-mua-mo-hinh-nao' },
+    ],
+  },
+  {
+    slug: 'nguoi-moi-nen-mua-mo-hinh-nao',
+    title: 'Which Model Kit Should Beginners Buy? Picking Your First Kit',
+    description:
+      'How to choose your first model kit: start with manageable part counts, fit your budget, pick a design you love, and know what to check on pre-owned kits.',
+    answer:
+      'Beginners should start with a low-part-count, snap-fit kit at a comfortable price, such as an EG or 1/144 HG. Choose a design you genuinely like so you stay motivated to finish, then step up to more intricate grades like RG or MG once you know the basics.',
+    published: '2026-11-14',
+    updated: '2026-11-14',
+    sections: [
+      {
+        heading: 'Three criteria for your first kit',
+        paragraphs: [],
+        list: [
+          'Difficulty: tiny, dense parts can frustrate a first build. Simpler grades let you learn nipping, nub cleanup and joint assembly smoothly.',
+          'Budget: leave room for basic tools (nippers and a hobby knife). An affordable kit you finish beats an expensive one left in the box.',
+          'Taste: pick a mobile suit or mecha you love from anime, games or simply how it looks on the box.',
+        ],
+      },
+      {
+        heading: 'New versus pre-owned kits',
+        paragraphs: [
+          'New kits come sealed on runners for building from scratch. Pre-owned kits cost less and often include discontinued releases, either unbuilt or already assembled.',
+          'At Model Universe, every pre-owned listing states its exact condition: built or unbuilt, missing accessories or flaws. Read the condition note on the exact unit before ordering.',
+        ],
+      },
+      {
+        heading: 'Need help choosing a kit?',
+        paragraphs: [
+          'Our AI assistant can filter kits in stock by budget, brand, scale and condition and compare options for you. You can also message us on Zalo or call the hotline.',
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'How long does an HG kit take to build?',
+        answer:
+          'Depending on the kit and your pace, beginners usually finish a straight-build HG in 2 to 5 hours, excluding panel lining or painting.',
+      },
+      {
+        question: 'Can children build model kits?',
+        answer:
+          'Yes with simpler grades, though sharp nippers, hobby blades and small parts mean adult supervision is needed. Check the recommended age printed on the box.',
+      },
+    ],
+    related: [
+      { label: 'Basic model-building tools for beginners', path: '/huong-dan/dung-cu-lap-rap-mo-hinh-co-ban' },
+      { label: 'What is Gunpla? Comparing the grades', path: '/huong-dan/gunpla-la-gi-phan-biet-hg-rg-mg-pg' },
+      { label: 'Ask the AI assistant', path: '/assistant' },
+    ],
+  },
+  {
+    slug: 'dung-cu-lap-rap-mo-hinh-co-ban',
+    title: 'Basic Model-Building Tools for Beginners',
+    description:
+      'The essential tools for building model kits: nippers, hobby knife, sanding sticks and tweezers, plus optional finishing steps like panel lining and topcoat.',
+    answer:
+      'You only need three basic tools to assemble a plastic model kit: plastic nippers to remove parts from runners, a hobby knife to trim leftover nubs, and sanding sponges or files to smooth marks. Tweezers, panel-line markers and topcoat come next when you want a cleaner finish.',
+    published: '2026-11-14',
+    updated: '2026-11-14',
+    sections: [
+      {
+        heading: 'Minimum starter tool set',
+        paragraphs: [],
+        list: [
+          'Plastic nippers: cut parts cleanly off the runner. Make a first cut slightly away from the part, then a flush cut to avoid stress marks.',
+          'Hobby knife: shave down any remaining plastic nub cleanly.',
+          'Sandpaper or sanding files: smooth out nub marks using progressively finer grits.',
+        ],
+      },
+      {
+        heading: 'Useful tools to add later',
+        paragraphs: [],
+        list: [
+          'Tweezers: place stickers, decals and tiny parts accurately.',
+          'Panel-line marker: bring out recessed armour lines.',
+          'Matte or gloss topcoat: protect surfaces, seal decals and tone down bare plastic shine.',
+          'Cutting mat and parts tray: keep your desk tidy so small parts do not go missing.',
+        ],
+      },
+      {
+        heading: 'Basic build order',
+        paragraphs: [
+          'Follow the manual in the box: nip parts by runner number, clean nubs, build each sub-assembly (head, torso, arms, legs, weapons) and put them together. Apply panel lines and decals before spraying topcoat.',
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'Can I use scissors or nail clippers instead of hobby nippers?',
+        answer:
+          'They can cut plastic, but they often leave white stress marks, cracks or rough edges. A basic pair of hobby nippers is the single best first tool to buy.',
+      },
+      {
+        question: 'Do I have to paint my model kit?',
+        answer:
+          'Not at all. Parts come moulded in colour. Many builders only add panel lining and a matte topcoat for a dramatic upgrade.',
+      },
+    ],
+    related: [
+      { label: 'Which model kit should beginners buy?', path: '/huong-dan/nguoi-moi-nen-mua-mo-hinh-nao' },
+      { label: 'Contact the shop for assembly help', path: '/contact' },
+    ],
+  },
+  {
+    slug: 'kinh-nghiem-mua-mo-hinh-2hand',
+    title: 'Buying Pre-owned Model Kits: Five Things to Check',
+    description:
+      'Five checks before buying a pre-owned model kit: accessories, joints and plastic, box and manual, level of finish, and the seller condition notes.',
+    answer:
+      'Before buying a pre-owned model kit, check five things: whether weapons and accessories are complete, whether joints are loose or pegs broken, whether plastic shows glue marks or yellowing, whether the box and manual are included, and how far it has been built, painted or customised. Trustworthy sellers document each point clearly.',
+    published: '2026-11-14',
+    updated: '2026-11-14',
+    sections: [
+      {
+        heading: 'Five things to inspect',
+        paragraphs: [],
+        list: [
+          'Accessories and weapons: compare against the manual parts list or box photos.',
+          'Joints and pegs: loose joints struggle to hold poses; snapped pegs often need cement or pinning.',
+          'Plastic surfaces: look for glue smudges, rough nub cuts, scratches or UV yellowing.',
+          'Box and manual: important for collectors and future resale value.',
+          'Level of finish: unbuilt, snap-built, panel-lined, painted or custom-modified.',
+        ],
+      },
+      {
+        heading: 'How Model Universe lists pre-owned units',
+        paragraphs: [
+          'Every pre-owned unit on our site is listed individually with its own condition, price and stock: new, pre-owned, missing parts or defective, plus assembly state. One model may have several units in different conditions—choose the exact unit that matches what you want.',
+          'Manufacturer renders are for model reference only, not proof of a specific pre-owned unit. Message us before ordering if you want extra photos.',
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'Is a pre-owned kit with missing parts worth buying?',
+        answer:
+          'Yes, if you do not need the missing accessory and the price reflects it. Always read the full missing-parts list in the product description.',
+      },
+      {
+        question: 'How do I sell my old model kits?',
+        answer:
+          'Model Universe buys and trades model kits—even built, incomplete or boxless ones—priced transparently by actual condition. Submit a request with photos on our Buyback page.',
+      },
+    ],
+    related: [
+      { label: 'Models currently in stock', path: '/cua-hang' },
+      { label: 'Sell your model kits', path: '/services/sell' },
+      { label: 'Trade model kits', path: '/services/trade' },
+    ],
+  },
+  {
+    slug: 'kit-trung-quoc-motor-nuclear-cangdao-moshow',
+    title: 'What Are Chinese Model Kits? Motor Nuclear, CangDao & Moshow vs Gunpla',
+    description:
+      'Chinese model kits are original mecha designs from brands like Motor Nuclear, CangDao and Moshow. How they differ from Gunpla and what to check before buying.',
+    answer:
+      'Chinese model kits here mean original-design mecha kits from Chinese studios such as Motor Nuclear, CangDao and Moshow—not Gunpla bootlegs. Many draw on historical and mythological figures, feature dense layered armour, and sometimes include die-cast metal frames. Specifications vary by release, so always read the product details.',
+    published: '2026-11-14',
+    updated: '2026-11-14',
+    sections: [
+      {
+        heading: 'How they differ from Gunpla',
+        paragraphs: [],
+        list: [
+          'Design: original characters and mecha created by each studio, often inspired by Three Kingdoms, Journey to the West or mythical beasts.',
+          'Materials: depending on the release, full plastic or plastic paired with a die-cast alloy inner frame.',
+          'Complexity: many kits have high part counts and layered armour, suited to builders with a few kits under their belt.',
+          'Model codes: each studio uses its own code series (such as Motor Nuclear MNP or MNQ), handy for finding the exact edition and colourway.',
+        ],
+      },
+      {
+        heading: 'Tips when choosing a kit',
+        paragraphs: [
+          'A single design often comes in multiple colourways or special editions at different prices. Double-check the model code, edition, scale and condition (new or pre-owned, built or unbuilt) on the product page.',
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'Are Chinese model kits bootlegs?',
+        answer:
+          'No. Studios like Motor Nuclear, CangDao and Moshow produce their own original mecha designs rather than copies of Bandai Gunpla.',
+      },
+      {
+        question: 'Where can I look up a kit by code such as MNP-XH03?',
+        answer:
+          'Type the model code into the store search bar or ask our AI assistant; every product page lists its code, manufacturer, scale and condition.',
+      },
+    ],
+    related: [
+      { label: 'Motor Nuclear kits', path: '/cua-hang/mo-hinh-motor-nuclear' },
+      { label: 'CangDao kits', path: '/cua-hang/mo-hinh-cangdao' },
+      { label: 'Moshow kits', path: '/cua-hang/mo-hinh-moshow' },
+    ],
+  },
+  {
+    slug: 'cach-bao-quan-mo-hinh',
+    title: 'How to Care for Model Kits: Preventing Humidity, Dust and Yellowing',
+    description:
+      'Keep model kits looking sharp: avoid sunlight, control humidity, block dust, clean gently and pose smartly so joints stay tight and plastic stays bright.',
+    answer:
+      'To keep model kits in top condition, display them in a dry spot out of direct sunlight and dust: use a glass cabinet or display case, add desiccant packs in humid rooms, and dust regularly with a soft brush. Sunlight and heat yellow and embrittle plastic; humidity lifts decals and corrodes metal parts.',
+    published: '2026-11-14',
+    updated: '2026-11-14',
+    sections: [
+      {
+        heading: 'Three enemies of model kits',
+        paragraphs: [],
+        list: [
+          'Sunlight and heat: UV rays turn white plastic yellow and fade colours; never place kits by a sunny window.',
+          'Humidity: loosens decals, moulds boxes and rusts alloy hardware; use silica-gel packs or a dry cabinet.',
+          'Dust: settles deep into panel lines and armour seams; enclosed glass cabinets cut cleaning time drastically.',
+        ],
+      },
+      {
+        heading: 'Cleaning and posing',
+        paragraphs: [
+          'Remove dust with a soft makeup brush or air blower. Avoid harsh solvents that can damage bare plastic, paint or decals.',
+          'Extreme poses held for months wear joints down quickly. For heavy kits, use an action base to take the weight off leg joints.',
+        ],
+      },
+      {
+        heading: 'Keep the box and manual',
+        paragraphs: [
+          'Store boxes, manuals and spare parts safely. Complete kits with their original box and accessories earn stronger valuations when you sell, trade or pawn.',
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'Can yellowed plastic be reversed?',
+        answer:
+          'It is hard to reverse completely. Prevention works best: keep kits away from direct sunlight and use a UV-cut topcoat if you clear-coat your builds.',
+      },
+      {
+        question: 'Should I disassemble kits to store them in boxes?',
+        answer:
+          'You can separate major sub-assemblies, wrap each part individually and drop a desiccant pack into the box. Avoid repeatedly pulling tight pegs apart so joints do not wear loose.',
+      },
+    ],
+    related: [
+      { label: 'Sell your model kits', path: '/services/sell' },
+      { label: 'Pawn loans on model kits', path: '/services/pawn' },
+      { label: 'Buying pre-owned model kits', path: '/huong-dan/kinh-nghiem-mua-mo-hinh-2hand' },
+    ],
+  },
+] as const;
+
+export const guidesFor = (locale: string): readonly IGuide[] => (isEnglish(locale) ? ENGLISH_GUIDES : GUIDES);
+
+export const findGuide = (slug: string, locale = 'vi'): IGuide | undefined =>
+  guidesFor(locale).find((guide) => guide.slug === slug);

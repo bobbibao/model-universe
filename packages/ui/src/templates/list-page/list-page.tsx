@@ -68,7 +68,7 @@ export const ListPage = ({
         <section
           data-slot="list-page"
           data-fitted=""
-          className={cn('flex min-w-0 flex-col gap-3 lg:h-full lg:min-h-0', className)}
+          className={cn('flex min-w-0 flex-col gap-2.5 md:h-full md:min-h-0', className)}
           {...restProps}
         >
           {hasBreadcrumb ? <div data-slot="list-page-breadcrumb">{breadcrumb}</div> : null}
@@ -80,36 +80,45 @@ export const ListPage = ({
           ) : null}
           {hasBanner ? <div data-slot="list-page-banner">{banner}</div> : null}
           {hasTabs ? <div data-slot="list-page-tabs">{tabs}</div> : null}
-          <div data-slot="list-page-toolbar" className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <div ref={setCountSlot} className="flex flex-wrap items-center gap-2 empty:hidden" />
-            {hasSubtitle ? <div className="text-xs text-ink-muted dark:text-bodydark">{subtitle}</div> : null}
-            {hasFilters ? (
-              <div
-                className={cn(
-                  'min-w-0 max-lg:order-last max-lg:basis-full lg:flex-1 lg:[&_[data-slot=filter-bar-controls]]:flex-nowrap lg:[&_[data-slot=filter-bar-controls]>*]:w-auto lg:[&_[data-slot=filter-bar-controls]>*]:max-w-56',
-                  filtersClassName,
-                )}
-              >
-                {filters}
-              </div>
-            ) : null}
-            <div data-slot="list-page-actions" className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
-              {actions}
-              <div ref={setViewSlot} className="flex flex-wrap items-center gap-2 empty:hidden" />
-            </div>
-          </div>
           <div
-            data-slot="list-page-content"
-            className={cn(
-              'flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0 lg:overflow-y-auto',
-              // A list behind tabs fills the rest of the window too.
-              'lg:[&>[data-slot=tabs]]:min-h-0 lg:[&>[data-slot=tabs]]:flex-1 lg:[&>[data-slot=tabs]>[role=tabpanel][data-state=active]]:flex lg:[&>[data-slot=tabs]>[role=tabpanel][data-state=active]]:min-h-0 lg:[&>[data-slot=tabs]>[role=tabpanel][data-state=active]]:flex-1 lg:[&>[data-slot=tabs]>[role=tabpanel][data-state=active]]:flex-col',
-              contentClassName,
-            )}
+            data-slot="list-page-card"
+            className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-table)] border border-admin-line bg-surface shadow-[var(--shadow-admin-card)] md:min-h-0 dark:border-strokedark dark:bg-boxdark"
           >
-            {children}
+            <div
+              data-slot="list-page-toolbar"
+              className="flex flex-wrap items-center gap-2 border-b border-admin-line bg-surface p-3 dark:border-strokedark dark:bg-boxdark"
+            >
+              <div ref={setCountSlot} className="flex flex-wrap items-center gap-2 empty:hidden" />
+              {hasSubtitle ? <div className="text-xs text-admin-muted dark:text-bodydark">{subtitle}</div> : null}
+              {hasFilters ? (
+                <div
+                  className={cn(
+                    // Beside the actions while there is room for it, else on a line of its own.
+                    'min-w-0 max-md:order-last max-md:basis-full md:shrink md:grow md:basis-[32rem] md:[&_[data-slot=filter-bar-controls]]:min-w-0 md:[&_[data-slot=filter-bar-controls]]:flex-nowrap md:[&_[data-slot=filter-bar-controls]>*]:w-40 md:[&_[data-slot=filter-bar-controls]>*]:min-w-0',
+                    filtersClassName,
+                  )}
+                >
+                  {filters}
+                </div>
+              ) : null}
+              <div data-slot="list-page-actions" className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
+                {actions}
+                <div ref={setViewSlot} className="flex flex-wrap items-center gap-2 empty:hidden" />
+              </div>
+            </div>
+            <div
+              data-slot="list-page-content"
+              className={cn(
+                'flex min-w-0 flex-1 flex-col md:min-h-0 md:overflow-hidden',
+                // A list behind tabs fills the rest of the window too.
+                'md:[&>[data-slot=tabs]]:min-h-0 md:[&>[data-slot=tabs]]:flex-1 md:[&>[data-slot=tabs]>[role=tabpanel][data-state=active]]:mt-0 md:[&>[data-slot=tabs]>[role=tabpanel][data-state=active]]:flex md:[&>[data-slot=tabs]>[role=tabpanel][data-state=active]]:min-h-0 md:[&>[data-slot=tabs]>[role=tabpanel][data-state=active]]:flex-1 md:[&>[data-slot=tabs]>[role=tabpanel][data-state=active]]:flex-col',
+                contentClassName,
+              )}
+            >
+              {children}
+            </div>
+            {hasPagination ? <div data-slot="list-page-pagination">{pagination}</div> : null}
           </div>
-          {hasPagination ? <div data-slot="list-page-pagination">{pagination}</div> : null}
           {hasFooter ? <div data-slot="list-page-footer">{footer}</div> : null}
         </section>
       </ListToolbarContext>
@@ -147,7 +156,7 @@ export const ListPage = ({
         <div
           data-slot="list-page-filters"
           className={cn(
-            'flex flex-wrap items-center gap-3 rounded-card border border-ivory-line bg-surface p-2.5 shadow-mu-sm dark:border-strokedark dark:bg-boxdark',
+            'flex flex-wrap items-center gap-2 rounded-[var(--radius-table)] border border-admin-line bg-surface p-3 shadow-[var(--shadow-admin-card)] dark:border-strokedark dark:bg-boxdark',
             filtersClassName,
           )}
         >

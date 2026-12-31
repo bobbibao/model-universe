@@ -16,14 +16,32 @@ export const ConsentBanner = () => {
   const consent = useConsent();
   const isAskedAgain = useIsAsking();
   const banner = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const [isChoosing, setIsChoosing] = useState(false);
   const [choice, setChoice] = useState(NONE);
 
+  const restoreFocus = (): void => {
+    const previous = opener.current;
+    opener.current = null;
+    if (previous?.isConnected) previous.focus();
+  };
+
   useEffect(() => {
-    if (!isAskedAgain) return;
+    if (!isAskedAgain) return undefined;
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setChoice(readConsent() ?? NONE);
     setIsChoosing(true);
     banner.current?.focus();
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      setIsChoosing(false);
+      setIsAsking(false);
+      restoreFocus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [isAskedAgain]);
 
   if (consent === undefined || (consent !== null && !isAskedAgain)) return null;
@@ -31,6 +49,7 @@ export const ConsentBanner = () => {
     setIsChoosing(false);
     setIsAsking(false);
     saveConsent(chosen);
+    restoreFocus();
   };
 
   return (

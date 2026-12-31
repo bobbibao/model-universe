@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import type { PendingReview } from '@/features/reviews/utils/review';
@@ -38,21 +38,28 @@ export const useOrderList = (tab: OrderTab, page: number) => {
   const [shown, setShown] = useState<IOrderPage>({ orders: [], total: 0 });
   const [counts, setCounts] = useState<Readonly<Record<string, number>>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const [hasFailed, setHasFailed] = useState(false);
+  const requestId = useRef(0);
 
   const load = useCallback(async (): Promise<void> => {
+    const ticket = ++requestId.current;
     setIsLoading(true);
+    setHasFailed(false);
     try {
       const [orders, summary] = await Promise.all([
         tab === 'to_review' ? readToReview(page) : readTab(tab, page),
         readCounts(),
       ]);
+      if (ticket !== requestId.current) return;
       setShown(orders);
       setCounts(summary);
     } catch (error) {
+      if (ticket !== requestId.current) return;
       setShown({ orders: [], total: 0 });
+      setHasFailed(true);
       notify({ tone: 'danger', title: problemText(error) });
     } finally {
-      setIsLoading(false);
+      if (ticket === requestId.current) setIsLoading(false);
     }
   }, [tab, page, notify, problemText]);
 
@@ -70,5 +77,5 @@ export const useOrderList = (tab: OrderTab, page: number) => {
     setCounts(summary);
   };
 
-  return { ...shown, counts, isLoading, load, reloadOne };
+  return { ...shown, counts, isLoading, hasFailed, load, reloadOne };
 };

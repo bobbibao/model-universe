@@ -137,18 +137,21 @@ export interface IOrderHistoryProps {
   readonly initialTab: OrderTab;
   /** Emails and notices link to one order: it stands open. */
   readonly initialOrderId: number | null;
+  /** Inside the account hub, which already has an `h2`. */
+  readonly isEmbedded?: boolean;
 }
 
-const OwnOrders = ({ initialTab, initialOrderId }: IOrderHistoryProps) => {
+const OwnOrders = ({ initialTab, initialOrderId, isEmbedded = false }: IOrderHistoryProps) => {
+  const tCommon = useTranslations('common');
   const checkout = useOpenCheckout();
   const reviews = useOrderReviews();
-  const buyAgain = useBuyAgain();
+  const { buyAgain, busyOrderId } = useBuyAgain();
   const [tab, setTab] = useState(initialTab);
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState(initialOrderId);
   const [cancelling, setCancelling] = useState<IOrderView>();
   const [reviewView, setReviewView] = useState<ReviewView>('pending');
-  const { orders, total, counts, isLoading, load, reloadOne } = useOrderList(tab, page);
+  const { orders, total, counts, isLoading, hasFailed, load, reloadOne } = useOrderList(tab, page);
 
   const countOf = (value: OrderTab): number => {
     if (value === 'to_review') return new Set(reviews.pending.map(({ orderId }) => orderId)).size;
@@ -179,14 +182,30 @@ const OwnOrders = ({ initialTab, initialOrderId }: IOrderHistoryProps) => {
         />
       )}
       {isWrittenShown && <MyReviews reviews={reviews.posted} />}
-      {!isWrittenShown && orders.length === 0 && <NoOrders tab={tab} isLoading={isLoading} />}
+      {!isWrittenShown && hasFailed && !isLoading && (
+        <div className="purchases-empty" role="alert">
+          <p>{tCommon('error')}</p>
+          <button
+            type="button"
+            className="mu-button"
+            onClick={() => {
+              void load();
+            }}
+          >
+            {tCommon('retry')}
+          </button>
+        </div>
+      )}
+      {!isWrittenShown && !hasFailed && orders.length === 0 && <NoOrders tab={tab} isLoading={isLoading} />}
       {!isWrittenShown && orders.length > 0 && (
         <div className="flex flex-col gap-4">
           {orders.map((order) => (
             <OrderCard
               key={order.id}
               order={order}
+              heading={isEmbedded ? 'h3' : 'h2'}
               isOpen={openId === order.id}
+              isBuyingAgain={busyOrderId === order.id}
               reviewBy={reviews.lastDayOf(order)}
               chanceOf={reviews.chanceOf}
               onReview={reviews.open}

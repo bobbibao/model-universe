@@ -1,3 +1,4 @@
+import type { operations } from '@mu/api-client';
 import { FormField, Input, useDebouncedValue } from '@mu/ui';
 import { type ReactNode, useEffect, useState } from 'react';
 import { bodyOf } from '../../../lib/api/api-answer';
@@ -7,10 +8,17 @@ import type { ProductRow } from '../utils/product';
 
 const RESULTS = 10;
 
+type ShelfState = Extract<
+  NonNullable<NonNullable<operations['ProductShelfController_list_v1']['parameters']['query']>['state']>,
+  readonly unknown[]
+>[number];
+
 interface IProductPickerProps {
   readonly label: ReactNode;
   readonly error?: string | undefined;
   readonly takenIds?: readonly number[];
+  /** Only products in one of these states are offered; left out, all of them. */
+  readonly states?: readonly ShelfState[];
   /** What else tells the products apart here. */
   readonly detailOf?: (product: ProductRow) => string;
   /** Products this page can do nothing with. */
@@ -19,7 +27,15 @@ interface IProductPickerProps {
 }
 
 /** Finds one product by its name, brand or SKU. */
-export const ProductPicker = ({ label, error, takenIds = [], detailOf, isBlocked, onPick }: IProductPickerProps) => {
+export const ProductPicker = ({
+  label,
+  error,
+  takenIds = [],
+  states,
+  detailOf,
+  isBlocked,
+  onPick,
+}: IProductPickerProps) => {
   const [text, setText] = useState('');
   const wanted = useDebouncedValue(text.trim());
   const [found, setFound] = useState<readonly ProductRow[]>();
@@ -31,7 +47,10 @@ export const ProductPicker = ({ label, error, takenIds = [], detailOf, isBlocked
     const search = async (): Promise<void> => {
       try {
         const query = { q: wanted, perPage: RESULTS, sort: 'name', direction: 'asc' } as const;
-        const { items } = bodyOf(await shopApi.GET('/api/v1/admin/products', { params: { query } }));
+        const state = states ? { state: [...states] } : {};
+        const { items } = bodyOf(
+          await shopApi.GET('/api/v1/admin/products', { params: { query: { ...query, ...state } } }),
+        );
         if (!isCurrent) return;
         setFound(items);
         setProblem(undefined);
@@ -43,7 +62,7 @@ export const ProductPicker = ({ label, error, takenIds = [], detailOf, isBlocked
     return () => {
       isCurrent = false;
     };
-  }, [wanted]);
+  }, [wanted, states]);
 
   const hasResults = Boolean(text.trim() && found);
 

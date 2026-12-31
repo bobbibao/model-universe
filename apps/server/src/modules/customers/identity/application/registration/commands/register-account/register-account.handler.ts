@@ -1,7 +1,9 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
+import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
+import { accountReferredEvent } from '#events/identity.events.js';
 import type { Account } from '../../../../domain/account.entity.js';
 import { hashEmailToken } from '../../../../domain/email-proof.policy.js';
 import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../../accounts/account.repository.interface.js';
@@ -18,6 +20,7 @@ export class RegisterAccountHandler implements ICommandHandler<RegisterAccountCo
     @Inject(ACCOUNT_REPOSITORY) private readonly accounts: IAccountRepository,
     @Inject(EMAIL_VERIFICATION_REPOSITORY) private readonly verifications: IEmailVerificationRepository,
     @Inject(PASSWORD_HASHER) private readonly passwords: IPasswordHasher,
+    @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
   ) {}
 
@@ -35,6 +38,11 @@ export class RegisterAccountHandler implements ICommandHandler<RegisterAccountCo
       const account = await this.accounts.add({ ...person, email: verification.email, passwordHash }, transaction);
       if (!account) throw new ConflictError('This email address already has an account.', { reason: 'EMAIL_TAKEN' });
       await this.verifications.remove(verification.id, transaction);
+      const { referralCode } = person;
+      if (referralCode) {
+        const referred = accountReferredEvent.of({ userId: account.props.id, code: referralCode });
+        await this.events.publish([referred], { transaction });
+      }
       return account;
     });
   }

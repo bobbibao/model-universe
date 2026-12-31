@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findGuide, GUIDES } from '@/features/guides/utils/data';
+import { ENGLISH_GUIDES, findGuide, GUIDES, guidesFor } from '@/features/guides/utils/data';
 import { faqForService, serviceQuestions } from '@/features/services/utils/data';
 import { articleSchema, faqSchema, openingHours, organizationSchema, productSpecifications } from '@/seo/json-ld';
 import { SEARCH_DESCRIPTION_CHARS } from '@/seo/metadata';
@@ -42,10 +42,29 @@ describe('guides', () => {
       '@type': 'Article',
       headline: guide.title,
       abstract: guide.answer,
+      inLanguage: 'vi',
       url: `${base}/vi/huong-dan/${guide.slug}`,
       dateModified: guide.updated,
       publisher: { '@id': `${base}/#organization` },
     });
+    const englishGuide = findGuide(guide.slug, 'en');
+    expect(englishGuide).toBeDefined();
+    expect(guidesFor('en')).toBe(ENGLISH_GUIDES);
+    expect(ENGLISH_GUIDES.map(({ slug }) => slug)).toEqual(GUIDES.map(({ slug }) => slug));
+    for (const item of ENGLISH_GUIDES) {
+      expect(item.description.length).toBeLessThanOrEqual(SEARCH_DESCRIPTION_CHARS);
+      expect(item.answer.length).toBeGreaterThan(120);
+      expect(JSON.stringify(item)).not.toMatch(/\d[\d.]*\s?(₫|đ\b|VND|k\b)/);
+      expect(item.title).not.toMatch(/[àáảãạăằắẳẵặâầấẩẫậđ]/i);
+    }
+    if (englishGuide) {
+      expect(articleSchema(base, 'en', englishGuide)).toMatchObject({
+        '@type': 'Article',
+        headline: englishGuide.title,
+        inLanguage: 'en',
+        url: `${base}/en/huong-dan/${englishGuide.slug}`,
+      });
+    }
   });
 });
 

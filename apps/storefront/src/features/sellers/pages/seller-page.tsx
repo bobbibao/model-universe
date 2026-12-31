@@ -25,7 +25,7 @@ export const SellerPage = ({ seller, products: { items, page, perPage, total } }
       </div>
       <h2 className="mt-8 text-2xl font-bold">{t('listings', { count: total })}</h2>
       {items.length === 0 ? (
-        <p className="mu-note">{t('empty')}</p>
+        <p className="mu-note mt-4">{t(total > 0 ? 'pageOutOfRange' : 'empty')}</p>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {items.map((product) => (
@@ -33,7 +33,9 @@ export const SellerPage = ({ seller, products: { items, page, perPage, total } }
           ))}
         </div>
       )}
-      {total > perPage ? <SellerPager sellerId={seller.id} page={page} pageCount={Math.ceil(total / perPage)} /> : null}
+      {total > perPage || page > 1 ? (
+        <SellerPager sellerId={seller.id} page={page} perPage={perPage} total={total} />
+      ) : null}
     </section>
   );
 };

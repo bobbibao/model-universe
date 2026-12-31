@@ -126,6 +126,18 @@ describe('the account', () => {
     expect(created.body).toMatchObject({ user: { email, role: 'USER' } });
   });
 
+  it('keeps the birth date, and passes on who brought the person', async () => {
+    const registrationToken = await proven('moi20@example.com');
+    const more = { birthDate: '1998-05-20', referralCode: 'ABCDEF' };
+    const { body } = await post('', { registrationToken, ...person, ...more });
+    const { user } = body as { user: { id: number } };
+    expect(user).toMatchObject({ birthDate: '1998-05-20' });
+    const [told] = await testbed.sequelize.query(
+      `SELECT payload FROM outbox.messages WHERE topic = 'identity.AccountReferred.v1'`,
+    );
+    expect(told).toEqual([{ payload: { userId: user.id, code: 'ABCDEF' } }]);
+  });
+
   it('must be finished within fifteen minutes of the code', async () => {
     const email = 'moi8@example.com';
     const registrationToken = await proven(email);

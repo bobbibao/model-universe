@@ -118,3 +118,14 @@
     animation: none !important;
   }
 }
+
+/* The face alone, with a thin gold rim on the picture itself, so that it stays a circle at 24px too. */
+.mu-mascot-face {
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  background: #0b1f33 url('/brand/mascot/mascot-face-240.webp') center / cover no-repeat;
+  box-shadow:
+    inset 0 0 0 1px rgb(230 204 148 / 0.7),
+    0 0 0 1px rgb(122 92 30 / 0.25);
+}

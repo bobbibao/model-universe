@@ -55,6 +55,7 @@ export const Page = () => {
   };
 
   const sell = async (): Promise<void> => {
+    if (isBusy) return;
     setIsChecked(true);
     if (Object.keys(errors).length > 0 || totalVnd === null || !isVerified) {
       focusFirstError(fields);
@@ -146,7 +147,7 @@ export const Page = () => {
           <SaleCustomerSection draft={draft} errors={isChecked ? errors : {}} onChange={change} />
           <FormPageSection
             title="Thanh toán"
-            description="Theo giá bán hiện hành, chưa áp dụng voucher, sửa giá hay phí giao hàng."
+            description="Theo giá bán hiện hành, chưa áp dụng mã ưu đãi, sửa giá hay phí giao hàng."
             className="p-4 sm:p-5 lg:col-span-2 xl:sticky xl:top-4 xl:col-span-1"
           >
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-1">

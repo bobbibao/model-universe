@@ -156,8 +156,10 @@ interface IShopItemsProps {
 /** What the customer takes home: one product of the shop for each unit. */
 const ShopItems = ({ items, units, onItems }: IShopItemsProps) => {
   const t = useTranslations('serviceBasket');
+  const tForm = useTranslations('serviceForm');
   const { money } = useShopFormat();
-  const search = useMemo(() => searchItems(money), [money]);
+  const preownedLabel = tForm('itemTypes.preowned');
+  const search = useMemo(() => searchItems(money, preownedLabel), [money, preownedLabel]);
   return (
     <div className="sb-list">
       <h3>{t('shopItems')}</h3>
@@ -214,6 +216,7 @@ interface IPhotosStepProps {
 /** The photos of every unit, and what the customer agrees to. */
 const PhotosStep = ({ service, drafts, items, refused, isSending, onDrafts, onSend }: IPhotosStepProps) => {
   const t = useTranslations('serviceBasket');
+  const tForm = useTranslations('serviceForm');
   const { money } = useShopFormat();
   const [isAgreed, setIsAgreed] = useState(false);
   const [uploads, setUploads] = useState(0);
@@ -227,7 +230,7 @@ const PhotosStep = ({ service, drafts, items, refused, isSending, onDrafts, onSe
         return (
           <section key={draft.key} className="service-form-section">
             <h3 className="sb-request-title">
-              {index + 1}. {draft.name.trim()} · {draft.itemType === 'new' ? 'New' : '2hand'}
+              {index + 1}. {draft.name.trim()} · {tForm(`itemTypes.${draft.itemType}`)}
               {priceVnd === null ? null : ` · ${money(priceVnd)}`}
               {item ? ` → ${item.name}` : null}
             </h3>

@@ -130,6 +130,16 @@ are not spending. Receipts of goods keep no payments, so an admin records what w
 Tests: `apps/server/test/operations/capital` (AC01 to AC22 of the specification of 13 December 2026, by name) and
 `packages/domain/tests/profit-split.test.ts`.
 
+## Points outside orders
+
+Constants in `packages/domain/src/review.ts` and `referral.ts`; `docs` only explains them.
+
+- A review gives 5 points, with photos or a video 15. Points given before the change stay as they were.
+- Every member has a code for friends, computed from the account number. A new account that enters it while signing up, or
+  within 7 days, gets 20 points and the member 50: at once, once per new account, not for the tier.
+- A member gets points for at most 10 friends in 30 days; the friends always get theirs. The code must belong to an older
+  account, so two people cannot bring each other.
+
 ## Loose parts
 
 On the new server only: `/do-le` for customers, `/admin/parts` for staff.

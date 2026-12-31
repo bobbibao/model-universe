@@ -40,7 +40,7 @@ const pageOf = (items: readonly Notice[], total = items.length) => ({
 });
 const readAnswer = (notice: Notice) => ({ body: { ...notice, readAt: SENT_AT } });
 
-const open = (answers: Parameters<typeof fakeVisitorApi>[0]) => {
+const open = (answers: Parameters<typeof fakeVisitorApi>[0], embedded = false) => {
   const api = fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: ACCOUNT } }, ...answers });
   renderPage(
     <PageTexts
@@ -51,7 +51,7 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0]) => {
       ]}
     >
       <SessionProvider>
-        <NoticeList />
+        <NoticeList embedded={embedded} />
       </SessionProvider>
     </PageTexts>,
   );
@@ -85,7 +85,7 @@ describe('the notices of a customer', () => {
       ]),
     });
 
-    const [refund, order, listing, support, unknown] = await screen.findAllByRole('heading', { level: 3 });
+    const [refund, order, listing, support, unknown] = await screen.findAllByRole('heading', { level: 2 });
     const cardOf = (heading: HTMLElement | undefined) => {
       const card = heading?.closest('article');
       if (!card) throw new Error('A notice has a card.');
@@ -149,6 +149,12 @@ describe('the notices of a customer', () => {
   it('says so when there is nothing', async () => {
     open({ [LIST]: pageOf([]) });
     await screen.findByText('Chưa có thông báo.');
+  });
+
+  it('matches each notice card heading level to its page heading level', async () => {
+    open({ [LIST]: pageOf([noticeOf({ kind: 'order_confirmed' })]) }, true);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Thông báo của bạn' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 3, name: 'Đặt hàng thành công' })).toBeInTheDocument();
   });
 
   it('shows why the list did not come', async () => {

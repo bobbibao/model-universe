@@ -98,11 +98,12 @@ interface ICostRecordItemProps {
   readonly record: CostRecord;
   readonly isOwn: boolean;
   readonly isBusy: boolean;
+  readonly busyAction: 'approve' | 'withdraw' | undefined;
   readonly onApprove: () => void;
   readonly onWithdraw: () => void;
 }
 
-const CostRecordItem = ({ record, isOwn, isBusy, onApprove, onWithdraw }: ICostRecordItemProps) => {
+const CostRecordItem = ({ record, isOwn, isBusy, busyAction, onApprove, onWithdraw }: ICostRecordItemProps) => {
   const { version, status, reason, createdAt } = record;
   const parts = COST_KEYS.filter((key) => record[key] > 0);
   return (
@@ -122,13 +123,20 @@ const CostRecordItem = ({ record, isOwn, isBusy, onApprove, onWithdraw }: ICostR
           {isOwn ? (
             <span className="text-muted dark:text-bodydark">Đề xuất của bạn, cần quản trị viên khác duyệt.</span>
           ) : (
-            <Button size="sm" disabled={isBusy} aria-label={`Duyệt giá vốn bản ${version}`} onClick={onApprove}>
+            <Button
+              size="sm"
+              isLoading={busyAction === 'approve'}
+              disabled={isBusy}
+              aria-label={`Duyệt giá vốn bản ${version}`}
+              onClick={onApprove}
+            >
               Duyệt
             </Button>
           )}
           <Button
             size="sm"
             variant="ghost"
+            isLoading={busyAction === 'withdraw'}
             disabled={isBusy}
             aria-label={`Rút lại giá vốn bản ${version}`}
             onClick={onWithdraw}
@@ -153,15 +161,21 @@ export const PriceRecordsModal = ({ product, userId, onClose, onSaved }: IPriceR
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const body = useRef<HTMLDivElement>(null);
+  const [busyKey, setBusyKey] = useState<string>();
   const { sellingPriceVnd, sellingPriceApprovedAt, listPriceVnd, buybackPriceVnd, importPriceVnd, costs } = product;
 
-  const act = async (action: () => Promise<void>, title: string): Promise<void> => {
-    await write(async () => {
-      await action();
-      await onSaved();
-      focusWhenLost(body);
-      notify({ tone: 'success', title });
-    });
+  const act = async (key: string, action: () => Promise<void>, title: string): Promise<void> => {
+    setBusyKey(key);
+    try {
+      await write(async () => {
+        await action();
+        await onSaved();
+        focusWhenLost(body);
+        notify({ tone: 'success', title });
+      });
+    } finally {
+      setBusyKey(undefined);
+    }
   };
 
   const facts = [
@@ -169,10 +183,18 @@ export const PriceRecordsModal = ({ product, userId, onClose, onSaved }: IPriceR
     { label: 'Giá bán thực S', amountVnd: sellingPriceVnd },
     { label: 'Giá thu', amountVnd: buybackPriceVnd },
     { label: 'Giá nhập', amountVnd: importPriceVnd },
-    { label: 'Giá vốn để kiểm tra voucher', amountVnd: product.unitCostVnd },
+    { label: 'Giá vốn để kiểm tra mã ưu đãi', amountVnd: product.unitCostVnd },
   ];
   return (
-    <Modal isOpen size="lg" onOpenChange={onClose} title={product.name} description={product.sku}>
+    <Modal
+      isOpen
+      size="lg"
+      onOpenChange={(isOpen) => {
+        if (!isOpen && !isBusy) onClose();
+      }}
+      title={product.name}
+      description={product.sku}
+    >
       <div ref={body} className="space-y-6 text-sm">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {facts.map(({ label, amountVnd }) => (
@@ -199,8 +221,11 @@ export const PriceRecordsModal = ({ product, userId, onClose, onSaved }: IPriceR
           <div className="space-y-2">
             <p>Giá S chưa duyệt nên cửa hàng chưa báo giá thu mô hình này.</p>
             <Button
+              isLoading={busyKey === 'selling-price'}
               disabled={isBusy}
-              onClick={() => void act(() => approveSellingPrice(product.id), 'Đã duyệt giá bán thực S.')}
+              onClick={() =>
+                void act('selling-price', () => approveSellingPrice(product.id), 'Đã duyệt giá bán thực S.')
+              }
             >
               Duyệt S {formatVnd(sellingPriceVnd)}
             </Button>
@@ -209,7 +234,7 @@ export const PriceRecordsModal = ({ product, userId, onClose, onSaved }: IPriceR
         {problem ? <Alert>{problem}</Alert> : null}
         <section aria-label="Hồ sơ giá vốn">
           <h3 className="font-semibold">Hồ sơ giá vốn</h3>
-          {costs.length === 0 ? <p>Chưa có. Voucher đang được kiểm tra theo giá nhập.</p> : null}
+          {costs.length === 0 ? <p>Chưa có. Mã ưu đãi đang được kiểm tra theo giá nhập.</p> : null}
           <ul className="divide-y divide-ivory-line dark:divide-strokedark">
             {costs.map((record) => (
               <CostRecordItem
@@ -217,8 +242,27 @@ export const PriceRecordsModal = ({ product, userId, onClose, onSaved }: IPriceR
                 record={record}
                 isOwn={record.proposedByUserId === userId}
                 isBusy={isBusy}
-                onApprove={() => void act(() => approveCosts(record.id), `Đã duyệt giá vốn bản ${record.version}.`)}
-                onWithdraw={() => void act(() => withdrawCosts(record.id), `Đã rút lại giá vốn bản ${record.version}.`)}
+                busyAction={
+                  busyKey === `approve-${record.id}`
+                    ? 'approve'
+                    : busyKey === `withdraw-${record.id}`
+                      ? 'withdraw'
+                      : undefined
+                }
+                onApprove={() =>
+                  void act(
+                    `approve-${record.id}`,
+                    () => approveCosts(record.id),
+                    `Đã duyệt giá vốn bản ${record.version}.`,
+                  )
+                }
+                onWithdraw={() =>
+                  void act(
+                    `withdraw-${record.id}`,
+                    () => withdrawCosts(record.id),
+                    `Đã rút lại giá vốn bản ${record.version}.`,
+                  )
+                }
               />
             ))}
           </ul>

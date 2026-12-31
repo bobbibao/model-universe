@@ -5,7 +5,9 @@ import type { RefObject } from 'react';
  * another tab, which opens then.
  */
 export const focusFirstError = (container: RefObject<HTMLElement | null>): void => {
+  const activeBefore = document.activeElement;
   requestAnimationFrame(() => {
+    if (document.activeElement !== activeBefore && document.activeElement !== document.body) return;
     const field = container.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
     const error = field ?? container.current?.querySelector<HTMLElement>('[role="alert"]');
     const show = (): void => {

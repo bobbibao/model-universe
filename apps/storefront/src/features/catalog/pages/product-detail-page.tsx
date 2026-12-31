@@ -30,6 +30,8 @@ export interface IProductDetailPageProps {
   /** The model in every condition, this one included. */
   readonly units: readonly (ProductUnitView & { readonly href: string })[];
   readonly related: readonly ProductCardView[];
+  /** Free gifts that can come with this product. */
+  readonly gifts?: ReactNode;
   /** What buyers say about the model. */
   readonly reviews?: ReactNode;
   readonly hasAssistant?: boolean | undefined;
@@ -57,6 +59,7 @@ export const ProductDetailPage = ({
   product,
   units,
   related,
+  gifts,
   reviews,
   hasAssistant = false,
 }: IProductDetailPageProps) => {
@@ -66,9 +69,9 @@ export const ProductDetailPage = ({
   const { money } = useShopFormat();
   const place = useRef<HTMLDivElement>(null);
   const { unit, choose } = useChosenUnit({ product, units });
-  const { name, brandName, scale, modelCode, partnerId, rating, reviewCount } = product;
+  const { name, brandName, scale, modelCode, rating, reviewCount } = product;
   const isInStock = unit.stock > 0;
-  const condition = itemTypeLabel(unit.itemType);
+  const condition = itemTypeLabel(unit.itemType, locale);
   const description = isEnglish(locale) ? product.descriptionEn : product.descriptionVi;
 
   return (
@@ -103,12 +106,12 @@ export const ProductDetailPage = ({
               <span>{t('reviewCount', { count: reviewCount })}</span>
             </a>
           ) : null}
-          <OfferPanel unit={unit} />
+          <OfferPanel unit={unit} gifts={unit.id === product.id ? gifts : null} />
           <ConditionPicker units={units} selected={unit} onSelect={choose} />
-          {partnerId === null ? null : (
+          {unit.partnerId === null ? null : (
             <Link
               className="text-sm underline max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center"
-              href={`/sellers/${String(partnerId)}`}
+              href={`/sellers/${String(unit.partnerId)}`}
             >
               {tSeller('view')}
             </Link>

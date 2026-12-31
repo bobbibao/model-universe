@@ -2,6 +2,7 @@ import { Button, FormField, FormPageSection, Input, Money, StatusBadge, useDebou
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
 import { MoneyField, SelectField, TextAreaField } from '../../../components/forms/fields';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { useWrite } from '../../../hooks/use-write';
@@ -64,7 +65,10 @@ const ModelFamilyPicker = ({
         setFound(rows);
         setProblem(undefined);
       } catch (error) {
-        if (isCurrent) setProblem(problemMessage(error));
+        if (isCurrent) {
+          setFound(undefined);
+          setProblem(problemMessage(error));
+        }
       }
     };
     void run();
@@ -91,6 +95,8 @@ const ModelFamilyPicker = ({
             value={text}
             onChange={(event) => {
               setText(event.target.value);
+              setFound(undefined);
+              setProblem(undefined);
             }}
           />
         )}
@@ -143,6 +149,7 @@ export const ConditionCaseSection = ({
 }: IConditionCaseSectionProps) => {
   const [nodes, setNodes] = useState<readonly ConditionNode[]>([]);
   const [loadProblem, setLoadProblem] = useState<string>();
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [modelFamilyId, setModelFamilyId] = useState<number | null>(conditionCase.modelFamilyId);
   const [pickedFamily, setPickedFamily] = useState<ModelFamily | null>(null);
   const [itemTypeKey, setItemTypeKey] = useState<ItemType>(conditionCase.itemTypeKey);
@@ -154,6 +161,7 @@ export const ConditionCaseSection = ({
   const [salePriceVnd, setSalePriceVnd] = useState<number | null>(conditionCase.salePriceVnd);
   const [details, setDetails] = useState('');
   const [hasMissingDetails, setHasMissingDetails] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'approve' | 'request_evidence' | 'reject' | null>(null);
   const { write, isBusy, problem } = useWrite();
 
   useEffect(() => {
@@ -171,7 +179,7 @@ export const ConditionCaseSection = ({
     return () => {
       isCurrent = false;
     };
-  }, [isEditable]);
+  }, [isEditable, loadAttempt]);
 
   const effectiveMatch = matched ?? conditionCase;
   const hasApprovedMatch = effectiveMatch.productId !== null && effectiveMatch.salePriceVnd !== null;
@@ -205,24 +213,29 @@ export const ConditionCaseSection = ({
       return;
     }
     setHasMissingDetails(false);
-    const result = await write(async () => {
-      if (action === 'approve') {
-        await onDecide({
-          action,
-          details: trimmed,
-          ...(modelFamilyId !== null && { modelFamilyId }),
-          itemTypeKey,
-          conditionNodeIds,
-          ...(baseProduct && { baseProductId: baseProduct.id }),
-          ...(!hasApprovedMatch && salePriceVnd !== null && salePriceVnd > 0 && { salePriceVnd }),
-        });
-      } else {
-        await onDecide({ action, details: trimmed });
+    setPendingAction(action);
+    try {
+      const result = await write(async () => {
+        if (action === 'approve') {
+          await onDecide({
+            action,
+            details: trimmed,
+            ...(modelFamilyId !== null && { modelFamilyId }),
+            itemTypeKey,
+            conditionNodeIds,
+            ...(baseProduct && { baseProductId: baseProduct.id }),
+            ...(!hasApprovedMatch && salePriceVnd !== null && salePriceVnd > 0 && { salePriceVnd }),
+          });
+        } else {
+          await onDecide({ action, details: trimmed });
+        }
+      });
+      if (result.isDone) {
+        setDetails('');
+        setMatched(null);
       }
-    });
-    if (result.isDone) {
-      setDetails('');
-      setMatched(null);
+    } finally {
+      setPendingAction(null);
     }
   };
 
@@ -271,7 +284,16 @@ export const ConditionCaseSection = ({
 
       {isEditable ? (
         <div className="flex flex-col gap-4 border-t border-ivory-line pt-4 dark:border-strokedark">
-          {loadProblem ? <Alert>{loadProblem}</Alert> : null}
+          {loadProblem ? (
+            <LoadProblem
+              onRetry={() => {
+                setLoadProblem(undefined);
+                setLoadAttempt((attempt) => attempt + 1);
+              }}
+            >
+              {loadProblem}
+            </LoadProblem>
+          ) : null}
           {matchProblem ? <Alert>{matchProblem}</Alert> : null}
           {problem ? <Alert>{problem}</Alert> : null}
 
@@ -368,13 +390,30 @@ export const ConditionCaseSection = ({
           />
 
           <div className="flex flex-wrap gap-2">
-            <Button type="button" isLoading={isBusy} onClick={() => void submit('approve')}>
+            <Button
+              type="button"
+              isLoading={isBusy && pendingAction === 'approve'}
+              disabled={isBusy}
+              onClick={() => void submit('approve')}
+            >
               Duyệt tổ hợp & giá S
             </Button>
-            <Button type="button" variant="secondary" disabled={isBusy} onClick={() => void submit('request_evidence')}>
+            <Button
+              type="button"
+              variant="secondary"
+              isLoading={isBusy && pendingAction === 'request_evidence'}
+              disabled={isBusy}
+              onClick={() => void submit('request_evidence')}
+            >
               Yêu cầu thêm ảnh cho tổ hợp
             </Button>
-            <Button type="button" variant="danger" disabled={isBusy} onClick={() => void submit('reject')}>
+            <Button
+              type="button"
+              variant="danger"
+              isLoading={isBusy && pendingAction === 'reject'}
+              disabled={isBusy}
+              onClick={() => void submit('reject')}
+            >
               Từ chối tổ hợp
             </Button>
           </div>

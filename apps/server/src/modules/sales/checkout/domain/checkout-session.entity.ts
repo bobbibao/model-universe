@@ -1,3 +1,4 @@
+import type { IGivenGift } from '#common/domain/given-gift.js';
 import { ConflictError } from '#common/domain/errors.js';
 import type { ICartItem } from './cart.js';
 import type { ICheckoutRequest, IDeliveryPlan } from './checkout-request.js';
@@ -21,7 +22,8 @@ export interface ICheckoutSession extends IOrderTotals {
   readonly status: CheckoutStatus;
   readonly expiresAt: Date;
   readonly heldItems: readonly ICartItem[];
-  /** `null` while the stock is held. */
+  readonly heldGifts: readonly IGivenGift[];
+  /** `null` while the stock and the gifts are held. */
   readonly holdReleasedAt: Date | null;
   readonly paidVnd: number;
   readonly paymentReference: string | null;

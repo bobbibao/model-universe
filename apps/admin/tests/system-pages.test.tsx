@@ -27,6 +27,16 @@ afterEach(() => {
 });
 
 describe('alerts and messages', () => {
+  it('limits empty messages to the selected delivery status', async () => {
+    openPage('/alerts?tab=deliveries&status=failed', { 'GET notifications/deliveries': () => ({ body: NOTHING }) });
+    expect(await screen.findByText('Không có tin nào ở trạng thái “Gửi lỗi”.')).toBeVisible();
+  });
+
+  it('does not describe open alerts when filtering by resolved', async () => {
+    openPage('/alerts?status=resolved', { 'GET notifications/alerts': () => ({ body: NOTHING }) });
+    expect(await screen.findByText('Chưa có cảnh báo nào đã xử lý.')).toBeVisible();
+  });
+
   const FAILED = { id: 8, channel: 'telegram', status: 'failed', attemptCount: 5, lastError: 'timeout', sentAt: null };
 
   it('shows what waits first; an alert is settled and a lost message sent again', async () => {
@@ -56,9 +66,78 @@ describe('alerts and messages', () => {
     await user.click(screen.getByRole('button', { name: 'Gửi lại' }));
     expect(await screen.findByText('Tin sẽ được gửi lại trong giây lát.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Đánh dấu đã xử lý' }));
-    expect(await screen.findByText('Không có cảnh báo.')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'Không có cảnh báo nào cần xem. Cảnh báo mới về đơn hàng, tồn kho hoặc vận hành sẽ hiện tại đây.',
+      ),
+    ).toBeInTheDocument();
     expect(sent('PUT notifications/deliveries/8/retry')).toHaveLength(1);
     expect(sent('PUT notifications/alerts/4/resolution')).toHaveLength(1);
+  });
+
+  it('shows pending state only on the clicked alert action even when a delivery shares the same id', async () => {
+    const sameIdDelivery = { ...FAILED, id: 4 };
+    const alert = {
+      id: 4,
+      kind: 'order_placed',
+      orderId: null,
+      productId: null,
+      title: 'Đơn mới #4',
+      content: 'Khách đặt hàng',
+      status: 'open',
+      resolvedByUserId: null,
+      createdAt: AT,
+      deliveries: [sameIdDelivery],
+    };
+    const { user } = openPage('/alerts', {
+      'GET notifications/alerts': () => ({ body: pageOf(alert) }),
+      'PUT notifications/alerts/4/resolution': () => ({ body: { ...alert, status: 'resolved' } }),
+    });
+    const resolveButton = await screen.findByRole('button', { name: 'Đánh dấu đã xử lý' });
+    const retryButton = screen.getByRole('button', { name: 'Gửi lại' });
+    const baseFetch = globalThis.fetch;
+    let finish!: () => void;
+    vi.stubGlobal('fetch', async (input: Request | string, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.url;
+      if (url.includes('/alerts/4/resolution')) {
+        await new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+      }
+      return baseFetch(input, init);
+    });
+    const clickPromise = user.click(resolveButton);
+    await waitFor(() => {
+      expect(resolveButton).toHaveAttribute('aria-busy', 'true');
+    });
+    expect(retryButton).toBeDisabled();
+    expect(retryButton).not.toHaveAttribute('aria-busy');
+    finish();
+    await clickPromise;
+  });
+
+  it('offers a retry button when reloading deliveries fails', async () => {
+    const delivery = {
+      ...FAILED,
+      subject: 'Đơn mới #12',
+      recipient: 'shop@example.com',
+      createdAt: AT,
+    };
+    let shouldFail = false;
+    const { user } = openPage('/alerts?tab=deliveries', {
+      'GET notifications/deliveries': () =>
+        shouldFail ? { status: 503, body: { error: 'down', code: 'unavailable' } } : { body: pageOf(delivery) },
+    });
+    expect(await screen.findByText('Đơn mới #12')).toBeInTheDocument();
+    shouldFail = true;
+    await user.click(screen.getByRole('combobox', { name: 'Trạng thái' }));
+    await user.click(await screen.findByRole('option', { name: 'Gửi lỗi' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    shouldFail = false;
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
   });
 
   it('links a product alert directly to the product from the server productId', async () => {
@@ -139,6 +218,11 @@ describe('the logs', () => {
       'GET audit/check': () => ({ body: { events: { id: 2, occurredAt: AT }, incidents: null } }),
     });
     expect(await screen.findByText('refunds.approve')).toBeInTheDocument();
+    expect(screen.getByLabelText('Thao tác')).toHaveAttribute(
+      'placeholder',
+      'refunds.confirmByOwner (xác nhận hoàn tiền)',
+    );
+    expect(screen.getByLabelText('Loại đối tượng')).toHaveAttribute('placeholder', 'refund (khoản hoàn tiền)');
     await user.type(screen.getByLabelText('Thao tác'), 'refunds.');
     await user.click(screen.getByRole('button', { name: 'Lọc' }));
     await waitFor(() => {
@@ -182,8 +266,42 @@ describe('the logs', () => {
     await user.click(await screen.findByRole('button', { name: 'Không đọc được giỏ' }));
     const dialog = within(await screen.findByRole('dialog'));
     expect(await dialog.findByText(/AB12CD/)).toBeInTheDocument();
-    await user.click(dialog.getByRole('button', { name: 'Đã xử lý' }));
+    await user.click(dialog.getByRole('button', { name: 'Đánh dấu đã xử lý' }));
     expect(await screen.findByText('Đã đổi trạng thái sự cố.')).toBeInTheDocument();
     expect(sent('PUT incidents/2/status')).toEqual([{ status: 'resolved' }]);
+  });
+
+  it('clears the reference filter from the clear button and retries failed case loads', async () => {
+    const incident = {
+      reference: 'AB12CD',
+      occurredAt: AT,
+      requestId: null,
+      source: 'api',
+      where: 'GET /cart',
+      message: 'Lỗi giỏ hàng',
+      code: null,
+      status: 500,
+      userId: null,
+      role: null,
+      detail: null,
+    };
+    const group = { id: 2, status: 'open', incidentCount: 1, firstSeenAt: AT, lastSeenAt: AT, latest: incident };
+    let canLoadCases = false;
+    const { user, address } = openPage('/incidents?reference=AB12CD', {
+      'GET incidents': () => ({ body: pageOf(group) }),
+      'GET incidents/2/cases': () =>
+        canLoadCases ? { body: pageOf(incident) } : { status: 503, body: { error: 'down', code: 'unavailable' } },
+    });
+    await screen.findByRole('button', { name: 'Lỗi giỏ hàng' });
+    await user.click(screen.getByRole('button', { name: 'Xóa tìm kiếm' }));
+    await waitFor(() => {
+      expect(address()).not.toContain('reference=');
+    });
+    await user.click(screen.getByRole('button', { name: 'Lỗi giỏ hàng' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(await dialog.findByRole('alert')).toBeInTheDocument();
+    canLoadCases = true;
+    await user.click(dialog.getByRole('button', { name: 'Thử lại' }));
+    expect(await dialog.findByText(/AB12CD/)).toBeInTheDocument();
   });
 });

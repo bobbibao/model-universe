@@ -9,6 +9,8 @@ import {
   PAWN_DAILY_INTEREST_PERCENT,
   PAWN_LOAN_PERCENT,
   POINT_UNIT_VND,
+  REFERRAL_ENTRY_DAYS,
+  REFERRAL_POINTS,
   RETURN_WINDOW_DAYS,
   REVIEW_POINTS,
   REVIEW_WINDOW_DAYS,
@@ -128,7 +130,9 @@ export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes }: IStoreFacts) =>
   points:
     `One point for each ${vnd(POINT_UNIT_VND)} paid for goods, credited once the order is delivered, paid and past the ` +
     'time for returns. Points buy vouchers and gifts on /services/loyalty; they are not money. More points: the daily ' +
-    `check-in and wheel, and reviews. Tiers by the points ever earned: ${tiers}. Spending points lowers no tier.`,
+    `check-in and wheel, reviews, and bringing a friend: who signs up with the code of a member, or enters it within ` +
+    `${REFERRAL_ENTRY_DAYS} days on /uu-dai, gets ${REFERRAL_POINTS.newcomer} points and the member ` +
+    `${REFERRAL_POINTS.referrer}. Tiers by the points ever earned: ${tiers}. Spending points lowers no tier.`,
   vouchers:
     'Today’s codes are on /uu-dai. An order takes one discount code, the benefit of the tier on top where the bag ' +
     'allows it, and one free-shipping code. They are for goods of the shop itself, not of its partners. A code can ask ' +

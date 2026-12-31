@@ -115,7 +115,7 @@ const ReflexForm = ({ settings, onSaved }: IFormProps) => {
     >
       <Switch
         label="Cho trợ lý trả lời ngay những câu hay gặp"
-        description="Các quy định của shop được trả lời trong một giây, không tốn tiền mô hình. Mỗi đêm trợ lý còn học thêm những câu nhiều khách hỏi mà mô hình luôn trả lời giống nhau. Khi tắt, mọi câu đều qua mô hình và trợ lý không học."
+        description="Các quy định của cửa hàng được trả lời trong một giây, không tốn tiền mô hình. Mỗi đêm trợ lý còn học thêm những câu nhiều khách hỏi mà mô hình luôn trả lời giống nhau. Khi tắt, mọi câu đều qua mô hình và trợ lý không học."
         checked={isOn}
         onCheckedChange={setIsOn}
       />

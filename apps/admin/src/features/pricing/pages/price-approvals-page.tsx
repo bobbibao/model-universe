@@ -1,17 +1,12 @@
 import { Button, DataTable, FilterBar, type IDataTableColumn, ListPage, Money, StatCard, StatusBadge } from '@mu/ui';
-import { useMemo, useRef, useState } from 'react';
-import {
-  Link,
-  type LoaderFunctionArgs,
-  useLoaderData,
-  useNavigation,
-  useRevalidator,
-  useSearchParams,
-} from 'react-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useOutletContext, useSearchParams } from 'react-router';
+import { LoadProblem } from '../../../components/feedback/load-problem';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { useReturnFocus } from '../../../lib/focus/focus-management';
 import { useSearchText } from '../../../hooks/use-search-text';
 import { paginationOf } from '../../../lib/utils/list-size';
-import { loadSession } from '../../session/utils/session';
+import type { IAdminSession } from '../../session/utils/session';
 import {
   FILTER_LABELS,
   FILTERS,
@@ -22,12 +17,6 @@ import {
   readPriceQuery,
 } from '../utils/price';
 import { PriceRecordsModal } from '../components/price-records-modal';
-
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const query = readPriceQuery(new URL(request.url).searchParams);
-  const [session, prices] = await Promise.all([loadSession(), loadPrices(query)]);
-  return { query, prices, userId: session?.id ?? 0 };
-};
 
 const COLUMNS: readonly IDataTableColumn<ProductPrices>[] = [
   {
@@ -116,23 +105,43 @@ const figureTone = (isShown: boolean, isWaiting: boolean) => {
 };
 
 export const Page = () => {
-  const { query, prices, userId } = useLoaderData<typeof loader>();
-  const [, setSearch] = useSearchParams();
-  const { revalidate } = useRevalidator();
-  const isLoading = useNavigation().state === 'loading';
+  const { id: userId } = useOutletContext<IAdminSession>();
+  const [search, setSearch] = useSearchParams();
   const pageContainer = useRef<HTMLDivElement>(null);
   const [openId, setOpenId] = useState<number>();
-  const { items, summary } = prices;
-  const opened = items.find(({ id }) => id === openId);
 
-  useReturnFocus(opened !== undefined, pageContainer);
-
-  const show = (change: Partial<IPriceQuery>): void => {
-    setSearch(priceSearch({ ...query, page: 1, ...change }), { replace: 'q' in change });
+  const query = readPriceQuery(search);
+  const show = (change: Partial<IPriceQuery>, replace = false): void => {
+    setSearch(priceSearch({ ...query, page: 1, ...change }), { replace: replace || 'q' in change });
   };
   const [text, setText] = useSearchText(query.q, (q) => {
     show({ q });
   });
+
+  const {
+    data: prices,
+    isLoading,
+    problem,
+    reload,
+  } = useMeasuredList({
+    containerRef: pageContainer,
+    page: query.page,
+    queryKey: JSON.stringify({ q: query.q, filter: query.filter }),
+    onPageChange: (page) => {
+      show({ page }, true);
+    },
+    load: (page, perPage) => loadPrices({ ...query, page }, perPage),
+  });
+
+  const items = prices?.items ?? [];
+  const summary = prices?.summary;
+  const opened = items.find(({ id }) => id === openId);
+
+  useEffect(() => {
+    if (!isLoading && prices !== undefined && openId !== undefined && !opened) setOpenId(undefined);
+  }, [isLoading, prices, openId, opened]);
+
+  useReturnFocus(opened !== undefined, pageContainer);
 
   const columns = useMemo<readonly IDataTableColumn<ProductPrices>[]>(
     () => [
@@ -140,6 +149,7 @@ export const Page = () => {
       {
         key: 'actions',
         header: <span className="sr-only">Thao tác</span>,
+        isEssential: true,
         render: ({ id, name }) => (
           <Button
             size="sm"
@@ -162,11 +172,18 @@ export const Page = () => {
       ref={pageContainer}
       isFitted
       title="Duyệt giá và giá vốn"
+      banner={
+        problem ? (
+          <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+            {problem}
+          </LoadProblem>
+        ) : undefined
+      }
       stats={
         <nav aria-label="Cần xem" className="grid grid-cols-2 gap-2 lg:grid-cols-5">
           {FIGURES.map(({ filter, label, iconName }) => {
             const isShown = query.filter === filter;
-            const count = summary[filter ?? 'products'];
+            const count = summary?.[filter ?? 'products'] ?? 0;
             return (
               <Link
                 key={label}
@@ -176,6 +193,7 @@ export const Page = () => {
               >
                 <StatCard
                   label={label}
+                  isLoading={!summary}
                   value={count}
                   iconName={iconName}
                   tone={figureTone(isShown, isWork(filter) && count > 0)}
@@ -201,7 +219,7 @@ export const Page = () => {
         rowKey={({ id }) => id}
         isLoading={isLoading}
         emptyText="Không có sản phẩm nào khớp."
-        pagination={paginationOf(prices)}
+        pagination={prices ? paginationOf(prices) : undefined}
         onPageChange={(next) => {
           show({ page: next });
         }}
@@ -212,7 +230,7 @@ export const Page = () => {
         <PriceRecordsModal
           product={opened}
           userId={userId}
-          onSaved={revalidate}
+          onSaved={reload}
           onClose={() => {
             setOpenId(undefined);
           }}

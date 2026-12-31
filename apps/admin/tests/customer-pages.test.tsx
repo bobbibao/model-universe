@@ -32,6 +32,7 @@ const account = {
   phone: '0901234567',
   address: '12 Lê Lợi',
   gender: null,
+  birthDate: null,
   avatar: null,
   role: 'USER',
   commerceScopes: [],
@@ -49,7 +50,11 @@ const LIST: Answers = {
 
 it('lists customers first, and a figure narrows the list to those it counts', async () => {
   const { searches, address, user } = openPage('/customers', LIST);
-  expect(await screen.findByRole('link', { name: 'Nguyễn An' })).toHaveAttribute('href', '/customers/3');
+  const customerLink = await screen.findByRole('link', { name: 'Nguyễn An' });
+  expect(customerLink).toHaveAttribute('href', '/customers/3');
+  expect(customerLink.parentElement).toHaveClass('relative', 'max-sm:min-h-11');
+  expect(customerLink).toHaveClass('after:absolute', 'after:inset-0');
+  expect(customerLink.parentElement).not.toHaveClass('min-h-11');
   expect(searches('GET users')[0]).toContain('role=USER');
   await user.click(screen.getByRole('link', { name: /Khách quay lại/ }));
   expect(await screen.findByRole('link', { name: /Khách quay lại/, current: true })).toBeInTheDocument();
@@ -81,7 +86,9 @@ it('changes a role only after a confirmation, and says why the server refuses', 
   await user.click(screen.getByRole('combobox', { name: 'Vai trò của Nguyễn An' }));
   await user.click(await screen.findByRole('option', { name: 'Nhân viên' }));
   expect(sent('PUT users/3/role')).toEqual([]);
-  await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Đổi vai trò' }));
+  const roleDialog = screen.getByRole('alertdialog');
+  expect(roleDialog).toHaveTextContent('Quyền Tài chính và Pháp chế đã cấp cũng bị gỡ.');
+  await user.click(within(roleDialog).getByRole('button', { name: 'Đổi vai trò' }));
   await vi.waitFor(() => {
     expect(sent('PUT users/3/role')).toEqual([{ role: 'STAFF' }]);
   });
@@ -159,7 +166,7 @@ it('keeps customers from staff, who still answer the messages', async () => {
     id: 9,
     name: 'An',
     email: 'an@test.example',
-    phone: null,
+    phone: '0901234567',
     company: null,
     message: 'Shop còn hàng không?',
     status: 'NEW',
@@ -173,7 +180,14 @@ it('keeps customers from staff, who still answer the messages', async () => {
     },
     'STAFF',
   );
-  await user.click(await screen.findByRole('button', { name: 'An' }));
+  const senderButton = await screen.findByRole('button', { name: 'An' });
+  expect(senderButton.parentElement).toHaveClass('relative', 'max-sm:min-h-11');
+  expect(senderButton).toHaveClass('after:absolute', 'after:inset-0');
+  expect(senderButton.parentElement).not.toHaveClass('min-h-11');
+  await user.click(senderButton);
+  const dialog = within(await screen.findByRole('dialog'));
+  expect(dialog.getByRole('link', { name: message.email })).toHaveClass('max-sm:min-h-11');
+  expect(dialog.getByRole('link', { name: message.phone })).toHaveClass('max-sm:min-h-11');
   expect(screen.getByText('1 tin mới')).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Khách hàng' })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Đánh dấu đã xử lý' }));
@@ -195,10 +209,10 @@ it('lets the owner choose what an admin decides about money, with a reason', asy
     'GET me': () => ({ body: signedIn('ADMIN', true) }),
     'POST commerce/access/9': () => ({ body: { user: account } }),
   });
-  const finance = await screen.findByRole('checkbox', { name: /Finance/ });
+  const finance = await screen.findByRole('checkbox', { name: /Tài chính/ });
   expect(finance).toBeChecked();
   await user.click(finance);
-  await user.click(screen.getByRole('checkbox', { name: /Compliance/ }));
+  await user.click(screen.getByRole('checkbox', { name: /Pháp chế/ }));
   await user.click(screen.getByRole('button', { name: 'Lưu quyền' }));
   expect(sent('POST commerce/access/9')).toEqual([]);
   await user.type(screen.getByRole('textbox', { name: /Lý do/ }), 'Đổi việc');
@@ -256,4 +270,76 @@ it('shows the permissions of a colleague to nobody but the owner', async () => {
   await screen.findByRole('heading', { name: /Nguyễn An/ });
   expect(screen.queryByText('Quyền và xác thực')).not.toBeInTheDocument();
   expect(searches('GET commerce/access')).toEqual([]);
+});
+
+it('clears the search box when a segment link resets the URL search', async () => {
+  const { address, user } = openPage('/customers?q=an', LIST);
+  const search = await screen.findByPlaceholderText('Tìm tên, email, số điện thoại…');
+  expect(search).toHaveValue('an');
+  await user.click(screen.getByRole('link', { name: /Khách quay lại/ }));
+  expect(await screen.findByRole('link', { name: /Khách quay lại/, current: true })).toBeInTheDocument();
+  expect(address()).toBe('/customers?segment=repeat');
+  expect(search).toHaveValue('');
+});
+
+it('lets the owner retry loading permissions after a temporary error', async () => {
+  let attempts = 0;
+  const { user } = openPage('/customers/9', {
+    ...COLLEAGUE,
+    'GET me': () => ({ body: signedIn('ADMIN', true) }),
+    'GET commerce/access': () => {
+      attempts += 1;
+      if (attempts === 1) return { status: 500, body: { code: 'internal', message: '-' } };
+      return {
+        body: { canAssign: true, ...pageOf({ ...account, id: 9, role: 'ADMIN', commerceScopes: ['finance'] }) },
+      };
+    },
+  });
+  expect(await screen.findByRole('alert')).toHaveTextContent(/Chưa thực hiện được/);
+  await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+  expect(await screen.findByRole('checkbox', { name: /Tài chính/ })).toBeChecked();
+});
+
+it('keeps the contact message modal open while updating status so errors are not swallowed', async () => {
+  const message = {
+    id: 9,
+    name: 'An',
+    email: 'an@test.example',
+    phone: null,
+    company: null,
+    message: 'Shop còn hàng không?',
+    status: 'NEW',
+    createdAt: AT,
+  };
+  let finish: (() => void) | undefined;
+  const { user } = openPage('/contacts', { 'GET contacts': () => ({ body: pageOf(message) }) }, 'STAFF');
+  const stubbedFetch = globalThis.fetch;
+  vi.stubGlobal('fetch', (input: Request | string, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input.url;
+    const method = typeof input === 'string' ? (init?.method ?? 'GET') : input.method;
+    if (method === 'PUT' && url.includes('/contacts/9/status')) {
+      return new Promise<Response>((resolve) => {
+        finish = () => {
+          resolve(
+            new Response(JSON.stringify({ code: 'internal', message: '-' }), {
+              status: 500,
+              headers: { 'Content-Type': 'application/json' },
+            }),
+          );
+        };
+      });
+    }
+    return stubbedFetch(input, init);
+  });
+  const senderButton = await screen.findByRole('button', { name: 'An' });
+  expect(senderButton.parentElement).toHaveClass('relative', 'max-sm:min-h-11');
+  expect(senderButton).toHaveClass('after:absolute', 'after:inset-0');
+  expect(senderButton.parentElement).not.toHaveClass('min-h-11');
+  await user.click(senderButton);
+  const dialog = await screen.findByRole('dialog');
+  await user.click(within(dialog).getByRole('button', { name: 'Đánh dấu đã xử lý' }));
+  await user.keyboard('{Escape}');
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  finish?.();
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent(/Chưa thực hiện được/);
 });

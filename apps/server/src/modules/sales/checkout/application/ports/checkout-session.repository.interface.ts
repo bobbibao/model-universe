@@ -12,6 +12,7 @@ export type NewCheckoutSession = Pick<
   | 'hasMarketingConsent'
   | 'expiresAt'
   | 'heldItems'
+  | 'heldGifts'
   | 'subtotalVnd'
   | 'discountVnd'
   | 'shippingFeeVnd'

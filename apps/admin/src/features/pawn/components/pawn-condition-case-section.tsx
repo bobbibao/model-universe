@@ -2,6 +2,7 @@ import { Button, FormField, FormPageSection, Input, Money, StatusBadge, useDebou
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
 import { MoneyField, SelectField, TextAreaField } from '../../../components/forms/fields';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { useWrite } from '../../../hooks/use-write';
@@ -51,7 +52,10 @@ const ModelFamilyPicker = ({
         setFound(rows);
         setProblem(undefined);
       } catch (error) {
-        if (isCurrent) setProblem(problemMessage(error));
+        if (isCurrent) {
+          setFound(undefined);
+          setProblem(problemMessage(error));
+        }
       }
     };
     void run();
@@ -78,37 +82,46 @@ const ModelFamilyPicker = ({
             value={text}
             onChange={(event) => {
               setText(event.target.value);
+              setFound(undefined);
+              setProblem(undefined);
             }}
           />
         )}
       </FormField>
       {text.trim() && found ? (
-        <ul
-          aria-label="Mẫu tìm thấy"
-          className="max-h-60 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
-        >
-          {found.length === 0 ? <li className="px-4 py-3 text-sm text-muted">Không tìm thấy mẫu phù hợp.</li> : null}
-          {found.map((family) => (
-            <li key={family.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setText('');
-                  setFound(undefined);
-                  onPick(family);
-                }}
-                className="flex min-h-11 w-full cursor-pointer flex-col px-4 py-2 text-left text-sm hover:bg-fill dark:hover:bg-meta-4"
-              >
-                <span className="font-medium">{family.name}</span>
-                <span className="text-xs text-muted dark:text-bodydark">
-                  {family.brandName}
-                  {family.modelCode ? ` · ${family.modelCode}` : ''}
-                  {family.scale ? ` · ${family.scale}` : ''}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <p role="status" className="sr-only">
+            {found.length === 0 ? 'Không tìm thấy mẫu phù hợp.' : `Tìm thấy ${found.length} mẫu phù hợp.`}
+          </p>
+          <ul
+            aria-label="Mẫu tìm thấy"
+            className="max-h-60 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
+          >
+            {found.length === 0 ? (
+              <li className="px-4 py-3 text-sm text-muted dark:text-bodydark">Không tìm thấy mẫu phù hợp.</li>
+            ) : null}
+            {found.map((family) => (
+              <li key={family.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setText('');
+                    setFound(undefined);
+                    onPick(family);
+                  }}
+                  className="flex min-h-11 w-full cursor-pointer flex-col px-4 py-2 text-left text-sm hover:bg-fill dark:hover:bg-meta-4"
+                >
+                  <span className="font-medium">{family.name}</span>
+                  <span className="text-xs text-muted dark:text-bodydark">
+                    {family.brandName}
+                    {family.modelCode ? ` · ${family.modelCode}` : ''}
+                    {family.scale ? ` · ${family.scale}` : ''}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : null}
     </div>
   );
@@ -119,6 +132,7 @@ export const PawnConditionCaseSection = ({ value, onChanged }: IPawnConditionCas
   const isEditable = value.status === 'submitted' || value.status === 'quoted';
   const [nodes, setNodes] = useState<readonly ConditionNode[]>([]);
   const [loadProblem, setLoadProblem] = useState<string>();
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [modelFamilyId, setModelFamilyId] = useState<number | null>(conditionCase?.modelFamilyId ?? null);
   const [pickedFamily, setPickedFamily] = useState<ModelFamily | null>(null);
   const [itemTypeKey, setItemTypeKey] = useState<ItemType>(conditionCase?.itemTypeKey ?? 'preowned');
@@ -130,6 +144,7 @@ export const PawnConditionCaseSection = ({ value, onChanged }: IPawnConditionCas
   const [salePriceVnd, setSalePriceVnd] = useState<number | null>(conditionCase?.salePriceVnd ?? null);
   const [details, setDetails] = useState('');
   const [hasMissingDetails, setHasMissingDetails] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'approve' | 'request_evidence' | 'reject' | null>(null);
   const { write, isBusy, problem } = useWrite();
 
   useEffect(() => {
@@ -147,7 +162,7 @@ export const PawnConditionCaseSection = ({ value, onChanged }: IPawnConditionCas
     return () => {
       isCurrent = false;
     };
-  }, [conditionCase, isEditable]);
+  }, [conditionCase, isEditable, loadAttempt]);
 
   if (!conditionCase) return null;
 
@@ -183,27 +198,32 @@ export const PawnConditionCaseSection = ({ value, onChanged }: IPawnConditionCas
       return;
     }
     setHasMissingDetails(false);
-    const result = await write(async () => {
-      await decidePawnConditionCase(
-        value.id,
-        action === 'approve'
-          ? {
-              expectedVersion: value.version,
-              action,
-              details: trimmed,
-              ...(modelFamilyId !== null && { modelFamilyId }),
-              itemTypeKey,
-              conditionNodeIds: [...conditionNodeIds],
-              ...(baseProduct && { baseProductId: baseProduct.id }),
-              ...(!hasApprovedMatch && salePriceVnd !== null && salePriceVnd > 0 && { salePriceVnd }),
-            }
-          : { expectedVersion: value.version, action, details: trimmed },
-      );
-    });
-    if (result.isDone) {
-      setDetails('');
-      setMatched(null);
-      void onChanged();
+    setPendingAction(action);
+    try {
+      const result = await write(async () => {
+        await decidePawnConditionCase(
+          value.id,
+          action === 'approve'
+            ? {
+                expectedVersion: value.version,
+                action,
+                details: trimmed,
+                ...(modelFamilyId !== null && { modelFamilyId }),
+                itemTypeKey,
+                conditionNodeIds: [...conditionNodeIds],
+                ...(baseProduct && { baseProductId: baseProduct.id }),
+                ...(!hasApprovedMatch && salePriceVnd !== null && salePriceVnd > 0 && { salePriceVnd }),
+              }
+            : { expectedVersion: value.version, action, details: trimmed },
+        );
+      });
+      if (result.isDone) {
+        setDetails('');
+        setMatched(null);
+        void onChanged();
+      }
+    } finally {
+      setPendingAction(null);
     }
   };
 
@@ -252,7 +272,16 @@ export const PawnConditionCaseSection = ({ value, onChanged }: IPawnConditionCas
 
       {isEditable ? (
         <div className="flex flex-col gap-4 border-t border-ivory-line pt-4 dark:border-strokedark">
-          {loadProblem ? <Alert>{loadProblem}</Alert> : null}
+          {loadProblem ? (
+            <LoadProblem
+              onRetry={() => {
+                setLoadProblem(undefined);
+                setLoadAttempt((attempt) => attempt + 1);
+              }}
+            >
+              {loadProblem}
+            </LoadProblem>
+          ) : null}
           {matchProblem ? <Alert>{matchProblem}</Alert> : null}
           {problem ? <Alert>{problem}</Alert> : null}
 
@@ -349,13 +378,30 @@ export const PawnConditionCaseSection = ({ value, onChanged }: IPawnConditionCas
           />
 
           <div className="flex flex-wrap gap-2">
-            <Button type="button" isLoading={isBusy} onClick={() => void submit('approve')}>
+            <Button
+              type="button"
+              isLoading={isBusy && pendingAction === 'approve'}
+              disabled={isBusy}
+              onClick={() => void submit('approve')}
+            >
               Duyệt tổ hợp & giá S
             </Button>
-            <Button type="button" variant="secondary" disabled={isBusy} onClick={() => void submit('request_evidence')}>
+            <Button
+              type="button"
+              variant="secondary"
+              isLoading={isBusy && pendingAction === 'request_evidence'}
+              disabled={isBusy}
+              onClick={() => void submit('request_evidence')}
+            >
               Yêu cầu thêm ảnh cho tổ hợp
             </Button>
-            <Button type="button" variant="danger" disabled={isBusy} onClick={() => void submit('reject')}>
+            <Button
+              type="button"
+              variant="danger"
+              isLoading={isBusy && pendingAction === 'reject'}
+              disabled={isBusy}
+              onClick={() => void submit('reject')}
+            >
               Từ chối tổ hợp
             </Button>
           </div>

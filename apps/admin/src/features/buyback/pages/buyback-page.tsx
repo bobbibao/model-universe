@@ -73,7 +73,7 @@ const TradeQuoteSection = ({ value }: { readonly value: Buyback }) => {
     >
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         <div>
-          <dt className="text-muted dark:text-bodydark">Món shop đổi lấy</dt>
+          <dt className="text-muted dark:text-bodydark">Món cửa hàng đổi lấy</dt>
           <dd className="font-medium">
             <Link to={`/products/${quote.productId}`} className="underline">
               {value.tradeProduct ? `${value.tradeProduct.name} (${value.tradeProduct.sku})` : `#${quote.productId}`}
@@ -82,7 +82,7 @@ const TradeQuoteSection = ({ value }: { readonly value: Buyback }) => {
           </dd>
         </div>
         <div>
-          <dt className="text-muted dark:text-bodydark">Giá món shop</dt>
+          <dt className="text-muted dark:text-bodydark">Giá món cửa hàng</dt>
           <dd className="font-medium">
             <Money amountVnd={quote.itemPriceVnd} size="sm" />
           </dd>
@@ -104,7 +104,7 @@ const TradeQuoteSection = ({ value }: { readonly value: Buyback }) => {
               </>
             ) : difference < 0 ? (
               <>
-                Shop trả lại <Money amountVnd={Math.abs(difference)} size="sm" />
+                Cửa hàng trả lại <Money amountVnd={Math.abs(difference)} size="sm" />
               </>
             ) : (
               'Ngang giá'
@@ -115,8 +115,8 @@ const TradeQuoteSection = ({ value }: { readonly value: Buyback }) => {
       {difference !== null && difference < 0 && quote.status === 'ready' ? (
         <Alert tone={quote.refundApprovedByUserId !== null ? 'info' : 'warning'}>
           {quote.refundApprovedByUserId !== null
-            ? 'Admin đã duyệt khoản shop trả lại.'
-            : 'Khoản shop trả lại cần Admin duyệt trước khi khách chấp nhận.'}
+            ? 'Quản trị viên đã duyệt khoản cửa hàng trả lại.'
+            : 'Khoản cửa hàng trả lại cần quản trị viên duyệt trước khi khách chấp nhận.'}
         </Alert>
       ) : null}
       {value.differenceTransfer ? (
@@ -215,12 +215,12 @@ export const Page = () => {
         {estimate ? (
           <dl className="grid gap-3 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-muted dark:text-bodydark">Giá thu dự kiến (máy chủ)</dt>
+              <dt className="text-muted dark:text-bodydark">Giá thu dự kiến (hệ thống)</dt>
               <dd className="font-semibold">
                 {estimate.estimateVnd !== null && estimate.manualReview === null ? (
                   <Money amountVnd={estimate.estimateVnd} size="sm" />
                 ) : (
-                  'Admin định giá'
+                  'Quản trị viên định giá'
                 )}
               </dd>
             </div>
@@ -274,7 +274,7 @@ export const Page = () => {
         {payout ? (
           <Alert tone="info">
             Đã ghi nhận tất toán <Money amountVnd={payout.amountVnd} size="sm" /> (
-            {payout.direction === 'customer_pays' ? 'khách trả chênh lệch' : 'shop chi trả'}) · Mã{' '}
+            {payout.direction === 'customer_pays' ? 'khách trả chênh lệch' : 'cửa hàng chi trả'}) · Mã{' '}
             <strong>{payout.externalReference}</strong> · {formatDateTime(payout.createdAt)}. {payout.reason}
           </Alert>
         ) : null}
@@ -299,7 +299,7 @@ export const Page = () => {
           </div>
           {value.inspectedIssues !== null ? (
             <div className="flex flex-col gap-2">
-              <h3 className="text-sm font-medium">Lỗi shop kiểm thực tế ({value.inspectedIssues.length})</h3>
+              <h3 className="text-sm font-medium">Lỗi cửa hàng kiểm thực tế ({value.inspectedIssues.length})</h3>
               <IssueTags issues={value.inspectedIssues} />
             </div>
           ) : null}
@@ -350,7 +350,7 @@ export const Page = () => {
           <EvidenceLinks files={value.evidence} emptyText="Chưa có tệp nào." />
         </div>
         <div className="flex flex-col gap-2 border-t border-ivory-line pt-3 dark:border-strokedark">
-          <h3 className="text-sm font-medium">Shop kiểm hàng ({value.inspectionEvidence.length})</h3>
+          <h3 className="text-sm font-medium">Cửa hàng kiểm hàng ({value.inspectionEvidence.length})</h3>
           <EvidenceLinks files={value.inspectionEvidence} emptyText="Chưa có ảnh hoặc video kiểm hàng." />
         </div>
       </FormPageSection>

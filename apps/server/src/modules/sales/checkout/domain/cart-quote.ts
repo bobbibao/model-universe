@@ -1,3 +1,4 @@
+import type { IGivenGift } from '#common/domain/given-gift.js';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 
@@ -7,6 +8,7 @@ const QUOTE_LIFETIME_MS = 30 * 60_000;
 export interface IQuoteContent {
   readonly customerUserId: number | null;
   readonly items: readonly { readonly productId: number; readonly quantity: number; readonly unitVnd: number }[];
+  readonly gifts: readonly Pick<IGivenGift, 'giftId' | 'quantity'>[];
   readonly couponCode: string | null;
   readonly freeshipCode: string | null;
   readonly voucherDiscountVnd: number;
@@ -24,10 +26,11 @@ const digestOf = (content: IQuoteContent): string => {
   const items = content.items
     .toSorted((a, b) => a.productId - b.productId)
     .map(({ productId, quantity, unitVnd }) => [productId, quantity, unitVnd]);
+  const gifts = content.gifts.toSorted((a, b) => a.giftId - b.giftId).map(({ giftId, quantity }) => [giftId, quantity]);
   const { customerUserId, couponCode, freeshipCode, voucherDiscountVnd, rankDiscountVnd } = content;
   const benefits = [couponCode, freeshipCode, voucherDiscountVnd, rankDiscountVnd];
   return createHash('sha256')
-    .update(JSON.stringify([customerUserId, items, benefits, content.ruleVersion, content.policyVersion]))
+    .update(JSON.stringify([customerUserId, items, benefits, content.ruleVersion, content.policyVersion, gifts]))
     .digest('base64url');
 };
 

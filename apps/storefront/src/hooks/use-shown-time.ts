@@ -17,14 +17,14 @@ export interface IShownTime {
 
 /** Times as the browser writes them in the language of the page, on the clock of the shop. */
 export const useShownTime = (): IShownTime => {
-  const locale = useLocale();
+  const language = useLocale() === 'en' ? 'en-GB' : 'vi-VN';
   return useMemo(
     () => ({
-      date: (at) => new Date(at).toLocaleDateString(locale, SHOP_TIME),
-      dateTime: (at) => new Date(at).toLocaleString(locale, SHOP_TIME),
-      short: (at) => new Date(at).toLocaleString(locale, { ...SHOP_TIME, dateStyle: 'short', timeStyle: 'short' }),
-      clock: (at) => new Date(at).toLocaleTimeString(locale, SHOP_TIME),
+      date: (at) => new Date(at).toLocaleDateString(language, SHOP_TIME),
+      dateTime: (at) => new Date(at).toLocaleString(language, SHOP_TIME),
+      short: (at) => new Date(at).toLocaleString(language, { ...SHOP_TIME, dateStyle: 'short', timeStyle: 'short' }),
+      clock: (at) => new Date(at).toLocaleTimeString(language, SHOP_TIME),
     }),
-    [locale],
+    [language],
   );
 };

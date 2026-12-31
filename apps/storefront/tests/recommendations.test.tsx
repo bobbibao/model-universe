@@ -237,10 +237,15 @@ describe('the reminder to review', () => {
   it('leads to the products that wait, and stays away for a while on request', async () => {
     const { unmount } = open(2);
     expect(await screen.findByText('2 sản phẩm chờ đánh giá')).toBeInTheDocument();
-    expect(screen.getByText('Nhận đến +80 điểm khi đánh giá kèm ảnh')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Đánh giá ngay' }));
+    expect(screen.getByText('Nhận đến +30 điểm khi đánh giá kèm ảnh')).toBeInTheDocument();
+    const openButton = screen.getByRole('button', { name: 'Đánh giá ngay' });
+    openButton.focus();
+    fireEvent.click(openButton);
     expect(screen.getByRole('dialog', { name: 'Đánh giá nhận điểm' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
+    const closeButton = screen.getByRole('button', { name: 'Đóng' });
+    expect(closeButton).toHaveFocus();
+    fireEvent.click(closeButton);
+    expect(openButton).toHaveFocus();
     fireEvent.click(screen.getByRole('button', { name: 'Để sau' }));
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     unmount();

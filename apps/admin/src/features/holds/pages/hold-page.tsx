@@ -40,7 +40,7 @@ const Facts = ({ hold, canViewCustomer }: { readonly hold: Hold; readonly canVie
     ['Giữ đến', hold.expiresAt && formatDateTime(hold.expiresAt)],
     ['Đã gia hạn', hold.extensionDays > 0 && `${hold.extensionDays} ngày`],
     ['Hàng trong kho', hold.isStockHeld ? 'Đang được giữ riêng' : 'Không giữ'],
-    ['Mã giảm giá', hold.couponCode],
+    ['Mã ưu đãi', hold.couponCode],
     ['Nhận hàng', hold.deliveryMethod && (hold.deliveryMethod === 'pickup' ? 'Tại cửa hàng' : 'Giao tận nơi')],
     ['Người nhận', recipient && `${recipient.recipientName} · ${recipient.phone}`],
     [

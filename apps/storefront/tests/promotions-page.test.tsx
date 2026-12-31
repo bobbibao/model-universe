@@ -11,6 +11,7 @@ import {
 } from '@/features/promotions/utils/promotions';
 import { RewardCelebration } from '@/features/loyalty/components/reward-celebration';
 import { SessionProvider } from '@/features/session/components/session-provider';
+import { shortAmount } from '@/hooks/use-shop-format';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
@@ -49,7 +50,12 @@ const PROMOTIONS: Promotions = {
   loyaltyOpen: true,
   standing: [SHIPPING],
   drops: [DROP, { ...DROP, id: 3, title: 'Mã đã hết', remaining: 0 }],
-  wheelPrizes: ['+2 điểm', 'Freeship 30K', 'Giảm 3%', 'Chúc may mắn'],
+  wheelPrizes: [
+    { id: 11, label: '+2 điểm' },
+    { id: 12, label: 'Freeship 30K' },
+    { id: 13, label: 'Giảm 3%' },
+    { id: 14, label: 'Chúc may mắn' },
+  ],
   missions: [
     { key: 'first_order', points: 30 },
     { key: 'review', points: 15 },
@@ -68,6 +74,7 @@ const mineOf = (values: Partial<MyPromotions> = {}): MyPromotions => ({
     { key: 'review', claimed: false, ready: false },
   ],
   saved: [],
+  referral: { code: 'HAKX7B', friends: 0, points: 0, canEnterCode: false },
   ...values,
 });
 
@@ -138,7 +145,7 @@ describe('the offers of a member', () => {
     open(
       {
         [MINE]: { body: mineOf() },
-        'POST /api/v1/promotions/wheel': { body: { index: 2, label: 'Giảm 3%', prize, couponCode: 'WVC261224-7' } },
+        'POST /api/v1/promotions/wheel': { body: { prizeId: 13, label: 'Giảm 3%', prize, couponCode: 'WVC261224-7' } },
       },
       'en',
     );
@@ -146,6 +153,30 @@ describe('the offers of a member', () => {
     await press('Spin');
     const dialog = within(await screen.findByRole('dialog', { name: 'Lucky wheel: 3% off' }));
     expect(dialog.getByText('WVC261224-7')).toBeInTheDocument();
+  });
+
+  it('tells a prize that the shop added after the page was loaded', async () => {
+    const prize = { kind: 'voucher', percent: 9, maxDiscountVnd: 50_000, minOrderVnd: 0 };
+    open({
+      [MINE]: { body: mineOf() },
+      'POST /api/v1/promotions/wheel': { body: { prizeId: 99, label: 'Quà Tết', prize, couponCode: 'WVC261224-7' } },
+    });
+    await screen.findByText('Chuỗi hiện tại: 2/7 ngày');
+    await press('Quay');
+    expect(await screen.findByRole('dialog', { name: 'Vòng quay may mắn: Quà Tết' })).toBeInTheDocument();
+  });
+
+  it('closes the wheel while no prize is on it', async () => {
+    fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: ACCOUNT } }, ...LISTS, [MINE]: { body: mineOf() } });
+    const promotions = { ...PROMOTIONS, wheelPrizes: [] };
+    renderPage(
+      <SessionProvider>
+        <DealsPage locale="vi" promotions={promotions} events={[]} renderedAt="2026-12-24T03:00:00.000Z" />
+      </SessionProvider>,
+      'vi',
+    );
+    expect(await screen.findByRole('button', { name: 'Vòng quay đang tạm nghỉ' })).toBeDisabled();
+    expect(screen.queryByText('Bạn còn 1 lượt quay hôm nay')).not.toBeInTheDocument();
   });
 
   it('saves a voucher and shows its code from then on', async () => {
@@ -180,6 +211,32 @@ describe('the offers of a member', () => {
     });
   });
 
+  it('gives a member a code for friends, and says what it brought', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }));
+    open({ [MINE]: { body: mineOf({ referral: { code: 'HAKX7B', friends: 2, points: 100, canEnterCode: false } }) } });
+    expect(await screen.findByText('HAKX7B')).toBeInTheDocument();
+    expect(screen.getByText('2 người đã đăng ký, bạn nhận 100 điểm.')).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('Mã giới thiệu')).toBeNull();
+    await press('Sao chép mã giới thiệu');
+    expect(writeText).toHaveBeenCalledWith('HAKX7B');
+    await press('Gửi cho bạn bè');
+    await waitFor(() => {
+      expect(writeText).toHaveBeenLastCalledWith(`${location.origin}/vi/auth/signup?ref=HAKX7B`);
+    });
+  });
+
+  it('lets a new member enter the code of a friend', async () => {
+    const api = open({
+      [MINE]: { body: mineOf({ referral: { code: 'HAKX7B', friends: 0, points: 0, canEnterCode: true } }) },
+      'POST /api/v1/promotions/referral': { body: { points: 20 } },
+    });
+    fireEvent.change(await screen.findByPlaceholderText('Mã giới thiệu'), { target: { value: ' good22 ' } });
+    fireEvent.submit(screen.getByPlaceholderText('Mã giới thiệu').closest('form')!);
+    expect(await screen.findByRole('dialog', { name: 'Nhập mã giới thiệu' })).toBeInTheDocument();
+    expect(api.callsOf('POST /api/v1/promotions/referral')).toEqual([{ code: 'good22' }]);
+  });
+
   it('shows a guest the offers and asks to sign in for them', async () => {
     open({}, 'vi', null);
     expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toHaveAttribute(
@@ -188,7 +245,7 @@ describe('the offers of a member', () => {
     );
     expect(screen.getByRole('button', { name: 'Sao chép mã' })).toHaveAttribute('title', 'FREESHIP30');
     await press('Quay');
-    expect(await screen.findByText('Vui lòng đăng nhập để nhận ưu đãi.')).toBeInTheDocument();
+    expect(await screen.findByText('Đăng nhập để có ưu đãi')).toBeInTheDocument();
   });
 
   it('lists the conditions of a voucher', async () => {
@@ -198,6 +255,71 @@ describe('the offers of a member', () => {
     const terms = within(await screen.findByRole('dialog', { name: 'Chi tiết: Freeship 30K' }));
     expect(terms.getByText(/Giảm phí vận chuyển, tối đa 30\.000/)).toBeInTheDocument();
     expect(terms.getByText(/Từ 500\.000 ₫ tiền sản phẩm/)).toBeInTheDocument();
+  });
+
+  it('shows an error with retry when member promotions fail to load', async () => {
+    let shouldFail = true;
+    open({ [MINE]: () => (shouldFail ? refusal(503, 'UNAVAILABLE') : { body: mineOf() }) });
+    const alert = await screen.findByRole('alert');
+    shouldFail = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByText('Chuỗi hiện tại: 2/7 ngày')).toBeInTheDocument();
+  });
+
+  it('shows an unavailable notice without dead anchor links when promotions fail on the server', () => {
+    fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: null } }, ...LISTS });
+    renderPage(
+      <SessionProvider>
+        <DealsPage locale="vi" promotions={null} events={[]} renderedAt="2026-12-24T03:00:00.000Z" />
+      </SessionProvider>,
+      'vi',
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Chưa tải được ưu đãi lúc này. Vui lòng tải lại trang.');
+    expect(screen.queryByRole('navigation', { name: 'Các mục ưu đãi' })).toBeNull();
+  });
+
+  it('names the voucher filter tablist and formats stubs without rounding by locale', () => {
+    expect(shortAmount(1_250_000, 'vi')).toBe('1,25TR');
+    expect(shortAmount(1_250_000, 'en')).toBe('1.25M');
+    expect(shortAmount(45_500, 'vi')).toBe('45,5K');
+    expect(shortAmount(45_500, 'en')).toBe('45.5K');
+    expect(shortAmount(1_250_500, 'vi')).toBe('1,2505TR');
+    expect(shortAmount(45_250, 'vi')).toBe('45,25K');
+
+    const millionVoucher: Promotions['standing'][number] = {
+      ...TERMS,
+      ...{ id: 9, code: 'BIG15', title: 'Giảm lớn', benefitType: 'discount', isClaimRequired: false },
+      ...{ fixedAmountVnd: 1_250_000, minOrderVnd: 5_000_000 },
+    };
+    const halfThousandShip: Promotions['standing'][number] = {
+      ...TERMS,
+      ...{ id: 10, code: 'SHIP455', title: 'Freeship 45,5K', benefitType: 'freeship', isClaimRequired: false },
+      ...{ maxShippingVnd: 45_500, minOrderVnd: 300_000 },
+    };
+    const promotions: Promotions = { ...PROMOTIONS, standing: [millionVoucher, halfThousandShip], drops: [] };
+    fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: null } }, ...LISTS });
+
+    const { unmount } = renderPage(
+      <SessionProvider>
+        <DealsPage locale="en" promotions={promotions} events={[]} renderedAt="2026-12-24T03:00:00.000Z" />
+      </SessionProvider>,
+      'en',
+    );
+    expect(screen.getByRole('tablist', { name: 'Vouchers' })).toBeInTheDocument();
+    expect(screen.getByText('1.25M')).toBeInTheDocument();
+    expect(screen.getByText('45.5K')).toBeInTheDocument();
+    expect(screen.queryByText(/TR/)).toBeNull();
+    unmount();
+
+    renderPage(
+      <SessionProvider>
+        <DealsPage locale="vi" promotions={promotions} events={[]} renderedAt="2026-12-24T03:00:00.000Z" />
+      </SessionProvider>,
+      'vi',
+    );
+    expect(screen.getByRole('tablist', { name: 'Mã giảm giá' })).toBeInTheDocument();
+    expect(screen.getByText('1,25TR')).toBeInTheDocument();
+    expect(screen.getByText('45,5K')).toBeInTheDocument();
   });
 });
 

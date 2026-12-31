@@ -9,10 +9,11 @@ import {
   StatusBadge,
   useToast,
 } from '@mu/ui';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { MoneyField, SelectField, TextField } from '../../../components/forms/fields';
 import { useWrite } from '../../../hooks/use-write';
+import { useReturnFocus } from '../../../lib/focus/focus-management';
 import {
   BASIS_LABELS,
   CATEGORY_LABELS,
@@ -183,8 +184,11 @@ interface ICostTypesTabProps {
 export const CostTypesTab = ({ types, onSaved }: ICostTypesTabProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
+  const container = useRef<HTMLDivElement>(null);
   const [edited, setEdited] = useState<CostType | null>();
   const [removed, setRemoved] = useState<CostType>();
+
+  useReturnFocus(edited !== undefined || removed !== undefined, container);
 
   const remove = async ({ id, name, version }: CostType): Promise<void> => {
     const body = { expectedVersion: version };
@@ -228,7 +232,7 @@ export const CostTypesTab = ({ types, onSaved }: ICostTypesTabProps) => {
   };
 
   return (
-    <div className="space-y-4">
+    <div ref={container} className="space-y-4">
       {problem ? <Alert>{problem}</Alert> : null}
       <DataTable
         columns={[...COLUMNS, actions]}

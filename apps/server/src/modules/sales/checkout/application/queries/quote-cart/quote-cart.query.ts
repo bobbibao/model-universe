@@ -29,6 +29,8 @@ export interface ICartView extends CartBenefits {
   /** An order with its id is refused when anything shown here changed; `null` while a line cannot be bought. */
   readonly quote: ISignedQuote | null;
   readonly lines: readonly (ICartLine & { readonly product: CartProduct | null })[];
+  /** What the shop adds for free. */
+  readonly gifts: IPricedCart['gifts'];
   readonly subtotalVnd: number;
   /** The goods of the shop itself: benefits count only on these. */
   readonly benefitSubtotalVnd: number;

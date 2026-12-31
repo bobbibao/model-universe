@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { LineIcon } from '@/components/icons/line-icon';
 import { TextField } from '@/components/forms/text-field';
 import { draftOf, placeOf, type SavedAddress } from '@/features/account/utils/address';
@@ -88,48 +88,102 @@ export interface IDeliveryAddressProps {
 export const DeliveryAddress = ({ draft, onChange, errors, children }: IDeliveryAddressProps) => {
   const t = useTranslations('checkout');
   const tSaved = useTranslations('checkout.savedAddresses');
+  const tCommon = useTranslations('common');
   const [rows, setRows] = useState<readonly SavedAddress[]>();
+  const [hasFailed, setHasFailed] = useState(false);
+  const [isEnteringNew, setIsEnteringNew] = useState(false);
+  const [round, setRound] = useState(0);
   const [selected, setSelected] = useState<SavedAddress>();
   const [isChoosing, setIsChoosing] = useState(false);
+  const latestDraft = useRef(draft);
+  const latestOnChange = useRef(onChange);
+
+  useEffect(() => {
+    latestDraft.current = draft;
+    latestOnChange.current = onChange;
+  }, [draft, onChange]);
 
   const choose = (row: SavedAddress): void => {
     const { recipientName, phone } = row.shipping;
     setSelected(row);
     setIsChoosing(false);
-    onChange({
-      contact: { recipientName: recipientName || draft.contact.recipientName, phone: phone || draft.contact.phone },
+    setIsEnteringNew(false);
+    latestOnChange.current({
+      contact: {
+        recipientName: recipientName || latestDraft.current.contact.recipientName,
+        phone: phone || latestDraft.current.contact.phone,
+      },
       address: draftOf(row),
     });
   };
   const addNew = (): void => {
     setSelected(undefined);
     setIsChoosing(false);
+    setIsEnteringNew(true);
     onChange({ address: {} });
+  };
+  const retry = (): void => {
+    setRows(undefined);
+    setHasFailed(false);
+    setRound((count) => count + 1);
   };
 
   useEffect(() => {
     let isCurrent = true;
-    const take = (book: readonly SavedAddress[]): void => {
-      if (!isCurrent) return;
-      setRows(book);
-      const drafted = book.find((row) => isDrafted(row, draft));
-      if (drafted) setSelected(drafted);
-      else if (!draft.address.communeCode && !draft.address.street && book[0]) choose(book[0]);
-    };
-    answerOf(visitorApi().GET('/api/v1/addresses')).then(take, () => {
-      take([]);
-    });
+    answerOf(visitorApi().GET('/api/v1/addresses')).then(
+      (book) => {
+        if (!isCurrent) return;
+        setRows(book);
+        setHasFailed(false);
+        const currentDraft = latestDraft.current;
+        const drafted = book.find((row) => isDrafted(row, currentDraft));
+        if (drafted) {
+          setSelected(drafted);
+          setIsEnteringNew(false);
+        } else if (!currentDraft.address.communeCode && !currentDraft.address.street && book[0]) {
+          choose(book[0]);
+        }
+      },
+      () => {
+        if (isCurrent) setHasFailed(true);
+      },
+    );
     return () => {
       isCurrent = false;
     };
-    // Once, when the form opens.
-  }, []);
+  }, [round]);
 
-  if (!rows) return <p className="delivery-address-loading">{tSaved('loading')}</p>;
+  if (!rows && !hasFailed) return <p className="delivery-address-loading">{tSaved('loading')}</p>;
+  if (hasFailed && !isEnteringNew) {
+    return (
+      <div className="delivery-address">
+        <div role="alert" className="delivery-address-error">
+          <p>{tSaved('loadFailed')}</p>
+          <div className="delivery-address-error-actions">
+            <button type="button" className="store-text-link" onClick={retry}>
+              {tCommon('retry')}
+            </button>
+            <button
+              type="button"
+              className="delivery-address-add"
+              onClick={() => {
+                setIsEnteringNew(true);
+              }}
+            >
+              <LineIcon name="plus" size={16} />
+              {tSaved('add')}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const savedRows = rows ?? [];
   const openList = (): void => {
     setIsChoosing(true);
   };
-  if (isChoosing) return <AddressList {...{ rows, selectedId: selected?.id }} onChoose={choose} onAdd={addNew} />;
+  if (isChoosing)
+    return <AddressList {...{ rows: savedRows, selectedId: selected?.id }} onChoose={choose} onAdd={addNew} />;
 
   // A card, unless something of it has to be put right.
   const isCard = selected?.delivery && !errors.recipientName && !errors.phone;
@@ -153,9 +207,17 @@ export const DeliveryAddress = ({ draft, onChange, errors, children }: IDelivery
         </div>
       ) : (
         <div className="delivery-address-form">
+          {hasFailed && (
+            <div role="alert" className="delivery-address-error-inline">
+              <span>{tSaved('loadFailed')}</span>
+              <button type="button" className="store-text-link" onClick={retry}>
+                {tCommon('retry')}
+              </button>
+            </div>
+          )}
           <div className="delivery-address-list-head">
             <strong>{selected ? placeOf(selected) : tSaved('newTitle')}</strong>
-            {rows.length > 0 && (
+            {savedRows.length > 0 && (
               <button type="button" className="store-text-link" onClick={openList}>
                 {tSaved('useSaved')}
               </button>
@@ -178,7 +240,7 @@ export const DeliveryAddress = ({ draft, onChange, errors, children }: IDelivery
             idPrefix="checkout-address"
             isCompact
           />
-          {!selected && <p className="payment-plan-note">{tSaved(rows.length > 0 ? 'newHint' : 'firstHint')}</p>}
+          {!selected && <p className="payment-plan-note">{tSaved(savedRows.length > 0 ? 'newHint' : 'firstHint')}</p>}
         </div>
       )}
       {children}

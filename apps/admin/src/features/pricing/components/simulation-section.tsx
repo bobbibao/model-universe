@@ -93,7 +93,7 @@ export const SimulationSection = () => {
 
   return (
     <FormPageSection
-      title="Thử một mã giảm giá"
+      title="Thử một mã ưu đãi"
       description="Tính mã trên từng sản phẩm còn hàng như một đơn một sản phẩm, với các ngưỡng lợi nhuận đang áp dụng."
     >
       <form
@@ -105,7 +105,7 @@ export const SimulationSection = () => {
         }}
       >
         <TextField
-          label="Mã giảm giá"
+          label="Mã ưu đãi"
           isRequired
           autoComplete="off"
           maxLength={64}

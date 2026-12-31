@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   accountSchema,
+  birthDateSchema,
   emailSchema,
   genderSchema,
   homeAddressSchema,
@@ -25,6 +26,9 @@ export const registerSchema = z.object({
   phone: phoneSchema,
   address: homeAddressSchema,
   password: newPasswordSchema,
+  birthDate: birthDateSchema.optional(),
+  /** Of the member who brought this person. */
+  referralCode: z.string().trim().max(32).optional(),
 });
 export type RegisterDto = z.output<typeof registerSchema>;
 export const registeredResponseSchema = z.object({ user: accountSchema });

@@ -3,18 +3,14 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
-import {
-  drawPrize,
-  prizeCoupon,
-  shopDate,
-  spinReference,
-  WHEEL_ROLLS,
-} from '../../../../domain/points/daily-games.policy.js';
+import { shopDate } from '../../../../domain/points/daily-games.policy.js';
+import { drawPrize, prizeCoupon, rollsOf, spinReference } from '../../../../domain/points/wheel.policy.js';
 import { COUPON_REPOSITORY, type ICouponRepository } from '../../../coupons/coupon.repository.interface.js';
 import { type IPointLedger, POINT_LEDGER } from '../../point-ledger.interface.js';
 import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../purchase-records.interface.js';
 import { requirePointsPolicy } from '../../require-points-policy.js';
-import { type SpinResult, SpinWheelCommand } from './spin-wheel.command.js';
+import { type IWheelRepository, WHEEL_REPOSITORY } from '../../wheel.repository.interface.js';
+import { type ISpinResult, SpinWheelCommand } from './spin-wheel.command.js';
 
 @CommandHandler(SpinWheelCommand)
 export class SpinWheelHandler implements ICommandHandler<SpinWheelCommand> {
@@ -22,17 +18,20 @@ export class SpinWheelHandler implements ICommandHandler<SpinWheelCommand> {
     @Inject(POINT_LEDGER) private readonly ledger: IPointLedger,
     @Inject(COUPON_REPOSITORY) private readonly coupons: ICouponRepository,
     @Inject(PURCHASE_RECORDS) private readonly records: IPurchaseRecords,
+    @Inject(WHEEL_REPOSITORY) private readonly wheel: IWheelRepository,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
   ) {}
 
-  execute({ userId }: SpinWheelCommand): Promise<SpinResult> {
+  execute({ userId }: SpinWheelCommand): Promise<ISpinResult> {
     return this.unitOfWork.run(async (transaction) => {
       const policy = await requirePointsPolicy(this.records, transaction);
       await this.ledger.lockMember(userId, transaction);
+      const prizes = (await this.wheel.list(transaction)).filter(({ isActive }) => isActive);
+      if (prizes.length === 0) throw new ConflictError('The wheel has no prizes now.', { reason: 'WHEEL_CLOSED' });
       const now = new Date();
-      const drawn = drawPrize(randomInt(WHEEL_ROLLS));
+      const drawn = drawPrize(prizes, randomInt(rollsOf(prizes)));
       const coupon = prizeCoupon(drawn, userId, now);
-      const { index, label, prize } = drawn;
+      const { id: prizeId, label, prize } = drawn;
       const couponCode = coupon?.code ?? null;
       const date = shopDate(now);
       const isFirst = await this.ledger.add(
@@ -46,13 +45,13 @@ export class SpinWheelHandler implements ICommandHandler<SpinWheelCommand> {
           usedDelta: 0,
           policyVersion: policy.version,
           reason: `Vòng quay may mắn: ${label}`,
-          details: { date, prize, couponCode, index },
+          details: { date, prize, couponCode, prizeId },
         },
         transaction,
       );
       if (!isFirst) throw new ConflictError('You used the spin of today.', { reason: 'WHEEL_DONE' });
       if (coupon) await this.coupons.addMemberCoupon(coupon, transaction);
-      return { index, label, prize, couponCode };
+      return { prizeId, label, prize, couponCode };
     });
   }
 }

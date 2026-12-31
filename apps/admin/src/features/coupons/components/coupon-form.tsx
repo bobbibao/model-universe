@@ -1,9 +1,10 @@
 import { MEMBER_TIERS } from '@mu/domain';
 import { Button, Checkbox, Modal, useToast } from '@mu/ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { DateTimeField, MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
 import { useWrite } from '../../../hooks/use-write';
+import { focusFirstError } from '../../../lib/focus/focus-first-error';
 import { tierText } from '../../pricing/utils/price';
 import { type CouponRow, saveCoupon } from '../utils/coupon';
 import {
@@ -199,7 +200,7 @@ const AudienceFields = ({ draft, errors, onChange }: ISectionProps) => {
         <>
           <Checkbox
             className="sm:col-span-2"
-            label="Hiện trong ví voucher của khách"
+            label="Hiện trong ví mã ưu đãi của khách"
             checked={draft.isPublic}
             onCheckedChange={(checked) => {
               onChange({ isPublic: checked === true });
@@ -322,6 +323,7 @@ interface ICouponFormProps {
 export const CouponForm = ({ coupon, onClose, onSaved }: ICouponFormProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const form = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState(() => (coupon ? draftOf(coupon) : newDraft(new Date())));
   const [isChecked, setIsChecked] = useState(false);
   const errors = couponErrorsOf(draft);
@@ -335,7 +337,10 @@ export const CouponForm = ({ coupon, onClose, onSaved }: ICouponFormProps) => {
 
   const save = async (): Promise<void> => {
     setIsChecked(true);
-    if (Object.values(errors).some(Boolean)) return;
+    if (Object.values(errors).some(Boolean)) {
+      focusFirstError(form);
+      return;
+    }
     await write(async () => {
       await saveCoupon(coupon?.id, termsOf(draft, coupon));
       await onSaved();
@@ -354,6 +359,7 @@ export const CouponForm = ({ coupon, onClose, onSaved }: ICouponFormProps) => {
       }}
     >
       <form
+        ref={form}
         noValidate
         className="flex flex-col gap-5"
         onSubmit={(event) => {

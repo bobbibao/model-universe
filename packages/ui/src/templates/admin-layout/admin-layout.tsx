@@ -58,7 +58,7 @@ export const AdminLayout = ({
     <div
       data-slot="admin-layout"
       className={cn(
-        'flex min-h-screen bg-whiten lg:h-dvh lg:overflow-hidden print:block print:h-auto print:overflow-visible text-ink dark:bg-boxdark-2 dark:text-bodydark1',
+        'relative flex min-h-screen bg-cream text-ink md:h-dvh md:overflow-hidden print:block print:h-auto print:overflow-visible dark:bg-boxdark-2 dark:text-bodydark1',
         className,
       )}
       {...restProps}
@@ -84,12 +84,12 @@ export const AdminLayout = ({
 
       {hasMobileSidebar ? <div data-slot="admin-mobile-sidebar">{mobileSidebar}</div> : null}
 
-      <div data-slot="admin-body" className="flex min-w-0 flex-1 flex-col lg:min-h-0">
+      <div data-slot="admin-body" className="flex min-w-0 flex-1 flex-col overflow-x-hidden md:min-h-0">
         {hasHeader ? (
           <header
             data-slot="admin-header"
             className={cn(
-              'sticky top-0 z-30 flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-stroke bg-surface/95 px-4 backdrop-blur-sm sm:px-6 dark:border-strokedark dark:bg-boxdark/95',
+              'sticky top-0 z-30 flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-admin-line bg-surface/95 px-4 backdrop-blur-sm sm:px-6 dark:border-strokedark dark:bg-boxdark/95',
               headerClassName,
             )}
           >
@@ -134,14 +134,15 @@ export const AdminLayout = ({
           id={mainId}
           tabIndex={-1}
           className={cn(
-            'min-w-0 flex-1 focus:outline-none lg:min-h-0 lg:overflow-y-auto print:overflow-visible',
+            // Positioned, so that hidden inputs scroll with the page instead of making the document longer.
+            'relative min-w-0 flex-1 focus:outline-none md:min-h-0 md:overflow-y-auto md:has-[[data-fitted]]:overflow-hidden print:overflow-visible',
             mainClassName,
           )}
         >
           <div
             data-slot="admin-content"
             className={cn(
-              'mx-auto w-full max-w-[1680px] p-4 sm:p-5 lg:px-6 lg:py-5 lg:has-[[data-fitted]]:h-full lg:has-[[data-fitted]]:pb-0',
+              'mx-auto w-full max-w-[1680px] p-4 sm:p-5 lg:px-6 lg:py-5 md:has-[[data-fitted]]:h-full md:has-[[data-fitted]]:py-3',
               contentClassName,
             )}
           >

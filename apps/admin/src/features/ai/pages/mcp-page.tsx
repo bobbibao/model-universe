@@ -85,7 +85,7 @@ const LimitForm = ({ view, isBusy, onSave }: { view: McpView; isBusy: boolean; o
         onValueChange={setText}
       />
       <Button type="submit" variant="secondary" className="mt-7" disabled={limit === messageLimit} isLoading={isBusy}>
-        Lưu
+        Lưu giới hạn
       </Button>
     </form>
   );

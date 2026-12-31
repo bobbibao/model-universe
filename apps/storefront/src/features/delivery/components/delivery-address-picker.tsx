@@ -1,4 +1,3 @@
-import 'maplibre-gl/dist/maplibre-gl.css';
 import type { AddressMode, IAddressDraft, IAddressUnit } from '@mu/ui';
 import { stripAreaPrefix } from '@mu/ui';
 import { useTranslations } from 'next-intl';
@@ -13,6 +12,8 @@ import { AreaSelect } from './area-select';
 
 const MODES = ['new', 'old'] as const satisfies readonly AddressMode[];
 const LOCATE_TIMEOUT_MS = 10_000;
+const GEO_PERMISSION_DENIED = 1;
+const GEO_TIMEOUT = 3;
 /** A click on a suggestion comes after the field lost the focus. */
 const CLOSE_AFTER_MS = 200;
 const LINE = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '1.8' } as const;
@@ -21,6 +22,19 @@ const DISTRICT_ZOOM = 13;
 const WARD_ZOOM = 15;
 
 type AreaNames = Pick<Place, 'province' | 'district' | 'ward'>;
+type LocationError = 'denied' | 'unavailable' | 'timeout';
+
+const LOCATION_ERROR_KEY = {
+  denied: 'locationDenied',
+  unavailable: 'locationUnavailable',
+  timeout: 'locationTimeout',
+} as const satisfies Record<LocationError, string>;
+
+const locationErrorOf = (code: number | undefined): LocationError => {
+  if (code === GEO_PERMISSION_DENIED) return 'denied';
+  if (code === GEO_TIMEOUT) return 'timeout';
+  return 'unavailable';
+};
 
 const positionOf = ({ latitude, longitude }: Pick<IAddressDraft, 'latitude' | 'longitude'>): IPosition | null =>
   latitude && longitude ? { latitude, longitude } : null;
@@ -60,12 +74,14 @@ export const DeliveryAddressPicker = ({
   isCompact = false,
 }: IDeliveryAddressPickerProps) => {
   const t = useTranslations('address');
+  const tCommon = useTranslations('common');
   const [lists] = useState(createAreaLists);
   const [mode, setMode] = useState<AddressMode>(() => modeOf(value));
   const [typed, setTyped] = useState('');
   const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState<LocationError>();
   const [isMapOpen, setIsMapOpen] = useState(() => !isCompact || (!value.communeCode && !value.street));
-  const { provinces, districts, wards, hasFailed } = useAreas(lists, mode, value);
+  const { provinces, districts, wards, hasFailed, retry } = useAreas(lists, mode, value);
   const places = useStreetSuggestions(typed, mode, value);
 
   const latest = useRef(value);
@@ -180,15 +196,27 @@ export const DeliveryAddressPicker = ({
   };
 
   const locateDevice = (): void => {
+    setLocationError(undefined);
+    const geolocation = navigator.geolocation as Geolocation | undefined;
+    if (!geolocation) {
+      setLocationError('unavailable');
+      return;
+    }
     setIsLocating(true);
-    navigator.geolocation.getCurrentPosition(
+    geolocation.getCurrentPosition(
       ({ coords }) => {
-        setIsLocating(false);
         setTyped('');
-        locate(mode, { latitude: coords.latitude, longitude: coords.longitude }, false).catch(() => undefined);
+        locate(mode, { latitude: coords.latitude, longitude: coords.longitude }, false)
+          .catch(() => {
+            setLocationError('unavailable');
+          })
+          .finally(() => {
+            setIsLocating(false);
+          });
       },
-      () => {
+      (error) => {
         setIsLocating(false);
+        setLocationError(locationErrorOf(error.code));
       },
       { enableHighAccuracy: true, timeout: LOCATE_TIMEOUT_MS },
     );
@@ -206,7 +234,14 @@ export const DeliveryAddressPicker = ({
   );
   return (
     <div className="address-picker">
-      {hasFailed && <p className="mu-note text-danger">{t('masterDataUnavailable')}</p>}
+      {hasFailed && (
+        <div role="alert" className="address-picker-alert">
+          <span>{t('masterDataUnavailable')}</span>
+          <button type="button" className="store-text-link" onClick={retry}>
+            {tCommon('retry')}
+          </button>
+        </div>
+      )}
       <div className="address-picker-bar">
         <div className="address-mode" role="radiogroup" aria-label={t('modeLabel')}>
           {MODES.map((option) => (
@@ -225,7 +260,14 @@ export const DeliveryAddressPicker = ({
           ))}
         </div>
         <div className="address-quick">
-          <button type="button" className="address-quick-button" onClick={locateDevice} disabled={isLocating}>
+          <button
+            type="button"
+            className="address-quick-button"
+            onClick={locateDevice}
+            disabled={isLocating}
+            aria-busy={isLocating}
+            aria-describedby={locationError ? `${idPrefix}-location-note` : undefined}
+          >
             <svg {...LINE} strokeLinecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3.5" />
               <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
@@ -247,6 +289,11 @@ export const DeliveryAddressPicker = ({
             </svg>
             {t(isMapOpen ? 'hideMap' : 'showMap')}
           </button>
+          {locationError && (
+            <p id={`${idPrefix}-location-note`} role="status" className="address-location-note">
+              {t(LOCATION_ERROR_KEY[locationError])}
+            </p>
+          )}
         </div>
       </div>
 

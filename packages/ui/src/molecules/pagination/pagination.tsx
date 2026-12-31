@@ -87,7 +87,7 @@ export const buildPaginationRange = (
 };
 
 const CONTROL_BUTTON_CLASS =
-  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2.5 text-sm font-medium text-ink-muted transition-colors duration-150 ease-mu select-none hover:bg-fill hover:text-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 dark:text-bodydark dark:hover:bg-meta-4 dark:hover:text-white';
+  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-admin-line bg-surface px-2.5 text-xs font-medium text-ink transition-colors duration-150 ease-mu select-none hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 dark:border-strokedark dark:bg-boxdark dark:text-bodydark1 dark:hover:border-brand-glow dark:hover:text-brand-glow';
 
 const DoubleChevronIcon = ({ direction }: { readonly direction: 'left' | 'right' }): JSX.Element => (
   <svg
@@ -157,13 +157,13 @@ export const Pagination = ({
     <nav
       aria-label={resolvedLabels.navigationLabel}
       className={cn(
-        'flex flex-wrap items-center justify-between gap-4 border-t border-ivory-line pt-4 dark:border-strokedark',
+        'flex flex-wrap items-center justify-between gap-4 border-t border-admin-line pt-4 dark:border-strokedark',
         summary === undefined ? 'justify-center sm:justify-end' : '',
         className,
       )}
     >
       {summary !== undefined && (
-        <div className="text-xs text-ink-muted dark:text-bodydark" data-slot="pagination-summary">
+        <div className="text-xs text-admin-muted tabular-nums dark:text-bodydark" data-slot="pagination-summary">
           {summary}
         </div>
       )}
@@ -226,7 +226,7 @@ export const Pagination = ({
                     CONTROL_BUTTON_CLASS,
                     'tabular-nums',
                     isCurrentPage
-                      ? 'bg-navy-900 font-semibold text-white shadow-mu-sm hover:bg-navy-900 hover:text-white dark:bg-brand dark:text-brand-ink dark:hover:bg-brand'
+                      ? 'border-navy-900 bg-navy-900 font-semibold text-white shadow-mu-sm hover:border-navy-900 hover:bg-navy-900 hover:text-white dark:border-brand dark:bg-brand dark:text-brand-ink dark:hover:border-brand dark:hover:bg-brand'
                       : '',
                   )}
                 >

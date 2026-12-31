@@ -9,11 +9,13 @@ import {
   Switch,
   useToast,
 } from '@mu/ui';
-import { useId, useState } from 'react';
-import { useOutletContext, useRevalidator, useSearchParams } from 'react-router';
+import { type RefObject, useId, useState } from 'react';
+import { useOutletContext, useSearchParams } from 'react-router';
 import type { IAdminSession } from '../../session/utils/session';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
 import { DateField, MoneyField, SelectField, TextField } from '../../../components/forms/fields';
+import { useMeasuredList } from '../../../hooks/use-measured-list';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { paginationOf } from '../../../lib/utils/list-size';
@@ -22,7 +24,9 @@ import { ProductPicker } from '../../products/components/product-picker';
 import {
   type Competitor,
   competitorOptions,
+  fetchCompetitorPrices,
   isWebAddress,
+  marketEmptyText,
   MAX_LENGTHS,
   type PriceDraft,
   type PricePage,
@@ -125,13 +129,12 @@ const COLUMNS: readonly IDataTableColumn<Price>[] = [
 ];
 
 interface ICompetitorPricesProps {
+  readonly containerRef: RefObject<HTMLElement | null>;
   readonly competitors: readonly Competitor[];
-  readonly prices: PricePage;
 }
 
-export const CompetitorPrices = ({ competitors, prices }: ICompetitorPricesProps) => {
-  const [, setSearch] = useSearchParams();
-  const { revalidate } = useRevalidator();
+export const CompetitorPrices = ({ containerRef, competitors }: ICompetitorPricesProps) => {
+  const [search, setSearch] = useSearchParams();
   const { role } = useOutletContext<IAdminSession>();
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem, clearProblem } = useWrite();
@@ -141,6 +144,23 @@ export const CompetitorPrices = ({ competitors, prices }: ICompetitorPricesProps
   const [removal, setRemoval] = useState<IRemoval>();
   const found = form ? errorsOf(form) : undefined;
   const errors = isChecked ? found : undefined;
+
+  const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+  const {
+    data: prices,
+    isLoading,
+    problem: loadProblem,
+    reload,
+  } = useMeasuredList({
+    containerRef,
+    page,
+    queryKey: 'prices',
+    layoutKey: 'prices',
+    onPageChange: (nextPage) => {
+      setSearch({ tab: 'prices', ...(nextPage > 1 && { page: String(nextPage) }) }, { replace: true });
+    },
+    load: fetchCompetitorPrices,
+  });
 
   const change = (next: Partial<IForm>): void => {
     if (form) setForm({ ...form, ...next });
@@ -162,7 +182,7 @@ export const CompetitorPrices = ({ competitors, prices }: ICompetitorPricesProps
     };
     const { isDone } = await write(async () => {
       bodyOf(await shopApi.POST(PATH, { headers: headersFor(body), body }));
-      await revalidate();
+      await reload();
     });
     if (!isDone) return;
     setForm(undefined);
@@ -173,7 +193,7 @@ export const CompetitorPrices = ({ competitors, prices }: ICompetitorPricesProps
     const { isDone } = await write(async () => {
       const params = { path: { priceId } };
       bodyOf(await shopApi.POST(`${PATH}/{priceId}/remove`, { params, headers: headersFor(priceId) }));
-      await revalidate();
+      await reload();
     });
     if (isDone) notify({ tone: 'success', title: 'Đã xóa giá.' });
   };
@@ -208,15 +228,26 @@ export const CompetitorPrices = ({ competitors, prices }: ICompetitorPricesProps
   return (
     <>
       {problem && !form ? <Alert>{problem}</Alert> : null}
+      {loadProblem ? (
+        <LoadProblem isLoading={isLoading} onRetry={() => void reload()}>
+          {loadProblem}
+        </LoadProblem>
+      ) : null}
       <DataTable
         columns={role === 'ADMIN' ? columns : columns.filter(({ key }) => key !== 'actions')}
-        data={prices.items}
+        data={prices?.items ?? []}
         rowKey={({ id }) => id}
-        emptyText="Chưa có giá đối thủ."
+        isLoading={isLoading}
+        emptyText={marketEmptyText(
+          role,
+          competitors,
+          'Chưa có giá đối thủ nào.',
+          'Bấm "Thêm giá" hoặc nhập từ tệp CSV để AI theo dõi chênh lệch giá.',
+        )}
         actions={
           role === 'ADMIN' ? (
             <>
-              <PriceImport />
+              <PriceImport onImported={reload} />
               <Button
                 size="sm"
                 disabled={competitors.length === 0}
@@ -231,7 +262,7 @@ export const CompetitorPrices = ({ competitors, prices }: ICompetitorPricesProps
             </>
           ) : undefined
         }
-        pagination={paginationOf(prices)}
+        pagination={prices ? paginationOf(prices) : undefined}
         onPageChange={(page) => {
           setSearch({ tab: 'prices', page: String(page) });
         }}

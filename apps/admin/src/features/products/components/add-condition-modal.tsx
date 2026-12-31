@@ -133,7 +133,7 @@ export const AddConditionModal = ({ product, nodes, onClose }: IAddConditionModa
             </Link>
           </Alert>
         ) : null}
-        <PicturesField pictures={pictures} onChange={setPictures} />
+        <PicturesField pictures={pictures} onChange={setPictures} isDisabled={isBusy} />
         {problem ? <Alert>{problem}</Alert> : null}
       </form>
     </Modal>

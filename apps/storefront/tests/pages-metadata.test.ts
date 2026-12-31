@@ -6,7 +6,10 @@ import { generateMetadata as shopMetadata } from '@/app/[locale]/cua-hang/page';
 import { generateMetadata as guideDetailMetadata } from '@/app/[locale]/huong-dan/[slug]/page';
 import { generateMetadata as guidesMetadata } from '@/app/[locale]/huong-dan/page';
 import { generateMetadata as homeMetadata } from '@/app/[locale]/page';
+import { generateMetadata as layoutMetadata } from '@/app/[locale]/layout';
 import { generateMetadata as productMetadata } from '@/app/[locale]/san-pham/[slug]/page';
+
+vi.mock('next/font/google', () => ({ Be_Vietnam_Pro: () => ({ variable: '--font-ui' }) }));
 import { generateMetadata as loyaltyMetadata } from '@/app/[locale]/services/loyalty/page';
 import { generateMetadata as servicesMetadata } from '@/app/[locale]/services/page';
 import { generateMetadata as partnerMetadata } from '@/app/[locale]/services/partner/page';
@@ -80,5 +83,29 @@ describe('localized route metadata parity', () => {
     const enMeta = await reserveMetadata({ params: Promise.resolve({ locale: 'en' }) });
     expect(viMeta).toEqual({ title: 'Giữ hàng của tôi', robots: { index: false, follow: false } });
     expect(enMeta).toEqual({ title: 'My holds', robots: { index: false, follow: false } });
+  });
+
+  it('localizes root layout, guides, and product keywords in English on /en', async () => {
+    const enLayout = await layoutMetadata({ params: Promise.resolve({ locale: 'en' }) });
+    expect(enLayout.description).toContain('Model Universe');
+    expect(enLayout.description).not.toContain('mua bán mô hình');
+    expect(enLayout.openGraph?.locale).toBe('en_US');
+
+    const enGuides = await guidesMetadata({ params: Promise.resolve({ locale: 'en' }) });
+    expect(String(enGuides.description)).toContain('model kit builders');
+    expect(JSON.stringify(enGuides.title)).toContain('Model Kit Guides');
+
+    const enGuide = await guideDetailMetadata({
+      params: Promise.resolve({ locale: 'en', slug: 'gunpla-la-gi-phan-biet-hg-rg-mg-pg' }),
+    });
+    expect(JSON.stringify(enGuide.title)).toContain('What Is Gunpla?');
+    expect(String(enGuide.description)).toContain('Bandai Gundam plastic model kits');
+
+    const enProduct = await productMetadata({
+      params: Promise.resolve({ locale: 'en', slug: 'motor-nuclear-ao-bing' }),
+      searchParams: Promise.resolve({}),
+    });
+    expect(enProduct.keywords).not.toContain('mô hình lắp ráp');
+    expect(enProduct.keywords).toContain('model kit');
   });
 });

@@ -2,6 +2,7 @@ import type { operations } from '@mu/api-client';
 import { Badge, FormPageSection, Skeleton, Switch } from '@mu/ui';
 import { useEffect, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
+import { LoadProblem } from '../../../components/feedback/load-problem';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { shopApi } from '../../../lib/api/shop-api';
@@ -26,6 +27,7 @@ export const ReflexList = () => {
   const { write, isBusy, problem } = useWrite();
   const [reflexes, setReflexes] = useState<readonly Reflex[]>();
   const [loadProblem, setLoadProblem] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let isGone = false;
@@ -43,7 +45,12 @@ export const ReflexList = () => {
     return () => {
       isGone = true;
     };
-  }, []);
+  }, [attempt]);
+
+  const retry = (): void => {
+    setLoadProblem(undefined);
+    setAttempt((count) => count + 1);
+  };
 
   const change = async (reflexId: string, isOn: boolean): Promise<void> => {
     await write(async () => {
@@ -58,12 +65,14 @@ export const ReflexList = () => {
   return (
     <FormPageSection
       title="Những câu trả lời ngay"
-      description="Câu soạn sẵn nói các quy định của shop, số liệu luôn lấy mới. Câu tự học được thử ngầm trước, rồi tự bật khi đủ đúng; bạn bật lại thì nó thử ngầm từ đầu."
+      description="Câu soạn sẵn nói các quy định của cửa hàng, số liệu luôn lấy mới. Câu tự học được thử ngầm trước, rồi tự bật khi đủ đúng; bạn bật lại thì nó thử ngầm từ đầu."
     >
-      {loadProblem ? <Alert>{loadProblem}</Alert> : null}
+      {loadProblem ? <LoadProblem onRetry={retry}>{loadProblem}</LoadProblem> : null}
       {problem ? <Alert>{problem}</Alert> : null}
       {!reflexes && !loadProblem ? <Skeleton className="h-24" /> : null}
-      {reflexes?.length === 0 ? <p className="text-sm">Trợ lý chưa có câu nào.</p> : null}
+      {reflexes?.length === 0 ? (
+        <p className="text-sm">Trợ lý chưa có câu trả lời ngay nào. Các câu soạn sẵn và câu tự học sẽ hiện tại đây.</p>
+      ) : null}
       <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
         {reflexes?.map((reflex) => {
           const { id, template, examples } = reflex;
