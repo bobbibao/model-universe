@@ -152,7 +152,12 @@ export const RESHAPED: Readonly<Record<string, IReshapedTable>> = {
 export const ADDED_COLUMNS: Readonly<Record<string, readonly string[]>> = {
   // Nobody was asked before: an ad platform never learns who placed an old order.
   'orders.order': ['has_marketing_consent'],
-  'inventory.stock_import': ['request_key'],
+  // It sold models only, no loose parts.
+  'products.product': ['kind'],
+  'inventory.stock_import': ['request_key', 'source'],
+  'inventory.stock_import_item': ['location'],
+  'finance.finance_cost_type': ['code'],
+  'finance.finance_expense': ['payment_method', 'document_code', 'bank_reference', 'source_type', 'source_id'],
   'identity.email_verification': ['sign_up_token_hash', 'sign_up_expires_at'],
   'marketing.ad_campaign': ['is_stop_pending'],
   'notifications.notification_delivery': ['mailbox'],

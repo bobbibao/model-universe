@@ -408,6 +408,52 @@ describe('what a person has to know before the shop opens', () => {
   });
 });
 
+it('opens the lots of the stock with what the newest receipts cost', async () => {
+  const shop = await createOldShop();
+  const product = (id: number, stock: number, importPrice: number, more: Readonly<Record<string, string>> = {}) =>
+    shop.insertRow('product', {
+      ...{ id: String(id), uuid: 'gen_random_uuid()', slug: `'${id}'`, sku: `'${id}'` },
+      ...{ createdAt: `'2026-01-01 00:00Z'`, stock: String(stock), importPrice: String(importPrice), ...more },
+    });
+  const receipt = (id: number, day: string, items: readonly (readonly [number, number, number])[]) => [
+    shop.insertRow('stock_import', { id: String(id), createdAt: `'${day} 00:00Z'` }),
+    ...items.map(([productId, quantity, importPrice]) =>
+      shop.insertRow('stock_import_item', {
+        ...{ stockImportId: String(id), productId: String(productId) },
+        ...{ quantity: String(quantity), importPrice: String(importPrice) },
+      }),
+    ),
+  ];
+  const rows = [
+    ...['user', 'category', 'supplier', 'partner_profile'].map((table) => shop.insertRow(table)),
+    // More came in than is left, less than is left, never at a known price, sold out, and the goods of a partner.
+    ...[product(1, 3, 950), product(2, 4, 650), product(3, 2, 0), product(4, 0, 500)],
+    product(5, 1, 500, { partnerId: '1' }),
+    ...receipt(1, '2026-02-01', [
+      [1, 5, 800],
+      [2, 1, 700],
+      [4, 1, 500],
+    ]),
+    ...receipt(2, '2026-03-01', [
+      [1, 2, 900],
+      [5, 1, 500],
+    ]),
+  ];
+  await query(shop.url, rows.join('\n'));
+  const targetUrl = await createDatabase();
+  const { isCommitted } = await loadShop({ sourceUrl: shop.url, targetUrl, shouldReplace: false });
+  expect(isCommitted).toBe(true);
+  const lots = `select product_id, quantity, units_left, unit_cost_vnd, (received_at at time zone 'UTC')::date::text as day
+    from inventory.stock_lot order by product_id, received_at`;
+  expect(await query(targetUrl, lots)).toEqual([
+    { product_id: 1, quantity: 1, units_left: 1, unit_cost_vnd: 800, day: '2026-02-01' },
+    { product_id: 1, quantity: 2, units_left: 2, unit_cost_vnd: 900, day: '2026-03-01' },
+    { product_id: 2, quantity: 3, units_left: 3, unit_cost_vnd: 650, day: '2026-01-01' },
+    { product_id: 2, quantity: 1, units_left: 1, unit_cost_vnd: 700, day: '2026-02-01' },
+    { product_id: 3, quantity: 2, units_left: 2, unit_cost_vnd: null, day: '2026-01-01' },
+  ]);
+});
+
 describe('a load that would lose or change something', () => {
   const expectNothingCommitted = async (targetUrl: string) => {
     const state = `select (select count(*)::int from identity."user") as users, last_value::int, is_called from orders.order_id_seq`;

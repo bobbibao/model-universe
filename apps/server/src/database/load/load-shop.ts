@@ -11,6 +11,7 @@ import { preflight } from './preflight.js';
 import { addPrivateFiles, comparePrivateFiles } from './private-files.js';
 import { compare, differencesOf, type ILoadReport } from './report.js';
 import { dropNewSchemas } from './reset.js';
+import { openStockLots } from './stock-lots.js';
 import { warningsSql } from './warnings.js';
 
 const LOAD_LOCK = 20_261_222;
@@ -60,6 +61,7 @@ export async function loadShop({
     await copySequences(await readSequences(source, tables, 'source'), target);
     await addPrivateFiles(target);
     await copyPhotoTexts(source, target);
+    await openStockLots(target);
 
     const [before, after] = await Promise.all([measure(source, tables, 'source'), measure(target, tables, 'target')]);
     const [openBefore, openAfter, files, photoTexts] = await Promise.all([

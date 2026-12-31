@@ -17,9 +17,10 @@ import { toMarkdown } from './report.js';
  *  4. Load, with DATABASE_URL set to the new database:
  *       node dist/src/database/load/load.js --source "$SOURCE_DATABASE_URL"
  *     It copies everything in one transaction and commits only when every check of its report is equal. Read the report:
- *     the warnings are what was already wrong in the old data. Again, for a newer copy: add `--replace`. It refuses once
- *     the new shop has written anything itself. The report counts the emails and Telegram messages the worker would still
- *     send; `--hold-messages` marks them as not sent instead, and staff can send each one again.
+ *     the warnings are what was already wrong in the old data. The stock gets its lots here too: stock-lots.ts.
+ *     Again, for a newer copy: add `--replace`. It refuses once the new shop has written anything itself. The report
+ *     counts the emails and Telegram messages the worker would still send; `--hold-messages` marks them as not sent
+ *     instead, and staff can send each one again.
  *  5. Copy the files, with the R2_* values, MEDIA_PUBLIC_URL and SHOP_PUBLIC_URL of the new shop set:
  *       node dist/src/database/load/load-files.js --uploads <dir> --images <old app>/public/images --evidence <dir>
  *     It can run before the closing day as well: only new and changed files are sent again. After every load it has to

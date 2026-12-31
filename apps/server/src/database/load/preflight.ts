@@ -1,6 +1,6 @@
 import { type Client, escapeIdentifier } from 'pg';
 import { type ITable, locationOf, matchTables, readColumns, withTables } from './catalog.js';
-import { IGNORED_TABLES, MAPPED_TABLES, RESHAPED } from './mapping.js';
+import { ADDED_COLUMNS, IGNORED_TABLES, MAPPED_TABLES, RESHAPED } from './mapping.js';
 
 /** The last of the old shop's migrations this mapping was written for, and how many there are up to it. */
 export const LAST_OLD_MIGRATION = '2026-12-13-70-checkout-breakdown';
@@ -94,9 +94,12 @@ async function refusedValues(source: Client, target: Client, tables: readonly IT
     where k.contype = 'c'`);
   const problems: string[] = [];
   for (const table of tables) {
+    // A check can name a column the old shop has nothing for, alone or beside others.
+    const added = (ADDED_COLUMNS[table.newName] ?? []).map((column) => `null as ${escapeIdentifier(column)}`);
+    const oldRows = `(select ${['*', ...added].join(', ')} from ${escapeIdentifier(table.name)}) as old_row`;
     for (const { name, expression, column } of constraints.filter((check) => check.table === table.newName)) {
       const { rows } = await source.query<{ count: string }>(
-        `${withTables([table], 'source')} select count(*) from ${escapeIdentifier(table.name)} where not (${expression})`,
+        `${withTables([table], 'source')} select count(*) from ${oldRows} where not (${expression})`,
       );
       if (rows[0]?.count !== '0') problems.push(`${table.name}: ${rows[0]?.count ?? ''} rows break the check ${name}.`);
 
