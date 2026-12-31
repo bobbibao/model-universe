@@ -12,6 +12,8 @@ export interface IProductReader {
   findExtras(productId: number): Promise<IProductExtras>;
   /** The products of the same model and seller, new ones first; without a model only itself. */
   listOfModel(product: Product): Promise<Product[]>;
+  /** Those of the addresses that any product shows, hidden ones too. */
+  findShownPictures(urls: readonly string[]): Promise<ReadonlySet<string>>;
 }
 
 export const PRODUCT_READER = Symbol('PRODUCT_READER');

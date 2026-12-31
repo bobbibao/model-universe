@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { Op } from 'sequelize';
 import type { IProductExtras, IProductReader } from '../../../application/products/product.reader.interface.js';
 import type { IProductSourceView } from '../../../application/products/queries/product.view.js';
 import type { Product } from '../../../domain/products/product.entity.js';
+import { ProductImageModel } from './product-image.model.js';
 import { ProductSourceModel } from './product-source.model.js';
 import { ProductModel } from './product.model.js';
 import { toProduct } from './product.repository.js';
@@ -40,5 +42,12 @@ export class ProductReader implements IProductReader {
       ],
     });
     return rows.map((row) => toProduct(row, []));
+  }
+
+  async findShownPictures(urls: readonly string[]): Promise<ReadonlySet<string>> {
+    const among = { [Op.in]: [...urls] };
+    const main = await ProductModel.findAll({ attributes: ['imageUrl'], where: { imageUrl: among } });
+    const others = await ProductImageModel.findAll({ attributes: ['url'], where: { url: among } });
+    return new Set([...main.map(({ imageUrl }) => imageUrl), ...others.map(({ url }) => url)]);
   }
 }
