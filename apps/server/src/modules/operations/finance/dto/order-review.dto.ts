@@ -15,25 +15,20 @@ export const searchOrdersSchema = z.object({
 });
 export type SearchOrdersDto = z.output<typeof searchOrdersSchema>;
 
-export const reviewOrderSchema = z
-  .object({
-    /** Of the review the admin saw; 0 when there was none. */
-    expectedVersion: z.int().min(0),
-    items: z.array(
-      z.object({
-        orderItemId: z.int().min(1).max(POSTGRES_INTEGER_MAX),
-        /** What the shop paid for one unit; `null` while nobody knows. 0 means that it cost nothing. */
-        unitCostVnd: z.int().min(0).max(MAX_COST_VND).nullable(),
-      }),
-    ),
-    /** Every cost of this order is known and recorded: its profit can be reported. */
-    costsReviewed: z.boolean(),
-    note: z.string().trim().min(1).max(MAX_NOTE_LENGTH),
-  })
-  .refine(({ items, costsReviewed }) => !costsReviewed || items.every(({ unitCostVnd }) => unitCostVnd !== null), {
-    path: ['costsReviewed'],
-    error: 'Enter the cost of every line first.',
-  });
+export const reviewOrderSchema = z.object({
+  /** Of the review the admin saw; 0 when there was none. */
+  expectedVersion: z.int().min(0),
+  items: z.array(
+    z.object({
+      orderItemId: z.int().min(1).max(POSTGRES_INTEGER_MAX),
+      /** What the shop paid for one unit. `null` leaves it to the stock, which may not know it. 0: it cost nothing. */
+      unitCostVnd: z.int().min(0).max(MAX_COST_VND).nullable(),
+    }),
+  ),
+  /** Every cost of this order is known and recorded: its profit can be reported. */
+  costsReviewed: z.boolean(),
+  note: z.string().trim().min(1).max(MAX_NOTE_LENGTH),
+});
 export type ReviewOrderDto = z.output<typeof reviewOrderSchema>;
 
 export const orderReviewResponseSchema = z.object({
@@ -67,6 +62,8 @@ const bookedOrderResponseSchema = z.object({
       quantity: z.int(),
       unitPriceVnd: z.int(),
       partnerId: z.int().nullable(),
+      /** What these units cost by the stock, which sells the oldest first; `null` when it does not know. */
+      stockCostVnd: z.int().nullable(),
     }),
   ),
   /** The latest; `null` before the first. */

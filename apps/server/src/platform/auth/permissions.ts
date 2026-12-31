@@ -1,5 +1,5 @@
 import { ForbiddenError } from '#common/domain/errors.js';
-import type { AdminScope, IActor, StaffArea } from './actor.interface.js';
+import { type AdminScope, type IActor, STAFF_AREAS, type StaffArea } from './actor.interface.js';
 
 /**
  * What staff of the shop may do, today's `staff-access.ts`: they handle orders and prepare products. Money, prices,
@@ -17,6 +17,9 @@ const STAFF_PERMISSIONS = [
   'products:read',
   /** Add a product or condition and edit it while it waits for an admin, photos included. */
   'products:draft',
+  'parts:read',
+  /** Prepare a loose part, and correct its photos, texts and models once it is on sale. */
+  'parts:draft',
   'inventory:read',
   'pricing:read-alerts',
   'returns:read',
@@ -34,6 +37,20 @@ const AI_STAFF_PERMISSIONS = [
   'market:read',
 ] as const;
 
+/** Of loose parts, for whoever the owner lets work with them alone. */
+const COLLABORATOR_PERMISSIONS = ['parts:read', 'parts:draft'] as const;
+const WAREHOUSE_PERMISSIONS = [
+  ...COLLABORATOR_PERMISSIONS,
+  /** Units come in and go out. */
+  'parts:stock',
+] as const;
+const WAREHOUSE_COST_PERMISSIONS = ['parts:read', 'parts:read-costs'] as const;
+const WAREHOUSE_COUNT_PERMISSIONS = [
+  'parts:read',
+  /** Set the stock to what was counted. */
+  'parts:count',
+] as const;
+
 /** Only for an admin. A module adds its own here. */
 type AdminPermission =
   | 'accounts:assign-scopes'
@@ -43,6 +60,7 @@ type AdminPermission =
   | 'agent:manage'
   | 'audit:manage'
   | 'audit:read'
+  | 'capital:manage'
   | 'connections:manage'
   | 'connections:switch'
   | 'finance:manage'
@@ -53,6 +71,7 @@ type AdminPermission =
   | 'marketplace:manage'
   | 'notifications:manage'
   | 'orders:cancel'
+  | 'parts:manage'
   | 'payments:record'
   | 'policies:manage'
   | 'pricing:manage'
@@ -70,14 +89,24 @@ type AdminPermission =
   | 'trade-in:finance'
   | 'trade-in:manage';
 
-export type Permission = (typeof STAFF_PERMISSIONS)[number] | (typeof AI_STAFF_PERMISSIONS)[number] | AdminPermission;
+export type Permission =
+  | (typeof STAFF_PERMISSIONS)[number]
+  | (typeof AI_STAFF_PERMISSIONS)[number]
+  | (typeof WAREHOUSE_PERMISSIONS)[number]
+  | (typeof WAREHOUSE_COST_PERMISSIONS)[number]
+  | (typeof WAREHOUSE_COUNT_PERMISSIONS)[number]
+  | AdminPermission;
 
 const STAFF_MAY: Readonly<Record<StaffArea, ReadonlySet<Permission>>> = {
   shop: new Set<Permission>(STAFF_PERMISSIONS),
   ai: new Set<Permission>(AI_STAFF_PERMISSIONS),
+  warehouse: new Set<Permission>(WAREHOUSE_PERMISSIONS),
+  'warehouse-costs': new Set<Permission>(WAREHOUSE_COST_PERMISSIONS),
+  'warehouse-counts': new Set<Permission>(WAREHOUSE_COUNT_PERMISSIONS),
+  collaborator: new Set<Permission>(COLLABORATOR_PERMISSIONS),
 };
 const mayAsStaff = ({ scopes = [] }: IActor, permission: Permission): boolean => {
-  const areas = scopes.filter((scope) => scope === 'shop' || scope === 'ai');
+  const areas = STAFF_AREAS.filter((area) => scopes.includes(area));
   return (areas.length > 0 ? areas : (['shop'] as const)).some((area) => STAFF_MAY[area].has(permission));
 };
 
@@ -94,6 +123,8 @@ const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = {
 /** Nobody but the owner, whatever scopes an admin has. */
 const OWNER_ONLY: ReadonlySet<Permission> = new Set<Permission>([
   'refunds:confirm',
+  // What the owner put in and takes out, and how the profit is divided.
+  'capital:manage',
   'accounts:assign-scopes',
   'accounts:reset-second-factor',
   'connections:switch',

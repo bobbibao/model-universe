@@ -145,14 +145,14 @@ export class ProductRepository implements IProductRepository {
   }
 
   async find(id: number): Promise<Product | null> {
-    const row = await ProductModel.findByPk(id);
+    const row = await ProductModel.findOne({ where: { id, kind: 'model' } });
     return row && toProduct(row, (await this.imagesOf([id])).get(id) ?? []);
   }
 
   async lock(ids: readonly number[], transaction: ITransaction): Promise<Product[]> {
     const inTransaction = toSequelizeTransaction(transaction);
     const rows = await ProductModel.findAll({
-      where: { id: { [Op.in]: [...ids] } },
+      where: { id: { [Op.in]: [...ids] }, kind: 'model' },
       order: [['id', 'ASC']],
       transaction: inTransaction,
       lock: inTransaction.LOCK.UPDATE,

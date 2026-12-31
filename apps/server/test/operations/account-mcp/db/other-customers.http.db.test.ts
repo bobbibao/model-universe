@@ -70,7 +70,14 @@ const CASES = Object.entries(OPERATIONS).flatMap(([name, operations]) =>
 );
 /** What everybody may see: its id is no secret. */
 const FOR_EVERYBODY = new Set([
-  ...['Coupons.preview', 'Product.get', 'Product.listCombinations', 'Product.listRelated', 'Promotions.claimMission'],
+  ...[
+    'Coupons.preview',
+    'Parts.get',
+    'Product.get',
+    'Product.listCombinations',
+    'Product.listRelated',
+    'Promotions.claimMission',
+  ],
   ...['Promotions.saveVoucher', 'Restocks.follow', 'Reviews.eligibility', 'Reviews.listOfProduct', 'Sales.get'],
   ...['Seller.get', 'Valuation.get'],
 ]);

@@ -1,5 +1,5 @@
 import type { IAdminNavGroup, IAdminNavItem, IconName } from '@mu/ui';
-import { areasOf, type IAdminSession, type StaffRole, type WorkArea } from '../../session/utils/session';
+import { areasOf, type IAdminSession, partRightsOf, type StaffRole, type WorkArea } from '../../session/utils/session';
 
 type NavAccess = StaffRole | Pick<IAdminSession, 'role' | 'isOwner' | 'scopes'>;
 
@@ -13,6 +13,8 @@ interface IDestination {
   readonly isForStaff?: boolean;
   /** Additional scope an admin needs to open this page. */
   readonly requiredScope?: 'finance' | 'compliance';
+  /** Of no concern to any admin but the owner. */
+  readonly isForOwner?: boolean;
   /** Where one of its records opens, when that is not below its own address. */
   readonly recordsPath?: string;
 }
@@ -43,6 +45,7 @@ const NAVIGATION: readonly INavigationGroup[] = [
         iconName: 'receipt',
         pages: [
           { path: '/finance', label: 'Chi phí & đối soát' },
+          { path: '/finance/capital', label: 'Vốn & lợi nhuận', isForOwner: true },
           { path: '/finance/refunds', label: 'Hoàn tiền', requiredScope: 'finance' },
         ],
       },
@@ -63,6 +66,17 @@ const NAVIGATION: readonly INavigationGroup[] = [
           { path: '/categories', label: 'Nhóm sản phẩm' },
           { path: '/stock', label: 'Nhập kho', isForStaff: true },
           { path: '/coupons', label: 'Mã ưu đãi' },
+        ],
+      },
+      {
+        path: '/parts',
+        label: 'Đồ lẻ',
+        iconName: 'package',
+        pages: [
+          { path: '/parts', label: 'Danh sách đồ lẻ', isForStaff: true },
+          { path: '/parts/categories', label: 'Danh mục đồ lẻ' },
+          { path: '/parts/models', label: 'Mô hình tương thích', isForStaff: true },
+          { path: '/parts/stock', label: 'Nhập xuất đồ lẻ', isForStaff: true },
         ],
       },
       {
@@ -178,19 +192,27 @@ const AI_NAVIGATION: readonly INavigationGroup[] = [
 ];
 
 export const isInAiArea = (path: string | undefined): boolean => path === '/ai' || path?.startsWith('/ai/') === true;
+const isAboutParts = (path: string): boolean => path === '/parts' || path.startsWith('/parts/');
 const areaOf = (path: string): WorkArea => (isInAiArea(path) ? 'ai' : 'shop');
 
-const mayOpen = (access: NavAccess, { path, isForStaff = false, requiredScope }: IDestination): boolean => {
+const mayOpen = (
+  access: NavAccess,
+  { path, isForStaff = false, isForOwner = false, requiredScope }: IDestination,
+): boolean => {
   if (access === 'ADMIN') return true;
   const person = access === 'STAFF' ? { role: access, isOwner: false, scopes: [] } : access;
-  if (person.role !== 'ADMIN') return isForStaff && areasOf(person).includes(areaOf(path));
+  if (person.role !== 'ADMIN')
+    return isForStaff && (isAboutParts(path) ? partRightsOf(person).canRead : areasOf(person).includes(areaOf(path)));
+  if (isForOwner) return person.isOwner;
   return requiredScope === undefined || person.isOwner || person.scopes.includes(requiredScope);
 };
 
-/** The first page of the day: orders for staff of the shop. */
+/** The first page of the day: orders for staff of the shop, the parts for whoever works with them alone. */
 export const homeOf = (session: Pick<IAdminSession, 'role' | 'scopes'>): string => {
   if (session.role === 'ADMIN') return '/dashboard';
-  return areasOf(session).includes('shop') ? '/orders' : '/ai';
+  const areas = areasOf(session);
+  if (areas.includes('shop')) return '/orders';
+  return areas.includes('ai') ? '/ai' : '/parts';
 };
 
 export interface IListedDestination {

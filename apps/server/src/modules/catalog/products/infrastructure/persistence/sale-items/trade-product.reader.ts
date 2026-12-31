@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import type { FindOptions, WhereOptions } from 'sequelize';
+import type { FindOptions } from 'sequelize';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import { MediaFacade } from '../../../../media/index.js';
 import type {
@@ -58,8 +58,13 @@ export class TradeProductReader implements ITradeProductReader {
       .digest('hex');
   }
 
-  private async findOne(where: WhereOptions, options: IReadOptions): Promise<ITradeProduct | null> {
-    const row = await ProductModel.findOne({ where, order: [['id', 'ASC']], ...inTransaction(options) });
+  /** Loose parts are neither bought back nor taken in a trade by the rules of models. */
+  private async findOne(where: object, options: IReadOptions): Promise<ITradeProduct | null> {
+    const row = await ProductModel.findOne({
+      where: { ...where, kind: 'model' },
+      order: [['id', 'ASC']],
+      ...inTransaction(options),
+    });
     return row && this.toTradeProduct(row);
   }
 

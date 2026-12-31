@@ -1,6 +1,7 @@
 import { Processor } from '@nestjs/bullmq';
 import type { Job } from 'bullmq';
 import { OutboxInbox } from '@nestjs/outbox';
+import { UnusedPicturesCleaner } from '../../modules/operations/admin-mcp/index.js';
 import { AuditFacade } from '../../modules/operations/audit/index.js';
 import { ApplicationChangesService } from '../../modules/operations/api-bridge/index.js';
 import { ConnectionsFacade } from '../../modules/operations/connections/index.js';
@@ -32,6 +33,7 @@ export class MaintenanceProcessor extends WatchedWorkerHost {
     private readonly connections: ConnectionsFacade,
     private readonly applicationChanges: ApplicationChangesService,
     private readonly backups: BackupWatchService,
+    private readonly pictures: UnusedPicturesCleaner,
   ) {
     super();
   }
@@ -43,6 +45,7 @@ export class MaintenanceProcessor extends WatchedWorkerHost {
     else if (name === 'compare-records') await this.reconciliation.reportDifferences();
     else if (name === 'watch-backups') await this.backups.check();
     else if (name === 'prepare-audit-months') await this.audit.prepareMonths();
+    else if (name === 'remove-unused-pictures') await this.pictures.removeUnused();
     else if (name === 'link-telegram-groups') await this.notifications.linkTelegramGroups();
     else if (name === 'prune-expired-records') {
       await this.idempotencyKeys.prune();

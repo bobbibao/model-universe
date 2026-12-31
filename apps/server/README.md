@@ -32,13 +32,15 @@ in `package.json`).
 | `sales/orders`           | Orders from the customer's click to delivery: confirming, moving on, cancelling, the money due                                                |
 | `sales/payments`         | Money that comes in: QR links, payOS and its webhook, transfers staff verified, the ledger                                                    |
 | `sales/refunds`          | Money that goes back: requests, decisions, payouts and their confirmation; asks `PaymentsFacade`                                              |
+| `catalog/parts`          | Loose parts of kits: their categories, the models they fit, their condition, price and warehouse; the goods are products of the kind `part`   |
 | `partners/marketplace`   | Goods other people sell in the shop: sellers and their review, listings, the guarantee a seller leaves with the shop                          |
 | `partners/trade-in`      | Units customers bring: buyback and trades, loans on a unit and what follows when they are not repaid, the quote on a product page             |
 | `growth/market`          | Competitors with their prices and campaigns, the calendar of seasons, and what the collectors of the agent report                             |
 | `growth/marketing`       | Posts on Facebook and paid ads, of admins and of the agent: approvals, the monthly ad budget, the kill switch, results                        |
 | `growth/mcp`             | The shop for AI assistants of other companies, at `/api/mcp`: tools that read products, prices, stock and policies; nothing personal          |
 | `operations/audit`       | Who did what, and the technical failures people ran into; `platform/audit` writes both logs                                                   |
-| `operations/finance`     | What the shop spends: cost types, the append-only book of expenses, and what the goods of each order really cost                              |
+| `operations/finance`     | What the shop spends: cost types, the append-only book of expenses, planned ones, and the real cost of the goods of an order                  |
+| `operations/capital`     | What the owner puts in and takes out, what each week earned, and how that profit is divided and paid; for the owner only                      |
 | `operations/connections` | Applications like Claude and ChatGPT that work for an admin or a customer: their sign-in (OAuth), what each may do, the switches of the owner |
 | `operations/api-bridge`  | The routes of our own API for those applications: which there are, running one as the person of a connection, and confirming a change         |
 | `operations/account-mcp` | The shop for the applications of its customers, at `/api/mcp/account`                                                                         |

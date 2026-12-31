@@ -42,6 +42,35 @@ One word for one thing, in code, comments and conversation. Text for customers a
 | return to review | trả về chờ duyệt | An automatic refund that was not sent waits for a person | `returnToReview` |
 | bank confirmation | xác nhận của ngân hàng | The signed report that a payout really left the shop's account | `bankConfirmation` |
 
+## The owner's money and the weekly profit
+
+| Word | Vietnamese | Meaning | Today |
+|---|---|---|---|
+| capital | vốn góp | Money the owner puts into the shop, `ADD`, or takes back, `WITHDRAW`; never revenue and never an expense | |
+| opening capital | vốn ban đầu | What was put in before this book was kept, `OPENING`; entered once, without the goods on the shelf | |
+| net contributed capital | vốn góp ròng | Everything put in without what was taken back | |
+| business capital | vốn kinh doanh | Net contributed capital and the profit that stayed in the business | |
+| spending group | nhóm chi | How the owner looks at money that left: `PURCHASE`, `OPERATING`, `INVESTMENT_OTHER` | |
+| planned expense | khoản chờ thanh toán | Something the shop still has to pay; no report counts it before the money left (`expense_draft`) | |
+| profit week | tuần lợi nhuận | Monday to Sunday in Vietnam, named by its Monday | |
+| close a week | chốt lợi nhuận tuần | The owner writes down what a finished week earned; a correction is a new version | |
+| eligible profit | lợi nhuận được chia | The profit of a week that is left after the losses nobody made up for | |
+| allocation | lần chia lợi nhuận | How the eligible profit of a week is divided: the part that is reinvested and the owner's part, 100% together | |
+| owner payout | khoản rút lợi nhuận | Money the owner took of their part; unlike a refund payout the shop transfers nothing by it (`profit_payout`) | |
+
+## Loose parts
+
+| Word | Vietnamese | Meaning | Today |
+|---|---|---|---|
+| part | đồ lẻ | A piece of a model kit sold by itself: a weapon, an arm, a joint; a product of the kind `part` | |
+| compatible model | mô hình tương thích | A kit a part fits, whether the shop sells it or not (`part_model`) | |
+| compatibility | mức tương thích | How sure the shop is that a part fits: `confirmed`, `conditional`, `unconfirmed` | |
+| part condition | tình trạng đồ lẻ | What state a part is in, from a list the admins keep; it says whether the part counts as new | |
+| receipt of a part | phiếu nhập | Units that come in with their source, cost and shelf | |
+| issue | xuất kho không qua đơn | Units that leave without an order, with a reason | |
+| count | kiểm kho | What somebody counted, without the units in orders | |
+| held units | đang trong đơn | Units of orders and open checkouts that still lie in the shop | |
+
 ## Events
 
 | Word | Vietnamese | Meaning | Today |

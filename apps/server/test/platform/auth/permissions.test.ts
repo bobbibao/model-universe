@@ -36,6 +36,29 @@ describe('the areas of staff', () => {
     expect(staffMay(scopes, 'agent:work')).toBe(isInAi);
   });
 
+  it.each([
+    ['the shop prepares parts', undefined, ['parts:read', 'parts:draft']],
+    ['a collaborator the same, and nothing else', ['collaborator'], ['parts:read', 'parts:draft']],
+    ['the warehouse also moves the stock', ['warehouse'], ['parts:read', 'parts:draft', 'parts:stock']],
+    [
+      'with the costs',
+      ['warehouse', 'warehouse-costs'],
+      ['parts:read', 'parts:draft', 'parts:stock', 'parts:read-costs'],
+    ],
+    ['with counting', ['warehouse', 'warehouse-counts'], ['parts:read', 'parts:draft', 'parts:stock', 'parts:count']],
+  ] as const)('of loose parts: %s', (_, scopes, allowed) => {
+    const all = [
+      'parts:read',
+      'parts:draft',
+      'parts:stock',
+      'parts:read-costs',
+      'parts:count',
+      'parts:manage',
+    ] as const;
+    expect(all.filter((permission) => staffMay(scopes, permission))).toEqual(allowed);
+    expect(staffMay(scopes, 'orders:read')).toBe(scopes === undefined);
+  });
+
   it('never decide for the agent, nor change its settings or the market data', () => {
     for (const permission of ['agent:manage', 'market:manage', 'marketing:manage', 'refunds:manage'] as const)
       expect(staffMay(['shop', 'ai'], permission)).toBe(false);

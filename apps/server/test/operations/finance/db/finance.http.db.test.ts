@@ -3,6 +3,8 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
+import { StockFacade } from '#modules/catalog/inventory/index.js';
 import { ExpensesService } from '#modules/operations/finance/services/expenses.service.js';
 import { addOrder, addWaybill } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
@@ -163,7 +165,8 @@ describe('recording an expense', () => {
   it('adds one entry for one key, also after the answer was forgotten', async () => {
     const { id: costTypeId } = await addCostType();
     const service = app.get(ExpensesService);
-    const expense = { costTypeId, orderId: null, quantity: 2, incurredOn: DAY, note: 'Retry' };
+    const payment = { paymentMethod: null, documentCode: null, bankReference: null };
+    const expense = { ...payment, costTypeId, orderId: null, quantity: 2, incurredOn: DAY, note: 'Retry' };
     const asked = { actorUserId: 9, requestKey: randomUUID() };
     const before = await count('finance.finance_expense');
     const [first, second] = await Promise.all([service.record(expense, asked), service.record(expense, asked)]);
@@ -219,8 +222,8 @@ describe('taking an expense back', () => {
     const asked = { actorUserId: 9, requestKey: randomUUID() };
     const service = app.get(ExpensesService);
     const [first, second] = await Promise.all([
-      service.reverse(id, 'Mistake', asked),
-      service.reverse(id, 'Mistake', asked),
+      service.reverse(id, { note: 'Mistake' }, asked),
+      service.reverse(id, { note: 'Mistake' }, asked),
     ]);
     expect(second.id).toBe(first.id);
   });
@@ -232,6 +235,111 @@ describe('taking an expense back', () => {
       'append-only',
     );
     await expect(change('DELETE FROM finance.finance_expense WHERE id = :id')).rejects.toThrow('append-only');
+  });
+});
+
+describe('money that came back later', () => {
+  it('is booked on that day, never before the expense', async () => {
+    const { id, amountVnd } = await addExpense({ incurredOn: '2026-09-10' });
+    const reverse = (incurredOn: string) => post(`expenses/${id}/reverse`, { note: 'Refunded', incurredOn });
+    expect((await reverse('2026-09-09')).body).toMatchObject({ reason: 'REVERSAL_BEFORE_ENTRY' });
+    expect((await reverse('2026-09-20')).body).toMatchObject({ amountVnd: -amountVnd, incurredOn: '2026-09-20' });
+  });
+});
+
+describe('how an expense was paid', () => {
+  it('names a bank transfer once, and again when the entry was taken back', async () => {
+    const payment = { paymentMethod: 'BANK_TRANSFER', bankReference: 'FT26300000001', documentCode: 'PN-12' };
+    const first = await addExpense(payment);
+    expect(first).toMatchObject({ ...payment, buybackRequestId: null });
+    const { id: costTypeId } = await addCostType();
+    const again = { ...payment, costTypeId, quantity: 1, incurredOn: DAY, note: 'Typed again' };
+    const refused = await post('expenses', { ...again, bankReference: 'ft26300000001' });
+    expect(refused.status).toBe(409);
+    expect(refused.body).toMatchObject({ reason: 'PAYMENT_REFERENCE_REUSED' });
+    await post(`expenses/${first.id}/reverse`, { note: 'Wrong type' });
+    expect((await post('expenses', again)).status).toBe(201);
+  });
+
+  it('finds an expense by its group, method, person and words', async () => {
+    const day = '2026-05-05';
+    const { id: goods } = await addCostType({ category: 'PURCHASE', basis: 'ACTUAL', name: 'Goods of May' });
+    const { id: ads } = await addCostType({ category: 'MARKETING', basis: 'ACTUAL', name: 'Ads of May' });
+    const bought = await addExpense({
+      costTypeId: goods,
+      incurredOn: day,
+      documentCode: 'PN-77',
+      paymentMethod: 'CASH',
+    });
+    const promoted = await addExpense({ costTypeId: ads, incurredOn: day, note: 'Bài đăng tháng Năm' });
+    const find = async (query: string) => {
+      const answer = await get(`expenses?from=${day}&to=${day}&${query}`).expect(200);
+      return (answer.body as { items: IExpense[] }).items.map(({ id }) => id);
+    };
+    expect(await find('group=PURCHASE')).toEqual([bought.id]);
+    expect(await find('group=OPERATING')).toEqual([promoted.id]);
+    expect(await find('category=MARKETING')).toEqual([promoted.id]);
+    expect(await find('group=PURCHASE&category=MARKETING')).toEqual([]);
+    expect(await find('paymentMethod=CASH')).toEqual([bought.id]);
+    expect(await find('q=pn-77')).toEqual([bought.id]);
+    expect(await find('q=thang nam')).toEqual([promoted.id]);
+    expect(await find('recordedByUserId=9')).toEqual([promoted.id, bought.id]);
+    expect(await find('recordedByUserId=10')).toEqual([]);
+  });
+});
+
+describe('an expense that is not paid yet', () => {
+  const addDraft = async () => {
+    const { id: costTypeId } = await addCostType();
+    const draft = { costTypeId, quantity: 2, plannedOn: DAY, note: 'Invoice 9', documentCode: 'HD-9' };
+    return (await post('expense-drafts', draft).then(({ body }) => body as object)) as { id: number; version: number };
+  };
+  const waiting = async () => ((await get('expense-drafts').expect(200)).body as { id: number }[]).map(({ id }) => id);
+
+  it('is in no book until it is paid, once', async () => {
+    const before = await count('finance.finance_expense');
+    const draft = await addDraft();
+    expect(draft).toMatchObject({ amountVnd: 8_000, version: 1 });
+    expect(await waiting()).toContain(draft.id);
+    expect(await count('finance.finance_expense')).toBe(before);
+
+    const pay = () =>
+      post(`expense-drafts/${draft.id}/pay`, { expectedVersion: 1, paidOn: '2026-10-27', paymentMethod: 'CASH' });
+    const answers = await Promise.all([pay(), pay()]);
+    expect(answers.map(({ status }) => status).toSorted((a, b) => a - b)).toEqual([201, 409]);
+    expect(answers.find(({ status }) => status === 201)?.body).toMatchObject({
+      ...{ amountVnd: 8_000, incurredOn: '2026-10-27', paymentMethod: 'CASH', documentCode: 'HD-9' },
+    });
+    expect(await count('finance.finance_expense')).toBe(before + 1);
+    expect(await waiting()).not.toContain(draft.id);
+  });
+
+  it('can be dropped, in the version the admin saw', async () => {
+    const { id } = await addDraft();
+    const remove = (expectedVersion: number) => post(`expense-drafts/${id}/remove`, { expectedVersion });
+    expect((await remove(2)).body).toMatchObject({ reason: 'EXPENSE_DRAFT_CHANGED' });
+    expect((await remove(1)).body).toEqual({ removed: true });
+    expect((await remove(2)).status).toBe(404);
+    expect(await waiting()).not.toContain(id);
+  });
+});
+
+describe('what the shop paid a customer for a unit', () => {
+  it('is in the books by itself, once, as a purchase', async () => {
+    const payment = {
+      ...{ requestId: 501, amountVnd: 700_000, externalReference: 'FT26300000777', actorUserId: 9 },
+      paidAt: new Date('2026-10-24T18:00:00Z'),
+    };
+    const service = app.get(ExpensesService);
+    const [first, second] = await Promise.all([service.bookBuyback(payment), service.bookBuyback(payment)]);
+    expect(second.id).toBe(first.id);
+    expect(first).toMatchObject({
+      ...{ category: 'PURCHASE', group: 'PURCHASE', amountVnd: 700_000, incurredOn: DAY },
+      ...{ buybackRequestId: 501, bankReference: 'FT26300000777', paymentMethod: 'BANK_TRANSFER' },
+    });
+    // An admin can take it back; the event that comes once more does not bring it back.
+    await post(`expenses/${first.id}/reverse`, { note: 'The customer took the unit home' });
+    expect((await service.bookBuyback(payment)).id).toBe(first.id);
   });
 });
 
@@ -302,12 +410,28 @@ describe('what the goods of an order cost', () => {
   it('is complete only when every line is named once and has a cost', async () => {
     const { id, lineIds, review } = await addSale();
     const save = (body: object) => post(`orders/${id}/reviews`, body);
-    expect((await save(review(null, { costsReviewed: true }))).status).toBe(400);
+    const unknown = await save(review(null, { costsReviewed: true }));
+    expect(unknown.status).toBe(400);
+    expect(unknown.body).toMatchObject({ reason: 'LINE_COST_MISSING' });
     expect((await save(review(1_000, { note: '' }))).status).toBe(400);
     const twice = lineIds.map(() => ({ orderItemId: lineIds[0], unitCostVnd: 1_000 }));
     expect((await save(review(1_000, { items: twice }))).body).toMatchObject({ reason: 'ORDER_LINES_INCOMPLETE' });
     expect((await post('orders/999999/reviews', review(1_000))).status).toBe(404);
     expect((await get('orders/999999')).status).toBe(404);
+  });
+
+  it('comes from the stock when the admin enters no other', async () => {
+    const { id, lineIds, review } = await addSale();
+    const { items } = (await get(`orders/${id}`).expect(200)).body as { items: { productId: number }[] };
+    const unitOfWork = app.get<IUnitOfWork>(UNIT_OF_WORK);
+    const goods = items.map(({ productId }) => ({ productId, quantity: 1 }));
+    await unitOfWork.run((transaction) => app.get(StockFacade).take(goods, { type: 'order', id }, transaction));
+
+    const costs = lineIds.map((lineId) => ({ id: lineId, stockCostVnd: 500_000 }));
+    expect((await get(`orders/${id}`)).body).toMatchObject({ items: costs });
+    expect((await get(`orders?q=${id}`)).body).toMatchObject({ items: [{ id, items: costs }] });
+    const saved = await post(`orders/${id}/reviews`, review(null, { costsReviewed: true }));
+    expect(saved.body).toMatchObject({ version: 1, costsReviewed: true });
   });
 
   it('is saved once when two admins save at once', async () => {
@@ -344,6 +468,10 @@ describe('access', () => {
     ['get', 'expenses'],
     ['post', 'expenses'],
     ['post', 'expenses/1/reverse'],
+    ['get', 'expense-drafts'],
+    ['post', 'expense-drafts'],
+    ['post', 'expense-drafts/1/pay'],
+    ['post', 'expense-drafts/1/remove'],
     ['get', 'orders'],
     ['get', 'orders/1'],
     ['post', 'orders/1/reviews'],

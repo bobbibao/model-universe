@@ -99,6 +99,7 @@ const CHECKED_VALUES: Readonly<Record<string, Readonly<Record<string, string>>>>
   return_item: { reason: `'other'` },
   session: { audience: `'shop'` },
   stock_adjustment: { stock_before: '0' },
+  stock_import: { source: `'purchase'` },
 };
 
 const SCHEMA_OF = new Map(

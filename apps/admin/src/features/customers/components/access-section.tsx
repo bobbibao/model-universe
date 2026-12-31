@@ -17,6 +17,10 @@ const SCOPES = {
   STAFF: [
     { value: 'shop', label: 'Bán hàng: đơn hàng, sản phẩm, giao hàng' },
     { value: 'ai', label: 'Vận hành AI: xem đề xuất và làm việc AI giao, không duyệt' },
+    { value: 'warehouse', label: 'Kho đồ lẻ: thêm, sửa bản nháp và nhập xuất kho đồ lẻ' },
+    { value: 'warehouse-costs', label: 'Kho đồ lẻ: xem giá vốn' },
+    { value: 'warehouse-counts', label: 'Kho đồ lẻ: sửa số tồn khi kiểm kho' },
+    { value: 'collaborator', label: 'Cộng tác viên đồ lẻ: thêm bản nháp, ảnh, mô tả và mô hình tương thích' },
   ],
 } as const;
 type ScopedRole = keyof typeof SCOPES;

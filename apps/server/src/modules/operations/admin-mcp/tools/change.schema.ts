@@ -6,21 +6,32 @@ import { PROPOSAL_STATES } from '../domain/proposal.entity.js';
 
 const MAX_PICTURES = 10;
 
-const idempotencyKey = z
+export const idempotencyKey = z
   .string()
   .regex(/^[\w-]{8,100}$/)
   .describe(
     'Your own name for this one change, such as a new UUID. Send the same key only to repeat the very same call, for ' +
       'example after a timeout: it is not done twice.',
   );
-const productId = idSchema.describe('The id, from list_shop_products.');
+export const productId = idSchema.describe('The id, from list_shop_products.');
+export const contentVersion = z
+  .string()
+  .max(64)
+  .describe('Of the product as you read it with get_shop_product. Refused when somebody changed it since.');
+
+/** An application that has only the name of a file, or a path of its own machine, is told what to do instead. */
+const NO_PICTURE_LINK =
+  'INVALID_FILE_REFERENCE: this is no public https address. Send a picture the person attached with ' +
+  'upload_product_images, and use the url it answers here.';
+export const pictureLink = z.url({ protocol: /^https$/, error: NO_PICTURE_LINK }).max(2000);
 const pictures = z
-  .array(z.url({ protocol: /^https$/ }).max(2000))
+  .array(pictureLink)
   .min(1)
   .max(MAX_PICTURES)
   .describe(
     `1 to ${MAX_PICTURES} public https addresses of JPG, PNG or WebP files up to 5 MB, the main picture first. The shop ` +
-      'keeps a copy. A second-hand product needs photos of that very unit.',
+      'keeps a copy. For pictures the person attached, the url upload_product_images answered; never a path such as ' +
+      '/mnt/data. A second-hand product needs photos of that very unit.',
   );
 const why = z
   .string()
@@ -69,10 +80,7 @@ export type AddProductToolDto = z.output<typeof addProductToolSchema>;
 export const editProductToolSchema = z.object({
   idempotencyKey,
   productId,
-  contentVersion: z
-    .string()
-    .max(64)
-    .describe('Of the product as you read it with get_shop_product. Refused when somebody changed it since.'),
+  contentVersion,
   changes: z
     .object({ ...described, pictures: pictures.describe('All pictures from now on, the main one first.') })
     .partial()

@@ -5,6 +5,7 @@ import { CategoriesModule } from './modules/catalog/categories/index.js';
 import { ConditionsModule } from './modules/catalog/conditions/index.js';
 import { InventoryModule } from './modules/catalog/inventory/index.js';
 import { MediaModule } from './modules/catalog/media/index.js';
+import { PartsModule } from './modules/catalog/parts/index.js';
 import { PricingModule } from './modules/catalog/pricing/index.js';
 import { ProductsModule } from './modules/catalog/products/index.js';
 import { EngagementModule } from './modules/customers/engagement/index.js';
@@ -18,6 +19,7 @@ import { AgentGatewayModule } from './modules/operations/agent-gateway/index.js'
 import { AuditModule } from './modules/operations/audit/index.js';
 import { ApiBridgeModule } from './modules/operations/api-bridge/index.js';
 import { ConnectionsModule } from './modules/operations/connections/index.js';
+import { CapitalModule } from './modules/operations/capital/index.js';
 import { FinanceModule } from './modules/operations/finance/index.js';
 import { ReconciliationModule } from './modules/operations/reconciliation/index.js';
 import { NotificationsModule } from './modules/operations/notifications/index.js';
@@ -51,6 +53,7 @@ export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   PaymentsModule,
   RefundsModule,
   ReturnsModule,
+  PartsModule,
   ReservationsModule,
   MarketplaceModule,
   TradeInModule,
@@ -63,6 +66,7 @@ export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   NotificationsModule,
   AgentGatewayModule,
   ReportingModule,
+  CapitalModule,
   McpModule,
   ConnectionsModule,
   ApiBridgeModule,

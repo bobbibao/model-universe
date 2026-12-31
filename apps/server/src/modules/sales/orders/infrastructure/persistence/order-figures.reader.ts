@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { type IncludeOptions, Op, type WhereOptions } from 'sequelize';
+import { type IncludeOptions, Op, QueryTypes, type WhereOptions } from 'sequelize';
+import { Sequelize } from 'sequelize-typescript';
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type {
   IOrderFigures,
@@ -30,6 +31,8 @@ const toFigures = (row: OrderModel): IOrderFigures => ({
 
 @Injectable()
 export class OrderFiguresReader implements IOrderFiguresReader {
+  constructor(private readonly sequelize: Sequelize) {}
+
   async list(
     { statuses, productId, placedAfter }: IOrderFiguresFilter,
     { page, perPage }: IPageRequest,
@@ -57,6 +60,18 @@ export class OrderFiguresReader implements IOrderFiguresReader {
   async find(orderId: number): Promise<IOrderFigures | null> {
     const row = await OrderModel.findByPk(orderId, { attributes: FIGURES, include: [LINES] });
     return row && toFigures(row);
+  }
+
+  async unitsToShip(productIds: readonly number[]): Promise<ReadonlyMap<number, number>> {
+    if (productIds.length === 0) return new Map();
+    const rows = await this.sequelize.query<{ productId: number; units: number }>(
+      `SELECT line.product_id AS "productId", sum(line.quantity)::integer AS units
+         FROM orders.order_item line JOIN orders."order" placed ON placed.id = line.order_id
+        WHERE line.product_id IN (:productIds) AND placed.status = 'PROCESSING'
+        GROUP BY line.product_id`,
+      { replacements: { productIds }, type: QueryTypes.SELECT },
+    );
+    return new Map(rows.map(({ productId, units }) => [productId, units]));
   }
 
   private async idsWith(productId: number): Promise<number[]> {

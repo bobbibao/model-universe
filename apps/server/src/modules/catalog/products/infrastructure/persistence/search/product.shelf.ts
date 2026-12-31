@@ -17,8 +17,12 @@ import { ProductModel } from '../products/product.model.js';
 
 /** One value per model and seller; an older product without a family is a model of its own. */
 const MODEL = `(coalesce(partner_id::text, 'shop') || ':' || coalesce('f' || model_family_id, 'p' || id))`;
-const OWN_ON_SHELF =
-  'FROM products.product WHERE partner_id IS NULL AND catalog_canonical_id IS NULL AND NOT is_archived';
+/** What the units on the shelf were bought for; those of no lot count with the price of the latest receipt. */
+const STOCK_COST = `(
+  SELECT coalesce(sum(lot.units_left * lot.unit_cost_vnd::bigint), 0)
+         + greatest(product.stock - coalesce(sum(lot.units_left), 0), 0) * product.import_price_vnd
+    FROM inventory.stock_lot lot WHERE lot.product_id = product.id AND lot.units_left > 0)`;
+const OWN_ON_SHELF = `FROM products.product WHERE kind = 'model' AND partner_id IS NULL AND catalog_canonical_id IS NULL AND NOT is_archived`;
 
 const STATES: Readonly<Record<(typeof SHELF_STATES)[number], WhereOptions>> = {
   active: { isArchived: false },
@@ -40,7 +44,7 @@ const COLUMNS: Readonly<Record<IShelfSort['by'], string>> = {
 
 const matches = ({ states, stockLevels, ...filter }: IShelfFilter): WhereOptions => ({
   [Op.and]: [
-    { catalogCanonicalId: null },
+    { kind: 'model', catalogCanonicalId: null },
     ...matchesFilter(filter),
     ...(states.length ? [{ [Op.or]: states.map((state) => STATES[state]) }] : []),
     ...(stockLevels.length ? [{ stock: { [Op.in]: [...stockLevels] } }] : []),
@@ -134,7 +138,7 @@ export class ProductShelf implements IProductShelf {
 
   async stats(): Promise<IShelfStats> {
     const amounts = `count(DISTINCT ${MODEL}) AS models, count(*) FILTER (WHERE stock > 0) AS "inStock",
-      coalesce(sum(stock), 0) AS stock, coalesce(sum(import_price_vnd::bigint * stock), 0) AS "costVnd",
+      coalesce(sum(stock), 0) AS stock, coalesce(sum(${STOCK_COST}), 0) AS "costVnd",
       coalesce(sum(coalesce(pricing_reference_member_vnd, price_vnd)::bigint * stock), 0) AS "sellingValueVnd"`;
     const [totals, brands, conditions] = await Promise.all([
       this.select<IShelfStats['totals']>(

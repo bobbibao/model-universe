@@ -44,7 +44,11 @@ const asToday = (facts: IReportFacts) => ({
   })),
   refunds: facts.refunds.map((refund) => ({ ...refund, createdAt: refund.createdAt.toISOString() })),
   cash: facts.cash.map((entry) => ({ ...entry, createdAt: entry.createdAt.toISOString() })),
-  restocks: facts.restocks.map(({ restockedAt, ...rest }) => ({ ...rest, createdAt: restockedAt.toISOString() })),
+  restocks: facts.restocks.map(({ restockedAt, quantity, costVnd }) => ({
+    createdAt: restockedAt.toISOString(),
+    quantity,
+    unitCostVnd: costVnd === null ? null : costVnd / quantity,
+  })),
   expenses: facts.expenses.map(({ incurredAt, category, amountVnd }) => ({
     incurredAt: incurredAt.toISOString(),
     categorySnapshot: category,
@@ -52,11 +56,17 @@ const asToday = (facts: IReportFacts) => ({
   })),
 });
 
+/** Of these the live shop knows nothing. */
+const NEW_CATEGORIES = ['MARKETING', 'TECHNOLOGY'];
+
 /** Among equal products the live shop keeps the order of the database; the new report goes by id. */
-const byId = <T extends Pick<PeriodSummary, 'topProducts' | 'topProductsByRevenue'>>(summary: T) => {
+const comparable = <T extends Pick<PeriodSummary, 'topProducts' | 'topProductsByRevenue' | 'expenseGroups'>>(
+  summary: T,
+) => {
   const sorted = (products: PeriodSummary['topProducts']) => products.toSorted((a, b) => a.productId - b.productId);
   return {
     ...summary,
+    expenseGroups: summary.expenseGroups.filter(({ category }) => !NEW_CATEGORIES.includes(category)),
     topProducts: sorted(summary.topProducts),
     topProductsByRevenue: sorted(summary.topProductsByRevenue),
   };
@@ -101,6 +111,8 @@ const toOrder = ({ lines, addsUp, review, order }: RandomOrder, index: number): 
     ...line,
     id: index * 10 + position,
     productName: `P${line.productId}`,
+    // It has no lots: there an admin enters every cost.
+    stockCostVnd: null,
   }));
   const subtotalVnd = items.reduce((total, { quantity, unitPriceVnd }) => total + quantity * unitPriceVnd, 0);
   const discountVnd = Math.min(order.discountVnd, subtotalVnd);
@@ -140,11 +152,16 @@ const randomFacts: fc.Arbitrary<IReportFacts> = fc.record({
     maxLength: 6,
   }),
   restocks: fc.array(
-    fc.record({
-      restockedAt: at,
-      quantity: fc.integer({ min: 1, max: 3 }),
-      unitCostVnd: fc.option(amount, { freq: 6 }),
-    }),
+    fc
+      .record({
+        restockedAt: at,
+        quantity: fc.integer({ min: 1, max: 3 }),
+        unitCostVnd: fc.option(amount, { freq: 6 }),
+      })
+      .map(({ unitCostVnd, ...rest }) => ({
+        ...rest,
+        costVnd: unitCostVnd === null ? null : unitCostVnd * rest.quantity,
+      })),
     { maxLength: 3 },
   ),
   expenses: fc.array(
@@ -171,8 +188,8 @@ it('counts every amount as the report of the live shop does', { timeout: 30_000 
       const period = periodOf({ from, to });
       const before = periodBefore(period);
       const expected = buildFinanceReport(asToday(facts), from, to);
-      expect(byId(summarize(facts, period))).toEqual(byId(expected.current));
-      expect(byId(summarize(facts, before))).toEqual(byId(expected.previous));
+      expect(comparable(summarize(facts, period))).toEqual(comparable(expected.current));
+      expect(comparable(summarize(facts, before))).toEqual(comparable(expected.previous));
       expect([before.from, before.to]).toEqual([expected.previousFrom, expected.previousTo]);
       expect(seriesOf(facts, period)).toEqual({ granularity: expected.granularity, points: expected.series });
     }),

@@ -13,11 +13,14 @@ import { StockImportModel } from './stock-import.model.js';
 const toStockImport = (row: StockImportModel): IStockImport => ({
   id: row.id as number,
   supplierId: row.supplierId,
+  source: row.source,
   createdByUserId: row.createdByUserId,
   note: row.note,
   totalCostVnd: Number(row.totalCostVnd),
   createdAt: row.createdAt as Date,
-  items: (row.items ?? []).map(({ productId, quantity, importPriceVnd }) => ({ productId, quantity, importPriceVnd })),
+  items: (row.items ?? []).map(({ productId, quantity, importPriceVnd, location }) => ({
+    ...{ productId, quantity, importPriceVnd, location },
+  })),
 });
 
 /** Its lines in the order of the products. */

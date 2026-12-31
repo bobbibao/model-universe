@@ -33,6 +33,7 @@ export class ProductConditions implements IProductConditions, OnModuleInit {
   async countByType(transaction?: ITransaction): Promise<ReadonlyMap<string, number>> {
     const rows = await ProductModel.findAll({
       attributes: ['condition', [fn('count', col('id')), 'products']],
+      where: { kind: 'model' },
       group: ['condition'],
       ...inside(transaction),
     });

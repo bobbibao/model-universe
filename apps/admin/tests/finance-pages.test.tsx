@@ -89,6 +89,20 @@ describe('expenses', () => {
     expect(await within(dialog).findByText(/Loại chi phí vừa thay đổi/)).toBeInTheDocument();
   });
 
+  it('narrows the book by kind, payment and person', async () => {
+    const calls = stubAdminApi(books);
+    const { address } = openAdmin(`/finance?${PERIOD}`);
+    await screen.findByRole('button', { name: 'Ghi nhận chi phí' });
+    await choose(/Nhóm chi/, /Nhập hàng/);
+    await choose(/Lọc theo cách trả tiền/, /Tiền mặt/);
+    await choose(/Người ghi/, /Tôi ghi/);
+    await waitFor(() => {
+      expect(address()).toBe(`/finance?${PERIOD}&group=PURCHASE&method=CASH&by=7`);
+    });
+    const { search } = calls.filter(({ call }) => call === 'GET finance/expenses').at(-1) ?? {};
+    expect(search).toContain('group=PURCHASE&paymentMethod=CASH&recordedByUserId=7');
+  });
+
   it('corrects an entry with an opposite one, once', async () => {
     const calls = stubAdminApi({
       ...books,
@@ -110,6 +124,65 @@ describe('expenses', () => {
     expect(await screen.findByText('Đã đảo chi phí #11.')).toBeInTheDocument();
     const [sent] = calls.filter(({ call }) => call === 'POST finance/expenses/11/reverse');
     expect(sent).toMatchObject({ body: { note: 'Nhập sai' }, requestKey: expect.any(String) as string });
+  });
+});
+
+describe('planned expenses', () => {
+  const planned = {
+    ...{
+      id: 6,
+      costTypeId: 1,
+      orderId: null,
+      name: 'Thùng carton',
+      category: 'PACKAGING',
+      unit: 'thùng',
+      quantity: 10,
+    },
+    ...{ unitCostVnd: 8_000, amountVnd: 80_000, plannedOn: '2026-12-28', documentCode: 'HD-9', note: 'Đợt cuối năm' },
+    ...{ recordedByUserId: 7, version: 1 },
+  };
+  const waiting = { ...books, 'GET finance/expense-drafts': () => ({ body: [planned] }) };
+
+  it('enters the books on the day it is paid', async () => {
+    const calls = stubAdminApi({
+      ...waiting,
+      'POST finance/expense-drafts/6/pay': () => ({ body: expenseOf() }),
+    });
+    openAdmin('/finance?tab=planned');
+    await userEvent.click(await screen.findByRole('button', { name: 'Đã trả Thùng carton' }));
+    await choose(/Cách trả tiền/, /Tiền mặt/);
+    await userEvent.click(screen.getByRole('button', { name: 'Đã trả khoản này' }));
+    expect(await screen.findByText('Đã đưa Thùng carton vào sổ chi phí.')).toBeInTheDocument();
+    expect(calls.find(({ call }) => isWrite(call))?.body).toMatchObject({
+      ...{ expectedVersion: 1, paymentMethod: 'CASH', bankReference: null },
+    });
+  });
+
+  it('is written down without a payment', async () => {
+    const calls = stubAdminApi({ ...waiting, 'POST finance/expense-drafts': () => ({ body: planned }) });
+    openAdmin('/finance?tab=planned');
+    await userEvent.click(await screen.findByRole('button', { name: 'Ghi khoản chờ thanh toán' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByLabelText(/Cách trả tiền/)).not.toBeInTheDocument();
+    await choose(/Loại chi phí/, /Thùng carton/);
+    await userEvent.type(within(dialog).getByLabelText(/Chứng từ hoặc nội dung/), 'Đợt cuối năm');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Ghi khoản chờ thanh toán' }));
+    expect(await screen.findByText(/Đã ghi khoản chờ thanh toán 80\.000/)).toBeInTheDocument();
+    const sent = calls.find(({ call }) => isWrite(call));
+    expect(sent?.body).toMatchObject({ costTypeId: 1, note: 'Đợt cuối năm' });
+    expect(sent?.body).not.toHaveProperty('paymentMethod');
+  });
+
+  it('is dropped after a question', async () => {
+    const calls = stubAdminApi({
+      ...waiting,
+      'POST finance/expense-drafts/6/remove': () => ({ body: { removed: true } }),
+    });
+    openAdmin('/finance?tab=planned');
+    await userEvent.click(await screen.findByRole('button', { name: 'Bỏ Thùng carton' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Bỏ khoản này' }));
+    expect(await screen.findByText('Đã bỏ Thùng carton.')).toBeInTheDocument();
+    expect(calls.find(({ call }) => isWrite(call))?.body).toEqual({ expectedVersion: 1 });
   });
 });
 
@@ -156,7 +229,7 @@ describe('order costs', () => {
     const save = screen.getByRole('button', { name: 'Lưu đối soát' });
     await userEvent.click(reviewed);
     await userEvent.click(save);
-    expect(screen.getByText('Hãy nhập giá vốn của mọi dòng hàng trước.')).toBeInTheDocument();
+    expect(screen.getByText('Trước hết hãy nhập giá vốn cho những dòng chưa có.')).toBeInTheDocument();
     expect(calls.some(({ call }) => isWrite(call))).toBe(false);
 
     await userEvent.click(reviewed);
@@ -164,6 +237,26 @@ describe('order costs', () => {
     expect(await screen.findByText('Đã lưu đối soát đơn MU5.')).toBeInTheDocument();
     expect(calls.find(({ call }) => isWrite(call))?.body).toEqual({
       ...{ expectedVersion: 0, costsReviewed: false, note: 'Phiếu nhập 7' },
+      items: [{ orderItemId: 51, unitCostVnd: null }],
+    });
+  });
+
+  it('leaves the cost to the stock, which knows what the units were bought for', async () => {
+    const items = detail.items.map((line) => ({ ...line, stockCostVnd: 1_700_000 }));
+    const calls = stubAdminApi({
+      ...books,
+      'GET finance/orders/5': () => ({ body: { ...detail, items } }),
+      'POST finance/orders/5/reviews': () => ({ body: {} }),
+    });
+    openAdmin(`/finance?tab=orders&${PERIOD}`);
+    await userEvent.click(await screen.findByRole('button', { name: 'Đối soát MU5' }));
+    expect(await screen.findByText(/Giá vốn theo lô nhập kho/)).toHaveTextContent(/1\.700\.000.*cho 2 chiếc/);
+    await userEvent.type(screen.getByLabelText(/Căn cứ đối soát/), 'Đã ghi phí giao');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Tôi đã kiểm tra giá vốn/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu đối soát' }));
+    expect(await screen.findByText('Đã lưu đối soát đơn MU5.')).toBeInTheDocument();
+    expect(calls.find(({ call }) => isWrite(call))?.body).toMatchObject({
+      costsReviewed: true,
       items: [{ orderItemId: 51, unitCostVnd: null }],
     });
   });

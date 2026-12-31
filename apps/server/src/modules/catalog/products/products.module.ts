@@ -59,6 +59,8 @@ import { ProductChangesFacade } from './product-changes.facade.js';
 import { ProductsFacade } from './products.facade.js';
 import { TRADE_PRODUCT_READER } from './application/sale-items/trade-product.reader.interface.js';
 import { TradeProductReader } from './infrastructure/persistence/sale-items/trade-product.reader.js';
+import { PartProducts } from './infrastructure/persistence/sale-items/part-products.js';
+import { PartProductsFacade } from './part-products.facade.js';
 import { SellerListings } from './infrastructure/persistence/products/seller-listings.js';
 import { SellerListingsFacade } from './seller-listings.facade.js';
 import { TradeProductsFacade } from './trade-products.facade.js';
@@ -86,6 +88,7 @@ import { TradeProductsFacade } from './trade-products.facade.js';
     { provide: PRODUCT_PRICES_REPOSITORY, useClass: ProductPricesRepository },
     { provide: PRODUCT_PLACEMENT_REPOSITORY, useClass: ProductPlacementRepository },
     { provide: TRADE_PRODUCT_READER, useClass: TradeProductReader },
+    { provide: PartProductsFacade, useClass: PartProducts },
     { provide: SellerListingsFacade, useClass: SellerListings },
     ProductCounter,
     ProductConditions,
@@ -114,6 +117,6 @@ import { TradeProductsFacade } from './trade-products.facade.js';
     ProductsFacade,
     TradeProductsFacade,
   ],
-  exports: [ProductChangesFacade, ProductsFacade, SellerListingsFacade, TradeProductsFacade],
+  exports: [PartProductsFacade, ProductChangesFacade, ProductsFacade, SellerListingsFacade, TradeProductsFacade],
 })
 export class ProductsModule {}

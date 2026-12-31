@@ -20,14 +20,14 @@ would bypass the shop's business rules, validation, audit and cache. The web app
 
 ADR-0009 replaced these on 2026-09-30. What is left of each:
 
-| ADR | Decided then | Now |
-|---|---|---|
-| 0003 The LLM proposes, never acts | the model has read-only tools | no write without an approved, checkpointed call: the model may propose a concrete write, and only a person or the bounded autonomy policy lets it run |
-| 0004 Deterministic where possible | plain code wherever a model is not needed | kept: Detect, Act and Measure use no model, and every number a person sees is computed by a tool |
-| 0005 "Ask" is a durable state | waiting for a person is stored, never a blocked process | kept, as a LangGraph checkpoint and `interrupt()` |
-| 0006 Bounded autonomy | only low-risk changes run without a person, always audited and notified; asking about everything trains people to rubber-stamp | kept, as the ramp of ADR-0011 |
-| 0007 Money format in domain text | an internal money unit, formatted at the edge | gone: money is whole VND everywhere |
-| 0008 The LLM explains, the rules decide | a model without tools that only writes prose, with rules as the fallback | gone: the model has tools and proposes, code limits it, people decide |
+| ADR                                     | Decided then                                                                                                                   | Now                                                                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0003 The LLM proposes, never acts       | the model has read-only tools                                                                                                  | no write without an approved, checkpointed call: the model may propose a concrete write, and only a person or the bounded autonomy policy lets it run |
+| 0004 Deterministic where possible       | plain code wherever a model is not needed                                                                                      | kept: Detect, Act and Measure use no model, and every number a person sees is computed by a tool                                                      |
+| 0005 "Ask" is a durable state           | waiting for a person is stored, never a blocked process                                                                        | kept, as a LangGraph checkpoint and `interrupt()`                                                                                                     |
+| 0006 Bounded autonomy                   | only low-risk changes run without a person, always audited and notified; asking about everything trains people to rubber-stamp | kept, as the ramp of ADR-0011                                                                                                                         |
+| 0007 Money format in domain text        | an internal money unit, formatted at the edge                                                                                  | gone: money is whole VND everywhere                                                                                                                   |
+| 0008 The LLM explains, the rules decide | a model without tools that only writes prose, with rules as the fallback                                                       | gone: the model has tools and proposes, code limits it, people decide                                                                                 |
 
 ## ADR-0009: The agent service on LangGraph, with a tool-using agent and approval by interrupt
 
@@ -117,17 +117,17 @@ Deployment; the graphs do not change.
 
 Differences between the two servers, checked against 0.10.8, and how each is handled:
 
-| Difference | Handling |
-|---|---|
-| Aegra passes the request headers as the first argument of `authenticate`; langgraph-api injects by name | `shop_agent/auth.py` takes `headers`, a name both know |
-| No in-process loopback for the SDK | `AGENT_SERVER_URL` points the launcher at the server itself |
-| Graph entries must be plain `path:variable` strings | `aegra.json` lists plain paths |
-| The Store index takes an embedding only as `provider:model` | `aegra.json` names `ollama:bge-m3`, the same vectors as `knowledge/embeddings.py:aembed`; scripted runs use a copy without the index |
-| Threads, runs and crons belong to the caller's identity | every actor signs in as the one tenant `shop`; the subject of the token is its `display_name`, the role stays a permission, and who approved a change is in the grant and the web's audit |
-| Threads carry no `values`, and a search ignores a filter on them | the web (`AgentServer.ts`) and the agent (`SdkLauncher.stale_reviews`) read them from the thread's state |
-| A new cron runs at once unless it is created disabled | `sync-crons` creates each cron disabled, then enables it |
-| Without Redis, a run whose server died is lost | production runs with Redis: the run is queued again and resumes from its last checkpoint |
-| `durability="sync"` fails in LangGraph 1.2.12 when a node runs an agent compiled with `checkpointer=False` | Aegra keeps the default (`async`); exactly-once comes from the idempotency keys, which the web answers as replays |
+| Difference                                                                                                 | Handling                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aegra passes the request headers as the first argument of `authenticate`; langgraph-api injects by name    | `shop_agent/auth.py` takes `headers`, a name both know                                                                                                                                    |
+| No in-process loopback for the SDK                                                                         | `AGENT_SERVER_URL` points the launcher at the server itself                                                                                                                               |
+| Graph entries must be plain `path:variable` strings                                                        | `aegra.json` lists plain paths                                                                                                                                                            |
+| The Store index takes an embedding only as `provider:model`                                                | `aegra.json` names `ollama:bge-m3`, the same vectors as `knowledge/embeddings.py:aembed`; scripted runs use a copy without the index                                                      |
+| Threads, runs and crons belong to the caller's identity                                                    | every actor signs in as the one tenant `shop`; the subject of the token is its `display_name`, the role stays a permission, and who approved a change is in the grant and the web's audit |
+| Threads carry no `values`, and a search ignores a filter on them                                           | the web (`AgentServer.ts`) and the agent (`SdkLauncher.stale_reviews`) read them from the thread's state                                                                                  |
+| A new cron runs at once unless it is created disabled                                                      | `sync-crons` creates each cron disabled, then enables it                                                                                                                                  |
+| Without Redis, a run whose server died is lost                                                             | production runs with Redis: the run is queued again and resumes from its last checkpoint                                                                                                  |
+| `durability="sync"` fails in LangGraph 1.2.12 when a node runs an agent compiled with `checkpointer=False` | Aegra keeps the default (`async`); exactly-once comes from the idempotency keys, which the web answers as replays                                                                         |
 
 The `runtime` tests prove the crash case: the server is killed after the first step reached the shop, and after a restart
 every step is applied exactly once.
@@ -138,7 +138,7 @@ Accepted on 2026-09-30 (Q3, Q6, Q7, Q8). Not legal advice: a lawyer reviews `doc
 live promotion or ad.
 
 - **Promotions** (Decree 81/2018/ND-CP as amended by Decree 128/2024/ND-CP, in force since 1 Dec 2024): a price reduction
-  may not exceed 50% of the price immediately before the promotion. The cap applies to the *combined* discount: a product
+  may not exceed 50% of the price immediately before the promotion. The cap applies to the _combined_ discount: a product
   discount `d` and an agent coupon `c` must satisfy `1 - (1-d)(1-c) <= 0.5`, checked when either is created and clamped at
   checkout for agent coupons. The agent uses only price reductions and vouchers, which need no notification to the
   Department of Industry and Trade; games of chance and loyalty programmes are outside its actions. Selling below cost is
@@ -187,6 +187,15 @@ Accepted on 2026-12-29. The owner asks for changes in Claude or ChatGPT, and the
   and the pictures. Sales and prices are not in it, or an edit would be refused after every order. Prices and stock have
   the old value in the proposal instead, and it is compared again when the admin approves.
 - **What was before is kept** in `admin_mcp.product_change`, which only grows. `undo_change` works from it.
+- **Attached pictures are handed over as links** (added on 2026-12-31). MCP has no way yet to give a tool a file of the
+  person. ChatGPT has one of its own: a field named in `_meta["openai/fileParams"]` gets a link that works for a short
+  time. It stops a call by itself when a file goes into any other field, so `upload_product_images` is a tool of its own
+  with exactly the fields ChatGPT asks for. Other applications ignore the mark.
+- **Such a link is a password.** It is read once, by the reader that knows only the public web, and is in no log, no
+  answer and no table. There is no list of allowed hosts, because OpenAI names none.
+- **The address of an attached picture is its content** (`sent/<host of the shop>/<sha256>`). A repeated call therefore stores nothing twice,
+  without a key and without a table, and the storage itself says what nobody used for a day.
+- **Codes for assistants.** The tools with pictures answer a refusal with a code, the reason and the next step.
 - **One secret,** `CONNECTIONS_KEY`, for the cookies of a sign-in. The library also wants a key for ID tokens. We give
   none, so that key is made at each start and thrown away.
 
@@ -282,3 +291,58 @@ Accepted on 2026-12-29. The last step of ADR-0017: from a cart to a paid order w
   in the text beside it.
 - **Every refusal says what comes next**: the goods are gone, the price is another one, the time to pay is over.
   `next-steps.policy.ts` has the words by the reason of the refusal.
+
+## ADR-0017: The goods of an order cost what the oldest units on the shelf were bought for
+
+Accepted on 2026-12-30 by the owner. The same product comes in at different prices. The old shop kept only the latest one,
+used it for every unit, sold ones too, and an admin typed the real cost of each order by hand.
+
+- **A lot for each time units come in** (`inventory.stock_lot`): their cost, their date and the units left. Units leave the
+  oldest lot first. `inventory.stock_lot_use` keeps which units an order took, so its cost never changes afterwards.
+- **One place.** `StockMover` changes the stock, the ledger and the lots under the lock on the product. No other module
+  knows lots; an order that comes from a hold only says so (`StockFacade.passOn`).
+- **Goods go back where they came from,** at their old cost and age: a cancelled order, an ended hold, a return.
+- **Unknown stays unknown.** Units from before the lots, or that a count found, form a lot at the price of the latest
+  receipt. A price of 0 means that nobody entered one. An order from before the lots has the cost an admin typed.
+- **An admin still checks an order.** Only the cost of its goods comes by itself, and a typed cost wins. Packing, shipping
+  and repairs are known to people only, so the profit waits for that check as before.
+- **Prices look forward.** Voucher and sale limits keep the latest price: that is what the next unit will cost.
+
+Average cost was the alternative: fewer rows, but the cost of an order would be a price that nobody ever paid.
+
+## ADR-0018: The owner's capital and profit are a book of their own
+
+Proposed on 2026-12-30, after the owner's rules and specification of 13 December 2026 (version 1.2).
+
+- **A module beside the expenses.** `operations/capital` owns capital, weekly results, divisions and payouts. It asks
+  `FinanceFacade` what was spent and `ReportingFacade` what a period earned, and writes in neither. The formula of the profit
+  stays in the report alone.
+- **For the owner only.** `capital:manage` belongs to the owner, not to every admin. Expenses stay with the admins.
+- **Closing is an act, not a job.** A week has no profit until the owner says so, because the books often miss a cost that
+  only a person can add. The closed amount stays when the books change later; the page says that they differ.
+- **Losses first, across all weeks.** What can be divided comes from the running total, not from a loss field per week, so
+  closing weeks out of order or correcting an old one cannot give out the same profit twice. All writes take one lock.
+- **No balance of the shop.** A cash book needs every flow, deposits and refunds included. Until then the owner counts the
+  money at each payout, and both amounts are kept with it.
+- **Buyback payments come by an event** (`tradeIn.BuybackPaid.v1`), once per request. Payments from before are not added.
+
+A percentage kept in the settings was the alternative to typing it for each week. The specification asks for the choice each
+time, and a changed setting would raise the question which weeks it means.
+
+## ADR-0019: A loose part is a product of another kind
+
+Proposed on 2026-12-30, after the owner's rules and specification for loose parts of 22 December 2026.
+
+- **One row in `products.product`, `kind = 'part'`.** The bag, checkout, orders, stock, lots, returns and pictures work by
+  product id, so parts pass through them without a second copy. Every list of models says `kind = 'model'`, and so do
+  buyback, partners, the agent and automatic prices.
+- **What only a part has is in `catalog/parts`:** its tree of categories, the models it fits, its condition, defect, shelf
+  and status. The categories of the shop stay flat, with unique names, because its filters and old links rely on that.
+- **Compatible models are a list of their own,** not products: the shop sells parts of kits it never had.
+- **Sold out is not stored.** It is a part on sale without units left, so new units never put a hidden part back on sale.
+- **A sale of a part is a discount of the shop** with a reference of its own. The admin types the price; the percentage kept
+  is the exact one that gives it. The cost stays that of the lots (ADR-0017).
+- **Staff get what they need.** Four areas (collaborator, warehouse, warehouse costs, warehouse counts) open parts and nothing
+  else of the admin site. Prices, publishing and categories stay with the admins.
+
+A table of parts with its own bag lines and orders was the alternative: two of everything that moves money or stock.

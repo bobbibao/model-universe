@@ -1,6 +1,6 @@
 import { addDays } from '#common/domain/business-day.js';
 import { type IPeriod, periodOf } from '#common/domain/period.js';
-import { COST_CATEGORIES } from '../../finance/index.js';
+import { type CostCategory, PROFIT_COST_CATEGORIES } from '../../finance/index.js';
 
 export interface IReportedLine {
   readonly id: number;
@@ -10,6 +10,8 @@ export interface IReportedLine {
   readonly unitPriceVnd: number;
   /** The list price when the order was placed; `null` when the order does not say. */
   readonly listPriceVnd: number | null;
+  /** What these units cost by the stock, which sells the oldest first; `null` when it does not know. */
+  readonly stockCostVnd: number | null;
   /** Goods of a partner: the shop does not earn their price. */
   readonly partnerId: number | null;
 }
@@ -34,7 +36,7 @@ export interface IReportedOrder {
   /** What an admin wrote down about its costs, the latest version. */
   readonly review: {
     readonly isComplete: boolean;
-    /** By line; a line without a cost is missing. */
+    /** By line; one left to the stock is missing. */
     readonly unitCostsVnd: ReadonlyMap<number, number>;
   } | null;
 }
@@ -51,15 +53,15 @@ export interface IReportFacts {
   }[];
   /** Verified money in, and out as a negative amount. */
   readonly cash: readonly { readonly createdAt: Date; readonly amountVnd: number }[];
-  /** Returned goods that are on the shelf again; `unitCostVnd` is `null` when their cost is unknown. */
+  /** Returned goods that are on the shelf again; `costVnd` is `null` when their cost is unknown. */
   readonly restocks: readonly {
     readonly restockedAt: Date;
     readonly quantity: number;
-    readonly unitCostVnd: number | null;
+    readonly costVnd: number | null;
   }[];
   readonly expenses: readonly {
     readonly incurredAt: Date;
-    readonly category: (typeof COST_CATEGORIES)[number];
+    readonly category: CostCategory;
     readonly amountVnd: number;
   }[];
 }
@@ -86,10 +88,11 @@ const countGoods = (delivered: readonly IReportedOrder[]) => {
   const count = { costVnd: 0, markdownVnd: 0, missingCostUnits: 0, missingListUnits: 0, partnerUnits: 0 };
   for (const { lines, review } of delivered)
     for (const line of lines) {
-      const { quantity, unitPriceVnd, listPriceVnd } = line;
-      const unitCostVnd = review?.unitCostsVnd.get(line.id);
-      if (unitCostVnd === undefined) count.missingCostUnits += quantity;
-      else count.costVnd += unitCostVnd * quantity;
+      const { quantity, unitPriceVnd, listPriceVnd, stockCostVnd } = line;
+      const checkedUnitVnd = review?.unitCostsVnd.get(line.id);
+      const costVnd = checkedUnitVnd === undefined ? stockCostVnd : checkedUnitVnd * quantity;
+      if (costVnd === null) count.missingCostUnits += quantity;
+      else count.costVnd += costVnd;
       if (listPriceVnd === null || listPriceVnd < unitPriceVnd) count.missingListUnits += quantity;
       else count.markdownVnd += (listPriceVnd - unitPriceVnd) * quantity;
       if (line.partnerId !== null) count.partnerUnits += quantity;
@@ -144,14 +147,16 @@ export const summarize = (facts: IReportFacts, { startsAt, endsAt }: Pick<IPerio
   const delivered = facts.orders.filter(({ status, deliveredAt }) => status === 'DELIVERED' && within(deliveredAt));
   const refunds = facts.refunds.filter(({ createdAt }) => within(createdAt));
   const restocks = facts.restocks.filter(({ restockedAt }) => within(restockedAt));
-  const expenses = facts.expenses.filter(({ incurredAt }) => within(incurredAt));
+  const lowersProfit = (category: CostCategory) => PROFIT_COST_CATEGORIES.some((known) => known === category);
+  // Goods lower the profit when they are sold, as their cost; equipment is still there.
+  const expenses = facts.expenses.filter(({ incurredAt, category }) => within(incurredAt) && lowersProfit(category));
 
   const goods = countGoods(delivered);
-  const knownCostVnd = goods.costVnd - sum(restocks, ({ quantity, unitCostVnd }) => (unitCostVnd ?? 0) * quantity);
+  const knownCostVnd = goods.costVnd - sum(restocks, ({ costVnd }) => costVnd ?? 0);
   const quality = {
     missingCostUnits: goods.missingCostUnits,
     missingRestockUnits: sum(
-      restocks.filter(({ unitCostVnd }) => unitCostVnd === null),
+      restocks.filter(({ costVnd }) => costVnd === null),
       ({ quantity }) => quantity,
     ),
     missingListUnits: goods.missingListUnits,
@@ -217,7 +222,7 @@ export const summarize = (facts: IReportFacts, { startsAt, endsAt }: Pick<IPerio
       shippingSupportVnd,
       totalVnd: markdownVnd === null ? null : markdownVnd + orderDiscountVnd + shippingSupportVnd,
     },
-    expenseGroups: COST_CATEGORIES.map((category) => ({
+    expenseGroups: PROFIT_COST_CATEGORIES.map((category) => ({
       category,
       amountVnd: sum(
         expenses.filter((expense) => expense.category === category),

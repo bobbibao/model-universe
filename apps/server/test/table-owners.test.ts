@@ -11,10 +11,13 @@ const READERS_OF_EVERYTHING = ['operations/reconciliation', 'operations/reportin
 const READS_OF_NEIGHBOURS: Readonly<Record<string, readonly string[]>> = {
   // From before the stock ledger; nobody writes it any more.
   'catalog/inventory': ['products.catalog_intake'],
-  // Whether a product has a history, before it is deleted. All of them ask products already: a circle.
+  // Name, SKU, price and stock of loose parts, to search and sort them by together with their categories and models.
+  'catalog/parts': ['products.product'],
+  // Whether a product has a history, before it is deleted, and what the shelf cost the shop. All of them ask products already: a circle.
   'catalog/products': [
     'engagement.restock_subscription',
     'inventory.stock_import_item',
+    'inventory.stock_lot',
     'inventory.stock_movement',
     'loyalty.loyalty_gift',
     'loyalty.loyalty_redemption',

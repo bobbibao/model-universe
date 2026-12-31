@@ -1,7 +1,33 @@
 import { InvalidRequestError } from '#common/domain/errors.js';
 
-export const COST_CATEGORIES = ['PACKAGING', 'SHIPPING', 'LABOUR', 'OPERATING', 'OTHER'] as const;
+/** They lower the profit of the day they belong to. */
+export const PROFIT_COST_CATEGORIES = [
+  'PACKAGING',
+  'SHIPPING',
+  'LABOUR',
+  'OPERATING',
+  'MARKETING',
+  'TECHNOLOGY',
+  'OTHER',
+] as const;
+/**
+ * Money that leaves the shop and becomes something it owns. Goods lower the profit when they are sold, as their cost: here
+ * they would lower it twice.
+ */
+const ASSET_CATEGORIES = ['PURCHASE', 'EQUIPMENT'] as const;
+export const COST_CATEGORIES = [...PROFIT_COST_CATEGORIES, ...ASSET_CATEGORIES] as const;
 export type CostCategory = (typeof COST_CATEGORIES)[number];
+
+/** How the owner looks at spending: goods, running the shop, and what is left. */
+export const COST_GROUPS = ['PURCHASE', 'OPERATING', 'INVESTMENT_OTHER'] as const;
+export type CostGroup = (typeof COST_GROUPS)[number];
+export const costGroupOf = (category: CostCategory): CostGroup => {
+  if (category === 'PURCHASE') return 'PURCHASE';
+  return category === 'EQUIPMENT' || category === 'OTHER' ? 'INVESTMENT_OTHER' : 'OPERATING';
+};
+
+export const PAYMENT_METHODS = ['BANK_TRANSFER', 'CASH', 'E_WALLET', 'OTHER'] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 /** How a cost is counted: once per order, per parcel, by a quantity of material, or as the invoice says. */
 export const COST_BASES = ['ORDER', 'PARCEL', 'QUANTITY', 'ACTUAL'] as const;

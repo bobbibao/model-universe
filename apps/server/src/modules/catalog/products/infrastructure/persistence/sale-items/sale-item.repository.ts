@@ -16,6 +16,7 @@ import { ProductModel } from '../products/product.model.js';
 
 const toSaleItem = (row: ProductModel, conditionLabels: string[]): ISaleItem => ({
   id: row.id as number,
+  kind: row.kind,
   sku: row.sku,
   slug: row.slug,
   name: row.name,
@@ -66,7 +67,7 @@ export class SaleItemRepository implements ISaleItemRepository {
   async listOwnOnSale(): Promise<ISaleItem[]> {
     const rows = await ProductModel.findAll({
       attributes: ['id'],
-      where: { isArchived: false, partnerId: null, stock: { [Op.gt]: 0 } },
+      where: { kind: 'model', isArchived: false, partnerId: null, stock: { [Op.gt]: 0 } },
     });
     const items = await this.read(
       rows.map(({ id }) => id as number),

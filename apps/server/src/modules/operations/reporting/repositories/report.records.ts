@@ -11,6 +11,7 @@ import type {
   IReportRecords,
   ISlice,
 } from '../interfaces/report-records.interface.js';
+import { LOT_COST, STOCK_VALUE, UNCOSTED_UNITS } from '../reports/cost-of-goods.sql.js';
 import type { IStockedProduct } from '../reports/stock-value.js';
 
 const inRange = (column: string) => `${column} >= :startsAt AND ${column} < :endsAt`;
@@ -29,7 +30,8 @@ const ORDERS = `
                    'id', line.id, 'productId', line.product_id, 'productName', line.product_name,
                    'quantity', line.quantity, 'unitPriceVnd', line.unit_price_vnd,
                    'listPriceVnd', line.model_snapshot -> 'financeListUnitVnd',
-                   'partnerId', line.model_snapshot -> 'partnerId') ORDER BY line.id), '[]')
+                   'partnerId', line.model_snapshot -> 'partnerId',
+                   'stockCostVnd', ${LOT_COST}) ORDER BY line.id), '[]')
             FROM orders.order_item line WHERE line.order_id = sale.id) AS lines,
          (SELECT jsonb_build_object('costsReviewed', review.costs_reviewed, 'items', review.items)
             FROM finance.finance_order_review review WHERE review.order_id = sale.id
@@ -60,8 +62,14 @@ const CASH = `
 
 const RESTOCKS = `
   SELECT returned.restocked_at AS "restockedAt", returned.quantity,
-         (SELECT (cost ->> 'unitCostVnd')::float8 FROM jsonb_array_elements(review.items) cost
-           WHERE (cost ->> 'orderItemId')::integer = line.id) AS "unitCostVnd"
+         coalesce(
+           (SELECT returned.quantity * (cost ->> 'unitCostVnd')::float8 FROM jsonb_array_elements(review.items) cost
+             WHERE (cost ->> 'orderItemId')::integer = line.id),
+           (SELECT CASE WHEN -sum(used.quantity) = returned.quantity AND bool_and(lot.unit_cost_vnd IS NOT NULL)
+                        THEN -sum(used.quantity * lot.unit_cost_vnd::bigint) END::float8
+              FROM inventory.stock_lot_use used JOIN inventory.stock_lot lot ON lot.id = used.lot_id
+             WHERE used.cause = 'return_item' AND used.cause_id = returned.id)
+         ) AS "costVnd"
     FROM returns.return_item returned
     JOIN orders.order_item line ON line.id = returned.order_item_id
     LEFT JOIN LATERAL (
@@ -75,7 +83,8 @@ const EXPENSES = `
 
 // Goods come in with a receipt, as a unit of a customer, or in the intakes of the shop before the stock ledger.
 const STOCK = `
-  SELECT product.id, product.name, product.stock, product.import_price_vnd AS "importPriceVnd",
+  SELECT product.id, product.name, product.stock, ${STOCK_VALUE} AS "valueVnd",
+         ${UNCOSTED_UNITS} AS "uncostedUnits",
          greatest(
            (SELECT max(created_at) FROM products.catalog_intake
              WHERE product_id = product.id AND source_type <> 'stock_adjustment'),

@@ -55,14 +55,20 @@ export const expenseOf = (values: Partial<Expense> = {}): Expense => ({
   ...{ id: 11, name: 'Thùng carton', category: 'PACKAGING', basis: 'QUANTITY', unit: 'thùng', quantity: 2.5 },
   ...{ unitCostVnd: 8_000, amountVnd: 20_000, orderId: 5, incurredOn: '2026-12-10', note: 'Phiếu mua 01' },
   ...{ reversesId: null, isReversed: false, createdAt: AT, recordedByUserId: 7 },
-  ...{ costTypeId: 1, typeVersion: 3 },
+  ...{ costTypeId: 1, typeVersion: 3, group: 'OPERATING', buybackRequestId: null },
+  ...{ paymentMethod: null, documentCode: null, bankReference: null },
   ...values,
 });
 
 export const bookedOrder = (values: Partial<BookedOrder> = {}): BookedOrder => ({
   ...{ id: 5, status: 'DELIVERED', salesChannel: 'WEBSITE', recipientName: 'An Nguyễn', subtotalVnd: 2_000_000 },
   ...{ discountVnd: 200_000, shippingFeeVnd: 0, shippingDiscountVnd: 0, taxVnd: 0, totalVnd: 1_800_000 },
-  items: [{ id: 51, productId: 3, partnerId: null, productName: 'HG Aerial', quantity: 2, unitPriceVnd: 1_000_000 }],
+  items: [
+    {
+      ...{ id: 51, productId: 3, partnerId: null, productName: 'HG Aerial' },
+      ...{ quantity: 2, unitPriceVnd: 1_000_000, stockCostVnd: null },
+    },
+  ],
   ...{ createdAt: AT, deliveredAt: AT, review: null },
   ...values,
 });

@@ -4,6 +4,7 @@ import { useLoaderData, useNavigation, useOutletContext, useRevalidator, useSear
 import { useReturnFocus } from '../../../lib/focus/focus-management';
 import type { IAdminSession } from '../../session/utils/session';
 import { IMPORTS_PER_PAGE, loadStockPage, type StockImport } from '../utils/stock-import';
+import { originOf } from '../utils/stock-source';
 import { StockImportForm } from '../components/stock-import-form';
 
 const COLUMNS: readonly IDataTableColumn<StockImport>[] = [
@@ -14,7 +15,7 @@ const COLUMNS: readonly IDataTableColumn<StockImport>[] = [
     className: 'whitespace-nowrap',
     render: ({ createdAt }) => formatDateTime(createdAt),
   },
-  { key: 'supplier', header: 'Nhà cung cấp', className: 'whitespace-nowrap', render: ({ supplier }) => supplier.name },
+  { key: 'supplier', header: 'Nhà cung cấp / nguồn', className: 'whitespace-nowrap', render: originOf },
   {
     key: 'items',
     header: 'Sản phẩm / Số lượng',
@@ -73,7 +74,7 @@ export const Page = () => {
             setOpened(undefined);
           }}
           title={`Phiếu nhập #${opened.id}`}
-          description={`${opened.supplier.name} · ${formatDateTime(opened.createdAt)}`}
+          description={`${originOf(opened)} · ${formatDateTime(opened.createdAt)}`}
         >
           <div className="flex flex-col gap-4 text-sm">
             {opened.note ? <p>Ghi chú: {opened.note}</p> : null}

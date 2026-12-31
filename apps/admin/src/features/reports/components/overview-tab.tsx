@@ -72,7 +72,7 @@ const Health = ({ orders: { current }, products: { profit }, customers }: IOverv
     { label: 'Chuyển đổi', hint: 'Đơn trên lượt ghé', percent: conversionOf(current) },
     {
       label: 'Biên lãi gộp',
-      hint: 'Theo giá vốn hiện tại',
+      hint: 'Theo giá vốn từng lô hàng',
       percent: shareOf(profit.grossProfitVnd, profit.netSalesVnd),
     },
     {
@@ -109,7 +109,7 @@ const Health = ({ orders: { current }, products: { profit }, customers }: IOverv
 const MoneySteps = ({ steps }: { readonly steps: readonly IMoneyStep[] }) => (
   <FormPageSection
     title="Từ giá niêm yết đến lãi gộp"
-    description="Ước tính theo giá vốn hiện tại"
+    description="Ước tính theo giá vốn từng lô hàng"
     className="p-4 sm:p-5"
   >
     <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">

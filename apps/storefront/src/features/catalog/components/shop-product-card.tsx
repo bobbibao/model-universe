@@ -2,14 +2,13 @@
 
 import { useCountdown } from '@mu/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
 import { compactCount, PriceTag } from '@/components/product/price-tag';
 import { ProductStage } from '@/components/product/product-stage';
 import { PromoIcon } from '@/components/icons/promo-icon';
-import { useAddToBag } from '@/features/bag/hooks/use-add-to-bag';
 import { RestockButton } from '@/features/saved/components/restock-button';
 import { useWishlist } from '@/features/saved/components/saved-products';
 import { Link } from '@/i18n/navigation';
+import { AddToBagButton } from './add-to-bag-button';
 import { SaveHeart } from './save-heart';
 import { type IShopProductCardData, isFreeShipping, shortConditionLabel } from '../utils/product-card';
 import '@/features/sales/styles/sales.css';
@@ -19,7 +18,6 @@ const DAY_MS = 86_400_000;
 /** A sale that ends later than this is not yet worth a clock. */
 const CLOCK_FROM_MS = 3 * DAY_MS;
 const SCARCE_FROM = 3;
-const ADDED_FOR_MS = 1400;
 const STAR = 'M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L10 1.5z';
 
 interface ICardPartProps {
@@ -163,60 +161,6 @@ const Availability = ({ product: { stock, sold, discountEndsAt, discountPercent 
   );
 };
 
-const AddButton = ({ product }: ICardPartProps) => {
-  const t = useTranslations('productTile');
-  const add = useAddToBag();
-  const [isAdded, setIsAdded] = useState(false);
-
-  useEffect(() => {
-    if (!isAdded) return undefined;
-    const timer = setTimeout(() => {
-      setIsAdded(false);
-    }, ADDED_FOR_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [isAdded]);
-
-  const addOne = (): void => {
-    const { name, salePriceVnd: priceVnd, stock } = product;
-    if (add({ productId: Number(product.id), name, priceVnd, stock })) setIsAdded(true);
-  };
-
-  return (
-    <button
-      type="button"
-      className={`product-tile-cart-btn ${isAdded ? 'is-added' : ''}`}
-      onClick={addOne}
-      aria-label={t(isAdded ? 'addedLabel' : 'add')}
-    >
-      <span className="product-tile-cart-icon" aria-hidden="true">
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={isAdded ? 2.5 : 2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {isAdded ? (
-            <path d="M20 6 9 17l-5-5" />
-          ) : (
-            <>
-              <circle cx="9" cy="21" r="1" />
-              <circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </>
-          )}
-        </svg>
-      </span>
-      <span className="product-tile-cart-text">{t(isAdded ? 'added' : 'add')}</span>
-    </button>
-  );
-};
-
 /** The card of a product with its heart and the way into the bag; a sold-out one offers to tell when it is back. */
 export const ShopProductCard = ({ product }: ICardPartProps) => {
   const isSoldOut = product.stock <= 0;
@@ -251,7 +195,14 @@ export const ShopProductCard = ({ product }: ICardPartProps) => {
               hasShortLabel
             />
           ) : (
-            <AddButton product={product} />
+            <AddToBagButton
+              product={{
+                productId: Number(product.id),
+                name: product.name,
+                priceVnd: product.salePriceVnd,
+                stock: product.stock,
+              }}
+            />
           )}
         </div>
       </div>

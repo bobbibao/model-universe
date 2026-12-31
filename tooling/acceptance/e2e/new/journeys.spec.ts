@@ -107,6 +107,17 @@ test('a visitor signs up, buys and pays; the shop sends it; the customer reviews
   await moveParcel(desk, 'Giao thành công');
   await expect(order.getByText('Đã giao', { exact: true }).first()).toBeVisible();
 
+  // Nobody types what the goods cost: that is what their receipt says.
+  await open(desk, `/admin/finance?tab=orders&q=${orderId}`);
+  await order.getByRole('button', { name: `Đối soát MU${orderId}`, exact: true }).click();
+  const costs = desk.getByRole('dialog');
+  await expect(costs).toContainText(/Giá vốn theo lô nhập kho: 300\.000\s₫/);
+  await costs.getByRole('checkbox', { name: /^Tôi đã kiểm tra giá vốn/ }).check();
+  await costs.getByLabel(/^Căn cứ đối soát/).fill('Theo phiếu nhập');
+  await costs.getByRole('button', { name: 'Lưu đối soát' }).click();
+  await expect(costs).toBeHidden();
+  await expect(order).toContainText('Đã rà soát');
+
   await open(page, '/vi/order-history');
   await orderCard(page, orderId)
     .getByRole('button', { name: /^Đánh giá/ })

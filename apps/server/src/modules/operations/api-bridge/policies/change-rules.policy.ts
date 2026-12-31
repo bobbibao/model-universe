@@ -32,9 +32,11 @@ const AT_ONCE: ReadonlySet<string> = new Set([
   ...['AdminNotifications.resolve', 'ApplicationProposal.reject', 'Pricing.withdrawCosts'],
   ...['AdminCompetitorCampaigns.add', 'AdminCompetitorPrices.add', 'AdminCompetitorPrices.import'],
   ...['AdminCompetitors.create', 'AdminCompetitors.update', 'AdminCostTypes.create', 'AdminCostTypes.update'],
+  ...['AdminExpenseDrafts.add', 'AdminExpenseDrafts.remove'],
   ...['AdminMarketing.addAsset', 'AdminMarketing.endCampaign', 'AdminMarketing.pauseAd'],
   ...['AdminMarketing.pauseAgentAds', 'AdminMarketingDrafts.change', 'AdminMarketingDrafts.create'],
   ...['AdminMarketingDrafts.end', 'AdminMarketingDrafts.pause', 'AdminPhotoText.findPlace', 'AdminPhotoText.save'],
+  ...['AdminPartModels.create', 'AdminParts.uploadPictures'],
   ...['AdminOrderPayment.reconcile', 'AdminOrderReviews.save', 'AdminRefund.checkPayout'],
   ...['AdminProduct.addCondition', 'AdminProduct.uploadPictures'],
   ...['AdminCategories.create', 'AdminConditionTree.create', 'AdminConditionTypes.create'],
@@ -99,6 +101,12 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
     sentence: 'Ghi nhận shop đã làm xong điều khách chọn cho đơn trả hàng',
     isCodeRequired: ({ isMoneyVerified }) => isMoneyVerified === true,
   },
+  'AdminCapital.record': {
+    sentence: 'Ghi vốn chủ shop góp vào hoặc rút ra',
+    isCodeRequired: ({ kind }) => kind === 'WITHDRAW',
+    looks: look('AdminCapital.list'),
+  },
+  'AdminProfit.pay': { sentence: 'Ghi nhận chủ shop đã nhận tiền lời', isCodeRequired: true },
   // What the agent and everybody else may do.
   'AdminAgentProposals.decide': {
     sentence: 'Duyệt, từ chối hoặc trả lời đề xuất của trợ lý AI',
@@ -128,6 +136,17 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
   },
 
   // Money that comes in, or is only asked for.
+  'AdminCapital.reverse': { sentence: 'Hủy một lần góp hoặc rút vốn bằng bút toán ngược' },
+  'AdminProfit.allocate': { sentence: 'Chia lợi nhuận của tuần: phần tái đầu tư và phần chủ shop rút' },
+  'AdminProfit.closeWeek': { sentence: 'Chốt lợi nhuận của một tuần' },
+  'AdminProfit.reverseAllocation': { sentence: 'Hủy lần chia lợi nhuận của một tuần' },
+  'AdminProfit.reversePayout': { sentence: 'Hủy một lần trả tiền lời, khoản đó chờ trả lại' },
+  'AdminExpenseDrafts.pay': {
+    sentence: 'Ghi nhận đã trả một khoản chi dự kiến',
+    looks: ({ draftId }) => [
+      { operation: 'AdminExpenseDrafts.list', input: {}, isRecord: ({ id }) => id === Number(draftId) },
+    ],
+  },
   'AdminExpenses.record': { sentence: 'Ghi một khoản chi' },
   'AdminExpenses.reverse': { sentence: 'Hủy một khoản chi bằng bút toán ngược' },
   'AdminOrderPayment.recordCollection': { sentence: 'Ghi nhận đã thu tiền khi giao hàng' },
@@ -146,6 +165,24 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
   'AdminConditionTree.update': { sentence: 'Đổi một tình trạng chi tiết' },
   'AdminConditionTypes.remove': { sentence: 'Xóa một loại tình trạng' },
   'AdminConditionTypes.update': { sentence: 'Đổi một loại tình trạng' },
+  'AdminPartCategories.create': { sentence: 'Thêm danh mục đồ lẻ, khách thấy ngay nếu không ẩn' },
+  'AdminPartCategories.remove': { sentence: 'Xóa danh mục đồ lẻ chưa dùng', looks: look('AdminPartCategories.list') },
+  'AdminPartCategories.reorder': { sentence: 'Đổi thứ tự danh mục đồ lẻ', looks: look('AdminPartCategories.list') },
+  'AdminPartCategories.update': {
+    sentence: 'Sửa, chuyển hoặc ẩn danh mục đồ lẻ, khách thấy ngay',
+    looks: look('AdminPartCategories.list'),
+  },
+  'AdminPartConditions.create': { sentence: 'Thêm tình trạng đồ lẻ' },
+  'AdminPartConditions.update': { sentence: 'Sửa hoặc ẩn tình trạng đồ lẻ', looks: look('AdminPartConditions.list') },
+  'AdminPartModels.update': { sentence: 'Sửa hoặc ẩn mô hình tương thích, khách thấy ngay' },
+  'AdminParts.add': { sentence: 'Thêm đồ lẻ, đăng bán ngay nếu chọn đang bán' },
+  'AdminParts.edit': {
+    sentence: 'Sửa đồ lẻ, giá hoặc trạng thái bán, khách thấy ngay nếu đang bán',
+    looks: look('AdminParts.get', 'partId'),
+  },
+  'AdminPartStock.count': { sentence: 'Sửa số tồn đồ lẻ theo kiểm kho', looks: look('AdminParts.get', 'partId') },
+  'AdminPartStock.issue': { sentence: 'Xuất đồ lẻ khỏi kho không qua đơn', looks: look('AdminParts.get', 'partId') },
+  'AdminPartStock.receive': { sentence: 'Nhập đồ lẻ vào kho và lưu giá nhập', looks: look('AdminParts.get', 'partId') },
   'AdminProduct.add': { sentence: 'Thêm sản phẩm và đăng bán ngay với giá này' },
   'AdminProduct.archive': { sentence: 'Ngừng bán và lưu trữ sản phẩm' },
   'AdminProduct.edit': { sentence: 'Sửa sản phẩm, khách thấy ngay nếu đang bán' },

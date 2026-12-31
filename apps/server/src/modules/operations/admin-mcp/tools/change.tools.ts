@@ -1,4 +1,4 @@
-import { UseGuards } from '@nestjs/common';
+import { UseFilters, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import { type McpContext, Tool } from '@nestjs/mcp';
@@ -8,7 +8,7 @@ import { EditContentCommand } from '../application/commands/edit-content/edit-co
 import { ProposePriceCommand } from '../application/commands/propose-price/propose-price.command.js';
 import { ProposeStockCommand } from '../application/commands/propose-stock/propose-stock.command.js';
 import { UndoChangeCommand } from '../application/commands/undo-change/undo-change.command.js';
-import type { IRecordedChange, IRequester } from '../application/services/change.recorder.js';
+import type { IRecordedChange } from '../application/services/change.recorder.js';
 import {
   type AddProductToolDto,
   addProductToolSchema,
@@ -23,8 +23,9 @@ import {
   type UndoChangeToolDto,
   undoChangeToolSchema,
 } from './change.schema.js';
-import { ChangeLimitGuard, connectedApplication, ConnectedTools } from '../../api-bridge/index.js';
-import { PROPOSALS_PAGE, writeTool } from './write-tool.js';
+import { ChangeLimitGuard, ConnectedTools } from '../../api-bridge/index.js';
+import { ToolProblemFilter } from '../presentation/tool-problem.filter.js';
+import { changeAnswerOf, PROPOSALS_PAGE, requesterOf, writeTool } from './write-tool.js';
 
 type Pictures = [string, ...string[]];
 
@@ -46,18 +47,20 @@ export class ChangeTools {
     title: 'Add a product as a draft',
     description:
       'Adds a product no customer sees. An admin looks at it on the admin site and publishes it there; no tool can. It ' +
-      'has no stock. A model in another condition is a product of its own.',
+      'has no stock. A model in another condition is a product of its own. Pictures the person attached go through ' +
+      'upload_product_images first.',
     inputSchema: addProductToolSchema,
     outputSchema: changeAnswerSchema,
     ...writeTool({ destructiveHint: false, openWorldHint: true }),
   })
+  @UseFilters(ToolProblemFilter)
   async addProduct(asked: AddProductToolDto, context: McpContext): Promise<ChangeAnswer> {
     const { idempotencyKey, sellingPriceVnd, pictures, condition: itemType, conditionNodeIds, ...sheet } = asked;
     const draft = {
       ...{ sheet, sellingPriceVnd, place: { itemType, conditionNodeIds } },
       pictures: pictures as Pictures,
     };
-    const added = await this.commandBus.execute(new AddDraftCommand(draft, this.requester(idempotencyKey, context)));
+    const added = await this.commandBus.execute(new AddDraftCommand(draft, requesterOf(idempotencyKey, context)));
     return this.answerOf(added, 'It is a draft. An admin checks and publishes it on its page of the admin site.');
   }
 
@@ -67,11 +70,13 @@ export class ChangeTools {
     description:
       'Changes names, texts, brand, scale, category, condition or pictures. For a product on sale customers see it at ' +
       'once. Name, brand, scale, code, category and descriptions belong to the model: its other conditions change too. ' +
-      'Prices and stock have tools of their own.',
+      'Prices and stock have tools of their own, and so have pictures: to add, replace, sort or remove some, use ' +
+      'change_product_pictures.',
     inputSchema: editProductToolSchema,
     outputSchema: changeAnswerSchema,
     ...writeTool({ destructiveHint: true, openWorldHint: true }),
   })
+  @UseFilters(ToolProblemFilter)
   async editProduct(
     { idempotencyKey, productId, contentVersion, changes }: EditProductToolDto,
     context: McpContext,
@@ -79,7 +84,7 @@ export class ChangeTools {
     const { pictures, condition: itemType, ...named } = changes;
     const content = { ...named, ...(itemType && { itemType }) };
     const edit = { productId, contentVersion, content, pictures: pictures as Pictures | undefined };
-    const edited = await this.commandBus.execute(new EditContentCommand(edit, this.requester(idempotencyKey, context)));
+    const edited = await this.commandBus.execute(new EditContentCommand(edit, requesterOf(idempotencyKey, context)));
     return this.answerOf(edited, 'It is done. undo_change takes it back while nobody changes these texts again.');
   }
 
@@ -94,7 +99,7 @@ export class ChangeTools {
     ...writeTool({ destructiveHint: false, openWorldHint: false }),
   })
   async proposePrice({ idempotencyKey, ...proposal }: ProposePriceToolDto, context: McpContext): Promise<ChangeAnswer> {
-    const requester = this.requester(idempotencyKey, context);
+    const requester = requesterOf(idempotencyKey, context);
     return this.answerOf(await this.commandBus.execute(new ProposePriceCommand(proposal, requester)), this.waits);
   }
 
@@ -112,7 +117,7 @@ export class ChangeTools {
     { idempotencyKey, ...proposal }: ProposeStockToolDto,
     context: McpContext,
   ): Promise<ChangeAnswer> {
-    const requester = this.requester(idempotencyKey, context);
+    const requester = requesterOf(idempotencyKey, context);
     return this.answerOf(await this.commandBus.execute(new ProposeStockCommand(proposal, requester)), this.waits);
   }
 
@@ -128,7 +133,7 @@ export class ChangeTools {
     ...writeTool({ destructiveHint: true, openWorldHint: false }),
   })
   async undoChange({ idempotencyKey, changeId }: UndoChangeToolDto, context: McpContext): Promise<ChangeAnswer> {
-    const requester = this.requester(idempotencyKey, context);
+    const requester = requesterOf(idempotencyKey, context);
     return this.answerOf(
       await this.commandBus.execute(new UndoChangeCommand(changeId, requester)),
       'It is taken back.',
@@ -139,20 +144,7 @@ export class ChangeTools {
     return `Nothing changed yet. An admin approves it or not at ${this.shopUrl}${PROPOSALS_PAGE}.`;
   }
 
-  private requester(key: string, { authInfo }: McpContext): IRequester {
-    const { application, connectionId, userId } = connectedApplication(authInfo);
-    return { key, by: { application, connectionId, userId } };
-  }
-
-  private answerOf(
-    { id, productId, contentVersion, isRepeated, ...change }: IRecordedChange,
-    whatNow: string,
-  ): ChangeAnswer {
-    return {
-      ...{ changeId: id, productId, contentVersion, isRepeated, whatNow },
-      adminUrl: `${this.shopUrl}/admin/products/${productId}`,
-      before: change.before,
-      after: change.after,
-    };
+  private answerOf(change: IRecordedChange, whatNow: string): ChangeAnswer {
+    return changeAnswerOf(change, whatNow, this.shopUrl);
   }
 }

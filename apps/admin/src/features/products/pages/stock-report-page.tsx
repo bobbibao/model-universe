@@ -75,7 +75,7 @@ export const Page = () => {
           <StatCard
             label="Tổng vốn hàng tồn"
             amountVnd={totals.costVnd}
-            detail="Giá vốn × số lượng, chưa gồm chi phí khác"
+            detail="Theo giá vốn từng lô hàng, chưa gồm chi phí khác"
             iconName="receipt"
           />
           <StatCard

@@ -1,12 +1,12 @@
 import { Button, DataTable, type IDataTableColumn, Modal, Money, useToast } from '@mu/ui';
-import { useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
-import { TextAreaField } from '../../../components/forms/fields';
+import { DateField, TextAreaField } from '../../../components/forms/fields';
 import { useWrite } from '../../../hooks/use-write';
 import { orderCode, orderPath } from '../../orders/utils/order';
 import { dayText } from '../../reports/utils/report';
-import { CATEGORY_LABELS, type CostType } from '../utils/cost';
+import { CATEGORY_LABELS, type CostType, PAYMENT_LABELS } from '../utils/cost';
 import { ExpenseModal, NOTE_MAX } from './expense-modal';
 import { type Expense, type ExpensePage, PER_PAGE } from '../utils/finance-query';
 import { reverseExpense } from '../utils/finance-writes';
@@ -23,12 +23,13 @@ const ReversalModal = ({ expense, onClose, onSaved }: IReversalModalProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
   const [note, setNote] = useState('');
+  const [day, setDay] = useState(expense.incurredOn);
   const [isChecked, setIsChecked] = useState(false);
 
   const reverse = async (): Promise<void> => {
     setIsChecked(true);
-    const body = { note: note.trim() };
-    if (!body.note) return;
+    const body = { note: note.trim(), ...(day !== expense.incurredOn && { incurredOn: day }) };
+    if (!body.note || !day) return;
     await write(async () => {
       await reverseExpense(expense.id, body, headersFor(body));
       await onSaved();
@@ -63,6 +64,14 @@ const ReversalModal = ({ expense, onClose, onSaved }: IReversalModalProps) => {
         <p>
           {expense.name} · {dayText(expense.incurredOn)} · <Money amountVnd={expense.amountVnd} size="sm" />
         </p>
+        <DateField
+          label="Ngày của khoản đảo"
+          isRequired
+          hint="Ghi nhầm thì giữ ngày cũ. Được trả lại tiền thì chọn ngày nhận lại."
+          value={day}
+          error={isChecked && !day ? 'Chọn ngày.' : undefined}
+          onValueChange={setDay}
+        />
         <TextAreaField
           label="Lý do điều chỉnh"
           isRequired
@@ -99,10 +108,19 @@ const COLUMNS: readonly IDataTableColumn<Expense>[] = [
     header: 'Chi phí',
     isEssential: true,
     className: 'min-w-44',
-    render: ({ name, category, note }) => (
+    render: ({ name, category, note, documentCode, buybackRequestId }) => (
       <>
         <span className="font-medium">{name}</span> · {CATEGORY_LABELS[category]}
-        <span className="block text-xs text-muted wrap-anywhere dark:text-bodydark">{note}</span>
+        <span className="block text-xs text-muted wrap-anywhere dark:text-bodydark">
+          {documentCode ? `${documentCode} · ` : null}
+          {buybackRequestId === null ? (
+            note
+          ) : (
+            <Link to={`/buyback/${buybackRequestId}`} className="hover:underline">
+              Trả tiền thu mua #{buybackRequestId}
+            </Link>
+          )}
+        </span>
       </>
     ),
   },
@@ -134,7 +152,14 @@ const COLUMNS: readonly IDataTableColumn<Expense>[] = [
     header: 'Thành tiền',
     isEssential: true,
     className: 'whitespace-nowrap',
-    render: ({ amountVnd }) => <Money amountVnd={amountVnd} size="sm" />,
+    render: ({ amountVnd, paymentMethod }) => (
+      <>
+        <Money amountVnd={amountVnd} size="sm" />
+        {paymentMethod ? (
+          <span className="block text-xs text-muted dark:text-bodydark">{PAYMENT_LABELS[paymentMethod]}</span>
+        ) : null}
+      </>
+    ),
   },
 ];
 
@@ -142,12 +167,13 @@ interface IExpensesTabProps {
   readonly expenses: ExpensePage;
   readonly types: readonly CostType[];
   readonly isLoading: boolean;
+  readonly toolbar: ReactNode;
   readonly onPageChange: (page: number) => void;
   readonly onSaved: () => Promise<void>;
 }
 
 /** What the shop spent in the period. */
-export const ExpensesTab = ({ expenses, types, isLoading, onPageChange, onSaved }: IExpensesTabProps) => {
+export const ExpensesTab = ({ expenses, types, isLoading, toolbar, onPageChange, onSaved }: IExpensesTabProps) => {
   const [isAdding, setIsAdding] = useState(false);
   const [reversed, setReversed] = useState<Expense>();
   const { items, page, total } = expenses;
@@ -170,6 +196,7 @@ export const ExpensesTab = ({ expenses, types, isLoading, onPageChange, onSaved 
   };
   return (
     <>
+      {toolbar}
       <DataTable
         columns={[...COLUMNS, actions]}
         data={items}

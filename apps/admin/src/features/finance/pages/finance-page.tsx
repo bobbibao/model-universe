@@ -10,6 +10,7 @@ import {
 import { PeriodFilter } from '../../../components/filters/period-filter';
 import { CostTypesTab } from '../components/cost-types-tab';
 import { DifferencesTab } from '../components/differences-tab';
+import { ExpenseFilters } from '../components/expense-filters';
 import { ExpensesTab } from '../components/expenses-tab';
 import {
   FINANCE_TABS,
@@ -20,6 +21,7 @@ import {
   readFinanceQuery,
 } from '../utils/finance-query';
 import { OrderReviewsTab } from '../components/order-reviews-tab';
+import { PlannedTab } from '../components/planned-tab';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const query = readFinanceQuery(new URL(request.url).searchParams);
@@ -43,7 +45,17 @@ export const Page = () => {
   const contentOf = () => {
     switch (data.tab) {
       case 'expenses':
-        return <ExpensesTab {...data} isLoading={isLoading} onPageChange={changePage} onSaved={revalidate} />;
+        return (
+          <ExpensesTab
+            {...data}
+            isLoading={isLoading}
+            onPageChange={changePage}
+            onSaved={revalidate}
+            toolbar={<ExpenseFilters query={query} isLoading={isLoading} onChange={show} />}
+          />
+        );
+      case 'planned':
+        return <PlannedTab {...data} onSaved={revalidate} />;
       case 'types':
         return <CostTypesTab types={data.types} onSaved={revalidate} />;
       case 'orders':

@@ -11,6 +11,7 @@ import { STORE_URL } from './targets.ts';
 export const ADMIN_PAGES = [
   ...['dashboard', 'analytics', 'finance', 'finance/refunds', 'alerts', 'incidents', 'audit'],
   ...['products', 'products/create', 'products/report', 'products/conditions', 'categories', 'stock', 'suppliers'],
+  ...['parts', 'parts/new', 'parts/categories', 'parts/models', 'parts/stock'],
   ...['orders', 'orders/new', 'returns', 'reservations', 'shipping', 'shipping/print'],
   ...['customers', 'contacts', 'loyalty', 'coupons', 'recommendations'],
   ...['buyback', 'pawn', 'partners', 'partner-listings', 'commerce/policies'],

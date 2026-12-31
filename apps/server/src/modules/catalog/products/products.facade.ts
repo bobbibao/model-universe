@@ -47,6 +47,7 @@ import {
   ListProductsQuery,
 } from './application/search/queries/list-products/list-products.query.js';
 import { ListShelfQuery } from './application/search/queries/list-shelf/list-shelf.query.js';
+import { type IProductReader, PRODUCT_READER } from './application/products/product.reader.interface.js';
 import { GetProductQuery } from './application/products/queries/get-product/get-product.query.js';
 import type { IProductView } from './application/products/queries/product.view.js';
 import type {
@@ -78,6 +79,7 @@ export class ProductsFacade {
     @Inject(PRODUCT_PLACEMENT_REPOSITORY) private readonly placements: IProductPlacementRepository,
     @Inject(LISTING_REPOSITORY) private readonly listings: IListingRepository,
     @Inject(PROMOTED_PRODUCT_READER) private readonly promoted: IPromotedProductReader,
+    @Inject(PRODUCT_READER) private readonly reader: IProductReader,
     private readonly salePrices: SalePricesRegistry,
     private readonly queryBus: QueryBus,
   ) {}
@@ -110,6 +112,11 @@ export class ProductsFacade {
     return { ...product, ...price, contentVersion: contentVersionOf(product) };
   }
 
+  /** Before a picture is taken away: those of the addresses that a product still shows. */
+  findShownPictures(urls: readonly string[]): Promise<ReadonlySet<string>> {
+    return this.reader.findShownPictures(urls);
+  }
+
   /** The brands, scales and prices there are. */
   listFilterChoices(): Promise<IFilterChoices> {
     return this.queryBus.execute(new GetProductFiltersQuery());
@@ -123,7 +130,7 @@ export class ProductsFacade {
     return byId(await this.items.find(productIds, transaction));
   }
 
-  /** Everything of the shop itself, not of partners, that customers can buy now. */
+  /** Every model of the shop itself, not of partners, that customers can buy now. */
   listOwnOnSale(): Promise<ISaleItem[]> {
     return this.items.listOwnOnSale();
   }

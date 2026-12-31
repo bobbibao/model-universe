@@ -38,6 +38,7 @@ export async function GET(): Promise<Response> {
     '## Trang chính / Key pages',
     `- [Cửa hàng – tất cả mô hình](${base}/vi/cua-hang)`,
     ...categories.map((category) => `- [${category.name}](${base}/vi/cua-hang/${category.slug})`),
+    `- [Đồ lẻ: vũ khí, tay, chân, linh kiện mô hình](${base}/vi/do-le)`,
     `- [Dịch vụ và câu hỏi thường gặp](${base}/vi/services)`,
     `- [Ưu đãi](${base}/vi/uu-dai)`,
     ...(hasAssistant ? [`- [Trợ lý AI tư vấn mô hình](${base}/vi/assistant)`] : []),

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idSchema, pageQueryFields, POSTGRES_INTEGER_MAX } from '#platform/http/request.schema.js';
+import { STOCK_SOURCES } from '../../domain/stock-import.js';
 import { ADJUSTMENT_REASONS, MAX_STOCK } from '../../domain/stock-adjustment.policy.js';
 
 const MAX_LINES = 50;
@@ -44,7 +45,9 @@ export type ListStockImportsDto = z.output<typeof listStockImportsSchema>;
 
 export const stockImportResponseSchema = z.object({
   id: z.int(),
-  supplier: z.object({ id: z.int(), name: z.string(), contactPhone: z.string().nullable() }),
+  /** `null` for goods that are not from a supplier: `source` says where they are from. */
+  supplier: z.object({ id: z.int(), name: z.string(), contactPhone: z.string().nullable() }).nullable(),
+  source: z.enum(STOCK_SOURCES).nullable(),
   createdByUserId: z.int(),
   createdByName: z.string().nullable(),
   note: z.string().nullable(),
@@ -55,6 +58,7 @@ export const stockImportResponseSchema = z.object({
       productId: z.int(),
       quantity: z.int(),
       importPriceVnd: z.int(),
+      location: z.string().nullable(),
       name: z.string(),
       sku: z.string(),
       imageUrl: z.string(),
