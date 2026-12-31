@@ -88,9 +88,6 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
   const seesOrders = page.getByRole('combobox', { name: 'Chỉ xem: Đơn hàng, giao hàng và trả hàng' });
   await seesOrders.click();
   await page.getByRole('option', { name: 'Chặn' }).click();
-  await page.evaluate(() => scrollTo(0, 0));
-  const shot = (await page.screenshot({ fullPage: true, type: 'jpeg', quality: 80 })).toString('base64');
-  for (let at = 0; at < shot.length; at += 6000) console.log(`PIC ${project.name} ${shot.slice(at, at + 6000)}`);
   await page.getByRole('button', { name: 'Lưu' }).click();
   await expect(page.getByText('Đã lưu quyền của Claude Code.')).toBeVisible();
   expect(await readOrders()).toContain('it lacks orders:read');
