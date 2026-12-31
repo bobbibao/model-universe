@@ -89,7 +89,7 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
   await seesOrders.click();
   await page.getByRole('option', { name: 'Chặn' }).click();
   await page.getByRole('button', { name: 'Lưu' }).click();
-  await expect(page.getByText('Đã lưu quyền của Claude Code.')).toBeVisible();
+  await expect(page.getByText('Đã lưu quyền của Claude Code.', { exact: true })).toBeVisible();
   expect(await readOrders()).toContain('it lacks orders:read');
   await seesOrders.click();
   await page.getByRole('option', { name: 'Cho phép' }).click();
