@@ -1,16 +1,14 @@
-// GitHub Codespaces: a machine that shows the new shop with made-up data (infra/staging/start.sh).
+// GitHub Codespaces for this branch: a rehearsal of production with a copy of the real shop (infra/rehearsal/start.sh).
 {
-  "name": "Model Universe - staging",
+  "name": "Model Universe - rehearsal",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
-  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
-  "hostRequirements": { "cpus": 4, "memory": "16gb", "storage": "32gb" },
-  "secrets": {
-    "TUNNEL_TOKEN": {
-      "description": "Khóa của Cloudflare Tunnel model-universe-staging (chuỗi bắt đầu bằng eyJ). Bỏ trống: chỉ mình bạn xem được, qua địa chỉ riêng của GitHub."
-    }
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/node:1": { "version": "26" },
+    "ghcr.io/devcontainers/features/sshd:1": {}
   },
-  "forwardPorts": [8080],
-  "portsAttributes": { "8080": { "label": "Shop", "onAutoForward": "silent" } },
-  // In a terminal that the owner sees, each time they open the machine: always the newest version.
-  "postAttachCommand": "git pull --ff-only; bash infra/staging/start.sh"
+  "hostRequirements": { "cpus": 4, "memory": "16gb", "storage": "32gb" },
+  "postCreateCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh; mkdir -p -m 700 /workspaces/rehearsal",
+  // Each time the owner opens the machine, once the copy of the shop is on it.
+  "postAttachCommand": "git pull --ff-only; [ -e /workspaces/rehearsal/mu-old-shop.key ] && bash infra/rehearsal/start.sh /workspaces/rehearsal || echo 'Chưa có dữ liệu trong /workspaces/rehearsal.'"
 }
