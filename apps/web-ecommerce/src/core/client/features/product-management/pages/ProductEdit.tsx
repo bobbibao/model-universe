@@ -12,7 +12,9 @@ import WorkspaceTabs from '@/components/Store/WorkspaceTabs';
 import ConfirmModal from '@/components/Modal/ConfirmModal';
 import ProductApi from '@/core/client/api/Product';
 import type { AdminProduct } from '@/shared/types/product';
-import ProductImagesField, { ImageItem, imageFromUrl, uploadPendingImages } from '../components/ProductImagesField';
+import { lastListPath } from '../productListState';
+import ProductImagesField from '../components/ProductImagesField';
+import { type ImageItem, imageFromUrl, uploadPendingImages } from '../productPhotos';
 import ProductConditions from '../components/ProductConditions';
 import SocialOverlayEditor from '../components/SocialOverlayEditor';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
@@ -78,7 +80,6 @@ const changedTabs = (saved: EditorState, current: EditorState) => {
 };
 // Links held by the guard carry the locale prefix; the app router adds it again.
 const LOCALE_PREFIX = new RegExp(`^/(?:${locales.join('|')})(?=/|$)`);
-const LIST_PATH = '/admin/products';
 
 const ProductEdit = () => {
   const router = useRouter();
@@ -208,7 +209,7 @@ const ProductEdit = () => {
     return (
       <div className="py-20 text-center">
         <p className="mb-4">{t('notFound')}</p>
-        <Link href="/admin/products" className="font-medium text-brand-hover hover:underline">
+        <Link href={lastListPath()} className="font-medium text-brand-hover hover:underline">
           {t('backToList')}
         </Link>
       </div>
@@ -402,7 +403,7 @@ const ProductEdit = () => {
             <div className="product-editor-buttons">
               <button
                 type="button"
-                onClick={() => guard.leave(LIST_PATH)}
+                onClick={() => guard.leave(lastListPath())}
                 disabled={saving}
                 className="rounded-md border border-stroke px-5 py-2 font-medium dark:border-strokedark"
               >

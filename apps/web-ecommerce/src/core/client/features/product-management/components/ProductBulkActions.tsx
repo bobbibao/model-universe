@@ -1,23 +1,25 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import SelectField from '@/components/FormElements/SelectField';
 import ConditionTreePicker from '@/components/Store/ConditionTreePicker';
 import Modal from '@/components/Modal/Modal';
+import ConfirmModal from '@/components/Modal/ConfirmModal';
 import TextField from '@/components/FormElements/TextField';
 import TextAreaField from '@/components/FormElements/TextAreaField';
 import Api from '@/core/client/api/Api';
 import ProductApi from '@/core/client/api/Product';
 import { showToast } from '@/shared/client/utils/toast';
-import type { ProductBulkChanges, ProductBulkItem } from '@/shared/product-bulk';
+import { INVENTORY_STATUS_VALUES, type ProductBulkChanges, type ProductBulkItem } from '@/shared/product-bulk';
+import type { InventoryStatus } from '@/shared/types/product';
 import {
   STOCK_ADJUSTMENT_LABELS,
   STOCK_ADJUSTMENT_REASONS,
   type StockAdjustmentReason,
 } from '@/shared/stock-adjustment';
 
-export type SelectedBulkProduct = ProductBulkItem & { name: string; stock: number };
+export type SelectedBulkProduct = ProductBulkItem & { name: string; stock: number; isArchived: boolean };
 type StockMode = '' | 'set' | 'add';
 const MAX_STOCK = 100_000;
 export function BulkCheckbox({
@@ -63,6 +65,12 @@ export default function ProductBulkActions({
   const en = useLocale() === 'en';
   const [open, setOpen] = useState(false),
     [busy, setBusy] = useState(false);
+  const products = useTranslations('adminProducts');
+  // The two most used changes have their own button and only ask once.
+  const [saleChange, setSaleChange] = useState<'stop' | 'resume' | null>(null);
+  const [sale, setSale] = useState(''),
+    [inventoryStatus, setInventoryStatus] = useState<InventoryStatus | ''>(''),
+    [reference, setReference] = useState('');
   const [featured, setFeatured] = useState(''),
     [type, setType] = useState('');
   const [changeConditions, setChangeConditions] = useState(false),
@@ -90,25 +98,39 @@ export default function ProductBulkActions({
     (stockReason !== 'other' || stockNote.trim().length >= 5);
   const stockIncomplete = !!stockMode && !stockReady;
   const changes: ProductBulkChanges = {
+    ...(sale ? { isArchived: sale === 'stop' } : {}),
+    ...(inventoryStatus ? { inventoryStatus } : {}),
+    ...(reference ? { serviceReferenceEnabled: reference === 'true' } : {}),
     ...(featured ? { isFeatured: featured === 'true' } : {}),
     ...(type ? { condition: type } : {}),
     ...(changeConditions ? { conditionNodeIds: ids } : {}),
   };
+  // The number of products changed, or undefined when the server refused (its reason is already shown).
+  const update = async (next: ProductBulkChanges) => {
+    const items = selected.map(({ id, expectedUpdatedAt }) => ({ id, expectedUpdatedAt }));
+    const signature = JSON.stringify({ items, changes: next });
+    if (attempt.current?.signature !== signature) attempt.current = { signature, key: crypto.randomUUID() };
+    const result = await ProductApi.bulkUpdate({ items, changes: next, requestKey: attempt.current.key });
+    return result.ok ? result.result.updatedCount : undefined;
+  };
+  // Products already in the wanted state stay as they are.
+  const toChange = selected.filter((product) => product.isArchived !== (saleChange === 'stop')).length;
+  const applySaleChange = async () => {
+    const stops = saleChange === 'stop';
+    const updated = await update({ isArchived: stops });
+    setSaleChange(null);
+    if (updated === undefined) return;
+    showToast.success(stops ? `Đã ngưng bán ${updated} sản phẩm.` : `Đã bán lại ${updated} sản phẩm.`);
+    onFinished();
+  };
+  const featuresOffSale = featured === 'true' && sale === 'stop';
   const apply = async () => {
     setBusy(true);
     try {
       if (Object.keys(changes).length) {
-        const items = selected.map(({ id, expectedUpdatedAt }) => ({ id, expectedUpdatedAt }));
-        const signature = JSON.stringify({ items, changes });
-        if (attempt.current?.signature !== signature) attempt.current = { signature, key: crypto.randomUUID() };
-        const result = await ProductApi.bulkUpdate({ items, changes, requestKey: attempt.current.key });
-        if (!result.ok) return;
-        if (!stockReady)
-          showToast.success(
-            en
-              ? `Updated ${result.result.updatedCount} products.`
-              : `Đã cập nhật ${result.result.updatedCount} sản phẩm.`,
-          );
+        const updated = await update(changes);
+        if (updated === undefined) return;
+        if (!stockReady) showToast.success(en ? `Updated ${updated} products.` : `Đã cập nhật ${updated} sản phẩm.`);
       }
       if (stockReady) {
         const data = {
@@ -149,10 +171,19 @@ export default function ProductBulkActions({
         <button type="button" onClick={onClear}>
           {en ? 'Clear' : 'Bỏ chọn'}
         </button>
+        <button type="button" className="product-bulk-stop" onClick={() => setSaleChange('stop')}>
+          Ngưng bán
+        </button>
+        <button type="button" onClick={() => setSaleChange('resume')}>
+          Bán lại
+        </button>
         <button
           type="button"
           className="product-bulk-primary"
           onClick={() => {
+            setSale('');
+            setInventoryStatus('');
+            setReference('');
             setFeatured('');
             setType('');
             setChangeConditions(false);
@@ -187,7 +218,7 @@ export default function ProductBulkActions({
             <button
               className="mu-button"
               type="button"
-              disabled={busy || stockIncomplete || (!Object.keys(changes).length && !stockReady)}
+              disabled={busy || stockIncomplete || featuresOffSale || (!Object.keys(changes).length && !stockReady)}
               onClick={() => void apply()}
             >
               {busy ? '…' : en ? `Apply to ${selected.length} products` : `Áp dụng cho ${selected.length} sản phẩm`}
@@ -198,6 +229,37 @@ export default function ProductBulkActions({
         <fieldset disabled={busy} className="grid gap-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField
+              label="Trạng thái bán"
+              name="bulkSale"
+              value={sale}
+              placeholder="Giữ nguyên"
+              options={[
+                { value: 'stop', label: 'Ngưng bán (ẩn khỏi cửa hàng)' },
+                { value: 'resume', label: 'Bán lại (hiện trên cửa hàng)' },
+              ]}
+              onChange={(event) => setSale(event.target.value)}
+            />
+            <SelectField
+              label={products('inventoryStatus')}
+              name="bulkInventoryStatus"
+              value={inventoryStatus}
+              placeholder="Giữ nguyên"
+              options={INVENTORY_STATUS_VALUES.map((value) => ({ value, label: products(`inventoryStates.${value}`) }))}
+              onChange={(event) => setInventoryStatus(event.target.value as InventoryStatus | '')}
+            />
+            <SelectField
+              label="Báo giá thu / trade / cầm theo S"
+              name="bulkReference"
+              value={reference}
+              placeholder="Giữ nguyên"
+              options={[
+                { value: 'true', label: 'Có dùng S đã duyệt' },
+                { value: 'false', label: 'Không dùng' },
+              ]}
+              onChange={(event) => setReference(event.target.value)}
+            />
+            <SelectField
+              error={featuresOffSale ? 'Sản phẩm ngưng bán không thể nổi bật.' : undefined}
               label={en ? 'Featured' : 'Nổi bật'}
               name="bulkFeatured"
               value={featured}
@@ -304,6 +366,31 @@ export default function ProductBulkActions({
           </div>
         </fieldset>
       </Modal>
+      <ConfirmModal
+        open={saleChange !== null}
+        title={saleChange === 'resume' ? 'Bán lại sản phẩm đã chọn?' : 'Ngưng bán sản phẩm đã chọn?'}
+        message={
+          <div className="catalog-inline-notice">
+            <p>
+              {saleChange === 'resume'
+                ? `${toChange} sản phẩm sẽ hiện lại trên cửa hàng.`
+                : `${toChange} sản phẩm sẽ bị ẩn khỏi cửa hàng và tắt nổi bật. Tồn kho, giá và lịch sử giữ nguyên; bán lại được bất cứ lúc nào.`}
+              {toChange < selected.length && ` ${selected.length - toChange} sản phẩm còn lại đã ở trạng thái này.`}
+            </p>
+            <ul>
+              {selected.map((product) => (
+                <li key={product.id}>
+                  #{product.id} · {product.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        }
+        confirmLabel={saleChange === 'resume' ? `Bán lại ${toChange} sản phẩm` : `Ngưng bán ${toChange} sản phẩm`}
+        danger={saleChange === 'stop'}
+        onConfirm={applySaleChange}
+        onClose={() => setSaleChange(null)}
+      />
     </>
   );
 }

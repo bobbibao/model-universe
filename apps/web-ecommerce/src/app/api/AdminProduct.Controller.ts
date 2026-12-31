@@ -5,6 +5,7 @@ import { Delete, Get, Post, Put } from '../../shared/server/decorators/router.de
 import ApiBaseController from './ApiBase.Controller';
 import type { Request, Response } from 'express';
 import ProductBulkService from '../../core/server/services/ProductBulkService';
+import { MAX_PRODUCT_BULK } from '../../shared/product-bulk';
 import type ProductService from '../../core/server/services/ProductService';
 import { apiProductMessage } from '../../shared/server/utils/ApiLocale';
 import HttpError from '../../shared/server/utils/HttpError';
@@ -121,7 +122,8 @@ export default class AdminProductController extends ApiBaseController {
   async getProducts(req: Request, res: Response) {
     try {
       const service = await this.requireService<ProductService>();
-      const { page, perPage, limit, offset } = parsePagination(req);
+      // The list can show the whole catalogue at once, as many as one bulk update takes.
+      const { page, perPage, limit, offset } = parsePagination(req, undefined, MAX_PRODUCT_BULK);
       const { rows, count, summary } = await service.listAdmin({
         q: req.query.q as string | undefined,
         groupByModel: req.query.groupByModel === 'true',

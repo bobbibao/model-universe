@@ -511,6 +511,13 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
 .catalog-workspace .product-bulk-toolbar > span {
   margin-right: 12px;
 }
+.catalog-workspace .product-bulk-toolbar .product-bulk-stop {
+  color: #b42318;
+}
+.catalog-workspace .admin-table-actions .catalog-size-select {
+  flex: 0 0 140px;
+  width: 140px;
+}
 .catalog-report-heading {
   display: flex;
   align-items: center;
@@ -1252,5 +1259,12 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
     min-height: 44px;
     padding: 0;
     font-size: 0;
+  }
+}
+
+/* A long list scrolls under the bulk toolbar; its last rows and the paging stay reachable above it. */
+@media (min-width: 768px) {
+  .catalog-workspace.has-selection {
+    padding-bottom: 64px;
   }
 }

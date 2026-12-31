@@ -161,7 +161,7 @@ describe('atomic admin bulk edits', () => {
     const stale = await create();
     const staleInput = input([good, stale], { isFeatured: true });
     await stale.update({ name: 'Changed by another editor', updatedAt: new Date(Date.now() + 1000) });
-    await expect(service.update(adminId, staleInput)).rejects.toMatchObject({ code: 'BULK_PRODUCT_CHANGED' });
+    await expect(service.update(adminId, staleInput)).rejects.toMatchObject({ code: 'BULK_PRODUCT_BLOCKED' });
     const partner = await PartnerProfileModel.create({
       userId,
       requestKey: 'bulk-test',
@@ -184,10 +184,35 @@ describe('atomic admin bulk edits', () => {
     'does not feature unsellable rows: %j',
     async (extra) => {
       await expect(service.update(adminId, input([await create(extra)], { isFeatured: true }))).rejects.toMatchObject({
-        code: 'BULK_PRODUCT_CHANGED',
+        code: 'BULK_PRODUCT_BLOCKED',
       });
     },
   );
+  it('takes products off sale and back, and names the ones that cannot go on sale', async () => {
+    const rows = await Promise.all([create({ isFeatured: true }), create({ catalogReviewRequired: true })]);
+    await service.update(adminId, input(rows, { isArchived: true }));
+    for (const row of rows) expect(await row.reload()).toMatchObject({ isArchived: true, isFeatured: false, stock: 1 });
+    await expect(service.update(adminId, input(rows, { isArchived: false }))).rejects.toMatchObject({
+      code: 'BULK_PRODUCT_BLOCKED',
+      message: expect.stringContaining(`#${rows[1].id}`),
+    });
+    expect((await rows[0].reload()).isArchived).toBe(true);
+    await service.update(adminId, input([rows[0]], { isArchived: false, isFeatured: true }));
+    expect(await rows[0].reload()).toMatchObject({ isArchived: false, isFeatured: true, listingStatus: 'published' });
+    const used = await create({
+      itemTypeKey: 'preowned',
+      isArchived: true,
+      imageUrl: '/images/product-placeholder.svg',
+    });
+    await expect(service.update(adminId, input([used], { isArchived: false }))).rejects.toMatchObject({
+      code: 'BULK_PRODUCT_BLOCKED',
+    });
+  });
+  it('changes the stock hold and the service price reference', async () => {
+    const row = await create();
+    await service.update(adminId, input([row], { inventoryStatus: 'quarantine', serviceReferenceEnabled: false }));
+    expect(await row.reload()).toMatchObject({ inventoryStatus: 'quarantine', serviceReferenceEnabled: false });
+  });
   it('enforces current admin permissions in the service and actual HTTP middleware', async () => {
     const body = input([await create()], { isFeatured: true });
     await expect(service.update(userId, body)).rejects.toMatchObject({ statusCode: 403 });

@@ -15,7 +15,8 @@ import type { ItemTypeKey } from '@/shared/condition-tree';
 import { itemTypeLabel } from '@/shared/condition-tree';
 import { catalogPricing } from '@/shared/sale-pricing';
 import { formatVND } from '@/shared/server/utils/utils';
-import ProductImagesField, { type ImageItem, imageFromUrl, uploadPendingImages } from './ProductImagesField';
+import ProductImagesField from './ProductImagesField';
+import { type ImageItem, imageFromUrl, uploadPendingImages } from '../productPhotos';
 
 export default function ProductConditions({
   product,

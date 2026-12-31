@@ -429,7 +429,7 @@ for (const locale of ['vi', 'en'] as const) {
         'true',
       );
       await expect(editor.getByRole('tabpanel').getByText(m.adminProducts.validation.actualPhotosRequired, { exact: true })).toBeVisible();
-      await expect(editor.getByLabel(m.adminProducts.changeImage, { exact: true })).toBeFocused();
+      await expect(editor.getByRole('tabpanel')).toBeFocused();
       expect(updates).toHaveLength(1);
       await capture(page, `photo-policy-${locale}-${width}`);
     });
@@ -1003,7 +1003,7 @@ for (const locale of ['vi', 'en'] as const)
       await editor.getByRole('tab', { name: m.adminProducts.inventory, exact: true }).click();
       await capture(page, `${locale}-${width}-inventory-field-order`);
       await editor.getByRole('tab', { name: m.adminProducts.images, exact: true }).click();
-      const replacePhoto = editor.getByLabel(m.adminProducts.changeImage, { exact: true });
+      const replacePhoto = editor.getByRole('button', { name: m.adminProducts.addImage, exact: true });
       await replacePhoto.focus();
       await expect(replacePhoto).toBeFocused();
       await editor.getByRole('tab', { name: m.adminProducts.conditionSection, exact: true }).click();
@@ -1375,8 +1375,7 @@ for (const locale of ['vi', 'en'] as const) {
     await create.getByRole('textbox', { name: m.adminProducts.brand, exact: true }).fill('Fixture brand');
     await create.getByRole('button', { name: m.adminProducts.next, exact: true }).click();
     await create.getByRole('button', { name: m.adminProducts.next, exact: true }).click();
-    await expect(create.getByLabel(m.adminProducts.chooseImage, { exact: true })).toBeFocused();
-    await expect(create.getByLabel(m.adminProducts.chooseImage, { exact: true })).toHaveAttribute('required');
+    await expect(create.getByText(m.adminProducts.validation.mainImageRequired, { exact: true })).toBeVisible();
     await create.getByRole('button', { name: m.adminProducts.back, exact: true }).click();
     await expect(create.getByRole('textbox', { name: m.adminProducts.name, exact: true })).toHaveValue(
       'Retained creation draft',

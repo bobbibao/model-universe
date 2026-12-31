@@ -1,8 +1,18 @@
 import HttpError from '../../../../shared/server/utils/HttpError';
-import { MAX_PRODUCT_BULK, type ProductBulkChanges, type ProductBulkRequest } from '../../../../shared/product-bulk';
+import {
+  INVENTORY_STATUS_VALUES,
+  MAX_PRODUCT_BULK,
+  type ProductBulkChanges,
+  type ProductBulkRequest,
+} from '../../../../shared/product-bulk';
+import type { InventoryStatus } from '../../../../shared/types/product';
 
 const invalid = () =>
-  HttpError.badRequest('Choose up to 50 products and supported fields only.', undefined, 'BULK_PRODUCT_INVALID');
+  HttpError.badRequest(
+    `Chỉ chọn tối đa ${MAX_PRODUCT_BULK} sản phẩm và các trường được hỗ trợ.`,
+    undefined,
+    'BULK_PRODUCT_INVALID',
+  );
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 export function parseProductBulk(value: unknown): ProductBulkRequest {
@@ -30,7 +40,8 @@ export function parseProductBulk(value: unknown): ProductBulkRequest {
     })
     .sort((a, b) => a.id - b.id);
   if (new Set(items.map((item) => item.id)).size !== items.length || !record(value.changes)) throw invalid();
-  const keys = ['condition', 'conditionNodeIds', 'isFeatured'] as const;
+  const flags = ['isFeatured', 'isArchived', 'serviceReferenceEnabled'] as const;
+  const keys = ['condition', 'conditionNodeIds', 'inventoryStatus', ...flags] as const;
   if (
     !Object.keys(value.changes).length ||
     Object.keys(value.changes).some((key) => !(keys as readonly string[]).includes(key))
@@ -48,9 +59,18 @@ export function parseProductBulk(value: unknown): ProductBulkRequest {
     if (!Array.isArray(ids) || ids.length > 100 || ids.some(id => !Number.isSafeInteger(id) || id < 1)) throw invalid();
     changes.conditionNodeIds = [...new Set(ids)].sort((a, b) => a - b);
   }
-  if (Object.prototype.hasOwnProperty.call(value.changes, 'isFeatured')) {
-    if (typeof value.changes.isFeatured !== 'boolean') throw invalid();
-    changes.isFeatured = value.changes.isFeatured;
+  if (Object.prototype.hasOwnProperty.call(value.changes, 'inventoryStatus')) {
+    const status = value.changes.inventoryStatus as InventoryStatus;
+    if (!INVENTORY_STATUS_VALUES.includes(status)) throw invalid();
+    changes.inventoryStatus = status;
   }
+  for (const flag of flags) {
+    if (!Object.prototype.hasOwnProperty.call(value.changes, flag)) continue;
+    const next = value.changes[flag];
+    if (typeof next !== 'boolean') throw invalid();
+    changes[flag] = next;
+  }
+  // A product off sale is never featured.
+  if (changes.isArchived && changes.isFeatured) throw invalid();
   return { requestKey: value.requestKey.toLowerCase(), items, changes };
 }

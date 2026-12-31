@@ -11,7 +11,9 @@ import Breadcrumb from '@/components/Breadcrumbs/Breadcrumb';
 import Stepper from '@/components/Stepper/Stepper';
 import ProductApi from '@/core/client/api/Product';
 import { formatVND } from '@/shared/server/utils/utils';
-import ProductImagesField, { ImageItem, imageFromUrl, uploadPendingImages } from '../components/ProductImagesField';
+import { lastListPath } from '../productListState';
+import ProductImagesField from '../components/ProductImagesField';
+import { type ImageItem, imageFromUrl, uploadPendingImages } from '../productPhotos';
 import { BasicInfoFields, InventoryFields, PricingFields } from '../components/ProductFormSections';
 import {
   ProductFormErrors,
@@ -187,7 +189,7 @@ const ProductCreate = () => {
         <div className="admin-editor-actions mt-8 flex flex-wrap justify-between gap-3">
           <button
             type="button"
-            onClick={() => router.push('/admin/products')}
+            onClick={() => router.push(lastListPath())}
             disabled={saving}
             className="rounded-md px-4 py-2 font-medium text-body hover:underline"
           >
