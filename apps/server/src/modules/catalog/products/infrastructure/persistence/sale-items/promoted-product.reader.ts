@@ -11,6 +11,7 @@ import { ProductImageModel } from '../products/product-image.model.js';
 import { ProductModel } from '../products/product.model.js';
 
 const SELLABLE = {
+  kind: 'model',
   isArchived: false,
   inventoryStatus: 'available',
   listingStatus: 'published',
@@ -56,6 +57,7 @@ export class PromotedProductReader implements IPromotedProductReader {
   async listCatalogued(transaction: ITransaction): Promise<ICataloguedProduct[]> {
     const rows = await ProductModel.findAll({
       attributes: ['id', 'sku', 'partnerId', 'categoryId', 'priceVnd', 'importPriceVnd', 'isArchived', 'createdAt'],
+      where: { kind: 'model' },
       order: [['id', 'ASC']],
       transaction: toSequelizeTransaction(transaction),
     });

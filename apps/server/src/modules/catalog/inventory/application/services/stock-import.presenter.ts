@@ -16,15 +16,18 @@ export class StockImportPresenter {
 
   async present(stockImports: readonly IStockImport[]): Promise<IStockImportView[]> {
     const [suppliers, names, products] = await Promise.all([
-      this.suppliers.findMany(stockImports.map(({ supplierId }) => supplierId)),
+      this.suppliers.findMany(stockImports.flatMap(({ supplierId }) => supplierId ?? [])),
       this.identity.namesOf(stockImports.map(({ createdByUserId }) => createdByUserId)),
       this.products.findSaleItems(stockImports.flatMap(({ items }) => items.map(({ productId }) => productId))),
     ]);
     return stockImports.map(({ supplierId, items, ...stockImport }) => {
-      const supplier = suppliers.get(supplierId);
+      const supplier = supplierId === null ? undefined : suppliers.get(supplierId);
       return {
         ...stockImport,
-        supplier: { id: supplierId, name: supplier?.name ?? '', contactPhone: supplier?.contactPhone ?? null },
+        supplier:
+          supplierId === null
+            ? null
+            : { id: supplierId, name: supplier?.name ?? '', contactPhone: supplier?.contactPhone ?? null },
         createdByName: names.get(stockImport.createdByUserId) ?? null,
         items: items.map((item) => {
           const { name = '', sku = '', imageUrl = '' } = products.get(item.productId) ?? {};

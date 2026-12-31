@@ -3,6 +3,7 @@ import type { ItemType } from '../products/item-type.policy.js';
 
 export interface IReceivableProduct {
   readonly id: number;
+  readonly kind: 'model' | 'part';
   readonly sku: string;
   readonly partnerId: number | null;
   readonly modelFamilyId: number | null;
@@ -23,6 +24,8 @@ export const assertReceivable = (product: IReceivableProduct): void => {
     throw new ConflictError(`${product.sku} belongs to a partner, who manages its stock.`, {
       reason: 'PARTNER_LISTING_REQUIRED',
     });
+  // A loose part has no place among the models; its photo is asked for when it goes on sale.
+  if (product.kind === 'part') return;
   if (product.combinationKey === null || product.catalogReviewRequired)
     throw new ConflictError(`Check the item type and conditions of ${product.sku} first.`, {
       reason: 'CATALOG_REVIEW_REQUIRED',
@@ -35,7 +38,12 @@ export const assertReceivable = (product: IReceivableProduct): void => {
 
 /** Whether a unit of a customer, already inspected by trade-in, may come in as this product. */
 export const assertUnitReceivable = (product: IReceivableProduct): void => {
-  if (product.partnerId !== null || product.catalogReviewRequired || product.inventoryStatus !== 'available')
+  if (
+    product.kind === 'part' ||
+    product.partnerId !== null ||
+    product.catalogReviewRequired ||
+    product.inventoryStatus !== 'available'
+  )
     throw new ConflictError('Choose the approved product of the same model and conditions.', {
       reason: 'PRODUCT_NOT_RECEIVABLE',
     });

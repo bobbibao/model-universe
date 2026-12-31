@@ -28,6 +28,8 @@ interface IUnitCondition {
 /** A product as carts, orders, holds and returns need it. */
 export interface ISaleItem extends IUnitCondition {
   readonly id: number;
+  /** A model, or a loose part of `catalog/parts`. */
+  readonly kind: 'model' | 'part';
   readonly sku: string;
   readonly slug: string;
   readonly name: string;

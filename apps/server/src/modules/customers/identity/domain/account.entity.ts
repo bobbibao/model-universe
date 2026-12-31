@@ -9,8 +9,8 @@ export type AccountRole = (typeof ACCOUNT_ROLES)[number];
 
 /** What the owner may allow an admin besides the everyday work. */
 const COMMERCE_SCOPES = ['finance', 'compliance'] as const;
-/** Where the owner lets a member of staff work; without any it is the shop. */
-const STAFF_AREAS = ['shop', 'ai'] as const;
+/** Where the owner lets a member of staff work, as in `platform/auth`; without any it is the shop. */
+const STAFF_AREAS = ['shop', 'ai', 'warehouse', 'warehouse-costs', 'warehouse-counts', 'collaborator'] as const;
 export const ACCOUNT_SCOPES = [...COMMERCE_SCOPES, ...STAFF_AREAS] as const;
 export type AccountScope = (typeof ACCOUNT_SCOPES)[number];
 

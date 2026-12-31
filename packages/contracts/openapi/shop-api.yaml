@@ -8505,6 +8505,10 @@ paths:
                             - compliance
                             - shop
                             - ai
+                            - warehouse
+                            - warehouse-costs
+                            - warehouse-counts
+                            - collaborator
                           type: string
                         type: array
                       createdAt:
@@ -8614,6 +8618,10 @@ paths:
                         - compliance
                         - shop
                         - ai
+                        - warehouse
+                        - warehouse-costs
+                        - warehouse-counts
+                        - collaborator
                       type: string
                     type: array
                   user:
@@ -8635,6 +8643,10 @@ paths:
                             - compliance
                             - shop
                             - ai
+                            - warehouse
+                            - warehouse-costs
+                            - warehouse-counts
+                            - collaborator
                           type: string
                         type: array
                       createdAt:
@@ -8761,6 +8773,10 @@ paths:
                             - compliance
                             - shop
                             - ai
+                            - warehouse
+                            - warehouse-costs
+                            - warehouse-counts
+                            - collaborator
                           type: string
                         type: array
                       createdAt:
@@ -10223,6 +10239,10 @@ paths:
                               - compliance
                               - shop
                               - ai
+                              - warehouse
+                              - warehouse-costs
+                              - warehouse-counts
+                              - collaborator
                             type: string
                           type: array
                         email:
@@ -10315,6 +10335,10 @@ paths:
                       - compliance
                       - shop
                       - ai
+                      - warehouse
+                      - warehouse-costs
+                      - warehouse-counts
+                      - collaborator
                     type: string
                   maxItems: 10
                   type: array
@@ -10348,6 +10372,10 @@ paths:
                             - compliance
                             - shop
                             - ai
+                            - warehouse
+                            - warehouse-costs
+                            - warehouse-counts
+                            - collaborator
                           type: string
                         type: array
                       createdAt:
@@ -31361,6 +31389,1494 @@ paths:
       tags:
         - orders
       x-permission: orders:process
+  /api/v1/admin/part-categories:
+    get:
+      operationId: AdminPartCategoriesController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    code:
+                      type: string
+                    description:
+                      nullable: true
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    imageUrl:
+                      nullable: true
+                      type: string
+                    isActive:
+                      type: boolean
+                    name:
+                      type: string
+                    nameEn:
+                      nullable: true
+                      type: string
+                    parentId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    partCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    slug:
+                      type: string
+                    sortOrder:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - parentId
+                    - code
+                    - name
+                    - nameEn
+                    - slug
+                    - imageUrl
+                    - description
+                    - sortOrder
+                    - isActive
+                    - partCount
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The tree of categories of parts, hidden ones included, with the number of parts in each
+      tags:
+        - parts
+      x-permission: parts:read
+    post:
+      operationId: AdminPartCategoriesController_create_v1
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                code:
+                  maxLength: 24
+                  minLength: 2
+                  pattern: ^[A-Z0-9]+(-[A-Z0-9]+)*$
+                  type: string
+                description:
+                  default: null
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                imageUrl:
+                  default: null
+                  maxLength: 255
+                  minLength: 1
+                  nullable: true
+                  type: string
+                isActive:
+                  default: true
+                  type: boolean
+                name:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                nameEn:
+                  default: null
+                  maxLength: 120
+                  nullable: true
+                  type: string
+                parentId:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+              required:
+                - parentId
+                - code
+                - name
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  code:
+                    type: string
+                  description:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    nullable: true
+                    type: string
+                  isActive:
+                    type: boolean
+                  name:
+                    type: string
+                  nameEn:
+                    nullable: true
+                    type: string
+                  parentId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  slug:
+                    type: string
+                  sortOrder:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - parentId
+                  - code
+                  - name
+                  - nameEn
+                  - slug
+                  - imageUrl
+                  - description
+                  - sortOrder
+                  - isActive
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a category of parts, at the top or below another one
+      tags:
+        - parts
+      x-permission: parts:manage
+  /api/v1/admin/part-categories/order:
+    put:
+      operationId: AdminPartCategoriesController_reorder_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                categoryIds:
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 200
+                  minItems: 1
+                  type: array
+                parentId:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+              required:
+                - parentId
+                - categoryIds
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Sort the categories of one parent
+      tags:
+        - parts
+      x-permission: parts:manage
+  /api/v1/admin/part-categories/{categoryId}:
+    delete:
+      operationId: AdminPartCategoriesController_remove_v1
+      parameters:
+        - in: path
+          name: categoryId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Delete a category of parts that nothing uses
+      tags:
+        - parts
+      x-permission: parts:manage
+    put:
+      operationId: AdminPartCategoriesController_update_v1
+      parameters:
+        - in: path
+          name: categoryId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                code:
+                  maxLength: 24
+                  minLength: 2
+                  pattern: ^[A-Z0-9]+(-[A-Z0-9]+)*$
+                  type: string
+                description:
+                  default: null
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                imageUrl:
+                  default: null
+                  maxLength: 255
+                  minLength: 1
+                  nullable: true
+                  type: string
+                isActive:
+                  default: true
+                  type: boolean
+                name:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                nameEn:
+                  default: null
+                  maxLength: 120
+                  nullable: true
+                  type: string
+                parentId:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+              required:
+                - parentId
+                - code
+                - name
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  code:
+                    type: string
+                  description:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    nullable: true
+                    type: string
+                  isActive:
+                    type: boolean
+                  name:
+                    type: string
+                  nameEn:
+                    nullable: true
+                    type: string
+                  parentId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  slug:
+                    type: string
+                  sortOrder:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - parentId
+                  - code
+                  - name
+                  - nameEn
+                  - slug
+                  - imageUrl
+                  - description
+                  - sortOrder
+                  - isActive
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Rename, move, hide or show a category of parts
+      tags:
+        - parts
+      x-permission: parts:manage
+  /api/v1/admin/part-conditions:
+    get:
+      operationId: AdminPartConditionsController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    isActive:
+                      type: boolean
+                    isNew:
+                      type: boolean
+                    key:
+                      type: string
+                    name:
+                      type: string
+                    nameEn:
+                      nullable: true
+                      type: string
+                    requiresDefect:
+                      type: boolean
+                  required:
+                    - id
+                    - key
+                    - name
+                    - nameEn
+                    - isNew
+                    - requiresDefect
+                    - isActive
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The conditions parts are sold in, hidden ones included
+      tags:
+        - parts
+      x-permission: parts:read
+    post:
+      operationId: AdminPartConditionsController_create_v1
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                isActive:
+                  default: true
+                  type: boolean
+                isNew:
+                  type: boolean
+                name:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                nameEn:
+                  default: null
+                  maxLength: 120
+                  nullable: true
+                  type: string
+                requiresDefect:
+                  type: boolean
+              required:
+                - name
+                - isNew
+                - requiresDefect
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  isNew:
+                    type: boolean
+                  key:
+                    type: string
+                  name:
+                    type: string
+                  nameEn:
+                    nullable: true
+                    type: string
+                  requiresDefect:
+                    type: boolean
+                required:
+                  - id
+                  - key
+                  - name
+                  - nameEn
+                  - isNew
+                  - requiresDefect
+                  - isActive
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a condition of parts
+      tags:
+        - parts
+      x-permission: parts:manage
+  /api/v1/admin/part-conditions/{conditionId}:
+    put:
+      operationId: AdminPartConditionsController_update_v1
+      parameters:
+        - in: path
+          name: conditionId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                isActive:
+                  default: true
+                  type: boolean
+                isNew:
+                  type: boolean
+                name:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                nameEn:
+                  default: null
+                  maxLength: 120
+                  nullable: true
+                  type: string
+                requiresDefect:
+                  type: boolean
+              required:
+                - name
+                - isNew
+                - requiresDefect
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  isNew:
+                    type: boolean
+                  key:
+                    type: string
+                  name:
+                    type: string
+                  nameEn:
+                    nullable: true
+                    type: string
+                  requiresDefect:
+                    type: boolean
+                required:
+                  - id
+                  - key
+                  - name
+                  - nameEn
+                  - isNew
+                  - requiresDefect
+                  - isActive
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change, hide or show a condition of parts; orders keep what they were sold in
+      tags:
+        - parts
+      x-permission: parts:manage
+  /api/v1/admin/part-models:
+    get:
+      operationId: AdminPartModelsController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: q
+          required: false
+          schema:
+            maxLength: 255
+            type: string
+        - in: query
+          name: isActive
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        aliases:
+                          items:
+                            type: string
+                          type: array
+                        brandName:
+                          type: string
+                        code:
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          nullable: true
+                          type: string
+                        isActive:
+                          type: boolean
+                        modelVersion:
+                          nullable: true
+                          type: string
+                        name:
+                          type: string
+                        nameEn:
+                          nullable: true
+                          type: string
+                        nameZh:
+                          nullable: true
+                          type: string
+                        note:
+                          nullable: true
+                          type: string
+                        partCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        scale:
+                          nullable: true
+                          type: string
+                        series:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - code
+                        - name
+                        - nameEn
+                        - nameZh
+                        - aliases
+                        - brandName
+                        - series
+                        - modelVersion
+                        - scale
+                        - imageUrl
+                        - note
+                        - isActive
+                        - partCount
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - page
+                  - perPage
+                  - total
+                  - items
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The models that parts fit, by name; found by any of their names
+      tags:
+        - parts
+      x-permission: parts:read
+    post:
+      operationId: AdminPartModelsController_create_v1
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                aliases:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 30
+                  type: array
+                brandName:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                code:
+                  maxLength: 64
+                  minLength: 1
+                  type: string
+                imageUrl:
+                  default: null
+                  maxLength: 255
+                  minLength: 1
+                  nullable: true
+                  type: string
+                isActive:
+                  default: true
+                  type: boolean
+                modelVersion:
+                  default: null
+                  maxLength: 120
+                  nullable: true
+                  type: string
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                nameEn:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                nameZh:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                note:
+                  default: null
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                scale:
+                  default: null
+                  maxLength: 32
+                  nullable: true
+                  type: string
+                series:
+                  default: null
+                  maxLength: 120
+                  nullable: true
+                  type: string
+              required:
+                - code
+                - name
+                - brandName
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  aliases:
+                    items:
+                      type: string
+                    type: array
+                  brandName:
+                    type: string
+                  code:
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    nullable: true
+                    type: string
+                  isActive:
+                    type: boolean
+                  modelVersion:
+                    nullable: true
+                    type: string
+                  name:
+                    type: string
+                  nameEn:
+                    nullable: true
+                    type: string
+                  nameZh:
+                    nullable: true
+                    type: string
+                  note:
+                    nullable: true
+                    type: string
+                  scale:
+                    nullable: true
+                    type: string
+                  series:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - code
+                  - name
+                  - nameEn
+                  - nameZh
+                  - aliases
+                  - brandName
+                  - series
+                  - modelVersion
+                  - scale
+                  - imageUrl
+                  - note
+                  - isActive
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a model that parts fit, also one the shop does not sell
+      tags:
+        - parts
+      x-permission: parts:draft
+  /api/v1/admin/part-models/{modelId}:
+    put:
+      operationId: AdminPartModelsController_update_v1
+      parameters:
+        - in: path
+          name: modelId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                aliases:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 30
+                  type: array
+                brandName:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                code:
+                  maxLength: 64
+                  minLength: 1
+                  type: string
+                imageUrl:
+                  default: null
+                  maxLength: 255
+                  minLength: 1
+                  nullable: true
+                  type: string
+                isActive:
+                  default: true
+                  type: boolean
+                modelVersion:
+                  default: null
+                  maxLength: 120
+                  nullable: true
+                  type: string
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                nameEn:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                nameZh:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                note:
+                  default: null
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                scale:
+                  default: null
+                  maxLength: 32
+                  nullable: true
+                  type: string
+                series:
+                  default: null
+                  maxLength: 120
+                  nullable: true
+                  type: string
+              required:
+                - code
+                - name
+                - brandName
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  aliases:
+                    items:
+                      type: string
+                    type: array
+                  brandName:
+                    type: string
+                  code:
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    nullable: true
+                    type: string
+                  isActive:
+                    type: boolean
+                  modelVersion:
+                    nullable: true
+                    type: string
+                  name:
+                    type: string
+                  nameEn:
+                    nullable: true
+                    type: string
+                  nameZh:
+                    nullable: true
+                    type: string
+                  note:
+                    nullable: true
+                    type: string
+                  scale:
+                    nullable: true
+                    type: string
+                  series:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - code
+                  - name
+                  - nameEn
+                  - nameZh
+                  - aliases
+                  - brandName
+                  - series
+                  - modelVersion
+                  - scale
+                  - imageUrl
+                  - note
+                  - isActive
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Correct, hide or show a model that parts fit
+      tags:
+        - parts
+      x-permission: parts:manage
+  /api/v1/admin/part-stock/movements:
+    get:
+      operationId: AdminPartStockController_listMovements_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: partId
+          required: false
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: q
+          required: false
+          schema:
+            maxLength: 255
+            type: string
+        - in: query
+          name: direction
+          required: false
+          schema:
+            enum:
+              - in
+              - out
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        actorName:
+                          nullable: true
+                          type: string
+                        cause:
+                          enum:
+                            - checkout_session
+                            - order
+                            - reservation
+                            - return_item
+                            - stock_adjustment
+                            - stock_import
+                            - other
+                          type: string
+                        causeId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        location:
+                          nullable: true
+                          type: string
+                        note:
+                          nullable: true
+                          type: string
+                        part:
+                          additionalProperties: false
+                          properties:
+                            id:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            imageUrl:
+                              type: string
+                            name:
+                              type: string
+                            sku:
+                              type: string
+                          required:
+                            - id
+                            - sku
+                            - name
+                            - imageUrl
+                          type: object
+                        quantityChange:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - count
+                            - damaged
+                            - lost
+                            - found
+                            - display_or_gift
+                            - entry_error
+                            - other
+                          nullable: true
+                          type: string
+                        source:
+                          enum:
+                            - purchase
+                            - whole_kit
+                            - broken_kit
+                            - customer
+                            - consignment
+                            - printed
+                            - other
+                          nullable: true
+                          type: string
+                        stockAfter:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        stockBefore:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        unitCostVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                      required:
+                        - id
+                        - part
+                        - quantityChange
+                        - stockBefore
+                        - stockAfter
+                        - cause
+                        - causeId
+                        - reason
+                        - source
+                        - location
+                        - note
+                        - unitCostVnd
+                        - actorName
+                        - createdAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - page
+                  - perPage
+                  - total
+                  - items
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Every change of the stock of parts with its reason and who made it, the newest first
+      tags:
+        - parts
+      x-permission: parts:read
+  /api/v1/admin/part-stock/{partId}/count:
+    post:
+      operationId: AdminPartStockController_count_v1
+      parameters:
+        - in: path
+          name: partId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                expectedStock:
+                  maximum: 100000
+                  minimum: 0
+                  type: integer
+                note:
+                  default: null
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                reason:
+                  enum:
+                    - count
+                    - found
+                    - lost
+                    - entry_error
+                    - other
+                  type: string
+                stock:
+                  maximum: 100000
+                  minimum: 0
+                  type: integer
+              required:
+                - stock
+                - expectedStock
+                - reason
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  partId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - partId
+                  - stock
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Set the stock of a part to what was counted
+      tags:
+        - parts
+      x-permission: parts:count
+  /api/v1/admin/part-stock/{partId}/issues:
+    post:
+      operationId: AdminPartStockController_issue_v1
+      parameters:
+        - in: path
+          name: partId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                expectedStock:
+                  maximum: 100000
+                  minimum: 0
+                  type: integer
+                note:
+                  default: null
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                quantity:
+                  maximum: 100000
+                  minimum: 1
+                  type: integer
+                reason:
+                  enum:
+                    - damaged
+                    - lost
+                    - display_or_gift
+                    - other
+                  type: string
+              required:
+                - quantity
+                - expectedStock
+                - reason
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  partId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - partId
+                  - stock
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "Units of a part leave without an order: broken, lost, given away"
+      tags:
+        - parts
+      x-permission: parts:stock
+  /api/v1/admin/part-stock/{partId}/receipts:
+    post:
+      operationId: AdminPartStockController_receive_v1
+      parameters:
+        - in: path
+          name: partId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                location:
+                  default: null
+                  maxLength: 120
+                  nullable: true
+                  type: string
+                note:
+                  default: null
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                quantity:
+                  maximum: 100000
+                  minimum: 1
+                  type: integer
+                source:
+                  enum:
+                    - purchase
+                    - whole_kit
+                    - broken_kit
+                    - customer
+                    - consignment
+                    - printed
+                    - other
+                  type: string
+                supplierId:
+                  default: null
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                unitCostVnd:
+                  maximum: 2147483647
+                  minimum: 0
+                  nullable: true
+                  type: integer
+              required:
+                - quantity
+                - unitCostVnd
+                - source
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  partId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - partId
+                  - stock
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Units of a part come in, from a supplier or another source
+      tags:
+        - parts
+      x-permission: parts:stock
   /api/v1/admin/partner-listings:
     get:
       operationId: AdminPartnerListingController_list_v1
@@ -33572,6 +35088,1749 @@ paths:
       tags:
         - marketplace
       x-permission: marketplace:manage
+  /api/v1/admin/parts:
+    get:
+      operationId: AdminPartsController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: q
+          required: false
+          schema:
+            maxLength: 255
+            type: string
+        - in: query
+          name: categoryId
+          required: false
+          schema:
+            anyOf:
+              - items:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                maxItems: 50
+                type: array
+              - maximum: 2147483647
+                minimum: 1
+                type: integer
+            default: []
+        - in: query
+          name: modelId
+          required: false
+          schema:
+            anyOf:
+              - items:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                maxItems: 50
+                type: array
+              - maximum: 2147483647
+                minimum: 1
+                type: integer
+            default: []
+        - in: query
+          name: conditionId
+          required: false
+          schema:
+            anyOf:
+              - items:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                maxItems: 50
+                type: array
+              - maximum: 2147483647
+                minimum: 1
+                type: integer
+            default: []
+        - in: query
+          name: status
+          required: false
+          schema:
+            anyOf:
+              - items:
+                  enum:
+                    - draft
+                    - selling
+                    - hidden
+                    - discontinued
+                    - sold_out
+                  type: string
+                maxItems: 50
+                type: array
+              - enum:
+                  - draft
+                  - selling
+                  - hidden
+                  - discontinued
+                  - sold_out
+                type: string
+            default: []
+        - in: query
+          name: minPriceVnd
+          required: false
+          schema:
+            maximum: 2147483647
+            minimum: 0
+            type: integer
+        - in: query
+          name: maxPriceVnd
+          required: false
+          schema:
+            maximum: 2147483647
+            minimum: 0
+            type: integer
+        - in: query
+          name: isInStock
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: sort
+          required: false
+          schema:
+            default: newest
+            enum:
+              - newest
+              - name
+              - price_asc
+              - price_desc
+              - stock_asc
+              - stock_desc
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        categoryName:
+                          type: string
+                        conditionName:
+                          type: string
+                        costVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        listPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        modelNames:
+                          items:
+                            type: string
+                          type: array
+                        name:
+                          type: string
+                        salePriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        sku:
+                          type: string
+                        slug:
+                          type: string
+                        status:
+                          enum:
+                            - draft
+                            - selling
+                            - hidden
+                            - discontinued
+                            - sold_out
+                          type: string
+                        stock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        updatedAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                      required:
+                        - id
+                        - slug
+                        - sku
+                        - name
+                        - imageUrl
+                        - categoryName
+                        - modelNames
+                        - conditionName
+                        - listPriceVnd
+                        - salePriceVnd
+                        - stock
+                        - costVnd
+                        - status
+                        - updatedAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - page
+                  - perPage
+                  - total
+                  - items
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Loose parts, hidden ones and drafts included; costs only for those who may see them
+      tags:
+        - parts
+      x-permission: parts:read
+    post:
+      operationId: AdminPartsController_add_v1
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                categoryId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                compatibility:
+                  items:
+                    additionalProperties: false
+                    properties:
+                      modelId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      note:
+                        default: null
+                        maxLength: 20000
+                        nullable: true
+                        type: string
+                      status:
+                        enum:
+                          - confirmed
+                          - unconfirmed
+                          - conditional
+                        type: string
+                    required:
+                      - modelId
+                      - status
+                    type: object
+                  maxItems: 100
+                  type: array
+                compatibilityNote:
+                  default: null
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                conditionId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                defect:
+                  additionalProperties: false
+                  default: null
+                  nullable: true
+                  properties:
+                    effect:
+                      maxLength: 20000
+                      minLength: 1
+                      type: string
+                    place:
+                      maxLength: 255
+                      minLength: 1
+                      type: string
+                    severity:
+                      enum:
+                        - light
+                        - medium
+                        - heavy
+                      type: string
+                  required:
+                    - place
+                    - severity
+                    - effect
+                  type: object
+                description:
+                  default: null
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                dimensions:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                extraCategoryIds:
+                  default: []
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 20
+                  type: array
+                imageUrl:
+                  anyOf:
+                    - enum:
+                        - ""
+                      type: string
+                    - maxLength: 255
+                      minLength: 1
+                      type: string
+                  default: ""
+                images:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 10
+                  type: array
+                joint:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                listPriceVnd:
+                  default: 0
+                  maximum: 2147483647
+                  minimum: 0
+                  type: integer
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                packaging:
+                  additionalProperties: false
+                  default: null
+                  nullable: true
+                  properties:
+                    fragile:
+                      default: true
+                      type: boolean
+                    heightCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    lengthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    orientation:
+                      default: any
+                      enum:
+                        - any
+                        - flat
+                      type: string
+                    weightGram:
+                      maximum: 50000
+                      minimum: 1
+                      type: integer
+                    widthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                  required:
+                    - lengthCm
+                    - widthCm
+                    - heightCm
+                    - weightGram
+                  type: object
+                sale:
+                  additionalProperties: false
+                  nullable: true
+                  properties:
+                    endsAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    priceVnd:
+                      maximum: 2147483647
+                      minimum: 1
+                      type: integer
+                    startsAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                  required:
+                    - priceVnd
+                    - startsAt
+                    - endsAt
+                  type: object
+                sku:
+                  maxLength: 64
+                  pattern: ^[A-Z0-9]+(-[A-Z0-9]+)*$
+                  type: string
+                source:
+                  enum:
+                    - purchase
+                    - whole_kit
+                    - broken_kit
+                    - customer
+                    - consignment
+                    - printed
+                    - other
+                  type: string
+                sourceNote:
+                  default: null
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                status:
+                  default: draft
+                  enum:
+                    - draft
+                    - selling
+                    - hidden
+                    - discontinued
+                  type: string
+                stock:
+                  additionalProperties: false
+                  default: null
+                  nullable: true
+                  properties:
+                    quantity:
+                      maximum: 100000
+                      minimum: 1
+                      type: integer
+                    unitCostVnd:
+                      default: null
+                      maximum: 2147483647
+                      minimum: 0
+                      nullable: true
+                      type: integer
+                  required:
+                    - quantity
+                  type: object
+                warehouseLocation:
+                  default: null
+                  maxLength: 120
+                  nullable: true
+                  type: string
+              required:
+                - name
+                - categoryId
+                - conditionId
+                - source
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  categoryId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  compatibility:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        code:
+                          type: string
+                        modelId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        note:
+                          nullable: true
+                          type: string
+                        status:
+                          enum:
+                            - confirmed
+                            - unconfirmed
+                            - conditional
+                          type: string
+                      required:
+                        - modelId
+                        - code
+                        - name
+                        - status
+                        - note
+                      type: object
+                    type: array
+                  compatibilityNote:
+                    nullable: true
+                    type: string
+                  conditionId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  costVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdByName:
+                    nullable: true
+                    type: string
+                  defect:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      effect:
+                        type: string
+                      place:
+                        type: string
+                      severity:
+                        enum:
+                          - light
+                          - medium
+                          - heavy
+                        type: string
+                    required:
+                      - place
+                      - severity
+                      - effect
+                    type: object
+                  description:
+                    nullable: true
+                    type: string
+                  dimensions:
+                    nullable: true
+                    type: string
+                  extraCategoryIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    type: string
+                  images:
+                    items:
+                      type: string
+                    type: array
+                  isSkuFixed:
+                    type: boolean
+                  joint:
+                    nullable: true
+                    type: string
+                  listPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  name:
+                    type: string
+                  packaging:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fragile:
+                        type: boolean
+                      heightCm:
+                        type: number
+                      lengthCm:
+                        type: number
+                      orientation:
+                        enum:
+                          - any
+                          - flat
+                        type: string
+                      weightGram:
+                        type: number
+                      widthCm:
+                        type: number
+                    required:
+                      - lengthCm
+                      - widthCm
+                      - heightCm
+                      - weightGram
+                      - fragile
+                      - orientation
+                    type: object
+                  profit:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      grossProfitVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      marginBps:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                    required:
+                      - grossProfitVnd
+                      - marginBps
+                    type: object
+                  sale:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      endsAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      priceVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      startsAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - priceVnd
+                      - startsAt
+                      - endsAt
+                    type: object
+                  salePriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shownStatus:
+                    enum:
+                      - draft
+                      - selling
+                      - hidden
+                      - discontinued
+                      - sold_out
+                    type: string
+                  sku:
+                    type: string
+                  slug:
+                    type: string
+                  sold:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  source:
+                    enum:
+                      - purchase
+                      - whole_kit
+                      - broken_kit
+                      - customer
+                      - consignment
+                      - printed
+                      - other
+                    type: string
+                  sourceNote:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  status:
+                    enum:
+                      - draft
+                      - selling
+                      - hidden
+                      - discontinued
+                    type: string
+                  stock:
+                    additionalProperties: false
+                    properties:
+                      available:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      held:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      physical:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - available
+                      - held
+                      - physical
+                    type: object
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  warehouseLocation:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - slug
+                  - version
+                  - sku
+                  - isSkuFixed
+                  - name
+                  - status
+                  - shownStatus
+                  - categoryId
+                  - extraCategoryIds
+                  - compatibility
+                  - compatibilityNote
+                  - conditionId
+                  - defect
+                  - source
+                  - sourceNote
+                  - warehouseLocation
+                  - dimensions
+                  - joint
+                  - packaging
+                  - description
+                  - imageUrl
+                  - images
+                  - listPriceVnd
+                  - sale
+                  - salePriceVnd
+                  - stock
+                  - sold
+                  - costVnd
+                  - profit
+                  - createdByName
+                  - createdAt
+                  - updatedAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a part, with the units on the shelf; what staff add is a draft without a price
+      tags:
+        - parts
+      x-permission: parts:draft
+  /api/v1/admin/parts/pictures:
+    post:
+      operationId: AdminPartsController_uploadPictures_v1
+      parameters: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                files:
+                  items:
+                    format: binary
+                    type: string
+                  maxItems: 11
+                  type: array
+              required:
+                - files
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                items:
+                  type: string
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Upload up to 11 photos for parts, categories or models; answers with their addresses
+      tags:
+        - parts
+      x-permission: parts:draft
+  /api/v1/admin/parts/{partId}:
+    get:
+      operationId: AdminPartsController_get_v1
+      parameters:
+        - in: path
+          name: partId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  categoryId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  compatibility:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        code:
+                          type: string
+                        modelId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        note:
+                          nullable: true
+                          type: string
+                        status:
+                          enum:
+                            - confirmed
+                            - unconfirmed
+                            - conditional
+                          type: string
+                      required:
+                        - modelId
+                        - code
+                        - name
+                        - status
+                        - note
+                      type: object
+                    type: array
+                  compatibilityNote:
+                    nullable: true
+                    type: string
+                  conditionId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  costVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdByName:
+                    nullable: true
+                    type: string
+                  defect:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      effect:
+                        type: string
+                      place:
+                        type: string
+                      severity:
+                        enum:
+                          - light
+                          - medium
+                          - heavy
+                        type: string
+                    required:
+                      - place
+                      - severity
+                      - effect
+                    type: object
+                  description:
+                    nullable: true
+                    type: string
+                  dimensions:
+                    nullable: true
+                    type: string
+                  extraCategoryIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    type: string
+                  images:
+                    items:
+                      type: string
+                    type: array
+                  isSkuFixed:
+                    type: boolean
+                  joint:
+                    nullable: true
+                    type: string
+                  listPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  name:
+                    type: string
+                  packaging:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fragile:
+                        type: boolean
+                      heightCm:
+                        type: number
+                      lengthCm:
+                        type: number
+                      orientation:
+                        enum:
+                          - any
+                          - flat
+                        type: string
+                      weightGram:
+                        type: number
+                      widthCm:
+                        type: number
+                    required:
+                      - lengthCm
+                      - widthCm
+                      - heightCm
+                      - weightGram
+                      - fragile
+                      - orientation
+                    type: object
+                  profit:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      grossProfitVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      marginBps:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                    required:
+                      - grossProfitVnd
+                      - marginBps
+                    type: object
+                  sale:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      endsAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      priceVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      startsAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - priceVnd
+                      - startsAt
+                      - endsAt
+                    type: object
+                  salePriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shownStatus:
+                    enum:
+                      - draft
+                      - selling
+                      - hidden
+                      - discontinued
+                      - sold_out
+                    type: string
+                  sku:
+                    type: string
+                  slug:
+                    type: string
+                  sold:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  source:
+                    enum:
+                      - purchase
+                      - whole_kit
+                      - broken_kit
+                      - customer
+                      - consignment
+                      - printed
+                      - other
+                    type: string
+                  sourceNote:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  status:
+                    enum:
+                      - draft
+                      - selling
+                      - hidden
+                      - discontinued
+                    type: string
+                  stock:
+                    additionalProperties: false
+                    properties:
+                      available:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      held:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      physical:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - available
+                      - held
+                      - physical
+                    type: object
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  warehouseLocation:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - slug
+                  - version
+                  - sku
+                  - isSkuFixed
+                  - name
+                  - status
+                  - shownStatus
+                  - categoryId
+                  - extraCategoryIds
+                  - compatibility
+                  - compatibilityNote
+                  - conditionId
+                  - defect
+                  - source
+                  - sourceNote
+                  - warehouseLocation
+                  - dimensions
+                  - joint
+                  - packaging
+                  - description
+                  - imageUrl
+                  - images
+                  - listPriceVnd
+                  - sale
+                  - salePriceVnd
+                  - stock
+                  - sold
+                  - costVnd
+                  - profit
+                  - createdByName
+                  - createdAt
+                  - updatedAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: One part with its stock
+      tags:
+        - parts
+      x-permission: parts:read
+    put:
+      operationId: AdminPartsController_edit_v1
+      parameters:
+        - in: path
+          name: partId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                categoryId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                compatibility:
+                  items:
+                    additionalProperties: false
+                    properties:
+                      modelId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      note:
+                        default: null
+                        maxLength: 20000
+                        nullable: true
+                        type: string
+                      status:
+                        enum:
+                          - confirmed
+                          - unconfirmed
+                          - conditional
+                        type: string
+                    required:
+                      - modelId
+                      - status
+                    type: object
+                  maxItems: 100
+                  type: array
+                compatibilityNote:
+                  default: null
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                conditionId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                defect:
+                  additionalProperties: false
+                  default: null
+                  nullable: true
+                  properties:
+                    effect:
+                      maxLength: 20000
+                      minLength: 1
+                      type: string
+                    place:
+                      maxLength: 255
+                      minLength: 1
+                      type: string
+                    severity:
+                      enum:
+                        - light
+                        - medium
+                        - heavy
+                      type: string
+                  required:
+                    - place
+                    - severity
+                    - effect
+                  type: object
+                description:
+                  default: null
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                dimensions:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                extraCategoryIds:
+                  default: []
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 20
+                  type: array
+                imageUrl:
+                  anyOf:
+                    - enum:
+                        - ""
+                      type: string
+                    - maxLength: 255
+                      minLength: 1
+                      type: string
+                  default: ""
+                images:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 10
+                  type: array
+                joint:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                listPriceVnd:
+                  default: 0
+                  maximum: 2147483647
+                  minimum: 0
+                  type: integer
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                packaging:
+                  additionalProperties: false
+                  default: null
+                  nullable: true
+                  properties:
+                    fragile:
+                      default: true
+                      type: boolean
+                    heightCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    lengthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    orientation:
+                      default: any
+                      enum:
+                        - any
+                        - flat
+                      type: string
+                    weightGram:
+                      maximum: 50000
+                      minimum: 1
+                      type: integer
+                    widthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                  required:
+                    - lengthCm
+                    - widthCm
+                    - heightCm
+                    - weightGram
+                  type: object
+                sale:
+                  additionalProperties: false
+                  nullable: true
+                  properties:
+                    endsAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    priceVnd:
+                      maximum: 2147483647
+                      minimum: 1
+                      type: integer
+                    startsAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                  required:
+                    - priceVnd
+                    - startsAt
+                    - endsAt
+                  type: object
+                sku:
+                  maxLength: 64
+                  pattern: ^[A-Z0-9]+(-[A-Z0-9]+)*$
+                  type: string
+                source:
+                  enum:
+                    - purchase
+                    - whole_kit
+                    - broken_kit
+                    - customer
+                    - consignment
+                    - printed
+                    - other
+                  type: string
+                sourceNote:
+                  default: null
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                status:
+                  default: draft
+                  enum:
+                    - draft
+                    - selling
+                    - hidden
+                    - discontinued
+                  type: string
+                version:
+                  maximum: 9007199254740991
+                  minimum: 1
+                  type: integer
+                warehouseLocation:
+                  default: null
+                  maxLength: 120
+                  nullable: true
+                  type: string
+              required:
+                - name
+                - categoryId
+                - conditionId
+                - source
+                - sku
+                - version
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  categoryId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  compatibility:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        code:
+                          type: string
+                        modelId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        note:
+                          nullable: true
+                          type: string
+                        status:
+                          enum:
+                            - confirmed
+                            - unconfirmed
+                            - conditional
+                          type: string
+                      required:
+                        - modelId
+                        - code
+                        - name
+                        - status
+                        - note
+                      type: object
+                    type: array
+                  compatibilityNote:
+                    nullable: true
+                    type: string
+                  conditionId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  costVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdByName:
+                    nullable: true
+                    type: string
+                  defect:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      effect:
+                        type: string
+                      place:
+                        type: string
+                      severity:
+                        enum:
+                          - light
+                          - medium
+                          - heavy
+                        type: string
+                    required:
+                      - place
+                      - severity
+                      - effect
+                    type: object
+                  description:
+                    nullable: true
+                    type: string
+                  dimensions:
+                    nullable: true
+                    type: string
+                  extraCategoryIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    type: string
+                  images:
+                    items:
+                      type: string
+                    type: array
+                  isSkuFixed:
+                    type: boolean
+                  joint:
+                    nullable: true
+                    type: string
+                  listPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  name:
+                    type: string
+                  packaging:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fragile:
+                        type: boolean
+                      heightCm:
+                        type: number
+                      lengthCm:
+                        type: number
+                      orientation:
+                        enum:
+                          - any
+                          - flat
+                        type: string
+                      weightGram:
+                        type: number
+                      widthCm:
+                        type: number
+                    required:
+                      - lengthCm
+                      - widthCm
+                      - heightCm
+                      - weightGram
+                      - fragile
+                      - orientation
+                    type: object
+                  profit:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      grossProfitVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      marginBps:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                    required:
+                      - grossProfitVnd
+                      - marginBps
+                    type: object
+                  sale:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      endsAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      priceVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      startsAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - priceVnd
+                      - startsAt
+                      - endsAt
+                    type: object
+                  salePriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shownStatus:
+                    enum:
+                      - draft
+                      - selling
+                      - hidden
+                      - discontinued
+                      - sold_out
+                    type: string
+                  sku:
+                    type: string
+                  slug:
+                    type: string
+                  sold:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  source:
+                    enum:
+                      - purchase
+                      - whole_kit
+                      - broken_kit
+                      - customer
+                      - consignment
+                      - printed
+                      - other
+                    type: string
+                  sourceNote:
+                    nullable: true
+                    type: string
+                    x-personal: true
+                  status:
+                    enum:
+                      - draft
+                      - selling
+                      - hidden
+                      - discontinued
+                    type: string
+                  stock:
+                    additionalProperties: false
+                    properties:
+                      available:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      held:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      physical:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - available
+                      - held
+                      - physical
+                    type: object
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  warehouseLocation:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - slug
+                  - version
+                  - sku
+                  - isSkuFixed
+                  - name
+                  - status
+                  - shownStatus
+                  - categoryId
+                  - extraCategoryIds
+                  - compatibility
+                  - compatibilityNote
+                  - conditionId
+                  - defect
+                  - source
+                  - sourceNote
+                  - warehouseLocation
+                  - dimensions
+                  - joint
+                  - packaging
+                  - description
+                  - imageUrl
+                  - images
+                  - listPriceVnd
+                  - sale
+                  - salePriceVnd
+                  - stock
+                  - sold
+                  - costVnd
+                  - profit
+                  - createdByName
+                  - createdAt
+                  - updatedAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Save the sheet of a part; staff change only photos, texts and models once it was on sale
+      tags:
+        - parts
+      x-permission: parts:draft
+  /api/v1/admin/parts/{partId}/history:
+    get:
+      operationId: AdminPartsController_listHistory_v1
+      parameters:
+        - in: path
+          name: partId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          type: string
+                        actorName:
+                          nullable: true
+                          type: string
+                        changes:
+                          additionalProperties:
+                            additionalProperties: false
+                            properties:
+                              from: {}
+                              to: {}
+                            required:
+                              - from
+                              - to
+                            type: object
+                          type: object
+                          x-personal: true
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - actorName
+                        - changes
+                        - createdAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - page
+                  - perPage
+                  - total
+                  - items
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Who changed the price, status, categories or anything else of a part, and when
+      tags:
+        - parts
+      x-permission: parts:manage
   /api/v1/admin/pawn:
     get:
       operationId: AdminPawnController_list_v1
@@ -53067,6 +56326,9 @@ paths:
                                 maximum: 9007199254740991
                                 minimum: -9007199254740991
                                 type: integer
+                              location:
+                                nullable: true
+                                type: string
                               name:
                                 type: string
                               productId:
@@ -53083,6 +56345,7 @@ paths:
                               - productId
                               - quantity
                               - importPriceVnd
+                              - location
                               - name
                               - sku
                               - imageUrl
@@ -53091,8 +56354,20 @@ paths:
                         note:
                           nullable: true
                           type: string
+                        source:
+                          enum:
+                            - purchase
+                            - whole_kit
+                            - broken_kit
+                            - customer
+                            - consignment
+                            - printed
+                            - other
+                          nullable: true
+                          type: string
                         supplier:
                           additionalProperties: false
+                          nullable: true
                           properties:
                             contactPhone:
                               nullable: true
@@ -53115,6 +56390,7 @@ paths:
                       required:
                         - id
                         - supplier
+                        - source
                         - createdByUserId
                         - createdByName
                         - note
@@ -53236,6 +56512,9 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        location:
+                          nullable: true
+                          type: string
                         name:
                           type: string
                         productId:
@@ -53252,6 +56531,7 @@ paths:
                         - productId
                         - quantity
                         - importPriceVnd
+                        - location
                         - name
                         - sku
                         - imageUrl
@@ -53260,8 +56540,20 @@ paths:
                   note:
                     nullable: true
                     type: string
+                  source:
+                    enum:
+                      - purchase
+                      - whole_kit
+                      - broken_kit
+                      - customer
+                      - consignment
+                      - printed
+                      - other
+                    nullable: true
+                    type: string
                   supplier:
                     additionalProperties: false
+                    nullable: true
                     properties:
                       contactPhone:
                         nullable: true
@@ -53284,6 +56576,7 @@ paths:
                 required:
                   - id
                   - supplier
+                  - source
                   - createdByUserId
                   - createdByName
                   - note
@@ -53347,6 +56640,9 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        location:
+                          nullable: true
+                          type: string
                         name:
                           type: string
                         productId:
@@ -53363,6 +56659,7 @@ paths:
                         - productId
                         - quantity
                         - importPriceVnd
+                        - location
                         - name
                         - sku
                         - imageUrl
@@ -53371,8 +56668,20 @@ paths:
                   note:
                     nullable: true
                     type: string
+                  source:
+                    enum:
+                      - purchase
+                      - whole_kit
+                      - broken_kit
+                      - customer
+                      - consignment
+                      - printed
+                      - other
+                    nullable: true
+                    type: string
                   supplier:
                     additionalProperties: false
+                    nullable: true
                     properties:
                       contactPhone:
                         nullable: true
@@ -53395,6 +56704,7 @@ paths:
                 required:
                   - id
                   - supplier
+                  - source
                   - createdByUserId
                   - createdByName
                   - note
@@ -54025,6 +57335,10 @@ paths:
                               - compliance
                               - shop
                               - ai
+                              - warehouse
+                              - warehouse-costs
+                              - warehouse-counts
+                              - collaborator
                             type: string
                           type: array
                         completedOrders:
@@ -54751,6 +58065,10 @@ paths:
                             - compliance
                             - shop
                             - ai
+                            - warehouse
+                            - warehouse-costs
+                            - warehouse-counts
+                            - collaborator
                           type: string
                         type: array
                       createdAt:
@@ -54896,6 +58214,10 @@ paths:
                             - compliance
                             - shop
                             - ai
+                            - warehouse
+                            - warehouse-costs
+                            - warehouse-counts
+                            - collaborator
                           type: string
                         type: array
                       createdAt:
@@ -58691,6 +62013,10 @@ paths:
                             - compliance
                             - shop
                             - ai
+                            - warehouse
+                            - warehouse-costs
+                            - warehouse-counts
+                            - collaborator
                           type: string
                         type: array
                       createdAt:
@@ -58810,6 +62136,10 @@ paths:
                             - compliance
                             - shop
                             - ai
+                            - warehouse
+                            - warehouse-costs
+                            - warehouse-counts
+                            - collaborator
                           type: string
                         type: array
                       createdAt:
@@ -58980,6 +62310,10 @@ paths:
                             - compliance
                             - shop
                             - ai
+                            - warehouse
+                            - warehouse-costs
+                            - warehouse-counts
+                            - collaborator
                           type: string
                         type: array
                       createdAt:
@@ -69358,6 +72692,721 @@ paths:
       summary: Accept the exact terms, or withdraw terms that are not paid
       tags:
         - marketplace
+  /api/v1/parts:
+    get:
+      operationId: PartsController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: q
+          required: false
+          schema:
+            maxLength: 255
+            type: string
+        - in: query
+          name: category
+          required: false
+          schema:
+            anyOf:
+              - items:
+                  maxLength: 255
+                  type: string
+                maxItems: 50
+                type: array
+              - maxLength: 255
+                type: string
+            default: []
+        - in: query
+          name: model
+          required: false
+          schema:
+            anyOf:
+              - items:
+                  maxLength: 255
+                  type: string
+                maxItems: 50
+                type: array
+              - maxLength: 255
+                type: string
+            default: []
+        - in: query
+          name: brandName
+          required: false
+          schema:
+            anyOf:
+              - items:
+                  maxLength: 255
+                  type: string
+                maxItems: 50
+                type: array
+              - maxLength: 255
+                type: string
+            default: []
+        - in: query
+          name: series
+          required: false
+          schema:
+            anyOf:
+              - items:
+                  maxLength: 255
+                  type: string
+                maxItems: 50
+                type: array
+              - maxLength: 255
+                type: string
+            default: []
+        - in: query
+          name: scale
+          required: false
+          schema:
+            anyOf:
+              - items:
+                  maxLength: 255
+                  type: string
+                maxItems: 50
+                type: array
+              - maxLength: 255
+                type: string
+            default: []
+        - in: query
+          name: condition
+          required: false
+          schema:
+            anyOf:
+              - items:
+                  maxLength: 255
+                  type: string
+                maxItems: 50
+                type: array
+              - maxLength: 255
+                type: string
+            default: []
+        - in: query
+          name: minPriceVnd
+          required: false
+          schema:
+            maximum: 2147483647
+            minimum: 0
+            type: integer
+        - in: query
+          name: maxPriceVnd
+          required: false
+          schema:
+            maximum: 2147483647
+            minimum: 0
+            type: integer
+        - in: query
+          name: isInStock
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: isOnSale
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: sort
+          required: false
+          schema:
+            default: newest
+            enum:
+              - newest
+              - price_asc
+              - price_desc
+              - name
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        category:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            name:
+                              type: string
+                            nameEn:
+                              nullable: true
+                              type: string
+                            slug:
+                              type: string
+                          required:
+                            - name
+                            - nameEn
+                            - slug
+                          type: object
+                        condition:
+                          additionalProperties: false
+                          properties:
+                            isNew:
+                              type: boolean
+                            key:
+                              type: string
+                            name:
+                              type: string
+                            nameEn:
+                              nullable: true
+                              type: string
+                          required:
+                            - name
+                            - nameEn
+                            - key
+                            - isNew
+                          type: object
+                        discountPercent:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        listPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        modelNames:
+                          items:
+                            type: string
+                          type: array
+                        name:
+                          type: string
+                        saleEndsAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        salePriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        sku:
+                          type: string
+                        slug:
+                          type: string
+                        stock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        updatedAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                      required:
+                        - id
+                        - slug
+                        - sku
+                        - name
+                        - imageUrl
+                        - category
+                        - condition
+                        - modelNames
+                        - listPriceVnd
+                        - salePriceVnd
+                        - discountPercent
+                        - saleEndsAt
+                        - stock
+                        - updatedAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - page
+                  - perPage
+                  - total
+                  - items
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Loose parts on sale; found by name, SKU, category or any name of a model they fit
+      tags:
+        - parts
+  /api/v1/parts/filters:
+    get:
+      operationId: PartsController_filters_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  brandNames:
+                    items:
+                      type: string
+                    type: array
+                  categories:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        description:
+                          nullable: true
+                          type: string
+                        imageUrl:
+                          nullable: true
+                          type: string
+                        name:
+                          type: string
+                        nameEn:
+                          nullable: true
+                          type: string
+                        parentSlug:
+                          nullable: true
+                          type: string
+                        partCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        slug:
+                          type: string
+                      required:
+                        - name
+                        - nameEn
+                        - slug
+                        - partCount
+                        - parentSlug
+                        - imageUrl
+                        - description
+                      type: object
+                    type: array
+                  conditions:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        isNew:
+                          type: boolean
+                        key:
+                          type: string
+                        name:
+                          type: string
+                        nameEn:
+                          nullable: true
+                          type: string
+                      required:
+                        - name
+                        - nameEn
+                        - key
+                        - isNew
+                      type: object
+                    type: array
+                  maxPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  minPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  models:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        code:
+                          type: string
+                        imageUrl:
+                          nullable: true
+                          type: string
+                        name:
+                          type: string
+                        partCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - code
+                        - name
+                        - imageUrl
+                        - partCount
+                      type: object
+                    type: array
+                  scales:
+                    items:
+                      type: string
+                    type: array
+                  series:
+                    items:
+                      type: string
+                    type: array
+                required:
+                  - categories
+                  - models
+                  - brandNames
+                  - series
+                  - scales
+                  - conditions
+                  - minPriceVnd
+                  - maxPriceVnd
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: What the list of parts can be narrowed by
+      tags:
+        - parts
+  /api/v1/parts/suggestions:
+    get:
+      operationId: PartsController_suggest_v1
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            maxLength: 255
+            minLength: 1
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  categories:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        name:
+                          type: string
+                        nameEn:
+                          nullable: true
+                          type: string
+                        slug:
+                          type: string
+                      required:
+                        - name
+                        - nameEn
+                        - slug
+                      type: object
+                    type: array
+                  models:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        code:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - code
+                        - name
+                      type: object
+                    type: array
+                  parts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        name:
+                          type: string
+                        salePriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        slug:
+                          type: string
+                      required:
+                        - id
+                        - slug
+                        - name
+                        - imageUrl
+                        - salePriceVnd
+                      type: object
+                    type: array
+                required:
+                  - parts
+                  - models
+                  - categories
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Parts, models and categories while somebody types
+      tags:
+        - parts
+  /api/v1/parts/{key}:
+    get:
+      operationId: PartsController_get_v1
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            maxLength: 300
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  categories:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        name:
+                          type: string
+                        nameEn:
+                          nullable: true
+                          type: string
+                        slug:
+                          type: string
+                      required:
+                        - name
+                        - nameEn
+                        - slug
+                      type: object
+                    type: array
+                  category:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      name:
+                        type: string
+                      nameEn:
+                        nullable: true
+                        type: string
+                      slug:
+                        type: string
+                    required:
+                      - name
+                      - nameEn
+                      - slug
+                    type: object
+                  compatibilityNote:
+                    nullable: true
+                    type: string
+                  condition:
+                    additionalProperties: false
+                    properties:
+                      isNew:
+                        type: boolean
+                      key:
+                        type: string
+                      name:
+                        type: string
+                      nameEn:
+                        nullable: true
+                        type: string
+                    required:
+                      - name
+                      - nameEn
+                      - key
+                      - isNew
+                    type: object
+                  defect:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      effect:
+                        type: string
+                      place:
+                        type: string
+                      severity:
+                        enum:
+                          - light
+                          - medium
+                          - heavy
+                        type: string
+                    required:
+                      - place
+                      - severity
+                      - effect
+                    type: object
+                  description:
+                    nullable: true
+                    type: string
+                  dimensions:
+                    nullable: true
+                    type: string
+                  discountPercent:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    type: string
+                  images:
+                    items:
+                      type: string
+                    type: array
+                  joint:
+                    nullable: true
+                    type: string
+                  listPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  modelNames:
+                    items:
+                      type: string
+                    type: array
+                  models:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        brandName:
+                          type: string
+                        code:
+                          type: string
+                        imageUrl:
+                          nullable: true
+                          type: string
+                        modelVersion:
+                          nullable: true
+                          type: string
+                        name:
+                          type: string
+                        note:
+                          nullable: true
+                          type: string
+                        scale:
+                          nullable: true
+                          type: string
+                        series:
+                          nullable: true
+                          type: string
+                        status:
+                          enum:
+                            - confirmed
+                            - conditional
+                          type: string
+                      required:
+                        - code
+                        - name
+                        - brandName
+                        - series
+                        - modelVersion
+                        - scale
+                        - imageUrl
+                        - status
+                        - note
+                      type: object
+                    type: array
+                  name:
+                    type: string
+                  saleEndsAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  salePriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  sku:
+                    type: string
+                  slug:
+                    type: string
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                required:
+                  - id
+                  - slug
+                  - sku
+                  - name
+                  - imageUrl
+                  - category
+                  - condition
+                  - modelNames
+                  - listPriceVnd
+                  - salePriceVnd
+                  - discountPercent
+                  - saleEndsAt
+                  - stock
+                  - updatedAt
+                  - images
+                  - categories
+                  - models
+                  - compatibilityNote
+                  - defect
+                  - dimensions
+                  - joint
+                  - description
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: One part on sale with the models it fits
+      tags:
+        - parts
   /api/v1/pawn:
     get:
       operationId: PawnController_list_v1
@@ -80520,6 +84569,10 @@ paths:
                             - compliance
                             - shop
                             - ai
+                            - warehouse
+                            - warehouse-costs
+                            - warehouse-counts
+                            - collaborator
                           type: string
                         type: array
                       createdAt:

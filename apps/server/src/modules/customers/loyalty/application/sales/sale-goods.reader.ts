@@ -44,7 +44,10 @@ export class SaleGoodsReader {
     now: Date,
     transaction?: ITransaction,
   ): Promise<ISaleGoodsItem[]> {
-    const goods = items.filter(({ isSellable, stock, partnerId }) => isSellable && stock > 0 && partnerId === null);
+    // A loose part has a sale price of its own.
+    const goods = items.filter(
+      ({ kind, isSellable, stock, partnerId }) => kind === 'model' && isSellable && stock > 0 && partnerId === null,
+    );
     const costs = await this.pricing.unitCosts(goods, transaction);
     const prices = await this.pricing.salePrices(goods, { now, ...(transaction && { transaction }) });
     return goods.map((item) => ({

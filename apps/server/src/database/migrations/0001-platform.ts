@@ -10,6 +10,7 @@ const SCHEMAS = [
   'categories',
   'pricing',
   'inventory',
+  'parts',
   'media',
   'checkout',
   'orders',

@@ -5,6 +5,8 @@ import type { IPackaging } from '../../../domain/sale-items/sale-item.js';
 
 @Table({ schema: 'products', tableName: 'product', underscored: true })
 export class ProductModel extends Model {
+  /** A loose part has more about it in `catalog/parts`; the lists and prices of models leave it out. */
+  @Column({ type: DataType.TEXT, allowNull: false, defaultValue: 'model' }) declare kind: 'model' | 'part';
   @Column({ type: DataType.UUID, allowNull: false }) declare uuid: string;
   @Column({ type: DataType.TEXT, allowNull: false }) declare sku: string;
   @Column({ type: DataType.TEXT, allowNull: false }) declare slug: string;

@@ -2681,6 +2681,197 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/part-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tree of categories of parts, hidden ones included, with the number of parts in each */
+        get: operations["AdminPartCategoriesController_list_v1"];
+        put?: never;
+        /** Add a category of parts, at the top or below another one */
+        post: operations["AdminPartCategoriesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/part-categories/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sort the categories of one parent */
+        put: operations["AdminPartCategoriesController_reorder_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/part-categories/{categoryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename, move, hide or show a category of parts */
+        put: operations["AdminPartCategoriesController_update_v1"];
+        post?: never;
+        /** Delete a category of parts that nothing uses */
+        delete: operations["AdminPartCategoriesController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/part-conditions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The conditions parts are sold in, hidden ones included */
+        get: operations["AdminPartConditionsController_list_v1"];
+        put?: never;
+        /** Add a condition of parts */
+        post: operations["AdminPartConditionsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/part-conditions/{conditionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change, hide or show a condition of parts; orders keep what they were sold in */
+        put: operations["AdminPartConditionsController_update_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/part-models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The models that parts fit, by name; found by any of their names */
+        get: operations["AdminPartModelsController_list_v1"];
+        put?: never;
+        /** Add a model that parts fit, also one the shop does not sell */
+        post: operations["AdminPartModelsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/part-models/{modelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Correct, hide or show a model that parts fit */
+        put: operations["AdminPartModelsController_update_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/part-stock/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every change of the stock of parts with its reason and who made it, the newest first */
+        get: operations["AdminPartStockController_listMovements_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/part-stock/{partId}/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set the stock of a part to what was counted */
+        post: operations["AdminPartStockController_count_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/part-stock/{partId}/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Units of a part leave without an order: broken, lost, given away */
+        post: operations["AdminPartStockController_issue_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/part-stock/{partId}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Units of a part come in, from a supplier or another source */
+        post: operations["AdminPartStockController_receive_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/partner-listings": {
         parameters: {
             query?: never;
@@ -2795,6 +2986,76 @@ export interface paths {
         put?: never;
         /** Decide about an application, a payout account, or how much a seller may sell */
         post: operations["AdminPartnerController_decide_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loose parts, hidden ones and drafts included; costs only for those who may see them */
+        get: operations["AdminPartsController_list_v1"];
+        put?: never;
+        /** Add a part, with the units on the shelf; what staff add is a draft without a price */
+        post: operations["AdminPartsController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/parts/pictures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload up to 11 photos for parts, categories or models; answers with their addresses */
+        post: operations["AdminPartsController_uploadPictures_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/parts/{partId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One part with its stock */
+        get: operations["AdminPartsController_get_v1"];
+        /** Save the sheet of a part; staff change only photos, texts and models once it was on sale */
+        put: operations["AdminPartsController_edit_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/parts/{partId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who changed the price, status, categories or anything else of a part, and when */
+        get: operations["AdminPartsController_listHistory_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5500,6 +5761,74 @@ export interface paths {
         put?: never;
         /** Accept the exact terms, or withdraw terms that are not paid */
         post: operations["ListingGuaranteeController_act_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loose parts on sale; found by name, SKU, category or any name of a model they fit */
+        get: operations["PartsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parts/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the list of parts can be narrowed by */
+        get: operations["PartsController_filters_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parts/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Parts, models and categories while somebody types */
+        get: operations["PartsController_suggest_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parts/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One part on sale with the models it fits */
+        get: operations["PartsController_get_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9399,7 +9728,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -9471,11 +9800,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         isOwner: boolean;
-                        scopes: ("finance" | "compliance" | "shop" | "ai")[];
+                        scopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -9532,7 +9861,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -10268,7 +10597,7 @@ export interface operations {
                     "application/json": {
                         canAssign: boolean;
                         items: {
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             email: string;
                             firstName: string;
                             id: number;
@@ -10307,7 +10636,7 @@ export interface operations {
             content: {
                 "application/json": {
                     reason: string;
-                    scopes: ("finance" | "compliance" | "shop" | "ai")[];
+                    scopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                 };
             };
         };
@@ -10321,7 +10650,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -18877,6 +19206,757 @@ export interface operations {
             };
         };
     };
+    AdminPartCategoriesController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        description: string | null;
+                        id: number;
+                        imageUrl: string | null;
+                        isActive: boolean;
+                        name: string;
+                        nameEn: string | null;
+                        parentId: number | null;
+                        partCount: number;
+                        slug: string;
+                        sortOrder: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartCategoriesController_create_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    /** @default null */
+                    description?: string | null;
+                    /** @default null */
+                    imageUrl?: string | null;
+                    /** @default true */
+                    isActive?: boolean;
+                    name: string;
+                    /** @default null */
+                    nameEn?: string | null;
+                    parentId: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        description: string | null;
+                        id: number;
+                        imageUrl: string | null;
+                        isActive: boolean;
+                        name: string;
+                        nameEn: string | null;
+                        parentId: number | null;
+                        slug: string;
+                        sortOrder: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartCategoriesController_reorder_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    categoryIds: number[];
+                    parentId: number | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartCategoriesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                categoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    /** @default null */
+                    description?: string | null;
+                    /** @default null */
+                    imageUrl?: string | null;
+                    /** @default true */
+                    isActive?: boolean;
+                    name: string;
+                    /** @default null */
+                    nameEn?: string | null;
+                    parentId: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        description: string | null;
+                        id: number;
+                        imageUrl: string | null;
+                        isActive: boolean;
+                        name: string;
+                        nameEn: string | null;
+                        parentId: number | null;
+                        slug: string;
+                        sortOrder: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartCategoriesController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                categoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartConditionsController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        isActive: boolean;
+                        isNew: boolean;
+                        key: string;
+                        name: string;
+                        nameEn: string | null;
+                        requiresDefect: boolean;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartConditionsController_create_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default true */
+                    isActive?: boolean;
+                    isNew: boolean;
+                    name: string;
+                    /** @default null */
+                    nameEn?: string | null;
+                    requiresDefect: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        isActive: boolean;
+                        isNew: boolean;
+                        key: string;
+                        name: string;
+                        nameEn: string | null;
+                        requiresDefect: boolean;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartConditionsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conditionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default true */
+                    isActive?: boolean;
+                    isNew: boolean;
+                    name: string;
+                    /** @default null */
+                    nameEn?: string | null;
+                    requiresDefect: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        isActive: boolean;
+                        isNew: boolean;
+                        key: string;
+                        name: string;
+                        nameEn: string | null;
+                        requiresDefect: boolean;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartModelsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                q?: string;
+                isActive?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            aliases: string[];
+                            brandName: string;
+                            code: string;
+                            id: number;
+                            imageUrl: string | null;
+                            isActive: boolean;
+                            modelVersion: string | null;
+                            name: string;
+                            nameEn: string | null;
+                            nameZh: string | null;
+                            note: string | null;
+                            partCount: number;
+                            scale: string | null;
+                            series: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartModelsController_create_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default [] */
+                    aliases?: string[];
+                    brandName: string;
+                    code: string;
+                    /** @default null */
+                    imageUrl?: string | null;
+                    /** @default true */
+                    isActive?: boolean;
+                    /** @default null */
+                    modelVersion?: string | null;
+                    name: string;
+                    /** @default null */
+                    nameEn?: string | null;
+                    /** @default null */
+                    nameZh?: string | null;
+                    /** @default null */
+                    note?: string | null;
+                    /** @default null */
+                    scale?: string | null;
+                    /** @default null */
+                    series?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        aliases: string[];
+                        brandName: string;
+                        code: string;
+                        id: number;
+                        imageUrl: string | null;
+                        isActive: boolean;
+                        modelVersion: string | null;
+                        name: string;
+                        nameEn: string | null;
+                        nameZh: string | null;
+                        note: string | null;
+                        scale: string | null;
+                        series: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartModelsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                modelId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default [] */
+                    aliases?: string[];
+                    brandName: string;
+                    code: string;
+                    /** @default null */
+                    imageUrl?: string | null;
+                    /** @default true */
+                    isActive?: boolean;
+                    /** @default null */
+                    modelVersion?: string | null;
+                    name: string;
+                    /** @default null */
+                    nameEn?: string | null;
+                    /** @default null */
+                    nameZh?: string | null;
+                    /** @default null */
+                    note?: string | null;
+                    /** @default null */
+                    scale?: string | null;
+                    /** @default null */
+                    series?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        aliases: string[];
+                        brandName: string;
+                        code: string;
+                        id: number;
+                        imageUrl: string | null;
+                        isActive: boolean;
+                        modelVersion: string | null;
+                        name: string;
+                        nameEn: string | null;
+                        nameZh: string | null;
+                        note: string | null;
+                        scale: string | null;
+                        series: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartStockController_listMovements_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                from?: string;
+                to?: string;
+                partId?: number;
+                q?: string;
+                direction?: "in" | "out";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            actorName: string | null;
+                            /** @enum {string} */
+                            cause: "checkout_session" | "order" | "reservation" | "return_item" | "stock_adjustment" | "stock_import" | "other";
+                            causeId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            location: string | null;
+                            note: string | null;
+                            part: {
+                                id: number;
+                                imageUrl: string;
+                                name: string;
+                                sku: string;
+                            };
+                            quantityChange: number;
+                            /** @enum {string|null} */
+                            reason: "count" | "damaged" | "lost" | "found" | "display_or_gift" | "entry_error" | "other" | null;
+                            /** @enum {string|null} */
+                            source: "purchase" | "whole_kit" | "broken_kit" | "customer" | "consignment" | "printed" | "other" | null;
+                            stockAfter: number;
+                            stockBefore: number;
+                            unitCostVnd: number | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartStockController_count_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                partId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedStock: number;
+                    /** @default null */
+                    note?: string | null;
+                    /** @enum {string} */
+                    reason: "count" | "found" | "lost" | "entry_error" | "other";
+                    stock: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        partId: number;
+                        stock: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartStockController_issue_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                partId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedStock: number;
+                    /** @default null */
+                    note?: string | null;
+                    quantity: number;
+                    /** @enum {string} */
+                    reason: "damaged" | "lost" | "display_or_gift" | "other";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        partId: number;
+                        stock: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartStockController_receive_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                partId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    location?: string | null;
+                    /** @default null */
+                    note?: string | null;
+                    quantity: number;
+                    /** @enum {string} */
+                    source: "purchase" | "whole_kit" | "broken_kit" | "customer" | "consignment" | "printed" | "other";
+                    /** @default null */
+                    supplierId?: number | null;
+                    unitCostVnd: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        partId: number;
+                        stock: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminPartnerListingController_list_v1: {
         parameters: {
             query: {
@@ -19634,6 +20714,607 @@ export interface operations {
                         updatedAt: string;
                         userId: number;
                         version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                q?: string;
+                categoryId?: number[] | number;
+                modelId?: number[] | number;
+                conditionId?: number[] | number;
+                status?: ("draft" | "selling" | "hidden" | "discontinued" | "sold_out")[] | ("draft" | "selling" | "hidden" | "discontinued" | "sold_out");
+                minPriceVnd?: number;
+                maxPriceVnd?: number;
+                isInStock?: string;
+                sort?: "newest" | "name" | "price_asc" | "price_desc" | "stock_asc" | "stock_desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            categoryName: string;
+                            conditionName: string;
+                            costVnd: number | null;
+                            id: number;
+                            imageUrl: string;
+                            listPriceVnd: number;
+                            modelNames: string[];
+                            name: string;
+                            salePriceVnd: number;
+                            sku: string;
+                            slug: string;
+                            /** @enum {string} */
+                            status: "draft" | "selling" | "hidden" | "discontinued" | "sold_out";
+                            stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartsController_add_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    categoryId: number;
+                    compatibility?: {
+                        modelId: number;
+                        /** @default null */
+                        note?: string | null;
+                        /** @enum {string} */
+                        status: "confirmed" | "unconfirmed" | "conditional";
+                    }[];
+                    /** @default null */
+                    compatibilityNote?: string | null;
+                    conditionId: number;
+                    /** @default null */
+                    defect?: {
+                        effect: string;
+                        place: string;
+                        /** @enum {string} */
+                        severity: "light" | "medium" | "heavy";
+                    } | null;
+                    /** @default null */
+                    description?: string | null;
+                    /** @default null */
+                    dimensions?: string | null;
+                    /** @default [] */
+                    extraCategoryIds?: number[];
+                    /** @default  */
+                    imageUrl?: "" | string;
+                    /** @default [] */
+                    images?: string[];
+                    /** @default null */
+                    joint?: string | null;
+                    /** @default 0 */
+                    listPriceVnd?: number;
+                    name: string;
+                    /** @default null */
+                    packaging?: {
+                        /** @default true */
+                        fragile?: boolean;
+                        heightCm: number;
+                        lengthCm: number;
+                        /**
+                         * @default any
+                         * @enum {string}
+                         */
+                        orientation?: "any" | "flat";
+                        weightGram: number;
+                        widthCm: number;
+                    } | null;
+                    sale?: {
+                        /** Format: date-time */
+                        endsAt: string;
+                        priceVnd: number;
+                        /** Format: date-time */
+                        startsAt: string;
+                    } | null;
+                    sku?: string;
+                    /** @enum {string} */
+                    source: "purchase" | "whole_kit" | "broken_kit" | "customer" | "consignment" | "printed" | "other";
+                    /** @default null */
+                    sourceNote?: string | null;
+                    /**
+                     * @default draft
+                     * @enum {string}
+                     */
+                    status?: "draft" | "selling" | "hidden" | "discontinued";
+                    /** @default null */
+                    stock?: {
+                        quantity: number;
+                        /** @default null */
+                        unitCostVnd?: number | null;
+                    } | null;
+                    /** @default null */
+                    warehouseLocation?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        categoryId: number;
+                        compatibility: {
+                            code: string;
+                            modelId: number;
+                            name: string;
+                            note: string | null;
+                            /** @enum {string} */
+                            status: "confirmed" | "unconfirmed" | "conditional";
+                        }[];
+                        compatibilityNote: string | null;
+                        conditionId: number;
+                        costVnd: number | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdByName: string | null;
+                        defect: {
+                            effect: string;
+                            place: string;
+                            /** @enum {string} */
+                            severity: "light" | "medium" | "heavy";
+                        } | null;
+                        description: string | null;
+                        dimensions: string | null;
+                        extraCategoryIds: number[];
+                        id: number;
+                        imageUrl: string;
+                        images: string[];
+                        isSkuFixed: boolean;
+                        joint: string | null;
+                        listPriceVnd: number;
+                        name: string;
+                        packaging: {
+                            fragile: boolean;
+                            heightCm: number;
+                            lengthCm: number;
+                            /** @enum {string} */
+                            orientation: "any" | "flat";
+                            weightGram: number;
+                            widthCm: number;
+                        } | null;
+                        profit: {
+                            grossProfitVnd: number;
+                            marginBps: number | null;
+                        } | null;
+                        sale: {
+                            /** Format: date-time */
+                            endsAt: string;
+                            priceVnd: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                        } | null;
+                        salePriceVnd: number;
+                        /** @enum {string} */
+                        shownStatus: "draft" | "selling" | "hidden" | "discontinued" | "sold_out";
+                        sku: string;
+                        slug: string;
+                        sold: number;
+                        /** @enum {string} */
+                        source: "purchase" | "whole_kit" | "broken_kit" | "customer" | "consignment" | "printed" | "other";
+                        sourceNote: string | null;
+                        /** @enum {string} */
+                        status: "draft" | "selling" | "hidden" | "discontinued";
+                        stock: {
+                            available: number;
+                            held: number;
+                            physical: number;
+                        };
+                        /** Format: date-time */
+                        updatedAt: string;
+                        version: number;
+                        warehouseLocation: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartsController_uploadPictures_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    files: string[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartsController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        categoryId: number;
+                        compatibility: {
+                            code: string;
+                            modelId: number;
+                            name: string;
+                            note: string | null;
+                            /** @enum {string} */
+                            status: "confirmed" | "unconfirmed" | "conditional";
+                        }[];
+                        compatibilityNote: string | null;
+                        conditionId: number;
+                        costVnd: number | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdByName: string | null;
+                        defect: {
+                            effect: string;
+                            place: string;
+                            /** @enum {string} */
+                            severity: "light" | "medium" | "heavy";
+                        } | null;
+                        description: string | null;
+                        dimensions: string | null;
+                        extraCategoryIds: number[];
+                        id: number;
+                        imageUrl: string;
+                        images: string[];
+                        isSkuFixed: boolean;
+                        joint: string | null;
+                        listPriceVnd: number;
+                        name: string;
+                        packaging: {
+                            fragile: boolean;
+                            heightCm: number;
+                            lengthCm: number;
+                            /** @enum {string} */
+                            orientation: "any" | "flat";
+                            weightGram: number;
+                            widthCm: number;
+                        } | null;
+                        profit: {
+                            grossProfitVnd: number;
+                            marginBps: number | null;
+                        } | null;
+                        sale: {
+                            /** Format: date-time */
+                            endsAt: string;
+                            priceVnd: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                        } | null;
+                        salePriceVnd: number;
+                        /** @enum {string} */
+                        shownStatus: "draft" | "selling" | "hidden" | "discontinued" | "sold_out";
+                        sku: string;
+                        slug: string;
+                        sold: number;
+                        /** @enum {string} */
+                        source: "purchase" | "whole_kit" | "broken_kit" | "customer" | "consignment" | "printed" | "other";
+                        sourceNote: string | null;
+                        /** @enum {string} */
+                        status: "draft" | "selling" | "hidden" | "discontinued";
+                        stock: {
+                            available: number;
+                            held: number;
+                            physical: number;
+                        };
+                        /** Format: date-time */
+                        updatedAt: string;
+                        version: number;
+                        warehouseLocation: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartsController_edit_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    categoryId: number;
+                    compatibility?: {
+                        modelId: number;
+                        /** @default null */
+                        note?: string | null;
+                        /** @enum {string} */
+                        status: "confirmed" | "unconfirmed" | "conditional";
+                    }[];
+                    /** @default null */
+                    compatibilityNote?: string | null;
+                    conditionId: number;
+                    /** @default null */
+                    defect?: {
+                        effect: string;
+                        place: string;
+                        /** @enum {string} */
+                        severity: "light" | "medium" | "heavy";
+                    } | null;
+                    /** @default null */
+                    description?: string | null;
+                    /** @default null */
+                    dimensions?: string | null;
+                    /** @default [] */
+                    extraCategoryIds?: number[];
+                    /** @default  */
+                    imageUrl?: "" | string;
+                    /** @default [] */
+                    images?: string[];
+                    /** @default null */
+                    joint?: string | null;
+                    /** @default 0 */
+                    listPriceVnd?: number;
+                    name: string;
+                    /** @default null */
+                    packaging?: {
+                        /** @default true */
+                        fragile?: boolean;
+                        heightCm: number;
+                        lengthCm: number;
+                        /**
+                         * @default any
+                         * @enum {string}
+                         */
+                        orientation?: "any" | "flat";
+                        weightGram: number;
+                        widthCm: number;
+                    } | null;
+                    sale?: {
+                        /** Format: date-time */
+                        endsAt: string;
+                        priceVnd: number;
+                        /** Format: date-time */
+                        startsAt: string;
+                    } | null;
+                    sku: string;
+                    /** @enum {string} */
+                    source: "purchase" | "whole_kit" | "broken_kit" | "customer" | "consignment" | "printed" | "other";
+                    /** @default null */
+                    sourceNote?: string | null;
+                    /**
+                     * @default draft
+                     * @enum {string}
+                     */
+                    status?: "draft" | "selling" | "hidden" | "discontinued";
+                    version: number;
+                    /** @default null */
+                    warehouseLocation?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        categoryId: number;
+                        compatibility: {
+                            code: string;
+                            modelId: number;
+                            name: string;
+                            note: string | null;
+                            /** @enum {string} */
+                            status: "confirmed" | "unconfirmed" | "conditional";
+                        }[];
+                        compatibilityNote: string | null;
+                        conditionId: number;
+                        costVnd: number | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdByName: string | null;
+                        defect: {
+                            effect: string;
+                            place: string;
+                            /** @enum {string} */
+                            severity: "light" | "medium" | "heavy";
+                        } | null;
+                        description: string | null;
+                        dimensions: string | null;
+                        extraCategoryIds: number[];
+                        id: number;
+                        imageUrl: string;
+                        images: string[];
+                        isSkuFixed: boolean;
+                        joint: string | null;
+                        listPriceVnd: number;
+                        name: string;
+                        packaging: {
+                            fragile: boolean;
+                            heightCm: number;
+                            lengthCm: number;
+                            /** @enum {string} */
+                            orientation: "any" | "flat";
+                            weightGram: number;
+                            widthCm: number;
+                        } | null;
+                        profit: {
+                            grossProfitVnd: number;
+                            marginBps: number | null;
+                        } | null;
+                        sale: {
+                            /** Format: date-time */
+                            endsAt: string;
+                            priceVnd: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                        } | null;
+                        salePriceVnd: number;
+                        /** @enum {string} */
+                        shownStatus: "draft" | "selling" | "hidden" | "discontinued" | "sold_out";
+                        sku: string;
+                        slug: string;
+                        sold: number;
+                        /** @enum {string} */
+                        source: "purchase" | "whole_kit" | "broken_kit" | "customer" | "consignment" | "printed" | "other";
+                        sourceNote: string | null;
+                        /** @enum {string} */
+                        status: "draft" | "selling" | "hidden" | "discontinued";
+                        stock: {
+                            available: number;
+                            held: number;
+                            physical: number;
+                        };
+                        /** Format: date-time */
+                        updatedAt: string;
+                        version: number;
+                        warehouseLocation: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartsController_listHistory_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path: {
+                partId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            action: string;
+                            actorName: string | null;
+                            changes: {
+                                [key: string]: {
+                                    from: unknown;
+                                    to: unknown;
+                                };
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
                     };
                 };
             };
@@ -26718,17 +28399,20 @@ export interface operations {
                             items: {
                                 imageUrl: string;
                                 importPriceVnd: number;
+                                location: string | null;
                                 name: string;
                                 productId: number;
                                 quantity: number;
                                 sku: string;
                             }[];
                             note: string | null;
+                            /** @enum {string|null} */
+                            source: "purchase" | "whole_kit" | "broken_kit" | "customer" | "consignment" | "printed" | "other" | null;
                             supplier: {
                                 contactPhone: string | null;
                                 id: number;
                                 name: string;
-                            };
+                            } | null;
                             totalCostVnd: number;
                         }[];
                         page: number;
@@ -26786,17 +28470,20 @@ export interface operations {
                         items: {
                             imageUrl: string;
                             importPriceVnd: number;
+                            location: string | null;
                             name: string;
                             productId: number;
                             quantity: number;
                             sku: string;
                         }[];
                         note: string | null;
+                        /** @enum {string|null} */
+                        source: "purchase" | "whole_kit" | "broken_kit" | "customer" | "consignment" | "printed" | "other" | null;
                         supplier: {
                             contactPhone: string | null;
                             id: number;
                             name: string;
-                        };
+                        } | null;
                         totalCostVnd: number;
                     };
                 };
@@ -26837,17 +28524,20 @@ export interface operations {
                         items: {
                             imageUrl: string;
                             importPriceVnd: number;
+                            location: string | null;
                             name: string;
                             productId: number;
                             quantity: number;
                             sku: string;
                         }[];
                         note: string | null;
+                        /** @enum {string|null} */
+                        source: "purchase" | "whole_kit" | "broken_kit" | "customer" | "consignment" | "printed" | "other" | null;
                         supplier: {
                             contactPhone: string | null;
                             id: number;
                             name: string;
-                        };
+                        } | null;
                         totalCostVnd: number;
                     };
                 };
@@ -27163,7 +28853,7 @@ export interface operations {
                         items: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             completedOrders: number | null;
                             /** Format: date-time */
                             createdAt: string;
@@ -27414,7 +29104,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -27498,7 +29188,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -28666,7 +30356,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -28740,7 +30430,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -28831,7 +30521,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;
@@ -33076,6 +34766,266 @@ export interface operations {
             };
         };
     };
+    PartsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                q?: string;
+                category?: string[] | string;
+                model?: string[] | string;
+                brandName?: string[] | string;
+                series?: string[] | string;
+                scale?: string[] | string;
+                condition?: string[] | string;
+                minPriceVnd?: number;
+                maxPriceVnd?: number;
+                isInStock?: string;
+                isOnSale?: string;
+                sort?: "newest" | "price_asc" | "price_desc" | "name";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            category: {
+                                name: string;
+                                nameEn: string | null;
+                                slug: string;
+                            } | null;
+                            condition: {
+                                isNew: boolean;
+                                key: string;
+                                name: string;
+                                nameEn: string | null;
+                            };
+                            discountPercent: number;
+                            id: number;
+                            imageUrl: string;
+                            listPriceVnd: number;
+                            modelNames: string[];
+                            name: string;
+                            /** Format: date-time */
+                            saleEndsAt: string | null;
+                            salePriceVnd: number;
+                            sku: string;
+                            slug: string;
+                            stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PartsController_filters_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        brandNames: string[];
+                        categories: {
+                            description: string | null;
+                            imageUrl: string | null;
+                            name: string;
+                            nameEn: string | null;
+                            parentSlug: string | null;
+                            partCount: number;
+                            slug: string;
+                        }[];
+                        conditions: {
+                            isNew: boolean;
+                            key: string;
+                            name: string;
+                            nameEn: string | null;
+                        }[];
+                        maxPriceVnd: number;
+                        minPriceVnd: number;
+                        models: {
+                            code: string;
+                            imageUrl: string | null;
+                            name: string;
+                            partCount: number;
+                        }[];
+                        scales: string[];
+                        series: string[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PartsController_suggest_v1: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        categories: {
+                            name: string;
+                            nameEn: string | null;
+                            slug: string;
+                        }[];
+                        models: {
+                            code: string;
+                            name: string;
+                        }[];
+                        parts: {
+                            id: number;
+                            imageUrl: string;
+                            name: string;
+                            salePriceVnd: number;
+                            slug: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PartsController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        categories: {
+                            name: string;
+                            nameEn: string | null;
+                            slug: string;
+                        }[];
+                        category: {
+                            name: string;
+                            nameEn: string | null;
+                            slug: string;
+                        } | null;
+                        compatibilityNote: string | null;
+                        condition: {
+                            isNew: boolean;
+                            key: string;
+                            name: string;
+                            nameEn: string | null;
+                        };
+                        defect: {
+                            effect: string;
+                            place: string;
+                            /** @enum {string} */
+                            severity: "light" | "medium" | "heavy";
+                        } | null;
+                        description: string | null;
+                        dimensions: string | null;
+                        discountPercent: number;
+                        id: number;
+                        imageUrl: string;
+                        images: string[];
+                        joint: string | null;
+                        listPriceVnd: number;
+                        modelNames: string[];
+                        models: {
+                            brandName: string;
+                            code: string;
+                            imageUrl: string | null;
+                            modelVersion: string | null;
+                            name: string;
+                            note: string | null;
+                            scale: string | null;
+                            series: string | null;
+                            /** @enum {string} */
+                            status: "confirmed" | "conditional";
+                        }[];
+                        name: string;
+                        /** Format: date-time */
+                        saleEndsAt: string | null;
+                        salePriceVnd: number;
+                        sku: string;
+                        slug: string;
+                        stock: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     PawnController_list_v1: {
         parameters: {
             query?: never;
@@ -37268,7 +39218,7 @@ export interface operations {
                         user: {
                             address: string | null;
                             avatar: string | null;
-                            commerceScopes: ("finance" | "compliance" | "shop" | "ai")[];
+                            commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             /** Format: date-time */
                             createdAt: string;
                             email: string;

@@ -9,4 +9,5 @@ export class StockImportItemModel extends Model {
   @Column({ type: DataType.INTEGER, allowNull: false }) declare productId: number;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare quantity: number;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare importPriceVnd: number;
+  @Column(DataType.TEXT) declare location: string | null;
 }

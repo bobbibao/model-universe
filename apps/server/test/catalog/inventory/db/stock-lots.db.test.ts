@@ -43,7 +43,7 @@ const receive = (productId: number, quantity: number, importPriceVnd: number) =>
     .get(CommandBus)
     .execute(
       new ReceiveStockCommand(
-        { supplierId, note: null, items: [{ productId, quantity, importPriceVnd }] },
+        { supplierId, source: null, note: null, items: [{ productId, quantity, importPriceVnd, location: null }] },
         9,
         randomUUID(),
       ),

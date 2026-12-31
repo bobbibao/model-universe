@@ -172,8 +172,9 @@ describe('taking in goods', () => {
     await post('stock-imports', receipt, admin, key).expect(201);
     await post('stock-imports', receipt, admin, key).expect(201);
     // Also without the store of the answers, such as after a crash.
+    const bought = { ...receipt, source: null, items: receipt.items.map((item) => ({ ...item, location: null })) };
     const ids = await Promise.all(
-      Array.from({ length: 15 }, () => app.get(CommandBus).execute(new ReceiveStockCommand(receipt, 9, 'once'))),
+      Array.from({ length: 15 }, () => app.get(CommandBus).execute(new ReceiveStockCommand(bought, 9, 'once'))),
     );
     expect(new Set(ids).size).toBe(1);
     expect((await product(productId)).stock).toBe(8);

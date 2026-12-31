@@ -7,6 +7,9 @@ describe('the menu of the admin site', () => {
       '/dashboard',
       '/products',
       '/stock',
+      '/parts',
+      '/parts/models',
+      '/parts/stock',
       '/orders',
       '/returns',
       '/contacts',
@@ -26,6 +29,18 @@ describe('the menu of the admin site', () => {
     expect(mayOpenPath(staff('ai'), '/ai/threads/t1')).toBe(true);
     expect(mayOpenPath(staff('ai'), '/ai/settings')).toBe(false);
     expect(mayOpenPath(staff('ai'), '/orders/12')).toBe(false);
+  });
+
+  it('opens only loose parts for whoever works with them alone', () => {
+    const staff = (...scopes: string[]) => ({ role: 'STAFF', isOwner: false, scopes }) as const;
+    for (const scope of ['warehouse', 'collaborator']) {
+      expect(destinationsOf(staff(scope)).map(({ path }) => path)).toEqual(['/parts', '/parts/models', '/parts/stock']);
+      expect(homeOf(staff(scope))).toBe('/parts');
+      expect(mayOpenPath(staff(scope), '/orders')).toBe(false);
+    }
+    expect(mayOpenPath(staff('collaborator'), '/parts/new')).toBe(true);
+    expect(mayOpenPath(staff('warehouse'), '/parts/categories')).toBe(false);
+    expect(mayOpenPath(staff('ai'), '/parts')).toBe(false);
   });
 
   it('leaves out the groups and lists without a page for staff', () => {

@@ -24,7 +24,8 @@
     "bagCount": "{count} sản phẩm",
     "mainNav": "Điều hướng chính",
     "menuNav": "Menu",
-    "quickNav": "Điều hướng nhanh"
+    "quickNav": "Điều hướng nhanh",
+    "parts": "Đồ lẻ"
   },
   "footer": {
     "description": "Vũ trụ dành cho người build Gundam và sưu tầm. Khám phá, đặt giữ, bán và sưu tầm với thông tin minh bạch.",
@@ -268,7 +269,8 @@
     "services": "Dịch vụ",
     "deals": "Ưu đãi",
     "home": "Trang chủ",
-    "assistant": "Trợ lý AI"
+    "assistant": "Trợ lý AI",
+    "parts": "Đồ lẻ"
   },
   "pages": {
     "about": {
@@ -346,6 +348,12 @@
     "assistant": {
       "title": "Trợ Lý AI Tư Vấn Mô Hình: Tìm Kit, So Sánh Mẫu",
       "description": "Hỏi trợ lý AI của Model Universe để tìm mô hình Gunpla, Mecha theo ngân sách, so sánh mẫu, xem đánh giá và chuẩn bị giỏ hàng. Chỉ tư vấn mô hình shop đang bán."
+    },
+    "parts": {
+      "title": "Đồ Lẻ Mô Hình: Vũ Khí, Tay, Chân, Linh Kiện",
+      "description": "Đồ lẻ mô hình tại Model Universe: vũ khí, tay, chân, đầu và linh kiện Gunpla, Mecha. Tìm theo mô hình tương thích, tình trạng và ảnh thật từng món.",
+      "partDescription": "{name}, đồ lẻ hợp với {models}. Ảnh thật, ghi rõ tình trạng tại Model Universe.",
+      "partAlone": "{name}, đồ lẻ mô hình có ảnh thật và ghi rõ tình trạng tại Model Universe."
     }
   },
   "catalog": {
@@ -416,7 +424,7 @@
   "product": {
     "addedToBag": "Đã thêm vào giỏ hàng",
     "viewBag": "Xem giỏ hàng",
-    "addMaximum": "Có thể thêm tối đa {count} mô hình nữa.",
+    "addMaximum": "Có thể thêm tối đa {count} sản phẩm nữa.",
     "stockLimit": "Giỏ đã đạt số lượng tồn kho hiện có.",
     "offer": {
       "label": "Giá và ưu đãi",
@@ -3786,5 +3794,42 @@
     "refuse": "Từ chối",
     "goneTitle": "Yêu cầu kết nối đã hết hạn",
     "goneNote": "Hãy đóng trang này và kết nối lại từ ứng dụng. Dùng một trình duyệt từ đầu đến cuối và trả lời trong 15 phút."
+  },
+  "parts": {
+    "title": "Đồ lẻ",
+    "intro": "Vũ khí, chân, tay, đầu và các linh kiện mô hình bán lẻ. Mỗi món ghi rõ hợp với mô hình nào, tình trạng ra sao và còn bao nhiêu.",
+    "results": "{count} món đồ lẻ",
+    "search": "Tên đồ lẻ, SKU hoặc tên mô hình",
+    "suggestions": "Gợi ý",
+    "partsFor": "Đồ lẻ cho",
+    "category": "Danh mục",
+    "categories": "Danh mục đồ lẻ",
+    "all": "Tất cả",
+    "model": "Mô hình tương thích",
+    "series": "Dòng sản phẩm",
+    "inStock": "Còn hàng",
+    "onSale": "Đang giảm giá",
+    "fits": "Hợp với {names}",
+    "fitsUnlisted": "Chưa ghi mô hình tương thích, nhắn shop để được kiểm tra.",
+    "left": "Còn {count} món",
+    "soldOut": "Hết hàng",
+    "soldOutNow": "Món này đang hết hàng.",
+    "view": "Xem chi tiết",
+    "loadFailed": "Chưa tải được danh sách đồ lẻ. Vui lòng thử lại.",
+    "empty": "Chưa có đồ lẻ phù hợp.",
+    "emptyHint": "Thử bỏ bớt điều kiện, hoặc tìm theo tên mô hình, thương hiệu hay SKU.",
+    "price": "Giá bán",
+    "details": "Thông tin món đồ",
+    "dimensions": "Kích thước",
+    "joint": "Khớp nối",
+    "defect": "Lỗi đã ghi nhận",
+    "light": "nhẹ",
+    "medium": "trung bình",
+    "heavy": "nặng",
+    "models": "Mô hình tương thích",
+    "confirmed": "Đã xác nhận lắp vừa",
+    "conditional": "Lắp được khi có điều kiện",
+    "about": "Mô tả",
+    "terms": "Giao hàng, thanh toán và đổi trả"
   }
 }

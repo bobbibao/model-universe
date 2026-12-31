@@ -1,7 +1,7 @@
 # Business rules
 
-The rules of the shop that a person decides. Today: sale events, and the owner's capital and profit on the new
-server. The other rules are still in
+The rules of the shop that a person decides. Today: sale events, and on the new server the
+owner's capital and profit and loose parts. The other rules are still in
 `apps/web-ecommerce/docs/business/` and move to `docs/business/` with the cutover (`docs/RUNBOOK.md` section 15).
 
 ## Sale events and calculated catalog prices
@@ -129,3 +129,32 @@ are not spending. Receipts of goods keep no payments, so an admin records what w
 
 Tests: `apps/server/test/operations/capital` (AC01 to AC22 of the specification of 13 December 2026, by name) and
 `packages/domain/tests/profit-split.test.ts`.
+
+## Loose parts
+
+On the new server only: `/do-le` for customers, `/admin/parts` for staff.
+
+- **SKU** = `UM-DL-` + the code of the top category + a number that is never used twice, such as `UM-DL-VK-0001`. An admin
+  may type another one until an order or a receipt has it. A new code of a category changes no SKU.
+- **Status**: draft, on sale, hidden, discontinued. Sold out shows by itself at 0 units and ends with the next ones; a hidden
+  or discontinued part stays so.
+- **To go on sale** a part needs a photo uploaded to the shop, a price above 0 and, in a condition that asks for it, its
+  defect: where, how bad, what it changes.
+- **Compatible models** are confirmed, conditional (with the condition written down) or unconfirmed. Customers never see an
+  unconfirmed one.
+- **A sale** has a price below the list price, at most 90% off, a first and a last moment.
+- **Expected gross profit** = what the customer pays − the price of the latest receipt; the margin is that ÷ what the customer
+  pays. Unknown costs give no profit, not 0.
+- **Stock** changes only by a receipt, an issue with a reason, a count, an order or a return, each with its person. Units of
+  orders and open checkouts are counted apart: available + held = what lies on the shelf.
+- **A category** with parts or categories below it is hidden, never deleted. A hidden one hides what is below it.
+
+| Who | Reads parts | Prepares drafts, photos, models | Receives and issues | Sees costs | Counts | Prices, publishes, categories |
+|---|---|---|---|---|---|---|
+| Collaborator | yes | yes | | | | |
+| Warehouse | yes | | yes | | | |
+| Warehouse costs | yes | | | yes | | |
+| Warehouse counts | yes | | | | yes | |
+| Admin | yes | yes | yes | yes | yes | yes |
+
+Tests: `apps/server/test/catalog/parts` and `tooling/acceptance/e2e/new/parts.spec.ts`.

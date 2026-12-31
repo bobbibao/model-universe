@@ -90,7 +90,7 @@ describe('the page of a product', () => {
     fireEvent.click(add);
     expect(await screen.findByRole('link', { name: 'Xem giỏ hàng →' })).toHaveAttribute('href', '/cart');
     fireEvent.click(add);
-    expect(await screen.findByText('Có thể thêm tối đa 1 mô hình nữa.')).toBeInTheDocument();
+    expect(await screen.findByText('Có thể thêm tối đa 1 sản phẩm nữa.')).toBeInTheDocument();
     expect(localStorage.getItem('cart')).toBe('[{"productId":10,"quantity":2}]');
 
     fireEvent.click(screen.getByRole('button', { name: 'Giảm số lượng' }));

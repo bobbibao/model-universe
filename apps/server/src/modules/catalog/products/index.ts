@@ -16,6 +16,7 @@ export type { ISaleItem } from './domain/sale-items/sale-item.js';
 export type { ITradeProduct } from './domain/sale-items/trade-product.js';
 export { productContentFields } from './presentation/dto/product.dto.js';
 export { productCardResponseSchema, productKeySchema } from './presentation/dto/product-list.dto.js';
+export { type IPartProduct, type IStoredPartProduct, PartProductsFacade } from './part-products.facade.js';
 export { type INewDraft, ProductChangesFacade } from './product-changes.facade.js';
 export { type IStaffProduct, ProductsFacade } from './products.facade.js';
 export { ProductsModule } from './products.module.js';

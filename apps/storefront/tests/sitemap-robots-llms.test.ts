@@ -73,6 +73,16 @@ describe('sitemap, robots, manifest, and llms.txt', () => {
     expect(xml).toContain('<image:loc>https://modeluniverse.vn/uploads/rx-78.webp</image:loc>');
   });
 
+  it('lists every loose part at its own address', async () => {
+    const { pages, xml } = await sitemapOf('parts');
+    expect(pages).toEqual([
+      'https://modeluniverse.vn/vi/do-le/kiem-destiny',
+      'https://modeluniverse.vn/en/do-le/kiem-destiny',
+    ]);
+    expect(xml).toContain('<image:loc>https://modeluniverse.vn/uploads/kiem.webp</image:loc>');
+    expect((await sitemapOf('pages')).pages).toContain('https://modeluniverse.vn/vi/do-le');
+  });
+
   it('lists the other pages while the catalog cannot be read, and lets search engines ask for it again', async () => {
     stubShopApiFailure();
     expect((await sitemapOf('pages')).pages).toContain('https://modeluniverse.vn/vi/cua-hang');

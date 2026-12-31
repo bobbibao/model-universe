@@ -5,6 +5,7 @@ import { CategoriesModule } from './modules/catalog/categories/index.js';
 import { ConditionsModule } from './modules/catalog/conditions/index.js';
 import { InventoryModule } from './modules/catalog/inventory/index.js';
 import { MediaModule } from './modules/catalog/media/index.js';
+import { PartsModule } from './modules/catalog/parts/index.js';
 import { PricingModule } from './modules/catalog/pricing/index.js';
 import { ProductsModule } from './modules/catalog/products/index.js';
 import { EngagementModule } from './modules/customers/engagement/index.js';
@@ -52,6 +53,7 @@ export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   PaymentsModule,
   RefundsModule,
   ReturnsModule,
+  PartsModule,
   ReservationsModule,
   MarketplaceModule,
   TradeInModule,

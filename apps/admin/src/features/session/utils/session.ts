@@ -47,12 +47,35 @@ export const signOut = async (): Promise<void> => {
 
 export type WorkArea = 'shop' | 'ai';
 
-/** The shop, the AI or both. Staff without an answer of the owner work in the shop. */
+/** What the owner lets staff do who work with loose parts alone. */
+const PART_SCOPES = ['warehouse', 'warehouse-costs', 'warehouse-counts', 'collaborator'] as const;
+
+/**
+ * The shop, the AI or both; none for staff who work with loose parts alone. Staff without an answer of the owner work in
+ * the shop.
+ */
 export const areasOf = ({ role, scopes }: Pick<IAdminSession, 'role' | 'scopes'>): readonly WorkArea[] => {
   if (role === 'ADMIN') return ['shop', 'ai'];
   const given = (['shop', 'ai'] as const).filter((area) => scopes.includes(area));
-  return given.length > 0 ? given : ['shop'];
+  return given.length > 0 || PART_SCOPES.some((scope) => scopes.includes(scope)) ? given : ['shop'];
 };
+
+/** What this person does with loose parts. The server decides again on every call. */
+export const partRightsOf = (session: Pick<IAdminSession, 'role' | 'scopes'>) => {
+  const isManager = session.role === 'ADMIN';
+  const has = (scope: (typeof PART_SCOPES)[number]): boolean => isManager || session.scopes.includes(scope);
+  const isInShop = areasOf(session).includes('shop');
+  return {
+    /** Prices, categories, statuses and everything else. */
+    isManager,
+    canRead: isInShop || PART_SCOPES.some(has),
+    canPrepare: isInShop || has('warehouse') || has('collaborator'),
+    canMoveStock: has('warehouse'),
+    canSeeCosts: has('warehouse-costs'),
+    canCount: has('warehouse-counts'),
+  };
+};
+export type PartRights = ReturnType<typeof partRightsOf>;
 
 /** Refunds and money of holds are for admins the owner trusts with money. The server decides again on every call. */
 export const mayManageRefunds = ({

@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { type IUnitReceipt, ProductsFacade } from '../products/index.js';
@@ -13,7 +14,10 @@ import {
 import { type IStockLotRepository, STOCK_LOT_REPOSITORY } from './application/ports/stock-lot.repository.interface.js';
 import { type IStockLedger, STOCK_LEDGER } from './application/ports/stock.ledger.interface.js';
 import { type IAdjustedStock, type ICountedProduct, StockAdjuster } from './application/services/stock.adjuster.js';
+import { type IStockMovementView, StockHistory } from './application/services/stock.history.js';
 import { StockMover } from './application/services/stock.mover.js';
+import { type IStockReceipt, StockReceiver } from './application/services/stock.receiver.js';
+import type { IMovementFilter } from './application/ports/movement.reader.interface.js';
 import type { AdjustmentReason, IStockAdjustment } from './domain/stock-adjustment.policy.js';
 import { type ICostOfGoods, knownCostVnd } from './domain/stock-lot.js';
 import { type IStockCause, type IStockItem, type IUnitSource, mergeStockItems } from './domain/stock-movement.js';
@@ -36,6 +40,8 @@ export class StockFacade {
     private readonly products: ProductsFacade,
     private readonly mover: StockMover,
     private readonly adjuster: StockAdjuster,
+    private readonly receiver: StockReceiver,
+    private readonly history: StockHistory,
     @Inject(STOCK_LEDGER) private readonly ledger: IStockLedger,
     @Inject(STOCK_LOT_REPOSITORY) private readonly lots: IStockLotRepository,
     @Inject(STOCK_ADJUSTMENT_REPOSITORY) private readonly adjustments: IStockAdjustmentRepository,
@@ -115,6 +121,25 @@ export class StockFacade {
   /** The latest corrections of a product by admins, the newest first. */
   listAdjustments(productId: number, limit: number): Promise<IStockAdjustment[]> {
     return this.adjustments.listOf(productId, limit);
+  }
+
+  /** Goods come in, from a supplier or another source; the same key of the same person is the same receipt. */
+  receive(
+    receipt: IStockReceipt,
+    request: { readonly createdByUserId: number; readonly requestKey: string },
+    transaction: ITransaction,
+  ): Promise<number> {
+    return this.receiver.receive(receipt, request, transaction);
+  }
+
+  /** Every change of the stock of these products, the newest first. */
+  listMovements(filter: IMovementFilter, page: IPageRequest): Promise<IPage<IStockMovementView>> {
+    return this.history.list(filter, page);
+  }
+
+  /** Units out of stock for an open checkout or a hold, which nobody ordered yet; a product without any is missing. */
+  heldUnits(productIds: readonly number[]): Promise<ReadonlyMap<number, number>> {
+    return this.history.heldUnits(productIds);
   }
 
   /** Adds to the number sold that the shop shows and sorts by. */
