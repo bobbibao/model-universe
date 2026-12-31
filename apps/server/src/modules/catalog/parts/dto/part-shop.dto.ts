@@ -5,6 +5,12 @@ import { amountQuerySchema, choicesOf, pageFields, searchSchema } from './fields
 
 const PART_SHOP_SORTS = ['newest', 'price_asc', 'price_desc', 'name'] as const;
 
+/** The slug, or the id that lines of a bag and of orders know. */
+export const partKeySchema = z
+  .string()
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+  .max(300);
+
 /** Values of one filter are alternatives; every filter has to match. */
 export const listShopPartsSchema = z.object({
   ...pageQueryFields,

@@ -24,7 +24,10 @@ export const accountant: IActor = {
 export const admin: IActor = { userId: 9, role: 'ADMIN' };
 
 type Method = 'delete' | 'get' | 'post' | 'put';
-type Refusal = { readonly reason?: string; readonly code?: string };
+interface IRefusal {
+  readonly reason?: string;
+  readonly code?: string;
+}
 
 /** The requests of the tests of loose parts. */
 export class PartsTestbed {
@@ -50,7 +53,7 @@ export class PartsTestbed {
   }
 
   /** Expects what the method answers when it worked, unless the test says otherwise. */
-  async send<T = Refusal>(
+  async send<T = IRefusal>(
     method: Method,
     path: string,
     actor: IActor | null,

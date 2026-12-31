@@ -1,11 +1,11 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { z } from 'zod';
 import { Public } from '#platform/auth/access.decorator.js';
 import {
   type ListShopPartsDto,
   listShopPartsSchema,
   type PartSuggestionsDto,
+  partKeySchema,
   partSuggestionsResponseSchema,
   type ShopPartDto,
   type ShopPartFiltersDto,
@@ -16,12 +16,6 @@ import {
   suggestPartsSchema,
 } from '../dto/part-shop.dto.js';
 import { PartsShopService } from '../services/parts-shop.service.js';
-
-/** The slug, or the id that lines of a bag and of orders know. */
-const keySchema = z
-  .string()
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
-  .max(300);
 
 @ApiTags('parts')
 @Public()
@@ -53,7 +47,7 @@ export class PartsController {
   @Get(':key')
   @ApiOperation({ summary: 'One part on sale with the models it fits' })
   @ApiOkResponse({ standardSchema: shopPartResponseSchema })
-  get(@Param('key', { schema: keySchema }) key: string): Promise<ShopPartDto> {
+  get(@Param('key', { schema: partKeySchema }) key: string): Promise<ShopPartDto> {
     return this.parts.get(key);
   }
 }

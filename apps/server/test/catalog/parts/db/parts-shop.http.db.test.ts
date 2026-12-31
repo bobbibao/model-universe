@@ -63,7 +63,7 @@ describe('the shelf of loose parts', () => {
       { modelId: hidden, status: 'confirmed' },
     ];
     const part = await bed.add({ ...shown, name: 'Khiên chắn', compatibility, joint: '3 mm' });
-    const { code: hiddenCode, name } = models[3]!;
+    const { code: hiddenCode, name } = models[3];
     const nowHidden = { code: hiddenCode, name, brandName: 'Bandai', isActive: false };
     await bed.send('put', `admin/part-models/${hidden!}`, admin, nowHidden);
     for (const status of ['draft', 'hidden', 'discontinued'])
