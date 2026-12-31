@@ -11,7 +11,7 @@ import {
   useToast,
 } from '@mu/ui';
 import { useState } from 'react';
-import { type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
+import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { CopyButton } from '../../../components/feedback/copy-button';
 import { useWrite } from '../../../hooks/use-write';
@@ -19,7 +19,7 @@ import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import type { IAdminSession } from '../../session/utils/session';
 import { ApplicationLog, loadApplicationWork } from '../components/application-log';
-import { type Connection, type ConnectionSwitch, scopesText, SWITCHES } from '../utils/connection';
+import { type Connection, type ConnectionSwitch, openScopesOf, scopesText, SWITCHES } from '../utils/connection';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const page = Math.max(1, Math.trunc(Number(new URL(request.url).searchParams.get('page'))) || 1);
@@ -40,7 +40,12 @@ const COLUMNS: readonly IDataTableColumn<Connection>[] = [
       </>
     ),
   },
-  { key: 'scopes', header: 'Quyền', className: 'min-w-28', render: ({ scopes }) => scopesText(scopes) },
+  {
+    key: 'scopes',
+    header: 'Quyền',
+    className: 'min-w-28',
+    render: (connection) => scopesText(openScopesOf(connection)) || 'Đang chặn tất cả',
+  },
   { key: 'allowedBy', header: 'Người cho phép', className: 'min-w-32', render: ({ allowedBy }) => allowedBy },
   {
     key: 'lastUsedAt',
@@ -82,21 +87,31 @@ export const Page = () => {
   const columns: readonly IDataTableColumn<Connection>[] = [
     ...COLUMNS,
     {
-      key: 'withdraw',
-      header: 'Rút quyền',
+      key: 'manage',
+      header: 'Quản lý',
       isEssential: true,
       render: (connection) => (
-        <Button
-          size="sm"
-          variant="secondary"
-          aria-label={`Rút quyền của ${connection.application}, ${connection.allowedBy}`}
-          disabled={isBusy}
-          onClick={() => {
-            setLeaving(connection);
-          }}
-        >
-          Rút
-        </Button>
+        <span className="flex flex-wrap gap-2">
+          <Button asChild size="sm" variant="secondary">
+            <Link
+              to={`/ai/connections/${connection.id}`}
+              aria-label={`Chỉnh quyền của ${connection.application}, ${connection.allowedBy}`}
+            >
+              Chỉnh
+            </Link>
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            aria-label={`Rút quyền của ${connection.application}, ${connection.allowedBy}`}
+            disabled={isBusy}
+            onClick={() => {
+              setLeaving(connection);
+            }}
+          >
+            Rút
+          </Button>
+        </span>
       ),
     },
   ];

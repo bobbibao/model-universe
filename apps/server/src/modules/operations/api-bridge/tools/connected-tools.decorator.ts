@@ -1,6 +1,6 @@
 import { applyDecorators, Injectable, UseFilters, UseGuards } from '@nestjs/common';
 import { Public } from '#platform/auth/access.decorator.js';
-import { McpExceptionFilter } from '../../../growth/mcp/index.js';
+import { McpExceptionFilter, READ_ONLY } from '../../../growth/mcp/index.js';
 import type { ConnectionScope } from '../../connections/index.js';
 import { ConnectionLimitGuard } from '../http/connection-limit.guard.js';
 
@@ -13,6 +13,6 @@ export const ConnectedTools = () =>
 
 /** What a tool that changes nothing says of itself, with the rights it needs; without any it finds out by itself. */
 export const readTool = (...scopes: ConnectionScope[]) => ({
-  annotations: { readOnlyHint: true, openWorldHint: false },
+  annotations: READ_ONLY,
   ...(scopes.length > 0 && { scopes }),
 });

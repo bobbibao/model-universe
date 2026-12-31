@@ -1,5 +1,7 @@
 import type { Request } from 'express';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { OperationCatalogue } from '#modules/operations/api-bridge/index.js';
+import { areaToolOf } from '#modules/operations/api-bridge/policies/area.policy.js';
 import { SCOPES_OF } from '#modules/operations/connections/index.js';
 import { addOrder } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
@@ -36,7 +38,11 @@ const call = async (token: string, name: string, input: object): Promise<IRead> 
     body: said.startsWith('{') ? (JSON.parse(said) as IRead['body']) : { answer: undefined as never },
   };
 };
-const read = (token: string, operation: string, input: object = {}) => call(token, 'read_shop', { operation, input });
+/** With the tool of its area. */
+const read = (token: string, operation: string, input: object = {}) => {
+  const known = bed.app.get(OperationCatalogue, { strict: false }).all('admin').get(operation);
+  return call(token, areaToolOf('admin', known?.area ?? null, 'read'), { operation, input });
+};
 const connect = async (scopes: readonly string[], actor?: Record<string, string>) => {
   const { access_token: token } = await bed.connect({ scopes: [...scopes], ...(actor && { actor }) });
   return token;
@@ -86,6 +92,23 @@ it('answers what the admin site answers', async () => {
   expect(body.note).not.toContain('customers:read');
 });
 
+it('reads an area only with its own tool, so that a person can block one of them', async () => {
+  const { body } = await call(everything, 'find_operation', { words: 'one order' });
+  expect(body.found).toContainEqual(expect.objectContaining({ operation: 'AdminOrder.get', runWith: 'read_orders' }));
+  const wrong = await call(everything, 'read_products', { operation: 'AdminOrder.get', input: { orderId } });
+  expect(wrong).toMatchObject({ isError: true });
+  expect(wrong.text).toContain('Use read_orders');
+  expect(wrong.text).not.toContain(CUSTOMER.phone);
+});
+
+it('tells an application that still knows the tools of before what to do', async () => {
+  for (const tool of ['read_shop', 'change_shop', 'confirm_change']) {
+    const { isError, text } = await call(everything, tool, { operation: 'AdminOrder.get', input: { orderId } });
+    expect(isError).toBe(true);
+    expect(text).toContain('refresh the tools of this connection');
+  }
+});
+
 it('hides who the customer is until an admin allows it', async () => {
   for (const [operation, input] of [
     ['AdminOrder.get', { orderId }],
@@ -131,7 +154,7 @@ it('says what is wrong with an input before it asks', async () => {
   expect(wrong.text).toContain('AdminOrder.get does not know id. AdminOrder.get needs orderId. Its inputs: orderId.');
   expect((await read(everything, 'AdminOrder.look')).text).toContain('There is no operation "AdminOrder.look"');
   expect((await read(everything, 'AdminScope.assign', { userId: 1 })).text).toContain('There is no operation');
-  expect((await read(everything, 'AdminOrder.confirm', { orderId })).text).toContain('read_shop only reads');
+  expect((await read(everything, 'AdminOrder.confirm', { orderId })).text).toContain('Use prepare_change');
   // A value stays one part of the path, or the answer of another route would come under the name of this one.
   for (const batchId of ['..', '.', ''])
     expect((await read(everything, 'PrintCenter.labels', { batchId })).text).toContain('batchId is no');
@@ -177,7 +200,7 @@ it('may do what the person may do now, and nothing when they work here no more',
   await bed.sequelize.query(`UPDATE identity."user" SET role = 'USER' WHERE id = :userId`, {
     replacements: { userId },
   });
-  expect((await bed.callTool(token, 'read_shop', { input: { operation: 'AdminOrder.list' } })).status).toBe(401);
+  expect((await bed.callTool(token, 'read_orders', { input: { operation: 'AdminOrder.list' } })).status).toBe(401);
 });
 
 it('counts for the limits of the connection, not for the address of this server', async () => {

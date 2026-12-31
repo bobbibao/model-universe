@@ -3,7 +3,7 @@ import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IConnectionRepository } from '../../application/ports/connection.repository.interface.js';
-import type { Audience } from '../../domain/connection-scope.js';
+import type { Audience, ConnectionScope } from '../../domain/connection-scope.js';
 import { Connection, type ConnectionEnd, type INewConnection } from '../../domain/connection.entity.js';
 import { ConnectionModel } from './connection.model.js';
 import { OauthRecordModel } from './oauth-record.model.js';
@@ -13,10 +13,10 @@ const notEnded = () => ({ endedAt: null, expiresAt: { [Op.gt]: new Date() } });
 
 const toConnection = (row: ConnectionModel): Connection => {
   const { grantId, audience, userId, sessionVersion, clientId, returnHost, scopes } = row;
-  const { createdAt, expiresAt, lastUsedAt, endedAt } = row;
+  const { blockedScopes, createdAt, expiresAt, lastUsedAt, endedAt } = row;
   return Connection.restore({
     ...{ id: row.id as number, grantId, audience, userId, sessionVersion, clientId, returnHost, scopes },
-    ...{ createdAt, expiresAt, lastUsedAt, endedAt },
+    ...{ blockedScopes, createdAt, expiresAt, lastUsedAt, endedAt },
   });
 };
 
@@ -78,6 +78,27 @@ export class ConnectionRepository implements IConnectionRepository {
     if (!row) return null;
     await OauthRecordModel.destroy({ where: { grantId: row.grantId }, transaction });
     return toConnection(row);
+  }
+
+  async lock(
+    id: number,
+    audience: Audience,
+    userId: number | undefined,
+    inTransaction: ITransaction,
+  ): Promise<Connection | null> {
+    const transaction = toSequelizeTransaction(inTransaction);
+    const row = await ConnectionModel.findOne({
+      where: { id, audience, ...notEnded(), ...(userId !== undefined && { userId }) },
+      ...{ transaction, lock: transaction.LOCK.UPDATE },
+    });
+    return row && toConnection(row);
+  }
+
+  async block(id: number, scopes: readonly ConnectionScope[], transaction: ITransaction): Promise<void> {
+    await ConnectionModel.update(
+      { blockedScopes: [...scopes] },
+      { where: { id }, transaction: toSequelizeTransaction(transaction) },
+    );
   }
 
   async markUsed(id: number, now: Date): Promise<void> {

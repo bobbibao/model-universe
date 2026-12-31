@@ -1,13 +1,12 @@
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { type McpContext, Tool } from '@nestjs/mcp';
 import { z } from 'zod';
-import { InvalidRequestError } from '#common/domain/errors.js';
 import type { IConnectedApplication } from '../../connections/index.js';
 import { connectedApplication } from '../http/connected-application.js';
-import { changeRuleOf } from '../policies/change-rules.policy.js';
 import { type IOperation, OperationCatalogue } from '../services/operation.catalogue.js';
-import { missingScopes, OperationRunner } from '../services/operation.runner.js';
-import { asText, toolAnswer } from './bridge-answer.js';
+import { missingScopes } from '../services/operation.runner.js';
+import { asText } from './bridge-answer.js';
+import { toolOf } from './bridge.runs.js';
 import { ConnectedTools, readTool } from './connected-tools.decorator.js';
 
 const MAX_FOUND = 8;
@@ -20,24 +19,12 @@ const findOperationSchema = z.object({
     .max(200)
     .describe('A few English words for what you look for, such as "refunds waiting" or "cancel an order".'),
 });
-const readShopSchema = z.object({
-  operation: z.string().max(100).describe('The id from find_operation, such as "AdminOrder.list".'),
-  input: z
-    .record(z.string(), z.unknown())
-    .default({})
-    .describe('The inputs find_operation names, by name: { "orderId": 12 }.'),
-});
 
-const toolOf = ({ id, method }: IOperation): string => {
-  if (method === 'get') return 'read_shop';
-  return changeRuleOf(id) ? 'prepare_change' : 'change_shop';
-};
-
-const describe = (operation: IOperation, { scopes }: IConnectedApplication) => {
+const describe = (operation: IOperation, { audience, scopes }: IConnectedApplication) => {
   const { id, summary, area, parameters, body, files, maxFiles, formFields } = operation;
   const missing = missingScopes(operation, scopes);
   return {
-    ...{ operation: id, summary, area, runWith: toolOf(operation) },
+    ...{ operation: id, summary, area, runWith: toolOf(operation, audience) },
     ...(missing.length > 0 && { isAllowed: false, missing }),
     inputs: Object.fromEntries(
       parameters.map(({ name, isRequired, schema }) => [name, { ...schema, ...(isRequired && { isRequired }) }]),
@@ -49,13 +36,10 @@ const describe = (operation: IOperation, { scopes }: IConnectedApplication) => {
   };
 };
 
-/** Everything the site shows and does for the person of a connection, without a tool for each of its pages. */
+/** The way into everything the site shows and does for the person of a connection, without a tool for each page. */
 @ConnectedTools()
 export class BridgeTools {
-  constructor(
-    private readonly catalogue: OperationCatalogue,
-    private readonly runner: OperationRunner,
-  ) {}
+  constructor(private readonly catalogue: OperationCatalogue) {}
 
   @Tool({
     name: 'find_operation',
@@ -71,27 +55,11 @@ export class BridgeTools {
   findOperation({ words }: z.output<typeof findOperationSchema>, { authInfo }: McpContext): CallToolResult {
     const application = connectedApplication(authInfo);
     const found = this.catalogue.search(words, MAX_FOUND, application.audience);
-    return asText({ found: found.map((operation) => describe(operation, application)) });
-  }
-
-  @Tool({
-    name: 'read_shop',
-    title: 'Read from the shop',
-    description:
-      'Runs one reading operation of the Model Universe API that find_operation named, with the rights of the person ' +
-      'of this connection. It changes nothing.',
-    inputSchema: readShopSchema,
-    ...readTool(),
-  })
-  async readShop(
-    { operation: id, input }: z.output<typeof readShopSchema>,
-    { authInfo, signal }: McpContext,
-  ): Promise<CallToolResult> {
-    const application = connectedApplication(authInfo);
-    const operation = this.catalogue.get(id, application.audience);
-    if (operation.method !== 'get')
-      throw new InvalidRequestError(`${id} changes something, and read_shop only reads. Use ${toolOf(operation)}.`);
-    const answered = await this.runner.run(operation, input, application, { signal });
-    return toolAnswer(answered);
+    return asText({
+      found: found.map((operation) => describe(operation, application)),
+      note:
+        'When a tool of runWith is not among yours, the person blocked it in this application, or the application ' +
+        'still shows the tools of before: then they refresh the connection there and begin a new chat.',
+    });
   }
 }

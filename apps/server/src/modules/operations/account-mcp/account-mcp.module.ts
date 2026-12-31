@@ -3,7 +3,13 @@ import { CategoriesModule } from '../../catalog/categories/index.js';
 import { MediaModule } from '../../catalog/media/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { McpControlModule, ShopTools } from '../../growth/mcp/index.js';
-import { ApiBridgeModule, BridgeChangeTools, BridgeTools, connectedEndpoint } from '../api-bridge/index.js';
+import {
+  ApiBridgeModule,
+  BridgeChangeTools,
+  BridgeTools,
+  connectedEndpoint,
+  WholeShopTools,
+} from '../api-bridge/index.js';
 import { ConnectionsModule } from '../connections/index.js';
 import { BagPricer } from './services/bag.pricer.js';
 import { AccountTools } from './tools/account.tools.js';
@@ -45,6 +51,6 @@ const BRIDGE: ReadonlySet<string> = new Set([
       isOffered: (tool, connections) => (BRIDGE.has(tool) ? connections.isOn('shop-bridge') : Promise.resolve(true)),
     }),
   ],
-  providers: [AccountTools, BagPricer, BridgeChangeTools, BridgeTools, CheckoutTools, ShopTools],
+  providers: [AccountTools, BagPricer, BridgeChangeTools, BridgeTools, CheckoutTools, ShopTools, WholeShopTools],
 })
 export class AccountMcpModule {}

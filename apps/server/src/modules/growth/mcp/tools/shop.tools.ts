@@ -22,7 +22,8 @@ import { storePoliciesOf } from './store-policies.js';
 
 /** As many as the shop's own assistant reads at once. */
 const PER_PAGE = 8;
-const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
+/** What a tool that changes nothing says of itself. ChatGPT wants all three said, whatever follows from the first. */
+export const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
 
 /** What anybody's assistant may ask the shop: what its site shows every visitor. Nothing here writes or knows a customer. */
 @Injectable()

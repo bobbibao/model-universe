@@ -22,8 +22,9 @@ export class GetConnectionsHandler implements IQueryHandler<GetConnectionsQuery>
     const now = new Date();
     return listed
       .filter((connection) => connection.isOpen(versions.get(connection.props.userId) ?? null, now))
-      .map(({ props: { id, clientId, returnHost, scopes, createdAt, expiresAt, lastUsedAt, userId: ofUserId } }) => ({
-        ...{ id, returnHost, scopes, createdAt, expiresAt, lastUsedAt },
+      .map(({ props: { id, clientId, returnHost, scopes, blockedScopes, userId: ofUserId, ...times } }) => ({
+        ...{ id, returnHost, scopes, blockedScopes },
+        ...{ createdAt: times.createdAt, expiresAt: times.expiresAt, lastUsedAt: times.lastUsedAt },
         application: findApplication(clientId)?.name ?? clientId,
         allowedBy: names.get(ofUserId) ?? `#${ofUserId}`,
       }));

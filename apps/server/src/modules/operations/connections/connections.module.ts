@@ -7,6 +7,7 @@ import { PublicWebReader } from '#platform/http/public-web.reader.js';
 import { WELL_KNOWN_PATHS } from '#platform/http/well-known-paths.js';
 import { IdentityModule } from '../../customers/identity/index.js';
 import { AllowConnectionHandler } from './application/commands/allow-connection/allow-connection.handler.js';
+import { ChangeScopesHandler } from './application/commands/change-scopes/change-scopes.handler.js';
 import { RefuseConnectionHandler } from './application/commands/refuse-connection/refuse-connection.handler.js';
 import { RemoveEndedRecordsHandler } from './application/commands/remove-ended-records/remove-ended-records.handler.js';
 import { SwitchConnectionsHandler } from './application/commands/switch-connections/switch-connections.handler.js';
@@ -74,6 +75,7 @@ const ADDRESSES = [...WELL_KNOWN_PATHS, 'oauth/{*path}', 'mcp/admin', 'mcp/accou
     AllowConnectionHandler,
     RefuseConnectionHandler,
     WithdrawConnectionHandler,
+    ChangeScopesHandler,
     SwitchConnectionsHandler,
     RemoveEndedRecordsHandler,
     GetConnectionsHandler,

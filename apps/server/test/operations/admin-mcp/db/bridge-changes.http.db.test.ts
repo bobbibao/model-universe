@@ -33,8 +33,15 @@ const call = async (name: string, input: object, by = token): Promise<IAnswer> =
   const { text } = content[0]!;
   return { isError, text, body: (text.startsWith('{') ? JSON.parse(text) : {}) as IAnswer['body'] };
 };
-const prepare = (operation: string, input: object, by = token) => call('prepare_change', { operation, input }, by);
-const confirm = (changeId: string, by = token) => call('confirm_change', { changeId }, by);
+/** The tool that does a change, as `prepare_change` named it. */
+const confirmWith = new Map<string, string>();
+const prepare = async (operation: string, input: object, by = token) => {
+  const prepared = await call('prepare_change', { operation, input }, by);
+  const [, tool] = /Call (confirm_\w+) only after/.exec(prepared.text) ?? [];
+  if (tool !== undefined) confirmWith.set(prepared.body.changeId, tool);
+  return prepared;
+};
+const confirm = (changeId: string, by = token, tool = confirmWith.get(changeId)!) => call(tool, { changeId }, by);
 const addCategory = () => {
   const name = `Danh mục ${sequence++}`;
   const now = { created_at: new Date(), updated_at: new Date() };
@@ -81,35 +88,35 @@ afterAll(async () => {
   vi.unstubAllEnvs();
 });
 
-describe('change_shop', () => {
+describe('change_products', () => {
   const supplier = () => ({ name: `Nhà cung cấp ${sequence++}` });
 
   it('does everyday work at once, and only once for a key', async () => {
     const asked = { operation: 'Supplier.create', input: supplier(), idempotencyKey: randomUUID() };
-    const { body, isError } = await call('change_shop', asked);
+    const { body, isError } = await call('change_products', asked);
     expect(isError).toBe(false);
     expect(body.answer).toMatchObject(asked.input);
-    expect((await call('change_shop', asked)).body.answer).toEqual(body.answer);
+    expect((await call('change_products', asked)).body.answer).toEqual(body.answer);
     const rows = await bed.readRows('SELECT 1 FROM inventory.supplier WHERE name = :name', asked.input);
     expect(rows).toHaveLength(1);
 
-    const other = await call('change_shop', { ...asked, input: supplier() });
+    const other = await call('change_products', { ...asked, input: supplier() });
     expect(other).toMatchObject({ isError: true });
     expect(other.text).toContain('used for something else');
   });
 
   it('keeps nothing of what the shop refused, so the key can come again', async () => {
     const asked = { operation: 'Supplier.create', idempotencyKey: randomUUID() };
-    const refused = await call('change_shop', { ...asked, input: { name: '' } });
+    const refused = await call('change_products', { ...asked, input: { name: '' } });
     expect(refused).toMatchObject({ isError: true, body: { code: 'invalid_request' } });
-    expect(await call('change_shop', { ...asked, input: supplier() })).toMatchObject({ isError: false });
+    expect(await call('change_products', { ...asked, input: supplier() })).toMatchObject({ isError: false });
   });
 
   it('sends what needs a confirmation to the other tools', async () => {
     const asked = { operation: 'Supplier.remove', input: { supplierId: 1 }, idempotencyKey: randomUUID() };
-    expect((await call('change_shop', asked)).text).toContain('Use prepare_change');
-    expect((await prepare('Supplier.create', supplier())).text).toContain('Use change_shop');
-    expect((await prepare('AdminOrder.list', {})).text).toContain('Use read_shop');
+    expect((await call('change_products', asked)).text).toContain('Use prepare_change');
+    expect((await prepare('Supplier.create', supplier())).text).toContain('Use change_products');
+    expect((await prepare('AdminOrder.list', {})).text).toContain('Use read_orders');
     expect((await prepare('AdminScope.assign', { userId: 1 })).text).toContain('There is no operation');
     expect((await prepare('AdminConnection.withdraw', { connectionId: 1 })).text).toContain('There is no operation');
   });
@@ -117,7 +124,11 @@ describe('change_shop', () => {
   it('takes pictures as links', async () => {
     bed.web.pictures.set(PICTURE, PNG);
     const upload = (links: string[]) =>
-      call('change_shop', { operation: 'AdminProduct.uploadPictures', input: { links }, idempotencyKey: randomUUID() });
+      call('change_products', {
+        operation: 'AdminProduct.uploadPictures',
+        input: { links },
+        idempotencyKey: randomUUID(),
+      });
     const { text, isError } = await upload([PICTURE]);
     expect(text).toMatch(/\.webp|https?:/);
     expect(isError).toBe(false);
@@ -225,7 +236,19 @@ describe('publishing a product', () => {
   });
 });
 
-describe('prepare_change and confirm_change', () => {
+describe('prepare_change and the tools that confirm', () => {
+  it('does the work of an area only with its own tool, whatever prepared it', async () => {
+    const categoryId = await addCategory();
+    const { body } = await prepare('AdminCategories.remove', { categoryId });
+    const wrong = await confirm(body.changeId, token, 'confirm_orders');
+    expect(wrong).toMatchObject({ isError: true });
+    expect(wrong.text).toContain('Use confirm_products');
+    expect(await nameOf(categoryId)).toBeTruthy();
+    const asked = { operation: 'Supplier.create', input: { name: 'Nhầm chỗ' }, idempotencyKey: randomUUID() };
+    expect((await call('change_orders', asked)).text).toContain('Use change_products');
+    expect(await confirm(body.changeId)).toMatchObject({ isError: false });
+  });
+
   it('says what will happen, changes nothing, and does it once after the yes', async () => {
     const categoryId = await addCategory();
     const before = await nameOf(categoryId);
@@ -305,7 +328,7 @@ describe('prepare_change and confirm_change', () => {
     const refused = await prepare('AdminCategories.remove', { categoryId: await addCategory() }, reader);
     expect(refused.text).toContain('it lacks products:write');
     const asked = { operation: 'Supplier.create', input: { name: 'Không được' }, idempotencyKey: randomUUID() };
-    expect((await call('change_shop', asked, reader)).text).toContain('it lacks products:write');
+    expect((await call('change_products', asked, reader)).text).toContain('it lacks products:write');
 
     const customerId = await bed.addUser();
     const withoutPersonal = await connect(['shop:read', 'shop:write']);
@@ -427,11 +450,11 @@ describe('a change with a code', () => {
         .http()
         .post('/api/mcp/admin')
         .set({ Accept: 'application/json, text/event-stream', Authorization: `Bearer ${token}` })
-        .set({ 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': 'tools/call', 'Mcp-Name': 'confirm_change' })
+        .set({ 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': 'tools/call', 'Mcp-Name': 'confirm_assistant' })
         .send({
           ...{ jsonrpc: '2.0', id: 1, method: 'tools/call' },
           params: {
-            ...{ name: 'confirm_change', arguments: { changeId }, ...params },
+            ...{ name: 'confirm_assistant', arguments: { changeId }, ...params },
             _meta: {
               'io.modelcontextprotocol/protocolVersion': '2026-07-28',
               'io.modelcontextprotocol/clientInfo': { name: 'test', version: '1' },

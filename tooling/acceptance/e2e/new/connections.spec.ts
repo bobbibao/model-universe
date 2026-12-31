@@ -16,7 +16,7 @@ const productsSchema = z.object({
 
 /** A change that needs a code, and changes nothing: the shop keeps the settings it has. */
 const prepareSettings = async (request: APIRequestContext, application: ConnectedApplication): Promise<string> => {
-  const read = await application.answerOf(request, 'read_shop', { operation: 'AdminAgentSettings.get' });
+  const read = await application.answerOf(request, 'read_assistant', { operation: 'AdminAgentSettings.get' });
   const goal = settingsSchema.parse(read).answer.settings.find(({ key }) => key === 'growth.goal');
   const input = { change: { key: 'growth.goal', value: goal?.value }, expectedVersion: goal?.version };
   const prepared = await application.answerOf(request, 'prepare_change', {
@@ -74,9 +74,29 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
   expect(answer.status()).toBe(200);
   expect(await answer.text()).toContain('Claude Code');
   const account = { operation: 'AdminAccount.list', input: { perPage: 1 } };
-  expect(await (await application.useTool(request, 'read_shop', account)).text()).toContain('it lacks shop:read');
+  expect(await (await application.useTool(request, 'read_accounts', account)).text()).toContain('it lacks shop:read');
   const orders = { operation: 'AdminOrder.list', input: { perPage: 1 } };
-  expect(await (await application.useTool(request, 'read_shop', orders)).text()).not.toContain('isError');
+  expect(await (await application.useTool(request, 'read_orders', orders)).text()).not.toContain('isError');
+
+  const readOrders = async () => (await application.useTool(request, 'read_orders', orders)).text();
+  await page.goto('/admin/ai/connections');
+  await page
+    .getByRole('row')
+    .filter({ hasText: host })
+    .getByRole('link', { name: /^Chỉnh quyền/ })
+    .click();
+  const seesOrders = page.getByRole('combobox', { name: 'Chỉ xem: Đơn hàng, giao hàng và trả hàng' });
+  await seesOrders.click();
+  await page.getByRole('option', { name: 'Chặn' }).click();
+  await page.getByRole('button', { name: 'Lưu' }).click();
+  await expect(page.getByText('Đã lưu quyền của Claude Code.', { exact: true })).toBeVisible();
+  expect(await readOrders()).toContain('it lacks orders:read');
+  await seesOrders.click();
+  await page.getByRole('option', { name: 'Cho phép' }).click();
+  await page.getByLabel(/Mật khẩu của bạn/).fill(ACCOUNTS.admin.password);
+  await page.getByRole('button', { name: 'Lưu' }).click();
+  await expect(page.getByLabel(/Mật khẩu của bạn/)).toBeHidden();
+  expect(await readOrders()).not.toContain('isError');
 
   const product = await proposePrice(request, application, project.name === 'phone' ? 0 : 1);
   await page.goto('/admin/ai/connections/proposals');
@@ -87,7 +107,8 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
   await expect(proposal).toBeHidden();
 
   const changeId = await prepareSettings(request, application);
-  const asked = z.object({ link: z.url() }).parse(await application.answerOf(request, 'confirm_change', { changeId }));
+  const waiting = await application.answerOf(request, 'confirm_assistant', { changeId });
+  const asked = z.object({ link: z.url() }).parse(waiting);
   await page.goto(asked.link);
   await expect(page.getByRole('heading', { name: 'Claude Code cần bạn xác nhận' })).toBeVisible();
   await expect(page.getByText('Đổi giới hạn và quyền tự làm của trợ lý AI')).toBeVisible();
@@ -101,7 +122,8 @@ test('the owner lets Claude Code in and shows it out again', async ({ context, p
       await page.getByRole('button', { name: 'Xác nhận' }).click();
       await expect(page.getByText(/Đã làm xong/)).toBeVisible({ timeout: 5000 });
     }).toPass({ intervals: [15_000], timeout: 60_000 });
-    expect(await (await application.useTool(request, 'confirm_change', { changeId })).text()).not.toContain('isError');
+    const done = await application.useTool(request, 'confirm_assistant', { changeId });
+    expect(await done.text()).not.toContain('isError');
   }
 
   await page.goto('/admin/ai/connections');

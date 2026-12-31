@@ -52,7 +52,8 @@ export class ConnectionsFacade {
     const connection = found?.audience === audience ? await this.checker.use(found.grantId) : null;
     if (!found || !connection) return null;
     const { id: connectionId, userId, clientId, expiresAt: connectionExpiresAt } = connection.props;
-    const { scopes, expiresAt } = found;
+    const { expiresAt } = found;
+    const scopes = connection.openScopes.filter((scope) => found.scopes.includes(scope));
     const application = nameOf(clientId);
     return { connectionId, audience, userId, clientId, application, scopes, expiresAt, connectionExpiresAt };
   }
@@ -61,8 +62,8 @@ export class ConnectionsFacade {
   async find(connectionId: number): Promise<IApplicationAtWork | null> {
     const connection = await this.checker.find(connectionId);
     if (!connection) return null;
-    const { audience, userId, clientId, scopes } = connection.props;
-    return { connectionId, audience, userId, application: nameOf(clientId), scopes };
+    const { audience, userId, clientId } = connection.props;
+    return { connectionId, audience, userId, application: nameOf(clientId), scopes: connection.openScopes };
   }
 
   /** The hourly clean-up. */

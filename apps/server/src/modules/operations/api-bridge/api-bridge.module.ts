@@ -10,6 +10,7 @@ import { OperationCatalogue } from './services/operation.catalogue.js';
 import { OperationRunner } from './services/operation.runner.js';
 import { PictureReader } from './services/picture.reader.js';
 import { StateReader } from './services/state.reader.js';
+import { BridgeRuns } from './tools/bridge.runs.js';
 
 /** The routes of the API for the tools of applications: which there are, and running one as the person of a connection. */
 @Module({
@@ -18,11 +19,12 @@ import { StateReader } from './services/state.reader.js';
   providers: [
     PublicWebReader,
     ApplicationChangesService,
+    BridgeRuns,
     OperationCatalogue,
     OperationRunner,
     PictureReader,
     StateReader,
   ],
-  exports: [ApplicationChangesService, OperationCatalogue, OperationRunner, PictureReader],
+  exports: [ApplicationChangesService, BridgeRuns, OperationCatalogue, OperationRunner, PictureReader],
 })
 export class ApiBridgeModule {}

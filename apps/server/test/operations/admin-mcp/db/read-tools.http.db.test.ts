@@ -1,7 +1,9 @@
+import type { Tool } from '@modelcontextprotocol/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addOrder } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { insertRow } from '#test/support/insert-row.js';
+import { toolsSaying, toolsSayingTooLittle } from '#test/support/tool-hints.js';
 import {
   CLAUDE,
   type ConnectionsTestbed,
@@ -156,6 +158,11 @@ describe('the orders', () => {
   });
 });
 
+const AT_ONCE = ['products', 'orders', 'money', 'promotions', 'assistant', 'accounts'].map((area) => `change_${area}`);
+const CONFIRMING = ['products', 'orders', 'money', 'trade', 'promotions', 'assistant', 'accounts'].map(
+  (area) => `confirm_${area}`,
+);
+
 it('changes nothing: each tool says honestly what it does, and those that read need only the right to read their area', async () => {
   const { access_token: reader } = await bed.connect({ application: CLAUDE, scopes: ['products:read', 'orders:read'] });
   const { text } = await bed
@@ -164,23 +171,19 @@ it('changes nothing: each tool says honestly what it does, and those that read n
     .set({ Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18' })
     .set({ Authorization: `Bearer ${reader}` })
     .send({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} });
-  const { result } = JSON.parse(/^data: (\{.*)$/m.exec(text)?.[1] ?? text) as {
-    result: { tools: { name: string; annotations: Record<string, boolean> }[] };
-  };
-  const named = (hint: string, value: boolean) =>
-    result.tools.filter(({ annotations }) => annotations[hint] === value).map(({ name }) => name);
-  const writing = [
-    ...['add_product', 'change_product_pictures', 'change_shop', 'confirm_change', 'edit_product', 'keep_photo'],
-    ...['propose_price', 'propose_stock_change', 'undo_change', 'upload_product_images'],
-  ];
-  expect(named('readOnlyHint', false).toSorted()).toEqual(writing);
-  expect(named('readOnlyHint', true)).toHaveLength(11);
-  expect(named('destructiveHint', true).toSorted()).toEqual([
-    'change_product_pictures',
-    'confirm_change',
-    'edit_product',
-    'undo_change',
-  ]);
+  const { tools } = (JSON.parse(/^data: (\{.*)$/m.exec(text)?.[1] ?? text) as { result: { tools: Tool[] } }).result;
+  expect(toolsSayingTooLittle(tools)).toEqual([]);
+  expect(toolsSaying(tools, 'readOnlyHint', false)).toEqual(
+    [
+      ...['add_product', 'edit_product', 'change_product_pictures', 'upload_product_images', 'keep_photo'],
+      ...['propose_price', 'propose_stock_change', 'undo_change', ...AT_ONCE, ...CONFIRMING],
+    ].toSorted(),
+  );
+  expect(toolsSaying(tools, 'readOnlyHint', true)).toHaveLength(17);
+  // These overwrite, take away or end something.
+  expect(toolsSaying(tools, 'destructiveHint', true)).toEqual(
+    ['change_product_pictures', 'edit_product', 'undo_change', ...AT_ONCE, ...CONFIRMING].toSorted(),
+  );
   expect((await bed.callTool(reader, 'list_orders')).status).toBe(200);
   const { access_token: writer } = await bed.connect({ scopes: ['products:write'] });
   expect((await bed.callTool(writer, 'list_orders')).status).toBe(403);

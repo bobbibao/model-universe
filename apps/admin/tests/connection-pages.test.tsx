@@ -17,6 +17,7 @@ afterEach(() => {
 const CONNECTION = {
   ...{ id: 5, application: 'Claude', returnHost: 'claude.ai', allowedBy: 'Lan Trần' },
   scopes: ['products:read', 'products:write', 'orders:read'],
+  blockedScopes: [] as string[],
   ...{ createdAt: '2026-12-20T03:00:00Z', expiresAt: '2027-03-20T03:00:00Z', lastUsedAt: null },
 };
 const VIEW = {
@@ -46,6 +47,7 @@ const open = (path: string, answers: Parameters<typeof stubAdminApi>[0] = {}) =>
     [`POST ${REQUEST_CALL}/refuse`]: () => ({ body: { continueTo: 'https://shop.example/api/oauth/authorize/x' } }),
     'PUT connections/switch': () => ({ status: 204 }),
     'DELETE connections/5': () => ({ status: 204 }),
+    'PUT connections/5/scopes': () => ({ status: 204 }),
     ...answers,
   });
   openAdmin(path);
@@ -100,6 +102,84 @@ it('says what is missing when the server has no key', async () => {
   for (const known of await screen.findAllByRole('switch')) expect(known).toBeDisabled();
   expect(screen.getByText(/chưa có khóa CONNECTIONS_KEY/)).toBeVisible();
   expect(screen.queryByText(VIEW.address)).not.toBeInTheDocument();
+});
+
+const openScopes = (blockedScopes: string[] = [], answers: Parameters<typeof stubAdminApi>[0] = {}) => {
+  const body = { ...VIEW, connections: [{ ...CONNECTION, blockedScopes }] };
+  const page = open('/ai/connections/5', { 'GET connections': () => ({ body }), ...answers });
+  const choose = async (name: string, answer: string) => {
+    await page.user.click(await screen.findByRole('combobox', { name }));
+    await page.user.click(screen.getByRole('option', { name: answer }));
+  };
+  return { ...page, choose };
+};
+const PRODUCTS = 'Sản phẩm, tồn kho, giá bán và giá nhập';
+const ORDERS = 'Đơn hàng, giao hàng và trả hàng';
+
+it('leads from the list to what an application may do, and says what is left', async () => {
+  const connections = [
+    { ...CONNECTION, blockedScopes: ['products:write'] },
+    { ...CONNECTION, id: 6, application: 'ChatGPT', blockedScopes: CONNECTION.scopes },
+  ];
+  const { user } = open('/ai/connections', { 'GET connections': () => ({ body: { ...VIEW, connections } }) });
+  const table = within(await screen.findByRole('region', { name: 'Kết nối của quản trị viên' }));
+  expect(table.getByRole('row', { name: /Claude.*Xem sản phẩm, đơn hàng Lan Trần/ })).toBeVisible();
+  expect(table.getByRole('row', { name: /ChatGPT.*Đang chặn tất cả/ })).toBeVisible();
+  await user.click(table.getByRole('link', { name: 'Chỉnh quyền của Claude, Lan Trần' }));
+  expect(await screen.findByRole('heading', { name: 'Quyền của Claude' })).toBeVisible();
+});
+
+it('blocks one area without a password, and what is changed there along with what is seen', async () => {
+  const { sent, choose, user } = openScopes();
+  expect(await screen.findByRole('button', { name: 'Lưu' })).toBeDisabled();
+  expect(screen.getByRole('combobox', { name: `Chỉ xem: ${ORDERS}` })).toHaveTextContent('Cho phép');
+  // Nobody allowed to change orders.
+  expect(screen.queryByRole('combobox', { name: `Thay đổi: ${ORDERS}` })).not.toBeInTheDocument();
+  expect(screen.getByText(/Chưa cấp lúc kết nối: thay đổi đơn hàng; thu chi;/)).toBeVisible();
+
+  await choose(`Chỉ xem: ${PRODUCTS}`, 'Chặn');
+  expect(screen.getByRole('combobox', { name: `Thay đổi: ${PRODUCTS}` })).toHaveTextContent('Chặn');
+  expect(screen.getByRole('combobox', { name: 'Chỉ xem: tất cả' })).toHaveTextContent('Từng khu');
+  expect(screen.queryByLabelText(/Mật khẩu của bạn/)).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu quyền của Claude.')).toBeInTheDocument();
+  expect(sent()).toEqual([
+    ['PUT connections/5/scopes', { scopes: ['orders:read'], expectedScopes: CONNECTION.scopes }],
+  ]);
+});
+
+it('opens something again only with the password', async () => {
+  const { sent, choose, user } = openScopes(CONNECTION.scopes);
+  await choose('Chỉ xem: tất cả', 'Cho phép');
+  expect(screen.getByRole('combobox', { name: `Thay đổi: ${PRODUCTS}` })).toHaveTextContent('Chặn');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(screen.getByText('Nhập mật khẩu của bạn.')).toBeVisible();
+  expect(sent()).toEqual([]);
+  await user.type(screen.getByLabelText(/Mật khẩu của bạn/), 'a password');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu quyền của Claude.')).toBeInTheDocument();
+  expect(sent()).toEqual([
+    ['POST step-up', { password: 'a password' }],
+    ['PUT connections/5/scopes', { scopes: ['products:read', 'orders:read'], expectedScopes: [] }],
+  ]);
+});
+
+it('sees an area as soon as it may be changed', async () => {
+  const { choose } = openScopes(['products:read', 'products:write']);
+  await choose(`Thay đổi: ${PRODUCTS}`, 'Cho phép');
+  expect(screen.getByRole('combobox', { name: `Chỉ xem: ${PRODUCTS}` })).toHaveTextContent('Cho phép');
+});
+
+it('says so when somebody else changed the rights meanwhile', async () => {
+  const { choose, user } = openScopes([], { 'PUT connections/5/scopes': () => refusal(409, 'SETTINGS_CHANGED') });
+  await choose(`Chỉ xem: ${ORDERS}`, 'Chặn');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText(/Có người vừa đổi cài đặt này/)).toBeVisible();
+});
+
+it('has no rights to show for a connection that ended', async () => {
+  open('/ai/connections/77');
+  expect(await screen.findByRole('heading', { name: 'Kết nối này đã kết thúc' })).toBeVisible();
 });
 
 it('names the application and where the answer goes, and allows it with the password', async () => {

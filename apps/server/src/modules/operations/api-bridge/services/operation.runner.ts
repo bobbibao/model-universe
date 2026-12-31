@@ -63,10 +63,13 @@ export class OperationRunner {
 
   async assertAllowed(operation: IOperation, { userId, audience, scopes }: IApplicationAtWork): Promise<IActor> {
     const missing = missingScopes(operation, scopes);
-    if (missing.length)
-      throw new ForbiddenError(
-        `This connection may not do that: it lacks ${missing.join(' and ')}. The person can connect again and allow it.`,
-      );
+    if (missing.length) {
+      const wayOut =
+        audience === 'admin'
+          ? 'The person can open it on the page of this connection on the admin site, or connect again'
+          : 'The person can connect again and allow it';
+      throw new ForbiddenError(`This connection may not do that: it lacks ${missing.join(' and ')}. ${wayOut}.`);
+    }
     const actor = await this.identity.findActor(userId, audience);
     if (!actor) throw new ForbiddenError('This account may not sign in here any more.');
     return actor;

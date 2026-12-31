@@ -11,6 +11,8 @@ export class ConnectionModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false }) declare clientId: string;
   @Column({ type: DataType.TEXT, allowNull: false }) declare returnHost: string;
   @Column({ type: DataType.ARRAY(DataType.TEXT), allowNull: false }) declare scopes: ConnectionScope[];
+  @Column({ type: DataType.ARRAY(DataType.TEXT), allowNull: false, defaultValue: [] })
+  declare blockedScopes: ConnectionScope[];
   @Column({ type: DataType.DATE, allowNull: false }) declare createdAt: Date;
   @Column({ type: DataType.DATE, allowNull: false }) declare expiresAt: Date;
   @Column(DataType.DATE) declare lastUsedAt: Date | null;
