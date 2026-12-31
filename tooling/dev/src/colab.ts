@@ -10,7 +10,11 @@ import { PORTS, ROOT } from './settings.ts';
 /** Google's own command line for Colab; `uvx` runs it without installing anything. */
 const COLAB = ['--from', 'google-colab-cli==0.8.1', '--with', 'keyrings.alt==5.0.2', 'colab'];
 const MACHINE = 'model-universe-dev';
-const GPU = 'L4';
+/** By price for what they do. The T4 is small and slow, but Google nearly always has one left. */
+const GPUS = ['L4', 'A100', 'T4'] as const;
+type Gpu = (typeof GPUS)[number];
+/** Between two rounds of asking, with `--wait`. Not more often: Colab may refuse who asks too much. */
+const ASK_AGAIN_MS = 5 * 60_000;
 const IDLE_MINUTES = 30;
 /** From the root, where every command here runs: a path of the machine could hold a space. */
 const KEY = '.artifacts/dev/colab-key';
@@ -21,12 +25,34 @@ const MOST_FAILURES = 8;
 /** Where the models of the machine answer while the tunnel is open. */
 export const COLAB_MODELS = `http://localhost:${PORTS.models}`;
 
-export interface IColabModels {
-  readonly model: string;
-  readonly embeddingModel: string;
-  /** Whether the machine has all of it by now. */
-  readonly areReady: () => Promise<boolean>;
+export interface IColabModel {
+  readonly name: string;
+  /** As in the profile that uses it, else Ollama loads it twice. */
+  readonly contextLength: number;
 }
+
+export interface IColabModels {
+  readonly embeddingModel: string;
+  /** What to run on such a machine; `undefined` when the model does not fit there. */
+  readonly modelFor: (gpu: Gpu) => IColabModel | undefined;
+  /** Whether the machine has all of it by now. */
+  readonly areReady: (model: IColabModel) => Promise<boolean>;
+}
+
+export interface IColabWish {
+  /** From `--colab=A100`. */
+  readonly gpu?: string | undefined;
+  /** Asks until Google has a machine: of that kind, when one is named. */
+  readonly shouldWait?: boolean;
+}
+
+/** The kinds of machine to ask for, one after another; `wanted` comes from `--colab=A100`. */
+export const gpusToTry = (wanted?: string): readonly Gpu[] => {
+  if (!wanted) return GPUS;
+  const first = GPUS.find((gpu) => gpu === wanted.toUpperCase());
+  if (!first) throw new StopError(`--colab chỉ nhận ${GPUS.join(', ')}, không có ${wanted}.`);
+  return [first, ...GPUS.filter((gpu) => gpu !== first)];
+};
 
 const colab = (...args: readonly string[]): string[] => [...COLAB, ...args, '--session', MACHINE];
 
@@ -105,12 +131,50 @@ const signIn = (): void => {
   if (status !== 0) throw new StopError('Chưa đăng nhập được Google Colab, lý do ở ngay trên.');
 };
 
-const startMachine = (): void => {
-  const { status } = spawnSync('uvx', [...colab('new'), '--gpu', GPU], { cwd: ROOT, stdio: 'inherit' });
-  if (status !== 0)
-    throw new StopError(
-      `Colab chưa cho thuê máy ${GPU}, lý do ở ngay trên. Cần gói Colab Pro và còn compute units; lúc hết máy thì thử lại sau ít phút.`,
-    );
+/** What a later try may get past: Google has none left, a limit for now, or a line that broke as the laptop slept. */
+export const isPassing = (stderr: string): boolean =>
+  /HTTP 5\d\d|timed out|Connection|Max retries|precondition failed/i.test(stderr);
+
+/** Google answers 503 after half a minute when it has no such machine left; asking again at once changes nothing. */
+const rent = (gpu: Gpu): boolean => {
+  const env = { COLAB_CLI_ASSIGN_RETRIES: '0', ...process.env };
+  const { status, stderr } = spawnSync('uvx', [...colab('new'), '--gpu', gpu], {
+    ...{ cwd: ROOT, env, encoding: 'utf8' },
+    stdio: ['inherit', 'inherit', 'pipe'],
+  });
+  if (status === 0) return true;
+  if (!isPassing(stderr)) {
+    process.stderr.write(stderr);
+    throw new StopError(`Colab không cho thuê máy ${gpu}, lý do ở ngay trên. Cần gói Colab Pro và còn compute units.`);
+  }
+  let reason = `Google chưa trả lời về máy ${gpu}`;
+  if (stderr.includes('HTTP 503')) reason = `Google đang hết máy ${gpu}`;
+  if (stderr.includes('precondition failed')) reason = `Colab tạm chưa cho thuê máy ${gpu}, hoặc bạn đang mở máy khác`;
+  process.stdout.write(`  ${reason}.\n`);
+  return false;
+};
+
+const startMachine = async (
+  gpus: readonly Gpu[],
+  modelFor: IColabModels['modelFor'],
+  shouldWait: boolean,
+): Promise<IColabModel> => {
+  for (;;) {
+    for (const gpu of gpus) {
+      const model = modelFor(gpu);
+      if (!model) continue;
+      process.stdout.write(`  Hỏi thuê máy ${gpu} cho ${model.name}\n`);
+      if (!rent(gpu)) continue;
+      // What it costs for each hour.
+      spawnSync('uvx', [...COLAB, 'usage'], { cwd: ROOT, stdio: 'inherit' });
+      return model;
+    }
+    if (!shouldWait)
+      throw new StopError(
+        'Google đang hết máy. Thử lại sau, thêm --wait để hỏi tới khi có, hoặc chạy `pnpm dev` không có --colab.',
+      );
+    await setTimeout(ASK_AGAIN_MS);
+  }
 };
 
 const stopMachine = (): void => {
@@ -119,8 +183,8 @@ const stopMachine = (): void => {
     process.stdout.write('  CHƯA tắt được máy Colab. Tắt ở https://colab.research.google.com, mục Manage sessions.\n');
 };
 
-const serve = ({ model, embeddingModel }: IColabModels): ChildProcess => {
-  const values = { MODEL: model, EMBEDDING_MODEL: embeddingModel, IDLE_MINUTES };
+const serve = ({ name, contextLength }: IColabModel, embeddingModel: string): ChildProcess => {
+  const values = { MODEL: name, CONTEXT_LENGTH: contextLength, EMBEDDING_MODEL: embeddingModel, IDLE_MINUTES };
   const env = Object.entries(values).flatMap(([name, value]) => ['--env', `${name}=${value}`]);
   const cell = ['--file', 'tooling/dev/src/colab-cell.py', '--timeout', '0'];
   return spawn('uvx', [...colab('exec'), ...cell, ...env], { cwd: ROOT, stdio: ['ignore', 'inherit', 'pipe'] });
@@ -150,11 +214,18 @@ const stayConnected = async (cell?: ChildProcess): Promise<void> => {
 
 /**
  * Rents a machine with a GPU in the developer's own Colab, runs the models there and brings them to COLAB_MODELS. The
- * machine is given back when this process ends, or by itself after half an hour without a question.
+ * machine is given back when this process ends, or by itself after half an hour without a question. Answers with the
+ * model that runs there.
  */
-export const startColab = async (models: IColabModels): Promise<void> => {
+export const startColab = async (
+  models: IColabModels,
+  { gpu: wantedGpu, shouldWait = false }: IColabWish = {},
+): Promise<IColabModel> => {
+  const all = gpusToTry(wantedGpu);
+  // Who waits for one kind does not want another.
+  const gpus = shouldWait && wantedGpu ? all.slice(0, 1) : all;
   checkTools();
-  say(`Thuê máy ${GPU} trên Google Colab (tốn compute units của bạn tới khi dừng)`);
+  say(`Thuê máy có GPU trên Google Colab (tốn compute units của bạn tới khi dừng)`);
   signIn();
   let tunnel: Tunnel | undefined;
   process.once('exit', () => {
@@ -165,26 +236,29 @@ export const startColab = async (models: IColabModels): Promise<void> => {
     // Left by a start whose window was closed.
     tunnel = new Tunnel();
     for (let tries = 0; tries < 10; tries++) {
-      if (await models.areReady()) {
+      for (const gpu of gpus) {
+        const model = models.modelFor(gpu);
+        if (!model || !(await models.areReady(model))) continue;
         void stayConnected();
-        return;
+        return model;
       }
       await setTimeout(RETRY_MS);
     }
     tunnel.close();
     run('uvx', colab('stop'));
   }
-  startMachine();
-  const cell = serve(models);
+  const model = await startMachine(gpus, models.modelFor, shouldWait);
+  const cell = serve(model, models.embeddingModel);
   let isReady = false;
   // Later it only says that it is alive.
   cell.stderr?.on('data', (text: Buffer) => isReady || process.stderr.write(text));
   tunnel = new Tunnel();
-  while (!(await models.areReady())) {
+  while (!(await models.areReady(model))) {
     if (cell.exitCode !== null || tunnel.isLost)
       throw new StopError('Mô hình AI trên Colab chưa chạy được, lý do ở ngay trên.');
     await setTimeout(RETRY_MS);
   }
   isReady = true;
   void stayConnected(cell);
+  return model;
 };

@@ -4,7 +4,9 @@
  *
  *   pnpm dev            keeps its data between two starts
  *   pnpm dev --reset    deletes the data in Docker first; never touches the database of DATABASE_URL
- *   pnpm dev --colab    rents a GPU in your own Google Colab for the models of the AI, until it stops
+ *   pnpm dev --colab    rents a GPU in your own Google Colab for the models of the AI, until it stops: an L4, else an A100, else a
+ *                       T4 with a smaller model; `--colab=A100` asks for that one first,
+ *                       and with `--wait` for no other, until Google has one
  *   pnpm dev --no-ai    without the assistant of the customers and the AI area of the admin site
  *
  * DATABASE_URL, in the environment or in the file `.env` of the root, names another database to work on.
@@ -17,6 +19,7 @@ import { setTimeout } from 'node:timers/promises';
 import { findModels, findModelsOnColab, type IModels, startAgent, stopAgent, teachAgent } from './assistant.ts';
 import { compose, run, say, StopError, succeeds } from './commands.ts';
 import { contentOf, hasTablesOfThisVersion, rememberTables } from './database.ts';
+import { keepSamplePhotos } from './sample-photos.ts';
 import { createBuckets, fillWithSample } from './sample-shop.ts';
 import {
   ADMIN_ACCOUNT,
@@ -80,7 +83,10 @@ const prepareDatabase = async (databaseUrl: string): Promise<boolean> => {
   const isCurrent = before === 'nothing' || (await hasTablesOfThisVersion(databaseUrl));
   run('node', ['dist/src/database/migrate.js'], { cwd: SERVER_DIR, env: appSettings(databaseUrl) });
   if (isCurrent) await rememberTables(databaseUrl);
-  if (before !== 'shop') await fillWithSample(databaseUrl);
+  if (before !== 'shop') {
+    await fillWithSample(databaseUrl);
+    await keepSamplePhotos(databaseUrl);
+  }
   return isCurrent;
 };
 
@@ -113,7 +119,9 @@ ${warning}
 
 const chooseModels = async (): Promise<IModels | undefined> => {
   if (process.argv.includes('--no-ai')) return undefined;
-  return process.argv.includes('--colab') ? findModelsOnColab() : findModels();
+  const colab = process.argv.find((arg) => /^--colab(=|$)/.test(arg));
+  if (colab === undefined) return findModels();
+  return findModelsOnColab({ gpu: colab.split('=')[1], shouldWait: process.argv.includes('--wait') });
 };
 
 let apps: ChildProcess | undefined;

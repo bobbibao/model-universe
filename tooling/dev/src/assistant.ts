@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import path from 'node:path';
-import { COLAB_MODELS, startColab } from './colab.ts';
+import { COLAB_MODELS, type IColabModel, type IColabWish, startColab } from './colab.ts';
 import { compose, composeArgs, run, say, succeeds } from './commands.ts';
 import { fromContainer, runImage } from './containers.ts';
 import { withDatabase } from './database.ts';
@@ -12,7 +12,9 @@ const EMBEDDING_MODEL = 'bge-m3';
 /** Of the profile `local`, `config/llm/local.yaml`. */
 const LOCAL_MODEL = 'qwen3.5:9b';
 /** The best one that an L4 holds beside the model for embeddings, with the length the copilot needs. */
-const COLAB_MODEL = 'qwen3.8:27b';
+const COLAB_MODEL: IColabModel = { name: 'qwen3.8:27b', contextLength: 32_768 };
+/** For the 16 GB of a T4. */
+const SMALL_COLAB_MODEL: IColabModel = { name: LOCAL_MODEL, contextLength: 16_384 };
 
 export interface IModels {
   /** What the owner reads about it. */
@@ -65,16 +67,24 @@ export const findModels = async (env: NodeJS.ProcessEnv = process.env): Promise<
   return { label, settings, advice: `Ollama còn thiếu: ${missing.map((name) => `ollama pull ${name}`).join(' && ')}` };
 };
 
-/** The models on a GPU of the developer's own Google Colab. */
-export const findModelsOnColab = async (env: NodeJS.ProcessEnv = process.env): Promise<IModels> => {
-  const model = (env.LLM_MODEL ?? '').replace(/^ollama:/, '') || COLAB_MODEL;
-  const find = () => findModels({ LLM_PROFILE: 'local-large', LLM_MODEL: model, OLLAMA_BASE_URL: COLAB_MODELS });
-  await startColab({
-    model,
-    embeddingModel: EMBEDDING_MODEL,
-    areReady: async () => (await find()).advice === undefined,
-  });
-  return { ...(await find()), label: `${model} trên Google Colab` };
+/** The models on a GPU of the developer's own Google Colab. A model named in LLM_MODEL is never changed for a smaller one. */
+export const findModelsOnColab = async (wish?: IColabWish, env: NodeJS.ProcessEnv = process.env): Promise<IModels> => {
+  const named = (env.LLM_MODEL ?? '').replace(/^ollama:/, '');
+  const large = named ? { ...COLAB_MODEL, name: named } : COLAB_MODEL;
+  const small = named ? undefined : SMALL_COLAB_MODEL;
+  const find = ({ name, contextLength }: IColabModel) => {
+    const profile = contextLength === COLAB_MODEL.contextLength ? 'local-large' : 'local';
+    return findModels({ LLM_PROFILE: profile, LLM_MODEL: name, OLLAMA_BASE_URL: COLAB_MODELS });
+  };
+  const model = await startColab(
+    {
+      embeddingModel: EMBEDDING_MODEL,
+      modelFor: (kind) => (kind === 'T4' ? small : large),
+      areReady: async (wanted) => (await find(wanted)).advice === undefined,
+    },
+    wish,
+  );
+  return { ...(await find(model)), label: `${model.name} trên Google Colab` };
 };
 
 /**

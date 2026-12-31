@@ -15,6 +15,7 @@ import urllib.request
 ADDRESS = "127.0.0.1:11434"
 MODEL = os.environ["MODEL"]
 EMBEDDING_MODEL = os.environ["EMBEDDING_MODEL"]
+CONTEXT_LENGTH = int(os.environ["CONTEXT_LENGTH"])
 IDLE_MINUTES = int(os.environ["IDLE_MINUTES"])
 SETTINGS = {
     "OLLAMA_HOST": ADDRESS,
@@ -66,7 +67,7 @@ def is_up() -> bool:
 
 def load(model: str) -> None:
     """With an answer, as the first one takes a minute. The length is that of the profile, else it is loaded again."""
-    options = {"num_ctx": 32768, "num_predict": 1}
+    options = {"num_ctx": CONTEXT_LENGTH, "num_predict": 1}
     body = {"model": model, "prompt": WARM_UP, "stream": False, "options": options, "keep_alive": f"{IDLE_MINUTES}m"}
     urllib.request.urlopen(f"http://{ADDRESS}/api/generate", json.dumps(body).encode(), timeout=600).read()
 
