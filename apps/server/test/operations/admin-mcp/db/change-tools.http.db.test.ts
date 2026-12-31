@@ -64,9 +64,10 @@ describe('add_product', () => {
     const asked = draft();
     await bed.change('add_product', asked);
     const before = bed.storage.objects.size;
-    expect(await bed.change('add_product', draft({ sku: asked.sku }))).toMatchObject({
-      isError: true,
-      content: [{ text: 'Another product has this SKU.' }],
+    const refused = await bed.change('add_product', draft({ sku: asked.sku }));
+    expect(refused.isError).toBe(true);
+    expect(JSON.parse(refused.content[0]!.text)).toEqual({
+      ...{ code: 'SKU_TAKEN', error: 'Another product has this SKU.', retryable: false },
     });
     expect(bed.storage.objects.size).toBe(before);
   });

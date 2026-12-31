@@ -6,6 +6,8 @@ export interface IProductChangeRepository {
   /** Whoever comes with the same key of the same connection waits until the transaction ends. */
   lockKey(connectionId: number, requestKey: string, transaction: ITransaction): Promise<void>;
   findByKey(connectionId: number, requestKey: string, transaction?: ITransaction): Promise<IProductChange | null>;
+  /** Those of the addresses that a product showed before or after any change. */
+  findRecordedPictures(urls: readonly string[]): Promise<ReadonlySet<string>>;
   add(change: INewProductChange, transaction: ITransaction): Promise<IProductChange>;
   /** Locked until the transaction ends. */
   lock(

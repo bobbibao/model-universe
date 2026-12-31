@@ -74,6 +74,16 @@ it('keeps public files apart and removes them', async () => {
   expect(await storage.read('public', 'pictures/5.png')).toBeNull();
 });
 
+it('lists the files of one folder with the time they were written', async () => {
+  for (const key of ['sent/6.png', 'sent/7.png', 'pictures/6.png'])
+    await storage.save('public', key, png(), 'image/png');
+  const listed = await storage.list('public', 'sent/');
+  expect(listed.map(({ key }) => key).toSorted()).toEqual(['sent/6.png', 'sent/7.png']);
+  for (const { savedAt } of listed) expect(Math.abs(Date.now() - savedAt.getTime())).toBeLessThan(60_000);
+  expect(await storage.list('public', 'nothing/')).toEqual([]);
+});
+
 it('says so when no storage is set up', () => {
+  expect([storage.isConfigured(), new S3ObjectStorage(null).isConfigured()]).toEqual([true, false]);
   expect(() => new S3ObjectStorage(null).publicUrl('x')).toThrow('not set up');
 });

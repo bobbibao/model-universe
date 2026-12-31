@@ -170,12 +170,17 @@ it('changes nothing: each tool says honestly what it does, and those that read n
   const named = (hint: string, value: boolean) =>
     result.tools.filter(({ annotations }) => annotations[hint] === value).map(({ name }) => name);
   const writing = [
-    ...['add_product', 'change_shop', 'confirm_change', 'edit_product', 'keep_photo', 'propose_price'],
-    ...['propose_stock_change', 'undo_change'],
+    ...['add_product', 'change_product_pictures', 'change_shop', 'confirm_change', 'edit_product', 'keep_photo'],
+    ...['propose_price', 'propose_stock_change', 'undo_change', 'upload_product_images'],
   ];
   expect(named('readOnlyHint', false).toSorted()).toEqual(writing);
   expect(named('readOnlyHint', true)).toHaveLength(11);
-  expect(named('destructiveHint', true).toSorted()).toEqual(['confirm_change', 'edit_product', 'undo_change']);
+  expect(named('destructiveHint', true).toSorted()).toEqual([
+    'change_product_pictures',
+    'confirm_change',
+    'edit_product',
+    'undo_change',
+  ]);
   expect((await bed.callTool(reader, 'list_orders')).status).toBe(200);
   const { access_token: writer } = await bed.connect({ scopes: ['products:write'] });
   expect((await bed.callTool(writer, 'list_orders')).status).toBe(403);

@@ -3,6 +3,7 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   NoSuchKey,
+  paginateListObjectsV2,
   PutObjectCommand,
   S3Client,
   S3ServiceException,
@@ -11,6 +12,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Inject, Injectable } from '@nestjs/common';
 import { UnavailableError } from '#common/domain/errors.js';
 import type {
+  IListedObject,
   IObjectStorage,
   IStoredObject,
   IUploadTicket,
@@ -49,6 +51,10 @@ export class S3ObjectStorage implements IObjectStorage {
 
   constructor(@Inject(S3_OPTIONS) private readonly options: S3Options) {
     this.areas = options && { private: connect(options, 'private'), public: connect(options, 'public') };
+  }
+
+  isConfigured(): boolean {
+    return this.areas !== null;
   }
 
   async signUpload(
@@ -120,6 +126,14 @@ export class S3ObjectStorage implements IObjectStorage {
   async remove(area: StorageArea, key: string): Promise<void> {
     const { client, bucket } = this.area(area);
     await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+  }
+
+  async list(area: StorageArea, prefix: string): Promise<IListedObject[]> {
+    const { client, bucket } = this.area(area);
+    const listed: IListedObject[] = [];
+    for await (const { Contents = [] } of paginateListObjectsV2({ client }, { Bucket: bucket, Prefix: prefix }))
+      for (const { Key: key, LastModified: savedAt } of Contents) if (key && savedAt) listed.push({ key, savedAt });
+    return listed;
   }
 
   signDownload(key: string, expiresInSeconds: number): Promise<string> {
