@@ -173,12 +173,21 @@ describe('products', () => {
 it('tells the policies of the shop', async () => {
   expect(await read('get_store_policies')).toMatchObject({
     payment: expect.stringMatching(/at least 10% .* 30 minutes/) as string,
+    cancellation: expect.stringMatching(/leaves 50% of the deposit, at least 50,000 VND/) as string,
     returns: expect.stringContaining('30 days') as string,
     hold: expect.stringMatching(/from 20%.*from 70%: 45 days/) as string,
     buyback: expect.stringContaining('at most 83%') as string,
     pawn: expect.stringMatching(/about 50% .* 0.3% a day/) as string,
     contactUrl: 'https://shop.example/contact',
     // The slots of the answers the assistant was taught (apps/agent-service, data/reflexes).
-    facts: { depositPercent: 10, returnDays: 30, holdDaysMost: 45, phone: '0373 725 104', pointVnd: 40_000 },
+    facts: {
+      depositPercent: 10,
+      cancelFeePercent: 50,
+      cancelFeeLeastVnd: 50_000,
+      returnDays: 30,
+      holdDaysMost: 45,
+      phone: '0373 725 104',
+      pointVnd: 40_000,
+    },
   });
 });

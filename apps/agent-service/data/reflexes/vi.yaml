@@ -312,7 +312,9 @@ deposit_refund:
     cọc xong không thích nữa thì sao
   answer: |-
     - Đặt xem hàng tại shop mà không ưng: shop hoàn lại toàn bộ tiền cọc.
-    - Đơn giao tận nhà hoặc giữ hàng mà bạn đổi ý: gửi yêu cầu hủy trong [Đơn hàng của bạn](/order-history), shop xem xét rồi hoàn tiền; shop không tự giữ lại tiền cọc.
+    - Đơn giao tận nhà (COD) mà bạn đổi ý: shop giữ {cancel_fee_percent}% tiền cọc, tối thiểu {cancel_fee_least} và không quá số tiền đã cọc, phần còn lại hoàn cho bạn. Gửi yêu cầu hủy trong [Đơn hàng của bạn](/order-history).
+    - Shop hủy đơn hoặc có lỗi: bạn được hoàn đủ.
+    - Cọc giữ hàng: gửi yêu cầu hủy ở trang [Giữ hàng của bạn](/reservations), shop xem xét rồi xử lý tiền cọc.
     Hủy càng sớm càng dễ, tốt nhất là trước khi hàng được gửi đi.
 qr_expired:
   asked: |
@@ -584,6 +586,7 @@ cancel_policy:
     hủy giúp được không
   answer: |-
     Bạn hủy được trước khi hàng gửi đi: mở [Đơn hàng của bạn](/order-history), chọn đơn rồi bấm hủy. Đơn đã trả tiền thì yêu cầu được gửi tới shop; shop duyệt xong sẽ hoàn tiền.
+    Đơn COD đã cọc mà bạn hủy thì shop giữ {cancel_fee_percent}% tiền cọc, tối thiểu {cancel_fee_least}; đơn đã trả đủ thì không mất phí.
     Hàng đã đi rồi thì bạn nhận hàng và gửi yêu cầu trả trong {return_days} ngày, hoặc gọi {shop_phone}.
 change_order:
   asked: |
@@ -661,7 +664,7 @@ warranty:
     bể thì sửa được không
     shop có bán part lẻ không
   answer: |-
-    Mình chưa có thông tin xác nhận về bảo hành hay chi tiết bán rời. Hàng lỗi hoặc thiếu lúc nhận thì bạn gửi yêu cầu đổi trả trong {return_days} ngày.
+    Mình chưa có thông tin xác nhận về bảo hành. Vũ khí, tay, đầu và các chi tiết bán rời thì xem ở trang [Đồ lẻ](/do-le). Hàng lỗi hoặc thiếu lúc nhận thì bạn gửi yêu cầu đổi trả trong {return_days} ngày.
     Lắp rồi mới gãy hoặc mất chi tiết thì bạn nhắn Zalo {shop_phone} kèm ảnh để shop xem giúp được gì.
 refund_time:
   asked: |

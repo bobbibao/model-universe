@@ -1,4 +1,5 @@
 import {
+  COD_CANCELLATION_FEE,
   FREE_SHIPPING_TIERS,
   HIGHEST_BUYBACK_PERCENT,
   HOLD_DAYS,
@@ -55,6 +56,8 @@ const factsOf = (paymentLinkMinutes: number) => ({
   phone: SHOP_CONTACT.phoneDisplay,
   email: SHOP_CONTACT.email,
   depositPercent: MIN_DEPOSIT_PERCENT,
+  cancelFeePercent: COD_CANCELLATION_FEE.percent,
+  cancelFeeLeastVnd: COD_CANCELLATION_FEE.minimumVnd,
   paymentLinkMinutes,
   returnDays: RETURN_WINDOW_DAYS,
   freeShipping: FREE_SHIPPING_TIERS.map(({ minOrderVnd, maxShippingVnd }) => ({ minOrderVnd, maxShippingVnd })),
@@ -99,8 +102,10 @@ export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes }: IStoreFacts) =>
     `Seeing the goods first: choose the visit at checkout; a deposit of ${MIN_DEPOSIT_PERCENT}% keeps the model for the ` +
     'appointment. Who does not like it gets the whole deposit back. There is no shipping fee.',
   cancellation:
-    'An order can be cancelled before it ships. Once a payment has arrived, the shop cancels and refunds it: the ' +
-    'customer sends the request on the page of the order or contacts the shop. A wrong address or phone number: tell ' +
+    'An order can be cancelled before it ships. Once a payment has arrived, the customer sends a request on the page of ' +
+    'the order or contacts the shop, which cancels and refunds it. Fee: who cancels a COD order after the deposit ' +
+    `leaves ${COD_CANCELLATION_FEE.percent}% of the deposit, at least ${vnd(COD_CANCELLATION_FEE.minimumVnd)} and never more than the deposit; the rest comes back. Nothing is ` +
+    'kept of an order paid in full or of a visit to the shop, nor when the shop cancels or is at fault. A wrong address or phone number: tell ' +
     'the shop at once, before the parcel leaves.',
   returns:
     `A return can be requested within ${RETURN_WINDOW_DAYS} days of delivery, on the page of the order: wrong goods, ` +
@@ -145,13 +150,14 @@ export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes }: IStoreFacts) =>
     'built. Pictures of the maker show the model, not the state of a used one; the shop sends real photos on request. ' +
     'Kits of Motor Nuclear, CangDao, Moshow and other Chinese makers are designs of their own, not copies of Gundam and not made by Bandai: never say that ' +
     'all goods are from Bandai or official Gundam goods. ' +
-    'The button on a sold-out product tells the customer when it is back.',
+    'The button on a sold-out product tells the customer when it is back. Loose parts, such as weapons, hands and ' +
+    'stands, are sold on /do-le, which says which models each fits.',
   account:
     'A forgotten password: the page of the sign-in sends a link that is valid for 15 minutes; look into the spam folder ' +
     'too. What the assistant remembers of a customer can be seen and deleted in the account.',
   unknown:
     'There is no confirmed information about delivery times, express delivery, opening the parcel before paying the ' +
-    'courier, delivery abroad, warranty, single spare parts, VAT invoices, instalments, or who pays for sending a return ' +
+    'courier, delivery abroad, warranty, VAT invoices, instalments, or who pays for sending a return ' +
     'back: say so and send the customer to the shop. Prices are not negotiated here.',
   contactUrl: `${shopUrl}/contact`,
   facts: factsOf(paymentLinkMinutes),

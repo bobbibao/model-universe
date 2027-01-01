@@ -185,6 +185,8 @@ SLOTS: dict[str, Slot] = {
     "shop_phone": _fact("phone", lambda value, _: _text(value)),
     "shop_email": _fact("email", lambda value, _: _text(value)),
     "deposit_percent": _fact("depositPercent", _number),
+    "cancel_fee_percent": _fact("cancelFeePercent", _number),
+    "cancel_fee_least": _fact("cancelFeeLeastVnd", lambda value, _: _vnd(value)),
     "payment_minutes": _fact("paymentLinkMinutes", _number),
     "return_days": _fact("returnDays", _number),
     "freeship_tiers": _fact("freeShipping", _free_shipping),

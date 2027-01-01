@@ -50,6 +50,9 @@ interface ICodDeposit {
   readonly totalVnd: number;
 }
 
+/** The share of a COD deposit that a customer leaves with the shop by cancelling, and the least of it. */
+export const COD_CANCELLATION_FEE = { percent: 50, minimumVnd: 50_000 } as const;
+
 /** Only a customer cancellation costs part of a COD deposit. Extra transfers are never part of the fee. */
 export const customerCancellationFeeVnd = (order: ICodDeposit): number => {
   if (
@@ -59,5 +62,6 @@ export const customerCancellationFeeVnd = (order: ICodDeposit): number => {
   )
     return 0;
   const depositVnd = Math.min(order.upfrontDueVnd, order.prepaidVnd);
-  return Math.min(depositVnd, Math.max(50_000, Math.floor(depositVnd / 2)));
+  const { percent, minimumVnd } = COD_CANCELLATION_FEE;
+  return Math.min(depositVnd, Math.max(minimumVnd, Math.floor((depositVnd * percent) / 100)));
 };

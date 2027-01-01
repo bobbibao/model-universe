@@ -87,6 +87,16 @@ cod:
     do I have to pay in advance
   answer: |-
     Yes, with a deposit: at least {deposit_percent}% of the goods first, and the rest in cash when the parcel arrives. If you would rather see it first, choose a visit at the shop; if you do not like it, you get the whole deposit back.
+cancel_policy:
+  asked: |
+    can I cancel an order
+    how do I cancel an order
+    do I get my deposit back if I cancel
+    is the deposit refundable
+    is there a cancellation fee
+    what happens to my deposit if I change my mind
+  answer: |-
+    Before it ships, yes: send the request on the page of the order in [Your orders](/order-history). For a COD order after the deposit, the shop keeps {cancel_fee_percent}% of the deposit, at least {cancel_fee_least} and never more than the deposit; the rest comes back to you. An order paid in full, or one that the shop cancels, is refunded in full.
 deposit:
   asked: |
     how much deposit do I need

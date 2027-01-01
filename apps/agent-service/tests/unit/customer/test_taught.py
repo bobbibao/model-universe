@@ -22,6 +22,8 @@ FACTS = {
     "phone": "0373 725 104",
     "email": "contact@modeluniverse.vn",
     "depositPercent": 10,
+    "cancelFeePercent": 50,
+    "cancelFeeLeastVnd": 50_000,
     "paymentLinkMinutes": 30,
     "returnDays": 30,
     "freeShipping": [{"minOrderVnd": 500_000, "maxShippingVnd": 30_000}],
@@ -196,3 +198,15 @@ def test_in_a_conversation_a_sentence_has_to_be_nearer_and_nothing_is_said_twice
 def test_what_points_back_is_for_a_model(message: str) -> None:
     assert taught.can_be_taught(message)
     assert not taught.can_be_taught(message, [{"role": "user", "text": "..."}])
+
+
+def test_nobody_is_promised_a_deposit_that_the_shop_keeps_in_part() -> None:
+    answers_on_it: tuple[tuple[Locale, str], ...] = (
+        ("vi", "deposit_refund"),
+        ("vi", "cancel_policy"),
+        ("en", "cancel_policy"),
+    )
+    for locale, name in answers_on_it:
+        answer, _ = answers(locale)[f"taught-{locale}-{name}"]
+        text = fill(answer.template, POLICIES, locale)
+        assert text is not None and "50%" in text and "50.000 ₫" in text
