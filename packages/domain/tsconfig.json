@@ -1,0 +1,6 @@
+{
+  "extends": "@mu/tsconfig/base.json",
+  // The parity tests import files of apps/web-ecommerce, which is not written for `exactOptionalPropertyTypes`.
+  "compilerOptions": { "types": ["node"], "noEmit": true, "exactOptionalPropertyTypes": false },
+  "include": ["src", "tests", "*.config.ts"]
+}
