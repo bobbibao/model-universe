@@ -19,6 +19,7 @@ const ERRORS: Record<string, Error> = {
   crash: new TypeError('x is undefined'),
   provider: new UnavailableError('payOS does not answer.', { reason: 'PAYOS_DOWN' }),
   conflict: new ConflictError('Already paid.'),
+  text: Object.assign(new Error('invalid byte sequence'), { original: { code: '22021' } }),
   health: new ServiceUnavailableException('Redis is down.'),
 };
 const report = vi.fn<(incident: IIncident) => string>(() => 'K7M2QX');
@@ -61,6 +62,11 @@ it('tells the shop about a failure and gives the person a reference to quote, no
   expect(report).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ source: 'api', where: 'GET /orders/crash', message: 'x is undefined', status: 500 }),
   );
+});
+
+it('refuses a text that the database cannot keep', async () => {
+  expect((await ask('text')).status).toBe(400);
+  expect(report).not.toHaveBeenCalled();
 });
 
 it('reports a service of others that is down', async () => {

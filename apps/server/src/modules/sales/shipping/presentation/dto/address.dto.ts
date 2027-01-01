@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 /** `2`: the areas of since July 2025, province and ward. */
 const level = z.enum(['2', '3']).default('3');
-const areaCode = z.string().trim().min(1).max(40);
+const areaCode = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z0-9]{1,40}$/, 'Use the code of the area.');
 
 export const listProvincesSchema = z.object({ level });
 export type ListProvincesDto = z.output<typeof listProvincesSchema>;

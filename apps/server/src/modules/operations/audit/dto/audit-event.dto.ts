@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { personal } from '#platform/http/personal.js';
-import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
+import { daySchema, idSchema, pageQueryFields } from '#platform/http/request.schema.js';
 import { ACTOR_TYPES, OUTCOMES } from '../models/audit-event.model.js';
 
 const MAX_TEXT_LENGTH = 100;
@@ -18,8 +18,8 @@ export const listAuditEventsSchema = z.object({
   /** Done by a connected application, such as Claude, in the name of a person. */
   isByApplication: z.stringbool().optional(),
   /** Days of the shop's calendar, both included. */
-  from: z.iso.date().optional(),
-  to: z.iso.date().optional(),
+  from: daySchema.optional(),
+  to: daySchema.optional(),
 });
 export type ListAuditEventsDto = z.output<typeof listAuditEventsSchema>;
 

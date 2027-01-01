@@ -111,6 +111,21 @@ describe('areas', () => {
       ['/areas/communes?province_code=P29', undefined],
     ]);
   });
+
+  it('that do not exist stop nobody from asking for a fee', async () => {
+    server.answers.set('GET /areas/district', () => ({ status: 404, body: {} }));
+    for (let times = 0; times < 6; times += 1)
+      await expect(gateway.listDistricts('999')).rejects.toMatchObject({ code: 'conflict' });
+    server.answers.set('POST /orders/price', () => accepted({ services: [] }));
+    expect(await gateway.quote(route, parcel)).toEqual([]);
+  });
+});
+
+it('says that the carriers do not answer, also while nobody asks them for a while', async () => {
+  server.answers.set('GET /warehouses', () => ({ status: 503, body: {} }));
+  for (let times = 0; times < 5; times += 1)
+    await expect(gateway.listWarehouses()).rejects.toMatchObject({ code: 'unavailable' });
+  expect(server.calls).toHaveLength(5);
 });
 
 it('needs a token for everything else', async () => {

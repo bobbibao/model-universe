@@ -86459,15 +86459,13 @@ paths:
           name: district
           required: false
           schema:
-            maxLength: 40
-            minLength: 1
+            pattern: ^[A-Za-z0-9]{1,40}$
             type: string
         - in: query
           name: province
           required: false
           schema:
-            maxLength: 40
-            minLength: 1
+            pattern: ^[A-Za-z0-9]{1,40}$
             type: string
       responses:
         "200":
@@ -86543,8 +86541,7 @@ paths:
           name: province
           required: true
           schema:
-            maxLength: 40
-            minLength: 1
+            pattern: ^[A-Za-z0-9]{1,40}$
             type: string
       responses:
         "200":

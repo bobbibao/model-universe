@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { personal } from '#platform/http/personal.js';
+import { daySchema } from '#platform/http/request.schema.js';
 import { PRINT_STATES } from '../../application/shipments/shipment.repository.interface.js';
 import { LABEL_SIZES, MAX_LABELS } from '../../domain/print-batch.js';
 
 export const printQueueSchema = z.object({
   state: z.enum(PRINT_STATES).default('unprinted'),
-  day: z.iso.date().nullable().default(null).describe('The day in Vietnam when the waybills were made.'),
+  day: daySchema.nullable().default(null).describe('The day in Vietnam when the waybills were made.'),
 });
 export type PrintQueueDto = z.output<typeof printQueueSchema>;
 

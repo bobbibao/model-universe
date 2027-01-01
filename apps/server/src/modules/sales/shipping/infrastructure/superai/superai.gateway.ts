@@ -1,6 +1,15 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { circuitBreaker, ConsecutiveBreaker, ExponentialBackoff, handleType, retry, wrap } from 'cockatiel';
+import {
+  circuitBreaker,
+  ConsecutiveBreaker,
+  ExponentialBackoff,
+  handleType,
+  type IPolicy,
+  isBrokenCircuitError,
+  retry,
+  wrap,
+} from 'cockatiel';
 import { LRUCache } from 'lru-cache';
 import type { z } from 'zod';
 import { ConflictError, UnavailableError } from '#common/domain/errors.js';
@@ -34,6 +43,7 @@ const DAY_MS = 86_400_000;
 const MAX_NOTE_LENGTH = 500;
 /** The whole label of the carrier, on paper of 100 x 150 mm. */
 const LABEL_SIZE = 'S10';
+const UNKNOWN_STATUS = new Set([400, 404, 422]);
 
 interface IRequest {
   readonly method: 'GET' | 'POST';
@@ -172,7 +182,7 @@ export class SuperAiGateway implements ICarrierGateway {
   async findLabelsUrl(trackingNumbers: readonly string[]): Promise<string> {
     const request = { method: 'POST', path: '/orders/token', body: { code: trackingNumbers } } as const;
     const { token } = await this.withAccountOf((account) =>
-      this.retried.execute(async () => labelTokenSchema.parse(await this.send(request, account))),
+      this.ask(async () => labelTokenSchema.parse(await this.send(request, account))),
     );
     return `${this.options.baseUrl}/v1/platform/orders/label?token=${encodeURIComponent(token)}&size=${LABEL_SIZE}`;
   }
@@ -180,7 +190,7 @@ export class SuperAiGateway implements ICarrierGateway {
   async track(trackingNumber: string): Promise<ICarrierReport> {
     const path = `/orders/info?code=${encodeURIComponent(trackingNumber)}&type=1`;
     const { order } = await this.withAccountOf((token) =>
-      this.retried.execute(async () => trackedSchema.parse(await this.send({ method: 'GET', path }, token))),
+      this.ask(async () => trackedSchema.parse(await this.send({ method: 'GET', path }, token))),
     );
     return {
       ...readStatus(order.status),
@@ -218,23 +228,33 @@ export class SuperAiGateway implements ICarrierGateway {
   }
 
   async registerWebhook(url: string): Promise<void> {
-    await this.breaker.execute(() =>
-      this.send({ method: 'POST', path: '/webhooks/register', body: { webhook_url: url } }, this.token()),
+    await this.ask(
+      () => this.send({ method: 'POST', path: '/webhooks/register', body: { webhook_url: url } }, this.token()),
+      this.breaker,
     );
   }
 
   private async listAreas(path: string, schema: z.ZodType<IArea[]>): Promise<readonly IArea[]> {
     const known = this.areas.get(path);
     if (known) return known;
-    const found = await this.retried.execute(async () => schema.parse(await this.send({ method: 'GET', path }, null)));
+    const found = await this.ask(async () => schema.parse(await this.send({ method: 'GET', path }, null)));
     const areas = found.toSorted((a, b) => a.name.localeCompare(b.name, 'vi'));
     this.areas.set(path, areas);
     return areas;
   }
 
+  /** After several failures in a row nobody waits for SuperAI for a while. */
+  private async ask<T>(call: () => Promise<T>, policy: IPolicy = this.retried): Promise<T> {
+    try {
+      return await policy.execute(call);
+    } catch (error) {
+      throw isBrokenCircuitError(error) ? noAnswer(error) : error;
+    }
+  }
+
   private read<T>(schema: z.ZodType<T>, request: IRequest): Promise<T> {
     const token = this.token();
-    return this.retried.execute(async () => schema.parse(await this.send(request, token)));
+    return this.ask(async () => schema.parse(await this.send(request, token)));
   }
 
   /** The previous account answers for the waybills the current one does not know. */
@@ -255,7 +275,7 @@ export class SuperAiGateway implements ICarrierGateway {
 
   private async send({ method, path, body }: IRequest, token: string | null): Promise<unknown> {
     let response: Response;
-    let content: unknown;
+    let text: string;
     try {
       response = await fetch(`${this.options.baseUrl}/v1/platform${path}`, {
         method,
@@ -263,22 +283,35 @@ export class SuperAiGateway implements ICarrierGateway {
         ...(body !== undefined && { body: JSON.stringify(body) }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      content = await response.json();
+      text = await response.text();
     } catch (error) {
-      throw new UnavailableError('The carriers do not answer right now. Try again.', { cause: error });
+      throw noAnswer(error);
     }
-    const { success: isReadable, data: envelope } = envelopeSchema.safeParse(content);
+    const { success: isReadable, data: envelope } = envelopeSchema.safeParse(readJson(text));
+    // A question about something SuperAI does not know says nothing about SuperAI: it must not open the circuit.
+    if (method === 'GET' && UNKNOWN_STATUS.has(response.status) && !envelope?.error)
+      throw refused(`HTTP ${response.status}`);
     // Only a plain no is a refusal. After anything else SuperAI may have done what we asked.
     if (response.status >= 500 || !isReadable || (!response.ok && !envelope.error))
-      throw new UnavailableError('The carriers do not answer right now. Try again.', {
-        cause: new Error(`SuperAI answered HTTP ${response.status}.`),
-      });
+      throw noAnswer(new Error(`SuperAI answered HTTP ${response.status}.`));
     if (!envelope.error) return envelope.data;
     // SuperAI's own words, field names and codes, are for staff and the log.
-    const explanation = envelope.message === '' ? `HTTP ${response.status}` : envelope.message;
-    throw new ConflictError(`SuperAI refused the request: ${explanation}`, { reason: 'CARRIER_REFUSED' });
+    throw refused(envelope.message === '' ? `HTTP ${response.status}` : envelope.message);
   }
 }
+
+const readJson = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+};
+
+const noAnswer = (cause: unknown) =>
+  new UnavailableError('The carriers do not answer right now. Try again.', { cause });
+const refused = (explanation: string) =>
+  new ConflictError(`SuperAI refused the request: ${explanation}`, { reason: 'CARRIER_REFUSED' });
 
 /** The same request gets the same codes. */
 const simulatedCode = (text: string): string =>

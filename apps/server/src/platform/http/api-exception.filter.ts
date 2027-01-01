@@ -43,6 +43,9 @@ const clientErrorSchema = z.object({
   message: z.string(),
 });
 
+/** Postgres keeps no NUL character in a text: 22021 for a column, 22P05 inside JSON. */
+const unstorableTextSchema = z.object({ original: z.object({ code: z.enum(['22021', '22P05']) }) });
+
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(ApiExceptionFilter.name);
@@ -116,6 +119,11 @@ export class ApiExceptionFilter implements ExceptionFilter {
       const { statusCode, message } = clientError.data;
       return { status: statusCode, body: this.httpError(statusCode, message) };
     }
+    if (unstorableTextSchema.safeParse(exception).success)
+      return {
+        status: HttpStatus.BAD_REQUEST,
+        body: this.httpError(HttpStatus.BAD_REQUEST, 'A text has characters that cannot be kept.'),
+      };
     this.logger.error(exception);
     return { status: HttpStatus.INTERNAL_SERVER_ERROR, body: INTERNAL_ERROR };
   }
