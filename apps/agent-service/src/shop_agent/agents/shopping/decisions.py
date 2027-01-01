@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -26,6 +26,12 @@ PolicyTopic = Literal[
     "goods",
     "account",
 ]
+
+
+def _unsaid_limit(schema: dict[str, Any]) -> None:
+    """The limit of a list stays out of what the model gets: with limits on lists of such objects Gemini refuses the
+    whole form ("too many states for serving"). The description says it, and the answer is still checked against it."""
+    del schema["maxItems"]
 
 
 class StoreRead(BaseModel):
@@ -136,19 +142,24 @@ class Decision(BaseModel):
     """A planning round: request reads, or answer (and propose actions) when the observations suffice."""
 
     reads: list[StoreRead] = Field(
-        max_length=4, description="Reads needed to answer the current request; never mutations."
+        max_length=4,
+        json_schema_extra=_unsaid_limit,
+        description="Reads needed to answer the current request, at most 4; never mutations.",
     )
     actions: list[ActionProposal] = Field(
         max_length=4,
+        json_schema_extra=_unsaid_limit,
         description=(
-            "Editable proposals for actions explicitly requested by the customer. Nothing runs until the customer "
-            "confirms: the answer must say each one is prepared for review, never that it was added, saved or sent."
+            "At most 4 editable proposals for actions explicitly requested by the customer. Nothing runs until the "
+            "customer confirms: the answer must say each one is prepared for review, never that it was added, saved or "
+            "sent."
         ),
     )
     productIds: list[int] = Field(
         max_length=8,
+        json_schema_extra=_unsaid_limit,
         description=(
-            "Recommended catalog product IDs only. Never order, order-line or wishlist record IDs. "
+            "At most 8 recommended catalog product IDs only. Never order, order-line or wishlist record IDs. "
             "Use [] when not recommending products."
         ),
     )
@@ -170,14 +181,19 @@ class FinalDecision(BaseModel):
 
     actions: list[ActionProposal] = Field(
         max_length=4,
+        json_schema_extra=_unsaid_limit,
         description=(
-            "Editable proposals for actions explicitly requested by the customer. Nothing runs until the customer "
-            "confirms: the answer must say each one is prepared for review, never that it was added, saved or sent."
+            "At most 4 editable proposals for actions explicitly requested by the customer. Nothing runs until the "
+            "customer confirms: the answer must say each one is prepared for review, never that it was added, saved or "
+            "sent."
         ),
     )
     productIds: list[int] = Field(
         max_length=8,
-        description="Recommended catalog product IDs only (never order, order-line or wishlist IDs); [] if none.",
+        json_schema_extra=_unsaid_limit,
+        description=(
+            "At most 8 recommended catalog product IDs only (never order, order-line or wishlist IDs); [] if none."
+        ),
     )
     answer: str = Field(min_length=1, max_length=12000)
 

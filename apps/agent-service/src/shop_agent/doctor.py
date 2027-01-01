@@ -1,7 +1,8 @@
 """`shop-agent doctor`: checks that the configured models can drive the agents (ADR-0010).
 
-Static checks need nothing running. `--live` sends one tool-call and one structured-output probe per role, asks Ollama
-for each local model's capabilities and context length, embeds a sentence and asks the decision model one question.
+Static checks need nothing running. `--live` sends one tool-call and one structured-output probe per role, asks the
+customer assistant's models for an answer in its own form, asks Ollama for each local model's capabilities and context
+length, embeds a sentence and asks the decision model one question.
 `--suggest-profile` measures the machine (VRAM, RAM, tokens per second) and recommends a local profile. It never changes
 configuration.
 """
@@ -24,6 +25,7 @@ from langchain_core.tools import tool
 from pydantic import BaseModel
 
 from shop_agent import decision, llm
+from shop_agent.agents.shopping.decisions import Decision
 from shop_agent.config import Settings, get_settings
 
 PROMPT_SHARE_LIMIT = 0.70  # a rendered prompt may use at most 70% of num_ctx
@@ -156,6 +158,19 @@ def live_checks(profile_name: str | None, settings: Settings, report: Report) ->
             report.add(f"structured output {label}", isinstance(probe, Probe) and probe.ok, repr(probe)[:120])
         except Exception as exc:
             report.add(f"structured output {label}", False, repr(exc)[:200])
+    # The largest form of all: a provider can take the small one above, refuse this one, and no customer gets an answer.
+    for role in (llm.ModelRole.SHOPPER, llm.ModelRole.ADVISOR):
+        spec = llm.role_spec(role, profile, settings)
+        name = f"customer's answer {spec.provider}:{spec.model}"
+        try:
+            method = "function_calling" if spec.provider == llm.SCRIPTED else spec.structured_method
+            llm.build_chat_model(spec, settings).with_structured_output(Decision, method=method).invoke(
+                "A customer says hello. Answer in one sentence, without reads, actions or products.",
+                {"metadata": {"script_key": "customer-assistant"}},
+            )
+            report.add(name, True)
+        except Exception as exc:
+            report.add(name, False, repr(exc)[:200])
     try:
         vector = llm.embeddings(profile.name).embed_query("xin chào")
         report.add("embedding probe", len(vector) == llm.EMBEDDING_DIMS, f"{len(vector)} dims")
