@@ -1,0 +1,338 @@
+[
+  {
+    "request": "admin PUT /api/admin/users/<id>/role",
+    "body": { "role": "STAFF" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "address": "53030 Thượng Cường Circle, Cà Mau",
+        "avatar": null,
+        "commerceScopes": [],
+        "createdAt": "2025-12-23",
+        "email": "customer20@example.com",
+        "firstName": "Việt Khải",
+        "gender": "M",
+        "id": "<id 1>",
+        "isActive": true,
+        "lastName": "Ngô",
+        "phone": "0975534978",
+        "role": "STAFF",
+        "updatedAt": "<now>"
+      },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã cập nhật quyền cho người dùng."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin PUT /api/admin/users/<id>/role",
+    "body": { "role": "ADMIN" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "address": "62598 Thanh Hường Hills, Hanoi",
+        "avatar": null,
+        "commerceScopes": [],
+        "createdAt": "2026-04-19",
+        "email": "customer19@example.com",
+        "firstName": "Kim Ánh",
+        "gender": "F",
+        "id": "<id 1>",
+        "isActive": true,
+        "lastName": "Đặng",
+        "phone": "0963398123",
+        "role": "ADMIN",
+        "updatedAt": "<now>"
+      },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã cập nhật quyền cho người dùng."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/commerce/access/<id>",
+    "body": { "reason": "Người duyệt thứ hai", "scopes": ["finance", "compliance"] },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "canAssign": true,
+      "staff": [
+        {
+          "commerceScopes": [],
+          "email": "admin@test.example",
+          "firstName": "Admin",
+          "id": "<id 1>",
+          "isActive": true,
+          "lastName": "Model Universe"
+        },
+        {
+          "commerceScopes": ["finance", "compliance"],
+          "email": "customer19@example.com",
+          "firstName": "Kim Ánh",
+          "id": "<id 2>",
+          "isActive": true,
+          "lastName": "Đặng"
+        }
+      ]
+    }
+  },
+  {
+    "request": "admin POST /api/admin/products/<id>/stock-adjustment",
+    "body": {
+      "expectedStock": 3,
+      "newStock": 20,
+      "note": "Kiểm kho trước khi chạy kiểm thử",
+      "reason": "count",
+      "requestKey": "<uuid>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "delta": 17, "productId": "<productId 1>", "replayed": false, "stock": 20 },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã điều chỉnh tồn kho."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/products/<id>/stock-adjustment",
+    "body": {
+      "expectedStock": 3,
+      "newStock": 20,
+      "note": "Kiểm kho trước khi chạy kiểm thử",
+      "reason": "count",
+      "requestKey": "<uuid>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "admin POST /api/admin/products/<id>/stock-adjustment",
+    "body": {
+      "expectedStock": 2,
+      "newStock": 20,
+      "note": "Kiểm kho trước khi chạy kiểm thử",
+      "reason": "count",
+      "requestKey": "<uuid>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "delta": 18, "productId": "<productId 1>", "replayed": false, "stock": 20 },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã điều chỉnh tồn kho."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/products/<id>/stock-adjustment",
+    "body": {
+      "expectedStock": 3,
+      "newStock": 20,
+      "note": "Kiểm kho trước khi chạy kiểm thử",
+      "reason": "count",
+      "requestKey": "<uuid>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "delta": 17, "productId": "<productId 1>", "replayed": false, "stock": 20 },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã điều chỉnh tồn kho."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/products/<id>/stock-adjustment",
+    "body": {
+      "expectedStock": 2,
+      "newStock": 20,
+      "note": "Kiểm kho trước khi chạy kiểm thử",
+      "reason": "count",
+      "requestKey": "<uuid>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "delta": 18, "productId": "<productId 1>", "replayed": false, "stock": 20 },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã điều chỉnh tồn kho."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/products/<id>/stock-adjustment",
+    "body": {
+      "expectedStock": 2,
+      "newStock": 20,
+      "note": "Kiểm kho trước khi chạy kiểm thử",
+      "reason": "count",
+      "requestKey": "<uuid>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "admin POST /api/admin/products/<id>/stock-adjustment",
+    "body": {
+      "expectedStock": 1,
+      "newStock": 20,
+      "note": "Kiểm kho trước khi chạy kiểm thử",
+      "reason": "count",
+      "requestKey": "<uuid>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "delta": 19, "productId": "<productId 1>", "replayed": false, "stock": 20 },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã điều chỉnh tồn kho."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/products/<id>/stock-adjustment",
+    "body": {
+      "expectedStock": 1,
+      "newStock": 20,
+      "note": "Kiểm kho trước khi chạy kiểm thử",
+      "reason": "count",
+      "requestKey": "<uuid>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "admin POST /api/admin/products/<id>/verify-ownership",
+    "body": { "ownershipVerified": true, "reference": "ACCEPTANCE-OWNERSHIP" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": { "verifiedAt": "<now>" },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/commerce/policies/reservation/approve",
+    "body": {
+      "confirmApproval": true,
+      "reason": "Chỉ dùng cho kiểm thử",
+      "settings": {
+        "dayCutoff": "elapsed_24h",
+        "extensionMode": "original_start_tiers",
+        "priceBasis": "net_merchandise",
+        "ruleVersion": "hold-deposit-2026-10-28"
+      },
+      "version": 0
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "approvedByUserId": "<approvedByUserId 1>",
+        "createdAt": "<now>",
+        "id": "<id 1>",
+        "name": "reservation",
+        "reason": "Chỉ dùng cho kiểm thử",
+        "settings": {
+          "dayCutoff": "elapsed_24h",
+          "extensionMode": "original_start_tiers",
+          "priceBasis": "net_merchandise",
+          "ruleVersion": "hold-deposit-2026-10-28"
+        },
+        "version": 1
+      },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã ghi nhận phê duyệt chính sách."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/commerce/policies/buyback/approve",
+    "body": {
+      "confirmApproval": true,
+      "reason": "Chỉ dùng cho kiểm thử",
+      "settings": { "inboundCod": "not_supported" },
+      "version": 0
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "approvedByUserId": "<approvedByUserId 1>",
+        "createdAt": "<now>",
+        "id": "<id 1>",
+        "name": "buyback",
+        "reason": "Chỉ dùng cho kiểm thử",
+        "settings": { "inboundCod": "not_supported" },
+        "version": 1
+      },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã ghi nhận phê duyệt chính sách."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/commerce/policies/pawn/approve",
+    "body": {
+      "confirmApproval": true,
+      "reason": "Chỉ dùng cho kiểm thử",
+      "settings": {
+        "calculation": "compound_0_3_v2",
+        "cashFlowClock": "elapsed_24h_periods",
+        "dailyRateBasisPoints": 30,
+        "dayCount": "completed_days",
+        "graceDays": 2,
+        "interestStopEvent": "verified_repayment",
+        "legalMode": "approved",
+        "legalReference": "ACCEPTANCE-TEST-ONLY",
+        "rounding": "nearest"
+      },
+      "version": 0
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "approvedByUserId": "<approvedByUserId 1>",
+        "createdAt": "<now>",
+        "id": "<id 1>",
+        "name": "pawn",
+        "reason": "Chỉ dùng cho kiểm thử",
+        "settings": {
+          "calculation": "compound_0_3_v2",
+          "cashFlowClock": "elapsed_24h_periods",
+          "dailyRateBasisPoints": 30,
+          "dayCount": "completed_days",
+          "graceDays": 2,
+          "interestStopEvent": "verified_repayment",
+          "legalApprovedBy": "<legalApprovedBy 1>",
+          "legalMode": "approved",
+          "legalReference": "ACCEPTANCE-TEST-ONLY",
+          "rounding": "nearest"
+        },
+        "version": 1
+      },
+      "statusCode": 200,
+      "toastType": "success",
+      "userMessages": ["Đã ghi nhận phê duyệt chính sách."],
+      "userValidationMessages": []
+    }
+  }
+]

@@ -1,0 +1,3021 @@
+[
+  {
+    "request": "customer POST /api/reservations/quote",
+    "body": { "productId": "<productId 1>", "quantity": 1 },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "blockedReason": null,
+      "days": [10, 15, 25, 30, 45],
+      "discountVnd": 0,
+      "eligible": true,
+      "merchandiseVnd": 1333333,
+      "minimumInitialVnd": 266667,
+      "ruleVersion": "hold-deposit-2026-10-28",
+      "terms": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+      "totalVnd": 1333333
+    }
+  },
+  {
+    "request": "customer POST /api/reservations/quote",
+    "body": { "productId": "<productId 1>", "quantity": 999 },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Mẫu không còn đủ tồn khả dụng."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "guest POST /api/reservations",
+    "body": {
+      "expectedTotal": 1333333,
+      "productId": "<productId 1>",
+      "quantity": 1,
+      "requestKey": "acceptance-hold",
+      "termsAccepted": true,
+      "termsVersion": "hold-deposit-2026-10-28"
+    },
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Bạn cần đăng nhập để tiếp tục."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations",
+    "body": {
+      "expectedTotal": 1333333,
+      "productId": "<productId 1>",
+      "quantity": 1,
+      "requestKey": "acceptance-hold",
+      "termsAccepted": false,
+      "termsVersion": "hold-deposit-2026-10-28"
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Chấp thuận đúng điều khoản giữ hàng đang hiển thị."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations",
+    "body": {
+      "expectedTotal": 1,
+      "productId": "<productId 1>",
+      "quantity": 1,
+      "requestKey": "acceptance-hold",
+      "termsAccepted": true,
+      "termsVersion": "hold-deposit-2026-10-28"
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "PRICE_CHANGED",
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Giá vừa thay đổi. Hãy xem báo giá mới nhất."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations",
+    "body": {
+      "expectedTotal": 1333333,
+      "productId": "<productId 1>",
+      "quantity": 1,
+      "requestKey": "acceptance-hold",
+      "termsAccepted": true,
+      "termsVersion": "hold-deposit-2026-10-28"
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Chỉ giữ hàng sẵn bán đã được xác minh quyền sở hữu."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations",
+    "body": {
+      "expectedTotal": 1333333,
+      "productId": "<productId 1>",
+      "quantity": 1,
+      "requestKey": "acceptance-hold",
+      "termsAccepted": true,
+      "termsVersion": "hold-deposit-2026-10-28"
+    },
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "deliveryMethod": null,
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "expiresAt": null,
+        "extensionDays": 0,
+        "id": "<id 1>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": false,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 0,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "NOT_ACTIVATED",
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "remainingVnd": 1333333,
+        "requestKey": "ACCEPTANCE-HOLD",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": null,
+        "startedAt": null,
+        "status": "awaiting_payment",
+        "totalVnd": 1333333,
+        "unitPriceVnd": 1333333,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 201,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations",
+    "body": {
+      "expectedTotal": 1333333,
+      "productId": "<productId 1>",
+      "quantity": 1,
+      "requestKey": "acceptance-hold",
+      "termsAccepted": true,
+      "termsVersion": "hold-deposit-2026-10-28"
+    },
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "guest GET /api/reservations/<id>",
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 401,
+      "toastType": "error",
+      "userMessages": ["Bạn cần đăng nhập để tiếp tục."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger GET /api/reservations/<id>",
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["Không tìm thấy lượt giữ hàng."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer GET /api/reservations/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "acceptedTerms": {
+        "acceptedAt": "<now>",
+        "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+        "version": "hold-deposit-2026-10-28"
+      },
+      "benefitSnapshot": null,
+      "couponBudgetVnd": 0,
+      "couponId": null,
+      "couponReserved": false,
+      "createdAt": "<now>",
+      "deliveryMethod": null,
+      "depositTransferredAt": null,
+      "depositTransferredVnd": 0,
+      "discountVnd": 0,
+      "disputed": false,
+      "events": [
+        {
+          "action": "requested",
+          "actorUserId": "<actorUserId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "discountVnd": 0,
+            "terms": {
+              "acceptedAt": "<now>",
+              "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+              "version": "hold-deposit-2026-10-28"
+            },
+            "totalVnd": 1333333
+          },
+          "id": "<id 1>",
+          "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+          "reservationId": "<reservationId 1>",
+          "updatedAt": "<now>"
+        }
+      ],
+      "evidence": [],
+      "expiresAt": null,
+      "extensionDays": 0,
+      "forfeitedVnd": 0,
+      "id": "<id 1>",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+      "inventoryAllocated": false,
+      "minimumInitialVnd": 266667,
+      "modelSnapshot": {
+        "condition": "new",
+        "conditionLabels": [],
+        "conditionNodeIds": [],
+        "financeListUnitVnd": 1333333,
+        "itemTypeKey": "new",
+        "modelCode": "RT-002",
+        "modelFamilyId": null,
+        "partnerId": null,
+        "scale": "1/100",
+        "sku": "MU-INERA-RT-002-BAN-THUONG"
+      },
+      "onlinePayment": true,
+      "operations": [],
+      "orderId": null,
+      "originalMerchandiseVnd": 1333333,
+      "paidVnd": 0,
+      "paymentPurpose": "HOLD_DEPOSIT",
+      "paymentReversed": false,
+      "paymentState": "NOT_ACTIVATED",
+      "payments": [],
+      "policyVersion": 1,
+      "productId": "<productId 1>",
+      "productName": "RT-002 - Nemesis (màu gốc)",
+      "quantity": 1,
+      "reconciliationRequired": false,
+      "refundedVnd": 0,
+      "remainingVnd": 1333333,
+      "requestKey": "ACCEPTANCE-HOLD",
+      "ruleVersion": "hold-deposit-2026-10-28",
+      "shipping": null,
+      "startedAt": null,
+      "status": "awaiting_payment",
+      "totalVnd": 1333333,
+      "transfer": {
+        "account": { "accountHolder": "MODEL UNIVERSE TEST", "accountNumber": "000000000000", "bankName": "Test Bank" },
+        "memo": "GH<id>"
+      },
+      "unallocatedVnd": 0,
+      "unitPriceVnd": 1333333,
+      "unresolvedDepositVnd": 0,
+      "updatedAt": "<now>",
+      "userId": "<userId 1>"
+    }
+  },
+  {
+    "request": "stranger POST /api/reservations/<id>/payment-link",
+    "body": { "amountVnd": 266667 },
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["The requested record was not found."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations/<id>/payment-link",
+    "body": { "amountVnd": 266667 },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "accountName": "MODEL UNIVERSE",
+      "accountNumber": "VQRFIXTURE1",
+      "amountVnd": 266667,
+      "bankBin": "970422",
+      "checkoutUrl": "https://pay.payos.vn/web/<payment code>",
+      "description": "H<id>",
+      "expiresAt": "<now+30min>",
+      "paymentPurpose": "HOLD_DEPOSIT",
+      "qrCode": "000201-fixture-<payment code>",
+      "serverTime": "<now>"
+    }
+  },
+  {
+    "request": "customer POST /api/reservations/<id>/payment-link",
+    "body": { "amountVnd": 266668 },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Mã QR đang mở đã chốt số tiền. Hãy đối soát hoặc huỷ QR trước khi đổi số tiền."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "guest POST /api/payments/payos/webhook",
+    "body": {
+      "code": "00",
+      "data": {
+        "accountNumber": "VQRFIXTURE1",
+        "amount": 266667,
+        "code": "00",
+        "counterAccountBankId": "<counterAccountBankId 1>",
+        "counterAccountBankName": "MB BANK",
+        "counterAccountName": "NGUYEN VAN A",
+        "counterAccountNumber": "0123456789",
+        "currency": "VND",
+        "desc": "success",
+        "description": "H<id>",
+        "orderCode": "<payment code>",
+        "paymentLinkId": "link-<payment code>",
+        "reference": "<bank reference>",
+        "transactionDateTime": "2026-12-15 <time>",
+        "virtualAccountName": null,
+        "virtualAccountNumber": null
+      },
+      "desc": "success",
+      "signature": "<hash>",
+      "success": true
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": { "recorded": true }
+  },
+  {
+    "request": "customer POST /api/reservations/<id>/sync-payment",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "acceptedTerms": {
+        "acceptedAt": "<now>",
+        "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+        "version": "hold-deposit-2026-10-28"
+      },
+      "benefitSnapshot": null,
+      "couponBudgetVnd": 0,
+      "couponId": null,
+      "couponReserved": false,
+      "createdAt": "<now>",
+      "deliveryMethod": null,
+      "depositTransferredAt": null,
+      "depositTransferredVnd": 0,
+      "discountVnd": 0,
+      "disputed": false,
+      "events": [
+        {
+          "action": "requested",
+          "actorUserId": "<actorUserId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "discountVnd": 0,
+            "terms": {
+              "acceptedAt": "<now>",
+              "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+              "version": "hold-deposit-2026-10-28"
+            },
+            "totalVnd": 1333333
+          },
+          "id": "<id 1>",
+          "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+          "reservationId": "<reservationId 1>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "payment_confirmed",
+          "actorUserId": "<actorUserId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "activatedAt": "<now>",
+            "amountVnd": 266667,
+            "days": 10,
+            "expiresAt": "<now+10d>",
+            "externalReference": "<bank reference>"
+          },
+          "id": "<id 2>",
+          "reason": "Verified payOS webhook",
+          "reservationId": "<reservationId 1>",
+          "updatedAt": "<now>"
+        }
+      ],
+      "evidence": [],
+      "expiresAt": "<now+10d>",
+      "extensionDays": 0,
+      "forfeitedVnd": 0,
+      "id": "<id 1>",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+      "inventoryAllocated": true,
+      "minimumInitialVnd": 266667,
+      "modelSnapshot": {
+        "condition": "new",
+        "conditionLabels": [],
+        "conditionNodeIds": [],
+        "financeListUnitVnd": 1333333,
+        "itemTypeKey": "new",
+        "modelCode": "RT-002",
+        "modelFamilyId": null,
+        "partnerId": null,
+        "scale": "1/100",
+        "sku": "MU-INERA-RT-002-BAN-THUONG"
+      },
+      "onlinePayment": true,
+      "operations": [],
+      "orderId": null,
+      "originalMerchandiseVnd": 1333333,
+      "paidVnd": 266667,
+      "paymentPurpose": "HOLD_DEPOSIT",
+      "paymentReversed": false,
+      "paymentState": "HOLD_ACTIVE",
+      "payments": [
+        {
+          "amountVnd": 266667,
+          "confirmedByUserId": "<confirmedByUserId 1>",
+          "createdAt": "<now>",
+          "externalReference": "<bank reference>",
+          "id": "<id 1>",
+          "kind": "receipt",
+          "metadata": { "linkId": "<linkId 1>", "verifiedBy": "payos_signature" },
+          "reason": "Verified payOS webhook",
+          "reservationId": "<reservationId 1>",
+          "updatedAt": "<now>"
+        }
+      ],
+      "policyVersion": 1,
+      "productId": "<productId 1>",
+      "productName": "RT-002 - Nemesis (màu gốc)",
+      "quantity": 1,
+      "reconciliationRequired": false,
+      "refundedVnd": 0,
+      "remainingVnd": 1066666,
+      "requestKey": "ACCEPTANCE-HOLD",
+      "ruleVersion": "hold-deposit-2026-10-28",
+      "shipping": null,
+      "startedAt": "<now>",
+      "status": "holding",
+      "totalVnd": 1333333,
+      "transfer": {
+        "account": { "accountHolder": "MODEL UNIVERSE TEST", "accountNumber": "000000000000", "bankName": "Test Bank" },
+        "memo": "GH<id>"
+      },
+      "unallocatedVnd": 0,
+      "unitPriceVnd": 1333333,
+      "unresolvedDepositVnd": 0,
+      "updatedAt": "<now>",
+      "userId": "<userId 1>"
+    }
+  },
+  {
+    "request": "customer GET /api/reservations/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "customer GET /api/reservations/notifications",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": []
+  },
+  {
+    "request": "staff POST /api/admin/reservations/<id>/payment",
+    "body": {
+      "amountVnd": 100000,
+      "bankEvidenceReference": "ACCEPTANCE-STATEMENT",
+      "externalReference": "ACCEPTANCE-HOLD-TOPUP",
+      "moneyVerified": true,
+      "reason": "Đã đối chiếu sao kê"
+    },
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 403,
+      "toastType": "error",
+      "userMessages": ["Tài khoản nhân viên không có quyền thực hiện thao tác này. Hãy nhờ quản trị viên."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/reservations/<id>/payment",
+    "body": {
+      "amountVnd": 100000,
+      "bankEvidenceReference": "ACCEPTANCE-STATEMENT",
+      "externalReference": "ACCEPTANCE-HOLD-TOPUP",
+      "moneyVerified": false,
+      "reason": "Đã đối chiếu sao kê"
+    },
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 400,
+      "toastType": "error",
+      "userMessages": ["Đối chiếu giao dịch thực tế với ngân hàng và ghi tham chiếu bằng chứng."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/reservations/<id>/payment",
+    "body": {
+      "amountVnd": 100000,
+      "bankEvidenceReference": "ACCEPTANCE-STATEMENT",
+      "externalReference": "ACCEPTANCE-HOLD-TOPUP",
+      "moneyVerified": true,
+      "reason": "Đã đối chiếu sao kê"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "customer": {
+          "email": "customer1@example.com",
+          "id": "<id 1>",
+          "name": "Tăng Thảo Trang",
+          "phone": "0995502468"
+        },
+        "deliveryMethod": null,
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "events": [
+          {
+            "action": "requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "discountVnd": 0,
+              "terms": {
+                "acceptedAt": "<now>",
+                "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+                "version": "hold-deposit-2026-10-28"
+              },
+              "totalVnd": 1333333
+            },
+            "id": "<id 2>",
+            "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 266667,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "<bank reference>"
+            },
+            "id": "<id 1>",
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 100000,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "ACCEPTANCE-HOLD-TOPUP"
+            },
+            "id": "<id 3>",
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [],
+        "expiresAt": "<now+10d>",
+        "extensionDays": 0,
+        "forfeitedVnd": 0,
+        "id": "<id 2>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": true,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "onlinePayment": true,
+        "operations": [],
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 366667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "HOLD_ACTIVE",
+        "payments": [
+          {
+            "amountVnd": 266667,
+            "confirmedByUserId": "<confirmedByUserId 1>",
+            "createdAt": "<now>",
+            "externalReference": "<bank reference>",
+            "id": "<id 2>",
+            "kind": "receipt",
+            "metadata": { "linkId": "<linkId 1>", "verifiedBy": "payos_signature" },
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "amountVnd": 100000,
+            "confirmedByUserId": "<confirmedByUserId 2>",
+            "createdAt": "<now>",
+            "externalReference": "ACCEPTANCE-HOLD-TOPUP",
+            "id": "<id 1>",
+            "kind": "receipt",
+            "metadata": { "bankEvidenceReference": "ACCEPTANCE-STATEMENT", "verifiedBy": "finance_bank_review" },
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "refundedVnd": 0,
+        "remainingVnd": 966666,
+        "requestKey": "ACCEPTANCE-HOLD",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": null,
+        "startedAt": "<now>",
+        "status": "holding",
+        "totalVnd": 1333333,
+        "transfer": { "account": null, "memo": "GH<id>" },
+        "unallocatedVnd": 0,
+        "unitPriceVnd": 1333333,
+        "unresolvedDepositVnd": 0,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/reservations/<id>/payment",
+    "body": {
+      "amountVnd": 100000,
+      "bankEvidenceReference": "ACCEPTANCE-STATEMENT",
+      "externalReference": "ACCEPTANCE-HOLD-TOPUP",
+      "moneyVerified": true,
+      "reason": "Đã đối chiếu sao kê"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "admin POST /api/admin/reservations/<id>/extend",
+    "body": { "days": 2, "reason": "Khách xin thêm ngày" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "customer": {
+          "email": "customer1@example.com",
+          "id": "<id 1>",
+          "name": "Tăng Thảo Trang",
+          "phone": "0995502468"
+        },
+        "deliveryMethod": null,
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "events": [
+          {
+            "action": "requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "discountVnd": 0,
+              "terms": {
+                "acceptedAt": "<now>",
+                "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+                "version": "hold-deposit-2026-10-28"
+              },
+              "totalVnd": 1333333
+            },
+            "id": "<id 2>",
+            "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 266667,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "<bank reference>"
+            },
+            "id": "<id 1>",
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 100000,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "ACCEPTANCE-HOLD-TOPUP"
+            },
+            "id": "<id 3>",
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "extended",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": { "days": 2, "expiresAt": "<now+12d>" },
+            "id": "<id 4>",
+            "reason": "Khách xin thêm ngày",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [],
+        "expiresAt": "<now+12d>",
+        "extensionDays": 2,
+        "forfeitedVnd": 0,
+        "id": "<id 2>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": true,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "onlinePayment": true,
+        "operations": [],
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 366667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "HOLD_ACTIVE",
+        "payments": [
+          {
+            "amountVnd": 266667,
+            "confirmedByUserId": "<confirmedByUserId 1>",
+            "createdAt": "<now>",
+            "externalReference": "<bank reference>",
+            "id": "<id 2>",
+            "kind": "receipt",
+            "metadata": { "linkId": "<linkId 1>", "verifiedBy": "payos_signature" },
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "amountVnd": 100000,
+            "confirmedByUserId": "<confirmedByUserId 2>",
+            "createdAt": "<now>",
+            "externalReference": "ACCEPTANCE-HOLD-TOPUP",
+            "id": "<id 1>",
+            "kind": "receipt",
+            "metadata": { "bankEvidenceReference": "ACCEPTANCE-STATEMENT", "verifiedBy": "finance_bank_review" },
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "refundedVnd": 0,
+        "remainingVnd": 966666,
+        "requestKey": "ACCEPTANCE-HOLD",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": null,
+        "startedAt": "<now>",
+        "status": "holding",
+        "totalVnd": 1333333,
+        "transfer": { "account": null, "memo": "GH<id>" },
+        "unallocatedVnd": 0,
+        "unitPriceVnd": 1333333,
+        "unresolvedDepositVnd": 0,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/reservations/<id>/unknown",
+    "body": {},
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["Không tìm thấy thao tác giữ hàng này."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/reservations/<id>/delivery",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "deliveryMethod": "delivery",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["Không tìm thấy lượt giữ hàng."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations/<id>/delivery",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "deliveryMethod": "delivery",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "deliveryMethod": "delivery",
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "events": [
+          {
+            "action": "requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "discountVnd": 0,
+              "terms": {
+                "acceptedAt": "<now>",
+                "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+                "version": "hold-deposit-2026-10-28"
+              },
+              "totalVnd": 1333333
+            },
+            "id": "<id 1>",
+            "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 266667,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "<bank reference>"
+            },
+            "id": "<id 2>",
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 100000,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "ACCEPTANCE-HOLD-TOPUP"
+            },
+            "id": "<id 3>",
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "extended",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": { "days": 2, "expiresAt": "<now+12d>" },
+            "id": "<id 4>",
+            "reason": "Khách xin thêm ngày",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "delivery_requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": { "deliveryMethod": "delivery", "remainingVnd": 966666 },
+            "id": "<id 5>",
+            "reason": "Customer requested fulfillment; COD is limited to the unpaid balance.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [],
+        "expiresAt": "<now+12d>",
+        "extensionDays": 2,
+        "forfeitedVnd": 0,
+        "id": "<id 1>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": true,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "onlinePayment": true,
+        "operations": [],
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 366667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "HOLD_ACTIVE",
+        "payments": [
+          {
+            "amountVnd": 266667,
+            "confirmedByUserId": "<confirmedByUserId 1>",
+            "createdAt": "<now>",
+            "externalReference": "<bank reference>",
+            "id": "<id 1>",
+            "kind": "receipt",
+            "metadata": { "linkId": "<linkId 1>", "verifiedBy": "payos_signature" },
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "amountVnd": 100000,
+            "confirmedByUserId": "<confirmedByUserId 2>",
+            "createdAt": "<now>",
+            "externalReference": "ACCEPTANCE-HOLD-TOPUP",
+            "id": "<id 2>",
+            "kind": "receipt",
+            "metadata": { "bankEvidenceReference": "ACCEPTANCE-STATEMENT", "verifiedBy": "finance_bank_review" },
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "refundedVnd": 0,
+        "remainingVnd": 966666,
+        "requestKey": "ACCEPTANCE-HOLD",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": {
+          "address": "12 Lê Lợi",
+          "city": "Thành phố Hồ Chí Minh",
+          "district": null,
+          "note": null,
+          "phone": "0901234567",
+          "recipientName": "Khách Kiểm Thử",
+          "ward": null
+        },
+        "startedAt": "<now>",
+        "status": "delivery_requested",
+        "totalVnd": 1333333,
+        "transfer": {
+          "account": {
+            "accountHolder": "MODEL UNIVERSE TEST",
+            "accountNumber": "000000000000",
+            "bankName": "Test Bank"
+          },
+          "memo": "GH<id>"
+        },
+        "unallocatedVnd": 0,
+        "unitPriceVnd": 1333333,
+        "unresolvedDepositVnd": 0,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations/<id>/cancel-delivery",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "deliveryMethod": null,
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "events": [
+          {
+            "action": "requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "discountVnd": 0,
+              "terms": {
+                "acceptedAt": "<now>",
+                "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+                "version": "hold-deposit-2026-10-28"
+              },
+              "totalVnd": 1333333
+            },
+            "id": "<id 1>",
+            "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 266667,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "<bank reference>"
+            },
+            "id": "<id 2>",
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 100000,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "ACCEPTANCE-HOLD-TOPUP"
+            },
+            "id": "<id 3>",
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "extended",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": { "days": 2, "expiresAt": "<now+12d>" },
+            "id": "<id 4>",
+            "reason": "Khách xin thêm ngày",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "delivery_requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": { "deliveryMethod": "delivery", "remainingVnd": 966666 },
+            "id": "<id 5>",
+            "reason": "Customer requested fulfillment; COD is limited to the unpaid balance.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "delivery_request_cancelled",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {},
+            "id": "<id 6>",
+            "reason": "Customer cancelled the unconfirmed fulfillment request.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [],
+        "expiresAt": "<now+12d>",
+        "extensionDays": 2,
+        "forfeitedVnd": 0,
+        "id": "<id 1>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": true,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "onlinePayment": true,
+        "operations": [],
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 366667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "HOLD_ACTIVE",
+        "payments": [
+          {
+            "amountVnd": 266667,
+            "confirmedByUserId": "<confirmedByUserId 1>",
+            "createdAt": "<now>",
+            "externalReference": "<bank reference>",
+            "id": "<id 1>",
+            "kind": "receipt",
+            "metadata": { "linkId": "<linkId 1>", "verifiedBy": "payos_signature" },
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "amountVnd": 100000,
+            "confirmedByUserId": "<confirmedByUserId 2>",
+            "createdAt": "<now>",
+            "externalReference": "ACCEPTANCE-HOLD-TOPUP",
+            "id": "<id 2>",
+            "kind": "receipt",
+            "metadata": { "bankEvidenceReference": "ACCEPTANCE-STATEMENT", "verifiedBy": "finance_bank_review" },
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "refundedVnd": 0,
+        "remainingVnd": 966666,
+        "requestKey": "ACCEPTANCE-HOLD",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": null,
+        "startedAt": "<now>",
+        "status": "holding",
+        "totalVnd": 1333333,
+        "transfer": {
+          "account": {
+            "accountHolder": "MODEL UNIVERSE TEST",
+            "accountNumber": "000000000000",
+            "bankName": "Test Bank"
+          },
+          "memo": "GH<id>"
+        },
+        "unallocatedVnd": 0,
+        "unitPriceVnd": 1333333,
+        "unresolvedDepositVnd": 0,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations/<id>/delivery",
+    "body": {
+      "deliveryAddress": {
+        "communeCode": "26734",
+        "communeName": "Phường Bến Thành",
+        "districtCode": "760",
+        "districtName": "Quận 1",
+        "latitude": 10.7731,
+        "longitude": 106.7004,
+        "provinceCode": "79",
+        "provinceName": "Thành phố Hồ Chí Minh",
+        "street": "12 Lê Lợi"
+      },
+      "deliveryMethod": "delivery",
+      "shipping": {
+        "address": "12 Lê Lợi",
+        "city": "Thành phố Hồ Chí Minh",
+        "phone": "0901234567",
+        "recipientName": "Khách Kiểm Thử"
+      }
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "deliveryMethod": "delivery",
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "events": [
+          {
+            "action": "requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "discountVnd": 0,
+              "terms": {
+                "acceptedAt": "<now>",
+                "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+                "version": "hold-deposit-2026-10-28"
+              },
+              "totalVnd": 1333333
+            },
+            "id": "<id 1>",
+            "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 266667,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "<bank reference>"
+            },
+            "id": "<id 2>",
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 100000,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "ACCEPTANCE-HOLD-TOPUP"
+            },
+            "id": "<id 3>",
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "extended",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": { "days": 2, "expiresAt": "<now+12d>" },
+            "id": "<id 4>",
+            "reason": "Khách xin thêm ngày",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "delivery_requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": { "deliveryMethod": "delivery", "remainingVnd": 966666 },
+            "id": "<id 5>",
+            "reason": "Customer requested fulfillment; COD is limited to the unpaid balance.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "delivery_request_cancelled",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {},
+            "id": "<id 6>",
+            "reason": "Customer cancelled the unconfirmed fulfillment request.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "delivery_requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": { "deliveryMethod": "delivery", "remainingVnd": 966666 },
+            "id": "<id 7>",
+            "reason": "Customer requested fulfillment; COD is limited to the unpaid balance.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [],
+        "expiresAt": "<now+12d>",
+        "extensionDays": 2,
+        "forfeitedVnd": 0,
+        "id": "<id 1>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": true,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "onlinePayment": true,
+        "operations": [],
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 366667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "HOLD_ACTIVE",
+        "payments": [
+          {
+            "amountVnd": 266667,
+            "confirmedByUserId": "<confirmedByUserId 1>",
+            "createdAt": "<now>",
+            "externalReference": "<bank reference>",
+            "id": "<id 1>",
+            "kind": "receipt",
+            "metadata": { "linkId": "<linkId 1>", "verifiedBy": "payos_signature" },
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "amountVnd": 100000,
+            "confirmedByUserId": "<confirmedByUserId 2>",
+            "createdAt": "<now>",
+            "externalReference": "ACCEPTANCE-HOLD-TOPUP",
+            "id": "<id 2>",
+            "kind": "receipt",
+            "metadata": { "bankEvidenceReference": "ACCEPTANCE-STATEMENT", "verifiedBy": "finance_bank_review" },
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "refundedVnd": 0,
+        "remainingVnd": 966666,
+        "requestKey": "ACCEPTANCE-HOLD",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": {
+          "address": "12 Lê Lợi",
+          "city": "Thành phố Hồ Chí Minh",
+          "district": null,
+          "note": null,
+          "phone": "0901234567",
+          "recipientName": "Khách Kiểm Thử",
+          "ward": null
+        },
+        "startedAt": "<now>",
+        "status": "delivery_requested",
+        "totalVnd": 1333333,
+        "transfer": {
+          "account": {
+            "accountHolder": "MODEL UNIVERSE TEST",
+            "accountNumber": "000000000000",
+            "bankName": "Test Bank"
+          },
+          "memo": "GH<id>"
+        },
+        "unallocatedVnd": 0,
+        "unitPriceVnd": 1333333,
+        "unresolvedDepositVnd": 0,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/reservations/<id>/confirm-delivery",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "customer": {
+          "email": "customer1@example.com",
+          "id": "<id 1>",
+          "name": "Tăng Thảo Trang",
+          "phone": "0995502468"
+        },
+        "deliveryMethod": "delivery",
+        "depositTransferredAt": "<now>",
+        "depositTransferredVnd": 366667,
+        "discountVnd": 0,
+        "disputed": false,
+        "events": [
+          {
+            "action": "requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "discountVnd": 0,
+              "terms": {
+                "acceptedAt": "<now>",
+                "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+                "version": "hold-deposit-2026-10-28"
+              },
+              "totalVnd": 1333333
+            },
+            "id": "<id 2>",
+            "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 266667,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "<bank reference>"
+            },
+            "id": "<id 1>",
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 100000,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "ACCEPTANCE-HOLD-TOPUP"
+            },
+            "id": "<id 3>",
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "extended",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": { "days": 2, "expiresAt": "<now+12d>" },
+            "id": "<id 4>",
+            "reason": "Khách xin thêm ngày",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "delivery_requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": { "deliveryMethod": "delivery", "remainingVnd": 966666 },
+            "id": "<id 5>",
+            "reason": "Customer requested fulfillment; COD is limited to the unpaid balance.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "delivery_request_cancelled",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {},
+            "id": "<id 6>",
+            "reason": "Customer cancelled the unconfirmed fulfillment request.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "delivery_requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": { "deliveryMethod": "delivery", "remainingVnd": 966666 },
+            "id": "<id 7>",
+            "reason": "Customer requested fulfillment; COD is limited to the unpaid balance.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "fulfillment_confirmed",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": { "codDueVnd": 966666, "orderId": "<orderId 1>" },
+            "id": "<id 8>",
+            "reason": "Shop confirmed fulfillment and stopped expiry; stock allocation transferred to order.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [],
+        "expiresAt": "<now+12d>",
+        "extensionDays": 2,
+        "forfeitedVnd": 0,
+        "id": "<id 2>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": true,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "onlinePayment": true,
+        "operations": [],
+        "orderId": "<orderId 1>",
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 366667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "HOLD_ACTIVE",
+        "payments": [
+          {
+            "amountVnd": 266667,
+            "confirmedByUserId": "<confirmedByUserId 1>",
+            "createdAt": "<now>",
+            "externalReference": "<bank reference>",
+            "id": "<id 2>",
+            "kind": "receipt",
+            "metadata": { "linkId": "<linkId 1>", "verifiedBy": "payos_signature" },
+            "reason": "Verified payOS webhook",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "amountVnd": 100000,
+            "confirmedByUserId": "<confirmedByUserId 2>",
+            "createdAt": "<now>",
+            "externalReference": "ACCEPTANCE-HOLD-TOPUP",
+            "id": "<id 1>",
+            "kind": "receipt",
+            "metadata": { "bankEvidenceReference": "ACCEPTANCE-STATEMENT", "verifiedBy": "finance_bank_review" },
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "refundedVnd": 0,
+        "remainingVnd": 966666,
+        "requestKey": "ACCEPTANCE-HOLD",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": {
+          "address": "12 Lê Lợi",
+          "city": "Thành phố Hồ Chí Minh",
+          "district": null,
+          "note": null,
+          "phone": "0901234567",
+          "recipientName": "Khách Kiểm Thử",
+          "ward": null
+        },
+        "startedAt": "<now>",
+        "status": "fulfilling",
+        "totalVnd": 1333333,
+        "transfer": { "account": null, "memo": "GH<id>" },
+        "unallocatedVnd": 0,
+        "unitPriceVnd": 1333333,
+        "unresolvedDepositVnd": 0,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/reservations/<id>/confirm-delivery",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "customer GET /api/orders/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "address": "12 Lê Lợi",
+      "benefitSnapshot": null,
+      "cancelNote": null,
+      "cancelReason": null,
+      "cancelRequest": null,
+      "cancellationFeeVnd": 0,
+      "cancelledAt": null,
+      "cancelledBy": null,
+      "checkoutDigest": null,
+      "checkoutKey": null,
+      "city": "Thành phố Hồ Chí Minh",
+      "clickId": null,
+      "clickIdType": null,
+      "communeCode": null,
+      "confirmedAt": "<now>",
+      "confirmedByUserId": "<confirmedByUserId 1>",
+      "couponCode": null,
+      "createdAt": "<now>",
+      "createdByUserId": null,
+      "deliveredAt": null,
+      "directSale": null,
+      "directSaleKey": null,
+      "discount": 0,
+      "district": null,
+      "districtCode": null,
+      "estimatedShippingFeeVnd": 0,
+      "freeshipCode": null,
+      "fulfillmentMethod": null,
+      "handoverCode": null,
+      "id": "<id 1>",
+      "items": [
+        {
+          "createdAt": "<now>",
+          "id": "<id 2>",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+          "modelSnapshot": {
+            "condition": "new",
+            "conditionLabels": [],
+            "conditionNodeIds": [],
+            "financeListUnitVnd": 1333333,
+            "itemTypeKey": "new",
+            "modelCode": "RT-002",
+            "modelFamilyId": null,
+            "partnerId": null,
+            "scale": "1/100",
+            "sku": "MU-INERA-RT-002-BAN-THUONG"
+          },
+          "orderId": "<orderId 1>",
+          "productId": "<productId 1>",
+          "productName": "RT-002 - Nemesis (màu gốc)",
+          "quantity": 1,
+          "unitPrice": 1333333,
+          "updatedAt": "<now>"
+        }
+      ],
+      "landingPath": null,
+      "latitude": null,
+      "longitude": null,
+      "meeting": null,
+      "note": "Từ giữ hàng #<id> · giao hàng · thu khi nhận 966.666 ₫.",
+      "paymentDueAt": null,
+      "paymentMethod": "COD",
+      "paymentPlan": "deposit",
+      "paymentPurpose": "PURCHASE_DEPOSIT",
+      "paymentSource": "TRANSFER_PLUS_COD",
+      "paymentStatus": "PENDING",
+      "phone": "0901234567",
+      "pointsUsed": 0,
+      "prepaidVnd": 366667,
+      "prepayments": [{ "amountVnd": 366667, "createdAt": "<now>", "id": "<id 3>", "kind": "receipt" }],
+      "provinceCode": null,
+      "provinceId": null,
+      "recipientName": "Khách Kiểm Thử",
+      "refundToSource": false,
+      "refunds": [],
+      "requiresCollectionConfirmation": true,
+      "salesChannel": "WEBSITE",
+      "shipments": [],
+      "shippingDiscountVnd": 0,
+      "shippingFee": 0,
+      "shippingFeePayer": null,
+      "shippingQuote": null,
+      "status": "PROCESSING",
+      "subtotal": 1333333,
+      "tax": 0,
+      "total": 1333333,
+      "transferInstructions": null,
+      "updatedAt": "<now>",
+      "upfrontDueVnd": 366667,
+      "userId": "<userId 1>",
+      "utmCampaign": null,
+      "utmContent": null,
+      "utmMedium": null,
+      "utmSource": null,
+      "utmTerm": null,
+      "ward": null,
+      "wardId": null
+    }
+  },
+  {
+    "request": "customer POST /api/reservations",
+    "body": {
+      "expectedTotal": 1333333,
+      "productId": "<productId 1>",
+      "quantity": 1,
+      "requestKey": "acceptance-hold-refunded",
+      "termsAccepted": true,
+      "termsVersion": "hold-deposit-2026-10-28"
+    },
+    "status": 201,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "deliveryMethod": null,
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "expiresAt": null,
+        "extensionDays": 0,
+        "id": "<id 1>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": false,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 0,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "NOT_ACTIVATED",
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "remainingVnd": 1333333,
+        "requestKey": "ACCEPTANCE-HOLD-REFUNDED",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": null,
+        "startedAt": null,
+        "status": "awaiting_payment",
+        "totalVnd": 1333333,
+        "unitPriceVnd": 1333333,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 201,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/reservations/<id>/payment",
+    "body": {
+      "amountVnd": 266667,
+      "bankEvidenceReference": "ACCEPTANCE-STATEMENT",
+      "externalReference": "ACCEPTANCE-HOLD-SECOND",
+      "moneyVerified": true,
+      "reason": "Đã đối chiếu sao kê"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "customer": {
+          "email": "customer1@example.com",
+          "id": "<id 1>",
+          "name": "Tăng Thảo Trang",
+          "phone": "0995502468"
+        },
+        "deliveryMethod": null,
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "events": [
+          {
+            "action": "requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "discountVnd": 0,
+              "terms": {
+                "acceptedAt": "<now>",
+                "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+                "version": "hold-deposit-2026-10-28"
+              },
+              "totalVnd": 1333333
+            },
+            "id": "<id 2>",
+            "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 266667,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "ACCEPTANCE-HOLD-SECOND"
+            },
+            "id": "<id 3>",
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [],
+        "expiresAt": "<now+10d>",
+        "extensionDays": 0,
+        "forfeitedVnd": 0,
+        "id": "<id 1>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": true,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "onlinePayment": true,
+        "operations": [],
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 266667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "HOLD_ACTIVE",
+        "payments": [
+          {
+            "amountVnd": 266667,
+            "confirmedByUserId": "<confirmedByUserId 1>",
+            "createdAt": "<now>",
+            "externalReference": "ACCEPTANCE-HOLD-SECOND",
+            "id": "<id 4>",
+            "kind": "receipt",
+            "metadata": { "bankEvidenceReference": "ACCEPTANCE-STATEMENT", "verifiedBy": "finance_bank_review" },
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "refundedVnd": 0,
+        "remainingVnd": 1066666,
+        "requestKey": "ACCEPTANCE-HOLD-REFUNDED",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": null,
+        "startedAt": "<now>",
+        "status": "holding",
+        "totalVnd": 1333333,
+        "transfer": { "account": null, "memo": "GH<id>" },
+        "unallocatedVnd": 0,
+        "unitPriceVnd": 1333333,
+        "unresolvedDepositVnd": 0,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/reservations/<id>/cancel",
+    "body": { "reason": "Không phải của tôi" },
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "NOT_FOUND",
+      "statusCode": 404,
+      "toastType": "error",
+      "userMessages": ["Không tìm thấy lượt giữ hàng."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations/<id>/cancel",
+    "body": { "reason": "Đổi ý" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "deliveryMethod": null,
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "events": [
+          {
+            "action": "requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "discountVnd": 0,
+              "terms": {
+                "acceptedAt": "<now>",
+                "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+                "version": "hold-deposit-2026-10-28"
+              },
+              "totalVnd": 1333333
+            },
+            "id": "<id 1>",
+            "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 266667,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "ACCEPTANCE-HOLD-SECOND"
+            },
+            "id": "<id 2>",
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "cancel_requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": { "depositVnd": 266667, "reviewRequired": true },
+            "id": "<id 3>",
+            "reason": "Đổi ý",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [],
+        "expiresAt": "<now+10d>",
+        "extensionDays": 0,
+        "forfeitedVnd": 0,
+        "id": "<id 4>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": true,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "onlinePayment": true,
+        "operations": [],
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 266667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "HOLD_ACTIVE",
+        "payments": [
+          {
+            "amountVnd": 266667,
+            "confirmedByUserId": "<confirmedByUserId 1>",
+            "createdAt": "<now>",
+            "externalReference": "ACCEPTANCE-HOLD-SECOND",
+            "id": "<id 5>",
+            "kind": "receipt",
+            "metadata": { "bankEvidenceReference": "ACCEPTANCE-STATEMENT", "verifiedBy": "finance_bank_review" },
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "refundedVnd": 0,
+        "remainingVnd": 1066666,
+        "requestKey": "ACCEPTANCE-HOLD-REFUNDED",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": null,
+        "startedAt": "<now>",
+        "status": "cancel_requested",
+        "totalVnd": 1333333,
+        "transfer": {
+          "account": {
+            "accountHolder": "MODEL UNIVERSE TEST",
+            "accountNumber": "000000000000",
+            "bankName": "Test Bank"
+          },
+          "memo": "GH<id>"
+        },
+        "unallocatedVnd": 0,
+        "unitPriceVnd": 1333333,
+        "unresolvedDepositVnd": 0,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "admin POST /api/admin/reservations/<id>/cancel",
+    "body": { "reason": "Đồng ý hủy, không giữ cọc" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "data": {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "customer": {
+          "email": "customer1@example.com",
+          "id": "<id 1>",
+          "name": "Tăng Thảo Trang",
+          "phone": "0995502468"
+        },
+        "deliveryMethod": null,
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "events": [
+          {
+            "action": "requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": {
+              "discountVnd": 0,
+              "terms": {
+                "acceptedAt": "<now>",
+                "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+                "version": "hold-deposit-2026-10-28"
+              },
+              "totalVnd": 1333333
+            },
+            "id": "<id 2>",
+            "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "payment_confirmed",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": {
+              "activatedAt": "<now>",
+              "amountVnd": 266667,
+              "days": 10,
+              "expiresAt": "<now+10d>",
+              "externalReference": "ACCEPTANCE-HOLD-SECOND"
+            },
+            "id": "<id 3>",
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "cancel_requested",
+            "actorUserId": "<actorUserId 1>",
+            "createdAt": "<now>",
+            "details": { "depositVnd": 266667, "reviewRequired": true },
+            "id": "<id 4>",
+            "reason": "Đổi ý",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          },
+          {
+            "action": "cancelled",
+            "actorUserId": "<actorUserId 2>",
+            "createdAt": "<now>",
+            "details": { "depositDisposition": "pending_staff_reconciliation", "depositVnd": 266667 },
+            "id": "<id 5>",
+            "reason": "Đồng ý hủy, không giữ cọc",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "evidence": [],
+        "expiresAt": "<now+10d>",
+        "extensionDays": 0,
+        "forfeitedVnd": 0,
+        "id": "<id 1>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": false,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "onlinePayment": true,
+        "operations": [],
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 266667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "NOT_ACTIVATED",
+        "payments": [
+          {
+            "amountVnd": 266667,
+            "confirmedByUserId": "<confirmedByUserId 1>",
+            "createdAt": "<now>",
+            "externalReference": "ACCEPTANCE-HOLD-SECOND",
+            "id": "<id 6>",
+            "kind": "receipt",
+            "metadata": { "bankEvidenceReference": "ACCEPTANCE-STATEMENT", "verifiedBy": "finance_bank_review" },
+            "reason": "Đã đối chiếu sao kê",
+            "reservationId": "<reservationId 1>",
+            "updatedAt": "<now>"
+          }
+        ],
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "refundedVnd": 0,
+        "remainingVnd": 1066666,
+        "requestKey": "ACCEPTANCE-HOLD-REFUNDED",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": null,
+        "startedAt": "<now>",
+        "status": "cancelled",
+        "totalVnd": 1333333,
+        "transfer": { "account": null, "memo": "GH<id>" },
+        "unallocatedVnd": 0,
+        "unitPriceVnd": 1333333,
+        "unresolvedDepositVnd": 266667,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      "statusCode": 200,
+      "userMessages": [],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "stranger POST /api/reservations/<id>/refund-request",
+    "body": {
+      "accountHolder": "KHACH KIEM THU",
+      "accountNumber": "0123456789",
+      "amountVnd": 266667,
+      "bankName": "970422",
+      "reason": "Hoàn cọc đã hủy",
+      "requestKey": "acceptance-hold-refund"
+    },
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "FORBIDDEN",
+      "statusCode": 403,
+      "toastType": "error",
+      "userMessages": ["You are not permitted to perform this action."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations/<id>/refund-request",
+    "body": {
+      "accountHolder": "KHACH KIEM THU",
+      "accountNumber": "0123456789",
+      "amountVnd": 266668,
+      "bankName": "970422",
+      "reason": "Hoàn cọc đã hủy",
+      "requestKey": "acceptance-hold-refund"
+    },
+    "status": 409,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "statusCode": 409,
+      "toastType": "error",
+      "userMessages": ["Số tiền hoàn vượt khoản còn phải trả sau các yêu cầu đang chờ."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "customer POST /api/reservations/<id>/refund-request",
+    "body": {
+      "accountHolder": "KHACH KIEM THU",
+      "accountNumber": "0123456789",
+      "amountVnd": 266667,
+      "bankName": "970422",
+      "reason": "Hoàn cọc đã hủy",
+      "requestKey": "acceptance-hold-refund"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "amountVnd": "266667",
+      "approvedBy": null,
+      "completedAt": null,
+      "createdAt": "<now>",
+      "details": {
+        "account": { "bank": "970422", "holder": "KHACH KIEM THU", "number": "0123456789" },
+        "accountHash": "<hash>",
+        "history": [{ "action": "requested", "at": "<now>", "by": 2 }],
+        "reason": "Hoàn cọc đã hủy"
+      },
+      "entityId": "<entityId 1>",
+      "id": "<id 1>",
+      "providerEventKey": null,
+      "providerReference": null,
+      "purpose": "hold_refund",
+      "requestDigest": "<hash>",
+      "requestKey": "acceptance-hold-refund",
+      "requestedBy": "<requestedBy 1>",
+      "status": "requested",
+      "updatedAt": "<now>",
+      "version": 0
+    }
+  },
+  {
+    "request": "finance POST /api/admin/commerce/money-operations/<id>/decision",
+    "body": { "approved": true, "expectedVersion": 0, "reason": "Đã đối chiếu" },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "amountVnd": "266667",
+      "approvedBy": "<approvedBy 1>",
+      "completedAt": null,
+      "createdAt": "<now>",
+      "details": {
+        "account": { "bank": "970422", "holder": "KHACH KIEM THU", "number": "0123456789" },
+        "accountHash": "<hash>",
+        "history": [
+          { "action": "requested", "at": "<now>", "by": 2 },
+          { "action": "approved", "at": "<now>", "by": 20, "reason": "Đã đối chiếu" }
+        ],
+        "reason": "Hoàn cọc đã hủy"
+      },
+      "entityId": "<entityId 1>",
+      "id": "<id 1>",
+      "providerEventKey": null,
+      "providerReference": null,
+      "purpose": "hold_refund",
+      "requestDigest": "<hash>",
+      "requestKey": "acceptance-hold-refund",
+      "requestedBy": "<requestedBy 1>",
+      "status": "approved",
+      "updatedAt": "<now>",
+      "version": 1
+    }
+  },
+  {
+    "request": "guest POST /api/payments/bank/confirmation",
+    "body": {
+      "accountHash": "<hash>",
+      "amountVnd": 266667,
+      "nonce": "acceptance-acceptance-hold-refund",
+      "operationId": "<operationId 1>",
+      "reference": "ACCEPTANCE-PAYOUT-ACCEPTANCE-HOLD-REFUND",
+      "status": "SUCCEEDED",
+      "timestamp": "<now>"
+    },
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": { "recorded": true }
+  },
+  {
+    "request": "customer GET /api/reservations/<id>",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "acceptedTerms": {
+        "acceptedAt": "<now>",
+        "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+        "version": "hold-deposit-2026-10-28"
+      },
+      "benefitSnapshot": null,
+      "couponBudgetVnd": 0,
+      "couponId": null,
+      "couponReserved": false,
+      "createdAt": "<now>",
+      "deliveryMethod": null,
+      "depositTransferredAt": null,
+      "depositTransferredVnd": 0,
+      "discountVnd": 0,
+      "disputed": false,
+      "events": [
+        {
+          "action": "requested",
+          "actorUserId": "<actorUserId 1>",
+          "createdAt": "<now>",
+          "details": {
+            "discountVnd": 0,
+            "terms": {
+              "acceptedAt": "<now>",
+              "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+              "version": "hold-deposit-2026-10-28"
+            },
+            "totalVnd": 1333333
+          },
+          "id": "<id 1>",
+          "reason": "Accepted hold terms and net merchandise quote; no stock held before verified payment.",
+          "reservationId": "<reservationId 1>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "payment_confirmed",
+          "actorUserId": "<actorUserId 2>",
+          "createdAt": "<now>",
+          "details": {
+            "activatedAt": "<now>",
+            "amountVnd": 266667,
+            "days": 10,
+            "expiresAt": "<now+10d>",
+            "externalReference": "ACCEPTANCE-HOLD-SECOND"
+          },
+          "id": "<id 2>",
+          "reason": "Đã đối chiếu sao kê",
+          "reservationId": "<reservationId 1>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "cancel_requested",
+          "actorUserId": "<actorUserId 1>",
+          "createdAt": "<now>",
+          "details": { "depositVnd": 266667, "reviewRequired": true },
+          "id": "<id 3>",
+          "reason": "Đổi ý",
+          "reservationId": "<reservationId 1>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "cancelled",
+          "actorUserId": "<actorUserId 2>",
+          "createdAt": "<now>",
+          "details": { "depositDisposition": "pending_staff_reconciliation", "depositVnd": 266667 },
+          "id": "<id 4>",
+          "reason": "Đồng ý hủy, không giữ cọc",
+          "reservationId": "<reservationId 1>",
+          "updatedAt": "<now>"
+        },
+        {
+          "action": "refund_provider_confirmed",
+          "actorUserId": "<actorUserId 3>",
+          "createdAt": "<now>",
+          "details": {
+            "amountVnd": 266667,
+            "operationId": "<operationId 1>",
+            "reference": "ACCEPTANCE-PAYOUT-ACCEPTANCE-HOLD-REFUND"
+          },
+          "id": "<id 5>",
+          "reason": "Hoàn cọc đã hủy",
+          "reservationId": "<reservationId 1>",
+          "updatedAt": "<now>"
+        }
+      ],
+      "evidence": [],
+      "expiresAt": "<now+10d>",
+      "extensionDays": 0,
+      "forfeitedVnd": 0,
+      "id": "<id 6>",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+      "inventoryAllocated": false,
+      "minimumInitialVnd": 266667,
+      "modelSnapshot": {
+        "condition": "new",
+        "conditionLabels": [],
+        "conditionNodeIds": [],
+        "financeListUnitVnd": 1333333,
+        "itemTypeKey": "new",
+        "modelCode": "RT-002",
+        "modelFamilyId": null,
+        "partnerId": null,
+        "scale": "1/100",
+        "sku": "MU-INERA-RT-002-BAN-THUONG"
+      },
+      "onlinePayment": true,
+      "operations": [
+        {
+          "amountVnd": "266667",
+          "approvedBy": "<approvedBy 1>",
+          "completedAt": "<now>",
+          "createdAt": "<now>",
+          "details": {
+            "account": { "bank": "970422", "holder": "KHACH KIEM THU", "number": "0123456789" },
+            "accountHash": "<hash>",
+            "history": [
+              { "action": "requested", "at": "<now>", "by": 2 },
+              { "action": "approved", "at": "<now>", "by": 20, "reason": "Đã đối chiếu" },
+              { "action": "provider_confirmed", "at": "<now>", "reference": "ACCEPTANCE-PAYOUT-ACCEPTANCE-HOLD-REFUND" }
+            ],
+            "reason": "Hoàn cọc đã hủy"
+          },
+          "entityId": "<entityId 1>",
+          "id": "<id 6>",
+          "providerEventKey": "acceptance-acceptance-hold-refund",
+          "providerReference": "ACCEPTANCE-PAYOUT-ACCEPTANCE-HOLD-REFUND",
+          "purpose": "hold_refund",
+          "requestDigest": "<hash>",
+          "requestKey": "acceptance-hold-refund",
+          "requestedBy": "<requestedBy 1>",
+          "status": "completed",
+          "updatedAt": "<now>",
+          "version": 2
+        }
+      ],
+      "orderId": null,
+      "originalMerchandiseVnd": 1333333,
+      "paidVnd": 266667,
+      "paymentPurpose": "HOLD_DEPOSIT",
+      "paymentReversed": false,
+      "paymentState": "NOT_ACTIVATED",
+      "payments": [
+        {
+          "amountVnd": 266667,
+          "confirmedByUserId": "<confirmedByUserId 1>",
+          "createdAt": "<now>",
+          "externalReference": "ACCEPTANCE-HOLD-SECOND",
+          "id": "<id 7>",
+          "kind": "receipt",
+          "metadata": { "bankEvidenceReference": "ACCEPTANCE-STATEMENT", "verifiedBy": "finance_bank_review" },
+          "reason": "Đã đối chiếu sao kê",
+          "reservationId": "<reservationId 1>",
+          "updatedAt": "<now>"
+        },
+        {
+          "amountVnd": 266667,
+          "confirmedByUserId": "<confirmedByUserId 2>",
+          "createdAt": "<now>",
+          "externalReference": "ACCEPTANCE-PAYOUT-ACCEPTANCE-HOLD-REFUND",
+          "id": "<id 8>",
+          "kind": "refund",
+          "metadata": { "operationId": "<operationId 1>", "verifiedBy": "bank_signature" },
+          "reason": "Hoàn cọc đã hủy",
+          "reservationId": "<reservationId 1>",
+          "updatedAt": "<now>"
+        }
+      ],
+      "policyVersion": 1,
+      "productId": "<productId 1>",
+      "productName": "RT-002 - Nemesis (màu gốc)",
+      "quantity": 1,
+      "reconciliationRequired": false,
+      "refundedVnd": 266667,
+      "remainingVnd": 1066666,
+      "requestKey": "ACCEPTANCE-HOLD-REFUNDED",
+      "ruleVersion": "hold-deposit-2026-10-28",
+      "shipping": null,
+      "startedAt": "<now>",
+      "status": "cancelled",
+      "totalVnd": 1333333,
+      "transfer": {
+        "account": { "accountHolder": "MODEL UNIVERSE TEST", "accountNumber": "000000000000", "bankName": "Test Bank" },
+        "memo": "GH<id>"
+      },
+      "unallocatedVnd": 0,
+      "unitPriceVnd": 1333333,
+      "unresolvedDepositVnd": 0,
+      "updatedAt": "<now>",
+      "userId": "<userId 1>"
+    }
+  },
+  {
+    "request": "customer GET /api/reservations",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": [
+      {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "deliveryMethod": null,
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "expiresAt": "<now+10d>",
+        "extensionDays": 0,
+        "id": "<id 1>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": false,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 266667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "NOT_ACTIVATED",
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "remainingVnd": 1066666,
+        "requestKey": "ACCEPTANCE-HOLD-REFUNDED",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": null,
+        "startedAt": "<now>",
+        "status": "cancelled",
+        "totalVnd": 1333333,
+        "unitPriceVnd": 1333333,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "deliveryMethod": "delivery",
+        "depositTransferredAt": "<now>",
+        "depositTransferredVnd": 366667,
+        "discountVnd": 0,
+        "disputed": false,
+        "expiresAt": "<now+12d>",
+        "extensionDays": 2,
+        "id": "<id 2>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": true,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "orderId": "<orderId 1>",
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 366667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "HOLD_ACTIVE",
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "remainingVnd": 966666,
+        "requestKey": "ACCEPTANCE-HOLD",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": {
+          "address": "12 Lê Lợi",
+          "city": "Thành phố Hồ Chí Minh",
+          "district": null,
+          "note": null,
+          "phone": "0901234567",
+          "recipientName": "Khách Kiểm Thử",
+          "ward": null
+        },
+        "startedAt": "<now>",
+        "status": "fulfilling",
+        "totalVnd": 1333333,
+        "unitPriceVnd": 1333333,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      }
+    ]
+  },
+  {
+    "request": "staff GET /api/admin/reservations",
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": {
+      "errorCode": "FORBIDDEN",
+      "statusCode": 403,
+      "toastType": "error",
+      "userMessages": ["You are not permitted to perform this action."],
+      "userValidationMessages": []
+    }
+  },
+  {
+    "request": "staff GET /api/admin/reservations/expired",
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": "<same as above>"
+  },
+  {
+    "request": "admin GET /api/admin/reservations",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": [
+      {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "customer": {
+          "email": "customer1@example.com",
+          "id": "<id 1>",
+          "name": "Tăng Thảo Trang",
+          "phone": "0995502468"
+        },
+        "deliveryMethod": null,
+        "depositTransferredAt": null,
+        "depositTransferredVnd": 0,
+        "discountVnd": 0,
+        "disputed": false,
+        "expiresAt": "<now+10d>",
+        "extensionDays": 0,
+        "id": "<id 1>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": false,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "orderId": null,
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 266667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "NOT_ACTIVATED",
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "remainingVnd": 1066666,
+        "requestKey": "ACCEPTANCE-HOLD-REFUNDED",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": null,
+        "startedAt": "<now>",
+        "status": "cancelled",
+        "totalVnd": 1333333,
+        "unitPriceVnd": 1333333,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      },
+      {
+        "acceptedTerms": {
+          "acceptedAt": "<now>",
+          "text": "Cọc giữ hàng tính trên tiền hàng sau ưu đãi hợp lệ, không gồm phí giao/COD chưa chốt. Dưới 20% chưa kích hoạt; 20–dưới 40%: 10 ngày; 40–dưới 50%: 15 ngày; 50–dưới 60%: 25 ngày; 60–dưới 70%: 30 ngày; 70–dưới 100%: 45 ngày; đúng 100%: đã trả đủ. Chỉ bắt đầu khi tiền hợp lệ và tồn kho đã được đặt giữ thành công; mỗi ngày là 24 giờ. Cọc thêm vượt mốc tính hạn từ lúc bắt đầu ban đầu, trong cùng mốc không đổi hạn. Tiền đến sau hạn, vượt tiền hàng hoặc khi hết tồn được đối soát, không tự kích hoạt lại. Hủy, sai SKU, shop không giao hoặc tranh chấp cần duyệt; không tự tịch thu cọc. Hoàn tiền chỉ hoàn tất khi ngân hàng xác nhận. Cọc chuyển vào đơn mua tối đa một lần; phí vận chuyển chốt riêng.",
+          "version": "hold-deposit-2026-10-28"
+        },
+        "benefitSnapshot": null,
+        "couponBudgetVnd": 0,
+        "couponId": null,
+        "couponReserved": false,
+        "createdAt": "<now>",
+        "customer": {
+          "email": "customer1@example.com",
+          "id": "<id 1>",
+          "name": "Tăng Thảo Trang",
+          "phone": "0995502468"
+        },
+        "deliveryMethod": "delivery",
+        "depositTransferredAt": "<now>",
+        "depositTransferredVnd": 366667,
+        "discountVnd": 0,
+        "disputed": false,
+        "expiresAt": "<now+12d>",
+        "extensionDays": 2,
+        "id": "<id 2>",
+        "imageUrl": "https://cdn.shopify.com/s/files/1/0063/8851/4906/files/1.1_18aa3cec-7ac5-4e76-a7c4-3e209cd8a777.jpg?v=1760398329",
+        "inventoryAllocated": true,
+        "minimumInitialVnd": 266667,
+        "modelSnapshot": {
+          "condition": "new",
+          "conditionLabels": [],
+          "conditionNodeIds": [],
+          "financeListUnitVnd": 1333333,
+          "itemTypeKey": "new",
+          "modelCode": "RT-002",
+          "modelFamilyId": null,
+          "partnerId": null,
+          "scale": "1/100",
+          "sku": "MU-INERA-RT-002-BAN-THUONG"
+        },
+        "orderId": "<orderId 1>",
+        "originalMerchandiseVnd": 1333333,
+        "paidVnd": 366667,
+        "paymentPurpose": "HOLD_DEPOSIT",
+        "paymentReversed": false,
+        "paymentState": "HOLD_ACTIVE",
+        "policyVersion": 1,
+        "productId": "<productId 1>",
+        "productName": "RT-002 - Nemesis (màu gốc)",
+        "quantity": 1,
+        "reconciliationRequired": false,
+        "remainingVnd": 966666,
+        "requestKey": "ACCEPTANCE-HOLD",
+        "ruleVersion": "hold-deposit-2026-10-28",
+        "shipping": {
+          "address": "12 Lê Lợi",
+          "city": "Thành phố Hồ Chí Minh",
+          "district": null,
+          "note": null,
+          "phone": "0901234567",
+          "recipientName": "Khách Kiểm Thử",
+          "ward": null
+        },
+        "startedAt": "<now>",
+        "status": "fulfilling",
+        "totalVnd": 1333333,
+        "unitPriceVnd": 1333333,
+        "updatedAt": "<now>",
+        "userId": "<userId 1>"
+      }
+    ]
+  },
+  {
+    "request": "admin GET /api/admin/reservations/expired",
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "response": []
+  }
+]
