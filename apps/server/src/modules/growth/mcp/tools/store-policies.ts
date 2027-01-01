@@ -104,9 +104,10 @@ export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes }: IStoreFacts) =>
   cancellation:
     'An order can be cancelled before it ships. Once a payment has arrived, the customer sends a request on the page of ' +
     'the order or contacts the shop, which cancels and refunds it. Fee: who cancels a COD order after the deposit ' +
-    `leaves ${COD_CANCELLATION_FEE.percent}% of the deposit, at least ${vnd(COD_CANCELLATION_FEE.minimumVnd)} and never more than the deposit; the rest comes back. Nothing is ` +
-    'kept of an order paid in full or of a visit to the shop, nor when the shop cancels or is at fault. A wrong address or phone number: tell ' +
-    'the shop at once, before the parcel leaves.',
+    `leaves ${COD_CANCELLATION_FEE.percent}% of the deposit, at least ${vnd(COD_CANCELLATION_FEE.minimumVnd)} and ` +
+    'never more than the deposit; the rest comes back. Nothing is kept of an order paid in full or of a visit to the ' +
+    'shop, nor when the shop cancels or is at fault. This fee is not for a model that is kept with a deposit, see hold. ' +
+    'Page: /order-history. A wrong address or phone number: tell the shop at once, before the parcel leaves.',
   returns:
     `A return can be requested within ${RETURN_WINDOW_DAYS} days of delivery, on the page of the order: wrong goods, ` +
     'missing parts, a defect nobody mentioned, damage on the way, or another reason. Add a video taken without a break ' +

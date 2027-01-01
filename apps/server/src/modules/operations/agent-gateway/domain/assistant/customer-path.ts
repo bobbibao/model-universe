@@ -3,6 +3,7 @@ const PAGES = new Set([
   '/shop',
   '/search',
   '/cua-hang',
+  '/do-le',
   '/cart',
   '/wishlist',
   '/order-history',
@@ -12,6 +13,11 @@ const PAGES = new Set([
   '/assistant',
   '/auth/signin',
   '/auth/signup',
+  '/auth/forgot-password',
+  '/account/addresses',
+  '/account/assistant',
+  '/account/connections',
+  '/account/notifications',
   '/reservations',
   '/uu-dai',
   '/huong-dan',
@@ -38,6 +44,8 @@ const SEARCH_FILTERS = new Set([
   'page',
 ]);
 const PRODUCT_PAGE = /^\/(?:shop\/product\/([1-9]\d{0,8})|san-pham\/([a-z0-9]+(?:-[a-z0-9]+)*))$/;
+/** A part, a guide and a sale of their own. */
+const OTHER_PAGE = /^\/(?:do-le|huong-dan|su-kien)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_LENGTH = 600;
 const SHOP = 'https://shop.invalid';
 
@@ -52,6 +60,19 @@ export const customerPath = (path: string): string | null => {
   if (!isKnownSearch || (hash && !(pathname === '/cart' && hash === '#checkout'))) return null;
   return `${pathname}${search}${hash}`;
 };
+
+/** An address in a text. Not the tail of a word or a scale: "và/hoặc", 1/144. */
+const STATED_PAGE = /(?<![\p{L}\p{N}:/.-])\/[a-z][a-z0-9-]*(?:\/[a-z0-9-]+)*/gu;
+
+/** The addresses of a text that lead to no page of the shop. */
+export const unknownPagesIn = (text: string): string[] => [
+  ...new Set(
+    (text.match(STATED_PAGE) ?? []).filter((stated) => {
+      const path = stated.replace(/^\/(?:vi|en)(?=\/|$)/, '') || '/';
+      return customerPath(path) === null && !OTHER_PAGE.test(path);
+    }),
+  ),
+];
 
 /** The product a page shows, by id or slug. */
 export const productKeyOf = (path: string): number | string | null => {

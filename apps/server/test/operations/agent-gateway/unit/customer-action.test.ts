@@ -4,7 +4,11 @@ import {
   customerReadSchema,
   withoutNulls,
 } from '#modules/operations/agent-gateway/application/assistant/customer-action.schema.js';
-import { customerPath, productKeyOf } from '#modules/operations/agent-gateway/domain/assistant/customer-path.js';
+import {
+  customerPath,
+  productKeyOf,
+  unknownPagesIn,
+} from '#modules/operations/agent-gateway/domain/assistant/customer-path.js';
 
 describe('the pages the assistant may open', () => {
   it.each([
@@ -68,5 +72,17 @@ describe('what a model writes', () => {
       page: 1,
       sort: 'best_selling',
     });
+  });
+});
+
+describe('the addresses of an answer', () => {
+  it('are pages of the shop, and other slashes are no address', () => {
+    const text =
+      'Xem [Đơn hàng](/order-history), /vi/services/pawn, /do-le/kiem-1 và/hoặc /uu-dai. Tỉ lệ 1/144, https://zalo.me/0373725104.';
+    expect(unknownPagesIn(text)).toEqual([]);
+    expect(unknownPagesIn('Chi tiết ở /services/cancellation và [đây](/chinh-sach).')).toEqual([
+      '/services/cancellation',
+      '/chinh-sach',
+    ]);
   });
 });

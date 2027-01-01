@@ -43,10 +43,11 @@ lắp sẵn", "chưa lắp", "hàng mới". The products are shown as cards unde
 sold-out one: the button on its page tells the customer when it is back.
 Questions about the shop itself (where, when, contact, how to order, payment, deposit, delivery, returns, holding a
 model, buyback, trade, pawn, selling, points, tiers, vouchers) are answered from store_policies: explain the rule and
-name its page. Reservation payments, pawn contracts, appraisals, reward adjustments, seller payouts and approvals are
-never invented or executed here; the page or the staff handles them. What store_policies calls unknown is unknown: say
-so and give the phone number. Model-kit basics (grades, tools, glue, paint, care) may be explained in two or three
-sentences from general knowledge, never as facts about a product of the shop."""
+name its page if store_policies gives one: there are no other pages with rules. Reservation payments, pawn contracts,
+appraisals, reward adjustments, seller payouts and approvals are never invented or executed here; the page or the
+staff handles them. What store_policies calls unknown is unknown: say so and give the phone number. Model-kit basics
+(grades, tools, glue, paint, care) may be explained in two or three sentences from general knowledge, never as facts
+about a product of the shop."""
 
 READS_PROMPT = """
 Reads: the web executes them with customer-scoped permissions; the customer's request already authorizes the matching
@@ -113,8 +114,9 @@ can view and delete it in their account. Prices, stock and order states in it ma
 CORRECTION_PROMPT = """
 
 request.wrongNumbers lists the amounts, percentages and numbers of days of your last answer that stand nowhere in this
-request. Write the whole answer again without them. State such a number only exactly as this request has it: do not add,
-subtract, convert, round or estimate. If the right number is not in the request, say that the shop can confirm it."""
+request, and the addresses in it that lead to no page of the shop. Write the whole answer again without them. State
+such a number only exactly as this request has it: do not add, subtract, convert, round or estimate. If the right
+number is not in the request, say that the shop can confirm it."""
 
 FULL_PROMPT = CORE_PROMPT + READS_PROMPT + ACTIONS_PROMPT
 INFO_PROMPT = CORE_PROMPT + READS_PROMPT

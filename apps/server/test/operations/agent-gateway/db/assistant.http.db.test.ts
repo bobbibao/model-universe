@@ -392,6 +392,14 @@ describe('the numbers of an answer', () => {
     expect(await checks()).toEqual(['shortened', 'shortened', 'shortened']);
   });
 
+  it('are no pages that the shop does not have', async () => {
+    decide(POLICIES);
+    decide({ answer: 'Shop nhận trả hàng. Xem /chinh-sach.', tier: 'fast' });
+    decide({ answer: 'Shop nhận trả hàng. Xem /order-history.', tier: 'fast' });
+    expect((await ask({ message: 'Xem quy định ở đâu?' })).last.answer).toBe('Shop nhận trả hàng. Xem /order-history.');
+    expect(askedOfAgent().at(-1)).toMatchObject({ wrongNumbers: ['/chinh-sach'] });
+  });
+
   it('may be those the customer wrote, and never those the agent searched for', async () => {
     decide({ reads: [{ kind: 'search_products', q: 'zaku', maxPrice: 730_000 }] });
     decide({ answer: 'Dưới 500.000 ₫ chưa có mẫu nào.', tier: 'fast' });

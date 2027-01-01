@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   knownNumbersOf,
   unknownNumbersIn,
-  withoutUnknownNumbers,
+  withoutWrongSentences,
 } from '#modules/operations/agent-gateway/domain/assistant/stated-numbers.js';
 import { AnswerGate } from '#modules/operations/agent-gateway/application/assistant/queries/answer-customer/answer.gate.js';
 
@@ -15,6 +15,7 @@ const SHOP = {
 };
 const known = knownNumbersOf(SHOP, ['Tầm 500 thôi, dưới 2tr thì tốt']);
 const wrong = (text: string) => unknownNumbersIn(text, known);
+const isRight = (text: string) => wrong(text).length === 0;
 
 describe('a number the shop said', () => {
   it.each([
@@ -76,22 +77,19 @@ describe('a number nobody read', () => {
   it('takes its sentence along and leaves the others', () => {
     const text =
       'Shop nhận trả hàng nhé. Bạn có 30 ngày kể từ khi nhận. Hàng phải còn nguyên.\n\n- Giá 899.000 đ\n- Tổng 2.399.000 đ\n- Cọc 10%';
-    expect(withoutUnknownNumbers(text, known)).toBe(
+    expect(withoutWrongSentences(text, isRight)).toBe(
       'Shop nhận trả hàng nhé. Hàng phải còn nguyên.\n\n- Giá 899.000 đ\n\n- Cọc 10%',
     );
-    expect(withoutUnknownNumbers('Bạn có 30 ngày.', known)).toBe('');
+    expect(withoutWrongSentences('Bạn có 30 ngày.', isRight)).toBe('');
   });
 });
 
 describe('an answer while it is written', () => {
   const written = (...deltas: readonly string[]): string => {
     let shown = '';
-    const gate = new AnswerGate(
-      (piece) => {
-        shown = piece.type === 'answer' ? shown + piece.delta : '';
-      },
-      (sentence) => wrong(sentence).length === 0,
-    );
+    const gate = new AnswerGate((piece) => {
+      shown = piece.type === 'answer' ? shown + piece.delta : '';
+    }, isRight);
     for (const delta of deltas) {
       if (delta === 'RESTART') gate.pass({ type: 'restart' });
       else gate.pass({ type: 'answer', delta });

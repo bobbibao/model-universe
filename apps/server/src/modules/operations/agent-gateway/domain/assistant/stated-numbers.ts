@@ -156,13 +156,13 @@ export const sentenceEnd = (text: string): number => {
   return end ? end.index + end[0].length : -1;
 };
 
-/** The text without the sentences that state such a number. */
-export const withoutUnknownNumbers = (text: string, known: KnownNumbers): string => {
+/** The text without its wrong sentences. */
+export const withoutWrongSentences = (text: string, isRight: (sentence: string) => boolean): string => {
   const kept: string[] = [];
   for (let rest = text; rest !== '';) {
     const end = sentenceEnd(rest);
     const sentence = end < 0 ? rest : rest.slice(0, end);
-    if (unknownNumbersIn(sentence, known).length === 0) kept.push(sentence);
+    if (isRight(sentence)) kept.push(sentence);
     // The line goes on after a sentence that is left out.
     else if (sentence.endsWith('\n')) kept.push('\n');
     rest = rest.slice(sentence.length);

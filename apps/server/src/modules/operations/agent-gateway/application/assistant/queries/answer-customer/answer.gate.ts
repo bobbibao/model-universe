@@ -2,8 +2,8 @@ import { sentenceEnd } from '../../../../domain/assistant/stated-numbers.js';
 import type { ReplyPiece } from '../../ports/customer.planner.interface.js';
 
 /**
- * Lets the words of an answer through while the model writes them, but a sentence with a number only once it is whole
- * and right. After a wrong one nothing more is shown: the answer is written again.
+ * Lets the words of an answer through while the model writes them, but a sentence with a number or an address only once
+ * it is whole and right. After a wrong one nothing more is shown: the answer is written again.
  */
 export class AnswerGate {
   private sentence = '';
@@ -37,7 +37,7 @@ export class AnswerGate {
       this.sentence = this.sentence.slice(end);
       this.shownLength = 0;
     }
-    if (!/\d/.test(this.sentence)) this.showUntil(this.sentence.length);
+    if (!/[\d/]/.test(this.sentence)) this.showUntil(this.sentence.length);
   }
 
   private showUntil(end: number): void {

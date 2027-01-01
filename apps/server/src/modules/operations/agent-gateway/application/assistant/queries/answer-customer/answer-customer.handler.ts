@@ -6,7 +6,7 @@ import type { z } from 'zod';
 import { DomainError } from '#common/domain/domain.error.js';
 import { UnavailableError } from '#common/domain/errors.js';
 import { IdentityFacade } from '../../../../../../customers/identity/index.js';
-import { customerPath, productKeyOf, productPath } from '../../../../domain/assistant/customer-path.js';
+import { customerPath, productKeyOf, productPath, unknownPagesIn } from '../../../../domain/assistant/customer-path.js';
 import { ASSISTANT_TEXTS } from '../../assistant-texts.js';
 import { customerDecisionSchema, customerReadSchema, withoutNulls } from '../../customer-action.schema.js';
 import {
@@ -29,7 +29,7 @@ import { ProductsFacade } from '../../../../../../catalog/products/index.js';
 import {
   knownNumbersOf,
   unknownNumbersIn,
-  withoutUnknownNumbers,
+  withoutWrongSentences,
 } from '../../../../domain/assistant/stated-numbers.js';
 import { AnswerGate } from './answer.gate.js';
 import { AnswerCustomerQuery, type IAssistantReply, type ICustomerQuestion } from './answer-customer.query.js';
@@ -166,11 +166,14 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
     let route: Decision['route'];
     let round = 0;
     let known = knownNumbersOf(null, said);
+    /** The numbers nobody read and the pages that do not exist. */
+    const inventedIn = (text: string) => [...unknownNumbersIn(text, known), ...unknownPagesIn(text)];
+    const isRight = (sentence: string) => inventedIn(sentence).length === 0;
 
     const onPiece = (piece: ReplyPiece): void => {
       onProgress(piece.type === 'products' ? { type: 'products', products: facts.cardsOf(piece.productIds) } : piece);
     };
-    const plan = async (readsAllowed: boolean, wrongNumbers: readonly string[] = []): Promise<Decision> => {
+    const plan = async (readsAllowed: boolean, invented: readonly string[] = []): Promise<Decision> => {
       signal.throwIfAborted();
       onProgress({ type: 'progress', step: readsAllowed ? (round++ === 0 ? 'thinking' : 'analyzing') : 'writing' });
       const request = {
@@ -182,10 +185,10 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
         settings,
         visitor: visitorKey,
         ...(profile && { profile }),
-        ...(wrongNumbers.length > 0 && { wrongNumbers }),
+        ...(invented.length > 0 && { wrongNumbers: invented }),
       };
       known = knownNumbersOf([facts.numbersFor(locale), profile], said);
-      const gate = new AnswerGate(onPiece, (sentence) => unknownNumbersIn(sentence, known).length === 0);
+      const gate = new AnswerGate(onPiece, isRight);
       const decision = customerDecisionSchema.parse(
         await this.planner.decide({
           subject,
@@ -220,13 +223,13 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
     }
     let numberCheck: NumberCheck | null = null;
     const isOfModel = !NO_MODEL.has(decision.tier ?? '');
-    const wrongNumbers = isOfModel ? unknownNumbersIn(decision.answer, known) : [];
-    if (wrongNumbers.length > 0) {
+    const invented = isOfModel ? inventedIn(decision.answer) : [];
+    if (invented.length > 0) {
       onPiece({ type: 'restart' });
-      const corrected = await this.unlessItFails(() => plan(false, wrongNumbers), signal);
+      const corrected = await this.unlessItFails(() => plan(false, invented), signal);
       decision = corrected ?? decision;
-      numberCheck = unknownNumbersIn(decision.answer, known).length > 0 ? 'shortened' : 'corrected';
-      decision = { ...decision, answer: withoutUnknownNumbers(decision.answer, known) };
+      numberCheck = isRight(decision.answer) ? 'corrected' : 'shortened';
+      decision = { ...decision, answer: withoutWrongSentences(decision.answer, isRight) };
     }
     const reply = await this.replyOf(decision, facts, { customerUserId, locale });
     signal.throwIfAborted();
