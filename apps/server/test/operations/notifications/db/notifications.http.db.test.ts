@@ -247,6 +247,15 @@ describe('saving', () => {
     expect(await deliveries()).toEqual([]);
   });
 
+  it('sends nothing to an address of nobody, which the copy for staging gives to real customers', async () => {
+    await sequelize.query(`UPDATE identity."user" SET email = email || '.invalid' WHERE id = 1`);
+    await notify();
+    await sendDue();
+    await sequelize.query(`UPDATE identity."user" SET email = replace(email, '.invalid', '') WHERE id = 1`);
+    expect(mailer.sent).toEqual([]);
+    expect(await statuses()).toEqual(['email skipped']);
+  });
+
   it('keeps every notice about the agent and sends at most 20 a day, each key once', async () => {
     const outcomes = [];
     outcomes.push(await notice('ad:1'), await notice('ad:1'));

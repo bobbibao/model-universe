@@ -73,13 +73,13 @@ const changePicturesSchema = z.object({
 @ConnectedTools()
 @UseGuards(ChangeLimitGuard)
 export class PictureTools {
-  private readonly shopUrl: string;
+  private readonly adminUrl: string;
 
   constructor(
     private readonly commandBus: CommandBus,
     config: ConfigService<Env, true>,
   ) {
-    this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
+    this.adminUrl = config.get('ADMIN_PUBLIC_URL', { infer: true });
   }
 
   @Tool({
@@ -127,6 +127,6 @@ export class PictureTools {
     const requester = requesterOf(key, context);
     const changed = await this.commandBus.execute(new ChangePicturesCommand({ ...change, isOldMainKept }, requester));
     const whatNow = 'It is done. undo_change takes it back while nobody changes the product again.';
-    return changeAnswerOf(changed, whatNow, this.shopUrl);
+    return changeAnswerOf(changed, whatNow, this.adminUrl);
   }
 }

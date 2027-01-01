@@ -80,6 +80,7 @@ const isNews = (alert: IAdminAlert, words: Pick<IAdminAlert, 'title' | 'content'
 @Injectable()
 export class NoticesService {
   private readonly shopUrl: string;
+  private readonly adminSite: string;
 
   constructor(
     @Inject(CUSTOMER_NOTICE_REPOSITORY) private readonly customerNotices: ICustomerNoticeRepository,
@@ -92,6 +93,7 @@ export class NoticesService {
     private readonly live: LiveNoticesService,
   ) {
     this.shopUrl = options.shopUrl;
+    this.adminSite = options.adminUrl;
   }
 
   async notifyCustomer({ customerUserId, email, ...notice }: ICustomerNotice, unit: ITransaction): Promise<void> {
@@ -180,7 +182,7 @@ export class NoticesService {
   }
 
   private adminUrl(page: string): string {
-    return `${this.shopUrl}/admin/${page}`;
+    return `${this.adminSite}/admin/${page}`;
   }
 
   private chatDelivery(topic: Topic, message: IChatMessage): INewDelivery {

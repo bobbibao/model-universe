@@ -64,15 +64,15 @@ then shows `Đã hoàn tác`.
 
 ## 6. Rotate a secret
 
-| Secret | Where | Effect while it differs | Steps |
-|---|---|---|---|
-| `AGENT_API_TOKEN` (web) = `SHOP_API_TOKEN` (agent) | both | the agent's writes get 401 and are retried later with the same keys | set both, restart the web, then the agent runtime |
-| `AGENT_ACTOR_SECRET` | both | the console cannot reach the Agent Server (502) | set both, restart both |
-| `AGENT_APPROVAL_SECRET` | web only | a grant signed before the change is refused (403 `approval_required`): a thread acting at that moment records a failed step and reverts its earlier steps; the opportunity can be proposed again | rotate when no thread is acting (**Hoạt động**) |
-| `JWT_SECRET` | web | everyone is signed out | set, restart the web |
-| `ci_reader` / `shop_agent` database passwords | Postgres, `SHOP_READ_DSN` / `DATABASE_URL` | the agent cannot read the shop or its own database | re-run `infra/sql/ci_reader.sql` / `infra/sql/shop_agent.sql` with the new password (both set it each run), update the DSN, restart the agent runtime |
-| Facebook, Meta, Google, TikTok tokens | web only | that platform's calls fail (`platform_error`) | section 13 |
-| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | agent | traces stop; nothing else changes | set both (or unset both to turn tracing off), restart the agent runtime |
+| Secret                                             | Where                                      | Effect while it differs                                                                                                                                                                          | Steps                                                                                                                                                 |
+| -------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AGENT_API_TOKEN` (web) = `SHOP_API_TOKEN` (agent) | both                                       | the agent's writes get 401 and are retried later with the same keys                                                                                                                              | set both, restart the web, then the agent runtime                                                                                                     |
+| `AGENT_ACTOR_SECRET`                               | both                                       | the console cannot reach the Agent Server (502)                                                                                                                                                  | set both, restart both                                                                                                                                |
+| `AGENT_APPROVAL_SECRET`                            | web only                                   | a grant signed before the change is refused (403 `approval_required`): a thread acting at that moment records a failed step and reverts its earlier steps; the opportunity can be proposed again | rotate when no thread is acting (**Hoạt động**)                                                                                                       |
+| `JWT_SECRET`                                       | web                                        | everyone is signed out                                                                                                                                                                           | set, restart the web                                                                                                                                  |
+| `ci_reader` / `shop_agent` database passwords      | Postgres, `SHOP_READ_DSN` / `DATABASE_URL` | the agent cannot read the shop or its own database                                                                                                                                               | re-run `infra/sql/ci_reader.sql` / `infra/sql/shop_agent.sql` with the new password (both set it each run), update the DSN, restart the agent runtime |
+| Facebook, Meta, Google, TikTok tokens              | web only                                   | that platform's calls fail (`platform_error`)                                                                                                                                                    | section 13                                                                                                                                            |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`       | agent                                      | traces stop; nothing else changes                                                                                                                                                                | set both (or unset both to turn tracing off), restart the agent runtime                                                                               |
 
 ## 7. Go live on an ad platform
 
@@ -128,19 +128,19 @@ PostgreSQL and Redis start first, then the migrations run once, then the api and
 Caddy, the only service with a port (127.0.0.1). The shop is at `/`, the admin site at `/admin/`. Without payOS credentials
 the shop keeps the manual bank transfer; without the `R2_*` values nobody can upload files.
 
-| Service | Command in the shared image | Health |
-|---|---|---|
-| `api` | `node dist/src/main.js` | `/api/health/live`, `/api/health/ready` |
-| `worker` | `node dist/src/worker.js` | port 3001, inside the network: `/health/live`, `/health/ready` |
-| `migrate` | `node dist/src/database/migrate.js` | exits 0 |
+| Service   | Command in the shared image         | Health                                                         |
+| --------- | ----------------------------------- | -------------------------------------------------------------- |
+| `api`     | `node dist/src/main.js`             | `/api/health/live`, `/api/health/ready`                        |
+| `worker`  | `node dist/src/worker.js`           | port 3001, inside the network: `/health/live`, `/health/ready` |
+| `migrate` | `node dist/src/database/migrate.js` | exits 0                                                        |
 
 The profile `assistant` (`COMPOSE_PROFILES` in the env file) adds the Agent Server for the shopping assistant and the agent
 pages of the admin site:
 
-| Service | What it does |
-|---|---|
-| `agent-setup` | creates `ci_reader` and the agent's own database, and sets both passwords; runs at every start |
-| `agent` | Aegra with the graphs of `apps/agent-service`; stops at once without the key of its models (`GOOGLE_API_KEY`) |
+| Service       | What it does                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------- |
+| `agent-setup` | creates `ci_reader` and the agent's own database, and sets both passwords; runs at every start                |
+| `agent`       | Aegra with the graphs of `apps/agent-service`; stops at once without the key of its models (`GOOGLE_API_KEY`) |
 
 ```bash
 # Once after the first start, and again after a change of the shop's own documents:
@@ -191,13 +191,13 @@ The sample shop is `tooling/dev/sample/shop.sql`. Loading moves its dates, so it
 days. After a change of a table, or for other sample data, change the shop of `pnpm dev` and write the file again with
 `pnpm --filter @mu/dev save-sample`. Everybody can read it: made-up data only.
 
-| Port | What |
-|---|---|
-| 6050, 6051 | storefront, admin site |
-| 6052, 6053 | api, health of the worker |
+| Port             | What                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| 6050, 6051       | storefront, admin site                                                               |
+| 6052, 6053       | api, health of the worker                                                            |
 | 6054, 6055, 6056 | PostgreSQL (`postgres://mu:dev@localhost:6054/model_universe`), Redis, pictures (S3) |
-| 6057 | Agent Server |
-| 6058 | the models on Google Colab, with `--colab` |
+| 6057             | Agent Server                                                                         |
+| 6058             | the models on Google Colab, with `--colab`                                           |
 
 `DATABASE_URL`, in the environment or in `.env` in the root of the repository, names another database to work on. It gets
 the tables of the platform, and the sample data only while it has no account and no product. A database with other tables
@@ -210,12 +210,12 @@ variables (names in `infra/platform.env.example`) in the same way.
 The AI is part of it: the assistant of the customers and the AI area of the admin site. `pnpm dev` prints which models
 answer. It takes the first of these that it finds, in the environment or in `.env`:
 
-| Setting | Models |
-|---|---|
-| `pnpm dev --colab` | `qwen3.8:27b`, or the one in `LLM_MODEL=ollama:<name>`, on a GPU in your own Google Colab |
-| `GOOGLE_API_KEY` | Gemini, as in the real shop; every answer costs money |
-| `OLLAMA_BASE_URL`, or an Ollama on this machine | `qwen3.5:9b`, or the one in `LLM_MODEL=ollama:<name>`, with `bge-m3` |
-| `LLM_PROFILE=scripted` | none: a few answers written beforehand, to try the buttons |
+| Setting                                         | Models                                                                                    |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `pnpm dev --colab`                              | `qwen3.8:27b`, or the one in `LLM_MODEL=ollama:<name>`, on a GPU in your own Google Colab |
+| `GOOGLE_API_KEY`                                | Gemini, as in the real shop; every answer costs money                                     |
+| `OLLAMA_BASE_URL`, or an Ollama on this machine | `qwen3.5:9b`, or the one in `LLM_MODEL=ollama:<name>`, with `bge-m3`                      |
+| `LLM_PROFILE=scripted`                          | none: a few answers written beforehand, to try the buttons                                |
 
 `pnpm dev --colab` needs [uv](https://docs.astral.sh/uv/) and Colab Pro. It uses Google's own `google-colab-cli`, which
 asks to sign in the first time and keeps the sign-in in the keychain of the machine. It rents an L4. When Google has
@@ -235,13 +235,23 @@ the agent runs here: press **Chạy phát hiện ngay** in the inbox. After a ch
 (`E2E_CHROMIUM_PATH` names a browser other than Chrome, `AI_ANSWER_SECONDS` gives a slow model more time). It needs fresh
 data, `pnpm dev --reset`, because an approved discount limits the next ones.
 
-### Show it online with made-up data
+### Staging, and the real shop
 
-`infra/staging/start.sh` builds the platform, fills it with the sample shop of `pnpm dev` and opens it. It is made
-for a GitHub codespace of this repository (`.devcontainer`), which takes the newest version and runs it by itself
-each time it is opened. With the secret `TUNNEL_TOKEN` the
-shop is at `https://staging.modeluniverse.vn`, for everybody (route of the tunnel: `http://caddy:8080`); without it only
-the owner of the codespace sees it. It sends no mail and takes no money. The admin account is printed at the end.
+`infra/deploy/start.sh` runs both, so what works on staging works there. Its first lines say what is different and what the
+private folder holds.
+
+```bash
+infra/deploy/start.sh staging /workspaces/rehearsal      # https://staging.modeluniverse.vn
+infra/deploy/start.sh production <private folder>        # https://modeluniverse.vn, see section 15
+```
+
+Staging lives in a GitHub codespace of this repository, which takes the newest version and starts it each time somebody
+opens it, and stops some time after nobody uses it any more. It has every real account. Whoever never ordered is a real
+customer: the address ends with `.invalid` there, which is nobody's, so no mail reaches them. Parcels are made up. A payment is a
+real one.
+
+The admin site is only at `https://admin.modeluniverse.vn`, for whichever of the two the tunnel sends it to. Both routes of
+the tunnel, the shop's and the admin site's, say `http://caddy:8080`.
 
 ### Compare with today's shop
 
@@ -259,13 +269,13 @@ SHOP_NODE=/path/to/node22 pnpm shop --real-time   # the same shop today, for a b
 The database is dropped and created again, so its name must end in `_test`. The next port stands in for payOS, the
 carrier and the map, the one after receives the mail; the shop cannot reach anything outside the machine.
 
-| Command | What it does |
-|---|---|
+| Command                                                            | What it does                                                                                                                            |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm compare --base-url <url> --outside-url <url> [--server new]` | Checks a freshly started server. `--server new` uses the paths and answers of `apps/server`, described in `src/recording/new-server.ts` |
-| `pnpm record` | Writes the recordings again from a freshly started copy of today's shop |
-| `pnpm inventory` | Lists every route of today's shop, with callers, inputs, answers, errors and tests, in `.artifacts/ROUTES.md` |
-| `pnpm e2e` | Opens the storefront and the admin at 390 and 1440 px (`STORE_URL`, `OUTSIDE_URL`, `E2E_CHROMIUM_PATH`) |
-| `pnpm seo --expected <url> --actual <url>` | Compares what search engines read on every page of both sitemaps |
+| `pnpm record`                                                      | Writes the recordings again from a freshly started copy of today's shop                                                                 |
+| `pnpm inventory`                                                   | Lists every route of today's shop, with callers, inputs, answers, errors and tests, in `.artifacts/ROUTES.md`                           |
+| `pnpm e2e`                                                         | Opens the storefront and the admin at 390 and 1440 px (`STORE_URL`, `OUTSIDE_URL`, `E2E_CHROMIUM_PATH`)                                 |
+| `pnpm seo --expected <url> --actual <url>`                         | Compares what search engines read on every page of both sitemaps                                                                        |
 
 The flows of the new shop and its admin site run on made-up goods, customers and employees, in CI too. A customer finds a
 model, fills the bag, signs up, orders with a transfer by hand, cancels, asks for a return, holds a model and writes to
@@ -312,12 +322,12 @@ among the options and writes the analysis. Here the agent measures a minute afte
 
 `pnpm --filter @mu/acceptance ai` presses through all of this, on GitHub too.
 
-| Situation | What you see |
-|---|---|
-| Every option breaks a limit, such as the margin floor | no proposal; the thread closes with `no_viable_option` |
-| Agent Server down | the pages of the AI say that it cannot be reached; the shop goes on |
-| `AGENT_ACTOR_SECRET` differs between the server and the agent | the same, and a line in the log of the api |
-| The api is down while the agent acts | the step is tried again; after the last attempt the earlier steps are taken back |
+| Situation                                                     | What you see                                                                     |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Every option breaks a limit, such as the margin floor         | no proposal; the thread closes with `no_viable_option`                           |
+| Agent Server down                                             | the pages of the AI say that it cannot be reached; the shop goes on              |
+| `AGENT_ACTOR_SECRET` differs between the server and the agent | the same, and a line in the log of the api                                       |
+| The api is down while the agent acts                          | the step is tried again; after the last attempt the earlier steps are taken back |
 
 ## 12. Local models (Ollama) for development
 
@@ -337,12 +347,12 @@ they use the `scripted` profile.
 
 3. Set these Ollama environment variables (Windows: System Properties > Environment Variables, then restart Ollama):
 
-   | Variable | Value | Why |
-   |---|---|---|
-   | `OLLAMA_FLASH_ATTENTION` | `1` | less memory for long prompts |
-   | `OLLAMA_KV_CACHE_TYPE` | `q8_0` | halves the KV cache, so 16k context fits an 8 GB card |
-   | `OLLAMA_MAX_LOADED_MODELS` | `2` | the chat model and the embedding model stay loaded |
-   | `OLLAMA_KEEP_ALIVE` | `30m` | no reload between agent runs |
+   | Variable                   | Value  | Why                                                   |
+   | -------------------------- | ------ | ----------------------------------------------------- |
+   | `OLLAMA_FLASH_ATTENTION`   | `1`    | less memory for long prompts                          |
+   | `OLLAMA_KV_CACHE_TYPE`     | `q8_0` | halves the KV cache, so 16k context fits an 8 GB card |
+   | `OLLAMA_MAX_LOADED_MODELS` | `2`    | the chat model and the embedding model stay loaded    |
+   | `OLLAMA_KEEP_ALIVE`        | `30m`  | no reload between agent runs                          |
 
 ### 12.2 Choose a profile
 
@@ -351,12 +361,12 @@ cd apps/agent-service
 uv run shop-agent doctor --suggest-profile     # measures VRAM, RAM and qwen3.5:9b tokens/s, recommends a profile
 ```
 
-| Profile | Chat model (all roles) | Size (Q4) | `num_ctx` | Fits | Notes |
-|---|---|---|---|---|---|
-| `local` (default) | `qwen3.5:9b` | ~6.6 GB | 16384 | 8 GB VRAM, or 16 GB RAM with offload (slow) | tools and thinking, strong Vietnamese; thinking is off in tool loops |
-| `local-small` | `gemma4:e4b` | ~6 GB RAM | 16384 | 4-6 GB VRAM or CPU | plumbing and prompt shape only; weak planner |
-| `local-large` | `qwen3.8:27b` | ~18 GB | 32768 | 24 GB VRAM or a 32-48 GB Apple-silicon Mac | closest to hosted quality: copilot, local evals |
-| (alternative) | `gpt-oss:20b` | ~14 GB | 32768 | 16 GB VRAM | strong tool use, weaker Vietnamese (`LLM_MODEL_<ROLE>=ollama:gpt-oss:20b`) |
+| Profile           | Chat model (all roles) | Size (Q4) | `num_ctx` | Fits                                        | Notes                                                                      |
+| ----------------- | ---------------------- | --------- | --------- | ------------------------------------------- | -------------------------------------------------------------------------- |
+| `local` (default) | `qwen3.5:9b`           | ~6.6 GB   | 16384     | 8 GB VRAM, or 16 GB RAM with offload (slow) | tools and thinking, strong Vietnamese; thinking is off in tool loops       |
+| `local-small`     | `gemma4:e4b`           | ~6 GB RAM | 16384     | 4-6 GB VRAM or CPU                          | plumbing and prompt shape only; weak planner                               |
+| `local-large`     | `qwen3.8:27b`          | ~18 GB    | 32768     | 24 GB VRAM or a 32-48 GB Apple-silicon Mac  | closest to hosted quality: copilot, local evals                            |
+| (alternative)     | `gpt-oss:20b`          | ~14 GB    | 32768     | 16 GB VRAM                                  | strong tool use, weaker Vietnamese (`LLM_MODEL_<ROLE>=ollama:gpt-oss:20b`) |
 
 Do not use `qwen2.5:3b` (the v1 model; it cannot drive a tool loop) or any model without the `tools` capability.
 
@@ -420,7 +430,7 @@ Credentials live only in the web's environment (`apps/web-ecommerce/.env`, `infr
       `pages_read_engagement` and `pages_show_list` (`read_insights` for the post metrics).
 - [ ] `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_ACCESS_TOKEN`; `META_GRAPH_API_VERSION` (default `v24.0`).
 - [ ] Check the post metric names for this API version: `GET /{post-id}?fields=insights.metric(post_media_view,
-      post_total_media_view_unique,post_clicks)` on a real post must answer the three metrics (`POST_METRICS` in
+    post_total_media_view_unique,post_clicks)` on a real post must answer the three metrics (`POST_METRICS` in
       `FacebookGraphPage.ts`). Meta renamed post impression metrics in 2025; adjust the list if it answers an error.
 - [ ] First test: approve one post scheduled a day ahead, check it in Meta Business Suite (scheduled posts), then
       revert the action and check that it is gone.
@@ -536,6 +546,9 @@ and resend, expiry, session revocation, Google signed claims and account linking
 
 ## 15. Cutover: from today's shop to the new platform
 
+The switch itself is `infra/deploy/start.sh production <folder>`, with a copy made after the old shop was turned off and the
+same commit that staging runs. It asks before it starts, and a later run only brings a newer version.
+
 Before the switch:
 
 - [ ] The old data and files are converted with the scripts on the branch `tools/import-old-shop`; the header of
@@ -551,7 +564,8 @@ Before the switch:
       something is wrong. It signs in to each outside system and only reads; R2 gets one tiny object in `setup-check/`,
       which it deletes. It cannot prove `PAYOS_CHECKSUM_KEY` (pay one small order) or the keys of the backup (section 16).
 - [ ] Every employee has an authenticator app at hand; the first sign-in sets it up.
-- [ ] `admin.<shop>` leads to the same Caddy as the shop. `/vi/admin/*` already goes to the new pages.
+- [ ] `ADMIN_PUBLIC_URL` names the host of the admin site, and it leads to the same Caddy as the shop. The shop itself has
+      no `/admin` then. Applications that were connected to another address have to be connected again.
 - [ ] Refunds are paid by hand (`REFUND_PAYOUT_WAY=manual`). Only for `payos`: the payout keys (`PAYOS_PAYOUT_*`) are
       set, and the IPv4 address of the new machine is on the payout allowlist.
 
@@ -625,39 +639,39 @@ An admin connects Claude, Claude Code or ChatGPT to `<shop>/api/mcp/admin`. The 
 that admin, with what the admin allowed. It is another endpoint than `/api/mcp`, which is for everybody and needs no
 sign-in, and than `/api/mcp/account`, which is for customers (section 18).
 
-| Tool | What it answers |
-|---|---|
+| Tool                                     | What it answers                                                                                                |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `list_shop_products`, `get_shop_product` | Products as the admin site shows them, drafts and archived ones too, without the import price and the supplier |
-| `get_stock_history` | How many there are, and the latest corrections by hand, without their notes and who made them |
-| `list_catalog_choices` | Categories, brands, scales and conditions |
-| `list_orders`, `get_order` | Number, state, total and lines of orders, never the customer |
-| `get_connection` | What the connection may do, and when it ends |
-| `list_proposals` | Prices and stock corrections that wait, and what became of the earlier ones |
+| `get_stock_history`                      | How many there are, and the latest corrections by hand, without their notes and who made them                  |
+| `list_catalog_choices`                   | Categories, brands, scales and conditions                                                                      |
+| `list_orders`, `get_order`               | Number, state, total and lines of orders, never the customer                                                   |
+| `get_connection`                         | What the connection may do, and when it ends                                                                   |
+| `list_proposals`                         | Prices and stock corrections that wait, and what became of the earlier ones                                    |
 
 Everything else the admin site shows and does, an application finds first and then runs. In "How many orders wait to be
 sent?" it calls the first tool with "orders waiting", and the second with `AdminOrder.stats`.
 
-| Tool | What it does |
-|---|---|
-| `find_operation` | Finds operations of our API by a few words, with what each one takes and which tool runs it |
-| `read_…` | Runs one that reads, as the admin of the connection. A file comes as a link |
-| `change_…` | Does everyday work at once, such as adding a supplier |
-| `prepare_change` | Changes nothing. Says in Vietnamese what will happen, with the numbers of the shop |
-| `confirm_…` | Does what was prepared, once, within ten minutes, if nothing changed since. See "Confirm with a code" |
-| `keep_photo` | Keeps a photo for the papers of the shop, such as the receipt of a refund: one attached in ChatGPT, or one from a link. Only the shop sees it |
+| Tool             | What it does                                                                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `find_operation` | Finds operations of our API by a few words, with what each one takes and which tool runs it                                                   |
+| `read_…`         | Runs one that reads, as the admin of the connection. A file comes as a link                                                                   |
+| `change_…`       | Does everyday work at once, such as adding a supplier                                                                                         |
+| `prepare_change` | Changes nothing. Says in Vietnamese what will happen, with the numbers of the shop                                                            |
+| `confirm_…`      | Does what was prepared, once, within ten minutes, if nothing changed since. See "Confirm with a code"                                         |
+| `keep_photo`     | Keeps a photo for the papers of the shop, such as the receipt of a refund: one attached in ChatGPT, or one from a link. Only the shop sees it |
 
 The three with "…" are there once for each area an admin allows, so that Claude shows a line for each and a person can
 allow, ask or block area by area:
 
-| Area | To read | At once | After a yes |
-|---|---|---|---|
-| Products, stock and prices | `read_products` | `change_products` | `confirm_products` |
-| Orders, shipping and returns | `read_orders` | `change_orders` | `confirm_orders` |
-| Money, refunds and reports | `read_money` | `change_money` | `confirm_money` |
-| Trade-in, pawn, reservations and partners | `read_trade` | nothing is done at once | `confirm_trade` |
-| Promotions, ads and the market | `read_promotions` | `change_promotions` | `confirm_promotions` |
-| The AI area | `read_assistant` | `change_assistant` | `confirm_assistant` |
-| Accounts, contacts, notices and the audit log | `read_accounts` | `change_accounts` | `confirm_accounts` |
+| Area                                          | To read           | At once                 | After a yes          |
+| --------------------------------------------- | ----------------- | ----------------------- | -------------------- |
+| Products, stock and prices                    | `read_products`   | `change_products`       | `confirm_products`   |
+| Orders, shipping and returns                  | `read_orders`     | `change_orders`         | `confirm_orders`     |
+| Money, refunds and reports                    | `read_money`      | `change_money`          | `confirm_money`      |
+| Trade-in, pawn, reservations and partners     | `read_trade`      | nothing is done at once | `confirm_trade`      |
+| Promotions, ads and the market                | `read_promotions` | `change_promotions`     | `confirm_promotions` |
+| The AI area                                   | `read_assistant`  | `change_assistant`      | `confirm_assistant`  |
+| Accounts, contacts, notices and the audit log | `read_accounts`   | `change_accounts`       | `confirm_accounts`   |
 
 None does the work of another area: the shop refuses it and names the right tool.
 
@@ -675,19 +689,19 @@ messages. What is allowed there can be narrowed later, see the next part.
 
 For products there are seven more, which are easier for an assistant. None of them deletes, publishes or changes a price.
 
-| Tool | What it changes |
-|---|---|
-| `add_product` | Makes a draft, with pictures from links. It goes on sale on the page of the product, or with `AdminProduct.edit` after a confirmation |
-| `edit_product` | Names, texts, brand, scale, category, condition and pictures. **On sale, customers see it at once** |
-| `upload_product_images` | Nothing on any product: it stores pictures attached to the conversation and answers their addresses |
-| `change_product_pictures` | The pictures of one product and nothing else: add, another main one, other ones, their order, take out. **On sale, customers see it at once** |
-| `propose_price`, `propose_stock_change` | Nothing yet: it waits for an admin, see "Approve a proposal" |
-| `undo_change` | Takes back a draft, an edit or an open proposal, if nobody changed it since |
+| Tool                                    | What it changes                                                                                                                               |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `add_product`                           | Makes a draft, with pictures from links. It goes on sale on the page of the product, or with `AdminProduct.edit` after a confirmation         |
+| `edit_product`                          | Names, texts, brand, scale, category, condition and pictures. **On sale, customers see it at once**                                           |
+| `upload_product_images`                 | Nothing on any product: it stores pictures attached to the conversation and answers their addresses                                           |
+| `change_product_pictures`               | The pictures of one product and nothing else: add, another main one, other ones, their order, take out. **On sale, customers see it at once** |
+| `propose_price`, `propose_stock_change` | Nothing yet: it waits for an admin, see "Approve a proposal"                                                                                  |
+| `undo_change`                           | Takes back a draft, an edit or an open proposal, if nobody changed it since                                                                   |
 
 ### Turn it on
 
 1. Set `CONNECTIONS_KEY` in `infra/.env.platform` (`openssl rand -base64 32`) and start the api again. A shop made by
-   `infra/staging/start.sh` or `pnpm dev` has a key of its own already. `check-setup` says whether the key is right.
+   `infra/deploy/start.sh` or `pnpm dev` has a key of its own already. `check-setup` says whether the key is right.
 2. The owner opens **Vận hành AI**, **Ứng dụng kết nối** (`/admin/ai/connections`) and turns the switch on. It is off at
    first, and only the owner may change it.
 
@@ -698,7 +712,7 @@ While it is off, the endpoint, its metadata and the sign-in answer 404, and toke
 The address is on that page. In each case the application opens the shop in a browser. Sign in there as an admin, look at
 the name and at the host the answer goes to, choose what it may do, and enter the password.
 
-- **Claude Code:** `claude mcp add --transport http model-universe-admin https://staging.modeluniverse.vn/api/mcp/admin`,
+- **Claude Code:** `claude mcp add --transport http model-universe-admin https://admin.modeluniverse.vn/api/mcp/admin`,
   then `/mcp` in a session, the server, **Authenticate**.
 - **Claude** (web, desktop, phone): in its settings, under the connectors, add a custom one with the address.
 - **ChatGPT:** in its settings, turn on the developer mode of the apps, then add one with the address and OAuth. The tests
@@ -798,27 +812,27 @@ What an application did is in the audit log as `adminMcp.add`, `.edit`, `.upload
 
 ### When something is wrong
 
-| What you see | Why |
-|---|---|
-| "it lacks orders:read" or another right | The admin did not tick that area, or somebody blocked it since. Open it with **Chỉnh**; when the page says it was not allowed when connecting, withdraw the connection and connect again |
-| "read_shop is no longer there" | The application still knows the tools of before. Refresh the connection there, and begin a new conversation |
-| An application does not find something of the admin site | Its operation has a poor summary (`@ApiOperation`), or is left out in `exceptions.policy.ts` |
-| 404 at every address | The switch is off, or the key is missing |
-| "Cửa hàng không nhận ứng dụng này" | The application is not on the list (`known-application.policy.ts`), or its document could not be read, which the log of the api says |
-| "Yêu cầu kết nối đã hết hạn" | More than 15 minutes went by, or the page was opened in another browser |
-| The application asks to sign in again | 90 days are over, nobody used it for 30 days, somebody withdrew it, or the admin has a new password, role or authenticator app |
-| "Read it again before you change it" | Somebody changed the texts since the application read the product. It reads again and asks again |
-| "Give this older product its place in the catalog" | An older product. Open it on the admin site and save it once |
-| "Something changed since" | An order, a price or a count is another one than when the change was prepared. The application prepares it again |
-| "This confirmation is over" | Ten minutes went by, it was refused, or it belongs to another connection. Prepare it again |
-| "This is still being done, or its answer got lost" | The shop failed in the middle. Look at the record on the admin site before you do it again |
-| 429 | More than 60 changes of one connection within 15 minutes, or too many wrong codes |
-| A picture is refused | It is not public over https, over 5 MB, slower than 10 seconds, or no JPG, PNG or WebP |
-| `INVALID_FILE_REFERENCE` | The application sent a name or a path instead of the file, or an address the shop does not have. Attach the picture again |
-| `FILE_DOWNLOAD_FAILED` | The link to the attached file was over, or the site of the picture did not answer. Send it again |
-| `FILE_TOO_LARGE`, `UNSUPPORTED_IMAGE_FORMAT`, `INVALID_IMAGE_CONTENT` | Over 5 MB; no JPG, PNG or WebP; broken or cut off |
-| `CONTENT_VERSION_CONFLICT` | Somebody changed the product meanwhile. The application reads it again |
-| `MEDIA_UPLOAD_FAILED`, `PRODUCT_IMAGE_UPDATE_FAILED` | The shop failed, and nothing was changed. The incidents on the admin site say why |
+| What you see                                                          | Why                                                                                                                                                                                      |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "it lacks orders:read" or another right                               | The admin did not tick that area, or somebody blocked it since. Open it with **Chỉnh**; when the page says it was not allowed when connecting, withdraw the connection and connect again |
+| "read_shop is no longer there"                                        | The application still knows the tools of before. Refresh the connection there, and begin a new conversation                                                                              |
+| An application does not find something of the admin site              | Its operation has a poor summary (`@ApiOperation`), or is left out in `exceptions.policy.ts`                                                                                             |
+| 404 at every address                                                  | The switch is off, or the key is missing                                                                                                                                                 |
+| "Cửa hàng không nhận ứng dụng này"                                    | The application is not on the list (`known-application.policy.ts`), or its document could not be read, which the log of the api says                                                     |
+| "Yêu cầu kết nối đã hết hạn"                                          | More than 15 minutes went by, or the page was opened in another browser                                                                                                                  |
+| The application asks to sign in again                                 | 90 days are over, nobody used it for 30 days, somebody withdrew it, or the admin has a new password, role or authenticator app                                                           |
+| "Read it again before you change it"                                  | Somebody changed the texts since the application read the product. It reads again and asks again                                                                                         |
+| "Give this older product its place in the catalog"                    | An older product. Open it on the admin site and save it once                                                                                                                             |
+| "Something changed since"                                             | An order, a price or a count is another one than when the change was prepared. The application prepares it again                                                                         |
+| "This confirmation is over"                                           | Ten minutes went by, it was refused, or it belongs to another connection. Prepare it again                                                                                               |
+| "This is still being done, or its answer got lost"                    | The shop failed in the middle. Look at the record on the admin site before you do it again                                                                                               |
+| 429                                                                   | More than 60 changes of one connection within 15 minutes, or too many wrong codes                                                                                                        |
+| A picture is refused                                                  | It is not public over https, over 5 MB, slower than 10 seconds, or no JPG, PNG or WebP                                                                                                   |
+| `INVALID_FILE_REFERENCE`                                              | The application sent a name or a path instead of the file, or an address the shop does not have. Attach the picture again                                                                |
+| `FILE_DOWNLOAD_FAILED`                                                | The link to the attached file was over, or the site of the picture did not answer. Send it again                                                                                         |
+| `FILE_TOO_LARGE`, `UNSUPPORTED_IMAGE_FORMAT`, `INVALID_IMAGE_CONTENT` | Over 5 MB; no JPG, PNG or WebP; broken or cut off                                                                                                                                        |
+| `CONTENT_VERSION_CONFLICT`                                            | Somebody changed the product meanwhile. The application reads it again                                                                                                                   |
+| `MEDIA_UPLOAD_FAILED`, `PRODUCT_IMAGE_UPDATE_FAILED`                  | The shop failed, and nothing was changed. The incidents on the admin site say why                                                                                                        |
 
 ChatGPT has to identify itself with the address `https://chatgpt.com/oauth/client.json`, and signs every request for a
 token with a key from `https://chatgpt.com/oauth/jwks.json`. When the connection fails at the end, after the password,
@@ -837,16 +851,16 @@ own. The switch of admins ends them all. Every new connection is in the audit lo
 
 A customer connects an application to `<shop>/api/mcp/account`. It then works with what is theirs, as the site would.
 
-| Tool | What it does |
-|---|---|
-| `search_products`, `get_product`, `list_product_filters`, `get_store_policies` | The same as at `/api/mcp`, for everybody |
-| `price_cart` | What a cart costs now, with the delivery to an address of theirs and the best vouchers |
-| `prepare_order` | Prepares the order; `confirm_change` then holds the goods and answers the payment |
-| `pay_order` | The link and the QR code of payOS while money is due, and whether it came |
-| `my_orders`, `follow_order` | Their orders, and one in full with its parcels |
-| `return_order` | What can go back until when. A new return needs a video, so it leads to the page of the orders |
-| `my_points`, `spend_points` | Points, tier, rewards and vouchers. Spending is prepared, and `confirm_change` does it |
-| `find_operation`, `read_shop`, `change_shop`, `prepare_change`, `keep_photo` | Everything else of the site, as in section 17: reservations, trade-in, pawns, listings of partners, reviews, addresses, wishlist and notifications |
+| Tool                                                                           | What it does                                                                                                                                       |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `search_products`, `get_product`, `list_product_filters`, `get_store_policies` | The same as at `/api/mcp`, for everybody                                                                                                           |
+| `price_cart`                                                                   | What a cart costs now, with the delivery to an address of theirs and the best vouchers                                                             |
+| `prepare_order`                                                                | Prepares the order; `confirm_change` then holds the goods and answers the payment                                                                  |
+| `pay_order`                                                                    | The link and the QR code of payOS while money is due, and whether it came                                                                          |
+| `my_orders`, `follow_order`                                                    | Their orders, and one in full with its parcels                                                                                                     |
+| `return_order`                                                                 | What can go back until when. A new return needs a video, so it leads to the page of the orders                                                     |
+| `my_points`, `spend_points`                                                    | Points, tier, rewards and vouchers. Spending is prepared, and `confirm_change` does it                                                             |
+| `find_operation`, `read_shop`, `change_shop`, `prepare_change`, `keep_photo`   | Everything else of the site, as in section 17: reservations, trade-in, pawns, listings of partners, reviews, addresses, wishlist and notifications |
 
 **Turn it on:** the owner opens **Vận hành AI**, **Ứng dụng kết nối**. Both switches are off at first.
 

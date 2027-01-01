@@ -1,0 +1,13 @@
+# The way in from outside, beside infra/compose.yaml. Started by infra/deploy/start.sh.
+services:
+  # Every route of the tunnel, the one of the shop and the one of admin.<shop>, says http://caddy:8080.
+  tunnel:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    command: [tunnel, --no-autoupdate, run]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      caddy: { condition: service_healthy }
+    networks: [app]
+    restart: unless-stopped

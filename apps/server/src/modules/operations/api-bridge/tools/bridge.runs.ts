@@ -57,7 +57,7 @@ const opensPages = ({ server }: McpContext): boolean => {
 /** What the tools of an area do, and those of customers for the whole shop. */
 @Injectable()
 export class BridgeRuns {
-  private readonly shopUrl: string;
+  private readonly adminUrl: string;
 
   constructor(
     private readonly catalogue: OperationCatalogue,
@@ -65,7 +65,7 @@ export class BridgeRuns {
     private readonly changes: ApplicationChangesService,
     config: ConfigService<Env, true>,
   ) {
-    this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
+    this.adminUrl = config.get('ADMIN_PUBLIC_URL', { infer: true });
   }
 
   async read({ operation: id, input }: z.output<typeof operationSchema>, context: McpContext): Promise<CallToolResult> {
@@ -93,7 +93,7 @@ export class BridgeRuns {
     assertTool(context, id, areaToolOf(application.audience, area, 'confirm'));
     const outcome = await this.changes.confirm(changeId, application);
     if (outcome) return outcomeAnswer(outcome);
-    const link = `${this.shopUrl}${CONFIRM_PAGE}/${changeId}`;
+    const link = `${this.adminUrl}${CONFIRM_PAGE}/${changeId}`;
     // Somebody who was at the page and did not confirm is not sent there again and again.
     if (opensPages(context) && !context.server.mcpReq.inputResponses)
       return inputRequired({

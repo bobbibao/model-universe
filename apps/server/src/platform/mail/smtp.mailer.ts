@@ -12,7 +12,6 @@ export class SmtpMailer implements IMailer {
   private readonly transporters: Readonly<Record<Mailbox, Transporter>> | null;
   private readonly senders: Readonly<Record<Mailbox, string | undefined>>;
   private readonly replyTo: string | undefined;
-  private readonly onlyTo: string | undefined;
 
   constructor(config: ConfigService<Env, true>) {
     const host = config.get('SMTP_HOST', { infer: true });
@@ -38,7 +37,6 @@ export class SmtpMailer implements IMailer {
     const from = config.get('SMTP_FROM', { infer: true }) ?? user;
     this.senders = { general: from, orders: config.get('SMTP_FROM_ORDERS', { infer: true }) ?? from };
     this.replyTo = config.get('SMTP_REPLY_TO', { infer: true });
-    this.onlyTo = config.get('MAIL_ONLY_TO', { infer: true });
   }
 
   isConfigured(): boolean {
@@ -58,7 +56,7 @@ export class SmtpMailer implements IMailer {
       const sent = (await this.transporters[mailbox].sendMail({
         from: this.senders[mailbox],
         replyTo,
-        to: this.onlyTo ?? to,
+        to,
         subject,
         text,
         html,

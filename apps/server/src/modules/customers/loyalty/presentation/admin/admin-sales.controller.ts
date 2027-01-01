@@ -1,9 +1,11 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import type { Env } from '#platform/config/env.schema.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { CancelSaleCampaignCommand } from '../../application/sales/commands/cancel-sale-campaign/cancel-sale-campaign.command.js';
 import { SaveWeeklySaleRuleCommand } from '../../application/sales/commands/save-weekly-sale-rule/save-weekly-sale-rule.command.js';
@@ -34,13 +36,15 @@ export class AdminSalesController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
+    private readonly config: ConfigService<Env, true>,
   ) {}
 
   @Get()
   @ApiOperation({ summary: 'The latest sales and the rule of the weekly ones' })
   @ApiOkResponse({ standardSchema: saleCampaignsResponseSchema })
-  list(): Promise<ISaleCampaignsView> {
-    return this.queryBus.execute(new GetSaleCampaignsQuery());
+  async list(): Promise<ISaleCampaignsView & { readonly shopUrl: string }> {
+    const sales = await this.queryBus.execute(new GetSaleCampaignsQuery());
+    return { ...sales, shopUrl: this.config.get('SHOP_PUBLIC_URL', { infer: true }) };
   }
 
   @Get('candidates')

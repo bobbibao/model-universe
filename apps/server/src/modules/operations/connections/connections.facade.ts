@@ -30,7 +30,7 @@ const nameOf = (clientId: string): string => findApplication(clientId)?.name ?? 
 export class ConnectionsFacade {
   /** The addresses applications connect to. A token is good for one of them. */
   readonly resources: Readonly<Record<Audience, string>>;
-  readonly issuer: string;
+  readonly issuers: Readonly<Record<Audience, string>>;
 
   constructor(
     @Inject(AUTHORIZATION_SERVER) private readonly server: IAuthorizationServer,
@@ -38,7 +38,7 @@ export class ConnectionsFacade {
     private readonly commandBus: CommandBus,
   ) {
     this.resources = server.resources;
-    this.issuer = server.issuer;
+    this.issuers = server.issuers;
   }
 
   /** Whether the owner has this open. */

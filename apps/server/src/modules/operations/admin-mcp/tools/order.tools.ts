@@ -47,13 +47,13 @@ const ordersAnswerSchema = z.object({
 /** Orders for the assistants of admins: figures and products, never who bought. */
 @ConnectedTools()
 export class OrderTools {
-  private readonly shopUrl: string;
+  private readonly adminUrl: string;
 
   constructor(
     private readonly orders: OrdersFacade,
     config: ConfigService<Env, true>,
   ) {
-    this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
+    this.adminUrl = config.get('ADMIN_PUBLIC_URL', { infer: true });
   }
 
   @Tool({
@@ -95,7 +95,7 @@ export class OrderTools {
   private answerOf({ createdAt, deliveredAt, lines, ...order }: IOrderFigures): z.input<typeof orderSchema> {
     return {
       ...order,
-      url: `${this.shopUrl}/admin/orders/${order.id}`,
+      url: `${this.adminUrl}/admin/orders/${order.id}`,
       placedAt: createdAt.toISOString(),
       deliveredAt: deliveredAt?.toISOString() ?? null,
       lines: [...lines],

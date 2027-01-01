@@ -10,7 +10,7 @@ const OLD_DAYS = 60;
 export const loader = () => loadSales();
 
 export const Page = () => {
-  const { campaigns, weeklyRule, candidates } = useLoaderData<typeof loader>();
+  const { campaigns, weeklyRule, shopUrl, candidates } = useLoaderData<typeof loader>();
   const { revalidate } = useRevalidator();
   const activeOrUpcoming = campaigns.filter((campaign) => {
     const state = stateOf(campaign);
@@ -54,7 +54,7 @@ export const Page = () => {
       <div className="space-y-4">
         <SaleComposer candidates={candidates} onSaved={revalidate} />
         <WeeklyRuleSection key={JSON.stringify(weeklyRule)} rule={weeklyRule} onSaved={revalidate} />
-        <SaleList campaigns={campaigns} onSaved={revalidate} />
+        <SaleList campaigns={campaigns} shopUrl={shopUrl} onSaved={revalidate} />
       </div>
     </ListPage>
   );

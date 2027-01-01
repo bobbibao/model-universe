@@ -36,13 +36,13 @@ type Pictures = [string, ...string[]];
 @ConnectedTools()
 @UseGuards(ChangeLimitGuard)
 export class ChangeTools {
-  private readonly shopUrl: string;
+  private readonly adminUrl: string;
 
   constructor(
     private readonly commandBus: CommandBus,
     config: ConfigService<Env, true>,
   ) {
-    this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
+    this.adminUrl = config.get('ADMIN_PUBLIC_URL', { infer: true });
   }
 
   @Tool({
@@ -148,10 +148,10 @@ export class ChangeTools {
   }
 
   private get waits(): string {
-    return `Nothing changed yet. An admin approves it or not at ${this.shopUrl}${PROPOSALS_PAGE}.`;
+    return `Nothing changed yet. An admin approves it or not at ${this.adminUrl}${PROPOSALS_PAGE}.`;
   }
 
   private answerOf(change: IRecordedChange, whatNow: string): ChangeAnswer {
-    return changeAnswerOf(change, whatNow, this.shopUrl);
+    return changeAnswerOf(change, whatNow, this.adminUrl);
   }
 }

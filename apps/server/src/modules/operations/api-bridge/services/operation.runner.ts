@@ -8,7 +8,12 @@ import type { IActor } from '#platform/auth/actor.interface.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { type ApiError, apiErrorSchema } from '#platform/http/api-error.schema.js';
 import { IdentityFacade } from '../../../customers/identity/index.js';
-import { type ConnectionScope, type IApplicationAtWork, PERSONAL_SCOPE } from '../../connections/index.js';
+import {
+  type Audience,
+  type ConnectionScope,
+  type IApplicationAtWork,
+  PERSONAL_SCOPE,
+} from '../../connections/index.js';
 import type { OperationInput } from '../policies/operation-input.policy.js';
 import { requestOf } from '../policies/operation-input.policy.js';
 import { hidePersonal } from '../policies/personal-fields.policy.js';
@@ -50,7 +55,7 @@ export const missingScopes = (
  */
 @Injectable()
 export class OperationRunner {
-  private readonly shopUrl: string;
+  private readonly sites: Readonly<Record<Audience, string>>;
 
   constructor(
     private readonly adapter: HttpAdapterHost,
@@ -58,7 +63,10 @@ export class OperationRunner {
     private readonly identity: IdentityFacade,
     config: ConfigService<Env, true>,
   ) {
-    this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
+    this.sites = {
+      admin: config.get('ADMIN_PUBLIC_URL', { infer: true }),
+      shop: config.get('SHOP_PUBLIC_URL', { infer: true }),
+    };
   }
 
   async assertAllowed(operation: IOperation, { userId, audience, scopes }: IApplicationAtWork): Promise<IActor> {
@@ -87,6 +95,7 @@ export class OperationRunner {
     const { scopes } = application;
     return this.answerOf(
       answered,
+      this.sites[application.audience],
       personal === 'whole' || scopes.includes(PERSONAL_SCOPE) ? new Set<string>() : personal,
     );
   }
@@ -95,7 +104,8 @@ export class OperationRunner {
   async look(operation: IOperation, input: OperationInput, application: IApplicationAtWork): Promise<unknown> {
     const actor = await this.identity.findActor(application.userId, application.audience);
     if (!actor) throw new ForbiddenError('This account may not sign in here any more.');
-    const answered = await this.answerOf(await this.send(operation, input, { actor, application }), new Set());
+    const sent = await this.send(operation, input, { actor, application });
+    const answered = await this.answerOf(sent, this.sites[application.audience], new Set());
     if ('refusal' in answered) throw new InvalidRequestError(answered.refusal.error);
     return 'answer' in answered ? answered.answer : null;
   }
@@ -143,19 +153,20 @@ export class OperationRunner {
 
   private async answerOf(
     { address, answered }: { readonly address: string; readonly answered: Response },
+    site: string,
     personal: ReadonlySet<string>,
   ): Promise<OperationAnswer> {
     const { status, headers, body } = answered;
     const type = headers.get('content-type') ?? '';
     const location = headers.get('location');
-    if (location !== null) return { link: new URL(location, this.shopUrl).href };
+    if (location !== null) return { link: new URL(location, site).href };
     if (status >= 400) return { refusal: apiErrorSchema.parse(await answered.json()) };
     if (body === null) return { answer: null, isHidden: false };
     if (type.startsWith('application/json')) return hidePersonal(await answered.json(), personal);
     // The site shows the same file to whoever is signed in there.
     return type.startsWith('text/')
       ? { answer: await answered.text(), isHidden: false }
-      : { link: `${this.shopUrl}${address}` };
+      : { link: `${site}${address}` };
   }
 
   private ownAddress(): string {

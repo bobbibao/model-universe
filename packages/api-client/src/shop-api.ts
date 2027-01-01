@@ -27946,6 +27946,7 @@ export interface operations {
                             startsAt: string;
                             title: string;
                         }[];
+                        shopUrl: string;
                         weeklyRule: {
                             enabled: boolean;
                             maxPercent: number;

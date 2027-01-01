@@ -54974,6 +54974,8 @@ paths:
                         - products
                       type: object
                     type: array
+                  shopUrl:
+                    type: string
                   weeklyRule:
                     additionalProperties: false
                     properties:
@@ -55000,6 +55002,7 @@ paths:
                 required:
                   - campaigns
                   - weeklyRule
+                  - shopUrl
                 type: object
           description: ""
         default:

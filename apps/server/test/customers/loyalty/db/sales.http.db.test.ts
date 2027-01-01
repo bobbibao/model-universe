@@ -186,7 +186,10 @@ describe('the weekly sale', () => {
 
   it('is off until an admin turns it on', async () => {
     await run();
-    expect(await overview()).toEqual({ campaigns: [], weeklyRule: { ...rule, enabled: false, productLimit: 12 } });
+    expect(await overview()).toMatchObject({
+      ...{ campaigns: [], weeklyRule: { ...rule, enabled: false, productLimit: 12 } },
+      shopUrl: 'https://shop.example',
+    });
     await saveRule({ maxPercent: 26 }).expect(400);
     await saveRule().expect(200);
     await saveRule({ productLimit: 2 }).expect(200);

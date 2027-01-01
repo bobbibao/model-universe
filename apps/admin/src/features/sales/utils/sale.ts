@@ -47,11 +47,14 @@ export const stateOf = ({ startsAt, endsAt, revokedAt }: SaleCampaign, now = Dat
   return Date.parse(startsAt) > now ? 'upcoming' : 'running';
 };
 
-/** The address of the sale in the shop, which serves this site too. */
-export const salePath = (id: number): string => `/vi/su-kien/${id}`;
+/** The page of the sale in the shop. */
+export const saleUrl = (shopUrl: string, id: number): string => `${shopUrl}/vi/su-kien/${id}`;
 
 /** What whoever writes the posts needs to know. */
-export const briefOf = ({ id, title, description, startsAt, endsAt, products }: SaleCampaign, origin: string): string =>
+export const briefOf = (
+  { id, title, description, startsAt, endsAt, products }: SaleCampaign,
+  shopUrl: string,
+): string =>
   [
     title,
     ...(description ? [description] : []),
@@ -59,6 +62,6 @@ export const briefOf = ({ id, title, description, startsAt, endsAt, products }: 
     ...products.map(
       ({ sku, percent, price }) => `${sku}: giảm ${percent}%, còn ${formatVnd(discountedPriceVnd(price, percent))}`,
     ),
-    `${origin}${salePath(id)}`,
+    saleUrl(shopUrl, id),
     'Mã thành viên áp dụng theo điều kiện. Số lượng theo tồn kho thực tế.',
   ].join('\n');

@@ -54,7 +54,7 @@ export const connectedEndpoint = ({
         },
         resource: connections.resources[audience],
         resourceName: 'Model Universe',
-        authorizationServers: [connections.issuer],
+        authorizationServers: [connections.issuers[audience]],
         scopesSupported: [...SCOPES_OF[audience]],
         // Each tool names its scope. One for the endpoint would be the only one applications ask for.
       },

@@ -17,6 +17,7 @@ export const generateMetadata = localizedPrivateMetadata('account');
 export default async function Page({ params, searchParams }: IUserProfilePageProps) {
   const [{ locale }, { section }] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) notFound();
+  const { hasAssistant, adminUrl } = getStorefrontEnv();
   const requestedSection = Array.isArray(section) ? section[0] : section;
 
   return (
@@ -40,7 +41,7 @@ export default async function Page({ params, searchParams }: IUserProfilePagePro
         'signIn',
       ]}
     >
-      <AccountPage requestedSection={requestedSection} hasAssistant={getStorefrontEnv().hasAssistant} />
+      <AccountPage requestedSection={requestedSection} hasAssistant={hasAssistant} adminUrl={adminUrl} />
     </PageTexts>
   );
 }

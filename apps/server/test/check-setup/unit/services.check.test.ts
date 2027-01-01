@@ -190,6 +190,16 @@ describe('the addresses', () => {
     expect(await look(adminAddressCheck)).toMatch(/^LƯU Ý .*shop\.example\/admin\//);
   });
 
+  it('wants an admin site with an address of its own there and nowhere else', async () => {
+    const ADMIN_PUBLIC_URL = 'https://admin.example';
+    expect(await look(adminAddressCheck, { ADMIN_PUBLIC_URL })).toMatch(/^LỖI .*admin\.example chưa mở/);
+    internet.answer('GET admin.example/', { redirectTo: 'https://admin.example/admin/' });
+    internet.answer('GET admin.example/admin/', {});
+    expect(await look(adminAddressCheck, { ADMIN_PUBLIC_URL })).toMatch(/^ĐẠT .*admin\.example/);
+    internet.answer('GET shop.example/admin/', {});
+    expect(await look(adminAddressCheck, { ADMIN_PUBLIC_URL })).toMatch(/^LỖI .*shop\.example\/admin\/ vẫn mở/);
+  });
+
   it('tells a shop that is down, is not https, or whose admin host shows the shop', async () => {
     internet.answer('GET admin.shop.example/', {});
     expect(await look(shopAddressCheck)).toMatch(/^LỖI .*404/);
