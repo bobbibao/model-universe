@@ -93,9 +93,13 @@ export class DecideConditionCaseHandler implements ICommandHandler<DecideConditi
     const familyId = approved.modelFamilyId ?? base?.modelFamilyId ?? proposed.modelFamilyId;
     const family = familyId === null ? null : await this.conditions.findFamily(familyId, transaction);
     if (family?.partnerId !== null)
-      throw new InvalidRequestError('Choose a model of the catalog, or add the model there first.');
+      throw new InvalidRequestError('Choose a model of the catalog, or add the model there first.', {
+        reason: 'UNIT_MODEL_UNKNOWN',
+      });
     if (family.modelCode !== modelCode)
-      throw new ConflictError('The model code is not that of the unit the customer sends.');
+      throw new ConflictError('The model code is not that of the unit the customer sends.', {
+        reason: 'UNIT_MODEL_CODE',
+      });
 
     const combination = { modelFamilyId: family.id, itemType, conditionNodeIds };
     const product =
@@ -131,9 +135,13 @@ export class DecideConditionCaseHandler implements ICommandHandler<DecideConditi
     const product = await this.products.findByCombination(key, transaction);
     if (!product) return null;
     if (!product.isAvailable || product.needsReview || !product.priceApprovedAt || !product.isServiceReference)
-      throw new ConflictError('Approve the price and the state of this product in the catalog first.');
+      throw new ConflictError('Approve the price and the state of this product in the catalog first.', {
+        reason: 'UNIT_PRODUCT_UNAPPROVED',
+      });
     if (salePriceVnd !== undefined && salePriceVnd !== product.sellingPriceVnd)
-      throw new ConflictError('This combination has a price already. Change it at the product when it is wrong.');
+      throw new ConflictError('This combination has a price already. Change it at the product when it is wrong.', {
+        reason: 'UNIT_PRICE_EXISTS',
+      });
     return product;
   }
 
@@ -145,8 +153,9 @@ export class DecideConditionCaseHandler implements ICommandHandler<DecideConditi
     transaction: ITransaction,
   ): Promise<ITradeProduct> {
     const base = chosenBase ?? (await this.products.findFirstOfModel(modelFamilyId, transaction));
-    if (!base) throw new InvalidRequestError('The model has no product to start from.');
-    if (salePriceVnd === undefined) throw new InvalidRequestError('Enter the selling price S of this combination.');
+    if (!base) throw new InvalidRequestError('The model has no product to start from.', { reason: 'UNIT_MODEL_EMPTY' });
+    if (salePriceVnd === undefined)
+      throw new InvalidRequestError('Enter the selling price S of this combination.', { reason: 'UNIT_PRICE_MISSING' });
     return this.products.addVariant(
       { modelFamilyId, base, itemType, conditionNodeIds, sellingPriceVnd: salePriceVnd, approvedByUserId },
       transaction,

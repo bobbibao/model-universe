@@ -273,6 +273,14 @@ const MESSAGES: Readonly<Record<string, string>> = {
   TRADE_ITEM_UNAVAILABLE: 'Món shop chọn để đổi hiện không còn sẵn hàng.',
   SETTINGS_CHANGED: 'Có người vừa đổi cài đặt này. Hãy xem lại rồi thử lại.',
   SCOPE_OF_ANOTHER_ROLE: 'Vai trò của người này vừa thay đổi. Hãy tải lại trang.',
+  UNIT_MODEL_CODE: 'Mã kit của mẫu bạn chọn khác mã khách khai. Hãy chọn đúng mẫu, hoặc yêu cầu khách bổ sung.',
+  UNIT_MODEL_EMPTY: 'Mẫu này chưa có sản phẩm nào để lấy thông tin. Hãy thêm sản phẩm trong danh mục trước.',
+  UNIT_MODEL_UNKNOWN:
+    'Mẫu này chưa có trong danh mục. Hãy thêm mẫu ở Danh mục mô hình (có thể để ẩn), rồi chọn mẫu đó ở đây để duyệt.',
+  UNIT_PRICE_EXISTS: 'Tổ hợp này đã có giá bán. Muốn đổi giá, hãy sửa ở trang sản phẩm.',
+  UNIT_PRICE_MISSING: 'Hãy nhập giá bán thực S của tổ hợp này.',
+  UNIT_PRODUCT_UNAPPROVED:
+    'Sản phẩm của tổ hợp này chưa được duyệt giá hoặc chưa bật "Dùng giá đã duyệt để báo giá thu mua, trade và cầm cố". Hãy mở sản phẩm để duyệt trước.',
   VERSION_CONFLICT: 'Phương án vừa thay đổi. Hãy xem lại rồi thử lại.',
   WAREHOUSE_INVALID: 'Kho này không còn hoạt động trên SuperAI. Hãy chọn kho khác.',
   WAYBILL_EXISTS: 'Đã có vận đơn: phần còn lại thu khi giao hàng.',
