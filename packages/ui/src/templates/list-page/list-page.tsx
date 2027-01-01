@@ -92,22 +92,27 @@ export const ListPage = ({
           >
             <div
               data-slot="list-page-toolbar"
-              className="flex flex-wrap items-center gap-2 border-b border-admin-line p-3"
+              className="flex flex-wrap items-start gap-2 border-b border-admin-line p-3"
             >
-              <div ref={setCountSlot} className="flex flex-wrap items-center gap-2 empty:hidden" />
-              {hasSubtitle ? <div className="text-xs text-admin-muted dark:text-bodydark">{subtitle}</div> : null}
+              <div ref={setCountSlot} className="flex min-h-11 flex-wrap items-center gap-2 empty:hidden" />
+              {hasSubtitle ? (
+                <div className="flex min-h-11 items-center text-xs text-admin-muted">{subtitle}</div>
+              ) : null}
               {hasFilters ? (
                 <div
                   className={cn(
                     // Beside the actions while there is room for it, else on a line of its own.
-                    'min-w-0 max-md:order-last max-md:basis-full md:shrink md:grow md:basis-[32rem] md:[&_[data-slot=filter-bar-controls]]:min-w-0 md:[&_[data-slot=filter-bar-controls]]:flex-nowrap md:[&_[data-slot=filter-bar-controls]>*]:w-40 md:[&_[data-slot=filter-bar-controls]>*]:min-w-0',
+                    'min-w-0 max-md:order-last max-md:basis-full md:shrink md:grow md:basis-[32rem] md:[&_[data-slot=filter-bar-controls]]:min-w-0 md:[&_[data-slot=filter-bar-controls]]:flex-nowrap md:[&_[data-slot=filter-bar-controls]>*]:w-auto md:[&_[data-slot=filter-bar-controls]>*]:max-w-60 md:[&_[data-slot=filter-bar-controls]>*]:min-w-24',
                     filtersClassName,
                   )}
                 >
                   {filters}
                 </div>
               ) : null}
-              <div data-slot="list-page-actions" className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
+              <div
+                data-slot="list-page-actions"
+                className="ml-auto flex min-h-11 shrink-0 flex-wrap items-center gap-2"
+              >
                 {actions}
                 <div ref={setViewSlot} className="flex flex-wrap items-center gap-2 empty:hidden" />
               </div>

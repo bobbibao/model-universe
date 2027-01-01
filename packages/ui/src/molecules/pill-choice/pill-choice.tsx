@@ -17,7 +17,8 @@ export interface IPillChoiceProps<TValue extends string> {
   readonly label: string;
   /** More than one can be pressed when they mean the same: today is also this month on the first day of it. */
   readonly options: readonly IPillOption<TValue>[];
-  readonly onPick: (value: TValue) => void;
+  /** With the button itself, for what starts from it. */
+  readonly onPick: (value: TValue, button: HTMLButtonElement) => void;
   /** With a ground around the choices, for a few of them in a card. */
   readonly isFramed?: boolean | undefined;
   readonly className?: string | undefined;
@@ -61,9 +62,9 @@ export const PillChoice = <TValue extends string>({
             value === marked ? 'text-mist' : 'text-mist-ink',
             value !== marked && (isPressed ? 'bg-mist-deep' : 'hover:bg-mist-card'),
           )}
-          onClick={() => {
+          onClick={({ currentTarget }) => {
             setPicked(value);
-            onPick(value);
+            onPick(value, currentTarget);
           }}
         >
           {text}

@@ -1,5 +1,6 @@
 import { Arrive, arrivingRow, Button, cn, FormPageSection, Icon, ListPage, PillChoice, Switch, useToast } from '@mu/ui';
 import type { ReactNode } from 'react';
+import { revealTheme } from '../utils/reveal';
 import { AppearancePreview } from '../components/appearance-preview';
 import { changeAppearance, DEFAULT_APPEARANCE, type IAppearance, ROUNDNESS, useAppearance } from '../utils/appearance';
 
@@ -70,14 +71,15 @@ export const Page = () => {
     key: TKey,
     label: string,
     choices: readonly IChoice<IAppearance[TKey]>[],
+    pick: (value: IAppearance[TKey], button: Element) => void = (value) => {
+      changeAppearance({ [key]: value });
+    },
   ) => (
     <PillChoice
       isFramed
       label={label}
       options={choices.map((choice) => ({ ...choice, isPressed: choice.value === appearance[key] }))}
-      onPick={(value) => {
-        changeAppearance({ [key]: value });
-      }}
+      onPick={pick}
     />
   );
   const isAsDesigned = JSON.stringify(appearance) === JSON.stringify(DEFAULT_APPEARANCE);
@@ -107,7 +109,7 @@ export const Page = () => {
             <FormPageSection look="mist" title="Màu sắc và bố cục">
               <div>
                 <Row index={0} title="Nền">
-                  {choose('theme', 'Nền', THEMES)}
+                  {choose('theme', 'Nền', THEMES, revealTheme)}
                 </Row>
                 <Row index={1} title="Bảng màu" hint="Độ tương phản của chữ giữ nguyên.">
                   <div role="group" aria-label="Bảng màu" className="flex flex-wrap gap-2">

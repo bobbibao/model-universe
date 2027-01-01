@@ -14,6 +14,15 @@ afterEach(() => {
 const menu = () => screen.findByRole('navigation', { name: 'Điều hướng nhân viên' });
 
 describe('the frame of the admin site', () => {
+  it('leads to the shop, beside the page somebody works on', async () => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('STAFF') }) });
+    openAdmin('/');
+    await menu();
+    const [link] = await screen.findAllByRole('link', { name: 'Về cửa hàng' });
+    expect(link).toHaveAttribute('href', '/vi/');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
   it('starts staff at the orders, with only their pages in the menu', async () => {
     stubAdminApi({ 'GET me': () => ({ body: signedIn('STAFF') }) });
     const { address } = openAdmin('/');

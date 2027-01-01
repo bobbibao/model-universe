@@ -1,5 +1,6 @@
-import { Button, formatDateTime, formatVnd, FormPageSection, Money, useToast } from '@mu/ui';
+import { Button, formatVnd, FormPageSection, Money, useToast } from '@mu/ui';
 import { useRef } from 'react';
+import { Trail } from '../../../components/display/trail';
 import { Alert } from '../../../components/feedback/alert';
 import { focusWhenLost } from '../../../lib/focus/focus-management';
 import { useWrite } from '../../../hooks/use-write';
@@ -92,11 +93,11 @@ export const MoneySection = ({ order, canRecord, onChanged }: IMoneySectionProps
       }
     >
       {order.paymentPlan ? (
-        <dl className="space-y-2 text-sm">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-2 text-sm">
           {facts.map(({ label, value }) => (
-            <div key={label} className="flex justify-between gap-4">
-              <dt className="text-muted dark:text-bodydark">{label}</dt>
-              <dd className="text-right font-medium">{value}</dd>
+            <div key={label} className="rounded-2xl bg-mist-veil px-4 py-3">
+              <dt className="text-xs text-mist-muted">{label}</dt>
+              <dd className="mt-1 font-semibold">{value}</dd>
             </div>
           ))}
         </dl>
@@ -104,19 +105,18 @@ export const MoneySection = ({ order, canRecord, onChanged }: IMoneySectionProps
       {asking.problem ? <Alert>{asking.problem}</Alert> : null}
       {isUpfrontMissing ? <p className="text-sm">Chưa giao được: đang chờ khách chuyển khoản trước.</p> : null}
       {order.transfers.length > 0 ? (
-        <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
-          {order.transfers.map(({ id, kind, amountVnd, externalReference, createdAt, reason }) => (
-            <li key={id} className="space-y-0.5 py-3 first:pt-0 last:pb-0">
-              <p className="font-medium">
-                {TRANSFER_LABELS[kind]} · <Money amountVnd={amountVnd} size="sm" />
-              </p>
-              <p className="wrap-anywhere text-muted dark:text-bodydark">
-                {formatDateTime(createdAt)} · {externalReference}
-              </p>
-              <p className="wrap-anywhere text-muted dark:text-bodydark">{reason}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="border-t border-mist-line pt-4">
+          <Trail
+            steps={order.transfers.map(({ id, kind, amountVnd, externalReference, createdAt, reason }) => ({
+              ...{ key: String(id), at: createdAt, note: `${externalReference} · ${reason}` },
+              title: (
+                <>
+                  {TRANSFER_LABELS[kind]} · <Money amountVnd={amountVnd} size="sm" />
+                </>
+              ),
+            }))}
+          />
+        </div>
       ) : null}
       {open ? (
         <details className="text-sm" open={open === 'collection'}>

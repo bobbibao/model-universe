@@ -130,13 +130,17 @@ export const FilterBar = ({
               type="button"
               onClick={chip.onRemove}
               aria-label={resolvedLabels.removeFilterLabel(chip.label)}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-ivory-line bg-cream px-3.5 py-1.5 text-xs font-medium text-ink transition-colors duration-150 ease-mu hover:border-brand-deep hover:bg-brand-soft hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-strokedark dark:bg-meta-4 dark:text-bodydark1 dark:hover:border-brand-glow dark:hover:text-white"
+              className="group/chip inline-flex min-h-11 max-w-full animate-pop cursor-pointer items-center gap-1.5 rounded-full bg-mist-fill py-1 pr-2.5 pl-3.5 text-xs font-medium text-mist-ink transition-[background-color,scale] duration-200 ease-mu hover:bg-mist-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:scale-96"
             >
               {chip.group !== undefined && chip.group !== '' ? (
-                <span className="text-muted dark:text-bodydark2">{chip.group}:</span>
+                <span className="shrink-0 text-mist-muted">{chip.group}:</span>
               ) : null}
-              <span>{chip.label}</span>
-              <Icon name="close" size={14} />
+              <span className="truncate font-semibold">{chip.label}</span>
+              <Icon
+                name="close"
+                size={14}
+                className="shrink-0 transition-[rotate] duration-300 ease-mu group-hover/chip:rotate-90"
+              />
             </button>
           ))}
 

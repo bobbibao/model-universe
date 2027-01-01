@@ -1,5 +1,6 @@
 import { Button, formatDateTime, formatVnd, FormPageSection, useToast } from '@mu/ui';
 import { type ReactNode, useState } from 'react';
+import { Trail } from '../../../components/display/trail';
 import { Alert } from '../../../components/feedback/alert';
 import { ConfirmField, DateTimeField, SelectField, TextField } from '../../../components/forms/fields';
 import { instantOf } from '../../../lib/dates/shop-clock';
@@ -303,13 +304,9 @@ export const VisitSection = ({ order, onChanged }: IVisitSectionProps) => {
         </div>
       ) : null}
       {history.length > 0 ? (
-        <ul className="space-y-1 border-t border-ivory-line pt-3 text-sm text-muted dark:border-strokedark dark:text-bodydark">
-          {history.map(({ at, label }) => (
-            <li key={`${at} ${label}`}>
-              {formatDateTime(at)} · {label}
-            </li>
-          ))}
-        </ul>
+        <div className="border-t border-mist-line pt-4">
+          <Trail steps={history.map(({ at, label }) => ({ key: `${at} ${label}`, at, title: label }))} />
+        </div>
       ) : null}
     </FormPageSection>
   );

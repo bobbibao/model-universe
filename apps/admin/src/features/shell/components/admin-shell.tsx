@@ -43,6 +43,12 @@ const LOGO = (
 );
 const BRAND = <span className="font-wordmark text-base font-semibold">Model Universe</span>;
 
+/**
+ * The first page of the shop. With its slash at the end it is not the address that leads to the admin site on a host of
+ * its own, and the proxy there sends it on to the shop.
+ */
+const SHOP_PATH = '/vi/';
+
 interface IFootLinkProps {
   readonly to: string;
   readonly label: string;
@@ -52,17 +58,16 @@ interface IFootLinkProps {
   readonly onClick: () => void;
 }
 
+const FOOT_LINK =
+  'flex min-h-11 items-center gap-2.5 rounded-[14px] px-[15px] text-[0.8125rem] font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist';
+const FOOT_LINK_AT_REST = 'text-night-ink/85 hover:bg-night-raised hover:text-night-ink';
+
 const FootLink = ({ to, label, iconName, iconClassName, isOpen = false, onClick }: IFootLinkProps) => (
   <Link
     to={to}
     onClick={onClick}
     aria-current={isOpen ? 'page' : undefined}
-    className={cn(
-      'flex min-h-11 items-center gap-2.5 rounded-[14px] px-[15px] text-[0.8125rem] font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist',
-      isOpen
-        ? 'bg-mist text-mist-ink dark:bg-mist-deep'
-        : 'text-night-ink/85 hover:bg-night-raised hover:text-night-ink',
-    )}
+    className={cn(FOOT_LINK, isOpen ? 'bg-mist text-mist-ink dark:bg-mist-deep' : FOOT_LINK_AT_REST)}
     title={label}
   >
     <Icon name={iconName} size={18} className={cn('shrink-0', iconClassName)} />
@@ -160,6 +165,11 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
           isOpen={pathname === APPEARANCE_PAGE.path}
           onClick={closeMenu}
         />
+        {/* On a phone the bar above the page has no room for it. */}
+        <a href={SHOP_PATH} target="_blank" rel="noreferrer" className={cn(FOOT_LINK, FOOT_LINK_AT_REST, 'sm:hidden')}>
+          <Icon name="store" size={18} className="shrink-0" />
+          Về cửa hàng
+        </a>
       </div>
     ),
     renderLink,
@@ -232,6 +242,12 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
           ) : null}
           {areas.includes('ai') ? <InboxLink /> : null}
           {areas.includes('shop') ? <AlertBell isAdmin={isAdmin} /> : null}
+          <Button asChild variant="ghost" size="sm" className={cn(HEADER_BUTTON, 'max-sm:hidden max-xl:px-2.5')}>
+            <a href={SHOP_PATH} target="_blank" rel="noreferrer" title="Mở cửa hàng ở thẻ mới">
+              <Icon name="store" size={18} />
+              <span className="max-xl:sr-only">Về cửa hàng</span>
+            </a>
+          </Button>
           <ColorModeButton />
           <span aria-hidden="true" className="hidden h-7 w-px bg-mist-line sm:block" />
           <AccountMenu session={session} />

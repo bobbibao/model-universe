@@ -65,7 +65,7 @@ describe('PillChoice', () => {
     expect(day).toHaveAttribute('data-marked', 'true');
 
     await userEvent.click(year);
-    expect(onPick).toHaveBeenCalledWith('Năm');
+    expect(onPick).toHaveBeenCalledWith('Năm', expect.any(HTMLButtonElement));
     expect(year).toHaveAttribute('data-marked', 'true');
     for (const button of [day, year]) expect(button).toHaveAttribute('aria-pressed', 'true');
     expect(day).toHaveAttribute('data-marked', 'false');

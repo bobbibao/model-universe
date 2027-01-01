@@ -1,5 +1,6 @@
 import { IconButton, IconSwap } from '@mu/ui';
-import { changeAppearance, isDarkShown, useAppearance } from '../../appearance/utils/appearance';
+import { isDarkShown, useAppearance } from '../../appearance/utils/appearance';
+import { revealTheme } from '../../appearance/utils/reveal';
 import { HEADER_BUTTON } from '../utils/header-button';
 
 export const ColorModeButton = () => {
@@ -10,8 +11,8 @@ export const ColorModeButton = () => {
       shape="circle"
       className={HEADER_BUTTON}
       aria-label={isDark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối'}
-      onClick={() => {
-        changeAppearance({ theme: isDark ? 'light' : 'dark' });
+      onClick={({ currentTarget }) => {
+        revealTheme(isDark ? 'light' : 'dark', currentTarget);
       }}
     >
       <IconSwap name="moon" swappedName="sun" isSwapped={isDark} />
