@@ -26,6 +26,7 @@ export const LABELS: Readonly<Record<string, string>> = {
   bankAccount: 'Số tài khoản',
   bankName: 'Ngân hàng',
   bankVerified: 'Đã đối chiếu tài khoản ngân hàng',
+  obligationsSettled: 'Không còn đơn, trả hàng hay khiếu nại',
   boxCondition: 'Tình trạng hộp',
   brandName: 'Hãng',
   budgetVnd: 'Ngân sách',

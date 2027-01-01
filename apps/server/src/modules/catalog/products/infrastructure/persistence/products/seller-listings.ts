@@ -20,8 +20,7 @@ const toRow = ({ status, version, requestKey, requestDigest, ...columns }: ISell
     listingVersion: version,
     listingRequestKey: requestKey,
     listingRequestDigest: requestDigest,
-    // Nothing puts the goods of a seller on sale yet.
-    isArchived: true,
+    isArchived: status !== 'published',
   };
 };
 

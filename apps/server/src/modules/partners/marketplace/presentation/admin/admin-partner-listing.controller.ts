@@ -54,7 +54,7 @@ export class AdminPartnerListingController {
 
   @Post(':listingId/actions')
   @HttpCode(200)
-  @ApiOperation({ summary: 'Approve or reject what a seller wrote, or take a listing down' })
+  @ApiOperation({ summary: 'Approve or reject what a seller wrote, put a listing on sale or take it down' })
   @ApiOkResponse({ standardSchema: listingForAdminResponseSchema })
   async moderate(
     @Param('listingId', { schema: idSchema }) listingId: number,
@@ -84,9 +84,10 @@ export class AdminPartnerListingController {
     @Body({ schema: recordGuaranteeTransferSchema }) body: RecordGuaranteeTransferDto,
     @CurrentActor() { userId }: IActor,
   ): Promise<IListingGuaranteesView> {
-    const { guaranteeId, kind, amountVnd, externalReference, reason, bankVerified: isBankVerified } = body;
+    const { guaranteeId, kind, amountVnd, externalReference, reason } = body;
+    const checks = { isBankVerified: body.bankVerified, areObligationsSettled: body.obligationsSettled };
     const transfer = { kind, amountVnd, externalReference, reason, actorUserId: userId };
-    await this.commandBus.execute(new RecordGuaranteeTransferCommand(listingId, guaranteeId, transfer, isBankVerified));
+    await this.commandBus.execute(new RecordGuaranteeTransferCommand(listingId, guaranteeId, transfer, checks));
     return this.guarantee(listingId);
   }
 }

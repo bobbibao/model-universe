@@ -51,7 +51,10 @@ export interface IListingProps extends IListingContent {
   readonly requestDigest: string | null;
 }
 
-export type ModerationAction = 'approve' | 'reject' | 'hide';
+/** The entry in the history of a listing that says customers could see it from then on. */
+export const LISTING_PUBLISHED = 'published';
+
+export type ModerationAction = 'approve' | 'reject' | 'publish' | 'hide';
 
 const EDITABLE: readonly ListingStatus[] = ['draft', 'rejected', 'hidden', 'approved'];
 const SUBMITTABLE: readonly ListingStatus[] = ['draft', 'rejected'];
@@ -59,6 +62,7 @@ const HIDEABLE: readonly ListingStatus[] = ['draft', 'review', 'rejected', 'appr
 const MODERATION = {
   approve: { from: ['review'], to: 'approved' },
   reject: { from: ['review'], to: 'rejected' },
+  publish: { from: ['approved'], to: 'published' },
   hide: { from: HIDEABLE, to: 'hidden' },
 } as const satisfies Record<ModerationAction, { readonly from: readonly ListingStatus[]; readonly to: ListingStatus }>;
 
@@ -68,7 +72,7 @@ const digestOf = ({ content, photoIds }: IListingRequest): string =>
 const skuOf = ({ partnerId, requestKey }: IListingRequest): string =>
   `MU-P${partnerId}-${createHash('sha256').update(requestKey).digest('hex').slice(0, 16).toUpperCase()}`;
 
-/** Goods a seller offers. An admin approves the content; nothing here puts them on sale. */
+/** Goods a seller offers. An admin approves the content, and puts them on sale once their guarantee is held. */
 export class Listing {
   private constructor(private current: IListingProps) {}
 

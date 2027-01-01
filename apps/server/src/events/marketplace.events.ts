@@ -40,7 +40,7 @@ export const listingSubmittedEvent = defineEvent('marketplace.ListingSubmitted.v
 /** An admin decided about a listing; the seller hears it with the reason. */
 export const listingModeratedEvent = defineEvent(
   'marketplace.ListingModerated.v1',
-  listing.extend({ sellerUserId: id, decision: z.enum(['approve', 'reject', 'hide']), reason: z.string() }),
+  listing.extend({ sellerUserId: id, decision: z.enum(['approve', 'reject', 'publish', 'hide']), reason: z.string() }),
 );
 
 /** The seller took a listing back while its guarantee is open: staff settle the deposit. */

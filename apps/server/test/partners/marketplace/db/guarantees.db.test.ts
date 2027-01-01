@@ -149,6 +149,47 @@ describe('with an approved policy', () => {
     expect(await bed.takeEvents()).toMatchObject([{ ...facts, kind: 'refund' }]);
   });
 
+  it('puts a listing on sale once its guarantee is here, and gives the guarantee back when nothing is owed', async () => {
+    const own = await bed.addSeller();
+    const { listing, guaranteeId, amountVnd } = await addAccepted(own.userId);
+    const publish = { action: 'publish', reason: 'Đủ ký quỹ' };
+    const isShown = async () => (await bed.get(`products/${listing.id}`, {})).status === 200;
+    const early = await bed.moderate(listing, publish);
+    expect(early.status).toBe(409);
+    expect(early.body).toMatchObject({ reason: 'PARTNER_GUARANTEE_REQUIRED' });
+    expect(await isShown()).toBe(false);
+
+    const receipt = { guaranteeId, kind: 'receipt', amountVnd, externalReference: newReference() };
+    await record(listing.id, receipt).expect(200);
+    await bed.takeEvents();
+    const published = (await bed.moderate(listing, publish).expect(200)).body as IListingView;
+    expect(published).toMatchObject({ status: 'published' });
+    expect(published.events.at(-1)).toMatchObject({ action: 'published', details: { reason: 'Đủ ký quỹ' } });
+    expect(await bed.takeEvents()).toMatchObject([
+      { type: 'marketplace.ListingModerated.v1', decision: 'publish', sellerUserId: own.userId },
+    ]);
+    const seen = await bed.get(`products/${listing.id}`, {});
+    expect(seen.body).toMatchObject({ partnerId: own.partnerId, stock: 1, salePriceVnd: 150_001, isHoldable: false });
+    expect((await bed.moderate(published, publish)).status).toBe(409);
+
+    await bed.moderate(published, { action: 'hide', reason: 'Đã bán' }).expect(200);
+    expect(await isShown()).toBe(false);
+    const refund = { ...receipt, kind: 'refund', externalReference: newReference(), bankVerified: true };
+    expect((await record(listing.id, refund)).body).toMatchObject({ reason: 'PARTNER_GUARANTEE_OBLIGATIONS' });
+    await record(listing.id, { ...refund, obligationsSettled: true }).expect(200);
+    expect((await bed.guaranteesOf(listing.id)).guarantees[0]).toMatchObject({ heldVnd: 0 });
+  });
+
+  it('hides what is on sale when the seller is suspended', async () => {
+    const own = await bed.addSeller();
+    const { listing, guaranteeId, amountVnd } = await addAccepted(own.userId);
+    const receipt = { guaranteeId, kind: 'receipt', amountVnd, externalReference: newReference() };
+    await record(listing.id, receipt).expect(200);
+    await bed.moderate(listing, { action: 'publish', reason: 'Đủ ký quỹ' }).expect(200);
+    await bed.decide(own.partnerId, { action: 'suspend', expectedVersion: 2 }).expect(200);
+    expect((await bed.get(`products/${listing.id}`, {})).status).toBe(404);
+  });
+
   it('never counts a bank reference that is in any ledger of the shop', async () => {
     const [one, other] = [await addAccepted(), await addAccepted()];
     const externalReference = newReference();

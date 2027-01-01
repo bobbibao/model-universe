@@ -11,7 +11,7 @@ import { isSamePayoutAccount } from '../../../../domain/partner-application.js';
 import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../guarantee.repository.interface.js';
 import { type IListingRepository, LISTING_REPOSITORY } from '../../../listings/listing.repository.interface.js';
 import { type ILockedListing, ListingLocker } from '../../../listings/listing.locker.js';
-import { RecordGuaranteeTransferCommand } from './record-guarantee-transfer.command.js';
+import { type IRefundChecks, RecordGuaranteeTransferCommand } from './record-guarantee-transfer.command.js';
 
 /** Lock order: bank reference, seller, listing. */
 @CommandHandler(RecordGuaranteeTransferCommand)
@@ -43,7 +43,7 @@ export class RecordGuaranteeTransferHandler implements ICommandHandler<RecordGua
         });
 
       guarantee.assertTakes(transfer);
-      if (kind === 'refund') await this.assertMayGoBack(guarantee, locked, command.isBankVerified, transaction);
+      if (kind === 'refund') await this.assertMayGoBack(guarantee, locked, command.checks, transaction);
       await this.guarantees.addTransfer(guarantee, transfer, transaction);
       const sellerUserId = locked.partner.props.userId;
       const facts = { guaranteeId, listingId, sellerUserId, kind, amountVnd, externalReference };
@@ -51,11 +51,11 @@ export class RecordGuaranteeTransferHandler implements ICommandHandler<RecordGua
     });
   }
 
-  /** Only for goods that were never on sale; a sold one needs its settlement first. */
+  /** Goods sold in an order need their settlement first; for others that were on sale an admin answers. */
   private async assertMayGoBack(
     { props }: Guarantee,
     { partner, listing }: ILockedListing,
-    isBankVerified: boolean,
+    { isBankVerified, areObligationsSettled }: IRefundChecks,
     transaction: ITransaction,
   ): Promise<void> {
     const { listingId, terms } = props;
@@ -65,7 +65,7 @@ export class RecordGuaranteeTransferHandler implements ICommandHandler<RecordGua
       });
     if (
       (await this.orders.hasSales([listingId], transaction)) ||
-      (await this.listings.wasPublished(listingId, transaction))
+      (!areObligationsSettled && (await this.listings.wasPublished(listingId, transaction)))
     )
       throw new ConflictError('Resolve sale and dispute obligations before returning this guarantee.', {
         reason: 'PARTNER_GUARANTEE_OBLIGATIONS',

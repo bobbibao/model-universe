@@ -29,6 +29,7 @@ const PARTNER_TITLES: Readonly<Record<PartnerDecided['decision'], string>> = {
 const LISTING_TITLES: Readonly<Record<ListingModerated['decision'], string>> = {
   approve: 'Tin đăng bán đã được duyệt nội dung',
   reject: 'Shop cần bạn chỉnh sửa tin đăng bán',
+  publish: 'Tin đăng bán đã lên cửa hàng',
   hide: 'Shop đã ẩn tin đăng bán',
 };
 const badge = 'Đối tác bán hàng';

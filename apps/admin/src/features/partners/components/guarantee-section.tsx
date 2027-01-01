@@ -13,10 +13,12 @@ interface ITransferFormProps {
   readonly listingId: number;
   readonly guarantee: Guarantee;
   readonly kind: 'receipt' | 'refund';
+  /** Customers could see it, so a sale may still be open. */
+  readonly wasOnSale?: boolean;
   readonly onChanged: () => Promise<void>;
 }
 
-const GuaranteeTransferForm = ({ listingId, guarantee, kind, onChanged }: ITransferFormProps) => {
+const GuaranteeTransferForm = ({ listingId, guarantee, kind, wasOnSale = false, onChanged }: ITransferFormProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
   const initialAmount = kind === 'refund' ? guarantee.heldVnd : guarantee.terms.requiredVnd;
@@ -25,6 +27,7 @@ const GuaranteeTransferForm = ({ listingId, guarantee, kind, onChanged }: ITrans
   const [reason, setReason] = useState('');
   const [isMoneyVerified, setIsMoneyVerified] = useState(false);
   const [isBankVerified, setIsBankVerified] = useState(false);
+  const [isNothingOwed, setIsNothingOwed] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
 
   const submit = async (): Promise<void> => {
@@ -36,6 +39,7 @@ const GuaranteeTransferForm = ({ listingId, guarantee, kind, onChanged }: ITrans
     if (trimmedReason === '') return;
     if (!isMoneyVerified) return;
     if (kind === 'refund' && !isBankVerified) return;
+    if (wasOnSale && !isNothingOwed) return;
 
     const body = {
       guaranteeId: guarantee.id,
@@ -44,7 +48,8 @@ const GuaranteeTransferForm = ({ listingId, guarantee, kind, onChanged }: ITrans
       externalReference: trimmedRef,
       reason: trimmedReason,
       moneyVerified: true as const,
-      bankVerified: kind === 'refund' ? true : false,
+      bankVerified: kind === 'refund',
+      ...(wasOnSale && { obligationsSettled: true }),
     };
 
     const { isDone } = await write(async () => {
@@ -117,6 +122,14 @@ const GuaranteeTransferForm = ({ listingId, guarantee, kind, onChanged }: ITrans
           isChecked={isBankVerified}
           hasError={isChecked && !isBankVerified}
           onChange={setIsBankVerified}
+        />
+      ) : null}
+      {wasOnSale ? (
+        <ConfirmField
+          label="Tin này từng được đăng bán. Tôi xác nhận không còn đơn, trả hàng hay khiếu nại nào chưa xong."
+          isChecked={isNothingOwed}
+          hasError={isChecked && !isNothingOwed}
+          onChange={setIsNothingOwed}
         />
       ) : null}
       {problem ? <Alert>{problem}</Alert> : null}
@@ -242,6 +255,7 @@ export const GuaranteeSection = ({ listing, detail, onChanged }: IGuaranteeSecti
               listingId={listing.id}
               guarantee={guarantee}
               kind="refund"
+              wasOnSale={listing.events.some(({ action }) => action === 'published')}
               onChanged={onChanged}
             />
           ) : null}

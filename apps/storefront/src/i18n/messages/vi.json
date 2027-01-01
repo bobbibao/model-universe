@@ -1400,7 +1400,7 @@
     "emptyQueue": "Chưa có sản phẩm trong danh sách",
     "quantity": "{count} sản phẩm",
     "dispatch": "Gửi hàng trong {days} ngày",
-    "reviewGate": "Duyệt nội dung chưa phải là mở bán. Sản phẩm chỉ được bán sau khi ký quỹ được xác nhận và điều khoản thanh toán được duyệt.",
+    "reviewGate": "Duyệt nội dung chưa phải là mở bán. Shop đăng bán sản phẩm sau khi ký quỹ được xác nhận, khách đặt mua qua shop.",
     "noneDeclared": "Người bán khai báo không có",
     "submitReview": "Gửi kiểm duyệt",
     "withdraw": "Rút sản phẩm đăng bán",
@@ -1449,7 +1449,8 @@
       "seller_suspended": "Đã ẩn khi đình chỉ đối tác",
       "guarantee_cancelled": "Đã rút điều khoản ký quỹ chưa thanh toán",
       "bank_review_requested": "Đã ẩn để xác minh ngân hàng",
-      "seller_closed": "Đã ẩn khi đóng tài khoản người bán"
+      "seller_closed": "Đã ẩn khi đóng tài khoản người bán",
+      "published": "Đã lên cửa hàng"
     },
     "queueCount": "{count} sản phẩm của đối tác",
     "save": "Lưu bản nháp",
@@ -1536,7 +1537,8 @@
     "unavailable": "Ngừng kinh doanh",
     "loadFailed": "Chưa tải được danh sách yêu thích. Vui lòng thử lại.",
     "removeNamed": "Xoá {name} khỏi danh sách yêu thích",
-    "soldOut": "Hết hàng"
+    "soldOut": "Hết hàng",
+    "askToOrder": "Xem và đặt với shop"
   },
   "promotions": {
     "sections": "Các mục ưu đãi",
@@ -2552,7 +2554,8 @@
         "reject": "Shop cần bạn chỉnh sửa tin #{id}.",
         "hide": "Shop đã ẩn tin #{id}.",
         "guarantee_received": "Shop đã nhận ký quỹ cho tin #{id}.",
-        "guarantee_refunded": "Shop đã hoàn ký quỹ cho tin #{id}."
+        "guarantee_refunded": "Shop đã hoàn ký quỹ cho tin #{id}.",
+        "publish": "Tin #{id} đã lên cửa hàng."
       }
     }
   },
@@ -2688,7 +2691,10 @@
     "listings": "Mô hình đã công khai ({count})",
     "empty": "Đối tác chưa có mô hình đang được công khai.",
     "pageOutOfRange": "Trang này không còn mô hình nào.",
-    "view": "Xem gian hàng đối tác"
+    "view": "Xem gian hàng đối tác",
+    "askToOrder": "Nhắn shop để đặt",
+    "orderMessage": "Chào shop, mình muốn đặt {name} ({sku}) của đối tác.",
+    "orderNote": "Hàng của đối tác ký gửi. Shop kiểm tra và hẹn giao với bạn, giỏ hàng chưa nhận thanh toán cho mẫu này."
   },
   "assistantActions": {
     "done": "{label} — đã thực hiện",
@@ -3505,7 +3511,8 @@
     "addedLabel": "Đã thêm vào giỏ",
     "rating": "{rating} trên 5 sao từ {count} người mua",
     "outlet": "Outlet",
-    "seeAll": "Xem tất cả"
+    "seeAll": "Xem tất cả",
+    "askToOrder": "Xem và đặt với shop"
   },
   "serviceForm": {
     "itemType": "Loại hàng",

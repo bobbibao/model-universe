@@ -1400,7 +1400,7 @@
     "emptyQueue": "No listings in this queue yet",
     "quantity": "{count, plural, one {# item} other {# items}}",
     "dispatch": "{days, plural, one {Dispatch within # day} other {Dispatch within # days}}",
-    "reviewGate": "Content approval is separate from publication. A confirmed guarantee and approved checkout terms are required before merchandise can go on sale.",
+    "reviewGate": "Approved content is not on sale yet. The shop puts the goods on sale once it confirmed your deposit, and customers order through the shop.",
     "noneDeclared": "None declared by the seller",
     "submitReview": "Submit for review",
     "withdraw": "Withdraw listing",
@@ -1449,7 +1449,8 @@
       "seller_suspended": "Hidden following seller suspension",
       "guarantee_cancelled": "Unpaid guarantee terms withdrawn",
       "bank_review_requested": "Hidden for bank verification",
-      "seller_closed": "Hidden after seller account closure"
+      "seller_closed": "Hidden after seller account closure",
+      "published": "Put on sale in the shop"
     },
     "queueCount": "{count} seller listings",
     "save": "Save draft",
@@ -1536,7 +1537,8 @@
     "unavailable": "No longer available",
     "loadFailed": "Your saved models could not be loaded. Please try again.",
     "removeNamed": "Remove {name} from saved models",
-    "soldOut": "Sold out"
+    "soldOut": "Sold out",
+    "askToOrder": "See and order with the shop"
   },
   "promotions": {
     "sections": "Offer sections",
@@ -2552,7 +2554,8 @@
         "reject": "The shop asks you to edit listing #{id}.",
         "hide": "The shop hid listing #{id}.",
         "guarantee_received": "The shop received the deposit for listing #{id}.",
-        "guarantee_refunded": "The shop returned the deposit for listing #{id}."
+        "guarantee_refunded": "The shop returned the deposit for listing #{id}.",
+        "publish": "Listing #{id} is on sale in the shop."
       }
     }
   },
@@ -2688,7 +2691,10 @@
     "listings": "Published models ({count})",
     "empty": "This seller has no publicly available listings.",
     "pageOutOfRange": "There are no models on this page.",
-    "view": "View seller storefront"
+    "view": "View seller storefront",
+    "askToOrder": "Message the shop to order",
+    "orderMessage": "Hello, I would like to order {name} ({sku}) of a partner.",
+    "orderNote": "Goods of a partner. The shop checks them and arranges the delivery with you; the bag takes no payment for this model yet."
   },
   "assistantActions": {
     "done": "{label} — completed",
@@ -3505,7 +3511,8 @@
     "addedLabel": "Added to bag",
     "rating": "Rated {rating} out of 5 by {count} buyers",
     "outlet": "Outlet",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "askToOrder": "See and order with the shop"
   },
   "serviceForm": {
     "itemType": "Item type",

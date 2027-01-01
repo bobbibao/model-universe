@@ -169,6 +169,17 @@ On the new server only: `/do-le` for customers, `/admin/parts` for staff.
 
 Tests: `apps/server/test/catalog/parts` and `tooling/acceptance/e2e/new/parts.spec.ts`.
 
+## Goods of a partner
+
+1. An admin approves what the seller wrote. The listing is not on sale yet.
+2. The seller accepts the guarantee of 10% and pays it; staff record the transfer from the bank statement.
+3. An admin puts the listing on sale. The server refuses this without the guarantee of exactly this price and quantity,
+   for a seller who may not sell, and above the seller's limits.
+4. Customers see the goods, and order them by a message to the shop. The bag and the holds refuse them: how the money of a
+   sale is shared with the seller (commission, when it is paid out, returns) still needs the owner's decision.
+5. Hiding the listing ends its sale. The guarantee goes back once an admin confirms that no sale, return or complaint is
+   open. A listing that is part of an order of the shop keeps its guarantee.
+
 ## Held goods collected at the shop
 
 The customer chooses a day and a time the shop can keep, as in a checkout. Once staff confirm the request, the order waits

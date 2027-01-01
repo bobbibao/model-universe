@@ -171,6 +171,7 @@ const Availability = ({ product: { stock, sold, discountEndsAt, discountPercent 
 
 /** The card of a product with its heart and the way into the bag; a sold-out one offers to tell when it is back. */
 export const ShopProductCard = ({ product, isPriority = false }: IShopProductCardProps) => {
+  const t = useTranslations('productTile');
   const isSoldOut = product.stock <= 0;
   return (
     <div className={`mu-product product-tile group flex flex-col ${isSoldOut ? 'is-out-of-stock is-soldout' : ''}`}>
@@ -202,6 +203,10 @@ export const ShopProductCard = ({ product, isPriority = false }: IShopProductCar
               className="product-tile-alert-btn"
               hasShortLabel
             />
+          ) : !product.isShopOwned ? (
+            <Link href={product.href} className="product-tile-cart-btn">
+              <span className="product-tile-cart-text">{t('askToOrder')}</span>
+            </Link>
           ) : (
             <AddToBagButton
               product={{

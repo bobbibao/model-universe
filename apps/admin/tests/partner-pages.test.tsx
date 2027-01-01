@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Listing, ListingGuarantees, Partner, PartnerQueue } from '../src/features/partners/utils/partner';
@@ -338,6 +338,40 @@ describe('partner listings and guarantee', () => {
     });
     expect(posts[0]?.requestKey).toBeTruthy();
     expect(posts[1]?.requestKey).toBe(posts[0]?.requestKey);
+  });
+
+  it('puts an approved listing on sale once its guarantee is here', async () => {
+    let heldVnd = 0;
+    const calls = stubAdminApi({
+      'GET me': () => ({ body: signedIn('ADMIN') }),
+      'GET partner-listings/21': () => ({ body: listingOf({ status: 'approved', version: 4 }) }),
+      'GET partner-listings/21/guarantee': () => {
+        const detail = guaranteeDetailOf();
+        return { body: { ...detail, guarantees: detail.guarantees.map((one) => ({ ...one, heldVnd })) } };
+      },
+      'POST partner-listings/21/actions': () => ({ body: listingOf({ status: 'published', version: 5 }) }),
+    });
+    const user = userEvent.setup();
+    const choosePublish = async (): Promise<HTMLElement> => {
+      await user.click(await screen.findByRole('combobox', { name: /Thao tác/ }));
+      await user.click(await screen.findByRole('option', { name: 'Đăng bán trên cửa hàng' }));
+      return screen.getByRole('button', { name: 'Lưu kiểm duyệt' });
+    };
+    openAdmin('/partner-listings/21');
+    expect(await choosePublish()).toBeDisabled();
+    expect(screen.getByText(/chưa ghi nhận tiền đảm bảo/)).toBeInTheDocument();
+    cleanup();
+
+    heldVnd = 440_000;
+    openAdmin('/partner-listings/21');
+    const save = await choosePublish();
+    await user.type(screen.getByLabelText(/Lý do \/ Ghi chú/), 'Đủ ký quỹ');
+    await user.click(save);
+    await waitFor(() => {
+      expect(calls.find(({ call }) => call === 'POST partner-listings/21/actions')?.body).toEqual({
+        ...{ action: 'publish', expectedVersion: 4, reason: 'Đủ ký quỹ' },
+      });
+    });
   });
 
   it('renders Vietnamese label for bank_review_requested in listing history', async () => {

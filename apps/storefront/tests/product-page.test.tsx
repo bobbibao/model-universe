@@ -232,6 +232,10 @@ describe('the page of a product', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Xem gian hàng đối tác' })).toHaveAttribute('href', '/sellers/4');
+    // The bag refuses goods of a partner, so the page does not offer it.
+    expect(screen.queryByRole('button', { name: 'Thêm vào giỏ hàng' })).toBeNull();
+    const ask = screen.getByRole('link', { name: 'Nhắn shop để đặt' });
+    expect(ask.getAttribute('href')).toMatch(/^https:\/\/m\.me\/.+MG%20RX-78-2/);
     expect(screen.getByRole('img', { name: 'Blank picture' }).getAttribute('src')).toMatch(
       /\/images\/store\/product-placeholder\.svg$/,
     );
@@ -513,5 +517,7 @@ describe('the card of a product', () => {
     );
     expect(screen.queryByText('Freeship')).toBeNull();
     expect(screen.getAllByText('Giá thành viên')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Xem và đặt với shop' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Thêm vào giỏ' })).toHaveLength(1);
   });
 });

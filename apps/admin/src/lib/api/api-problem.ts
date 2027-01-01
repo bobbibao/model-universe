@@ -144,6 +144,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   PARTNER_GUARANTEE_BANK: 'Hãy xác nhận đã chuyển hoàn về đúng tài khoản trong điều khoản tiền đảm bảo.',
   PARTNER_GUARANTEE_HELD: 'Tin đăng đang giữ tiền đảm bảo nên chưa đổi được ở trạng thái này.',
   PARTNER_GUARANTEE_OBLIGATIONS: 'Tin đăng vẫn còn đơn hoặc nghĩa vụ chưa kết thúc nên chưa hoàn tiền đảm bảo được.',
+  PARTNER_GUARANTEE_REQUIRED: 'Chưa nhận tiền đảm bảo của tin này nên chưa đăng bán được.',
   PARTNER_GUARANTEE_TRANSFER: 'Khoản chuyển tiền đảm bảo không khớp hoặc không còn hợp lệ. Hãy tải lại trang.',
   PARTNER_LIMIT_EXCEEDED: 'Vượt quá hạn mức số tin hoặc giá trị tin được cấp cho đối tác.',
   PARTNER_LISTING_INVALID: 'Thông tin tin đăng không hợp lệ hoặc vượt mức cho phép.',

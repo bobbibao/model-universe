@@ -9,7 +9,7 @@ import type {
   IListingRepository,
   INewListingEvent,
 } from '../../application/listings/listing.repository.interface.js';
-import { type IListingProps, Listing, type ListingStatus } from '../../domain/listing.entity.js';
+import { type IListingProps, Listing, LISTING_PUBLISHED, type ListingStatus } from '../../domain/listing.entity.js';
 import { PartnerListingEventModel } from './partner-listing-event.model.js';
 
 const restore = (props: IListingProps | null): Listing | null => props && Listing.restore(props);
@@ -94,7 +94,7 @@ export class ListingRepository implements IListingRepository {
 
   async wasPublished(id: number, transaction: ITransaction): Promise<boolean> {
     const count = await PartnerListingEventModel.count({
-      where: { productId: id, action: 'published' },
+      where: { productId: id, action: LISTING_PUBLISHED },
       transaction: toSequelizeTransaction(transaction),
     });
     return count > 0;

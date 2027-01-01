@@ -64,7 +64,12 @@ export const Page = () => {
             amountVnd={listing.priceVnd}
             parts={[{ label: 'Tồn kho', value: listing.stock }]}
           />
-          <ListingModerationSection key={listing.version} listing={listing} onChanged={reload} />
+          <ListingModerationSection
+            key={listing.version}
+            listing={listing}
+            isGuaranteeHeld={guarantee.guarantees.some(({ heldVnd }) => heldVnd > 0)}
+            onChanged={reload}
+          />
           <GuaranteeSection listing={listing} detail={guarantee} onChanged={reload} />
         </>
       }

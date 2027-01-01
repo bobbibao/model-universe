@@ -72,7 +72,7 @@ export const moderateListingSchema = z.discriminatedUnion('action', [
     actualPhotosVerified: z.literal(true),
     descriptionVerified: z.literal(true),
   }),
-  z.object({ ...change, action: z.enum(['reject', 'hide']), reason: reasonSchema }),
+  z.object({ ...change, action: z.enum(['reject', 'publish', 'hide']), reason: reasonSchema }),
 ]);
 export type ModerateListingDto = z.output<typeof moderateListingSchema>;
 

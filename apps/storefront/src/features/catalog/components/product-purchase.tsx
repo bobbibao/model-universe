@@ -8,6 +8,7 @@ import { RestockButton } from '@/features/saved/components/restock-button';
 import { useWishlist } from '@/features/saved/components/saved-products';
 import { WishlistError } from '@/features/saved/components/wishlist-error';
 import { Link } from '@/i18n/navigation';
+import { messengerWithText } from '@/lib/shop/contact';
 import { OwnModelLinks } from './product-services';
 import { SaveHeart } from './save-heart';
 import type { ProductUnitView } from '../utils/data';
@@ -66,6 +67,23 @@ const SaveButton = ({ unit }: IUnitProps) => {
   );
 };
 
+const OrderNote = () => <p className="offer-note mt-3">{useTranslations('sellerStore')('orderNote')}</p>;
+
+/** The bag takes no goods of a partner: the shop arranges their sale with the customer. */
+const AskToOrder = ({ unit: { name, sku } }: IUnitProps) => {
+  const t = useTranslations('sellerStore');
+  return (
+    <a
+      className="product-add-button inline-flex items-center justify-center"
+      href={messengerWithText(t('orderMessage', { name, sku }))}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t('askToOrder')}
+    </a>
+  );
+};
+
 export interface IProductPurchaseProps extends IUnitProps {
   /** The model, whichever condition is chosen. */
   readonly listingId: number;
@@ -103,7 +121,9 @@ export const ProductPurchase = ({ unit, listingId, path, place }: IProductPurcha
     >
       {isInStock ? null : <SoldOutBanner />}
       <div className={`product-purchase-actions${isInStock ? '' : ' is-restock'}`}>
-        {isInStock ? (
+        {isInStock && !isShopOwned ? (
+          <AskToOrder unit={unit} />
+        ) : isInStock ? (
           <>
             <QuantityPicker
               quantity={quantity}
@@ -125,7 +145,7 @@ export const ProductPurchase = ({ unit, listingId, path, place }: IProductPurcha
       </div>
       <WishlistError className="product-detail-saved-error" />
       {unit.isHoldable ? <ProductHold unit={unit} quantity={quantity} path={path} /> : null}
-      {isShopOwned ? <OwnModelLinks productId={unit.id} /> : null}
+      {isShopOwned ? <OwnModelLinks productId={unit.id} /> : <OrderNote />}
       {isInStock ? (
         <div className="product-purchase-feedback" role="status" aria-live="polite">
           {isAdded ? (

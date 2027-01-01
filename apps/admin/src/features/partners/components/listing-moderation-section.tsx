@@ -11,19 +11,28 @@ type ModerationAction = ListingModerationBody['action'];
 const ACTION_LABELS: Readonly<Record<ModerationAction, string>> = {
   approve: 'Duyệt tin đăng',
   reject: 'Từ chối và yêu cầu sửa',
+  publish: 'Đăng bán trên cửa hàng',
   hide: 'Ẩn tin đăng khỏi cửa hàng',
+};
+
+const ACTIONS_OF: Partial<Readonly<Record<Listing['status'], readonly ModerationAction[]>>> = {
+  review: ['approve', 'reject', 'hide'],
+  approved: ['publish', 'hide'],
 };
 
 interface IListingModerationSectionProps {
   readonly listing: Listing;
+  /** The shop has the seller's guarantee for this listing. */
+  readonly isGuaranteeHeld: boolean;
   readonly onChanged: () => Promise<void>;
 }
 
-export const ListingModerationSection = ({ listing, onChanged }: IListingModerationSectionProps) => {
+export const ListingModerationSection = ({ listing, isGuaranteeHeld, onChanged }: IListingModerationSectionProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem, clearProblem } = useWrite();
-  const actions: readonly ModerationAction[] = listing.status === 'review' ? ['approve', 'reject', 'hide'] : ['hide'];
+  const actions = ACTIONS_OF[listing.status] ?? ['hide'];
   const [action, setAction] = useState<ModerationAction | ''>('');
+  const isGuaranteeMissing = action === 'publish' && !isGuaranteeHeld;
   const [isPhotosChecked, setIsPhotosChecked] = useState(false);
   const [isDescriptionChecked, setIsDescriptionChecked] = useState(false);
   const [reason, setReason] = useState('');
@@ -105,6 +114,13 @@ export const ListingModerationSection = ({ listing, onChanged }: IListingModerat
             />
           </div>
         ) : null}
+        {action === 'publish' ? (
+          <p className="text-sm text-muted dark:text-bodydark">
+            {isGuaranteeHeld
+              ? 'Khách sẽ thấy sản phẩm trên cửa hàng và nhắn shop để đặt. Giỏ hàng chưa nhận thanh toán hàng của đối tác.'
+              : 'Chưa đăng bán được: shop chưa ghi nhận tiền đảm bảo của tin này ở mục Tiền đảm bảo.'}
+          </p>
+        ) : null}
         <TextAreaField
           label="Lý do / Ghi chú"
           isRequired
@@ -115,7 +131,7 @@ export const ListingModerationSection = ({ listing, onChanged }: IListingModerat
           onValueChange={setReason}
         />
         {problem ? <Alert>{problem}</Alert> : null}
-        <Button type="submit" isLoading={isBusy}>
+        <Button type="submit" isLoading={isBusy} disabled={isGuaranteeMissing}>
           Lưu kiểm duyệt
         </Button>
       </form>

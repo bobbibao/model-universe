@@ -27,6 +27,8 @@ export const recordGuaranteeTransferSchema = z.object({
   moneyVerified: z.literal(true),
   /** Needed for a refund: the money went to the account in the terms. */
   bankVerified: z.boolean().default(false),
+  /** Needed for the refund of a listing that was on sale: no sale, return or complaint about it is open. */
+  obligationsSettled: z.boolean().default(false),
 });
 export type RecordGuaranteeTransferDto = z.output<typeof recordGuaranteeTransferSchema>;
 

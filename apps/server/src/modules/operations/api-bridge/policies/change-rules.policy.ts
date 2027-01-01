@@ -235,7 +235,7 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
   'AdminBuyback.review': { sentence: 'Ghi kết quả kiểm tra hàng thu mua' },
   'AdminBuyback.takeIn': { sentence: 'Nhập hàng thu mua vào kho' },
   'AdminPartner.decide': { sentence: 'Quyết định về hồ sơ hoặc tài khoản nhận tiền của người bán' },
-  'AdminPartnerListing.moderate': { sentence: 'Duyệt, từ chối hoặc gỡ tin của người bán' },
+  'AdminPartnerListing.moderate': { sentence: 'Duyệt, từ chối, đăng bán hoặc gỡ tin của người bán' },
   'AdminPawn.act': { sentence: 'Chuyển hợp đồng cầm cố sang bước tiếp theo' },
   'AdminPawn.decideCondition': { sentence: 'Chốt tài sản cầm cố được định giá như sản phẩm nào' },
   'AdminPawn.publish': { sentence: 'Đưa tài sản cầm cố lên bán' },

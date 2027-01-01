@@ -8,7 +8,7 @@ export interface IListingModeration {
   readonly expectedVersion: number;
 }
 
-/** An admin checked the photos and the description of a listing, or takes it down. */
+/** An admin checked the photos and the description of a listing, puts it on sale or takes it down. */
 export class ModerateListingCommand extends Command<void> {
   constructor(
     readonly listingId: number,

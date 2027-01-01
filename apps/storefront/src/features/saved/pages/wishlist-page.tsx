@@ -60,6 +60,12 @@ const BuyButton = ({ item }: { readonly item: SavedProduct }) => {
         className="mu-button wishlist-move"
       />
     );
+  if (isAvailable && product.partnerId !== null)
+    return (
+      <Link href={`/shop/product/${String(productId)}`} className="mu-button wishlist-move">
+        {t('askToOrder')}
+      </Link>
+    );
   return (
     <button
       type="button"

@@ -3002,7 +3002,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Approve or reject what a seller wrote, or take a listing down */
+        /** Approve or reject what a seller wrote, put a listing on sale or take it down */
         post: operations["AdminPartnerListingController_moderate_v1"];
         delete?: never;
         options?: never;
@@ -20710,7 +20710,7 @@ export interface operations {
                     reason: string;
                 } | {
                     /** @enum {string} */
-                    action: "reject" | "hide";
+                    action: "reject" | "publish" | "hide";
                     expectedVersion: number;
                     reason: string;
                 };
@@ -20917,6 +20917,8 @@ export interface operations {
                     kind: "receipt" | "refund";
                     /** @enum {boolean} */
                     moneyVerified: true;
+                    /** @default false */
+                    obligationsSettled?: boolean;
                     reason: string;
                 };
             };

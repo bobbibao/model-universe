@@ -1,5 +1,6 @@
 import { ConflictError } from '#common/domain/errors.js';
 import type { IGuaranteeQuote } from './guarantee.policy.js';
+import type { IListingContent } from './listing.entity.js';
 import type { IPayoutAccount } from './partner-application.js';
 
 export const GUARANTEE_TRANSFER_KINDS = ['receipt', 'refund'] as const;
@@ -71,6 +72,12 @@ export class Guarantee {
 
   get awaitsTransfer(): boolean {
     return !this.props.isCancelled && this.props.transfers.length === 0;
+  }
+
+  /** The money is here, for exactly these goods at this price. */
+  covers({ priceVnd, stock }: Pick<IListingContent, 'priceVnd' | 'stock'>): boolean {
+    const { terms } = this.props;
+    return this.heldVnd > 0 && terms.priceVnd === priceVnd && terms.quantity === stock;
   }
 
   assertSameTerms({ policyVersion, requiredVnd }: Pick<IGuaranteeQuote, 'policyVersion' | 'requiredVnd'>): void {

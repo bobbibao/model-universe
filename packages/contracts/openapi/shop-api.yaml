@@ -34313,6 +34313,7 @@ paths:
                     action:
                       enum:
                         - reject
+                        - publish
                         - hide
                       type: string
                     expectedVersion:
@@ -34593,7 +34594,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
-      summary: Approve or reject what a seller wrote, or take a listing down
+      summary: Approve or reject what a seller wrote, put a listing on sale or take it down
       tags:
         - marketplace
       x-permission: marketplace:manage
@@ -34909,6 +34910,9 @@ paths:
                 moneyVerified:
                   enum:
                     - true
+                  type: boolean
+                obligationsSettled:
+                  default: false
                   type: boolean
                 reason:
                   maxLength: 1000
