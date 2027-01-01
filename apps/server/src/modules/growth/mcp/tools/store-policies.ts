@@ -106,7 +106,7 @@ export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes }: IStoreFacts) =>
     'the order or contacts the shop, which cancels and refunds it. Fee: who cancels a COD order after the deposit ' +
     `leaves ${COD_CANCELLATION_FEE.percent}% of the deposit, at least ${vnd(COD_CANCELLATION_FEE.minimumVnd)} and ` +
     'never more than the deposit; the rest comes back. Nothing is kept of an order paid in full or of a visit to the ' +
-    'shop, nor when the shop cancels or is at fault. This fee is not for a model that is kept with a deposit, see hold. ' +
+    'shop, nor when the shop cancels or is at fault. ' +
     'Page: /order-history. A wrong address or phone number: tell the shop at once, before the parcel leaves.',
   returns:
     `A return can be requested within ${RETURN_WINDOW_DAYS} days of delivery, on the page of the order: wrong goods, ` +
@@ -116,8 +116,9 @@ export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes }: IStoreFacts) =>
   hold:
     `Keeping a model: a deposit from ${MINIMUM_HOLD_PERCENT}% of the goods keeps it, longer with a larger one (${holds}); ` +
     'nobody else can buy it. The rest can be paid at any time, then it is collected or delivered. More time comes with ' +
-    'a larger deposit. To give a hold up, the customer sends a request; the shop looks at it and handles the deposit, ' +
-    'and does not simply keep it. Page: /services/reserve.',
+    'a larger deposit. Who changes their mind about a hold does not lose the deposit by that: they send a request on ' +
+    '/reservations, the shop looks at the case and tells them what comes back. There is no fixed fee for it, and the ' +
+    'fee for a cancelled COD order does not count here. Page: /services/reserve.',
   buyback:
     'The shop buys used models, also built ones, without box, with missing or broken parts. The page /services/sell shows ' +
     `the expected price at once for models the shop knows, at most ${HIGHEST_BUYBACK_PERCENT}% of what the shop sells ` +
