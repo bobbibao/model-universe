@@ -23,6 +23,7 @@ export {
   formatVnd,
   NO_AMOUNT,
   normalizeWholeVnd,
+  parsePastedVnd,
   parseVndInput,
   splitVnd,
   UI_LOCALES,

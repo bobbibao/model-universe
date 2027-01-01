@@ -37,6 +37,20 @@ const ControlledMoneyInput = ({
 };
 
 describe('MoneyInput', () => {
+  it.each([
+    ['1.250.000,00 ₫', '1.250.000'],
+    ['1,250,000.00', '1.250.000'],
+    ['13500.25', '13.500'],
+    ['1.250.000', '1.250.000'],
+    ['-1250000', ''],
+  ])('reads %s, copied from elsewhere, as %s', async (copied, shown) => {
+    const user = userEvent.setup();
+    render(<ControlledMoneyInput />);
+    await user.click(screen.getByRole('textbox'));
+    await user.paste(copied);
+    expect(screen.getByRole('textbox')).toHaveValue(shown);
+  });
+
   it('formats whole VND integers by locale and uses numeric inputMode', () => {
     const { rerender } = render(
       <MoneyInput aria-label="Price" valueVnd={1_880_000} locale="vi" onValueVndChange={() => undefined} />,

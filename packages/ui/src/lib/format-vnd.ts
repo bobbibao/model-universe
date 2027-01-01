@@ -103,3 +103,10 @@ export const parseVndInput = (raw: string): number | null => {
   }
   return Number(parsed);
 };
+
+/**
+ * An amount copied from elsewhere: `1.250.000,00 ₫` and `1,250,000.00` of a bank statement are whole amounts, and one
+ * below zero is none. While somebody types, the same characters only separate thousands.
+ */
+export const parsePastedVnd = (raw: string): number | null =>
+  /^\D*[-−–]/.test(raw) ? null : parseVndInput(raw.replace(/[.,]\d{1,2}(?=\D*$)/, ''));

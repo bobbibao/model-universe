@@ -1,10 +1,17 @@
 'use client';
 
-import { type ChangeEvent, type FocusEvent, type FocusEventHandler, type JSX, type Ref } from 'react';
+import {
+  type ChangeEvent,
+  type ClipboardEvent,
+  type FocusEvent,
+  type FocusEventHandler,
+  type JSX,
+  type Ref,
+} from 'react';
 import { Button } from '../../atoms/button';
 import { Input } from '../../atoms/input';
 import { cn } from '../../lib/cn';
-import { normalizeWholeVnd, parseVndInput, type UiLocale } from '../../lib/format-vnd';
+import { normalizeWholeVnd, parsePastedVnd, parseVndInput, type UiLocale } from '../../lib/format-vnd';
 
 const DEFAULT_CURRENCY_SYMBOL = '₫';
 
@@ -72,6 +79,15 @@ export const MoneyInput = ({
     onValueVndChange(parsedVnd === null ? null : Math.min(highestVnd, parsedVnd));
   };
 
+  const handlePaste = (event: ClipboardEvent<HTMLInputElement>): void => {
+    const pasted = event.clipboardData.getData('text');
+    const pastedVnd = parsePastedVnd(pasted);
+    // A few more digits for what stands there already go in as if they were typed.
+    if (pastedVnd === parseVndInput(pasted)) return;
+    event.preventDefault();
+    onValueVndChange(pastedVnd === null ? null : Math.min(highestVnd, pastedVnd));
+  };
+
   const handleBlur = (event: FocusEvent<HTMLInputElement>): void => {
     if (wholeValueVnd !== null) {
       const clampedVnd = clampVnd(wholeValueVnd, lowestVnd, highestVnd);
@@ -100,6 +116,7 @@ export const MoneyInput = ({
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
         onChange={handleChange}
+        onPaste={handlePaste}
         onBlur={handleBlur}
         trailingAddon={<span className="font-medium text-muted select-none dark:text-bodydark">{currencySymbol}</span>}
         className={cn('tabular-nums', inputClassName)}
