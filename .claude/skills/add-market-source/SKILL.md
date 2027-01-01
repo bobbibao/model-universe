@@ -25,7 +25,7 @@ through a blocking client) and `src/shop_agent/adapters/market/competitor_sites.
 4. Wiring: add it to `wiring.market_collectors()` and, if it reaches the outside world, behind a rollout flag
    (`FF_MARKET_*` in `config.py`, checked in `wiring.enabled_market_sources`). The `collect` graph, its cron
    (`45 23 * * *` UTC) and the CLI (`shop-agent collect --source <name> [--dry-run]`) need no change except the
-   CLI's `MARKET_SOURCES` choices and, if the cron should read it, `graphs/collect.py:DEFAULT_SOURCES`.
+   CLI's `MARKET_SOURCES` choices and, if the cron should read it, `graphs/merchant/collect.py:DEFAULT_SOURCES`.
 5. Detectors read the new data from the snapshot (`add-detector`); a source that goes stale must switch its
    detector off by itself (e.g. `trend_spike` only uses data under 7 days old).
 6. Tests with no network (`tests/unit/market/`, fixtures in `tests/unit/market/conftest.py`): a success case, the
