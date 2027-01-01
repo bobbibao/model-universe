@@ -297,6 +297,22 @@ describe('a new product', () => {
   });
 });
 
+it('counts only what is on sale above the list, and not what is hidden', async () => {
+  const totals = { averageDaysInStock: 0, brands: 1, inStock: 2, listValueVnd: 0, names: 2, outOfStock: 0 };
+  openPage('/products', {
+    'GET categories': () => ({ body: [] }),
+    'GET products/stats': () => ({
+      body: {
+        totals: { ...totals, stock: 67, models: 152, products: 155, costVnd: 1, sellingValueVnd: 2, withoutCost: 0 },
+        brands: [],
+        conditions: [],
+      },
+    }),
+  });
+  expect(await screen.findByText('152 mẫu · 155 sản phẩm đang bán')).toBeInTheDocument();
+  expect(screen.getByText('67')).toBeInTheDocument();
+});
+
 it('keeps staff out of the stock report', async () => {
   const totals = { averageDaysInStock: 0, brands: 0, costVnd: 0, inStock: 0, listValueVnd: 0, models: 0, names: 0 };
   const { address } = openPage(

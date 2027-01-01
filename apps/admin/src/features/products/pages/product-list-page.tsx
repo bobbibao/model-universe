@@ -238,37 +238,30 @@ export const Page = () => {
       title="Danh mục mô hình"
       banner={problem ? <Alert>{problem}</Alert> : undefined}
       stats={
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-          <StatCard
-            label="Số lượng tồn kho"
-            isLoading={!summary}
-            value={summary?.stock ?? 0}
-            detail={summary ? `${summary.models} mẫu · ${summary.products} sản phẩm` : undefined}
-            iconName="box"
-          />
-          {totals ? (
-            <>
-              <StatCard
-                label="Giá trị bán dự kiến"
-                amountVnd={totals.sellingValueVnd}
-                detail="Theo giá bán hiện tại"
-                iconName="coin"
-              />
-              <StatCard
-                label="Vốn hàng tồn"
-                amountVnd={totals.costVnd}
-                detail="Theo giá vốn đã nhập"
-                iconName="shield"
-              />
-              <StatCard
-                label="Lãi gộp dự kiến"
-                amountVnd={totals.sellingValueVnd - totals.costVnd}
-                detail="Chưa trừ ưu đãi và chi phí"
-                iconName="trend"
-              />
-            </>
-          ) : null}
-        </div>
+        totals ? (
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+            {/* Of what is on sale, like the amounts beside it; the list below has the hidden products too. */}
+            <StatCard
+              label="Số lượng tồn kho"
+              value={totals.stock}
+              detail={`${totals.models} mẫu · ${totals.products} sản phẩm đang bán`}
+              iconName="box"
+            />
+            <StatCard
+              label="Giá trị bán dự kiến"
+              amountVnd={totals.sellingValueVnd}
+              detail="Theo giá bán hiện tại"
+              iconName="coin"
+            />
+            <StatCard label="Vốn hàng tồn" amountVnd={totals.costVnd} detail="Theo giá vốn đã nhập" iconName="shield" />
+            <StatCard
+              label="Lãi gộp dự kiến"
+              amountVnd={totals.sellingValueVnd - totals.costVnd}
+              detail="Chưa trừ ưu đãi và chi phí"
+              iconName="trend"
+            />
+          </div>
+        ) : undefined
       }
       actions={
         <Button asChild>
