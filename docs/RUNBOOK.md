@@ -430,7 +430,7 @@ Credentials live only in the web's environment (`apps/web-ecommerce/.env`, `infr
       `pages_read_engagement` and `pages_show_list` (`read_insights` for the post metrics).
 - [ ] `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_ACCESS_TOKEN`; `META_GRAPH_API_VERSION` (default `v24.0`).
 - [ ] Check the post metric names for this API version: `GET /{post-id}?fields=insights.metric(post_media_view,
-    post_total_media_view_unique,post_clicks)` on a real post must answer the three metrics (`POST_METRICS` in
+  post_total_media_view_unique,post_clicks)` on a real post must answer the three metrics (`POST_METRICS` in
       `FacebookGraphPage.ts`). Meta renamed post impression metrics in 2025; adjust the list if it answers an error.
 - [ ] First test: approve one post scheduled a day ahead, check it in Meta Business Suite (scheduled posts), then
       revert the action and check that it is gone.
@@ -551,8 +551,8 @@ same commit that staging runs. It asks before it starts, and a later run only br
 
 Before the switch:
 
-- [ ] The old data and files are converted with the scripts on the branch `tools/import-old-shop`; the header of
-      `apps/server/src/database/load/load.ts` there has every step in order. The new tables differ from the old ones, so
+- [ ] The old data and files are converted by `start.sh`; the header of
+      `apps/server/src/database/load/load.ts` has every step in order. The new tables differ from the old ones, so
       restoring a dump is not enough. The whole move was rehearsed with a fresh copy and without the keys of mail, payOS,
       SuperAI, Facebook and Telegram: the worker sends what is still waiting to be sent.
 - [ ] Both R2 buckets have a CORS rule that allows `PUT` from the address of the shop, and the public one its own domain.
