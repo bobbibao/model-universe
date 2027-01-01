@@ -16,4 +16,6 @@ select setval(pg_get_serial_sequence('reservations.reservation', 'id'), 900000);
 -- shop out. Nobody has an address under .invalid, so the server sends nothing there.
 update identity."user" customer set email = customer.email || '.invalid'
 where role = 'USER' and not exists (select from orders."order" where user_id = customer.id);
+-- The sample stock that staging gets would tell everybody who waits for a product that it is back.
+update engagement.restock_subscription set active = false where active;
 commit;
