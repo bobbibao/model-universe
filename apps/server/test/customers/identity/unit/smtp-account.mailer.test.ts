@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { ConfigService } from '@nestjs/config';
 import { expect, it } from 'vitest';
 import { AccountMailer } from '#modules/customers/identity/infrastructure/smtp/account.mailer.js';
@@ -31,6 +32,8 @@ it('links to the shop and shows a button only when there is one', () => {
     noteHtml: 'Ghi chú',
   };
   expect(renderEmail(content, 'https://shop.example')).toContain('https://shop.example/brand/email-logo.png');
+  // The shop serves it: a mail has no pictures of its own.
+  expect(existsSync(new URL('../../../../../storefront/public/brand/email-logo.png', import.meta.url))).toBe(true);
   expect(renderEmail(content, 'https://shop.example')).not.toMatch(/undefined|localhost/);
   const actionButton = { text: 'Mở', url: 'https://shop.example/vi#token=abc' };
   expect(renderEmail({ ...content, actionButton }, 'https://shop.example')).toContain(`href="${actionButton.url}"`);
