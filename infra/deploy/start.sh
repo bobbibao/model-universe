@@ -17,6 +17,8 @@
 #   customers  who never ordered is a real one and gets no mail   everybody gets mail
 #              (protect.sql)
 #   parcels    made up, at the real price                         booked and paid
+#   stock      a few units of everything that was sold out        as it is
+#              (sample-stock.mjs)
 # The admin site is at admin.modeluniverse.vn of whichever the tunnel leads to, and nowhere else.
 set -euo pipefail
 
@@ -30,7 +32,7 @@ target=${1:-}
 [[ -d "${2:-}" ]] || fail 'ghi thư mục có mu-old-shop.enc và keys.env'
 private=$(cd "$2" && pwd)
 shift 2
-is_new_copy=false is_built=false
+is_new_copy=false is_built=false is_fresh=false
 for option in "$@"; do
   case $option in
     --new-copy) is_new_copy=true ;;
@@ -210,6 +212,7 @@ fi
 if [[ -z "$loaded" ]] || $is_new_copy || [[ "$target" == staging && "$loaded" != "$tables" ]]; then
   rm -f "$private/is-loaded"
   load_copy
+  is_fresh=true
 fi
 
 step 'Bật shop'
@@ -223,6 +226,10 @@ if $has_assistant; then
   compose up --detach --wait agent-setup agent || echo "Trợ lý AI chưa bật được: docker logs mu-$target-agent-1"
 fi
 docker image prune --force >/dev/null
+if [[ "$target" == staging ]] && $is_fresh; then
+  step 'Nhập tồn kho mẫu để mua thử'
+  compose exec -T api node --input-type=module - <deploy/sample-stock.mjs || echo 'LỖI  chưa nhập được tồn kho mẫu'
+fi
 
 step 'Kiểm tra từng dịch vụ'
 compose run --rm --no-deps -T api node dist/src/check-setup.js </dev/null || true
