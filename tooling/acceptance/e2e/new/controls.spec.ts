@@ -252,6 +252,8 @@ for (const { area, first, atLeast } of MENUS)
       await expectMarked(page, previous);
       await page.goForward();
       await expect(page).toHaveURL(href);
+      // The address changes before the page does, and the page that arrives folds the other groups of the menu.
+      await expectMarked(page, href);
       previous = href;
     }
   });
