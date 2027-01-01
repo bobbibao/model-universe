@@ -11,6 +11,7 @@ The new platform takes over from the first shop, with its data.
 - Held goods can be collected at the shop at a time the customer chooses.
 - Goods of partners can be put on sale once their guarantee is held; customers order them by a message to the shop.
 - Refunds are sent by the owner and confirmed with the reference of the bank and a photo.
+- Every admin may do what the main admin may. Nobody changes the role of the main admin or locks them.
 - Everybody signs in again after the switch. Passwords stay as they are.
 
 Tables: all new. The data is moved once, as described in section 15 of the runbook.

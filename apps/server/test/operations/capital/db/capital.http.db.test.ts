@@ -7,7 +7,7 @@ import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { startApi } from '#test/support/test-apps.js';
 
-const owner = signedInAs({ userId: 9, role: 'ADMIN', isOwner: true, scopes: ['finance', 'compliance'] });
+const owner = signedInAs({ userId: 9, role: 'ADMIN', scopes: ['finance', 'compliance'] });
 const admin = signedInAs({ userId: 10, role: 'ADMIN', scopes: ['finance', 'compliance'] });
 const staff = signedInAs({ userId: 8, role: 'STAFF' });
 const customer = signedInAs({ userId: 1, role: 'USER' });
@@ -194,14 +194,15 @@ describe('the acceptance cases of the specification', () => {
     ['post', 'profit-allocations/1/payouts'],
     ['get', 'profit-allocations/1'],
     ['post', 'profit-allocations/1/payouts/1/reverse'],
-  ] as const)('AC09: %s %s is only for the owner', async (method, path) => {
+  ] as const)('AC09: %s %s is only for an admin trusted with money', async (method, path) => {
     const ask = (person: Record<string, string>) => http()[method](`/api/v1/admin/finance/${path}`).set(person);
     expect((await ask({})).status).toBe(401);
     expect((await ask(customer)).status).toBe(403);
     expect((await ask(staff)).status).toBe(403);
-    const refused = await ask(admin);
+    const refused = await ask(signedInAs({ userId: 10, role: 'ADMIN' }));
     expect(refused.status).toBe(403);
-    expect(refused.body).toMatchObject({ reason: 'OWNER_REQUIRED' });
+    expect(refused.body).toMatchObject({ reason: 'FINANCE_SCOPE_REQUIRED' });
+    expect((await ask(admin)).status).not.toBe(403);
   });
 
   it('AC10: the stock is worth what it is now, and no period claims to know its value then', async () => {

@@ -5,7 +5,7 @@ import { type IAdminSession, signOut } from '../../session/utils/session';
 import { APPEARANCE_PAGE } from '../utils/navigation';
 
 const roleLabel = ({ role, isOwner }: IAdminSession): string => {
-  if (isOwner) return 'Chủ cửa hàng';
+  if (isOwner) return 'Quản trị viên chính';
   return role === 'ADMIN' ? 'Quản trị viên' : 'Nhân viên';
 };
 

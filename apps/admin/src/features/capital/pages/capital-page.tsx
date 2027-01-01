@@ -89,7 +89,7 @@ export const Page = () => {
   return (
     <ListPage
       title="Vốn và lợi nhuận"
-      subtitle="Chỉ chủ cửa hàng xem được."
+      subtitle="Chỉ quản trị viên xem được."
       actions={
         <span className="flex flex-wrap gap-2">
           <Button

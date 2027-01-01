@@ -654,8 +654,8 @@ For products there are seven more, which are easier for an assistant. None of th
 
 1. Set `CONNECTIONS_KEY` in `infra/.env.platform` (`openssl rand -base64 32`) and start the api again. A shop made by
    `infra/deploy/start.sh` or `pnpm dev` has a key of its own already. `check-setup` says whether the key is right.
-2. The owner opens **Vận hành AI**, **Ứng dụng kết nối** (`/admin/ai/connections`) and turns the switch on. It is off at
-   first, and only the owner may change it.
+2. An admin opens **Vận hành AI**, **Ứng dụng kết nối** (`/admin/ai/connections`) and turns the switch on. It is off at
+   first.
 
 While it is off, the endpoint, its metadata and the sign-in answer 404, and tokens given before open nothing.
 

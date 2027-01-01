@@ -5,6 +5,7 @@ export class ResetSecondFactorCommand extends Command<void> {
   constructor(
     readonly userId: number,
     readonly actorUserId: number,
+    readonly ownerEmail: string | undefined,
   ) {
     super();
   }

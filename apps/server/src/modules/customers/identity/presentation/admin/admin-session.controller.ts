@@ -127,6 +127,6 @@ export class AdminSessionController {
     }
     const { account } = session;
     const ownerEmail = this.config.get('ADMIN_EMAIL', { infer: true });
-    return { user: account.props, isOwner: account.isOwner(ownerEmail), scopes: account.grantedScopes(ownerEmail) };
+    return { user: account.props, isOwner: account.isOwner(ownerEmail), scopes: account.grantedScopes };
   }
 }

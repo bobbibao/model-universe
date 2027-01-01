@@ -5,7 +5,7 @@ import type { Audience } from '../../../domain/connection-scope.js';
 export class WithdrawConnectionCommand extends Command<void> {
   constructor(
     readonly connectionId: number,
-    readonly actor: { readonly userId: number; readonly isOwner: boolean },
+    readonly actor: { readonly userId: number; readonly isAdmin: boolean },
     readonly audience: Audience,
   ) {
     super();

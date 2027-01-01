@@ -3,7 +3,7 @@ import type { components } from '@mu/api-client';
 type ApiError = components['schemas']['ApiError'];
 
 const MESSAGES: Readonly<Record<string, string>> = {
-  ACCOUNT_LOCKED: 'Tài khoản này đang bị khóa. Hãy liên hệ chủ cửa hàng.',
+  ACCOUNT_LOCKED: 'Tài khoản này đang bị khóa. Hãy liên hệ quản trị viên.',
   ADDRESS_INCOMPLETE: 'Đơn thiếu tên, số điện thoại hoặc địa chỉ đầy đủ của người nhận.',
   ADDRESS_INVALID: 'Địa chỉ không khớp danh mục của đơn vị vận chuyển.',
   AD_CLOSED: 'Quảng cáo này đã kết thúc.',
@@ -50,7 +50,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   COMPETITOR_NOT_FOUND: 'Đối thủ này không còn trong danh sách. Hãy tải lại trang.',
   COMPETITOR_PRICE_INVALID:
     'Giá chưa hợp lệ. Hãy kiểm tra sản phẩm, ngày quan sát; chỉ theo dõi tự động được trang trên website riêng của đối thủ.',
-  COMPLIANCE_SCOPE_REQUIRED: 'Việc này cần quyền pháp chế do chủ cửa hàng cấp.',
+  COMPLIANCE_SCOPE_REQUIRED: 'Việc này chỉ quản trị viên làm được.',
   CONDITION_CASE_PENDING: 'Hãy duyệt tổ hợp tình trạng và giá bán thực S trước khi báo giá.',
   CONDITION_CHANGED: 'Tình trạng vừa được người khác sửa. Hãy tải lại trước khi lưu.',
   CONDITION_EXISTS: 'Đã có tình trạng mang mã này.',
@@ -88,7 +88,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   FILE_CHANGED: 'Tệp bị thay đổi trong lúc kiểm tra. Hãy tải lên lại.',
   FILE_SIZE: 'Ảnh quá lớn.',
   FILE_TYPE: 'Chỉ nhận ảnh JPG, PNG hoặc WebP.',
-  FINANCE_SCOPE_REQUIRED: 'Việc này cần quyền tài chính do chủ cửa hàng cấp.',
+  FINANCE_SCOPE_REQUIRED: 'Việc này chỉ quản trị viên làm được.',
   FUND_TOO_LOW: 'Tiền hiện có của cửa hàng không đủ để rút khoản này.',
   FUTURE_DAY: 'Không ghi nhận trước cho ngày chưa tới.',
   GIFT_ADDRESS_MISSING: 'Khách chưa gửi địa chỉ nhận quà.',
@@ -135,7 +135,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   ORDER_REVIEW_CHANGED: 'Đơn vừa được người khác đối soát. Hãy đóng và mở lại để xem bản mới.',
   OUT_OF_STOCK: 'Không đủ hàng sẵn bán.',
   OWNERSHIP_UNSETTLED: 'Cửa hàng chưa sở hữu món hàng cầm cố này.',
-  OWNER_REQUIRED: 'Chỉ chủ cửa hàng làm được việc này.',
+  OWNER_REQUIRED: 'Không ai đổi vai trò, khóa hay đặt lại xác thực của quản trị viên chính.',
   OWN_ACCOUNT: 'Bạn không đổi được vai trò hoặc khóa tài khoản của chính mình.',
   PACKAGE_REQUIRED: 'Đơn này chưa có phương án đóng gói. Hãy đo kiện hàng.',
   PACKING_REVIEW: 'Chưa xếp được đơn này vào các thùng đang dùng. Hãy kiểm tra danh mục thùng và số kiện tối đa.',

@@ -117,7 +117,7 @@ it('answers a request only in the browser that brought it, and only for an admin
   const people = [
     { who: {}, status: 401 },
     { who: signedInAs({ userId: staffId, role: 'STAFF', scopes: ['ai', 'shop'], hasStepUp: true }), status: 403 },
-    { who: signedInAs({ userId: bed.ownerId, role: 'ADMIN', isOwner: true }), status: 403 },
+    { who: signedInAs({ userId: bed.ownerId, role: 'ADMIN' }), status: 403 },
     // Says admin, but the account is none any more.
     { who: signedInAs({ userId: staffId, role: 'ADMIN', hasStepUp: true }), status: 403 },
   ];

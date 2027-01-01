@@ -88,16 +88,14 @@ it('has a switch for admins, one for customers and one for all they can do', asy
   expect(screen.getByText('Khách đang có 4 ứng dụng kết nối.')).toBeVisible();
 });
 
-it('shows another admin their own, and the switches only to look at', async () => {
+it('lets every admin turn the connections on', async () => {
   const switches = VIEW.switches.map((known) => ({ ...known, isOn: false }));
   open('/ai/connections', {
     'GET me': () => ({ body: { ...signedIn('ADMIN'), isOwner: false } }),
     'GET connections': () => ({ body: { ...VIEW, switches, connections: [] } }),
   });
-  for (const known of await screen.findAllByRole('switch')) expect(known).toBeDisabled();
-  expect(screen.getByText('Chưa có ứng dụng nào.')).toBeVisible();
-  expect(screen.getByText('Chỉ chủ cửa hàng bật và tắt được.')).toBeVisible();
-  expect(screen.getAllByText('Kết nối của bạn')[0]).toBeVisible();
+  for (const known of await screen.findAllByRole('switch')) expect(known).toBeEnabled();
+  expect(screen.getByText(/Bật mục Cho phép ở trên/)).toBeVisible();
 });
 
 it('says what is missing when the server has no key', async () => {

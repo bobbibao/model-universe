@@ -133,7 +133,7 @@ describe('the frame of the admin site', () => {
     await waitFor(() => {
       expect(from).toHaveAttribute('aria-expanded', 'false');
     });
-    expect(links.getAllByRole('button')).toHaveLength(8);
+    expect(links.getAllByRole('button')).toHaveLength(9);
   });
 
   it('keeps the menu as narrow as somebody left it', async () => {
@@ -162,7 +162,7 @@ describe('the frame of the admin site', () => {
     const { address } = openAdmin('/');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: /^Tài khoản của bạn/ }));
-    expect(within(await screen.findByRole('menu')).getByText('Chủ cửa hàng')).toBeInTheDocument();
+    expect(within(await screen.findByRole('menu')).getByText('Quản trị viên chính')).toBeInTheDocument();
     await user.click(screen.getByRole('menuitem', { name: 'Đăng xuất' }));
     expect(await screen.findByRole('heading', { name: 'Đăng nhập quản trị' })).toBeInTheDocument();
     expect(address()).toBe('/login');

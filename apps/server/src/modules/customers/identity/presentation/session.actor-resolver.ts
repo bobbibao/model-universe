@@ -27,10 +27,9 @@ export class SessionActorResolver implements IActorResolver {
     const backOffice = await this.findSession(request, 'admin');
     if (backOffice?.account.isBackOffice) {
       const { account, steppedUpAt } = backOffice;
-      const ownerEmail = this.config.get('ADMIN_EMAIL', { infer: true });
       const stepUpSeconds = this.config.get('STEP_UP_MAX_AGE_SECONDS', { infer: true });
       return {
-        ...backOfficeActor(account, ownerEmail),
+        ...backOfficeActor(account),
         hasStepUp: isStepUpFresh(steppedUpAt, new Date(), stepUpSeconds),
       };
     }

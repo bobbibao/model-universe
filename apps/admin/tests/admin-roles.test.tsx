@@ -90,9 +90,7 @@ describe('admin role and scope access', () => {
     });
 
     openAdmin('/commerce/policies?name=pawn');
-    expect(
-      await screen.findByText('Duyệt chính sách cầm cố cần quyền pháp chế do chủ cửa hàng cấp.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Chỉ quản trị viên duyệt được chính sách cầm cố.')).toBeInTheDocument();
   });
 
   it('shows dedicated 403 title without retry button when a loader returns forbidden', async () => {
@@ -103,12 +101,12 @@ describe('admin role and scope access', () => {
 
     openAdmin('/finance/refunds');
     expect(await screen.findByRole('heading', { name: 'Không có quyền truy cập' })).toBeInTheDocument();
-    expect(screen.getByText('Việc này cần quyền tài chính do chủ cửa hàng cấp.')).toBeInTheDocument();
+    expect(screen.getByText('Việc này chỉ quản trị viên làm được.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Về trang chủ' })).toHaveAttribute('href', '/');
   });
 
-  it('shows owner full-scope notice instead of editable ScopesForm on the owner own profile', async () => {
+  it('says that an admin may do everything, with nothing to choose', async () => {
     const me = signedIn('ADMIN', true);
     stubAdminApi({
       'GET me': () => ({ body: me }),
@@ -160,7 +158,11 @@ describe('admin role and scope access', () => {
     });
 
     openAdmin('/customers/7');
-    expect(await screen.findByText('Chủ cửa hàng luôn có đủ quyền tài chính và pháp chế.')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'Quản trị viên làm được mọi việc. Không ai đổi vai trò, khóa hay đặt lại xác thực của quản trị viên chính.',
+      ),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Lưu quyền' })).not.toBeInTheDocument();
   });
 });

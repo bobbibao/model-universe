@@ -28,7 +28,7 @@ export const admin = signedInAs({ userId: ADMIN_ID, role: 'ADMIN' });
 export const finance = signedInAs({ userId: FINANCE_ID, role: 'ADMIN', scopes: ['finance'] });
 export const compliance = signedInAs({ userId: COMPLIANCE_ID, role: 'ADMIN', scopes: ['compliance'] });
 /** A second person for refunds; also one person with every scope. */
-export const owner = signedInAs({ userId: ADMIN_ID, role: 'ADMIN', isOwner: true, scopes: ['finance', 'compliance'] });
+export const owner = signedInAs({ userId: ADMIN_ID, role: 'ADMIN', scopes: ['finance', 'compliance'] });
 /** Staff never handle units or money of customers, whatever scopes they have. */
 export const staff = signedInAs({ userId: 8, role: 'STAFF', scopes: ['finance', 'compliance'] });
 export const customer = (userId: number) => signedInAs({ userId, role: 'USER' });

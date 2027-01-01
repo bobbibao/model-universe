@@ -18,10 +18,10 @@ let sequelize: Sequelize;
 let stock: StockFacade;
 let supplierId: number;
 const url = '/api/v1/admin/policies/stock-cost/approval';
-const change = (method: string, expectedVersion: number, isOwner = true) =>
+const change = (method: string, expectedVersion: number, role: 'ADMIN' | 'STAFF' = 'ADMIN') =>
   request(app.getHttpServer())
     .post(url)
-    .set(signedInAs({ userId: 9, role: 'ADMIN', scopes: ['finance', 'compliance'], isOwner }))
+    .set(signedInAs({ userId: 9, role, scopes: ['finance', 'compliance'] }))
     .send({ settings: { method }, expectedVersion, reason: 'Stock valuation', isConfirmed: true });
 beforeAll(async () => {
   app = await startApi();
@@ -228,9 +228,9 @@ describe('the lots', () => {
   });
 });
 
-it('only lets the owner change future allocations, preserving old holds and returning to FIFO', async () => {
+it('only lets an admin change future allocations, preserving old holds and returning to FIFO', async () => {
   await request(app.getHttpServer()).post(url).expect(401);
-  await change('HIFO', 1, false).expect(403);
+  await change('HIFO', 1, 'STAFF').expect(403);
   await change('LIFO', 1).expect(400);
   const kit = await addKit();
   await receive(kit, 3, 700_000);

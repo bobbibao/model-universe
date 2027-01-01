@@ -30,7 +30,7 @@ export const createAccountTestbed = async () => {
 
   /** A connection of a customer; with everything, unless the test says less. */
   const connectCustomer = async (userId: number, scopes: readonly string[] = SCOPES_OF.shop) => {
-    const actor = signedInAs({ userId, role: 'USER', isOwner: false, hasStepUp: false });
+    const actor = signedInAs({ userId, role: 'USER', hasStepUp: false });
     return (await bed.connect({ actor, audience: 'shop', scopes })).access_token;
   };
   const call = async (token: string, name: string, input: object = {}): Promise<IOwnAnswer> => {

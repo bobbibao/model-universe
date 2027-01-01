@@ -124,7 +124,7 @@ export const createConnectionsTestbed = async ({
       ...{ created_at: new Date(), updated_at: new Date() },
     });
   const ownerId = await addUser();
-  const owner = signedInAs({ userId: ownerId, role: 'ADMIN', isOwner: true, hasStepUp: true });
+  const owner = signedInAs({ userId: ownerId, role: 'ADMIN', hasStepUp: true });
 
   /** Somebody at a browser, with its cookies, at one of the hosts of the shop. */
   const openBrowser = (host = 'shop.example', actor: Record<string, string> = owner, audience: Audience = 'admin') => {

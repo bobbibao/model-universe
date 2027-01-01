@@ -2,7 +2,8 @@ import { vi } from 'vitest';
 
 export const signedIn = (role: 'ADMIN' | 'STAFF', isOwner = false) => ({
   isOwner,
-  scopes: [],
+  // Every admin has both.
+  scopes: role === 'ADMIN' ? ['finance', 'compliance'] : [],
   user: {
     id: 7,
     email: 'lan@shop.example',

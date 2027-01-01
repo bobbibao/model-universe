@@ -11,13 +11,8 @@ export const opening: IScenario = {
       const found = await shop.quietly('admin', 'GET', `/api/admin/users?q=${email}&per_page=1`);
       return found.number('items.0.id');
     };
-    const finance = await accountId(ACCOUNTS.finance.email);
     await shop.put('admin', `/api/admin/users/${await accountId(ACCOUNTS.staff.email)}/role`, { role: 'STAFF' });
-    await shop.put('admin', `/api/admin/users/${finance}/role`, { role: 'ADMIN' });
-    await shop.post('admin', `/api/admin/commerce/access/${finance}`, {
-      scopes: ['finance', 'compliance'],
-      reason: 'Người duyệt thứ hai',
-    });
+    await shop.put('admin', `/api/admin/users/${await accountId(ACCOUNTS.finance.email)}/role`, { role: 'ADMIN' });
 
     for (const [index, sku] of Object.values(SKU).entries()) {
       const id = await shop.productId(sku);

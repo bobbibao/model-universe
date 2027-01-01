@@ -166,7 +166,7 @@ describe('policies', () => {
     await userEvent.type(screen.getByLabelText(/Lý do duyệt/), 'Theo chủ cửa hàng');
     await userEvent.click(screen.getByRole('checkbox', { name: /Tôi duyệt đúng/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Duyệt chính sách' }));
-    expect(await screen.findByText('Việc này cần quyền pháp chế do chủ cửa hàng cấp.')).toBeInTheDocument();
+    expect(await screen.findByText('Việc này chỉ quản trị viên làm được.')).toBeInTheDocument();
   });
 
   it.each([

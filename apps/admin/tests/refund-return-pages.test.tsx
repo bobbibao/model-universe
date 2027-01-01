@@ -264,30 +264,17 @@ describe('the list of refunds', () => {
     expect(await screen.findByText('Đã từ chối hồ sơ #4.')).toBeInTheDocument();
   });
 
-  it('leaves refunds by hand to the owner', async () => {
-    const answers: Answers = {
+  it('takes the photo of the transfer from any admin', async () => {
+    const { sentTo, user } = openPage('/finance/refunds', {
       'GET refunds': () => ({ body: refundPage(refundOf({ status: 'approved' }), { isManual: true }) }),
-    };
-    openPage('/finance/refunds', answers);
-    expect(await screen.findByText('Chủ cửa hàng chuyển tiền và xác nhận khoản này.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Chuyển tiền|Xác nhận/ })).not.toBeInTheDocument();
-  });
-
-  it('takes the photo of the transfer from the owner', async () => {
-    const { sentTo, user } = openPage(
-      '/finance/refunds',
-      {
-        'GET refunds': () => ({ body: refundPage(refundOf({ status: 'approved' }), { isManual: true }) }),
-        'POST /api/v1/uploads': () => ({
-          status: 201,
-          body: { uploadId: 'a', url: '/made-up-storage/a', headers: {} },
-        }),
-        'PUT /made-up-storage/a': () => ({}),
-        'POST /api/v1/uploads/a/complete': () => ({ status: 201, body: { id: 40 } }),
-        'POST refunds/4/confirmation': () => ({ body: refundOf({ status: 'completed' }) }),
-      },
-      { isOwner: true },
-    );
+      'POST /api/v1/uploads': () => ({
+        status: 201,
+        body: { uploadId: 'a', url: '/made-up-storage/a', headers: {} },
+      }),
+      'PUT /made-up-storage/a': () => ({}),
+      'POST /api/v1/uploads/a/complete': () => ({ status: 201, body: { id: 40 } }),
+      'POST refunds/4/confirmation': () => ({ body: refundOf({ status: 'completed' }) }),
+    });
     await user.type(await screen.findByLabelText(/^Mã giao dịch ngân hàng/), 'FT-MADE-UP-3');
     await user.upload(screen.getByLabelText('Ảnh giao dịch'), new File(['x'], 'a.png', { type: 'image/png' }));
     await user.click(screen.getByRole('checkbox', { name: /Tôi đã chuyển đủ 90\.000/ }));

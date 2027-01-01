@@ -423,7 +423,7 @@ describe('payOS', () => {
 it('cannot be confirmed by hand while refunds are paid through payOS', async () => {
   const orderId = await addCancelledOrder(3_000_000);
   const { id } = (await post(`orders/${orderId}/refund-to-source`, finance).expect(200)).body as IRefundView;
-  const owner = signedInAs({ userId: 9, role: 'ADMIN', isOwner: true, scopes: ['finance'] });
+  const owner = signedInAs({ userId: 9, role: 'ADMIN', scopes: ['finance'] });
   const proof = { externalReference: newReference(), photoIds: [bed.photos.upload(9)] };
   const answer = await post(`refunds/${id}/confirmation`, owner, proof).expect(409);
   expect(answer.body).toMatchObject({ reason: 'MANUAL_REFUNDS_OFF' });

@@ -14,7 +14,7 @@ const CUSTOMER = 1;
 const OWNER = 9;
 const REVIEWER = 10;
 const AMOUNT = 400_000;
-const owner = signedInAs({ userId: OWNER, role: 'ADMIN', isOwner: true, scopes: ['finance', 'compliance'] });
+const owner = signedInAs({ userId: OWNER, role: 'ADMIN', scopes: ['finance', 'compliance'] });
 const finance = signedInAs({ userId: REVIEWER, role: 'ADMIN', scopes: ['finance', 'compliance'] });
 const customer = signedInAs({ userId: CUSTOMER, role: 'USER' });
 
@@ -156,7 +156,7 @@ describe('the owner', () => {
 
 describe('nobody else', () => {
   it.each([
-    ['an admin with every scope', 403, finance],
+    ['an admin without the finance scope', 403, signedInAs({ userId: 8, role: 'ADMIN' })],
     ['staff', 403, signedInAs({ userId: 8, role: 'STAFF', scopes: ['finance'] })],
     ['the customer', 403, customer],
     ['someone who is not signed in', 401, {}],

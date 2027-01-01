@@ -16,8 +16,10 @@ export class ResetSecondFactorHandler implements ICommandHandler<ResetSecondFact
   ) {}
 
   /** Also ends every session, because the lost phone may be signed in. A second call changes nothing. */
-  execute({ userId, actorUserId }: ResetSecondFactorCommand): Promise<void> {
+  execute({ userId, actorUserId, ownerEmail }: ResetSecondFactorCommand): Promise<void> {
     return this.unitOfWork.run(async (transaction) => {
+      const account = await this.accounts.lockById(userId, transaction);
+      account?.assertSecondFactorMayBeResetBy(actorUserId, ownerEmail);
       if (!(await this.factors.remove(userId, transaction))) return;
       await this.accounts.endSessions(userId, transaction);
       await this.auditLog.record(

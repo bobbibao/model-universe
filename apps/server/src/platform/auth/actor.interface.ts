@@ -14,8 +14,6 @@ export type StaffArea = (typeof STAFF_AREAS)[number];
 export interface IActor {
   readonly userId: number;
   readonly role: UserRole;
-  /** The shop owner, signed in at the admin site; an admin with every scope is not the owner. Left out: no. */
-  readonly isOwner?: boolean;
   /** Entered the password again a moment ago, for actions that ask for it. Left out: no. */
   readonly hasStepUp?: boolean;
   /** Of an admin the scopes, of staff the areas. Left out: none. */

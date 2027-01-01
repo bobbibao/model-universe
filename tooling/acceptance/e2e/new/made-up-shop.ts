@@ -168,9 +168,6 @@ export default async (): Promise<void> => {
     await deliver(shop, await placePaidOrder(shop, account, 'returned'), 'admin');
   }
   await employ(shop, send, 'staff', 'STAFF');
-  const finance = await employ(shop, send, 'finance', 'ADMIN');
-  await send('admin', 'POST', `/api/admin/commerce/access/${finance}`, {
-    ...{ scopes: ['finance', 'compliance'], reason: 'Người duyệt thứ hai' },
-  });
+  await employ(shop, send, 'finance', 'ADMIN');
   await saveAdminSessions();
 };

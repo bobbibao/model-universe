@@ -54,6 +54,6 @@ export class ConnectionController {
     @Param('connectionId', { schema: idSchema }) connectionId: number,
     @CurrentActor() { userId }: IActor,
   ): Promise<void> {
-    return this.commandBus.execute(new WithdrawConnectionCommand(connectionId, { userId, isOwner: false }, 'shop'));
+    return this.commandBus.execute(new WithdrawConnectionCommand(connectionId, { userId, isAdmin: false }, 'shop'));
   }
 }

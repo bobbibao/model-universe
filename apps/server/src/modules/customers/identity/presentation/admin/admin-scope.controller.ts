@@ -32,20 +32,17 @@ export class AdminScopeController {
   @Get()
   @RequirePermission('accounts:read')
   @ApiOperation({
-    summary: 'Who works at the shop with their scopes, and whether the signed-in person may assign them',
+    summary: 'Who works at the shop, and where',
   })
   @ApiOkResponse({ standardSchema: adminPageResponseSchema })
-  async list(
-    @Query({ schema: listAdminsSchema }) page: ListAdminsDto,
-    @CurrentActor() { isOwner = false }: IActor,
-  ): Promise<IPage<IListedAdmin> & { readonly canAssign: boolean }> {
-    return { canAssign: isOwner, ...(await this.queryBus.execute(new ListAdminsQuery(page))) };
+  list(@Query({ schema: listAdminsSchema }) page: ListAdminsDto): Promise<IPage<IListedAdmin>> {
+    return this.queryBus.execute(new ListAdminsQuery(page));
   }
 
   @Post(':userId')
   @HttpCode(200)
   @RequirePermission('accounts:assign-scopes')
-  @ApiOperation({ summary: 'Replace the scopes of an admin or the areas of staff; only the shop owner may' })
+  @ApiOperation({ summary: 'Replace the areas a member of staff works in' })
   @ApiOkResponse({ standardSchema: accountResponseSchema })
   async assign(
     @Param('userId', { schema: idSchema }) userId: number,

@@ -32,17 +32,10 @@ const WEEK = 'finance/profit-weeks/2026-12-14';
 const WEEK_PAGE = '/finance/capital/weeks/2026-12-14';
 
 describe('capital and profit', () => {
-  it('is a page of the owner only', async () => {
-    const admin = { role: 'ADMIN', isOwner: false, scopes: ['finance'] } as const;
-    expect(destinationsOf(admin).map(({ path }) => path)).not.toContain('/finance/capital');
-    expect(destinationsOf({ ...admin, isOwner: true }).map(({ path }) => path)).toContain('/finance/capital');
-
-    stubAdminApi({ ...books, 'GET me': () => ({ body: signedIn('ADMIN') }) });
-    const { address } = openAdmin(`/finance/capital?${PERIOD}`);
-    await waitFor(() => {
-      expect(address()).toBe('/dashboard');
-    });
-    expect(screen.queryByText('Vốn góp ròng')).not.toBeInTheDocument();
+  it('is a page of every admin, and not of staff', () => {
+    const admin = { role: 'ADMIN', isOwner: false, scopes: ['finance', 'compliance'] } as const;
+    expect(destinationsOf(admin).map(({ path }) => path)).toContain('/finance/capital');
+    expect(destinationsOf('STAFF').map(({ path }) => path)).not.toContain('/finance/capital');
   });
 
   it('shows capital, spending, revenue and profit apart, and leads to the entries behind an amount', async () => {

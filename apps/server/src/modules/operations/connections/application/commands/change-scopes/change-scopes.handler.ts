@@ -16,9 +16,9 @@ export class ChangeScopesHandler implements ICommandHandler<ChangeScopesCommand>
   ) {}
 
   async execute({ connectionId, wanted, expected, actor }: ChangeScopesCommand): Promise<void> {
-    const { userId, isOwner, hasStepUp } = actor;
+    const { userId, isAdmin, hasStepUp } = actor;
     await this.unitOfWork.run(async (transaction) => {
-      const connection = await this.connections.lock(connectionId, 'admin', isOwner ? undefined : userId, transaction);
+      const connection = await this.connections.lock(connectionId, 'admin', isAdmin ? undefined : userId, transaction);
       if (!connection) throw new NotFoundError('There is no such connection any more.', { reason: 'CONNECTION_ENDED' });
       const blockedScopes = connection.blockedBeside(wanted);
       const { openScopes } = connection;

@@ -713,7 +713,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Who works at the shop with their scopes, and whether the signed-in person may assign them */
+        /** Who works at the shop, and where */
         get: operations["AdminScopeController_list_v1"];
         put?: never;
         post?: never;
@@ -732,7 +732,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Replace the scopes of an admin or the areas of staff; only the shop owner may */
+        /** Replace the areas a member of staff works in */
         post: operations["AdminScopeController_assign_v1"];
         delete?: never;
         options?: never;
@@ -939,7 +939,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Owner only: open the applications of admins or of customers, or close them at once */
+        /** Open the applications of admins or of customers, or close them at once */
         put: operations["AdminConnectionController_change_v1"];
         post?: never;
         delete?: never;
@@ -4699,7 +4699,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Owner only: remove a lost authenticator app and sign the person out everywhere */
+        /** Remove a lost authenticator app and sign the person out everywhere */
         delete: operations["AdminSecondFactorController_reset_v1"];
         options?: never;
         head?: never;
@@ -10851,7 +10851,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        canAssign: boolean;
                         items: {
                             commerceScopes: ("finance" | "compliance" | "shop" | "ai" | "warehouse" | "warehouse-costs" | "warehouse-counts" | "collaborator")[];
                             email: string;

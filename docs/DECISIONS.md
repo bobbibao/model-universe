@@ -330,7 +330,8 @@ Proposed on 2026-12-30, after the owner's rules and specification of 13 December
 - **A module beside the expenses.** `operations/capital` owns capital, weekly results, divisions and payouts. It asks
   `FinanceFacade` what was spent and `ReportingFacade` what a period earned, and writes in neither. The formula of the profit
   stays in the report alone.
-- **For the owner only.** `capital:manage` belongs to the owner, not to every admin. Expenses stay with the admins.
+- **For every admin.** At first `capital:manage` was the owner's alone. Since 2027-01-02 every admin may do what the owner
+  may, so it is theirs too.
 - **Closing is an act, not a job.** A week has no profit until the owner says so, because the books often miss a cost that
   only a person can add. The closed amount stays when the books change later; the page says that they differ.
 - **Losses first, across all weeks.** What can be divided comes from the running total, not from a loss field per week, so

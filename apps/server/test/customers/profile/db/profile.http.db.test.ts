@@ -61,7 +61,7 @@ describe('access', () => {
 
   it('hides the addresses of others, even from an admin', async () => {
     const { id } = await saved();
-    for (const actor of [stranger, signedInAs({ userId: 2, role: 'ADMIN', isOwner: true })]) {
+    for (const actor of [stranger, signedInAs({ userId: 2, role: 'ADMIN' })]) {
       expect(await book(actor)).toEqual([]);
       const change = { label: 'Mine', shipping: typed, expectedVersion: 99 };
       await http().put(`${URL}/${id}`).set(actor).send(change).expect(404);

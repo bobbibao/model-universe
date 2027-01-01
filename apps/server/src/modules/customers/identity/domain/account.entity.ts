@@ -7,7 +7,7 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const ACCOUNT_ROLES = ['USER', 'STAFF', 'ADMIN'] as const;
 export type AccountRole = (typeof ACCOUNT_ROLES)[number];
 
-/** What the owner may allow an admin besides the everyday work. */
+/** Money and legal matters: every admin has both, nobody else has one. */
 const COMMERCE_SCOPES = ['finance', 'compliance'] as const;
 /** Where the owner lets a member of staff work, as in `platform/auth`; without any it is the shop. */
 const STAFF_AREAS = ['shop', 'ai', 'warehouse', 'warehouse-costs', 'warehouse-counts', 'collaborator'] as const;
@@ -17,7 +17,8 @@ export type AccountScope = (typeof ACCOUNT_SCOPES)[number];
 const SCOPES_OF_ROLE: Readonly<Record<AccountRole, readonly AccountScope[]>> = {
   USER: [],
   STAFF: STAFF_AREAS,
-  ADMIN: COMMERCE_SCOPES,
+  // Nothing to choose: an admin may do everything.
+  ADMIN: [],
 };
 
 export interface IAccountProps {
@@ -32,7 +33,7 @@ export interface IAccountProps {
   readonly birthDate: string | null;
   readonly avatar: string | null;
   readonly role: AccountRole;
-  /** Of an admin what else they may do, of staff where they work. */
+  /** Where staff work. */
   readonly commerceScopes: readonly AccountScope[];
   readonly isActive: boolean;
   readonly createdAt: Date;
@@ -83,17 +84,22 @@ export class Account {
     return this.props.role === 'ADMIN' && this.props.email === ownerEmail;
   }
 
-  /** Without the owner nobody confirms refunds or gives scopes, so no other admin can lock or demote them. */
+  /** There is always one admin whom no other can lock or demote. */
   assertMayBeChangedBy(actorUserId: number, ownerEmail: string | undefined): void {
     this.assertNotOwn(actorUserId);
     if (this.isOwner(ownerEmail))
       throw new ForbiddenError('Nobody changes the role or status of the owner.', { reason: 'OWNER_REQUIRED' });
   }
 
-  /** The owner holds every scope. */
-  grantedScopes(ownerEmail: string | undefined): readonly AccountScope[] {
-    if (this.isOwner(ownerEmail)) return COMMERCE_SCOPES;
+  /** Only the owner resets their own second factor: nobody locks them out. */
+  assertSecondFactorMayBeResetBy(actorUserId: number, ownerEmail: string | undefined): void {
+    if (this.isOwner(ownerEmail) && actorUserId !== this.current.id)
+      throw new ForbiddenError('Nobody else resets the second factor of the owner.', { reason: 'OWNER_REQUIRED' });
+  }
+
+  get grantedScopes(): readonly AccountScope[] {
     const { role, commerceScopes } = this.props;
+    if (role === 'ADMIN') return COMMERCE_SCOPES;
     return SCOPES_OF_ROLE[role].filter((scope) => commerceScopes.includes(scope));
   }
 
