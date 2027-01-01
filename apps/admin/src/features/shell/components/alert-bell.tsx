@@ -1,7 +1,8 @@
 import { openLiveStream, type operations } from '@mu/api-client';
-import { Badge, Icon, useToast } from '@mu/ui';
+import { Icon, useToast } from '@mu/ui';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { HEADER_BUTTON } from '../utils/header-button';
 import { orderPath } from '../../orders/utils/order';
 
 type StaffNews =
@@ -69,10 +70,14 @@ export const AlertBell = ({ isAdmin }: { readonly isAdmin: boolean }) => {
     <Link
       to="/alerts"
       aria-label={openCount > 0 ? `${openCount} cảnh báo chưa xử lý` : 'Cảnh báo'}
-      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-control px-2 hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:hover:bg-boxdark-2"
+      className={`relative inline-flex min-h-11 min-w-11 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${HEADER_BUTTON}`}
     >
-      <Icon name="bell" size={18} />
-      {openCount > 0 ? <Badge tone="danger">{openCount}</Badge> : null}
+      <Icon name="bell" size={19} />
+      {openCount > 0 ? (
+        <span className="absolute top-0.5 right-0 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[11px] leading-none font-semibold text-white tabular-nums">
+          {openCount > 99 ? '99+' : openCount}
+        </span>
+      ) : null}
     </Link>
   ) : null;
 };

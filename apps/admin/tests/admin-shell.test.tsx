@@ -105,6 +105,20 @@ describe('the frame of the admin site', () => {
     ).toEqual(['Đơn hàng', 'Hỗ trợ mô hình']);
   });
 
+  it('keeps the menu as narrow as somebody left it', async () => {
+    window.localStorage.clear();
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
+    openAdmin('/');
+    await userEvent.click(await screen.findByRole('button', { name: 'Thu gọn menu' }));
+    expect(screen.queryByRole('searchbox', { name: 'Tìm chức năng…' })).not.toBeInTheDocument();
+    cleanup();
+
+    openAdmin('/');
+    await userEvent.click(await screen.findByRole('button', { name: 'Mở rộng menu' }));
+    expect(screen.getByRole('searchbox', { name: 'Tìm chức năng…' })).toBeInTheDocument();
+    window.localStorage.clear();
+  });
+
   it('signs out', async () => {
     let isSignedIn = true;
     stubAdminApi({

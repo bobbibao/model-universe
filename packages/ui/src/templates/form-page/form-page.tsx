@@ -8,6 +8,8 @@ export interface IFormPageSectionProps extends Omit<ComponentPropsWithRef<'secti
   readonly title: ReactNode;
   readonly description?: ReactNode | undefined;
   readonly actions?: ReactNode | undefined;
+  /** `mist`: the soft blue card without an edge, of the admin pages in the new look. */
+  readonly look?: 'paper' | 'mist' | undefined;
   readonly children: ReactNode;
 }
 
@@ -15,26 +17,41 @@ export const FormPageSection = ({
   title,
   description,
   actions,
+  look = 'paper',
   children,
   className,
   ...restProps
 }: IFormPageSectionProps): JSX.Element => {
   const hasDescription = hasVisibleNode(description);
   const hasActions = hasVisibleNode(actions);
+  const isMist = look === 'mist';
 
   return (
     <section
       data-slot="form-page-section"
       className={cn(
-        'rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm sm:p-6 dark:border-strokedark dark:bg-boxdark',
+        isMist
+          ? 'rounded-mist bg-mist-card p-5 text-mist-ink sm:p-6'
+          : 'rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm sm:p-6 dark:border-strokedark dark:bg-boxdark',
         className,
       )}
       {...restProps}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-ink dark:text-white">{title}</h2>
-          {hasDescription ? <div className="mt-1 text-sm text-ink-muted dark:text-bodydark">{description}</div> : null}
+          <h2
+            className={cn(
+              'font-semibold',
+              isMist ? 'text-xl tracking-tight text-mist-ink' : 'text-base text-ink dark:text-white',
+            )}
+          >
+            {title}
+          </h2>
+          {hasDescription ? (
+            <div className={cn('mt-1 text-sm', isMist ? 'text-mist-muted' : 'text-ink-muted dark:text-bodydark')}>
+              {description}
+            </div>
+          ) : null}
         </div>
         {hasActions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>

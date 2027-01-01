@@ -10,7 +10,7 @@ import { loadSession } from '../features/session/utils/session';
 import { HomeRedirect } from '../features/shell/components/home-redirect';
 import { UnknownPage } from '../features/shell/pages/unknown-page';
 import { ErrorPage } from './error-page';
-import { LoadingPage } from './loading-page';
+import { LoadingPage, LoadingWorkspace } from './loading-page';
 import { PageAccess } from './page-access';
 import { PageProblem } from './page-problem';
 
@@ -145,7 +145,7 @@ export const routes: RouteObject[] = [
       return { Component: AdminShell };
     },
     errorElement: <ErrorPage />,
-    hydrateFallbackElement: <LoadingPage />,
+    hydrateFallbackElement: <LoadingWorkspace />,
     children: [
       { index: true, element: <HomeRedirect /> },
       { path: '/products/new', element: <Navigate to="/products/create" replace /> },

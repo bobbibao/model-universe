@@ -120,6 +120,25 @@
   --color-store-text: #eaecef;
   --color-store-muted: #848e9c;
 
+  /* Admin site, "xanh sương": mist blue ground and cards, near-black for what leads. `.dark` below has the night values. */
+  --color-mist: #e5eff8;
+  --color-mist-card: #d6e5ef;
+  --color-mist-deep: #c1d8e7;
+  --color-mist-bright: #f2f7fb;
+  --color-mist-line: #b7ccd9;
+  --color-mist-ink: #0a1015;
+  --color-mist-muted: #445866;
+  --color-mist-steel: #48677c;
+  --color-mist-haze: #8aa8bc;
+  --color-mist-shade: rgb(10 16 21 / 0.1);
+  --color-mist-good: #bfe0cf;
+  --color-mist-good-ink: #1f5a41;
+  --color-night: #0a1015;
+  --color-night-raised: #202d36;
+  --color-night-line: #293a47;
+  --color-night-ink: #fafbfa;
+  --color-night-muted: #a9bac6;
+
   /* Typography scale */
   --text-title-xxl: 44px;
   --text-title-xxl--line-height: 55px;
@@ -147,6 +166,7 @@
   --radius-table: 10px;
   --radius-card: 14px;
   --radius-panel: 20px;
+  --radius-mist: 26px;
 
   /* Elevation & shadows */
   --shadow-mu-sm: 0 1px 2px rgb(16 42 67 / 0.05);
@@ -160,10 +180,36 @@
   /* Motion */
   --ease-mu: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-promo-shimmer: promo-shimmer 1.4s linear infinite;
+  --animate-rise: rise 0.42s var(--ease-mu) both;
+  --animate-unfold: unfold 0.2s var(--ease-mu);
+  --animate-page-progress: page-progress 1.6s var(--ease-mu) infinite;
 
   @keyframes promo-shimmer {
     to {
       background-position: -200% 0;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes unfold {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes page-progress {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
     }
   }
 }
@@ -174,6 +220,20 @@
   --text-color-brand: var(--color-brand-glow);
   --text-color-danger: #fda4af;
   --text-color-success: var(--color-brand-glow);
+
+  --color-mist: #0e171e;
+  --color-mist-card: #172530;
+  --color-mist-deep: #223849;
+  --color-mist-bright: #1e2f3c;
+  --color-mist-line: #2f4454;
+  --color-mist-ink: #eef4f8;
+  --color-mist-muted: #a6b9c6;
+  --color-mist-steel: #7f9fb4;
+  --color-mist-haze: #4f6f85;
+  --color-mist-shade: rgb(229 239 248 / 0.12);
+  --color-mist-good: #1e4a37;
+  --color-mist-good-ink: #b5e6cd;
+  --color-night: #05090c;
 }
 
 :root {

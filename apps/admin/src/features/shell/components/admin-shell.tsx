@@ -2,10 +2,12 @@ import {
   AdminLayout,
   AdminSidebar,
   Button,
+  cn,
   CommandMenu,
   Icon,
   type IAdminSidebarLinkProps,
   ToastProvider,
+  useLocalStorage,
 } from '@mu/ui';
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -16,42 +18,44 @@ import {
   useLoaderData,
   useLocation,
   useNavigate,
+  useNavigation,
   useNavigationType,
 } from 'react-router';
 import { signInPath } from '../../session/utils/return-path';
 import { areasOf, type IAdminSession } from '../../session/utils/session';
 import { AccountMenu } from './account-menu';
 import { AlertBell } from './alert-bell';
+import { HEADER_BUTTON } from '../utils/header-button';
 import { ColorModeButton } from './color-mode-button';
 import { InboxLink } from './inbox-link';
 import { MobileMenu } from './mobile-menu';
+import { isMenuSavedNarrow, MENU_KEY } from '../utils/menu-width';
 import { destinationsOf, findDestination, homeOf, isInAiArea, menuOf } from '../utils/navigation';
 
-const BRAND = (
-  <span className="flex items-center gap-2 font-wordmark text-base font-semibold">
-    <img src={`${import.meta.env.BASE_URL}icon-48.png`} alt="" width={28} height={28} className="rounded-control" />
-    Model Universe
+const LOGO = (
+  <span className="flex size-10 items-center justify-center rounded-[14px] bg-night-raised">
+    <img src={`${import.meta.env.BASE_URL}icon-48.png`} alt="" width={26} height={26} className="rounded-md" />
   </span>
 );
+const BRAND = <span className="font-wordmark text-base font-semibold">Model Universe</span>;
 
 /** From the shop to the area of the AI, and back. */
 const AreaLink = ({ isInAi, home, onClick }: { isInAi: boolean; home: string; onClick: () => void }) => (
   <Link
     to={isInAi ? home : '/ai'}
     onClick={onClick}
-    className="flex min-h-11 items-center gap-2.5 rounded-control border border-white/15 px-2.5 text-[13px] font-medium text-cream hover:bg-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-glow"
+    className="flex min-h-11 items-center gap-2.5 rounded-[14px] bg-night-raised/70 px-[15px] text-[13px] font-medium whitespace-nowrap text-night-ink transition-colors duration-200 hover:bg-night-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist"
+    title={isInAi ? 'Về quản trị cửa hàng' : 'Vận hành AI'}
   >
-    <Icon
-      name={isInAi ? 'arrow' : 'spark'}
-      size={18}
-      className={isInAi ? 'shrink-0 rotate-180' : 'shrink-0 text-gold'}
-    />
-    {isInAi ? 'Về quản trị cửa hàng' : 'Vận hành AI'}
+    <Icon name={isInAi ? 'arrow' : 'spark'} size={18} className={isInAi ? 'shrink-0 rotate-180' : 'shrink-0'} />
+    <span className="transition-opacity duration-150 ease-mu group-data-[collapsed=true]/menu:opacity-0">
+      {isInAi ? 'Về quản trị cửa hàng' : 'Vận hành AI'}
+    </span>
   </Link>
 );
 
-const renderLink = ({ href, className, ariaCurrent, onClick, children }: IAdminSidebarLinkProps) => (
-  <Link to={href} className={className} aria-current={ariaCurrent} onClick={onClick}>
+const renderLink = ({ href, className, ariaCurrent, title, onClick, children }: IAdminSidebarLinkProps) => (
+  <Link to={href} title={title} className={className} aria-current={ariaCurrent} onClick={onClick}>
     {children}
   </Link>
 );
@@ -73,18 +77,20 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMenuNarrow, setIsMenuNarrow] = useLocalStorage(MENU_KEY, isMenuSavedNarrow());
+  const isLoading = useNavigation().state === 'loading';
   const previousPath = useRef(pathname);
-  const navigation = useNavigationType();
+  const navigationType = useNavigationType();
 
   useLayoutEffect(() => {
     const isDrillingDown = pathname.startsWith(`${previousPath.current}/`);
     previousPath.current = pathname;
-    if (!isDrillingDown || navigation === NavigationType.Pop) return;
+    if (!isDrillingDown || navigationType === NavigationType.Pop) return;
     // The document scrolls on mobile, the workspace on larger screens.
     document.documentElement.scrollTop = 0;
     const main = document.getElementById('admin-main-content');
     if (main) main.scrollTop = 0;
-  }, [navigation, pathname]);
+  }, [navigationType, pathname]);
 
   const current = findDestination(pathname);
   const title = current?.label ?? 'Không gian quản trị';
@@ -92,6 +98,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const isInAi = isInAiArea(pathname);
   const areas = areasOf(session);
   const menuProps = {
+    brandLogo: LOGO,
     brand: BRAND,
     brandCaption: isInAi ? 'Vận hành AI' : 'Không gian quản trị',
     groups: menuOf(session, current?.path),
@@ -118,7 +125,20 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
       onOpenSidebar={() => {
         setIsMenuOpen(true);
       }}
-      sidebar={<AdminSidebar {...menuProps} className="lg:h-full lg:w-full lg:border-r-0" />}
+      className="bg-mist dark:bg-mist"
+      sidebarClassName={cn(
+        // The button on the edge stands half outside.
+        'my-3 ml-3 rounded-mist border-r-0 bg-night transition-[width] duration-300 ease-mu lg:h-auto lg:overflow-visible',
+        isMenuNarrow ? 'lg:w-[72px]' : 'lg:w-62',
+      )}
+      sidebar={
+        <AdminSidebar
+          {...menuProps}
+          isCollapsed={isMenuNarrow}
+          onCollapsedChange={setIsMenuNarrow}
+          className="lg:h-full lg:w-full lg:rounded-mist"
+        />
+      }
       mobileSidebar={
         isMenuOpen ? (
           <MobileMenu>
@@ -126,14 +146,14 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
           </MobileMenu>
         ) : null
       }
-      headerClassName="px-3 sm:px-6"
-      headerStart={<strong className="hidden truncate font-semibold text-ink sm:block dark:text-white">{title}</strong>}
+      headerClassName="min-h-16 border-b-0 bg-mist px-3 backdrop-blur-none sm:px-6 dark:bg-mist"
+      headerStart={<strong className="hidden truncate font-semibold text-mist-ink sm:block">{title}</strong>}
       headerEnd={
         <>
           <CommandMenu
             items={destinationsOf(session).map(({ path, label, group }) => ({ key: path, label, group }))}
             onSelectItem={({ key }) => void navigate(key)}
-            triggerClassName="max-sm:px-3 max-sm:[&>span]:sr-only"
+            triggerClassName="border-mist-line bg-mist-bright text-mist-muted hover:border-mist-steel hover:bg-mist-bright hover:text-mist-ink max-sm:px-3 max-sm:[&>span]:sr-only sm:min-w-56 sm:[&>kbd]:ml-auto dark:border-mist-line dark:bg-mist-bright"
             labels={{
               triggerLabel: 'Tìm nhanh trang',
               dialogTitle: 'Tìm nhanh trang',
@@ -143,7 +163,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
             }}
           />
           {isAdmin && !isInAi ? (
-            <Button asChild variant="secondary" size="sm" className="max-md:hidden">
+            <Button asChild variant="ghost" size="sm" className={cn(HEADER_BUTTON, 'max-md:hidden')}>
               <Link to="/ai/copilot">
                 <Icon name="spark" size={16} />
                 Hỏi trợ lý AI
@@ -153,11 +173,21 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
           {areas.includes('ai') ? <InboxLink /> : null}
           {areas.includes('shop') ? <AlertBell isAdmin={isAdmin} /> : null}
           <ColorModeButton />
+          <span aria-hidden="true" className="hidden h-7 w-px bg-mist-line sm:block" />
           <AccountMenu session={session} />
         </>
       }
     >
       <title>{`${title} | Model Universe`}</title>
+      {isLoading ? (
+        <div
+          role="progressbar"
+          aria-label="Đang mở trang"
+          className="pointer-events-none fixed inset-x-0 top-0 z-60 h-[3px] overflow-hidden"
+        >
+          <span className="block h-full w-1/3 animate-page-progress rounded-full bg-mist-ink" />
+        </div>
+      ) : null}
       <Outlet context={session} />
     </AdminLayout>
   );

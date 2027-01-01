@@ -122,4 +122,28 @@ describe('AdminSidebar', () => {
     expect(dashboardLink).toHaveAttribute('data-router', 'custom');
     expect(dashboardLink).toHaveAttribute('href', '/admin/dashboard');
   });
+
+  it('narrows to a rail of icons whose lists and search widen it again', async () => {
+    const user = userEvent.setup();
+    const handleCollapsedChange = vi.fn();
+    const props = { groups: GROUPS, searchPlaceholder: 'Find a page', onCollapsedChange: handleCollapsedChange };
+    const { rerender } = render(<AdminSidebar {...props} />);
+
+    const narrow = screen.getByRole('button', { name: 'Thu gọn menu' });
+    expect(narrow).toHaveAttribute('aria-expanded', 'true');
+    await user.click(narrow);
+    expect(handleCollapsedChange).toHaveBeenLastCalledWith(true);
+
+    rerender(<AdminSidebar {...props} isCollapsed />);
+    expect(screen.getByRole('button', { name: 'Mở rộng menu' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('title', 'Dashboard');
+    expect(screen.queryByRole('link', { name: 'Order List' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Products' }));
+    expect(handleCollapsedChange).toHaveBeenLastCalledWith(false);
+    await user.click(screen.getByRole('button', { name: 'Find a page' }));
+    rerender(<AdminSidebar {...props} />);
+    expect(screen.getByRole('link', { name: 'Catalog' })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Find a page' })).toHaveFocus();
+  });
 });

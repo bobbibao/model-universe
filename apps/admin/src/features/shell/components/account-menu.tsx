@@ -26,14 +26,14 @@ export const AccountMenu = ({ session }: { readonly session: IAdminSession }) =>
       trigger={
         <button
           type="button"
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-1.5 text-left hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:hover:bg-meta-4"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full py-1 pr-1 pl-1 text-left transition-colors hover:bg-mist-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist-ink xl:pl-4"
         >
           <span className="sr-only">Tài khoản của bạn</span>
           <span className="hidden flex-col text-right leading-tight xl:flex">
-            <span className="max-w-44 truncate text-sm font-medium text-ink dark:text-white">{session.name}</span>
-            <span className="text-xs text-muted dark:text-bodydark">{roleLabel(session)}</span>
+            <span className="max-w-44 truncate text-sm font-semibold text-mist-ink">{session.name}</span>
+            <span className="text-xs text-mist-muted">{roleLabel(session)}</span>
           </span>
-          <Avatar size="sm" name={session.name} aria-hidden="true" />
+          <Avatar size="sm" tone="mist" name={session.name} aria-hidden="true" />
         </button>
       }
       items={[

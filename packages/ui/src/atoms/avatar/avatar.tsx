@@ -20,6 +20,7 @@ export const avatarVariants = cva(
         brand: 'bg-brand text-brand-ink',
         navy: 'bg-navy-950 text-white dark:bg-navy-800',
         gold: 'bg-gold-soft text-gold-deep ring-1 ring-inset ring-gold/45 dark:bg-gold/20 dark:text-gold-light',
+        mist: 'bg-mist-deep text-mist-ink',
         neutral: 'bg-fill text-ink dark:bg-meta-4 dark:text-bodydark1',
       },
     },

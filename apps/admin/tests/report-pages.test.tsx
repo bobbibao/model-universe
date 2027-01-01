@@ -111,6 +111,34 @@ describe('dashboard', () => {
     ).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('answers a click at once, and says that the figures are on their way', async () => {
+    let answer = (): void => undefined;
+    const slow = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    stubAdminApi(ownerWork);
+    const reply = globalThis.fetch;
+    vi.stubGlobal('fetch', async (request: Request) => {
+      if (request.url.includes('reports/business') && !request.url.includes('from=2026-12-01')) await slow;
+      return reply(request);
+    });
+    openAdmin('/dashboard?from=2026-12-01&to=2026-12-24');
+    const yesterdayButton = await screen.findByRole('button', { name: 'Hôm qua' });
+    const area = screen.getByRole('region', { name: 'Tổng quan nhanh' }).closest('[data-pending]');
+    expect(area).toHaveAttribute('aria-busy', 'false');
+
+    await userEvent.click(yesterdayButton);
+    await waitFor(() => {
+      expect(yesterdayButton).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(yesterdayButton).toHaveFocus();
+    expect(area).toHaveAttribute('aria-busy', 'true');
+    answer();
+    await waitFor(() => {
+      expect(area).toHaveAttribute('aria-busy', 'false');
+    });
+  });
+
   it('asks for the chosen days, and refuses a period that ends before it starts', async () => {
     const calls = stubAdminApi(ownerWork);
     const { address } = openAdmin('/dashboard?from=2026-12-01&to=2026-12-24');

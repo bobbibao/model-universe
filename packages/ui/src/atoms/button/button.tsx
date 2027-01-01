@@ -21,6 +21,9 @@ export const buttonVariants = cva(
         navy: 'bg-navy-950 text-white hover:bg-navy-900',
         ghost: 'bg-transparent text-ink hover:bg-fill dark:text-bodydark1 dark:hover:bg-meta-4',
         danger: 'bg-danger text-white hover:opacity-90',
+        /** The two of the admin site in mist blue: what leads, and what stands beside it. */
+        ink: 'rounded-full bg-mist-ink text-mist hover:bg-mist-ink/85 focus-visible:outline-mist-ink',
+        mist: 'rounded-full border border-mist-line bg-mist-card text-mist-ink hover:bg-mist-deep focus-visible:outline-mist-ink',
         link: 'min-h-11 bg-transparent px-1 text-brand underline-offset-4 hover:underline',
       },
       isFullWidth: {

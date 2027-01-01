@@ -2,6 +2,7 @@
 
 import type { ApexOptions } from 'apexcharts';
 import { useEffect, useMemo, useState, type ComponentType, type JSX, type ReactNode } from 'react';
+import { Skeleton } from '../../atoms/skeleton';
 import { Spinner } from '../../atoms/spinner';
 import { cn } from '../../lib/cn';
 import type { UiLocale } from '../../lib/format-vnd';
@@ -20,6 +21,9 @@ export const CHART_COLORS = [
 const CHART_FAILED_LABEL = 'Không tải được biểu đồ. Vui lòng tải lại trang.';
 
 export const CHART_FONT = 'Satoshi, sans-serif';
+
+/** `mist`: no edge, the colors of the admin site in mist blue, and a soft change from one set of values to the next. */
+type ChartLook = 'paper' | 'mist';
 
 export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'donut';
 
@@ -52,9 +56,19 @@ const resolveChartComponent = (mod: unknown): ChartRendererComponent | null => {
   return null;
 };
 
+/** Lines where the chart will stand, so that nothing jumps when it comes. */
+const ChartSkeleton = ({ label }: { readonly label: string }): JSX.Element => (
+  <div role="status" aria-label={label} className="flex size-full flex-col justify-between py-3">
+    {['w-full', 'w-11/12', 'w-full', 'w-10/12', 'w-full'].map((width, index) => (
+      <Skeleton key={index} tone="mist" shape="pill" className={cn('h-2.5', width)} />
+    ))}
+  </div>
+);
+
 interface ILazyApexChartProps extends IChartRendererProps {
   readonly chartComponent?: ChartRendererComponent | undefined;
   readonly loadingLabel?: string | undefined;
+  readonly look?: ChartLook | undefined;
 }
 
 // ApexCharts and its React wrapper stay on 4.7.0 and 1.7.0, their last MIT versions. Later ones need a paid licence.
@@ -66,6 +80,7 @@ const LazyApexChart = ({
   width,
   chartComponent: providedChart,
   loadingLabel = 'Đang tải biểu đồ',
+  look = 'paper',
 }: ILazyApexChartProps): JSX.Element => {
   const [LoadedChart, setLoadedChart] = useState<ChartRendererComponent | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
@@ -111,7 +126,7 @@ const LazyApexChart = ({
         style={height !== undefined ? { height } : undefined}
         aria-busy="true"
       >
-        <Spinner size="lg" label={loadingLabel} />
+        {look === 'mist' ? <ChartSkeleton label={loadingLabel} /> : <Spinner size="lg" label={loadingLabel} />}
       </div>
     );
   }
@@ -129,6 +144,35 @@ const createValueFormatter =
     return formatValue?.(value) ?? value.toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN');
   };
 
+// The charts of the mist look take their colors from the tokens, so that they follow the dark mode by themselves.
+const MIST_INK = 'var(--color-mist-ink)';
+const MIST_SHADE = 'var(--color-mist-shade)';
+const MIST_CARD = 'var(--color-mist-card)';
+const MIST_SLICES = [
+  'var(--color-mist-ink)',
+  'var(--color-mist-steel)',
+  'var(--color-mist-haze)',
+  'var(--color-mist-line)',
+] as const;
+
+/** The drawing library moves its shapes by script, out of reach of the rule in the stylesheet. */
+const softMotion = (): NonNullable<NonNullable<ApexOptions['chart']>['animations']> => {
+  const isStill =
+    typeof window === 'undefined' ||
+    typeof window.matchMedia !== 'function' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (isStill) return { enabled: false };
+  return { enabled: true, speed: 420, animateGradually: { enabled: false }, dynamicAnimation: { speed: 360 } };
+};
+
+/** Points where something happened, and those alone between two gaps, which no line would show. */
+const notablePoints = (values: readonly (number | null)[]): readonly number[] =>
+  values.flatMap((value, index) => {
+    if (value === null) return [];
+    const isAlone = (values[index - 1] ?? null) === null && (values[index + 1] ?? null) === null;
+    return value !== 0 || isAlone ? [index] : [];
+  });
+
 const COMPARISON_COLOR = '#7b8794';
 
 /** More dates than this on the axis of a line run into each other. */
@@ -142,7 +186,17 @@ const CHART_LOOK = [
   'dark:[&_.apexcharts-xaxis-label]:fill-bodydark dark:[&_.apexcharts-yaxis-label]:fill-bodydark',
 ].join(' ');
 
+const MIST_CHART_LOOK = [
+  '[&_.apexcharts-gridline]:stroke-mist-line',
+  '[&_.apexcharts-xaxis-label]:fill-mist-muted [&_.apexcharts-yaxis-label]:fill-mist-muted',
+  '[&_.apexcharts-tooltip]:rounded-control! [&_.apexcharts-tooltip]:border-mist-line!',
+  '[&_.apexcharts-tooltip]:bg-mist-bright! [&_.apexcharts-tooltip]:text-mist-ink [&_.apexcharts-tooltip]:shadow-mu-md!',
+  '[&_.apexcharts-tooltip-title]:border-mist-line! [&_.apexcharts-tooltip-title]:bg-mist-card!',
+  '[&_.apexcharts-xaxistooltip]:hidden',
+].join(' ');
+
 export interface IChartCardProps {
+  readonly look?: ChartLook | undefined;
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly headerAction?: ReactNode | undefined;
@@ -155,6 +209,7 @@ export interface IChartCardProps {
 }
 
 export const ChartCard = ({
+  look = 'paper',
   title,
   subtitle,
   headerAction,
@@ -167,25 +222,45 @@ export const ChartCard = ({
 }: IChartCardProps): JSX.Element => (
   <section
     className={cn(
-      'rounded-card border border-stroke bg-surface px-5 pt-6 pb-5 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7',
+      look === 'mist'
+        ? 'rounded-mist bg-mist-card p-5 text-mist-ink sm:p-6'
+        : 'rounded-card border border-stroke bg-surface px-5 pt-6 pb-5 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7',
       className,
     )}
   >
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0 flex-1">
-        <h3 className="text-xl font-semibold text-ink dark:text-white">{title}</h3>
-        {subtitle !== undefined ? <p className="mt-1 text-sm text-body dark:text-bodydark2">{subtitle}</p> : null}
+        <h3
+          className={cn(
+            'text-xl font-semibold',
+            look === 'mist' ? 'tracking-tight text-mist-ink' : 'text-ink dark:text-white',
+          )}
+        >
+          {title}
+        </h3>
+        {subtitle !== undefined ? (
+          <p className={cn('mt-1 text-sm', look === 'mist' ? 'text-mist-muted' : 'text-body dark:text-bodydark2')}>
+            {subtitle}
+          </p>
+        ) : null}
       </div>
       {headerAction !== undefined ? <div className="shrink-0">{headerAction}</div> : null}
     </div>
 
-    <div className={cn('mt-4', CHART_LOOK)}>
+    <div className={cn('mt-4', look === 'mist' ? MIST_CHART_LOOK : CHART_LOOK)}>
       {isLoading ? (
         <div className="flex h-60 items-center justify-center" aria-busy="true">
-          <Spinner size="lg" label={loadingLabel} />
+          {look === 'mist' ? <ChartSkeleton label={loadingLabel} /> : <Spinner size="lg" label={loadingLabel} />}
         </div>
       ) : isEmpty ? (
-        <p className="flex h-60 items-center justify-center text-sm text-body dark:text-bodydark2">{emptyLabel}</p>
+        <p
+          className={cn(
+            'flex h-60 items-center justify-center text-sm',
+            look === 'mist' ? 'text-mist-muted' : 'text-body dark:text-bodydark2',
+          )}
+        >
+          {emptyLabel}
+        </p>
       ) : (
         children
       )}
@@ -194,6 +269,7 @@ export const ChartCard = ({
 );
 
 export interface ILineChartCardProps {
+  readonly look?: ChartLook | undefined;
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly headerAction?: ReactNode | undefined;
@@ -215,6 +291,7 @@ export interface ILineChartCardProps {
 }
 
 export const LineChartCard = ({
+  look = 'paper',
   title,
   subtitle,
   headerAction,
@@ -235,6 +312,7 @@ export const LineChartCard = ({
   const formatter = useMemo(() => createValueFormatter(locale, formatValue), [formatValue, locale]);
 
   const hasComparison = comparison !== undefined;
+  const isMist = look === 'mist';
   const options = useMemo<ApexOptions>(
     () => ({
       chart: {
@@ -261,8 +339,31 @@ export const LineChartCard = ({
       xaxis: { categories: [...categories], tickAmount: Math.min(categories.length - 1, MAX_AXIS_STEPS) },
       yaxis: { labels: { formatter } },
       tooltip: { y: { formatter } },
+      ...(isMist && {
+        chart: {
+          fontFamily: 'inherit',
+          animations: softMotion(),
+          toolbar: { show: false },
+          zoom: { enabled: false, allowMouseWheelZoom: false },
+        },
+        colors: [MIST_INK],
+        // Money does not curve below zero between two days.
+        stroke: { curve: 'straight', width: 2.5, lineCap: 'round' },
+        fill: { type: 'solid', colors: [MIST_SHADE] },
+        markers: {
+          ...{ size: 0, colors: [MIST_CARD], strokeColors: MIST_INK, strokeWidth: 2.5, hover: { size: 5 } },
+          discrete: notablePoints(values).map((dataPointIndex) => ({
+            ...{ seriesIndex: 0, dataPointIndex, size: 4, fillColor: MIST_CARD, strokeColor: MIST_INK },
+          })),
+        },
+        xaxis: {
+          ...{ categories: [...categories], tickAmount: Math.min(categories.length - 1, 8) },
+          ...{ labels: { rotate: 0, hideOverlappingLabels: true }, axisBorder: { show: false } },
+          ...{ axisTicks: { show: false }, tooltip: { enabled: false } },
+        },
+      }),
     }),
-    [categories, color, formatter, hasComparison],
+    [categories, color, formatter, hasComparison, isMist, values],
   );
 
   const series = useMemo(
@@ -275,6 +376,7 @@ export const LineChartCard = ({
 
   return (
     <ChartCard
+      look={look}
       title={title}
       subtitle={subtitle}
       headerAction={headerAction}
@@ -285,6 +387,7 @@ export const LineChartCard = ({
       className={className}
     >
       <LazyApexChart
+        look={look}
         type="area"
         options={options}
         series={series}
@@ -533,6 +636,10 @@ export const DONUT_CHART_TYPES = ['donut', 'pie'] as const;
 export type DonutChartType = (typeof DONUT_CHART_TYPES)[number];
 
 export interface IDonutChartCardProps {
+  readonly look?: ChartLook | undefined;
+  /** What stands in the hole of a `mist` donut; its legend then is up to the page, in `children`. */
+  readonly center?: ReactNode | undefined;
+  readonly children?: ReactNode | undefined;
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly headerAction?: ReactNode | undefined;
@@ -551,6 +658,9 @@ export interface IDonutChartCardProps {
 }
 
 export const DonutChartCard = ({
+  look = 'paper',
+  center,
+  children,
   title,
   subtitle,
   headerAction,
@@ -585,8 +695,16 @@ export const DonutChartCard = ({
         },
       },
       tooltip: { y: { formatter } },
+      ...(look === 'mist' && {
+        chart: { fontFamily: 'inherit', animations: softMotion() },
+        colors: colors ? [...colors] : [...MIST_SLICES],
+        legend: { show: false },
+        dataLabels: { enabled: false },
+        stroke: { width: 4, colors: [MIST_CARD] },
+        plotOptions: { pie: { expandOnClick: false, donut: { size: '70%', background: 'transparent' } } },
+      }),
     }),
-    [colors, formatter, labels],
+    [colors, formatter, labels, look],
   );
 
   const series = useMemo(() => [...values], [values]);
@@ -594,6 +712,7 @@ export const DonutChartCard = ({
 
   return (
     <ChartCard
+      look={look}
       title={title}
       subtitle={subtitle}
       headerAction={headerAction}
@@ -603,14 +722,23 @@ export const DonutChartCard = ({
       loadingLabel={loadingLabel}
       className={className}
     >
-      <LazyApexChart
-        type={type}
-        options={options}
-        series={series}
-        height={height}
-        chartComponent={chartComponent}
-        loadingLabel={loadingLabel}
-      />
+      <div className="relative">
+        <LazyApexChart
+          look={look}
+          type={type}
+          options={options}
+          series={series}
+          height={height}
+          chartComponent={chartComponent}
+          loadingLabel={loadingLabel}
+        />
+        {center !== undefined ? (
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+            {center}
+          </div>
+        ) : null}
+      </div>
+      {children}
     </ChartCard>
   );
 };
