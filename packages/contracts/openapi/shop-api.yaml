@@ -40062,6 +40062,7 @@ paths:
               - marketplace
               - buyback
               - voucher
+              - stock-cost
             type: string
         - in: query
           name: page
@@ -40169,6 +40170,7 @@ paths:
               - marketplace
               - buyback
               - voucher
+              - stock-cost
             type: string
       requestBody:
         content:
@@ -44772,6 +44774,108 @@ paths:
       tags:
         - inventory
       x-permission: inventory:read
+  /api/v1/admin/products/{productId}/stock-lots:
+    get:
+      operationId: StockController_listLots_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    lotId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    orders:
+                      items:
+                        additionalProperties: false
+                        properties:
+                          orderId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          returned:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          status:
+                            enum:
+                              - PROCESSING
+                              - SHIPPED
+                              - DELIVERED
+                            type: string
+                          unitPriceVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            nullable: true
+                            type: integer
+                        required:
+                          - orderId
+                          - quantity
+                          - returned
+                          - status
+                          - unitPriceVnd
+                        type: object
+                      type: array
+                    quantity:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    receivedAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    reservedUnits:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    unitCostVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    unitsLeft:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - lotId
+                    - quantity
+                    - unitsLeft
+                    - unitCostVnd
+                    - receivedAt
+                    - reservedUnits
+                    - orders
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Received quantities, costs and remaining units by lot for one shop product
+      tags:
+        - inventory
+      x-permission: inventory:manage
   /api/v1/admin/recommendations/report:
     get:
       operationId: AdminRecommendationsController_readReport_v1
@@ -57362,6 +57466,13 @@ paths:
             type: integer
         - in: query
           name: supplierId
+          required: false
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: productId
           required: false
           schema:
             maximum: 2147483647

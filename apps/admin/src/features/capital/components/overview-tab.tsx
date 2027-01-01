@@ -1,20 +1,13 @@
-import {
-  Button,
-  DataTable,
-  FormPageSection,
-  type IDataTableColumn,
-  Money,
-  Select,
-  StatCard,
-  formatDateTime,
-} from '@mu/ui';
+import { Button, DataTable, FormPageSection, type IDataTableColumn, Money, Select, formatDateTime } from '@mu/ui';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Alert } from '../../../components/feedback/alert';
+import type { Policy } from '../../policies/utils/policy';
+import { ProfitStatement } from '../../reports/components/profit-statement';
+import { StockCostMethod } from './stock-cost-method';
 import type { IPeriod } from '../../../lib/dates/period';
 import { downloadCsv } from '../../../lib/utils/csv';
 import type { CostGroup } from '../../finance/utils/cost';
-import { type BusinessReport, dayText, gapsOf, stepsToProfit } from '../../reports/utils/report';
+import { type BusinessReport, dayText } from '../../reports/utils/report';
 import type { CapitalPeriod, CapitalSummary } from '../utils/capital';
 import { type ICapitalQuery, type PeriodUnit, capitalSearch } from '../utils/capital-query';
 import { summaryRows } from '../utils/summary-file';
@@ -37,23 +30,31 @@ interface ICard {
 const Cards = ({ title, cards }: { readonly title: string; readonly cards: readonly ICard[] }) => (
   <section aria-label={title} className="space-y-2">
     <h2 className="text-sm font-semibold">{title}</h2>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <dl className="grid gap-x-6 rounded-xl border border-ivory-line bg-white px-4 sm:grid-cols-2 xl:grid-cols-4 dark:border-strokedark dark:bg-boxdark">
       {cards.map(({ label, amountVnd, detail, to }) => (
-        <StatCard
+        <div
           key={label}
-          label={label}
-          {...(amountVnd === null ? { value: '—' } : { amountVnd })}
-          detail={detail}
-          action={
-            to ? (
+          className="border-b border-ivory-line py-4 last:border-0 sm:[&:nth-last-child(-n+2)]:border-0 xl:[&:nth-last-child(-n+4)]:border-0 dark:border-strokedark"
+        >
+          <dt className="flex items-center justify-between gap-2 text-sm">
+            {label}
+            {to ? (
               <Link to={to} aria-label={`Xem các khoản của ${label}`} className="text-xs font-medium underline">
                 Xem
               </Link>
-            ) : undefined
-          }
-        />
+            ) : null}
+          </dt>
+          <dd className="mt-1 font-semibold">
+            {amountVnd === null ? (
+              '—'
+            ) : (
+              <Money amountVnd={amountVnd} size="lg" tone={amountVnd < 0 ? 'danger' : 'default'} />
+            )}
+          </dd>
+          {detail ? <dd className="mt-1 text-xs text-muted dark:text-bodydark">{detail}</dd> : null}
+        </div>
       ))}
-    </div>
+    </dl>
   </section>
 );
 
@@ -119,35 +120,6 @@ const Totals = ({ total, stock }: Pick<CapitalSummary, 'total' | 'stock'>) => (
   </>
 );
 
-const Revenue = ({ report }: { readonly report: BusinessReport }) => {
-  const gaps = gapsOf(report.current);
-  return (
-    <FormPageSection
-      title="Doanh thu và lợi nhuận theo sổ"
-      description="Theo đơn đã giao trong kỳ. Số này là gợi ý để chốt từng tuần, vốn góp không nằm trong doanh thu."
-    >
-      <dl className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
-        {stepsToProfit(report.current).map(({ label, amountVnd, isTotal }) => (
-          <div key={label} className={`flex justify-between gap-4 py-2 ${isTotal ? 'font-semibold' : ''}`}>
-            <dt>{label}</dt>
-            <dd className="shrink-0 text-right">
-              {amountVnd === null ? 'Chưa đủ dữ liệu' : <Money amountVnd={amountVnd} size="sm" />}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {gaps.length > 0 ? (
-        <Alert tone="warning">
-          Còn điểm cần đối chiếu: {gaps.join(' · ')}.{' '}
-          <Link to={`/finance?tab=orders&from=${report.from}&to=${report.to}`} className="underline">
-            Đối soát đơn hàng
-          </Link>
-        </Alert>
-      ) : null}
-    </FormPageSection>
-  );
-};
-
 const amountColumn = (
   key: keyof CapitalPeriod,
   header: string,
@@ -190,25 +162,96 @@ const COLUMNS: readonly IDataTableColumn<CapitalPeriod>[] = [
   amountColumn('operatingVnd', 'Vận hành', (period) => spendingPath(period, 'OPERATING')),
   amountColumn('investmentOtherVnd', 'Đầu tư, khác', (period) => spendingPath(period, 'INVESTMENT_OTHER')),
   amountColumn('spentVnd', 'Tổng đã chi', (period) => spendingPath(period), true),
-  amountColumn('netProfitVnd', 'Lợi nhuận', (period) => capitalPath(period, 'weeks'), true),
+  amountColumn('netProfitVnd', 'Lợi nhuận đã chốt', (period) => capitalPath(period, 'weeks'), true),
   amountColumn('reinvestedVnd', 'Giữ lại'),
   amountColumn('distributedVnd', 'Chia cho chủ'),
   amountColumn('paidVnd', 'Đã trả chủ'),
   amountColumn('businessCapitalVnd', 'Vốn kinh doanh'),
 ];
 
+const RevenueShares = ({ report: { current } }: { readonly report: BusinessReport }) => {
+  const { netRevenueVnd, cogsVnd, expenseVnd, profitVnd } = current;
+  if (netRevenueVnd <= 0 || cogsVnd === null || profitVnd === null || Math.min(cogsVnd, expenseVnd, profitVnd) < 0)
+    return null;
+  const parts = [
+    { label: 'Giá vốn', amount: cogsVnd, color: 'bg-navy-800 dark:bg-sky-300' },
+    { label: 'Chi phí', amount: expenseVnd, color: 'bg-amber-500' },
+    { label: 'Lợi nhuận', amount: profitVnd, color: 'bg-emerald-600 dark:bg-emerald-400' },
+  ];
+  return (
+    <figure className="space-y-2">
+      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="font-semibold text-sm">Cơ cấu doanh thu thuần</span>
+        <span className="flex flex-wrap gap-3">
+          {parts.map(({ label, amount, color }) => (
+            <span key={label} className="flex items-center gap-1.5">
+              <span className={`size-2 rounded-full ${color}`} />
+              {label} {(amount / netRevenueVnd).toLocaleString('vi-VN', { style: 'percent', maximumFractionDigits: 1 })}
+            </span>
+          ))}
+        </span>
+      </figcaption>
+      <div aria-hidden className="flex h-2.5 overflow-hidden rounded-full">
+        {parts.map(({ label, amount, color }) => (
+          <span key={label} className={color} style={{ flex: amount }} />
+        ))}
+      </div>
+    </figure>
+  );
+};
+
 interface IOverviewTabProps {
   readonly summary: CapitalSummary;
   readonly report: BusinessReport;
+  readonly stockPolicy: Policy | undefined;
   readonly isLoading: boolean;
   readonly onUnitChange: (unit: PeriodUnit) => void;
 }
 
-/** Capital, spending, revenue and profit side by side. They never mix; every amount is the server's. */
-export const OverviewTab = ({ summary, report, isLoading, onUnitChange }: IOverviewTabProps) => (
+const CashFlow = ({ summary: { total }, report: { current } }: Pick<IOverviewTabProps, 'summary' | 'report'>) => {
+  const entries = [
+    { label: 'Tiền thu ròng từ khách', amount: current.verifiedCashNetVnd },
+    { label: 'Vốn ban đầu và góp thêm', amount: total.initialCapitalVnd + total.addedVnd },
+    { label: 'Chi theo sổ, gồm nhập hàng', amount: -total.spentVnd },
+    { label: 'Rút vốn và lợi nhuận', amount: -total.withdrawnVnd - total.paidVnd },
+  ];
+  const changeVnd = entries.reduce((sum, { amount }) => sum + amount, 0);
+  return (
+    <FormPageSection title="Thu chi trong kỳ">
+      <dl className="space-y-2 text-sm">
+        {entries.map(({ label, amount }) => (
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2" key={label}>
+            <dt>{label}</dt>
+            <dd className="ml-auto">
+              <Money amountVnd={amount} showSign />
+            </dd>
+          </div>
+        ))}
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-ivory-line pt-2 font-semibold dark:border-strokedark">
+          <dt>Chênh lệch thu chi</dt>
+          <dd className="ml-auto">
+            <Money amountVnd={changeVnd} size="lg" showSign />
+          </dd>
+        </div>
+      </dl>
+      <p className="text-xs leading-relaxed text-muted dark:text-bodydark">
+        Tiền thu gồm cả cọc, đã trừ tiền hoàn. Chênh lệch chỉ tính các khoản trong kỳ, chưa cộng số dư đầu kỳ.
+      </p>
+    </FormPageSection>
+  );
+};
+
+export const OverviewTab = ({ summary, report, stockPolicy, isLoading, onUnitChange }: IOverviewTabProps) => (
   <div className="space-y-5">
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <ProfitStatement report={report} />
+      <div className="grid gap-4">
+        <CashFlow summary={summary} report={report} />
+        <StockCostMethod key={stockPolicy?.version ?? 0} policy={stockPolicy} />
+      </div>
+    </div>
+    <RevenueShares report={report} />
     <Totals total={summary.total} stock={summary.stock} />
-    <Revenue report={report} />
     <DataTable
       columns={COLUMNS}
       data={summary.periods}

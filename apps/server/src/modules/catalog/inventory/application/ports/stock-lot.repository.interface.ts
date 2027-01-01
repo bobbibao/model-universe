@@ -8,8 +8,23 @@ export interface ILotUse {
   readonly owner: IStockCause;
 }
 
+interface ILotOrder {
+  readonly orderId: number;
+  readonly quantity: number;
+  readonly returned: number;
+  readonly status: 'PROCESSING' | 'SHIPPED' | 'DELIVERED';
+  readonly unitPriceVnd: number | null;
+}
+
+export interface IStockLotBalance extends IUnitsOfLot {
+  readonly unitsLeft: number;
+  readonly reservedUnits: number;
+  readonly orders: readonly ILotOrder[];
+}
+
 /** The caller holds the lock on the product, so nobody else changes its lots. */
 export interface IStockLotRepository {
+  listBalances(productId: number): Promise<readonly IStockLotBalance[]>;
   add(productId: number, units: ILotUnits, transaction: ITransaction): Promise<void>;
   /** The lots with units left, the oldest first. */
   listLeft(productId: number, transaction: ITransaction): Promise<IUnitsOfLot[]>;

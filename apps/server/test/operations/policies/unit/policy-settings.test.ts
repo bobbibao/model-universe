@@ -19,6 +19,7 @@ const PAWN = {
 };
 const LEGAL = { legalMode: 'approved', legalReference: 'Contract 12/2026' };
 const VALID: Readonly<Record<PolicyName, PolicySettings>> = {
+  'stock-cost': { method: 'FIFO' },
   reservation: {
     priceBasis: 'net_merchandise',
     dayCutoff: 'elapsed_24h',

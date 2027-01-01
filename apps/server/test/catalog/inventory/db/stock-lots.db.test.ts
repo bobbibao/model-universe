@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { CommandBus } from '@nestjs/cqrs';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import request from 'supertest';
+import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ReceiveStockCommand } from '#modules/catalog/inventory/application/commands/receive-stock/receive-stock.command.js';
@@ -15,6 +17,12 @@ let app: Awaited<ReturnType<typeof startApi>>;
 let sequelize: Sequelize;
 let stock: StockFacade;
 let supplierId: number;
+const url = '/api/v1/admin/policies/stock-cost/approval';
+const change = (method: string, expectedVersion: number, isOwner = true) =>
+  request(app.getHttpServer())
+    .post(url)
+    .set(signedInAs({ userId: 9, role: 'ADMIN', scopes: ['finance', 'compliance'], isOwner }))
+    .send({ settings: { method }, expectedVersion, reason: 'Stock valuation', isConfirmed: true });
 beforeAll(async () => {
   app = await startApi();
   sequelize = app.get(Sequelize);
@@ -29,6 +37,7 @@ beforeAll(async () => {
      VALUES (7, 9, '-', '-', '{}', '[]', now(), now())`,
   );
   const saved = { created_at: new Date(), updated_at: new Date() };
+  await change('FIFO', 0).expect(201);
   supplierId = await insertRow(sequelize, 'inventory.supplier', { ...saved, name: 'Bandai Spirits' });
 });
 afterAll(() => app.close());
@@ -217,4 +226,35 @@ describe('the lots', () => {
     await expect(sequelize.query('UPDATE inventory.stock_lot SET unit_cost_vnd = 1')).rejects.toThrow('units left');
     await expect(sequelize.query('DELETE FROM inventory.stock_lot_use')).rejects.toThrow('append-only');
   });
+});
+
+it('only lets the owner change future allocations, preserving old holds and returning to FIFO', async () => {
+  await request(app.getHttpServer()).post(url).expect(401);
+  await change('HIFO', 1, false).expect(403);
+  await change('LIFO', 1).expect(400);
+  const kit = await addKit();
+  await receive(kit, 3, 700_000);
+  await receive(kit, 1, 900_000);
+  await receive(kit, 2, 800_000);
+  const hold = await take(kit, 1, { type: 'reservation', id: 345 });
+  await change('HIFO', 1).expect(201);
+  await change('FIFO', 1).expect(409);
+  const placed = order();
+  await run((transaction) => stock.passOn(hold, placed, transaction));
+  expect(await costOf(placed)).toEqual([700_000]);
+  const expensive = await take(kit, 2);
+  expect(await costOf(expensive)).toEqual([1_700_000]);
+  expect(await lots(kit)).toEqual([
+    [2, 700_000],
+    [1, 800_000],
+  ]);
+  await change('FIFO', 2).expect(201);
+  expect(await costOf(expensive)).toEqual([1_700_000]);
+  await giveBack(kit, 2, expensive);
+  expect(await lots(kit)).toEqual([
+    [2, 700_000],
+    [1, 900_000],
+    [2, 800_000],
+  ]);
+  expect(await costOf(await take(kit, 1))).toEqual([700_000]);
 });

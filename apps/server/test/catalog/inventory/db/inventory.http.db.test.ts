@@ -7,6 +7,7 @@ import { CommandBus } from '@nestjs/cqrs';
 import { ReceiveStockCommand } from '#modules/catalog/inventory/application/commands/receive-stock/receive-stock.command.js';
 import { TransferStockCommand } from '#modules/catalog/inventory/application/commands/transfer-stock/transfer-stock.command.js';
 import { insertRow } from '#test/support/insert-row.js';
+import { addOrder } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { startApi } from '#test/support/test-apps.js';
@@ -161,6 +162,14 @@ describe('taking in goods', () => {
       perPage: 10,
       total: 1,
     });
+    await post('stock-imports', { supplierId, items: [{ productId: b, quantity: 1, importPriceVnd: 350_000 }] }).expect(
+      201,
+    );
+    expect((await get(`stock-imports?productId=${a}&supplierId=${supplierId}`).expect(200)).body).toMatchObject({
+      items: [answer.body],
+      total: 1,
+    });
+    await get('stock-imports?productId=invalid').expect(400);
     expect((await get('stock-imports/999999')).status).toBe(404);
   });
 
@@ -398,4 +407,60 @@ describe('units in another condition', () => {
     expect((await transfer({ ...products, reason: ' ' })).status).toBe(400);
     expect((await transfer({ ...products, toProductId: 999_999 })).status).toBe(404);
   });
+});
+
+it('distinguishes goods delivered, returned and held, with the price recorded in each order', async () => {
+  const kit = await addReceivable({ stock: 0 });
+  const another = await addReceivable({ stock: 0 });
+  const partner = await addReceivable({ partner_id: 7 });
+  const path = `products/${kit}/stock-lots`;
+  await http().get(`/api/v1/admin/${path}`).expect(401);
+  await get(path, customer).expect(403);
+  await get(path, staff).expect(403);
+  await get(`products/${partner}/stock-lots`, admin).expect(404);
+  const supplierId = await addSupplier({ name: 'Lot history supplier' });
+  await post('stock-imports', {
+    supplierId,
+    items: [
+      { productId: kit, quantity: 5, importPriceVnd: 700_000 },
+      { productId: another, quantity: 1, importPriceVnd: 800_000 },
+    ],
+  }).expect(201);
+  const shipped = await addOrder(sequelize, [kit], { user_id: null, status: 'DELIVERED' });
+  const waiting = await addOrder(sequelize, [kit], { user_id: null, status: 'PROCESSING' });
+  const cancelled = await addOrder(sequelize, [kit], { user_id: null, status: 'CANCELLED' });
+  const [lot] = await select<{ id: number }>('SELECT id FROM inventory.stock_lot WHERE product_id = :id', kit);
+  for (const [quantity, cause, owner, id] of [
+    [2, 'order', 'order', shipped.id],
+    [-1, 'return_item', 'order', shipped.id],
+    [1, 'order', 'order', waiting.id],
+    [1, 'order', 'order', cancelled.id],
+    [-1, 'order', 'order', cancelled.id],
+    [1, 'reservation', 'reservation', 88],
+  ] as const) {
+    await insertRow(sequelize, 'inventory.stock_lot_use', {
+      lot_id: lot!.id,
+      quantity,
+      cause,
+      owner,
+      cause_id: id,
+      owner_id: id,
+    });
+  }
+  await sequelize.query('UPDATE inventory.stock_lot SET units_left = 2 WHERE id = :id', {
+    replacements: { id: lot!.id },
+  });
+  const reply = await get(path, admin).expect(200);
+  expect(reply.body).toMatchObject([
+    {
+      unitCostVnd: 700_000,
+      quantity: 5,
+      unitsLeft: 2,
+      reservedUnits: 1,
+      orders: [
+        { orderId: waiting.id, status: 'PROCESSING', unitPriceVnd: 1_000_000, quantity: 1, returned: 0 },
+        { orderId: shipped.id, status: 'DELIVERED', unitPriceVnd: 1_000_000, quantity: 1, returned: 1 },
+      ],
+    },
+  ]);
 });

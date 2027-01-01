@@ -3,7 +3,11 @@ import { Op, QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { ILotUse, IStockLotRepository } from '../../../application/ports/stock-lot.repository.interface.js';
+import type {
+  ILotUse,
+  IStockLotBalance,
+  IStockLotRepository,
+} from '../../../application/ports/stock-lot.repository.interface.js';
 import type { ICostOfGoods, ILotUnits, IUnitsOfLot } from '../../../domain/stock-lot.js';
 import type { IStockCause } from '../../../domain/stock-movement.js';
 import { StockLotUseModel } from './stock-lot-use.model.js';
@@ -12,6 +16,40 @@ import { StockLotModel } from './stock-lot.model.js';
 @Injectable()
 export class StockLotRepository implements IStockLotRepository {
   constructor(private readonly sequelize: Sequelize) {}
+
+  listBalances(productId: number): Promise<readonly IStockLotBalance[]> {
+    return this.sequelize.query<IStockLotBalance>(
+      `WITH selected_lots AS (
+         SELECT * FROM inventory.stock_lot WHERE product_id = :productId
+       ), balances AS (
+         SELECT used.lot_id, used.owner, used.owner_id, sum(used.quantity)::int AS quantity,
+                coalesce(-sum(used.quantity) FILTER (WHERE used.cause = 'return_item'), 0)::int AS returned
+           FROM inventory.stock_lot_use used JOIN selected_lots lot ON lot.id = used.lot_id
+          WHERE used.owner IN ('order', 'reservation', 'checkout_session')
+          GROUP BY used.lot_id, used.owner, used.owner_id
+       ), orders_by_lot AS (
+         SELECT balance.lot_id, jsonb_agg(jsonb_build_object(
+                  'orderId', sale.id, 'quantity', balance.quantity, 'returned', balance.returned,
+                  'status', sale.status, 'unitPriceVnd', price.unit_price_vnd
+                ) ORDER BY sale.id DESC) AS items
+           FROM balances balance JOIN orders."order" sale ON balance.owner = 'order' AND sale.id = balance.owner_id
+           LEFT JOIN LATERAL (
+             SELECT CASE WHEN min(unit_price_vnd) = max(unit_price_vnd) THEN min(unit_price_vnd) END AS unit_price_vnd
+               FROM orders.order_item WHERE order_id = sale.id AND product_id = :productId
+           ) price ON true
+          WHERE sale.status IN ('PROCESSING', 'SHIPPED', 'DELIVERED')
+            AND (balance.quantity > 0 OR balance.returned > 0)
+          GROUP BY balance.lot_id
+       )
+       SELECT lot.id AS "lotId", lot.quantity, lot.units_left AS "unitsLeft", lot.unit_cost_vnd AS "unitCostVnd",
+              lot.received_at AS "receivedAt", coalesce(sales.items, '[]') AS orders,
+              coalesce((SELECT sum(quantity) FROM balances WHERE lot_id = lot.id
+                         AND owner IN ('reservation', 'checkout_session') AND quantity > 0), 0)::int AS "reservedUnits"
+         FROM selected_lots lot LEFT JOIN orders_by_lot sales ON sales.lot_id = lot.id
+        ORDER BY lot.received_at DESC, lot.id DESC`,
+      { replacements: { productId }, type: QueryTypes.SELECT },
+    );
+  }
 
   async add(productId: number, { quantity, ...lot }: ILotUnits, transaction: ITransaction): Promise<void> {
     await StockLotModel.create(

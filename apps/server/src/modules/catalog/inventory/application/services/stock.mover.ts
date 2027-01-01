@@ -1,8 +1,9 @@
+import type { StockCostMethod } from '@mu/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ProductsFacade } from '../../../products/index.js';
 import { OutOfStockError } from '../../domain/out-of-stock.error.js';
-import { firstUnits, type ILotUnits, knownCostVnd } from '../../domain/stock-lot.js';
+import { firstUnits, type ILotUnits, knownCostVnd, lotsForSale } from '../../domain/stock-lot.js';
 import type { IStockCause, IStockItem } from '../../domain/stock-movement.js';
 import { type IStockLotRepository, STOCK_LOT_REPOSITORY } from '../ports/stock-lot.repository.interface.js';
 import { type IStockLedger, STOCK_LEDGER } from '../ports/stock.ledger.interface.js';
@@ -16,15 +17,17 @@ export class StockMover {
     @Inject(STOCK_LOT_REPOSITORY) private readonly lots: IStockLotRepository,
   ) {}
 
-  /** Takes the oldest units, or throws `OutOfStockError`. Answers with what they were bought for. */
+  /** Takes units in the chosen order, or throws `OutOfStockError`. Answers with what they were bought for. */
   async takeOut(
     { productId, quantity }: IStockItem,
     cause: IStockCause,
     transaction: ITransaction,
+    method: StockCostMethod = 'FIFO',
   ): Promise<ILotUnits[]> {
     await this.coverWithLots([productId], transaction);
     await this.change(productId, -quantity, cause, transaction);
-    const units = firstUnits(await this.lots.listLeft(productId, transaction), quantity);
+    const lots = await this.lots.listLeft(productId, transaction);
+    const units = firstUnits(lotsForSale(lots, method), quantity);
     await this.lots.take(units, { cause, owner: cause }, transaction);
     return units;
   }

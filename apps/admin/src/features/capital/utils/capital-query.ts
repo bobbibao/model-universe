@@ -1,6 +1,7 @@
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { type IPeriod, readPeriod } from '../../../lib/dates/period';
+import { versionsOf } from '../../policies/utils/policy';
 import { loadBusinessReport } from '../../reports/utils/report';
 import { type CapitalKind, KIND_LABELS, type ProfitWeekDetail } from './capital';
 
@@ -44,11 +45,12 @@ const FINANCE = '/api/v1/admin/finance';
 export const loadCapital = async ({ tab, from, to, unit, page, kind }: ICapitalQuery) => {
   switch (tab) {
     case 'overview': {
-      const [summary, report] = await Promise.all([
+      const [summary, report, stockPolicies] = await Promise.all([
         shopApi.GET(`${FINANCE}/summary`, { params: { query: { from, to, groupBy: unit } } }).then(bodyOf),
         loadBusinessReport({ from, to }),
+        versionsOf('stock-cost', 1),
       ]);
-      return { tab, summary, report };
+      return { tab, summary, report, stockPolicy: stockPolicies[0] };
     }
     case 'weeks':
       return {

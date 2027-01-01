@@ -126,16 +126,59 @@ describe('the stock page', () => {
     await user.type(screen.getByLabelText('Số lượng'), '2');
     await user.click(screen.getByRole('button', { name: 'Kiểm tra lại phiếu' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Vui lòng chọn nhà cung cấp.');
-    await user.click(screen.getByRole('combobox', { name: /Nhà cung cấp/ }));
+    await user.click(screen.getByRole('combobox', { name: /^Nhà cung cấp/ }));
     await user.click(await screen.findByRole('option', { name: supplier.name }));
     await user.click(screen.getByRole('button', { name: 'Kiểm tra lại phiếu' }));
     expect(calls.some(({ call }) => call === 'POST stock-imports')).toBe(false);
+    expect(screen.getByText('Tổng giá trị phiếu').parentElement).toHaveTextContent(/600\.000/);
     await user.click(screen.getByRole('button', { name: 'Lưu phiếu nhập' }));
     expect(await screen.findByText(/Đã lưu phiếu nhập #12, tổng giá trị 560\.000/)).toBeInTheDocument();
     expect(calls.find(({ call }) => call === 'POST stock-imports')?.body).toEqual({
       supplierId: 2,
       note: null,
       items: [{ productId: 1, quantity: 2, importPriceVnd: 300_000 }],
+    });
+  });
+
+  it('opens with a product filter and keeps it when choosing a supplier', async () => {
+    const { calls, user } = openPage('/stock?productId=1&page=2', answers);
+    expect(await screen.findByText('Mẫu 1 · SKU-1')).toBeInTheDocument();
+    const used = () => new URLSearchParams(calls.filter(({ call }) => call === 'GET stock-imports').at(-1)?.search);
+    expect(used().get('productId')).toBe('1');
+    await user.click(screen.getByRole('combobox', { name: 'Lọc theo nhà cung cấp' }));
+    await user.click(await screen.findByRole('option', { name: supplier.name }));
+    await waitFor(() => {
+      expect(used().get('supplierId')).toBe(String(supplier.id));
+    });
+    expect(used().get('productId')).toBe('1');
+    expect(used().get('page')).toBe('1');
+    await user.click(screen.getByRole('button', { name: 'Bỏ lọc sản phẩm' }));
+    await waitFor(() => {
+      expect(used().has('productId')).toBe(false);
+    });
+    expect(used().get('supplierId')).toBe(String(supplier.id));
+  });
+
+  it('keeps a supplier that still loads when the product filter goes', async () => {
+    const { calls, user } = openPage('/stock?productId=1', answers);
+    expect(await screen.findByText('Mẫu 1 · SKU-1')).toBeInTheDocument();
+    const answer = globalThis.fetch;
+    let release = (): void => undefined;
+    const isReleased = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal('fetch', async (...call: Parameters<typeof fetch>) => {
+      const response = await answer(...call);
+      await isReleased;
+      return response;
+    });
+    await user.click(screen.getByRole('combobox', { name: 'Lọc theo nhà cung cấp' }));
+    await user.click(await screen.findByRole('option', { name: supplier.name }));
+    await user.click(screen.getByRole('button', { name: 'Bỏ lọc sản phẩm' }));
+    release();
+    await waitFor(() => {
+      const last = calls.filter(({ call }) => call === 'GET stock-imports').at(-1);
+      expect(last?.search).toBe(`?page=1&perPage=10&supplierId=${supplier.id}`);
     });
   });
 

@@ -10,13 +10,25 @@ export type StockImportRequest = operations['StockController_receive_v1']['reque
 
 export const IMPORTS_PER_PAGE = 10;
 
+const filterId = (raw: string | null): number | undefined => {
+  const id = Number(raw);
+  return Number.isSafeInteger(id) && id > 0 ? id : undefined;
+};
+
 export const loadStockPage = async ({ request }: LoaderFunctionArgs) => {
-  const page = Math.max(1, Math.trunc(Number(new URL(request.url).searchParams.get('page'))) || 1);
+  const search = new URL(request.url).searchParams;
+  const page = filterId(search.get('page')) ?? 1;
+  const productId = filterId(search.get('productId'));
+  const supplierId = filterId(search.get('supplierId'));
   const [imports, suppliers] = await Promise.all([
-    shopApi.GET('/api/v1/admin/stock-imports', { params: { query: { page, perPage: IMPORTS_PER_PAGE } } }),
+    shopApi.GET('/api/v1/admin/stock-imports', {
+      params: {
+        query: { page, perPage: IMPORTS_PER_PAGE, ...(productId && { productId }), ...(supplierId && { supplierId }) },
+      },
+    }),
     loadSuppliers(),
   ]);
-  return { imports: bodyOf(imports), suppliers };
+  return { imports: bodyOf(imports), suppliers, productId, supplierId };
 };
 
 export const receiveStock = async (

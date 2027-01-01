@@ -20,6 +20,7 @@ export * from './review.js';
 export * from './sale-price.js';
 export * from './shop-contact.js';
 export * from './slug.js';
+export * from './stock-cost.js';
 export * from './voucher-policy.js';
 export * from './voucher.js';
 export * from './wheel.js';

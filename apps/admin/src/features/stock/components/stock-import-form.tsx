@@ -1,4 +1,4 @@
-import { Button, FormPageSection, formatVnd, Icon, IconButton, Money, useToast } from '@mu/ui';
+import { Button, FormPageSection, formatVnd, Icon, IconButton, useToast } from '@mu/ui';
 import { useRef, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
@@ -7,6 +7,7 @@ import { focusHeading, focusWhenLost } from '../../../lib/focus/focus-management
 import { useWrite } from '../../../hooks/use-write';
 import type { ProductRow } from '../../products/utils/product';
 import type { Supplier } from '../../products/components/product-fields';
+import { ReceiptLines } from './receipt-lines';
 import { ProductPicker } from '../../products/components/product-picker';
 import { receiveStock, type StockImportRequest } from '../utils/stock-import';
 
@@ -86,11 +87,7 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
 
   if (isReviewing) {
     return (
-      <FormPageSection
-        ref={section}
-        title="Xác nhận phiếu nhập"
-        description="Tồn kho được cộng ngay khi lưu. Tổng giá trị hiện sau khi máy chủ tính."
-      >
+      <FormPageSection ref={section} title="Xác nhận phiếu nhập" description="Tồn kho được cộng ngay khi lưu.">
         {statusMessage ? (
           <p role="status" className="sr-only">
             {statusMessage}
@@ -109,18 +106,16 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
               </div>
             ) : null}
           </dl>
-          <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
-            {lines.map(({ product, quantity, importPriceVnd }) => (
-              <li key={product.id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
-                <span className="min-w-0 wrap-anywhere">
-                  {product.name} <span className="text-muted dark:text-bodydark">· {product.sku}</span>
-                </span>
-                <span className="tabular-nums">
-                  {quantity} chiếc × <Money amountVnd={importPriceVnd ?? 0} size="sm" />
-                </span>
-              </li>
-            ))}
-          </ul>
+          <ReceiptLines
+            items={lines.map(({ product, quantity, importPriceVnd }) => ({
+              productId: product.id,
+              name: product.name,
+              sku: product.sku,
+              quantity: Number(quantity),
+              importPriceVnd: importPriceVnd ?? 0,
+            }))}
+            totalCostVnd={lines.reduce((sum, line) => sum + Number(line.quantity) * (line.importPriceVnd ?? 0), 0)}
+          />
           {problem ? <Alert>{problem}</Alert> : null}
           <div className="flex flex-wrap justify-end gap-3">
             <Button

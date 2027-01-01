@@ -7,6 +7,7 @@ export class ListStockImportsQuery extends Query<IPage<IStockImportView>> {
   constructor(
     readonly page: IPageRequest,
     readonly supplierId?: number,
+    readonly productId?: number,
   ) {
     super();
   }

@@ -1,3 +1,5 @@
+import type { StockCostMethod } from '@mu/domain';
+
 /** Units that came in together: when, and what one of them was bought for. */
 export interface ILotUnits {
   readonly quantity: number;
@@ -19,6 +21,10 @@ export interface ICostOfGoods {
   /** `null` when the cost of one of them is unknown. */
   readonly costVnd: number | null;
 }
+
+/** Stable sorting preserves FIFO on ties and places unknown costs last. */
+export const lotsForSale = (lots: readonly IUnitsOfLot[], method: StockCostMethod): readonly IUnitsOfLot[] =>
+  method === 'FIFO' ? lots : lots.toSorted((a, b) => (b.unitCostVnd ?? -1) - (a.unitCostVnd ?? -1));
 
 /** The quantity from the first of them on, or less when they do not hold that many. */
 export const firstUnits = (lots: readonly IUnitsOfLot[], quantity: number): IUnitsOfLot[] => {

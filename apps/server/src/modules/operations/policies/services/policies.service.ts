@@ -58,6 +58,8 @@ export class PoliciesService {
   /** Sent again, it is refused: the version it expects is no longer the latest. */
   approve(name: PolicyName, { expectedVersion, reason, ...body }: ApprovePolicyDto, actor: IActor): Promise<PolicyDto> {
     const { userId: actorUserId, scopes = [] } = actor;
+    if (name === 'stock-cost' && !actor.isOwner)
+      throw new ForbiddenError('Only the owner may change the stock cost method.', { reason: 'OWNER_REQUIRED' });
     const settings = approvedSettings(name, body.settings, actorUserId);
     if (isLegalApproval(name, settings) && !scopes.includes('compliance'))
       throw new ForbiddenError('Requires compliance authorization.', { reason: 'COMPLIANCE_SCOPE_REQUIRED' });

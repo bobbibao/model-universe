@@ -1,7 +1,15 @@
 import { formatDate } from '@mu/ui';
 import { roundOne } from '../../../lib/utils/percent';
 import { CATEGORY_LABELS } from '../../finance/utils/cost';
-import { benefitsOf, type BusinessReport, changePercent, dayText, gapsOf, stepsToProfit } from './report';
+import {
+  benefitsOf,
+  type BusinessReport,
+  changePercent,
+  dayText,
+  gapsOf,
+  grossProfitVnd,
+  stepsToProfit,
+} from './report';
 
 type Row = readonly (string | number | null)[];
 
@@ -19,7 +27,8 @@ export const reportRows = (report: BusinessReport): readonly Row[] => {
     ['Chỉ số', 'Kỳ này', `Kỳ trước (${dayText(report.previousFrom)} - ${dayText(report.previousTo)})`, 'Thay đổi (%)'],
     compared('Doanh thu thuần', current.netRevenueVnd, previous.netRevenueVnd),
     compared('Tiền thu ròng đã xác nhận', current.verifiedCashNetVnd, previous.verifiedCashNetVnd),
-    compared('Giá vốn đã đối soát', current.cogsVnd, previous.cogsVnd),
+    compared('Giá vốn', current.cogsVnd, previous.cogsVnd),
+    compared('Lợi nhuận gộp', grossProfitVnd(current), grossProfitVnd(previous)),
     compared('Chi phí đã ghi nhận', current.expenseVnd, previous.expenseVnd),
     compared('Lợi nhuận theo chi phí ghi nhận', current.profitVnd, previous.profitVnd),
     compared('Giá trị đơn trung bình', current.aovVnd, previous.aovVnd),

@@ -9,28 +9,18 @@ import {
   LineChartCard,
   Money,
   Select,
-  StatCard,
 } from '@mu/ui';
 import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
-import { Alert } from '../../../components/feedback/alert';
+import { ProfitStatement } from './profit-statement';
 import { downloadCsv } from '../../../lib/utils/csv';
 import { CATEGORY_LABELS } from '../../finance/utils/cost';
-import {
-  benefitsOf,
-  type BusinessReport,
-  changePercent,
-  countText,
-  dayText,
-  gapsOf,
-  stepsToProfit,
-} from '../utils/report';
+import { benefitsOf, type BusinessReport, countText, dayText } from '../utils/report';
 import { reportRows } from '../utils/report-file';
 
-const EXPENSE_LABEL = 'Chi phí đã ghi nhận';
 const UNKNOWN = 'Chưa đủ dữ liệu';
 
-const Amounts = ({ rows }: { readonly rows: ReturnType<typeof stepsToProfit> }) => (
+const Amounts = ({ rows }: { readonly rows: ReturnType<typeof benefitsOf> }) => (
   <dl className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
     {rows.map(({ label, amountVnd, isTotal }) => (
       <div key={label} className={`flex justify-between gap-4 py-2 ${isTotal ? 'font-semibold' : ''}`}>
@@ -47,44 +37,6 @@ const Note = ({ children }: { readonly children: ReactNode }) => (
   <p className="text-xs text-muted dark:text-bodydark">{children}</p>
 );
 
-const Headlines = ({ report: { current, previous } }: { readonly report: BusinessReport }) => {
-  const isProfitKnown = current.profitVnd !== null;
-  const cards = [
-    {
-      ...{ label: 'Doanh thu thuần', now: current.netRevenueVnd, before: previous.netRevenueVnd },
-      detail: 'Hàng đã giao và phí giao khách trả, trừ tiền hoàn',
-    },
-    {
-      ...{ label: 'Tiền thu ròng đã xác nhận', now: current.verifiedCashNetVnd, before: previous.verifiedCashNetVnd },
-      detail: 'Gồm cọc và giữ hàng, khác với doanh thu',
-    },
-    {
-      ...{ label: EXPENSE_LABEL, now: current.expenseVnd, before: previous.expenseVnd },
-      detail: 'Chưa gồm giá vốn',
-    },
-    {
-      ...{ label: 'Lợi nhuận', now: current.profitVnd, before: previous.profitVnd },
-      detail: isProfitKnown ? 'Chưa trừ thuế thu nhập và chi phí chưa nhập' : 'Chưa đủ hồ sơ đối soát',
-    },
-  ];
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {cards.map(({ label, now, before, detail }) => (
-        <StatCard
-          key={label}
-          label={label}
-          {...(now === null ? { value: '—' } : { amountVnd: now })}
-          changePercent={changePercent(now, before)}
-          comparisonLabel="so với kỳ trước"
-          emptyComparisonLabel="Chưa có kỳ trước để so sánh"
-          isLowerBetter={label === EXPENSE_LABEL}
-          detail={detail}
-        />
-      ))}
-    </div>
-  );
-};
-
 const MEASURES = {
   netRevenueVnd: 'Doanh thu thuần',
   profitVnd: 'Lợi nhuận',
@@ -99,7 +51,7 @@ const Trend = ({ report: { series, granularity } }: { readonly report: BusinessR
   return (
     <LineChartCard
       title={`${MEASURES[measure]} theo ${unit}`}
-      subtitle={measure === 'profitVnd' ? 'Ngày thiếu giá vốn để trống, không vẽ thành 0.' : undefined}
+      subtitle={measure === 'profitVnd' ? 'Kỳ chưa đủ dữ liệu đối soát được để trống.' : undefined}
       headerAction={
         <Select
           aria-label="Chỉ số của biểu đồ"
@@ -217,15 +169,8 @@ const Stock = ({ stock }: Pick<BusinessReport, 'stock'>) => (
 );
 
 /** What the shop earned in a period. Every figure comes from the server; what nobody can know yet says so. */
-export const BusinessResults = ({
-  report,
-  isSummarised = false,
-}: {
-  readonly report: BusinessReport;
-  readonly isSummarised?: boolean;
-}) => {
+export const BusinessResults = ({ report }: { readonly report: BusinessReport }) => {
   const { current, from, to } = report;
-  const gaps = gapsOf(current);
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -242,33 +187,9 @@ export const BusinessResults = ({
           Tải báo cáo (CSV)
         </Button>
       </div>
-      {isSummarised ? null : (
-        <>
-          <Headlines report={report} />
-          <p className="text-sm">
-            {current.orders} đơn đã giao · giá trị đơn trung bình{' '}
-            {current.aovVnd === null ? '—' : <Money amountVnd={current.aovVnd} size="sm" />} · biên lợi nhuận{' '}
-            {current.marginPercent === null
-              ? '—'
-              : `${current.marginPercent.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`}{' '}
-            · {current.cancelledOrders} đơn tạo trong kỳ đã hủy · {current.refundedOrders} đơn có hoàn tiền
-          </p>
-        </>
-      )}
-      {gaps.length > 0 ? (
-        <Alert tone="warning">
-          Báo cáo còn điểm cần đối chiếu: {gaps.join(' · ')}.{' '}
-          <Link to={{ pathname: '/finance', search: `?tab=orders&from=${from}&to=${to}` }} className="underline">
-            Đối soát đơn hàng
-          </Link>
-        </Alert>
-      ) : null}
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Trend report={report} />
-        <FormPageSection title="Từ hàng bán đến lợi nhuận" className="p-4 sm:p-5">
-          <Amounts rows={stepsToProfit(current)} />
-          <Note>Giảm thẳng trên sản phẩm đã nằm trong tiền hàng, không trừ thêm lần nữa.</Note>
-        </FormPageSection>
+        <ProfitStatement report={report} />
       </div>
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <FormPageSection title="Ưu đãi đã dùng" description="Theo đơn đã giao" className="p-4 sm:p-5">
@@ -288,8 +209,8 @@ export const BusinessResults = ({
         <summary className="min-h-11 cursor-pointer py-2 font-medium">Cách tính</summary>
         <div className="space-y-2 text-muted dark:text-bodydark">
           <p>
-            Doanh thu ghi vào ngày giao hàng, tiền hoàn và chi phí ghi vào ngày phát sinh. Tiền thu ròng chỉ gồm khoản
-            đã xác nhận trong sổ. Giá vốn chỉ gồm tiền mua hàng và chỉ giảm khi hàng trả đã nhập lại kho.
+            Tiền thu ròng gồm cả cọc và tiền giữ hàng đã xác nhận, trừ tiền hoàn. Giá bán đã gồm ưu đãi trực tiếp trên
+            sản phẩm. Tiền nhập hàng chỉ tính vào giá vốn khi giao hàng.
           </p>
           <p>
             Đây là báo cáo quản trị, không thay báo cáo kế toán hoặc thuế. Đối soát thêm hoặc đảo chi phí có thể đổi kết

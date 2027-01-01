@@ -1,5 +1,5 @@
 /**
- * What the units of `line`, an item of an order, were bought for: the stock sells the oldest first. NULL when it does not
+ * What the units of `line`, an item of an order, were bought for according to the allocated lots. NULL when it does not
  * know that of every unit, as for a partner's goods and for orders from before the lots.
  */
 export const LOT_COST = `(

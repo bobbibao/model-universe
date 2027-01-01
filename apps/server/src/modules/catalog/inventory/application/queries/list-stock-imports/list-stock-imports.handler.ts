@@ -13,8 +13,8 @@ export class ListStockImportsHandler implements IQueryHandler<ListStockImportsQu
     private readonly presenter: StockImportPresenter,
   ) {}
 
-  async execute({ page, supplierId }: ListStockImportsQuery): Promise<IPage<IStockImportView>> {
-    const found = await this.stockImports.list(page, supplierId);
+  async execute({ page, supplierId, productId }: ListStockImportsQuery): Promise<IPage<IStockImportView>> {
+    const found = await this.stockImports.list(page, supplierId, productId);
     return { ...found, items: await this.presenter.present(found.items) };
   }
 }

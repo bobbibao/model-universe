@@ -39,7 +39,10 @@ interface IStep {
   readonly isTotal?: boolean;
 }
 
-/** From the goods sold to the profit; every amount is the server's. */
+/** A manual cost still needs review, and partner proceeds may belong to another seller. */
+export const grossProfitVnd = (summary: PeriodSummary): number | null =>
+  summary.cogsVnd === null || summary.profitVnd === null ? null : summary.netRevenueVnd - summary.cogsVnd;
+
 export const stepsToProfit = (summary: PeriodSummary): readonly IStep[] => [
   { label: 'Tiền hàng trước mã ưu đãi', amountVnd: summary.soldMerchandiseVnd },
   { label: 'Giảm giá đơn và thành viên', amountVnd: -summary.orderDiscountVnd },
@@ -47,6 +50,7 @@ export const stepsToProfit = (summary: PeriodSummary): readonly IStep[] => [
   { label: 'Phí giao khách trả, sau ưu đãi và hoàn', amountVnd: summary.netShippingVnd },
   { label: 'Doanh thu thuần', amountVnd: summary.netRevenueVnd, isTotal: true },
   { label: 'Giá vốn, trừ hàng đã nhập trả', amountVnd: summary.cogsVnd === null ? null : -summary.cogsVnd },
+  { label: 'Lợi nhuận gộp', amountVnd: grossProfitVnd(summary), isTotal: true },
   { label: 'Chi phí đã ghi nhận', amountVnd: -summary.expenseVnd },
   { label: 'Lợi nhuận theo chi phí ghi nhận', amountVnd: summary.profitVnd, isTotal: true },
 ];

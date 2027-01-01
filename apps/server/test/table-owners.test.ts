@@ -9,8 +9,8 @@ const READERS_OF_EVERYTHING = ['operations/reconciliation', 'operations/reportin
 
 /** Ask the facade of the neighbour wherever there is one to ask, and add nothing here. */
 const READS_OF_NEIGHBOURS: Readonly<Record<string, readonly string[]>> = {
-  // From before the stock ledger; nobody writes it any more.
-  'catalog/inventory': ['products.catalog_intake'],
+  // Legacy intakes and one snapshot of lot allocations with order status and recorded unit price. Orders already imports inventory.
+  'catalog/inventory': ['orders.order', 'orders.order_item', 'products.catalog_intake'],
   // Name, SKU, price and stock of loose parts, to search and sort them by together with their categories and models.
   'catalog/parts': ['products.product'],
   // Whether a product has a history, before it is deleted, and what the shelf cost the shop. All of them ask products already: a circle.

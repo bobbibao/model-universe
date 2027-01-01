@@ -3645,6 +3645,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/products/{productId}/stock-lots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Received quantities, costs and remaining units by lot for one shop product */
+        get: operations["StockController_listLots_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/recommendations/report": {
         parameters: {
             query?: never;
@@ -22818,7 +22835,7 @@ export interface operations {
     AdminPoliciesController_list_v1: {
         parameters: {
             query?: {
-                name?: "reservation" | "loyalty" | "pawn" | "marketplace" | "buyback" | "voucher";
+                name?: "reservation" | "loyalty" | "pawn" | "marketplace" | "buyback" | "voucher" | "stock-cost";
                 page?: number;
                 perPage?: number;
             };
@@ -22868,7 +22885,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                name: "reservation" | "loyalty" | "pawn" | "marketplace" | "buyback" | "voucher";
+                name: "reservation" | "loyalty" | "pawn" | "marketplace" | "buyback" | "voucher" | "stock-cost";
             };
             cookie?: never;
         };
@@ -24436,6 +24453,52 @@ export interface operations {
                         reason: "count" | "damaged" | "lost" | "found" | "display_or_gift" | "entry_error" | "other";
                         stockAfter: number;
                         stockBefore: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    StockController_listLots_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        lotId: number;
+                        orders: {
+                            orderId: number;
+                            quantity: number;
+                            returned: number;
+                            /** @enum {string} */
+                            status: "PROCESSING" | "SHIPPED" | "DELIVERED";
+                            unitPriceVnd: number | null;
+                        }[];
+                        quantity: number;
+                        /** Format: date-time */
+                        receivedAt: string;
+                        reservedUnits: number;
+                        unitCostVnd: number | null;
+                        unitsLeft: number;
                     }[];
                 };
             };
@@ -28976,6 +29039,7 @@ export interface operations {
                 page?: number;
                 perPage?: number;
                 supplierId?: number;
+                productId?: number;
             };
             header?: never;
             path?: never;

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
+import { PoliciesModule } from '../../operations/policies/index.js';
 import { ProductsModule } from '../products/index.js';
 import { AdjustStockHandler } from './application/commands/adjust-stock/adjust-stock.handler.js';
 import { ReceiveStockHandler } from './application/commands/receive-stock/receive-stock.handler.js';
@@ -15,6 +16,7 @@ import { STOCK_LEDGER } from './application/ports/stock.ledger.interface.js';
 import { SUPPLIER_REPOSITORY } from './application/ports/supplier.repository.interface.js';
 import { GetStockImportHandler } from './application/queries/get-stock-import/get-stock-import.handler.js';
 import { ListStockAdjustmentsHandler } from './application/queries/list-stock-adjustments/list-stock-adjustments.handler.js';
+import { ListStockLotsHandler } from './application/queries/list-stock-lots/list-stock-lots.handler.js';
 import { ListStockImportsHandler } from './application/queries/list-stock-imports/list-stock-imports.handler.js';
 import { ListSupplierOptionsHandler } from './application/queries/list-supplier-options/list-supplier-options.handler.js';
 import { ListSuppliersHandler } from './application/queries/list-suppliers/list-suppliers.handler.js';
@@ -53,6 +55,7 @@ const HANDLERS = [
   ListSuppliersHandler,
   ListSupplierOptionsHandler,
   ListStockImportsHandler,
+  ListStockLotsHandler,
   GetStockImportHandler,
   ListStockAdjustmentsHandler,
 ];
@@ -61,6 +64,7 @@ const HANDLERS = [
   imports: [
     CqrsModule,
     IdentityModule,
+    PoliciesModule,
     ProductsModule,
     SequelizeModule.forFeature([
       StockMovementModel,

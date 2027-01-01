@@ -107,12 +107,18 @@ export const DashboardBand = ({ session, report }: IDashboardBandProps) => {
               {current.profitVnd === null ? (
                 '—'
               ) : (
-                <Money amountVnd={current.profitVnd} size="md" className="text-white" />
+                <Money
+                  amountVnd={current.profitVnd}
+                  size="md"
+                  className={current.profitVnd < 0 ? 'text-red-300' : 'text-white'}
+                />
               )}
             </dd>
             <dd className="mt-0.5 text-xs text-ivory/65">
               {current.marginPercent === null
-                ? 'Chưa đủ hồ sơ đối soát'
+                ? current.profitVnd === null
+                  ? 'Chưa đủ hồ sơ đối soát'
+                  : 'Chưa có doanh thu dương'
                 : `Biên ${current.marginPercent.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`}
             </dd>
           </div>

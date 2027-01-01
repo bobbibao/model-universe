@@ -43,7 +43,7 @@ export const Page = () => {
               setSearch({ from, to }, { preventScrollReset: true });
             }}
           />
-          <BusinessResults report={report} isSummarised />
+          <BusinessResults report={report} />
         </section>
       ) : null}
     </div>

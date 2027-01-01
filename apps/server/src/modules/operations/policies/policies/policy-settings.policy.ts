@@ -1,8 +1,16 @@
-import { parseVoucherPolicy, RETURN_WINDOW_DAYS } from '@mu/domain';
+import { parseVoucherPolicy, RETURN_WINDOW_DAYS, STOCK_COST_METHODS } from '@mu/domain';
 import { z } from 'zod';
 import { InvalidRequestError } from '#common/domain/errors.js';
 
-export const POLICY_NAMES = ['reservation', 'loyalty', 'pawn', 'marketplace', 'buyback', 'voucher'] as const;
+export const POLICY_NAMES = [
+  'reservation',
+  'loyalty',
+  'pawn',
+  'marketplace',
+  'buyback',
+  'voucher',
+  'stock-cost',
+] as const;
 export type PolicyName = (typeof POLICY_NAMES)[number];
 export type PolicySettings = Readonly<Record<string, unknown>>;
 
@@ -71,6 +79,7 @@ const voucher = z.looseObject({}).superRefine((settings, context) => {
 });
 
 const SCHEMAS: Readonly<Record<PolicyName, z.ZodType<PolicySettings>>> = {
+  'stock-cost': z.looseObject({ method: z.enum(STOCK_COST_METHODS) }),
   reservation,
   loyalty,
   pawn,

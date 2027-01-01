@@ -14,12 +14,13 @@ import { summaryRows } from '../src/features/capital/utils/summary-file';
 import { destinationsOf } from '../src/features/shell/utils/navigation';
 import { isWrite, refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
-import { costType, reportOf } from './report-fixtures';
+import { costType, reportOf, summaryOf } from './report-fixtures';
 
 const PERIOD = 'from=2026-12-01&to=2026-12-24';
 const owner = { 'GET me': () => ({ body: signedIn('ADMIN', true) }) };
 const books = {
   ...owner,
+  'GET policies': () => ({ body: { items: [] } }),
   'GET finance/summary': () => ({ body: capitalSummary() }),
   'GET reports/business': () => ({ body: reportOf() }),
   'GET finance/capital': () => ({
@@ -55,8 +56,66 @@ describe('capital and profit', () => {
     );
     const capital = screen.getByRole('region', { name: 'Vốn của bạn' });
     expect(within(capital).getByText(/122\.000\.000/)).toBeInTheDocument();
+    expect(screen.getByText('Chênh lệch thu chi').parentElement).toHaveTextContent(/-29\.400\.000/);
     expect(screen.getByText('Còn 1 tuần chưa chốt')).toBeInTheDocument();
     expect(screen.getByText('Doanh thu thuần')).toBeInTheDocument();
+    expect(screen.queryByText('Cơ cấu doanh thu thuần')).not.toBeInTheDocument();
+  });
+
+  it('only changes the cost method after confirmation and reads the approved version back', async () => {
+    const items: object[] = [];
+    const calls = stubAdminApi({
+      ...books,
+      'GET policies': () => ({ body: { items } }),
+      'POST policies/stock-cost/approval': () => {
+        const saved = { version: 1, settings: { method: 'FIFO' }, createdAt: '2026-12-12T10:00:00Z' };
+        items.push(saved);
+        return { status: 201, body: saved };
+      },
+    });
+    openAdmin(`/finance/capital?${PERIOD}`);
+    const edit = await screen.findByRole('button', { name: 'Đổi phương pháp' });
+    expect(screen.getByText(/HIFO · Giá vốn cao nhất/)).toBeInTheDocument();
+    await userEvent.click(edit);
+    await userEvent.click(screen.getByRole('button', { name: 'Giữ HIFO' }));
+    expect(calls.filter(({ call }) => isWrite(call))).toHaveLength(0);
+    await userEvent.click(edit);
+    await userEvent.click(screen.getByRole('button', { name: 'Áp dụng FIFO' }));
+    expect(await screen.findByText(/FIFO · Nhập trước/)).toBeInTheDocument();
+    expect(calls.filter(({ call }) => isWrite(call))).toMatchObject([
+      {
+        call: 'POST policies/stock-cost/approval',
+        body: { settings: { method: 'FIFO' }, expectedVersion: 0, isConfirmed: true },
+      },
+    ]);
+    expect(calls.find(({ call }) => call === 'GET policies')?.search).toContain('name=stock-cost');
+  });
+
+  it('keeps the active method when another approval got there first', async () => {
+    stubAdminApi({
+      ...books,
+      'GET policies': () => ({
+        body: { items: [{ version: 2, settings: { method: 'HIFO' }, createdAt: '2026-12-10T00:00:00Z' }] },
+      }),
+      'POST policies/stock-cost/approval': () => refusal(409, 'POLICY_CHANGED'),
+    });
+    openAdmin(`/finance/capital?${PERIOD}`);
+    await userEvent.click(await screen.findByRole('button', { name: 'Đổi phương pháp' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Áp dụng FIFO' }));
+    expect(await screen.findByText(/Chính sách vừa được duyệt/)).toBeInTheDocument();
+    expect(screen.getByText(/HIFO · Giá vốn cao nhất/)).toBeInTheDocument();
+  });
+
+  it('shows the shares of revenue only for a known, non-negative result', async () => {
+    const current = summaryOf({
+      cogsVnd: 2_400_000,
+      profitVnd: 600_000,
+      quality: { ...summaryOf().quality, missingCostUnits: 0, unreviewedOrders: 0 },
+    });
+    stubAdminApi({ ...books, 'GET reports/business': () => ({ body: reportOf({ current }) }) });
+    openAdmin(`/finance/capital?${PERIOD}`);
+    expect(await screen.findByText(/Lợi nhuận 18,2%/)).toBeInTheDocument();
+    expect(screen.getByText('Lợi nhuận gộp').parentElement).toHaveTextContent(/900\.000/);
   });
 
   it('changes the table between weeks and months', async () => {

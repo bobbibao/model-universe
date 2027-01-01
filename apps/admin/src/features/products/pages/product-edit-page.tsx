@@ -7,6 +7,7 @@ import {
   useNavigate,
   useOutletContext,
   useRevalidator,
+  useSearchParams,
 } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { focusFirstError } from '../../../lib/focus/focus-first-error';
@@ -26,6 +27,7 @@ import { loadProduct, type Product } from '../utils/product';
 import { bodyOfDraft, changedFields, draftOf, errorsOf, type IProductDraft } from '../utils/product-draft';
 import { type IProductChoices, loadProductChoices, ProductFields } from '../components/product-fields';
 import { ProductStatus } from '../components/product-status';
+import { StockLots } from '../components/stock-lots';
 import { StockSection } from '../components/stock-section';
 import { loadAdjustments } from '../utils/stock-adjustment';
 
@@ -45,6 +47,7 @@ export const Page = () => {
   const { product, choices, adjustments } = useLoaderData<typeof loader>();
   const session = useOutletContext<IAdminSession>();
   const { revalidate } = useRevalidator();
+  const [search] = useSearchParams();
   const isAdmin = session.role === 'ADMIN';
   const isOfShop = product.partnerId === null;
   return (
@@ -53,7 +56,7 @@ export const Page = () => {
       {isOfShop ? (
         <Tabs
           listLabel="Tồn kho, tổ hợp và nhận cọc"
-          defaultValue="stock"
+          defaultValue={isAdmin && search.get('tab') === 'lots' ? 'lots' : 'stock'}
           items={[
             {
               value: 'stock',
@@ -62,6 +65,15 @@ export const Page = () => {
                 <StockSection product={product} adjustments={adjustments} canAdjust={isAdmin} onChanged={revalidate} />
               ),
             },
+            ...(isAdmin
+              ? [
+                  {
+                    value: 'lots',
+                    label: 'Bán hàng theo lô',
+                    content: <StockLots key={product.id} product={product} />,
+                  },
+                ]
+              : []),
             {
               value: 'variants',
               label: 'Tổ hợp của mẫu',

@@ -1,7 +1,9 @@
+import { saleStockCostMethod } from '@mu/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
+import { PoliciesFacade } from '../../operations/policies/index.js';
 import { type IUnitReceipt, ProductsFacade } from '../products/index.js';
 import {
   type IStockAdjustmentRepository,
@@ -37,6 +39,7 @@ export interface IStockCount extends ICountedProduct {
 @Injectable()
 export class StockFacade {
   constructor(
+    private readonly policies: PoliciesFacade,
     private readonly products: ProductsFacade,
     private readonly mover: StockMover,
     private readonly adjuster: StockAdjuster,
@@ -50,7 +53,11 @@ export class StockFacade {
 
   /** Takes all of it or throws `OutOfStockError`; let that error roll the transaction back. */
   async take(items: readonly IStockItem[], cause: IStockCause, transaction: ITransaction): Promise<void> {
-    for (const item of mergeStockItems(items)) await this.mover.takeOut(item, cause, transaction);
+    // Read once for the whole basket, including goods held before the order exists.
+    const isSale = cause.type === 'order' || cause.type === 'checkout_session' || cause.type === 'reservation';
+    const policy = isSale ? await this.policies.findLatest('stock-cost', transaction) : null;
+    const method = isSale ? saleStockCostMethod(policy?.settings.method) : 'FIFO';
+    for (const item of mergeStockItems(items)) await this.mover.takeOut(item, cause, transaction, method);
   }
 
   /** The owner took them: the units go back to what they cost then. A return names its order. */
@@ -68,7 +75,7 @@ export class StockFacade {
     await this.lots.passOn(await this.lots.listOwned(from, null, transaction), from, to, transaction);
   }
 
-  /** What the goods of each order cost, the oldest units of a product first. */
+  /** What the goods of each order cost, from the lots originally allocated. */
   costsOfOrders(orderIds: readonly number[], transaction?: ITransaction): Promise<ICostOfGoods[]> {
     return this.lots.costsOfOrders(orderIds, transaction);
   }

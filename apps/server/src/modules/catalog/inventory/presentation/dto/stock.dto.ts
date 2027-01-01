@@ -42,7 +42,31 @@ export const receiveStockSchema = z.object({
 });
 export type ReceiveStockDto = z.output<typeof receiveStockSchema>;
 
-export const listStockImportsSchema = z.object({ ...pageQueryFields, supplierId: idSchema.optional() });
+export const stockLotsResponseSchema = z.array(
+  z.object({
+    lotId: z.int(),
+    quantity: z.int(),
+    unitsLeft: z.int(),
+    unitCostVnd: z.int().nullable(),
+    receivedAt: z.iso.datetime(),
+    reservedUnits: z.int(),
+    orders: z.array(
+      z.object({
+        orderId: z.int(),
+        quantity: z.int(),
+        returned: z.int(),
+        status: z.enum(['PROCESSING', 'SHIPPED', 'DELIVERED']),
+        unitPriceVnd: z.int().nullable(),
+      }),
+    ),
+  }),
+);
+
+export const listStockImportsSchema = z.object({
+  ...pageQueryFields,
+  supplierId: idSchema.optional(),
+  productId: idSchema.optional(),
+});
 export type ListStockImportsDto = z.output<typeof listStockImportsSchema>;
 
 export const stockImportResponseSchema = z.object({

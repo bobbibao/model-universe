@@ -316,3 +316,53 @@ it('keeps staff out of the stock report', async () => {
     expect(address()).toBe('/orders');
   });
 });
+
+it('shows lot costs, current listing price and the price recorded in a delivered order', async () => {
+  const receivedAt = '2027-01-01T00:00:00.000Z';
+  const { user } = openPage('/products/1', {
+    ...editor(product({ id: 1, stock: 3, sellingPriceVnd: 1_500_000 })),
+    'GET products/1/stock-lots': () => ({
+      body: [
+        { lotId: 2, receivedAt, quantity: 3, unitsLeft: 2, unitCostVnd: 700_000, reservedUnits: 1, orders: [] },
+        {
+          lotId: 3,
+          receivedAt,
+          quantity: 1,
+          unitsLeft: 1,
+          unitCostVnd: 800_000,
+          reservedUnits: 0,
+          orders: [{ orderId: 54, status: 'DELIVERED', quantity: 0, returned: 1, unitPriceVnd: 1_300_000 }],
+        },
+        {
+          lotId: 1,
+          receivedAt,
+          quantity: 1,
+          unitsLeft: 0,
+          unitCostVnd: 900_000,
+          reservedUnits: 0,
+          orders: [{ orderId: 55, status: 'DELIVERED', quantity: 1, returned: 0, unitPriceVnd: 1_200_000 }],
+        },
+      ],
+    }),
+  });
+  await user.click(await screen.findByRole('tab', { name: 'Bán hàng theo lô' }));
+  const tab = await screen.findByRole('tabpanel', { name: 'Bán hàng theo lô' });
+  expect(within(tab).getByText(/1\.500\.000/)).toBeInTheDocument();
+  await user.click(within(tab).getByText('Lô #1'));
+  expect(within(tab).getByRole('link', { name: 'Đơn #55' })).toHaveAttribute('href', '/orders/55');
+  expect(within(tab).getByText(/1\.200\.000/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Xem phiếu nhập kho' })).toHaveAttribute('href', '/stock?productId=1');
+  await user.click(within(tab).getByText('Lô #3'));
+  const returned = within(tab).getByRole('link', { name: 'Đơn #54' }).closest('li');
+  expect(returned).toHaveTextContent('Đã nhập trả toàn bộ');
+  expect(returned).toHaveTextContent(/1\.300\.000/);
+  expect(returned).not.toHaveTextContent('0 chiếc');
+  await user.click(within(tab).getByRole('combobox', { name: 'Lọc lô hàng' }));
+  await user.click(await screen.findByRole('option', { name: 'Có hàng đã bán' }));
+  expect(within(tab).queryByText('Lô #3')).not.toBeInTheDocument();
+  expect(within(tab).getByText('Lô #1')).toBeInTheDocument();
+  await user.click(within(tab).getByRole('combobox', { name: 'Lọc lô hàng' }));
+  await user.click(await screen.findByRole('option', { name: 'Còn hàng' }));
+  expect(within(tab).queryByText('Lô #1')).not.toBeInTheDocument();
+  expect(within(tab).getByText('Lô #2')).toBeInTheDocument();
+});

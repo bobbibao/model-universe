@@ -83,6 +83,7 @@ describe('dashboard', () => {
     openAdmin('/dashboard');
 
     expect(await screen.findAllByText(/1\.234\.000/)).toHaveLength(2);
+    expect(screen.getByText('Lợi nhuận gộp').parentElement).toHaveTextContent(/1\.534\.000/);
     const revenueCell = within(screen.getByRole('region', { name: 'Tổng quan nhanh' })).getByText(
       'Doanh thu thuần',
     ).parentElement;

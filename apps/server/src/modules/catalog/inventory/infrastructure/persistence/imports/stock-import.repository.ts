@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { literal, Op } from 'sequelize';
+import { Sequelize } from 'sequelize-typescript';
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
@@ -28,6 +30,8 @@ const ITEMS = { model: StockImportItemModel, separate: true, order: [['productId
 
 @Injectable()
 export class StockImportRepository implements IStockImportRepository {
+  constructor(private readonly sequelize: Sequelize) {}
+
   async add(stockImport: INewStockImport, transaction: ITransaction): Promise<IStockImport> {
     const row = await StockImportModel.create(
       { ...stockImport },
@@ -54,8 +58,19 @@ export class StockImportRepository implements IStockImportRepository {
     return row && toStockImport(row);
   }
 
-  async list({ page, perPage }: IPageRequest, supplierId?: number): Promise<IPage<IStockImport>> {
-    const where = supplierId === undefined ? {} : { supplierId };
+  async list({ page, perPage }: IPageRequest, supplierId?: number, productId?: number): Promise<IPage<IStockImport>> {
+    const where = {
+      ...(supplierId === undefined ? {} : { supplierId }),
+      ...(productId === undefined
+        ? {}
+        : {
+            id: {
+              [Op.in]: literal(
+                `(SELECT stock_import_id FROM inventory.stock_import_item WHERE product_id = ${this.sequelize.escape(productId)})`,
+              ),
+            },
+          }),
+    };
     const [rows, total] = await Promise.all([
       StockImportModel.findAll({
         where,

@@ -67,7 +67,9 @@ const ReviewForm = ({ formId, order, onSave }: IReviewFormProps) => {
             hint={
               stockCostVnd === null
                 ? 'Để trống khi chưa rõ. Nhập 0 chỉ khi thật sự không tốn tiền mua.'
-                : 'Để trống để dùng giá theo lô. Chỉ nhập khi giá thật khác.'
+                : quantity > 1
+                  ? 'Để trống để giữ giá từng lô. Giá nhập tay áp dụng cho tất cả các chiếc trong dòng này.'
+                  : 'Để trống để dùng giá theo lô. Chỉ nhập khi giá thật khác.'
             }
             valueVnd={costOf(id)}
             onValueVndChange={(unitCostVnd) => {

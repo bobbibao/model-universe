@@ -53,25 +53,25 @@ afterAll(() => app.close());
 
 it('values the shelf at what each lot cost, on every page', async () => {
   const report = await get('reports/business?from=2026-10-01&to=2026-10-31');
-  expect(report).toMatchObject({ stock: { units: 4, referenceValueVnd: 3_500_000, uncostedUnits: 0 } });
+  expect(report).toMatchObject({ stock: { units: 4, referenceValueVnd: 3_400_000, uncostedUnits: 0 } });
   expect(await get('reports/products?from=2026-10-01&to=2026-10-31')).toMatchObject({
-    stock: { units: 4, valueAtCostVnd: 3_500_000 },
+    stock: { units: 4, valueAtCostVnd: 3_400_000 },
   });
-  expect(await get('products/stats')).toMatchObject({ totals: { stock: 4, costVnd: 3_500_000 } });
+  expect(await get('products/stats')).toMatchObject({ totals: { stock: 4, costVnd: 3_400_000 } });
 });
 
-it('takes the oldest unit as the cost of the order, in the profit too once the order is checked', async () => {
+it('defaults to the most expensive unit and uses its cost for profit after review', async () => {
   const period = 'from=2026-10-01&to=2026-10-31';
-  expect(await get(`reports/business?${period}`)).toMatchObject({ current: { cogsVnd: 800_000, profitVnd: null } });
+  expect(await get(`reports/business?${period}`)).toMatchObject({ current: { cogsVnd: 900_000, profitVnd: null } });
   await add('finance.finance_order_review', {
     ...{ order_id: order.id, version: 1, costs_reviewed: true, note: '-', actor_user_id: 9 },
     items: JSON.stringify([{ orderItemId: order.lineIds[0], unitCostVnd: null }]),
   });
-  expect(await get(`reports/business?${period}`)).toMatchObject({ current: { cogsVnd: 800_000, profitVnd: 200_000 } });
+  expect(await get(`reports/business?${period}`)).toMatchObject({ current: { cogsVnd: 900_000, profitVnd: 100_000 } });
   expect(await get(`reports/products?${period}`)).toMatchObject({
-    bestSellers: [{ productId: kit, units: 1, costVnd: 800_000 }],
-    profit: { netSalesVnd: 1_000_000, costVnd: 800_000, grossProfitVnd: 200_000, coveredUnits: 1 },
-    categoryProfits: [{ amountVnd: 200_000 }],
+    bestSellers: [{ productId: kit, units: 1, costVnd: 900_000 }],
+    profit: { netSalesVnd: 1_000_000, costVnd: 900_000, grossProfitVnd: 100_000, coveredUnits: 1 },
+    categoryProfits: [{ amountVnd: 100_000 }],
   });
 });
 
@@ -84,8 +84,36 @@ it('takes the same cost back when the goods return', async () => {
   });
   await stock('giveBack', { type: 'return_item', id }, { type: 'order', id: order.id });
   expect(await get('reports/business?from=2026-11-01&to=2026-11-30')).toMatchObject({
-    current: { cogsVnd: -800_000, profitVnd: 800_000 },
-    previous: { cogsVnd: 800_000 },
+    current: { cogsVnd: -900_000, profitVnd: 900_000 },
+    previous: { cogsVnd: 900_000 },
     stock: { units: 5, referenceValueVnd: 4_300_000 },
+  });
+});
+
+it('changes only the allocated cost and profit of a new sale under FIFO', async () => {
+  await request(app.getHttpServer())
+    .post('/api/v1/admin/policies/stock-cost/approval')
+    .set(signedInAs({ userId: 9, role: 'ADMIN', isOwner: true }))
+    .send({ expectedVersion: 0, settings: { method: 'FIFO' }, reason: 'Choose FIFO', isConfirmed: true })
+    .expect(201);
+  const sale = await addOrder(sequelize, [kit], {
+    status: 'DELIVERED',
+    created_at: at('2026-12-03'),
+    delivered_at: at('2026-12-04'),
+  });
+  await stock('take', { type: 'order', id: sale.id });
+  await add('finance.finance_order_review', {
+    order_id: sale.id,
+    version: 1,
+    costs_reviewed: true,
+    note: '-',
+    actor_user_id: 9,
+    items: JSON.stringify([{ orderItemId: sale.lineIds[0], unitCostVnd: null }]),
+  });
+  expect(await get('reports/business?from=2026-12-01&to=2026-12-31')).toMatchObject({
+    current: { netRevenueVnd: 1_000_000, cogsVnd: 800_000, profitVnd: 200_000 },
+  });
+  expect(await get('reports/business?from=2026-10-01&to=2026-10-31')).toMatchObject({
+    current: { netRevenueVnd: 1_000_000, cogsVnd: 900_000, profitVnd: 100_000 },
   });
 });

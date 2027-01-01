@@ -25,6 +25,7 @@ import {
   type IStockAdjustmentView,
   ListStockAdjustmentsQuery,
 } from '../../application/queries/list-stock-adjustments/list-stock-adjustments.query.js';
+import { ListStockLotsQuery } from '../../application/queries/list-stock-lots/list-stock-lots.query.js';
 import { ListStockImportsQuery } from '../../application/queries/list-stock-imports/list-stock-imports.query.js';
 import type { IStockImportView } from '../../application/queries/stock-import.view.js';
 import {
@@ -38,6 +39,7 @@ import {
   stockAdjustmentsResponseSchema,
   stockImportPageResponseSchema,
   stockImportResponseSchema,
+  stockLotsResponseSchema,
   type TransferStockDto,
   transferStockSchema,
 } from '../dto/stock.dto.js';
@@ -55,9 +57,9 @@ export class StockController {
   @ApiOperation({ summary: 'Stock imports: receipts of goods, the newest first' })
   @ApiOkResponse({ standardSchema: stockImportPageResponseSchema })
   listImports(
-    @Query({ schema: listStockImportsSchema }) { supplierId, ...page }: ListStockImportsDto,
+    @Query({ schema: listStockImportsSchema }) { supplierId, productId, ...page }: ListStockImportsDto,
   ): Promise<IPage<IStockImportView>> {
-    return this.queryBus.execute(new ListStockImportsQuery(page, supplierId));
+    return this.queryBus.execute(new ListStockImportsQuery(page, supplierId, productId));
   }
 
   @Get('stock-imports/:stockImportId')
@@ -110,6 +112,14 @@ export class StockController {
     @CurrentActor() { userId }: IActor,
   ): Promise<void> {
     return this.commandBus.execute(new TransferStockCommand(transfer, userId, requestKey));
+  }
+
+  @Get('products/:productId/stock-lots')
+  @RequirePermission('inventory:manage')
+  @ApiOperation({ summary: 'Received quantities, costs and remaining units by lot for one shop product' })
+  @ApiOkResponse({ standardSchema: stockLotsResponseSchema })
+  listLots(@Param('productId', { schema: idSchema }) productId: number) {
+    return this.queryBus.execute(new ListStockLotsQuery(productId));
   }
 
   @Get('products/:productId/stock-adjustments')

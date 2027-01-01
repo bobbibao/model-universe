@@ -10,7 +10,7 @@ export interface IReportedLine {
   readonly unitPriceVnd: number;
   /** The list price when the order was placed; `null` when the order does not say. */
   readonly listPriceVnd: number | null;
-  /** What these units cost by the stock, which sells the oldest first; `null` when it does not know. */
+  /** What these units cost according to the allocated lots; `null` when it does not know. */
   readonly stockCostVnd: number | null;
   /** Goods of a partner: the shop does not earn their price. */
   readonly partnerId: number | null;
