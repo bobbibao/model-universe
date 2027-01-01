@@ -133,8 +133,8 @@ test('a task of the copilot reaches the list of the staff, who finish it', async
   }
   await openAi(page, '/tasks');
   const finish = page.getByRole('button', { name: /^Đánh dấu xong: .*ảnh/i });
+  await expect(finish.first()).toBeVisible();
   const open = await finish.count();
-  expect(open).toBeGreaterThan(0);
   await finish.first().click();
   await expect(finish).toHaveCount(open - 1);
 });

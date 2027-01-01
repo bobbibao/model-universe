@@ -9,13 +9,7 @@ export const signIn = async (page: Page, width: string): Promise<void> => {
 
 /** The button in the corner; phones have the assistant in their navigation. */
 export const openAssistant = async (page: Page): Promise<void> => {
-  const launcher = page.getByRole('button', { name: 'Mở trợ lý chọn kit' });
-  if (await launcher.isVisible()) await launcher.click();
-  else
-    await page
-      .getByRole('navigation', { name: 'Điều hướng nhanh' })
-      .getByRole('button', { name: /[Tt]rợ lý/ })
-      .click();
+  await page.getByRole('button', { name: 'Trợ lý Model Universe', exact: true }).click();
   await expect(page.getByLabel('Tin nhắn cho trợ lý')).toBeVisible();
 };
 
