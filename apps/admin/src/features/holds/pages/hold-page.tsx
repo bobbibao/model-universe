@@ -22,8 +22,9 @@ import {
 import { holdStepsOf } from '../utils/hold-progress';
 import { HoldMoneySection } from '../components/hold-money-section';
 import { HoldProcessSection } from '../components/hold-process-section';
+import { recordId } from '../../../lib/api/record-id';
 
-export const loader = ({ params }: LoaderFunctionArgs) => loadHold(Number(params.holdId));
+export const loader = ({ params }: LoaderFunctionArgs) => loadHold(recordId(params.holdId));
 
 const Goods = ({ hold }: { readonly hold: Hold }) => {
   const { recipient } = hold;

@@ -16,9 +16,10 @@ import { OrderStateBadge } from '../components/order-status';
 import { orderStepsOf } from '../utils/order-progress';
 import { ProcessSection } from '../components/process-section';
 import { VisitSection } from '../components/visit-section';
+import { recordId } from '../../../lib/api/record-id';
 
 export const loader = async ({ params }: LoaderFunctionArgs) => {
-  const orderId = Number(params.orderId);
+  const orderId = recordId(params.orderId);
   const [order, delivery, messages] = await Promise.all([
     loadOrder(orderId),
     loadDelivery(orderId),

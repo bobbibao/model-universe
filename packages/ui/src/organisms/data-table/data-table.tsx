@@ -423,7 +423,7 @@ const DataTableView = <TData extends RowData>({
         aria-label={typeof title === 'string' ? title : resolvedLabels.tableRegion}
         tabIndex={0}
         className={cn(
-          'relative max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand',
+          'relative max-w-full overflow-x-auto [container-type:inline-size] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand',
           isFitted ? 'md:min-h-0 md:flex-1 md:overflow-y-auto' : '',
         )}
       >
@@ -513,7 +513,8 @@ const DataTableView = <TData extends RowData>({
             ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={visibleColumnCount} className="px-4 py-12 text-center text-admin-muted dark:text-bodydark">
-                  <div className="flex flex-col items-center justify-center gap-2">
+                  {/* As wide as what is seen of the table, so that its words are read without scrolling. */}
+                  <div className="sticky left-4 flex w-[calc(100cqw-2rem)] flex-col items-center justify-center gap-2">
                     <Icon name="box" size={32} className="opacity-70" />
                     <p className="text-sm">{emptyText ?? resolvedLabels.empty}</p>
                   </div>

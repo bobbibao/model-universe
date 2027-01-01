@@ -8,8 +8,9 @@ import type { IAdminSession } from '../../session/utils/session';
 import { GoodsSection } from '../components/goods-section';
 import { OfferSection } from '../components/offer-section';
 import { loadReturn, type ReturnCase, STATUS_LABELS, STATUS_LOOKS } from '../utils/return';
+import { recordId } from '../../../lib/api/record-id';
 
-export const loader = ({ params }: LoaderFunctionArgs) => loadReturn(Number(params.returnId));
+export const loader = ({ params }: LoaderFunctionArgs) => loadReturn(recordId(params.returnId));
 
 const RequestSection = ({ value }: { readonly value: ReturnCase }) => {
   const { evidence, order, orderId } = value;

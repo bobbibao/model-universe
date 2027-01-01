@@ -44,7 +44,7 @@ export const ExpenseFilters = ({ query, isLoading, onChange }: IExpenseFiltersPr
   }));
   return (
     <FilterBar
-      className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent"
+      className="mb-3 border-0 bg-transparent p-0 shadow-none dark:bg-transparent"
       searchValue={text}
       onSearchChange={setText}
       searchPlaceholder="Tên khoản, nội dung, mã chứng từ"

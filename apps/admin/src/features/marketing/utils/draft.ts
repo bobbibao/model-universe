@@ -1,11 +1,12 @@
 import type { operations } from '@mu/api-client';
 import type { LoaderFunctionArgs } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
-import { ApiProblem } from '../../../lib/api/api-problem';
 import { shopApi } from '../../../lib/api/shop-api';
 import { instantOf, shopClock } from '../../../lib/dates/shop-clock';
 import { type MarketingStatus } from './marketing';
 import { postedPhotoUrl } from './photo-text';
+import { ApiProblem } from '../../../lib/api/api-problem';
+import { recordId } from '../../../lib/api/record-id';
 
 type DraftPage = operations['AdminMarketingDraftsController_list_v1']['responses'][200]['content']['application/json'];
 export type Draft = DraftPage['items'][number];
@@ -269,10 +270,8 @@ export const fetchDrafts = async (page: number, perPage: number): Promise<DraftP
   bodyOf(await shopApi.GET('/api/v1/admin/marketing/drafts', { params: { query: { page, perPage } } }));
 
 const loadDraft = async (id: string): Promise<Draft> => {
-  if (!/^[1-9]\d{0,8}$/.test(id)) throw new ApiProblem(new Response(null, { status: 404 }), undefined);
-  return bodyOf(
-    await shopApi.GET('/api/v1/admin/marketing/drafts/{draftId}', { params: { path: { draftId: Number(id) } } }),
-  );
+  const draftId = recordId(id);
+  return bodyOf(await shopApi.GET('/api/v1/admin/marketing/drafts/{draftId}', { params: { path: { draftId } } }));
 };
 
 /** `/marketing/new?from=7` starts with a copy. */

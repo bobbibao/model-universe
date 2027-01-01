@@ -13,8 +13,9 @@ import {
   PARTNER_STATUSES,
   partnerPath,
 } from '../utils/partner';
+import { recordId } from '../../../lib/api/record-id';
 
-export const loader = ({ params }: LoaderFunctionArgs) => loadListingDetail(Number(params.listingId));
+export const loader = ({ params }: LoaderFunctionArgs) => loadListingDetail(recordId(params.listingId));
 
 export const Page = () => {
   const { listing, guarantee } = useLoaderData<typeof loader>();

@@ -30,11 +30,12 @@ import { ProductStatus } from '../components/product-status';
 import { StockLots } from '../components/stock-lots';
 import { StockSection } from '../components/stock-section';
 import { loadAdjustments } from '../utils/stock-adjustment';
+import { recordId } from '../../../lib/api/record-id';
 
 const PATH = '/api/v1/admin/products/{productId}';
 
 export const loader = async ({ params }: LoaderFunctionArgs) => {
-  const id = Number(params.productId);
+  const id = recordId(params.productId);
   const [product, choices, adjustments] = await Promise.all([
     loadProduct(id),
     loadProductChoices(),

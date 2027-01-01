@@ -3,6 +3,7 @@ import type { LoaderFunctionArgs } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { loadProduct } from '../../products/utils/product';
+import { recordId } from '../../../lib/api/record-id';
 
 const PATH = '/api/v1/admin/marketing/products/{productId}/photo-text';
 
@@ -53,7 +54,7 @@ export const withPlace = (form: PhotoTextForm, photoUrl: string, place: Place | 
 });
 
 export const loadPhotoText = async ({ params }: LoaderFunctionArgs) => {
-  const productId = Number(params.productId);
+  const productId = recordId(params.productId);
   const [product, photoText] = await Promise.all([
     loadProduct(productId),
     shopApi.GET(PATH, { params: { path: { productId } } }).then(bodyOf),

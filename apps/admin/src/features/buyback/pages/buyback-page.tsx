@@ -25,8 +25,9 @@ import { BuybackListingSection } from '../components/buyback-listing-section';
 import { BuybackStepsSection } from '../components/buyback-steps-section';
 import { decideBuybackConditionCase } from '../utils/buyback-writes';
 import { ConditionCaseSection } from '../components/condition-case-section';
+import { recordId } from '../../../lib/api/record-id';
 
-export const loader = ({ params }: LoaderFunctionArgs) => loadBuyback(Number(params.requestId));
+export const loader = ({ params }: LoaderFunctionArgs) => loadBuyback(recordId(params.requestId));
 
 const IssueTags = ({ issues }: { readonly issues: readonly BuybackIssue[] }) =>
   issues.length === 0 ? (

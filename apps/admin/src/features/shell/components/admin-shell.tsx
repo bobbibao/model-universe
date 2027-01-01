@@ -225,7 +225,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
               group,
             }))}
             onSelectItem={({ key }) => void navigate(key)}
-            triggerClassName="border-mist-line bg-mist-bright text-mist-muted hover:border-mist-steel hover:bg-mist-bright hover:text-mist-ink max-sm:px-3 max-sm:[&>span]:sr-only sm:min-w-56 sm:[&>kbd]:ml-auto dark:border-mist-line dark:bg-mist-bright"
+            triggerClassName="border-mist-line bg-mist-bright text-mist-muted hover:border-mist-steel hover:bg-mist-bright hover:text-mist-ink max-xl:px-3 max-xl:[&>kbd]:hidden max-xl:[&>span]:sr-only xl:min-w-56 xl:[&>kbd]:ml-auto dark:border-mist-line dark:bg-mist-bright"
             labels={{
               triggerLabel: 'Tìm nhanh trang',
               dialogTitle: 'Tìm nhanh trang',

@@ -23,10 +23,13 @@ import { AccessSection } from '../components/access-section';
 import { CONTACT_LABELS } from '../utils/contact';
 import { type Customer, customerName, ROLE_LABELS } from '../utils/customer';
 import { PointsHistory } from '../components/points-history';
+import { recordId } from '../../../lib/api/record-id';
 
 export const loader = async ({ params }: LoaderFunctionArgs): Promise<Customer> =>
   bodyOf(
-    await shopApi.GET('/api/v1/admin/users/{userId}/profile', { params: { path: { userId: Number(params.userId) } } }),
+    await shopApi.GET('/api/v1/admin/users/{userId}/profile', {
+      params: { path: { userId: recordId(params.userId) } },
+    }),
   );
 
 const SOURCE_LABELS: Readonly<Record<Customer['phones'][number]['sources'][number], string>> = {

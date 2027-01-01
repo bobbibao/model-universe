@@ -1,4 +1,4 @@
-import type { MapOptions, Map as ShopMap, Marker, StyleSpecification } from 'maplibre-gl';
+import type { MapOptions, Map as ShopMap, Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
 import { answerOf, visitorApi } from '@/lib/api/visitor-api';
@@ -13,27 +13,14 @@ const CITY_ZOOM = 11;
 const DOOR_ZOOM = 16;
 const FLIGHT_SPEED = 1.4;
 
-/** Without a map key of the shop: pictures of OpenStreetMap by CARTO, which no Vietnamese network blocks. */
-const RASTER_STYLE: StyleSpecification = {
-  version: 8,
-  sources: {
-    carto: {
-      type: 'raster',
-      tiles: ['a', 'b', 'c', 'd'].map(
-        (host) => `https://${host}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png`,
-      ),
-      tileSize: 256,
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-    },
-  },
-  layers: [{ id: 'carto', type: 'raster', source: 'carto' }],
-};
+/** Without a map key of the shop: OpenStreetMap drawn by OpenFreeMap, which asks for no key and sets no limit. */
+const FREE_STYLE_URL = 'https://tiles.openfreemap.org/styles/bright';
 
-const styleOfShop = async (): Promise<string | StyleSpecification> => {
+const styleUrlOfShop = async (): Promise<string> => {
   try {
-    return (await answerOf(visitorApi().GET('/api/v1/shipping/config'))).mapStyleUrl ?? RASTER_STYLE;
+    return (await answerOf(visitorApi().GET('/api/v1/shipping/config'))).mapStyleUrl ?? FREE_STYLE_URL;
   } catch {
-    return RASTER_STYLE;
+    return FREE_STYLE_URL;
   }
 };
 
@@ -83,7 +70,7 @@ export const useAddressMap = ({ isOpen, position, onPick }: IAddressMapOptions):
     const open = async (): Promise<void> => {
       const [library, style] = await Promise.all([
         import('maplibre-gl'),
-        styleOfShop(),
+        styleUrlOfShop(),
         import('maplibre-gl/dist/maplibre-gl.css'),
       ]);
       if (isGone || !element.current) return;

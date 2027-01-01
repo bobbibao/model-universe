@@ -5,8 +5,9 @@ import { PersonCard } from '../../../components/display/person-card';
 import { Trail } from '../../../components/display/trail';
 import { loadPartner, type Partner, PARTNER_EVENT_LABELS, PARTNER_STATUSES } from '../utils/partner';
 import { PartnerDecisionSection } from '../components/partner-decision-section';
+import { recordId } from '../../../lib/api/record-id';
 
-export const loader = ({ params }: LoaderFunctionArgs) => loadPartner(Number(params.partnerId));
+export const loader = ({ params }: LoaderFunctionArgs) => loadPartner(recordId(params.partnerId));
 
 const Facts = ({ partner }: { readonly partner: Partner }) => {
   const { application } = partner;

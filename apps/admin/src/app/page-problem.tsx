@@ -17,6 +17,7 @@ export const PageProblem = () => {
 
   if (status === 401) return <Navigate to={signInPath(`${pathname}${search}`)} replace />;
   const isForbidden = status === 403;
+  const isFinal = isForbidden || status === 404;
   return (
     <EmptyState
       iconName="alert"
@@ -39,7 +40,7 @@ export const PageProblem = () => {
         </>
       }
       action={
-        isForbidden ? (
+        isFinal ? (
           <Button asChild>
             <Link to="/">Về trang chủ</Link>
           </Button>
@@ -50,7 +51,7 @@ export const PageProblem = () => {
         )
       }
       secondaryAction={
-        isForbidden ? undefined : (
+        isFinal ? undefined : (
           <Button asChild variant="secondary">
             <Link to="/">Về trang chủ</Link>
           </Button>

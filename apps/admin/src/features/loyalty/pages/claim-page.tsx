@@ -21,10 +21,11 @@ import {
   REFERENCE_MAX,
   referenceError,
 } from '../utils/loyalty';
+import { recordId } from '../../../lib/api/record-id';
 
 export const loader = async ({ params }: LoaderFunctionArgs) => {
   const [detail, overview] = await Promise.all([
-    shopApi.GET('/api/v1/admin/loyalty/claims/{claimId}', { params: { path: { claimId: Number(params.claimId) } } }),
+    shopApi.GET('/api/v1/admin/loyalty/claims/{claimId}', { params: { path: { claimId: recordId(params.claimId) } } }),
     shopApi.GET('/api/v1/admin/loyalty'),
   ]);
   const claim = bodyOf(detail);

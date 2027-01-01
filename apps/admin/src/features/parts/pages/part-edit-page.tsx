@@ -24,12 +24,13 @@ import {
   type PartCondition,
 } from '../utils/part';
 import { draftOf, editRequestOf, errorsOf, picturesOfPart } from '../utils/part-draft';
+import { recordId } from '../../../lib/api/record-id';
 
 const PATH = '/api/v1/admin/parts/{partId}';
 const LATEST = 20;
 
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
-  const partId = Number(params.partId);
+  const partId = recordId(params.partId);
   const session = await loadSession({ request });
   const path = { partId };
   const [part, categories, conditions, movements, history] = await Promise.all([

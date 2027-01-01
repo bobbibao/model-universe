@@ -35,8 +35,9 @@ import { PawnConditionCaseSection } from '../components/pawn-condition-case-sect
 import { PawnDisposalSection } from '../components/pawn-disposal-section';
 import { PawnGovernanceSection } from '../components/pawn-governance-section';
 import { PawnStepsSection } from '../components/pawn-steps-section';
+import { recordId } from '../../../lib/api/record-id';
 
-export const loader = ({ params }: LoaderFunctionArgs) => loadPawn(Number(params.contractId));
+export const loader = ({ params }: LoaderFunctionArgs) => loadPawn(recordId(params.contractId));
 
 /** What the customer owes once the money is out; before that, what they would get. */
 const Lead = ({ value: { disbursedAt, balance, terms, webQuote, dueAt } }: { readonly value: Pawn }) => {
