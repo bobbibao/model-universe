@@ -40,9 +40,10 @@ export interface IDateRangePickerProps {
   readonly className?: string | undefined;
 }
 
+/** "Tháng trước" is also a period beside the calendar, so its arrows have words of their own. */
 const HEAD_LABELS = {
-  previousMonth: 'Tháng trước',
-  nextMonth: 'Tháng sau',
+  previousMonth: 'Xem tháng trước',
+  nextMonth: 'Xem tháng sau',
   previousYear: 'Năm trước',
   nextYear: 'Năm sau',
   chooseMonth: 'Chọn tháng',
@@ -291,7 +292,7 @@ export const DateRangePicker = ({
             <Icon name="calendar" size={16} />
           </span>
           <span key={`${value.from} ${value.to}`} className="flex min-w-0 animate-word items-baseline gap-2">
-            <span className="font-semibold whitespace-nowrap">{name}</span>
+            <span className="font-semibold whitespace-nowrap">{name}</span>{' '}
             <span className="truncate text-mist-muted tabular-nums">{range}</span>
           </span>
           <Icon

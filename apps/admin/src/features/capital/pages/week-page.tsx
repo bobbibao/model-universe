@@ -69,7 +69,7 @@ export const Page = () => {
             name="Lợi nhuận của tuần"
             label="Lợi nhuận đã chốt"
             amountVnd={result?.netProfitVnd ?? null}
-            emptyText="Chưa chốt"
+            emptyText="Chưa có số"
             note={result?.note}
           />
           <BookedSection week={week} />

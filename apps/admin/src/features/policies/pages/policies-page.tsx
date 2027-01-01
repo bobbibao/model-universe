@@ -93,7 +93,10 @@ export const Page = () => {
                   )}
                 >
                   {POLICIES[name].title}
-                  <StateBadge name={name} current={latest} />
+                  {/* The badge is see-through in the dark, and the opened card is light there. */}
+                  <span className="inline-flex rounded-full bg-mist-card">
+                    <StateBadge name={name} current={latest} />
+                  </span>
                 </Link>
               </li>
             ))}
