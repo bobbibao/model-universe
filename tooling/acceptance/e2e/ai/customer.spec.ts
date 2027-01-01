@@ -111,7 +111,7 @@ test('an older proposal is no longer offered, and a new chat forgets the old one
   await page.getByRole('button', { name: 'Chat mới' }).click();
   await page.getByRole('button', { name: 'Xóa chat' }).click();
   await expect(lastAnswer(page)).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'Bạn đang tìm mô hình nào?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mình giúp gì được cho bạn?' })).toBeVisible();
 });
 
 test('rules of the shop come with the page they are from', async ({ page }) => {

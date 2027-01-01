@@ -21,7 +21,7 @@ const addPart = async (desk: Page, name: string, model: Readonly<{ code: string;
 
   const photo = await desk.request.get('/icons/icon-512.png');
   const file = { name: 'kiem.png', mimeType: 'image/png', buffer: await photo.body() };
-  await form.getByLabel('Chọn ảnh chính').setInputFiles(file);
+  await form.getByLabel('Thêm ảnh').setInputFiles(file);
 
   await form.getByRole('button', { name: 'Thêm mô hình mới' }).click();
   const newModel = desk.getByRole('dialog', { name: 'Thêm mô hình tương thích' });

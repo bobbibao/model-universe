@@ -97,7 +97,7 @@ test.describe('an admin trusted with money', () => {
     await form.getByLabel(/^Giảm giá/).fill('5');
     // Shown to everybody, but out of reach of the orders that other flows place meanwhile.
     await form.getByLabel(/^Tiền hàng tối thiểu/).fill('900000000');
-    await form.getByRole('checkbox', { name: 'Hiện trong ví voucher của khách' }).check();
+    await form.getByRole('checkbox', { name: 'Hiện trong ví mã ưu đãi của khách' }).check();
     await form.locator('button[type=submit]').click();
     await expect(form).toBeHidden();
     await expect(page.getByRole('button', { name: `Sửa mã ${code}` })).toBeVisible();

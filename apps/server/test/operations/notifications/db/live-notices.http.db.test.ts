@@ -40,6 +40,12 @@ beforeAll(async () => {
      VALUES (1, 'khach@test.example', '-', 'Lan', 'Trần', 'USER', true, now(), now()),
             (2, 'khac@test.example', '-', 'Minh', 'Lê', 'USER', true, now(), now())`,
   );
+  // The first stream reads once more when Redis has taken the subscription. The tests count events after that.
+  const { events } = await listen('notifications/stream', stranger);
+  await notify('order_confirmed', { customerUserId: 2 });
+  await vi.waitFor(() => {
+    expect(events.at(-1)?.data).toMatchObject({ unreadCount: 1, notices: [{ kind: 'order_confirmed' }] });
+  });
 });
 afterAll(() => app.close());
 beforeEach(async () => {

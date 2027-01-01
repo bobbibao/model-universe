@@ -56,9 +56,9 @@ export const fillAddress = async (bag: Locator): Promise<void> => {
   await bag.getByLabel(/^Họ tên người nhận/).fill('Khách Kiểm Thử');
   await bag.getByLabel(/^Số điện thoại/).fill('0901234567');
   await bag.getByRole('combobox', { name: /Tỉnh/ }).click();
-  await bag.getByRole('button', { name: 'Thành phố Hồ Chí Minh' }).click();
+  await bag.getByRole('option', { name: 'Thành phố Hồ Chí Minh' }).click();
   await bag.getByRole('combobox', { name: /Phường/ }).click();
-  await bag.getByRole('button', { name: 'Phường Sài Gòn' }).click();
+  await bag.getByRole('option', { name: 'Phường Sài Gòn' }).click();
   await bag.getByLabel(/^Số nhà/).fill('12 Lê Lợi');
   // The bars at the bottom of a phone are away while somebody types.
   await bag.getByLabel(/^Số nhà/).blur();
