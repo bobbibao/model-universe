@@ -8,7 +8,8 @@
 #   mu-old-shop.enc and mu-old-shop.key   the copy of the old shop, encrypted; or copy/ with old.dump, uploads/, images/,
 #                                         evidence/
 #   keys.env                              keys with the names of infra/platform.env.example; the secrets of a codespace
-#                                         with these names count too
+#                                         with these names count too. TUNNEL_ON_HOST=true instead of a TUNNEL_TOKEN says
+#                                         that a cloudflared of this machine brings the visitors to 127.0.0.1:8080
 # What is different:
 #              staging                                            production
 #   address    staging.modeluniverse.vn                           modeluniverse.vn
@@ -19,6 +20,7 @@
 #   parcels    made up, at the real price                         booked and paid
 #   stock      a few units of everything that was sold out        as it is
 #              (sample-stock.mjs)
+#   version    any commit                                         a release, v1.2.3 (docs/RUNBOOK.md, section 19)
 # The admin site is at admin.modeluniverse.vn of whichever the tunnel leads to, and nowhere else.
 set -euo pipefail
 
@@ -43,6 +45,11 @@ done
 cd "$(dirname "$0")/.."
 [[ "$private" != "$(git rev-parse --show-toplevel)"* ]] || fail 'để thư mục này ngoài repo: repo là công khai'
 [[ "$target" == staging ]] || ! $is_new_copy || fail '--new-copy xóa hết đơn hàng, chỉ dùng cho staging'
+if [[ "$target" == production ]]; then
+  [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail 'có thay đổi chưa commit: shop thật chỉ chạy đúng một bản đã ghi'
+  git describe --tags --exact-match --match 'v[0-9]*' >/dev/null 2>&1 ||
+    fail 'bản này chưa có tag phiên bản. Chọn một bản, ví dụ: git fetch --tags && git switch --detach v1.1.0'
+fi
 umask 077
 if [[ ! -s "$private/copy/old.dump" ]]; then
   [[ -s "$private/mu-old-shop.enc" && -s "$private/mu-old-shop.key" ]] ||
@@ -99,13 +106,15 @@ SHOP_AGENT_PASSWORD=$(secret)
 ENV
 fi
 grep -q '^CONNECTIONS_KEY=' "$private/made.env" || echo "CONNECTIONS_KEY=$(key)" >>"$private/made.env"
+is_tunnel_on_host=false
+[[ "$(given TUNNEL_ON_HOST)" != true ]] || is_tunnel_on_host=true
 if [[ "$target" == staging ]]; then
   shop_url=https://staging.modeluniverse.vn parcels=simulate
 else
   shop_url=https://modeluniverse.vn parcels=live
-  [[ -n "$(given TUNNEL_TOKEN)" ]] || fail 'thiếu TUNNEL_TOKEN'
+  [[ -n "$(given TUNNEL_TOKEN)" ]] || $is_tunnel_on_host ||
+    fail 'thiếu TUNNEL_TOKEN, hoặc TUNNEL_ON_HOST=true nếu cloudflared của máy này đưa khách tới 127.0.0.1:8080'
   [[ -n "$(given BACKUP_PUBLIC_KEY)" ]] || fail 'thiếu BACKUP_PUBLIC_KEY: shop thật phải có bản sao lưu mỗi đêm'
-  [[ -n "$(given VAPID_PRIVATE_KEY)" ]] || fail 'thiếu VAPID_PUBLIC_KEY và VAPID_PRIVATE_KEY của shop cũ: trình duyệt của khách đã biết khóa này'
 fi
 has_assistant=true
 [[ -n "$(given GOOGLE_API_KEY)" ]] || has_assistant=false
@@ -128,7 +137,7 @@ ENV
     [[ -z "$value" ]] || printf "%s='%s'\n" "$name" "$value"
   done
 } >"$env_file"
-SERVER_TAG=$(git rev-parse --short HEAD)
+SERVER_TAG=$(git describe --tags --always --match 'v[0-9]*')
 export SERVER_TAG COMPOSE_PROFILES=
 ! $has_assistant || COMPOSE_PROFILES+=,assistant
 [[ -z "$(given TUNNEL_TOKEN)" ]] || COMPOSE_PROFILES+=,tunnel
@@ -148,8 +157,8 @@ if ! $is_built; then
 fi
 
 # A key from keys.env wins over this one.
-if [[ "$target" == staging ]] && ! grep -q '^VAPID_PUBLIC_KEY=' "$private/made.env"; then
-  # Their own: the browsers of the real shop know its keys.
+if [[ -z "$(given VAPID_PUBLIC_KEY)" ]] && ! grep -q '^VAPID_PUBLIC_KEY=' "$private/made.env"; then
+  # Made once: the browsers that subscribed know them.
   compose run --rm --no-deps -T --workdir /app/apps/server api node --input-type=module -e "
     import webPush from 'web-push';
     const { publicKey, privateKey } = webPush.generateVAPIDKeys();
@@ -250,8 +259,11 @@ url=$(sed -n 's/^SHOP_PUBLIC_URL=//p' "$env_file")
 admin_url=$(sed -n 's/^ADMIN_PUBLIC_URL=//p' "$env_file")
 is_right=true
 expect() {
-  local code
-  code=$(curl --silent --location --max-time 30 --output /dev/null --write-out '%{http_code}' "$2" || true)
+  local code host=${2#https://}
+  local -a way=(--location "$2")
+  # The visitors may still be led to the old shop, so the new one is asked directly.
+  ! $is_tunnel_on_host || way=(--header "Host: ${host%%/*}" "http://127.0.0.1:8080/${host#*/}")
+  code=$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' "${way[@]}" || true)
   [[ "$code" == "$1" ]] && echo "ĐẠT  $2 ($3)" && return
   echo "LỖI  $2 trả lời $code, phải là $1 ($3)"
   is_right=false
@@ -260,3 +272,4 @@ expect 200 "$url/vi" 'cửa hàng'
 expect 200 "$admin_url/admin/" 'trang quản trị'
 expect 404 "$url/admin/" 'cửa hàng không có trang quản trị'
 $is_right || fail 'xem các dòng LỖI ở trên'
+! $is_tunnel_on_host || echo 'Shop mới trả lời ở 127.0.0.1:8080. Khách chỉ vào đó sau khi cloudflared của máy trỏ sang (docs/RUNBOOK.md, mục 15).'

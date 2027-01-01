@@ -2,7 +2,7 @@
 
 For the shop owner and whoever runs the servers. Sections 1 to 9 run the shop agent: what to do when something must
 change now. Then: the new platform (10), the demo (11), local models (12), going live on Facebook and the ad platforms
-(13), sign-in (14), the cutover (15), backups (16) and connecting Claude or ChatGPT to the shop (17).
+(13), sign-in (14), the cutover (15), backups (16), connecting Claude or ChatGPT to the shop (17, 18), and versions (19).
 
 Console paths are under `/admin/agent/` in the web app (sidebar group **TÁC TỬ AI**). The design behind each control:
 `docs/AGENT.md` section 4 (guardrails, autonomy ramp); the runtime: ADR-0013.
@@ -242,7 +242,7 @@ private folder holds.
 
 ```bash
 infra/deploy/start.sh staging /workspaces/rehearsal      # https://staging.modeluniverse.vn
-infra/deploy/start.sh production <private folder>        # https://modeluniverse.vn, see section 15
+infra/deploy/start.sh production <private folder>        # https://modeluniverse.vn, a release only: sections 15 and 19
 ```
 
 Staging lives in a GitHub codespace of this repository, which takes the newest version and starts it each time somebody
@@ -430,7 +430,7 @@ Credentials live only in the web's environment (`apps/web-ecommerce/.env`, `infr
       `pages_read_engagement` and `pages_show_list` (`read_insights` for the post metrics).
 - [ ] `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_ACCESS_TOKEN`; `META_GRAPH_API_VERSION` (default `v24.0`).
 - [ ] Check the post metric names for this API version: `GET /{post-id}?fields=insights.metric(post_media_view,
-  post_total_media_view_unique,post_clicks)` on a real post must answer the three metrics (`POST_METRICS` in
+post_total_media_view_unique,post_clicks)` on a real post must answer the three metrics (`POST_METRICS` in
       `FacebookGraphPage.ts`). Meta renamed post impression metrics in 2025; adjust the list if it answers an error.
 - [ ] First test: approve one post scheduled a day ahead, check it in Meta Business Suite (scheduled posts), then
       revert the action and check that it is gone.
@@ -568,6 +568,27 @@ Before the switch:
       no `/admin` then. Applications that were connected to another address have to be connected again.
 - [ ] Refunds are paid by hand (`REFUND_PAYOUT_WAY=manual`). Only for `payos`: the payout keys (`PAYOS_PAYOUT_*`) are
       set, and the IPv4 address of the new machine is on the payout allowlist.
+
+### On the machine of the old shop
+
+Both shops fit on one machine: the old one answers at `127.0.0.1:6050`, the new one at `127.0.0.1:8080`, and the
+`cloudflared` of the machine decides which of them visitors reach. So the new shop can be built and rehearsed while the old
+one works, and the way back is one line.
+
+On Windows the new shop runs in Docker Desktop, and the script in the shell of a Linux distribution in WSL, with the
+repository cloned inside that distribution (`git clone` on the Windows side may change the line ends).
+
+1. Days before: clone, take the release (section 19), fill `keys.env` with `TUNNEL_ON_HOST=true`, and rehearse with a copy
+   as staging, under `DEPLOY_SHOP_URL` and `DEPLOY_ADMIN_URL` of its own. Look at the memory with both shops running.
+2. On the day: stop what starts the old shop again by itself, then the old web server. Its database stays on.
+3. Make the last copy of the database, the uploads and the evidence, and put it in the private folder.
+4. `infra/deploy/start.sh production <folder>`. It loads the copy, compares both sides, and asks the new shop directly.
+5. In the `config.yml` of the tunnel, send the shop to `http://127.0.0.1:8080`, add the host of the admin site in front of
+   the last rule, and start `cloudflared` again. The webhook of payOS keeps its address.
+6. Pay one small order, then look at the orders, the mail and the alerts.
+
+The way back, until the first order in the new shop: the old line in `config.yml`, `cloudflared` again, the old web server
+again. After that, orders exist which the old shop does not know.
 
 ### Remove the old shop
 
@@ -881,3 +902,30 @@ out, and then the link in the answer opens the same code. When a customer says t
 
 **What they did** is in the list of the owner under the connections, and in the audit log as `accountMcp.run`. The limits
 are those of the site: prices, stock, points, codes, deadlines and the approval of staff are the same.
+
+## 19. Versions: release, deploy, go back
+
+`main` is always fit to be released: every change comes through a pull request whose checks are green. A release is a tag on
+a commit of `main`; the real shop runs a tag and nothing else. Numbers say how careful to be: `v1.1.1` repairs, `v1.2.0`
+adds something, `v2.0.0` needs work by hand.
+
+| Tag      | What                                                               |
+| -------- | ------------------------------------------------------------------ |
+| `v1.0.0` | the first shop (`apps/web-ecommerce`), as it ran before the switch |
+| `v1.1.0` | the new platform                                                   |
+
+Make a release:
+
+1. In a pull request: the version in `package.json`, and what changed in `CHANGELOG.md`.
+2. After the merge: `git switch main && git pull --ff-only`, then
+   `git tag -a v1.1.0 -m "v1.1.0: the new platform" && git push origin v1.1.0`. A tag never moves; a mistake is the next
+   number.
+
+Bring it to the shop: make a backup (section 16), then
+`git fetch --tags && git switch --detach v1.1.0 && infra/deploy/start.sh production <folder>`.
+
+Go back to the version before: `git switch --detach <its tag> && infra/deploy/start.sh production <folder> --no-build`. Its
+images are still there. It does not take back a change of the tables: when a release changed those, its entry in
+`CHANGELOG.md` says so, and the way back is the next number or the backup.
+
+Something urgent: a branch `fix/...` from `main`, a pull request, and the next number. Nothing is changed on the server.
