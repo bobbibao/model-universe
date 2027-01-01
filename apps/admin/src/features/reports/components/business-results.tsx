@@ -1,4 +1,5 @@
 import {
+  Arrive,
   Button,
   DonutChartCard,
   formatCompactVnd,
@@ -6,10 +7,11 @@ import {
   FormPageSection,
   formatVnd,
   Icon,
+  IconSwap,
   Money,
-  Select,
+  PillChoice,
 } from '@mu/ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Figure } from './figure';
 import { ProfitStatement } from './profit-statement';
@@ -58,15 +60,14 @@ const BestSellers = ({ report: { current } }: { readonly report: BusinessReport 
       title="Mô hình bán chạy"
       description="Hàng đã giao trong kỳ. Tiền hàng tính trước mã ưu đãi và hoàn tiền."
       actions={
-        <Select
-          aria-label="Xếp hạng theo"
-          className="w-36 rounded-full border-mist-line bg-mist-bright px-4 dark:border-mist-line dark:bg-mist-bright"
-          value={isByAmount ? 'amount' : 'quantity'}
+        <PillChoice
+          isFramed
+          label="Xếp hạng theo"
           options={[
-            { value: 'quantity', label: 'Số lượng' },
-            { value: 'amount', label: 'Tiền hàng' },
+            { value: 'quantity', label: 'Số lượng', isPressed: !isByAmount },
+            { value: 'amount', label: 'Tiền hàng', isPressed: isByAmount },
           ]}
-          onValueChange={(value) => {
+          onPick={(value) => {
             setIsByAmount(value === 'amount');
           }}
         />
@@ -86,8 +87,11 @@ const BestSellers = ({ report: { current } }: { readonly report: BusinessReport 
               </div>
               <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full bg-mist-line/70">
                 <div
-                  className={`h-full origin-left rounded-full transition-[width] duration-500 ease-mu ${index === 0 ? 'bg-mist-ink' : 'bg-mist-steel'}`}
-                  style={{ width: `${(valueOf(product) / highest) * 100}%` }}
+                  className={`h-full origin-left animate-grow-x rounded-full transition-[width] duration-500 ease-mu [animation-play-state:paused] group-data-[seen=true]/arrive:[animation-play-state:running] ${index === 0 ? 'bg-mist-ink' : 'bg-mist-steel'}`}
+                  style={{
+                    width: `${(valueOf(product) / highest) * 100}%`,
+                    animationDelay: `${180 + index * 55}ms`,
+                  }}
                 />
               </div>
             </li>
@@ -213,19 +217,35 @@ const Stock = ({ stock }: Pick<BusinessReport, 'stock'>) => (
   </FormPageSection>
 );
 
-/** Downloads the figures on the screen. */
-export const ReportDownload = ({ report }: { readonly report: BusinessReport }) => (
-  <Button
-    size="sm"
-    variant="mist"
-    leadingIcon={<Icon name="download" size={16} />}
-    onClick={() => {
-      downloadCsv(`bao-cao-kinh-doanh_${report.from}_${report.to}.csv`, reportRows(report));
-    }}
-  >
-    Tải báo cáo (CSV)
-  </Button>
-);
+const CONFIRMED_MS = 1800;
+
+/** Downloads the figures on the screen, and shows for a moment that it did. */
+export const ReportDownload = ({ report }: { readonly report: BusinessReport }) => {
+  const [isDone, setIsDone] = useState(false);
+  useEffect(() => {
+    if (!isDone) return;
+    const timer = setTimeout(() => {
+      setIsDone(false);
+    }, CONFIRMED_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isDone]);
+  return (
+    <Button
+      size="sm"
+      variant="mist"
+      className={isDone ? 'animate-confirm' : undefined}
+      leadingIcon={<IconSwap name="download" swappedName="check" isSwapped={isDone} size={16} />}
+      onClick={() => {
+        downloadCsv(`bao-cao-kinh-doanh_${report.from}_${report.to}.csv`, reportRows(report));
+        setIsDone(true);
+      }}
+    >
+      Tải báo cáo (CSV)
+    </Button>
+  );
+};
 
 /** Where the money of a period went. Every figure comes from the server; what nobody can know yet says so. */
 export const BusinessResults = ({ report }: { readonly report: BusinessReport }) => {
@@ -233,23 +253,33 @@ export const BusinessResults = ({ report }: { readonly report: BusinessReport })
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <ProfitStatement report={report} look="mist" />
-        <Expenses report={report} />
-        <FormPageSection look="mist" title="Ưu đãi đã dùng" description="Theo đơn đã giao">
-          <Amounts rows={benefitsOf(current)} />
-          <Note>
-            {current.quality.missingListUnits > 0
-              ? `${current.quality.missingListUnits} sản phẩm thiếu giá gốc lúc bán nên chưa tính được tổng ưu đãi. `
-              : ''}
-            Cửa hàng chịu {formatVnd(current.promotions.confirmedShopFundedVnd)} theo các đơn có ghi nguồn ưu đãi.
-          </Note>
-        </FormPageSection>
-        <div className="flex min-w-0 flex-col gap-4 *:last:flex-1">
-          <BestSellers report={report} />
-          <Stock stock={report.stock} />
+        <Arrive className="grid min-w-0">
+          <ProfitStatement report={report} look="mist" />
+        </Arrive>
+        <Arrive order={1} className="grid min-w-0">
+          <Expenses report={report} />
+        </Arrive>
+        <Arrive className="grid min-w-0">
+          <FormPageSection look="mist" title="Ưu đãi đã dùng" description="Theo đơn đã giao">
+            <Amounts rows={benefitsOf(current)} />
+            <Note>
+              {current.quality.missingListUnits > 0
+                ? `${current.quality.missingListUnits} sản phẩm thiếu giá gốc lúc bán nên chưa tính được tổng ưu đãi. `
+                : ''}
+              Cửa hàng chịu {formatVnd(current.promotions.confirmedShopFundedVnd)} theo các đơn có ghi nguồn ưu đãi.
+            </Note>
+          </FormPageSection>
+        </Arrive>
+        <div className="flex min-w-0 flex-col gap-4">
+          <Arrive order={1}>
+            <BestSellers report={report} />
+          </Arrive>
+          <Arrive order={2} className="grid flex-1">
+            <Stock stock={report.stock} />
+          </Arrive>
         </div>
       </div>
-      <details className="group/method rounded-mist bg-mist-card px-5 text-sm text-mist-ink sm:px-6">
+      <details className="opens-softly-inside group/method rounded-mist bg-mist-card px-5 text-sm text-mist-ink sm:px-6">
         <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2.5 rounded-xl text-base font-semibold [&::-webkit-details-marker]:hidden">
           <Icon name="calculator" size={18} />
           Cách tính
@@ -259,7 +289,7 @@ export const BusinessResults = ({ report }: { readonly report: BusinessReport })
             className="ml-auto transition-transform duration-200 ease-mu group-open/method:rotate-180"
           />
         </summary>
-        <div className="max-w-[75ch] animate-unfold space-y-2 pb-5 leading-relaxed text-mist-muted">
+        <div className="max-w-[75ch] space-y-2 pb-5 leading-relaxed text-mist-muted">
           <p>
             Tiền thu ròng gồm cả cọc và tiền giữ hàng đã xác nhận, trừ tiền hoàn. Giá bán đã gồm ưu đãi trực tiếp trên
             sản phẩm. Tiền nhập hàng chỉ tính vào giá vốn khi giao hàng.

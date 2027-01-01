@@ -1,24 +1,27 @@
 'use client';
 
-import { type JSX, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type CSSProperties, type JSX, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Divider } from '../../atoms/divider';
 import { Icon, type IconName } from '../../atoms/icon';
 import { IconButton } from '../../atoms/icon-button';
+import { useSlidingMark } from '../../hooks/use-sliding-mark';
 import { cn } from '../../lib/cn';
 import { normalizeSearchText } from '../../lib/search-text';
 
 const DARK_FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist';
 
-/** Icons keep their place when the menu narrows; only the words leave. */
-const WORDS_CLASS = 'transition-opacity duration-150 ease-mu group-data-[collapsed=true]/menu:opacity-0';
+/** Icons keep their place when the menu narrows; only the words leave, and come back one row after the other. */
+const WORDS_CLASS =
+  'transition-[opacity,translate] delay-[calc(var(--row,0)*18ms)] duration-250 ease-mu group-data-[collapsed=true]/menu:-translate-x-2 group-data-[collapsed=true]/menu:opacity-0 group-data-[collapsed=true]/menu:delay-0 group-data-[collapsed=true]/menu:duration-150';
 
 const NAV_ITEM_BASE_CLASS = cn(
-  'flex min-h-11 w-full items-center gap-2.5 rounded-[14px] px-[15px] py-1.5 text-left text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ease-mu',
+  'relative flex min-h-11 w-full items-center gap-2.5 rounded-[14px] px-[15px] py-1.5 text-left text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ease-mu',
   DARK_FOCUS_RING,
 );
 
-const NAV_ITEM_ACTIVE_CLASS = 'bg-mist text-mist-ink dark:bg-mist-deep';
-/** Around the open page, which has the light pill. */
+/** The light ground under the open page is one for the whole menu, and slides from page to page. */
+const NAV_ITEM_ACTIVE_CLASS = 'text-mist-ink';
+/** Around the open page, which has the light ground. */
 const NAV_ITEM_PARENT_CLASS = 'bg-night-raised/70 text-night-ink';
 const NAV_ITEM_INACTIVE_CLASS = 'text-night-ink/85 hover:bg-night-raised hover:text-night-ink';
 
@@ -27,7 +30,7 @@ const NAV_CHILD_BASE_CLASS = cn(
   DARK_FOCUS_RING,
 );
 
-const NAV_CHILD_ACTIVE_CLASS = 'bg-mist font-medium text-mist-ink dark:bg-mist-deep';
+const NAV_CHILD_ACTIVE_CLASS = 'font-medium text-mist-ink';
 
 const NAV_CHILD_INACTIVE_CLASS = 'text-night-muted hover:bg-night-raised hover:text-night-ink';
 
@@ -84,6 +87,8 @@ export interface IAdminSidebarProps {
 
 interface IAdminNavRowProps {
   readonly item: IAdminNavItem;
+  /** Its place in the whole menu. */
+  readonly row: number;
   readonly isCollapsed: boolean;
   readonly onWiden: () => void;
   readonly onNavigate: () => void;
@@ -130,7 +135,7 @@ const renderSidebarAnchor = (
   );
 };
 
-const AdminNavRow = ({ item, isCollapsed, onWiden, onNavigate, renderLink }: IAdminNavRowProps): JSX.Element => {
+const AdminNavRow = ({ item, row, isCollapsed, onWiden, onNavigate, renderLink }: IAdminNavRowProps): JSX.Element => {
   const submenuId = useId();
   const children = item.children;
   const hasChildren = children !== undefined && children.length > 0;
@@ -139,6 +144,9 @@ const AdminNavRow = ({ item, isCollapsed, onWiden, onNavigate, renderLink }: IAd
   const [isUnfolded, setIsExpanded] = useState(isItemActive);
   // A rail of icons has no room for a list; its button opens the menu and the list together.
   const isExpanded = isUnfolded && !isCollapsed;
+  // A list that is open from the start stands there at once; only one that was folded opens softly.
+  const [hasFolded, setHasFolded] = useState(!isExpanded);
+  if (!isExpanded && !hasFolded) setHasFolded(true);
 
   useEffect(() => {
     if (hasActiveChild) {
@@ -147,6 +155,7 @@ const AdminNavRow = ({ item, isCollapsed, onWiden, onNavigate, renderLink }: IAd
   }, [hasActiveChild]);
 
   const shownTitle = isCollapsed ? item.label : undefined;
+  const rowStyle = { '--row': row } as CSSProperties;
   const isParentOnly = hasChildren && isItemActive && !isCollapsed;
   const itemClassName = cn(
     NAV_ITEM_BASE_CLASS,
@@ -155,7 +164,7 @@ const AdminNavRow = ({ item, isCollapsed, onWiden, onNavigate, renderLink }: IAd
 
   if (hasChildren) {
     return (
-      <li>
+      <li style={rowStyle} data-marked={isItemActive && !isParentOnly}>
         <button
           type="button"
           title={shownTitle}
@@ -183,7 +192,8 @@ const AdminNavRow = ({ item, isCollapsed, onWiden, onNavigate, renderLink }: IAd
         <ul
           id={submenuId}
           hidden={!isExpanded}
-          className="mt-1 ml-[23px] flex animate-unfold flex-col gap-0.5 border-l border-night-line pl-2.5 [&[hidden]]:hidden"
+          data-soft={hasFolded}
+          className="opens-softly ml-[23px] flex flex-col gap-0.5 border-l border-night-line pl-2.5 [&[hidden]]:hidden"
         >
           {children.map((child) => {
             const isChildActive = child.isActive === true;
@@ -193,7 +203,7 @@ const AdminNavRow = ({ item, isCollapsed, onWiden, onNavigate, renderLink }: IAd
             );
 
             return (
-              <li key={child.key}>
+              <li key={child.key} data-marked={isChildActive}>
                 {renderSidebarAnchor(
                   {
                     href: child.href,
@@ -219,7 +229,7 @@ const AdminNavRow = ({ item, isCollapsed, onWiden, onNavigate, renderLink }: IAd
   }
 
   return (
-    <li>
+    <li style={rowStyle} data-marked={isItemActive}>
       {renderSidebarAnchor(
         {
           href: item.href,
@@ -278,6 +288,9 @@ export const AdminSidebar = ({
     searchField.current?.focus();
   }, [isCollapsed]);
 
+  const firstRowOf = (groupIndex: number): number =>
+    shownGroups.slice(0, groupIndex).reduce((sum, { items }) => sum + items.length, 0);
+
   // The menu is longer than the window, and the page may have been opened by an address.
   const menu = useRef<HTMLDivElement>(null);
   const activeHref = groups
@@ -289,6 +302,8 @@ export const AdminSidebar = ({
     const [seen, row] = [area.getBoundingClientRect(), link.getBoundingClientRect()];
     if (row.top < seen.top || row.bottom > seen.bottom) area.scrollTop += row.top - seen.top - seen.height / 2;
   }, [activeHref]);
+
+  const { area, mark } = useSlidingMark<HTMLElement>(`${activeHref ?? ''} ${String(isCollapsed)} ${searchText}`);
 
   useEffect(() => {
     if (!isOpen || onOpenChange === undefined) {
@@ -411,18 +426,24 @@ export const AdminSidebar = ({
         ) : null}
 
         <div ref={menu} className="no-scrollbar flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-3">
-          <nav aria-label={navigationLabel} className="flex flex-col gap-4">
+          <nav ref={area} aria-label={navigationLabel} className="relative flex flex-col gap-4">
+            <span
+              ref={mark}
+              aria-hidden="true"
+              className="absolute rounded-[14px] bg-mist opacity-0 dark:bg-mist-deep"
+            />
             {shownGroups.length === 0 ? <p className="px-3 text-sm text-night-muted">{emptySearchMessage}</p> : null}
-            {shownGroups.map((group) => (
+            {shownGroups.map((group, groupIndex) => (
               <section key={group.key} aria-label={group.title} className="flex flex-col gap-1">
                 <h2 className="relative flex h-6 items-center px-[15px] text-[11px] font-medium tracking-wider whitespace-nowrap text-night-muted uppercase after:absolute after:inset-x-3 after:top-1/2 after:h-px after:bg-night-line after:opacity-0 after:transition-opacity after:duration-200 group-data-[collapsed=true]/menu:after:opacity-100">
                   <span className={WORDS_CLASS}>{group.title}</span>
                 </h2>
                 <ul className="flex flex-col gap-px">
-                  {group.items.map((item) => (
+                  {group.items.map((item, index) => (
                     <AdminNavRow
                       key={item.key}
                       item={item}
+                      row={firstRowOf(groupIndex) + index}
                       isCollapsed={isCollapsed}
                       onWiden={handleWiden}
                       onNavigate={handleClose}

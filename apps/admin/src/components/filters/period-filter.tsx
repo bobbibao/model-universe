@@ -1,4 +1,4 @@
-import { Button, cn } from '@mu/ui';
+import { Button, cn, PillChoice } from '@mu/ui';
 import { useState } from 'react';
 import {
   type IPeriod,
@@ -62,32 +62,40 @@ export const PeriodFilter = ({ period, onChange, look = 'paper' }: IPeriodFilter
         if (isPeriod(draft)) onChange(draft);
       }}
     >
-      <div role="group" aria-label="Khoảng thời gian" className="flex flex-wrap gap-1">
-        {PRESETS.map(({ label, of }) => {
-          const isShown = isSame(of(), period);
-          return (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={isShown}
-              className={cn(
-                'inline-flex min-h-11 cursor-pointer items-center rounded-full border px-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
-                isMist && 'border-transparent px-3.5 duration-250 ease-mu focus-visible:outline-mist-ink',
-                isMist && (isShown ? 'bg-mist-ink text-mist' : 'text-mist-ink hover:bg-mist-card'),
-                !isMist &&
-                  (isShown
+      {isMist ? (
+        <PillChoice
+          label="Khoảng thời gian"
+          options={PRESETS.map(({ label, of }) => ({ value: label, label, isPressed: isSame(of(), period) }))}
+          onPick={(picked) => {
+            const preset = PRESETS.find(({ label }) => label === picked);
+            if (preset) onChange(preset.of());
+          }}
+        />
+      ) : (
+        <div role="group" aria-label="Khoảng thời gian" className="flex flex-wrap gap-1">
+          {PRESETS.map(({ label, of }) => {
+            const isShown = isSame(of(), period);
+            return (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={isShown}
+                className={cn(
+                  'inline-flex min-h-11 cursor-pointer items-center rounded-full border px-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
+                  isShown
                     ? 'border-navy-900 bg-navy-900 text-white dark:border-white dark:bg-white dark:text-navy-950'
-                    : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink dark:border-strokedark dark:bg-transparent dark:text-bodydark dark:hover:text-white'),
-              )}
-              onClick={() => {
-                onChange(of());
-              }}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
+                    : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink dark:border-strokedark dark:bg-transparent dark:text-bodydark dark:hover:text-white',
+                )}
+                onClick={() => {
+                  onChange(of());
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div className="flex flex-wrap items-start gap-2">
         <DateField
           label="Từ ngày"

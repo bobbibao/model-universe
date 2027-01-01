@@ -2,12 +2,12 @@ import { type LoaderFunctionArgs, useLoaderData, useLocation, useNavigation, use
 import { PeriodFilter } from '../../../components/filters/period-filter';
 import { readPeriod } from '../../../lib/dates/period';
 import { loadSession } from '../../session/utils/session';
-import { AttentionBoard, loadAttention, QuickLinks } from '../components/attention';
+import { AttentionBoard, loadAttention, QuickLinks, waitingWork } from '../components/attention';
 import { BusinessResults, ReportDownload } from '../components/business-results';
 import { DashboardBand } from '../components/dashboard-band';
 import { pendingArea } from '../components/figure';
 import { HeadlineFigures } from '../components/headline-figures';
-import { dayText, loadBusinessReport } from '../utils/report';
+import { loadBusinessReport } from '../utils/report';
 
 /** Staff get the work of the day; what the shop earns is for an admin. */
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -38,45 +38,37 @@ export const Page = () => {
   // The pressed button answers the click at once; the figures follow.
   const period = nextSearch ? readPeriod(nextSearch) : data.period;
 
+  const band = <DashboardBand session={session} waitingCount={waitingWork(attention, session.role)} />;
+
   if (!report)
     return (
-      <div className="animate-rise space-y-6 text-mist-ink">
-        <DashboardBand session={session} period={null} />
+      <div className="space-y-6 text-mist-ink">
+        {band}
         <AttentionBoard attention={attention} role={session.role} isWide />
         <QuickLinks role={session.role} />
       </div>
     );
 
   return (
-    <div {...pendingArea(nextSearch !== null)} className="group/figures animate-rise space-y-6 text-mist-ink">
-      <DashboardBand session={session} period={period} />
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-2xl font-semibold tracking-tight">Kết quả kinh doanh</h2>
-          <ReportDownload report={report} />
-        </div>
-        <PeriodFilter
-          look="mist"
-          period={period}
-          onChange={({ from, to }) => {
-            setSearch({ from, to }, { preventScrollReset: true });
-          }}
-        />
-        <p className="text-sm text-mist-muted tabular-nums">
-          {dayText(report.from)} đến {dayText(report.to)}, so với {dayText(report.previousFrom)} đến{' '}
-          {dayText(report.previousTo)}
-        </p>
-        <p role="status" className="sr-only">
-          {nextSearch ? 'Đang tải số liệu của kỳ mới' : ''}
-        </p>
-      </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,22.5rem)]">
+    <div {...pendingArea(nextSearch !== null)} className="group/figures space-y-5 text-mist-ink">
+      {band}
+      <PeriodFilter
+        look="mist"
+        period={period}
+        onChange={({ from, to }) => {
+          setSearch({ from, to }, { preventScrollReset: true });
+        }}
+      />
+      <p role="status" className="sr-only">
+        {nextSearch ? 'Đang tải số liệu của kỳ mới' : ''}
+      </p>
+      <div className="grid gap-x-5 gap-y-4 xl:grid-cols-[minmax(0,1fr)_minmax(17rem,20.5rem)]">
         {/* On a phone the work of the day comes before the figures. */}
         <div className="xl:col-start-2 xl:row-start-1">
           <AttentionBoard attention={attention} role={session.role} />
         </div>
         <div className="min-w-0 xl:col-start-1 xl:row-start-1">
-          <HeadlineFigures report={report} />
+          <HeadlineFigures report={report} action={<ReportDownload report={report} />} />
         </div>
       </div>
       <QuickLinks role={session.role} />

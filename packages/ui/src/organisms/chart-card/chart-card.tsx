@@ -1,11 +1,12 @@
 'use client';
 
 import type { ApexOptions } from 'apexcharts';
-import { useEffect, useMemo, useState, type ComponentType, type JSX, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type JSX, type ReactNode } from 'react';
 import { Skeleton } from '../../atoms/skeleton';
 import { Spinner } from '../../atoms/spinner';
 import { cn } from '../../lib/cn';
 import type { UiLocale } from '../../lib/format-vnd';
+import { EASE_MU, wantsStillness } from '../../lib/motion';
 
 export const CHART_COLORS = [
   '#0891B2',
@@ -157,12 +158,36 @@ const MIST_SLICES = [
 
 /** The drawing library moves its shapes by script, out of reach of the rule in the stylesheet. */
 const softMotion = (): NonNullable<NonNullable<ApexOptions['chart']>['animations']> => {
-  const isStill =
-    typeof window === 'undefined' ||
-    typeof window.matchMedia !== 'function' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (isStill) return { enabled: false };
+  if (wantsStillness()) return { enabled: false };
   return { enabled: true, speed: 420, animateGradually: { enabled: false }, dynamicAnimation: { speed: 360 } };
+};
+
+const DRAW_MS = 1000;
+
+/** Draws the line from its first day to its last, whenever it shows other values; the axes stay where they are. */
+const useDrawnLine = (values: readonly (number | null)[]): ((chart: { readonly el?: unknown }) => void) => {
+  const shown = JSON.stringify(values);
+  const [wanted, drawn] = [useRef(shown), useRef<string>(undefined)];
+  useEffect(() => {
+    wanted.current = shown;
+  }, [shown, wanted]);
+  return useCallback(
+    ({ el }) => {
+      // The library also draws again when the window changes its size.
+      if (drawn.current === wanted.current || !(el instanceof Element)) return;
+      drawn.current = wanted.current;
+      if (wantsStillness()) return;
+      for (const line of el.querySelectorAll('.apexcharts-area-series')) {
+        if (typeof line.animate !== 'function') return;
+        // Room around it for the round points at its ends.
+        line.animate([{ clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)' }], {
+          duration: DRAW_MS,
+          easing: EASE_MU,
+        });
+      }
+    },
+    [drawn, wanted],
+  );
 };
 
 /** Points where something happened, and those alone between two gaps, which no line would show. */
@@ -229,7 +254,8 @@ export const ChartCard = ({
     )}
   >
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0 flex-1">
+      {/* A wide action goes below the title instead of squeezing it. */}
+      <div className={cn('min-w-0', look === 'mist' ? 'flex-[1_1_14rem]' : 'flex-1')}>
         <h3
           className={cn(
             'text-xl font-semibold',
@@ -313,6 +339,7 @@ export const LineChartCard = ({
 
   const hasComparison = comparison !== undefined;
   const isMist = look === 'mist';
+  const drawLine = useDrawnLine(values);
   const options = useMemo<ApexOptions>(
     () => ({
       chart: {
@@ -342,7 +369,8 @@ export const LineChartCard = ({
       ...(isMist && {
         chart: {
           fontFamily: 'inherit',
-          animations: softMotion(),
+          animations: { enabled: false },
+          events: { mounted: drawLine, updated: drawLine },
           toolbar: { show: false },
           zoom: { enabled: false, allowMouseWheelZoom: false },
         },
@@ -363,7 +391,7 @@ export const LineChartCard = ({
         },
       }),
     }),
-    [categories, color, formatter, hasComparison, isMist, values],
+    [categories, color, drawLine, formatter, hasComparison, isMist, values],
   );
 
   const series = useMemo(

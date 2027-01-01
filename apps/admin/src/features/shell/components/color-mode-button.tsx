@@ -1,4 +1,4 @@
-import { Icon, IconButton, useColorMode } from '@mu/ui';
+import { IconButton, IconSwap, useColorMode } from '@mu/ui';
 import { HEADER_BUTTON } from '../utils/header-button';
 
 export const ColorModeButton = () => {
@@ -14,7 +14,7 @@ export const ColorModeButton = () => {
         setMode(isDark ? 'light' : 'dark');
       }}
     >
-      <Icon name={isDark ? 'sun' : 'moon'} size={18} />
+      <IconSwap name="moon" swappedName="sun" isSwapped={isDark} />
     </IconButton>
   );
 };

@@ -47,6 +47,7 @@ export {
   type IPaginationProps,
   type PaginationRangeItem,
 } from './pagination';
+export { PillChoice, type IPillChoiceProps, type IPillOption } from './pill-choice';
 export { QuantityStepper, type IQuantityStepperProps } from './quantity-stepper';
 export { SearchBox, type ISearchBoxProps } from './search-box';
 export { StatCard, computePercentChange, statCardVariants, type IStatCardProps } from './stat-card';

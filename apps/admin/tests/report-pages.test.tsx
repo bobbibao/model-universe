@@ -93,6 +93,28 @@ describe('dashboard', () => {
     expect(screen.queryByText(/còn điểm cần đối chiếu/)).not.toBeInTheDocument();
   });
 
+  it('draws the measure somebody presses, and ranks the best sellers by what they press', async () => {
+    stubAdminApi(ownerWork);
+    openAdmin('/dashboard');
+    const measures = within(await screen.findByRole('group', { name: 'Chỉ số của biểu đồ' }));
+    expect(screen.getByRole('heading', { name: 'Doanh thu thuần theo ngày' })).toBeInTheDocument();
+    await userEvent.click(measures.getByRole('button', { name: 'Chi phí' }));
+    expect(screen.getByRole('heading', { name: 'Chi phí theo ngày' })).toBeInTheDocument();
+    expect(measures.getByRole('button', { name: 'Chi phí' })).toHaveAttribute('aria-pressed', 'true');
+
+    const ranking = within(screen.getByRole('group', { name: 'Xếp hạng theo' }));
+    await userEvent.click(ranking.getByRole('button', { name: 'Tiền hàng' }));
+    expect(ranking.getByRole('button', { name: 'Tiền hàng' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('says in the greeting how much work waits', async () => {
+    stubAdminApi(ownerWork);
+    openAdmin('/dashboard');
+    // To confirm 3, to handle 1, open refunds 1, alerts 5.
+    expect(await screen.findByText('10 việc')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName(/^Chào buổi /);
+  });
+
   it('shows which period it is, also after a click and at an address of its own', async () => {
     stubAdminApi(ownerWork);
     openAdmin('/dashboard');

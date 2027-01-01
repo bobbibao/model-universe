@@ -182,6 +182,10 @@
   --animate-promo-shimmer: promo-shimmer 1.4s linear infinite;
   --animate-rise: rise 0.42s var(--ease-mu) both;
   --animate-unfold: unfold 0.2s var(--ease-mu);
+  --animate-arrive: arrive 0.72s var(--ease-mu) backwards;
+  --animate-letter: letter 0.62s var(--ease-mu) backwards;
+  --animate-grow-x: grow-x 0.9s var(--ease-mu) backwards;
+  --animate-confirm: confirm 0.6s var(--ease-mu);
   --animate-page-progress: page-progress 1.6s var(--ease-mu) infinite;
 
   @keyframes promo-shimmer {
@@ -201,6 +205,35 @@
     from {
       opacity: 0;
       transform: translateY(-4px);
+    }
+  }
+
+  /* A card comes up from below, a little tilted, and settles. */
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(28px) rotate(0.7deg) scale(0.97);
+    }
+  }
+
+  @keyframes letter {
+    from {
+      transform: translateY(112%);
+    }
+  }
+
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes confirm {
+    from {
+      box-shadow: 0 0 0 0 var(--color-mist-steel);
+    }
+    to {
+      box-shadow: 0 0 0 10px transparent;
     }
   }
 
@@ -354,12 +387,81 @@
   scrollbar-width: none;
 }
 
+/* A row that scrolls sideways melts away on the side where it goes on. */
+@property --fade-before {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-after {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.fades-at-edges {
+  transition:
+    --fade-before 0.25s var(--ease-mu),
+    --fade-after 0.25s var(--ease-mu);
+}
+.fades-at-edges[data-before='true'] {
+  --fade-before: 36px;
+}
+.fades-at-edges[data-after='true'] {
+  --fade-after: 36px;
+}
+.fades-at-edges:is([data-before='true'], [data-after='true']) {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-before),
+    black calc(100% - var(--fade-after)),
+    transparent
+  );
+}
+
+/* A list or a text that opens to its own height, where the browser can; elsewhere it opens at once. */
+.opens-softly {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  /* Room for the ring around what the keyboard is on. */
+  overflow-clip-margin: 6px;
+  transition:
+    height 0.32s var(--ease-mu),
+    opacity 0.24s var(--ease-mu),
+    display 0.32s allow-discrete;
+}
+.opens-softly[hidden] {
+  height: 0;
+  opacity: 0;
+}
+@starting-style {
+  .opens-softly[data-soft='true'] {
+    height: 0;
+    opacity: 0;
+  }
+}
+details.opens-softly-inside {
+  interpolate-size: allow-keywords;
+}
+details.opens-softly-inside::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.32s var(--ease-mu),
+    content-visibility 0.32s allow-discrete;
+}
+details.opens-softly-inside[open]::details-content {
+  height: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

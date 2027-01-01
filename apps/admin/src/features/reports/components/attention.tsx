@@ -1,4 +1,4 @@
-import { Icon, type IconName, Money } from '@mu/ui';
+import { Arrive, CountUp, Icon, type IconName, Money } from '@mu/ui';
 import { Link } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
@@ -70,6 +70,17 @@ const tilesOf = ({ stats, soldOut, openAlerts, openRefunds }: Attention): readon
   },
 ];
 
+const waits = ({ isWork, count }: ITile): boolean => isWork === true && count !== null && count > 0;
+
+const shownTiles = (attention: Attention, role: IAdminSession['role']): readonly ITile[] =>
+  tilesOf(attention).filter(({ to, count }) => count !== null && mayOpenPath(role, to.split('?')[0] ?? to));
+
+/** All the pieces of work that wait, as far as this person may see them. */
+export const waitingWork = (attention: Attention, role: IAdminSession['role']): number =>
+  shownTiles(attention, role)
+    .filter(waits)
+    .reduce((sum, { count }) => sum + (count ?? 0), 0);
+
 const QUICK_LINKS = [
   { to: '/orders/new', label: 'Tạo đơn bán', iconName: 'bag' },
   { to: '/products/create', label: 'Thêm mô hình', iconName: 'box' },
@@ -124,19 +135,16 @@ interface IAttentionBoardProps {
 /** The work of today, each count a link to its list: what waits first, then the rest, then the money still to come. */
 export const AttentionBoard = ({ attention, role, isWide = false }: IAttentionBoardProps) => {
   const { stats } = attention;
-  const tiles = tilesOf(attention).filter(
-    ({ to, count }) => count !== null && mayOpenPath(role, to.split('?')[0] ?? to),
-  );
-  const waits = ({ isWork, count }: ITile): boolean => isWork === true && count !== null && count > 0;
+  const tiles = shownTiles(attention, role);
   const waiting = tiles.filter(waits);
-  const waitingCount = waiting.reduce((sum, { count }) => sum + (count ?? 0), 0);
+  const waitingCount = waitingWork(attention, role);
 
   return (
     <section
       aria-labelledby="attention"
-      className={isWide ? 'grid items-start gap-5 lg:grid-cols-3' : 'flex flex-col gap-4'}
+      className={isWide ? 'grid items-start gap-5 lg:grid-cols-3' : 'flex h-full flex-col gap-4'}
     >
-      <div className="rounded-mist bg-night px-5 pt-5 pb-2 text-night-ink">
+      <Arrive order={2} className="rounded-mist bg-night px-5 pt-5 pb-2 text-night-ink">
         <h2 id="attention" className="text-xl font-semibold tracking-tight">
           Việc cần xử lý
         </h2>
@@ -150,28 +158,36 @@ export const AttentionBoard = ({ attention, role, isWide = false }: IAttentionBo
             ))}
           </ul>
         ) : null}
-      </div>
-      <ul>
-        {tiles
-          .filter((tile) => !waits(tile))
-          .map((tile) => (
-            <QuietItem key={tile.to} {...tile} />
-          ))}
-      </ul>
-      <Link
-        to="/orders?attention=unpaid"
-        className={`block rounded-mist bg-mist-deep p-5 text-mist-ink transition-transform duration-200 ease-mu hover:-translate-y-0.5 ${FOCUS_RING}`}
-      >
-        <span className="flex items-center gap-2 text-sm font-medium">
-          <Icon name="wallet" size={18} />
-          Còn phải thu
-        </span>
-        <Money
-          amountVnd={stats.receivableVnd}
-          className="mt-2 text-[1.75rem] leading-tight font-semibold tracking-[-0.035em] text-mist-ink dark:text-mist-ink"
-        />
-        <span className="mt-1 block text-xs text-mist-muted">{`${stats.unpaidOrders} đơn chưa thu đủ`}</span>
-      </Link>
+      </Arrive>
+      <Arrive order={4}>
+        <ul>
+          {tiles
+            .filter((tile) => !waits(tile))
+            .map((tile) => (
+              <QuietItem key={tile.to} {...tile} />
+            ))}
+        </ul>
+      </Arrive>
+      <Arrive order={6} className={isWide ? undefined : 'flex flex-1 flex-col'}>
+        <Link
+          to="/orders?attention=unpaid"
+          className={`flex-1 block rounded-mist bg-mist-deep p-5 text-mist-ink transition-transform duration-200 ease-mu hover:-translate-y-0.5 ${FOCUS_RING}`}
+        >
+          <span className="flex items-center gap-2 text-sm font-medium">
+            <Icon name="wallet" size={18} />
+            Còn phải thu
+          </span>
+          <CountUp value={stats.receivableVnd}>
+            {(shown) => (
+              <Money
+                amountVnd={shown}
+                className="mt-2 text-[1.75rem] leading-tight font-semibold tracking-[-0.035em] text-mist-ink dark:text-mist-ink"
+              />
+            )}
+          </CountUp>
+          <span className="mt-1 block text-xs text-mist-muted">{`${stats.unpaidOrders} đơn chưa thu đủ`}</span>
+        </Link>
+      </Arrive>
     </section>
   );
 };

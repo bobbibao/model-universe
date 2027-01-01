@@ -1,9 +1,7 @@
-import { Button, formatDate, getVietnamClockParts, Icon } from '@mu/ui';
+import { Button, formatDate, getVietnamClockParts, Icon, RevealText } from '@mu/ui';
 import { Link } from 'react-router';
-import type { IPeriod } from '../../../lib/dates/period';
 import type { IAdminSession } from '../../session/utils/session';
 import { mayOpenPath } from '../../shell/utils/navigation';
-import { dayText } from '../utils/report';
 
 const greetingOf = (hour: number): string => {
   if (hour < 11) return 'Chào buổi sáng';
@@ -19,12 +17,12 @@ const firstNameOf = (name: string): string => {
 
 interface IDashboardBandProps {
   readonly session: IAdminSession;
-  /** `null` for staff, who see no figures of a period. */
-  readonly period: IPeriod | null;
+  /** How many pieces of work wait, as far as this person may see them. */
+  readonly waitingCount: number;
 }
 
 /** Who is here, when it is, and the two steps the day starts with. */
-export const DashboardBand = ({ session, period }: IDashboardBandProps) => {
+export const DashboardBand = ({ session, waitingCount }: IDashboardBandProps) => {
   const now = new Date();
   const { clock } = getVietnamClockParts(now);
   return (
@@ -32,20 +30,22 @@ export const DashboardBand = ({ session, period }: IDashboardBandProps) => {
       <div className="min-w-0">
         <h2 className="sr-only">Bảng điều hành</h2>
         <h1 className="text-3xl leading-tight font-semibold tracking-[-0.035em] text-mist-ink sm:text-[2.5rem]">
-          {greetingOf(Number(clock.slice(0, 2)))}, {firstNameOf(session.name)}
+          <RevealText text={`${greetingOf(Number(clock.slice(0, 2)))}, ${firstNameOf(session.name)}`} />
         </h1>
-        <p className="mt-1 flex flex-wrap gap-x-2 text-sm text-mist-muted tabular-nums">
+        <p className="mt-1 flex animate-rise [animation-delay:160ms] flex-wrap gap-x-2 text-sm text-mist-muted tabular-nums">
           <span>{formatDate(now)}</span>
           <span aria-hidden="true">·</span>
           <span>{clock.slice(0, 5)} giờ Việt Nam</span>
-          {period ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>
-                Kỳ {dayText(period.from)} → {dayText(period.to)}
-              </span>
-            </>
-          ) : null}
+          <span aria-hidden="true">·</span>
+          <span>
+            {waitingCount > 0 ? (
+              <>
+                <strong className="text-mist-ink">{waitingCount} việc</strong> đang chờ bạn
+              </>
+            ) : (
+              'Không còn việc nào chờ'
+            )}
+          </span>
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2.5">

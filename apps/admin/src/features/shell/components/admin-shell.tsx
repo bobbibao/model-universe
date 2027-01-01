@@ -4,10 +4,12 @@ import {
   Button,
   cn,
   CommandMenu,
+  EASE_MU,
   Icon,
   type IAdminSidebarLinkProps,
   ToastProvider,
   useLocalStorage,
+  wantsStillness,
 } from '@mu/ui';
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -73,6 +75,19 @@ export const AdminShell = () => {
   );
 };
 
+/** Another page comes out of the ground instead of standing there from one moment to the next. */
+const usePageFade = (pathname: string): void => {
+  const shownPath = useRef(pathname);
+  useLayoutEffect(() => {
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    const main = document.getElementById('admin-main-content');
+    // Only the opacity moves: a bar that is fixed in a page must not leave its place.
+    if (!main || typeof main.animate !== 'function' || wantsStillness()) return;
+    main.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: EASE_MU });
+  }, [pathname]);
+};
+
 const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -81,6 +96,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const isLoading = useNavigation().state === 'loading';
   const previousPath = useRef(pathname);
   const navigationType = useNavigationType();
+  usePageFade(pathname);
 
   useLayoutEffect(() => {
     const isDrillingDown = pathname.startsWith(`${previousPath.current}/`);
@@ -125,10 +141,11 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
       onOpenSidebar={() => {
         setIsMenuOpen(true);
       }}
-      className="bg-mist dark:bg-mist"
+      // From a wide window on, the menu and the page lie together on one soft sheet.
+      className="bg-mist lg:bg-mist-bright lg:p-3 lg:before:absolute lg:before:inset-3 lg:before:rounded-[38px] lg:before:bg-mist dark:bg-mist dark:lg:bg-night"
       sidebarClassName={cn(
         // The button on the edge stands half outside.
-        'my-3 ml-3 rounded-mist border-r-0 bg-night transition-[width] duration-300 ease-mu lg:h-auto lg:overflow-visible',
+        'relative my-3 ml-3 rounded-mist border-r-0 bg-night transition-[width] duration-300 ease-mu lg:h-auto lg:overflow-visible',
         isMenuNarrow ? 'lg:w-[72px]' : 'lg:w-62',
       )}
       sidebar={
@@ -146,7 +163,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
           </MobileMenu>
         ) : null
       }
-      headerClassName="min-h-16 border-b-0 bg-mist px-3 backdrop-blur-none sm:px-6 dark:bg-mist"
+      headerClassName="min-h-16 border-b-0 bg-mist px-3 backdrop-blur-none sm:px-6 lg:bg-transparent dark:bg-mist dark:lg:bg-transparent"
       headerStart={<strong className="hidden truncate font-semibold text-mist-ink sm:block">{title}</strong>}
       headerEnd={
         <>
