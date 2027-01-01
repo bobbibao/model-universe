@@ -26,3 +26,14 @@ repos:
         entry: bash -c 'cd apps/web-ecommerce && yarn prettier --write "${@#apps/web-ecommerce/}"' --
         language: system
         files: ^apps/web-ecommerce/.*\.(ts|tsx|js|jsx|json|css)$
+      - id: prettier-platform
+        name: prettier (new platform, changed files)
+        entry: pnpm exec prettier --write --ignore-unknown
+        language: system
+        files: ^(apps/server|packages/(domain|ui|api-client)|tooling)/
+        exclude: ^packages/api-client/src/shop-api\.ts$
+      - id: commitlint
+        name: commitlint (`pre-commit install --hook-type commit-msg`)
+        entry: pnpm exec commitlint --edit
+        language: system
+        stages: [commit-msg]

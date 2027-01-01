@@ -1,0 +1,34 @@
+# Only the new platform. apps/web-ecommerce (Yarn) and apps/agent-service (uv) keep their own tools until cutover.
+packages:
+  - apps/admin
+  - apps/server
+  - apps/storefront
+  - packages/*
+  - tooling/*
+
+catalog:
+  '@types/node': ^26.6.12
+  eslint: ^10.17.0
+  prettier: ^3.10.3
+  typescript: ~6.0.0
+  vitest: ^5.1.2
+  zod: ^4.6.7
+
+# A version must be public for a day before it is installed here; there are no exceptions.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+
+# Install scripts of dependencies do not run unless they are listed as true. These are optional native speed-ups.
+allowBuilds:
+  '@parcel/watcher': false
+  '@scarf/scarf': false
+  '@swc/core': false
+  cpu-features: false
+  esbuild: true # its binary is a dependency already; Vite and Storybook do not start without this step
+  msgpackr-extract: false
+  protobufjs: false
+  ssh2: false
+
+overrides:
+  # openapi-typescript 7 declares TypeScript 5; the generated client is type-checked with 6 in CI.
+  openapi-typescript>typescript:peer: '^6.0.0'
