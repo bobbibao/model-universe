@@ -1,3 +1,4 @@
+import { WHEEL_SPIN_COST_POINTS } from '@mu/domain';
 import { ListPage, Tabs } from '@mu/ui';
 import { type LoaderFunctionArgs, useLoaderData, useRevalidator, useSearchParams } from 'react-router';
 import { PeriodFilter } from '../../../components/filters/period-filter';
@@ -23,7 +24,10 @@ export const Page = () => {
   };
 
   return (
-    <ListPage title="Vòng quay may mắn" subtitle="Mỗi khách đã đăng nhập được quay một lượt mỗi ngày.">
+    <ListPage
+      title="Vòng quay may mắn"
+      subtitle={`Mỗi thành viên được quay một lượt mỗi ngày với ${WHEEL_SPIN_COST_POINTS} điểm.`}
+    >
       <Tabs
         listLabel="Mục vòng quay"
         value={tab}

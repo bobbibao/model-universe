@@ -18899,6 +18899,24 @@ paths:
                       minimum: -9007199254740991
                       type: integer
                     type: array
+                  recordedPurchases:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        claimId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                      required:
+                        - claimId
+                        - orderId
+                      type: object
+                    type: array
                   repeatedEvidence:
                     items:
                       items:
@@ -18909,6 +18927,7 @@ paths:
                     type: array
                 required:
                   - holds
+                  - recordedPurchases
                   - recordedOrders
                   - repeatedEvidence
                   - claims

@@ -219,8 +219,29 @@ describe('the shop', () => {
     ]);
   });
 
+  it.each([
+    [30_000, 30_000],
+    [80_000, 50_000],
+    [200_000, 100_000],
+    [500_000, 250_000],
+  ])('keeps the agreed fee on a customer cancellation with a COD deposit of %i', async (prepaid, fee) => {
+    const id = await addOrder({ prepaid_vnd: prepaid, upfront_due_vnd: prepaid, fulfillment_method: 'COURIER_COD' });
+    await cancelOwn(id).expect(200);
+    const accept = () =>
+      send('put', `admin/orders/${id}/status`, admin, { status: 'CANCELLED', reason: 'customer_request' });
+    await accept().expect(200);
+    await accept().expect(400);
+    for (const [path, actor] of [
+      [`orders/${id}`, customer],
+      [`admin/orders/${id}`, admin],
+    ] as const) {
+      const response = await send('get', path, actor).expect(200);
+      expect(response.body).toMatchObject({ cancellationFeeVnd: fee, refundableVnd: prepaid - fee });
+    }
+  });
+
   it('accepts a request by cancelling: the carrier first, then the stock', async () => {
-    const id = await addOrder(paid);
+    const id = await addOrder({ ...paid, fulfillment_method: 'COURIER_COD' });
     await addWaybill(sequelize, id);
     await cancelOwn(id).expect(200);
     const { body } = await cancel(id).expect(200);

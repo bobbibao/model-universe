@@ -1,5 +1,5 @@
 import type { operations } from '@mu/api-client';
-import { FormField, Input, useDebouncedValue } from '@mu/ui';
+import { Button, FormField, Input, useDebouncedValue } from '@mu/ui';
 import { type ReactNode, useEffect, useState } from 'react';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { problemMessage } from '../../../lib/api/api-problem';
@@ -23,6 +23,10 @@ interface IProductPickerProps {
   readonly detailOf?: (product: ProductRow) => string;
   /** Products this page can do nothing with. */
   readonly isBlocked?: (product: ProductRow) => boolean;
+  readonly bulk?: {
+    readonly limit: number;
+    readonly onPick: (products: readonly ProductRow[]) => void;
+  };
   readonly onPick: (product: ProductRow) => void;
 }
 
@@ -34,11 +38,17 @@ export const ProductPicker = ({
   states,
   detailOf,
   isBlocked,
+  bulk,
   onPick,
 }: IProductPickerProps) => {
   const [text, setText] = useState('');
   const wanted = useDebouncedValue(text.trim());
-  const [found, setFound] = useState<readonly ProductRow[]>();
+  const perPage = bulk?.limit ?? RESULTS;
+  const [result, setResult] = useState<{
+    readonly query: string;
+    readonly items: readonly ProductRow[];
+    readonly total: number;
+  }>();
   const [problem, setProblem] = useState<string>();
 
   useEffect(() => {
@@ -46,13 +56,13 @@ export const ProductPicker = ({
     let isCurrent = true;
     const search = async (): Promise<void> => {
       try {
-        const query = { q: wanted, perPage: RESULTS, sort: 'name', direction: 'asc' } as const;
+        const query = { q: wanted, perPage, sort: 'name', direction: 'asc' } as const;
         const state = states ? { state: [...states] } : {};
-        const { items } = bodyOf(
+        const { items, total } = bodyOf(
           await shopApi.GET('/api/v1/admin/products', { params: { query: { ...query, ...state } } }),
         );
         if (!isCurrent) return;
-        setFound(items);
+        setResult({ query: wanted, items, total });
         setProblem(undefined);
       } catch (error) {
         if (isCurrent) setProblem(problemMessage(error));
@@ -62,9 +72,14 @@ export const ProductPicker = ({
     return () => {
       isCurrent = false;
     };
-  }, [wanted, states]);
+  }, [wanted, states, perPage]);
 
-  const hasResults = Boolean(text.trim() && found);
+  const found = result?.query === text.trim() && !problem ? result.items : undefined;
+  const eligible = bulk && found ? found.filter((item) => !takenIds.includes(item.id) && !isBlocked?.(item)) : [];
+  const clear = () => {
+    setText('');
+    setResult(undefined);
+  };
 
   return (
     <div className="flex flex-col gap-2">
@@ -82,11 +97,28 @@ export const ProductPicker = ({
           />
         )}
       </FormField>
-      {hasResults && found ? (
+      {result && found ? (
         <>
           <p role="status" className="sr-only">
             {found.length === 0 ? 'Không tìm thấy sản phẩm.' : `Tìm thấy ${found.length} sản phẩm.`}
           </p>
+          {bulk && (result.total > found.length || eligible.length + takenIds.length > bulk.limit) ? (
+            <p role="status" className="text-sm">
+              Hãy thu hẹp tìm kiếm để chọn cùng lúc tối đa {bulk.limit} sản phẩm.
+            </p>
+          ) : bulk && eligible.length > 1 ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                bulk.onPick(eligible);
+                clear();
+              }}
+            >
+              Chọn cả {eligible.length} sản phẩm phù hợp
+            </Button>
+          ) : null}
           <ul
             aria-label="Sản phẩm tìm thấy"
             className="max-h-72 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
@@ -102,8 +134,7 @@ export const ProductPicker = ({
                     type="button"
                     disabled={isTaken || isBlocked?.(product)}
                     onClick={() => {
-                      setText('');
-                      setFound(undefined);
+                      clear();
                       onPick(product);
                     }}
                     className="flex min-h-11 w-full cursor-pointer flex-col px-4 py-2 text-left text-sm hover:bg-fill disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-meta-4"

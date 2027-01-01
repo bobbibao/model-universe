@@ -243,6 +243,7 @@ export class OrderRepository implements IOrderRepository {
         confirmedAt: props.confirmedAt,
         confirmedByUserId: props.confirmedByUserId,
         deliveredAt: props.deliveredAt,
+        cancellationFeeVnd: props.cancellationFeeVnd,
         cancelReason: cancellation?.reason ?? null,
         cancelNote: cancellation?.note ?? null,
         cancelledBy: cancellation?.by ?? null,

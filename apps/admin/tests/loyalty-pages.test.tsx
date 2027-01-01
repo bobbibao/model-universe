@@ -55,6 +55,7 @@ const gift = {
 };
 const queue = {
   holds: { returnControlDays: 7, orders: [{ orderId: 12, userId: 5, points: 25, creditsAt: AT }] },
+  recordedPurchases: [],
   recordedOrders: [],
   repeatedEvidence: [],
   claims: [claim],
@@ -137,7 +138,15 @@ it('gives points for an old purchase only once somebody verified it, and refuses
     customer: queue.customers[3],
   };
   const { sent, user } = openPage('/loyalty/claims/4', {
-    'GET loyalty': () => ({ body: queue }),
+    'GET loyalty': () => ({
+      body: {
+        ...queue,
+        recordedPurchases: [
+          { claimId: 4, orderId: 891 },
+          { claimId: 9, orderId: 892 },
+        ],
+      },
+    }),
     'GET loyalty/claims/4': () => ({ body: detail }),
     'POST loyalty/claims/4/review': () => ({
       status: 409,
@@ -145,6 +154,8 @@ it('gives points for an old purchase only once somebody verified it, and refuses
     }),
   });
   expect(await screen.findByRole('link', { name: 'hoa-don.jpg' })).toHaveAttribute('href', '/api/v1/files/21');
+  expect(screen.getByRole('link', { name: 'MU891' })).toHaveAttribute('href', '/orders?q=MU891');
+  expect(screen.queryByRole('link', { name: 'MU892' })).toBeNull();
   const form = within(screen.getByRole('complementary', { name: 'Quyết định' }));
   await user.type(form.getByRole('textbox', { name: /Lý do/ }), 'Đúng hóa đơn');
   await user.click(form.getByRole('button', { name: 'Duyệt và cộng điểm' }));
@@ -195,4 +206,19 @@ it('flags repeated evidence and searches past claims by product', async () => {
   await user.type(screen.getByRole('textbox', { name: 'Tìm yêu cầu' }), 'sample');
   expect(screen.queryByText(/HD-2024-001/)).toBeNull();
   expect(screen.getByRole('link', { name: /Sample model/ })).toHaveAttribute('href', '/loyalty/claims/8');
+});
+
+it('flags matching bank and payOS references on pending claims', async () => {
+  openPage('/loyalty', {
+    'GET loyalty': () => ({
+      body: {
+        ...queue,
+        claims: [
+          { ...claim, transferCode: 'FT12345678' },
+          { ...claim, id: 8, transactionReference: 'other-invoice', transferCode: 'PAYOS-FT12345678' },
+        ],
+      },
+    }),
+  });
+  expect(await screen.findAllByText(/Kiểm tra trùng mã hoặc bằng chứng/)).toHaveLength(2);
 });

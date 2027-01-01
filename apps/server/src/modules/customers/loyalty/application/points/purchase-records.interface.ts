@@ -1,4 +1,5 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import type { IClaim } from '../../domain/rewards/claim.entity.js';
 import type { IPurchase, IUnrewardedPurchase } from '../../domain/points/order-points.policy.js';
 
 export interface IPointsPolicyRecord {
@@ -11,11 +12,17 @@ export interface IPointsPolicyRecord {
 export type IHeldPurchase = Pick<IPurchase, 'orderId' | 'customerUserId' | 'deliveredAt'> &
   Pick<IUnrewardedPurchase, 'paidVnd'>;
 
+export interface IRecordedPurchase {
+  readonly claimId: number;
+  /** A bank reference may also identify a payment outside sales. */
+  readonly orderId: number | null;
+}
+
 /** What the points need from policies, orders, refunds and returns. */
 export interface IPurchaseRecords {
   findPointsPolicy(transaction?: ITransaction): Promise<IPointsPolicyRecord | null>;
+  recordedPurchases(claims: readonly IClaim[], transaction?: ITransaction): Promise<IRecordedPurchase[]>;
   /** `null` for a sale without an account, too. */
-  existingOrderIds(ids: readonly number[], transaction?: ITransaction): Promise<number[]>;
   findPurchase(orderId: number, transaction: ITransaction): Promise<IPurchase | null>;
   /** Completed orders without points or an open return, delivered in this time, the oldest first. */
   listWithoutPoints(deliveredFrom: Date, deliveredUntil: Date, limit: number): Promise<number[]>;

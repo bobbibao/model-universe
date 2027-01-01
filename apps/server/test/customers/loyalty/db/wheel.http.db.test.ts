@@ -84,6 +84,21 @@ it('gives only what the admin left on the wheel, and says what came of it', asyn
   for (const prize of others) await put({ ...prize, isActive: false }).expect(200);
   expect(await onTheWheel()).toEqual([{ id: added.id, label: TERMS.label }]);
 
+  for (const userId of [101, 102]) {
+    await insertRow(sequelize, 'loyalty.loyalty_ledger', {
+      user_id: userId,
+      actor_user_id: userId,
+      source_reference: `seed:${userId}`,
+      kind: 'adjust',
+      balance_delta: 10,
+      lifetime_delta: 0,
+      used_delta: 0,
+      policy_version: 1,
+      reason: '-',
+      details: '{}',
+      created_at: new Date(),
+    });
+  }
   const won = await spin(101).expect(200);
   const { couponCode } = won.body as { couponCode: string };
   expect(won.body).toEqual({ prizeId: added.id, label: TERMS.label, prize: TERMS.prize, couponCode });

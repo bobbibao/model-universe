@@ -245,6 +245,7 @@ describe('one order', () => {
 
     await user.click(screen.getByRole('button', { name: 'Chấp nhận và hủy đơn' }));
     const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByRole('status')).toHaveTextContent(/Phí hủy 50\.000\s₫ · Hoàn khách 40\.000\s₫/);
     await user.click(dialog.getByRole('button', { name: 'Hủy đơn' }));
     expect(await dialog.findByRole('alert')).toHaveTextContent('Đơn vị vận chuyển đã nhận hàng');
     expect(sentTo('PUT orders/21/status')[0]?.body).toEqual({

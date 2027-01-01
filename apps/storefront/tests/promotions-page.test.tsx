@@ -140,6 +140,26 @@ describe('the offers of a member', () => {
     expect(await screen.findByRole('button', { name: 'Đã điểm danh hôm nay' })).toBeDisabled();
   });
 
+  it('shows the price and disables the wheel below ten points', async () => {
+    const mine = mineOf();
+    const api = open({ [MINE]: { body: mineOf({ member: { ...mine.member, available: 9 } }) } });
+    expect(await screen.findByRole('button', { name: 'Chưa đủ điểm' })).toBeDisabled();
+    expect(screen.getByText(/Quay mất 10 điểm/)).toBeVisible();
+    expect(api.callsOf('POST /api/v1/promotions/wheel')).toHaveLength(0);
+  });
+
+  it('subtracts the spin cost before showing the balance after a points prize', async () => {
+    open({
+      [MINE]: { body: mineOf() },
+      'POST /api/v1/promotions/wheel': {
+        body: { prizeId: 13, label: '+5 điểm', prize: { kind: 'points', points: 5 }, couponCode: null },
+      },
+    });
+    await screen.findByText('Chuỗi hiện tại: 2/7 ngày');
+    await press('Quay');
+    expect(await screen.findByText('Số dư 115 điểm')).toBeInTheDocument();
+  });
+
   it('tells the prize the server drew, with its code', async () => {
     const prize = { kind: 'voucher', percent: 3, maxDiscountVnd: 50_000, minOrderVnd: 500_000 };
     open(

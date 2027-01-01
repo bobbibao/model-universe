@@ -41,3 +41,23 @@ export const upfrontDueVnd = (
 
 /** The bank transfer memo customers use, so staff can match the incoming transfer to the order. */
 export const transferMemo = (orderId: number): string => `MU${orderId}`;
+
+interface ICodDeposit {
+  readonly fulfillmentMethod: string | null;
+  readonly paymentPlan: PaymentPlan | null;
+  readonly prepaidVnd: number;
+  readonly upfrontDueVnd: number;
+  readonly totalVnd: number;
+}
+
+/** Only a customer cancellation costs part of a COD deposit. Extra transfers are never part of the fee. */
+export const customerCancellationFeeVnd = (order: ICodDeposit): number => {
+  if (
+    order.fulfillmentMethod !== 'COURIER_COD' ||
+    order.paymentPlan !== 'deposit' ||
+    order.prepaidVnd >= order.totalVnd
+  )
+    return 0;
+  const depositVnd = Math.min(order.upfrontDueVnd, order.prepaidVnd);
+  return Math.min(depositVnd, Math.max(50_000, Math.floor(depositVnd / 2)));
+};

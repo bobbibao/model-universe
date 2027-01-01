@@ -1,5 +1,7 @@
+import { customerCancellationFeeVnd } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
+import { useShopFormat } from '@/hooks/use-shop-format';
 import { Modal } from '@/components/dialogs/modal';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
@@ -48,7 +50,7 @@ const Reasons = ({ reason, onPick }: IReasonsProps) => {
 };
 
 export interface ICancelOrderModalProps {
-  readonly order: Pick<IOrderView, 'id' | 'prepaidVnd' | 'shipments'>;
+  readonly order: IOrderView;
   readonly onCancelled: (order: Order) => void;
   readonly onClose: () => void;
 }
@@ -64,6 +66,8 @@ export const CancelOrderModal = ({ order, onCancelled, onClose }: ICancelOrderMo
   const [note, setNote] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const busy = useRef(false);
+  const { money } = useShopFormat();
+  const feeVnd = customerCancellationFeeVnd(order);
   const isRequest = needsCancelRequest(order);
   const isNoteNeeded = reason === 'other';
   const isNoteShort = isNoteNeeded && note.trim().length < NOTE_MIN;
@@ -131,7 +135,11 @@ export const CancelOrderModal = ({ order, onCancelled, onClose }: ICancelOrderMo
           aria-invalid={isNoteShort}
         />
       </label>
-      <p className="mu-note mt-3 text-sm">{t(isRequest ? 'requestNotice' : 'immediateNotice')}</p>
+      <p className="mu-note mt-3 text-sm">
+        {feeVnd > 0
+          ? t('codNotice', { fee: money(feeVnd), refund: money(order.prepaidVnd - feeVnd) })
+          : t(isRequest ? 'requestNotice' : 'immediateNotice')}
+      </p>
     </Modal>
   );
 };

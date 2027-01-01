@@ -120,16 +120,33 @@ describe('with an approved policy', () => {
     ]);
   });
 
+  it('leaves the spin unused when the member has fewer than ten available points', async () => {
+    await addEntry({ balance_delta: 9, lifetime_delta: 120 });
+    expect((await take('wheel').expect(409)).body).toMatchObject({ reason: 'NOT_ENOUGH_POINTS' });
+    expect(await ledger()).toEqual([{ kind: 'adjust', balance_delta: 9, lifetime_delta: 120 }]);
+    await addEntry({ balance_delta: 1 });
+    await take('wheel').expect(200);
+    expect(
+      await select('SELECT sum(used_delta)::int AS spent FROM loyalty.loyalty_ledger WHERE user_id = :userId'),
+    ).toEqual([{ spent: 10 }]);
+  });
+
   it('spins once a day, and a voucher that was won exists', async () => {
     let wonCoupons = 0;
     for (let member = 0; member < 25; member++) {
+      await addEntry({ balance_delta: 20 });
       const results = await Promise.all([take('wheel'), take('wheel')]);
       expect(results.map(({ status }) => status).sort()).toEqual([200, 409]);
       const won = results.find(({ status }) => status === 200)?.body as {
         prize: { kind: string; points?: number };
         couponCode: string | null;
       };
-      expect(await ledger()).toEqual([{ kind: 'wheel', balance_delta: won.prize.points ?? 0, lifetime_delta: 0 }]);
+      expect(await ledger()).toEqual([
+        { kind: 'adjust', balance_delta: 20, lifetime_delta: 0 },
+        { kind: 'redeem', balance_delta: -10, lifetime_delta: 0 },
+        { kind: 'wheel', balance_delta: won.prize.points ?? 0, lifetime_delta: 0 },
+      ]);
+      expect(results.find(({ status }) => status === 409)?.body).toMatchObject({ reason: 'WHEEL_DONE' });
       const coupons = await select<{ code: string }>('SELECT code FROM loyalty.coupon WHERE owner_user_id = :userId');
       expect(coupons.map(({ code }) => code)).toEqual(won.couponCode ? [won.couponCode] : []);
       expect(won.couponCode !== null).toBe(['voucher', 'freeship'].includes(won.prize.kind));

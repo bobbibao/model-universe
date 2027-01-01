@@ -1,4 +1,3 @@
-import { purchaseReferences, websiteOrderIds } from '../../../../domain/rewards/claim.entity.js';
 import { earnedPoints } from '@mu/domain';
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
@@ -35,8 +34,9 @@ export class GetLoyaltyQueueHandler implements IQueryHandler<GetLoyaltyQueueQuer
     const customers = Object.fromEntries(
       [...people].map(([id, { name, email, phone }]) => [id, { id, name, email, phone }]),
     );
-    const recordedOrders = await this.purchases.existingOrderIds(websiteOrderIds(claims.flatMap(purchaseReferences)));
-    return { recordedOrders, repeatedEvidence, holds, claims, gifts, customers };
+    const recordedPurchases = await this.purchases.recordedPurchases(claims);
+    const recordedOrders = [...new Set(recordedPurchases.flatMap(({ orderId }) => orderId ?? []))];
+    return { recordedPurchases, recordedOrders, repeatedEvidence, holds, claims, gifts, customers };
   }
 
   private async findHolds(): Promise<ILoyaltyQueueView['holds']> {

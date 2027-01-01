@@ -1,4 +1,5 @@
 import { Query } from '@nestjs/cqrs';
+import type { IRecordedPurchase } from '../../../points/purchase-records.interface.js';
 import type { IClaim } from '../../../../domain/rewards/claim.entity.js';
 import type { IRedemption } from '../../../../domain/rewards/redemption.entity.js';
 
@@ -13,6 +14,7 @@ export interface ILoyaltyQueueView {
       readonly creditsAt: Date;
     }[];
   };
+  readonly recordedPurchases: readonly IRecordedPurchase[];
   readonly recordedOrders: readonly number[];
   readonly repeatedEvidence: readonly number[][];
   readonly claims: readonly IClaim[];

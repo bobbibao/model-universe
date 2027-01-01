@@ -9,7 +9,6 @@ import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
 import {
   CLAIM_LABELS,
-  recordedOrdersOf,
   relatedClaims,
   claimPath,
   type Claim,
@@ -29,7 +28,7 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
   const matches = relatedClaims(queue).get(claim.id);
   return {
     claim,
-    orders: recordedOrdersOf(claim, queue.recordedOrders),
+    orders: queue.recordedPurchases.filter((row) => row.claimId === claim.id).map((row) => row.orderId),
     history: queue.claims.filter((item) => item.id !== claim.id && item.userId === claim.userId),
     matches: [...(matches ?? [])],
   };
@@ -223,15 +222,19 @@ export const Page = () => {
       }
     >
       <FormPageSection title="Giao dịch">
-        {orders.map((id) => (
-          <Alert key={id}>
-            Đã có đơn trên website{' '}
-            <Link className="underline" to={`/orders?q=MU${id}`}>
-              MU{id}
-            </Link>
-            .
-          </Alert>
-        ))}
+        {orders.map((id) =>
+          id === null ? (
+            <Alert key="payment">Shop đã ghi nhận mã giao dịch này.</Alert>
+          ) : (
+            <Alert key={id}>
+              Đã có đơn trên website{' '}
+              <Link className="underline" to={`/orders?q=MU${id}`}>
+                MU{id}
+              </Link>
+              .
+            </Alert>
+          ),
+        )}
         {matches.length > 0 && (
           <Alert>
             Trùng mã hoặc bằng chứng với{' '}

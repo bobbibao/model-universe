@@ -1,3 +1,4 @@
+import { equivalentReferences } from '@mu/domain';
 import { ConflictError } from '#common/domain/errors.js';
 
 export interface IClaim {
@@ -35,7 +36,7 @@ export const purchaseReferences = (
 ): string[] =>
   [
     claim.orderCode,
-    claim.transferCode,
+    ...(claim.transferCode ? equivalentReferences(claim.transferCode) : []),
     claim.trackingCode,
     claim.transactionReference.startsWith('FILE:') ? null : claim.transactionReference,
   ].filter((value): value is string => value !== null);

@@ -1,3 +1,4 @@
+import { WHEEL_SPIN_COST_POINTS } from '@mu/domain';
 import { randomInt } from 'node:crypto';
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
@@ -29,6 +30,29 @@ export class SpinWheelHandler implements ICommandHandler<SpinWheelCommand> {
       const prizes = (await this.wheel.list(transaction)).filter(({ isActive }) => isActive);
       if (prizes.length === 0) throw new ConflictError('The wheel has no prizes now.', { reason: 'WHEEL_CLOSED' });
       const now = new Date();
+      const reference = spinReference(userId, now);
+      if (await this.ledger.find(reference, transaction))
+        throw new ConflictError('You used the spin of today.', { reason: 'WHEEL_DONE' });
+      if ((await this.ledger.availablePoints(userId, transaction)) < WHEEL_SPIN_COST_POINTS)
+        throw new ConflictError('Not enough points.', { reason: 'NOT_ENOUGH_POINTS' });
+
+      // Record spending separately so prize statistics still show the full amount won.
+      const isCharged = await this.ledger.add(
+        {
+          userId,
+          actorUserId: userId,
+          sourceReference: `${reference}:cost`,
+          kind: 'redeem',
+          balanceDelta: -WHEEL_SPIN_COST_POINTS,
+          lifetimeDelta: 0,
+          usedDelta: WHEEL_SPIN_COST_POINTS,
+          policyVersion: policy.version,
+          reason: 'Đổi điểm lấy lượt quay may mắn',
+          details: { spinReference: reference },
+        },
+        transaction,
+      );
+      if (!isCharged) throw new ConflictError('You used the spin of today.', { reason: 'WHEEL_DONE' });
       const drawn = drawPrize(prizes, randomInt(rollsOf(prizes)));
       const coupon = prizeCoupon(drawn, userId, now);
       const { id: prizeId, label, prize } = drawn;
@@ -38,7 +62,7 @@ export class SpinWheelHandler implements ICommandHandler<SpinWheelCommand> {
         {
           userId,
           actorUserId: userId,
-          sourceReference: spinReference(userId, now),
+          sourceReference: reference,
           kind: 'wheel',
           balanceDelta: prize.kind === 'points' ? prize.points : 0,
           lifetimeDelta: 0,

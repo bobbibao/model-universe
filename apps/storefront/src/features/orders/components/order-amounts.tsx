@@ -63,6 +63,7 @@ export const OrderAmounts = ({ order, prices }: IOrderAmountsProps) => {
   const { money } = useShopFormat();
   const { voucher, rank, freeship } = useSavingNames(prices);
   const { totalVnd, prepaidVnd, shippingFeeVnd, status } = order;
+  const refundVnd = prepaidVnd - order.cancellationFeeVnd;
   const isCancelled = status === 'CANCELLED';
   return (
     <div>
@@ -77,8 +78,14 @@ export const OrderAmounts = ({ order, prices }: IOrderAmountsProps) => {
         <p className="mu-note">{t('orderBenefits.points', { points: prices.earnedPoints })}</p>
       )}
       {!isCancelled && <PaidAmounts order={order} />}
+      {isCancelled && order.cancellationFeeVnd > 0 && (
+        <Row label={t('cancellationFee')} value={money(order.cancellationFeeVnd)} />
+      )}
       {isCancelled && prepaidVnd > 0 && (
-        <Row label={t('refundLabel')} value={`${money(prepaidVnd)} · ${t(refundTextOf(order))}`} />
+        <Row
+          label={t('refundLabel')}
+          value={refundVnd > 0 ? `${money(refundVnd)} · ${t(refundTextOf(order))}` : money(0)}
+        />
       )}
     </div>
   );

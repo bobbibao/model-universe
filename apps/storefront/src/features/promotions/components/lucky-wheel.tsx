@@ -1,3 +1,4 @@
+import { WHEEL_SPIN_COST_POINTS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { isMotionReduced } from '@/hooks/use-count-up';
@@ -29,6 +30,7 @@ export interface ILuckyWheelProps {
   readonly prizes: Promotions['wheelPrizes'];
   readonly isOpen: boolean;
   readonly isDone: boolean;
+  readonly available: number | undefined;
   readonly isBusy: boolean;
   /** The server draws the prize; `null` when it did not. */
   readonly onSpin: () => Promise<Spin | null>;
@@ -36,10 +38,11 @@ export interface ILuckyWheelProps {
   readonly onLanded: (spin: Spin) => void;
 }
 
-export const LuckyWheel = ({ prizes, isOpen, isDone, isBusy, onSpin, onLanded }: ILuckyWheelProps) => {
+export const LuckyWheel = ({ prizes, isOpen, isDone, available, isBusy, onSpin, onLanded }: ILuckyWheelProps) => {
   const t = useTranslations('promotions');
   const isClosed = !isOpen || prizes.length === 0;
-  const isSpent = isDone || isClosed;
+  const hasTooFewPoints = available !== undefined && available < WHEEL_SPIN_COST_POINTS;
+  const isSpent = isDone || isClosed || hasTooFewPoints;
   const [angle, setAngle] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -82,7 +85,7 @@ export const LuckyWheel = ({ prizes, isOpen, isDone, isBusy, onSpin, onLanded }:
     <article className="promo-card promo-wheel">
       <header>
         <h2>{t('wheelTitle')}</h2>
-        <p>{t('wheelText')}</p>
+        <p>{t('wheelText', { cost: WHEEL_SPIN_COST_POINTS })}</p>
       </header>
       <div className="lucky-wheel">
         <div className="lucky-wheel-dial">
@@ -116,7 +119,9 @@ export const LuckyWheel = ({ prizes, isOpen, isDone, isBusy, onSpin, onLanded }:
           disabled={isSpent || isBusy || isSpinning}
           onClick={() => void spin()}
         >
-          {isSpinning ? t('spinning') : t(isClosed ? 'wheelClosed' : isDone ? 'spunToday' : 'spin')}
+          {isSpinning
+            ? t('spinning')
+            : t(isClosed ? 'wheelClosed' : isDone ? 'spunToday' : hasTooFewPoints ? 'wheelLow' : 'spin')}
         </button>
       </div>
     </article>

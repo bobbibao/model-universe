@@ -168,6 +168,34 @@ describe('gifts admin page', () => {
     expect(calls.some(({ call }) => call === 'POST products/pictures' || call === 'PUT gifts/1')).toBe(false);
   });
 
+  it('adds matching shop products in one action without duplicates or partner goods', async () => {
+    const items = [row(1), row(2), row(3, { partnerId: 4 }), row(4)];
+    const { user, calls } = openGifts({
+      'GET gifts': () => ({ body: [giftOf({ productIds: [1] })] }),
+      'GET products': () => ({ body: { items, total: items.length } }),
+      'PUT gifts/1': () => ({ body: giftOf({ productIds: [1, 2, 4] }) }),
+    });
+    await openGiftForm(user, 'Sửa Móc khóa Gundam');
+    await user.type(screen.getByRole('searchbox', { name: /Sản phẩm áp dụng/ }), 'Mẫu');
+    await user.click(await screen.findByRole('button', { name: 'Chọn cả 2 sản phẩm phù hợp' }));
+    expect(screen.getByRole('button', { name: 'Bỏ Mẫu 4' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+    await waitFor(() => {
+      expect(calls.find(({ call }) => call === 'PUT gifts/1')?.body).toMatchObject({ productIds: [1, 2, 4] });
+    });
+  });
+
+  it('never presents a partial search page as the full bulk selection', async () => {
+    const { user } = openGifts({
+      'GET products': () => ({ body: { items: [row(1), row(2)], total: 501 } }),
+    });
+    await openGiftForm(user, 'Thêm quà tặng');
+    await user.type(screen.getByRole('searchbox', { name: /Sản phẩm áp dụng/ }), 'Mẫu');
+    expect(await screen.findByText(/Hãy thu hẹp tìm kiếm/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Chọn cả/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Mẫu 1/ })).toBeEnabled();
+  });
+
   it('points to the picker when the selection exceeds 500 products', async () => {
     const productIds = Array.from({ length: 500 }, (_, index) => index + 1);
     const { user, calls } = openGifts({

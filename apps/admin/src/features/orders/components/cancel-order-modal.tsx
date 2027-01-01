@@ -1,4 +1,5 @@
-import { Button, Modal, useToast } from '@mu/ui';
+import { customerCancellationFeeVnd } from '@mu/domain';
+import { Button, formatVnd, Modal, useToast } from '@mu/ui';
 import { useId, useRef, useState } from 'react';
 import { Alert } from '../../../components/feedback/alert';
 import { SelectField, TextAreaField } from '../../../components/forms/fields';
@@ -38,6 +39,7 @@ export const CancelOrderModal = ({ order, isAccepting, onClose, onCancelled }: I
   const [reason, setReason] = useState<StaffReason | ''>(isAccepting ? 'customer_request' : '');
   const [note, setNote] = useState((isAccepting ? order.cancelRequest?.note : null) ?? '');
   const [isChecked, setIsChecked] = useState(false);
+  const feeVnd = reason === 'customer_request' ? customerCancellationFeeVnd(order) : 0;
   const errors = {
     reason: reason ? undefined : 'Chọn lý do.',
     note: reason === 'other' && note.trim().length < NOTE_MIN ? `Ghi ít nhất ${NOTE_MIN} ký tự.` : undefined,
@@ -65,7 +67,7 @@ export const CancelOrderModal = ({ order, isAccepting, onClose, onCancelled }: I
         if (!isBusy) onClose();
       }}
       title={`Hủy đơn ${orderCode(order.id)}`}
-      description="Vận đơn đang chờ lấy hàng được hủy cùng đơn. Tiền khách đã trả được hoàn qua bước duyệt hoàn tiền, không tự giữ lại cọc."
+      description="Vận đơn đang chờ lấy hàng được hủy cùng đơn. Nếu shop hủy hoặc có lỗi, chọn lý do của shop để hoàn đủ tiền."
       footer={
         <Button type="submit" form={formId} variant="danger" isLoading={isBusy}>
           Hủy đơn
@@ -91,6 +93,11 @@ export const CancelOrderModal = ({ order, isAccepting, onClose, onCancelled }: I
           error={shown?.reason}
           onValueChange={setReason}
         />
+        {reason && order.prepaidVnd > 0 ? (
+          <p role="status">
+            Phí hủy {formatVnd(feeVnd)} · Hoàn khách {formatVnd(order.prepaidVnd - feeVnd)}
+          </p>
+        ) : null}
         <TextAreaField
           label="Ghi chú"
           hint="Khách thấy ghi chú này trong đơn của họ."

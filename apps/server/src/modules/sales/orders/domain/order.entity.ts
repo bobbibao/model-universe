@@ -1,3 +1,4 @@
+import { customerCancellationFeeVnd } from '@mu/domain';
 import type { IGivenGift } from '#common/domain/given-gift.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import type { CustomerCancelReason, ICancellation, ICancelRequest, IStatedReason } from './cancellation.policy.js';
@@ -48,7 +49,6 @@ export interface IOrder {
   readonly paymentSource: string | null;
   /** Cash on delivery counts once staff confirm it, not when the parcel arrives. */
   readonly requiresCollectionConfirmation: boolean;
-  /** Always 0 for new orders: cancelling costs the customer nothing. */
   readonly cancellationFeeVnd: number;
   readonly cancellation: ICancellation | null;
   /** The customer asked; staff answer, because there is money to give back or a waybill to cancel. */
@@ -96,7 +96,7 @@ export class Order {
 
   /** Money of a cancelled order is still in the shop. */
   get holdsMoneyAfterCancellation(): boolean {
-    return this.current.status === 'CANCELLED' && this.current.prepaidVnd > 0;
+    return this.current.status === 'CANCELLED' && this.current.prepaidVnd > this.current.cancellationFeeVnd;
   }
 
   get awaitsCollection(): boolean {
@@ -168,10 +168,12 @@ export class Order {
     this.requireNext('CANCELLED');
     const { cancelRequest } = this.current;
     const { note: decisionNote, at: decidedAt } = cancellation;
+    const isCustomerCancellation = cancellation.by === 'customer' || cancellation.reason === 'customer_request';
     this.current = {
       ...this.current,
       status: 'CANCELLED',
       cancellation,
+      cancellationFeeVnd: isCustomerCancellation ? customerCancellationFeeVnd(this.current) : 0,
       ...(cancelRequest?.status === 'PENDING' && {
         cancelRequest: { ...cancelRequest, status: 'APPROVED', decidedAt, decidedByUserId, decisionNote },
       }),

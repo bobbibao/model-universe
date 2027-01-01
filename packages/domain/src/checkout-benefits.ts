@@ -72,8 +72,8 @@ export const evaluateCheckout = (input: ICheckoutInput): ICheckoutBenefits => {
     if (before.listTotalVnd <= 0) return refuse('SKU_INELIGIBLE');
     if (before.listTotalVnd < terms.minimumOrderVnd) return refuse('MINIMUM_ORDER');
     if (giftVnd <= 0) return refuse('NO_SHIPPING_FEE');
+    // Shipping covers the whole cart even when the main discount covers selected SKUs.
     if (
-      !accepted &&
       lines.some(
         (line) =>
           line.isShopOwned && line.quantity > 0 && (line.voucherBuybackVnd === null || line.voucherBuybackVnd < 0),

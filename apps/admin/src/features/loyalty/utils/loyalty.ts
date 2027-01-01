@@ -1,3 +1,4 @@
+import { equivalentReferences } from '@mu/domain';
 import type { operations } from '@mu/api-client';
 
 type JsonOf<TName extends keyof operations> = operations[TName] extends {
@@ -29,19 +30,12 @@ export const CLAIM_LABELS = {
   cancelled: 'Đã hủy',
 } as const;
 
-export const recordedOrdersOf = (item: LoyaltyQueue['claims'][number], orders: readonly number[]) =>
-  orders.filter((id) =>
-    [item.transactionReference, item.orderCode, item.transferCode, item.trackingCode].some(
-      (code) => Number(code?.replace(/^(MU|ORDER:|#)/i, '')) === id,
-    ),
-  );
-
 export const relatedClaims = ({ claims, repeatedEvidence }: LoyaltyQueue) => {
   const groups = new Map<string, number[]>();
   for (const item of claims) {
     for (const code of [
       item.orderCode,
-      item.transferCode,
+      ...(item.transferCode ? equivalentReferences(item.transferCode) : []),
       item.trackingCode,
       item.transactionReference,
       item.verifiedReference,

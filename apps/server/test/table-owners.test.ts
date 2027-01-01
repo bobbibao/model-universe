@@ -34,9 +34,12 @@ const READS_OF_NEIGHBOURS: Readonly<Record<string, readonly string[]>> = {
     'inventory.stock_import_item',
     'orders.order',
     'payments.order_refund',
+    // Historical claims match recorded money and waybills in one read. Shipping already depends on orders and loyalty.
+    'payments.recorded_transfer',
     'pricing.product_price_approval',
     'products.product',
     'returns.return_request',
+    'shipping.order_shipment',
   ],
   // The limits the owner set for the agent, whose gateway asks marketing already.
   'growth/marketing': ['agent_gateway.agent_setting'],

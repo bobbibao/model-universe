@@ -1,13 +1,16 @@
+import { equivalentReferences } from '@mu/domain';
 import { Injectable } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
+import { type IClaim, websiteOrderIds } from '../../../domain/rewards/claim.entity.js';
 import { PoliciesFacade } from '../../../../../operations/policies/index.js';
 import type {
   IHeldPurchase,
   IPointsPolicyRecord,
   IPurchaseRecords,
+  IRecordedPurchase,
 } from '../../../application/points/purchase-records.interface.js';
 import type { IPurchase, IUnrewardedPurchase } from '../../../domain/points/order-points.policy.js';
 
@@ -22,7 +25,7 @@ const IS_DISPUTED = `EXISTS (SELECT 1 FROM returns.return_request request
       OR request.resolution_status IN ('pending', 'offered', 'accepted', 'rejected')))`;
 
 /**
- * Reads, and never writes, the tables of orders, refunds and returns. Orders will call loyalty at checkout,
+ * Reads orders, transfers, shipments, refunds and returns without modifying them. Orders will call loyalty at checkout,
  * so loyalty cannot call orders.
  */
 @Injectable()
@@ -38,14 +41,40 @@ export class PurchaseRecords implements IPurchaseRecords {
     return firstApprovedAt && { ...policy, firstApprovedAt };
   }
 
-  async existingOrderIds(ids: readonly number[], transaction?: ITransaction): Promise<number[]> {
-    if (!ids.length) return [];
-    const rows = await this.select<{ id: number }>(
-      'SELECT id FROM orders."order" WHERE id IN (:ids)',
-      { ids },
+  async recordedPurchases(claims: readonly IClaim[], transaction?: ITransaction): Promise<IRecordedPurchase[]> {
+    // Older claims and staff verification have a single reference whose type is unknown.
+    const inputs = claims.map(
+      ({ id, orderCode, transactionReference, transferCode, trackingCode, verifiedReference }) => {
+        const generic = [
+          transactionReference.startsWith('FILE:') ? null : transactionReference,
+          verifiedReference,
+        ].filter((code): code is string => Boolean(code) && code !== transferCode && code !== trackingCode);
+        return {
+          id,
+          orders: websiteOrderIds(orderCode ? [...generic, orderCode] : generic),
+          transfers: (transferCode ? [...generic, transferCode] : generic).flatMap(equivalentReferences),
+          shipments: trackingCode ? [...generic, trackingCode] : generic,
+        };
+      },
+    );
+    if (!inputs.length) return [];
+    return this.select<IRecordedPurchase>(
+      `WITH claims AS (
+         SELECT * FROM jsonb_to_recordset(CAST(:inputs AS jsonb))
+           AS c(id integer,orders integer[],transfers text[],shipments text[])
+       )
+       SELECT c.id AS "claimId", o.id AS "orderId"
+         FROM claims c JOIN orders."order" o ON o.id = ANY(c.orders)
+       UNION
+       SELECT c.id, p.order_id FROM claims c
+         JOIN payments.recorded_transfer p ON upper(p.external_reference) = ANY(c.transfers)
+       UNION
+       SELECT c.id, s.order_id FROM claims c
+         JOIN shipping.order_shipment s ON upper(s.tracking_number) = ANY(c.shipments)
+           OR upper(s.carrier_code) = ANY(c.shipments)`,
+      { inputs: JSON.stringify(inputs) },
       transaction,
     );
-    return rows.map((row) => row.id);
   }
 
   async findPurchase(orderId: number, transaction: ITransaction): Promise<IPurchase | null> {

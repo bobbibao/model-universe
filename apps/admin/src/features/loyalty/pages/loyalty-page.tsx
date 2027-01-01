@@ -9,7 +9,7 @@ import { orderCode, orderPath } from '../../orders/utils/order';
 import { AddGiftForm } from '../components/add-gift-form';
 import { AdjustPointsForm } from '../components/adjust-points-form';
 import { GiftCard } from '../components/gift-card';
-import { CLAIM_LABELS, recordedOrdersOf, relatedClaims, claimPath, type LoyaltyQueue } from '../utils/loyalty';
+import { CLAIM_LABELS, relatedClaims, claimPath, type LoyaltyQueue } from '../utils/loyalty';
 
 export const loader = async (): Promise<LoyaltyQueue> => bodyOf(await shopApi.GET('/api/v1/admin/loyalty'));
 
@@ -29,12 +29,9 @@ export const Page = () => {
   const [status, setStatus] = useState('');
   const [sort, setSort] = useState('recent');
   const related = relatedClaims(queue);
+  const recorded = new Set(queue.recordedPurchases.map((row) => row.claimId));
   const suspects = new Set(
-    claims
-      .filter(
-        (item) => (related.get(item.id)?.size ?? 0) > 0 || recordedOrdersOf(item, queue.recordedOrders).length > 0,
-      )
-      .map((item) => item.id),
+    claims.filter((item) => (related.get(item.id)?.size ?? 0) > 0 || recorded.has(item.id)).map((item) => item.id),
   );
   const visible = claims
     .filter((item) => {

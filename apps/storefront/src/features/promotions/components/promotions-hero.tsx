@@ -1,4 +1,4 @@
-import { MEMBER_TIERS } from '@mu/domain';
+import { MEMBER_TIERS, WHEEL_SPIN_COST_POINTS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { ProductImage } from '@/components/product/product-image';
@@ -96,7 +96,7 @@ export const TodayList = ({ mine, isWheelOpen, openCount }: ITodayListProps) => 
           icon="wheel"
           isDone={mine?.spunToday ?? false}
           title={t('wheelTitle')}
-          text={t(mine?.spunToday ? 'spunToday' : 'wheelReady')}
+          text={mine?.spunToday ? t('spunToday') : t('wheelReady', { cost: WHEEL_SPIN_COST_POINTS })}
         />
       ) : null}
       <TodayLink

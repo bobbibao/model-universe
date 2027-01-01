@@ -1,5 +1,6 @@
 'use client';
 
+import { WHEEL_SPIN_COST_POINTS } from '@mu/domain';
 import { useTranslations } from 'next-intl';
 import { useToast } from '@/components/feedback/toast';
 import { useSession } from '@/features/session/components/session-provider';
@@ -51,7 +52,8 @@ export const PromotionsSection = ({ promotions, photo }: IPromotionsSectionProps
     const text = prizeText(label);
     if (couponCode !== null)
       give({ title: tReward('wheelVoucher', { prize: text }), voucher: { code: couponCode, label: text } });
-    else if (prize.kind === 'points') give({ title: tReward('wheelPoints'), points: prize.points });
+    else if (prize.kind === 'points')
+      give({ title: tReward('wheelPoints'), points: prize.points }, WHEEL_SPIN_COST_POINTS);
     else {
       notify({ title: t('wheelWon', { prize: text }) });
       void reload();
@@ -118,6 +120,7 @@ export const PromotionsSection = ({ promotions, photo }: IPromotionsSectionProps
           <LuckyWheel
             prizes={wheelPrizes.map(({ id, label }) => ({ id, label: prizeText(label) }))}
             isOpen={isOpen}
+            available={mine?.member.available}
             isDone={mine?.spunToday ?? false}
             isBusy={isBusy}
             onSpin={() => take(() => answerOf(visitorApi().POST('/api/v1/promotions/wheel')))}

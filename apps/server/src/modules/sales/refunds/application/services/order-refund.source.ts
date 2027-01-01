@@ -15,7 +15,10 @@ export class OrderRefundSource implements IRefundSource {
     const order = await this.payments.lockPayable({ type: 'order', id: orderId }, transaction);
     return {
       customerUserId: order.ownerUserId,
-      owedVnd: Math.max(0, order.prepaidVnd - (await this.payments.refundedVnd(orderId, transaction))),
+      owedVnd: Math.max(
+        0,
+        order.prepaidVnd - order.cancellationFeeVnd - (await this.payments.refundedVnd(orderId, transaction)),
+      ),
       hasDeduction: order.cancellationFeeVnd > 0,
       refusal: order.isCancelled ? null : new ConflictError('Cancel the order before its money goes back.'),
     };

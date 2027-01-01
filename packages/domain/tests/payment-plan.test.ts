@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { depositDueVnd, isPaymentPlan, minimumDepositVnd, transferMemo, upfrontDueVnd } from '../src/index.js';
+import {
+  customerCancellationFeeVnd,
+  depositDueVnd,
+  isPaymentPlan,
+  minimumDepositVnd,
+  transferMemo,
+  upfrontDueVnd,
+} from '../src/index.js';
 
 describe('checkout payment plans', () => {
   it('requires at least 10% of the total, rounded up to a whole VND', () => {
@@ -36,5 +43,28 @@ describe('checkout payment plans', () => {
     expect(isPaymentPlan('cod')).toBe(false);
     expect(isPaymentPlan(undefined)).toBe(false);
     expect(transferMemo(42)).toBe('MU42');
+  });
+});
+
+describe('COD cancellation fees', () => {
+  const deposit = {
+    fulfillmentMethod: 'COURIER_COD',
+    paymentPlan: 'deposit',
+    totalVnd: 1_000_000,
+    prepaidVnd: 200_000,
+    upfrontDueVnd: 200_000,
+  } as const;
+
+  it('uses only the received deposit, rounds down and leaves extra payments alone', () => {
+    expect(customerCancellationFeeVnd({ ...deposit, prepaidVnd: 0 })).toBe(0);
+    expect(customerCancellationFeeVnd({ ...deposit, prepaidVnd: 35_000 })).toBe(35_000);
+    expect(customerCancellationFeeVnd({ ...deposit, prepaidVnd: 135_001 })).toBe(67_500);
+    expect(customerCancellationFeeVnd({ ...deposit, prepaidVnd: 300_000 })).toBe(100_000);
+  });
+
+  it('exempts in-person, full payment and fully paid orders', () => {
+    expect(customerCancellationFeeVnd({ ...deposit, fulfillmentMethod: 'DIRECT_MEETING' })).toBe(0);
+    expect(customerCancellationFeeVnd({ ...deposit, paymentPlan: 'full' })).toBe(0);
+    expect(customerCancellationFeeVnd({ ...deposit, prepaidVnd: deposit.totalVnd })).toBe(0);
   });
 });

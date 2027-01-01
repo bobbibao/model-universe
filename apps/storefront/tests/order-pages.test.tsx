@@ -496,6 +496,7 @@ describe('the orders of a customer', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Yêu cầu huỷ đơn' }));
 
     const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByText(/phí hủy là 50.000 ₫, số tiền hoàn là 40.000 ₫/)).toBeVisible();
     const send = dialog.getByRole('button', { name: 'Gửi yêu cầu huỷ' });
     expect(send).toBeDisabled();
     fireEvent.click(dialog.getByRole('radio', { name: 'Lý do khác' }));
@@ -778,6 +779,12 @@ describe('the money of an order', () => {
     expect(
       screen.queryByText('Đã nhận thanh toán nhưng chưa cập nhật được trạng thái đơn hàng.'),
     ).not.toBeInTheDocument();
+  });
+
+  it('shows only the remaining deposit as refundable after a COD cancellation', async () => {
+    await showOrder({ status: 'CANCELLED', prepaidVnd: 90_000, cancellationFeeVnd: 50_000, refundableVnd: 40_000 });
+    expect(await screen.findByText('40.000 ₫ · chờ bạn gửi tài khoản nhận hoàn')).toBeInTheDocument();
+    expect(screen.getByText('Phí hủy đơn').parentElement).toHaveTextContent(/50.000\s₫/);
   });
 
   it('asks for the account when the shop cannot pay back by itself', async () => {

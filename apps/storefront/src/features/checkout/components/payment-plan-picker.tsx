@@ -49,7 +49,10 @@ export const PaymentPlanPicker = ({
         </label>
       ))}
       <p className="payment-plan-note">
-        {isLocked ? t('locked') : t(isInPerson ? 'noteInPerson' : 'note')} <strong>{t('cancelPolicy')}</strong>
+        {isLocked ? t('locked') : t(isInPerson ? 'noteInPerson' : 'note')}{' '}
+        <strong>
+          {t(!isInPerson && plan === 'deposit' && depositVnd < totalVnd ? 'codCancelPolicy' : 'cancelPolicy')}
+        </strong>
       </p>
     </fieldset>
   );

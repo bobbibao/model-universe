@@ -14532,6 +14532,10 @@ export interface operations {
                             returnControlDays: number | null;
                         };
                         recordedOrders: number[];
+                        recordedPurchases: {
+                            claimId: number;
+                            orderId: number | null;
+                        }[];
                         repeatedEvidence: number[][];
                     };
                 };

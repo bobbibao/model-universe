@@ -219,12 +219,17 @@ it(
           );
         const checked = hasMissingInScope ? { ...input, voucher: { ...voucher, isGuarded: true } } : input;
         const initial = legacyPromotions.evaluateCheckout(toLegacyCheckout(checked));
-        const legacy =
-          freeShipping && missing.length && !initial.evaluation
-            ? legacyPromotions.evaluateCheckout(
-                toLegacyCheckout({ ...checked, freeShipping: { ...freeShipping, isGuarded: true } }),
-              )
-            : initial;
+        // A shipping code now requires a buyback for every shop item, even outside a scoped main code.
+        const isShippingBlocked =
+          freeShipping &&
+          missing.length > 0 &&
+          !['SKU_INELIGIBLE', 'MINIMUM_ORDER', 'NO_SHIPPING_FEE'].includes(initial.freeshipRefusal ?? '');
+        const legacy = isShippingBlocked
+          ? {
+              ...legacyPromotions.evaluateCheckout(toLegacyCheckout({ ...checked, freeShipping: null })),
+              freeshipRefusal: 'MISSING_DATA',
+            }
+          : initial;
         const benefits = domain.evaluateCheckout(input);
         expect(benefits).toEqual({
           evaluation: legacy.evaluation && {

@@ -43,9 +43,9 @@ export const useMyPromotions = () => {
     }
   };
 
-  const give = (reward: IReward): void => {
+  const give = (reward: IReward, spentPoints = 0): void => {
     const { points } = reward;
-    const balance = mine && points !== undefined ? mine.member.available + points : undefined;
+    const balance = mine && points !== undefined ? mine.member.available - spentPoints + points : undefined;
     celebrateReward({ ...reward, balance });
     void reload();
   };

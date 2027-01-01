@@ -105,6 +105,12 @@ export const GiftFormSection = ({ gift, onClose, onSaved, onStatusChange }: IGif
         : undefined,
     products: selectedProducts.length > GIFT_PRODUCT_MAX ? `Chọn tối đa ${GIFT_PRODUCT_MAX} sản phẩm.` : undefined,
   };
+  const addProducts = (products: readonly ProductRow[]) => {
+    const added = products.map(({ id, name, imageUrl }) => ({ id, name, imageUrl }));
+    setSelectedProducts((current) => [...current, ...added]);
+    const label = products.length === 1 ? products[0]?.name : `${products.length} sản phẩm`;
+    setStatusMessage(`Đã thêm ${label} vào điều kiện tặng.`);
+  };
   const shownErrors = isChecked ? errors : undefined;
   const displayProblem = giftProblemOf(problem, refusalReason);
 
@@ -293,12 +299,9 @@ export const GiftFormSection = ({ gift, onClose, onSaved, onStatusChange }: IGif
               takenIds={selectedProducts.map(({ id }) => id)}
               isBlocked={isPartnerProduct}
               detailOf={productDetailOf}
+              bulk={{ limit: GIFT_PRODUCT_MAX, onPick: addProducts }}
               onPick={(product) => {
-                setSelectedProducts((current) => [
-                  ...current,
-                  { id: product.id, name: product.name, imageUrl: product.imageUrl },
-                ]);
-                setStatusMessage(`Đã thêm ${product.name} vào điều kiện tặng.`);
+                addProducts([product]);
               }}
             />
             <p className="text-xs text-muted dark:text-bodydark">

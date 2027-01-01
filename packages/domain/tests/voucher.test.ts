@@ -161,6 +161,24 @@ describe('checkout', () => {
     });
   });
 
+  it.each([true, false])(
+    'keeps a scoped discount but blocks free shipping on unpriced goods (guarded %s)',
+    (isGuarded) => {
+      const result = evaluateCheckout({
+        ...input,
+        lines: [...input.lines, line(6_000_000, null, { sku: 'B' })],
+        voucher: { ...percent(1000), eligibleSkus: ['A'] },
+        freeShipping: { minimumOrderVnd: 0, maximumVnd: 30_000, isGuarded },
+      });
+      expect(result).toMatchObject({
+        voucherDiscountVnd: 111_111,
+        voucherRefusal: null,
+        shippingDiscountVnd: 0,
+        freeShippingRefusal: 'MISSING_DATA',
+      });
+    },
+  );
+
   it('pays the shipping up to its limit and counts it as a cost', () => {
     const benefits = evaluateCheckout(input);
     expect(benefits).toMatchObject({ voucherDiscountVnd: 111_111, shippingDiscountVnd: 30_000 });

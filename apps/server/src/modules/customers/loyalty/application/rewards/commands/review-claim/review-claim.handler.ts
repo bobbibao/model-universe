@@ -6,12 +6,7 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interface.js';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
-import {
-  websiteOrderIds,
-  purchaseReferences,
-  type Claim,
-  type IClaim,
-} from '../../../../domain/rewards/claim.entity.js';
+import { purchaseReferences, type Claim, type IClaim } from '../../../../domain/rewards/claim.entity.js';
 import { CLAIM_REPOSITORY, type IClaimRepository } from '../../claim.repository.interface.js';
 import { type IPointLedger, POINT_LEDGER } from '../../../points/point-ledger.interface.js';
 import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../../points/purchase-records.interface.js';
@@ -90,7 +85,7 @@ export class ReviewClaimHandler implements ICommandHandler<ReviewClaimCommand> {
       const references = [verifiedReference, ...purchaseReferences(claim.props)];
       if (await this.claims.lockVerifiedReference(references, transaction))
         throw new ConflictError('This purchase gave points already.', { reason: 'PURCHASE_REWARDED' });
-      if ((await this.records.existingOrderIds(websiteOrderIds(references), transaction)).length)
+      if ((await this.records.recordedPurchases([claim.props], transaction)).length)
         throw new ConflictError('The shop recorded this order.', { reason: 'PURCHASE_RECORDED' });
       sourceReference = `historical:${verifiedReference}`;
     } else {

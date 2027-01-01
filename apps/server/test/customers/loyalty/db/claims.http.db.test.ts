@@ -4,7 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
 import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
-import { addOrder } from '#test/fakes/order-rows.js';
+import { addOrder, addWaybill } from '#test/fakes/order-rows.js';
 import { png } from '#test/fakes/pictures.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { insertRow } from '#test/support/insert-row.js';
@@ -285,4 +285,52 @@ it('raises the member tier and withdraws the credit without creating sales', asy
       type: QueryTypes.SELECT,
     }),
   ).toEqual([]);
+});
+
+it.each(['transferCode', 'trackingCode'] as const)(
+  'matches a website order by %s without its order number',
+  async (field) => {
+    const { id: orderId } = await addOrder(sequelize, [], { user_id: userId });
+    const code = `bank-or-carrier-${orderId}`;
+    if (field === 'transferCode') {
+      await insertRow(sequelize, 'payments.order_prepayment', {
+        order_id: orderId,
+        kind: 'receipt',
+        amount_vnd: 900000,
+        external_reference: `PAYOS-${code}`,
+        reason: 'Test',
+      });
+    } else {
+      const id = await addWaybill(sequelize, orderId);
+      await sequelize.query('UPDATE shipping.order_shipment SET tracking_number=:code WHERE id=:id', {
+        replacements: { id, code },
+      });
+    }
+    const claimId = await submitted({ [field]: code });
+    await review(claimId).expect(409);
+    expect(await ledger()).toEqual([]);
+    const queue = await http().get(ADMIN_URL).set(admin).expect(200);
+    expect(queue.body).toMatchObject({ recordedPurchases: expect.arrayContaining([{ claimId, orderId }]) });
+  },
+);
+
+it('does not mistake a numeric bank reference for a website order ID', async () => {
+  const { id } = await addOrder(sequelize, [], { user_id: userId });
+  await review(await submitted({ transferCode: String(id) })).expect(200);
+});
+
+it('keeps the type of a numeric bank reference confirmed by staff', async () => {
+  const { id } = await addOrder(sequelize, [], { user_id: userId });
+  const transferCode = String(id).padStart(10, '0');
+  await review(await submitted({ transferCode }), { verifiedReference: transferCode }).expect(200);
+});
+
+it('credits a bank transfer only once with or without its payOS prefix', async () => {
+  const transferCode = 'FT12345678';
+  const first = await submitted({ transferCode });
+  await addUser(++userId);
+  const second = await submitted({ transferCode: 'PAYOS-' + transferCode });
+  await review(first).expect(200);
+  await review(second).expect(409);
+  expect(await ledger()).toEqual([]);
 });
