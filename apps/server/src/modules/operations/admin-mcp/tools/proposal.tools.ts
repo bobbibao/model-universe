@@ -12,13 +12,13 @@ const PER_PAGE = 20;
 
 @ConnectedTools()
 export class ProposalTools {
-  private readonly shopUrl: string;
+  private readonly adminUrl: string;
 
   constructor(
     private readonly queryBus: QueryBus,
     config: ConfigService<Env, true>,
   ) {
-    this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
+    this.adminUrl = config.get('ADMIN_PUBLIC_URL', { infer: true });
   }
 
   @Tool({
@@ -34,7 +34,7 @@ export class ProposalTools {
     const { items, ...found } = await this.queryBus.execute(asked);
     return {
       ...{ page: found.page, perPage: found.perPage, total: found.total },
-      approvalUrl: `${this.shopUrl}${PROPOSALS_PAGE}`,
+      approvalUrl: `${this.adminUrl}${PROPOSALS_PAGE}`,
       // Who decided is a colleague, whose name stays in the shop.
       proposals: items.map(({ change, createdAt, ...proposal }) => ({
         ...{ id: proposal.id, changeId: proposal.changeId, productId: proposal.productId, sku: proposal.sku },

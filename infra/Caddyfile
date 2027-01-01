@@ -1,6 +1,8 @@
 # The door of the platform: /api goes to the api process, /admin is files, the rest are the pages of the shop.
 {
 	admin off
+	# Before the addresses are sent on.
+	order error before redir
 	# TLS ends at the edge in front of this proxy.
 	auto_https off
 	servers {
@@ -27,9 +29,9 @@
 	header @labels >X-Frame-Options "SAMEORIGIN"
 	header @not_labels >X-Frame-Options "DENY"
 
-	# A shop to try things out on, such as staging.example.com, must not stand beside the real one in a search engine.
-	@staging header_regexp Host ^staging\.
-	header @staging X-Robots-Tag "noindex, nofollow"
+	# Neither the admin site nor a shop to try things out on, such as staging.example.com, belongs into a search engine.
+	@hidden header_regexp Host ^(admin|staging)\.
+	header @hidden X-Robots-Tag "noindex, nofollow"
 
 	# Pictures of the old shop moved to the media host under the same paths; without one there is nowhere to send them.
 	@moved {
@@ -37,6 +39,21 @@
 		expression `"{$MEDIA_PUBLIC_URL}" != ""`
 	}
 	redir @moved {$MEDIA_PUBLIC_URL}{uri} 301
+
+	# An admin site with an address of its own is only there: the shop has neither its pages nor its part of the api.
+	@no_admin {
+		not header_regexp Host ^admin\.
+		expression `"{$ADMIN_PUBLIC_URL}" != ""`
+		path /admin /admin/* /vi/admin /vi/admin/* /en/admin /en/admin/* /api/v1/admin /api/v1/admin/* /api/mcp/admin /.well-known/oauth-protected-resource/api/mcp/admin
+	}
+	error @no_admin 404
+	# And its host has nothing of the shop: links and older pictures lead there.
+	@only_admin {
+		header_regexp Host ^admin\.
+		expression `"{$ADMIN_PUBLIC_URL}" != ""`
+		not path / /vi /en /admin /admin/* /vi/admin /vi/admin/* /en/admin /en/admin/* /api/* /.well-known/* /uploads/* /images/catalog/*
+	}
+	redir @only_admin {$SHOP_PUBLIC_URL}{uri}
 
 	# Photos and videos that go through the api: ten photos of 5 MB, or one file of 50 MB.
 	@files path /api/v1/admin/products/pictures /api/v1/admin/marketing/assets /api/v1/partners/listings/photos

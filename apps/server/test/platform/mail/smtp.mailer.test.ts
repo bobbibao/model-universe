@@ -17,7 +17,3 @@ beforeEach(() => sendMail.mockReset().mockResolvedValue({ messageId: '1' }));
 it('writes to the customer', async () => {
   expect(await sentTo({})).toBe('khach@example.com');
 });
-
-it('writes to nobody but the one address of a rehearsal', async () => {
-  expect(await sentTo({ MAIL_ONLY_TO: 'chu-shop@example.com' })).toBe('chu-shop@example.com');
-});

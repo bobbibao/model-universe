@@ -5,12 +5,18 @@ import type { ShopProductAnswer, ShopProductPageAnswer } from './product.schema.
 const absoluteUrl = (address: string, shopUrl: string): string =>
   address.startsWith('/') ? `${shopUrl}${address}` : address;
 
+/** The addresses of the shop and of the admin site. */
+export interface ISites {
+  readonly shopUrl: string;
+  readonly adminUrl: string;
+}
+
 /** Field by field: the products of staff also hold the cost and the supplier, which stay in the shop. */
-const factsOf = (product: IAdminProductCard | IStaffProduct, shopUrl: string) => ({
+const factsOf = (product: IAdminProductCard | IStaffProduct, { shopUrl, adminUrl }: ISites) => ({
   id: product.id,
   sku: product.sku,
   name: product.name,
-  adminUrl: `${shopUrl}/admin/products/${product.id}`,
+  adminUrl: `${adminUrl}/admin/products/${product.id}`,
   shopUrl: `${shopUrl}/san-pham/${product.slug}`,
   imageUrl: absoluteUrl(product.imageUrl, shopUrl),
   brandName: product.brandName,
@@ -33,13 +39,13 @@ const factsOf = (product: IAdminProductCard | IStaffProduct, shopUrl: string) =>
   updatedAt: product.updatedAt.toISOString(),
 });
 
-export const shopProductOf = (product: IAdminProductCard, shopUrl: string): ShopProductAnswer => ({
-  ...factsOf(product, shopUrl),
+export const shopProductOf = (product: IAdminProductCard, sites: ISites): ShopProductAnswer => ({
+  ...factsOf(product, sites),
   category: product.category?.name ?? null,
 });
 
-export const shopProductPageOf = (product: IStaffProduct, shopUrl: string): ShopProductPageAnswer => ({
-  ...factsOf(product, shopUrl),
+export const shopProductPageOf = (product: IStaffProduct, sites: ISites): ShopProductPageAnswer => ({
+  ...factsOf(product, sites),
   categoryId: product.categoryId,
   contentVersion: product.contentVersion,
   assemblyState: product.assemblyState,
@@ -50,7 +56,7 @@ export const shopProductPageOf = (product: IStaffProduct, shopUrl: string): Shop
   includedAccessories: [...product.includedAccessories],
   missingAccessories: [...product.missingAccessories],
   defects: [...product.defects],
-  images: product.images.map((image) => absoluteUrl(image, shopUrl)),
+  images: product.images.map((image) => absoluteUrl(image, sites.shopUrl)),
   description: product.description,
   descriptionVi: product.descriptionVi,
   descriptionEn: product.descriptionEn,

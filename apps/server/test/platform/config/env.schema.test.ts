@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { envSchema } from '#platform/config/env.schema.js';
+import { configSchema, envSchema } from '#platform/config/env.schema.js';
 
 const valid = {
   DATABASE_URL: 'postgres://user:secret@localhost:5432/shop',
@@ -28,6 +28,12 @@ describe('envSchema', () => {
     ['on', true],
   ])('reads the switch of automatic refunds: %s', (REFUND_TO_SOURCE_AUTO, isOn) => {
     expect(envSchema.parse({ ...valid, REFUND_TO_SOURCE_AUTO }).REFUND_TO_SOURCE_AUTO).toBe(isOn);
+  });
+
+  it('finds the admin site in the shop until it has an address of its own', () => {
+    expect(configSchema.parse({ ...valid, ADMIN_PUBLIC_URL: '' }).ADMIN_PUBLIC_URL).toBe('https://shop.example');
+    const ADMIN_PUBLIC_URL = 'https://admin.example/';
+    expect(configSchema.parse({ ...valid, ADMIN_PUBLIC_URL }).ADMIN_PUBLIC_URL).toBe('https://admin.example');
   });
 
   it('simulates marketing until somebody asks for the real accounts', () => {

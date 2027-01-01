@@ -30,8 +30,8 @@ export interface IAccessToken {
 export interface IAuthorizationServer {
   /** Whether the server has the key it signs with. */
   readonly isConfigured: boolean;
-  /** What it calls itself: the address of the shop. */
-  readonly issuer: string;
+  /** What it calls itself: to admins the address of their site, to customers the one of the shop. */
+  readonly issuers: Readonly<Record<Audience, string>>;
   /** The endpoints its tokens are for, each for one of them. */
   readonly resources: Readonly<Record<Audience, string>>;
   /** Answers a request to one of the addresses of the sign-in. */

@@ -62,7 +62,7 @@ SHOP_PUBLIC_URL=$local_url
 export DOOR_PORT=$port HTTP_PORT=$((port + 1)) SHOP_PUBLIC_URL
 export MEDIA_PUBLIC_URL=$SHOP_PUBLIC_URL/mu-media
 compose() {
-  docker compose --project-name mu-moved --file compose.yaml --file staging/compose.yaml --env-file "$env_file" "$@"
+  docker compose --project-name mu-moved --file compose.yaml --file move.compose.yaml --env-file "$env_file" "$@"
 }
 psql() { compose exec -T postgres psql --quiet --username mu --set ON_ERROR_STOP=1 "$@"; }
 # As the person who runs this, because only they may read the private files.

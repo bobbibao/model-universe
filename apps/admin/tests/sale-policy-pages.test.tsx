@@ -13,7 +13,7 @@ describe('sales', () => {
   const WEEKLY = { enabled: false, minAgeDays: 60, productLimit: 12, maxPercent: 25 };
   const shop = {
     ...me,
-    'GET sales': () => ({ body: { campaigns: [campaignOf()], weeklyRule: WEEKLY } }),
+    'GET sales': () => ({ body: { campaigns: [campaignOf()], weeklyRule: WEEKLY, shopUrl: 'https://shop.example' } }),
     'GET sales/candidates': () => ({
       body: [
         candidateOf(),

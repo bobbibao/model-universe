@@ -3,6 +3,8 @@ import type { Topic } from '../../domain/alert.policy.js';
 export interface INotificationOptions {
   /** The address of the shop, for the links in messages. */
   readonly shopUrl: string;
+  /** The address of the admin site, without `/admin`. */
+  readonly adminUrl: string;
   /** The Telegram group of everything without a group of its own. */
   readonly mainChatId: string | undefined;
   /** The groups set by hand; they win over the linked ones. */

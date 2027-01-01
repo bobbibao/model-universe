@@ -167,8 +167,9 @@ Accepted on 2026-12-29. The owner asks for changes in Claude or ChatGPT, and the
 - **ChatGPT signs.** Its document asks for `private_key_jwt`, so each request for a token carries a proof signed with its
   key (RS256), good once, for us, and for 10 minutes at most. The address of its keys is in the list too: a document that
   names other keys, or none, is refused. Claude has no keys and is a public client; PKCE protects both.
-- **One origin.** Issuer, endpoint and consent page are all under `SHOP_PUBLIC_URL`, whatever host was asked, because the
-  cookie of an admin belongs to one host. An admin who works at `admin.<shop>` signs in once more at the shop.
+- **One origin for each audience.** Issuer, endpoint and consent page of admins are all under `ADMIN_PUBLIC_URL`, those of
+  customers under `SHOP_PUBLIC_URL`, because the cookies of a sign-in belong to one host. Where both are the same address,
+  one server serves both.
 - **Tokens** are random words that mean nothing outside, are kept as hashes, and are looked up at every call. A withdrawal, a
   new password, a lost role or the switch therefore counts at once. An access token lives 15 minutes; a refresh token is
   good for one use, and its second use ends the connection. A connection ends after 30 days without use, and after 90.

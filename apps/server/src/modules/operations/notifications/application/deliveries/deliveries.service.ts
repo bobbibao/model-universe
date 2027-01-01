@@ -44,6 +44,9 @@ export interface IDeliveryView extends IMessageState {
 const BATCH_SIZE = 5;
 const MAX_TURNS = 20;
 
+/** Nobody has an address below it (RFC 2606). The copy of the shop for staging gives one to every real customer. */
+const NOBODYS_DOMAIN = '.invalid';
+
 /** Kept short: it is shown to staff. */
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error)).slice(0, 500);
 
@@ -153,6 +156,7 @@ export class DeliveriesService {
 
   private async email({ recipient: to, subject, body: html, mailbox }: IClaimedDelivery): Promise<ISent> {
     if (!this.mailer.isConfigured()) return { obstacle: 'Email is not configured.' };
+    if (to.endsWith(NOBODYS_DOMAIN)) return { obstacle: 'The address belongs to nobody.' };
     return { messageId: await this.mailer.send({ to, subject, html, mailbox }) };
   }
 

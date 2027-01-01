@@ -136,6 +136,7 @@ import { NoticesController } from './presentation/customer/notices.controller.js
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>): INotificationOptions => ({
         shopUrl: config.get('SHOP_PUBLIC_URL', { infer: true }),
+        adminUrl: config.get('ADMIN_PUBLIC_URL', { infer: true }),
         mainChatId: config.get('TELEGRAM_CHAT_ID', { infer: true }),
         chatIds: {
           orders: config.get(CHAT_OF_TOPIC.orders, { infer: true }),

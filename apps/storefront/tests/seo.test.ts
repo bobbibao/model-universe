@@ -163,6 +163,7 @@ describe('storefront SEO', () => {
   it('builds root metadata with metadataBase, icons, and optional verification tags', () => {
     const root = buildRootMetadata({
       siteUrl: base,
+      adminUrl: 'https://admin.example/admin/',
       apiUrl: 'https://api.example',
       mediaUrl: undefined,
       hasAssistant: false,
@@ -180,6 +181,7 @@ describe('storefront SEO', () => {
     const englishRoot = buildRootMetadata(
       {
         siteUrl: base,
+        adminUrl: 'https://admin.example/admin/',
         apiUrl: 'https://api.example',
         mediaUrl: undefined,
         hasAssistant: false,

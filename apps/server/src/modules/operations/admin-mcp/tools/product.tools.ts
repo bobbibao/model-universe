@@ -6,7 +6,7 @@ import { CategoriesService } from '../../../catalog/categories/index.js';
 import { ConditionsFacade } from '../../../catalog/conditions/index.js';
 import { StockFacade } from '../../../catalog/inventory/index.js';
 import { ProductsFacade } from '../../../catalog/products/index.js';
-import { shopProductOf, shopProductPageOf } from './product.answers.js';
+import { type ISites, shopProductOf, shopProductPageOf } from './product.answers.js';
 import {
   catalogChoicesAnswerSchema,
   type ListShopProductsDto,
@@ -25,7 +25,7 @@ const MAX_CORRECTIONS = 20;
 /** The products as the admin site shows them, for the assistants of admins. */
 @ConnectedTools()
 export class ProductTools {
-  private readonly shopUrl: string;
+  private readonly sites: ISites;
 
   constructor(
     private readonly products: ProductsFacade,
@@ -34,7 +34,10 @@ export class ProductTools {
     private readonly stock: StockFacade,
     config: ConfigService<Env, true>,
   ) {
-    this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
+    this.sites = {
+      shopUrl: config.get('SHOP_PUBLIC_URL', { infer: true }),
+      adminUrl: config.get('ADMIN_PUBLIC_URL', { infer: true }),
+    };
   }
 
   @Tool({
@@ -63,7 +66,7 @@ export class ProductTools {
     );
     return {
       ...{ page: found.page, perPage: found.perPage, total: found.total },
-      products: found.items.map((product) => shopProductOf(product, this.shopUrl)),
+      products: found.items.map((product) => shopProductOf(product, this.sites)),
     };
   }
 
@@ -78,7 +81,7 @@ export class ProductTools {
     ...readTool('products:read'),
   })
   async getShopProduct({ productId }: ProductIdDto): Promise<z.input<typeof shopProductAnswerSchema>> {
-    return shopProductPageOf(await this.products.getForStaff(productId), this.shopUrl);
+    return shopProductPageOf(await this.products.getForStaff(productId), this.sites);
   }
 
   @Tool({

@@ -31,13 +31,19 @@ const opensAdmin = async (address: string): Promise<boolean> => {
   }
 };
 
-/** The admin site is always at `/admin/` of the shop; a host of its own is wanted before the shop opens. */
+/** At an address of its own, which is wanted before the shop opens, or at `/admin/` of the shop, and never at both. */
 export const adminAddressCheck = checkOf({
   title: 'Địa chỉ của trang quản trị',
   advice: ADMIN_ADVICE,
   needs: ['SHOP_PUBLIC_URL'],
   whenEmpty: isUnset,
-  run: async ({ SHOP_PUBLIC_URL: shopUrl }) => {
+  run: async ({ SHOP_PUBLIC_URL: shopUrl, ADMIN_PUBLIC_URL: adminUrl }) => {
+    if (adminUrl !== undefined && adminUrl !== shopUrl) {
+      if (!(await opensAdmin(adminUrl))) return wrong(`${adminUrl} chưa mở ra trang quản trị.`, ADMIN_ADVICE);
+      return (await opensAdmin(`${shopUrl}/admin/`))
+        ? wrong(`${shopUrl}/admin/ vẫn mở ra trang quản trị.`, 'chạy lại caddy để nhận ADMIN_PUBLIC_URL.')
+        : ok(`Chỉ ở ${adminUrl}.`);
+    }
     const url = new URL(shopUrl);
     url.hostname = `admin.${url.hostname}`;
     const [hasOwnHost, isInShop] = await Promise.all([opensAdmin(url.origin), opensAdmin(`${shopUrl}/admin/`)]);

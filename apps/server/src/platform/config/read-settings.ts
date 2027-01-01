@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { type Env, envSchema } from './env.schema.js';
 
-type Required = 'DATABASE_URL' | 'REDIS_URL' | 'SHOP_PUBLIC_URL';
+type Required = 'ADMIN_PUBLIC_URL' | 'DATABASE_URL' | 'REDIS_URL' | 'SHOP_PUBLIC_URL';
 export type Settings = Omit<Env, Required> & Partial<Pick<Env, Required>>;
 
 export interface ISettingsReading {

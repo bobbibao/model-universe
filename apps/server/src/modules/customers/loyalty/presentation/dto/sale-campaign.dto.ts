@@ -51,6 +51,8 @@ export const saleCampaignResponseSchema = z.object({
 export const saleCampaignsResponseSchema = z.object({
   campaigns: z.array(saleCampaignResponseSchema),
   weeklyRule: weeklySaleRuleSchema,
+  /** The address of the shop, for links to a sale. */
+  shopUrl: z.string(),
 });
 
 export const saleCandidatesResponseSchema = z.array(

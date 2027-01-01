@@ -130,7 +130,8 @@ export const createConnectionsTestbed = async ({
   const openBrowser = (host = 'shop.example', actor: Record<string, string> = owner, audience: Audience = 'admin') => {
     const cookies = new Map<string, string>();
     const send = async (method: 'get' | 'post', url: string, body?: object): Promise<Response> => {
-      const path = url.startsWith(SHOP) ? url.slice(SHOP.length) : url;
+      const { pathname, search } = new URL(url, SHOP);
+      const path = pathname + search;
       const jar = [...cookies].map(([name, value]) => `${name}=${value}`).join('; ');
       const client = http();
       const answer = await client[method](path)

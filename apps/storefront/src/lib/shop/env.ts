@@ -15,6 +15,7 @@ const tagId = z
 
 const envSchema = z.object({
   SHOP_PUBLIC_URL: z.string().trim().optional(),
+  ADMIN_PUBLIC_URL: z.string().trim().optional(),
   SHOP_API_URL: z.string().trim().optional(),
   MEDIA_PUBLIC_URL: z.string().trim().optional(),
   SHOP_HAS_ASSISTANT: z.stringbool().default(false),
@@ -28,6 +29,8 @@ const envSchema = z.object({
 
 export interface IStorefrontEnv {
   readonly siteUrl: string;
+  /** The admin site: at a host of its own, or at `/admin` of this one. */
+  readonly adminUrl: string;
   /** Where this process reaches the API; visitors reach it at `/api` of the site. */
   readonly apiUrl: string;
   /** Where the pictures that staff uploaded are; without it no page chooses among them. */
@@ -48,6 +51,7 @@ const normalizeUrl = (raw: string | undefined, fallback: string): string => {
 export const getStorefrontEnv = (source: NodeJS.ProcessEnv = process.env): IStorefrontEnv => {
   const parsed = envSchema.parse({
     SHOP_PUBLIC_URL: source.SHOP_PUBLIC_URL,
+    ADMIN_PUBLIC_URL: source.ADMIN_PUBLIC_URL,
     SHOP_API_URL: source.SHOP_API_URL,
     MEDIA_PUBLIC_URL: source.MEDIA_PUBLIC_URL,
     SHOP_HAS_ASSISTANT: source.SHOP_HAS_ASSISTANT,
@@ -68,8 +72,10 @@ export const getStorefrontEnv = (source: NodeJS.ProcessEnv = process.env): IStor
       ? parsed.NEXT_PUBLIC_BING_SITE_VERIFICATION
       : undefined;
 
+  const siteUrl = normalizeUrl(parsed.SHOP_PUBLIC_URL, DEFAULT_SITE_URL);
   return {
-    siteUrl: normalizeUrl(parsed.SHOP_PUBLIC_URL, DEFAULT_SITE_URL),
+    siteUrl,
+    adminUrl: `${normalizeUrl(parsed.ADMIN_PUBLIC_URL, siteUrl)}/admin/`,
     apiUrl: normalizeUrl(parsed.SHOP_API_URL, DEFAULT_API_URL),
     mediaUrl: parsed.MEDIA_PUBLIC_URL ? normalizeUrl(parsed.MEDIA_PUBLIC_URL, '') : undefined,
     hasAssistant: parsed.SHOP_HAS_ASSISTANT,

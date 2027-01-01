@@ -38,6 +38,8 @@ const PATHS = {
 export const SESSION_COOKIE = 'mu_connect_session';
 
 interface IParts {
+  /** Whose sign-in it is; the first one when an application does not say. */
+  readonly audiences: readonly Audience[];
   /** The endpoints a token can be for: one of them. */
   readonly resources: Readonly<Record<Audience, string>>;
   readonly audienceOf: (resource: unknown) => Audience | undefined;
@@ -68,6 +70,7 @@ const readDocument = async (web: PublicWebReader, address: string): Promise<Resp
 
 /** OAuth 2.1 for the applications we know: codes with PKCE, short tokens, and no registration. */
 export const providerConfiguration = ({
+  audiences,
   resources,
   audienceOf,
   consentUrls,
@@ -85,6 +88,7 @@ export const providerConfiguration = ({
     if (token && !(await checker.use(token.grantId ?? ''))) return undefined;
     return { accountId, claims: () => ({ sub: accountId }) };
   };
+  const [usual = 'shop'] = audiences;
   return {
     adapter: (kind) => new OauthRecordAdapter(kind, records),
     jwks: { keys: [unusedSigningKey()] },
@@ -127,7 +131,7 @@ export const providerConfiguration = ({
       const grantId = oidc.result?.consent?.grantId;
       return grantId === undefined ? Promise.resolve(undefined) : oidc.provider.Grant.find(grantId);
     },
-    interactions: { url: (_, { uid, params }) => `${consentUrls[audienceOf(params.resource) ?? 'admin']}/${uid}` },
+    interactions: { url: (_, { uid, params }) => `${consentUrls[audienceOf(params.resource) ?? usual]}/${uid}` },
     renderError: (ctx, { error }) => {
       ctx.type = 'html';
       ctx.body = refusalPage(error);
@@ -154,12 +158,12 @@ export const providerConfiguration = ({
       },
       resourceIndicators: {
         enabled: true,
-        // Applications that name none are from before customers could have one.
-        defaultResource: () => resources.admin,
+        defaultResource: () => resources[usual],
         useGrantedResource: () => true,
         getResourceServerInfo: async (_, asked) => {
           const audience = audienceOf(asked);
-          if (!audience || !(await checker.isOn(audience))) throw new errors.InvalidTarget();
+          if (!audience || !audiences.includes(audience) || !(await checker.isOn(audience)))
+            throw new errors.InvalidTarget();
           return { scope: SCOPES_OF[audience].join(' '), audience: asked, accessTokenFormat: 'opaque' };
         },
       },

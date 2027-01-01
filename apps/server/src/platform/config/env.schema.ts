@@ -42,6 +42,8 @@ export const envSchema = z
     HAS_BACKUPS: isGiven,
     /** Where customers return after paying, without a trailing slash. */
     SHOP_PUBLIC_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
+    /** Where the admin site is when it has a host of its own; the shop then has no `/admin`. Empty: at `/admin` of the shop. */
+    ADMIN_PUBLIC_URL: optionalUrl,
     /** The owner: the admin account with every scope, who gives scopes to the other admins. */
     ADMIN_EMAIL: optionalSecret.transform((email) => email?.toLowerCase()),
     /** The account that receives transfers people make by hand; without all three the shop sends it itself. */
@@ -69,8 +71,6 @@ export const envSchema = z
     SMTP_FROM_ORDERS: optionalSecret,
     SMTP_ORDERS_USER: optionalSecret,
     SMTP_ORDERS_PASS: optionalSecret,
-    /** A rehearsal with the customers of the real shop: every email goes to this address, and none to them. */
-    MAIL_ONLY_TO: optionalSecret,
     /** The shop's bot. A group of staff follows a topic after somebody writes `/ketnoi <topic>` in it. */
     TELEGRAM_BOT_TOKEN: optionalSecret,
     /** Set a group by hand: for everything, or for one topic. */
@@ -210,4 +210,10 @@ export const envSchema = z
     },
   );
 
-export type Env = z.infer<typeof envSchema>;
+/** The same, with what follows from another variable. */
+export const configSchema = envSchema.transform((env) => ({
+  ...env,
+  ADMIN_PUBLIC_URL: env.ADMIN_PUBLIC_URL ?? env.SHOP_PUBLIC_URL,
+}));
+
+export type Env = z.infer<typeof configSchema>;

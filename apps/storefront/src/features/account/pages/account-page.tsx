@@ -91,9 +91,10 @@ interface IAccountWorkspaceProps {
   readonly user: Account;
   readonly section: AccountSection;
   readonly hasAssistant: boolean;
+  readonly adminUrl: string;
 }
 
-const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProps) => {
+const AccountWorkspace = ({ user, section, hasAssistant, adminUrl }: IAccountWorkspaceProps) => {
   const t = useTranslations('accountHub');
   const tierNames = useTranslations('tiers');
   const profile = useTranslations('profile');
@@ -215,9 +216,7 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
               {t('sessionNote')}
             </span>
             <SignOutButton />
-            {user.role === 'ADMIN' || user.role === 'STAFF' ? (
-              <Link href={user.role === 'ADMIN' ? '/admin/dashboard' : '/admin/orders'}>{t('adminWorkspace')} ↗</Link>
-            ) : null}
+            {user.role === 'ADMIN' || user.role === 'STAFF' ? <a href={adminUrl}>{t('adminWorkspace')} ↗</a> : null}
           </div>
         </aside>
         <div className="account-content">
@@ -695,10 +694,11 @@ const AccountWorkspace = ({ user, section, hasAssistant }: IAccountWorkspaceProp
 export interface IAccountPageProps {
   readonly requestedSection?: string | undefined;
   readonly hasAssistant: boolean;
+  readonly adminUrl: string;
 }
 
 /** Today's /user-profile hub with sidebar navigation, collector pass, profile modals, and embedded tools. */
-export const AccountPage = ({ requestedSection, hasAssistant }: IAccountPageProps) => {
+export const AccountPage = ({ requestedSection, hasAssistant, adminUrl }: IAccountPageProps) => {
   const t = useTranslations('accountHub');
   const tAccount = useTranslations('account');
   const common = useTranslations('common');
@@ -760,5 +760,13 @@ export const AccountPage = ({ requestedSection, hasAssistant }: IAccountPageProp
     );
   }
 
-  return <AccountWorkspace key={account.id} user={account} section={normalized} hasAssistant={hasAssistant} />;
+  return (
+    <AccountWorkspace
+      key={account.id}
+      user={account}
+      section={normalized}
+      hasAssistant={hasAssistant}
+      adminUrl={adminUrl}
+    />
+  );
 };

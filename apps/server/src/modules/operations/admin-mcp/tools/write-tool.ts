@@ -23,8 +23,8 @@ export const requesterOf = (key: string, context: McpContext): IRequester => ({ 
 export const changeAnswerOf = (
   { id, productId, contentVersion, isRepeated, before, after }: IRecordedChange,
   whatNow: string,
-  shopUrl: string,
+  adminUrl: string,
 ): ChangeAnswer => ({
   ...{ changeId: id, productId, contentVersion, isRepeated, whatNow, before, after },
-  adminUrl: `${shopUrl}/admin/products/${productId}`,
+  adminUrl: `${adminUrl}/admin/products/${productId}`,
 });

@@ -65,7 +65,11 @@ const ADDRESSES = [...WELL_KNOWN_PATHS, 'oauth/{*path}', 'mcp/admin', 'mcp/accou
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>): IAuthorizationOptions => {
         const key: string | undefined = config.get('CONNECTIONS_KEY', { infer: true });
-        return { shopUrl: config.get('SHOP_PUBLIC_URL', { infer: true }), key: key ?? null };
+        const sites = {
+          admin: config.get('ADMIN_PUBLIC_URL', { infer: true }),
+          shop: config.get('SHOP_PUBLIC_URL', { infer: true }),
+        };
+        return { sites, key: key ?? null };
       },
     },
     OauthRecordRepository,

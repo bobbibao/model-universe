@@ -78,6 +78,17 @@ for path in $picture /images/catalog/a.webp; do
 done
 [[ "$(status /images/store/og-cover.jpg)" == 200 ]] || fail 'a picture of the pages must stay'
 
+# With a host of its own the admin site is there and nowhere else.
+ADMIN_PUBLIC_URL=http://admin.example.com compose up --detach --no-deps --wait caddy >/dev/null 2>&1 || fail 'the proxy does not start with an admin host'
+at() { curl --silent --output /dev/null --write-out '%{http_code} %{redirect_url}' --header "Host: $1" "$base$2"; }
+for path in /admin /admin/ /admin/orders/1 /vi/admin/orders /api/v1/admin/auth/me /api/mcp/admin; do
+  [[ "$(at shop.example.com $path)" == '404 ' ]] || fail "the shop still answers at $path: $(at shop.example.com $path)"
+done
+[[ "$(at shop.example.com /vi)" == '200 ' && "$(at admin.example.com /admin/)" == '200 ' ]] || fail 'the shop or the admin site is missing'
+[[ "$(at admin.example.com /api/v1/admin/auth/me)" == '200 ' ]] || fail 'the admin site has no api'
+[[ "$(at admin.example.com /)" == '302 http://admin.example.com/admin/' ]] || fail "the admin host starts at $(at admin.example.com /)"
+[[ "$(at admin.example.com /vi/su-kien/5)" == "302 http://localhost:$port/vi/su-kien/5" ]] || fail "a link to the shop leads to $(at admin.example.com /vi/su-kien/5)"
+
 again=$(compose run --rm migrate 2>/dev/null) || fail 'the migrations do not run a second time'
 [[ "$again" == *none* ]] || fail "the second migration run was not empty: $again"
 

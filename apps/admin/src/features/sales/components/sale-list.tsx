@@ -4,15 +4,16 @@ import { Alert } from '../../../components/feedback/alert';
 import { useCopy } from '../../../hooks/use-copy';
 import { useWrite } from '../../../hooks/use-write';
 import { useReturnFocus } from '../../../lib/focus/focus-management';
-import { briefOf, cancelSale, type SaleCampaign, salePath, STATE_LABELS, stateOf } from '../utils/sale';
+import { briefOf, cancelSale, type SaleCampaign, saleUrl, STATE_LABELS, stateOf } from '../utils/sale';
 
 interface ISaleListProps {
   readonly campaigns: readonly SaleCampaign[];
+  readonly shopUrl: string;
   readonly onSaved: () => Promise<void>;
 }
 
 /** The latest sales, each with its page in the shop. */
-export const SaleList = ({ campaigns, onSaved }: ISaleListProps) => {
+export const SaleList = ({ campaigns, shopUrl, onSaved }: ISaleListProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const copy = useCopy();
@@ -30,7 +31,7 @@ export const SaleList = ({ campaigns, onSaved }: ISaleListProps) => {
     setStopping(undefined);
   };
   const copyBrief = (campaign: SaleCampaign): Promise<void> =>
-    copy(briefOf(campaign, globalThis.location.origin), 'Đã sao chép thông tin để viết bài.');
+    copy(briefOf(campaign, shopUrl), 'Đã sao chép thông tin để viết bài.');
 
   return (
     <FormPageSection ref={section} title="Các sự kiện" className="p-4 sm:p-5">
@@ -64,7 +65,12 @@ export const SaleList = ({ campaigns, onSaved }: ISaleListProps) => {
                   Sao chép để viết bài
                 </Button>
                 <Button asChild size="sm" variant="secondary">
-                  <a href={salePath(id)} target="_blank" rel="noreferrer" aria-label={`Xem ${title} trên cửa hàng`}>
+                  <a
+                    href={saleUrl(shopUrl, id)}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Xem ${title} trên cửa hàng`}
+                  >
                     Xem trên cửa hàng
                   </a>
                 </Button>
