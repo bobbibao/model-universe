@@ -12,7 +12,7 @@ import {
   useToast,
 } from '@mu/ui';
 import { type ReactNode, type RefObject, useRef, useState } from 'react';
-import { useLoaderData, useRevalidator, useSearchParams } from 'react-router';
+import { useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { LoadProblem } from '../../../components/feedback/load-problem';
 import { useMeasuredList } from '../../../hooks/use-measured-list';
@@ -29,6 +29,7 @@ import {
   loadAlerts,
   type Notice,
   PER_PAGE,
+  topicIn,
 } from '../utils/alert';
 import { settleAlert } from '../utils/open-alerts';
 import { AlertCard } from '../components/alert-card';
@@ -167,6 +168,7 @@ const DeliveryTable = ({
 export const Page = () => {
   const data = useLoaderData<typeof loadAlerts>();
   const [search, setSearch] = useSearchParams();
+  const { location: next } = useNavigation();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
@@ -269,14 +271,15 @@ export const Page = () => {
     >
       {data.tab === 'alerts' ? (
         <TopicFilter
-          topic={data.topic}
+          // The pressed topic answers the click at once; its alerts follow.
+          topic={next?.pathname === '/alerts' ? topicIn(new URLSearchParams(next.search)) : data.topic}
           openCounts={data.alerts.openCounts}
           onChange={(topic) => {
-            const next = new URLSearchParams(search);
-            if (topic) next.set('topic', topic);
-            else next.delete('topic');
-            next.set('page', '1');
-            setSearch(next);
+            const wanted = new URLSearchParams(search);
+            if (topic) wanted.set('topic', topic);
+            else wanted.delete('topic');
+            wanted.set('page', '1');
+            setSearch(wanted);
           }}
         />
       ) : null}

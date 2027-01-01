@@ -65,6 +65,10 @@ export const fetchDeliveries = async (
     }),
   );
 
+/** The topic an address asks for. */
+export const topicIn = (search: URLSearchParams): AlertTopic | undefined =>
+  TOPICS.find(({ value }) => value === search.get('topic'))?.value;
+
 /** Only what the open tab shows. */
 export const loadAlerts = async ({ request }: LoaderFunctionArgs) => {
   const search = new URL(request.url).searchParams;
@@ -85,7 +89,7 @@ export const loadAlerts = async ({ request }: LoaderFunctionArgs) => {
       // What waits for somebody comes first.
       const status =
         wanted === ALL ? undefined : (ALERT_STATUSES.find(({ value }) => value === wanted)?.value ?? 'open');
-      const topic = TOPICS.find(({ value }) => value === search.get('topic'))?.value;
+      const topic = topicIn(search);
       const answer = await shopApi.GET('/api/v1/admin/notifications/alerts', {
         params: { query: { ...query, ...(status && { status }), ...(topic && { topic }) } },
       });

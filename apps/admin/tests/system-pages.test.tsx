@@ -213,6 +213,13 @@ describe('alerts and messages', () => {
     });
     const topics = within(await screen.findByRole('group', { name: 'Chủ đề' }));
     expect(topics.getByRole('button', { name: /^Tất cả\s*5/ })).toHaveAttribute('aria-pressed', 'true');
+    // The server takes its time; the pressed button does not wait for it.
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (input: Request | string, init?: RequestInit) => {
+      const answer = await baseFetch(input, init);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return answer;
+    });
     await user.click(topics.getByRole('button', { name: /^Yêu cầu của khách\s*3/ }));
     await waitFor(() => {
       expect(calls.filter(({ call }) => call === 'GET notifications/alerts').at(-1)?.search).toContain(
