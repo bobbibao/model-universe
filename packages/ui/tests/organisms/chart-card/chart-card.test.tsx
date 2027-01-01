@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   BarChartCard,
   CHART_COLORS,
-  CHART_FONT,
+  CHART_BAD,
   ChartCard,
   DonutChartCard,
   LineChartCard,
@@ -58,7 +58,7 @@ describe('ChartCard', () => {
 });
 
 describe('LineChartCard', () => {
-  it('configures smooth gradient area options and locale-aware default formatters', () => {
+  it('draws a straight line in the color that leads, with locale-aware default formatters', () => {
     captureChartProps.mockReset();
 
     render(
@@ -78,10 +78,10 @@ describe('LineChartCard', () => {
 
     const call = captureChartProps.mock.calls[0]?.[0];
     expect(call).toBeDefined();
-    expect(call?.options.chart?.fontFamily).toBe(CHART_FONT);
+    expect(call?.options.chart?.fontFamily).toBe('inherit');
     expect(call?.options.colors).toEqual([CHART_COLORS[0]]);
-    expect(call?.options.stroke?.curve).toBe('smooth');
-    expect(call?.options.fill?.type).toBe('gradient');
+    expect(call?.options.stroke?.curve).toBe('straight');
+    expect(call?.options.fill?.type).toBe('solid');
     expect(call?.series).toEqual([{ name: 'Doanh thu', data: [1000, 2500] }]);
 
     const tooltipFormatter = call?.options.tooltip?.y;
@@ -239,6 +239,50 @@ describe('SeriesChartCard', () => {
       ['Đơn', true, false],
       ['Doanh thu', true, true],
     ]);
+  });
+
+  it('takes soft colors for bars and dark ones for lines, unless a series has its own', () => {
+    render(
+      <SeriesChartCard
+        title="Theo ngày"
+        categories={['1', '2']}
+        series={[orders, { ...orders, name: 'Hủy', color: CHART_BAD }, sales]}
+        chartComponent={MockApexChart}
+      />,
+    );
+    expect(captureChartProps.mock.lastCall?.[0].options.colors).toEqual([CHART_COLORS[1], CHART_BAD, CHART_COLORS[0]]);
+  });
+
+  it('lets each bar grow once for the values it shows, and none for who wants no motion', () => {
+    const animate = vi.fn();
+    const show = (values: readonly number[]) => (
+      <SeriesChartCard
+        title="Theo ngày"
+        categories={['1', '2']}
+        series={[{ ...orders, values }]}
+        chartComponent={MockApexChart}
+      />
+    );
+    const chart = document.createElement('div');
+    chart.innerHTML =
+      '<svg><g class="apexcharts-bar-series"><g class="apexcharts-series"><path class="apexcharts-bar-area"/><path class="apexcharts-bar-area"/></g></g></svg>';
+    for (const bar of chart.querySelectorAll('path')) Object.assign(bar, { animate });
+    // The types of the library leave out what it hands over here.
+    const draw = () => {
+      const events = captureChartProps.mock.lastCall?.[0].options.chart?.events;
+      (events?.updated as unknown as (drawn: { el: Element }) => void)({ el: chart });
+    };
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { rerender } = render(show([2, 3]));
+    draw();
+    expect(animate).not.toHaveBeenCalled();
+
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    rerender(show([4, 5]));
+    draw();
+    draw();
+    expect(animate).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
   });
 
   it('says so when nothing happened', () => {

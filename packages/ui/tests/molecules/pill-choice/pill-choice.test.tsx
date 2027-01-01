@@ -31,16 +31,28 @@ describe('PillChoice', () => {
     vi.restoreAllMocks();
   });
 
-  it('slides one ground to the pressed choice, the side in front first', () => {
+  it('lies under the pressed choice at once, and only looks as if it still came from the old one', () => {
     layOut();
+    const animate = vi.fn();
     const { rerender } = render(choiceOf(['Ngày']));
-    const mark = screen.getByRole('group', { name: 'Theo' }).firstElementChild;
-    expect(mark).toHaveStyle({ left: '0px', right: '120px', opacity: '1' });
-    expect(mark).toHaveStyle({ transition: 'none' });
+    const mark = screen.getByRole('group', { name: 'Theo' }).firstElementChild as HTMLElement;
+    Object.assign(mark, { animate });
+    expect(mark).toHaveStyle({ left: '0px', opacity: '1' });
 
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
     rerender(choiceOf(['Năm']));
-    expect(mark).toHaveStyle({ left: '120px', right: '0px' });
-    expect((mark as HTMLElement).style.transition).toMatch(/left 420ms.*right 260ms/);
+    expect(mark).toHaveStyle({ left: '120px' });
+    expect(animate).toHaveBeenCalledOnce();
+    expect(animate.mock.lastCall?.[0]).toMatchObject([
+      { transform: 'translate(-120px, 0px) scale(1, 1)' },
+      { transform: 'none' },
+    ]);
+
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    rerender(choiceOf(['Ngày']));
+    expect(mark).toHaveStyle({ left: '0px' });
+    expect(animate).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
 
     rerender(choiceOf([]));
     expect(mark).toHaveStyle({ opacity: '0' });

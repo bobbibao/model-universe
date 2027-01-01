@@ -1,5 +1,5 @@
-import { Button, formatCompactVnd, Money, SeriesChartCard } from '@mu/ui';
-import { useMemo, useState } from 'react';
+import { Arrive, CHART_BAD, formatCompactVnd, Money, PillChoice, SeriesChartCard } from '@mu/ui';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { countText, dayText } from '../utils/report';
 import {
   bandSlices,
@@ -29,21 +29,14 @@ const MeasurePicker = ({
   readonly measure: Measure;
   readonly onPick: (next: Measure) => void;
 }) => (
-  <div role="group" aria-label="Chỉ số của biểu đồ" className="flex flex-wrap gap-1.5">
-    {(Object.keys(MEASURES) as Measure[]).map((key) => (
-      <Button
-        key={key}
-        size="sm"
-        variant={key === measure ? 'primary' : 'secondary'}
-        aria-pressed={key === measure}
-        onClick={() => {
-          onPick(key);
-        }}
-      >
-        {MEASURES[key]}
-      </Button>
-    ))}
-  </div>
+  <PillChoice
+    isFramed
+    label="Chỉ số của biểu đồ"
+    options={(Object.keys(MEASURES) as Measure[]).map((value) => ({
+      ...{ value, label: MEASURES[value], isPressed: value === measure },
+    }))}
+    onPick={onPick}
+  />
 );
 
 const salesFigures = ({ current, previous }: PlacedOrders): readonly IFigure[] => [
@@ -99,26 +92,28 @@ const Composition = ({ report: { series, previousSeries } }: { readonly report: 
     <>
       <Pair>
         <SeriesChartCard
+          isFilling
           title="Thu về, giảm giá và hỗ trợ phí giao"
           categories={categories}
           series={[
-            { name: 'Tiền hàng đã đặt', type: 'bar', color: '#10B981', values: sales },
-            { name: 'Giảm giá', type: 'bar', color: '#FBBF24', values: series.map(({ discountVnd }) => discountVnd) },
+            { name: 'Tiền hàng đã đặt', type: 'bar', values: sales },
+            { name: 'Giảm giá', type: 'bar', values: series.map(({ discountVnd }) => discountVnd) },
             {
-              ...{ name: 'Hỗ trợ phí giao', type: 'bar', color: '#FB7185' },
+              ...{ name: 'Hỗ trợ phí giao', type: 'bar', color: CHART_BAD },
               values: series.map(({ shippingDiscountVnd }) => shippingDiscountVnd),
             },
           ]}
           formatValue={compactVnd}
         />
         <SeriesChartCard
+          isFilling
           title="Tiền hàng và giá trị đơn trung bình"
           subtitle="Giá trị đơn trung bình theo trục bên phải"
           categories={categories}
           series={[
             { name: 'Tiền hàng đã đặt', type: 'bar', values: sales },
             {
-              ...{ name: 'Giá trị đơn trung bình', type: 'line', color: '#FBBF24', isOnRight: true },
+              ...{ name: 'Giá trị đơn trung bình', type: 'line', isOnRight: true },
               values: series.map(({ netSalesVnd, orders }) => (orders === 0 ? 0 : Math.round(netSalesVnd / orders))),
             },
           ]}
@@ -127,12 +122,19 @@ const Composition = ({ report: { series, previousSeries } }: { readonly report: 
       </Pair>
       <Pair>
         <SeriesChartCard
+          isFilling
           title="Tiền hàng cộng dồn"
           subtitle="Từ ngày đầu của kỳ"
           categories={categories}
           series={[
-            { name: 'Kỳ này', type: 'line', color: '#10B981', values: running(sales) },
-            { name: 'Kỳ trước', type: 'line', color: '#94A3B8', isDashed: true, values: running(before) },
+            { name: 'Kỳ này', type: 'line', values: running(sales) },
+            {
+              name: 'Kỳ trước',
+              type: 'line',
+              color: 'var(--color-mist-haze)',
+              isDashed: true,
+              values: running(before),
+            },
           ]}
           formatValue={compactVnd}
         />
@@ -144,12 +146,13 @@ const Composition = ({ report: { series, previousSeries } }: { readonly report: 
 
 export const KeptAndCancelled = ({ report: { series } }: { readonly report: Pick<PlacedOrders, 'series'> }) => (
   <SeriesChartCard
+    isFilling
     title="Đơn giữ lại và đơn hủy"
     subtitle="Theo ngày đặt đơn"
     categories={series.map(({ key }) => pointText(key))}
     series={[
       { name: 'Đơn giữ lại', type: 'bar', values: series.map(({ orders }) => orders) },
-      { name: 'Đơn hủy', type: 'bar', color: '#FB7185', values: series.map(({ cancelledOrders }) => cancelledOrders) },
+      { name: 'Đơn hủy', type: 'bar', color: CHART_BAD, values: series.map(({ cancelledOrders }) => cancelledOrders) },
     ]}
     formatValue={countText}
   />
@@ -158,13 +161,20 @@ export const KeptAndCancelled = ({ report: { series } }: { readonly report: Pick
 /** What was ordered and for how much, by the day the order was placed. */
 export const SalesTab = ({ report }: { readonly report: PlacedOrders }) => {
   const [measure, setMeasure] = useState<Measure>('netSalesVnd');
+  // The choice answers first, and the chart is drawn right after it.
+  const shown = useDeferredValue(measure);
   const unit = report.granularity === 'day' ? 'ngày' : 'tháng';
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Section title="Diễn biến" note="Chọn chỉ số để xem theo thời gian">
-        <MeasurePicker measure={measure} onPick={setMeasure} />
-        <Trend report={report} measure={measure} />
         <Figures figures={salesFigures(report)} />
+        <Arrive className="grid min-w-0">
+          <Trend
+            report={report}
+            measure={shown}
+            headerAction={<MeasurePicker measure={measure} onPick={setMeasure} />}
+          />
+        </Arrive>
       </Section>
       <Section title={`Chi tiết từng ${unit}`}>
         <Composition report={report} />
@@ -172,26 +182,27 @@ export const SalesTab = ({ report }: { readonly report: PlacedOrders }) => {
       <Section title="Khi nào khách mua" note="Giờ Việt Nam">
         <Pair>
           <SeriesChartCard
+            isFilling
             title="Theo thứ trong tuần"
             subtitle="Số đơn theo trục bên phải"
             categories={WEEKDAYS}
             series={[
-              { name: 'Tiền hàng', type: 'bar', color: '#10B981', values: byWeekday(report, 'netSalesVnd') },
-              { name: 'Đơn đặt', type: 'line', color: '#818CF8', isOnRight: true, values: byWeekday(report, 'orders') },
+              { name: 'Tiền hàng', type: 'bar', values: byWeekday(report, 'netSalesVnd') },
+              { name: 'Đơn đặt', type: 'line', isOnRight: true, values: byWeekday(report, 'orders') },
             ]}
             formatValue={compactVnd}
             formatRightValue={countText}
           />
           <SeriesChartCard
+            isFilling
             title="Theo giờ trong ngày"
             subtitle="Tiền hàng theo trục bên phải"
             categories={HOURS}
             series={[
-              { name: 'Đơn đặt', type: 'bar', color: '#818CF8', values: byHour(report, 'orders') },
+              { name: 'Đơn đặt', type: 'bar', values: byHour(report, 'orders') },
               {
                 name: 'Tiền hàng',
                 type: 'line',
-                color: '#10B981',
                 isOnRight: true,
                 values: byHour(report, 'netSalesVnd'),
               },
@@ -200,7 +211,9 @@ export const SalesTab = ({ report }: { readonly report: PlacedOrders }) => {
             formatRightValue={compactVnd}
           />
         </Pair>
-        <HourMap report={report} />
+        <Arrive className="grid min-w-0">
+          <HourMap report={report} />
+        </Arrive>
       </Section>
       <Section title="Đơn hàng trông thế nào" note="Giá trị và số sản phẩm trong mỗi đơn">
         <Figures figures={orderFigures(report)} />
@@ -209,26 +222,29 @@ export const SalesTab = ({ report }: { readonly report: PlacedOrders }) => {
           <SliceList title="Số sản phẩm mỗi đơn" slices={sizeSlices(report.orderSizes)} unit="đơn" />
         </Pair>
       </Section>
-      <FigureTable
-        title={`Số liệu từng ${unit}`}
-        emptyText="Chưa có số liệu trong kỳ."
-        rows={report.series.toReversed()}
-        rowKey={({ key }) => key}
-        columns={[
-          { header: 'Thời gian', render: ({ key }) => dayText(key) },
-          { header: 'Tiền hàng', render: ({ netSalesVnd }) => <Money amountVnd={netSalesVnd} size="sm" /> },
-          { header: 'Giá niêm yết', render: ({ grossSalesVnd }) => <Money amountVnd={grossSalesVnd} size="sm" /> },
-          { header: 'Giảm giá', render: ({ discountVnd }) => <Money amountVnd={discountVnd} size="sm" /> },
-          { header: 'Đơn', render: ({ orders }) => countText(orders) },
-          { header: 'Đơn hủy', render: ({ cancelledOrders }) => countText(cancelledOrders) },
-          { header: 'Sản phẩm', render: ({ units }) => countText(units) },
-          { header: 'Khách mua', render: ({ buyers }) => countText(buyers) },
-          { header: 'Lượt ghé', render: ({ visitors }) => countText(visitors) },
-          { header: 'Lượt xem', render: ({ productViews }) => countText(productViews) },
-          { header: 'Thêm giỏ', render: ({ cartAdds }) => countText(cartAdds) },
-          { header: 'Tài khoản mới', render: ({ newCustomers }) => countText(newCustomers) },
-        ]}
-      />
+      <Arrive className="grid min-w-0">
+        {' '}
+        <FigureTable
+          title={`Số liệu từng ${unit}`}
+          emptyText="Chưa có số liệu trong kỳ."
+          rows={report.series.toReversed()}
+          rowKey={({ key }) => key}
+          columns={[
+            { header: 'Thời gian', render: ({ key }) => dayText(key) },
+            { header: 'Tiền hàng', render: ({ netSalesVnd }) => <Money amountVnd={netSalesVnd} size="sm" /> },
+            { header: 'Giá niêm yết', render: ({ grossSalesVnd }) => <Money amountVnd={grossSalesVnd} size="sm" /> },
+            { header: 'Giảm giá', render: ({ discountVnd }) => <Money amountVnd={discountVnd} size="sm" /> },
+            { header: 'Đơn', render: ({ orders }) => countText(orders) },
+            { header: 'Đơn hủy', render: ({ cancelledOrders }) => countText(cancelledOrders) },
+            { header: 'Sản phẩm', render: ({ units }) => countText(units) },
+            { header: 'Khách mua', render: ({ buyers }) => countText(buyers) },
+            { header: 'Lượt ghé', render: ({ visitors }) => countText(visitors) },
+            { header: 'Lượt xem', render: ({ productViews }) => countText(productViews) },
+            { header: 'Thêm giỏ', render: ({ cartAdds }) => countText(cartAdds) },
+            { header: 'Tài khoản mới', render: ({ newCustomers }) => countText(newCustomers) },
+          ]}
+        />
+      </Arrive>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import { formatCompactVnd, Money, SeriesChartCard } from '@mu/ui';
+import { Arrive, CHART_BAD, formatCompactVnd, Money, SeriesChartCard } from '@mu/ui';
 import { countText } from '../utils/report';
 import {
   type CustomerStatistics,
@@ -70,31 +70,34 @@ export const PromotionsTab = (reports: IPromotionsTabProps) => {
   const { orders } = reports;
   const { series, promotions } = orders;
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Section title="Tổng quan ưu đãi" note="So với kỳ trước">
         <Figures figures={figuresOf(reports)} />
       </Section>
-      <SeriesChartCard
-        title="Giảm giá theo thời gian"
-        subtitle="Tỉ lệ giảm trên giá niêm yết theo trục bên phải"
-        categories={series.map(({ key }) => pointText(key))}
-        series={[
-          {
-            ...{ name: 'Giảm giá trên đơn', type: 'bar', color: '#FBBF24' },
-            values: series.map(({ discountVnd }) => discountVnd),
-          },
-          {
-            ...{ name: 'Hỗ trợ phí giao', type: 'bar', color: '#FB7185' },
-            values: series.map(({ shippingDiscountVnd }) => shippingDiscountVnd),
-          },
-          {
-            ...{ name: 'Tỉ lệ giảm', type: 'line', color: '#0891B2', isOnRight: true },
-            values: series.map(({ discountVnd, grossSalesVnd }) => shareOf(discountVnd, grossSalesVnd) ?? 0),
-          },
-        ]}
-        formatValue={(value) => formatCompactVnd(value)}
-        formatRightValue={percentText}
-      />
+      <Arrive className="grid min-w-0">
+        {' '}
+        <SeriesChartCard
+          title="Giảm giá theo thời gian"
+          subtitle="Tỉ lệ giảm trên giá niêm yết theo trục bên phải"
+          categories={series.map(({ key }) => pointText(key))}
+          series={[
+            {
+              ...{ name: 'Giảm giá trên đơn', type: 'bar' },
+              values: series.map(({ discountVnd }) => discountVnd),
+            },
+            {
+              ...{ name: 'Hỗ trợ phí giao', type: 'bar', color: CHART_BAD },
+              values: series.map(({ shippingDiscountVnd }) => shippingDiscountVnd),
+            },
+            {
+              ...{ name: 'Tỉ lệ giảm', type: 'line', isOnRight: true },
+              values: series.map(({ discountVnd, grossSalesVnd }) => shareOf(discountVnd, grossSalesVnd) ?? 0),
+            },
+          ]}
+          formatValue={(value) => formatCompactVnd(value)}
+          formatRightValue={percentText}
+        />
+      </Arrive>
       <Section title="Nguồn ưu đãi và mã">
         <Pair>
           <Ranking
@@ -120,7 +123,9 @@ export const PromotionsTab = (reports: IPromotionsTabProps) => {
         </Pair>
       </Section>
       <Section title="Ưu đãi có kéo đơn không">
-        <DiscountComparison promotions={promotions} />
+        <Arrive className="grid min-w-0">
+          <DiscountComparison promotions={promotions} />
+        </Arrive>
       </Section>
     </div>
   );

@@ -1,5 +1,12 @@
-import { Button, ListPage, Tabs } from '@mu/ui';
-import { type LoaderFunctionArgs, type ShouldRevalidateFunction, useLoaderData, useSearchParams } from 'react-router';
+import { Button, cn, Icon, ListPage, Tabs } from '@mu/ui';
+import {
+  type LoaderFunctionArgs,
+  type ShouldRevalidateFunction,
+  useLoaderData,
+  useLocation,
+  useNavigation,
+  useSearchParams,
+} from 'react-router';
 import { PeriodFilter } from '../../../components/filters/period-filter';
 import { type IPeriod, readPeriod } from '../../../lib/dates/period';
 import { downloadCsv } from '../../../lib/utils/csv';
@@ -89,6 +96,9 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl
 export const Page = () => {
   const { period, data } = useLoaderData<typeof loader>();
   const [search, setSearch] = useSearchParams();
+  const { pathname } = useLocation();
+  // The figures of other days are on their way; the ones on the screen grow paler until then.
+  const isPending = useNavigation().location?.pathname === pathname;
 
   const subtitle =
     data.tab === 'months'
@@ -131,36 +141,37 @@ export const Page = () => {
       title="Thống kê và báo cáo"
       subtitle={subtitle}
       actions={
-        file ? (
-          <Button size="sm" variant="secondary" onClick={download}>
-            Tải báo cáo (CSV)
-          </Button>
-        ) : undefined
+        data.tab === 'months' ? undefined : (
+          <>
+            <PeriodFilter
+              period={period}
+              align="end"
+              onChange={({ from, to }) => {
+                const group = search.get('group');
+                setSearch({ tab: data.tab, from, to, ...(group !== null && { group }) }, { preventScrollReset: true });
+              }}
+            />
+            <Button variant="mist" leadingIcon={<Icon name="download" size={16} />} onClick={download}>
+              Tải báo cáo (CSV)
+            </Button>
+          </>
+        )
       }
     >
-      <div className="space-y-4">
-        {data.tab === 'months' ? null : (
-          <PeriodFilter
-            period={period}
-            onChange={({ from, to }) => {
-              const group = search.get('group');
-              setSearch({ tab: data.tab, from, to, ...(group !== null && { group }) }, { preventScrollReset: true });
-            }}
-          />
-        )}
-        <Tabs
-          listLabel="Mục thống kê"
-          value={data.tab}
-          onValueChange={(tab) => {
-            setSearch({ tab, from: period.from, to: period.to });
-          }}
-          items={(Object.keys(TABS) as Tab[]).map((key) => ({
-            value: key,
-            label: TABS[key],
-            content: contentOf(),
-          }))}
-        />
-      </div>
+      <Tabs
+        listLabel="Mục thống kê"
+        value={data.tab}
+        aria-busy={isPending}
+        panelClassName={cn('transition-opacity duration-250 ease-mu', isPending && 'opacity-45')}
+        onValueChange={(tab) => {
+          setSearch({ tab, from: period.from, to: period.to });
+        }}
+        items={(Object.keys(TABS) as Tab[]).map((key) => ({
+          value: key,
+          label: TABS[key],
+          content: key === data.tab ? contentOf() : <></>,
+        }))}
+      />
     </ListPage>
   );
 };

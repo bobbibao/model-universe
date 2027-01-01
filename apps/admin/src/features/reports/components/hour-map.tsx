@@ -1,12 +1,12 @@
 import { ChartCard, cn } from '@mu/ui';
 import { ordersByWeekdayAndHour, type PlacedOrders, WEEKDAYS } from '../utils/statistics';
 
-/** Four tones: white or dark digits can be read on each of them, which is not so for the tones between. */
+/** Four tones: the digits can be read on each of them, which is not so for the tones between. */
 const TONES = [
-  'bg-brand-glow/20 dark:text-white',
-  'bg-brand-glow/40 dark:text-white',
-  'bg-brand-glow/80 dark:text-navy-950',
-  'bg-brand-glow dark:text-navy-950',
+  'bg-mist-sky/25 text-mist-ink',
+  'bg-mist-sky/45 text-mist-ink',
+  'bg-mist-sky text-mist-ink dark:text-mist',
+  'bg-lead text-mist',
 ] as const;
 const toneOf = (orders: number, most: number) => TONES[Math.ceil((orders / most) * TONES.length) - 1];
 
@@ -22,12 +22,12 @@ export const HourMap = ({ report }: { readonly report: Pick<PlacedOrders, 'hours
         tabIndex={0}
         className="relative overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        <table className="w-full min-w-120 table-fixed border-separate border-spacing-0.5 text-center text-[0.6875rem] tabular-nums">
+        <table className="w-full min-w-120 table-fixed border-separate border-spacing-1 text-center text-[0.6875rem] tabular-nums">
           <thead>
             <tr>
               <td className="w-16" />
               {days[0]?.map((_, hour) => (
-                <th key={hour} scope="col" className="font-normal text-muted dark:text-bodydark">
+                <th key={hour} scope="col" className="font-normal text-mist-muted">
                   {hour}
                 </th>
               ))}
@@ -40,13 +40,14 @@ export const HourMap = ({ report }: { readonly report: Pick<PlacedOrders, 'hours
                   {WEEKDAYS[day]}
                 </th>
                 {hours.map((orders, hour) => (
-                  <td key={hour} className="h-6 rounded-sm bg-fill p-0 dark:bg-boxdark-2">
+                  <td key={hour} className="h-8 rounded-lg bg-mist-fill/60 p-0">
                     {orders > 0 ? (
                       <span
                         className={cn(
-                          'flex h-6 items-center justify-center rounded-sm font-semibold text-navy-950',
+                          'flex h-8 animate-appear items-center justify-center rounded-lg font-semibold',
                           toneOf(orders, most),
                         )}
+                        style={{ animationDelay: `${300 + hour * 20 + day * 40}ms` }}
                       >
                         {orders}
                       </span>

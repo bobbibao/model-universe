@@ -129,7 +129,6 @@ const Expenses = ({ report: { current } }: { readonly report: BusinessReport }) 
   const shownVnd = groups.reduce((sum, { amountVnd }) => sum + amountVnd, 0);
   return (
     <DonutChartCard
-      look="mist"
       title="Cơ cấu chi phí"
       subtitle={`Tổng ${formatVnd(current.expenseVnd)}, đã bù trừ các khoản đảo`}
       labels={groups.map(({ category }) => CATEGORY_LABELS[category])}

@@ -1,10 +1,7 @@
 'use client';
 
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
-import { EASE_MU } from '../lib/motion';
-
-const FAST_MS = 260;
-const SLOW_MS = 420;
+import { springTo } from '../lib/motion';
 
 export interface ISlidingMark<TArea extends HTMLElement> {
   /** The positioned element around the choices. */
@@ -20,18 +17,28 @@ const placeIn = (area: HTMLElement, target: HTMLElement) => {
     left += node.offsetLeft;
     top += node.offsetTop;
   }
-  return { left, right: area.clientWidth - left - target.offsetWidth, top, height: target.offsetHeight };
+  return { left, top, width: target.offsetWidth, height: target.offsetHeight };
+};
+type Place = ReturnType<typeof placeIn>;
+
+/** Where somebody sees the mark now, which on its way is not where it will lie. */
+const seenPlace = (mark: HTMLElement, rest: Place): Place => {
+  const transform = typeof DOMMatrixReadOnly === 'undefined' ? 'none' : getComputedStyle(mark).transform;
+  if (transform === 'none' || transform === '') return rest;
+  const { a, d, e, f } = new DOMMatrixReadOnly(transform);
+  return { left: rest.left + e, top: rest.top + f, width: rest.width * a, height: rest.height * d };
 };
 
 /**
- * Slides one ground under whichever element of an area has `data-marked="true"`. The side in front runs ahead of the
- * side behind, so that the ground stretches on its way. `markedKey` tells it that the mark moved.
+ * Slides one ground under whichever element of an area has `data-marked="true"`, on a soft spring. It lies in its new
+ * place at once and only looks as if it still came from the old one, so that nothing around it has to be laid out again
+ * on the way. `markedKey` tells it that the mark moved.
  */
 export const useSlidingMark = <TArea extends HTMLElement>(markedKey: string): ISlidingMark<TArea> => {
   const area = useRef<TArea>(null);
   const mark = useRef<HTMLSpanElement>(null);
-  const movedAt = useRef<number>(undefined);
-  const last = useRef<ReturnType<typeof placeIn>>(undefined);
+  const last = useRef<Place>(undefined);
+  const slide = useRef<Animation>(undefined);
 
   const place = (isMove: boolean): void => {
     if (!area.current || !mark.current) return;
@@ -45,20 +52,19 @@ export const useSlidingMark = <TArea extends HTMLElement>(markedKey: string): IS
       return;
     }
     const next = placeIn(area.current, target);
-    const before = last.current;
+    const before = isMove && last.current ? seenPlace(mark.current, last.current) : undefined;
     last.current = next;
-    if (isMove && before) movedAt.current = performance.now();
-    const isMoving = movedAt.current !== undefined && performance.now() - movedAt.current < SLOW_MS;
-    if (!isMoving) style.transition = 'none';
-    else if (isMove && before) {
-      const [left, right] = next.left >= before.left ? [SLOW_MS, FAST_MS] : [FAST_MS, SLOW_MS];
-      const [top, height] = [Math.round((FAST_MS + SLOW_MS) / 2), FAST_MS];
-      style.transition = Object.entries({ left, right, top, height })
-        .map(([side, duration]) => `${side} ${duration}ms ${EASE_MU}`)
-        .join(', ');
-    }
-    for (const side of ['left', 'right', 'top', 'height'] as const) style[side] = `${next[side]}px`;
+    for (const side of ['left', 'top', 'width', 'height'] as const) style[side] = `${next[side]}px`;
     style.opacity = '1';
+    if (!before) return;
+    slide.current?.cancel();
+    slide.current = springTo(mark.current, [
+      {
+        transformOrigin: '0 0',
+        transform: `translate(${before.left - next.left}px, ${before.top - next.top}px) scale(${before.width / next.width}, ${before.height / next.height})`,
+      },
+      { transformOrigin: '0 0', transform: 'none' },
+    ]);
   };
 
   useLayoutEffect(() => {

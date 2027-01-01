@@ -1,4 +1,4 @@
-import { BarChartCard, cn, FormPageSection, Money, SeriesChartCard } from '@mu/ui';
+import { Arrive, arrivingRow, cn, FormPageSection, Icon, Money, SeriesChartCard } from '@mu/ui';
 import { Link, useSearchParams } from 'react-router';
 import { readCustomers } from '../utils/customer-insights';
 import { insightsOf, type IMoneyStep, moneySteps } from '../utils/insights';
@@ -17,10 +17,31 @@ import {
   sourceText,
 } from '../utils/statistics';
 import { HourMap } from './hour-map';
-import { Figures, type IFigure, Insights, Pair, Ranking, Section, SliceList } from './statistics-parts';
+import { BarRows, type IFigure, Insights, LeadFigures, Pair, Ranking, SliceList } from './statistics-parts';
 import { Trend } from './trend';
 
 const MAX_BEST_SELLERS = 5;
+
+const leadOf = ({ current, previous }: PlacedOrders): Omit<Parameters<typeof LeadFigures>[0], 'others'> => ({
+  lead: {
+    ...{ label: 'Tiền hàng đã đặt', now: current.netSalesVnd, before: previous.netSalesVnd, unit: 'money' },
+    detail: 'Sau giảm giá, chưa gồm phí giao và đơn hủy',
+  },
+  parts: [
+    {
+      ...{ label: 'Đơn đã giao', value: countText(current.deliveredOrders) },
+      detail: `Kỳ trước ${countText(previous.deliveredOrders)}`,
+    },
+    {
+      ...{ label: 'Sản phẩm đã giao', value: countText(current.deliveredUnits) },
+      detail: 'Theo ngày giao',
+    },
+    {
+      ...{ label: 'Giảm giá', value: percentText(shareOf(current.discountVnd, current.grossSalesVnd)) },
+      detail: 'Trên tiền hàng',
+    },
+  ],
+});
 
 const figuresOf = ({ current, previous }: PlacedOrders): readonly IFigure[] => {
   const cancelledShare = ({ cancelledOrders, createdOrders }: PlacedOrders['current']) =>
@@ -28,20 +49,12 @@ const figuresOf = ({ current, previous }: PlacedOrders): readonly IFigure[] => {
   const conversion = conversionOf(current);
   return [
     {
-      ...{ label: 'Tiền hàng đã đặt', now: current.netSalesVnd, before: previous.netSalesVnd, unit: 'money' },
-      ...{ detail: 'Sau giảm giá, chưa gồm phí giao và đơn hủy', isLead: true },
-    },
-    {
       ...{ label: 'Đơn đặt', now: current.orders, before: previous.orders },
       detail: `${countText(current.units)} sản phẩm · ${countText(current.buyers)} người mua`,
     },
     {
-      ...{ label: 'Đơn đã giao', now: current.deliveredOrders, before: previous.deliveredOrders },
-      detail: `${countText(current.deliveredUnits)} sản phẩm, tính theo ngày giao`,
-    },
-    {
       ...{ label: 'Giá trị đơn trung bình', now: current.aovVnd, before: previous.aovVnd, unit: 'money' },
-      detail: `Giảm giá ${percentText(shareOf(current.discountVnd, current.grossSalesVnd))} tiền hàng`,
+      detail: 'Tiền hàng đã đặt chia số đơn',
     },
     {
       ...{ label: 'Khách mua', now: current.buyers, before: previous.buyers },
@@ -85,40 +98,35 @@ const Health = ({ orders: { current }, products: { profit }, customers }: IOverv
     { label: 'Đơn hủy', hint: 'Càng thấp càng tốt', percent: shareOf(current.cancelledOrders, current.createdOrders) },
   ];
   return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-      {rates.map(({ label, hint, percent }) => (
-        <div
-          key={label}
-          className="rounded-card border border-ivory-line bg-surface p-4 dark:border-strokedark dark:bg-boxdark"
-        >
-          <dt className="text-xs text-muted dark:text-bodydark">{label}</dt>
-          <dd className="mt-1 text-xl font-semibold tabular-nums">{percentText(percent)}</dd>
-          <dd aria-hidden="true" className="mt-2 h-1.5 rounded-full bg-fill dark:bg-boxdark-2">
-            <div
-              className="h-full rounded-full bg-brand dark:bg-brand-glow"
-              style={{ width: `${Math.min(100, Math.max(0, percent ?? 0))}%` }}
-            />
-          </dd>
-          <dd className="mt-2 text-xs text-muted dark:text-bodydark">{hint}</dd>
-        </div>
-      ))}
-    </dl>
+    <FormPageSection look="mist" title="Sức khỏe cửa hàng" description="Các tỉ lệ quan trọng nhất trong kỳ">
+      <BarRows
+        bars={rates.map(({ label, hint, percent }, index) => ({
+          ...{ label, hint, length: percent ?? 0, value: percentText(percent), isLead: index === 0 },
+        }))}
+      />
+    </FormPageSection>
   );
 };
 
 const MoneySteps = ({ steps }: { readonly steps: readonly IMoneyStep[] }) => (
-  <FormPageSection
-    title="Từ giá niêm yết đến lãi gộp"
-    description="Ước tính theo giá vốn từng lô hàng"
-    className="p-4 sm:p-5"
-  >
-    <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
-      {steps.map(({ label, amountVnd, kind }) => (
-        <li key={label} className={cn('flex justify-between gap-4 py-2', kind === 'result' && 'font-semibold')}>
+  <FormPageSection look="mist" title="Từ giá niêm yết đến lãi gộp" description="Ước tính theo giá vốn từng lô hàng">
+    <ul className="flex grow flex-col text-sm">
+      {steps.map(({ label, amountVnd, kind }, index) => (
+        <li
+          key={label}
+          style={arrivingRow(index).style}
+          className={cn(
+            'flex max-h-20 grow items-center justify-between gap-4 py-2.5',
+            arrivingRow(index).className,
+            kind === 'result'
+              ? '-mx-3 rounded-2xl bg-mist-deep px-3 font-semibold'
+              : 'border-mist-line text-mist-muted not-first:border-t',
+          )}
+        >
           <span className="min-w-0 wrap-anywhere">{label}</span>
-          <span className="shrink-0 tabular-nums">
+          <span className="shrink-0 whitespace-nowrap tabular-nums">
             {kind === 'minus' ? '− ' : null}
-            <Money amountVnd={amountVnd} size="sm" />
+            <Money amountVnd={amountVnd} size="sm" className="text-current dark:text-current" />
           </span>
         </li>
       ))}
@@ -128,17 +136,19 @@ const MoneySteps = ({ steps }: { readonly steps: readonly IMoneyStep[] }) => (
 
 const Funnel = ({ report }: { readonly report: PlacedOrders }) => {
   const steps = funnelOf(report);
+  const most = Math.max(1, ...steps.map(({ count }) => count));
   return (
-    <BarChartCard
+    <FormPageSection
+      look="mist"
       title="Phễu mua hàng"
-      subtitle="Đơn đã giao tính theo ngày giao, có thể gồm đơn đặt trước kỳ này."
-      isHorizontal
-      categories={steps.map(({ label }) => label)}
-      seriesName="Số lượng"
-      values={steps.map(({ count }) => count)}
-      formatValue={countText}
-      height={290}
-    />
+      description="Đơn đã giao tính theo ngày giao, có thể gồm đơn đặt trước kỳ này."
+    >
+      <BarRows
+        bars={steps.map(({ label, count }) => ({
+          ...{ label, length: (count / most) * 100, value: countText(count), isLead: count === most },
+        }))}
+      />
+    </FormPageSection>
   );
 };
 
@@ -147,8 +157,16 @@ const TabLink = ({ tab, children }: { readonly tab: string; readonly children: s
   const next = new URLSearchParams(search);
   next.set('tab', tab);
   return (
-    <Link to={{ search: next.toString() }} className="mt-3 inline-block text-sm font-medium underline">
+    <Link
+      to={{ search: next.toString() }}
+      className="group/more inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-brand hover:underline"
+    >
       {children}
+      <Icon
+        name="arrow"
+        size={15}
+        className="transition-transform duration-250 ease-mu group-hover/more:translate-x-1"
+      />
     </Link>
   );
 };
@@ -164,19 +182,17 @@ export const OverviewTab = (reports: IOverviewTabProps) => {
   const { orders, products, customers } = reports;
   const { series } = orders;
   return (
-    <div className="space-y-6">
-      <Insights label="Điểm nhanh" insights={insightsOf(reports)} />
-      <Section title="Chỉ số chính" note="So với kỳ trước">
-        <Figures figures={figuresOf(orders)} />
-      </Section>
-      <Section title="Sức khỏe cửa hàng" note="Các tỉ lệ quan trọng nhất trong kỳ">
+    <div className="space-y-4">
+      <LeadFigures {...leadOf(orders)} others={figuresOf(orders)} />
+      <Pair isWideFirst>
+        <Trend report={orders} measure="netSalesVnd" />
+        <Insights title="Điểm nhanh" insights={insightsOf(reports)} />
+      </Pair>
+      <Pair>
         <Health {...reports} />
-      </Section>
-      <Section title="Xu hướng">
-        <Pair isWideFirst>
-          <Trend report={orders} measure="netSalesVnd" />
-          <Funnel report={orders} />
-        </Pair>
+        <Funnel report={orders} />
+      </Pair>
+      <Pair isWideFirst>
         <SeriesChartCard
           title="Đơn đặt và lượt ghé"
           subtitle="Lượt ghé theo trục bên phải"
@@ -186,55 +202,48 @@ export const OverviewTab = (reports: IOverviewTabProps) => {
             { name: 'Lượt ghé', type: 'line', isOnRight: true, values: series.map((point) => point.visitors) },
           ]}
           formatValue={countText}
+          isFilling
         />
-      </Section>
-      <Section title="Tiền đi đâu" note="Từ giá niêm yết đến phần cửa hàng giữ lại">
-        <Pair>
-          <MoneySteps steps={moneySteps(orders, products)} />
-          <SliceList title="Tiền hàng theo nhóm" slices={named(products.categories)} unit="chiếc" isByAmount />
-        </Pair>
-      </Section>
-      <Section title="Bán chạy và thời điểm">
-        <Pair>
-          <Ranking
-            title="Mẫu bán chạy"
-            emptyText="Chưa có đơn trong kỳ."
-            items={products.bestSellers.slice(0, MAX_BEST_SELLERS)}
-            itemKey={({ productId }) => productId}
-            nameOf={({ productId, name }) => (
-              <Link to={`/products/${productId}`} className="hover:underline">
-                {name}
-              </Link>
-            )}
-            detailOf={({ units, netSalesVnd }) => (
-              <>
-                {units} chiếc · <Money amountVnd={netSalesVnd} size="sm" />
-              </>
-            )}
-            footer={<TabLink tab="products">Xem tất cả sản phẩm</TabLink>}
-          />
-          <HourMap report={orders} />
-        </Pair>
-      </Section>
-      <Section title="Khách và nguồn">
-        <Pair>
-          <div>
-            <SliceList
-              title="Nhóm khách"
-              description="Tiền là tổng đã chi từ trước đến nay"
-              slices={customersBySegment(customers.customers).filter(({ count }) => count > 0)}
-              unit="khách"
-            />
-            <TabLink tab="customers">Xem từng khách</TabLink>
-          </div>
-          <SliceList
-            title="Nguồn khách đặt hàng"
-            description="Theo đường dẫn khách bấm vào"
-            slices={orders.operations.sources.map((slice) => ({ ...slice, label: sourceText(slice.label) }))}
-            unit="đơn"
-          />
-        </Pair>
-      </Section>
+        <SliceList
+          title="Nguồn khách đặt hàng"
+          description="Theo đường dẫn khách bấm vào"
+          slices={orders.operations.sources.map((slice) => ({ ...slice, label: sourceText(slice.label) }))}
+          unit="đơn"
+        />
+      </Pair>
+      <Pair>
+        <MoneySteps steps={moneySteps(orders, products)} />
+        <SliceList title="Tiền hàng theo nhóm" slices={named(products.categories)} unit="chiếc" isByAmount />
+      </Pair>
+      <Arrive className="grid min-w-0">
+        <HourMap report={orders} />
+      </Arrive>
+      <Pair>
+        <Ranking
+          title="Mẫu bán chạy"
+          emptyText="Chưa có đơn trong kỳ."
+          items={products.bestSellers.slice(0, MAX_BEST_SELLERS)}
+          itemKey={({ productId }) => productId}
+          nameOf={({ productId, name }) => (
+            <Link to={`/products/${productId}`} className="hover:underline">
+              {name}
+            </Link>
+          )}
+          detailOf={({ units, netSalesVnd }) => (
+            <>
+              {units} chiếc · <Money amountVnd={netSalesVnd} size="sm" />
+            </>
+          )}
+          footer={<TabLink tab="products">Xem tất cả sản phẩm</TabLink>}
+        />
+        <SliceList
+          title="Nhóm khách"
+          description="Tiền là tổng đã chi từ trước đến nay"
+          slices={customersBySegment(customers.customers).filter(({ count }) => count > 0)}
+          unit="khách"
+          footer={<TabLink tab="customers">Xem từng khách</TabLink>}
+        />
+      </Pair>
     </div>
   );
 };

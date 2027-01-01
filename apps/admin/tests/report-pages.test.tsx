@@ -267,10 +267,14 @@ describe('analytics', () => {
       ...['Tổng quan', 'Doanh thu', 'Sản phẩm', 'Khách hàng', 'Khuyến mãi', 'Vận hành', 'Nhiều tháng'],
     ]);
     expect(screen.getByText('Lãi gộp ước tính').closest('li')).toHaveTextContent(/0\s₫/);
-    const figuresGrid = screen
-      .getAllByText('Tiền hàng đã đặt')
-      .find((node) => node.closest('article') !== null)
-      ?.closest('article')?.parentElement;
+    // One figure leads on a card of its own, and the others stand beside it, one below the other on a phone.
+    const cardOf = (label: string) =>
+      screen
+        .getAllByText(label)
+        .find((node) => node.closest('article') !== null)
+        ?.closest('article');
+    expect(cardOf('Tiền hàng đã đặt')).toHaveTextContent('Đơn đã giao');
+    const figuresGrid = cardOf('Đơn đặt')?.parentElement?.parentElement;
     expect(figuresGrid).toHaveClass('grid-cols-1', 'sm:grid-cols-2');
     expect(figuresGrid).not.toHaveClass('grid-cols-2');
     const hours = screen.getByRole('region', { name: 'Bản đồ giờ đặt đơn' });
@@ -299,6 +303,30 @@ describe('analytics', () => {
     expect(address()).toBe(`/analytics?tab=products&${PERIOD}`);
     const asked = calls.filter(({ call }) => call.startsWith('GET reports')).map(({ call, search }) => call + search);
     expect(asked).toEqual([`GET reports/placed-orders?${PERIOD}`, `GET reports/products?${PERIOD}`]);
+  });
+
+  it('moves the mark to the pressed tab at once, and the figures follow when they are there', async () => {
+    let answer = (): void => undefined;
+    const slow = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    stubAdminApi(reports);
+    const reply = globalThis.fetch;
+    vi.stubGlobal('fetch', async (request: Request) => {
+      if (request.url.includes('reports/products')) await slow;
+      return reply(request);
+    });
+    openAdmin(`/analytics?tab=sales&${PERIOD}`);
+    const products = await screen.findByRole('tab', { name: 'Sản phẩm' });
+    await userEvent.click(products);
+    expect(products).toHaveAttribute('data-marked', 'true');
+    expect(products).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('region', { name: 'Số liệu từng ngày' })).toBeInTheDocument();
+    answer();
+    await waitFor(() => {
+      expect(products).toHaveAttribute('aria-selected', 'true');
+    });
+    expect(screen.queryByRole('region', { name: 'Số liệu từng ngày' })).not.toBeInTheDocument();
   });
 
   it('compares the orders with a discount to the others', async () => {

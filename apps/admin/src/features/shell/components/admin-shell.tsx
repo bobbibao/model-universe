@@ -107,7 +107,8 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMenuNarrow, setIsMenuNarrow] = useLocalStorage(MENU_KEY, isMenuSavedNarrow());
-  const isLoading = useNavigation().state === 'loading';
+  const navigation = useNavigation();
+  const isLoading = navigation.state === 'loading';
   const previousPath = useRef(pathname);
   const navigationType = useNavigationType();
   usePageFade(pathname);
@@ -127,6 +128,8 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const title = current?.label ?? 'Không gian quản trị';
   const isAdmin = session.role === 'ADMIN';
   const isInAi = isInAiArea(pathname);
+  // The mark in the menu goes to the page somebody chose at once, and the page follows when it has its figures.
+  const wanted = (current && navigation.location && findDestination(navigation.location.pathname)) ?? current;
   const areas = areasOf(session);
   const closeMenu = (): void => {
     setIsMenuOpen(false);
@@ -135,7 +138,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
     brandLogo: LOGO,
     brand: BRAND,
     brandCaption: isInAi ? 'Vận hành AI' : 'Không gian quản trị',
-    groups: menuOf(session, current?.path),
+    groups: menuOf(session, wanted?.path),
     navigationLabel: 'Điều hướng nhân viên',
     searchPlaceholder: 'Tìm chức năng…',
     footerSlot: (

@@ -5,9 +5,7 @@ import { Alert } from '../../../components/feedback/alert';
 import { type BusinessReport, gapsOf, stepsToProfit } from '../utils/report';
 
 const paperRowOf = (isTotal = false): string =>
-  isTotal
-    ? 'mt-1 border-t border-ivory-line py-2.5 font-semibold dark:border-strokedark'
-    : 'py-1.5 text-muted dark:text-bodydark';
+  isTotal ? 'mt-1 border-t border-ivory-line py-2.5 font-semibold dark:border-strokedark' : 'py-1.5 text-mist-muted';
 
 /** The last row, the answer of the whole list, lies on a ground of its own. */
 const mistRowOf = (isTotal = false, isProfit = false): string => {
@@ -75,7 +73,7 @@ export const ProfitStatement = ({ report, look = 'paper' }: IProfitStatementProp
           </Link>
         </Alert>
       ) : null}
-      <p className={cn('text-xs leading-relaxed', isMist ? 'text-mist-muted' : 'text-muted dark:text-bodydark')}>
+      <p className={cn('text-xs leading-relaxed', isMist ? 'text-mist-muted' : 'text-mist-muted')}>
         Ghi doanh thu theo ngày giao. Tiền hoàn và chi phí tính vào ngày phát sinh. Giá vốn giảm khi hàng trả đã nhập
         lại kho. Lợi nhuận chưa trừ thuế thu nhập.
       </p>

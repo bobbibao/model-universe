@@ -3,28 +3,26 @@
 import type { ApexOptions } from 'apexcharts';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type JSX, type ReactNode } from 'react';
 import { Skeleton } from '../../atoms/skeleton';
-import { Spinner } from '../../atoms/spinner';
 import { cn } from '../../lib/cn';
 import type { UiLocale } from '../../lib/format-vnd';
 import { EASE_MU, wantsStillness } from '../../lib/motion';
 
+/** The tokens, so that a chart follows the palette and the dark mode by itself. */
 export const CHART_COLORS = [
-  '#0891B2',
-  '#818CF8',
-  '#10B981',
-  '#FB7185',
-  '#38BDF8',
-  '#C084FC',
-  '#FBBF24',
-  '#94A3B8',
+  'var(--color-lead)',
+  'var(--color-mist-sky)',
+  'var(--color-mist-haze)',
+  'var(--color-gold)',
+  'var(--color-mist-steel)',
+  'var(--color-mist-line)',
 ] as const;
+/** For what should not have happened, as a cancelled order. */
+export const CHART_BAD = 'var(--color-danger)';
+/** Wide shapes are soft, and the line that runs over them is dark. */
+const BAR_COLORS = [CHART_COLORS[1], CHART_COLORS[2], CHART_COLORS[3], CHART_COLORS[4]] as const;
+const LINE_COLORS = [CHART_COLORS[0], CHART_COLORS[4], CHART_COLORS[3]] as const;
 
 const CHART_FAILED_LABEL = 'Không tải được biểu đồ. Vui lòng tải lại trang.';
-
-export const CHART_FONT = 'Satoshi, sans-serif';
-
-/** `mist`: no edge, the colors of the admin site in mist blue, and a soft change from one set of values to the next. */
-type ChartLook = 'paper' | 'mist';
 
 export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'donut';
 
@@ -69,7 +67,6 @@ const ChartSkeleton = ({ label }: { readonly label: string }): JSX.Element => (
 interface ILazyApexChartProps extends IChartRendererProps {
   readonly chartComponent?: ChartRendererComponent | undefined;
   readonly loadingLabel?: string | undefined;
-  readonly look?: ChartLook | undefined;
 }
 
 // ApexCharts and its React wrapper stay on 4.7.0 and 1.7.0, their last MIT versions. Later ones need a paid licence.
@@ -81,7 +78,6 @@ const LazyApexChart = ({
   width,
   chartComponent: providedChart,
   loadingLabel = 'Đang tải biểu đồ',
-  look = 'paper',
 }: ILazyApexChartProps): JSX.Element => {
   const [LoadedChart, setLoadedChart] = useState<ChartRendererComponent | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
@@ -115,7 +111,7 @@ const LazyApexChart = ({
 
   if (ActiveChart === null && hasFailed) {
     return (
-      <p role="alert" className="flex h-60 items-center justify-center text-sm text-body dark:text-bodydark2">
+      <p role="alert" className="flex h-60 items-center justify-center text-sm text-mist-muted">
         {CHART_FAILED_LABEL}
       </p>
     );
@@ -127,7 +123,7 @@ const LazyApexChart = ({
         style={height !== undefined ? { height } : undefined}
         aria-busy="true"
       >
-        {look === 'mist' ? <ChartSkeleton label={loadingLabel} /> : <Spinner size="lg" label={loadingLabel} />}
+        <ChartSkeleton label={loadingLabel} />
       </div>
     );
   }
@@ -145,24 +141,30 @@ const createValueFormatter =
     return formatValue?.(value) ?? value.toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN');
   };
 
-// The charts of the mist look take their colors from the tokens, so that they follow the dark mode by themselves.
-const MIST_INK = 'var(--color-mist-ink)';
 const MIST_SHADE = 'var(--color-mist-shade)';
 const MIST_CARD = 'var(--color-mist-card)';
-const MIST_SLICES = [
-  'var(--color-mist-ink)',
-  'var(--color-mist-steel)',
-  'var(--color-mist-haze)',
-  'var(--color-mist-line)',
-] as const;
 
 /** The drawing library moves its shapes by script, out of reach of the rule in the stylesheet. */
 const softMotion = (): NonNullable<NonNullable<ApexOptions['chart']>['animations']> => {
   if (wantsStillness()) return { enabled: false };
-  return { enabled: true, speed: 420, animateGradually: { enabled: false }, dynamicAnimation: { speed: 360 } };
+  return {
+    ...{ enabled: true, speed: 620, animateGradually: { enabled: true, delay: 90 } },
+    dynamicAnimation: { speed: 420 },
+  };
 };
 
 const DRAW_MS = 1000;
+
+const drawLines = (chart: Element, selector: string): void => {
+  for (const line of chart.querySelectorAll(selector)) {
+    if (typeof line.animate !== 'function') return;
+    // Room around it for the round points at its ends.
+    line.animate([{ clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)' }], {
+      duration: DRAW_MS,
+      easing: EASE_MU,
+    });
+  }
+};
 
 /** Draws the line from its first day to its last, whenever it shows other values; the axes stay where they are. */
 const useDrawnLine = (values: readonly (number | null)[]): ((chart: { readonly el?: unknown }) => void) => {
@@ -177,16 +179,44 @@ const useDrawnLine = (values: readonly (number | null)[]): ((chart: { readonly e
       if (drawn.current === wanted.current || !(el instanceof Element)) return;
       drawn.current = wanted.current;
       if (wantsStillness()) return;
-      for (const line of el.querySelectorAll('.apexcharts-area-series')) {
-        if (typeof line.animate !== 'function') return;
-        // Room around it for the round points at its ends.
-        line.animate([{ clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)' }], {
-          duration: DRAW_MS,
-          easing: EASE_MU,
-        });
-      }
+      drawLines(el, '.apexcharts-area-series');
     },
     [drawn, wanted],
+  );
+};
+
+const GROW_MS = 700;
+const BAR_STEP_MS = 22;
+/** The last of many bars still starts soon. */
+const MAX_BARS_DELAY_MS = 420;
+
+/** Lets the bars grow out of their axis one after the other, whenever they show other values. */
+const useGrownBars = (values: unknown, isHorizontal = false): ((chart: { readonly el?: unknown }) => void) => {
+  const shown = JSON.stringify(values);
+  const [wanted, drawn] = [useRef(shown), useRef<string>(undefined)];
+  useEffect(() => {
+    wanted.current = shown;
+  }, [shown, wanted]);
+  return useCallback(
+    ({ el }) => {
+      if (drawn.current === wanted.current || !(el instanceof Element)) return;
+      drawn.current = wanted.current;
+      if (wantsStillness()) return;
+      const flat = isHorizontal ? 'scaleX(0)' : 'scaleY(0)';
+      for (const group of el.querySelectorAll('.apexcharts-bar-series .apexcharts-series')) {
+        [...group.querySelectorAll<SVGElement>('.apexcharts-bar-area')].forEach((bar, index) => {
+          if (typeof bar.animate !== 'function') return;
+          bar.style.transformBox = 'fill-box';
+          bar.style.transformOrigin = isHorizontal ? 'left' : 'bottom';
+          bar.animate([{ transform: flat }, { transform: 'none' }], {
+            ...{ duration: GROW_MS, easing: EASE_MU, fill: 'backwards' },
+            delay: Math.min(index * BAR_STEP_MS, MAX_BARS_DELAY_MS),
+          });
+        });
+      }
+      drawLines(el, '.apexcharts-line-series');
+    },
+    [drawn, isHorizontal, wanted],
   );
 };
 
@@ -198,21 +228,15 @@ const notablePoints = (values: readonly (number | null)[]): readonly number[] =>
     return value !== 0 || isAlone ? [index] : [];
   });
 
-const COMPARISON_COLOR = '#7b8794';
+const COMPARISON_COLOR = CHART_COLORS[4];
 
 /** More dates than this on the axis of a line run into each other. */
-const MAX_AXIS_STEPS = 12;
+const MAX_AXIS_STEPS = 8;
+const LEGEND = { position: 'top', horizontalAlign: 'left', markers: { size: 5, strokeWidth: 0 } } as const;
 
 // ApexCharts draws its words in one dark gray, which nobody can read on a dark card.
 const CHART_LOOK = [
-  '[&_.apexcharts-tooltip]:text-ink',
-  'dark:[&_.apexcharts-gridline]:stroke-strokedark',
-  'dark:[&_.apexcharts-legend-text]:text-bodydark!',
-  'dark:[&_.apexcharts-xaxis-label]:fill-bodydark dark:[&_.apexcharts-yaxis-label]:fill-bodydark',
-].join(' ');
-
-const MIST_CHART_LOOK = [
-  '[&_.apexcharts-gridline]:stroke-mist-line',
+  '[&_.apexcharts-gridline]:stroke-mist-line [&_.apexcharts-legend-text]:text-mist-muted!',
   '[&_.apexcharts-xaxis-label]:fill-mist-muted [&_.apexcharts-yaxis-label]:fill-mist-muted',
   '[&_.apexcharts-tooltip]:rounded-control! [&_.apexcharts-tooltip]:border-mist-line!',
   '[&_.apexcharts-tooltip]:bg-mist-bright! [&_.apexcharts-tooltip]:text-mist-ink [&_.apexcharts-tooltip]:shadow-mu-md!',
@@ -221,7 +245,6 @@ const MIST_CHART_LOOK = [
 ].join(' ');
 
 export interface IChartCardProps {
-  readonly look?: ChartLook | undefined;
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly headerAction?: ReactNode | undefined;
@@ -234,7 +257,6 @@ export interface IChartCardProps {
 }
 
 export const ChartCard = ({
-  look = 'paper',
   title,
   subtitle,
   headerAction,
@@ -245,48 +267,23 @@ export const ChartCard = ({
   loadingLabel = 'Đang tải biểu đồ',
   children,
 }: IChartCardProps): JSX.Element => (
-  <section
-    className={cn(
-      look === 'mist'
-        ? 'flex flex-col rounded-mist bg-mist-card p-5 text-mist-ink sm:p-6'
-        : 'rounded-card border border-stroke bg-surface px-5 pt-6 pb-5 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7',
-      className,
-    )}
-  >
+  <section className={cn('flex min-w-0 flex-col rounded-mist bg-mist-card p-5 text-mist-ink sm:p-6', className)}>
     <div className="flex flex-wrap items-start justify-between gap-3">
       {/* A wide action goes below the title instead of squeezing it. */}
-      <div className={cn('min-w-0', look === 'mist' ? 'flex-[1_1_14rem]' : 'flex-1')}>
-        <h3
-          className={cn(
-            'text-xl font-semibold',
-            look === 'mist' ? 'tracking-tight text-mist-ink' : 'text-ink dark:text-white',
-          )}
-        >
-          {title}
-        </h3>
-        {subtitle !== undefined ? (
-          <p className={cn('mt-1 text-sm', look === 'mist' ? 'text-mist-muted' : 'text-body dark:text-bodydark2')}>
-            {subtitle}
-          </p>
-        ) : null}
+      <div className="min-w-0 flex-[1_1_14rem]">
+        <h3 className="text-lg font-semibold tracking-tight text-mist-ink">{title}</h3>
+        {subtitle !== undefined ? <p className="mt-1 text-sm text-mist-muted">{subtitle}</p> : null}
       </div>
-      {headerAction !== undefined ? <div className="shrink-0">{headerAction}</div> : null}
+      {headerAction !== undefined ? <div className="max-w-full">{headerAction}</div> : null}
     </div>
 
-    <div className={cn('mt-4', look === 'mist' ? cn('flex grow flex-col', MIST_CHART_LOOK) : CHART_LOOK)}>
+    <div className={cn('mt-4 flex grow flex-col', CHART_LOOK)}>
       {isLoading ? (
         <div className="flex h-60 items-center justify-center" aria-busy="true">
-          {look === 'mist' ? <ChartSkeleton label={loadingLabel} /> : <Spinner size="lg" label={loadingLabel} />}
+          <ChartSkeleton label={loadingLabel} />
         </div>
       ) : isEmpty ? (
-        <p
-          className={cn(
-            'flex items-center justify-center text-sm',
-            look === 'mist' ? 'min-h-28 grow text-mist-muted' : 'h-60 text-body dark:text-bodydark2',
-          )}
-        >
-          {emptyLabel}
-        </p>
+        <p className="flex min-h-28 grow items-center justify-center text-sm text-mist-muted">{emptyLabel}</p>
       ) : (
         children
       )}
@@ -294,8 +291,23 @@ export const ChartCard = ({
   </section>
 );
 
+interface IRoomProps {
+  readonly height: number;
+  readonly isFilling: boolean;
+  readonly children: (height: number | string) => ReactNode;
+}
+
+const Room = ({ height, isFilling, children }: IRoomProps): ReactNode =>
+  isFilling ? (
+    // The drawing stands free in its room: in the flow it would hold the card open at its old height.
+    <div className="relative grow" style={{ minHeight: height }}>
+      <div className="absolute inset-0">{children('100%')}</div>
+    </div>
+  ) : (
+    children(height)
+  );
+
 export interface ILineChartCardProps {
-  readonly look?: ChartLook | undefined;
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly headerAction?: ReactNode | undefined;
@@ -310,7 +322,7 @@ export interface ILineChartCardProps {
   readonly locale?: UiLocale | undefined;
   readonly formatValue?: ((value: number) => string) | undefined;
   readonly height?: number | undefined;
-  /** A `mist` chart as high as the room its card has, and never lower than `height`. */
+  /** As high as the room its card has, and never lower than `height`. */
   readonly isFilling?: boolean | undefined;
   readonly emptyLabel?: string | undefined;
   readonly loadingLabel?: string | undefined;
@@ -319,7 +331,6 @@ export interface ILineChartCardProps {
 }
 
 export const LineChartCard = ({
-  look = 'paper',
   title,
   subtitle,
   headerAction,
@@ -341,60 +352,41 @@ export const LineChartCard = ({
   const formatter = useMemo(() => createValueFormatter(locale, formatValue), [formatValue, locale]);
 
   const hasComparison = comparison !== undefined;
-  const isMist = look === 'mist';
   const drawLine = useDrawnLine(values);
   const options = useMemo<ApexOptions>(
     () => ({
       chart: {
-        fontFamily: CHART_FONT,
+        fontFamily: 'inherit',
         animations: { enabled: false },
+        events: { mounted: drawLine, updated: drawLine },
         toolbar: { show: false },
         zoom: { enabled: false, allowMouseWheelZoom: false },
       },
-      colors: [color],
-      stroke: { curve: 'smooth', width: 3 },
-      fill: { type: 'gradient', gradient: { opacityFrom: 0.45, opacityTo: 0.05 } },
+      colors: hasComparison ? [color, COMPARISON_COLOR] : [color],
+      // Money does not curve below zero between two days.
+      stroke: {
+        ...{ curve: 'straight', lineCap: 'round' },
+        ...(hasComparison ? { width: [2.5, 2], dashArray: [0, 6] } : { width: 2.5 }),
+      },
+      // Nothing is filled below the line of the other time.
+      fill: { type: 'solid', colors: hasComparison ? [MIST_SHADE, 'transparent'] : [MIST_SHADE] },
       dataLabels: { enabled: false },
-      markers: { size: 4 },
-      ...(hasComparison && {
-        colors: [color, COMPARISON_COLOR],
-        stroke: { curve: 'smooth', width: [3, 2], dashArray: [0, 6] },
-        // Nothing is filled below the line of the other time.
-        fill: {
-          ...{ type: ['gradient', 'solid'], opacity: [1, 0] },
-          gradient: { opacityFrom: 0.45, opacityTo: 0.05 },
-        },
-        markers: { size: [4, 0] },
-      }),
-      xaxis: { categories: [...categories], tickAmount: Math.min(categories.length - 1, MAX_AXIS_STEPS) },
+      markers: {
+        ...{ size: 0, colors: [MIST_CARD], strokeColors: color, strokeWidth: 2.5, hover: { size: 5 } },
+        discrete: notablePoints(values).map((dataPointIndex) => ({
+          ...{ seriesIndex: 0, dataPointIndex, size: 4, fillColor: MIST_CARD, strokeColor: color },
+        })),
+      },
+      legend: { ...LEGEND, show: hasComparison },
+      xaxis: {
+        ...{ categories: [...categories], tickAmount: Math.min(categories.length - 1, MAX_AXIS_STEPS) },
+        ...{ labels: { rotate: 0, hideOverlappingLabels: true }, axisBorder: { show: false } },
+        ...{ axisTicks: { show: false }, tooltip: { enabled: false } },
+      },
       yaxis: { labels: { formatter } },
       tooltip: { y: { formatter } },
-      ...(isMist && {
-        chart: {
-          fontFamily: 'inherit',
-          animations: { enabled: false },
-          events: { mounted: drawLine, updated: drawLine },
-          toolbar: { show: false },
-          zoom: { enabled: false, allowMouseWheelZoom: false },
-        },
-        colors: [MIST_INK],
-        // Money does not curve below zero between two days.
-        stroke: { curve: 'straight', width: 2.5, lineCap: 'round' },
-        fill: { type: 'solid', colors: [MIST_SHADE] },
-        markers: {
-          ...{ size: 0, colors: [MIST_CARD], strokeColors: MIST_INK, strokeWidth: 2.5, hover: { size: 5 } },
-          discrete: notablePoints(values).map((dataPointIndex) => ({
-            ...{ seriesIndex: 0, dataPointIndex, size: 4, fillColor: MIST_CARD, strokeColor: MIST_INK },
-          })),
-        },
-        xaxis: {
-          ...{ categories: [...categories], tickAmount: Math.min(categories.length - 1, 8) },
-          ...{ labels: { rotate: 0, hideOverlappingLabels: true }, axisBorder: { show: false } },
-          ...{ axisTicks: { show: false }, tooltip: { enabled: false } },
-        },
-      }),
     }),
-    [categories, color, drawLine, formatter, hasComparison, isMist, values],
+    [categories, color, drawLine, formatter, hasComparison, values],
   );
 
   const series = useMemo(
@@ -407,7 +399,6 @@ export const LineChartCard = ({
 
   const chart = (chartHeight: number | string): ReactNode => (
     <LazyApexChart
-      look={look}
       type="area"
       options={options}
       series={series}
@@ -419,7 +410,6 @@ export const LineChartCard = ({
 
   return (
     <ChartCard
-      look={look}
       title={title}
       subtitle={subtitle}
       headerAction={headerAction}
@@ -429,14 +419,9 @@ export const LineChartCard = ({
       loadingLabel={loadingLabel}
       className={className}
     >
-      {isFilling ? (
-        // The drawing stands free in its room: in the flow it would hold the card open at its old height.
-        <div className="relative grow" style={{ minHeight: height }}>
-          <div className="absolute inset-0">{chart('100%')}</div>
-        </div>
-      ) : (
-        chart(height)
-      )}
+      <Room height={height} isFilling={isFilling}>
+        {chart}
+      </Room>
     </ChartCard>
   );
 };
@@ -469,7 +454,7 @@ export const BarChartCard = ({
   seriesName,
   values,
   isHorizontal = false,
-  color = CHART_COLORS[0],
+  color = BAR_COLORS[0],
   isLoading = false,
   locale = 'vi',
   formatValue,
@@ -482,11 +467,13 @@ export const BarChartCard = ({
 }: IBarChartCardProps): JSX.Element => {
   const formatter = useMemo(() => createValueFormatter(locale, formatValue), [formatValue, locale]);
 
+  const growBars = useGrownBars(values, isHorizontal);
   const options = useMemo<ApexOptions>(
     () => ({
       chart: {
-        fontFamily: CHART_FONT,
+        fontFamily: 'inherit',
         animations: { enabled: false },
+        events: { mounted: growBars, updated: growBars },
         toolbar: { show: false },
         zoom: { enabled: false },
       },
@@ -494,8 +481,8 @@ export const BarChartCard = ({
       plotOptions: {
         bar: {
           horizontal: isHorizontal,
-          borderRadius: 3,
-          barHeight: '60%',
+          borderRadius: 7,
+          barHeight: '46%',
           columnWidth: '50%',
         },
       },
@@ -515,7 +502,7 @@ export const BarChartCard = ({
       },
       tooltip: { y: { formatter } },
     }),
-    [categories, color, formatter, isHorizontal, shouldShowValues],
+    [categories, color, formatter, growBars, isHorizontal, shouldShowValues],
   );
 
   const series = useMemo(() => [{ name: seriesName, data: [...values] }], [seriesName, values]);
@@ -565,11 +552,20 @@ export interface ISeriesChartCardProps {
   readonly formatRightValue?: ((value: number) => string) | undefined;
   readonly locale?: UiLocale | undefined;
   readonly height?: number | undefined;
+  /** As high as the room its card has, and never lower than `height`. */
+  readonly isFilling?: boolean | undefined;
   readonly emptyLabel?: string | undefined;
   readonly loadingLabel?: string | undefined;
   readonly className?: string | undefined;
   readonly chartComponent?: ChartRendererComponent | undefined;
 }
+
+const colorsOf = (series: readonly IChartSeries[]): string[] =>
+  series.map(({ type, color }, index) => {
+    const nth = series.slice(0, index).filter((other) => other.type === type).length;
+    const colors = type === 'line' ? LINE_COLORS : BAR_COLORS;
+    return color ?? colors[nth % colors.length] ?? CHART_COLORS[0];
+  });
 
 /** Bars take a label each, which run into each other beyond this. */
 const MAX_BAR_LABELS = 10;
@@ -586,11 +582,13 @@ export const SeriesChartCard = ({
   formatRightValue,
   locale = 'vi',
   height = 280,
+  isFilling = false,
   emptyLabel,
   loadingLabel,
   className,
   chartComponent,
 }: ISeriesChartCardProps): JSX.Element => {
+  const growBars = useGrownBars(series.map(({ values }) => values));
   const options = useMemo<ApexOptions>(() => {
     const left = createValueFormatter(locale, formatValue);
     const right = createValueFormatter(locale, formatRightValue ?? formatValue);
@@ -606,25 +604,27 @@ export const SeriesChartCard = ({
     const step = Math.max(1, Math.ceil(categories.length / MAX_BAR_LABELS));
     return {
       chart: {
-        fontFamily: CHART_FONT,
+        fontFamily: 'inherit',
         animations: { enabled: false },
+        events: { mounted: growBars, updated: growBars },
         toolbar: { show: false },
         zoom: { enabled: false },
       },
-      colors: series.map(({ color }, index) => color ?? CHART_COLORS[index % CHART_COLORS.length] ?? CHART_COLORS[0]),
+      colors: colorsOf(series),
       stroke: {
-        curve: 'smooth',
-        width: series.map(({ type, isDashed }) => (type === 'bar' ? 0 : isDashed ? 2 : 3)),
+        ...{ curve: 'straight', lineCap: 'round' },
+        width: series.map(({ type, isDashed }) => (type === 'bar' ? 0 : isDashed ? 2 : 2.5)),
         dashArray: series.map(({ isDashed }) => (isDashed ? 6 : 0)),
       },
       fill: { type: 'solid', opacity: 1 },
-      plotOptions: { bar: { borderRadius: 3, columnWidth: '58%' } },
+      plotOptions: { bar: { borderRadius: 5, borderRadiusApplication: 'end', columnWidth: '56%' } },
       dataLabels: { enabled: false },
-      legend: { position: 'top', horizontalAlign: 'left' },
+      legend: LEGEND,
       xaxis: {
         categories: categories.map((category, index) => (index % step === 0 ? category : '')),
         labels: { rotate: 0, hideOverlappingLabels: false },
         axisTicks: { show: false },
+        axisBorder: { show: false },
       },
       // Half as many labels fit on a phone.
       responsive: [
@@ -645,7 +645,7 @@ export const SeriesChartCard = ({
         y: series.map(({ isOnRight }) => ({ formatter: isOnRight ? right : left })),
       },
     };
-  }, [categories, formatRightValue, formatValue, locale, series]);
+  }, [categories, formatRightValue, formatValue, growBars, locale, series]);
 
   const data = useMemo(() => {
     const isMixed = series.some(({ type }) => type !== series[0]?.type);
@@ -662,14 +662,18 @@ export const SeriesChartCard = ({
       loadingLabel={loadingLabel}
       className={className}
     >
-      <LazyApexChart
-        type={series.some(({ type }) => type === 'bar') ? 'bar' : 'line'}
-        options={options}
-        series={data}
-        height={height}
-        chartComponent={chartComponent}
-        loadingLabel={loadingLabel}
-      />
+      <Room height={height} isFilling={isFilling}>
+        {(chartHeight) => (
+          <LazyApexChart
+            type={series.some(({ type }) => type === 'bar') ? 'bar' : 'line'}
+            options={options}
+            series={data}
+            height={chartHeight}
+            chartComponent={chartComponent}
+            loadingLabel={loadingLabel}
+          />
+        )}
+      </Room>
     </ChartCard>
   );
 };
@@ -678,8 +682,7 @@ export const DONUT_CHART_TYPES = ['donut', 'pie'] as const;
 export type DonutChartType = (typeof DONUT_CHART_TYPES)[number];
 
 export interface IDonutChartCardProps {
-  readonly look?: ChartLook | undefined;
-  /** What stands in the hole of a `mist` donut; its legend then is up to the page, in `children`. */
+  /** What stands in the hole; the legend then is up to the page, in `children`. */
   readonly center?: ReactNode | undefined;
   readonly children?: ReactNode | undefined;
   readonly title: string;
@@ -700,7 +703,6 @@ export interface IDonutChartCardProps {
 }
 
 export const DonutChartCard = ({
-  look = 'paper',
   center,
   children,
   title,
@@ -721,32 +723,23 @@ export const DonutChartCard = ({
 }: IDonutChartCardProps): JSX.Element => {
   const formatter = useMemo(() => createValueFormatter(locale, formatValue), [formatValue, locale]);
 
+  const hasCenter = center !== undefined;
   const options = useMemo<ApexOptions>(
     () => ({
-      chart: {
-        fontFamily: CHART_FONT,
-        animations: { enabled: false },
-      },
-      colors: colors ? [...colors] : [...CHART_COLORS],
+      chart: { fontFamily: 'inherit', animations: softMotion() },
+      colors: [...(colors ?? CHART_COLORS)],
       labels: [...labels],
-      legend: { position: 'bottom' },
-      dataLabels: { enabled: true },
-      plotOptions: {
-        pie: {
-          donut: { size: '60%', background: 'transparent' },
-        },
+      legend: {
+        ...{ position: 'bottom', show: !hasCenter, markers: LEGEND.markers },
+        formatter: (name: string, context?: { readonly seriesIndex: number }) =>
+          `${name}: ${formatter(values[context?.seriesIndex ?? 0] ?? 0)}`,
       },
+      dataLabels: { enabled: false },
+      stroke: { width: 4, colors: [MIST_CARD] },
+      plotOptions: { pie: { expandOnClick: false, donut: { size: '70%', background: 'transparent' } } },
       tooltip: { y: { formatter } },
-      ...(look === 'mist' && {
-        chart: { fontFamily: 'inherit', animations: softMotion() },
-        colors: colors ? [...colors] : [...MIST_SLICES],
-        legend: { show: false },
-        dataLabels: { enabled: false },
-        stroke: { width: 4, colors: [MIST_CARD] },
-        plotOptions: { pie: { expandOnClick: false, donut: { size: '70%', background: 'transparent' } } },
-      }),
     }),
-    [colors, formatter, labels, look],
+    [colors, formatter, hasCenter, labels, values],
   );
 
   const series = useMemo(() => [...values], [values]);
@@ -754,7 +747,6 @@ export const DonutChartCard = ({
 
   return (
     <ChartCard
-      look={look}
       title={title}
       subtitle={subtitle}
       headerAction={headerAction}
@@ -766,7 +758,6 @@ export const DonutChartCard = ({
     >
       <div className="relative">
         <LazyApexChart
-          look={look}
           type={type}
           options={options}
           series={series}
@@ -774,7 +765,7 @@ export const DonutChartCard = ({
           chartComponent={chartComponent}
           loadingLabel={loadingLabel}
         />
-        {center !== undefined ? (
+        {hasCenter ? (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
             {center}
           </div>

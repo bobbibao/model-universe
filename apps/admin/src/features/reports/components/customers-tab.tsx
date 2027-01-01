@@ -1,4 +1,4 @@
-import { formatDate, FormPageSection, formatVnd, Money, SeriesChartCard } from '@mu/ui';
+import { Arrive, formatDate, FormPageSection, formatVnd, Money, SeriesChartCard } from '@mu/ui';
 import { type CustomerInsights, readCustomers } from '../utils/customer-insights';
 import type { IInsight } from '../utils/insights';
 import { countText, dayText } from '../utils/report';
@@ -105,9 +105,7 @@ const PERSON: IFigureColumn<Customer> = {
   render: (customer) => (
     <>
       <PersonLink person={customer} />
-      <span className="block text-xs font-normal text-muted dark:text-bodydark">
-        {customer.phone ?? customer.email}
-      </span>
+      <span className="block text-xs font-normal text-mist-muted">{customer.phone ?? customer.email}</span>
     </>
   ),
 };
@@ -128,23 +126,29 @@ const PeopleToWrite = ({
   const { checkouts } = report;
   return (
     <Section title="Nên nhắn cho ai">
-      <FigureTable
-        title="Khách quan tâm, chưa mua"
-        description="Có xem, thêm giỏ hoặc yêu thích trong kỳ mà chưa đặt đơn nào"
-        emptyText="Không có khách nào xem mà chưa mua."
-        rows={insights.interested.slice(0, MAX_INTERESTED)}
-        rowKey={keyOf}
-        columns={[
-          PERSON,
-          { header: 'Mẫu để ý', isText: true, render: ({ interests }) => interests.join(', ') || '—' },
-          { header: 'Lượt xem', render: ({ productViews }) => countText(productViews) },
-          { header: 'Thêm giỏ', render: ({ cartAdds }) => countText(cartAdds) },
-          { header: 'Yêu thích', render: ({ wishes }) => countText(wishes) },
-          { header: 'Chờ hàng về', render: ({ restockAlerts }) => countText(restockAlerts) },
-          { header: 'Đã mua trước đây', render: ({ orders }) => (orders === 0 ? 'Chưa' : `${countText(orders)} đơn`) },
-          { header: 'Lần ghé cuối', render: ({ lastSeenAt }) => dateText(lastSeenAt) },
-        ]}
-      />
+      <Arrive className="grid min-w-0">
+        {' '}
+        <FigureTable
+          title="Khách quan tâm, chưa mua"
+          description="Có xem, thêm giỏ hoặc yêu thích trong kỳ mà chưa đặt đơn nào"
+          emptyText="Không có khách nào xem mà chưa mua."
+          rows={insights.interested.slice(0, MAX_INTERESTED)}
+          rowKey={keyOf}
+          columns={[
+            PERSON,
+            { header: 'Mẫu để ý', isText: true, render: ({ interests }) => interests.join(', ') || '—' },
+            { header: 'Lượt xem', render: ({ productViews }) => countText(productViews) },
+            { header: 'Thêm giỏ', render: ({ cartAdds }) => countText(cartAdds) },
+            { header: 'Yêu thích', render: ({ wishes }) => countText(wishes) },
+            { header: 'Chờ hàng về', render: ({ restockAlerts }) => countText(restockAlerts) },
+            {
+              header: 'Đã mua trước đây',
+              render: ({ orders }) => (orders === 0 ? 'Chưa' : `${countText(orders)} đơn`),
+            },
+            { header: 'Lần ghé cuối', render: ({ lastSeenAt }) => dateText(lastSeenAt) },
+          ]}
+        />
+      </Arrive>
       <Pair>
         <FigureTable
           title="Khách có nguy cơ rời"
@@ -191,7 +195,12 @@ const WhoTheyAre = ({
     </Pair>
     <Pair>
       <SliceList title="Cách tạo tài khoản" slices={insights.signups} unit="khách" />
-      <SliceList title="Nguồn của đơn đầu tiên" slices={insights.firstSources} unit="khách" />
+      <SliceList
+        title="Giới tính"
+        description={`${countText(insights.phoneCount)}/${countText(report.customers.length)} khách có số điện thoại`}
+        slices={insights.genders}
+        unit="khách"
+      />
     </Pair>
     <Pair>
       <SliceList
@@ -205,12 +214,7 @@ const WhoTheyAre = ({
       <SliceList title="Khách theo tỉnh thành" slices={insights.provinces} unit="khách" />
     </Pair>
     <Pair>
-      <SliceList
-        title="Giới tính"
-        description={`${countText(insights.phoneCount)}/${countText(report.customers.length)} khách có số điện thoại`}
-        slices={insights.genders}
-        unit="khách"
-      />
+      <SliceList title="Nguồn của đơn đầu tiên" slices={insights.firstSources} unit="khách" />
       <FigureTable
         title="Khách theo tháng tạo tài khoản"
         emptyText="Chưa có tài khoản nào."
@@ -242,17 +246,18 @@ export const CustomersTab = ({ orders, report }: ICustomersTabProps) => {
   const { series, current } = orders;
   const insights = readCustomers(customers);
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Section title="Khách trong kỳ" note="So với kỳ trước">
         <Figures figures={periodFigures(orders)} />
         <Pair isWideFirst>
           <SeriesChartCard
+            isFilling
             title="Khách mua và tài khoản mới"
             categories={series.map(({ key }) => pointText(key))}
             series={[
-              { name: 'Khách mua', type: 'bar', color: '#10B981', values: series.map(({ buyers }) => buyers) },
+              { name: 'Khách mua', type: 'bar', values: series.map(({ buyers }) => buyers) },
               {
-                ...{ name: 'Tài khoản mới', type: 'line', color: '#818CF8' },
+                ...{ name: 'Tài khoản mới', type: 'line' },
                 values: series.map(({ newCustomers }) => newCustomers),
               },
             ]}
@@ -274,7 +279,9 @@ export const CustomersTab = ({ orders, report }: ICustomersTabProps) => {
       </Section>
       <Section title="Toàn bộ khách hàng" note="Đến ngày cuối của kỳ">
         <Figures figures={allTimeFigures(customers.length, insights)} />
-        <Insights label="Việc nên làm với khách" insights={worksOf(insights, report)} />
+        <Arrive className="grid min-w-0">
+          <Insights title="Việc nên làm với khách" insights={worksOf(insights, report)} isWide />
+        </Arrive>
         <Pair>
           <SliceList
             title="Nhóm khách"
@@ -302,7 +309,7 @@ export const CustomersTab = ({ orders, report }: ICustomersTabProps) => {
           nameOf={(customer) => <PersonLink person={customer} />}
           detailOf={({ tier, pointsAvailable }) => `${tierText(tier)} · ${countText(pointsAvailable)} điểm`}
         />
-        <FormPageSection title="Đánh giá sản phẩm" className="p-4 sm:p-5">
+        <FormPageSection look="mist" title="Đánh giá sản phẩm">
           <p className="text-sm">
             {current.reviews === 0
               ? 'Chưa có đánh giá mới trong kỳ.'

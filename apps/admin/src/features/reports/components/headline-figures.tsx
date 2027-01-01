@@ -9,7 +9,7 @@ import {
   Money,
   PillChoice,
 } from '@mu/ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useDeferredValue, useState } from 'react';
 import { Figure } from './figure';
 import { FigureStrip } from './figure-strip';
 import { type BusinessReport, changePercent, countText, dayText } from '../utils/report';
@@ -25,10 +25,11 @@ const MEASURES = {
 type Measure = keyof typeof MEASURES;
 
 const Trend = ({ report: { series, granularity } }: { readonly report: BusinessReport }) => {
-  const [measure, setMeasure] = useState<Measure>('netRevenueVnd');
+  const [picked, setPicked] = useState<Measure>('netRevenueVnd');
+  // The choice answers first, and the chart is drawn right after it.
+  const measure = useDeferredValue(picked);
   return (
     <LineChartCard
-      look="mist"
       className="min-w-0"
       title={`${MEASURES[measure]} theo ${granularity === 'day' ? 'ngày' : 'tháng'}`}
       subtitle={measure === 'profitVnd' ? 'Kỳ chưa đủ dữ liệu đối soát được để trống.' : undefined}
@@ -37,9 +38,9 @@ const Trend = ({ report: { series, granularity } }: { readonly report: BusinessR
           isFramed
           label="Chỉ số của biểu đồ"
           options={(Object.keys(MEASURES) as Measure[]).map((value) => ({
-            ...{ value, label: MEASURES[value], isPressed: value === measure },
+            ...{ value, label: MEASURES[value], isPressed: value === picked },
           }))}
-          onPick={setMeasure}
+          onPick={setPicked}
         />
       }
       categories={series.map(({ date }) =>

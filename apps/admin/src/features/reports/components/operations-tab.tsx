@@ -1,3 +1,4 @@
+import { Arrive } from '@mu/ui';
 import { countText } from '../utils/report';
 import { bandSlices, daysText, hoursText, named, OPERATIONS, type PlacedOrders } from '../utils/statistics';
 import { KeptAndCancelled } from './sales-tab';
@@ -36,7 +37,7 @@ const OperationList = ({ report, of }: { readonly report: PlacedOrders; readonly
 export const OperationsTab = ({ report }: { readonly report: PlacedOrders }) => {
   const { operations, searches } = report;
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Section title="Tốc độ xử lý">
         <Figures figures={figuresOf(report)} />
         <Pair>
@@ -60,14 +61,18 @@ export const OperationsTab = ({ report }: { readonly report: PlacedOrders }) => 
           <OperationList report={report} of="statuses" />
           <OperationList report={report} of="paymentStatuses" />
         </Pair>
-        <KeptAndCancelled report={report} />
+        <Arrive className="grid min-w-0">
+          <KeptAndCancelled report={report} />
+        </Arrive>
       </Section>
       <Section title="Giao nhận và thanh toán">
         <Pair>
           <OperationList report={report} of="fulfillmentMethods" />
           <OperationList report={report} of="paymentPlans" />
         </Pair>
-        <OperationList report={report} of="shippingPayers" />
+        <Arrive className="grid min-w-0">
+          <OperationList report={report} of="shippingPayers" />
+        </Arrive>
       </Section>
       <Section title="Nguồn và kênh">
         <Pair>
@@ -80,14 +85,17 @@ export const OperationsTab = ({ report }: { readonly report: PlacedOrders }) => 
           <OperationList report={report} of="cancelReasons" />
           <OperationList report={report} of="returnStatuses" />
         </Pair>
-        <Ranking
-          title="Khách tìm gì nhiều nhất"
-          emptyText="Chưa có lượt tìm nào trong kỳ."
-          items={searches}
-          itemKey={({ query }) => query}
-          nameOf={({ query }) => query}
-          detailOf={({ count }) => `${countText(count)} lần`}
-        />
+        <Arrive className="grid min-w-0">
+          {' '}
+          <Ranking
+            title="Khách tìm gì nhiều nhất"
+            emptyText="Chưa có lượt tìm nào trong kỳ."
+            items={searches}
+            itemKey={({ query }) => query}
+            nameOf={({ query }) => query}
+            detailOf={({ count }) => `${countText(count)} lần`}
+          />
+        </Arrive>
       </Section>
     </div>
   );

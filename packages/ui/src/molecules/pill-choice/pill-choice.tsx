@@ -7,6 +7,8 @@ import { cn } from '../../lib/cn';
 export interface IPillOption<TValue extends string> {
   readonly value: TValue;
   readonly label: string;
+  /** A word more, for who rests the pointer on it. */
+  readonly hint?: string | undefined;
   readonly isPressed: boolean;
 }
 
@@ -45,14 +47,15 @@ export const PillChoice = <TValue extends string>({
       )}
     >
       <span ref={mark} aria-hidden="true" className="absolute rounded-full bg-lead opacity-0" />
-      {options.map(({ value, label: text, isPressed }) => (
+      {options.map(({ value, label: text, hint, isPressed }) => (
         <button
           key={value}
           type="button"
           aria-pressed={isPressed}
+          title={hint}
           data-marked={value === marked}
           className={cn(
-            'relative inline-flex cursor-pointer items-center rounded-full px-3.5 text-sm font-medium transition-[color,background-color,scale] duration-250 ease-mu focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist-ink active:scale-96',
+            'relative inline-flex cursor-pointer items-center rounded-full px-3.5 text-sm font-medium transition-[color,background-color,scale] duration-250 ease-mu focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist-ink active:scale-95',
             // Short inside a frame; the finger still gets its 44px.
             isFramed ? 'min-h-9 after:absolute after:inset-x-0 after:-inset-y-1' : 'min-h-11',
             value === marked ? 'text-mist' : 'text-mist-ink',

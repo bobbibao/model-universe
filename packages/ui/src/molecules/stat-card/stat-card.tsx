@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { CountUp } from '../../atoms/count-up';
 import { Icon, type IconName } from '../../atoms/icon';
 import { Money } from '../../atoms/money';
 import { Skeleton } from '../../atoms/skeleton';
@@ -163,21 +164,23 @@ export const StatCard = ({
             )}
           >
             {amountVnd !== undefined ? (
-              <Money
-                amountVnd={amountVnd}
-                locale={locale}
-                isCompact={isCompactMoney}
-                size="xl"
-                className={cn('font-semibold tracking-[-0.02em] max-sm:text-lg', VALUE_TONE_CLASSES[resolvedTone])}
-              />
+              <CountUp value={amountVnd}>
+                {(shown) => (
+                  <Money
+                    amountVnd={shown}
+                    locale={locale}
+                    isCompact={isCompactMoney}
+                    size="xl"
+                    className={cn('font-semibold tracking-[-0.02em] max-sm:text-lg', VALUE_TONE_CLASSES[resolvedTone])}
+                  />
+                )}
+              </CountUp>
             ) : (
               value
             )}
           </div>
 
-          {hasDetail && (
-            <p className={cn('text-xs font-medium', isDarkSurface ? 'text-gold-light' : mutedTextClass)}>{detail}</p>
-          )}
+          {hasDetail && <p className={cn('text-xs font-medium', mutedTextClass)}>{detail}</p>}
 
           {hasChangePercent && formattedDelta !== null ? (
             <p

@@ -1,7 +1,7 @@
 export {
   BarChartCard,
   CHART_COLORS,
-  CHART_FONT,
+  CHART_BAD,
   ChartCard,
   DONUT_CHART_TYPES,
   DonutChartCard,
