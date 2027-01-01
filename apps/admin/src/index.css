@@ -20,14 +20,15 @@
 /* What a record says, as tiles beside each other: as many as fit, and the last one fills its row. */
 @layer components {
   .facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     font-size: 0.875rem;
     line-height: 1.25rem;
   }
 
   .facts > div {
+    flex: 1 1 11.5rem;
     min-width: 0;
     border-radius: 1rem;
     background: var(--color-mist-veil);

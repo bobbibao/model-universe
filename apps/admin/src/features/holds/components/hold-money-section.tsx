@@ -129,13 +129,13 @@ export const HoldMoneySection = ({ money, canRecord, ...work }: IHoldMoneySectio
 
   return (
     <FormPageSection title="Tiền">
-      <dl className="space-y-2 text-sm">
+      <dl className="facts">
         {facts
           .filter(([label, amountVnd]) => label === 'Tổng tiền' || amountVnd > 0)
           .map(([label, amountVnd]) => (
-            <div key={label} className="flex justify-between gap-4">
-              <dt className="text-muted dark:text-bodydark">{label}</dt>
-              <dd className="text-right font-medium">
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>
                 <Money amountVnd={amountVnd} size="sm" />
               </dd>
             </div>

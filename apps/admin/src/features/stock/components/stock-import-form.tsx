@@ -97,7 +97,7 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
           </p>
         ) : null}
         <div className="flex flex-col gap-5">
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <dl className="facts">
             <div>
               <dt className="text-xs text-muted dark:text-bodydark">Nhà cung cấp</dt>
               <dd className="font-medium">{suppliers.find(({ id }) => String(id) === supplierId)?.name}</dd>

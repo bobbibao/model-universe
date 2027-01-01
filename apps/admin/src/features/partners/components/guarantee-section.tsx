@@ -145,7 +145,7 @@ export const GuaranteeSection = ({ listing, detail, onChanged }: IGuaranteeSecti
     ) : null}
 
     {detail.quote ? (
-      <dl className="grid gap-2 text-sm sm:grid-cols-2">
+      <dl className="facts">
         <div>
           <dt className="text-muted dark:text-bodydark">Giá trị hàng dự kiến</dt>
           <dd className="font-medium">
@@ -188,7 +188,7 @@ export const GuaranteeSection = ({ listing, detail, onChanged }: IGuaranteeSecti
             {guarantee.isCancelled ? <StatusBadge status="cancelled" label="Đã hủy" /> : null}
           </div>
 
-          <dl className="grid gap-2 text-sm sm:grid-cols-2">
+          <dl className="facts">
             <div>
               <dt className="text-muted dark:text-bodydark">Cần đóng</dt>
               <dd className="font-medium">

@@ -109,7 +109,7 @@ const RefundCard = ({ refund, page, onChanged }: IRefundCardProps) => {
           <StatusBadge status={look} label={statusLabel} />
         </div>
       </div>
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <dl className="facts">
         <Fact label="Ngân hàng nhận">{bankNameOf(account.bank) ?? account.bank}</Fact>
         <Fact label="Số tài khoản">
           <span className="tabular-nums">{account.number}</span>

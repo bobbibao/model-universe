@@ -120,7 +120,7 @@ const PartStock = ({
         </Button>
       ))}
     >
-      <dl className="grid grid-cols-3 gap-3 text-sm">
+      <dl className="facts">
         {[
           ['Sẵn bán', available],
           ['Đang trong đơn', held],

@@ -107,7 +107,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
       title="Đối soát sau thanh lý"
       description="Tiền bán trả chi phí có chứng từ đã đồng ý, tiếp đến gốc rồi lãi. Phần dư trả khách; phần thiếu vẫn là dư nợ."
     >
-      <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="facts">
         <div>
           <dt className="text-muted dark:text-bodydark">Tiền bán đã đối soát</dt>
           <dd className="font-semibold">
@@ -333,7 +333,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
             tính tại {formatDateTime(statement.asOf)}
           </p>
           <p className="text-sm whitespace-pre-line">{statement.agreementText}</p>
-          <dl className="grid gap-2 text-sm sm:grid-cols-2">
+          <dl className="facts">
             <div>
               <dt className="text-muted dark:text-bodydark">Gốc phân bổ</dt>
               <dd>

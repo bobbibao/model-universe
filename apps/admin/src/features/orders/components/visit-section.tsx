@@ -262,7 +262,7 @@ export const VisitSection = ({ order, onChanged }: IVisitSectionProps) => {
       title="Khách nhận tại cửa hàng"
       description={order.status === 'CANCELLED' ? 'Lịch hẹn đã hủy cùng đơn.' : VISIT_STATUS_LABELS[status]}
     >
-      <dl className="grid gap-3 text-sm sm:grid-cols-2">
+      <dl className="facts">
         <div>
           <dt className="text-muted dark:text-bodydark">Khách chọn</dt>
           <dd className="font-medium">{wishText(requested)}</dd>

@@ -82,7 +82,7 @@ export const Page = () => {
           <StockImportForm suppliers={suppliers} onReceived={revalidate} />
         </div>
       ) : null}
-      <div className="rounded-2xl bg-mist-veil grid items-start gap-3 p-4 sm:grid-cols-2">
+      <div className="grid items-start gap-3 rounded-mist bg-surface p-5 sm:grid-cols-2 sm:p-6">
         <div className="grid gap-2">
           <ProductPicker
             label="Lọc lịch sử theo sản phẩm"

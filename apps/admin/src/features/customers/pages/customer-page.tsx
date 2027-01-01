@@ -10,7 +10,7 @@ import {
   StatCard,
   StatusBadge,
 } from '@mu/ui';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext } from 'react-router';
 import { PersonCard } from '../../../components/display/person-card';
 import { bodyOf } from '../../../lib/api/api-answer';
@@ -104,7 +104,7 @@ const Stats = ({ stats, loyalty }: Pick<Customer, 'stats' | 'loyalty'>) => {
   const { tier, nextTier, available, lifetime } = loyalty;
   const next = nextTier ? ` · còn ${points(nextTier.points - lifetime)} điểm lên ${tierLabel(nextTier.name)}` : '';
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:*:last:col-span-2 xl:grid-cols-6 xl:*:col-span-2 xl:*:nth-last-[-n+2]:col-span-3">
       <StatCard
         label="Đơn hàng"
         value={stats.orders}
@@ -122,43 +122,62 @@ const Stats = ({ stats, loyalty }: Pick<Customer, 'stats' | 'loyalty'>) => {
         label="Trung bình mỗi đơn"
         {...(stats.averageOrderVnd === null ? { value: '—' } : { amountVnd: stats.averageOrderVnd })}
         detail={`Đã giảm ${formatVnd(stats.discountVnd)}`}
+        iconName="chart"
       />
       <StatCard label="Hạng" value={tierLabel(tier.name)} detail={`${points(available)} điểm${next}`} iconName="star" />
     </div>
   );
 };
 
-const OrdersSection = ({ orders, total }: { readonly orders: Customer['orders']; readonly total: number }) => (
-  <FormPageSection
-    title={`Đơn hàng (${total})`}
-    description={total > orders.length ? `Hiển thị ${orders.length} đơn gần nhất.` : undefined}
-  >
-    {orders.length > 0 ? (
-      <ul className="tiles text-sm">
-        {orders.map(({ id, status, totalVnd, couponCode, createdAt, items }) => (
-          <li key={id} className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <span className="min-w-0 flex-1 basis-60">
-              <Link to={orderPath(id)} className="font-semibold after:absolute after:inset-0 after:rounded-2xl">
-                {orderCode(id)}
-              </Link>{' '}
-              <span className="text-mist-muted">· {formatDate(createdAt)}</span>
-              <span className="mt-0.5 block wrap-anywhere">
-                {items.map(({ productName, quantity }) => `${productName} × ${quantity}`).join(', ')}
+/** As many orders as stand beside the other column; the rest is one press away. */
+const ORDERS_AT_FIRST = 8;
+
+const OrdersSection = ({ orders, total }: { readonly orders: Customer['orders']; readonly total: number }) => {
+  const [isWhole, setIsWhole] = useState(false);
+  const shown = isWhole ? orders : orders.slice(0, ORDERS_AT_FIRST);
+  return (
+    <FormPageSection
+      title={`Đơn hàng (${total})`}
+      description={total > orders.length ? `Hiển thị ${orders.length} đơn gần nhất.` : undefined}
+    >
+      {orders.length > 0 ? (
+        <ul className="tiles text-sm">
+          {shown.map(({ id, status, totalVnd, couponCode, createdAt, items }) => (
+            <li key={id} className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <span className="min-w-0 flex-1 basis-60">
+                <Link to={orderPath(id)} className="font-semibold after:absolute after:inset-0 after:rounded-2xl">
+                  {orderCode(id)}
+                </Link>{' '}
+                <span className="text-mist-muted">· {formatDate(createdAt)}</span>
+                <span className="mt-0.5 block wrap-anywhere">
+                  {items.map(({ productName, quantity }) => `${productName} × ${quantity}`).join(', ')}
+                </span>
+                {couponCode ? <span className="mt-0.5 block text-xs text-mist-muted">Mã {couponCode}</span> : null}
               </span>
-              {couponCode ? <span className="mt-0.5 block text-xs text-mist-muted">Mã {couponCode}</span> : null}
-            </span>
-            <span className="flex flex-col items-start gap-1.5 sm:items-end">
-              <Money amountVnd={totalVnd} className="font-semibold" />
-              <StatusBadge status={status} label={STATUS_LABELS[status]} />
-            </span>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p className="text-sm text-mist-muted">Chưa có đơn nào.</p>
-    )}
-  </FormPageSection>
-);
+              <span className="flex flex-col items-start gap-1.5 sm:items-end">
+                <Money amountVnd={totalVnd} className="font-semibold" />
+                <StatusBadge status={status} label={STATUS_LABELS[status]} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-mist-muted">Chưa có đơn nào.</p>
+      )}
+      {shown.length < orders.length ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setIsWhole(true);
+          }}
+        >
+          Hiện cả {orders.length} đơn
+        </Button>
+      ) : null}
+    </FormPageSection>
+  );
+};
 
 /** Everything the shop knows about one customer. */
 export const Page = () => {

@@ -109,7 +109,6 @@ export const Page = () => {
             ]}
           />
           <HoldProcessSection {...work} canManage={session.role === 'ADMIN'} />
-          {money ? <HoldMoneySection {...work} money={money} canRecord={canHandleMoney} /> : null}
           {customer ? (
             <PersonCard
               name={customer.name}
@@ -145,6 +144,7 @@ export const Page = () => {
       asideAriaLabel="Xử lý giữ hàng"
     >
       <Goods hold={hold} />
+      {money ? <HoldMoneySection {...work} money={money} canRecord={canHandleMoney} /> : null}
       <History events={hold.events} />
     </DetailPage>
   );

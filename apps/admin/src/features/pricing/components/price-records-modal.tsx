@@ -196,7 +196,7 @@ export const PriceRecordsModal = ({ product, userId, onClose, onSaved }: IPriceR
       description={product.sku}
     >
       <div ref={body} className="space-y-6 text-sm">
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <dl className="facts">
           {facts.map(({ label, amountVnd }) => (
             <div key={label}>
               <dt className="text-muted dark:text-bodydark">{label}</dt>
