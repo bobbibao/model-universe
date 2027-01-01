@@ -28,14 +28,14 @@ test.describe('a guest', () => {
   });
 });
 
-test.describe('an admin trusted with money', () => {
+test.describe('another admin', () => {
   test.beforeEach(({ context }) => continueAs(context, 'finance'));
 
-  test('opens every page of the menu, but not the capital of the owner', async ({ page }) => {
+  test('opens every page of the menu, the capital of the shop too', async ({ page }) => {
     test.setTimeout(120_000);
     for (const path of ADMIN_PAGES) await open(page, `/admin/${path}`);
-    await page.goto('/admin/finance/capital');
-    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+    await open(page, '/admin/finance/capital');
+    await expect(page).toHaveURL(/\/admin\/finance\/capital$/);
   });
 
   test('accepts a paid order and books its courier', async ({ page }, { project }) => {
