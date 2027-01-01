@@ -1,0 +1,138 @@
+import { IdentityModule } from '../../customers/identity/index.js';
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { CqrsModule } from '@nestjs/cqrs';
+import { SequelizeModule } from '@nestjs/sequelize';
+import type { Env } from '#platform/config/env.schema.js';
+import { receivingAccount } from '#platform/config/receiving-account.js';
+import { OrdersModule } from '../../sales/orders/index.js';
+import { PaymentsModule } from '../../sales/payments/index.js';
+import { AcceptGuaranteeHandler } from './application/guarantees/commands/accept-guarantee/accept-guarantee.handler.js';
+import { ApplyAsPartnerHandler } from './application/partners/commands/apply-as-partner/apply-as-partner.handler.js';
+import { CancelGuaranteeHandler } from './application/guarantees/commands/cancel-guarantee/cancel-guarantee.handler.js';
+import { CloseOwnAccountHandler } from './application/partners/commands/close-own-account/close-own-account.handler.js';
+import { CreateListingHandler } from './application/listings/commands/create-listing/create-listing.handler.js';
+import { DecideBankChangeHandler } from './application/partners/commands/decide-bank-change/decide-bank-change.handler.js';
+import { DecidePartnerHandler } from './application/partners/commands/decide-partner/decide-partner.handler.js';
+import { EditListingHandler } from './application/listings/commands/edit-listing/edit-listing.handler.js';
+import { HideOwnListingHandler } from './application/listings/commands/hide-own-listing/hide-own-listing.handler.js';
+import { ModerateListingHandler } from './application/listings/commands/moderate-listing/moderate-listing.handler.js';
+import { RecordGuaranteeTransferHandler } from './application/guarantees/commands/record-guarantee-transfer/record-guarantee-transfer.handler.js';
+import { RequestBankChangeHandler } from './application/partners/commands/request-bank-change/request-bank-change.handler.js';
+import { ReviseApplicationHandler } from './application/partners/commands/revise-application/revise-application.handler.js';
+import { SubmitListingHandler } from './application/listings/commands/submit-listing/submit-listing.handler.js';
+import { UploadListingPhotosHandler } from './application/listings/commands/upload-listing-photos/upload-listing-photos.handler.js';
+import { CategoriesModule } from '../../catalog/categories/index.js';
+import { ConditionsModule } from '../../catalog/conditions/index.js';
+import { ProductsModule } from '../../catalog/products/index.js';
+import { MediaModule } from '../../catalog/media/index.js';
+import { EVIDENCE_STORE } from './application/evidence.store.interface.js';
+import { GUARANTEE_REPOSITORY } from './application/guarantees/guarantee.repository.interface.js';
+import { LISTING_PHOTO_REPOSITORY } from './application/listings/listing-photo.repository.interface.js';
+import { LISTING_REPOSITORY } from './application/listings/listing.repository.interface.js';
+import { type IMarketplaceOptions, MARKETPLACE_OPTIONS } from './application/marketplace-options.interface.js';
+import { PARTNER_REPOSITORY } from './application/partners/partner.repository.interface.js';
+import { GetGuaranteesHandler } from './application/guarantees/queries/get-guarantees/get-guarantees.handler.js';
+import { GetListingHandler } from './application/listings/queries/get-listing/get-listing.handler.js';
+import { GetPartnerHandler } from './application/partners/queries/get-partner/get-partner.handler.js';
+import { GetSellerHandler } from './application/partners/queries/get-seller/get-seller.handler.js';
+import { ListListingsHandler } from './application/listings/queries/list-listings/list-listings.handler.js';
+import { ListPartnersHandler } from './application/partners/queries/list-partners/list-partners.handler.js';
+import { ListingContentChecker } from './application/listings/listing-content.checker.js';
+import { ListingLocker } from './application/listings/listing.locker.js';
+import { ListingRecorder } from './application/listings/listing.recorder.js';
+import { PartnerChanger } from './application/partners/partner.changer.js';
+import { SellerObligations } from './application/partners/seller-obligations.js';
+import { PartnerEventModel } from './infrastructure/persistence/partner-event.model.js';
+import { PartnerGuaranteePaymentModel } from './infrastructure/persistence/partner-guarantee-payment.model.js';
+import { PartnerGuaranteeModel } from './infrastructure/persistence/partner-guarantee.model.js';
+import { PartnerListingEventModel } from './infrastructure/persistence/partner-listing-event.model.js';
+import { PartnerMediaModel } from './infrastructure/persistence/partner-media.model.js';
+import { PartnerProfileModel } from './infrastructure/persistence/partner-profile.model.js';
+import { EvidenceStore } from './infrastructure/media/evidence.store.js';
+import { GuaranteeRepository } from './infrastructure/persistence/guarantee.repository.js';
+import { ListingPhotoRepository } from './infrastructure/persistence/listing-photo.repository.js';
+import { ListingRepository } from './infrastructure/persistence/listing.repository.js';
+import { PartnerRepository } from './infrastructure/persistence/partner.repository.js';
+import { AdminPartnerListingController } from './presentation/admin/admin-partner-listing.controller.js';
+import { AdminPartnerController } from './presentation/admin/admin-partner.controller.js';
+import { ListingGuaranteeController } from './presentation/customer/listing-guarantee.controller.js';
+import { PartnerListingController } from './presentation/customer/partner-listing.controller.js';
+import { PartnerController } from './presentation/customer/partner.controller.js';
+import { SellerController } from './presentation/customer/seller.controller.js';
+import { PoliciesModule } from '../../operations/policies/index.js';
+
+@Module({
+  imports: [
+    CategoriesModule,
+    ConditionsModule,
+    CqrsModule,
+    IdentityModule,
+    MediaModule,
+    OrdersModule,
+    PaymentsModule,
+    PoliciesModule,
+    ProductsModule,
+    SequelizeModule.forFeature([
+      PartnerProfileModel,
+      PartnerEventModel,
+      PartnerListingEventModel,
+      PartnerMediaModel,
+      PartnerGuaranteeModel,
+      PartnerGuaranteePaymentModel,
+    ]),
+  ],
+  controllers: [
+    PartnerController,
+    SellerController,
+    ListingGuaranteeController,
+    PartnerListingController,
+    AdminPartnerController,
+    AdminPartnerListingController,
+  ],
+  providers: [
+    { provide: PARTNER_REPOSITORY, useClass: PartnerRepository },
+    { provide: LISTING_REPOSITORY, useClass: ListingRepository },
+    { provide: LISTING_PHOTO_REPOSITORY, useClass: ListingPhotoRepository },
+    { provide: GUARANTEE_REPOSITORY, useClass: GuaranteeRepository },
+    { provide: EVIDENCE_STORE, useClass: EvidenceStore },
+    {
+      provide: MARKETPLACE_OPTIONS,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>): IMarketplaceOptions => ({
+        receivingAccount: receivingAccount({
+          SHOP_BANK_NAME: config.get('SHOP_BANK_NAME', { infer: true }),
+          SHOP_BANK_ACCOUNT: config.get('SHOP_BANK_ACCOUNT', { infer: true }),
+          SHOP_BANK_HOLDER: config.get('SHOP_BANK_HOLDER', { infer: true }),
+        }),
+      }),
+    },
+    ListingLocker,
+    ListingRecorder,
+    ListingContentChecker,
+    SellerObligations,
+    PartnerChanger,
+    ApplyAsPartnerHandler,
+    ReviseApplicationHandler,
+    RequestBankChangeHandler,
+    CloseOwnAccountHandler,
+    DecidePartnerHandler,
+    DecideBankChangeHandler,
+    UploadListingPhotosHandler,
+    CreateListingHandler,
+    EditListingHandler,
+    SubmitListingHandler,
+    HideOwnListingHandler,
+    ModerateListingHandler,
+    AcceptGuaranteeHandler,
+    CancelGuaranteeHandler,
+    RecordGuaranteeTransferHandler,
+    GetPartnerHandler,
+    GetSellerHandler,
+    ListPartnersHandler,
+    GetListingHandler,
+    ListListingsHandler,
+    GetGuaranteesHandler,
+  ],
+})
+export class MarketplaceModule {}
