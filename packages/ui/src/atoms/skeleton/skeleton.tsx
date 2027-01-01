@@ -6,7 +6,7 @@ export const skeletonVariants = cva('block animate-promo-shimmer bg-[length:200%
   variants: {
     tone: {
       paper:
-        'bg-[linear-gradient(90deg,#efede6_0%,#f7f6f1_50%,#efede6_100%)] dark:bg-[linear-gradient(90deg,#1f3a54_0%,#2b4c6b_50%,#1f3a54_100%)]',
+        'bg-[linear-gradient(90deg,var(--color-mist-fill)_0%,var(--color-mist-veil)_50%,var(--color-mist-fill)_100%)]',
       mist: 'bg-[linear-gradient(90deg,var(--color-mist-deep)_0%,var(--color-mist-bright)_50%,var(--color-mist-deep)_100%)]',
       night:
         'bg-[linear-gradient(90deg,var(--color-night-raised)_0%,var(--color-night-line)_50%,var(--color-night-raised)_100%)]',

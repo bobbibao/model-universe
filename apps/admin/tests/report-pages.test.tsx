@@ -119,18 +119,19 @@ describe('dashboard', () => {
     stubAdminApi(ownerWork);
     openAdmin('/dashboard');
     const user = userEvent.setup();
-    const buttons = within(await screen.findByRole('group', { name: 'Khoảng thời gian' }));
-    const pressed = () => buttons.getAllByRole('button', { pressed: true }).map(({ textContent }) => textContent);
-    expect(pressed()).toContain('Tháng này');
-    await user.click(buttons.getByRole('button', { name: 'Hôm qua' }));
-    await waitFor(() => {
-      expect(
-        within(screen.getByRole('group', { name: 'Khoảng thời gian' })).getByRole('button', { name: 'Hôm qua' }),
-      ).toHaveAttribute('aria-pressed', 'true');
-    });
-    expect(
-      within(screen.getByRole('group', { name: 'Khoảng thời gian' })).getByRole('button', { name: 'Tháng này' }),
-    ).toHaveAttribute('aria-pressed', 'false');
+    const openPeriods = async () => {
+      await user.click(await screen.findByRole('button', { name: /^Khoảng thời gian: / }));
+      return within(await screen.findByRole('group', { name: 'Khoảng thời gian' }));
+    };
+    const periods = await openPeriods();
+    expect(periods.getAllByRole('button', { pressed: true }).map(({ textContent }) => textContent)).toContain(
+      'Tháng này',
+    );
+    await user.click(periods.getByRole('button', { name: 'Hôm qua' }));
+    expect(await screen.findByRole('button', { name: /^Khoảng thời gian: Hôm qua, / })).toBeInTheDocument();
+    const after = await openPeriods();
+    expect(after.getByRole('button', { name: 'Hôm qua' })).toHaveAttribute('aria-pressed', 'true');
+    expect(after.getByRole('button', { name: 'Tháng này' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('answers a click at once, and says that the figures are on their way', async () => {
@@ -145,15 +146,16 @@ describe('dashboard', () => {
       return reply(request);
     });
     openAdmin('/dashboard?from=2026-12-01&to=2026-12-24');
-    const yesterdayButton = await screen.findByRole('button', { name: 'Hôm qua' });
+    const period = await screen.findByRole('button', { name: /^Khoảng thời gian: / });
     const area = screen.getByRole('region', { name: 'Tổng quan nhanh' }).closest('[data-pending]');
     expect(area).toHaveAttribute('aria-busy', 'false');
 
-    await userEvent.click(yesterdayButton);
+    await userEvent.click(period);
+    await userEvent.click(await screen.findByRole('button', { name: 'Hôm qua' }));
     await waitFor(() => {
-      expect(yesterdayButton).toHaveAttribute('aria-pressed', 'true');
+      expect(period).toHaveAccessibleName(/^Khoảng thời gian: Hôm qua, /);
     });
-    expect(yesterdayButton).toHaveFocus();
+    expect(period).toHaveFocus();
     expect(area).toHaveAttribute('aria-busy', 'true');
     answer();
     await waitFor(() => {
@@ -164,7 +166,10 @@ describe('dashboard', () => {
   it('asks for the chosen days, and refuses a period that ends before it starts', async () => {
     const calls = stubAdminApi(ownerWork);
     const { address } = openAdmin('/dashboard?from=2026-12-01&to=2026-12-24');
-    const from = await screen.findByLabelText(/Từ ngày/);
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Khoảng thời gian: Tùy chọn, 01/12 – 24/12/2026' }),
+    );
+    const from = await screen.findByLabelText('Từ ngày');
     const apply = screen.getByRole('button', { name: 'Áp dụng' });
 
     await userEvent.clear(from);
@@ -180,6 +185,23 @@ describe('dashboard', () => {
     });
     const asked = calls.filter(({ call }) => call === 'GET reports/business').map(({ search }) => search);
     expect(asked).toEqual(['?from=2026-12-01&to=2026-12-24', '?from=2026-12-10&to=2026-12-24']);
+  });
+
+  it('takes two clicks on the calendar, in any order, for a period of its own', async () => {
+    stubAdminApi(ownerWork);
+    const { address } = openAdmin('/dashboard?from=2026-12-01&to=2026-12-24');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Khoảng thời gian: / }));
+    await user.click(await screen.findByRole('button', { name: /20 tháng 12, 2026/ }));
+    expect(screen.getByText('Chọn ngày cuối')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /28 tháng 11, 2026/ }));
+    expect(screen.getByText('23 ngày')).toBeInTheDocument();
+    expect(address()).toBe('/dashboard?from=2026-12-01&to=2026-12-24');
+    await user.click(screen.getByRole('button', { name: 'Áp dụng' }));
+    await waitFor(() => {
+      expect(address()).toBe('/dashboard?from=2026-11-28&to=2026-12-20');
+    });
+    expect(screen.queryByRole('button', { name: 'Áp dụng' })).not.toBeInTheDocument();
   });
 });
 

@@ -1,5 +1,11 @@
 export { Breadcrumb, type IBreadcrumbItem, type IBreadcrumbLinkRenderProps, type IBreadcrumbProps } from './breadcrumb';
 export {
+  DateRangePicker,
+  type IDateRange,
+  type IDateRangePickerProps,
+  type IDateRangePreset,
+} from './date-range-picker';
+export {
   DATE_TIME_INPUT_MODES,
   DateTimeInput,
   formatDateTimeValue,
@@ -48,6 +54,7 @@ export {
   type PaginationRangeItem,
 } from './pagination';
 export { PillChoice, type IPillChoiceProps, type IPillOption } from './pill-choice';
+export { Popover, type IPopoverProps } from './popover';
 export { QuantityStepper, type IQuantityStepperProps } from './quantity-stepper';
 export { SearchBox, type ISearchBoxProps } from './search-box';
 export { StatCard, computePercentChange, statCardVariants, type IStatCardProps } from './stat-card';

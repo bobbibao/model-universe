@@ -1,4 +1,5 @@
 import { Arrive, Button, formatDate, getVietnamClockParts, Icon, RevealText } from '@mu/ui';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { IAdminSession } from '../../session/utils/session';
 import { mayOpenPath } from '../../shell/utils/navigation';
@@ -19,10 +20,12 @@ interface IDashboardBandProps {
   readonly session: IAdminSession;
   /** How many pieces of work wait, as far as this person may see them. */
   readonly waitingCount: number;
+  /** What the page lets somebody choose, before the two steps. */
+  readonly children?: ReactNode;
 }
 
 /** Who is here, when it is, and the two steps the day starts with. */
-export const DashboardBand = ({ session, waitingCount }: IDashboardBandProps) => {
+export const DashboardBand = ({ session, waitingCount, children }: IDashboardBandProps) => {
   const now = new Date();
   const { clock } = getVietnamClockParts(now);
   return (
@@ -49,6 +52,7 @@ export const DashboardBand = ({ session, waitingCount }: IDashboardBandProps) =>
         </p>
       </div>
       <Arrive from="right" order={2} className="flex flex-wrap items-center gap-2.5">
+        {children}
         {mayOpenPath(session.role, '/analytics') ? (
           <Button asChild size="sm" variant="mist">
             <Link to="/analytics">

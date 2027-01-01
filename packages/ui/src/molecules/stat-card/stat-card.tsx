@@ -9,10 +9,9 @@ import type { UiLocale } from '../../lib/format-vnd';
 export const statCardVariants = cva('flex flex-col gap-2 rounded-card border p-4 transition-colors', {
   variants: {
     tone: {
-      default:
-        'border-ivory-line bg-surface text-ink shadow-mu-sm dark:border-strokedark dark:bg-boxdark dark:text-bodydark1',
-      lead: 'border-navy-800 bg-navy-950 text-ivory shadow-mu-md dark:border-navy-700',
-      navy: 'border-navy-800/80 bg-navy-900 text-ivory shadow-mu-sm dark:border-navy-700',
+      default: 'border-transparent bg-surface text-ink',
+      lead: 'border-transparent bg-night text-night-ink',
+      navy: 'border-transparent bg-night-raised text-night-ink',
       brand:
         'border-brand/25 bg-brand-soft/60 text-ink shadow-mu-sm dark:border-brand-glow/30 dark:bg-brand/15 dark:text-bodydark1',
       warning:
@@ -30,17 +29,17 @@ type StatCardTone = NonNullable<VariantProps<typeof statCardVariants>['tone']>;
 
 const VALUE_TONE_CLASSES: Record<StatCardTone, string> = {
   default: 'text-ink dark:text-white',
-  lead: 'text-gold',
-  navy: 'text-ivory',
+  lead: 'text-night-ink',
+  navy: 'text-night-ink',
   brand: 'text-brand-deep dark:text-brand-glow',
   warning: 'text-amber-900 dark:text-amber-200',
   danger: 'text-rose-900 dark:text-rose-200',
 };
 
 const ICON_CONTAINER_CLASSES: Record<StatCardTone, string> = {
-  default: 'bg-fill text-ink-muted dark:bg-navy-800 dark:text-bodydark1',
-  lead: 'bg-navy-800 text-gold',
-  navy: 'bg-navy-800 text-ivory',
+  default: 'bg-fill text-ink-muted dark:bg-meta-4 dark:text-bodydark1',
+  lead: 'bg-night-raised text-night-ink',
+  navy: 'bg-night-line text-night-ink',
   brand: 'bg-brand/15 text-brand-deep dark:bg-brand/25 dark:text-brand-glow',
   warning: 'bg-amber-200/70 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200',
   danger: 'bg-rose-200/70 text-rose-900 dark:bg-rose-900/60 dark:text-rose-200',
@@ -185,7 +184,7 @@ export const StatCard = ({
               data-delta={isFavorable ? 'positive' : 'negative'}
               className={cn('flex flex-wrap items-baseline gap-1 text-xs font-medium tabular-nums', deltaToneClass)}
             >
-              <span aria-hidden="true" className="text-[10px]">
+              <span aria-hidden="true" className="text-[0.625rem]">
                 {isUp ? '▲' : '▼'}
               </span>
               <span className="sr-only">{isUp ? '+' : '-'}</span>

@@ -38,7 +38,7 @@ export const Gallery: Story = {
           className="flex flex-col items-center justify-center gap-2 rounded-control border border-line bg-surface p-3 text-ink"
         >
           <Icon name={iconName} size={22} />
-          <span className="text-[11px] text-muted">{iconName}</span>
+          <span className="text-[0.6875rem] text-muted">{iconName}</span>
         </div>
       ))}
     </div>

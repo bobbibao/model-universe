@@ -121,6 +121,7 @@ const pages: readonly IPage[] = [
   { path: '/customers', load: () => import('../features/customers/pages/customer-list-page') },
   { path: '/customers/:userId', load: () => import('../features/customers/pages/customer-page') },
   { path: '/contacts', load: () => import('../features/customers/pages/contact-list-page') },
+  { path: '/appearance', load: () => import('../features/appearance/pages/appearance-page') },
   { path: '/audit', load: () => import('../features/audit/pages/audit-page') },
 ];
 

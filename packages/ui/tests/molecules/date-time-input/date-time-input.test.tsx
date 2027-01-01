@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -26,7 +26,7 @@ describe('DateTimeInput helpers', () => {
 });
 
 describe('DateTimeInput', () => {
-  it('opens Radix popover via >= 44px trigger, selects a date, applies YYYY-MM-DD, and closes', async () => {
+  it('opens Radix popover via >= 44px trigger, and one click on a day gives YYYY-MM-DD and closes', async () => {
     const user = userEvent.setup();
     const handleChange = vi.fn();
 
@@ -47,10 +47,8 @@ describe('DateTimeInput', () => {
     expect(screen.getByRole('region', { name: 'Calendar' })).toBeInTheDocument();
 
     const dayFifteen = screen.getByRole('button', { name: /15 December 2026/ });
+    expect(screen.getByRole('button', { name: /10 December 2026/ })).toHaveAttribute('aria-pressed', 'true');
     await user.click(dayFifteen);
-    expect(dayFifteen).toHaveAttribute('aria-pressed', 'true');
-
-    await user.click(screen.getByRole('button', { name: 'Apply' }));
     expect(handleChange).toHaveBeenCalledWith('2026-12-15');
     expect(screen.getByRole('textbox', { name: 'Order date' })).toHaveValue('15/12/2026');
     expect(screen.queryByRole('region', { name: 'Calendar' })).not.toBeInTheDocument();
@@ -99,6 +97,24 @@ describe('DateTimeInput', () => {
     }
   });
 
+  it('walks over the days with the arrow keys, and finds another month by its name', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    render(<DateTimeInput aria-label="Ngày" defaultValue="2026-12-30" onValueChange={handleChange} />);
+    await user.click(screen.getByRole('button', { name: 'Mở lịch' }));
+    screen.getByRole('button', { name: /30 tháng 12, 2026/ }).focus();
+    await user.keyboard('{ArrowDown}');
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /(^|\D)6 tháng 1, 2027/ })).toHaveFocus();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Chọn tháng: Tháng 1, 2027' }));
+    await user.click(screen.getByRole('button', { name: 'Năm trước' }));
+    await user.click(screen.getByRole('button', { name: 'Tháng 2' }));
+    await user.click(screen.getByRole('button', { name: /28 tháng 2, 2026/ }));
+    expect(handleChange).toHaveBeenLastCalledWith('2026-02-28');
+  });
+
   it('closes on Escape without emitting changes', async () => {
     const user = userEvent.setup();
     const handleChange = vi.fn();
@@ -127,11 +143,11 @@ describe('DateTimeInput', () => {
     const { rerender } = render(
       <DateTimeInput
         aria-label="Window"
-        mode="date"
+        mode="datetime"
         locale="en"
-        defaultValue="2026-12-15"
-        min="2026-12-12"
-        max="2026-12-18"
+        defaultValue="2026-12-15T09:00"
+        min="2026-12-12T00:00"
+        max="2026-12-18T23:59"
         labels={{ openCalendar: 'Pick window date', apply: 'Confirm date' }}
       />,
     );

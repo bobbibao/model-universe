@@ -16,8 +16,8 @@ import { cn } from '../../lib/cn';
 export const tabsListVariants = cva('relative inline-flex max-w-full items-center overflow-x-auto no-scrollbar', {
   variants: {
     variant: {
-      underline: 'w-full gap-1 border-b border-ivory-line dark:border-strokedark',
-      pill: 'gap-1 rounded-control bg-fill p-1 dark:bg-boxdark-2',
+      underline: 'w-full gap-1 border-b border-mist-line',
+      pill: 'gap-1 rounded-full bg-fill p-1',
     },
   },
   defaultVariants: {
@@ -31,8 +31,8 @@ export const tabsTriggerVariants = cva(
     variants: {
       variant: {
         underline:
-          '-mb-px border-b-2 border-transparent text-ink-muted hover:text-ink data-[state=active]:border-navy-900 data-[state=active]:bg-fill/55 data-[state=active]:font-semibold data-[state=active]:text-navy-900 dark:text-bodydark dark:hover:text-white dark:data-[state=active]:border-brand-glow dark:data-[state=active]:bg-navy-800/40 dark:data-[state=active]:text-white',
-        pill: 'rounded-[8px] text-ink-muted hover:text-ink data-[state=active]:bg-surface data-[state=active]:font-semibold data-[state=active]:text-ink data-[state=active]:shadow-mu-sm dark:text-bodydark dark:hover:text-white dark:data-[state=active]:bg-boxdark dark:data-[state=active]:text-white',
+          'relative text-mist-muted after:absolute after:inset-x-1 after:bottom-0 after:h-[3px] after:origin-center after:scale-x-0 after:rounded-t-full after:bg-lead after:transition-transform after:duration-350 after:ease-mu hover:text-mist-ink hover:after:scale-x-30 data-[state=active]:font-semibold data-[state=active]:text-mist-ink data-[state=active]:after:scale-x-100',
+        pill: 'rounded-full text-mist-ink hover:bg-mist-deep data-[state=active]:bg-lead data-[state=active]:font-semibold data-[state=active]:text-mist',
       },
     },
     defaultVariants: {
@@ -124,7 +124,7 @@ export const TabsContent = ({
     <TabsPrimitive.Content
       forceMount={isForceMounted}
       className={cn(
-        'mt-4 min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
+        'mt-5 min-w-0 data-[state=active]:animate-settle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
         isForceMounted === true ? 'data-[state=inactive]:hidden' : '',
         className,
       )}

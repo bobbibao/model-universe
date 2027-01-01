@@ -145,7 +145,7 @@ const Profit = ({ report: { current } }: { readonly report: BusinessReport }) =>
               <Chip tone={marginPercent < 0 ? 'bad' : 'good'}>Biên {percentOf(marginPercent)}%</Chip>
               <span aria-hidden="true" className="mt-3 block h-2 overflow-hidden rounded-full bg-mist-line/70">
                 <span
-                  className="block h-full origin-left animate-grow-x rounded-full bg-mist-ink transition-[width] duration-700 ease-mu"
+                  className="block h-full origin-left animate-grow-x rounded-full bg-lead transition-[width] duration-700 ease-mu"
                   style={{ width: `${Math.min(100, Math.max(0, marginPercent))}%` }}
                 />
               </span>

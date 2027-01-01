@@ -65,7 +65,7 @@ describe('admin loading and speed', () => {
 
     openAdmin('/categories');
     expect(await screen.findByRole('heading', { name: 'Nhóm sản phẩm' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Đơn hàng và hỗ trợ' }));
+    await user.click(screen.getByRole('button', { name: 'Đơn hàng', expanded: false }));
     await user.click(screen.getByRole('link', { name: 'Đơn hàng' }));
     expect(await screen.findByRole('heading', { name: 'Đơn hàng' })).toBeInTheDocument();
     expect(calls.filter(({ call }) => call === 'GET me')).toHaveLength(1);

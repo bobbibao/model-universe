@@ -277,7 +277,7 @@ export const CommandMenu = ({
             <span className="truncate">{resolvedTriggerLabel}</span>
             <kbd
               aria-hidden="true"
-              className="ml-2 hidden shrink-0 rounded border border-line-strong bg-fill/60 px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted sm:inline-block dark:border-form-strokedark dark:bg-navy-900 dark:text-bodydark"
+              className="ml-2 hidden shrink-0 rounded border border-line-strong bg-fill/60 px-1.5 py-0.5 font-sans text-[0.6875rem] font-medium text-muted sm:inline-block dark:border-form-strokedark dark:bg-navy-900 dark:text-bodydark"
             >
               {resolvedShortcutLabel}
             </kbd>
@@ -286,14 +286,14 @@ export const CommandMenu = ({
       ) : null}
 
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-xs" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-navy-950/45 backdrop-blur-[3px] data-[state=closed]:animate-undim data-[state=open]:animate-dim" />
         <DialogPrimitive.Content
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             inputRef.current?.focus();
           }}
           className={cn(
-            'fixed top-[10vh] left-1/2 z-50 flex max-h-[80dvh] w-[min(92vw,580px)] -translate-x-1/2 flex-col overflow-hidden rounded-panel border border-line bg-surface text-ink shadow-mu-md outline-none dark:border-strokedark dark:bg-boxdark dark:text-white',
+            'fixed top-[10vh] left-1/2 z-50 flex max-h-[80dvh] w-[min(92vw,580px)] -translate-x-1/2 flex-col overflow-hidden rounded-panel border border-line bg-surface text-ink shadow-mu-md outline-none data-[state=closed]:animate-sink data-[state=open]:animate-rise dark:border-strokedark dark:bg-boxdark dark:text-white',
             className,
           )}
         >
@@ -359,7 +359,7 @@ export const CommandMenu = ({
               <div className="flex flex-col gap-3">
                 {groups.map((group) => (
                   <div key={group.title} role="group" aria-label={group.title} className="flex flex-col gap-1">
-                    <div className="px-2.5 pt-1 text-[11px] font-semibold tracking-wider text-muted uppercase dark:text-bodydark2">
+                    <div className="px-2.5 pt-1 text-[0.6875rem] font-semibold tracking-wider text-muted uppercase dark:text-bodydark2">
                       {group.title}
                     </div>
                     {group.entries.map(({ item, flatIndex }) => {
@@ -382,7 +382,7 @@ export const CommandMenu = ({
                           className={cn(
                             'flex min-h-11 w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left transition-colors duration-150 ease-mu focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
                             isSelected
-                              ? 'bg-navy-950 text-cream dark:bg-navy-800 dark:text-white'
+                              ? 'bg-lead text-mist'
                               : 'text-ink hover:bg-fill/70 dark:text-bodydark1 dark:hover:bg-navy-900',
                           )}
                         >
@@ -391,7 +391,7 @@ export const CommandMenu = ({
                               <Icon
                                 name={item.iconName}
                                 size={17}
-                                className={cn('shrink-0', isSelected ? 'text-gold' : 'text-muted dark:text-bodydark')}
+                                className={cn('shrink-0', isSelected ? 'text-mist' : 'text-muted dark:text-bodydark')}
                               />
                             ) : null}
                             <span className="flex min-w-0 flex-col">
@@ -400,7 +400,7 @@ export const CommandMenu = ({
                                 <span
                                   className={cn(
                                     'truncate text-xs',
-                                    isSelected ? 'text-navy-300' : 'text-muted dark:text-bodydark2',
+                                    isSelected ? 'text-mist/75' : 'text-muted dark:text-bodydark2',
                                   )}
                                 >
                                   {item.description}
@@ -413,9 +413,9 @@ export const CommandMenu = ({
                             {item.shortcut !== undefined ? (
                               <kbd
                                 className={cn(
-                                  'rounded border px-1.5 py-0.5 font-sans text-[11px]',
+                                  'rounded border px-1.5 py-0.5 font-sans text-[0.6875rem]',
                                   isSelected
-                                    ? 'border-white/25 text-cream'
+                                    ? 'border-mist/30 text-mist'
                                     : 'border-line-strong text-muted dark:border-form-strokedark dark:text-bodydark',
                                 )}
                               >
@@ -425,7 +425,7 @@ export const CommandMenu = ({
                             <Icon
                               name="arrow"
                               size={16}
-                              className={cn('shrink-0', isSelected ? 'text-gold' : 'text-muted dark:text-bodydark')}
+                              className={cn('shrink-0', isSelected ? 'text-mist' : 'text-muted dark:text-bodydark')}
                             />
                           </span>
                         </button>

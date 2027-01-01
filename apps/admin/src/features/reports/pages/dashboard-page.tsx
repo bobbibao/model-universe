@@ -42,7 +42,19 @@ export const Page = () => {
   // The pressed button answers the click at once; the figures follow.
   const period = nextSearch ? readPeriod(nextSearch) : data.period;
 
-  const band = <DashboardBand session={session} waitingCount={waitingWork(attention, session.role)} />;
+  const band = (
+    <DashboardBand session={session} waitingCount={waitingWork(attention, session.role)}>
+      {report ? (
+        <PeriodFilter
+          align="end"
+          period={period}
+          onChange={({ from, to }) => {
+            setSearch({ from, to }, { preventScrollReset: true });
+          }}
+        />
+      ) : null}
+    </DashboardBand>
+  );
 
   if (!report)
     return (
@@ -58,15 +70,6 @@ export const Page = () => {
   return (
     <div {...pendingArea(nextSearch !== null)} className={`${SHEET} group/figures space-y-5`}>
       {band}
-      <Arrive from="left" order={2}>
-        <PeriodFilter
-          look="mist"
-          period={period}
-          onChange={({ from, to }) => {
-            setSearch({ from, to }, { preventScrollReset: true });
-          }}
-        />
-      </Arrive>
       <p role="status" className="sr-only">
         {nextSearch ? 'Đang tải số liệu của kỳ mới' : ''}
       </p>

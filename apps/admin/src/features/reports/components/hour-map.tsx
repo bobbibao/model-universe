@@ -22,7 +22,7 @@ export const HourMap = ({ report }: { readonly report: Pick<PlacedOrders, 'hours
         tabIndex={0}
         className="relative overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        <table className="w-full min-w-120 table-fixed border-separate border-spacing-0.5 text-center text-[11px] tabular-nums">
+        <table className="w-full min-w-120 table-fixed border-separate border-spacing-0.5 text-center text-[0.6875rem] tabular-nums">
           <thead>
             <tr>
               <td className="w-16" />

@@ -90,7 +90,7 @@ const BestSellers = ({ report: { current } }: { readonly report: BusinessReport 
               </div>
               <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full bg-mist-line/70">
                 <div
-                  className={`h-full origin-left animate-grow-x rounded-full transition-[width] duration-500 ease-mu [animation-play-state:paused] group-data-[seen=true]/arrive:[animation-play-state:running] ${index === 0 ? 'bg-mist-ink' : 'bg-mist-steel'}`}
+                  className={`h-full origin-left animate-grow-x rounded-full transition-[width] duration-500 ease-mu [animation-play-state:paused] group-data-[seen=true]/arrive:[animation-play-state:running] ${index === 0 ? 'bg-lead' : 'bg-mist-steel'}`}
                   style={{
                     width: `${(valueOf(product) / highest) * 100}%`,
                     animationDelay: `${420 + index * 75}ms`,
@@ -111,7 +111,7 @@ const BestSellers = ({ report: { current } }: { readonly report: BusinessReport 
 
 /** One for each kind of cost: the class of its dot and the color of its slice. */
 const SLICES = [
-  ['bg-mist-ink', 'var(--color-mist-ink)'],
+  ['bg-lead', 'var(--color-lead)'],
   ['bg-mist-steel', 'var(--color-mist-steel)'],
   ['bg-mist-haze', 'var(--color-mist-haze)'],
   ['bg-mist-good-ink', 'var(--color-mist-good-ink)'],

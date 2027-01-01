@@ -7,6 +7,7 @@ import {
   EASE_MU,
   Icon,
   type IAdminSidebarLinkProps,
+  type IconName,
   ToastProvider,
   useLocalStorage,
   wantsStillness,
@@ -23,6 +24,7 @@ import {
   useNavigation,
   useNavigationType,
 } from 'react-router';
+import { applyAppearance } from '../../appearance/utils/appearance';
 import { signInPath } from '../../session/utils/return-path';
 import { areasOf, type IAdminSession } from '../../session/utils/session';
 import { AccountMenu } from './account-menu';
@@ -32,7 +34,7 @@ import { ColorModeButton } from './color-mode-button';
 import { InboxLink } from './inbox-link';
 import { MobileMenu } from './mobile-menu';
 import { isMenuSavedNarrow, MENU_KEY } from '../utils/menu-width';
-import { destinationsOf, findDestination, homeOf, isInAiArea, menuOf } from '../utils/navigation';
+import { APPEARANCE_PAGE, destinationsOf, findDestination, homeOf, isInAiArea, menuOf } from '../utils/navigation';
 
 const LOGO = (
   <span className="flex size-10 items-center justify-center rounded-[14px] bg-night-raised">
@@ -41,18 +43,30 @@ const LOGO = (
 );
 const BRAND = <span className="font-wordmark text-base font-semibold">Model Universe</span>;
 
-/** From the shop to the area of the AI, and back. */
-const AreaLink = ({ isInAi, home, onClick }: { isInAi: boolean; home: string; onClick: () => void }) => (
+interface IFootLinkProps {
+  readonly to: string;
+  readonly label: string;
+  readonly iconName: IconName;
+  readonly iconClassName?: string;
+  readonly isOpen?: boolean;
+  readonly onClick: () => void;
+}
+
+const FootLink = ({ to, label, iconName, iconClassName, isOpen = false, onClick }: IFootLinkProps) => (
   <Link
-    to={isInAi ? home : '/ai'}
+    to={to}
     onClick={onClick}
-    className="flex min-h-11 items-center gap-2.5 rounded-[14px] bg-night-raised/70 px-[15px] text-[13px] font-medium whitespace-nowrap text-night-ink transition-colors duration-200 hover:bg-night-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist"
-    title={isInAi ? 'Về quản trị cửa hàng' : 'Vận hành AI'}
+    aria-current={isOpen ? 'page' : undefined}
+    className={cn(
+      'flex min-h-11 items-center gap-2.5 rounded-[14px] px-[15px] text-[0.8125rem] font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist',
+      isOpen
+        ? 'bg-mist text-mist-ink dark:bg-mist-deep'
+        : 'text-night-ink/85 hover:bg-night-raised hover:text-night-ink',
+    )}
+    title={label}
   >
-    <Icon name={isInAi ? 'arrow' : 'spark'} size={18} className={isInAi ? 'shrink-0 rotate-180' : 'shrink-0'} />
-    <span className="transition-opacity duration-150 ease-mu group-data-[collapsed=true]/menu:opacity-0">
-      {isInAi ? 'Về quản trị cửa hàng' : 'Vận hành AI'}
-    </span>
+    <Icon name={iconName} size={18} className={cn('shrink-0', iconClassName)} />
+    <span className="transition-opacity duration-150 ease-mu group-data-[collapsed=true]/menu:opacity-0">{label}</span>
   </Link>
 );
 
@@ -97,6 +111,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const previousPath = useRef(pathname);
   const navigationType = useNavigationType();
   usePageFade(pathname);
+  useLayoutEffect(applyAppearance, []);
 
   useLayoutEffect(() => {
     const isDrillingDown = pathname.startsWith(`${previousPath.current}/`);
@@ -113,6 +128,9 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const isAdmin = session.role === 'ADMIN';
   const isInAi = isInAiArea(pathname);
   const areas = areasOf(session);
+  const closeMenu = (): void => {
+    setIsMenuOpen(false);
+  };
   const menuProps = {
     brandLogo: LOGO,
     brand: BRAND,
@@ -120,16 +138,27 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
     groups: menuOf(session, current?.path),
     navigationLabel: 'Điều hướng nhân viên',
     searchPlaceholder: 'Tìm chức năng…',
-    footerSlot:
-      areas.length > 1 ? (
-        <AreaLink
-          isInAi={isInAi}
-          home={homeOf(session)}
-          onClick={() => {
-            setIsMenuOpen(false);
-          }}
+    footerSlot: (
+      <div className="flex flex-col gap-0.5">
+        {/* From the shop to the area of the AI, and back. */}
+        {areas.length > 1 ? (
+          <FootLink
+            to={isInAi ? homeOf(session) : '/ai'}
+            label={isInAi ? 'Về quản trị cửa hàng' : 'Vận hành AI'}
+            iconName={isInAi ? 'arrow' : 'spark'}
+            {...(isInAi && { iconClassName: 'rotate-180' })}
+            onClick={closeMenu}
+          />
+        ) : null}
+        <FootLink
+          to={APPEARANCE_PAGE.path}
+          label={APPEARANCE_PAGE.label}
+          iconName="settings"
+          isOpen={pathname === APPEARANCE_PAGE.path}
+          onClick={closeMenu}
         />
-      ) : undefined,
+      </div>
+    ),
     renderLink,
   };
 
@@ -164,11 +193,22 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
         ) : null
       }
       headerClassName="min-h-16 animate-arrive [--from-y:-4rem] [animation-delay:60ms] border-b-0 bg-mist px-3 backdrop-blur-none sm:px-6 lg:bg-transparent dark:bg-mist dark:lg:bg-transparent"
-      headerStart={<strong className="hidden truncate font-semibold text-mist-ink sm:block">{title}</strong>}
+      headerStart={
+        <strong
+          key={title}
+          className="hidden animate-word truncate text-xl font-semibold tracking-tight text-mist-ink sm:block"
+        >
+          {title}
+        </strong>
+      }
       headerEnd={
         <>
           <CommandMenu
-            items={destinationsOf(session).map(({ path, label, group }) => ({ key: path, label, group }))}
+            items={[...destinationsOf(session), APPEARANCE_PAGE].map(({ path, label, group }) => ({
+              key: path,
+              label,
+              group,
+            }))}
             onSelectItem={({ key }) => void navigate(key)}
             triggerClassName="border-mist-line bg-mist-bright text-mist-muted hover:border-mist-steel hover:bg-mist-bright hover:text-mist-ink max-sm:px-3 max-sm:[&>span]:sr-only sm:min-w-56 sm:[&>kbd]:ml-auto dark:border-mist-line dark:bg-mist-bright"
             labels={{
@@ -202,7 +242,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
           aria-label="Đang mở trang"
           className="pointer-events-none fixed inset-x-0 top-0 z-60 h-[3px] overflow-hidden"
         >
-          <span className="block h-full w-1/3 animate-page-progress rounded-full bg-mist-ink" />
+          <span className="block h-full w-1/3 animate-page-progress rounded-full bg-lead" />
         </div>
       ) : null}
       <Outlet context={session} />

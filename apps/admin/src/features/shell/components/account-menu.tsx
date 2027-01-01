@@ -2,6 +2,7 @@ import { Avatar, DropdownMenu, Icon, useToast } from '@mu/ui';
 import { useNavigate } from 'react-router';
 import { problemMessage } from '../../../lib/api/api-problem';
 import { type IAdminSession, signOut } from '../../session/utils/session';
+import { APPEARANCE_PAGE } from '../utils/navigation';
 
 const roleLabel = ({ role, isOwner }: IAdminSession): string => {
   if (isOwner) return 'Chủ cửa hàng';
@@ -49,6 +50,12 @@ export const AccountMenu = ({ session }: { readonly session: IAdminSession }) =>
           ),
         },
         { id: 'line', kind: 'separator' },
+        {
+          id: 'appearance',
+          label: APPEARANCE_PAGE.label,
+          leadingIcon: <Icon name="settings" size={16} />,
+          onSelect: () => void navigate(APPEARANCE_PAGE.path),
+        },
         {
           id: 'sign-out',
           label: 'Đăng xuất',

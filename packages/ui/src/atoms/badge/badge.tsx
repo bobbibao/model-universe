@@ -23,7 +23,7 @@ export const badgeVariants = cva(
         outline: 'bg-transparent',
       },
       size: {
-        sm: 'gap-1.5 px-2.5 py-0.5 text-[11px] leading-4',
+        sm: 'gap-1.5 px-2.5 py-0.5 text-[0.6875rem] leading-4',
         md: 'gap-2 px-3 py-1 text-xs leading-4',
       },
     },

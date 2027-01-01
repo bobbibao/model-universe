@@ -21,7 +21,7 @@ export const TOAST_TONES = ['info', 'success', 'warning', 'danger'] as const;
 export type ToastTone = (typeof TOAST_TONES)[number];
 
 export const toastVariants = cva(
-  'group pointer-events-auto relative flex w-full items-center gap-3 overflow-hidden rounded-control border bg-surface px-3.5 py-2.5 text-ink shadow-mu-md transition-all duration-150 ease-mu dark:bg-boxdark dark:text-white',
+  'group pointer-events-auto relative flex w-full items-center gap-3 overflow-hidden rounded-card border bg-surface px-4 py-3 text-ink shadow-mu-md transition-all duration-150 ease-mu data-[state=closed]:animate-close data-[state=open]:animate-arrive data-[state=open]:[--from-x:6rem] data-[state=open]:[--from-y:0rem]',
   {
     variants: {
       tone: {
@@ -151,7 +151,7 @@ export const ToastCard = ({
 
       <div className="min-w-0 flex-1">
         {hasTitle && (
-          <ToastPrimitive.Title className="text-[13px] leading-snug font-semibold text-ink dark:text-white">
+          <ToastPrimitive.Title className="text-[0.8125rem] leading-snug font-semibold text-ink dark:text-white">
             {title}
           </ToastPrimitive.Title>
         )}

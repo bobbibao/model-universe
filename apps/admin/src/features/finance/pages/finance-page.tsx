@@ -100,7 +100,7 @@ export const Page = () => {
       }
     >
       <div className="space-y-4">
-        {hasPeriod ? <PeriodFilter key={`${from} ${to}`} period={{ from, to }} onChange={show} /> : null}
+        {hasPeriod ? <PeriodFilter period={{ from, to }} onChange={show} /> : null}
         <Tabs
           listLabel="Mục tài chính"
           value={tab}

@@ -81,12 +81,7 @@ export const FilterBar = ({
       role="region"
       aria-label={resolvedLabels.regionLabel}
       data-slot="filter-bar"
-      className={cn(
-        isInToolbar
-          ? ''
-          : 'rounded-[var(--radius-table)] border border-admin-line bg-surface p-3 shadow-[var(--shadow-admin-card)] dark:border-strokedark dark:bg-boxdark',
-        className,
-      )}
+      className={cn(isInToolbar ? '' : 'rounded-[var(--radius-table)] bg-surface p-3', className)}
       {...restProps}
     >
       {hasTopRow ? (

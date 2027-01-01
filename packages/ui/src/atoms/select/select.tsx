@@ -63,7 +63,7 @@ const renderSelectOptions = (items: readonly ISelectOption[]): JSX.Element[] =>
         key={option.value}
         value={option.value}
         disabled={option.isDisabled}
-        className="relative flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-sm text-ink outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-fill data-[state=checked]:font-medium dark:text-white dark:data-[highlighted]:bg-meta-4"
+        className="relative flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-control px-3 py-2 text-sm text-ink outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-fill data-[state=checked]:font-medium dark:text-white dark:data-[highlighted]:bg-meta-4"
       >
         <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
         <SelectPrimitive.ItemIndicator className="inline-flex shrink-0 items-center text-brand">
@@ -142,11 +142,11 @@ export const Select = ({
           position="popper"
           sideOffset={4}
           className={cn(
-            'z-50 max-h-80 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-control border border-admin-line bg-surface text-ink shadow-mu-md dark:border-form-strokedark dark:bg-boxdark dark:text-white',
+            'z-50 max-h-80 min-w-[var(--radix-select-trigger-width)] origin-(--radix-select-content-transform-origin) overflow-hidden rounded-card border border-admin-line bg-surface text-ink shadow-mu-md data-[state=closed]:animate-close data-[state=open]:animate-open dark:border-form-strokedark dark:bg-boxdark dark:text-white',
             contentClassName,
           )}
         >
-          <SelectPrimitive.Viewport className="p-1">
+          <SelectPrimitive.Viewport className="p-1.5">
             {options !== undefined ? renderSelectOptions(options) : null}
             {groups?.map((group) => (
               <SelectPrimitive.Group key={group.label}>

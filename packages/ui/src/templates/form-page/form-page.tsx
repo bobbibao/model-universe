@@ -32,7 +32,7 @@ export const FormPageSection = ({
       className={cn(
         isMist
           ? 'flex flex-col rounded-mist bg-mist-card p-5 text-mist-ink sm:p-6'
-          : 'rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm sm:p-6 dark:border-strokedark dark:bg-boxdark',
+          : 'rounded-mist bg-surface p-5 sm:p-6',
         className,
       )}
       {...restProps}
@@ -42,7 +42,7 @@ export const FormPageSection = ({
           <h2
             className={cn(
               'font-semibold',
-              isMist ? 'text-xl tracking-tight text-mist-ink' : 'text-base text-ink dark:text-white',
+              isMist ? 'text-xl tracking-tight text-mist-ink' : 'text-lg tracking-tight text-ink',
             )}
           >
             {title}
@@ -115,7 +115,10 @@ export const FormPage = ({
           hasAside ? 'lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]' : '',
         )}
       >
-        <div data-slot="form-page-main" className={cn('min-w-0 space-y-6', contentClassName)}>
+        <div
+          data-slot="form-page-main"
+          className={cn('min-w-0 animate-arrive space-y-5 [--from-y:3.5rem] [animation-delay:70ms]', contentClassName)}
+        >
           {children}
         </div>
 
@@ -123,7 +126,10 @@ export const FormPage = ({
           <aside
             data-slot="form-page-aside"
             aria-label={asideAriaLabel}
-            className={cn('min-w-0 space-y-5 lg:sticky lg:top-24', asideClassName)}
+            className={cn(
+              'min-w-0 animate-arrive space-y-5 [--from-x:4rem] [--from-y:0rem] [animation-delay:130ms] lg:sticky lg:top-0',
+              asideClassName,
+            )}
           >
             {aside}
           </aside>
@@ -134,7 +140,7 @@ export const FormPage = ({
         <div
           data-slot="form-page-footer"
           className={cn(
-            'sticky bottom-0 z-20 mt-6 flex flex-wrap items-center gap-3 rounded-card border border-ivory-line bg-surface/95 px-5 py-3.5 shadow-mu-md backdrop-blur-sm dark:border-strokedark dark:bg-boxdark/95',
+            'sticky bottom-0 z-20 mt-6 flex flex-wrap items-center gap-3 rounded-mist border border-mist-line bg-surface/90 px-5 py-3.5 shadow-mu-md backdrop-blur-md',
             hasStatusText ? 'justify-between' : 'justify-end',
           )}
         >
@@ -154,12 +160,12 @@ export const FormPage = ({
   );
 
   return (
-    <div data-slot="form-page" className={cn('flex min-w-0 flex-col gap-6', className)} {...restProps}>
+    <div data-slot="form-page" className={cn('flex min-w-0 flex-col gap-5', className)} {...restProps}>
       {hasBreadcrumb ? <div data-slot="form-page-breadcrumb">{breadcrumb}</div> : null}
 
       <header
         data-slot="form-page-header"
-        className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+        className="flex animate-arrive flex-col [--from-x:-3.5rem] [--from-y:0rem] gap-3 sm:flex-row sm:items-start sm:justify-between"
       >
         <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-ink dark:text-white">{title}</h1>

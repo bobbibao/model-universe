@@ -226,7 +226,7 @@ export const Pagination = ({
                     CONTROL_BUTTON_CLASS,
                     'tabular-nums',
                     isCurrentPage
-                      ? 'border-navy-900 bg-navy-900 font-semibold text-white shadow-mu-sm hover:border-navy-900 hover:bg-navy-900 hover:text-white dark:border-brand dark:bg-brand dark:text-brand-ink dark:hover:border-brand dark:hover:bg-brand'
+                      ? 'border-lead bg-lead font-semibold text-mist hover:border-lead hover:bg-lead hover:text-mist dark:border-lead dark:bg-lead dark:text-mist dark:hover:bg-lead dark:hover:text-mist'
                       : '',
                   )}
                 >

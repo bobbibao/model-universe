@@ -44,7 +44,7 @@ export const PillChoice = <TValue extends string>({
         className,
       )}
     >
-      <span ref={mark} aria-hidden="true" className="absolute rounded-full bg-mist-ink opacity-0" />
+      <span ref={mark} aria-hidden="true" className="absolute rounded-full bg-lead opacity-0" />
       {options.map(({ value, label: text, isPressed }) => (
         <button
           key={value}

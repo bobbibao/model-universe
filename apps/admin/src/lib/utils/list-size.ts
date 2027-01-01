@@ -2,6 +2,9 @@
 const PREFERRED_ROW_PX = 64;
 /** Minimum desktop row height (px); rows never compress below this. */
 const MIN_ROW_PX = 58;
+/** What compact rows save, for whoever chose them on the appearance page: two lines of text still fit. */
+const COMPACT_SAVING_PX = 10;
+const isCompact = (): boolean => document.documentElement.dataset.density === 'compact';
 /** Below this viewport width (px) a list switches to phone layout. */
 export const PHONE_WIDTH_PX = 768;
 export const PHONE_ROWS = 10;
@@ -24,8 +27,9 @@ const clampLimit = (maxRows: number): number => {
 export const tableLayoutOf = (bodyHeight: number, maxRows = MAX_ROWS): ITableLayout | null => {
   if (!Number.isFinite(bodyHeight) || bodyHeight < 1) return null;
   const limit = clampLimit(maxRows);
-  const preferredRows = Math.ceil(bodyHeight / PREFERRED_ROW_PX);
-  const rowsAtMinimumHeight = Math.max(1, Math.floor(bodyHeight / MIN_ROW_PX));
+  const savingPx = isCompact() ? COMPACT_SAVING_PX : 0;
+  const preferredRows = Math.ceil(bodyHeight / (PREFERRED_ROW_PX - savingPx));
+  const rowsAtMinimumHeight = Math.max(1, Math.floor(bodyHeight / (MIN_ROW_PX - savingPx)));
   const pageSize = Math.max(1, Math.min(limit, preferredRows, rowsAtMinimumHeight));
   return { pageSize, rowHeight: bodyHeight / pageSize };
 };

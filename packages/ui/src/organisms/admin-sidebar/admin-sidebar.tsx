@@ -20,7 +20,7 @@ const ROW_ENTRY_CLASS =
   'group-data-[new=true]/menu:animate-pop group-data-[new=true]/menu:[animation-delay:calc(260ms+var(--row)*38ms)]';
 
 const NAV_ITEM_BASE_CLASS = cn(
-  'relative flex min-h-11 w-full items-center gap-2.5 rounded-[14px] px-[15px] py-1.5 text-left text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ease-mu',
+  'relative flex min-h-11 w-full items-center gap-2.5 rounded-[14px] px-[15px] py-1.5 text-left text-[0.8125rem] font-medium whitespace-nowrap transition-colors duration-200 ease-mu',
   DARK_FOCUS_RING,
 );
 
@@ -31,7 +31,7 @@ const NAV_ITEM_PARENT_CLASS = 'bg-night-raised/70 text-night-ink';
 const NAV_ITEM_INACTIVE_CLASS = 'text-night-ink/85 hover:bg-night-raised hover:text-night-ink';
 
 const NAV_CHILD_BASE_CLASS = cn(
-  'relative flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-1 text-[13px] whitespace-nowrap transition-colors duration-200 ease-mu',
+  'relative flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-1 text-[0.8125rem] whitespace-nowrap transition-colors duration-200 ease-mu',
   DARK_FOCUS_RING,
 );
 
@@ -95,6 +95,8 @@ interface IAdminNavRowProps {
   /** Its place in the whole menu. */
   readonly row: number;
   readonly isCollapsed: boolean;
+  /** The page that is open, wherever it is in the menu. */
+  readonly activeHref: string | undefined;
   readonly onWiden: () => void;
   readonly onNavigate: () => void;
   readonly renderLink?: ((props: IAdminSidebarLinkProps) => ReactNode) | undefined;
@@ -140,7 +142,15 @@ const renderSidebarAnchor = (
   );
 };
 
-const AdminNavRow = ({ item, row, isCollapsed, onWiden, onNavigate, renderLink }: IAdminNavRowProps): JSX.Element => {
+const AdminNavRow = ({
+  item,
+  row,
+  isCollapsed,
+  activeHref,
+  onWiden,
+  onNavigate,
+  renderLink,
+}: IAdminNavRowProps): JSX.Element => {
   const submenuId = useId();
   const children = item.children;
   const hasChildren = children !== undefined && children.length > 0;
@@ -153,11 +163,10 @@ const AdminNavRow = ({ item, row, isCollapsed, onWiden, onNavigate, renderLink }
   const [hasFolded, setHasFolded] = useState(!isExpanded);
   if (!isExpanded && !hasFolded) setHasFolded(true);
 
+  // Another page opens its own list and folds the one somebody came from, so that the menu stays short.
   useEffect(() => {
-    if (hasActiveChild) {
-      setIsExpanded(true);
-    }
-  }, [hasActiveChild]);
+    setIsExpanded(hasActiveChild);
+  }, [activeHref, hasActiveChild]);
 
   const shownTitle = isCollapsed ? item.label : undefined;
   const rowStyle = { '--row': row } as CSSProperties;
@@ -435,7 +444,7 @@ export const AdminSidebar = ({
               onChange={(event) => {
                 setSearchText(event.target.value);
               }}
-              className="min-h-9 w-full min-w-0 bg-transparent text-[13px] text-night-ink outline-none placeholder:text-night-muted"
+              className="min-h-9 w-full min-w-0 bg-transparent text-[0.8125rem] text-night-ink outline-none placeholder:text-night-muted"
             />
           </label>
         ) : null}
@@ -450,7 +459,7 @@ export const AdminSidebar = ({
             {shownGroups.length === 0 ? <p className="px-3 text-sm text-night-muted">{emptySearchMessage}</p> : null}
             {shownGroups.map((group, groupIndex) => (
               <section key={group.key} aria-label={group.title} className="flex flex-col gap-1">
-                <h2 className="relative flex h-6 items-center px-[15px] text-[11px] font-medium tracking-wider whitespace-nowrap text-night-muted uppercase after:absolute after:inset-x-3 after:top-1/2 after:h-px after:bg-night-line after:opacity-0 after:transition-opacity after:duration-200 group-data-[collapsed=true]/menu:after:opacity-100">
+                <h2 className="relative flex h-6 items-center px-[15px] text-[0.6875rem] font-medium tracking-wider whitespace-nowrap text-night-muted uppercase after:absolute after:inset-x-3 after:top-1/2 after:h-px after:bg-night-line after:opacity-0 after:transition-opacity after:duration-200 group-data-[collapsed=true]/menu:after:opacity-100">
                   <span className={WORDS_CLASS}>{group.title}</span>
                 </h2>
                 <ul className="flex flex-col gap-px">
@@ -460,6 +469,7 @@ export const AdminSidebar = ({
                       item={item}
                       row={firstRowOf(groupIndex) + index}
                       isCollapsed={isCollapsed}
+                      activeHref={activeHref}
                       onWiden={handleWiden}
                       onNavigate={handleClose}
                       renderLink={renderLink}

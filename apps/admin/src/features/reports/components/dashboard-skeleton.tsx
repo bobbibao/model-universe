@@ -15,11 +15,10 @@ export const DashboardSkeleton = () => (
         <Words className="h-3.5 w-60" />
       </div>
       <div className="flex gap-2.5">
-        <Words className="h-10 w-44" />
-        <Words className="h-10 w-32" />
+        <Words className="h-11 w-64 max-w-full" />
+        <Words className="h-11 w-40" />
       </div>
     </div>
-    <Words className="h-10 w-full max-w-2xl" />
     <div className="grid gap-x-5 gap-y-4 xl:grid-cols-[minmax(0,1fr)_minmax(17rem,20.5rem)]">
       <div className="min-w-0 space-y-4">
         <div className="space-y-2.5">

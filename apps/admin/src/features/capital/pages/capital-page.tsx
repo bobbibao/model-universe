@@ -10,7 +10,6 @@ import {
 } from 'react-router';
 import { PeriodFilter } from '../../../components/filters/period-filter';
 import { problemMessage } from '../../../lib/api/api-problem';
-import { dayText } from '../../reports/utils/report';
 import { ExpenseModal } from '../../finance/components/expense-modal';
 import type { CostType } from '../../finance/utils/cost';
 import { listTypes } from '../../finance/utils/finance-query';
@@ -41,7 +40,6 @@ export const Page = () => {
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const isLoading = useNavigation().state === 'loading';
-  const [isFilterOpen, setFilterOpen] = useState(false);
   const [isAddingCapital, setIsAddingCapital] = useState(false);
   const [expenseTypes, setExpenseTypes] = useState<readonly CostType[]>();
 
@@ -118,28 +116,7 @@ export const Page = () => {
       }
     >
       <div className="space-y-4">
-        <div key={`${from} ${to}`}>
-          <Button
-            size="sm"
-            variant="secondary"
-            className="w-full sm:hidden"
-            aria-expanded={isFilterOpen}
-            onClick={() => {
-              setFilterOpen(!isFilterOpen);
-            }}
-          >
-            {dayText(from)} – {dayText(to)} · {isFilterOpen ? 'Thu gọn' : 'Đổi kỳ'}
-          </Button>
-          <div className={isFilterOpen ? 'mt-3 sm:mt-0' : 'hidden sm:block'}>
-            <PeriodFilter
-              period={{ from, to }}
-              onChange={(period) => {
-                setFilterOpen(false);
-                show(period);
-              }}
-            />
-          </div>
-        </div>
+        <PeriodFilter period={{ from, to }} onChange={show} />
         <Tabs
           listLabel="Mục vốn và lợi nhuận"
           value={tab}

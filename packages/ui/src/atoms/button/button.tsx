@@ -6,7 +6,7 @@ import { cn } from '../../lib/cn';
 const ButtonSlot = SlotPrimitive.createSlot<HTMLButtonElement, ComponentPropsWithoutRef<'button'>>('Button');
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-control font-medium transition duration-150 ease-mu select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:enabled:translate-y-px active:enabled:scale-[0.985] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55',
+  'inline-flex items-center justify-center gap-2 rounded-button font-medium transition duration-150 ease-mu select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:enabled:translate-y-px active:enabled:scale-[0.985] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55',
   {
     variants: {
       size: {
@@ -22,9 +22,9 @@ export const buttonVariants = cva(
         ghost: 'bg-transparent text-ink hover:bg-fill dark:text-bodydark1 dark:hover:bg-meta-4',
         danger: 'bg-danger text-white hover:opacity-90',
         /** The two of the admin site in mist blue: what leads, and what stands beside it. */
-        ink: 'rounded-full bg-mist-ink text-mist hover:bg-mist-ink/85 focus-visible:outline-mist-ink',
-        mist: 'rounded-full border border-mist-line bg-mist-card text-mist-ink hover:bg-mist-deep focus-visible:outline-mist-ink',
-        link: 'min-h-11 bg-transparent px-1 text-brand underline-offset-4 hover:underline',
+        ink: 'bg-lead text-mist hover:bg-lead/85 focus-visible:outline-mist-ink',
+        mist: 'border border-mist-line bg-mist-card text-mist-ink hover:bg-mist-deep focus-visible:outline-mist-ink',
+        link: 'min-h-11 rounded-control bg-transparent px-1 text-brand underline-offset-4 hover:underline',
       },
       isFullWidth: {
         true: 'w-full',

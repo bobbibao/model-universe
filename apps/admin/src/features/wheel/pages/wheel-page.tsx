@@ -46,7 +46,7 @@ export const Page = () => {
             label: 'Thống kê',
             content: (
               <div className="space-y-4">
-                <PeriodFilter key={`${period.from} ${period.to}`} period={period} onChange={showStatistics} />
+                <PeriodFilter period={period} onChange={showStatistics} />
                 <StatisticsTab statistics={statistics} />
               </div>
             ),

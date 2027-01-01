@@ -141,7 +141,6 @@ export const Page = () => {
       <div className="space-y-4">
         {data.tab === 'months' ? null : (
           <PeriodFilter
-            key={`${period.from} ${period.to}`}
             period={period}
             onChange={({ from, to }) => {
               const group = search.get('group');
