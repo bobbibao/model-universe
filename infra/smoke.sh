@@ -62,6 +62,8 @@ curl --silent "$base/vi/about" | grep -q "rel=\"canonical\" href=\"http://localh
 posted() { head -c 2000000 /dev/zero | curl --silent --output /dev/null --write-out '%{http_code}' --header 'Content-Type: application/octet-stream' --data-binary @- "$base$1"; }
 [[ "$(posted /api/v1/partners/listings/photos)" == 401 ]] || fail 'photos do not pass the door'
 [[ "$(posted /api/v1/contact)" == 413 ]] || fail 'any address takes large files'
+[[ "$(curl --silent --output /dev/null --write-out '%{http_code} %{redirect_url}' --header 'Host: www.example.com' "$base/vi/about?a=1")" == '301 https://example.com/vi/about?a=1' ]] ||
+  fail 'the address with www does not lead to the shop'
 headers=$(curl --silent --head "$base/api/health/live")
 [[ "${headers,,}" == *'x-content-type-options: nosniff'* ]] || fail 'the security headers are missing'
 frames() { curl --silent --head "$base$1" | tr -d '\r' | grep -i '^x-frame-options:' | cut -d' ' -f2; }

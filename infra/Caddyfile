@@ -33,6 +33,13 @@
 	@hidden header_regexp Host ^(admin|staging)\.
 	header @hidden X-Robots-Tag "noindex, nofollow"
 
+	# One address for search engines and sign-ins: the shop without www.
+	@www {
+		method GET HEAD
+		header_regexp www Host ^www\.(.+)$
+	}
+	redir @www https://{re.www.1}{uri} 301
+
 	# Pictures of the old shop moved to the media host under the same paths; without one there is nowhere to send them.
 	@moved {
 		path /uploads/* /images/catalog/*
