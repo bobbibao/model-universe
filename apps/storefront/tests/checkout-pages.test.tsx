@@ -531,6 +531,23 @@ describe('the checkout', () => {
     expect(router.push).not.toHaveBeenCalled();
   });
 
+  it('gives who paid too little a way back to the bag for a new code', async () => {
+    const short = sessionOf({ underpaid: { expectedVnd: 90_000, reference: 'PAYOS-1' } });
+    const { callsOf } = fakeVisitorApi({
+      ...{ ...CHECKOUT, 'GET /api/v1/checkout/sessions': { body: [short] } },
+      'POST /api/v1/checkout/sessions/8/cancel': { body: sessionOf({ status: 'CANCELLED' }) },
+    });
+    show(await CartPage(props()));
+    await screen.findByText(/^Cần thanh toán/);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Tiếp tục thanh toán' })[0]!);
+    fireEvent.click(await screen.findByRole('button', { name: 'Về giỏ hàng để tạo mã mới' }));
+    await waitFor(() => {
+      expect(callsOf('POST /api/v1/checkout/sessions/8/cancel')).toHaveLength(1);
+      expect(router.push).toHaveBeenCalledWith('/cart');
+    });
+    expect(screen.queryByText('Phiên thanh toán MUC8')).not.toBeInTheDocument();
+  });
+
   it('keeps a payment that waits above the bag, until the customer gives it up', async () => {
     const { callsOf } = fakeVisitorApi({
       ...{ ...CHECKOUT, 'GET /api/v1/checkout/sessions': { body: [sessionOf()] } },

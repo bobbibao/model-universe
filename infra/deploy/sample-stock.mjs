@@ -41,7 +41,12 @@ for (const { id, itemType, priceVnd, costVnd } of models) {
     for (const [index, [quantity, importPriceVnd]] of lots.entries())
       await commands.execute(
         new ReceiveStockCommand(
-          { supplierId: null, source: 'purchase', note: 'Tồn kho mẫu', items: [{ productId: id, quantity, importPriceVnd }] },
+          {
+            supplierId: null,
+            source: 'purchase',
+            note: 'Tồn kho mẫu',
+            items: [{ productId: id, quantity, importPriceVnd }],
+          },
           owner.id,
           `sample-stock-${id}-${index}`,
         ),

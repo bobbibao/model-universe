@@ -4,6 +4,7 @@ import { Modal } from '@/components/dialogs/modal';
 import { PaymentQr } from '@/features/payment/components/payment-qr';
 import { useSecondsLeft } from '@/features/payment/hooks/use-seconds-left';
 import { useShopFormat } from '@/hooks/use-shop-format';
+import { useRouter } from '@/i18n/navigation';
 import type { CheckoutSession } from '../utils/checkout';
 import type { OpenCheckout } from '../hooks/use-open-checkout';
 
@@ -77,7 +78,7 @@ const SessionBody = ({ session, seconds, isExpired }: ISessionBodyProps) => {
     return (
       <div className="checkout-qr-state">
         <p>{t(underpaid ? 'underpaid' : 'expired')}</p>
-        <p className="mu-note">{t('restartExpired')}</p>
+        {!underpaid && <p className="mu-note">{t('restartExpired')}</p>}
       </div>
     );
   if (status !== 'OPEN' && status !== 'EXPIRED')
@@ -99,6 +100,7 @@ export interface IPaymentModalProps {
 /** The QR payment of the open checkout. Closing it keeps the payment waiting. */
 export const PaymentModal = ({ session, checkout }: IPaymentModalProps) => {
   const t = useTranslations('checkoutPayment');
+  const router = useRouter();
   const [isAsked, setIsAsked] = useState(false);
   const seconds = useSecondsLeft(session.status === 'OPEN' ? session.expiresAt : null, session.serverTime);
   const { status, payment, underpaid } = session;
@@ -110,6 +112,23 @@ export const PaymentModal = ({ session, checkout }: IPaymentModalProps) => {
       <div className="checkout-qr" aria-live="polite">
         <SessionBody {...{ session, seconds, isExpired }} />
       </div>
+      {isOpen && underpaid !== null && (
+        <div className="checkout-qr-footer">
+          <button
+            type="button"
+            className="mu-button"
+            disabled={checkout.isCancelling}
+            onClick={() => {
+              // The code took a transfer already: only a new checkout gives another one.
+              void checkout.cancel().then(() => {
+                router.push('/cart');
+              });
+            }}
+          >
+            {t('backToBag')}
+          </button>
+        </div>
+      )}
       {isOpen && !isExpired && (
         <div className="checkout-qr-footer">
           {isAsked ? (

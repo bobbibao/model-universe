@@ -2883,6 +2883,7 @@
     "creatingOrder": "Payment received, creating your order…",
     "paid": "Payment successful. Your order has been created.",
     "expired": "The QR code expired. No order was created.",
+    "backToBag": "Back to the bag for a new code",
     "renew": "Get a new QR code",
     "cancelled": "Payment cancelled. No order was created.",
     "failed": "Your payment arrived but the order could not be created (a product or price just changed). The shop will contact you and refund it.",

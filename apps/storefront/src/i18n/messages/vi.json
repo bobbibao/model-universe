@@ -2883,6 +2883,7 @@
     "creatingOrder": "Đã nhận tiền, đang tạo đơn hàng…",
     "paid": "Thanh toán thành công. Đơn hàng đã được tạo.",
     "expired": "Mã QR đã hết hạn. Chưa có đơn hàng nào được tạo.",
+    "backToBag": "Về giỏ hàng để tạo mã mới",
     "renew": "Tạo mã QR mới",
     "cancelled": "Đã hủy thanh toán. Chưa có đơn hàng nào được tạo.",
     "failed": "Đã nhận tiền nhưng không tạo được đơn (sản phẩm hoặc giá vừa thay đổi). Shop sẽ liên hệ và hoàn tiền cho bạn.",
