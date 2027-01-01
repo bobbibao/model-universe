@@ -1,0 +1,171 @@
+@import '@mu/ui/theme.css';
+@source '../../../packages/ui/src';
+
+/* Visible focus rings for native links, disclosures, and focusable regions across light and dark modes. */
+@layer base {
+  a:focus-visible,
+  summary:focus-visible,
+  [tabindex]:not([tabindex='-1']):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  .dark a:focus-visible,
+  .dark summary:focus-visible,
+  .dark [tabindex]:not([tabindex='-1']):focus-visible {
+    outline-color: var(--color-brand-glow);
+  }
+}
+
+/* What a record says, as tiles beside each other: as many as fit, and the last one fills its row. */
+@layer components {
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .facts > div {
+    flex: 1 1 11.5rem;
+    min-width: 0;
+    border-radius: 1rem;
+    background: var(--color-mist-veil);
+    padding: 0.75rem 1rem;
+  }
+
+  .facts dt {
+    color: var(--color-mist-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .facts dd {
+    margin-top: 0.25rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * The rows of a list in a card, as tiles instead of lines between them. Outside the layers: the rows bring the spaces
+ * of a list with lines.
+ */
+.tiles > :is(li, div) {
+  border-radius: 1rem;
+  background: var(--color-mist-veil);
+  padding: 0.75rem 1rem;
+  transition: background-color 0.2s var(--ease-mu);
+}
+
+.tiles > :is(li, div) + :is(li, div) {
+  margin-top: 0.5rem;
+}
+
+/* On a tile already: one step deeper, or the rows would not show. */
+.bg-mist-veil .tiles > :is(li, div) {
+  background: var(--color-mist-fill);
+}
+
+.tiles > :is(li, div):hover {
+  background: var(--color-mist-fill);
+}
+
+/* What folds in the page of one record: a line to press with its arrow at the end, which opens softly. */
+@layer components {
+  [data-slot='detail-page'] details {
+    interpolate-size: allow-keywords;
+  }
+
+  [data-slot='detail-page'] details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    list-style: none;
+  }
+
+  [data-slot='detail-page'] details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  [data-slot='detail-page'] details > summary::after {
+    content: '';
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline: 0.25rem;
+    border-right: 1.75px solid currentcolor;
+    border-bottom: 1.75px solid currentcolor;
+    opacity: 0.6;
+    transform: translateY(-0.125rem) rotate(45deg);
+    transition: transform 0.3s var(--ease-mu);
+  }
+
+  [data-slot='detail-page'] details[open] > summary::after {
+    transform: translateY(0.125rem) rotate(225deg);
+  }
+
+  [data-slot='detail-page'] details::details-content {
+    overflow: clip;
+    overflow-clip-margin: 6px;
+    block-size: 0;
+    opacity: 0;
+    transition:
+      block-size 0.32s var(--ease-mu),
+      opacity 0.24s var(--ease-mu),
+      content-visibility 0.32s allow-discrete;
+  }
+
+  [data-slot='detail-page'] details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+/*
+ * The other ground opens as a circle (`revealTheme`): both pictures of the page lie still, the new one on top, and
+ * nothing in it is still on its way from one color to the other.
+ */
+.theme-reveal::view-transition-old(root),
+.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.theme-reveal::view-transition-new(root) {
+  z-index: 1;
+}
+
+.theme-reveal :is(*, *::before, *::after) {
+  transition: none !important;
+}
+
+/*
+ * Fingers need 44 px, a mouse does not. At a desk every control of the admin site sits at 40 px (32 px in table
+ * footers), so that a list and all that belongs to it fit in the window. Outside the layers, because it stands above
+ * the sizes of the components.
+ */
+@media (width >= 48rem) and (pointer: fine) {
+  .min-h-11 {
+    min-height: 2.5rem;
+  }
+
+  .min-w-11 {
+    min-width: 2.5rem;
+  }
+
+  [data-slot='filter-bar-chips'] .min-h-11 {
+    min-height: 2rem;
+  }
+
+  [data-slot='data-table'] nav .min-h-11 {
+    min-height: 2rem;
+  }
+
+  [data-slot='data-table'] nav .min-w-11 {
+    min-width: 2rem;
+  }
+}
