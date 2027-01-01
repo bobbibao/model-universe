@@ -12,11 +12,6 @@ export const ROLE_LABELS: Readonly<Record<Role, string>> = {
 };
 export const ROLES = Object.keys(ROLE_LABELS) as Role[];
 
-export const ADMIN_SCOPE_LABELS = {
-  finance: 'Tài chính',
-  compliance: 'Pháp chế',
-} as const;
-
 export const customerPath = (id: number): string => `/customers/${id}`;
 
 type Named = Pick<AccountRow, 'firstName' | 'lastName' | 'email'>;

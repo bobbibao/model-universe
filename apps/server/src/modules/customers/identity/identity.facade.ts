@@ -1,9 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { IPublicAuthor } from './domain/public-author.policy.js';
-import { ConfigService } from '@nestjs/config';
 import { CommandBus } from '@nestjs/cqrs';
 import type { IActor } from '#platform/auth/actor.interface.js';
-import type { Env } from '#platform/config/env.schema.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { RemoveExpiredSessionsCommand } from './application/sessions/commands/remove-expired-sessions/remove-expired-sessions.command.js';
 import {
@@ -49,7 +47,6 @@ export class IdentityFacade {
     private readonly contacts: ContactLearner,
     private readonly purchases: PurchaseRegistry,
     private readonly secondFactors: SecondFactorVerifier,
-    private readonly config: ConfigService<Env, true>,
     @Inject(ACCOUNT_DIRECTORY) private readonly directory: IAccountDirectory,
   ) {}
 
@@ -126,7 +123,7 @@ export class IdentityFacade {
     const page = { sort: 'id', direction: 'asc', page: 1, perPage: 1 } as const;
     const { items } = await this.directory.search({ ids: [userId], roles: ['ADMIN'], isActive: true }, page);
     const account = items[0];
-    return account ? backOfficeActor(account, this.config.get('ADMIN_EMAIL', { infer: true })) : null;
+    return account ? backOfficeActor(account) : null;
   }
 
   /** How everybody may see these people, by account id; an unknown id is missing. */

@@ -873,7 +873,7 @@ export const PawnStepsSection = ({ value, canFinance, onChanged }: IPawnStepsSec
         {canReceiveAsset ? <ReceiveAssetForm value={value} onChanged={doneWith('Đã xác nhận nhận lưu giữ.')} /> : null}
 
         {!canFinance && hasFinanceOnlySteps ? (
-          <Alert tone="info">Giải ngân, thu tiền chuộc và duyệt gia hạn cần quyền tài chính do chủ cửa hàng cấp.</Alert>
+          <Alert tone="info">Giải ngân, thu tiền chuộc và duyệt gia hạn chỉ quản trị viên làm được.</Alert>
         ) : null}
 
         {canFinance && canDisburse ? (

@@ -188,14 +188,6 @@ it('asks for less instead of an answer nobody can read', async () => {
 it('may do what the person may do now, and nothing when they work here no more', async () => {
   const userId = await bed.addUser();
   const token = await connect(SCOPES_OF.admin, signedInAs({ userId, role: 'ADMIN', hasStepUp: true }));
-  // Only an admin with the scope of the money may look at refunds.
-  expect(await read(token, 'AdminRefund.list')).toMatchObject({
-    isError: true,
-    body: { reason: 'FINANCE_SCOPE_REQUIRED' },
-  });
-  await bed.sequelize.query(`UPDATE identity."user" SET commerce_scopes = '["finance"]' WHERE id = :userId`, {
-    replacements: { userId },
-  });
   expect(await read(token, 'AdminRefund.list')).toMatchObject({ isError: false });
   await bed.sequelize.query(`UPDATE identity."user" SET role = 'USER' WHERE id = :userId`, {
     replacements: { userId },

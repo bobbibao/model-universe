@@ -30,7 +30,7 @@ const list = async (query: string) => {
   expect(response.status).toBe(200);
   return response.body as IPageBody;
 };
-const change = (id: number | string, field: 'role' | 'status', body: object, cookie = admin.cookie) =>
+const change = (id: number | string, field: 'role' | 'status', body: object, cookie = owner.cookie) =>
   testbed.http().put(`${USERS}/${id}/${field}`).set('Cookie', cookie).send(body);
 const assign = (id: number | string, body: object, cookie = owner.cookie) =>
   testbed.http().post(`${ACCESS}/${id}`).set('Cookie', cookie).send(body);
@@ -77,15 +77,15 @@ describe('who may', () => {
     ['a customer', async () => testbed.openSession((await testbed.addUser()).id, 'shop'), 403, 403],
     ['an admin at the shop', () => testbed.openSession(admin.id, 'shop'), 403, 403],
     ['staff', async () => (await signedIn({ role: 'STAFF' })).cookie, 403, 403],
-    ['an admin with every scope', () => Promise.resolve(admin.cookie), 200, 403],
+    ['another admin', () => Promise.resolve(admin.cookie), 200, 200],
     ['the owner', () => Promise.resolve(owner.cookie), 200, 200],
-  ])('%s', async (_, signIn, work, scopes) => {
+  ])('%s', async (_, signIn, work, roles) => {
     const cookie = await signIn();
-    const target = await testbed.addUser({ role: 'ADMIN' });
+    const target = await testbed.addUser({ role: 'STAFF' });
     for (const path of [USERS, `${USERS}/stats`, ACCESS]) expect((await get(path, cookie)).status).toBe(work);
     expect((await change(target.id, 'status', { isActive: true }, cookie)).status).toBe(work);
-    expect((await assign(target.id, { scopes: ['finance'], reason: 'Kế toán' }, cookie)).status).toBe(scopes);
-    expect((await change(target.id, 'role', { role: 'STAFF' }, cookie)).status).toBe(work);
+    expect((await assign(target.id, { scopes: ['ai'], reason: 'Trực AI' }, cookie)).status).toBe(roles);
+    expect((await change(target.id, 'role', { role: 'ADMIN' }, cookie)).status).toBe(roles);
   });
 });
 
@@ -174,31 +174,31 @@ describe('the list of accounts', () => {
 
 describe('the role', () => {
   it('resets the scopes and signs the account out everywhere, once', async () => {
-    const { id, cookie } = await signedIn({ role: 'ADMIN', scopes: ['finance'] });
-    const responses = await Promise.all([change(id, 'role', { role: 'STAFF' }), change(id, 'role', { role: 'STAFF' })]);
+    const { id, cookie } = await signedIn({ role: 'STAFF', scopes: ['ai'] });
+    const responses = await Promise.all([change(id, 'role', { role: 'ADMIN' }), change(id, 'role', { role: 'ADMIN' })]);
     for (const response of responses) {
       expect(response.status).toBe(200);
-      expect(response.body).toMatchObject({ user: { id, role: 'STAFF', commerceScopes: [] } });
+      expect(response.body).toMatchObject({ user: { id, role: 'ADMIN', commerceScopes: [] } });
     }
     expect((await get(USERS, cookie)).status).toBe(401);
-    expect(await stored(id)).toMatchObject({ role: 'STAFF', commerce_scopes: [], session_version: 1 });
+    expect(await stored(id)).toMatchObject({ role: 'ADMIN', commerce_scopes: [], session_version: 1 });
     const entries = await testbed.sequelize.query(
       `SELECT actor_user_id, diff FROM audit.audit_event
        WHERE action = 'identity.change_role' AND entity_id = :id`,
       { type: QueryTypes.SELECT, replacements: { id: String(id) } },
     );
     expect(entries).toEqual([
-      { actor_user_id: admin.id, diff: { role: 'STAFF', previousRole: 'ADMIN', previousScopes: ['finance'] } },
+      { actor_user_id: owner.id, diff: { role: 'ADMIN', previousRole: 'STAFF', previousScopes: ['ai'] } },
     ]);
   });
 
   it('is not changed for oneself, an unknown account or to an unknown role', async () => {
-    const own = await change(admin.id, 'role', { role: 'USER' });
+    const own = await change(owner.id, 'role', { role: 'USER' });
     expect(own.status).toBe(400);
     expect(own.body).toMatchObject({ reason: 'OWN_ACCOUNT' });
     expect((await change(999_999, 'role', { role: 'USER' })).status).toBe(404);
     expect((await change('x', 'role', { role: 'USER' })).status).toBe(400);
-    expect((await change(owner.id, 'role', { role: 'OWNER' })).status).toBe(400);
+    expect((await change(admin.id, 'role', { role: 'OWNER' })).status).toBe(400);
   });
 });
 
@@ -217,21 +217,23 @@ describe('the status', () => {
   });
 
   it('is not changed for oneself or an unknown account', async () => {
-    expect((await change(admin.id, 'status', { isActive: false })).body).toMatchObject({ reason: 'OWN_ACCOUNT' });
+    expect((await change(admin.id, 'status', { isActive: false }, admin.cookie)).body).toMatchObject({
+      reason: 'OWN_ACCOUNT',
+    });
     expect((await change(999_999, 'status', { isActive: false })).status).toBe(404);
     expect((await change(owner.id, 'status', { isActive: 'false' })).status).toBe(400);
   });
 });
 
 describe('the account of the owner', () => {
-  it('is taken from them by no admin, whatever scopes they have', async () => {
+  it('is taken from them by no other admin', async () => {
     const before = await stored(owner.id);
     for (const [field, body] of [
       ['role', { role: 'USER' }],
       ['role', { role: 'STAFF' }],
       ['status', { isActive: false }],
     ] as const) {
-      const refused = await change(owner.id, field, body);
+      const refused = await change(owner.id, field, body, admin.cookie);
       expect(refused.status).toBe(403);
       expect(refused.body).toMatchObject({ reason: 'OWNER_REQUIRED' });
     }
@@ -244,9 +246,9 @@ describe('the account of the owner', () => {
 });
 
 describe('the scopes', () => {
-  it('shows the admins, and who may assign', async () => {
+  it('shows who works at the shop', async () => {
     const asOwner = await get(`${ACCESS}?perPage=1`, owner.cookie);
-    expect(asOwner.body).toMatchObject({ canAssign: true, page: 1, perPage: 1 });
+    expect(asOwner.body).toMatchObject({ page: 1, perPage: 1 });
     expect((asOwner.body as IPageBody).items).toEqual([
       {
         id: owner.id,
@@ -258,54 +260,52 @@ describe('the scopes', () => {
         isActive: true,
       },
     ]);
-    expect((await get(ACCESS)).body).toMatchObject({ canAssign: false });
   });
 
-  it('are assigned by the owner with a reason, and every change is kept', async () => {
-    const { id } = await testbed.addUser({ role: 'ADMIN' });
-    const first = await assign(id, { scopes: ['compliance', 'finance', 'finance'], reason: ' Người duyệt thứ hai ' });
+  it('are assigned with a reason, and every change is kept', async () => {
+    const { id } = await testbed.addUser({ role: 'STAFF' });
+    const first = await assign(id, { scopes: ['ai', 'shop', 'shop'], reason: ' Làm thêm khu AI ' });
     expect(first.status).toBe(200);
-    expect(first.body).toMatchObject({ user: { id, commerceScopes: ['finance', 'compliance'] } });
-    await assign(id, { scopes: ['finance', 'compliance'], reason: 'Gửi lại' });
+    expect(first.body).toMatchObject({ user: { id, commerceScopes: ['shop', 'ai'] } });
+    await assign(id, { scopes: ['shop', 'ai'], reason: 'Gửi lại' });
     await assign(id, { scopes: [], reason: 'Nghỉ việc' });
     expect(await history(id)).toEqual([
       {
         version: 1,
-        settings: { scopes: ['finance', 'compliance'], previousScopes: [] },
+        settings: { scopes: ['shop', 'ai'], previousScopes: [] },
         approved_by_user_id: owner.id,
-        reason: 'Người duyệt thứ hai',
+        reason: 'Làm thêm khu AI',
       },
       {
         version: 2,
-        settings: { scopes: [], previousScopes: ['finance', 'compliance'] },
+        settings: { scopes: [], previousScopes: ['shop', 'ai'] },
         approved_by_user_id: owner.id,
         reason: 'Nghỉ việc',
       },
     ]);
   });
 
-  it('refuses another admin, a scope of another role, and a request without a reason', async () => {
-    const { id } = await testbed.addUser({ role: 'ADMIN' });
-    const asAdmin = await assign(id, { scopes: ['finance'], reason: 'x', isOwner: true }, admin.cookie);
-    expect(asAdmin.status).toBe(403);
-    expect(asAdmin.body).toMatchObject({ reason: 'OWNER_REQUIRED' });
-    const staff = await testbed.addUser({ role: 'STAFF' });
-    const onStaff = await assign(staff.id, { scopes: ['finance'], reason: 'x' });
-    expect(onStaff.status).toBe(400);
-    expect(onStaff.body).toMatchObject({ reason: 'SCOPE_OF_ANOTHER_ROLE' });
+  it('refuses staff, a scope of another role, and a request without a reason', async () => {
+    const { id } = await testbed.addUser({ role: 'STAFF' });
+    const { cookie } = await signedIn({ role: 'STAFF' });
+    expect((await assign(id, { scopes: ['shop'], reason: 'x', isOwner: true }, cookie)).status).toBe(403);
+    const another = await testbed.addUser({ role: 'ADMIN' });
+    const onAdmin = await assign(another.id, { scopes: ['shop'], reason: 'x' });
+    expect(onAdmin.status).toBe(400);
+    expect(onAdmin.body).toMatchObject({ reason: 'SCOPE_OF_ANOTHER_ROLE' });
     expect((await assign(999_999, { scopes: [], reason: 'x' })).status).toBe(404);
-    for (const wrong of [{ scopes: ['finance'], reason: ' ' }, { scopes: ['owner'], reason: 'x' }, { reason: 'x' }]) {
+    for (const wrong of [{ scopes: ['shop'], reason: ' ' }, { scopes: ['owner'], reason: 'x' }, { reason: 'x' }]) {
       expect((await assign(id, wrong)).status).toBe(400);
     }
     expect([await history(id), (await stored(id)).commerce_scopes]).toEqual([[], []]);
   });
 
   it('stay as they were when the history cannot be written', async () => {
-    const { id } = await testbed.addUser({ role: 'ADMIN' });
+    const { id } = await testbed.addUser({ role: 'STAFF' });
     await testbed.sequelize.query(
       `ALTER TABLE policies.commerce_policy ADD CONSTRAINT no_history CHECK (name <> 'staff_access:${id}')`,
     );
-    expect((await assign(id, { scopes: ['finance'], reason: 'x' })).status).toBe(500);
+    expect((await assign(id, { scopes: ['shop'], reason: 'x' })).status).toBe(500);
     expect((await stored(id)).commerce_scopes).toEqual([]);
     await testbed.sequelize.query('ALTER TABLE policies.commerce_policy DROP CONSTRAINT no_history');
   });
@@ -313,8 +313,8 @@ describe('the scopes', () => {
 
 describe('two admins at the same moment', () => {
   it('lose no change and number the history without a gap', async () => {
-    const { id } = await testbed.addUser({ role: 'ADMIN' });
-    const sets = [['finance'], ['compliance'], ['finance', 'compliance'], []];
+    const { id } = await testbed.addUser({ role: 'STAFF' });
+    const sets = [['shop'], ['ai'], ['shop', 'ai'], []];
     const work = Array.from({ length: 12 }, (_, index) =>
       assign(id, { scopes: sets[index % 4], reason: `Lần ${index}` }),
     );
@@ -332,16 +332,16 @@ describe('two admins at the same moment', () => {
     });
   });
 
-  it('never leave scopes on an account that is no admin any more', async () => {
+  it('never leave areas on an account that is no staff any more', async () => {
     for (let round = 0; round < 5; round++) {
-      const { id } = await testbed.addUser({ role: 'ADMIN' });
+      const { id } = await testbed.addUser({ role: 'STAFF' });
       const [scopes, role] = await Promise.all([
-        assign(id, { scopes: ['finance'], reason: 'x' }),
-        change(id, 'role', { role: 'STAFF' }),
+        assign(id, { scopes: ['shop'], reason: 'x' }),
+        change(id, 'role', { role: 'USER' }),
       ]);
       expect(role.status).toBe(200);
       expect([200, 400]).toContain(scopes.status);
-      expect(await stored(id)).toMatchObject({ role: 'STAFF', commerce_scopes: [], session_version: 1 });
+      expect(await stored(id)).toMatchObject({ role: 'USER', commerce_scopes: [], session_version: 1 });
     }
   });
 });

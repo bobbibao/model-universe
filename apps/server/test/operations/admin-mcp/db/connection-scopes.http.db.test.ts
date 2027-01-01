@@ -136,9 +136,8 @@ it('does not write over what somebody else chose meanwhile', async () => {
   expect(body).toMatchObject({ reason: 'SETTINGS_CHANGED' });
 });
 
-it('is for the person of the connection and the owner, on the site only', async () => {
+it('is for the admins, on the site only', async () => {
   const [mine, theirs] = [await connect(), await connect(SCOPES_OF.admin)];
-  await mine.put([], USUAL, theirs.withoutStepUp).expect(404);
   const staff = signedInAs({ userId: await bed.addUser('STAFF'), role: 'STAFF', scopes: ['ai', 'shop'] });
   await mine.put([], USUAL, staff).expect(403);
   const path = `${URL}/${mine.id}/scopes`;
@@ -151,7 +150,7 @@ it('is for the person of the connection and the owner, on the site only', async 
   const asked = await textOf(theirs.token, 'prepare_change', { operation: 'AdminConnection.changeScopes', input });
   expect(asked).toContain('There is no operation');
 
-  await mine.put([], USUAL, bed.owner).expect(204);
+  await mine.put([], USUAL, theirs.withoutStepUp).expect(204);
   expect((await bed.callTool(mine.token, 'list_orders')).status).toBe(403);
   // One that ended has nothing to change.
   await bed.http().delete(`${URL}/${mine.id}`).set(bed.owner).expect(204);

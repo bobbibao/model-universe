@@ -52,7 +52,7 @@ const ACTIONS: Readonly<Record<string, string>> = {
   payos_failed: 'payOS báo thất bại',
   payos_cancelled: 'payOS hủy lệnh',
   provider_confirmed: 'Ngân hàng xác nhận đã chuyển',
-  owner_confirmed: 'Chủ cửa hàng xác nhận đã chuyển',
+  owner_confirmed: 'Quản trị viên xác nhận đã chuyển',
 };
 
 const FILTERS = {
@@ -66,7 +66,7 @@ const FIRST_FILTER: Filter = 'open';
 const isFilter = (value: string | null): value is Filter => value !== null && Object.hasOwn(FILTERS, value);
 
 const wayText = ({ isManual, isPayoutEnabled, isAutomatic }: RefundPage): string => {
-  if (isManual) return 'Chủ cửa hàng chuyển tiền trong ứng dụng ngân hàng rồi xác nhận kèm ảnh giao dịch.';
+  if (isManual) return 'Quản trị viên chuyển tiền trong ứng dụng ngân hàng rồi xác nhận kèm ảnh giao dịch.';
   if (!isPayoutEnabled) return 'Chưa cài đặt payOS chi hộ: chưa chuyển tiền được từ đây.';
   return isAutomatic
     ? 'payOS chi hộ đã kết nối. Khoản hoàn trong hạn mức được gửi tự động.'

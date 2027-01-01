@@ -31,7 +31,7 @@ import { useSearchText } from '../../../hooks/use-search-text';
 import { useWrite } from '../../../hooks/use-write';
 import { paginationOf } from '../../../lib/utils/list-size';
 import type { IAdminSession } from '../../session/utils/session';
-import { type AccountRow, ADMIN_SCOPE_LABELS, customerName, customerPath, ROLE_LABELS, ROLES } from '../utils/customer';
+import { type AccountRow, customerName, customerPath, ROLE_LABELS, ROLES } from '../utils/customer';
 
 const ALL = 'all';
 const STATUSES = [
@@ -88,7 +88,7 @@ const questionOf = (change: Change) => {
   if ('role' in change)
     return {
       title: `Đổi vai trò của ${name} thành ${ROLE_LABELS[change.role].toLowerCase()}?`,
-      description: `Người này phải đăng nhập lại. Quyền ${ADMIN_SCOPE_LABELS.finance} và ${ADMIN_SCOPE_LABELS.compliance} đã cấp cũng bị gỡ.`,
+      description: 'Người này phải đăng nhập lại. Khu vực làm việc đã chia cũng bị gỡ.',
       confirmLabel: 'Đổi vai trò',
     };
   return change.isActive

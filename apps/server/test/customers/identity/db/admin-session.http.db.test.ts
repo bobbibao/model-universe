@@ -146,9 +146,9 @@ describe('signing in at the admin site', () => {
   });
 
   it('says who is signed in, and ends the session', async () => {
-    const { id, cookie } = await addAdmin({ role: 'ADMIN', scopes: ['finance'] });
+    const { id, cookie } = await addAdmin({ role: 'ADMIN' });
     const me = () => testbed.http().get('/api/v1/admin/auth/me').set('Cookie', cookie);
-    expect((await me()).body).toMatchObject({ user: { id }, isOwner: false, scopes: ['finance'] });
+    expect((await me()).body).toMatchObject({ user: { id }, isOwner: false, scopes: ['finance', 'compliance'] });
     expect((await post('logout', {}, { cookie })).status).toBe(204);
     const after = await me();
     expect(after.body).toEqual({ user: null, isOwner: false, scopes: [] });
@@ -219,16 +219,11 @@ describe('a lost phone', () => {
   const reset = (id: number, cookie = '') =>
     testbed.http().delete(`/api/v1/admin/users/${id}/second-factor`).set('Cookie', cookie);
 
-  it('is removed by the owner after the password, and signs the person out', async () => {
+  it('is removed by an admin after the password, and signs the person out', async () => {
     const lost = await addAdmin();
     expect((await reset(lost.id)).status).toBe(401);
     const staff = await testbed.addUser({ role: 'STAFF' });
     expect((await reset(lost.id, await testbed.openSession(staff.id, 'admin'))).status).toBe(403);
-    const admin = await testbed.addUser({ role: 'ADMIN', scopes: ['finance', 'compliance'] });
-    expect((await reset(lost.id, await testbed.openSession(admin.id, 'admin'))).body).toMatchObject({
-      reason: 'OWNER_REQUIRED',
-    });
-
     const cookie = await testbed.openSession(await ownerId(), 'admin');
     expect((await reset(lost.id, cookie)).body).toMatchObject({ reason: 'STEP_UP_REQUIRED' });
     expect((await post('step-up', { password: OWNER.password }, { cookie })).status).toBe(200);
@@ -244,13 +239,28 @@ describe('a lost phone', () => {
   });
 });
 
+it('never is removed from the owner by another admin', async () => {
+  const { id } = await testbed.addUser({ role: 'ADMIN' });
+  const cookie = await testbed.openSession(id, 'admin');
+  await testbed.sequelize.query('UPDATE identity.session SET step_up_at = now() WHERE user_id = :id', {
+    replacements: { id },
+  });
+  const refused = await testbed
+    .http()
+    .delete(`/api/v1/admin/users/${await ownerId()}/second-factor`)
+    .set('Cookie', cookie);
+  expect(refused.status).toBe(403);
+  expect(refused.body).toMatchObject({ reason: 'OWNER_REQUIRED' });
+});
+
 describe('the first admin', () => {
   it('comes from the settings, once, and is the owner', async () => {
     const setup = await post('second-factor/setup', OWNER);
     expect(setup.status).toBe(200);
     const code = await generate({ secret: secretOf(setup.body) });
     const cookie = cookieOf(await post('second-factor/confirm', { ...OWNER, code }));
-    expect((await actorOf(cookie)).body).toMatchObject({ role: 'ADMIN', isOwner: true });
+    const me = await testbed.http().get('/api/v1/admin/auth/me').set('Cookie', cookie);
+    expect(me.body).toMatchObject({ user: { role: 'ADMIN' }, isOwner: true });
 
     await testbed.app.get(CommandBus).execute(new CreateFirstAdminCommand('second@example.com', PASSWORD));
     expect((await post('login', { email: 'second@example.com', password: PASSWORD })).body).toMatchObject({

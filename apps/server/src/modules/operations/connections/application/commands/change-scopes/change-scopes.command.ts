@@ -10,7 +10,7 @@ export class ChangeScopesCommand extends Command<void> {
     readonly connectionId: number,
     readonly wanted: readonly ConnectionScope[],
     readonly expected: readonly ConnectionScope[],
-    readonly actor: { readonly userId: number; readonly isOwner: boolean; readonly hasStepUp: boolean },
+    readonly actor: { readonly userId: number; readonly isAdmin: boolean; readonly hasStepUp: boolean },
   ) {
     super();
   }

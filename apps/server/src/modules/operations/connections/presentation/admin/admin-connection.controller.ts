@@ -44,10 +44,10 @@ export class AdminConnectionController {
   @Get()
   @ApiOperation({ summary: 'The applications of admins: all of them for the owner, their own for another admin' })
   @ApiOkResponse({ standardSchema: connectionsResponseSchema })
-  async list(@CurrentActor() { userId, isOwner = false }: IActor): Promise<IConnectionsOfAdmins> {
+  async list(): Promise<IConnectionsOfAdmins> {
     const [settings, connections] = await Promise.all([
       this.queryBus.execute(new GetConnectionSettingsQuery()),
-      this.queryBus.execute(new GetConnectionsQuery('admin', isOwner ? undefined : userId)),
+      this.queryBus.execute(new GetConnectionsQuery('admin', undefined)),
     ]);
     return { ...settings, address: this.connections.resources.admin, connections };
   }
@@ -55,7 +55,7 @@ export class AdminConnectionController {
   @Put('switch')
   @HttpCode(204)
   @RequirePermission('connections:switch')
-  @ApiOperation({ summary: 'Owner only: open the applications of admins or of customers, or close them at once' })
+  @ApiOperation({ summary: 'Open the applications of admins or of customers, or close them at once' })
   @ApiNoContentResponse()
   change(
     @Body({ schema: switchConnectionsSchema }) { expectedVersion, ...wanted }: SwitchConnectionsDto,
@@ -70,9 +70,9 @@ export class AdminConnectionController {
   @ApiNoContentResponse()
   withdraw(
     @Param('connectionId', { schema: idSchema }) connectionId: number,
-    @CurrentActor() { userId, isOwner = false }: IActor,
+    @CurrentActor() { userId }: IActor,
   ): Promise<void> {
-    return this.commandBus.execute(new WithdrawConnectionCommand(connectionId, { userId, isOwner }, 'admin'));
+    return this.commandBus.execute(new WithdrawConnectionCommand(connectionId, { userId, isAdmin: true }, 'admin'));
   }
 
   @Put(':connectionId/scopes')
@@ -82,9 +82,9 @@ export class AdminConnectionController {
   changeScopes(
     @Param('connectionId', { schema: idSchema }) connectionId: number,
     @Body({ schema: changeScopesSchema }) { scopes, expectedScopes }: ChangeScopesDto,
-    @CurrentActor() { userId, isOwner = false, hasStepUp = false }: IActor,
+    @CurrentActor() { userId, hasStepUp = false }: IActor,
   ): Promise<void> {
-    const actor = { userId, isOwner, hasStepUp };
+    const actor = { userId, isAdmin: true, hasStepUp };
     return this.commandBus.execute(new ChangeScopesCommand(connectionId, scopes, expectedScopes, actor));
   }
 }

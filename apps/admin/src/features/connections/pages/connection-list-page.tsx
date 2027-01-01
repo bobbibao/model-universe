@@ -11,13 +11,12 @@ import {
   useToast,
 } from '@mu/ui';
 import { useState } from 'react';
-import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
+import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { CopyButton } from '../../../components/feedback/copy-button';
 import { useWrite } from '../../../hooks/use-write';
 import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
-import type { IAdminSession } from '../../session/utils/session';
 import { ApplicationLog, loadApplicationWork } from '../components/application-log';
 import { type Connection, type ConnectionSwitch, openScopesOf, scopesText, SWITCHES } from '../utils/connection';
 
@@ -58,14 +57,13 @@ const COLUMNS: readonly IDataTableColumn<Connection>[] = [
 /** Claude, ChatGPT and others that work in the name of an admin, and what they did. */
 export const Page = () => {
   const { switches, isConfigured, address, customerCount, connections, work } = useLoaderData<typeof loader>();
-  const { isOwner } = useOutletContext<IAdminSession>();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const [leaving, setLeaving] = useState<Connection>();
 
   const isOn = switches.some((known) => known.name === 'admin' && known.isOn);
-  const canSwitch = isOwner && !isBusy && (isOn || isConfigured);
+  const canSwitch = !isBusy && (isOn || isConfigured);
 
   const change = async ({ name, version }: ConnectionSwitch, isWanted: boolean): Promise<void> => {
     const { isDone, reason } = await write(async () => {
@@ -131,11 +129,10 @@ export const Page = () => {
               key={known.name}
               {...SWITCHES[known.name]}
               checked={known.isOn}
-              disabled={!isOwner || isBusy || (!known.isOn && !isConfigured)}
+              disabled={isBusy || (!known.isOn && !isConfigured)}
               onCheckedChange={(isWanted) => void change(known, isWanted)}
             />
           ))}
-          {isOwner ? null : <p className="text-sm text-muted dark:text-bodydark">Chỉ chủ cửa hàng bật và tắt được.</p>}
           {isConfigured ? null : (
             <Alert tone="warning">
               Máy chủ chưa cấu hình khóa kết nối ứng dụng nên chưa bật được. Hãy báo người quản lý hệ thống thiết lập
@@ -156,7 +153,7 @@ export const Page = () => {
         </div>
       </FormPageSection>
       <DataTable
-        title={isOwner ? 'Kết nối của quản trị viên' : 'Kết nối của bạn'}
+        title="Kết nối của quản trị viên"
         columns={columns}
         data={connections}
         rowKey={({ id }) => String(id)}

@@ -1,6 +1,5 @@
 import { Button, formatVnd, type IToastInput, useToast } from '@mu/ui';
 import { type ChangeEvent, useRef, useState } from 'react';
-import { useOutletContext } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { ConfirmField, TextField } from '../../../components/forms/fields';
 import { focusFirstError } from '../../../lib/focus/focus-first-error';
@@ -9,7 +8,6 @@ import { isPicture, PICTURE_ACCEPT, uploadPrivatePicture } from '../../../lib/ap
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
 import { REFERENCE_HINT, referenceError } from '../../orders/components/verified-money-form';
-import type { IAdminSession } from '../../session/utils/session';
 import type { Refund, RefundPage } from '../utils/refund';
 
 const REASON_MAX = 1000;
@@ -267,7 +265,6 @@ const OwnerConfirmation = ({ refund: { id, amountVnd }, onChanged }: IWorkProps)
 
 /** What can be done with a refund now, by whoever looks at it. */
 export const RefundWork = ({ refund, page, ...work }: IWorkProps & { readonly page: RefundPage }) => {
-  const { isOwner } = useOutletContext<IAdminSession>();
   const isOpen = refund.status === 'requested' || refund.status === 'approved';
   if (!isOpen) return null;
   return (
@@ -276,8 +273,7 @@ export const RefundWork = ({ refund, page, ...work }: IWorkProps & { readonly pa
       {refund.status === 'approved' && page.isPayoutEnabled && !page.isManual ? (
         <Payout refund={refund} {...work} />
       ) : null}
-      {page.isManual && isOwner ? <OwnerConfirmation refund={refund} {...work} /> : null}
-      {page.isManual && !isOwner ? <Alert tone="info">Chủ cửa hàng chuyển tiền và xác nhận khoản này.</Alert> : null}
+      {page.isManual ? <OwnerConfirmation refund={refund} {...work} /> : null}
     </>
   );
 };

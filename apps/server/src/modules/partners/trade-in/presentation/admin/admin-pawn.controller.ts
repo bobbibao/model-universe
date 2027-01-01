@@ -47,7 +47,7 @@ import {
   takeIntoStockSchema,
 } from '../dto/trade-in.dto.js';
 
-/** Steps the owner only gives to some admins. */
+/** Steps that need a scope. */
 const STEP_PERMISSIONS: Partial<Record<PawnActionDto['action'], Permission>> = {
   extension_decision: 'trade-in:finance',
   finance_disposal: 'trade-in:finance',

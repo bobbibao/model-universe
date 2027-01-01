@@ -111,7 +111,7 @@ this machine (Appendix A).
 
 ## 6. The three graphs
 
-These are the operations graphs; the shopping graphs are in [CUSTOMER_AGENT.md](AGENT.md).
+These are the operations graphs; the shopping graphs are in [AGENT.md](AGENT.md).
 
 `langgraph.json` registers them all; this file and `config.py` replace `bootstrap/`, `interfaces/` and
 `infrastructure/persistence/`. The three below, without `collect` and `marketing_copy`:

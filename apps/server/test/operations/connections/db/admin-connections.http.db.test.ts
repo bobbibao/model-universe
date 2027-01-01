@@ -87,35 +87,34 @@ it('names only addresses of the shop, whatever host is asked', async () => {
   }
 });
 
-it('is turned on and off by the owner only, and not over the change of somebody else', async () => {
+it('is turned on and off by any admin, and not over the change of somebody else', async () => {
   const { version } = (await list()).switches[0]!;
   const change = async (who: Record<string, string>, expectedVersion = version) =>
     bed.http().put(`${URL}/switch`).set(who).send({ name: 'admin', isOn: true, expectedVersion });
-  expect((await change(await admin())).status).toBe(403);
-  expect((await change(bed.owner, version - 1)).body).toMatchObject({ reason: 'SETTINGS_CHANGED' });
+  expect((await change(await admin(), version - 1)).body).toMatchObject({ reason: 'SETTINGS_CHANGED' });
 });
 
-it('shows an admin their own connections and the owner all, and lets them withdraw no others', async () => {
+it('shows every admin all connections, and lets them withdraw each', async () => {
   const [first, second] = [await admin(), await admin()];
   const { access_token: token } = await bed.connect({ actor: first });
   const { access_token: other } = await bed.connect({ actor: second });
-  const [mine] = (await list(first)).connections;
-  const [theirs] = (await list(second)).connections;
-  expect((await list(first)).connections).toHaveLength(1);
+  // The newest first.
+  const [theirs, mine] = (await list(first)).connections;
   expect(mine).toMatchObject({
     ...{ application: 'Claude Code', returnHost: 'localhost:3118', allowedBy: 'Mới Người' },
     scopes: ['products:read', 'products:write', 'orders:read'],
   });
-  expect((await list()).connections.map(({ id }) => id)).toEqual(expect.arrayContaining([mine!.id, theirs!.id]));
+  expect((await list(second)).connections).toEqual((await list()).connections);
 
   const withdraw = (id: number, who: Record<string, string>) => bed.http().delete(`${URL}/${id}`).set(who);
-  expect((await withdraw(theirs!.id, first)).body).toMatchObject({ reason: 'CONNECTION_ENDED' });
-  expect(await bed.statusWith(other)).toBe(200);
   await withdraw(mine!.id, first).expect(204);
   expect(await bed.statusWith(token)).toBe(401);
-  await withdraw(theirs!.id, bed.owner).expect(204);
+  expect(await bed.statusWith(other)).toBe(200);
+  await withdraw(theirs!.id, first).expect(204);
   expect(await bed.statusWith(other)).toBe(401);
-  expect(await auditOf('connections.withdraw')).toMatchObject([{ userId: bed.ownerId }]);
+  expect((await withdraw(theirs!.id, second)).body).toMatchObject({ reason: 'CONNECTION_ENDED' });
+  const [entry] = (await auditOf('connections.withdraw')) as { userId: number; diff: { ofUserId: number } }[];
+  expect(entry!.userId).not.toBe(entry!.diff.ofUserId);
   await withdraw(theirs!.id, bed.owner).expect(404);
 });
 

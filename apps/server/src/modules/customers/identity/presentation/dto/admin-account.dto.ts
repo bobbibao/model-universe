@@ -56,7 +56,7 @@ export const adminPageResponseSchema = pageOf(
     commerceScopes: true,
     isActive: true,
   }),
-).extend({ canAssign: z.boolean() });
+);
 
 export const assignScopesSchema = z.object({
   scopes: z.array(z.enum(ACCOUNT_SCOPES)).max(10),

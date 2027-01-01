@@ -4,14 +4,12 @@ import { Account, type IAccountProps } from '#modules/customers/identity/domain/
 const account = (facts: Partial<IAccountProps>) =>
   Account.restore({ email: 'a@example.com', commerceScopes: [], ...facts } as IAccountProps);
 
-it.each<[string, Partial<IAccountProps>, string | undefined, string[]]>([
-  ['the owner has every scope', { role: 'ADMIN' }, 'a@example.com', ['finance', 'compliance']],
-  ['another admin has the given ones', { role: 'ADMIN', commerceScopes: ['finance'] }, 'b@example.com', ['finance']],
-  ['no owner is configured', { role: 'ADMIN' }, undefined, []],
-  ['staff never have one', { role: 'STAFF', commerceScopes: ['finance'] }, 'a@example.com', []],
-  ['nor do customers', { role: 'USER' }, 'a@example.com', []],
-])('%s', (_, facts, ownerEmail, scopes) => {
-  expect(account(facts).grantedScopes(ownerEmail)).toEqual(scopes);
+it.each<[string, Partial<IAccountProps>, string[]]>([
+  ['every admin has both scopes', { role: 'ADMIN' }, ['finance', 'compliance']],
+  ['staff never have one', { role: 'STAFF', commerceScopes: ['finance'] }, []],
+  ['nor do customers', { role: 'USER' }, []],
+])('%s', (_, facts, scopes) => {
+  expect(account(facts).grantedScopes).toEqual(scopes);
 });
 
 it.each<[string, Partial<IAccountProps>, string | undefined, boolean]>([
@@ -60,7 +58,10 @@ it('fills only what a customer left empty', () => {
 });
 
 it('loses the scopes with the role, and nobody changes their own account', () => {
-  const admin = account({ id: 7, role: 'ADMIN', isActive: true, commerceScopes: ['finance'] });
+  const staff = account({ id: 6, role: 'STAFF', commerceScopes: ['shop'] });
+  expect(staff.changeRole('USER', 1)).toBe(true);
+  expect(staff.props.commerceScopes).toEqual([]);
+  const admin = account({ id: 7, role: 'ADMIN', isActive: true });
   expect(reasonOf(() => admin.changeRole('USER', 7))).toBe('OWN_ACCOUNT');
   expect(
     reasonOf(() => {
@@ -68,24 +69,16 @@ it('loses the scopes with the role, and nobody changes their own account', () =>
     }),
   ).toBe('OWN_ACCOUNT');
   expect(admin.changeRole('ADMIN', 1)).toBe(false);
-  expect(admin.props.commerceScopes).toEqual(['finance']);
   expect(admin.changeRole('STAFF', 1)).toBe(true);
   expect(admin.props).toMatchObject({ role: 'STAFF', commerceScopes: [], isActive: true });
 });
 
-it('gives the scopes of an admin, each once', () => {
-  const admin = account({ role: 'ADMIN' });
-  expect(admin.assignScopes(['compliance', 'finance', 'finance'])).toBe(true);
-  expect(admin.props.commerceScopes).toEqual(['finance', 'compliance']);
-  expect(admin.assignScopes(['compliance', 'finance'])).toBe(false);
-  expect(admin.assignScopes([])).toBe(true);
-  expect(reasonOf(() => account({ role: 'STAFF' }).assignScopes(['finance']))).toBe('SCOPE_OF_ANOTHER_ROLE');
-});
-
 it('gives areas to staff only', () => {
   const staff = account({ role: 'STAFF' });
-  expect(staff.assignScopes(['ai', 'shop'])).toBe(true);
-  expect(staff.grantedScopes(undefined)).toEqual(['shop', 'ai']);
+  expect(staff.assignScopes(['ai', 'shop', 'shop'])).toBe(true);
+  expect(staff.grantedScopes).toEqual(['shop', 'ai']);
+  expect(staff.assignScopes(['shop', 'ai'])).toBe(false);
+  expect(reasonOf(() => staff.assignScopes(['finance']))).toBe('SCOPE_OF_ANOTHER_ROLE');
   expect(reasonOf(() => account({ role: 'ADMIN' }).assignScopes(['ai']))).toBe('SCOPE_OF_ANOTHER_ROLE');
   expect(reasonOf(() => account({ role: 'USER' }).assignScopes(['shop']))).toBe('NOT_BACK_OFFICE');
 });

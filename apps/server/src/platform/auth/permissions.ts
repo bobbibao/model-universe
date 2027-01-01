@@ -111,9 +111,15 @@ const mayAsStaff = ({ scopes = [] }: IActor, permission: Permission): boolean =>
   return (areas.length > 0 ? areas : (['shop'] as const)).some((area) => STAFF_MAY[area].has(permission));
 };
 
-/** An admin may do everything else, but these only with a scope the owner gave them. */
+/**
+ * An admin may do everything else, but these only with a scope. Every admin of the shop has both: they may do
+ * what the owner may (owner rule of 2027-01-02). Only the account of the owner is out of their reach, see `Account`.
+ */
 const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = {
   'refunds:manage': 'finance',
+  'refunds:confirm': 'finance',
+  // What the owner put in and takes out, and how the profit is divided.
+  'capital:manage': 'finance',
   'reservations:finance': 'finance',
   'reservations:compliance': 'compliance',
   'products:verify-ownership': 'compliance',
@@ -121,23 +127,11 @@ const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = {
   'trade-in:compliance': 'compliance',
 };
 
-/** Nobody but the owner, whatever scopes an admin has. */
-const OWNER_ONLY: ReadonlySet<Permission> = new Set<Permission>([
-  'refunds:confirm',
-  // What the owner put in and takes out, and how the profit is divided.
-  'capital:manage',
-  'accounts:assign-scopes',
-  'accounts:reset-second-factor',
-  'connections:switch',
-]);
-
 /** Why this person may not do it; `null` when they may. */
 export const permissionRefusal = (actor: IActor, permission: Permission): ForbiddenError | null => {
-  const { role, isOwner = false, scopes = [] } = actor;
+  const { role, scopes = [] } = actor;
   if (role !== 'ADMIN' && !(role === 'STAFF' && mayAsStaff(actor, permission)))
     return new ForbiddenError('You are not permitted to perform this action.');
-  if (OWNER_ONLY.has(permission) && !isOwner)
-    return new ForbiddenError('Only the owner of the shop may do this.', { reason: 'OWNER_REQUIRED' });
   const scope = REQUIRED_SCOPES[permission];
   if (scope && !scopes.includes(scope))
     return new ForbiddenError(`Requires ${scope} authorization.`, { reason: `${scope.toUpperCase()}_SCOPE_REQUIRED` });

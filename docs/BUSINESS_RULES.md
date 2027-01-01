@@ -87,7 +87,7 @@ in Vietnamese/English with mocked APIs. All database tests require an isolated `
 
 ## Capital, spending and the weekly profit
 
-On the new server only, at `/admin/finance` and, for the owner alone, `/admin/finance/capital`. Three kinds of money never
+On the new server only, at `/admin/finance` and `/admin/finance/capital`, for every admin. Three kinds of money never
 mix: capital is not revenue, taking capital or profit out is not an expense, and paying for goods does not lower the profit.
 
 ### Formulas
@@ -209,3 +209,13 @@ Tests: `apps/server/test/catalog/parts` and `tooling/acceptance/e2e/new/parts.sp
 The customer chooses a day and a time the shop can keep, as in a checkout. Once staff confirm the request, the order waits
 for that visit: staff confirm the appointment, and hand the goods over for the customer's code and the rest of the money.
 Requests from before customers chose a time become an order without a visit, and staff arrange it by hand.
+
+## Who may do what
+
+One admin is the main one: the account whose email is `ADMIN_EMAIL`. Every other admin may do the same, money, capital,
+refunds and roles included. Only the main account is out of their reach: nobody changes its role, locks it or resets its
+second factor. So there is always somebody who can sign in and put things right.
+
+Staff work in the areas an admin chose for them (`docs/RUNBOOK.md` and the page of the person). Two rules hold for
+everybody: nobody changes their own role, and nobody approves a refund they asked for themselves. An admin who pays it by hand proves it with the bank reference and a
+photo of the transfer, and may do so for a refund of their own.

@@ -187,7 +187,7 @@ export const Page = () => {
   const customer = useLoaderData<typeof loader>();
   const { account, stats, orders, topProducts, phones, addresses, loyalty, vouchers, holds, returns, messages } =
     customer;
-  const { isOwner, id: ownId } = useOutletContext<IAdminSession>();
+  const { id: ownId } = useOutletContext<IAdminSession>();
   const name = customerName(account);
   const facts = [
     `#${account.id}`,
@@ -236,7 +236,7 @@ export const Page = () => {
               <p className="text-sm text-mist-muted">Đang theo dõi {stats.wishlist} sản phẩm</p>
             ) : null}
           </PersonCard>
-          {isOwner && account.role !== 'USER' ? (
+          {account.role !== 'USER' ? (
             <AccessSection key={account.id} account={account} isOwn={account.id === ownId} />
           ) : null}
           <RowsSection

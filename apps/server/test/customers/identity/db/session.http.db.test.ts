@@ -218,8 +218,7 @@ describe('permissions', () => {
     expect((await probe('staff', adminCookie)).body).toEqual({
       userId: admin.id,
       role: 'ADMIN',
-      isOwner: false,
-      scopes: [],
+      scopes: ['finance', 'compliance'],
       hasStepUp: false,
     });
     expect((await probe('staff')).status).toBe(401);
@@ -228,8 +227,7 @@ describe('permissions', () => {
   it.each<[string, IUserFacts, number, number]>([
     ['a customer', {}, 401, 401],
     ['staff', { role: 'STAFF', scopes: ['finance'] }, 200, 403],
-    ['an admin', { role: 'ADMIN' }, 200, 403],
-    ['an admin with the finance scope', { role: 'ADMIN', scopes: ['finance'] }, 200, 200],
+    ['an admin', { role: 'ADMIN' }, 200, 200],
     ['the owner', { role: 'ADMIN', email: OWNER_EMAIL }, 200, 200],
   ])('%s', async (_, facts, daily, finance) => {
     const cookie = await openSession((await addUser(facts)).id, 'admin');
@@ -237,7 +235,7 @@ describe('permissions', () => {
     expect((await probe('finance', cookie)).status).toBe(finance);
   });
 
-  it('tell the owner from an admin with every scope, whatever the request claims', async () => {
+  it('give every admin what the owner has, and nothing of it in the shop', async () => {
     const scopes = ['finance', 'compliance'] as const;
     const [owner] = await testbed.sequelize.query<{ id: number }>(
       'SELECT id FROM identity."user" WHERE email = :email',
@@ -247,12 +245,11 @@ describe('permissions', () => {
       },
     );
     const asOwner = await probe('own', await openSession(owner!.id, 'admin'));
-    expect(asOwner.body).toEqual({ userId: owner!.id, role: 'ADMIN', isOwner: true, scopes, hasStepUp: false });
+    expect(asOwner.body).toEqual({ userId: owner!.id, role: 'ADMIN', scopes, hasStepUp: false });
 
-    const { id } = await addUser({ role: 'ADMIN', scopes });
+    const { id } = await addUser({ role: 'ADMIN' });
     const cookie = await openSession(id, 'admin');
-    const asAdmin = await http().get('/api/v1/probe/own?isOwner=true').set({ Cookie: cookie, 'X-Is-Owner': 'true' });
-    expect(asAdmin.body).toEqual({ userId: id, role: 'ADMIN', isOwner: false, scopes, hasStepUp: false });
+    expect((await probe('own', cookie)).body).toEqual({ userId: id, role: 'ADMIN', scopes, hasStepUp: false });
     // In the shop the owner is a customer like anyone else.
     expect((await probe('own', await openSession(owner!.id, 'shop'))).body).toEqual({
       userId: owner!.id,

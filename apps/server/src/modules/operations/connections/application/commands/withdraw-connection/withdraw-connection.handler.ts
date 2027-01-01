@@ -15,9 +15,9 @@ export class WithdrawConnectionHandler implements ICommandHandler<WithdrawConnec
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
   ) {}
 
-  async execute({ connectionId, actor: { userId, isOwner }, audience }: WithdrawConnectionCommand): Promise<void> {
+  async execute({ connectionId, actor: { userId, isAdmin }, audience }: WithdrawConnectionCommand): Promise<void> {
     await this.unitOfWork.run(async (transaction) => {
-      const how = { end: 'withdrawn', audience, userId: isOwner ? undefined : userId } as const;
+      const how = { end: 'withdrawn', audience, userId: isAdmin ? undefined : userId } as const;
       const connection = await this.connections.end(connectionId, how, transaction);
       if (!connection) throw new NotFoundError('There is no such connection any more.', { reason: 'CONNECTION_ENDED' });
       const { clientId, userId: ofUserId } = connection.props;

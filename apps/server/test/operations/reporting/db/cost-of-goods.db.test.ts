@@ -93,7 +93,7 @@ it('takes the same cost back when the goods return', async () => {
 it('changes only the allocated cost and profit of a new sale under FIFO', async () => {
   await request(app.getHttpServer())
     .post('/api/v1/admin/policies/stock-cost/approval')
-    .set(signedInAs({ userId: 9, role: 'ADMIN', isOwner: true }))
+    .set(signedInAs({ userId: 9, role: 'ADMIN' }))
     .send({ expectedVersion: 0, settings: { method: 'FIFO' }, reason: 'Choose FIFO', isConfirmed: true })
     .expect(201);
   const sale = await addOrder(sequelize, [kit], {

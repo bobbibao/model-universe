@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { alertActionOf } from '../src/features/alerts/utils/open-alerts';
 import { EventSourceStub } from './event-source-stub';
 import { signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
@@ -184,7 +185,6 @@ describe('alerts and messages', () => {
     const alerts = [
       alertOf(1, { kind: 'partner_listing_submitted', page: 'partner-listings/7' }),
       alertOf(2, { kind: 'point_claim_submitted', page: 'loyalty/claims/5' }),
-      // Only who has the money right may open the refunds; the order is there for everybody.
       alertOf(3, { page: 'finance/refunds', orderId: 12, topic: 'payments' }),
       alertOf(4, { kind: 'return_requested', page: 'returns/8', orderId: 13, status: 'resolved' }),
       alertOf(5, { page: 'returns/9', status: 'resolved', resolvedByUserId: 7 }),
@@ -197,14 +197,22 @@ describe('alerts and messages', () => {
       '/partner-listings/7',
     );
     expect(screen.getByRole('link', { name: 'Duyệt yêu cầu tích điểm' })).toHaveAttribute('href', '/loyalty/claims/5');
-    expect(screen.getByRole('link', { name: 'Mở đơn #12' })).toHaveAttribute('href', '/orders/12');
-    expect(screen.queryByRole('link', { name: 'Mở hoàn tiền' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mở hoàn tiền' })).toHaveAttribute('href', '/finance/refunds');
     expect(screen.getAllByRole('link', { name: 'Mở yêu cầu hỗ trợ' })).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'Mở đơn #13' })).toBeInTheDocument();
     const cardOf = (title: string) => within(screen.getByRole('heading', { name: title }).closest('li')!);
     expect(cardOf('Việc 4').getByText('Tự đóng khi việc xong')).toBeInTheDocument();
     expect(cardOf('Việc 5').getByText('Đã xử lý')).toBeInTheDocument();
     expect(cardOf('Việc 6').queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('leads to the order who may not open the page of the work', () => {
+    const refund = { page: 'finance/refunds', orderId: 12 };
+    expect(alertActionOf(refund, { role: 'STAFF', isOwner: false, scopes: ['shop'] })).toEqual({
+      path: '/orders/12',
+      label: 'Mở đơn #12',
+    });
+    expect(alertActionOf({ ...refund, orderId: null }, 'STAFF')).toBeUndefined();
   });
 
   it('shows where work waits by topic, and lists the topic somebody presses', async () => {

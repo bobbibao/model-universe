@@ -50,6 +50,7 @@ describe('admin loading and speed', () => {
       }),
       'GET notifications/alerts': () => ({ body: { items: [], page: 1, perPage: 1, total: 0 } }),
       'GET reports/business': () => ({ body: reportOf() }),
+      'GET refunds': () => ({ body: { refunds: [], nextBefore: null, isManual: true, isPayoutEnabled: false } }),
       'POST agent/server/threads/search': () => ({ body: [{ thread_id: 't1' }, { thread_id: 't2' }] }),
     });
 

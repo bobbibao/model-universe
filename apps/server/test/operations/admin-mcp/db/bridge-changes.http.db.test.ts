@@ -424,7 +424,7 @@ describe('a change with a code', () => {
   it('is only for the person of the connection, and only while that is open', async () => {
     token = await connect();
     const changeId = await prepareGoal(23);
-    const somebody = signedInAs({ userId: await bed.addUser(), role: 'ADMIN', isOwner: true, hasStepUp: true });
+    const somebody = signedInAs({ userId: await bed.addUser(), role: 'ADMIN', hasStepUp: true });
     await page(changeId, somebody).expect(404);
     await approve(changeId, await freshCode(), somebody).expect(404);
 

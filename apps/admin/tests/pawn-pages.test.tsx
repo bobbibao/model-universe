@@ -196,7 +196,7 @@ describe('pawn list and access', () => {
 describe('role and scope gating', () => {
   it('hides disbursement from admins without finance scope', async () => {
     openPawn(pawnOf(), {}, { scopes: [] });
-    expect(await screen.findByText(/cần quyền tài chính/)).toBeInTheDocument();
+    expect(await screen.findByText(/chỉ quản trị viên làm được/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Xác nhận đã giải ngân' })).not.toBeInTheDocument();
   });
 
