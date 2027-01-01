@@ -21,16 +21,17 @@ export const normalizeWholeVnd = (amountVnd: number): number | null => {
   return roundedVnd === 0 ? 0 : roundedVnd;
 };
 
+const makeVndFormat = (locale: UiLocale): Intl.NumberFormat =>
+  new Intl.NumberFormat(toIntlLocale(locale), { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
+// Made once: a new one costs more than a hundred amounts, and a page shows hundreds, some of them on the move.
+const VND_FORMATS: Readonly<Record<UiLocale, Intl.NumberFormat>> = { vi: makeVndFormat('vi'), en: makeVndFormat('en') };
+
 export const formatVnd = (amountVnd: number, locale: UiLocale = 'vi'): string => {
   const wholeVnd = normalizeWholeVnd(amountVnd);
   if (wholeVnd === null) {
     return NO_AMOUNT;
   }
-  return new Intl.NumberFormat(toIntlLocale(locale), {
-    style: 'currency',
-    currency: 'VND',
-    maximumFractionDigits: 0,
-  }).format(wholeVnd);
+  return VND_FORMATS[locale].format(wholeVnd);
 };
 
 export const splitVnd = (formatted: string): ISplitVnd => {

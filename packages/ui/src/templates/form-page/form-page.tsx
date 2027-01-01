@@ -140,7 +140,7 @@ export const FormPage = ({
         <div
           data-slot="form-page-footer"
           className={cn(
-            'sticky bottom-0 z-20 mt-6 flex flex-wrap items-center gap-3 rounded-mist border border-mist-line bg-surface/90 px-5 py-3.5 shadow-mu-md backdrop-blur-md',
+            'sticky bottom-0 z-20 mt-6 flex flex-wrap items-center gap-3 rounded-mist border border-mist-line bg-surface px-5 py-3.5 shadow-mu-md',
             hasStatusText ? 'justify-between' : 'justify-end',
           )}
         >

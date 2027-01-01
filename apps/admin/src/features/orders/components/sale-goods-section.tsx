@@ -111,7 +111,7 @@ export const SaleGoodsSection = ({ goods, quote, problem, onAskAgain, onChange }
     {goods.length === 0 ? (
       <p className="text-sm text-muted dark:text-bodydark">Chưa có mô hình nào trong đơn.</p>
     ) : (
-      <ul aria-label="Hàng trong đơn" className="divide-y divide-ivory-line dark:divide-strokedark">
+      <ul aria-label="Hàng trong đơn" className="tiles">
         {goods.map((row) => (
           <GoodsLine
             key={row.product.id}

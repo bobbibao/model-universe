@@ -1,5 +1,20 @@
-import { Badge, Button, DetailPage, formatDateTime, FormPageSection, Icon, Money, StatusBadge } from '@mu/ui';
+import {
+  Badge,
+  Button,
+  DetailPage,
+  formatDateTime,
+  FormPageSection,
+  formatVnd,
+  Icon,
+  Money,
+  StatusBadge,
+} from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
+import { FileLinks } from '../../../components/display/file-links';
+import { MoneyLead } from '../../../components/display/money-lead';
+import { PersonCard } from '../../../components/display/person-card';
+import { Progress } from '../../../components/display/progress';
+import { Trail } from '../../../components/display/trail';
 import { Alert } from '../../../components/feedback/alert';
 import { type IAdminSession, mayManageRefunds, maySettleDisputes } from '../../session/utils/session';
 import {
@@ -15,6 +30,7 @@ import {
   REFUND_STATUS_LABELS,
   ROUNDING_LABELS,
 } from '../utils/pawn';
+import { pawnStepsOf } from '../utils/pawn-progress';
 import { PawnConditionCaseSection } from '../components/pawn-condition-case-section';
 import { PawnDisposalSection } from '../components/pawn-disposal-section';
 import { PawnGovernanceSection } from '../components/pawn-governance-section';
@@ -22,28 +38,30 @@ import { PawnStepsSection } from '../components/pawn-steps-section';
 
 export const loader = ({ params }: LoaderFunctionArgs) => loadPawn(Number(params.contractId));
 
-const EvidenceLinks = ({ files, emptyText }: { readonly files: Pawn['evidence']; readonly emptyText: string }) =>
-  files.length === 0 ? (
-    <p className="text-sm text-muted dark:text-bodydark">{emptyText}</p>
-  ) : (
-    <ul className="flex flex-wrap gap-2">
-      {files.map(({ id, originalName, mimeType }) => (
-        <li key={id} className="max-w-full">
-          <a
-            href={`/api/v1/files/${id}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-control border border-line-strong px-3 text-sm hover:bg-fill dark:border-form-strokedark dark:hover:bg-meta-4"
-          >
-            <span className="min-w-0 truncate">
-              {mimeType.startsWith('video/') ? 'Video' : 'Ảnh'}: {originalName}
-            </span>
-            <Icon name="external-link" size={14} className="shrink-0" />
-          </a>
-        </li>
-      ))}
-    </ul>
+/** What the customer owes once the money is out; before that, what they would get. */
+const Lead = ({ value: { disbursedAt, balance, terms, webQuote, dueAt } }: { readonly value: Pawn }) => {
+  if (!disbursedAt)
+    return (
+      <MoneyLead
+        name="Tiền cầm"
+        label={terms ? 'Tiền cầm' : 'Mức cầm dự kiến'}
+        amountVnd={terms?.principalVnd ?? webQuote?.amountVnd ?? null}
+        emptyText="Chờ thẩm định"
+      />
+    );
+  const { remainingVnd, collectedVnd } = balance;
+  const totalVnd = remainingVnd + collectedVnd;
+  return (
+    <MoneyLead
+      name="Dư nợ"
+      label="Còn phải trả"
+      amountVnd={remainingVnd}
+      sharePercent={totalVnd === 0 ? 100 : (collectedVnd / totalVnd) * 100}
+      parts={[{ label: 'Đã thu', value: formatVnd(collectedVnd) }]}
+      note={dueAt ? `Đáo hạn ${formatDateTime(dueAt)}` : undefined}
+    />
   );
+};
 
 export const Page = () => {
   const value = useLoaderData<typeof loader>();
@@ -76,7 +94,20 @@ export const Page = () => {
         </div>
       }
       subtitle={`Tạo lúc ${formatDateTime(value.createdAt)} · Phiên bản ${value.version}`}
-      aside={<PawnStepsSection value={value} canFinance={canFinance} onChanged={revalidate} />}
+      meta={<Progress label="Tiến độ hợp đồng" steps={pawnStepsOf(value)} />}
+      aside={
+        <>
+          <Lead value={value} />
+          <PawnStepsSection value={value} canFinance={canFinance} onChanged={revalidate} />
+          <PersonCard
+            name={customer?.name ?? `Tài khoản #${value.userId}`}
+            role="Người cầm đồ"
+            phone={customer?.phone}
+            email={customer?.email}
+          />
+        </>
+      }
+      asideClassName="lg:static"
       asideAriaLabel="Thao tác hợp đồng cầm cố"
     >
       <Alert tone={isLegalApproved ? 'info' : 'warning'}>
@@ -95,7 +126,7 @@ export const Page = () => {
           title="Số dư hiện tại (tính từ máy chủ)"
           description={`Tính tại ${formatDateTime(balance.asOf)}`}
         >
-          <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          <dl className="facts">
             <div>
               <dt className="text-muted dark:text-bodydark">Còn phải trả</dt>
               <dd className="text-lg font-semibold">
@@ -153,7 +184,7 @@ export const Page = () => {
 
       {extensionRequest ? (
         <FormPageSection title="Yêu cầu gia hạn đang chờ">
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <dl className="facts">
             <div>
               <dt className="text-muted dark:text-bodydark">Hạn mới đề xuất</dt>
               <dd className="font-medium">{formatDateTime(extensionRequest.proposedDueAt)}</dd>
@@ -193,17 +224,8 @@ export const Page = () => {
         </FormPageSection>
       ) : null}
 
-      <FormPageSection title="Khách hàng & thông tin tài sản">
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-muted dark:text-bodydark">Khách hàng</dt>
-            <dd className="font-medium wrap-anywhere">
-              {customer?.name ?? `#${value.userId}`}
-              <span className="block font-normal">
-                {[customer?.phone, customer?.email].filter(Boolean).join(' · ')}
-              </span>
-            </dd>
-          </div>
+      <FormPageSection title="Thông tin tài sản">
+        <dl className="facts">
           <div>
             <dt className="text-muted dark:text-bodydark">Mã kit & phiên bản</dt>
             <dd className="font-medium">
@@ -248,7 +270,7 @@ export const Page = () => {
       {webQuote || terms ? (
         <FormPageSection title="Thẩm định & điều khoản hợp đồng">
           {webQuote ? (
-            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <dl className="facts">
               <div>
                 <dt className="text-muted dark:text-bodydark">Giá bán thực S tham chiếu</dt>
                 <dd>
@@ -274,7 +296,7 @@ export const Page = () => {
 
           {terms ? (
             <div className="flex flex-col gap-3 border-t border-ivory-line pt-3 dark:border-strokedark">
-              <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+              <dl className="facts">
                 <div>
                   <dt className="text-muted dark:text-bodydark">Giá thẩm định</dt>
                   <dd className="font-medium">
@@ -332,12 +354,12 @@ export const Page = () => {
       <FormPageSection title="Ảnh tài sản & bản chụp hợp đồng">
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-medium">Ảnh tài sản ({assetEvidence.length})</h3>
-          <EvidenceLinks files={assetEvidence} emptyText="Chưa có ảnh tài sản." />
+          <FileLinks hasKinds files={assetEvidence} emptyText="Chưa có ảnh tài sản." />
         </div>
         {contractEvidence.length > 0 ? (
           <div className="flex flex-col gap-2 border-t border-ivory-line pt-3 dark:border-strokedark">
             <h3 className="text-sm font-medium">Bản chụp hợp đồng đã ký ({contractEvidence.length})</h3>
-            <EvidenceLinks files={contractEvidence} emptyText="Chưa có bản chụp hợp đồng." />
+            <FileLinks hasKinds files={contractEvidence} emptyText="Chưa có bản chụp hợp đồng." />
           </div>
         ) : null}
       </FormPageSection>
@@ -345,23 +367,16 @@ export const Page = () => {
       {value.payments.length > 0 || value.refunds.length > 0 ? (
         <FormPageSection title="Giao dịch tiền & yêu cầu hoàn">
           {value.payments.length > 0 ? (
-            <ol className="flex flex-col gap-2 text-sm">
-              {value.payments.map((payment) => (
-                <li
-                  key={payment.id}
-                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ivory-line pb-2 last:border-0 dark:border-strokedark"
-                >
-                  <div>
-                    <span className="font-medium">{PAYMENT_KIND_LABELS[payment.kind]}</span> ·{' '}
-                    <Money amountVnd={payment.amountVnd} size="sm" />
-                    <span className="block text-xs text-muted dark:text-bodydark">
-                      {payment.externalReference} · {payment.reason}
-                    </span>
-                  </div>
-                  <span className="text-xs text-muted dark:text-bodydark">{formatDateTime(payment.createdAt)}</span>
-                </li>
-              ))}
-            </ol>
+            <Trail
+              steps={value.payments.map(({ id, kind, amountVnd, externalReference, reason, createdAt }) => ({
+                ...{ key: String(id), at: createdAt, note: `${externalReference} · ${reason}` },
+                title: (
+                  <>
+                    {PAYMENT_KIND_LABELS[kind]} · <Money amountVnd={amountVnd} size="sm" />
+                  </>
+                ),
+              }))}
+            />
           ) : null}
           {value.refunds.length > 0 ? (
             <div className="flex flex-col gap-2 border-t border-ivory-line pt-3 dark:border-strokedark">
@@ -386,17 +401,11 @@ export const Page = () => {
         {value.events.length === 0 ? (
           <p className="text-sm text-muted dark:text-bodydark">Chưa có sự kiện nào.</p>
         ) : (
-          <ol className="flex flex-col gap-2 text-sm">
-            {value.events.map((event) => (
-              <li
-                key={event.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ivory-line pb-2 last:border-0 dark:border-strokedark"
-              >
-                <span className="font-medium">{EVENT_LABELS[event.action] ?? event.action}</span>
-                <span className="text-xs text-muted dark:text-bodydark">{formatDateTime(event.createdAt)}</span>
-              </li>
-            ))}
-          </ol>
+          <Trail
+            steps={value.events.map(({ id, action, createdAt }) => ({
+              ...{ key: String(id), at: createdAt, title: EVENT_LABELS[action] ?? action },
+            }))}
+          />
         )}
       </FormPageSection>
     </DetailPage>

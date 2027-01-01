@@ -283,7 +283,7 @@ const ProductEditor = ({ product, choices, isAdmin }: IProductEditorProps) => {
             }
             prices={
               <>
-                <dl className="divide-y divide-ivory-line rounded-control bg-fill px-3.5 py-1.5 text-sm dark:divide-strokedark dark:bg-boxdark-2">
+                <dl className="divide-y divide-mist-line rounded-2xl bg-mist-veil px-4 py-1.5 text-sm">
                   <Price label="Giá web R" amountVnd={product.listPriceVnd} />
                   <Price label="Giá thu mua" amountVnd={product.buybackPriceVnd} />
                   <Price label="Giá vốn theo chứng từ" amountVnd={importPriceVnd} />

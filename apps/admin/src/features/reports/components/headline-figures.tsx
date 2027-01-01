@@ -10,6 +10,7 @@ import {
   PillChoice,
 } from '@mu/ui';
 import { type ReactNode, useDeferredValue, useState } from 'react';
+import { Bar } from '../../../components/display/bar';
 import { Figure } from './figure';
 import { FigureStrip } from './figure-strip';
 import { type BusinessReport, changePercent, countText, dayText } from '../utils/report';
@@ -145,10 +146,7 @@ const Profit = ({ report: { current } }: { readonly report: BusinessReport }) =>
             <>
               <Chip tone={marginPercent < 0 ? 'bad' : 'good'}>Biên {percentOf(marginPercent)}%</Chip>
               <span aria-hidden="true" className="mt-3 block h-2 overflow-hidden rounded-full bg-mist-line/70">
-                <span
-                  className="block h-full origin-left animate-grow-x rounded-full bg-lead transition-[width] duration-700 ease-mu"
-                  style={{ width: `${Math.min(100, Math.max(0, marginPercent))}%` }}
-                />
+                <Bar percent={marginPercent} className="bg-lead" />
               </span>
               <span className="mt-2 block">Trên doanh thu thuần của kỳ</span>
             </>

@@ -125,6 +125,21 @@ const pages: readonly IPage[] = [
   { path: '/audit', load: () => import('../features/audit/pages/audit-page') },
 ];
 
+/**
+ * Fetches the files of the pages one by one while nothing else is going on, so that the first press on a page in the
+ * menu waits for its figures alone.
+ */
+export const warmPages = async (): Promise<void> => {
+  for (const { load } of pages) {
+    await new Promise((resolve) => {
+      if ('requestIdleCallback' in window) requestIdleCallback(resolve, { timeout: 2000 });
+      else setTimeout(resolve, 60);
+    });
+    // Whoever opens the page sees what is wrong with it.
+    await load().catch(() => undefined);
+  }
+};
+
 export const routes: RouteObject[] = [
   {
     path: '/login',

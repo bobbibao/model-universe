@@ -90,7 +90,7 @@ export const Modal = ({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
           data-slot="modal-overlay"
-          className="fixed inset-0 z-50 bg-navy-950/45 backdrop-blur-[3px] data-[state=closed]:animate-undim data-[state=open]:animate-dim"
+          className="fixed inset-0 z-50 bg-navy-950/50 data-[state=closed]:animate-undim data-[state=open]:animate-dim"
         />
 
         <DialogPrimitive.Content

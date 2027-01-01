@@ -220,10 +220,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
           )}
 
           {costs.map((cost, index) => (
-            <fieldset
-              key={cost.id}
-              className="flex flex-col gap-3 rounded-control border border-ivory-line p-3 dark:border-strokedark"
-            >
+            <fieldset key={cost.id} className="rounded-2xl bg-mist-veil flex flex-col gap-3 p-3">
               <legend className="px-1 text-xs font-semibold">Chi phí có chứng từ #{index + 1}</legend>
               <TextField
                 label="Nội dung chi phí"
@@ -325,7 +322,7 @@ export const PawnDisposalSection = ({ value, canFinance, onChanged }: IPawnDispo
       ) : null}
 
       {statement ? (
-        <div className="flex flex-col gap-3 rounded-control border border-ivory-line p-4 dark:border-strokedark">
+        <div className="rounded-2xl bg-mist-veil flex flex-col gap-3 p-4">
           <h3 className="text-sm font-semibold">
             {statement.status === 'accepted'
               ? 'Phụ lục đã ký, chờ kiểm tra và đối soát'

@@ -73,7 +73,7 @@ const Bubble = ({ message }: { readonly message: Message }) => {
   return (
     <div
       className={cn(
-        'max-w-[85%] rounded-card px-4 py-2.5 text-sm [overflow-wrap:anywhere]',
+        'max-w-[85%] rounded-3xl px-4 py-2.5 text-sm [overflow-wrap:anywhere]',
         isMine ? 'self-end bg-navy-900 text-white dark:bg-navy-800' : 'self-start bg-fill dark:bg-boxdark-2',
       )}
     >
@@ -160,7 +160,7 @@ export const CopilotChat = ({ chatId, onStarted, onFinished }: ICopilotChatProps
   };
 
   return (
-    <div className="flex h-[calc(100dvh-14rem)] min-h-96 flex-col rounded-card border border-ivory-line bg-surface dark:border-strokedark dark:bg-boxdark">
+    <div className="rounded-mist bg-surface flex h-[calc(100dvh-14rem)] min-h-96 flex-col">
       <div
         ref={log}
         role="log"

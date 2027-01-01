@@ -102,10 +102,7 @@ export const PackingForm = ({ packing, onSaved }: IPackingFormProps) => {
       >
         <div className="space-y-2.5">
           {rules.map(({ key, isVerified, limits }) => (
-            <fieldset
-              key={key}
-              className="rounded-control border border-ivory-line px-3.5 py-2.5 dark:border-strokedark"
-            >
+            <fieldset key={key} className="rounded-2xl bg-mist-veil px-3.5 py-2.5">
               <legend className="px-1 text-xs font-semibold">{ruleName(key)}</legend>
               <div className="grid grid-cols-2 items-end gap-3 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
                 <WholeFields

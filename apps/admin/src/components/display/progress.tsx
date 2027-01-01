@@ -1,23 +1,38 @@
 import { cn, formatDateTime, Icon } from '@mu/ui';
-import { type IOrderStep, progressOf } from '../utils/order-progress';
-import type { Order } from '../utils/order';
 
-const noteOf = ({ at, isDone, note }: IOrderStep, isNext: boolean): string => {
+export interface IProgressStep {
+  readonly label: string;
+  readonly isDone: boolean;
+  /** When it happened, or the time somebody agreed on; left out when nobody wrote it down. */
+  readonly at?: string | null;
+  /** The record ended here, before its last step. */
+  readonly isEnd?: boolean;
+  /** In place of a time nobody wrote down. */
+  readonly note?: string;
+}
+
+const noteOf = ({ at, isDone, note }: IProgressStep, isNext: boolean): string => {
   if (at) return formatDateTime(at);
   if (note) return note;
-  if (isDone) return 'Đã qua bước này';
+  if (isDone) return 'Đã xong';
   return isNext ? 'Bước tiếp theo' : 'Chưa tới';
 };
 
-/** How far the order is, as one bar in parts that fill up one after the other. */
-export const OrderProgress = ({ order }: { readonly order: Order }) => {
-  const steps = progressOf(order);
-  const next = steps.findIndex(({ isDone }) => !isDone);
+interface IProgressProps {
+  readonly label: string;
+  /** What lies before a done step counts as done too. */
+  readonly steps: readonly IProgressStep[];
+}
+
+/** How far a record is, as one bar in parts that fill up one after the other. */
+export const Progress = ({ label: name, steps }: IProgressProps) => {
+  const lastDone = steps.findLastIndex(({ isDone }) => isDone);
   return (
-    <ol aria-label="Tiến độ đơn" className="grid grid-cols-2 gap-x-2 gap-y-4 sm:flex">
+    <ol aria-label={name} className="grid grid-cols-2 gap-x-2 gap-y-4 sm:flex">
       {steps.map((step, index) => {
-        const { label, isDone, isEnd = false } = step;
-        const isNext = index === next;
+        const { label, isEnd = false } = step;
+        const isDone = index <= lastDone;
+        const isNext = index === lastDone + 1;
         return (
           <li key={label} aria-current={isNext ? 'step' : undefined} className="min-w-0 sm:flex-1">
             <span aria-hidden="true" className="block h-2 overflow-hidden rounded-full bg-mist-fill">
@@ -46,7 +61,9 @@ export const OrderProgress = ({ order }: { readonly order: Order }) => {
               </span>
               <span className={cn('truncate', !isDone && !isNext && 'text-mist-muted')}>{label}</span>
             </span>
-            <span className="mt-0.5 block text-xs text-mist-muted tabular-nums sm:pl-7">{noteOf(step, isNext)}</span>
+            <span className="mt-0.5 block text-xs text-mist-muted tabular-nums sm:pl-7">
+              {noteOf({ ...step, isDone }, isNext)}
+            </span>
           </li>
         );
       })}

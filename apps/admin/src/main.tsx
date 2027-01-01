@@ -6,7 +6,7 @@ import { RouterProvider } from 'react-router/dom';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
-import { routes } from './app/routes';
+import { routes, warmPages } from './app/routes';
 import { applyAppearance } from './features/appearance/utils/appearance';
 import './index.css';
 
@@ -25,3 +25,7 @@ createRoot(root).render(
     <RouterProvider router={router} />
   </StrictMode>,
 );
+
+// Not beside what the first page itself needs.
+const WARM_AFTER_MS = 2500;
+if (import.meta.env.PROD) setTimeout(() => void warmPages(), WARM_AFTER_MS);

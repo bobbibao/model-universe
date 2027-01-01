@@ -29,6 +29,7 @@ import { signInPath } from '../../session/utils/return-path';
 import { areasOf, type IAdminSession } from '../../session/utils/session';
 import { AccountMenu } from './account-menu';
 import { AlertBell } from './alert-bell';
+import { useMenuGlide } from '../hooks/use-menu-glide';
 import { HEADER_BUTTON } from '../utils/header-button';
 import { ColorModeButton } from './color-mode-button';
 import { InboxLink } from './inbox-link';
@@ -117,6 +118,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const previousPath = useRef(pathname);
   const navigationType = useNavigationType();
   usePageFade(pathname);
+  useMenuGlide(isMenuNarrow);
   useLayoutEffect(applyAppearance, []);
 
   useLayoutEffect(() => {
@@ -187,7 +189,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
       className="bg-mist lg:bg-mist-bright lg:p-3 lg:before:absolute lg:before:inset-3 lg:before:rounded-[38px] lg:before:bg-mist dark:bg-mist dark:lg:bg-night"
       sidebarClassName={cn(
         // The button on the edge stands half outside.
-        'relative my-3 ml-3 animate-arrive rounded-mist border-r-0 bg-night [--from-x:-7rem] [--from-y:0rem] transition-[width] duration-300 ease-mu lg:h-auto lg:overflow-visible',
+        'relative my-3 ml-3 animate-arrive rounded-mist border-r-0 bg-night [--from-x:-7rem] [--from-y:0rem] lg:h-auto lg:overflow-visible',
         isMenuNarrow ? 'lg:w-[72px]' : 'lg:w-62',
       )}
       sidebar={

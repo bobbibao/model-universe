@@ -1,33 +1,15 @@
 import { Button, DetailPage, formatDateTime, FormPageSection, Icon, Money, StatusBadge } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
+import { FileLinks } from '../../../components/display/file-links';
+import { PersonCard } from '../../../components/display/person-card';
+import { Trail } from '../../../components/display/trail';
 import { loadPartner, type Partner, PARTNER_EVENT_LABELS, PARTNER_STATUSES } from '../utils/partner';
 import { PartnerDecisionSection } from '../components/partner-decision-section';
 
 export const loader = ({ params }: LoaderFunctionArgs) => loadPartner(Number(params.partnerId));
 
-const EvidenceList = ({ files, emptyText }: { readonly files: Partner['evidence']; readonly emptyText: string }) =>
-  files.length === 0 ? (
-    <p className="text-sm text-muted dark:text-bodydark">{emptyText}</p>
-  ) : (
-    <ul className="flex flex-wrap gap-2">
-      {files.map(({ id, originalName }) => (
-        <li key={id} className="max-w-full">
-          <a
-            href={`/api/v1/files/${id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-control border border-ivory-line px-3 text-sm hover:border-brand dark:border-strokedark"
-          >
-            <span className="min-w-0 truncate">{originalName}</span>
-            <Icon name="external-link" size={14} />
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-
 const Facts = ({ partner }: { readonly partner: Partner }) => {
-  const { application, account } = partner;
+  const { application } = partner;
   const shopFacts = [
     ['Tên cửa hàng', application.displayName],
     ['Số điện thoại', application.phone],
@@ -46,17 +28,7 @@ const Facts = ({ partner }: { readonly partner: Partner }) => {
   return (
     <>
       <FormPageSection title="Thông tin cửa hàng">
-        {account ? (
-          <p className="text-sm text-muted dark:text-bodydark">
-            Tài khoản:{' '}
-            <Link to={`/customers/${account.id}`} className="font-semibold text-ink underline dark:text-white">
-              {account.name}
-            </Link>{' '}
-            · {account.email}
-            {account.phone ? ` · ${account.phone}` : ''}
-          </p>
-        ) : null}
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+        <dl className="facts">
           {shopFacts.map(([label, value]) => (
             <div key={label} className="min-w-0">
               <dt className="text-muted dark:text-bodydark">{label}</dt>
@@ -67,7 +39,7 @@ const Facts = ({ partner }: { readonly partner: Partner }) => {
       </FormPageSection>
 
       <FormPageSection title="Định danh và tài khoản nhận tiền">
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+        <dl className="facts">
           {identityFacts.map(([label, value]) => (
             <div key={label} className="min-w-0">
               <dt className="text-muted dark:text-bodydark">{label}</dt>
@@ -97,7 +69,7 @@ const Facts = ({ partner }: { readonly partner: Partner }) => {
 
       {partner.pendingBankChange ? (
         <FormPageSection title="Yêu cầu đổi tài khoản nhận tiền đang chờ">
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <dl className="facts">
             <div>
               <dt className="text-muted dark:text-bodydark">Ngân hàng mới</dt>
               <dd className="font-medium">{partner.pendingBankChange.bank.bankName}</dd>
@@ -119,12 +91,12 @@ const Facts = ({ partner }: { readonly partner: Partner }) => {
               <dd className="font-medium wrap-anywhere">{partner.pendingBankChange.reason}</dd>
             </div>
           </dl>
-          <EvidenceList files={partner.bankEvidence} emptyText="Chưa có chứng từ tài khoản mới." />
+          <FileLinks files={partner.bankEvidence} emptyText="Chưa có chứng từ tài khoản mới." />
         </FormPageSection>
       ) : null}
 
       <FormPageSection title="Chứng từ hồ sơ">
-        <EvidenceList files={partner.evidence} emptyText="Chưa có chứng từ tải lên." />
+        <FileLinks files={partner.evidence} emptyText="Chưa có chứng từ tải lên." />
       </FormPageSection>
     </>
   );
@@ -160,13 +132,25 @@ export const Page = () => {
         ) : undefined
       }
       aside={
-        <PartnerDecisionSection
-          key={`${partner.version}-${String(Boolean(partner.pendingBankChange))}`}
-          partner={partner}
-          onChanged={async () => {
-            await revalidate();
-          }}
-        />
+        <>
+          <PartnerDecisionSection
+            key={`${partner.version}-${String(Boolean(partner.pendingBankChange))}`}
+            partner={partner}
+            onChanged={async () => {
+              await revalidate();
+            }}
+          />
+          {partner.account ? (
+            <PersonCard
+              title="Tài khoản"
+              name={partner.account.name}
+              to={`/customers/${partner.account.id}`}
+              role="Chủ cửa hàng đối tác"
+              phone={partner.account.phone}
+              email={partner.account.email}
+            />
+          ) : null}
+        </>
       }
       asideAriaLabel="Xử lý hồ sơ đối tác"
     >
@@ -175,17 +159,13 @@ export const Page = () => {
         {partner.events.length === 0 ? (
           <p className="text-sm text-muted dark:text-bodydark">Chưa có lịch sử xử lý nào.</p>
         ) : (
-          <ol className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
-            {[...partner.events].reverse().map(({ id, action, details, createdAt }) => (
-              <li key={id} className="space-y-0.5 py-3 first:pt-0 last:pb-0">
-                <p className="font-medium">{PARTNER_EVENT_LABELS[action] ?? action}</p>
-                <p className="text-muted dark:text-bodydark">{formatDateTime(createdAt)}</p>
-                {typeof details.reason === 'string' && details.reason ? (
-                  <p className="wrap-anywhere text-muted dark:text-bodydark">{details.reason}</p>
-                ) : null}
-              </li>
-            ))}
-          </ol>
+          <Trail
+            steps={[...partner.events].reverse().map(({ id, action, details, createdAt }) => ({
+              ...{ key: String(id), at: createdAt, title: PARTNER_EVENT_LABELS[action] ?? action },
+              note: typeof details.reason === 'string' ? details.reason : undefined,
+            }))}
+            isNewestLast={false}
+          />
         )}
       </FormPageSection>
     </DetailPage>

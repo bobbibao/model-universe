@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Order } from '../src/features/orders/utils/order';
-import { progressOf } from '../src/features/orders/utils/order-progress';
+import { orderStepsOf } from '../src/features/orders/utils/order-progress';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { CANCEL_REQUEST, meetingOf, orderOf, orderRow } from './order-fixtures';
 import { deliveryOf } from './shipping-fixtures';
@@ -185,7 +185,7 @@ describe('one order', () => {
     [{ directSale: { fulfillment: 'HANDOVER', payment: 'CASH' }, status: 'DELIVERED' }, 'Đặt hàng, Bàn giao'],
   ] satisfies [Partial<Order>, string][])('has the steps of its own way (%#)', (values, labels) => {
     expect(
-      progressOf(orderOf(values))
+      orderStepsOf(orderOf(values))
         .map(({ label }) => label)
         .join(', '),
     ).toBe(labels);

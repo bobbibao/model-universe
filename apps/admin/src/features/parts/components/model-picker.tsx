@@ -83,10 +83,7 @@ export const ModelPicker = ({ models, error, onChange }: IModelPickerProps) => {
         </Button>
       </div>
       {text.trim() && found ? (
-        <ul
-          aria-label="Mô hình tìm thấy"
-          className="max-h-64 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
-        >
+        <ul aria-label="Mô hình tìm thấy" className="rounded-2xl border border-mist-line max-h-64 overflow-y-auto">
           {found.length === 0 ? (
             <li className="px-4 py-3 text-sm text-muted dark:text-bodydark">
               Chưa có mô hình này. Bấm “Thêm mô hình mới” để tạo.
@@ -117,7 +114,7 @@ export const ModelPicker = ({ models, error, onChange }: IModelPickerProps) => {
           {models.map(({ modelId, code, name, status, note }) => (
             <li
               key={modelId}
-              className="grid items-end gap-3 rounded-control border border-ivory-line p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] dark:border-strokedark"
+              className="rounded-2xl bg-mist-veil grid items-end gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
             >
               <p className="min-w-0 text-sm">
                 <strong className="block wrap-anywhere">{name}</strong>

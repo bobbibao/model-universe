@@ -91,7 +91,7 @@ const RefundCard = ({ refund, page, onChanged }: IRefundCardProps) => {
   const { label, path } = PURPOSES[purpose];
   const { label: statusLabel, look } = REFUND_STATUSES[status];
   return (
-    <li className="space-y-3 rounded-card border border-ivory-line bg-surface p-4 text-sm shadow-mu-sm dark:border-strokedark dark:bg-boxdark">
+    <li className="rounded-mist bg-surface space-y-3 p-4 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-0.5">
           <h2 className="text-base font-semibold">
@@ -192,7 +192,7 @@ export const Page = () => {
             badge: String(refunds.length),
             content:
               refunds.length === 0 ? (
-                <p className="rounded-card border border-ivory-line p-6 text-center text-sm text-muted dark:border-strokedark dark:text-bodydark">
+                <p className="rounded-mist bg-surface p-6 text-center text-sm text-muted dark:text-bodydark">
                   {key === 'open' ? 'Không có khoản hoàn nào chờ xử lý.' : 'Chưa có hồ sơ trong mục này.'}
                 </p>
               ) : (

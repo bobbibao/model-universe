@@ -100,7 +100,7 @@ const RequestForm = ({ requestId, request }: { readonly requestId: string; reado
       ) : null}
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 text-sm font-medium">Ứng dụng được làm gì thay bạn</legend>
-        <div className="divide-y divide-line rounded-control border border-line px-3 dark:divide-strokedark dark:border-strokedark">
+        <div className="rounded-2xl border border-mist-line divide-y divide-line px-3 dark:divide-strokedark">
           {areasOf(scopes).map(({ label, read, write }) => (
             <div key={label} role="group" aria-label={label} className="flex flex-wrap items-center gap-x-4 py-1">
               <span aria-hidden className="min-w-52 flex-1 text-sm">

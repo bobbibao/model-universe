@@ -246,7 +246,7 @@ export const PawnGovernanceSection = ({ value, canFinance, canCompliance, onChan
         ) : null}
       </dl>
 
-      <details className="rounded-control border border-ivory-line p-3 dark:border-strokedark">
+      <details className="rounded-2xl bg-mist-veil p-3">
         <summary className="inline-flex min-h-11 w-full cursor-pointer items-center text-sm font-semibold">
           Ghi nhận hồ sơ kiểm soát
         </summary>

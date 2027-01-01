@@ -61,8 +61,8 @@ const ScopeGroup = ({ title, description, rows, open, onChange }: IScopeGroupPro
   };
   if (rows.length === 0) return null;
   return (
-    <section aria-label={title} className="rounded-control border border-line dark:border-strokedark">
-      <div className="flex items-center justify-between gap-4 border-b border-line p-3 dark:border-strokedark">
+    <section aria-label={title} className="rounded-2xl bg-mist-veil">
+      <div className="flex items-center justify-between gap-4 px-4 pt-3.5 pb-2">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold">
             {title} <span className="font-normal text-muted dark:text-bodydark">({rows.length} khu)</span>
@@ -74,7 +74,7 @@ const ScopeGroup = ({ title, description, rows, open, onChange }: IScopeGroupPro
           rows.map(({ scope }) => scope),
         )}
       </div>
-      <ul className="divide-y divide-line px-3 dark:divide-strokedark">
+      <ul className="divide-y divide-mist-line px-4 pb-1.5">
         {rows.map(({ scope, label }) => (
           <li key={scope} className="flex items-center justify-between gap-4 py-2">
             <span className="min-w-0 text-sm">{label}</span>

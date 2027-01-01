@@ -15,6 +15,7 @@ import {
 } from '@mu/ui';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { Bar } from '../../../components/display/bar';
 import { Figure } from './figure';
 import { ProfitStatement } from './profit-statement';
 import { downloadCsv } from '../../../lib/utils/csv';
@@ -89,12 +90,13 @@ const BestSellers = ({ report: { current } }: { readonly report: BusinessReport 
                 </Figure>
               </div>
               <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full bg-mist-line/70">
-                <div
-                  className={`h-full origin-left animate-grow-x rounded-full transition-[width] duration-500 ease-mu [animation-play-state:paused] group-data-[seen=true]/arrive:[animation-play-state:running] ${index === 0 ? 'bg-lead' : 'bg-mist-steel'}`}
-                  style={{
-                    width: `${(valueOf(product) / highest) * 100}%`,
-                    animationDelay: `${420 + index * 75}ms`,
-                  }}
+                <Bar
+                  percent={(valueOf(product) / highest) * 100}
+                  delayMs={420 + index * 75}
+                  className={cn(
+                    '[animation-play-state:paused] group-data-[seen=true]/arrive:[animation-play-state:running]',
+                    index === 0 ? 'bg-lead' : 'bg-mist-steel',
+                  )}
                 />
               </div>
             </li>

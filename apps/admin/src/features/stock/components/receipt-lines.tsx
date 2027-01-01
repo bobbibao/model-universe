@@ -15,12 +15,12 @@ export const ReceiptLines = ({
   readonly focusProductId?: number | undefined;
   readonly canOpenProduct?: boolean;
 }) => (
-  <div className="rounded-control border border-ivory-line dark:border-strokedark">
-    <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+  <div>
+    <ul className="tiles text-sm">
       {items.map(({ productId, name, sku, quantity, importPriceVnd }) => (
         <li
           key={productId}
-          className={`grid items-baseline gap-2 px-4 py-3 md:grid-cols-[minmax(0,1fr)_auto] ${focusProductId === productId ? 'bg-emerald-50 dark:bg-emerald-900/20' : ''}`}
+          className={`grid items-baseline gap-2 md:grid-cols-[minmax(0,1fr)_auto] ${focusProductId === productId ? 'outline-2 -outline-offset-2 outline-mist-sky' : ''}`}
         >
           <div className="min-w-0 wrap-anywhere">
             {canOpenProduct ? (
@@ -53,7 +53,7 @@ export const ReceiptLines = ({
         </li>
       ))}
     </ul>
-    <dl className="flex flex-wrap items-center justify-between gap-2 border-t border-ivory-line px-4 py-3 font-semibold dark:border-strokedark">
+    <dl className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3 font-semibold">
       <dt>Tổng giá trị phiếu</dt>
       <dd>
         <Money amountVnd={totalCostVnd} size="lg" />

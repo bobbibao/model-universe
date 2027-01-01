@@ -119,10 +119,7 @@ export const ProductPicker = ({
               Chọn cả {eligible.length} sản phẩm phù hợp
             </Button>
           ) : null}
-          <ul
-            aria-label="Sản phẩm tìm thấy"
-            className="max-h-72 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
-          >
+          <ul aria-label="Sản phẩm tìm thấy" className="rounded-2xl border border-mist-line max-h-72 overflow-y-auto">
             {found.length === 0 ? (
               <li className="px-4 py-3 text-sm text-muted dark:text-bodydark">Không tìm thấy sản phẩm.</li>
             ) : null}

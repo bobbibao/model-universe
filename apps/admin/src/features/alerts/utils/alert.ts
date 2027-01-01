@@ -1,5 +1,5 @@
 import type { operations } from '@mu/api-client';
-import type { LoaderFunctionArgs } from 'react-router';
+import { type LoaderFunctionArgs, replace } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 
@@ -74,10 +74,17 @@ export const loadAlerts = async ({ request }: LoaderFunctionArgs) => {
       // What waits for somebody comes first.
       const status =
         wanted === ALL ? undefined : (ALERT_STATUSES.find(({ value }) => value === wanted)?.value ?? 'open');
-      const alerts = await shopApi.GET('/api/v1/admin/notifications/alerts', {
+      const answer = await shopApi.GET('/api/v1/admin/notifications/alerts', {
         params: { query: { ...query, ...(status && { status }) } },
       });
-      return { tab: 'alerts', status, alerts: bodyOf(alerts) } as const;
+      const alerts = bodyOf(answer);
+      const lastPage = Math.max(1, Math.ceil(alerts.total / PER_PAGE));
+      if (page > lastPage) {
+        // The last alert of the last page is settled: on to the page that is the last one now.
+        search.set('page', String(lastPage));
+        return replace(`/alerts?${search}`);
+      }
+      return { tab: 'alerts', status, alerts } as const;
     }
   }
 };

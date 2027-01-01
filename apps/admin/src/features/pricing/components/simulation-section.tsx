@@ -56,7 +56,7 @@ const Result = ({ simulation }: { readonly simulation: Simulation }) => {
       {samples.length > 0 ? (
         <div>
           <h3 className="font-semibold">Ví dụ</h3>
-          <ul className="divide-y divide-ivory-line dark:divide-strokedark">
+          <ul className="tiles">
             {samples.map(({ sku, name, priceVnd, voucherBuybackVnd, discountVnd, profitVnd, profitLossBps }) => (
               <li key={sku} className="py-2">
                 <span className="font-medium wrap-anywhere">{name}</span>

@@ -10,7 +10,7 @@ interface IExtraCategoriesProps {
 
 /** A part is found in each of them. */
 export const ExtraCategories = ({ categories, mainId, chosenIds, onChange }: IExtraCategoriesProps) => (
-  <details className="rounded-control border border-ivory-line px-4 dark:border-strokedark">
+  <details className="rounded-2xl bg-mist-veil px-4">
     <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
       Danh mục khác ({chosenIds.length})
     </summary>

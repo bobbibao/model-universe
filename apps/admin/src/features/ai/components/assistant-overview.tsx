@@ -91,7 +91,7 @@ export const AssistantOverview = ({ overview, onDaysChange }: IAssistantOverview
         {total === 0 ? (
           <p className="text-sm">Chưa có câu hỏi nào trong kỳ.</p>
         ) : (
-          <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+          <ul className="tiles text-sm">
             {TIER_ORDER.map((tier) => (
               <li key={tier} className="flex justify-between gap-4 py-2.5">
                 <span className="min-w-0">

@@ -17,6 +17,61 @@
   }
 }
 
+/* What a record says, as tiles beside each other: as many as fit, and the last one fills its row. */
+@layer components {
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .facts > div {
+    min-width: 0;
+    border-radius: 1rem;
+    background: var(--color-mist-veil);
+    padding: 0.75rem 1rem;
+  }
+
+  .facts dt {
+    color: var(--color-mist-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .facts dd {
+    margin-top: 0.25rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * The rows of a list in a card, as tiles instead of lines between them. Outside the layers: the rows bring the spaces
+ * of a list with lines.
+ */
+.tiles > :is(li, div) {
+  border-radius: 1rem;
+  background: var(--color-mist-veil);
+  padding: 0.75rem 1rem;
+  transition: background-color 0.2s var(--ease-mu);
+}
+
+.tiles > :is(li, div) + :is(li, div) {
+  margin-top: 0.5rem;
+}
+
+/* On a tile already: one step deeper, or the rows would not show. */
+.bg-mist-veil .tiles > :is(li, div) {
+  background: var(--color-mist-fill);
+}
+
+.tiles > :is(li, div):hover {
+  background: var(--color-mist-fill);
+}
+
 /* What folds in the page of one record: a line to press with its arrow at the end, which opens softly. */
 @layer components {
   [data-slot='detail-page'] details {

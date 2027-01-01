@@ -8,6 +8,7 @@ import {
   useRevalidator,
   useSearchParams,
 } from 'react-router';
+import { Facts } from '../../../components/display/facts';
 import { useReturnFocus } from '../../../lib/focus/focus-management';
 import type { IAdminSession } from '../../session/utils/session';
 import { IMPORTS_PER_PAGE, loadStockPage, type StockImport } from '../utils/stock-import';
@@ -75,10 +76,13 @@ export const Page = () => {
 
   return (
     <ListPage ref={pageContainer} title="Nhập kho" contentClassName="flex flex-col gap-6">
-      {role === 'ADMIN' && productId === undefined ? (
-        <StockImportForm suppliers={suppliers} onReceived={revalidate} />
+      {/* One form in one place of the tree, so that a filter of the history keeps what is filled in. */}
+      {role === 'ADMIN' ? (
+        <div className={productId === undefined ? undefined : 'order-last'}>
+          <StockImportForm suppliers={suppliers} onReceived={revalidate} />
+        </div>
       ) : null}
-      <div className="grid items-start gap-3 rounded-control border border-ivory-line p-4 sm:grid-cols-2 dark:border-strokedark">
+      <div className="rounded-2xl bg-mist-veil grid items-start gap-3 p-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <ProductPicker
             label="Lọc lịch sử theo sản phẩm"
@@ -136,9 +140,6 @@ export const Page = () => {
         }}
         labels={{ recordCount: (count) => `${count} phiếu`, openRecord: (id) => `Mở phiếu nhập ${id}` }}
       />
-      {role === 'ADMIN' && productId !== undefined ? (
-        <StockImportForm suppliers={suppliers} onReceived={revalidate} />
-      ) : null}
       {opened ? (
         <Modal
           isOpen
@@ -150,18 +151,12 @@ export const Page = () => {
           description={`${originOf(opened)} · ${formatDateTime(opened.createdAt)}`}
         >
           <div className="space-y-4 text-sm">
-            <dl className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <dt className="text-xs text-muted dark:text-bodydark">Người nhập</dt>
-                <dd>{opened.createdByName ?? 'Không rõ'}</dd>
-              </div>
-              {opened.note ? (
-                <div>
-                  <dt className="text-xs text-muted dark:text-bodydark">Ghi chú</dt>
-                  <dd className="wrap-anywhere">{opened.note}</dd>
-                </div>
-              ) : null}
-            </dl>
+            <Facts
+              facts={[
+                ['Người nhập', opened.createdByName ?? 'Không rõ'],
+                ['Ghi chú', opened.note],
+              ]}
+            />
             <ReceiptLines
               items={opened.items}
               totalCostVnd={opened.totalCostVnd}

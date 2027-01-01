@@ -37,6 +37,17 @@ describe('alerts and messages', () => {
     expect(await screen.findByText('Chưa có cảnh báo nào đã xử lý.')).toBeVisible();
   });
 
+  it('goes on to the page that is the last one now, when the last alert of a page was settled', async () => {
+    const { calls } = openPage('/alerts?page=2', {
+      'GET notifications/alerts': () => ({ body: { ...NOTHING, total: 20 } }),
+    });
+    await waitFor(() => {
+      const asked = calls.filter(({ call }) => call === 'GET notifications/alerts').map(({ search }) => search);
+      expect(asked.some((search) => search.includes('page=2'))).toBe(true);
+      expect(asked.at(-1)).toContain('page=1');
+    });
+  });
+
   const FAILED = { id: 8, channel: 'telegram', status: 'failed', attemptCount: 5, lastError: 'timeout', sentAt: null };
 
   it('shows what waits first; an alert is settled and a lost message sent again', async () => {

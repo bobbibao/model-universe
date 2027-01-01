@@ -117,7 +117,7 @@ export const ConfirmDialog = ({
       <AlertDialogPrimitive.Portal>
         <AlertDialogPrimitive.Overlay
           data-slot="confirm-dialog-overlay"
-          className="fixed inset-0 z-50 bg-navy-950/45 backdrop-blur-[3px] data-[state=closed]:animate-undim data-[state=open]:animate-dim"
+          className="fixed inset-0 z-50 bg-navy-950/50 data-[state=closed]:animate-undim data-[state=open]:animate-dim"
         />
 
         <AlertDialogPrimitive.Content

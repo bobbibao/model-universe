@@ -11,7 +11,7 @@ export const SetupGuide = ({ secret, uri }: ISetupGuideProps) => (
       Trang quản trị cần thêm một lớp bảo vệ. Mở ứng dụng xác thực trên điện thoại (Google Authenticator, 1Password…) và
       quét mã này.
     </p>
-    <div className="self-center rounded-card border border-line bg-white p-3">
+    <div className="self-center rounded-2xl bg-white p-3">
       <QRCodeSVG value={uri} size={176} title="Mã QR để thêm Model Universe vào ứng dụng xác thực" />
     </div>
     <p>

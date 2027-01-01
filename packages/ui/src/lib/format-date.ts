@@ -16,6 +16,17 @@ export interface IVietnamClockParts {
 
 const toIntlDateLocale = (locale: UiLocale): string => (locale === 'en' ? 'en-GB' : 'vi-VN');
 
+/** The formats in use: making one costs more than writing a hundred dates with it. */
+const formats = new Map<string, Intl.DateTimeFormat>();
+const formatOf = (locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
+  const key = `${locale} ${JSON.stringify(options)}`;
+  const known = formats.get(key);
+  if (known) return known;
+  const made = new Intl.DateTimeFormat(locale, options);
+  formats.set(key, made);
+  return made;
+};
+
 const toValidDate = (value: Date | string | number): Date | null => {
   if (typeof value === 'string' && value.trim().length === 0) {
     return null;
@@ -34,7 +45,7 @@ export const formatDate = (value: Date | string | number, options?: IFormatDateO
   }
   const locale = options?.locale ?? 'vi';
   const timeZone = options?.timeZone ?? SHOP_TIME_ZONE;
-  return new Intl.DateTimeFormat(toIntlDateLocale(locale), {
+  return formatOf(toIntlDateLocale(locale), {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -49,7 +60,7 @@ export const formatDateTime = (value: Date | string | number, options?: IFormatD
   }
   const locale = options?.locale ?? 'vi';
   const timeZone = options?.timeZone ?? SHOP_TIME_ZONE;
-  return new Intl.DateTimeFormat(toIntlDateLocale(locale), {
+  return formatOf(toIntlDateLocale(locale), {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -65,7 +76,7 @@ export const formatIsoDateInTimeZone = (value: Date | string | number, timeZone:
   if (!date) {
     return '';
   }
-  return new Intl.DateTimeFormat('en-CA', {
+  return formatOf('en-CA', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -86,7 +97,7 @@ export const formatMonthLabel = (month: string, locale: UiLocale = 'vi'): string
   if (locale === 'vi') {
     return `T${monthNumber}/${yearText}`;
   }
-  return new Intl.DateTimeFormat('en', {
+  return formatOf('en', {
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
@@ -97,7 +108,7 @@ export const getVietnamClockParts = (date: Date = new Date()): IVietnamClockPart
   if (Number.isNaN(date.getTime())) {
     return { hour: 0, minute: 0, second: 0, clock: '00:00:00' };
   }
-  const formattedParts = new Intl.DateTimeFormat('en-GB', {
+  const formattedParts = formatOf('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',

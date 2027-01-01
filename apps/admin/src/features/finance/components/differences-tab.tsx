@@ -62,7 +62,7 @@ export const DifferencesTab = ({ differences }: { readonly differences: readonly
               <h2 className="text-sm font-semibold">
                 {title} ({found.length})
               </h2>
-              <ul className="divide-y divide-ivory-line rounded-card border border-ivory-line bg-surface px-4 text-sm dark:divide-strokedark dark:border-strokedark dark:bg-boxdark">
+              <ul className="tiles text-sm">
                 {found.map((difference) => {
                   const { text, to: rawTo } = linkOf(difference);
                   const to = rawTo === '/finance/refunds' && !canOpenRefunds ? null : rawTo;

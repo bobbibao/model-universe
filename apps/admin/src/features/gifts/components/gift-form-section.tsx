@@ -310,7 +310,7 @@ export const GiftFormSection = ({ gift, onClose, onSaved, onStatusChange }: IGif
             {selectedProducts.length > 0 ? (
               <ul
                 aria-label="Sản phẩm áp dụng đã chọn"
-                className="divide-y divide-ivory-line rounded-control border border-ivory-line dark:divide-strokedark dark:border-strokedark"
+                className="rounded-2xl border border-mist-line divide-y divide-ivory-line dark:divide-strokedark"
               >
                 {selectedProducts.map((product) => (
                   <li key={product.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">

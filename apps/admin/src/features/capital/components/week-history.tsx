@@ -10,7 +10,7 @@ export const WeekHistory = ({ week: { results, allocations } }: { readonly week:
   if (results.length === 0) return null;
   return (
     <FormPageSection title="Lịch sử">
-      <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+      <ul className="tiles text-sm">
         {results.map(({ version, netProfitVnd, source, note, createdAt }) => (
           <li key={`result ${version}`} className="py-2">
             Chốt lần {version}, {SOURCE_LABELS[source]}: <Money amountVnd={netProfitVnd} size="sm" />

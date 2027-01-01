@@ -51,7 +51,7 @@ export const SaleRefundSection = ({ order, onRecorded }: ISaleRefundSectionProps
         </LoadProblem>
       ) : null}
       {saleRefunds && saleRefunds.refunds.length > 0 ? (
-        <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+        <ul className="tiles text-sm">
           {saleRefunds.refunds.map(({ id, merchandiseVnd, shippingVnd, externalReference, reason, createdAt }) => (
             <li key={id} className="space-y-0.5 py-3 first:pt-0 last:pb-0">
               <p className="font-medium">

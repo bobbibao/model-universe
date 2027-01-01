@@ -1,6 +1,9 @@
-import { Avatar, Button, DetailPage, formatDateTime, FormPageSection, formatVnd, Icon, Image, Money } from '@mu/ui';
+import { Button, DetailPage, formatDateTime, FormPageSection, formatVnd, Icon, Image, Money } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
-import { CopyButton } from '../../../components/feedback/copy-button';
+import { type Fact, Facts } from '../../../components/display/facts';
+import { MoneyLead } from '../../../components/display/money-lead';
+import { PersonCard } from '../../../components/display/person-card';
+import { Progress } from '../../../components/display/progress';
 import { RefundSection } from '../../refunds/components/refund-section';
 import { SaleRefundSection } from '../../refunds/components/sale-refund-section';
 import { type IAdminSession, mayManageRefunds } from '../../session/utils/session';
@@ -8,10 +11,9 @@ import { loadDelivery } from '../../shipping/utils/delivery';
 import { DeliverySection } from '../../shipping/components/delivery-section';
 import { loadMessages, MessagesSection } from '../components/messages-section';
 import { MoneySection } from '../components/money-section';
-import { OrderProgress } from '../components/order-progress';
 import { CHANNEL_LABELS, loadOrder, type Order, orderCode } from '../utils/order';
 import { OrderStateBadge } from '../components/order-status';
-import { OrderTotal } from '../components/order-total';
+import { orderStepsOf } from '../utils/order-progress';
 import { ProcessSection } from '../components/process-section';
 import { VisitSection } from '../components/visit-section';
 
@@ -130,66 +132,47 @@ const SALE_DELIVERIES = { HANDOVER: 'Bàn giao ngay tại cửa hàng', DELIVERY
 
 const Recipient = ({ order, isAdmin }: { readonly order: Order; readonly isAdmin: boolean }) => {
   const place = [order.address, order.ward, order.district, order.city].filter(Boolean).join(', ');
-  const facts: readonly (readonly [string, string | null | undefined | 0])[] = [
+  const facts: readonly Fact[] = [
     ['Kênh bán', CHANNEL_LABELS[order.salesChannel]],
     ['Giao nhận', order.directSale && SALE_DELIVERIES[order.directSale.fulfillment]],
     ['Tiền thực nhận', order.directSale && SALE_PAYMENTS[order.directSale.payment]],
     ['Người lập đơn', order.createdByUserId && `Tài khoản #${order.createdByUserId}`],
   ];
   return (
-    <FormPageSection title="Khách hàng">
-      <div className="flex items-center gap-4">
-        <Avatar size="lg" tone="mist" name={order.recipientName} aria-hidden="true" />
-        <div className="min-w-0">
-          <p className="font-semibold wrap-anywhere">
-            {isAdmin && order.userId !== null ? (
-              <Link to={`/customers/${order.userId}`} className="hover:underline">
-                {order.recipientName}
-              </Link>
-            ) : (
-              order.recipientName
-            )}
-          </p>
-          <p className="text-sm text-mist-muted">Người nhận</p>
-        </div>
-      </div>
-      <div className="flex items-center gap-3 rounded-2xl bg-mist-veil py-1 pr-2 pl-4 text-sm">
-        <Icon name="phone" size={18} className="shrink-0 text-mist-steel" />
-        <a
-          href={`tel:${order.phone}`}
-          className="inline-flex min-h-11 min-w-0 grow items-center font-medium tabular-nums hover:underline"
-        >
-          {order.phone}
-        </a>
-        <CopyButton name="số điện thoại" text={order.phone} />
-      </div>
-      {place ? (
-        <div className="flex items-center gap-3 rounded-2xl bg-mist-veil py-2 pr-2 pl-4 text-sm">
-          <Icon name="pin" size={18} className="shrink-0 text-mist-steel" />
-          <p className="min-w-0 grow font-medium wrap-anywhere">{place}</p>
-          <CopyButton name="địa chỉ" text={place} />
-        </div>
-      ) : null}
-      {order.note ? (
-        <div className="flex gap-3 rounded-2xl bg-mist-deep/60 px-4 py-3 text-sm">
-          <Icon name="chat" size={18} className="mt-0.5 shrink-0 text-mist-steel" />
-          <div className="min-w-0">
-            <p className="text-mist-muted">Lời nhắn của khách</p>
-            <p className="mt-0.5 font-medium wrap-anywhere whitespace-pre-line">{order.note}</p>
-          </div>
-        </div>
-      ) : null}
-      <dl className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
-        {facts.map(([label, value]) =>
-          value ? (
-            <div key={label} className="min-w-0">
-              <dt className="text-mist-muted">{label}</dt>
-              <dd className="font-medium wrap-anywhere">{value}</dd>
-            </div>
-          ) : null,
-        )}
-      </dl>
-    </FormPageSection>
+    <PersonCard
+      name={order.recipientName}
+      to={isAdmin && order.userId !== null ? `/customers/${order.userId}` : undefined}
+      role="Người nhận"
+      phone={order.phone}
+      address={place}
+      message={order.note}
+    >
+      <Facts facts={facts} />
+    </PersonCard>
+  );
+};
+
+/** The sum, and how much of it has reached the shop. A cancelled order owes nothing: what was paid is for refunds. */
+const Total = ({ order: { status, paymentStatus, totalVnd, outstandingVnd } }: { readonly order: Order }) => {
+  const isPaid = paymentStatus === 'PAID' && outstandingVnd === 0;
+  const receivedVnd = Math.max(0, totalVnd - outstandingVnd);
+  const isShown = status !== 'CANCELLED' && (isPaid || outstandingVnd > 0);
+  return (
+    <MoneyLead
+      name="Số tiền của đơn"
+      label="Tổng đơn"
+      amountVnd={totalVnd}
+      sharePercent={isShown ? (isPaid || totalVnd === 0 ? 100 : (receivedVnd / totalVnd) * 100) : undefined}
+      parts={
+        isShown && !isPaid
+          ? [
+              { label: 'Đã nhận', value: formatVnd(receivedVnd) },
+              { label: 'Còn thu', value: formatVnd(outstandingVnd) },
+            ]
+          : []
+      }
+      note={isShown && isPaid ? 'Đã thanh toán đủ' : undefined}
+    />
   );
 };
 
@@ -218,12 +201,12 @@ export const Page = () => {
       title={`Đơn ${orderCode(order.id)}`}
       status={<OrderStateBadge order={order} />}
       subtitle={`Đặt lúc ${formatDateTime(order.createdAt)} · cập nhật ${formatDateTime(order.updatedAt)}`}
-      meta={<OrderProgress order={order} />}
+      meta={<Progress label="Tiến độ đơn" steps={orderStepsOf(order)} />}
       // With a form of a refund in it, it may be higher than the window: it then goes along with the page.
       asideClassName={order.status === 'PROCESSING' || order.status === 'SHIPPED' ? undefined : 'lg:static'}
       aside={
         <>
-          <OrderTotal order={order} />
+          <Total order={order} />
           <ProcessSection {...work} canCancel={isAdmin} />
           {isAdmin && order.status === 'CANCELLED' && order.prepaidVnd > 0 ? (
             <RefundSection

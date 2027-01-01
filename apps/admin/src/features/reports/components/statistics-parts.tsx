@@ -12,6 +12,7 @@ import {
 } from '@mu/ui';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { Bar } from '../../../components/display/bar';
 import type { IInsight } from '../utils/insights';
 import { changePercent, countText } from '../utils/report';
 import { percentText, type RankedProduct, shareOf, type Slice } from '../utils/statistics';
@@ -244,12 +245,13 @@ export const BarRows = ({ bars }: { readonly bars: readonly IBar[] }) => (
           {note ? <span className="block text-xs font-normal text-mist-muted">{note}</span> : null}
         </span>
         <span aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-mist-line/70 max-@md:col-span-2">
-          <span
+          <Bar
+            percent={length}
+            delayMs={420 + index * 75}
             className={cn(
-              'block h-full origin-left animate-grow-x rounded-full transition-[width] duration-700 ease-mu [animation-play-state:paused] group-data-[seen=true]/arrive:[animation-play-state:running]',
+              '[animation-play-state:paused] group-data-[seen=true]/arrive:[animation-play-state:running]',
               isLead ? 'bg-lead' : 'bg-mist-sky',
             )}
-            style={{ width: `${Math.min(100, Math.max(0, length))}%`, animationDelay: `${420 + index * 75}ms` }}
           />
         </span>
       </li>

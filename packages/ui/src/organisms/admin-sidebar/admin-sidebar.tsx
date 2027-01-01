@@ -355,7 +355,7 @@ export const AdminSidebar = ({
           aria-hidden="true"
           data-slot="admin-sidebar-backdrop"
           onClick={handleClose}
-          className="fixed inset-0 z-40 bg-night/60 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-night/60 lg:hidden"
         />
       ) : null}
 

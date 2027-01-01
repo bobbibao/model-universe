@@ -40,13 +40,16 @@ export const SignInPage = () => {
   const formProps = { problem, isBusy };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-navy-950 p-4 text-ink">
+    <main className="flex min-h-screen items-center justify-center bg-mist p-4 text-mist-ink">
       <title>Đăng nhập quản trị | Model Universe</title>
       <div className="w-full max-w-md">
-        <p className="mb-6 text-center font-wordmark text-lg font-semibold tracking-[0.14em] text-white uppercase">
+        <p className="mb-6 flex animate-word items-center justify-center gap-3 font-wordmark text-lg font-semibold">
+          <span className="flex size-10 items-center justify-center rounded-[14px] bg-night">
+            <img src={`${import.meta.env.BASE_URL}icon-48.png`} alt="" width={26} height={26} className="rounded-md" />
+          </span>
           Model Universe
         </p>
-        <section className="flex flex-col gap-5 rounded-panel bg-surface p-6 shadow-mu-md sm:p-8">
+        <section className="flex flex-col gap-5 animate-arrive rounded-mist bg-surface p-6 [--from-y:2.5rem] sm:p-8">
           {step.name === 'password' || step.name === 'done' ? (
             <PasswordForm
               {...formProps}

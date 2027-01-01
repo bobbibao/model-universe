@@ -303,7 +303,7 @@ export const CompetitorPrices = ({ containerRef, competitors }: ICompetitorPrice
               }}
             />
             {form.product ? (
-              <div className="flex items-center justify-between gap-3 rounded-control border border-ivory-line px-4 py-2 text-sm dark:border-strokedark">
+              <div className="rounded-2xl bg-mist-veil flex items-center justify-between gap-3 px-4 py-2 text-sm">
                 <span>
                   <span className="font-medium">{form.product.name}</span>
                   <span className="block text-xs text-muted dark:text-bodydark">{form.product.sku}</span>

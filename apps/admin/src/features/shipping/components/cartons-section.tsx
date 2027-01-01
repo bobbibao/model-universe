@@ -184,7 +184,7 @@ export const CartonsSection = ({ cartons, onSaved }: ICartonsSectionProps) => {
       }
     >
       {cartons.length === 0 ? <p className="text-sm">Chưa có thùng nào.</p> : null}
-      <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+      <ul className="tiles text-sm">
         {cartons.map((carton) => (
           <li key={carton.code} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
             <div className={carton.isActive ? undefined : 'opacity-60'}>

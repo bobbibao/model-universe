@@ -2,7 +2,7 @@
 
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Select as SelectPrimitive } from 'radix-ui';
-import { type JSX, type Ref } from 'react';
+import { type JSX, memo, type Ref } from 'react';
 import { cn } from '../../lib/cn';
 
 export const selectTriggerVariants = cva(
@@ -55,31 +55,47 @@ export interface ISelectProps extends Omit<VariantProps<typeof selectTriggerVari
   readonly ref?: Ref<HTMLButtonElement> | undefined;
 }
 
-const renderSelectOptions = (items: readonly ISelectOption[]): JSX.Element[] =>
-  items
-    .filter((option) => option.value !== '')
-    .map((option) => (
-      <SelectPrimitive.Item
-        key={option.value}
-        value={option.value}
-        disabled={option.isDisabled}
-        className="relative flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-control px-3 py-2 text-sm text-ink outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-fill data-[state=checked]:font-medium dark:text-white dark:data-[highlighted]:bg-meta-4"
-      >
-        <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-        <SelectPrimitive.ItemIndicator className="inline-flex shrink-0 items-center text-brand">
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            aria-hidden="true"
-            className="h-4 w-4"
-          >
-            <path d="m3.5 8.5 3 3 6-6.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </SelectPrimitive.ItemIndicator>
-      </SelectPrimitive.Item>
-    ));
+const isSameList = (before: readonly ISelectOption[], now: readonly ISelectOption[]): boolean =>
+  before === now ||
+  (before.length === now.length &&
+    before.every((option, index) => {
+      const other = now[index];
+      return option.value === other?.value && option.label === other.label && option.isDisabled === other.isDisabled;
+    }));
+
+/**
+ * The lines of the list, which are there while it is closed too, so that the button can show one of them. A form draws
+ * itself again on every key pressed, often with a list made anew; hundreds of equal lines then stay as they are.
+ */
+const SelectOptions = memo(
+  ({ options }: { readonly options: readonly ISelectOption[] }) =>
+    options
+      .filter((option) => option.value !== '')
+      .map((option) => (
+        <SelectPrimitive.Item
+          key={option.value}
+          value={option.value}
+          disabled={option.isDisabled}
+          className="relative flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-control px-3 py-2 text-sm text-ink outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-fill data-[state=checked]:font-medium dark:text-white dark:data-[highlighted]:bg-meta-4"
+        >
+          <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+          <SelectPrimitive.ItemIndicator className="inline-flex shrink-0 items-center text-brand">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              aria-hidden="true"
+              className="h-4 w-4"
+            >
+              <path d="m3.5 8.5 3 3 6-6.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </SelectPrimitive.ItemIndicator>
+        </SelectPrimitive.Item>
+      )),
+  (before, now) => isSameList(before.options, now.options),
+);
+SelectOptions.displayName = 'SelectOptions';
 
 export const Select = ({
   options,
@@ -147,13 +163,13 @@ export const Select = ({
           )}
         >
           <SelectPrimitive.Viewport className="p-1.5">
-            {options !== undefined ? renderSelectOptions(options) : null}
+            {options !== undefined ? <SelectOptions options={options} /> : null}
             {groups?.map((group) => (
               <SelectPrimitive.Group key={group.label}>
                 <SelectPrimitive.Label className="px-3 py-1.5 text-xs font-semibold tracking-wide text-muted uppercase dark:text-bodydark">
                   {group.label}
                 </SelectPrimitive.Label>
-                {renderSelectOptions(group.options)}
+                <SelectOptions options={group.options} />
               </SelectPrimitive.Group>
             ))}
           </SelectPrimitive.Viewport>

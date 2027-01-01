@@ -195,7 +195,7 @@ export const Page = () => {
         key={card.label}
         to={{ search: createSearchParams(orderSearch({ ...query, ...NO_FILTERS, ...shortcut, page: 1 })).toString() }}
         aria-current={isShown ? 'true' : undefined}
-        className="block rounded-card"
+        className="block rounded-2xl"
       >
         <StatCard {...card} tone={isShown ? 'lead' : (card.tone ?? 'default')} className="h-full" />
       </Link>

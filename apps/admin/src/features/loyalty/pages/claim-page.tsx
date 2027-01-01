@@ -2,6 +2,10 @@ import { earnedPoints } from '@mu/domain';
 import { Button, DetailPage, formatDate, FormPageSection, Icon, Money, StatusBadge, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
+import { Facts } from '../../../components/display/facts';
+import { FileLinks } from '../../../components/display/file-links';
+import { MoneyLead } from '../../../components/display/money-lead';
+import { PersonCard } from '../../../components/display/person-card';
 import { Alert } from '../../../components/feedback/alert';
 import { ConfirmField, MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
 import { bodyOf } from '../../../lib/api/api-answer';
@@ -168,7 +172,7 @@ const ReviewForm = ({ claim, onReviewed }: { readonly claim: Claim; readonly onR
         onValueChange={setReason}
       />
       {problem ? <Alert>{problem}</Alert> : null}
-      <Button type="submit" variant={isApproved ? 'primary' : 'danger'} isLoading={isBusy}>
+      <Button type="submit" variant={decision === 'rejected' ? 'danger' : 'primary'} isLoading={isBusy}>
         {label}
       </Button>
     </form>
@@ -198,27 +202,48 @@ export const Page = () => {
       status={<StatusBadge status={status.look} label={status.label} />}
       asideAriaLabel="Quyết định"
       aside={
-        <FormPageSection title="Quyết định">
-          {claim.status === 'needs_evidence' && <p>Đang chờ khách bổ sung bằng chứng. {claim.reviewReason}</p>}
-          {!['rejected', 'cancelled', 'approved'].includes(claim.status) ? (
-            <ReviewForm claim={claim} onReviewed={revalidate} />
-          ) : (
-            <div className="space-y-1 text-sm wrap-anywhere">
-              {claim.recognizedVnd === null ? null : (
-                <p>
-                  Giá trị đã xác minh: <Money amountVnd={claim.recognizedVnd} size="sm" /> · {claim.verifiedReference}
-                </p>
-              )}
-              <p>{claim.reviewReason}</p>
-              {claim.status === 'approved' && (
-                <details>
-                  <summary>Điều chỉnh hoặc thu hồi</summary>
-                  <ReviewForm claim={claim} onReviewed={revalidate} />
-                </details>
-              )}
-            </div>
-          )}
-        </FormPageSection>
+        <>
+          <MoneyLead
+            name="Giá trị giao dịch"
+            label="Giá trị khách đề nghị"
+            amountVnd={claim.claimedVnd}
+            parts={[{ label: 'Dự kiến', value: `${earnedPoints(claim.claimedVnd).toLocaleString('vi-VN')} điểm` }]}
+          />
+          <FormPageSection title="Quyết định">
+            {claim.status === 'needs_evidence' && <p>Đang chờ khách bổ sung bằng chứng. {claim.reviewReason}</p>}
+            {!['rejected', 'cancelled', 'approved'].includes(claim.status) ? (
+              <ReviewForm claim={claim} onReviewed={revalidate} />
+            ) : (
+              <div className="space-y-1 text-sm wrap-anywhere">
+                {claim.recognizedVnd === null ? null : (
+                  <p>
+                    Giá trị đã xác minh: <Money amountVnd={claim.recognizedVnd} size="sm" /> · {claim.verifiedReference}
+                  </p>
+                )}
+                <p>{claim.reviewReason}</p>
+                {claim.status === 'approved' && (
+                  <details>
+                    <summary>Điều chỉnh hoặc thu hồi</summary>
+                    <ReviewForm claim={claim} onReviewed={revalidate} />
+                  </details>
+                )}
+              </div>
+            )}
+          </FormPageSection>
+          <PersonCard
+            name={customer?.name ?? `Tài khoản #${claim.userId}`}
+            to={`/customers/${claim.userId}`}
+            role={
+              claim.member
+                ? `Hạng ${claim.member.tier} · ${claim.member.available.toLocaleString('vi-VN')} điểm khả dụng · ${claim.member.lifetime.toLocaleString('vi-VN')} điểm xét hạng`
+                : 'Người gửi yêu cầu'
+            }
+            phone={customer?.phone}
+            email={customer?.email}
+            message={claim.note}
+            messageLabel="Khách viết"
+          />
+        </>
       }
     >
       <FormPageSection title="Giao dịch">
@@ -247,19 +272,6 @@ export const Page = () => {
             . Hãy đối chiếu trước khi duyệt.
           </Alert>
         )}
-        {claim.member && (
-          <p>
-            Hạng {claim.member.tier} · {claim.member.available} điểm khả dụng · {claim.member.lifetime} điểm xét hạng
-          </p>
-        )}
-        <p className="wrap-anywhere">
-          {[claim.productName, claim.quantity ? `× ${claim.quantity}` : null, claim.channel]
-            .filter(Boolean)
-            .join(' · ')}{' '}
-          · Dự kiến {earnedPoints(claim.claimedVnd)} điểm
-        </p>
-        {claim.transferCode && <p>Mã chuyển khoản {claim.transferCode}</p>}
-        {claim.trackingCode && <p>Mã vận đơn {claim.trackingCode}</p>}
         {history.length > 0 && (
           <details>
             <summary>Yêu cầu khác của khách ({history.length})</summary>
@@ -270,52 +282,25 @@ export const Page = () => {
             ))}
           </details>
         )}
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-muted dark:text-bodydark">Khách</dt>
-            <dd className="font-medium wrap-anywhere">
-              <Link to={`/customers/${claim.userId}`} className="underline">
-                {customer?.name ?? `Tài khoản #${claim.userId}`}
-              </Link>
-              <span className="block font-normal">
-                {[customer?.phone, customer?.email].filter(Boolean).join(' · ')}
-              </span>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted dark:text-bodydark">Mã giao dịch khách ghi</dt>
-            <dd className="font-medium wrap-anywhere">
-              {claim.orderCode ??
-                (claim.transactionReference.startsWith('FILE:') ? 'Không có' : claim.transactionReference)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted dark:text-bodydark">Ngày giao dịch</dt>
-            <dd className="font-medium">{formatDate(claim.transactionDate)}</dd>
-          </div>
-          <div>
-            <dt className="text-muted dark:text-bodydark">Giá trị khách đề nghị</dt>
-            <dd className="font-medium">
-              <Money amountVnd={claim.claimedVnd} size="sm" />
-            </dd>
-          </div>
-        </dl>
-        {claim.note ? <p className="text-sm wrap-anywhere">Khách viết: {claim.note}</p> : null}
-        <ul className="flex flex-wrap gap-2" aria-label="Bằng chứng">
-          {evidence.map(({ id, originalName }) => (
-            <li key={id} className="max-w-full">
-              <a
-                href={`/api/v1/files/${id}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-control border border-line-strong px-3 text-sm hover:bg-fill dark:border-form-strokedark dark:hover:bg-meta-4"
-              >
-                <span className="min-w-0 truncate">{originalName}</span>
-                <Icon name="external-link" size={14} className="shrink-0" />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Facts
+          facts={[
+            [
+              'Mã giao dịch khách ghi',
+              claim.orderCode ??
+                (claim.transactionReference.startsWith('FILE:') ? 'Không có' : claim.transactionReference),
+            ],
+            ['Ngày giao dịch', formatDate(claim.transactionDate)],
+            ['Mã chuyển khoản', claim.transferCode],
+            ['Mã vận đơn', claim.trackingCode],
+            [
+              'Hàng khách ghi',
+              [claim.productName, claim.quantity ? `× ${claim.quantity}` : null, claim.channel]
+                .filter(Boolean)
+                .join(' · '),
+            ],
+          ]}
+        />
+        <FileLinks files={evidence} label="Bằng chứng" />
       </FormPageSection>
     </DetailPage>
   );

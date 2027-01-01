@@ -136,7 +136,7 @@ interface IGuaranteeSectionProps {
 export const GuaranteeSection = ({ listing, detail, onChanged }: IGuaranteeSectionProps) => (
   <FormPageSection title="Tiền đảm bảo">
     {detail.isPolicyRequired ? (
-      <div className="rounded-control border border-warning/40 bg-warning/10 p-3 text-sm">
+      <div className="rounded-2xl border border-warning/40 bg-warning/10 p-3 text-sm">
         <p>Chưa có chính sách tiền đảm bảo được duyệt để áp dụng cho tin đăng này.</p>
         <Link to="/commerce/policies" className="mt-1 inline-block font-medium underline">
           Mở Chính sách nghiệp vụ
@@ -211,7 +211,7 @@ export const GuaranteeSection = ({ listing, detail, onChanged }: IGuaranteeSecti
           </dl>
 
           {detail.transfer?.guaranteeId === guarantee.id ? (
-            <div className="space-y-1 rounded-control border border-ivory-line p-3 text-sm dark:border-strokedark">
+            <div className="rounded-2xl bg-mist-veil space-y-1 p-3 text-sm">
               <p className="font-medium">Đang chờ đối tác chuyển khoản</p>
               <p>
                 Số tiền: <Money amountVnd={detail.transfer.amountVnd} size="sm" /> · Nội dung:{' '}
@@ -247,7 +247,7 @@ export const GuaranteeSection = ({ listing, detail, onChanged }: IGuaranteeSecti
           ) : null}
 
           {guarantee.transfers.length > 0 ? (
-            <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+            <ul className="tiles text-sm">
               {guarantee.transfers.map((transfer) => (
                 <li key={transfer.id} className="space-y-0.5 py-2.5 first:pt-0 last:pb-0">
                   <p className="font-medium">

@@ -93,10 +93,7 @@ const ModelFamilyPicker = ({
           <p role="status" className="sr-only">
             {found.length === 0 ? 'Không tìm thấy mẫu phù hợp.' : `Tìm thấy ${found.length} mẫu phù hợp.`}
           </p>
-          <ul
-            aria-label="Mẫu tìm thấy"
-            className="max-h-60 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
-          >
+          <ul aria-label="Mẫu tìm thấy" className="rounded-2xl border border-mist-line max-h-60 overflow-y-auto">
             {found.length === 0 ? (
               <li className="px-4 py-3 text-sm text-muted dark:text-bodydark">Không tìm thấy mẫu phù hợp.</li>
             ) : null}
