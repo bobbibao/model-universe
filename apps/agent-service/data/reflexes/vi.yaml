@@ -520,7 +520,7 @@ open_before_pay:
     mở kiện trước mặt shipper được không
   answer: |-
     Việc mở kiện trước khi trả tiền tùy hãng vận chuyển nên mình không hứa chắc được. Có hai cách an toàn:
-    - Quay video liên tục từ lúc mở kiện. Có lỗi hay thiếu gì, bạn gửi yêu cầu đổi trả trong {return_days} ngày.
+    - Quay video liên tục từ lúc mở kiện. Có lỗi hay thiếu gì, bạn gửi yêu cầu đổi trả trong {return_hours} giờ.
     - Xem tận tay tại shop trước khi trả nốt: không ưng được hoàn lại toàn bộ tiền cọc.
 packaging:
   asked: |
@@ -538,7 +538,7 @@ packaging:
     bọc foam dày giúp mình
   answer: |-
     Bạn sưu tầm hộp hay cần gói kỹ hơn thì ghi vào ghi chú khi đặt hàng, hoặc nhắn Zalo {shop_phone} trước khi hàng gửi đi.
-    Khi nhận, bạn quay video liên tục từ lúc mở kiện nhé: nếu hộp bị hư trên đường đi, bạn gửi yêu cầu trong {return_days} ngày kèm video đó.
+    Khi nhận, bạn quay video liên tục từ lúc mở kiện nhé: nếu hộp bị hư trên đường đi, bạn gửi yêu cầu trong {return_hours} giờ kèm video đó.
 tracking:
   asked: |
     xem đơn hàng ở đâu
@@ -587,7 +587,7 @@ cancel_policy:
   answer: |-
     Bạn hủy được trước khi hàng gửi đi: mở [Đơn hàng của bạn](/order-history), chọn đơn rồi bấm hủy. Đơn đã trả tiền thì yêu cầu được gửi tới shop; shop duyệt xong sẽ hoàn tiền.
     Đơn COD đã cọc mà bạn hủy thì shop giữ {cancel_fee_percent}% tiền cọc, tối thiểu {cancel_fee_least}; đơn đã trả đủ thì không mất phí.
-    Hàng đã đi rồi thì bạn nhận hàng và gửi yêu cầu trả trong {return_days} ngày, hoặc gọi {shop_phone}.
+    Hàng đã đi rồi thì bạn nhận hàng và gửi yêu cầu trả trong {return_hours} giờ, hoặc gọi {shop_phone}.
 change_order:
   asked: |
     đổi địa chỉ giao hàng được không
@@ -618,8 +618,8 @@ return_window:
     mua hàng cũ có được trả lại không
     hàng không đúng ý có trả được không
   answer: |-
-    Bạn gửi được yêu cầu đổi trả trong {return_days} ngày kể từ khi nhận hàng, ở trang [Đơn hàng của bạn](/order-history). Nên kèm video quay liên tục từ lúc mở kiện và ảnh.
-    Shop xem rồi thống nhất với bạn: gửi bù phần thiếu, đổi, hoặc hoàn tiền.
+    Bạn gửi được yêu cầu đổi trả trong {return_hours} giờ kể từ khi nhận hàng, ở trang [Đơn hàng của bạn](/order-history). Cần kèm video quay liên tục từ lúc mở kiện, và ảnh.
+    Shop xem rồi thống nhất với bạn: gửi bù phần thiếu, đổi, hoặc hoàn tiền. Quá giờ hoặc chưa có video thì bạn nhắn Zalo hay gọi {shop_phone} để shop xem giúp.
 broken_or_missing:
   asked: |
     hàng nhận bị thiếu chi tiết
@@ -644,8 +644,8 @@ broken_or_missing:
   answer: |-
     Xin lỗi bạn vì chuyện này. Bạn làm giúp shop:
     1. Giữ nguyên hộp, khung nhựa và phụ kiện; chụp ảnh chỗ lỗi hoặc phần thiếu.
-    2. Mở [Đơn hàng của bạn](/order-history), chọn đơn rồi gửi yêu cầu đổi trả trong {return_days} ngày, kèm video mở kiện nếu có.
-    Shop xem rồi liên hệ bạn để gửi bù, đổi hoặc hoàn tiền. Không có video thì bạn vẫn gửi ảnh để shop xem xét; cần nhanh thì gọi {shop_phone}.
+    2. Mở [Đơn hàng của bạn](/order-history), chọn đơn rồi gửi yêu cầu đổi trả trong {return_hours} giờ, kèm video mở kiện.
+    Shop xem rồi liên hệ bạn để gửi bù, đổi hoặc hoàn tiền. Chưa có video hoặc đã quá giờ thì bạn nhắn Zalo hay gọi {shop_phone} kèm ảnh để shop xem giúp.
 warranty:
   asked: |
     có bảo hành không
@@ -664,7 +664,7 @@ warranty:
     bể thì sửa được không
     shop có bán part lẻ không
   answer: |-
-    Mình chưa có thông tin xác nhận về bảo hành. Vũ khí, tay, đầu và các chi tiết bán rời thì xem ở trang [Đồ lẻ](/do-le). Hàng lỗi hoặc thiếu lúc nhận thì bạn gửi yêu cầu đổi trả trong {return_days} ngày.
+    Mình chưa có thông tin xác nhận về bảo hành. Vũ khí, tay, đầu và các chi tiết bán rời thì xem ở trang [Đồ lẻ](/do-le). Hàng lỗi hoặc thiếu lúc nhận thì bạn gửi yêu cầu đổi trả trong {return_hours} giờ.
     Lắp rồi mới gãy hoặc mất chi tiết thì bạn nhắn Zalo {shop_phone} kèm ảnh để shop xem giúp được gì.
 refund_time:
   asked: |
@@ -689,7 +689,7 @@ return_shipping:
     lỗi do shop thì ai trả ship
     đổi hàng phải trả ship không
   answer: |-
-    Mình chưa có quy định xác nhận về việc ai trả phí gửi hàng về. Bạn gửi yêu cầu đổi trả trước (trong {return_days} ngày), shop sẽ thống nhất phí với bạn trước khi bạn gửi; hoặc hỏi ngay qua Zalo {shop_phone}.
+    Mình chưa có quy định xác nhận về việc ai trả phí gửi hàng về. Bạn gửi yêu cầu đổi trả trước (trong {return_hours} giờ), shop sẽ thống nhất phí với bạn trước khi bạn gửi; hoặc hỏi ngay qua Zalo {shop_phone}.
 # --- Hold --------------------------------------------------------------------------------------------------------------
 hold:
   asked: |
@@ -1198,7 +1198,7 @@ used_goods:
     đồ cũ có kiểm tra trước không
   answer: |-
     Mỗi món 2hand là một sản phẩm riêng, ghi rõ đã lắp chưa, thiếu gì, lỗi gì và giá của đúng món đó. Ảnh của hãng chỉ để tham khảo mẫu; bạn nhắn Zalo {shop_phone} để xin ảnh thật trước khi đặt.
-    Nhận hàng mà khác mô tả, bạn gửi yêu cầu trong {return_days} ngày. Xem [Kinh nghiệm mua 2hand](/huong-dan/kinh-nghiem-mua-mo-hinh-2hand).
+    Nhận hàng mà khác mô tả, bạn gửi yêu cầu trong {return_hours} giờ. Xem [Kinh nghiệm mua 2hand](/huong-dan/kinh-nghiem-mua-mo-hinh-2hand).
 # --- Not for a template ------------------------------------------------------------------------------------------------
 # They sound like a question above, but the answer is in the goods, in the customer's own data, or nowhere: a model reads
 # and answers. Without them here, the nearest sentence above would win.

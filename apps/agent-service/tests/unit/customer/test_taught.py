@@ -25,8 +25,8 @@ FACTS = {
     "cancelFeePercent": 50,
     "cancelFeeLeastVnd": 50_000,
     "paymentLinkMinutes": 30,
-    "returnDays": 30,
-    "freeShipping": [{"minOrderVnd": 500_000, "maxShippingVnd": 30_000}],
+    "returnHours": 24,
+    "freeShipping": [{"minOrderVnd": 500_000, "maxShippingVnd": 10_000}],
     "holdPercent": 20,
     "holdSteps": [{"fromPercent": 20, "days": 10}, {"fromPercent": 70, "days": 45}],
     "holdDaysMost": 45,
@@ -88,7 +88,7 @@ def test_every_answer_of_the_files_can_be_given(locale: Locale) -> None:
 
 def test_an_answer_writes_down_no_number_that_the_shop_can_tell() -> None:
     for name, (answer, _) in {**answers("vi"), **answers("en")}.items():
-        for value in ("0373", "Lê Đức Thọ", "08:00", "22:00", "%", "30 ngày", "30 days", "30 phút", "30 minutes", "₫"):
+        for value in ("0373", "Lê Đức Thọ", "08:00", "22:00", "%", "24 giờ", "24 hours", "30 phút", "30 minutes", "₫"):
             assert value not in answer.template.replace("}%", "}"), f"{name} says {value} itself"
 
 
@@ -106,7 +106,7 @@ def test_the_page_of_a_product_answers_for_itself() -> None:
 def test_the_rules_as_people_read_them() -> None:
     shown = {name: fill("{" + name + "}", POLICIES, "vi") for name in SLOTS if SLOTS[name].read == "store_policies"}
     assert shown["pawn_daily"] == "0,3" and shown["point_vnd"] == "40.000 ₫"
-    assert shown["freeship_tiers"] == "giảm tới 30.000 ₫ phí ship cho đơn từ 500.000 ₫"
+    assert shown["freeship_tiers"] == "giảm tới 10.000 ₫ phí ship cho đơn từ 500.000 ₫"
     assert shown["hold_steps"] == "- Cọc từ 20%: giữ 10 ngày\n- Cọc từ 70%: giữ 45 ngày"
     assert shown["tier_lines"] == "- Kim cương, từ 10.000 điểm: thêm 2%\n- Đồng, từ 150 điểm: thêm 0,5%"
     assert (

@@ -112,7 +112,7 @@ return_window:
     can I exchange it
     can I get a refund
   answer: |-
-    You can ask for a return within {return_days} days of delivery, on the page [Your orders](/order-history). Please add a video of opening the parcel without a cut, and photos. The shop then agrees with you on a missing part, an exchange or a refund.
+    You can ask for a return within {return_hours} hours of delivery, on the page [Your orders](/order-history). Please add a video of opening the parcel without a cut, and photos. The shop then agrees with you on a missing part, an exchange or a refund. Later than that, or without a video, write or call {shop_phone} and the shop looks at it.
 broken_or_missing:
   asked: |
     a part is missing from my kit
@@ -121,7 +121,7 @@ broken_or_missing:
     I received the wrong item
     there is a defect
   answer: |-
-    I am sorry about that. Please keep the box and all parts, take photos of the problem, and send a return request from [Your orders](/order-history) within {return_days} days, with the unboxing video if you have one. The shop will contact you. In a hurry, call {shop_phone}.
+    I am sorry about that. Please keep the box and all parts, take photos of the problem, and send a return request from [Your orders](/order-history) within {return_hours} hours, with the unboxing video. The shop will contact you. Without a video, later than that or in a hurry, call {shop_phone}.
 genuine:
   asked: |
     are your products authentic
