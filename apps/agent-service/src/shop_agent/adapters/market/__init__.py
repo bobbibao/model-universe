@@ -1,4 +1,4 @@
-"""Market collectors (docs/GROWTH_AGENT.md, "Data sources"): each reads one outside source and returns the day's
+"""Market collectors (docs/AGENT.md, "Data sources"): each reads one outside source and returns the day's
 MarketObservations, which the `collect` graph posts to the web (`POST /market/observations`).
 
 - `fixture`: deterministic observations for development and CI (no network).

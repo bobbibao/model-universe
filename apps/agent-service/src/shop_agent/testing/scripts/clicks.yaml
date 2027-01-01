@@ -1,0 +1,15 @@
+# Scripted answers for the pages of the shop and the admin site (`LLM_PROFILE=scripted pnpm dev`, the click tests of
+# tooling/acceptance/e2e/ai).
+customer-assistant:
+  - call: shop_agent.testing.shopper:answer
+# The copilot of the admin site: a chat of up to six answers.
+default:
+  - &copilot {call: "shop_agent.testing.script_fns:copilot_answer"}
+  - *copilot
+  - *copilot
+  - *copilot
+  - *copilot
+  - *copilot
+# Nothing in a made-up chat is worth remembering.
+customer-memory:
+  - structured: {learned: [], forget: []}

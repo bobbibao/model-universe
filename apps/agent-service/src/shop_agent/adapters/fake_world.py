@@ -43,7 +43,7 @@ DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 SCENARIOS_DIR = DATA_DIR / "growth" / "scenarios"
 CALENDAR = DATA_DIR / "market" / "events_vn.yaml"
 
-# analytics.growth_targets (apps/web-ecommerce AnalyticsViews.ts), mirrored for the fake.
+# analytics.growth_targets (0010-views.ts of apps/server), mirrored for the fake.
 AUTO_TARGET_UPLIFT = 1.1
 AUTO_AD_CAP_SHARE = 0.05
 AUTO_AD_CAP_MAX_VND = 10_000_000

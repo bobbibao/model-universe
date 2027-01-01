@@ -11,7 +11,7 @@ from shop_agent.adapters.fake_marketing import CouponRecord
 from shop_agent.domain.capabilities import Capability
 from shop_agent.domain.options import plan_option
 from shop_agent.domain.policies.autonomy import AutonomyMode, AutonomySettings
-from shop_agent.graphs.improvement import CASES, FOLLOWUPS, MAX_RESPONDS
+from shop_agent.graphs.merchant.improvement import CASES, FOLLOWUPS, MAX_RESPONDS
 from tests.graphs.conftest import World
 
 

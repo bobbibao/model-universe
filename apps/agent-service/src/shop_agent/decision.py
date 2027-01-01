@@ -12,6 +12,7 @@ answers share one shape (`DecisionAnswer`). Adding a provider is one entry there
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -19,7 +20,9 @@ from typing import Any, Literal
 import httpx
 from pydantic import BaseModel, Field, ValidationError
 
+from shop_agent import llm, usage
 from shop_agent.config import DecisionProvider, Settings, get_settings
+from shop_agent.domain.model_calls import Tier
 from shop_agent.logging import get_logger
 
 logger = get_logger(__name__)
@@ -121,7 +124,7 @@ BACKENDS: dict[DecisionProvider, Backend] = {
     "google": Backend(
         base_url="https://generativelanguage.googleapis.com/v1beta",
         path="/decisions",
-        model="gemini-decision-1",
+        model="gemini-decision-2",
         headers=_google_key,
         question=_google_question,
         state_field="input",
@@ -212,23 +215,51 @@ def _http(route: Route, settings: Settings) -> httpx.AsyncClient:
     return _client
 
 
+def _input_tokens(reply: Mapping[str, Any]) -> int:
+    """Decision models bill input only; providers name the count differently."""
+    counted = reply.get("usage") or {}
+    return int(counted.get("total_input_tokens") or counted.get("input_tokens") or 0)
+
+
 async def decide(
-    state: State, questions: Mapping[str, Question], *, settings: Settings | None = None
+    state: State,
+    questions: Mapping[str, Question],
+    *,
+    settings: Settings | None = None,
+    metadata: Mapping[str, Any] | None = None,
 ) -> dict[str, DecisionAnswer] | None:
-    """Answer typed questions about `state` with the decision model; None when it is not configured or fails."""
+    """Answer typed questions about `state` with the decision model; None when it is not configured or fails.
+    `metadata` is the run's (its graph and thread), for the cost record."""
     settings = settings or get_settings()
     route = resolve(settings)
     if route is None:
         return None
     body = route.backend.body(route.model, state, questions)
+    started = time.monotonic()
+    tokens, ok = 0, False
     try:
         response = await _http(route, settings).post(
             route.backend.path, json=body, headers=route.backend.headers(route.api_key)
         )
         response.raise_for_status()
-        answers = response.json().get("answers") or {}
-        return {key: DecisionAnswer.model_validate(answers[key]) for key in questions if key in answers}
+        reply = response.json()
+        tokens = _input_tokens(reply)
+        answers = reply.get("answers") or {}
+        decided = {key: DecisionAnswer.model_validate(answers[key]) for key in questions if key in answers}
+        ok = True
+        return decided
     except (httpx.HTTPError, ValueError, ValidationError) as exc:
         # Routing is an optimisation: the caller falls back to its slower path. The key never reaches the log.
         logger.warning("decision model unavailable", provider=route.provider, error=type(exc).__name__)
         return None
+    finally:
+        usage.record(
+            role="decision",
+            tier=Tier.DECISION,
+            model=route.model,
+            price=llm.get_profile(None, settings).listed_price(route.model),
+            latency_ms=usage.elapsed_ms(started),
+            tokens=(tokens, 0, 0),
+            metadata=metadata,
+            ok=ok,
+        )

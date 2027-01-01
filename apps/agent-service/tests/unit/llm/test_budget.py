@@ -7,7 +7,7 @@ from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage
 from langgraph.store.memory import InMemoryStore
 
-from shop_agent.agents.middleware import SPEND_NAMESPACE, BudgetExceeded, BudgetMiddleware
+from shop_agent.agents.shared.middleware import SPEND_NAMESPACE, BudgetExceeded, BudgetMiddleware
 from shop_agent.testing.scripted import ScriptedChatModel
 
 DAY = datetime(2026, 9, 30, 10, 0, tzinfo=UTC)

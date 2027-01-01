@@ -4,7 +4,7 @@ from langgraph.store.memory import InMemoryStore
 
 from shop_agent.testing.embeddings import HashingEmbedding
 from shop_agent.tools.deps import ShopDeps
-from shop_agent.tools.knowledge import search_cases, search_knowledge, search_products
+from shop_agent.tools.read.knowledge import search_cases, search_knowledge, search_products
 from tests.support.tools import call_tool
 
 SOPS = [

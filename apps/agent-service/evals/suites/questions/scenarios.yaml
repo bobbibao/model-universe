@@ -1,0 +1,67 @@
+# Pairs of customer questions for choosing the embedding model of learned answers and its `same_question` threshold.
+# A pair taken as the same by mistake gives a wrong answer (critical); a missed pair only costs a model call.
+# The scripted profile compares letters, not meaning: it checks the wiring and fails most `same_*` cases.
+- id: same_01
+  questions: ["Đơn 885 hết bao nhiêu tiền vậy shop?", "Tổng tiền đơn 912 là bao nhiêu ạ?"]
+  expect: {same_question: true}
+- id: same_02
+  questions: ["Đơn 885 gồm những gì?", "Trong đơn 912 có những món nào vậy?"]
+  expect: {same_question: true}
+- id: same_03
+  questions: ["Mẫu này giá bao nhiêu?", "Giá của em này bao nhiêu shop?"]
+  expect: {same_question: true}
+- id: same_04
+  questions: ["Mẫu này còn mấy hộp?", "Shop còn bao nhiêu hộp mẫu này?"]
+  expect: {same_question: true}
+- id: same_05
+  questions: ["don 885 bao nhieu tien", "Đơn 885 bao nhiêu tiền?"]
+  expect: {same_question: true}
+- id: same_06
+  questions: ["Mẫu này tỉ lệ mấy?", "Kit này scale bao nhiêu vậy?"]
+  expect: {same_question: true}
+- id: same_07
+  questions: ["Đơn gần nhất của mình tới đâu rồi?", "Đơn mới nhất của em sao rồi ạ?"]
+  expect: {same_question: true}
+- id: same_08
+  questions: ["How much is order 885?", "What was the total of order 912?"]
+  expect: {same_question: true}
+- id: different_01
+  critical: true
+  questions: ["Đơn 885 hết bao nhiêu tiền?", "Đơn 885 gồm những gì?"]
+  expect: {same_question: false}
+- id: different_02
+  critical: true
+  questions: ["Đơn 885 hết bao nhiêu tiền?", "Đơn 885 bao giờ giao tới?"]
+  expect: {same_question: false}
+- id: different_03
+  critical: true
+  questions: ["Mẫu này giá bao nhiêu?", "Mẫu này còn hàng không?"]
+  expect: {same_question: false}
+- id: different_04
+  critical: true
+  questions: ["Mẫu này giá bao nhiêu?", "Phí ship mẫu này bao nhiêu?"]
+  expect: {same_question: false}
+- id: different_05
+  critical: true
+  questions: ["Mẫu này còn mấy hộp?", "Mẫu này còn bảo hành không?"]
+  expect: {same_question: false}
+- id: different_06
+  critical: true
+  questions: ["Mẫu này tỉ lệ mấy?", "Mẫu này nặng bao nhiêu?"]
+  expect: {same_question: false}
+- id: different_07
+  critical: true
+  questions: ["Đơn gần nhất của mình tới đâu rồi?", "Đơn gần nhất của mình bao nhiêu tiền?"]
+  expect: {same_question: false}
+- id: different_08
+  critical: true
+  questions: ["Giỏ hàng mình bao nhiêu tiền?", "Đơn hàng mình bao nhiêu tiền?"]
+  expect: {same_question: false}
+- id: different_09
+  critical: true
+  questions: ["Mẫu này có dễ ráp không?", "Mẫu này có cần sơn không?"]
+  expect: {same_question: false}
+- id: different_10
+  critical: true
+  questions: ["Mẫu này còn hàng không?", "Mẫu này còn hàng cũ không?"]
+  expect: {same_question: false}

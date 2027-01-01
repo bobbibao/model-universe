@@ -1,4 +1,4 @@
-"""Measuring a growth action against what would have happened without it (docs/GROWTH_AGENT.md section 6).
+"""Measuring a growth action against what would have happened without it (docs/AGENT.md section 6).
 
 - With scope SKUs and at least `min_controls` control SKUs (same category, price within `price_band`, not promoted):
   difference-in-differences on units. The counterfactual is the treated SKUs' pre-period units scaled by the

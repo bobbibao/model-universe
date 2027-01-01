@@ -1,5 +1,4 @@
-"""Guard: the invariant tests the plan names (section 5: Phase 3 task 3.7, Phase 7 and Phase 8 acceptance) exist, so
-none disappears silently."""
+"""Guard: the named invariant tests exist, so none disappears silently."""
 
 import importlib
 

@@ -11,7 +11,7 @@ from evals.evaluators import (
     check_forbidden_text,
     check_language,
 )
-from evals.runner import gate
+from evals.runner import gate, run_suite
 from langchain_core.messages import HumanMessage
 
 
@@ -67,3 +67,11 @@ def test_marketing_gate_rejects_unsupported_availability_in_the_real_eval_datase
 def test_critical_gate_fails_without_a_baseline() -> None:
     result = {"cases": [{"id": "ownership", "critical": True, "passed": False}], "pass_rate": 99.0}
     assert gate(result, None) == ["critical case failed: ownership"]
+
+
+@pytest.mark.parametrize("suite", ["customer", "marketing", "memory"])
+async def test_the_sample_answers_of_a_suite_pass_its_own_checks(suite: str) -> None:
+    """The scripted answers are what a good model would say: one that fails means a rule moved and its cases did not.
+    `questions` is left out: the scripted embedding compares letters, not meaning."""
+    result = await run_suite(suite, "scripted")
+    assert [case["id"] for case in result["cases"] if not case["passed"]] == []

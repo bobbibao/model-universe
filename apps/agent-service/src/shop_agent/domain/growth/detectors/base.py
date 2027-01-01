@@ -1,4 +1,4 @@
-"""Growth detectors: pure functions from a growth snapshot to opportunities (docs/GROWTH_AGENT.md section 1).
+"""Growth detectors: pure functions from a growth snapshot to opportunities (docs/AGENT.md section 1).
 
 Each detector returns at most a few opportunities with a stable fingerprint (kind, scope, period bucket), so the
 monitor opens one thread per situation; thresholds are `GrowthDefaults.detectors`.

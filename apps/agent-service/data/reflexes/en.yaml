@@ -1,0 +1,245 @@
+# The same in English, for the questions people ask most. See vi.yaml.
+shop_address:
+  asked: |
+    where is the shop
+    what is the address of your store
+    where are you located
+    how do I get to the showroom
+    do you have a physical store
+    which city are you in
+    what's your address
+    address please
+  answer: |-
+    Our showroom is at {shop_address}, open {shop_hours} every day. Please call or message Zalo {shop_phone} before you come, so the model you want to see is ready. The map is on the [Contact](/contact) page.
+shop_hours:
+  asked: |
+    what are your opening hours
+    when do you open
+    when do you close
+    are you open today
+    are you open on weekends
+  answer: |-
+    We are open {shop_hours} every day, at {shop_address}. On public holidays please call {shop_phone} first.
+shop_contact:
+  asked: |
+    how can I contact the shop
+    what is your phone number
+    do you have an email
+    can I message you on zalo
+    I want to talk to a human
+    can I speak to someone from the staff
+  answer: |-
+    Call or message Zalo {shop_phone}, or write to {shop_email}. Messenger and a message form are on the [Contact](/contact) page. You reach us fastest between {shop_hours}.
+shipping_fee:
+  asked: |
+    how much does shipping cost
+    what is the delivery fee
+    shipping cost to my city
+    how much to ship to hanoi
+  answer: |-
+    The fee depends on your address: at checkout we compare the carriers and use the cheapest one, and you see the fee before you pay. Free-shipping codes: {freeship_tiers}.
+freeship:
+  asked: |
+    do you offer free shipping
+    how do I get free shipping
+    free delivery from what amount
+  answer: |-
+    Yes. Free-shipping codes: {freeship_tiers}. Pick the code at checkout; you pay only what the fee is above that.
+delivery_time:
+  asked: |
+    how long does shipping take
+    when will I get my order
+    how many days until it arrives
+    how fast is delivery
+  answer: |-
+    We prepare the parcel as soon as your payment arrives. How long it travels depends on the carrier and your address, so I cannot promise a date. You get a tracking code by email. In a hurry? Call {shop_phone}.
+ship_abroad:
+  asked: |
+    do you ship internationally
+    can you ship overseas
+    do you ship to my country
+    I live abroad, can I order
+    can you send it to japan
+    shipping to singapore possible
+  answer: |-
+    The shop delivers within Vietnam only. If somebody in Vietnam can receive it for you, that works; otherwise please ask us on Zalo {shop_phone}.
+carriers:
+  asked: |
+    which shipping company do you use
+    who delivers the parcel
+    can I choose the carrier
+  answer: |-
+    We compare GHN, J&T, SPX, Viettel Post, BEST and VNPost for your address and use the cheapest. If you need a certain carrier, message us on Zalo {shop_phone} before you order.
+payment_methods:
+  asked: |
+    what payment methods do you accept
+    how do I pay
+    can I pay by card
+    do you take paypal
+    can I pay by bank transfer
+  answer: |-
+    You pay with a VietQR code in your banking app; it is valid for {payment_minutes} minutes. Pay everything, or a deposit of {deposit_percent}% and the rest in cash on delivery. Cards are not accepted on the website.
+cod:
+  asked: |
+    do you offer cash on delivery
+    can I pay when I receive it
+    is COD possible
+    do I have to pay in advance
+  answer: |-
+    Yes, with a deposit: at least {deposit_percent}% of the goods first, and the rest in cash when the parcel arrives. If you would rather see it first, choose a visit at the shop; if you do not like it, you get the whole deposit back.
+cancel_policy:
+  asked: |
+    can I cancel an order
+    how do I cancel an order
+    do I get my deposit back if I cancel
+    is the deposit refundable
+    is there a cancellation fee
+    what happens to my deposit if I change my mind
+  answer: |-
+    Before it ships, yes: send the request on the page of the order in [Your orders](/order-history). For a COD order after the deposit, the shop keeps {cancel_fee_percent}% of the deposit, at least {cancel_fee_least} and never more than the deposit; the rest comes back to you. An order paid in full, or one that the shop cancels, is refunded in full.
+deposit:
+  asked: |
+    how much deposit do I need
+    what is the minimum deposit
+    why do I have to pay a deposit
+  answer: |-
+    When you buy, the deposit is {deposit_percent}% of the goods, and at least the shipping fee; you pay the rest on delivery. To keep a model for longer, the deposit starts at {hold_percent}%: see [Hold a model](/services/reserve).
+return_window:
+  asked: |
+    what is the return policy
+    can I return an item
+    how many days do I have to return it
+    can I exchange it
+    can I get a refund
+  answer: |-
+    You can ask for a return within {return_days} days of delivery, on the page [Your orders](/order-history). Please add a video of opening the parcel without a cut, and photos. The shop then agrees with you on a missing part, an exchange or a refund.
+broken_or_missing:
+  asked: |
+    a part is missing from my kit
+    my model arrived broken
+    the box is damaged
+    I received the wrong item
+    there is a defect
+  answer: |-
+    I am sorry about that. Please keep the box and all parts, take photos of the problem, and send a return request from [Your orders](/order-history) within {return_days} days, with the unboxing video if you have one. The shop will contact you. In a hurry, call {shop_phone}.
+genuine:
+  asked: |
+    are your products authentic
+    is this an official product
+    are these knock-offs
+    is it genuine or fake
+    are chinese kits copies
+    are these real gundam
+    are your kits original
+    is this a copy or the real thing
+  answer: |-
+    Every product page names the maker, the model code, the scale and the condition, so you can compare it with the maker. Motor Nuclear, CangDao and Moshow design their own models; they are not copies of Bandai's Gundam. For photos of the real box, message us on Zalo {shop_phone}.
+buyback:
+  asked: |
+    do you buy second hand models
+    can I sell my old kits to you
+    I want to sell my gundam
+    do you take used models
+    do you buy used kits
+    can i sell you my old kits
+  answer: |-
+    Yes, also built models, without box or with missing parts. On [Sell to us](/services/sell) pick the model to see the expected price, or send photos for a quote. Then bring it to the showroom or send it by post; you are paid once we have checked it and you agree.
+buyback_price:
+  asked: |
+    how much do you pay for used models
+    what is my model worth
+    how do you value old kits
+  answer: |-
+    For a new one without defects, at most about {buyback_percent}% of what we sell that model for, and less for cheap ones. Built, incomplete or damaged ones are quoted from photos. The price is final only after we have checked the model and you agree: [Sell to us](/services/sell).
+hold:
+  asked: |
+    can you keep a model for me
+    can I reserve an item
+    how long can you hold it
+    can I pay later and keep it
+    can you hold a kit for me
+    can you reserve it until next week
+  answer: |-
+    Yes. A deposit from {hold_percent}% of the goods keeps it for you, longer with a larger one:
+    {hold_steps}
+    Pay the rest at any time. See [Hold a model](/services/reserve).
+trade:
+  asked: |
+    can I trade my old kit
+    do you accept trades
+    can I swap my model for another one
+    do you do trade ins
+  answer: |-
+    Yes. On [Trade](/services/trade) you pick the model you have and the one you want; the difference is paid by whoever owes it. The price is final after we have checked your model.
+pawn:
+  asked: |
+    can I pawn a model
+    what is the interest for pawning
+    how much can I borrow for my kit
+    how does pawning work
+  answer: |-
+    Yes. We lend about {pawn_percent}% of the model's selling price after checking it. Interest is {pawn_daily}% a day, compound, and never more in total than the loan; if you come back earlier, you pay only for the days that passed. See [Pawn a model](/services/pawn).
+vouchers:
+  asked: |
+    do you have a discount code
+    any promotions right now
+    is there a sale
+    any coupon for new customers
+  answer: |-
+    All current codes and sales are on the page [Offers](/uu-dai). An order takes one discount code and one free-shipping code.
+points_earn:
+  asked: |
+    how do loyalty points work
+    how do I earn points
+    what can I do with my points
+  answer: |-
+    You get one point for every {point_vnd} you pay for goods, once the order is delivered, paid and past the time for returns. Points buy vouchers and gifts on the page [Membership](/services/loyalty); they are not money.
+grades:
+  asked: |
+    what is the difference between HG RG MG and PG
+    what does MG mean
+    which grade is the biggest
+    what is a high grade kit
+  answer: |-
+    HG and RG are 1/144 (about 12–14 cm): HG is easier, RG has more detail. MG is 1/100 (18–20 cm) with an inner frame. PG is 1/60 (about 30 cm), the largest and most complex. SD kits have a big head and a small body and are quick to build.
+beginner:
+  asked: |
+    which kit should I buy first
+    I am new to this, what do you recommend
+    best kit for beginners
+    is it hard to build
+  answer: |-
+    Start with a kit that has few parts, does not cost too much, and that you really like. Kits with many layers of armour or a metal frame are better after a few builds. Tell me your budget and the style you like, and I will look for one in stock.
+# They sound like a question above, but a model has to read the goods or the customer's own data for them.
+product_price:
+  asked: |
+    how much is this one
+    what does this kit cost
+    price of this model
+  answer: |-
+    {product_name} costs {product_price}. Add it to your bag on this page, or ask me to do it.
+product_stock:
+  asked: |
+    is this in stock
+    is this one still available
+    how many of these are left
+  answer: |-
+    Yes: {product_stock} left of {product_name}, at {product_price}.
+
+to_a_model:
+  asked: |
+    how tall is it
+    do you have Zhao Yun
+    do you have any gundam barbatos
+    what is the cheapest model
+    show me kits under 2 million
+    what is new in the shop
+    compare these two
+    is this model hard to build
+    where is my order
+    how many points do I have
+    what did I order last time
+    cancel my order please
+    how much
+    how long
+    can I

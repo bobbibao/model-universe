@@ -1,7 +1,7 @@
 """ShopReader over the web shop's read-only `analytics` views (ADR-0002), as the `ci_reader` role.
 
-The views are defined by apps/web-ecommerce (src/core/server/database/analytics/AnalyticsViews.ts); this module maps
-their rows to domain types (money stays whole VND). Every read runs in one read-only, repeatable-read transaction with
+The views are defined by apps/server (src/database/migrations/0010-views.ts); this module maps their rows to domain
+types (money stays whole VND). Every read runs in one read-only, repeatable-read transaction with
 a statement timeout, and a role that can write to the shop is refused in production.
 """
 

@@ -9,7 +9,7 @@ description: Playbook for paid ads (Meta, Google Search, TikTok), budget scaling
   platform: the best expected ROAS; Google Search for a trend spike (people are searching). TikTok only with a staff
   video (`list_marketing_assets`).
 - Copy per platform: Meta `headline` (<= 40 characters) and `primary_text`; Google 3-15 `headlines` (<= 30) and 2-4
-  `descriptions` (<= 90) plus `keywords`; TikTok `ad_text` (<= 100).
+  `descriptions` (<= 90) plus `keywords`; TikTok `ad_text` (<= 100). No emoji in Google copy.
 - At typical margins an ad pays only with ROAS around 3 or more: check the estimate's p50 profit. A platform's first
   campaign always needs the owner.
 - `scale_budget` (campaign_scaling): raise a well-performing ad's daily budget (default x1.5, never above the per-day

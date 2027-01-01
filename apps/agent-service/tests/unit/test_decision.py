@@ -90,7 +90,7 @@ async def test_google_uses_the_gemini_decisions_api(monkeypatch: pytest.MonkeyPa
     headers = seen["headers"]
     assert headers["x-goog-api-key"] == "g-key" and "authorization" not in headers  # type: ignore[index, operator]
     assert seen["body"] == {
-        "model": "gemini-decision-1",
+        "model": "gemini-decision-2",
         # Gemini takes the shared context as text; Vietnamese stays readable (fewer tokens than \\u escapes).
         "input": '{"message": "kit dưới 1 triệu", "recentHistory": []}',
         "questions": {
@@ -166,13 +166,13 @@ def test_model_and_base_url_overrides() -> None:
         settings(
             decision_provider="google",
             google_api_key="g-key",
-            decision_model="gemini-decision-2",
+            decision_model="gemini-decision-1",
             decision_base_url="https://proxy.test/v1",
         )
     )
     assert route is not None
     assert (route.model, route.base_url, route.backend.path) == (
-        "gemini-decision-2",
+        "gemini-decision-1",
         "https://proxy.test/v1",
         "/decisions",
     )

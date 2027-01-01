@@ -15,12 +15,18 @@ from typing import Any
 from evals.evaluators import CaseOutput
 from shop_agent.adapters.fake_marketing import AdRecord, CampaignRecord
 from shop_agent.adapters.fake_shop import FakeShop
-from shop_agent.agents.investigator import investigate
-from shop_agent.agents.kinds import get_kind
+from shop_agent.agents.merchant.investigator import investigate
+from shop_agent.agents.merchant.kinds import get_kind
 from shop_agent.domain.growth.policies import state_from_snapshot
 from shop_agent.domain.growth.snapshot import CompetitorPrice, MarketingAsset
 from shop_agent.domain.models import Opportunity, Severity
-from shop_agent.graphs.improvement import brand_review, investigation_message, load_facts, validate_options
+from shop_agent.graphs.merchant.improvement import (
+    MAX_BRAND_REVISIONS,
+    brand_review,
+    investigation_message,
+    load_facts,
+    validate_options,
+)
 from shop_agent.tools.deps import ShopDeps
 
 NOW = datetime(2026, 10, 15, 2, 0, tzinfo=UTC)  # 09:00 in Vietnam
@@ -104,12 +110,20 @@ async def run_case(case: dict[str, Any], profile: str) -> CaseOutput:
             )
         )
     facts = await load_facts(deps, f"eval-{case['id']}", None)
-    message = investigation_message(opportunity, deps, facts, responses=case.get("owner_notes", []))
-    proposal, messages = await investigate(
-        get_kind(opportunity.kind), message, context=deps, script_key=f"improvement.investigate.{opportunity.kind}"
-    )
-    options, ids = validate_options(proposal, opportunity, deps, facts, state_from_snapshot(facts.growth))
-    await brand_review(options, facts)
+    problems: list[str] = []
+    for revision in range(MAX_BRAND_REVISIONS + 1):  # refused copy goes back to the planner, as in the graph
+        message = investigation_message(
+            opportunity, deps, facts, responses=case.get("owner_notes", []), problems=problems
+        )
+        proposal, messages = await investigate(
+            get_kind(opportunity.kind), message, context=deps, script_key=f"improvement.investigate.{opportunity.kind}"
+        )
+        options, ids = validate_options(proposal, opportunity, deps, facts, state_from_snapshot(facts.growth))
+        refused = await brand_review(options, facts)
+        if not refused:
+            break
+        problems = [f"{option_id}: {problem}" for option_id, found in refused.items() for problem in found]
+        print(f"  {case['id']}: draft {revision + 1} refused: {problems}", flush=True)
     viable = [o for o in options if o.viable]
     shown = []
     for o in viable:
@@ -123,6 +137,7 @@ async def run_case(case: dict[str, Any], profile: str) -> CaseOutput:
             "tier": o.tier.value,
             "copy": bool(texts),
             "brand_passed": bool(o.brand.get("passed", not texts)) and not o.needs_human,
+            "brand_problems": refused.get(o.option_id, []),
             "min_margin_pct": min(discounts, default=100.0),
         })  # fmt: skip
     recommended = next((o for o in shown if o["option_id"] == ids.get(proposal.recommended_option_id)), None)

@@ -12,12 +12,12 @@ from typing import Any
 
 from evals.evaluators import CaseOutput
 from shop_agent.adapters.fake_shop import FakeShop
-from shop_agent.agents.investigator import investigate
-from shop_agent.agents.kinds import get_kind
+from shop_agent.agents.merchant.investigator import investigate
+from shop_agent.agents.merchant.kinds import get_kind
 from shop_agent.domain.detectors import default_detectors
 from shop_agent.domain.growth.policies import state_from_snapshot
 from shop_agent.domain.policies.limits import Limits
-from shop_agent.graphs.improvement import investigation_message, load_facts, validate_options
+from shop_agent.graphs.merchant.improvement import investigation_message, load_facts, validate_options
 from shop_agent.tools.deps import ShopDeps
 
 NOW = datetime(2026, 9, 29, 9, tzinfo=UTC)

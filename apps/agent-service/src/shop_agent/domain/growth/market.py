@@ -63,5 +63,5 @@ class MarketObservations(_Body):
         return self.model_dump(mode="json", exclude_none=True)
 
     def idempotency_key(self) -> str:
-        """`collect:{source}:{date}` (the day in Vietnam): one post per source per day (docs/GROWTH_AGENT.md)."""
+        """`collect:{source}:{date}` (the day in Vietnam): one post per source per day (docs/AGENT.md)."""
         return f"collect:{self.source}:{vn_date(self.observed_at).isoformat()}"

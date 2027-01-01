@@ -13,9 +13,9 @@ from shop_agent.adapters.fake_marketing import AdRecord, CampaignRecord
 from shop_agent.adapters.growth_files import GROWTH_DEFAULTS
 from shop_agent.domain.growth.marketing import METRICS_SYNC_ENDPOINT
 from shop_agent.domain.growth.snapshot import AdDailyMetrics, vn_date
-from shop_agent.graphs import monitor
-from shop_agent.graphs.improvement import SIGNALS
-from shop_agent.graphs.launchers import InProcessLauncher
+from shop_agent.graphs.merchant import monitor
+from shop_agent.graphs.merchant.improvement import SIGNALS
+from shop_agent.graphs.merchant.launchers import InProcessLauncher
 from tests.graphs.conftest import World
 
 

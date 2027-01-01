@@ -68,7 +68,8 @@ async def run_case(suite: str, case: dict[str, Any], profile: str) -> dict[str, 
     started = time.monotonic()
     try:
         output: CaseOutput = await asyncio.wait_for(
-            target.run_case(case, profile), timeout=float(case.get("timeout_seconds", 180))
+            target.run_case(case, profile),
+            timeout=float(case.get("timeout_seconds", os.environ.get("EVAL_TIMEOUT_SECONDS", 180))),
         )
     except Exception as exc:
         return {

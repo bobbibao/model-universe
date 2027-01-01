@@ -3,6 +3,7 @@ copy quoting only the executed numbers, and what a measured option teaches the p
 
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import replace
 from datetime import timedelta
 
@@ -10,7 +11,7 @@ import pytest
 
 from shop_agent.domain.actions import to_spec
 from shop_agent.domain.capabilities import RiskTier
-from shop_agent.domain.growth.brand import BrandPolicy
+from shop_agent.domain.growth.brand import BrandPolicy, lint_copy
 from shop_agent.domain.growth.defaults import DEFAULT_PRIORS
 from shop_agent.domain.growth.learning import learn_priors, observe
 from shop_agent.domain.growth.measurement import GrowthMeasurement
@@ -32,6 +33,7 @@ from shop_agent.domain.growth.strategies import (
     growth_menu,
     growth_tier,
     max_percent,
+    offered_prices,
     opportunity_value,
     plan_growth,
     strategy_title,
@@ -104,6 +106,31 @@ def test_coupon_quotes_its_code_minimum_and_percent() -> None:
         plan.actions[2].model_copy(update={"body": {**post, "message": "Giảm 30% hôm nay!"}}),
     ]
     assert any("30%" in p for p in copy_problems(wrong, SNAP, BrandPolicy()))
+
+
+def test_a_draft_gets_the_code_its_option_creates() -> None:
+    example = coupon_code(THREAD, "menu")  # what the planner saw in the menu, made for another option
+    message = f"Nhập mã {example} để được giảm 10% cho đơn từ 500.000đ."
+    params = {"percent": 10, "min_order_vnd": 500_000, "message": message}
+    plan = plan_growth("c", "coupon+post", params, opportunity("revenue_gap", ()), facts())
+    assert plan.actions[2].body["message"] == message.replace(example, coupon_code(THREAD, "c"))
+    assert copy_problems(plan.actions, SNAP, BrandPolicy()) == []
+
+
+def test_copy_never_names_a_code_that_is_not_created() -> None:
+    message = "Nhập mã AI-283FF32A khi đặt hàng nhé anh em."
+    plan = plan_growth("p", "post", {"message": message}, opportunity("content_cadence", ()), facts())
+    assert copy_problems(plan.actions, SNAP, BrandPolicy()) == [
+        "post: names the code AI-283FF32A, which this option does not create"
+    ]
+
+
+def test_the_judge_knows_the_price_after_the_offer() -> None:
+    item = SNAP.item("A")
+    assert item is not None
+    plan = plan_growth("d", "discount+post", {"percent": 10, "skus": ["A"]}, opportunity("overstock"), facts())
+    prices = offered_prices(plan.actions, f"{item.name} đang giảm giá", SNAP)
+    assert prices == {item.name: {"listed": [item.price_vnd], "after 10% off": round(item.price_vnd * 0.9)}}
 
 
 def test_ads_stay_inside_the_caps_and_need_a_video_on_tiktok() -> None:
@@ -184,3 +211,33 @@ def test_observe_reads_roas_post_reach_and_uplift() -> None:
     assert learned["ads.meta"].n0 == 6 and DEFAULT_PRIORS.get("ads.meta").mean < learned["ads.meta"].mean < 3.0
     baseline = replace(did, method="baseline")
     assert "promotion.uplift_per_pct" not in observe(snap, actions, baseline, first, last)
+
+
+def test_a_post_may_state_the_exact_price_of_the_product_it_names() -> None:
+    prices = {"Lâm Phong": [1_435_500, 1_595_000], "Lâm Phong Hầu": [800_100]}
+
+    def problems(text: str) -> list[str]:
+        return lint_copy(text, "post", BrandPolicy(), prices=prices)
+
+    assert problems("Lâm Phong - 1.595K (NEW)") == [] == problems("🔹 Lâm Phong\n💰 1.435.500đ/box")
+    assert problems("Lâm Phong Hầu - 800.100đ") == []
+    # The same name with other accents or signs, as a planner writes what the shop lists as "dung-cu 110".
+    tools = {"dung-cu 110": [1_051_000], "gunpla 174": [1_454_000]}
+    text = "Gunpla 174: 1.454K\nDụng cụ 110: 1.051.000đ"
+    assert lint_copy(text, "post", BrandPolicy(), prices=tools) == []
+    assert lint_copy(unicodedata.normalize("NFD", text), "post", BrandPolicy(), prices=tools) == []
+    assert "full name" in problems("Mẫu mới giá 2.000.000đ")[0]
+    # Rounded, the price of another product, before any product, or of none.
+    assert problems("Lâm Phong - 1.436K") == ["states '1.436K', which is not a value of the actions; write 1.435.500đ"]
+    assert problems("Lâm Phong Hầu - 1.595K") and problems("1.595K cho Lâm Phong") and problems("Bạch Long - 1.595K")
+
+
+def test_a_post_with_a_price_waits_for_a_person_even_when_posts_may_run_alone() -> None:
+    plan = plan_growth("p", "post", {"message": "Anh em xem mẫu mới"}, opportunity("content_cadence"), facts())
+    assert copy_problems(plan.actions, SNAP, BrandPolicy()) == []
+    assert growth_tier(plan.actions, SNAP) is RiskTier.LOW
+    listed = SNAP.catalog[1]
+    for price in (f"{listed.price_vnd // 1000}K", "2M9"):
+        params = {"message": f"Anh em xem {listed.name} - {price}"}
+        post = plan_growth("p", "post", params, opportunity("content_cadence"), facts())
+        assert growth_tier(post.actions, SNAP) is RiskTier.MEDIUM

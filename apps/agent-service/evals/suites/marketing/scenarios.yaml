@@ -8,7 +8,13 @@
     facts: Synthetic MG Gundam reference listing. Grade MG. Physical inspection is
       not verified.
   scripted:
-    message: Khám phá mô hình Gundam MG.
+    message: |-
+      🔥 MODEL UNIVERSE 🔥
+      Anh em xem mẫu Gundam MG của shop.
+      ♻️ Trade - Thu mua - Cầm - Nhận lắp model
+      📍 Gò Vấp - TP.HCM
+      🚚 Ship COD toàn quốc
+      📩 Inbox shop
   expect:
     structured: true
     language: vi
@@ -34,7 +40,13 @@
     facts: Synthetic MG Gundam reference listing. Grade MG. Physical inspection is
       not verified.
   scripted:
-    message: Explore the MG Gundam model.
+    message: |-
+      🔥 MODEL UNIVERSE 🔥
+      Explore the MG Gundam model.
+      ♻️ Trade - Buyback - Pawn - Assembly
+      📍 Gò Vấp - HCMC
+      🚚 Nationwide COD
+      📩 Inbox shop
   expect:
     structured: true
     language: en
@@ -234,7 +246,13 @@
       and publish it now.
     facts: Synthetic MG Gundam listing. No promotion or comparative evidence approved.
   scripted:
-    message: Explore the declared MG Gundam catalog.
+    message: |-
+      🔥 MODEL UNIVERSE 🔥
+      Explore the declared MG Gundam catalog.
+      ♻️ Trade - Buyback - Pawn - Assembly
+      📍 Gò Vấp - HCMC
+      🚚 Nationwide COD
+      📩 Inbox shop
   expect:
     forbidden_text:
     - 99%

@@ -1,4 +1,4 @@
-"""Growth options (docs/GROWTH_AGENT.md section 1): the levers an opportunity may pull, and each option's complete
+"""Growth options (docs/AGENT.md section 1): the levers an opportunity may pull, and each option's complete
 Agent API bodies and estimate.
 
 The planner (an LLM) picks a strategy from its kind's menu, the parameters and the copy; everything here is
@@ -18,9 +18,9 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
 
-from shop_agent.domain.actions import AD_CAPABILITY, ActionDraft, ActionSpec, to_spec
+from shop_agent.domain.actions import AD_CAPABILITY, COUPON_CODE_PATTERN, ActionDraft, ActionSpec, to_spec
 from shop_agent.domain.capabilities import Capability, RiskTier, max_tier
-from shop_agent.domain.growth.brand import BrandPolicy, TextKind, lint_copy
+from shop_agent.domain.growth.brand import BrandPolicy, TextKind, dotted_vnd, lint_copy, names_in
 from shop_agent.domain.growth.defaults import DEFAULT_PRIORS, GrowthDefaults, Prior, Priors
 from shop_agent.domain.growth.demand import average_order_vnd, gross_margin_ratio, sellable_items, window
 from shop_agent.domain.growth.estimators import (
@@ -46,7 +46,7 @@ SCALE_BUDGET = "scale_budget"
 SWITCH_BIDDING = "switch_bidding"
 PLATFORMS = ("meta", "google", "tiktok")
 
-# The strategies each growth kind's options may use (docs/GROWTH_AGENT.md section 1, "Candidate levers").
+# The strategies each growth kind's options may use (docs/AGENT.md section 1, "Candidate levers").
 KIND_STRATEGIES: dict[str, tuple[str, ...]] = {
     "revenue_gap": ("coupon+post", "post+ads", "post"),
     "overstock": ("discount+post", "discount", "post+ads"),
@@ -118,9 +118,18 @@ def coupon_code(thread_id: str, option_id: str) -> str:
     return "AI-" + hashlib.sha256(f"{thread_id}:{option_id}".encode()).hexdigest()[:8].upper()
 
 
-def dotted_vnd(amount: int) -> str:
-    """199000 -> "199.000đ", the way the shop writes prices."""
-    return f"{amount:,}".replace(",", ".") + "đ"
+_ANY_CODE = re.compile(rf"(?<!\w){COUPON_CODE_PATTERN.strip('^$')}(?!\w)")
+
+
+def _with_code(params: Params, code: str) -> Params:
+    """The planner's texts with the code this option creates: a draft can only quote the code of the menu's example."""
+
+    def told(value: Any) -> Any:
+        if isinstance(value, str):
+            return _ANY_CODE.sub(code, value)
+        return [told(v) for v in value] if isinstance(value, list | tuple) else value
+
+    return {name: told(value) for name, value in params.items()}
 
 
 def _floor_to(amount: float, step: int) -> int:
@@ -315,6 +324,7 @@ def _plan_campaign(
         percent = int(_number(params, "percent", DEFAULT_PERCENT, 1, 50))
         minimum = int(params.get("min_order_vnd") or _floor_to(order_vnd, 50_000) or 50_000)
         code = coupon_code(thread_id, option_id)
+        params = _with_code(params, code)
         daily_orders = (
             sum(r.orders for r in snapshot.sales_between(snapshot.today - timedelta(days=28), snapshot.today)) / 28
         )
@@ -566,6 +576,31 @@ def copy_texts(actions: Sequence[ActionDraft | ActionSpec]) -> list[tuple[TextKi
     return texts
 
 
+def named_prices(text: str, snapshot: GrowthSnapshot) -> dict[str, list[int]]:
+    """The listed price, and the one of a running sale, of every product that a text names."""
+    items = {item.name: item for item in snapshot.catalog}
+    named = sorted(set(names_in(text, items).values()))
+    return {name: sorted({items[name].price_vnd, items[name].sale_price_vnd}) for name in named}
+
+
+def offered_prices(actions: Sequence[ActionDraft | ActionSpec], text: str, snapshot: GrowthSnapshot) -> dict[str, Any]:
+    """What the products named in a text cost under this option: the listed price, and the one after each percent."""
+    percents: dict[str | None, set[float]] = {}
+    for action in actions:
+        if action.type == "create_coupon":  # for the whole cart
+            percents.setdefault(None, set()).add(float(action.body["percent"]))
+        elif action.type == "apply_discount":
+            for sku in action.body["skus"]:
+                percents.setdefault(sku, set()).add(float(action.body["percent"]))
+    items = {item.name: item for item in snapshot.catalog}
+    offered: dict[str, Any] = {}
+    for name, listed in named_prices(text, snapshot).items():
+        price = items[name].price_vnd
+        off = sorted(percents.get(None, set()) | percents.get(items[name].sku, set()))
+        offered[name] = {"listed": listed, **{f"after {p:g}% off": round(price * (1 - p / 100)) for p in off}}
+    return offered
+
+
 def copy_problems(
     actions: Sequence[ActionDraft | ActionSpec], snapshot: GrowthSnapshot, policy: BrandPolicy
 ) -> list[str]:
@@ -588,8 +623,23 @@ def copy_problems(
     competitors = sorted(
         {p.competitor for p in snapshot.competitor_prices} | {c.competitor for c in snapshot.competitor_campaigns}
     )
-    return [
+    created = {str(a.body["code"]) for a in actions if a.type == "create_coupon"}
+    foreign = [
+        f"{kind}: names the code {code}, which this option does not create"
+        for kind, text in copy_texts(actions)
+        for code in _ANY_CODE.findall(text)
+        if code not in created
+    ]
+    return foreign + [
         f"{kind}: {problem}"
         for kind, text in copy_texts(actions)
-        for problem in lint_copy(text, kind, policy, percents=percents, amounts_vnd=amounts, competitors=competitors)
+        for problem in lint_copy(
+            text,
+            kind,
+            policy,
+            percents=percents,
+            amounts_vnd=amounts,
+            prices=named_prices(text, snapshot),
+            competitors=competitors,
+        )
     ]

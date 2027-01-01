@@ -24,16 +24,16 @@ from __future__ import annotations
 import importlib
 import json
 import os
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import AsyncIterator, Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, cast
 
 import yaml
 from langchain_core.callbacks import CallbackManagerForLLMRun
 from langchain_core.language_models import BaseChatModel, LanguageModelInput
-from langchain_core.messages import AIMessage, BaseMessage
-from langchain_core.outputs import ChatGeneration, ChatResult
-from langchain_core.runnables import Runnable, RunnableConfig, RunnableLambda
+from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage
+from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
+from langchain_core.runnables import Runnable, RunnableConfig, RunnableLambda, ensure_config
 from langchain_core.tools import BaseTool
 from langchain_core.utils.function_calling import convert_to_openai_tool
 from pydantic import BaseModel, Field
@@ -41,6 +41,7 @@ from pydantic import BaseModel, Field
 DEFAULT_SCRIPTS_DIR = Path(__file__).resolve().parent / "scripts"
 SCRIPTS_DIR_ENV = "SCRIPTED_LLM_DIR"
 DEFAULT_KEY = "default"
+STREAM_PIECE = 12  # characters
 
 
 class ScriptError(RuntimeError):
@@ -142,7 +143,8 @@ class ScriptedChatModel(BaseChatModel):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> ChatResult:
-        metadata: Mapping[str, Any] = (run_manager.metadata if run_manager else None) or {}
+        called_with = kwargs.pop("call_metadata", None)
+        metadata: Mapping[str, Any] = (run_manager.metadata if run_manager else called_with) or {}
         key, index, step = self._step_for(messages, metadata)
         message = self._message_for(key, index, step, messages, metadata, kwargs.get("tools"))
         input_tokens = _estimate_tokens("".join(str(m.content) for m in messages))
@@ -154,6 +156,40 @@ class ScriptedChatModel(BaseChatModel):
         }
         message.response_metadata = {"model_name": "scripted", "script_key": key, "script_step": index + 1}
         return ChatResult(generations=[ChatGeneration(message=message)])
+
+    async def astream(
+        self, input: LanguageModelInput, config: RunnableConfig | None = None, **kwargs: Any
+    ) -> AsyncIterator[AIMessageChunk]:
+        """The base class streams without telling `_stream` the metadata, which names the script."""
+        metadata = ensure_config(config).get("metadata")
+        async for chunk in super().astream(input, config, call_metadata=metadata, **kwargs):
+            yield chunk
+
+    def _stream(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: CallbackManagerForLLMRun | None = None,
+        **kwargs: Any,
+    ) -> Iterator[ChatGenerationChunk]:
+        """The same answer in pieces; tool calls come whole, in the last one."""
+        message = self._generate(messages, stop, run_manager, **kwargs).generations[0].message
+        assert isinstance(message, AIMessage)  # noqa: S101 - what _generate builds
+        text = str(message.content)
+        for start in range(0, len(text), STREAM_PIECE):
+            chunk = ChatGenerationChunk(message=AIMessageChunk(content=text[start : start + STREAM_PIECE]))
+            if run_manager:
+                run_manager.on_llm_new_token(chunk.text, chunk=chunk)
+            yield chunk
+        yield ChatGenerationChunk(
+            message=AIMessageChunk(
+                content="",
+                tool_calls=message.tool_calls,
+                usage_metadata=message.usage_metadata,
+                response_metadata=message.response_metadata,
+                chunk_position="last",
+            )
+        )
 
     # ------------------------------------------------------------------------------------------------ tools
 
@@ -173,10 +209,12 @@ class ScriptedChatModel(BaseChatModel):
         include_raw: bool = False,
         **kwargs: Any,
     ) -> Runnable[LanguageModelInput, Any]:
-        def parse(value: LanguageModelInput, config: RunnableConfig) -> Any:
-            raw = self.invoke(value, config)
+        def parse(raw: AIMessage) -> Any:
             data = raw.tool_calls[0]["args"] if raw.tool_calls else json.loads(str(raw.content))
-            parsed = schema.model_validate(data) if isinstance(schema, type) and issubclass(schema, BaseModel) else data
-            return {"raw": raw, "parsed": parsed, "parsing_error": None} if include_raw else parsed
+            return schema.model_validate(data) if isinstance(schema, type) and issubclass(schema, BaseModel) else data
 
-        return RunnableLambda(parse)
+        def with_raw(raw: AIMessage) -> dict[str, Any]:
+            return {"raw": raw, "parsed": parse(raw), "parsing_error": None}
+
+        # Like the providers' own, both wait for the whole message, also when the model streams it.
+        return self | RunnableLambda(with_raw if include_raw else parse)

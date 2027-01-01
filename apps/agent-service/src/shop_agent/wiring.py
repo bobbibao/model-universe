@@ -92,7 +92,7 @@ async def build_deps(settings: Settings) -> ShopDeps:
 
 
 def market_collectors(settings: Settings) -> dict[str, MarketCollector]:
-    """The `collect` graph's sources, by name (docs/GROWTH_AGENT.md, "Data sources")."""
+    """The `collect` graph's sources, by name (docs/AGENT.md, "Data sources")."""
     return {
         "fixture": FixtureCollector(),
         "trends": GoogleTrendsCollector(),

@@ -11,7 +11,7 @@ from langchain_core.messages import HumanMessage
 
 from evals.evaluators import CaseOutput
 from evals.fixtures import graph_fixture
-from shop_agent.graphs.marketing_copy import graph
+from shop_agent.graphs.merchant.marketing_copy import graph
 
 
 def save_copy(case_id: str, profile: str, request: dict[str, Any], copy: dict[str, Any]) -> None:

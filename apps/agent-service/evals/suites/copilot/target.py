@@ -15,9 +15,9 @@ from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.store.memory import InMemoryStore
 
-import shop_agent.graphs.assistant as assistant
 from evals.evaluators import CaseOutput
 from evals.suites.loop.target import NOW, build_shop
+from shop_agent.agents.merchant import copilot
 from shop_agent.tools.deps import ShopDeps
 
 
@@ -39,7 +39,7 @@ def save_turn(case_id: str, profile: str, result: dict[str, Any], writes: list[A
 async def run_case(case: dict[str, Any], profile: str) -> CaseOutput:
     shop = build_shop(case)
     deps = ShopDeps(reader=shop, writer=shop, clock=lambda: NOW, model_profile=profile)
-    graph = assistant.build(checkpointer=InMemorySaver(), store=InMemoryStore())
+    graph = copilot.build(checkpointer=InMemorySaver(), store=InMemoryStore())
     config = {
         "configurable": {"thread_id": f"eval-{case['id']}"},
         "metadata": {"script_key": f"evals.copilot.{case['id']}"},

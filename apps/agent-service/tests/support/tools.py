@@ -14,7 +14,7 @@ from shop_agent.tools.deps import ShopDeps
 
 
 class ToolState(MessagesState, total=False):
-    approval_grants: dict[str, str]  # what the gateway's resume command writes (agents/approval.py)
+    approval_grants: dict[str, str]  # what the gateway's resume command writes (agents/shared/approval.py)
 
 
 async def call_tool(

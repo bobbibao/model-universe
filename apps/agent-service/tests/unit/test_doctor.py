@@ -45,7 +45,7 @@ def test_static_checks_read_keys_from_the_settings(monkeypatch: pytest.MonkeyPat
     report = doctor.Report()
     doctor.static_checks("google", Settings(_env_file=None, google_api_key="g-key"), report)
     assert report.ok, report.render()
-    assert ("decision model", True, "google:gemini-decision-1") in report.rows
+    assert ("decision model", True, "google:gemini-decision-2") in report.rows
 
 
 def test_static_checks_report_routing_off_without_failing() -> None:

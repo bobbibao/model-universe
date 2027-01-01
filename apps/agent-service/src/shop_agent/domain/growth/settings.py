@@ -1,6 +1,6 @@
 """The owner's business controls as the agent reads them (`analytics.agent_settings`, edited on /admin/agent/settings).
 
-Keys, value shapes and defaults are the web's (apps/web-ecommerce AgentSettingDefinitions.ts), pinned by
+Keys, value shapes and defaults are the web's (`saved-setting.ts` of apps/server), pinned by
 packages/contracts/test-vectors/agent-settings.json. A key without a row takes its default.
 """
 

@@ -138,7 +138,7 @@ class AdBody(_Body):
 
     @model_validator(mode="after")
     def _platform_fields(self) -> AdBody:
-        """What each platform needs (docs/GROWTH_AGENT.md section 3); the web refuses the same with 400."""
+        """What each platform needs (docs/AGENT.md section 3); the web refuses the same with 400."""
         if self.platform == "meta" and not (self.headline and self.primary_text and (self.sku or self.asset_id)):
             raise ValueError("a Meta ad needs headline, primary_text and an image (sku or asset_id)")
         if self.platform == "google":

@@ -7,21 +7,43 @@ import re
 
 from shop_agent.domain.growth.brand import claims
 
+SERVICE_LINES = {"vi": "♻️ Trade - Thu mua - Cầm - Nhận lắp model", "en": "♻️ Trade - Buyback - Pawn - Assembly"}
+
+
+def required_lines(locale: str) -> dict[str, str]:
+    """The lines every post ends with, as the writer is told them and as a refusal quotes them. No line states a
+    number: the template's COD deposit is an example, and a number in the copy must be one of the facts."""
+    return {
+        "brand signature": "MODEL UNIVERSE",
+        "service line": SERVICE_LINES.get(locale, SERVICE_LINES["vi"]),
+        "location footer": "📍 Gò Vấp - TP.HCM",
+        "shipping footer": "🚚 Ship COD toàn quốc" if locale == "vi" else "🚚 Nationwide COD",
+        "inbox CTA": "📩 Inbox",
+    }
+
 
 def post_template_problems(text: str, facts: str, locale: str = "vi") -> list[str]:
     problems: list[str] = []
+    lines = required_lines(locale)
+
+    def missing(part: str) -> None:
+        problems.append(f"missing {part}, write {lines[part]!r}")
+
     lower = text.casefold()
     if "model universe" not in lower and "vũ trụ mô hình" not in lower:
-        problems.append("missing brand signature")
+        missing("brand signature")
     if "📍" not in text or "gò vấp" not in lower:
-        problems.append("missing location footer")
+        missing("location footer")
     if "🚚" not in text or "cod" not in lower:
-        problems.append("missing shipping footer")
+        missing("shipping footer")
     if not ("inbox" in lower and any(icon in text for icon in ("📩", "💬"))):
-        problems.append("missing inbox CTA")
+        missing("inbox CTA")
     services = ("trade", "thu mua", "cầm", "lắp") if locale == "vi" else ("trade", "buyback", "pawn", "assembl")
     if not all(service in lower for service in services):
-        problems.append("missing service line")
+        missing("service line")
+    free_shipping = re.compile(r"free\s?-?ship|miễn phí (vận chuyển|giao hàng|ship)", re.IGNORECASE)
+    if free_shipping.search(text) and not free_shipping.search(facts):
+        problems.append("promises free shipping, which the facts do not state")
     if locale == "vi" and re.search(r"\b(quý khách|bạn)\b", lower):
         problems.append("use shop/mình and anh em/ae instead of formal or generic address")
     try:

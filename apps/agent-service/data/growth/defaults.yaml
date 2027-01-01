@@ -1,6 +1,6 @@
-# Default thresholds of the growth agent (docs/GROWTH_AGENT.md section 1). Assumptions, not measurements: they are
+# Default thresholds of the growth agent (docs/AGENT.md section 1). Assumptions, not measurements: they are
 # where the agent starts, the owner's settings override the money limits, and go-live starts in shadow.
-# Loaded at import by shop_agent.agents.kinds (domain.growth.defaults.GrowthDefaults validates it).
+# Loaded at import by shop_agent.agents.merchant.kinds (domain.growth.defaults.GrowthDefaults validates it).
 
 detectors:
   revenue_gap_pct: 10              # month-to-date revenue at least 10% behind the weekday-weighted pace

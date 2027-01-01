@@ -1,6 +1,6 @@
 """The growth agent's thresholds and lever priors (`data/growth/defaults.yaml`, `data/growth/priors.yaml`).
 
-Both are assumptions the agent starts from (docs/GROWTH_AGENT.md section 1): the owner's settings override the money
+Both are assumptions the agent starts from (docs/AGENT.md section 1): the owner's settings override the money
 limits, and measured outcomes move the priors (`learning.update_priors`). The files are read once, at import, by the
 callers outside the domain; the defaults here are the same values, for tests and for a missing file.
 """
