@@ -130,7 +130,8 @@ test('a visitor signs up, buys and pays; the shop sends it; the customer reviews
   await expect(page.getByText('Cảm ơn bạn đã đánh giá')).toBeVisible();
   await open(page, '/vi/user-profile?section=membership');
   const points = page.getByRole('main').getByRole('listitem').filter({ hasText: 'Thưởng đánh giá sản phẩm' });
-  await expect(points).toContainText('+15');
+  // Without a photo or video.
+  await expect(points).toContainText(/\+5$/);
   await open(page, pathOf('bought'));
   await expect(page.getByRole('main')).toContainText(title);
 });
@@ -287,7 +288,7 @@ test('a customer sells a model to the shop', async ({ page, desk }, { project })
   await expect(main.getByText('Đã chấp nhận, chờ chi trả').first()).toBeVisible();
 
   await desk.reload();
-  await expect(work.getByLabel(/^Số tiền shop chuyển khách/)).toHaveValue('350.000');
+  await expect(work.getByLabel(/^Số tiền cửa hàng chuyển khách/)).toHaveValue('350.000');
   await work.getByLabel(/^Mã giao dịch chuyển tiền cho khách/).fill(`FT-E2E-${code}`);
   await work.getByLabel(/^Ghi chú đối soát/).fill('Đã chuyển khoản cho khách');
   await work.getByRole('checkbox', { name: /^Tôi đã xác minh đúng số tiền này/ }).check();
@@ -315,7 +316,7 @@ test('a new voucher takes its amount off at the checkout', async ({ page, desk }
   await form.getByRole('textbox', { name: 'Mã', exact: true }).fill(code);
   await form.getByLabel(/^Tiêu đề/).fill(`Mã thử ${code}`);
   await form.getByLabel(/^Giảm giá/).fill('5');
-  await form.getByRole('checkbox', { name: 'Hiện trong ví voucher của khách' }).check();
+  await form.getByRole('checkbox', { name: 'Hiện trong ví mã ưu đãi của khách' }).check();
   await form.getByRole('button', { name: 'Lưu mã' }).click();
   await expect(form).toBeHidden();
 
@@ -353,7 +354,7 @@ test('goods that come in are for sale on the storefront', async ({ page, desk },
   await desk.getByRole('button', { name: 'Thêm nhà cung cấp' }).first().click();
   const form = desk.getByRole('dialog');
   await form.getByLabel(/^Tên nhà cung cấp/).fill(supplier);
-  await form.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await form.getByRole('button', { name: 'Lưu nhà cung cấp' }).click();
   await expect(form).toBeHidden();
   await expect(desk.getByRole('main').getByText(supplier).first()).toBeVisible();
 
@@ -365,7 +366,7 @@ test('goods that come in are for sale on the storefront', async ({ page, desk },
   await sheet.getByLabel('Giá nhập').fill('700000');
   await choose(desk, 'Nhà cung cấp', supplier);
   await sheet.getByRole('button', { name: 'Kiểm tra lại phiếu' }).click();
-  await expect(sheet.getByText('3 chiếc ×')).toBeVisible();
+  await expect(sheet.getByRole('listitem').filter({ hasText: model })).toContainText(/Số lượng\s*3\D.*700\.000/);
   await sheet.getByRole('button', { name: 'Lưu phiếu nhập' }).click();
   await expect(sheet.getByText(/^Đã lưu phiếu nhập #\d+/)).toBeVisible();
   await expect(sheet.getByRole('row').filter({ hasText: supplier })).toContainText('2.100.000 ₫');
