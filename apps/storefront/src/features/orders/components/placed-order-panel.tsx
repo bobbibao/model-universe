@@ -12,6 +12,7 @@ import { OrderProgress } from './order-progress';
 import { ThanksBanner } from './thanks-banner';
 import { ThanksMoney } from './thanks-money';
 import { TransferInstructions } from './transfer-instructions';
+import { UnboxingNotice } from './unboxing-notice';
 import { type IOrderView, placeOf } from '../utils/order';
 import { type ShownPrices, shownPricesOf } from '../utils/order-prices';
 import { useOrderPayment } from '../hooks/use-order-payment';
@@ -232,6 +233,7 @@ export const PlacedOrderPanel = ({ order, outcome, onPaid }: IPlacedOrderPanelPr
           )}
         </div>
       )}
+      {order.fulfillmentMethod !== 'DIRECT_MEETING' && order.status !== 'CANCELLED' && <UnboxingNotice order={order} />}
       <div className="thanks-grid">
         <div className="thanks-main">
           <section className="thanks-card">

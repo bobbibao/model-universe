@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Order } from '@/features/orders/utils/order';
+import { ShopChannels } from '@/features/orders/components/unboxing-notice';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { useShopFormat } from '@/hooks/use-shop-format';
 import { useShownTime } from '@/hooks/use-shown-time';
@@ -89,7 +90,7 @@ export interface IOrderReturnsPanelProps {
 export const OrderReturnsPanel = ({ order, onChanged }: IOrderReturnsPanelProps) => {
   const t = useTranslations('returns');
   const tCommon = useTranslations('common');
-  const { date } = useShownTime();
+  const { short } = useShownTime();
   const problemText = useAccountProblem();
   const [returns, setReturns] = useState<OrderReturns>();
   const [problem, setProblem] = useState<string>();
@@ -146,8 +147,9 @@ export const OrderReturnsPanel = ({ order, onChanged }: IOrderReturnsPanelProps)
         <div>
           <h3 className="font-semibold">{t('title')}</h3>
           <p className="text-sm text-body dark:text-store-muted">
-            {isOpen && deadline ? t('deadline', { date: date(deadline) }) : t('windowClosed')}
+            {isOpen && deadline ? t('deadline', { time: short(deadline) }) : t('windowClosed')}
           </p>
+          {isOpen ? null : <ShopChannels className="mt-3" />}
         </div>
         {isOpen && lines.some(({ returnable }) => returnable > 0) && (
           <button

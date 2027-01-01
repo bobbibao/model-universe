@@ -61,8 +61,13 @@ export const useEntryText = (rewards: Membership['rewards']): ((entry: PointsEnt
       case 'adjust':
         return { title, detail: reason === '' ? null : reason };
       case 'redeem': {
-        const reward = rewards.find(({ key }) => key === textIn(details, 'rewardKey'));
-        if (!reward) return { title, detail: t('gift') };
+        const rewardKey = textIn(details, 'rewardKey');
+        // The shop can take a level of free shipping back; what somebody paid for it stays in their history.
+        const shippingVnd = /^freeship-(\d+)$/.exec(rewardKey ?? '')?.[1];
+        if (shippingVnd !== undefined)
+          return { title, detail: t('freeshipTitle', { amount: money(Number(shippingVnd)) }) };
+        const reward = rewards.find(({ key }) => key === rewardKey);
+        if (!reward || reward.kind === 'freeship') return { title, detail: t('gift') };
         const value = reward.kind === 'fixed' ? money(reward.amount) : reward.amount;
         return { title, detail: t(`rewardTitles.${reward.kind}`, { value }) };
       }

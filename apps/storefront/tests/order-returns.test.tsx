@@ -151,9 +151,18 @@ describe('the returns of an order', () => {
     ]);
   });
 
-  it('takes no request after 30 days', async () => {
-    await show({ status: 'DELIVERED' }, returnsOf({ refusal: 'window_ended' }));
-    expect(await screen.findByText(/^Đã hết thời hạn gửi yêu cầu/)).toBeInTheDocument();
+  it('takes no request once the time is over, and says where the shop still helps', async () => {
+    await show(
+      { status: 'DELIVERED', deliveredAt: '2026-12-25T02:00:00.000Z' },
+      returnsOf({ refusal: 'window_ended' }),
+    );
+    expect(await screen.findByText(/^Đã hết hạn gửi yêu cầu trên web/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Zalo' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^https:\/\/zalo\.me/),
+    );
+    expect(screen.getByRole('link', { name: 'Messenger' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Quay video mở hàng' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Gửi yêu cầu hỗ trợ' })).not.toBeInTheDocument();
   });
 

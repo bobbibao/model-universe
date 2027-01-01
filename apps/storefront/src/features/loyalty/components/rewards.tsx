@@ -10,7 +10,7 @@ import { useShopFormat } from '@/hooks/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { Membership } from '../utils/membership';
 
-const KINDS = ['fixed', 'percent', 'gift'] as const;
+const KINDS = ['fixed', 'percent', 'freeship', 'gift'] as const;
 type RewardKind = (typeof KINDS)[number];
 
 interface IRewardChoice {
@@ -39,6 +39,13 @@ export const Rewards = ({ membership, onRedeemed }: IRewardsProps) => {
   const [isBusy, setIsBusy] = useState(false);
   const { balances, rewards, gifts, active: isOpen } = membership;
 
+  const titleOf = (kind: Exclude<RewardKind, 'gift'>, amount: number): string => {
+    if (kind === 'freeship') return t('freeshipTitle', { amount: money(amount) });
+    return kind === 'fixed' ? money(amount) : `${String(amount)}%`;
+  };
+  // The shop decides which levels of free shipping there are, and may have none.
+  const kinds = KINDS.filter((kind) => kind !== 'freeship' || rewards.some((reward) => reward.kind === kind));
+
   const choices: readonly IRewardChoice[] = [
     ...rewards
       .filter((reward) => reward.kind === rewardKind)
@@ -46,9 +53,13 @@ export const Rewards = ({ membership, onRedeemed }: IRewardsProps) => {
         key,
         kind,
         points,
-        title: kind === 'fixed' ? money(amount) : `${String(amount)}%`,
+        title: titleOf(kind, amount),
         text:
-          minOrderVnd > 0 ? t('minimum', { amount: money(minOrderVnd) }) : t('cap', { amount: money(maxDiscountVnd) }),
+          minOrderVnd > 0
+            ? t('minimum', { amount: money(minOrderVnd) })
+            : kind === 'freeship'
+              ? t('anyOrder')
+              : t('cap', { amount: money(maxDiscountVnd) }),
         isAvailable: true,
       })),
     ...(rewardKind === 'gift'
@@ -87,7 +98,7 @@ export const Rewards = ({ membership, onRedeemed }: IRewardsProps) => {
           <p>{t('redemptionNote')}</p>
         </div>
         <div className="promo-segments" role="tablist" aria-label={t('rewardTypes')}>
-          {KINDS.map((kind) => (
+          {kinds.map((kind) => (
             <button
               key={kind}
               type="button"

@@ -1,4 +1,4 @@
-import { RETURN_WINDOW_DAYS } from '@mu/domain';
+import { RETURN_WINDOW_HOURS } from '@mu/domain';
 import { isEnglish } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT, SITE_NAME } from '@/lib/shop/contact';
@@ -36,12 +36,14 @@ export const openingHours = (hours: string): IOpeningHoursSpec => {
   };
 };
 
+const HOURS_PER_DAY = 24;
+
 /** The same for every product, from the rule the server applies. */
 export const RETURN_POLICY = {
   '@type': 'MerchantReturnPolicy',
   applicableCountry: 'VN',
   returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-  merchantReturnDays: RETURN_WINDOW_DAYS,
+  merchantReturnDays: Math.ceil(RETURN_WINDOW_HOURS / HOURS_PER_DAY),
   returnMethod: 'https://schema.org/ReturnByMail',
   returnFees: 'https://schema.org/FreeReturn',
 } as const;

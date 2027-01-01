@@ -1,9 +1,10 @@
-import { earnedPoints, freeShippingTierFor, memberPriceVnd } from '@mu/domain';
+import { earnedPoints, freeShippingFor, memberPriceVnd } from '@mu/domain';
 import { useCountdown } from '@mu/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { compactCount, PriceTag } from '@/components/product/price-tag';
 import { PromoIcon, type PromoIconName } from '@/components/icons/promo-icon';
+import { useFreeShipping } from '@/features/promotions/components/shop-offers';
 import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/hooks/use-shop-format';
 import type { ProductUnitView } from '../utils/data';
@@ -31,9 +32,8 @@ const useOffers = (unit: ProductUnitView): readonly IOffer[] => {
   const t = useTranslations('product.offer');
   const { money } = useShopFormat();
   const paidVnd = unit.salePriceVnd;
-  const { code, minOrderVnd, maxShippingVnd } = freeShippingTierFor(paidVnd);
+  const freeship = freeShippingFor(useFreeShipping(), paidVnd);
   const points = earnedPoints(memberPaysVnd(unit));
-  const minimum = money(minOrderVnd);
   return [
     ...(isOnSale(unit)
       ? []
@@ -44,13 +44,21 @@ const useOffers = (unit: ProductUnitView): readonly IOffer[] => {
             text: t('memberText'),
           },
         ]),
-    paidVnd >= minOrderVnd
-      ? {
-          icon: 'truck',
-          title: t('freeshipTitle', { amount: money(maxShippingVnd) }),
-          text: t('freeshipText', { code, amount: minimum }),
-        }
-      : { icon: 'truck', title: t('freeshipLater'), text: t('freeshipLaterText', { amount: minimum }) },
+    ...(freeship
+      ? [
+          {
+            icon: 'truck' as const,
+            title:
+              paidVnd >= freeship.minOrderVnd
+                ? t('freeshipTitle', { amount: money(freeship.maxShippingVnd) })
+                : t('freeshipLater'),
+            text: t(paidVnd >= freeship.minOrderVnd ? 'freeshipText' : 'freeshipLaterText', {
+              code: freeship.code,
+              amount: money(freeship.minOrderVnd),
+            }),
+          },
+        ]
+      : []),
     ...(points > 0 ? [{ icon: 'coin' as const, title: t('pointsTitle', { points }), text: t('pointsText') }] : []),
   ];
 };

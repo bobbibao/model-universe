@@ -124,8 +124,13 @@ describe('storefront SEO', () => {
   });
 
   it('states the shipping offer from the free-shipping tiers', () => {
-    expect(shippingOfferText('vi')).toBe('freeship tới 50k cho đơn đủ điều kiện');
-    expect(shippingOfferText('en')).toBe('free shipping up to 50k VND on eligible orders');
+    const tiers = [
+      { code: 'FREESHIP10', minOrderVnd: 500_000, maxShippingVnd: 10_000 },
+      { code: 'SALE25', minOrderVnd: 900_000, maxShippingVnd: 25_000 },
+    ];
+    expect(shippingOfferText('vi', tiers)).toBe('freeship tới 25k cho đơn đủ điều kiện');
+    expect(shippingOfferText('en', tiers)).toBe('free shipping up to 25k VND on eligible orders');
+    expect(shippingOfferText('vi', [])).toBeUndefined();
   });
 
   it('names a category as a kit line without doubling "Mô hình"', () => {

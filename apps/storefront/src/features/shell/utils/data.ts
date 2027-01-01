@@ -3,7 +3,7 @@ import type { PromoIconName } from '@/components/icons/promo-icon';
 import { type Locale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/shop/contact';
-import { FREE_SHIPPING_TIERS } from '@mu/domain';
+import type { IFreeShippingTier } from '@mu/domain';
 
 export interface IAnnouncement {
   readonly icon: PromoIconName;
@@ -11,18 +11,26 @@ export interface IAnnouncement {
 }
 
 /** The standing promises of the shop. */
-export const getAnnouncementItems = (locale: Locale): readonly IAnnouncement[] => {
+export const getAnnouncementItems = (
+  locale: Locale,
+  freeShipping: readonly IFreeShippingTier[],
+): readonly IAnnouncement[] => {
   const t = textsFor(locale, 'promises');
-  const topTier = FREE_SHIPPING_TIERS[FREE_SHIPPING_TIERS.length - 1];
-  const maxShip = topTier ? formatVnd(topTier.maxShippingVnd, locale) : formatVnd(50_000, locale);
-  const minOrder = topTier ? formatVnd(topTier.minOrderVnd, locale) : formatVnd(2_000_000, locale);
+  const [most] = freeShipping.toSorted((a, b) => b.maxShippingVnd - a.maxShippingVnd);
   const pointUnit = formatVnd(40_000, locale);
 
   return [
-    {
-      icon: 'truck',
-      text: t('freeship', { maxShipping: maxShip, minOrder }),
-    },
+    ...(most
+      ? [
+          {
+            icon: 'truck' as const,
+            text: t('freeship', {
+              maxShipping: formatVnd(most.maxShippingVnd, locale),
+              minOrder: formatVnd(most.minOrderVnd, locale),
+            }),
+          },
+        ]
+      : []),
     {
       icon: 'coin',
       text: t('points', { amount: pointUnit }),

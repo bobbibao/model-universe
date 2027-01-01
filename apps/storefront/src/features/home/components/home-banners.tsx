@@ -1,6 +1,6 @@
 'use client';
 
-import { FREE_SHIPPING_TIERS, MEMBER_TIERS } from '@mu/domain';
+import { type IFreeShippingTier, MEMBER_TIERS } from '@mu/domain';
 import { useCountdown } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -12,7 +12,6 @@ import { useShopFormat } from '@/hooks/use-shop-format';
 import type { IBannerPhoto } from '../utils/data';
 
 const AUTOPLAY_MS = 6000;
-const MOST_FREE_VND = Math.max(...FREE_SHIPPING_TIERS.map(({ maxShippingVnd }) => maxShippingVnd));
 
 /** One large photo and two beside it; fewer fill the same frame. Each leads to its product. */
 const Collage = ({
@@ -103,12 +102,12 @@ const Clock = ({ endsAt, label }: { readonly endsAt: string; readonly label: str
   );
 };
 
-const FreeshipSteps = () => {
+const FreeshipSteps = ({ tiers }: { readonly tiers: readonly IFreeShippingTier[] }) => {
   const t = useTranslations('homePromotions');
   const { money } = useShopFormat();
   return (
     <ul className="banner-steps">
-      {FREE_SHIPPING_TIERS.map(({ code, minOrderVnd, maxShippingVnd }) => (
+      {tiers.map(({ code, minOrderVnd, maxShippingVnd }) => (
         <li key={code}>
           <span>{t('fromOrder', { amount: money(minOrderVnd) })}</span>
           <b>−{money(maxShippingVnd)}</b>
@@ -141,11 +140,13 @@ interface IBannerSale {
 export interface IHomeBannersProps {
   /** The sale that runs now. */
   readonly sale: IBannerSale | undefined;
+  /** The codes for everybody; without one there is no slide about them. */
+  readonly freeShipping: readonly IFreeShippingTier[];
   readonly photos: Readonly<Record<'shop' | 'sale' | 'vouchers' | 'freeship' | 'member', readonly IBannerPhoto[]>>;
 }
 
 /** What the shop sells, then the sale, the vouchers, free shipping and the membership, each with real products. */
-export const HomeBanners = ({ sale, photos }: IHomeBannersProps) => {
+export const HomeBanners = ({ sale, freeShipping, photos }: IHomeBannersProps) => {
   const t = useTranslations('homePromotions');
   const { money } = useShopFormat();
   return (
@@ -169,14 +170,18 @@ export const HomeBanners = ({ sale, photos }: IHomeBannersProps) => {
       >
         <p>{t('vouchersText')}</p>
       </Slide>
-      <Slide
-        {...{ tone: 'is-ship', icon: 'truck', kicker: t('freeshipKicker'), action: t('seeCodes') }}
-        title={t('freeshipTitle', { amount: money(MOST_FREE_VND) })}
-        href="/uu-dai#vouchers"
-        photos={photos.freeship}
-      >
-        <FreeshipSteps />
-      </Slide>
+      {freeShipping.length > 0 ? (
+        <Slide
+          {...{ tone: 'is-ship', icon: 'truck', kicker: t('freeshipKicker'), action: t('seeCodes') }}
+          title={t('freeshipTitle', {
+            amount: money(Math.max(...freeShipping.map(({ maxShippingVnd }) => maxShippingVnd))),
+          })}
+          href="/uu-dai#vouchers"
+          photos={photos.freeship}
+        >
+          <FreeshipSteps tiers={freeShipping} />
+        </Slide>
+      ) : null}
       <Slide
         {...{ tone: 'is-member', icon: 'crown', kicker: t('memberKicker'), title: t('memberTitle') }}
         action={t('memberCta')}

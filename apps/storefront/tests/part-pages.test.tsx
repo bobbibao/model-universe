@@ -128,7 +128,7 @@ describe('the page of a loose part', () => {
   const renderPart = (part = partOf()) =>
     renderPage(
       <PageTexts locale="vi" namespaces={['parts', 'experience']}>
-        <PartDetailPage part={part} terms={['Đổi trả trong 30 ngày.']} />
+        <PartDetailPage part={part} terms={['Gửi yêu cầu trong 24 giờ.']} />
       </PageTexts>,
     );
 
@@ -138,7 +138,7 @@ describe('the page of a loose part', () => {
     expect(screen.getByText('Đã xác nhận lắp vừa')).toBeInTheDocument();
     expect(screen.getByText('Lắp được khi có điều kiện: Gọt chốt 1 mm')).toBeInTheDocument();
     expect(screen.getByText('Chốt 3 mm')).toBeInTheDocument();
-    expect(screen.getByText(/đổi trả trong 30 ngày/)).toBeInTheDocument();
+    expect(screen.getByText(/trong 24 giờ sau khi nhận/)).toBeInTheDocument();
     const schema = readProductSchema(container);
     expect(schema).toMatchObject({
       sku: 'UM-DL-VK-0001',

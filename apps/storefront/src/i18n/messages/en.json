@@ -427,7 +427,7 @@
     "availableCount": "Available ({count})",
     "inspectionRequired": "Requires inspection",
     "noDefects": "No issues recorded",
-    "unboxing": "Record a continuous unboxing video to help us review any missing items or damage.",
+    "unboxing": "Film without a pause from before you open the parcel. The shop needs this video to help when parts are missing or damaged.",
     "photo": "Photo {number}",
     "reviews": "Collector reviews",
     "noProductReviews": "No collector reviews yet.",
@@ -479,7 +479,8 @@
     "terms": {
       "delivery": "The shop delivers across Vietnam. The fee depends on the address and is shown at checkout; the code {code} takes up to {amount} off it for orders from {minimum}.",
       "payment": "Pay at least {percent}% of the goods upfront and the rest to the courier (cash on delivery), or everything by bank transfer.",
-      "returns": "You can ask for a return within {days} days after delivery."
+      "returns": "Faulty or not as described: send a request with your unboxing video within {hours} hours after delivery. Later, contact the shop on Zalo, Messenger or by phone.",
+      "deliveryOnly": "The shop delivers across Vietnam. The fee depends on the address and is shown at checkout."
     },
     "brand": "Brand",
     "modelCode": "Model code",
@@ -810,7 +811,7 @@
     "SHIPPING_ORIGIN_MISSING": "The shop cannot price this delivery yet. Collect it at the shop or message the shop.",
     "MEETING_CLOSED": "This appointment can no longer be changed.",
     "RETURN_NOT_DELIVERED": "Only delivered goods can be returned.",
-    "RETURN_TOO_LATE": "The 30 days to return are over.",
+    "RETURN_TOO_LATE": "The time to send a request here is over. Contact the shop on Zalo, Messenger or by phone.",
     "RETURN_QUANTITY": "More than what can still be returned. Reload the page.",
     "RETURN_VIDEO_REQUIRED": "Upload the video of opening the parcel that shows the problem.",
     "NO_OPEN_OFFER": "This offer no longer waits for an answer.",
@@ -1108,7 +1109,7 @@
   },
   "returns": {
     "title": "Returns and model support",
-    "deadline": "Requests are available until {date} under the current 30-day return window.",
+    "deadline": "Send your request before {time}. Later, contact the shop on Zalo, Messenger or by phone.",
     "case": "Case #{id}",
     "proposedRefund": "Proposed refund: {amount}",
     "status": {
@@ -1136,7 +1137,7 @@
     "toastCreated": "Support request received.",
     "request": "Open a support case",
     "intro": "Select the model and explain what differs from the agreed condition. A continuous video from opening the parcel until the problem is clear is required; photos can be added.",
-    "windowClosed": "The current 30-day request window has ended. Contact the shop about further assistance.",
+    "windowClosed": "The time to send a request here is over. Contact the shop through one of these channels.",
     "quantity": "Quantity (up to {max})",
     "noReturn": "Do not include",
     "reason": "Reason",
@@ -1145,6 +1146,33 @@
     "rejection": "Review reason: {reason}",
     "videoRequired": "Please upload an unboxing video that shows the problem.",
     "removeEvidence": "Remove {name} from the request"
+  },
+  "unboxing": {
+    "kicker": "Important when your parcel arrives",
+    "title": "Film the unboxing",
+    "titleArrived": "It has arrived: film before you open it",
+    "lead": "Film without a pause from before you open the parcel until you have checked everything. Without the full video the shop can hardly help with missing or faulty goods.",
+    "steps": {
+      "before": {
+        "title": "Before you open it",
+        "text": "Show the whole parcel, its tracking code and its outside."
+      },
+      "open": {
+        "title": "While you open it",
+        "text": "Film in one take, without pauses, cuts or edits."
+      },
+      "check": {
+        "title": "Check the goods",
+        "text": "Show the model, its accessories and the details."
+      },
+      "report": {
+        "title": "If something is wrong",
+        "text": "Keep all packaging, do not repair or glue, and tell the shop within {hours} hours."
+      }
+    },
+    "later": "After that time you can still reach the shop here:",
+    "deadline": "Send your request on the web before {time}. Later, reach the shop here:",
+    "reportNow": "Report a problem"
   },
   "requests": {
     "photoOnly": "Choose a JPG, PNG or WebP photo.",
@@ -1288,7 +1316,8 @@
     "rewardType": {
       "fixed": "Money off",
       "percent": "Percentage off",
-      "gift": "Stock gifts"
+      "gift": "Stock gifts",
+      "freeship": "Free shipping"
     },
     "giftUnavailable": "Out of stock",
     "redemptionNote": "Redemption deducts points immediately. Review the minimum spend, cap and expiry before redeeming.",
@@ -1354,7 +1383,10 @@
     "confirmCancel": "Cancel this claim?",
     "claimDate": "Sent on {day}",
     "tooManyFiles": "Send up to {max} files at a time.",
-    "claimHistory": "Your claims"
+    "claimHistory": "Your claims",
+    "freeshipTitle": "Free shipping {amount}",
+    "walletFreeship": "Up to {amount} off the delivery",
+    "anyOrder": "Any order"
   },
   "notices": {
     "filterLabel": "Filter notifications",
@@ -3512,7 +3544,9 @@
     "rating": "Rated {rating} out of 5 by {count} buyers",
     "outlet": "Outlet",
     "seeAll": "See all",
-    "askToOrder": "See and order with the shop"
+    "askToOrder": "See and order with the shop",
+    "gift": "Free gift",
+    "inStock": "{count} left"
   },
   "serviceForm": {
     "itemType": "Item type",

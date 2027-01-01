@@ -4,6 +4,8 @@ import { isEnglish } from '@/i18n/config';
 import { useShopFormat } from '@/hooks/use-shop-format';
 import { textIn, type WalletItem, walletStateOf } from '../utils/membership';
 
+type Coupon = NonNullable<WalletItem['coupon']>;
+
 export interface IWalletProps {
   readonly items: readonly WalletItem[];
   /** Asks where this gift goes. */
@@ -15,6 +17,11 @@ export const Wallet = ({ items, onGift }: IWalletProps) => {
   const t = useTranslations('loyalty');
   const isInEnglish = isEnglish(useLocale());
   const { money, date } = useShopFormat();
+  const worthOf = ({ maxShippingVnd, fixedAmountVnd, discountPercent, maxDiscountVnd }: Coupon): string => {
+    if (maxShippingVnd !== null) return t('walletFreeship', { amount: money(maxShippingVnd) });
+    if (fixedAmountVnd > 0) return t('walletFixed', { amount: money(fixedAmountVnd) });
+    return t('walletPercent', { percent: discountPercent, cap: money(maxDiscountVnd ?? 0) });
+  };
 
   return (
     <section className="membership-block">
@@ -36,12 +43,7 @@ export const Wallet = ({ items, onGift }: IWalletProps) => {
               <span>
                 {coupon ? (
                   <b className="membership-wallet-value">
-                    {coupon.fixedAmountVnd
-                      ? t('walletFixed', { amount: money(coupon.fixedAmountVnd) })
-                      : t('walletPercent', {
-                          percent: coupon.discountPercent,
-                          cap: money(coupon.maxDiscountVnd ?? 0),
-                        })}
+                    {worthOf(coupon)}
                     {coupon.minOrderVnd > 0 ? ` · ${t('walletMinimum', { amount: money(coupon.minOrderVnd) })}` : null}
                   </b>
                 ) : null}

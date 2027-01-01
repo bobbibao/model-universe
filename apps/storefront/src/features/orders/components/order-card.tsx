@@ -12,6 +12,7 @@ import {
   arrivalOf,
   canCancel,
   type IOrderView,
+  isUnboxingSoon,
   liveShipmentsOf,
   meetingOf,
   needsCancelRequest,
@@ -23,6 +24,7 @@ import {
 import { type ShownPrices, shownPricesOf } from '../utils/order-prices';
 import { OrderDetails } from './order-details';
 import { OrderRefunds } from './order-refunds';
+import { UnboxingNotice } from './unboxing-notice';
 
 interface IOrderProps {
   readonly order: IOrderView;
@@ -174,6 +176,19 @@ export const OrderCard = ({ reviewBy, heading = 'h2', chanceOf, onReview, onChan
           <LineIcon name="truck" size={16} />
           {next}
         </p>
+      )}
+      {isUnboxingSoon(order) && (
+        <UnboxingNotice
+          order={order}
+          heading={heading === 'h3' ? 'h4' : 'h3'}
+          onReport={
+            isOpen
+              ? undefined
+              : () => {
+                  actions.onToggle(true);
+                }
+          }
+        />
       )}
       {arrival && <DeliveryEta {...arrival} className="order-card-eta" />}
       {state === 'delivered' && reviewBy !== null && (

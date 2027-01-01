@@ -5,13 +5,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import { compactCount, PriceTag } from '@/components/product/price-tag';
 import { ProductStage } from '@/components/product/product-stage';
 import { PromoIcon } from '@/components/icons/promo-icon';
+import { useFreeShipping, useHasGift } from '@/features/promotions/components/shop-offers';
 import { RestockButton } from '@/features/saved/components/restock-button';
 import { useWishlist } from '@/features/saved/components/saved-products';
 import { WishlistError } from '@/features/saved/components/wishlist-error';
 import { Link } from '@/i18n/navigation';
 import { AddToBagButton } from './add-to-bag-button';
 import { SaveHeart } from './save-heart';
-import { type IShopProductCardData, isFreeShipping, shortConditionLabel } from '../utils/product-card';
+import { type IShopProductCardData, shortConditionLabel } from '../utils/product-card';
 import '@/features/sales/styles/sales.css';
 import '../styles/product-save.css';
 
@@ -35,6 +36,8 @@ const Photo = ({ product, isPriority = false }: IShopProductCardProps) => {
   const { stock, discountPercent, salePriceVnd, listPriceVnd } = product;
   const isSale = discountPercent > 0 && salePriceVnd < listPriceVnd;
   const paidVnd = isSale ? salePriceVnd : listPriceVnd;
+  const isFreeShipping = useFreeShipping().some(({ minOrderVnd }) => paidVnd >= minOrderVnd);
+  const hasGift = useHasGift(Number(product.id));
   return (
     <Link href={product.href} className="mu-product-photo overflow-hidden">
       <ProductStage
@@ -53,11 +56,21 @@ const Photo = ({ product, isPriority = false }: IShopProductCardProps) => {
         {stock <= 0 ? <span className="tile-soldout">{t('soldOut')}</span> : null}
         {stock > 0 && isSale ? <span className="tile-ribbon">-{discountPercent}%</span> : null}
       </div>
-      {stock > 0 && product.isShopOwned && isFreeShipping(paidVnd) ? (
-        <span className="tile-freeship">
-          <PromoIcon name="truck" size={14} />
-          {tTile('freeship')}
-        </span>
+      {stock > 0 && product.isShopOwned && (isFreeShipping || hasGift) ? (
+        <div className="tile-offers">
+          {hasGift ? (
+            <span className="tile-gift">
+              <PromoIcon name="gift" size={14} />
+              {tTile('gift')}
+            </span>
+          ) : null}
+          {isFreeShipping ? (
+            <span className="tile-freeship">
+              <PromoIcon name="truck" size={14} />
+              {tTile('freeship')}
+            </span>
+          ) : null}
+        </div>
       ) : null}
     </Link>
   );
@@ -136,25 +149,22 @@ const Availability = ({ product: { stock, sold, discountEndsAt, discountPercent 
   const isScarce = stock > 0 && stock <= SCARCE_FROM;
   return (
     <div className="product-tile-availability">
-      {stock <= 0 ? (
-        <p className="tile-meta">
+      <p className="tile-meta">
+        <span>{t('sold', { count: compactCount(Math.max(0, sold), locale) })}</span>
+        {stock <= 0 ? (
           <span className="tile-stock-status is-empty">
             <i className="status-dot is-empty" aria-hidden="true" />
             {t('outOfStock')}
           </span>
-        </p>
-      ) : null}
-      {stock > 0 && (sold > 0 || isScarce) ? (
-        <p className="tile-meta">
-          {sold > 0 ? <span>{t('sold', { count: compactCount(sold, locale) })}</span> : null}
-          {isScarce ? (
-            <span className="tile-scarce">
-              <i aria-hidden="true" />
-              {t('left', { count: stock })}
-            </span>
-          ) : null}
-        </p>
-      ) : null}
+        ) : isScarce ? (
+          <span className="tile-scarce">
+            <i aria-hidden="true" />
+            {t('left', { count: stock })}
+          </span>
+        ) : (
+          <span>{t('inStock', { count: stock })}</span>
+        )}
+      </p>
       {countdown && countdown.leftMs < CLOCK_FROM_MS ? (
         <p className="tile-countdown">
           <PromoIcon name="clock" size={13} />

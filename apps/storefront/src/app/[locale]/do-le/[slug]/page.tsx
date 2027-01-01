@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { shopTerms } from '@/features/catalog/utils/shop-terms';
+import { getFreeShipping } from '@/features/promotions/utils/data';
 import { PartDetailPage } from '@/features/parts/pages/part-detail-page';
 import { getPart, type PartView } from '@/features/parts/utils/data';
 import { partPath, PARTS_PATH } from '@/features/parts/utils/search';
@@ -80,7 +81,7 @@ export default async function Page(props: IPartRouteProps) {
     <>
       <JsonLdScript data={[schema, crumbs]} />
       <PageTexts locale={locale} namespaces={['parts', 'experience']}>
-        <PartDetailPage part={part} terms={shopTerms(locale, salePriceVnd)} />
+        <PartDetailPage part={part} terms={shopTerms(locale, await getFreeShipping(), salePriceVnd)} />
       </PageTexts>
     </>
   );

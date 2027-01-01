@@ -9,7 +9,7 @@ export interface IThankYouPageProps extends IThankYouProps {
 export const ThankYouPage = ({ locale, ...placed }: IThankYouPageProps) => (
   <PageTexts
     locale={locale}
-    namespaces={['checkout', 'checkoutPayment', 'fulfillment', 'meeting', 'purchases', 'refusals', 'tiers']}
+    namespaces={['checkout', 'checkoutPayment', 'fulfillment', 'meeting', 'purchases', 'refusals', 'tiers', 'unboxing']}
   >
     <div className="thanks-page">
       <ThankYou {...placed} />

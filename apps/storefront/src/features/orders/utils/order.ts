@@ -62,6 +62,24 @@ export const stateOf = (order: IOrderView): OrderState => {
 const OFFER_STATES = { offered: 'OFFERED', accepted: 'AGREED', resolved: 'RESOLVED' } as const;
 
 /** How far the newest return got; `null` without one. An offer says more than the check before it. */
+const HOUR_MS = 3_600_000;
+
+/** Until when this order may ask for help on the web; null before it has arrived. */
+export const reportDeadlineOf = ({
+  deliveredAt,
+  returnWindowHours,
+}: Pick<Order, 'deliveredAt' | 'returnWindowHours'>): string | null =>
+  deliveredAt === null ? null : new Date(Date.parse(deliveredAt) + returnWindowHours * HOUR_MS).toISOString();
+
+/** While the parcel is on its way, and as long as what it holds may still be reported. Nothing is opened at a visit. */
+export const isUnboxingSoon = (order: IOrderView, now = Date.now()): boolean => {
+  if (order.fulfillmentMethod === 'DIRECT_MEETING' || order.returns.length > 0) return false;
+  const state = stateOf(order);
+  if (state === 'shipping') return true;
+  const deadline = state === 'delivered' ? reportDeadlineOf(order) : null;
+  return deadline !== null && now < Date.parse(deadline);
+};
+
 export const returnStateOf = ({ returns }: IOrderView) => {
   const newest = returns.toSorted((a, b) => b.id - a.id)[0];
   if (!newest) return null;

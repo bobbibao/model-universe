@@ -49,7 +49,7 @@ export const sessionOf = (values: Partial<CheckoutSession> = {}): CheckoutSessio
 });
 
 export const orderOf = (values: Partial<Order> = {}): Order => ({
-  ...{ id: 21, userId: 7, status: 'PROCESSING', salesChannel: 'WEBSITE', directSale: null },
+  ...{ id: 21, userId: 7, status: 'PROCESSING', salesChannel: 'WEBSITE', directSale: null, returnWindowHours: 24 },
   items: [
     {
       ...{ id: 1, productId: 3, productName: 'HG Aerial', imageUrl: '/uploads/a.webp', quantity: 2 },

@@ -1838,7 +1838,7 @@
 .mu-shell .product-tile .product-tile-badges {
   inset: 12px;
 }
-.mu-shell .product-tile :is(.tile-condition, .tile-soldout, .tile-ribbon, .tile-freeship) {
+.mu-shell .product-tile :is(.tile-condition, .tile-soldout, .tile-ribbon, .tile-freeship, .tile-gift) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1861,9 +1861,10 @@
 .mu-shell .product-tile .tile-ribbon {
   color: var(--p-sale);
 }
-.mu-shell .product-tile .tile-freeship {
-  left: 12px;
-  bottom: 12px;
+.mu-shell .product-tile .tile-gift {
+  border-color: var(--mu-gold);
+  color: var(--mu-gold-deep);
+  background: var(--mu-gold-soft);
 }
 .mu-shell .product-tile .product-tile-body {
   gap: 6px;

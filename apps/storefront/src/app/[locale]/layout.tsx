@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { AssistantProvider } from '@/features/assistant/components/assistant-provider';
+import { ShopOffersProvider } from '@/features/promotions/components/shop-offers';
 import { SavedProductsProvider } from '@/features/saved/components/saved-products';
 import { SessionProvider } from '@/features/session/components/session-provider';
 import { StorefrontShell } from '@/features/shell/components/storefront-shell';
@@ -81,7 +82,9 @@ export default async function LocaleRootLayout({
           <SessionProvider>
             <SavedProductsProvider>
               <AssistantProvider>
-                <StorefrontShell locale={locale}>{children}</StorefrontShell>
+                <ShopOffersProvider>
+                  <StorefrontShell locale={locale}>{children}</StorefrontShell>
+                </ShopOffersProvider>
               </AssistantProvider>
             </SavedProductsProvider>
           </SessionProvider>

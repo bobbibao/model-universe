@@ -144,8 +144,8 @@ describe('sitemap, robots, manifest, and llms.txt', () => {
     expect(body).toContain('https://modeluniverse.vn/vi/services/sell');
     expect(body).toContain('https://modeluniverse.vn/vi/huong-dan/gunpla-la-gi-phan-biet-hg-rg-mg-pg');
     expect(body).toContain('https://modeluniverse.vn/vi/cua-hang/mo-hinh-gunpla');
-    expect(body).toContain('đổi trả trong 30 ngày');
-    expect(body).toContain('return within 30 days');
+    expect(body).toContain('trong 24 giờ sau khi nhận');
+    expect(body).toContain('within 24 hours after delivery');
     expect(body).not.toContain('/assistant');
   });
 

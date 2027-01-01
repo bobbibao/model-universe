@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { PriceTag } from '@/components/product/price-tag';
+import { compactCount, PriceTag } from '@/components/product/price-tag';
 import { ProductStage } from '@/components/product/product-stage';
 import { AddToBagButton } from '@/features/catalog/components/add-to-bag-button';
 import { isEnglish } from '@/i18n/config';
@@ -67,6 +67,7 @@ export const PartCard = ({ part }: IPartCardProps) => {
           </div>
           <div className="product-tile-availability">
             <p className="tile-meta">
+              <span>{tTile('sold', { count: compactCount(part.sold, locale) })}</span>
               <span>{isSoldOut ? tTile('outOfStock') : t('left', { count: stock })}</span>
             </p>
           </div>

@@ -93,11 +93,12 @@ describe('the home page', () => {
       maximumPercent: 25,
       endsAt: '2026-12-26T05:00:00.000Z',
     };
+    const freeShipping = [{ code: 'FREESHIP10', minOrderVnd: 500_000, maxShippingVnd: 10_000 }];
     const photos = { shop: [], sale: [], vouchers: [], freeship: [], member: [] };
 
     const { unmount } = renderPage(
       <PageTexts locale="vi" namespaces={['home', 'homePromotions', 'tiers']}>
-        <HomeBanners sale={sale} photos={photos} />
+        <HomeBanners sale={sale} freeShipping={freeShipping} photos={photos} />
       </PageTexts>,
       'vi',
     );
@@ -107,7 +108,7 @@ describe('the home page', () => {
 
     renderPage(
       <PageTexts locale="en" namespaces={['home', 'homePromotions', 'tiers']}>
-        <HomeBanners sale={sale} photos={photos} />
+        <HomeBanners sale={sale} freeShipping={freeShipping} photos={photos} />
       </PageTexts>,
       'en',
     );

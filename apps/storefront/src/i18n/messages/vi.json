@@ -427,7 +427,7 @@
     "availableCount": "Còn hàng ({count})",
     "inspectionRequired": "Cần kiểm tra",
     "noDefects": "Không ghi nhận lỗi",
-    "unboxing": "Nên quay video mở hộp liên tục để hỗ trợ kiểm tra thiếu phụ kiện hoặc hư hỏng.",
+    "unboxing": "Hãy quay video liên tục từ trước lúc mở kiện. Shop cần video này để hỗ trợ khi hàng thiếu phụ kiện hoặc có lỗi.",
     "photo": "Ảnh {number}",
     "reviews": "Đánh giá của người mua",
     "noProductReviews": "Chưa có đánh giá cho mô hình này.",
@@ -479,7 +479,8 @@
     "terms": {
       "delivery": "Shop giao hàng toàn quốc. Phí vận chuyển tính theo địa chỉ khi đặt hàng; mã {code} giảm tới {amount} cho đơn từ {minimum}.",
       "payment": "Trả trước từ {percent}% tiền hàng rồi trả phần còn lại cho người giao (COD), hoặc chuyển khoản đủ một lần.",
-      "returns": "Bạn có thể yêu cầu đổi trả trong {days} ngày sau khi nhận hàng."
+      "returns": "Hàng lỗi hoặc khác mô tả: gửi yêu cầu kèm video mở hàng trong {hours} giờ sau khi nhận. Sau thời hạn này, bạn liên hệ shop qua Zalo, Messenger hoặc hotline.",
+      "deliveryOnly": "Shop giao hàng toàn quốc. Phí vận chuyển tính theo địa chỉ khi đặt hàng."
     },
     "brand": "Hãng",
     "modelCode": "Mã sản phẩm",
@@ -810,7 +811,7 @@
     "SHIPPING_ORIGIN_MISSING": "Shop chưa tính được phí giao cho giỏ này. Hãy chọn nhận tại shop hoặc nhắn shop.",
     "MEETING_CLOSED": "Lịch hẹn này không đổi được nữa.",
     "RETURN_NOT_DELIVERED": "Chỉ trả được hàng của đơn đã giao.",
-    "RETURN_TOO_LATE": "Đã hết 30 ngày để trả hàng.",
+    "RETURN_TOO_LATE": "Đã hết hạn gửi yêu cầu trên web. Bạn liên hệ shop qua Zalo, Messenger hoặc hotline để được hỗ trợ.",
     "RETURN_QUANTITY": "Số lượng trả nhiều hơn số còn được trả. Hãy tải lại trang.",
     "RETURN_VIDEO_REQUIRED": "Hãy tải lên video mở hàng cho thấy vấn đề.",
     "NO_OPEN_OFFER": "Phương án này không còn chờ trả lời.",
@@ -1108,7 +1109,7 @@
   },
   "returns": {
     "title": "Trả hàng và hỗ trợ mô hình",
-    "deadline": "Có thể gửi yêu cầu đến {date} theo thời hạn trả hàng hiện tại là 30 ngày.",
+    "deadline": "Gửi yêu cầu trước {time}. Sau thời hạn này, bạn liên hệ shop qua Zalo, Messenger hoặc hotline.",
     "case": "Yêu cầu #{id}",
     "proposedRefund": "Đề xuất hoàn: {amount}",
     "status": {
@@ -1136,7 +1137,7 @@
     "toastCreated": "Đã gửi yêu cầu hỗ trợ.",
     "request": "Gửi yêu cầu hỗ trợ",
     "intro": "Chọn mô hình và mô tả điểm khác với tình trạng đã thoả thuận. Cần một video quay liên tục từ lúc mở kiện tới khi thấy rõ lỗi; có thể thêm ảnh.",
-    "windowClosed": "Đã hết thời hạn gửi yêu cầu 30 ngày hiện tại. Liên hệ cửa hàng để được hỗ trợ thêm.",
+    "windowClosed": "Đã hết hạn gửi yêu cầu trên web. Bạn liên hệ shop qua một trong các kênh dưới đây để được hỗ trợ.",
     "quantity": "Số lượng (tối đa {max})",
     "noReturn": "Không chọn",
     "reason": "Lý do",
@@ -1145,6 +1146,33 @@
     "rejection": "Lý do kiểm tra: {reason}",
     "videoRequired": "Vui lòng tải lên video mở hàng cho thấy lỗi.",
     "removeEvidence": "Bỏ tệp {name} khỏi yêu cầu"
+  },
+  "unboxing": {
+    "kicker": "Quan trọng khi nhận hàng",
+    "title": "Quay video mở hàng",
+    "titleArrived": "Hàng đã tới: quay video trước khi mở",
+    "lead": "Quay liên tục từ trước lúc mở kiện cho tới khi kiểm tra xong. Không có video đầy đủ, shop khó hỗ trợ khi hàng thiếu hoặc có lỗi.",
+    "steps": {
+      "before": {
+        "title": "Trước khi mở",
+        "text": "Quay toàn bộ kiện hàng, rõ mã vận đơn và tình trạng bên ngoài."
+      },
+      "open": {
+        "title": "Trong lúc mở",
+        "text": "Quay một mạch, không tạm dừng, không cắt ghép hay chỉnh sửa."
+      },
+      "check": {
+        "title": "Kiểm tra hàng",
+        "text": "Quay rõ mô hình, phụ kiện đi kèm và các chi tiết."
+      },
+      "report": {
+        "title": "Nếu có vấn đề",
+        "text": "Giữ nguyên bao bì, không tự sửa hay dán, báo shop trong {hours} giờ."
+      }
+    },
+    "later": "Quá thời hạn trên, bạn vẫn liên hệ được shop qua:",
+    "deadline": "Gửi yêu cầu trên web trước {time}. Sau đó, bạn liên hệ shop qua:",
+    "reportNow": "Báo lỗi cho shop"
   },
   "requests": {
     "photoOnly": "Hãy chọn ảnh JPG, PNG hoặc WebP.",
@@ -1288,7 +1316,8 @@
     "rewardType": {
       "fixed": "Giảm tiền",
       "percent": "Giảm phần trăm",
-      "gift": "Quà hiện có"
+      "gift": "Quà hiện có",
+      "freeship": "Freeship"
     },
     "giftUnavailable": "Hết hàng",
     "redemptionNote": "Điểm được trừ ngay khi đổi. Kiểm tra đơn tối thiểu, mức giảm tối đa và hạn dùng trước khi đổi.",
@@ -1354,7 +1383,10 @@
     "confirmCancel": "Xác nhận hủy yêu cầu này?",
     "claimDate": "Gửi ngày {day}",
     "tooManyFiles": "Mỗi lần gửi tối đa {max} tệp.",
-    "claimHistory": "Yêu cầu đã gửi"
+    "claimHistory": "Yêu cầu đã gửi",
+    "freeshipTitle": "Freeship {amount}",
+    "walletFreeship": "Giảm phí vận chuyển tới {amount}",
+    "anyOrder": "Mọi đơn hàng"
   },
   "notices": {
     "filterLabel": "Lọc thông báo",
@@ -3512,7 +3544,9 @@
     "rating": "{rating} trên 5 sao từ {count} người mua",
     "outlet": "Outlet",
     "seeAll": "Xem tất cả",
-    "askToOrder": "Xem và đặt với shop"
+    "askToOrder": "Xem và đặt với shop",
+    "gift": "Quà tặng",
+    "inStock": "Còn {count}"
   },
   "serviceForm": {
     "itemType": "Loại hàng",

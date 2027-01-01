@@ -115,6 +115,7 @@ export const saleEventOf = (id: number, status: 'running' | 'upcoming' | 'ended'
               scale: '1/72',
               rating: 0,
               reviewCount: 0,
+              sold: 7,
               imageUrl: '/uploads/ao-bing.webp',
             },
             ...{ condition: 'new', conditionLabels: [], listPriceVnd: 1_000_000, discountPercent: 20 },
@@ -124,6 +125,9 @@ export const saleEventOf = (id: number, status: 'running' | 'upcoming' | 'ended'
 });
 const EVENTS = [saleEventOf(1, 'running', -10), saleEventOf(2, 'upcoming', 24), saleEventOf(3, 'ended', -100)];
 
+/** As the shop starts: one code for everybody. */
+const FREE_SHIPPING = [{ code: 'FREESHIP10', minOrderVnd: 500_000, maxShippingVnd: 10_000 }];
+
 const SWORDS = { slug: 'kiem', name: 'Kiếm', nameEn: 'Swords' };
 const WEAPONS = { slug: 'vu-khi', name: 'Vũ khí mô hình', nameEn: null };
 const FROM_KIT = { key: 'new_from_kit', name: 'Mới tháo bộ', nameEn: 'New, taken from a kit', isNew: true };
@@ -131,7 +135,7 @@ const FROM_KIT = { key: 'new_from_kit', name: 'Mới tháo bộ', nameEn: 'New, 
 export const partOf = (values: Partial<PartView> = {}): PartView => ({
   ...{ id: 40, slug: 'kiem-destiny', sku: 'UM-DL-VK-0001', name: 'Kiếm Destiny', imageUrl: '/uploads/kiem.webp' },
   ...{ category: SWORDS, categories: [SWORDS], condition: FROM_KIT, modelNames: ['MG Destiny', 'RG Destiny'] },
-  ...{ listPriceVnd: 200_000, salePriceVnd: 200_000, discountPercent: 0, saleEndsAt: null, stock: 3 },
+  ...{ listPriceVnd: 200_000, salePriceVnd: 200_000, discountPercent: 0, saleEndsAt: null, stock: 3, sold: 5 },
   ...{ updatedAt: '2026-12-22T02:00:00.000Z', images: ['/uploads/kiem-2.webp'], description: null },
   models: [
     {
@@ -166,7 +170,8 @@ const answerTo = ({ pathname, searchParams }: URL): unknown => {
   const [, , , resource, key, detail] = pathname.split('/');
   if (resource === 'categories') return CATEGORIES;
   if (resource === 'condition-types' || resource === 'condition-nodes') return [];
-  if (resource === 'gifts') return [];
+  if (resource === 'gifts') return key === 'products' ? { productIds: [] } : [];
+  if (resource === 'promotions' && key === 'free-shipping') return FREE_SHIPPING;
   if (resource === 'sales')
     return key ? EVENTS.find(({ id }) => String(id) === key) : EVENTS.filter(({ status }) => status === 'running');
   if (resource === 'sellers') return key === '4' ? { id: 4, displayName: 'Kệ Gundam An' } : undefined;

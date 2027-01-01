@@ -146,6 +146,29 @@ describe('after the payment page', () => {
       expect(screen.getByText(text)).toBeInTheDocument();
   });
 
+  it('asks in large letters to film the opening of the parcel, right after the order is placed', async () => {
+    fakeVisitorApi({ ...SIGNED_IN, [ORDER]: { body: orderOf() }, [SHIPMENTS]: { body: [] } });
+    show(await ThankYouPage(props({ orderId: '21' })));
+    const notice = within(await screen.findByRole('region', { name: 'Quay video mở hàng' }));
+    expect(notice.getByRole('heading', { level: 2, name: 'Quay video mở hàng' })).toBeInTheDocument();
+    expect(notice.getAllByRole('listitem')).toHaveLength(4);
+    expect(notice.getByText(/rõ mã vận đơn/)).toBeInTheDocument();
+    expect(notice.getByText(/báo shop trong 24 giờ/)).toBeInTheDocument();
+    expect(notice.getByRole('link', { name: 'Zalo' })).toBeInTheDocument();
+    expect(notice.queryByRole('button', { name: 'Báo lỗi cho shop' })).not.toBeInTheDocument();
+  });
+
+  it('asks nothing of who collects the order at the shop', async () => {
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      [ORDER]: { body: orderOf({ fulfillmentMethod: 'DIRECT_MEETING' }) },
+      'GET /api/v1/shipping/showroom': { body: { showroom: null } },
+    });
+    show(await ThankYouPage(props({ orderId: '21' })));
+    expect(await screen.findByRole('link', { name: 'Xem đơn hàng của bạn' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Quay video mở hàng' })).not.toBeInTheDocument();
+  });
+
   it('shows when the customer comes for the order', async () => {
     const requested = { address: '1 Đường Thử', city: 'Thành phố Hồ Chí Minh', date: '2026-12-28', slot: '09-12' };
     const meeting = { status: 'WAITING_FOR_APPOINTMENT', requested, changeRequest: null, history: [] };
@@ -478,6 +501,36 @@ describe('the orders of a customer', () => {
     expect(screen.getByText('TEST2')).toBeInTheDocument();
     press('Cập nhật trạng thái mới nhất');
     expect(await screen.findByText(/1 phút/)).toBeInTheDocument();
+  });
+
+  it('reminds of the film while the parcel is on its way, and until its faults can be reported no more', async () => {
+    const NOTICE = { name: 'Quay video mở hàng' };
+    const showIn = async (values: Partial<Order>) => {
+      fakeVisitorApi(ordersOf(orderOf(values)));
+      const page = show(await OrderHistoryPage(props()));
+      await screen.findByText('Đơn MU21');
+      return page;
+    };
+    const shipped = await showIn({ status: 'SHIPPED' });
+    expect(screen.getByRole('region', NOTICE)).toHaveTextContent('báo shop trong 24 giờ');
+    shipped.unmount();
+
+    // It arrived an hour ago, by the clock of this test.
+    const arrived = await showIn({ status: 'DELIVERED', deliveredAt: '2026-12-24T02:10:00.000Z' });
+    const notice = within(screen.getByRole('region', NOTICE));
+    expect(notice.getByRole('heading', { name: 'Hàng đã tới: quay video trước khi mở' })).toBeInTheDocument();
+    expect(notice.getByText(/^Gửi yêu cầu trên web trước 09:10 25\/12\/26/)).toBeInTheDocument();
+    fireEvent.click(notice.getByRole('button', { name: 'Báo lỗi cho shop' }));
+    expect(screen.getByRole('button', { name: 'Thu gọn' })).toHaveAttribute('aria-expanded', 'true');
+    arrived.unmount();
+
+    const late = await showIn({ status: 'DELIVERED', deliveredAt: '2026-12-23T03:09:00.000Z' });
+    expect(screen.queryByRole('region', NOTICE)).not.toBeInTheDocument();
+    late.unmount();
+
+    // Bought while 30 days were the rule.
+    await showIn({ status: 'DELIVERED', deliveredAt: '2026-12-01T03:00:00.000Z', returnWindowHours: 720 });
+    expect(screen.getByRole('region', NOTICE)).toHaveTextContent('báo shop trong 720 giờ');
   });
 
   it('asks the shop to cancel one that is paid, with a reason', async () => {

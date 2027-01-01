@@ -1,0 +1,157 @@
+/* The notice to film the opening of a parcel: dark, so that nobody passes over it. */
+.unboxing-notice {
+  display: grid;
+  gap: 18px;
+  margin: 0 0 24px;
+  padding: 22px;
+  border: 2px solid var(--mu-gold);
+  border-radius: var(--mu-r-panel);
+  color: #fff;
+  background: #102a43;
+}
+.unboxing-notice header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.unboxing-camera {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: #102a43;
+  background: var(--mu-gold);
+}
+.unboxing-kicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mu-gold-light);
+}
+.unboxing-notice :is(h2, h3, h4) {
+  margin: 2px 0 4px;
+  font-size: clamp(20px, 2.4vw, 27px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+}
+.unboxing-notice header p:last-child {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #dbe5ee;
+}
+.unboxing-notice ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.unboxing-notice li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: #dbe5ee;
+  background: rgb(255 255 255 / 0.08);
+}
+.unboxing-notice li svg {
+  margin-bottom: 4px;
+  color: var(--mu-gold-light);
+}
+.unboxing-notice li strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+.unboxing-notice footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+}
+.unboxing-notice footer > p:first-child {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mu-gold-light);
+}
+.unboxing-notice footer button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--mu-r-control);
+  font-weight: 600;
+  color: #102a43;
+  background: var(--mu-gold);
+  cursor: pointer;
+}
+.shop-channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.shop-channels a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid currentcolor;
+  border-radius: var(--mu-r-control);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.unboxing-notice .shop-channels a {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.35);
+}
+.unboxing-notice :is(a, button):focus-visible {
+  outline: 2px solid var(--mu-gold-light);
+  outline-offset: 2px;
+}
+/* In the list of orders it keeps to the width of its card. */
+.order-card > .unboxing-notice {
+  margin: 12px 16px;
+  padding: 18px;
+}
+
+@media (max-width: 1023px) {
+  .unboxing-notice ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .unboxing-notice {
+    padding: 18px 16px;
+  }
+  .unboxing-notice header {
+    align-items: start;
+  }
+  .unboxing-camera {
+    width: 48px;
+    height: 48px;
+  }
+  .unboxing-notice ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .unboxing-notice li {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 12px;
+  }
+  .unboxing-notice li svg {
+    grid-row: span 2;
+    margin: 0;
+    align-self: center;
+  }
+}

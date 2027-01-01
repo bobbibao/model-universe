@@ -6,7 +6,7 @@ import {
   type ProductListQuery,
 } from '@/features/catalog/utils/data';
 import { toProductCardData } from '@/features/catalog/utils/product-card';
-import { getPromotions } from '@/features/promotions/utils/data';
+import { getFreeShipping, getPromotions } from '@/features/promotions/utils/data';
 import { RecommendationShelf } from '@/features/recommendations/components/recommendation-shelf';
 import { HomeReviews } from '@/features/reviews/components/home-reviews';
 import { listLatestReviews } from '@/features/reviews/utils/data';
@@ -42,22 +42,24 @@ const shelfOf = (query: ProductListQuery) =>
 
 /** In the order in which a shopper decides: what is sold, the offers, what others buy and say, then what is new. */
 export const HomePage = async ({ locale }: IHomePageProps) => {
-  const [featuredPicked, promotions, events, bestSellerItems, newest, goodPrices, brands, reviews] = await Promise.all([
-    listProducts({ isFeatured: 'true', sort: 'newest', perPage: FEATURED_PRODUCT_COUNT })
-      .then(({ items }) => items)
-      .catch(() => []),
-    getPromotions().catch(() => null),
-    listSaleEvents().catch(() => []),
-    listProducts({ isInStock: 'true', perPage: SHELF, sort: 'best_selling' })
-      .then(({ items }) => items)
-      .catch(() => []),
-    shelfOf({ sort: 'newest' }),
-    shelfOf({ sort: 'best_selling', maxListPriceVnd: GOOD_PRICE_VND }),
-    getProductFilters()
-      .then(({ brandNames }) => brandNames)
-      .catch(() => []),
-    listLatestReviews().catch(() => []),
-  ]);
+  const [featuredPicked, promotions, events, bestSellerItems, newest, goodPrices, brands, reviews, freeShipping] =
+    await Promise.all([
+      listProducts({ isFeatured: 'true', sort: 'newest', perPage: FEATURED_PRODUCT_COUNT })
+        .then(({ items }) => items)
+        .catch(() => []),
+      getPromotions().catch(() => null),
+      listSaleEvents().catch(() => []),
+      listProducts({ isInStock: 'true', perPage: SHELF, sort: 'best_selling' })
+        .then(({ items }) => items)
+        .catch(() => []),
+      shelfOf({ sort: 'newest' }),
+      shelfOf({ sort: 'best_selling', maxListPriceVnd: GOOD_PRICE_VND }),
+      getProductFilters()
+        .then(({ brandNames }) => brandNames)
+        .catch(() => []),
+      listLatestReviews().catch(() => []),
+      getFreeShipping(),
+    ]);
   const featured = mergeFeaturedProducts(featuredPicked, bestSellerItems);
   const bestSellers = bestSellerItems.map(toProductCardData);
   const tHome = textsFor(locale, 'home');
@@ -68,7 +70,7 @@ export const HomePage = async ({ locale }: IHomePageProps) => {
 
   return (
     <>
-      <AnnouncementTicker locale={locale} />
+      <AnnouncementTicker locale={locale} freeShipping={freeShipping} />
       <PageTexts
         locale={locale}
         namespaces={['home', 'homePromotions', 'promotions', 'refusals', 'tiers', 'voucherTerms']}
@@ -76,6 +78,7 @@ export const HomePage = async ({ locale }: IHomePageProps) => {
         <section className="home-promos mu-wrap">
           <HomeBanners
             sale={event && saleHref !== undefined ? { ...event, href: saleHref } : undefined}
+            freeShipping={freeShipping}
             photos={{
               shop: shopPhotos(featured, getStorefrontEnv().mediaUrl),
               sale: salePhotos(event?.products ?? [], featured),

@@ -40,7 +40,14 @@ const itemOf = (values: Partial<WalletItem> = {}): WalletItem => ({
   ...{ couponId: 5, giftProductId: null, rewardSnapshot: {}, shipping: null },
   ...{ fulfilledAt: null, fulfillmentReference: null, createdAt: NOW },
   coupon: {
-    ...{ id: 5, code: 'MU-THU', discountPercent: 0, fixedAmountVnd: 50_000, maxDiscountVnd: 50_000 },
+    ...{
+      id: 5,
+      code: 'MU-THU',
+      discountPercent: 0,
+      fixedAmountVnd: 50_000,
+      maxDiscountVnd: 50_000,
+      maxShippingVnd: null,
+    },
     ...{ minOrderVnd: 500_000, expirationDate: '2099-01-23T00:00:00.000Z', reservedOrderId: null, usedAt: null },
   },
   ...values,
@@ -132,12 +139,50 @@ describe('the points of a member', () => {
     expect(second).toEqual(first);
   });
 
+  it('offers free shipping for points, and names it in the wallet', async () => {
+    const reward = { key: 'freeship-30000', kind: 'freeship', points: 35, amount: 30_000, maxDiscountVnd: 0 } as const;
+    const coupon = {
+      ...{
+        id: 6,
+        code: 'MU-SHIP',
+        discountPercent: 0,
+        fixedAmountVnd: 0,
+        maxDiscountVnd: null,
+        maxShippingVnd: 30_000,
+      },
+      ...{ minOrderVnd: 500_000, expirationDate: '2099-01-23T00:00:00.000Z', reservedOrderId: null, usedAt: null },
+    };
+    const { callsOf } = open({
+      [MEMBERSHIP]: {
+        body: membershipOf({
+          rewards: [...membershipOf().rewards, { ...reward, minOrderVnd: 500_000 }],
+          wallet: [itemOf({ rewardKey: reward.key, coupon })],
+        }),
+      },
+      [REDEEM]: { body: itemOf() },
+    });
+    expect(await screen.findByText(/^Giảm phí vận chuyển tới 30\.000/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Freeship' }));
+    expect(screen.getByRole('heading', { name: /^Freeship 30\.000/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi thưởng' }));
+    await waitFor(() => {
+      expect(callsOf(REDEEM)).toEqual([expect.objectContaining({ rewardKey: 'freeship-30000' })]);
+    });
+  });
+
+  it('has no place for free shipping while the shop gives none for points', async () => {
+    open({ [MEMBERSHIP]: { body: membershipOf() } });
+    expect(await screen.findByRole('tab', { name: 'Giảm tiền' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Freeship' })).not.toBeInTheDocument();
+  });
+
   it('words each line of the history', async () => {
     open({
       [MEMBERSHIP]: {
         body: membershipOf({
           history: [
             entryOf(9, 'redeem', -60, { rewardKey: 'fixed-60' }),
+            entryOf(10, 'redeem', -35, { rewardKey: 'freeship-30000' }),
             entryOf(8, 'wheel', 5, {}, 'Vòng quay: 5 điểm'),
             entryOf(4, 'wheel', 0, {}, 'Vòng quay: Chúc may mắn'),
             entryOf(7, 'reverse', -1, { orderId: 21, eligibleVnd: 700_000 }),
@@ -151,6 +196,7 @@ describe('the points of a member', () => {
       },
     });
     expect(await screen.findByText(/Voucher giảm 50\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/^Freeship 30\.000/)).toBeInTheDocument();
     expect(screen.getByText('Trúng 5 điểm')).toBeInTheDocument();
     expect(screen.getByText('Chúc may mắn')).toBeInTheDocument();
     expect(screen.getByText('Tính lại điểm: đơn #21')).toBeInTheDocument();

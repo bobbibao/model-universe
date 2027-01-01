@@ -1,4 +1,3 @@
-import { FREE_SHIPPING_TIERS } from '@mu/domain';
 import type { ProductCardView, ProductUnitView } from './data';
 
 export interface IShopProductCardData {
@@ -24,10 +23,6 @@ export interface IShopProductCardData {
   /** Goods of a partner have no member price and no code of the shop. */
   readonly isShopOwned: boolean;
 }
-
-/** Whether one of them alone is enough for a code with free shipping. */
-export const isFreeShipping = (priceVnd: number): boolean =>
-  FREE_SHIPPING_TIERS.some(({ minOrderVnd }) => priceVnd >= minOrderVnd);
 
 /** The price without the discount, and beside it what a customer pays while one runs. */
 export const toPrices = ({ listPriceVnd, salePriceVnd, discountPercent }: ProductCardView) =>

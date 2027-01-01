@@ -14,6 +14,7 @@ export const toSaleCard = (
     salesChannel,
     rating,
     reviewCount,
+    sold,
     condition,
     conditionLabels,
     ...prices
@@ -39,7 +40,7 @@ export const toSaleCard = (
     discountEndsAt: isRunning ? endsAt : null,
     rating,
     reviewCount,
-    sold: 0,
+    sold,
     stock,
     // Only goods of the shop itself are ever in a sale.
     isShopOwned: true,

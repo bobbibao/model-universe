@@ -121,7 +121,7 @@ describe('the page of a product', () => {
 
   it('says what comes with the purchase, and what to do with a model one has already', async () => {
     await renderProduct(ProductPage(propsOf('mg-rx-78-2-new')));
-    expect(screen.getByText(/^Miễn phí vận chuyển tới 30\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/^Miễn phí vận chuyển tới 10\.000/)).toBeInTheDocument();
     // A member pays 10% less, so the points are for that.
     expect(screen.getByText(/^Giá thành viên 900\.000/)).toBeInTheDocument();
     expect(screen.getByText('Tích 22 điểm')).toBeInTheDocument();
