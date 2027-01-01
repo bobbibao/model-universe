@@ -1,7 +1,7 @@
 import { type Method } from './api-client.ts';
 
 /** URLs that others call: the agent and the providers. They stay as they are, and so do the agent's answers. */
-export const CALLED_BY_OTHERS =
+const CALLED_BY_OTHERS =
   /^\/api\/(?:agent\/v1|auth\/google|payments\/(?:payos\/webhook|bank\/confirmation)|shipping\/superai\/webhook)\b/;
 
 const ID = String.raw`(\d+)`;
@@ -149,7 +149,7 @@ interface INamedInPath {
   readonly orderId?: number | undefined;
   readonly couponCode?: string | undefined;
 }
-/** Where the new server answers a request of today's shop. */
+/** Where the new server answers a request of the first shop. */
 export const newServerRoute = (
   method: Method,
   path: string,

@@ -1,8 +1,7 @@
 # Business rules
 
-The rules of the shop that a person decides. Today: sale events, and on the new server the
-owner's capital and profit and loose parts. The other rules are still in
-`apps/web-ecommerce/docs/business/` and move to `docs/business/` with the cutover (`docs/RUNBOOK.md` section 15).
+The rules of the shop that a person decides: sale events, the owner's capital and profit, loose parts, goods of partners
+and visits. The other rules are in `docs/business/`.
 
 ## Sale events and calculated catalog prices
 
@@ -11,7 +10,7 @@ top of the homepage, and above an unsearched catalog. No sample campaigns or art
 
 ### Pricing
 
-The specification remains [pricing and vouchers 4.0](../apps/web-ecommerce/docs/business/pricing-voucher-specification.md).
+The specification remains [pricing and vouchers 4.0](business/pricing-voucher-specification.md).
 The product editor accepts a market reference **S** (the desired member price), and the number of ordinary issues.
 It derives these outputs on both client and server:
 

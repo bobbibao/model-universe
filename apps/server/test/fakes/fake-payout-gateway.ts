@@ -5,7 +5,7 @@ import type { IPayoutRequest, IProviderPayout, PayoutState } from '#modules/sale
 
 const unavailable = () => new UnavailableError('payOS did not confirm the payout.', { reason: 'PAYOUT_UNCONFIRMED' });
 
-/** payOS payouts as the tests of today's shop imitate them. */
+/** payOS payouts as the tests of the first shop imitate them. */
 export class FakePayoutGateway implements IPayoutGateway {
   isEnabled = true;
   /** What payOS received, each a transfer of real money. */

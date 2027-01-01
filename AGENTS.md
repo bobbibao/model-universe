@@ -1,7 +1,7 @@
 # Code guidelines
 
-For `apps/server`, `apps/admin`, `apps/storefront`, `packages/*` and `tooling/*`. `apps/web-ecommerce` and
-`apps/agent-service` keep the conventions in `CLAUDE.md` and their own docs. New to the server? Start with `apps/server/README.md`.
+For `apps/server`, `apps/admin`, `apps/storefront`, `packages/*` and `tooling/*`. `apps/agent-service`
+keeps the conventions in `CLAUDE.md` and its own docs. New to the server? Start with `apps/server/README.md`.
 
 These are defaults, not laws: follow them unless the situation calls for something else, and then say why in the pull
 request. Judgement beats blind rule-following.
@@ -37,7 +37,7 @@ pnpm contracts      # writes the OpenAPI document and the typed client; commit t
 8. Share behaviour through a base class only when several modules really repeat it; otherwise compose.
 9. Folders go by business area, module, layer, then aggregate: `modules/growth/marketing/domain/ads/`.
 10. The admin builds its screens from the atoms, molecules, organisms and templates of `packages/ui`; add a variant
-    instead of copying a component. The storefront keeps the look of today's shop with components of its own.
+    instead of copying a component. The storefront keeps the look of the first shop with components of its own.
 
 ## Inside a server module
 

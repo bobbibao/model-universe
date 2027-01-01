@@ -1,5 +1,5 @@
 /**
- * Where every table and column of today's shop database goes in the new one: the single source for the load script,
+ * Where every table and column of the first shop database goes in the new one: the single source for the load script,
  * its checks and the report.
  *
  * Tables move from `public` into their module's schema and columns become snake_case; `TABLE_NAMES`, `COLUMN_NAMES` and

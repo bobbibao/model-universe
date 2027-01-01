@@ -11,7 +11,7 @@ export interface IBankAccount {
   readonly holder: string;
 }
 
-/** What the bank must repeat to prove that it paid the approved account. The same value as in today's shop. */
+/** What the bank must repeat to prove that it paid the approved account. The same value as in the first shop. */
 export const accountHash = ({ bank, number, holder }: IBankAccount): string =>
   createHash('sha256').update(JSON.stringify({ bank, number, holder })).digest('hex');
 

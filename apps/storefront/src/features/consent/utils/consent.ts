@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { visitorApi } from '@/lib/api/visitor-api';
 
-/** The name and the form of today's shop, so that nobody is asked again. */
+/** The name and the form of the first shop, so that nobody is asked again. */
 const COOKIE_NAME = 'consent';
 const MAX_AGE_SECONDS = 180 * 24 * 60 * 60;
 

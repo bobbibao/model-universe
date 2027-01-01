@@ -4,7 +4,7 @@ import type { IPayoutProgress } from '../../domain/payout.js';
 import type { IAutoApproval, IPaidFrom } from '../../domain/refund-to-source.policy.js';
 import type { IRefundHistoryEntry, RefundPurpose, RefundStatus } from '../../domain/refund.entity.js';
 
-/** `details` under the names of today's shop. */
+/** `details` under the names of the first shop. */
 export interface IMoneyOperationDetails {
   readonly reason: string;
   readonly account: IBankAccount;
@@ -15,7 +15,7 @@ export interface IMoneyOperationDetails {
   readonly payout?: IPayoutProgress;
 }
 
-/** Refunds, under the table name of today's shop. The database refuses to change their terms or to delete one. */
+/** Refunds, under the table name of the first shop. The database refuses to change their terms or to delete one. */
 @Table({ schema: 'refunds', tableName: 'money_operation', underscored: true })
 export class MoneyOperationModel extends Model {
   @Column({ type: DataType.INTEGER, allowNull: false }) declare version: number;

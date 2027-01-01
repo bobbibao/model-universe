@@ -17,7 +17,7 @@ interface IUnsettledList {
 const goodsIn = (item: Item): Item => (item.product as Item | undefined) ?? item;
 
 /**
- * Lists that today's shop sorts by one value only. PostgreSQL returns equal rows in any order, so two recordings of the
+ * Lists that the first shop sorts by one value only. PostgreSQL returns equal rows in any order, so two recordings of the
  * same shop already disagree about them.
  */
 const UNSETTLED: readonly IUnsettledList[] = [

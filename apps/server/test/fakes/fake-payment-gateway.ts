@@ -17,7 +17,7 @@ export const providerTransaction = (reference: string, amountVnd: number): IProv
   accountName: 'NGUYEN VAN A',
 });
 
-/** payOS as the tests of today's shop imitate it: it remembers what it was asked and answers what a test sets. */
+/** payOS as the tests of the first shop imitate it: it remembers what it was asked and answers what a test sets. */
 export class FakePaymentGateway implements IPaymentGateway {
   isEnabled = true;
   readonly created: ICreateLinkRequest[] = [];

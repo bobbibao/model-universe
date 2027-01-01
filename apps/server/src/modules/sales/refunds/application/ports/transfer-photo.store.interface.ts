@@ -3,7 +3,7 @@ import type { ITransferPhoto } from '../../domain/refund.entity.js';
 
 /**
  * Photos of transfers, in the private storage of the media module. It checks them when they are uploaded, as
- * `EvidenceService` of today's shop: JPG, PNG or WebP by content, at most 10 MB, with a SHA-256. A customer never reads
+ * `EvidenceService` of the first shop: JPG, PNG or WebP by content, at most 10 MB, with a SHA-256. A customer never reads
  * one.
  */
 export interface ITransferPhotoStore {

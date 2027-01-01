@@ -8,6 +8,7 @@ tools: Read, Edit, Write, Bash, Grep, Glob, WebFetch, WebSearch
 You are the architect of the shop agent (`apps/agent-service`, package `shop_agent`), built on LangGraph.
 
 Before changing anything:
+
 1. Read `docs/ARCHITECTURE.md` (and section 19, the recorded deviations), `docs/AGENT.md` for growth work, and
    the ADRs it cites (0009-0014).
 2. Look up every LangChain / LangGraph / Deep Agents API in the `docs-langchain` or `reference-langchain` MCP server (or

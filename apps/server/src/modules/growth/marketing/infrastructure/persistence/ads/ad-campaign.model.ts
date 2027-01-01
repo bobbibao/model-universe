@@ -17,7 +17,7 @@ export class AdCampaignModel extends Model {
   @Column(DataType.DATE) declare endsAt: Date | null;
   @Column(DataType.DATE) declare activatedAt: Date | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare linkPath: string;
-  /** Written by today's shop too, see `ad-creative.schema.ts`. */
+  /** Written by the first shop too, see `ad-creative.schema.ts`. */
   @Column({ type: DataType.JSONB, allowNull: false }) declare creative: object;
   @Column({ type: DataType.JSONB, allowNull: false }) declare platformData: Record<string, string>;
   @Column({ type: DataType.BOOLEAN, allowNull: false }) declare isStopPending: boolean;

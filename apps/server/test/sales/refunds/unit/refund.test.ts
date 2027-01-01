@@ -60,7 +60,7 @@ describe('Refund.request', () => {
     });
   });
 
-  it("has the fingerprints of today's shop, so that its open refunds stay valid", () => {
+  it('has the fingerprints of the first shop, so that its open refunds stay valid', () => {
     // Computed with the JSON that `MoneyOperationsService.request` hashes.
     expect(requested().props).toMatchObject({
       accountHash: '7f64917ac15ae360d6a5230c0f82bfe3f281272dc1cdcbb57fe2308ef11b0503',

@@ -55,7 +55,7 @@ interface INewRefund {
   /** `null`: approved by the policy, without a reviewer. */
   readonly approvedBy?: number | null;
 }
-/** A refund of 200,000 VND as today's shop stores it. */
+/** A refund of 200,000 VND as the first shop stores it. */
 const addRefund = async (
   entityId: number,
   { purpose = 'purchase_refund', status = 'approved', approvedBy = REVIEWER }: INewRefund = {},

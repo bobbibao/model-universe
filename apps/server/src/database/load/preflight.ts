@@ -3,8 +3,8 @@ import { type ITable, locationOf, matchTables, readColumns, withTables } from '.
 import { ADDED_COLUMNS, IGNORED_TABLES, MAPPED_TABLES, RESHAPED } from './mapping.js';
 
 /** The last of the old shop's migrations this mapping was written for, and how many there are up to it. */
-export const LAST_OLD_MIGRATION = '2026-12-13-70-checkout-breakdown';
-export const OLD_MIGRATION_COUNT = 82;
+const LAST_OLD_MIGRATION = '2026-12-13-70-checkout-breakdown';
+const OLD_MIGRATION_COUNT = 82;
 
 interface ICheckConstraint {
   readonly table: string;

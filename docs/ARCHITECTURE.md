@@ -10,15 +10,15 @@
 signal kinds. The LLM writes three pieces of prose and has no tools (ADR-0008). More than half of the code
 re-implements things that are library features today:
 
-| Built by hand in v1 | About | Replaced in v2 by |
-|---|---|---|
-| Workflow engine: a workflow coordinator, per-process claims, scheduler, run-progress SSE | 430 lines | LangGraph runs (one active run per thread), crons, streaming |
-| `Improvement` aggregate (14 statuses), JSONB serialization, repositories, optimistic locking, schema versions | 1,000 | graph state + checkpointer |
-| Question / Answer / Directive, expiry, signed answer links | 300 | `interrupt()` and `Command(resume=...)` |
-| `ReasoningPort`, two LLM clients, prompt files, output validation, rule fallback, spend table | 800 | `init_chat_model`, `create_agent`, middleware |
-| Keyword search over SOPs and cases | 60 | vector store and Store semantic search |
-| Notification dispatcher, four channels, recipient directory, delivery log, channel webhooks | 750 | the inbox is the list of interrupted threads |
-| FastAPI app, routers, DTOs; on the web side the v1 console service (500 lines of field mapping), the events webhook and two tables | 550 + web | Agent Server API and the official SDKs |
+| Built by hand in v1                                                                                                                | About     | Replaced in v2 by                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------ |
+| Workflow engine: a workflow coordinator, per-process claims, scheduler, run-progress SSE                                           | 430 lines | LangGraph runs (one active run per thread), crons, streaming |
+| `Improvement` aggregate (14 statuses), JSONB serialization, repositories, optimistic locking, schema versions                      | 1,000     | graph state + checkpointer                                   |
+| Question / Answer / Directive, expiry, signed answer links                                                                         | 300       | `interrupt()` and `Command(resume=...)`                      |
+| `ReasoningPort`, two LLM clients, prompt files, output validation, rule fallback, spend table                                      | 800       | `init_chat_model`, `create_agent`, middleware                |
+| Keyword search over SOPs and cases                                                                                                 | 60        | vector store and Store semantic search                       |
+| Notification dispatcher, four channels, recipient directory, delivery log, channel webhooks                                        | 750       | the inbox is the list of interrupted threads                 |
+| FastAPI app, routers, DTOs; on the web side the v1 console service (500 lines of field mapping), the events webhook and two tables | 550 + web | Agent Server API and the official SDKs                       |
 
 What is valuable and stays: the detectors, the strategies' money math, the guardrail limits, the KPI definitions, the
 read adapter over the `analytics` views, the web app's Agent API (idempotent, revertible) and the actor-token auth.
@@ -56,8 +56,8 @@ data).
 
 ```mermaid
 flowchart LR
-  subgraph Admin["apps/web-ecommerce: admin side"]
-    UI["Agent console /admin/agent<br/>inbox, copilot, activity,<br/>impact, knowledge"]
+  subgraph Admin["apps/admin"]
+    UI["Agent console /admin/ai<br/>inbox, copilot, activity,<br/>impact, knowledge"]
     GW["Gateway /api/admin/agent/*<br/>admin session -> actor token"]
   end
   subgraph Agent["apps/agent-service (Python, LangGraph)"]
@@ -67,7 +67,7 @@ flowchart LR
     G3["monitor<br/>cron: sync, guard, sweep, detect, prioritize"]
     T["tools<br/>metrics, SQL, estimators,<br/>knowledge, shop writes"]
   end
-  subgraph Shop["apps/web-ecommerce: shop side"]
+  subgraph Shop["apps/server"]
     API["Agent API /api/agent/v1<br/>writes: idempotent, revertible"]
     SHOP[("shop tables +<br/>analytics views")]
   end
@@ -92,26 +92,26 @@ agent in Investigate, and a copilot that uses the same tools in conversation.
 Versions are the current releases checked on PyPI/npm on 2026-09-30; the ones marked * were also installed and run on
 this machine (Appendix A).
 
-| Concern | Choice | Notes |
-|---|---|---|
-| Orchestration, durable execution | `langgraph` 1.2 * (MIT) | `StateGraph`, `interrupt`, `Command`, checkpoints |
-| Agent loop, middleware | `langchain` 1.4 * (MIT) | `create_agent`, `HumanInTheLoopMiddleware`, limits, retries, PII |
-| Agent harness for the copilot | `deepagents` 0.7 * (MIT) | skills (Agent Skills spec), subagents, memory files, summarization |
-| Runtime and HTTP API | Agent Server via `langgraph-cli` 0.4 * (`langgraph dev`) | threads, runs, crons, store, streaming, custom auth, `/mcp`; see section 17 D4 for production |
-| Client SDKs | `langgraph-sdk` 0.4 * (Python), `@langchain/langgraph-sdk` 1.12, `@langchain/react` 1.2 (React 18/19) | `useStream` for chat and interrupts (the console uses the SDK `Client`: section 19, item 16) |
-| Short-term memory | checkpointer (managed by the runtime) | one thread per conversation or opportunity |
-| Long-term memory | LangGraph Store with a semantic index | cases, follow-ups, memory files |
-| Vector database | pgvector 0.8 on Postgres 18 (`pgvector/pgvector:pg18`), `langchain-postgres` `PGVectorStore` | one engine for shop, agent state and vectors |
-| Embeddings | `init_embeddings`; default `bge-m3` through Ollama (multilingual, local, 1024 dims) | a hosted model is a config change, but changing it means re-embedding |
-| Chat model | `init_chat_model("anthropic:claude-sonnet-5-5")`, `claude-haiku-4-5-20251001` for subagents and `learn` | any tool-calling model LangChain supports; one `llm.py` maps roles to models per profile (ADR-0010) |
-| LLM profiles | `apps/agent-service/config/llm/<profile>.yaml`: `local` (Ollama `qwen3.5:9b`), `local-small`, `local-large`, `anthropic`, `openai`, `google` (this shop's production profile: Gemini chat, embeddings and decision model on one key), `scripted` (tests) | selected by `LLM_PROFILE`; `shop-agent doctor --suggest-profile` |
-| External tools | MCP through `langchain[mcp]` (beta in 1.4) | for third-party systems; the shop itself stays on the Agent API |
-| Tracing, evals | LangSmith, `agentevals` | Studio works against the local server |
-| Skills format | Agent Skills spec (agentskills.io) | the same `SKILL.md` format Claude Code uses |
+| Concern                          | Choice                                                                                                                                                                                                                                                   | Notes                                                                                               |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Orchestration, durable execution | `langgraph` 1.2 * (MIT)                                                                                                                                                                                                                                  | `StateGraph`, `interrupt`, `Command`, checkpoints                                                   |
+| Agent loop, middleware           | `langchain` 1.4 * (MIT)                                                                                                                                                                                                                                  | `create_agent`, `HumanInTheLoopMiddleware`, limits, retries, PII                                    |
+| Agent harness for the copilot    | `deepagents` 0.7 * (MIT)                                                                                                                                                                                                                                 | skills (Agent Skills spec), subagents, memory files, summarization                                  |
+| Runtime and HTTP API             | Agent Server via `langgraph-cli` 0.4 * (`langgraph dev`)                                                                                                                                                                                                 | threads, runs, crons, store, streaming, custom auth, `/mcp`; see section 17 D4 for production       |
+| Client SDKs                      | `langgraph-sdk` 0.4 * (Python), `@langchain/langgraph-sdk` 1.12, `@langchain/react` 1.2 (React 18/19)                                                                                                                                                    | `useStream` for chat and interrupts (the console uses the SDK `Client`: section 19, item 16)        |
+| Short-term memory                | checkpointer (managed by the runtime)                                                                                                                                                                                                                    | one thread per conversation or opportunity                                                          |
+| Long-term memory                 | LangGraph Store with a semantic index                                                                                                                                                                                                                    | cases, follow-ups, memory files                                                                     |
+| Vector database                  | pgvector 0.8 on Postgres 18 (`pgvector/pgvector:pg18`), `langchain-postgres` `PGVectorStore`                                                                                                                                                             | one engine for shop, agent state and vectors                                                        |
+| Embeddings                       | `init_embeddings`; default `bge-m3` through Ollama (multilingual, local, 1024 dims)                                                                                                                                                                      | a hosted model is a config change, but changing it means re-embedding                               |
+| Chat model                       | `init_chat_model("anthropic:claude-sonnet-5-5")`, `claude-haiku-4-5-20251001` for subagents and `learn`                                                                                                                                                  | any tool-calling model LangChain supports; one `llm.py` maps roles to models per profile (ADR-0010) |
+| LLM profiles                     | `apps/agent-service/config/llm/<profile>.yaml`: `local` (Ollama `qwen3.5:9b`), `local-small`, `local-large`, `anthropic`, `openai`, `google` (this shop's production profile: Gemini chat, embeddings and decision model on one key), `scripted` (tests) | selected by `LLM_PROFILE`; `shop-agent doctor --suggest-profile`                                    |
+| External tools                   | MCP through `langchain[mcp]` (beta in 1.4)                                                                                                                                                                                                               | for third-party systems; the shop itself stays on the Agent API                                     |
+| Tracing, evals                   | LangSmith, `agentevals`                                                                                                                                                                                                                                  | Studio works against the local server                                                               |
+| Skills format                    | Agent Skills spec (agentskills.io)                                                                                                                                                                                                                       | the same `SKILL.md` format Claude Code uses                                                         |
 
 ## 6. The three graphs
 
-These are the operations graphs; the shopping graphs are in [CUSTOMER_AGENT.md](CUSTOMER_AGENT.md).
+These are the operations graphs; the shopping graphs are in [CUSTOMER_AGENT.md](AGENT.md).
 
 `langgraph.json` registers them all; this file and `config.py` replace `bootstrap/`, `interfaces/` and
 `infrastructure/persistence/`. The three below, without `collect` and `marketing_copy`:
@@ -122,12 +122,23 @@ These are the operations graphs; the shopping graphs are in [CUSTOMER_AGENT.md](
   "python_version": "3.13",
   "dependencies": ["."],
   "graphs": {
-    "assistant":   {"path": "./src/shop_agent/graphs/merchant/copilot.py:graph",     "description": "Shop operations copilot."},
-    "improvement": {"path": "./src/shop_agent/graphs/merchant/improvement.py:graph", "description": "Closed loop for one opportunity."},
-    "monitor":     {"path": "./src/shop_agent/graphs/merchant/monitor.py:graph",     "description": "Scheduled: sync, guard, sweep, detect, prioritize, open threads."}
+    "assistant": {
+      "path": "./src/shop_agent/graphs/merchant/copilot.py:graph",
+      "description": "Shop operations copilot."
+    },
+    "improvement": {
+      "path": "./src/shop_agent/graphs/merchant/improvement.py:graph",
+      "description": "Closed loop for one opportunity."
+    },
+    "monitor": {
+      "path": "./src/shop_agent/graphs/merchant/monitor.py:graph",
+      "description": "Scheduled: sync, guard, sweep, detect, prioritize, open threads."
+    }
   },
-  "auth":  {"path": "./src/shop_agent/auth.py:auth"},
-  "store": {"index": {"embed": "./src/shop_agent/knowledge/embeddings.py:aembed", "dims": 1024, "fields": ["text"]}},
+  "auth": { "path": "./src/shop_agent/auth.py:auth" },
+  "store": {
+    "index": { "embed": "./src/shop_agent/knowledge/embeddings.py:aembed", "dims": 1024, "fields": ["text"] }
+  },
   "env": ".env"
 }
 ```
@@ -148,15 +159,15 @@ flowchart LR
   MEA --> LRN --> DONE(("closed"))
 ```
 
-| Phase | Node | Nature | Uses |
-|---|---|---|---|
-| Detect | (`monitor`, 6.2) | deterministic | `domain/detectors`, read-only views |
-| Investigate | `investigate` | **agent** with tools | metric tools, SQL, estimators, knowledge search, similar cases, the playbook skill for this `kind` |
-| Improve | `validate` | deterministic | re-runs the estimators for every option, applies `domain/policies` limits |
-| Ask | `review` | `interrupt()` | proposal in, decision out (section 8) |
-| Act | `act` | deterministic | limits again (a person may have edited), KPI baseline, then the approved actions through the Agent API; compensation on failure |
-| Measure | `measure` | deterministic | KPIs now against the baseline, `measurement_evaluator` |
-| Learn | `learn` | agent (cheap model) | writes a case to the Store; every outcome, including rejection and expiry, gets here |
+| Phase       | Node             | Nature               | Uses                                                                                                                            |
+| ----------- | ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Detect      | (`monitor`, 6.2) | deterministic        | `domain/detectors`, read-only views                                                                                             |
+| Investigate | `investigate`    | **agent** with tools | metric tools, SQL, estimators, knowledge search, similar cases, the playbook skill for this `kind`                              |
+| Improve     | `validate`       | deterministic        | re-runs the estimators for every option, applies `domain/policies` limits                                                       |
+| Ask         | `review`         | `interrupt()`        | proposal in, decision out (section 8)                                                                                           |
+| Act         | `act`            | deterministic        | limits again (a person may have edited), KPI baseline, then the approved actions through the Agent API; compensation on failure |
+| Measure     | `measure`        | deterministic        | KPIs now against the baseline, `measurement_evaluator`                                                                          |
+| Learn       | `learn`          | agent (cheap model)  | writes a case to the Store; every outcome, including rejection and expiry, gets here                                            |
 
 One change of order from v1: Improve now comes before Ask. The person approves the concrete actions that will run,
 not a directive that a strategy compiles afterwards, so there is no plan left to drift from what was approved.
@@ -231,22 +242,22 @@ brand lint and no write tool. Section 19, items 32 to 39, records how the copilo
 
 ### 6.4 Agentic patterns used, and where
 
-| Pattern | Where | Primitive |
-|---|---|---|
-| Tool-calling (ReAct) loop | `assistant`, `investigate`, `learn` | `create_agent` |
-| Plan, approve, execute | `improvement`: the agent plans, code executes | structured output + `StateGraph` |
-| Human-in-the-loop: approve, edit, reject, respond | every write | `HumanInTheLoopMiddleware`, `interrupt()` |
-| Ambient agent with an inbox (notify, question, review) | `monitor` + `improvement` + console inbox | threads with status `interrupted` |
-| Bounded autonomy | optional auto-approval of small, low-risk actions | `InterruptOnConfig.when` |
-| Durable execution, re-entrant workflow | all graphs | checkpointer, conditional entry |
-| Supervisor with subagents as tools | `assistant` -> `analyst`, `customer_voice` | deep agent `task` tool |
-| Skills (progressive disclosure) | playbooks per capability | `SKILL.md`, `skills=` |
-| Agentic RAG | SOPs, policies, catalog, past cases | retrieval tools over pgvector and the Store |
-| Memory: short-term, episodic, semantic, procedural | thread state, cases, knowledge base, `/memories/AGENTS.md` and skills | checkpointer, Store, vector store |
-| Guardrails | limits, PII redaction, call budgets | `domain/policies`, `PIIMiddleware`, `ModelCallLimitMiddleware` |
-| Idempotency + compensation (saga) | the write path | `Idempotency-Key`, `revert` |
-| Privilege separation | untrusted text is read without write tools | subagent tool lists |
-| Evaluator-optimizer | marketing copy against the brand guide (later) | `RubricMiddleware` |
+| Pattern                                                | Where                                                                 | Primitive                                                      |
+| ------------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Tool-calling (ReAct) loop                              | `assistant`, `investigate`, `learn`                                   | `create_agent`                                                 |
+| Plan, approve, execute                                 | `improvement`: the agent plans, code executes                         | structured output + `StateGraph`                               |
+| Human-in-the-loop: approve, edit, reject, respond      | every write                                                           | `HumanInTheLoopMiddleware`, `interrupt()`                      |
+| Ambient agent with an inbox (notify, question, review) | `monitor` + `improvement` + console inbox                             | threads with status `interrupted`                              |
+| Bounded autonomy                                       | optional auto-approval of small, low-risk actions                     | `InterruptOnConfig.when`                                       |
+| Durable execution, re-entrant workflow                 | all graphs                                                            | checkpointer, conditional entry                                |
+| Supervisor with subagents as tools                     | `assistant` -> `analyst`, `customer_voice`                            | deep agent `task` tool                                         |
+| Skills (progressive disclosure)                        | playbooks per capability                                              | `SKILL.md`, `skills=`                                          |
+| Agentic RAG                                            | SOPs, policies, catalog, past cases                                   | retrieval tools over pgvector and the Store                    |
+| Memory: short-term, episodic, semantic, procedural     | thread state, cases, knowledge base, `/memories/AGENTS.md` and skills | checkpointer, Store, vector store                              |
+| Guardrails                                             | limits, PII redaction, call budgets                                   | `domain/policies`, `PIIMiddleware`, `ModelCallLimitMiddleware` |
+| Idempotency + compensation (saga)                      | the write path                                                        | `Idempotency-Key`, `revert`                                    |
+| Privilege separation                                   | untrusted text is read without write tools                            | subagent tool lists                                            |
+| Evaluator-optimizer                                    | marketing copy against the brand guide (later)                        | `RubricMiddleware`                                             |
 
 ## 7. Tools
 
@@ -254,15 +265,15 @@ Tools are thin `@tool` functions. They get their backend from two small Protocol
 (real: SQL views and the Agent API; tests: `FakeShop`). These are the only ports we own; the LLM, the vector store,
 the checkpointer and the store are already interfaces in LangChain.
 
-| Group | Examples | Backed by | Approval |
-|---|---|---|---|
-| Metrics (curated, repeatable) | `find_dead_stock`, `find_high_return_skus`, `get_stock`, `get_kpis` | `analytics` views as `ci_reader` (v1 `sql_read.py`, `kpi_calc.py`) | none |
-| SQL (exploratory, `analyst` only) | `sql_db_list_tables`, `sql_db_schema`, `sql_db_query` | same read-only role, `analytics` schema only, statement timeout, row cap | none |
-| Estimators | `estimate_discount`, `estimate_outlet`, `estimate_bundle`, `estimate_donation` | `domain/estimators` (v1 strategies' math, unchanged) | none |
-| Knowledge | `search_knowledge`, `search_products`, `search_cases` | pgvector, Store | none |
-| Shop writes | `apply_discount`, `adjust_inventory`, `switch_channel`, `create_task`, `update_sop_checklist`, `create_coupon`, `create_post`, `activate_ad`, `set_ad_budget` | Agent API (`tools/propose/writes.py`) | approve / edit / reject, or `auto_low` within the low-risk caps |
-| Protective writes | `end_promotion`, `pause_ad`, `revert_action` | Agent API | none (always allowed, audited) |
-| Later | `update_product_content` | a new Agent API endpoint | approve / edit / reject |
+| Group                             | Examples                                                                                                                                                      | Backed by                                                                | Approval                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Metrics (curated, repeatable)     | `find_dead_stock`, `find_high_return_skus`, `get_stock`, `get_kpis`                                                                                           | `analytics` views as `ci_reader` (v1 `sql_read.py`, `kpi_calc.py`)       | none                                                            |
+| SQL (exploratory, `analyst` only) | `sql_db_list_tables`, `sql_db_schema`, `sql_db_query`                                                                                                         | same read-only role, `analytics` schema only, statement timeout, row cap | none                                                            |
+| Estimators                        | `estimate_discount`, `estimate_outlet`, `estimate_bundle`, `estimate_donation`                                                                                | `domain/estimators` (v1 strategies' math, unchanged)                     | none                                                            |
+| Knowledge                         | `search_knowledge`, `search_products`, `search_cases`                                                                                                         | pgvector, Store                                                          | none                                                            |
+| Shop writes                       | `apply_discount`, `adjust_inventory`, `switch_channel`, `create_task`, `update_sop_checklist`, `create_coupon`, `create_post`, `activate_ad`, `set_ad_budget` | Agent API (`tools/propose/writes.py`)                                    | approve / edit / reject, or `auto_low` within the low-risk caps |
+| Protective writes                 | `end_promotion`, `pause_ad`, `revert_action`                                                                                                                  | Agent API                                                                | none (always allowed, audited)                                  |
+| Later                             | `update_product_content`                                                                                                                                      | a new Agent API endpoint                                                 | approve / edit / reject                                         |
 
 Every write tool has the same three lines of discipline:
 
@@ -280,12 +291,12 @@ def apply_discount(skus: list[str], percent: float, duration_days: int, runtime:
 There is one place to decide: the console inbox, which lists threads whose status is `interrupted`. Two interrupt
 shapes reach it, with the same four decisions:
 
-| Decision | Meaning here | v1 equivalent |
-|---|---|---|
-| `approve` | run exactly what is shown | approve |
-| `edit` | change arguments first (for example 20% to 25%), then run | approve with overrides |
-| `reject` | do not run; the reason goes to the agent and into the case | reject |
-| `respond` | answer the agent or ask for more analysis; it continues | clarify |
+| Decision  | Meaning here                                               | v1 equivalent          |
+| --------- | ---------------------------------------------------------- | ---------------------- |
+| `approve` | run exactly what is shown                                  | approve                |
+| `edit`    | change arguments first (for example 20% to 25%), then run  | approve with overrides |
+| `reject`  | do not run; the reason goes to the agent and into the case | reject                 |
+| `respond` | answer the agent or ask for more analysis; it continues    | clarify                |
 
 1. **Tool approval** (copilot): `HumanInTheLoopMiddleware` pauses before a write tool and emits the standard request
    (the tool calls with their arguments and the decisions allowed for each: approve, edit, reject). The console sends
@@ -322,13 +333,13 @@ channels, the recipient directory and the answer webhooks are removed (D5).
 
 ## 9. Memory and knowledge
 
-| Kind | Where | Content | Written by | Read by |
-|---|---|---|---|---|
-| Short-term | checkpointer, per thread | messages, proposal, decision, actions, baseline | the runtime | the graph, the console |
-| Episodic | Store `("cases", kind)`, semantic index | situation, decision, outcome, KPI deltas, lessons | `learn` | `search_cases` in `investigate` |
-| Procedural | `skills/*/SKILL.md` (repo) and `/memories/AGENTS.md` (Store) | playbooks; what the owner taught ("never discount new arrivals") | developers; the agent, with approval | every agent run |
-| Semantic | pgvector `kb_documents`, `kb_catalog` | SOPs, policies, brand voice; product names, descriptions, categories | the ingestion command | `search_knowledge`, `search_products` |
-| Operational | Store `("signals",)`, `("followups",)` | open fingerprints, due dates | `monitor`, `act` | `monitor` |
+| Kind        | Where                                                        | Content                                                              | Written by                           | Read by                               |
+| ----------- | ------------------------------------------------------------ | -------------------------------------------------------------------- | ------------------------------------ | ------------------------------------- |
+| Short-term  | checkpointer, per thread                                     | messages, proposal, decision, actions, baseline                      | the runtime                          | the graph, the console                |
+| Episodic    | Store `("cases", kind)`, semantic index                      | situation, decision, outcome, KPI deltas, lessons                    | `learn`                              | `search_cases` in `investigate`       |
+| Procedural  | `skills/*/SKILL.md` (repo) and `/memories/AGENTS.md` (Store) | playbooks; what the owner taught ("never discount new arrivals")     | developers; the agent, with approval | every agent run                       |
+| Semantic    | pgvector `kb_documents`, `kb_catalog`                        | SOPs, policies, brand voice; product names, descriptions, categories | the ingestion command                | `search_knowledge`, `search_products` |
+| Operational | Store `("signals",)`, `("followups",)`                       | open fingerprints, due dates                                         | `monitor`, `act`                     | `monitor`                             |
 
 Ingestion is the standard pipeline: load (`data/knowledge/*.md`, the `analytics` catalog view), split
 (`RecursiveCharacterTextSplitter`), embed (`init_embeddings`), upsert into `PGVectorStore` with metadata (source,
@@ -338,14 +349,14 @@ view or index stays.
 
 ## 10. Web and agent communication
 
-| Direction | v1 | v2 |
-|---|---|---|
-| Web -> agent | bespoke REST + SSE (a v1 OpenAPI file), mapped by hand in the v1 console service | Agent Server API (threads, runs, store) through one gateway; `@langchain/react` and `@langchain/langgraph-sdk` |
-| Agent -> shop writes | `/api/agent/v1/*`, `Idempotency-Key`, revert | **unchanged**; new endpoints arrive with new capabilities |
-| Agent -> shop reads | `analytics` views as `ci_reader` | **unchanged**; more views |
-| Agent -> web events | signed webhook, an event table and a notification table, polling | **removed**: state lives in threads and the console reads it |
-| Agent -> people | Telegram, Zalo, email and their webhooks | inbox badge; `notify_admins` through the web |
-| Developer tools -> agent | none | Studio; `/mcp` exposes each graph as a tool to Claude Code |
+| Direction                | v1                                                                               | v2                                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Web -> agent             | bespoke REST + SSE (a v1 OpenAPI file), mapped by hand in the v1 console service | Agent Server API (threads, runs, store) through one gateway; `@langchain/react` and `@langchain/langgraph-sdk` |
+| Agent -> shop writes     | `/api/agent/v1/*`, `Idempotency-Key`, revert                                     | **unchanged**; new endpoints arrive with new capabilities                                                      |
+| Agent -> shop reads      | `analytics` views as `ci_reader`                                                 | **unchanged**; more views                                                                                      |
+| Agent -> web events      | signed webhook, an event table and a notification table, polling                 | **removed**: state lives in threads and the console reads it                                                   |
+| Agent -> people          | Telegram, Zalo, email and their webhooks                                         | inbox badge; `notify_admins` through the web                                                                   |
+| Developer tools -> agent | none                                                                             | Studio; `/mcp` exposes each graph as a tool to Claude Code                                                     |
 
 Web changes, inside the web app's own conventions:
 
@@ -368,16 +379,16 @@ Web changes, inside the web app's own conventions:
 v1's "the LLM only proposes" becomes a stronger, testable statement: the model may propose concrete writes, and
 nothing runs without an approval recorded in a checkpoint.
 
-| Invariant | Enforced by | Proved by |
-|---|---|---|
+| Invariant                                 | Enforced by                                                                                                                             | Proved by                                                                    |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | No shop write without a recorded approval | write tools exist only behind `interrupt_on` (copilot) or after `review` (loop); `investigate` and `customer_voice` have no write tools | graph tests on a `FakeShop` that fails any write whose call was not approved |
-| What was approved is what runs | the approved or edited arguments are read from the checkpoint | test: edit, then assert the executed arguments |
-| At most once | `Idempotency-Key` = thread id + call id | replay test against the web double |
-| Undoable | every Agent API write stores its undo; `revert_action` | the existing contract test |
-| Bounded | `domain/policies` limits in `validate` and again inside each write tool; the web's hard caps | unit tests |
-| Reads cannot write | the `ci_reader` role check at startup (kept) | existing test |
-| Customer text cannot trigger a write | it is read only by an agent without write tools, and every write is reviewed by a person | test on the subagent's tool list |
-| Shown numbers are computed | `validate` recomputes every estimate from the option's actions; the model's own figures are discarded | unit tests |
+| What was approved is what runs            | the approved or edited arguments are read from the checkpoint                                                                           | test: edit, then assert the executed arguments                               |
+| At most once                              | `Idempotency-Key` = thread id + call id                                                                                                 | replay test against the web double                                           |
+| Undoable                                  | every Agent API write stores its undo; `revert_action`                                                                                  | the existing contract test                                                   |
+| Bounded                                   | `domain/policies` limits in `validate` and again inside each write tool; the web's hard caps                                            | unit tests                                                                   |
+| Reads cannot write                        | the `ci_reader` role check at startup (kept)                                                                                            | existing test                                                                |
+| Customer text cannot trigger a write      | it is read only by an agent without write tools, and every write is reviewed by a person                                                | test on the subagent's tool list                                             |
+| Shown numbers are computed                | `validate` recomputes every estimate from the option's actions; the model's own figures are discarded                                   | unit tests                                                                   |
 
 Cost and runaway control: `ModelCallLimitMiddleware` and `ToolCallLimitMiddleware` per run, a cheaper model for
 subagents and `learn`, prompt caching (automatic for Anthropic in Deep Agents), spend limits at the provider.
@@ -414,13 +425,13 @@ away; thresholds are stated in VND (D6). Text for people is written in the langu
 The growth capabilities (Facebook posts, ads on Meta, Google and TikTok, promotions) follow this recipe; their
 decision engine, guardrails and measurement are described in `docs/AGENT.md`.
 
-| Step | What | Where |
-|---|---|---|
-| Hands | If it changes the shop or the outside world: one idempotent, revertible endpoint and its contract; one `@tool`; its limits; its approval entry | web `AgentActionService`, `tools/`, `domain/policies`, `agents/shared/approval.py` |
-| Eyes | If it needs new data: a view, and a metric tool if the loop must measure it | web `AnalyticsViews.ts`, `tools/read/metrics.py` |
-| Brain | A playbook: when to use it, the steps, which tools, what to propose, how success is measured | `skills/<name>/SKILL.md` |
-| Trigger | A cron entry, a web event, or nothing (chat only) | `ops.py` |
-| Proof | One eval scenario, unit tests for the tool and limits | `evals/`, `tests/` |
+| Step    | What                                                                                                                                           | Where                                                                              |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Hands   | If it changes the shop or the outside world: one idempotent, revertible endpoint and its contract; one `@tool`; its limits; its approval entry | web `AgentActionService`, `tools/`, `domain/policies`, `agents/shared/approval.py` |
+| Eyes    | If it needs new data: a view, and a metric tool if the loop must measure it                                                                    | web `AnalyticsViews.ts`, `tools/read/metrics.py`                                   |
+| Brain   | A playbook: when to use it, the steps, which tools, what to propose, how success is measured                                                   | `skills/<name>/SKILL.md`                                                           |
+| Trigger | A cron entry, a web event, or nothing (chat only)                                                                                              | `ops.py`                                                                           |
+| Proof   | One eval scenario, unit tests for the tool and limits                                                                                          | `evals/`, `tests/`                                                                 |
 
 Graphs, runtime, gateway and console do not change: the inbox renders a new tool approval generically.
 
@@ -433,15 +444,15 @@ a cron prompt twice a week. Measure and learn come for free from the `improvemen
 
 Capabilities this design is meant to carry, each a playbook plus a few tools:
 
-| Capability | Writes (all reviewed) | Trigger |
-|---|---|---|
-| Dead stock clearance, high returns (v1 parity) | discount, outlet channel, quarantine, staff task | monitor |
-| Stock-out risk and reorder suggestions | staff task, later a draft stock import | monitor |
-| Promotions and coupons: performance and proposals | `create_coupon`, discount | chat, monitor |
-| Catalog content: descriptions, size guidance from return reasons | `update_product_content` | chat |
-| Customer voice: themes in reviews, returns and contact messages | staff task, drafted replies | monitor, chat |
-| Marketing: Facebook posts, campaign emails | `publish_facebook_post`, `send_campaign_email` | cron |
-| Analytics questions, daily briefing | none (read-only) | chat, cron |
+| Capability                                                       | Writes (all reviewed)                            | Trigger       |
+| ---------------------------------------------------------------- | ------------------------------------------------ | ------------- |
+| Dead stock clearance, high returns (v1 parity)                   | discount, outlet channel, quarantine, staff task | monitor       |
+| Stock-out risk and reorder suggestions                           | staff task, later a draft stock import           | monitor       |
+| Promotions and coupons: performance and proposals                | `create_coupon`, discount                        | chat, monitor |
+| Catalog content: descriptions, size guidance from return reasons | `update_product_content`                         | chat          |
+| Customer voice: themes in reviews, returns and contact messages  | staff task, drafted replies                      | monitor, chat |
+| Marketing: Facebook posts, campaign emails                       | `publish_facebook_post`, `send_campaign_email`   | cron          |
+| Analytics questions, daily briefing                              | none (read-only)                                 | chat, cron    |
 
 ## 14. Claude Code as a coworker
 
@@ -462,14 +473,14 @@ Capabilities this design is meant to carry, each a playbook plus a few tools:
 
 ## 15. Testing, evaluation, observability
 
-| Layer | Checks | Tooling |
-|---|---|---|
-| unit | detectors, estimators, limits, KPI evaluation (v1 tests carried over) | pytest, no I/O |
-| tools | argument validation, idempotency keys, error messages | `FakeShop`, the recorded web double |
-| graphs | interrupt raised before any write, resume with each decision, re-entry, expiry, dedupe | `GenericFakeChatModel` scripts, `InMemorySaver`, `InMemoryStore` |
-| architecture | the dependency rule | the existing AST test |
-| evals (opt-in, real model) | the proposal uses the right tools, cites the SOP, stays inside limits | LangSmith datasets, `agentevals` trajectory match and judge |
-| browser (opt-in) | inbox, decision, copilot | the existing Playwright setup |
+| Layer                      | Checks                                                                                 | Tooling                                                          |
+| -------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| unit                       | detectors, estimators, limits, KPI evaluation (v1 tests carried over)                  | pytest, no I/O                                                   |
+| tools                      | argument validation, idempotency keys, error messages                                  | `FakeShop`, the recorded web double                              |
+| graphs                     | interrupt raised before any write, resume with each decision, re-entry, expiry, dedupe | `GenericFakeChatModel` scripts, `InMemorySaver`, `InMemoryStore` |
+| architecture               | the dependency rule                                                                    | the existing AST test                                            |
+| evals (opt-in, real model) | the proposal uses the right tools, cites the SOP, stays inside limits                  | LangSmith datasets, `agentevals` trajectory match and judge      |
+| browser (opt-in)           | inbox, decision, copilot                                                               | the existing Playwright setup                                    |
 
 Tracing goes to LangSmith (every model call, tool call and interrupt per thread), which replaces the audit log for
 debugging; the durable audit trail is the checkpoint history per thread plus the web's `agent_action` table.
@@ -480,33 +491,33 @@ Done: v1 was deleted once the demo ran on v2. Its code, the phased plan and the 
 
 ## 17. Decisions (resolved)
 
-| Decision | Resolution |
-|---|---|
-| D1 The model | Ollama in development, hosted models in production, one role-based layer (ADR-0010) |
-| D2 The rules change | Accepted: `CLAUDE.md` rewritten around the invariants of section 11 (ADR-0009, ADR-0011) |
-| D3 In-place rebuild | Accepted: rebuilt on a branch, v1 deleted once the demo runs on v2 |
-| D4 Production runtime | Aegra (ADR-0013); LangSmith Deployment as fallback |
-| D5 Notifications | Inbox badge plus one email through the web (`notify_admins`); agent-side channels removed |
-| D6 VND everywhere | Accepted: `MONEY_UNIT_VND`, `MoneyFormat` and ADR-0007 removed |
-| D7 Tracing | Langfuse (ADR-0012) |
+| Decision              | Resolution                                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| D1 The model          | Ollama in development, hosted models in production, one role-based layer (ADR-0010)       |
+| D2 The rules change   | Accepted: `CLAUDE.md` rewritten around the invariants of section 11 (ADR-0009, ADR-0011)  |
+| D3 In-place rebuild   | Accepted: rebuilt on a branch, v1 deleted once the demo runs on v2                        |
+| D4 Production runtime | Aegra (ADR-0013); LangSmith Deployment as fallback                                        |
+| D5 Notifications      | Inbox badge plus one email through the web (`notify_admins`); agent-side channels removed |
+| D6 VND everywhere     | Accepted: `MONEY_UNIT_VND`, `MoneyFormat` and ADR-0007 removed                            |
+| D7 Tracing            | Langfuse (ADR-0012)                                                                       |
 
 ## 18. Risks and alternatives
 
-| Risk | Mitigation |
-|---|---|
-| The loop now depends on an LLM in Investigate and Learn | retries and a fallback model as middleware; a failed run leaves the thread intact and the next tick retries; Detect, Act and Measure stay LLM-free |
-| Less deterministic analysis | structured output, `validate` recomputes numbers, evals gate prompt and skill changes |
-| Fast-moving libraries (`deepagents` is 0.x, `langchain.mcp` is beta) | pinned versions; the docs MCP for Claude Code; `assistant` is one file and can fall back to `create_agent` with the same middleware |
-| Production licence for the Agent Server | D4; portable subset only |
-| Windows development | two known snags, both solved (Appendix A) |
+| Risk                                                                 | Mitigation                                                                                                                                         |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The loop now depends on an LLM in Investigate and Learn              | retries and a fallback model as middleware; a failed run leaves the thread intact and the next tick retries; Detect, Act and Measure stay LLM-free |
+| Less deterministic analysis                                          | structured output, `validate` recomputes numbers, evals gate prompt and skill changes                                                              |
+| Fast-moving libraries (`deepagents` is 0.x, `langchain.mcp` is beta) | pinned versions; the docs MCP for Claude Code; `assistant` is one file and can fall back to `create_agent` with the same middleware                |
+| Production licence for the Agent Server                              | D4; portable subset only                                                                                                                           |
+| Windows development                                                  | two known snags, both solved (Appendix A)                                                                                                          |
 
-| Alternative considered | Why not |
-|---|---|
-| Our own FastAPI host for the graphs | thread registry, run queue, inbox, scheduler and streaming are the code this redesign removes; kept as the D4 fallback |
-| An MCP server in the web app for every shop tool | adds a second API surface and a schema library to a web app that has neither; the REST Agent API with idempotency already exists and is tested |
-| CopilotKit / AG-UI for the UI | a second runtime and UI kit; `useStream` covers chat and interrupts with Tailwind components |
-| One agent, no workflow graph | baseline capture, exactly-once execution and measurement must not depend on the model remembering to do them |
-| A dedicated vector database (Qdrant) | one more service for a corpus of hundreds of documents; `PGVectorStore` sits behind LangChain's `VectorStore`, so the swap is one class if scale asks for it |
+| Alternative considered                           | Why not                                                                                                                                                      |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Our own FastAPI host for the graphs              | thread registry, run queue, inbox, scheduler and streaming are the code this redesign removes; kept as the D4 fallback                                       |
+| An MCP server in the web app for every shop tool | adds a second API surface and a schema library to a web app that has neither; the REST Agent API with idempotency already exists and is tested               |
+| CopilotKit / AG-UI for the UI                    | a second runtime and UI kit; `useStream` covers chat and interrupts with Tailwind components                                                                 |
+| One agent, no workflow graph                     | baseline capture, exactly-once execution and measurement must not depend on the model remembering to do them                                                 |
+| A dedicated vector database (Qdrant)             | one more service for a corpus of hundreds of documents; `PGVectorStore` sits behind LangChain's `VectorStore`, so the swap is one class if scale asks for it |
 
 ## 19. Deviations recorded during implementation
 

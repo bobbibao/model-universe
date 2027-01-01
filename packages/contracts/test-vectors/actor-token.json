@@ -1,5 +1,5 @@
 {
-  "description": "Actor tokens (web gateway -> Agent Server). HS256 with AGENT_ACTOR_SECRET; claims typ=agent_actor, role in {staff, manager, owner, system, customer}, iss, aud, sub, iat, exp with exp - iat <= max_ttl_seconds; checked with leeway_seconds at `now`. The first vector is exactly what apps/web-ecommerce signAgentActorToken produces.",
+  "description": "Actor tokens (web gateway -> Agent Server). HS256 with AGENT_ACTOR_SECRET; claims typ=agent_actor, role in {staff, manager, owner, system, customer}, iss, aud, sub, iat, exp with exp - iat <= max_ttl_seconds; checked with leeway_seconds at `now`. The first vector is exactly what the shop signAgentActorToken produces.",
   "secret": "contract-test-actor-secret-0123456789abcdef",
   "issuer": "web-ecommerce",
   "audience": "shop-agent",

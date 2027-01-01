@@ -1,30 +1,31 @@
 # CLAUDE.md - instructions for Claude Code in this repo
 
-Monorepo: `apps/web-ecommerce` (Next.js 15 + Express + Sequelize shop; conventions in
-`apps/web-ecommerce/docs/PROJECT_OVERVIEW.md`) and `apps/agent-service` (Python 3.13; LangGraph graphs `improvement`,
+Monorepo: the shop (`apps/server`, `apps/storefront`, `apps/admin`, `packages/*`; TypeScript, rules in `AGENTS.md`) and
+`apps/agent-service` (Python 3.13; LangGraph graphs `improvement`,
 `monitor`, `collect`, `assistant`, `marketing_copy`, `customer_assistant`, `customer_memory`, `customer_reflexes`). Read `docs/ARCHITECTURE.md`, then `docs/AGENT.md`.
 
 ## Commands (run before and after every change)
+
 - Agent: `cd apps/agent-service && uv sync --frozen --all-extras && uv run poe check` (ruff, mypy, import-linter,
   pytest; no network).
 - Loop in process: `uv run shop-agent simulate loop --scenario v1-parity --auto-approve --assert`;
   growth: `uv run shop-agent simulate growth --scenario data/growth/scenarios/q4.yaml --days 30 --assert`.
 - Server + Studio: `uv run poe dev`. Local model check: `uv run shop-agent doctor --profile local --live`.
-- Web: `cd apps/web-ecommerce && corepack enable && yarn lint && yarn type-check && yarn test && yarn build`.
-- New platform (`apps/server`, `packages/*`, `tooling/*`; Node 26, pnpm; rules in `AGENTS.md`):
+- Shop (`apps/server`, `apps/storefront`, `apps/admin`, `packages/*`, `tooling/*`; Node 26, pnpm):
   `pnpm install --frozen-lockfile && pnpm check && pnpm test:db`. Run it with sample data: `pnpm dev`.
 - Phase gates: `python scripts/gate.py --phase <n>`.
 
 ## Invariants (each is proved by a named test; never weaken the test)
-1. No shop or outside-world change without a recorded decision: a human approval (the web signs a single-use approval
+
+1. No shop or outside-world change without a recorded decision: a human approval (the server signs a single-use approval
    grant bound to the exact endpoint, body and idempotency key) or the autonomy policy for that action's capability and
    risk tier. Protective actions (pause, end, delete, decrease) are always allowed, audited and notified.
-2. Eyes and hands: reads are `analytics` views as the read-only `ci_reader`; every write is the web Agent API with an
-   `Idempotency-Key`, revertible. Platform tokens (Facebook, Meta/Google/TikTok Ads) live only in the web app.
+2. Eyes and hands: reads are `analytics` views as the read-only `ci_reader`; every write is the server's Agent API with an
+   `Idempotency-Key`, revertible. Platform tokens (Facebook, Meta/Google/TikTok Ads) live only in the server.
 3. Numbers come from code. Detect, prioritize, validate, act, measure are LLM-free; every VND amount, quantity and
    estimate is computed in `domain/`. The model chooses among options and parameters inside limits it can read;
    `validate` builds the complete request bodies and recomputes everything; copy must quote exactly the executed numbers.
-4. Limits are layered: `domain` policies (validate and again in the tool) -> web hard caps, budget ledger, approval
+4. Limits are layered: `domain` policies (validate and again in the tool) -> server hard caps, budget ledger, approval
    grants, kill switch -> platform spend caps. Never raise a limit in the same change that adds a capability.
 5. Provider-agnostic LLM: only `shop_agent/llm.py` imports provider packages; get models with `chat_model(role)`.
    The decision model that routes customer turns is `shop_agent/decision.py` (plain HTTP; one `Backend` per provider).
@@ -36,14 +37,14 @@ Monorepo: `apps/web-ecommerce` (Next.js 15 + Express + Sequelize shop; conventio
 8. Money is whole VND integers everywhere. Text for people is Vietnamese (`AGENT_LANGUAGE`); code, prompts, skills English.
 9. Contract first: an `ActionSpec` body is exactly the Agent API request body. Change
    `packages/contracts/openapi/web-agent-api.yaml` and `packages/contracts/test-vectors/` in the same change; both the
-   web tests and the agent's FakeShop assert the vectors.
+   server tests and the agent's FakeShop assert the vectors.
 
 ## Conventions
+
 - New capability = the recipe in `.claude/skills/` (add-agent-action, add-playbook, add-detector, add-trigger,
   add-shop-tool, add-knowledge-source, add-market-source, add-ad-platform, add-subagent, run-evals, debug-thread).
   Graphs, gateway and console do not change for a new capability.
 - Tools get dependencies from `ToolRuntime.context` or `tools/deps.py`; concrete wiring lives in `shop_agent/wiring.py`.
-- Every new Sequelize model of `apps/web-ecommerce` defines `static async seedData()`; every column is declared on its model; migrations are
-  idempotent.
+- The first shop is at the tag `v1.0.0`; only the loader in `apps/server/src/database/load` still knows its tables.
 - Unit tests do no I/O (FakeShop, FakeWorld, scripted model, in-memory saver/store). DB tests are `-m db`.
 - Look up LangChain / LangGraph / Deep Agents APIs in the `docs-langchain` MCP before writing them; versions are pinned.

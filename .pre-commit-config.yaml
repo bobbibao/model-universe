@@ -21,11 +21,6 @@ repos:
       - id: gitleaks
   - repo: local
     hooks:
-      - id: prettier-web
-        name: prettier (web, changed files)
-        entry: bash -c 'cd apps/web-ecommerce && yarn prettier --write "${@#apps/web-ecommerce/}"' --
-        language: system
-        files: ^apps/web-ecommerce/.*\.(ts|tsx|js|jsx|json|css)$
       - id: prettier-platform
         name: prettier (new platform, changed files)
         entry: pnpm exec prettier --write --ignore-unknown

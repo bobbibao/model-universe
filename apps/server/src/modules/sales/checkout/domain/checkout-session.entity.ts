@@ -4,7 +4,7 @@ import type { ICartItem } from './cart.js';
 import type { ICheckoutRequest, IDeliveryPlan } from './checkout-request.js';
 import type { IOrderTotals } from './order-totals.js';
 
-/** `PAID` is a state of today's shop only: there the order came after the payment, here with it. */
+/** `PAID` is a state of the first shop only: there the order came after the payment, here with it. */
 export type CheckoutStatus = 'OPEN' | 'PAID' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED' | 'FAILED';
 
 export interface IHeldCodes {

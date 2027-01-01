@@ -1,13 +1,12 @@
 -- Read-only role for the CI agent service (ADR-0002).
 --
--- The agent may read ONLY the views in the `analytics` schema, which apps/web-ecommerce recreates on every start
--- (src/core/server/database/analytics/AnalyticsViews.ts). It gets no privilege on the shop's tables: the views
+-- The agent may read ONLY the views in the `analytics` schema, which the migrations of apps/server make. It gets no privilege on the shop's tables: the views
 -- read them with their owner's rights.
 --
 -- Run once per database, as a role that may create roles (e.g. the postgres superuser):
 --
 --   psql -d <web database> \
---        -v web_role=<the exact role the web app connects as, i.e. DB_USERNAME in apps/web-ecommerce/.env> \
+--        -v web_role=<the exact role that owns the views, i.e. the user of DATABASE_URL> \
 --        -v ci_reader_password=<a new secret; also goes into the agent's SHOP_READ_DSN> \
 --        -f infra/sql/ci_reader.sql
 --

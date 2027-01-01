@@ -1,6 +1,6 @@
 import { buybackPriceVnd } from '@mu/domain';
 
-// Prices of buyback in today's shop. S is the approved real selling price of the same product and condition; the shop
+// Prices of buyback in the first shop. S is the approved real selling price of the same product and condition; the shop
 // keeps a margin of S and pays the customer the rest. Whole VND, rounded half up.
 
 /** The rules requests were quoted with. A request keeps its rule, so a new rule never changes agreed terms. */

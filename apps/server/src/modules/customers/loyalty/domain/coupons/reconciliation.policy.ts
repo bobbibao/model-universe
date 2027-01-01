@@ -11,7 +11,7 @@ export interface IPromotionProblems {
   readonly changedPriceProductIds: readonly number[];
 }
 
-/** The promotions of one day of the shop. The names are those of the reports today's shop saved. */
+/** The promotions of one day of the shop. The names are those of the reports the first shop saved. */
 export interface IPromotionReport {
   readonly from: string;
   readonly to: string;

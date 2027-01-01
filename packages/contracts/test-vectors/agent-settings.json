@@ -1,5 +1,5 @@
 {
-  "description": "Defaults of the agent's business controls (apps/web-ecommerce AgentSettingDefinitions.ts, stored in agent_setting and read by the agent from analytics.agent_settings). The web inserts them; the agent parses the same keys with the same defaults (shop_agent.domain.growth.settings). Both test suites assert this file.",
+  "description": "Defaults of the agent's business controls (the shop AgentSettingDefinitions.ts, stored in agent_setting and read by the agent from analytics.agent_settings). The web inserts them; the agent parses the same keys with the same defaults (shop_agent.domain.growth.settings). Both test suites assert this file.",
   "defaults": {
     "growth.enabled": true,
     "growth.goal": {

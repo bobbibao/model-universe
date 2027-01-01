@@ -4,12 +4,12 @@ For the shop owner and whoever runs the servers. Sections 1 to 9 run the shop ag
 change now. Then: the new platform (10), the demo (11), local models (12), going live on Facebook and the ad platforms
 (13), sign-in (14), the cutover (15), backups (16), connecting Claude or ChatGPT to the shop (17, 18), and versions (19).
 
-Console paths are under `/admin/agent/` in the web app (sidebar group **TÁC TỬ AI**). The design behind each control:
+Console paths are under `/admin/ai/` on the admin site (**Vận hành AI**). The design behind each control:
 `docs/AGENT.md` section 4 (guardrails, autonomy ramp); the runtime: ADR-0013.
 
 ## 1. Stop the agent changing the shop (kill switch)
 
-**Cài đặt tác tử** (`/admin/agent/settings`) → **Công tắc tăng trưởng** off (`growth.enabled=false`), with a reason.
+**Cài đặt tác tử** (`/admin/ai/settings`) → **Công tắc tăng trưởng** off (`growth.enabled=false`), with a reason.
 
 - The web refuses every `shop_change` write with 403 `agent_disabled`: discounts, coupons, posts, new or activated
   ads, budget increases, stock, channels, tasks, checklists. This holds for the copilot's writes too.
@@ -19,16 +19,16 @@ Console paths are under `/admin/agent/` in the web app (sidebar group **TÁC T�
 
 ## 2. Pause every agent ad
 
-**Chiến dịch của tác tử** (`/admin/agent/campaigns`) → **Tạm dừng toàn bộ quảng cáo của tác tử**, or **Tạm dừng** on one ad.
+**Chiến dịch của tác tử** (`/admin/ai/campaigns`) → **Tạm dừng toàn bộ quảng cáo của tác tử**, or **Tạm dừng** on one ad.
 Pausing is protective: it never needs an approval, it is audited, and every admin gets an email. The ads stay paused
 until a person approves an activation (a new approval grant). Pair it with the kill switch to stop new ads too.
 
 ## 3. Undo an action
 
-Every change has an idempotency key, shown under each entry of **Nhật ký tác tử** (`/admin/agent/audit`) and in the
+Every change has an idempotency key, shown under each entry of **Nhật ký tác tử** (`/admin/ai/audit`) and in the
 email sent for a protective write.
 
-- In the copilot (`/admin/agent/copilot`): "Hoàn tác thao tác `<key>`". `revert_action` is protective, so it runs
+- In the copilot (`/admin/ai/copilot`): "Hoàn tác thao tác `<key>`". `revert_action` is protective, so it runs
   without an approval.
 - From a shell, with the web's `AGENT_API_TOKEN`:
 
@@ -58,7 +58,7 @@ then shows `Đã hoàn tác`.
 ## 5. Knowledge base
 
 - After changing SOPs, the brand guide or the catalog's text: `cd apps/agent-service && uv run shop-agent ingest`
-  (compose: `$CP run --rm agent-runtime shop-agent ingest`). It is idempotent.
+  (in Docker: `docker compose … exec agent shop-agent ingest`). It is idempotent.
 - After changing the embedding model: `uv run shop-agent ingest --reindex`. The agent refuses to search an index built
   with another model. On Aegra the Store's index is set in `aegra.json` (`ollama:bge-m3`): change both together. A profile that embeds with a hosted provider (`google`) runs on `aegra.hosted.json`, which has no Store index.
 
@@ -69,7 +69,6 @@ then shows `Đã hoàn tác`.
 | `AGENT_API_TOKEN` (web) = `SHOP_API_TOKEN` (agent) | both                                       | the agent's writes get 401 and are retried later with the same keys                                                                                                                              | set both, restart the web, then the agent runtime                                                                                                     |
 | `AGENT_ACTOR_SECRET`                               | both                                       | the console cannot reach the Agent Server (502)                                                                                                                                                  | set both, restart both                                                                                                                                |
 | `AGENT_APPROVAL_SECRET`                            | web only                                   | a grant signed before the change is refused (403 `approval_required`): a thread acting at that moment records a failed step and reverts its earlier steps; the opportunity can be proposed again | rotate when no thread is acting (**Hoạt động**)                                                                                                       |
-| `JWT_SECRET`                                       | web                                        | everyone is signed out                                                                                                                                                                           | set, restart the web                                                                                                                                  |
 | `ci_reader` / `shop_agent` database passwords      | Postgres, `SHOP_READ_DSN` / `DATABASE_URL` | the agent cannot read the shop or its own database                                                                                                                                               | re-run `infra/sql/ci_reader.sql` / `infra/sql/shop_agent.sql` with the new password (both set it each run), update the DSN, restart the agent runtime |
 | Facebook, Meta, Google, TikTok tokens              | web only                                   | that platform's calls fail (`platform_error`)                                                                                                                                                    | section 13                                                                                                                                            |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`       | agent                                      | traces stop; nothing else changes                                                                                                                                                                | set both (or unset both to turn tracing off), restart the agent runtime                                                                               |
@@ -83,14 +82,14 @@ hand. The platform's capability stays in `ask` until the ramp allows more (secti
 ## 8. The runtime (Aegra)
 
 The production Agent Server is Aegra with Postgres (threads, checkpoints, the Store, crons) and Redis (the run queue),
-compose profile `prod-like` (`infra/docker-compose.yml`).
+the profile `assistant` of `infra/compose.yaml`.
 
 - Health: `GET /health` on the runtime; the web shows "Dịch vụ AI hiện không khả dụng" while it is down.
 - A crash or restart loses no work: a run whose server died is re-queued once its lease expires (about 30 s) and
   resumes from its last checkpoint; Act resends its steps with the same idempotency keys, which the web answers as
   replays.
 - Crons live in the database. After changing a schedule in `shop_agent/ops.py`, run `shop-agent sync-crons` once
-  (compose: `$CP run --rm agent-runtime shop-agent sync-crons`); it changes only what differs and never runs a cron
+  (in Docker: `docker compose … exec agent shop-agent sync-crons`); it changes only what differs and never runs a cron
   early.
 - Following one change across systems: its trace id on **Nhật ký tác tử** is the id of the run that made it. Search the
   runtime's logs for that `run_id`, or Langfuse (when tracing is on) for the run's trace.
@@ -108,11 +107,10 @@ python scripts/gate.py --phase 9 --tier hosted      # needs ANTHROPIC_API_KEY: d
 A baseline for a new profile is written once with `--update-baseline`, in its own commit
 (`.claude/skills/run-evals/SKILL.md`).
 
-## 10. The new platform on your machine
+## 10. The shop on your machine
 
-The new platform is `apps/server` (api and worker), `apps/storefront` (the shop), `apps/admin` (the admin site),
-`packages/*` and `tooling/*`. It runs beside today's shop and shares nothing with
-it: own containers, own volumes, own ports. Code rules: `AGENTS.md`.
+The shop is `apps/server` (api and worker), `apps/storefront` (the shop), `apps/admin` (the admin site),
+`packages/*` and `tooling/*`. Code rules: `AGENTS.md`.
 
 ### Start everything
 
@@ -253,31 +251,9 @@ real one.
 The admin site is only at `https://admin.modeluniverse.vn`, for whichever of the two the tunnel sends it to. Both routes of
 the tunnel, the shop's and the admin site's, say `http://caddy:8080`.
 
-### Compare with today's shop
+### The flows in a browser
 
-`tooling/acceptance` keeps what today's shop answered to 1,380 requests and asks another server the same. A difference is
-a finding: fix the server, or add it with its reason to `src/recording/intended-differences.ts`; never relax a check.
-It needs PostgreSQL 16 with `psql`, `openssl`, and a build of today's shop (`yarn build`, Node 22).
-
-```bash
-cd tooling/acceptance
-export ACCEPTANCE_DATABASE_URL=postgres://postgres@localhost:5432/acceptance_test
-SHOP_NODE=/path/to/node22 pnpm shop               # today's shop at the date of the recordings; port 6150
-SHOP_NODE=/path/to/node22 pnpm shop --real-time   # the same shop today, for a browser
-```
-
-The database is dropped and created again, so its name must end in `_test`. The next port stands in for payOS, the
-carrier and the map, the one after receives the mail; the shop cannot reach anything outside the machine.
-
-| Command                                                            | What it does                                                                                                                            |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm compare --base-url <url> --outside-url <url> [--server new]` | Checks a freshly started server. `--server new` uses the paths and answers of `apps/server`, described in `src/recording/new-server.ts` |
-| `pnpm record`                                                      | Writes the recordings again from a freshly started copy of today's shop                                                                 |
-| `pnpm inventory`                                                   | Lists every route of today's shop, with callers, inputs, answers, errors and tests, in `.artifacts/ROUTES.md`                           |
-| `pnpm e2e`                                                         | Opens the storefront and the admin at 390 and 1440 px (`STORE_URL`, `OUTSIDE_URL`, `E2E_CHROMIUM_PATH`)                                 |
-| `pnpm seo --expected <url> --actual <url>`                         | Compares what search engines read on every page of both sitemaps                                                                        |
-
-The flows of the new shop and its admin site run on made-up goods, customers and employees, in CI too. A customer finds a
+The flows of the shop and its admin site run on made-up goods, customers and employees, in CI too. A customer finds a
 model, fills the bag, signs up, orders with a transfer by hand, cancels, asks for a return, holds a model and writes to
 the shop; an employee opens every page, sends an order, records a deposit and makes a voucher. Every service outside is a
 local fake.
@@ -294,9 +270,6 @@ pnpm --filter @mu/acceptance flows:paying                                      #
 `pnpm new-shop` in `tooling/acceptance` starts the same shop alone, empty, on port 6250 (the fakes and the processes use
 the five after it). `STORE_URL=http://localhost:6250 pnpm flows` then fills and tests that one, once. The machine needs
 PostgreSQL with pgvector and `psql`, Redis, `openssl`, and Chrome or `E2E_CHROMIUM_PATH`.
-
-Another server needs the same data and clock: the seed at `SEED_NOW=2026-12-15T03:00:00.000Z`, the accounts and settings
-of `src/shop/environment.ts`, and `src/shop/preload.ts` loaded with `node --import`.
 
 ## 11. Demo of the agent loop
 
@@ -402,26 +375,26 @@ use `bge-m3` through Ollama in every profile: changing the embedding model means
 
 Every platform runs on its fake until you switch it (`FACEBOOK_PAGE_MODE`, `META_ADS_MODE`, `GOOGLE_ADS_MODE`,
 `TIKTOK_ADS_MODE`, `CONVERSIONS_MODE`, all `fake` by default). The live clients
-(`apps/web-ecommerce/src/core/server/services/marketing/platforms/`) are built against the documented APIs and covered
-by offline request-mapping tests (`tests/unit/platform-mapping.*.test.ts`), but no live call has been made yet (owner
+(`apps/server/src/modules/growth/marketing/infrastructure/`) are built against the documented APIs and covered
+by offline request-mapping tests, but no live call has been made yet (owner
 decision). Go live one platform at a time, with this list.
 
-Credentials live only in the web's environment (`apps/web-ecommerce/.env`, `infra/.env`); the agent never holds them
+Credentials live only in the web's environment (`infra/.env.platform`); the agent never holds them
 (`tests/architecture/test_no_platform_secrets.py`). A live mode without its credentials, or without
 `SHOP_PUBLIC_URL=https://...`, stops the web at start (`assertMarketingConfig`).
 
 ### 13.0 Before any platform
 
 - [ ] A lawyer has read `docs/AGENT.md` section 5 (Legal) once.
-- [ ] The owner approved the brand guide (`brand.approved=true` on `/admin/agent/settings`); until then every growth
+- [ ] The owner approved the brand guide (`brand.approved=true` on `/admin/ai/settings`); until then every growth
       capability stays in `shadow`.
 - [ ] `SHOP_PUBLIC_URL` is the public https address of the shop: every ad link, post link and image URL is built on it,
       and the platforms fetch the images from it.
-- [ ] The monthly ad cap on `/admin/agent/settings` is the amount you accept to spend (auto: min(10,000,000 VND, 5% of
+- [ ] The monthly ad cap on `/admin/ai/settings` is the amount you accept to spend (auto: min(10,000,000 VND, 5% of
       the trailing monthly revenue)).
 - [ ] Each ad account's currency is VND and its time zone is Asia/Ho_Chi_Minh (both are fixed when the account is
       created). The clients send whole VND and Vietnam dates.
-- [ ] You know the two stop buttons: `/admin/agent/campaigns` ("Tạm dừng toàn bộ quảng cáo của tác tử") and the kill
+- [ ] You know the two stop buttons: `/admin/ai/campaigns` ("Tạm dừng toàn bộ quảng cáo của tác tử") and the kill
       switch (`growth.enabled` on the settings page).
 
 ### 13.1 Facebook Page posts (`FACEBOOK_PAGE_MODE=live`)
@@ -488,9 +461,9 @@ post_total_media_view_unique,post_clicks)` on a real post must answer the three 
 
 ### 13.6 After going live
 
-- [ ] Keep the platform's capability in `ask` for at least two weeks (`/admin/agent/settings`); `auto_low` needs 10
+- [ ] Keep the platform's capability in `ask` for at least two weeks (`/admin/ai/settings`); `auto_low` needs 10
       measured outcomes (`docs/AGENT.md` section 4, autonomy ramp).
-- [ ] Watch `/admin/agent/campaigns` and `/admin/agent/audit` daily for the first week.
+- [ ] Watch `/admin/ai/campaigns` and `/admin/ai/audit` daily for the first week.
 
 ## 14. Password recovery and Google sign-in
 
@@ -498,7 +471,7 @@ Existing email/password sessions and registration remain available. No new auth 
 
 ### Configure
 
-Set these in `infra/.env` for Compose, or `apps/web-ecommerce/.env` for a local server:
+Set these in `infra/.env.platform`:
 
 ```dotenv
 SHOP_PUBLIC_URL=http://localhost:6050
@@ -518,33 +491,7 @@ Google is not authoritative for a third-party mailbox, so an existing such accou
 New Google customers receive the USER role and can complete their contact details at checkout / in their profile.
 They can use email recovery to set a password (also needed for password step-up). Locked accounts cannot sign in.
 
-### Email recovery
-
-Configure the existing `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`. For local testing use Compose
-`--profile mail` with `SMTP_HOST=mailpit`, `SMTP_PORT=1025`; read mail at `http://localhost:8025`.
-Recovery links are not written to application logs, including in development.
-
-`/vi/auth/forgot-password` and `/en/auth/forgot-password` send a generic response whether or not an active account exists.
-A link expires after 15 minutes and works once; resending after the 60-second cooldown invalidates the previous link.
-Only a SHA-256 digest is stored in the existing verification table. The random 256-bit credential travels in the URL
-fragment and is removed from browser history after reading; reset pages are noindex and send no referrer.
-Successful recovery invalidates all older web sessions through `user.sessionVersion` and requires a fresh login.
-Email delivery failures are logged without account/token details; the generic response remains unchanged.
-
-The server applies request limits to recovery requests and Google initiation, using the same per-process approach as
-the existing login limiter. Email resend cooldowns also use a database lock across processes. With multiple replicas,
-enforce the request limits at the reverse proxy as well.
-
-The additive migration runs on normal server startup; existing accounts/sessions remain valid until password recovery.
-
-### Verify
-
-`yarn type-check`, `yarn test`; the Postgres suite `tests/db/auth-recovery.test.ts` requires a dedicated `*_test`
-database via `TEST_DB_*` and recreates its user/verification tables. It tests migration idempotence, concurrent reset
-and resend, expiry, session revocation, Google signed claims and account linking without calling real Google APIs.
-`e2e/auth-recovery-ui.spec.ts` tests the UI with mocked APIs against an isolated Next preview.
-
-## 15. Cutover: from today's shop to the new platform
+## 15. Cutover: from the first shop to the new platform
 
 The switch itself is `infra/deploy/start.sh production <folder>`, with a copy made after the old shop was turned off and the
 same commit that staging runs. It asks before it starts, and a later run only brings a newer version.
@@ -590,26 +537,10 @@ repository cloned inside that distribution (`git clone` on the Windows side may 
 The way back, until the first order in the new shop: the old line in `config.yml`, `cloudflared` again, the old web server
 again. After that, orders exist which the old shop does not know.
 
-### Remove the old shop
+### The first shop
 
-The live shop still uses it, so it goes away only after the switch, and when nobody wants the way back any more:
-
-```bash
-bash scripts/remove-old-shop.sh
-```
-
-It keeps the rules of the shop (`docs/business/`) and the browser flows, and takes out the old program, what started it and
-what compared it with the new one. The new platform needs none of that: tried on 2026-12-27 in a copy, where the checks,
-the 1,408 database tests, the build and the tests of the agent passed afterwards.
-
-Then by hand, with the list the script prints:
-
-- `pnpm knip` names the helpers that nobody calls any more
-- the web checks in `scripts/gate.py`, the hook `prettier-web` in `.pre-commit-config.yaml` and the column "Today" in
-  `docs/GLOSSARY.md`
-- the parts of this file about the old shop: sections 7, 13 and 14 name its paths, and "Compare with today's shop"
-- the lines about it in `CLAUDE.md`, `README.md`, `docs/` and `packages/contracts/`. In the tokens of the agent
-  `web-ecommerce` is only a name that both sides know; it may stay.
+Its code is not in this repository any more: `git switch --detach v1.0.0` brings it back. The machine that still runs it
+keeps its own copy, so do not update that copy before the switch.
 
 ## 16. Backups of the new platform
 

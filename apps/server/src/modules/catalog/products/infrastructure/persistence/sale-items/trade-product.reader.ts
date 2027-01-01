@@ -14,7 +14,7 @@ import { ProductModel } from '../products/product.model.js';
 const inTransaction = ({ transaction, lock = false }: IReadOptions): Pick<FindOptions, 'transaction' | 'lock'> =>
   transaction ? { transaction: toSequelizeTransaction(transaction), lock } : {};
 
-/** The names and the order are part of the digest: reviews of today's shop stay valid. */
+/** The names and the order are part of the digest: reviews of the first shop stay valid. */
 const reviewed = (row: ProductModel) => ({
   sku: row.sku,
   price: row.priceVnd,

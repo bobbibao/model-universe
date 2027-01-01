@@ -1,29 +1,19 @@
 # contracts
 
-The single source of truth for communication between `apps/web-ecommerce` and `apps/agent-service`, and the published
+The single source of truth for communication between `apps/server` and `apps/agent-service`, and the published
 API of `apps/server`.
 
-- `openapi/web-agent-api.yaml` - the agent calls the web app's Agent API (every write to the shop).
+- `openapi/web-agent-api.yaml` - the agent calls the server's Agent API (every write to the shop).
 - `openapi/shop-api.yaml` - the API of `apps/server` for the shop's own clients. Generated: never edit it by hand (below).
-- `test-vectors/` - inputs and expected outputs that both sides assert, so the two implementations cannot drift:
-  - `hash/request-hash.json`: the canonical JSON and request hash used for idempotency and approval grants
-    (web `hashAgentRequest`, agent `domain/approval.py`);
-  - `actor-token.json`: the actor tokens the web gateway signs for the Agent Server (web `signAgentActorToken`,
-    agent `adapters/actor_tokens.py`);
-  - `copilot/write-tools.json`: how a copilot write tool call becomes the Agent API request the gateway signs a grant
-    over (web `CopilotToolUtils.copilotRequest`, agent `tools/propose/writes.py` `write_request`). Written from the agent's
-    `write_request`; add a case when a write tool is added.
+- `test-vectors/` - inputs and expected outputs that both sides assert, so the two implementations cannot drift: request
+  hashes, actor tokens, limits, settings, and how a write of the copilot becomes a request. The server reads them in
+  `apps/server/test/growth` and `apps/server/test/operations/agent-gateway`, the agent in `tests/contract`.
 
-The web calls the Agent Server through the LangGraph SDK API (threads, runs, store), which is not redefined here;
-the web gateway allowlists the routes it forwards (`AgentGatewayService`).
+The server calls the Agent Server through the LangGraph SDK API (threads, runs, store), which is not redefined here; the
+gateway in `apps/server/src/modules/operations/agent-gateway` allows only the routes it forwards.
 
-Clients are hand-written in each app's own style and kept in step with these files:
-- TypeScript (web): `src/app/api/AgentApi.Controller.ts` and `AgentActionService` serve the Agent API.
-- Python (agent): `shop_agent/adapters/shop_api.py` calls it; `tests/support/web_double.py` validates every request
-  and response against the OpenAPI file.
-
-Change the contract first, code second, in the same change. Regenerate the vectors with `yarn test-vectors`
-(apps/web-ecommerce) and run both test suites.
+The client of the agent is `shop_agent/adapters/shop_api.py`; `tests/support/web_double.py` checks every request and answer
+against the OpenAPI file. Change the contract first, code second, in the same change, and run both test suites.
 
 The shop API goes the other way round, from code to contract: `pnpm contracts` writes `openapi/shop-api.yaml` from the
 zod schemas and controllers of `apps/server`, then the typed client in `packages/api-client`. Commit both with the change

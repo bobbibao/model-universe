@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
-  title: Shop Agent API (implemented by apps/web-ecommerce)
+  title: Shop Agent API (implemented by apps/server)
   version: 0.4.0
   description: |
     Writes from the shop agent (apps/agent-service, `shop_agent/adapters/shop_api.py`) into the shop.
-    Served under /api/agent/v1 by apps/web-ecommerce (src/app/api/AgentApi.Controller.ts).
+    Served under /api/agent/v1 by apps/server (src/modules/operations/agent-gateway).
 
     Idempotency: every write carries an Idempotency-Key. The first request with a key is applied once and its
     response stored; a retry with the same key and the same body (hashed together with the endpoint path, keys
@@ -124,7 +124,7 @@ components:
     PlatformError: {description: "platform_error: Facebook, Meta, Google or TikTok refused or failed (`retryable`)", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
 servers:
   - url: /api/agent/v1
-    description: Served by apps/web-ecommerce
+    description: Served by apps/server
 security: [{serviceToken: []}]
 paths:
   /inventory/adjustments:

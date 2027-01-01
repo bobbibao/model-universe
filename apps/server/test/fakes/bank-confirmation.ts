@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 
 export const BANK_SIGNING_SECRET = 'test-'.repeat(8);
 
-/** A confirmation as the bank adapter of today's shop sends it, signed over the same bytes. */
+/** A confirmation as the bank adapter of the first shop sends it, signed over the same bytes. */
 export const signedConfirmation = (fields: object, signingSecret = BANK_SIGNING_SECRET) => {
   const body = {
     operationId: 1,

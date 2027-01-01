@@ -1,5 +1,5 @@
 # The new platform: PostgreSQL, Redis, the migrations, the api and worker processes from one image, and Caddy.
-# (infra/docker-compose.yml is today's stack.) The profile `assistant` adds the Agent Server, which answers customers and
+# The profile `assistant` adds the Agent Server, which answers customers and
 # the admins' questions, `local-llm` a model on this machine for it, and `backup` saves the databases every night.
 # COMPOSE_PROFILES in the env file switches them on.
 #

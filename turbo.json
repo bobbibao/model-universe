@@ -17,8 +17,7 @@
     },
     "@mu/acceptance#test": {
       "dependsOn": ["^build"],
-      "env": ["CI"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/web-ecommerce/src/**"]
+      "env": ["CI"]
     },
     "test:db": {
       "dependsOn": ["^build"],

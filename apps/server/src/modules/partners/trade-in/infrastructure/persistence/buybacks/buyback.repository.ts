@@ -16,7 +16,7 @@ import { BuybackPayoutModel } from './buyback-payout.model.js';
 import { BuybackRequestModel } from './buyback-request.model.js';
 import { lockRequestKey, NEWEST_FIRST, optionally, PAGE_SIZE } from '../request-queries.js';
 
-/** Namespace of the advisory locks on request keys; today's shop uses the same one. */
+/** Namespace of the advisory locks on request keys; the first shop uses the same one. */
 const REQUEST_KEY_LOCK = 836_208;
 
 const toBuyback = (row: BuybackRequestModel): Buyback =>

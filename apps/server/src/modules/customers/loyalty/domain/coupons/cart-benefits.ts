@@ -70,7 +70,7 @@ const statusOf = ({ evaluation }: ICheckoutBenefits): string | null => {
   return evaluation.isRankApplied ? 'STACK_VALID' : 'VOUCHER_ONLY_VALID';
 };
 
-/** Same fields as the orders of today's shop, which reports and the order pages read. */
+/** Same fields as the orders of the first shop, which reports and the order pages read. */
 export const benefitSnapshot = (benefits: ICheckoutBenefits, context: IBenefitContext): ICartBenefits['snapshot'] => {
   const { evaluation } = benefits;
   const { voucher, freeship, rank, tier } = context;

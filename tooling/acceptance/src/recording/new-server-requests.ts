@@ -24,7 +24,7 @@ const coupon = ({ startDate, expirationDate, requiresClaim, ...rest }: Body): Bo
 });
 const withoutKey = (body: Body): Body => without(body, 'requestKey');
 
-/** Bodies with other names or another shape, by the route of today's shop. */
+/** Bodies with other names or another shape, by the route of the first shop. */
 const BODIES: readonly (readonly [RegExp, (body: Body, path: string) => Body])[] = [
   [/\/(?:orders|reservations)\/\d+\/refund-request$/, refundRequest],
   [/^\/api\/(?:orders|checkout\/sessions|reservations)$/, withPriceInVnd],
@@ -73,7 +73,7 @@ const BODIES: readonly (readonly [RegExp, (body: Body, path: string) => Body])[]
     }),
   ],
 ];
-/** A request of today's shop as the new server takes it. */
+/** A request of the first shop as the new server takes it. */
 export const newServerRequest = (
   method: Method,
   path: string,

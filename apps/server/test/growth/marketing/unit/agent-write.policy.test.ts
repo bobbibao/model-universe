@@ -7,7 +7,7 @@ import type { AdStatus } from '#modules/growth/marketing/domain/ads/ad.entity.js
 import type { AdPlatformName } from '#modules/growth/marketing/domain/capability.js';
 import type { CampaignStatus } from '#modules/growth/marketing/domain/campaigns/marketing-campaign.js';
 
-// The same cases today's shop and the agent itself are held to.
+// The same cases the first shop and the agent itself are held to.
 
 const moment = z.string().transform((text) => new Date(text));
 const mode = z.enum(['off', 'shadow', 'ask', 'auto_low']);

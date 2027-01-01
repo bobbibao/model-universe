@@ -4,7 +4,7 @@ import type { IAdCreative } from '../../../domain/ads/ad.entity.js';
 const text = z.string().nullable().catch(null);
 const texts = z.array(z.string()).catch([]);
 
-/** The texts of an ad as today's shop stores them; it leaves out what is empty. */
+/** The texts of an ad as the first shop stores them; it leaves out what is empty. */
 const storedCreativeSchema = z
   .object({
     headline: text,

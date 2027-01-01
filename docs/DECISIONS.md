@@ -6,8 +6,8 @@ history (`docs/adr/`).
 
 ## ADR-0001: Monorepo, two independent apps
 
-`apps/web-ecommerce` (Next.js) and `apps/agent-service` (Python) live in one repository, deploy independently and talk
-only through `packages/contracts`. The agent needs LangGraph and Python, the shop needs Next.js; one repository keeps a
+The shop (TypeScript) and `apps/agent-service` (Python) live in one repository, deploy independently and talk
+only through `packages/contracts`. The agent needs LangGraph and Python, the shop needs Node; one repository keeps a
 contract change and both sides' code in one pull request. Accepted cost: two toolchains.
 
 ## ADR-0002: Read-only direct reads, all writes through the web app's API

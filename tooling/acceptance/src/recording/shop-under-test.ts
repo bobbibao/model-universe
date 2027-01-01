@@ -20,18 +20,9 @@ const isEmployee = (visitor: Account): boolean => ['admin', 'staff', 'finance'].
 /** Stands for the last answer written out, so a page that several visitors see is recorded once. */
 const SAME_ANSWER = '<same as above>';
 
-/** The steps with every answer written out. */
-export const inFull = (steps: readonly IStep[]): IStep[] => {
-  let last: unknown;
-  return steps.map((step) => {
-    if (step.response !== SAME_ANSWER) last = step.response;
-    return { ...step, response: last };
-  });
-};
-
 export interface IShopTarget {
   readonly baseUrl: string;
-  /** Which API the server has: today's shop, or the new server. */
+  /** Which API the server has: the first shop, or the new server. */
   readonly server: Server;
   /** The local stand-in for payOS and mail that the shop was started with (`src/shop/outside-world.ts`). */
   readonly outsideUrl: string;

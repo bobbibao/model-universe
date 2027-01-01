@@ -1,5 +1,5 @@
 # The shop agent's Agent Server image (docs/ARCHITECTURE.md). Configuration comes only from the environment
-# (infra/docker-compose.yml). The default command is the development server; the production runtime is Aegra
+# (infra/compose.yaml). The default command is the development server; the production runtime is Aegra
 # (`aegra serve`, compose profile `prod-like`, ADR-0013).
 FROM python:3.13-slim
 COPY --from=ghcr.io/astral-sh/uv:0.8 /uv /usr/local/bin/uv

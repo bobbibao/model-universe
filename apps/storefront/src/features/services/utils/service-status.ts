@@ -1,4 +1,4 @@
-/** The colours of a state: today's shop writes them as classes, so they stand here whole for Tailwind to find. */
+/** The colours of a state: the first shop writes them as classes, so they stand here whole for Tailwind to find. */
 const tone = (bg: string, text: string, border: string, dot: string) => ({ bg, text, border, dot });
 
 const AMBER = tone(

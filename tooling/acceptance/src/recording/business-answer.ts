@@ -1,6 +1,6 @@
 import { isObject } from './is-object.ts';
 
-/** What an answer says, without the wrapping today's shop puts around it. The new server sends it like this. */
+/** What an answer says, without the wrapping the first shop puts around it. The new server sends it like this. */
 export const businessAnswer = (body: unknown): unknown => {
   if (!isObject(body)) return body;
   if (isObject(body.payload)) {

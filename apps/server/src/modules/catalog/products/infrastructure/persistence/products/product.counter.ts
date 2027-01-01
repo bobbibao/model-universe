@@ -3,7 +3,7 @@ import { col, fn, type WhereOptions } from 'sequelize';
 import { CategoriesService, type IProductCounter } from '../../../../categories/index.js';
 import { ProductModel } from './product.model.js';
 
-/** What today's shop counts for customers: drafts and merged duplicates too, unlike `isSellable`. */
+/** What the first shop counts for customers: drafts and merged duplicates too, unlike `isSellable`. */
 const COUNTED_FOR_CUSTOMERS: WhereOptions = { isArchived: false, inventoryStatus: 'available' };
 
 /** Counts products for the lists of `categories`. */

@@ -6,7 +6,7 @@ import { expect } from '../test.ts';
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
 
 /**
- * The storefront looks like today's shop, whose colours are too light in these places. Everything else of them is
+ * The storefront looks like the first shop, whose colours are too light in these places. Everything else of them is
  * checked, and so is the contrast of every other text.
  */
 const TODAYS_LIGHT_TEXTS = [
@@ -64,6 +64,6 @@ const expectNone = async (page: Page, place: string, lightTexts: readonly string
 /** Every barrier of a run is listed, not only the first. */
 export const expectAccess = (page: Page, place: string): Promise<void> => expectNone(page, place, []);
 
-/** The same on a page of the storefront, but for the light texts of today's shop. */
+/** The same on a page of the storefront, but for the light texts of the first shop. */
 export const expectShopAccess = (page: Page, place: string): Promise<void> =>
   expectNone(page, place, TODAYS_LIGHT_TEXTS);

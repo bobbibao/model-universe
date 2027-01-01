@@ -5,7 +5,7 @@ const text = z.string().default('');
 const texts = z.array(z.string()).default([]);
 const time = z.coerce.date().nullish();
 
-/** A stored draft. Older ones of today's shop name one product and one file instead of lists. */
+/** A stored draft. Older ones of the first shop name one product and one file instead of lists. */
 const storedDraftSchema = z
   .object({
     name: text,

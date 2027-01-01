@@ -18,7 +18,7 @@ const placement = z
   .nullable()
   .catch(null);
 
-/** The text as today's shop stores it. */
+/** The text as the first shop stores it. */
 const storedPhotoTextSchema = z
   .object({
     enabled: z.boolean(),

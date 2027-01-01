@@ -2,7 +2,7 @@ import { pawnLoanVnd } from '@mu/domain';
 import { Decimal } from 'decimal.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 
-// Money of pawn in today's shop: compound interest of 0.3% a day by the time that passed, on what is still owed, and
+// Money of pawn in the first shop: compound interest of 0.3% a day by the time that passed, on what is still owed, and
 // never more than the principal in total. Whole VND, rounded half up.
 
 export const DAY_MS = 24 * 60 * 60 * 1000;

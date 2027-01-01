@@ -1,5 +1,5 @@
 {
-  "description": "Request hashes computed by apps/web-ecommerce hashAgentRequest (sha256 of endpoint + \"\\n\" + canonicalJson(body)). The agent's shop_agent.domain.approval.request_hash must produce the same values.",
+  "description": "Request hashes computed by the shop hashAgentRequest (sha256 of endpoint + \"\\n\" + canonicalJson(body)). The agent's shop_agent.domain.approval.request_hash must produce the same values.",
   "vectors": [
     {
       "name": "discount",

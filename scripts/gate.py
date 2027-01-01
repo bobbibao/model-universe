@@ -26,11 +26,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 AGENT = "apps/agent-service"
-WEB = "apps/web-ecommerce"
-COMPOSE_CONFIG = "docker compose -f infra/docker-compose.yml --env-file infra/.env.example config -q"
-COMPOSE_PROFILES = (
-    "docker compose -f infra/docker-compose.yml --env-file infra/.env.example --profile e2e --profile prod-like "
-    "--profile local-llm config -q"
+COMPOSE_CONFIG = (
+    "POSTGRES_PASSWORD=x REDIS_PASSWORD=x SHOP_PUBLIC_URL=http://localhost docker compose -f infra/compose.yaml "
+    "--profile assistant --profile backup config -q"
 )
 PIP_AUDIT = (
     "set -o pipefail; uv export --frozen --all-extras --no-hashes --no-emit-project -q "
@@ -103,24 +101,8 @@ CHECKS: tuple[Check, ...] = (
         AGENT,
     ),
     # Phase 4: web gateway and console on the SDKs, automated demo
-    Check(
-        4,
-        "fast",
-        "web: lint, types, unit tests (gateway, grants, test vectors), build",
-        "yarn install --immutable && yarn lint && yarn type-check && yarn test && yarn build",
-        WEB,
-    ),
     Check(4, "fast", "v1 removed: no legacy/ and no v1 names left", V1_GONE),
     Check(4, "server", "agent: every server test with auth on", "uv run pytest -q -m server tests/server", AGENT),
-    Check(4, "db", "web: database tests (seed and views)", "yarn test:db", WEB, needs=("TEST_DB_NAME",)),
-    Check(
-        4,
-        "e2e",
-        "web: Playwright @demo on the running stack",
-        "yarn e2e --grep @demo",
-        WEB,
-        needs=("E2E_ADMIN_EMAIL", "E2E_ADMIN_PASSWORD", "E2E_ALLOW_WRITES"),
-    ),
     # Phase 5: growth data foundation
     Check(
         5,
@@ -153,21 +135,6 @@ CHECKS: tuple[Check, ...] = (
         "uv run pytest -q tests/contract tests/architecture tests/unit/adapters/test_fake_marketing.py",
         AGENT,
     ),
-    Check(
-        6,
-        "fast",
-        "web: limit vectors, platform request mapping (nock, jest.mock), marketing configuration",
-        "yarn test --testPathPatterns 'limits.vectors|platform-mapping|marketing-config'",
-        WEB,
-    ),
-    Check(
-        6,
-        "db",
-        "web: Agent API promotions, posts, ads, grants, ledger concurrency, kill switch, legal max, conversions",
-        "yarn test:db --testPathPatterns 'agent-api|approval-grant|budget-ledger|kill-switch|legal-max|conversions'",
-        WEB,
-        needs=("TEST_DB_NAME",),
-    ),
     # Phase 7: growth brain (decision engine, brand safety, autonomy ramp, measurement)
     Check(
         7,
@@ -199,17 +166,6 @@ CHECKS: tuple[Check, ...] = (
         "uv run python -m evals.runner --suite growth --profile scripted --gate",
         AGENT,
     ),
-    Check(
-        7, "fast", "web: step-up approval for high-tier grants", "yarn test --testPathPatterns 'step-up-approval'", WEB
-    ),
-    Check(
-        7,
-        "db",
-        "web: autonomy ramp gate and the growth scorecard",
-        "yarn test:db --testPathPatterns 'ramp-gate|growth-scorecard'",
-        WEB,
-        needs=("TEST_DB_NAME",),
-    ),
     # Phase 8: copilot (deep agent, approvals of its write tools, subagents, memory, daily briefing)
     Check(
         8,
@@ -235,13 +191,6 @@ CHECKS: tuple[Check, ...] = (
     ),
     Check(
         8,
-        "fast",
-        "web: copilot approvals through the gateway and the write-tool vectors",
-        "yarn test --testPathPatterns 'copilot'",
-        WEB,
-    ),
-    Check(
-        8,
         "db",
         "agent: the analyst's SQL is read-only and capped",
         "uv run pytest -q -m db tests/integration/test_shop_db.py",
@@ -264,7 +213,6 @@ CHECKS: tuple[Check, ...] = (
         "uv run python -m evals.runner --suite all --profile scripted --gate",
         AGENT,
     ),
-    Check(9, "fast", "infra: compose config with every profile (prod-like: Aegra, Redis)", COMPOSE_PROFILES),
     Check(
         9,
         "runtime",
@@ -277,9 +225,6 @@ CHECKS: tuple[Check, ...] = (
         9, "security", "repo: no secret in the git history (gitleaks)", "gitleaks detect --source . --no-banner --redact"
     ),
     Check(9, "security", "agent: no known vulnerability in the locked Python packages", PIP_AUDIT, AGENT),
-    Check(
-        9, "security", "web: no high or critical advisory", "yarn npm audit --all --recursive --severity high", WEB
-    ),
     Check(
         9,
         "hosted",

@@ -15,7 +15,7 @@ import {
 import { capabilityOf, isLowRiskShopWrite } from '#modules/operations/agent-gateway/domain/actions/shop-write.js';
 import { orderSchemaOf } from '#modules/operations/agent-gateway/presentation/agent/agent-order.schema.js';
 
-// The same cases today's shop and the agent itself are held to. Marketing asserts the ones of `marketing/*`.
+// The same cases the first shop and the agent itself are held to. Marketing asserts the ones of `marketing/*`.
 
 const moment = z.string().transform((text) => new Date(text));
 const stateSchema = z.object({

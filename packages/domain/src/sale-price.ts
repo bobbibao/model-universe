@@ -1,4 +1,4 @@
-// Prices of today's shop. S is what a member pays, R = ROUND(S / 0.9) the list price on the web, C the unit cost.
+// Prices of the first shop. S is what a member pays, R = ROUND(S / 0.9) the list price on the web, C the unit cost.
 // Whole VND, rounded half up.
 
 import { roundedRatio } from './rounding.js';

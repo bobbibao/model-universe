@@ -9,7 +9,7 @@ import type { IGrowthSettings } from '../../domain/agent/growth-settings.js';
 
 const mode = z.enum(['off', 'shadow', 'ask', 'auto_low']);
 
-/** What holds until the owner saved something else; the same as in today's shop. */
+/** What holds until the owner saved something else; the same as in the first shop. */
 const settingsSchema = z
   .object({
     'growth.enabled': z.boolean().default(true),
