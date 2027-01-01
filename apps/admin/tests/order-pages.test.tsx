@@ -42,6 +42,26 @@ describe('the orders', () => {
     }),
   };
 
+  it('opens order details at the top after scrolling the list on mobile or desktop', async () => {
+    const { user, address } = openPage('/orders', {
+      ...LIST,
+      'GET orders/2': () => ({ body: orderOf({ id: 2 }) }),
+      'GET notifications/orders/2': () => ({ body: { alerts: [], customerNotices: [] } }),
+      'GET orders/2/shipments': () => ({ body: deliveryOf() }),
+    });
+    const link = await screen.findByRole('link', { name: 'MU2' });
+    const main = screen.getByRole('main');
+    main.scrollTop = 150;
+    document.documentElement.scrollTop = 200;
+    await user.click(link);
+    await waitFor(() => {
+      expect(address()).toBe('/orders/2');
+      // The router changes its address before React shows the page.
+      expect(main.scrollTop).toBe(0);
+    });
+    expect(document.documentElement.scrollTop).toBe(0);
+  });
+
   it('shows what waits for the shop and opens each kind', async () => {
     const { sentTo, user, address } = openPage('/orders?q=an&status=SHIPPED&page=3', LIST);
     const orderLink = await screen.findByRole('link', { name: 'MU2' });

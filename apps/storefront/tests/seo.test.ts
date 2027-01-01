@@ -1,4 +1,7 @@
 import { getStorefrontEnv } from '@/lib/shop/env';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { JsonLdScript } from '@/seo/json-ld-script';
 import { describe, expect, it } from 'vitest';
 import { breadcrumbSchema, jsonLd } from '@/seo/json-ld';
 import {
@@ -21,6 +24,17 @@ const base = 'https://modeluniverse.vn';
 const kit = { name: 'MNP-XH03 - Ao Bing', brandName: 'Motor Nuclear', scale: '1/100', condition: 'preowned' };
 
 describe('storefront SEO', () => {
+  it('gives each JSON-LD script its own top-level context', () => {
+    const crumbs = breadcrumbSchema(base, 'vi', [['Đồ lẻ', '/do-le']]);
+    const page = { '@context': 'https://schema.org', '@type': 'WebPage', name: '</script>' };
+    for (const data of [[crumbs], [page, crumbs]]) {
+      const html = renderToStaticMarkup(createElement(JsonLdScript, { data }));
+      const document = new DOMParser().parseFromString(html, 'text/html');
+      const scripts = document.querySelectorAll('script[type="application/ld+json"]');
+      expect(Array.from(scripts, (script): unknown => JSON.parse(script.textContent))).toEqual(data);
+    }
+  });
+
   it('states only the condition a listing has, never a default percentage', () => {
     expect(productConditionLabel(kit, 'vi')).toBe('2hand');
     expect(productConditionLabel({ ...kit, conditionPercent: 95, assemblyState: 'unassembled' }, 'vi')).toBe(

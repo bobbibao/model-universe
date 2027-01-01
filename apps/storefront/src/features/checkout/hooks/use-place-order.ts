@@ -11,6 +11,7 @@ import type { CheckoutOrder } from '../utils/checkout';
 import { type OpenCheckout, thankYouPath } from './use-open-checkout';
 
 interface IPlaceOrderOptions {
+  readonly accountId: number;
   readonly checkout: OpenCheckout;
   /** Without it the customer transfers by hand and the order exists at once. */
   readonly isOnline: boolean;
@@ -19,13 +20,13 @@ interface IPlaceOrderOptions {
 }
 
 /** Sends the order: to its QR payment, or as one that waits for a transfer made by hand. */
-export const usePlaceOrder = ({ checkout, isOnline, onRefused }: IPlaceOrderOptions) => {
+export const usePlaceOrder = ({ accountId, checkout, isOnline, onRefused }: IPlaceOrderOptions) => {
   const locale = isEnglish(useLocale()) ? 'en' : 'vi';
   const router = useRouter();
   const { takeOut } = useBag();
   const { notify } = useToast();
   const problemText = useAccountProblem();
-  const withKey = useRequestKey();
+  const withKey = useRequestKey({ accountId, scope: isOnline ? 'online-checkout' : 'transfer-order' });
   const [isSending, setIsSending] = useState(false);
 
   const place = (order: CheckoutOrder, quoteId: string | null): Promise<void> =>

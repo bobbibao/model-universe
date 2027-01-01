@@ -213,8 +213,8 @@
   animation: carousel-fill var(--autoplay, 6s) linear both;
 }
 .carousel.is-autoplay:hover .carousel-dots button.is-active::after {
-  /* The slide stays while the pointer is on it, and its time starts anew afterwards. */
-  animation: none;
+  /* Pause the fill bar in place while the pointer is on the carousel instead of snapping it full. */
+  animation-play-state: paused;
 }
 
 /* --- Price --------------------------------------------------------------------------------------------------- */

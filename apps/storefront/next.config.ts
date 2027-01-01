@@ -3,6 +3,15 @@ import type { NextConfig } from 'next';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
+if (process.env.NODE_ENV === 'development') {
+  // If the dev runner exits first, Next logs each uncaught EPIPE back to the same closed pipe.
+  const handleOutputError = (error: NodeJS.ErrnoException) => {
+    if (error.code !== 'EPIPE') throw error;
+  };
+  process.stdout.on('error', handleOutputError);
+  process.stderr.on('error', handleOutputError);
+}
+
 /** What the api answers on the host of the pages, as in `infra/Caddyfile`. */
 const API_PATHS = [
   '/api/:path*',

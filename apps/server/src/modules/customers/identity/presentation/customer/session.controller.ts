@@ -68,13 +68,10 @@ export class SessionController {
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Who is signed in to the shop; null for a guest' })
   @ApiOkResponse({ standardSchema: currentSessionResponseSchema })
-  async me(
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<{ readonly user: IAccountProps | null }> {
+  // A late response must never clear the cookie issued by a newer sign-in.
+  async me(@Req() request: Request): Promise<{ readonly user: IAccountProps | null }> {
     const token = this.cookies.read(request, 'shop');
     const session = token ? await this.queryBus.execute(new GetActiveSessionQuery(token, 'shop')) : null;
-    if (token && !session) this.cookies.clear(response, 'shop');
     return { user: session?.account.props ?? null };
   }
 }

@@ -9,7 +9,7 @@ import { PartDetailPage } from '@/features/parts/pages/part-detail-page';
 import { parsePartSearch, partsAddress, toPartListQuery } from '@/features/parts/utils/search';
 import { PageTexts } from '@/i18n/page-texts';
 import { partOf, stubShopApi } from './fake-shop-api';
-import { renderPage } from './render-page';
+import { readProductSchema, renderPage } from './render-page';
 import { fakeVisitorApi } from './visitor-api';
 
 vi.mock('next/navigation', () => ({
@@ -139,7 +139,7 @@ describe('the page of a loose part', () => {
     expect(screen.getByText('Lắp được khi có điều kiện: Gọt chốt 1 mm')).toBeInTheDocument();
     expect(screen.getByText('Chốt 3 mm')).toBeInTheDocument();
     expect(screen.getByText(/đổi trả trong 30 ngày/)).toBeInTheDocument();
-    const [schema] = JSON.parse(container.querySelector('script')?.textContent ?? '') as [object];
+    const schema = readProductSchema(container);
     expect(schema).toMatchObject({
       sku: 'UM-DL-VK-0001',
       offers: { url: 'https://shop.example/vi/do-le/kiem-destiny', price: 200_000 },

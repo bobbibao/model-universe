@@ -132,7 +132,17 @@ describe('the bag', () => {
     show(await CartPage(props()));
 
     await screen.findAllByText('907.000 ₫');
-    expect(await screen.findByText(/^Chào shop/)).toBeVisible();
+    const messageBody = await screen.findByText(/^Chào shop/);
+    expect(messageBody).toBeVisible();
+    const messageBox = messageBody.closest('.ch-cart-message');
+    expect(messageBox).toHaveAttribute('data-folded', 'true');
+    const toggle = screen.getByRole('button', { name: 'Xem thêm' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(messageBox).toHaveAttribute('data-folded', 'false');
+    expect(screen.getByRole('button', { name: 'Thu gọn' })).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Thu gọn' }));
+    expect(messageBox).toHaveAttribute('data-folded', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Chép tin nhắn' }));
     expect(await screen.findByText('Đã chép tin nhắn.')).toBeInTheDocument();
     const zalo = screen.getByRole('link', { name: 'Chép và mở Zalo' });
@@ -154,6 +164,17 @@ describe('the bag', () => {
     expect(message).toHaveTextContent('HG Aerial × 2');
     expect(message.textContent).toMatch(/\nĐịa chỉ: $/);
     expect(message).not.toHaveTextContent(/Tổng|Người nhận/);
+  });
+
+  it('does not fold a short Zalo message', async () => {
+    fakeVisitorApi({
+      ...GUEST,
+      [QUOTE]: { body: quoteOf({ couponCode: null, freeshipCode: null }) },
+    });
+    show(await CartPage(props()));
+    const message = await screen.findByText(/^Chào shop/);
+    expect(message.closest('.ch-cart-message')).toHaveAttribute('data-folded', 'false');
+    expect(screen.queryByRole('button', { name: 'Xem thêm' })).not.toBeInTheDocument();
   });
 
   it('hides the order message while the quote refreshes and after a refresh fails, offering only the plain Zalo link', async () => {
@@ -462,6 +483,25 @@ describe('the checkout', () => {
       expect(callsOf(OPEN)).toHaveLength(2);
     });
     const [first, second] = callsOf(OPEN) as readonly { readonly requestKey: string }[];
+    expect(second?.requestKey).toBe(first?.requestKey);
+  });
+
+  it('reuses the transfer order key after a lost response and a reload', async () => {
+    const { callsOf } = fakeVisitorApi({
+      ...CHECKOUT,
+      [QUOTE]: { body: quoteOf({ isOnlinePayment: false }) },
+      [PLACE]: refusal(503, 'SERVER_ERROR'),
+    });
+    for (const attempt of [1, 2]) {
+      const page = show(await CartPage(props()));
+      fireEvent.click(within(await review('Kiểm tra đơn hàng')).getByRole('button', { name: 'Đặt hàng' }));
+      await waitFor(() => {
+        expect(callsOf(PLACE)).toHaveLength(attempt);
+      });
+      page.unmount();
+    }
+    const [first, second] = callsOf(PLACE) as readonly { readonly requestKey: string }[];
+    expect(first?.requestKey).toBeTruthy();
     expect(second?.requestKey).toBe(first?.requestKey);
   });
 

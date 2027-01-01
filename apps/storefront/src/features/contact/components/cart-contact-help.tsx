@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ContactIcon } from '@/components/icons/contact-icon';
 import { LineIcon } from '@/components/icons/line-icon';
 import { useCopy } from '@/hooks/use-copy';
@@ -7,6 +7,11 @@ import { CONTACT } from '@/lib/shop/contact';
 import '../styles/contact.css';
 
 const COPIED_MS = 1800;
+const PREVIEW_LINES = 3;
+const FALLBACK_LINE_HEIGHT_PX = 17.4;
+const OVERFLOW_SLACK_PX = 2;
+
+const hasOverflowLines = (text: string | null): boolean => text !== null && text.split('\n').length > PREVIEW_LINES;
 
 export interface ICartContactHelpProps {
   /** The order in words; `null` while it is not known. */
@@ -18,7 +23,11 @@ export const CartContactHelp = ({ message }: ICartContactHelpProps) => {
   const t = useTranslations('contactHub');
   const copy = useCopy();
   const titleId = useId();
+  const messageId = useId();
+  const bodyRef = useRef<HTMLParagraphElement>(null);
   const [isCopied, setIsCopied] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isOverflowing, setIsOverflowing] = useState(false);
 
   useEffect(() => {
     if (!isCopied) return undefined;
@@ -30,6 +39,35 @@ export const CartContactHelp = ({ message }: ICartContactHelpProps) => {
     };
   }, [isCopied]);
 
+  useEffect(() => {
+    const element = bodyRef.current;
+    if (message === null || !element) {
+      setIsOverflowing(false);
+      return undefined;
+    }
+
+    const measure = (): void => {
+      if (element.scrollHeight === 0) {
+        setIsOverflowing(false);
+        return;
+      }
+      const parsed = Number.parseFloat(getComputedStyle(element).lineHeight);
+      const lineHeight = Number.isFinite(parsed) && parsed > 0 ? parsed : FALLBACK_LINE_HEIGHT_PX;
+      setIsOverflowing(element.scrollHeight > lineHeight * PREVIEW_LINES + OVERFLOW_SLACK_PX);
+    };
+
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [message]);
+
+  const isFoldable = hasOverflowLines(message) || isOverflowing;
+  const isFolded = isFoldable && !isExpanded;
+
   return (
     <section className="ch-cart-help" aria-labelledby={titleId}>
       <header>
@@ -40,9 +78,35 @@ export const CartContactHelp = ({ message }: ICartContactHelpProps) => {
         </a>
       </header>
       {message === null ? null : (
-        <div className="ch-cart-message">
+        <div className="ch-cart-message" data-folded={isFolded}>
           {/* A quantity never stands alone on the next line. */}
-          <p>{message.replaceAll(' × ', '\u00A0×\u00A0')}</p>
+          <p id={messageId} ref={bodyRef}>
+            {message.replaceAll(' × ', '\u00A0×\u00A0')}
+          </p>
+          {isFoldable ? (
+            <button
+              type="button"
+              className="ch-toggle-message"
+              aria-expanded={isExpanded}
+              aria-controls={messageId}
+              onClick={() => {
+                setIsExpanded((open) => !open);
+              }}
+            >
+              {t(isExpanded ? 'cartMessageLess' : 'cartMessageMore')}
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d={isExpanded ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          ) : null}
           <button
             type="button"
             className="ch-copy-message"

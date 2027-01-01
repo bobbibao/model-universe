@@ -55,7 +55,16 @@ export const Carousel = ({
   }, []);
   const [viewport, api] = useEmblaCarousel(
     { loop: isLoop, align: 'start', dragFree: isDragFree, containScroll: 'trimSnaps', active: isMounted },
-    autoplayMs && !isStill ? [Autoplay({ delay: autoplayMs, stopOnInteraction: false, stopOnMouseEnter: true })] : [],
+    autoplayMs && !isStill
+      ? [
+          Autoplay({
+            delay: autoplayMs,
+            stopOnInteraction: false,
+            stopOnMouseEnter: true,
+            rootNode: (emblaRoot) => emblaRoot.parentElement ?? emblaRoot,
+          }),
+        ]
+      : [],
   );
   const [selected, setSelected] = useState(0);
   const [snaps, setSnaps] = useState<number[]>([]);

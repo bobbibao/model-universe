@@ -676,6 +676,36 @@
   background: #e8f1ff;
   user-select: text;
 }
+.ch-cart-message[data-folded='true'] p {
+  max-height: calc(3 * 1.45em);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
+}
+.ch-toggle-message {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mu-accent-ink);
+}
+.ch-toggle-message::after {
+  position: absolute;
+  inset: -6px -8px;
+  content: '';
+}
+.ch-toggle-message:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ch-toggle-message:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--mu-emerald);
+  outline-offset: 2px;
+}
 .ch-cart-send.mu-button {
   justify-content: flex-start;
 }

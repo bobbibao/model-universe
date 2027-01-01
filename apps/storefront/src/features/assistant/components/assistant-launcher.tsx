@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { MascotFace } from '@/components/brand/mascot-face';
 import { usePathname } from '@/i18n/navigation';
 import '../styles/assistant-launcher.css';
 import { useAssistant } from './assistant-provider';
@@ -44,13 +43,14 @@ export const AssistantLauncher = ({ label }: IAssistantLauncherProps) => {
       type="button"
       className="agent-launcher"
       data-away={String(isAtFooter)}
+      aria-label={label}
+      title={label}
       aria-haspopup="dialog"
       onClick={() => {
         setIsPanelOpen(true);
       }}
     >
-      <MascotFace size={52} />
-      {label}
+      <img src="/brand/logo-color.webp" alt="" width={50} height={50} className="agent-launcher-logo" aria-hidden />
     </button>
   );
 };

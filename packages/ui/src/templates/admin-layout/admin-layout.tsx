@@ -135,7 +135,7 @@ export const AdminLayout = ({
           tabIndex={-1}
           className={cn(
             // Positioned, so that hidden inputs scroll with the page instead of making the document longer.
-            'relative min-w-0 flex-1 focus:outline-none md:min-h-0 md:overflow-y-auto md:has-[[data-fitted]]:overflow-hidden print:overflow-visible',
+            'relative min-w-0 flex-1 focus:outline-none md:min-h-0 md:overflow-y-auto print:overflow-visible',
             mainClassName,
           )}
         >

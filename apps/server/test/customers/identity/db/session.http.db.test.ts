@@ -152,10 +152,11 @@ describe('the current session', () => {
     expect(guest.get('Set-Cookie')).toBeUndefined();
   });
 
-  it('removes a cookie that no longer signs anyone in, such as a token of the shop so far', async () => {
+  it('does not erase a newer login when a check of an expired cookie arrives late', async () => {
     const response = await me('access_token=ended');
     expect(response.body).toEqual({ user: null });
-    expect(response.get('Set-Cookie')?.[0]).toMatch(/^access_token=; Path=\/; Expires=Thu, 01 Jan 1970/);
+    expect(response.status).toBe(200);
+    expect(response.get('Set-Cookie')).toBeUndefined();
   });
 
   it('ends only the signed-out session, however often it is asked', async () => {
@@ -163,7 +164,9 @@ describe('the current session', () => {
     const phone = cookieOf(await signIn(email));
     const laptop = cookieOf(await signIn(email));
     for (let time = 0; time < 2; time++) {
-      expect((await http().post('/api/v1/auth/logout').set('Cookie', phone)).status).toBe(204);
+      const response = await http().post('/api/v1/auth/logout').set('Cookie', phone);
+      expect(response.status).toBe(204);
+      expect(response.get('Set-Cookie')?.[0]).toMatch(/^access_token=; Path=\/; Expires=Thu, 01 Jan 1970/);
     }
     expect((await http().post('/api/v1/auth/logout')).status).toBe(204);
     expect((await probe('own', phone)).status).toBe(401);

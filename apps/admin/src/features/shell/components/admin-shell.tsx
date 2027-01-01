@@ -7,8 +7,17 @@ import {
   type IAdminSidebarLinkProps,
   ToastProvider,
 } from '@mu/ui';
-import { useState } from 'react';
-import { Link, Navigate, Outlet, useLoaderData, useLocation, useNavigate } from 'react-router';
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  Link,
+  Navigate,
+  NavigationType,
+  Outlet,
+  useLoaderData,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+} from 'react-router';
 import { signInPath } from '../../session/utils/return-path';
 import { areasOf, type IAdminSession } from '../../session/utils/session';
 import { AccountMenu } from './account-menu';
@@ -64,6 +73,19 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const previousPath = useRef(pathname);
+  const navigation = useNavigationType();
+
+  useLayoutEffect(() => {
+    const isDrillingDown = pathname.startsWith(`${previousPath.current}/`);
+    previousPath.current = pathname;
+    if (!isDrillingDown || navigation === NavigationType.Pop) return;
+    // The document scrolls on mobile, the workspace on larger screens.
+    document.documentElement.scrollTop = 0;
+    const main = document.getElementById('admin-main-content');
+    if (main) main.scrollTop = 0;
+  }, [navigation, pathname]);
+
   const current = findDestination(pathname);
   const title = current?.label ?? 'Không gian quản trị';
   const isAdmin = session.role === 'ADMIN';

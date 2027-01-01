@@ -138,7 +138,7 @@ export const CustomerBag = ({ account }: { readonly account: Account }) => {
   const checkout = useOpenCheckout();
   const { errors, isReady } = useCheckForm(form);
   const isOnline = bag.quote?.isOnlinePayment ?? false;
-  const order = usePlaceOrder({ checkout, isOnline, onRefused: bag.askAgain });
+  const order = usePlaceOrder({ accountId: account.id, checkout, isOnline, onRefused: bag.askAgain });
   const codLimitVnd = useCodLimit();
   const [isConfirming, setIsConfirming] = useState(false);
   const { session } = checkout;

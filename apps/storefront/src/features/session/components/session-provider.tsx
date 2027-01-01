@@ -20,7 +20,8 @@ export interface ISession {
   readonly refresh: () => Promise<void>;
 }
 
-const loadAccount = async (): Promise<Account | null> => (await answerOf(visitorApi().GET('/api/v1/auth/me'))).user;
+export const loadAccount = async (): Promise<Account | null> =>
+  (await answerOf(visitorApi().GET('/api/v1/auth/me'))).user;
 
 const SessionContext = createContext<ISession>({
   status: 'loading',

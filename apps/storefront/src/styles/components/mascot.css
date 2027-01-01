@@ -119,13 +119,15 @@
   }
 }
 
-/* The face alone, with a thin gold rim on the picture itself, so that it stays a circle at 24px too. */
+/* The color crest in a navy medallion with a thin gold rim, so it stays crisp at 24px too. */
 .mu-mascot-face {
   display: block;
   flex: none;
   border-radius: 50%;
-  background: #0b1f33 url('/brand/mascot/mascot-face-240.webp') center / cover no-repeat;
+  background:
+    url('/brand/logo-color.webp') center / 84% 84% no-repeat,
+    radial-gradient(circle at 30% 25%, #163a5c 0%, #0b1f33 68%, #071525 100%);
   box-shadow:
-    inset 0 0 0 1px rgb(230 204 148 / 0.7),
-    0 0 0 1px rgb(122 92 30 / 0.25);
+    inset 0 0 0 1px rgb(230 204 148 / 0.72),
+    0 2px 8px rgb(11 31 51 / 0.22);
 }

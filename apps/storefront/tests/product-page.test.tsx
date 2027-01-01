@@ -14,7 +14,7 @@ import { SessionProvider } from '@/features/session/components/session-provider'
 import { PageTexts } from '@/i18n/page-texts';
 import { ShopProductCard } from '@/features/catalog/components/shop-product-card';
 import { productOf, stubShopApi } from './fake-shop-api';
-import { renderPage } from './render-page';
+import { readProductSchema, renderPage } from './render-page';
 import { ACCOUNT } from './visitor-api';
 
 vi.mock('next/navigation', () => ({
@@ -80,7 +80,7 @@ describe('the page of a product', () => {
     expect(conditions[1]).toBeChecked();
     fireEvent.click(conditions[0]!);
     expect(router.push).toHaveBeenCalledWith('/san-pham/mg-rx-78-2-new', { scroll: false });
-    const [product] = JSON.parse(container.querySelector('script')?.textContent ?? '') as [{ offers: object[] }];
+    const product = readProductSchema(container);
     expect(product.offers).toMatchObject([
       {
         price: 1_000_000,
@@ -304,13 +304,13 @@ describe('the page of a product', () => {
     expect(meta.description).toContain('2.000.000');
 
     const { container: c1 } = await renderProduct(ProductPage(propsOf('sazabi-ver-ka')));
-    const [schema1] = JSON.parse(c1.querySelector('script')?.textContent ?? '') as [Record<string, unknown>];
+    const schema1 = readProductSchema(c1);
     expect(schema1.image).toEqual(['https://shop.example/uploads/sazabi.webp']);
     expect(schema1.aggregateRating).toBeUndefined();
     expect(schema1.offers).toMatchObject([{ price: 2_000_000, priceValidUntil: '2027-12-31' }]);
 
     const { container: c2 } = await renderProduct(ProductPage(propsOf('sazabi-ver-ka-sale')));
-    const [schema2] = JSON.parse(c2.querySelector('script')?.textContent ?? '') as [Record<string, unknown>];
+    const schema2 = readProductSchema(c2);
     expect(schema2.image).toEqual([expect.stringMatching(/^https:\/\/shop\.example\/images\/store\/og-cover\.jpg/)]);
     expect(schema2.aggregateRating).toMatchObject({ ratingValue: 4.7, reviewCount: 3 });
     expect(schema2.offers).toMatchObject([{ price: 1_600_000, priceValidUntil: '2027-01-15' }]);

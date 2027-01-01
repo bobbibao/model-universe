@@ -1,9 +1,15 @@
 import { jsonLd } from './json-ld';
 
-export interface IJsonLdScriptProps {
-  readonly data: unknown;
+interface IJsonLdSchema {
+  readonly '@context': string;
+  readonly [property: string]: unknown;
 }
 
-export const JsonLdScript = ({ data }: IJsonLdScriptProps) => (
-  <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />
-);
+export interface IJsonLdScriptProps {
+  readonly data: readonly IJsonLdSchema[];
+}
+
+export const JsonLdScript = ({ data }: IJsonLdScriptProps) =>
+  data.map((schema, index) => (
+    <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
+  ));

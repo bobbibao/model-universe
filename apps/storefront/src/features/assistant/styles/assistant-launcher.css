@@ -3,40 +3,93 @@
   right: 24px;
   bottom: 24px;
   z-index: 50;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 22px 4px 4px;
-  border: 1px solid var(--mu-line);
-  border-radius: 999px;
-  background: var(--mu-surface);
-  color: var(--mu-navy-950);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  white-space: nowrap;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 1.5px solid rgb(226 196 132 / 0.78);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 22%, #194469 0%, #0b1f33 62%, #061321 100%);
   box-shadow:
-    0 1px 2px rgb(16 42 67 / 0.06),
-    0 12px 32px -8px rgb(16 42 67 / 0.24);
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 10px 26px -6px rgb(11 31 51 / 0.45),
+    0 0 22px -4px rgb(16 185 129 / 0.42);
+  cursor: pointer;
   transition:
-    transform 0.2s var(--mu-ease),
-    box-shadow 0.2s var(--mu-ease),
+    transform 0.22s var(--mu-ease),
+    box-shadow 0.22s var(--mu-ease),
+    border-color 0.22s var(--mu-ease),
     opacity 0.2s,
     visibility 0.2s;
 }
+/* Soft breathing aura so the floating emblem reads as a live interactive assistant. */
+.agent-launcher::before {
+  position: absolute;
+  inset: -4px;
+  border: 1.5px solid rgb(16 185 129 / 0.45);
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+  animation: agent-launcher-pulse 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+/* Live emerald indicator dot in the corner. */
+.agent-launcher::after {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--mu-surface);
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px rgb(16 185 129 / 0.75);
+  content: '';
+  pointer-events: none;
+}
+.agent-launcher-logo {
+  display: block;
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.48));
+  transition: transform 0.22s var(--mu-ease);
+}
 .agent-launcher:hover {
-  transform: translateY(-2px);
+  border-color: rgb(240 214 152 / 0.95);
   box-shadow:
-    0 1px 2px rgb(16 42 67 / 0.06),
-    0 18px 40px -8px rgb(16 42 67 / 0.32);
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 14px 32px -6px rgb(11 31 51 / 0.52),
+    0 0 28px -2px rgb(16 185 129 / 0.6);
+  transform: translateY(-3px) scale(1.05);
+}
+.agent-launcher:hover .agent-launcher-logo {
+  transform: scale(1.04);
+}
+.agent-launcher:active {
+  transform: translateY(-1px) scale(0.98);
 }
 .agent-launcher:focus-visible {
   outline: 3px solid var(--mu-emerald-glow);
-  outline-offset: 3px;
+  outline-offset: 4px;
 }
 .agent-launcher[data-away='true'] {
   opacity: 0;
   visibility: hidden;
+}
+@keyframes agent-launcher-pulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.96);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
 }
 @media (max-width: 640px) {
   .agent-launcher {
@@ -44,7 +97,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .agent-launcher {
+  .agent-launcher,
+  .agent-launcher-logo {
     transition: none;
+  }
+  .agent-launcher::before {
+    display: none;
+    animation: none;
   }
 }

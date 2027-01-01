@@ -7,7 +7,7 @@ import { TextField } from '@/components/forms/text-field';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { EvidenceUploader } from '@/features/requests/components/evidence-uploader';
-import { useSession } from '@/features/session/components/session-provider';
+import { loadAccount, useSession } from '@/features/session/components/session-provider';
 import { Link } from '@/i18n/navigation';
 import { useRequestKey } from '@/hooks/use-request-key';
 import { useShopFormat } from '@/hooks/use-shop-format';
@@ -321,7 +321,7 @@ export const useServiceBatch = (
 ): IServiceBatch => {
   const t = useTranslations('serviceBasket');
   const { notify } = useToast();
-  const { account } = useSession();
+  const { account, refresh } = useSession();
   const accountId = account?.id;
   const problemText = useAccountProblem();
   const submit = useSubmit(service, isEnabled ? accountId : undefined);
@@ -370,7 +370,7 @@ export const useServiceBatch = (
     const accepted = new Set<string>();
     const left: string[] = [];
     let isMoreNeeded = false;
-    let signedOutError: unknown;
+    let sessionError: unknown;
 
     const remainingOf = () => {
       const keep = batchDrafts.map(({ key }) => !accepted.has(key));
@@ -393,6 +393,22 @@ export const useServiceBatch = (
 
     for (const [index, draft] of batchDrafts.entries()) {
       if (!isAlive()) break;
+      // Another tab can change the cookie without a visibility event in this tab.
+      try {
+        const current = await loadAccount();
+        if (!isAlive()) break;
+        if (current?.id !== batchAccountId) {
+          const { remainingDrafts, remainingItems } = remainingOf();
+          persistRemaining(remainingDrafts, remainingItems);
+          isSendingRef.current = false;
+          setIsSending(false);
+          await refresh();
+          return;
+        }
+      } catch (error) {
+        sessionError = error;
+        break;
+      }
       try {
         if (!(await submit(draft, service === 'trade' ? batchItems[index]?.id : undefined))) isMoreNeeded = true;
         accepted.add(draft.key);
@@ -414,7 +430,7 @@ export const useServiceBatch = (
         left.push(draft.key);
         if (error instanceof ApiProblem && error.isSignedOut) {
           left.push(...batchDrafts.slice(index + 1).map(({ key }) => key));
-          signedOutError = error;
+          sessionError = error;
           break;
         }
         if (isAlive()) notify({ tone: 'danger', title: problemText(error) });
@@ -427,9 +443,9 @@ export const useServiceBatch = (
     persistRemaining(remainingDrafts, remainingItems);
     const sent = accepted.size;
     if (sent > 0) notify({ tone: 'success', title: t(isMoreNeeded ? 'sentNeedsMore' : 'sent', { count: sent }) });
-    if (signedOutError !== undefined) {
+    if (sessionError !== undefined) {
       setIsSending(false);
-      notify({ tone: 'danger', title: problemText(signedOutError) });
+      notify({ tone: 'danger', title: problemText(sessionError) });
       return;
     }
     setIsSending(false);

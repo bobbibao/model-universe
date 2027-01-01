@@ -534,7 +534,7 @@ describe('sending a unit', () => {
     });
   });
 
-  it('stops a running batch when another account signs in while on Your requests', async () => {
+  it.each([true, false])('stops a running batch on an account switch (visibility event: %s)', async (hasEvent) => {
     let signedIn: typeof ACCOUNT | null = ACCOUNT;
     let markFirstPending: (() => void) | undefined;
     const firstPending = new Promise<void>((resolve) => {
@@ -582,13 +582,17 @@ describe('sending a unit', () => {
 
     // Another account becomes active in this browser before the first request returns.
     signedIn = { ...ACCOUNT, id: 99 };
-    document.dispatchEvent(new Event('visibilitychange'));
-    await waitFor(() => {
-      expect(callsOf(LIST)).toHaveLength(2);
-    });
+    if (hasEvent) {
+      document.dispatchEvent(new Event('visibilitychange'));
+      await waitFor(() => {
+        expect(callsOf(LIST)).toHaveLength(2);
+      });
+    }
 
     releaseFirst?.();
     await waitFor(() => {
+      expect(callsOf(LIST)).toHaveLength(2);
+      expect(callsOf(SEND)).toHaveLength(1);
       const storedJson = Array.from({ length: sessionStorage.length }, (_, i) =>
         sessionStorage.getItem(sessionStorage.key(i)!),
       ).join('\n');

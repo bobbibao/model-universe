@@ -4,6 +4,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { AdminLayout } from '../../../src/templates/admin-layout/admin-layout';
 
 describe('AdminLayout', () => {
+  it('keeps the shared scroll container available when a hidden list remains beside a detail page', () => {
+    render(
+      <AdminLayout skipToContentLabel="Nội dung" openSidebarLabel="Mở menu">
+        <section hidden data-fitted="" />
+        <article>Chi tiết</article>
+      </AdminLayout>,
+    );
+    const main = screen.getByRole('main');
+    expect(main).toHaveClass('md:overflow-y-auto');
+    expect(main.className).not.toContain('overflow-hidden');
+  });
+
   it('renders skip link, sidebar rail, sticky header slots, and main workspace', async () => {
     const user = userEvent.setup();
     const handleOpenSidebar = vi.fn();
