@@ -87,7 +87,7 @@ export class SellDirectlyHandler implements ICommandHandler<SellDirectlyCommand>
     { items, expectedTotalVnd }: IDirectSaleRequest,
     transaction: ITransaction,
   ): Promise<ISoldGoods> {
-    const found = await this.pricer.lockLines(items, transaction);
+    const found = await this.pricer.lockLines(items, transaction, new Date());
     const lines = found.filter(isOrderable).filter(({ item }) => item.partnerId === null);
     if (lines.length < found.length)
       throw new ConflictError('Some goods are out of stock or cannot be sold by the shop. Load them again.', {

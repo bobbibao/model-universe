@@ -4,9 +4,12 @@ import { ConflictError, InvalidRequestError, NotFoundError, UnauthorizedError } 
 
 export type CouponSlot = 'discount' | 'freeship';
 
-/** What a coupon is taken for; a hold becomes an order when the shop confirms its delivery. */
+/**
+ * What a coupon is taken for; a hold becomes an order when the shop confirms its delivery. A checkout counts as a use
+ * while its customer pays; the reward of one member needs no such count.
+ */
 export interface ICouponHolder {
-  readonly type: 'order' | 'hold';
+  readonly type: 'order' | 'hold' | 'checkout';
   readonly id: number;
 }
 
@@ -209,6 +212,7 @@ export class Coupon {
   }
 
   private isHeldBy({ type, id }: ICouponHolder): boolean {
+    if (type === 'checkout') return false;
     return (type === 'order' ? this.current.reservedOrderId : this.current.reservedHoldId) === id;
   }
 }

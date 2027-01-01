@@ -52,6 +52,8 @@ export interface ICartRequest {
   readonly couponCode: string | null;
   readonly freeshipCode: string | null;
   readonly shippingFeeVnd: number;
+  /** When the codes have to run; left out, now. */
+  readonly at?: Date;
 }
 
 interface ICompareRequest extends Pick<ICartRequest, 'lines' | 'shippingFeeVnd'> {
@@ -79,7 +81,7 @@ export class BenefitCalculator {
 
   /** With a transaction the codes stay locked until it ends. Throws when a code cannot be used at all. */
   async calculate(request: ICartRequest, transaction?: ITransaction): Promise<ICartBenefits> {
-    const { customerUserId, shippingFeeVnd } = request;
+    const { customerUserId, shippingFeeVnd, at = new Date() } = request;
     const shopLines = request.lines.filter(({ item }) => item.partnerId === null);
     const subtotalVnd = shopLines.reduce((sum, { price, quantity }) => sum + price.salePriceVnd * quantity, 0);
     const codes = {
@@ -95,7 +97,7 @@ export class BenefitCalculator {
       const { id, isClaimRequired } = coupon.props;
       const hasClaimed =
         isClaimRequired && customerUserId !== null && (await this.coupons.hasClaimed(id, customerUserId, transaction));
-      coupon.assertUsable(slot, subtotalVnd, { userId: customerUserId, tier, hasClaimed }, new Date());
+      coupon.assertUsable(slot, subtotalVnd, { userId: customerUserId, tier, hasClaimed }, at);
       return coupon;
     };
     // One after the other: orders with the same two codes lock them in the same order.

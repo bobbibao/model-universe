@@ -106,6 +106,19 @@ const endCountdown = (id: number) =>
   sequelize.query(`UPDATE checkout.checkout_session SET expires_at = now() - interval '1 second' WHERE id = :id`, {
     replacements: { id },
   });
+const addCode = async (change: object = {}): Promise<string> => {
+  const code = `TET${sequence++}`;
+  const now = new Date();
+  await insertRow(sequelize, 'loyalty.coupon', {
+    ...{ code, title: 'Tết', discount_percent: 10, created_at: now, updated_at: now },
+    ...{ start_date: new Date(Date.now() - DAY_MS), expiration_date: new Date(Date.now() + DAY_MS) },
+    ...change,
+  });
+  return code;
+};
+const usage = async (code: string) =>
+  (await rows<{ usage_count: number }>('SELECT usage_count FROM loyalty.coupon WHERE code = :code', { code }))[0]
+    ?.usage_count;
 /** What the worker does with the events. */
 const failOnProblem = async () => {
   const handler = app.get(FailCheckoutOnPaymentProblemHandler);
@@ -281,6 +294,43 @@ describe('a paid checkout', () => {
     expect(await stock()).toEqual({ stock: 5, sold: 0 });
   });
 
+  it('keeps its code for the customer who pays, and gives it back when they do not', async () => {
+    const couponCode = await addCode({ usage_limit: 1 });
+    const items = [{ productId, quantity: 1 }];
+    const { totalVnd } = await send<{ totalVnd: number }>('cart/quote', { items, couponCode }, 200);
+    const withCode = { items, couponCode, expectedTotalVnd: totalVnd, paymentPlan: 'full' };
+    const first = await open(withCode);
+    expect(await send('checkout/sessions', order(withCode), 400, stranger)).toMatchObject({ reason: 'COUPON_USED_UP' });
+    await send(`checkout/sessions/${first.id}/cancel`, {}, 200);
+    expect(await usage(couponCode)).toBe(0);
+
+    const { id } = await open(withCode);
+    await pay(totalVnd);
+    expect(await read(id)).toMatchObject({ status: 'COMPLETED', orderId: expect.any(Number) as number });
+    expect(await usage(couponCode)).toBe(1);
+  });
+
+  it('costs what the customer agreed to, also when the sale and the code end while they pay', async () => {
+    const couponCode = await addCode({ discount_percent: 5 });
+    const discountId = await insertRow(sequelize, 'pricing.product_discount', {
+      ...{ product_id: productId, percent: 5, created_at: new Date(), updated_at: new Date() },
+      ...{ starts_at: new Date(Date.now() - DAY_MS), ends_at: new Date(Date.now() + DAY_MS) },
+    });
+    const items = [{ productId, quantity: 1 }];
+    const { totalVnd } = await send<{ totalVnd: number }>('cart/quote', { items, couponCode }, 200);
+    expect(totalVnd).toBeLessThan(0.95 * PRICE);
+    const { id } = await open({ items, couponCode, expectedTotalVnd: totalVnd, paymentPlan: 'full' });
+    await sequelize.query('UPDATE pricing.product_discount SET ends_at = now() WHERE id = :discountId', {
+      replacements: { discountId },
+    });
+    await sequelize.query('UPDATE loyalty.coupon SET expiration_date = now() WHERE code = :couponCode', {
+      replacements: { couponCode },
+    });
+    await pay(totalVnd);
+    const { orderId } = await read(id);
+    expect(await orderRow(orderId)).toMatchObject({ total_vnd: totalVnd });
+  });
+
   it('stays an order when a second transfer comes', async () => {
     const { id } = await open();
     const link = gateway.created.at(-1)!;
@@ -417,16 +467,7 @@ describe('the delivery', () => {
 describe('an order without online payment', () => {
   it('waits for the transfer, is placed once and gives voucher and goods back when nobody pays', async () => {
     gateway.isEnabled = false;
-    const code = `TET${sequence++}`;
-    await insertRow(sequelize, 'loyalty.coupon', {
-      code,
-      title: 'Tết',
-      discount_percent: 10,
-      start_date: new Date(Date.now() - DAY_MS),
-      expiration_date: new Date(Date.now() + DAY_MS),
-      created_at: new Date(),
-      updated_at: new Date(),
-    });
+    const code = await addCode();
     const items = [{ productId, quantity: 2 }];
     const { totalVnd } = await send<{ totalVnd: number }>('cart/quote', { items, couponCode: code }, 200);
     expect(totalVnd).toBeLessThan(2 * PRICE);
@@ -437,10 +478,7 @@ describe('an order without online payment', () => {
     ]);
     expect(second).toEqual(first);
     expect(await send('orders', { ...body, paymentPlan: 'full' }, 409)).toMatchObject({ reason: 'REQUEST_KEY_REUSED' });
-    const usage = async () =>
-      (await rows<{ usage_count: number }>('SELECT usage_count FROM loyalty.coupon WHERE code = :code', { code }))[0]
-        ?.usage_count;
-    expect(await usage()).toBe(1);
+    expect(await usage(code)).toBe(1);
     expect(await stock()).toEqual({ stock: 3, sold: 2 });
 
     await sequelize.query(
@@ -451,7 +489,7 @@ describe('an order without online payment', () => {
     );
     await app.get(CommandBus).execute(new CancelOverdueOrdersCommand());
     expect((await orderRow(first.orderId))?.status).toBe('CANCELLED');
-    expect(await usage()).toBe(0);
+    expect(await usage(code)).toBe(0);
     expect(await stock()).toEqual({ stock: 5, sold: 0 });
   });
 });

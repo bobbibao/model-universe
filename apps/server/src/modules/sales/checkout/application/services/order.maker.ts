@@ -26,6 +26,8 @@ export interface IOrderDraft {
   readonly shippingQuote: Pick<IShippingQuote, 'feeVnd'> | null;
   /** Already taken for this customer; left out, the order takes what there is for its goods. */
   readonly heldGifts?: readonly IGivenGift[] | undefined;
+  /** When the customer agreed to the price; left out, the prices and codes of now count. */
+  readonly pricedAt?: Date;
 }
 
 interface ICheckedCart {
@@ -55,10 +57,10 @@ export class OrderMaker {
    * cannot be bought or is not what the customer confirmed.
    */
   async check(draft: IOrderDraft, transaction: ITransaction, quoteId: string | null = null): Promise<ICheckedCart> {
-    const { customerUserId, request, plan, shippingQuote } = draft;
+    const { customerUserId, request, plan, shippingQuote, pricedAt = new Date() } = draft;
     if (request.items.length === 0) throw new InvalidRequestError('The bag is empty.', { reason: 'CART_EMPTY' });
     const shippingFeeVnd = shippingQuote?.feeVnd ?? 0;
-    const lines = (await this.pricer.lockLines(request.items, transaction)).map((line) => {
+    const lines = (await this.pricer.lockLines(request.items, transaction, pricedAt)).map((line) => {
       if (line.item?.partnerId != null)
         throw new ConflictError('Goods of a partner are sold through the marketplace.', {
           reason: 'MARKETPLACE_CHECKOUT_REQUIRED',
@@ -70,7 +72,10 @@ export class OrderMaker {
         );
       return line;
     });
-    const benefits = await this.loyalty.lock({ ...request, customerUserId, lines, shippingFeeVnd }, transaction);
+    const benefits = await this.loyalty.lock(
+      { ...request, customerUserId, lines, shippingFeeVnd, at: pricedAt },
+      transaction,
+    );
     const gifts = draft.heldGifts ?? (await this.gifts.lockFor(lines, transaction));
     if (quoteId !== null) this.signer.assertCurrent(quoteId, quoteContent(customerUserId, { lines, benefits, gifts }));
     const { discountVnd, shippingDiscountVnd } = benefits;

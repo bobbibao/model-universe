@@ -7,6 +7,13 @@ import type { IOrderTotals } from './order-totals.js';
 /** `PAID` is a state of today's shop only: there the order came after the payment, here with it. */
 export type CheckoutStatus = 'OPEN' | 'PAID' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED' | 'FAILED';
 
+export interface IHeldCodes {
+  readonly couponCode: string | null;
+  readonly voucherDiscountVnd: number;
+  readonly freeshipCode: string | null;
+  readonly shippingDiscountVnd: number;
+}
+
 /** A checkout that waits for its QR payment. It holds the stock; its order exists once the money is there. */
 export interface ICheckoutSession extends IOrderTotals {
   readonly id: number;
@@ -23,7 +30,11 @@ export interface ICheckoutSession extends IOrderTotals {
   readonly expiresAt: Date;
   readonly heldItems: readonly ICartItem[];
   readonly heldGifts: readonly IGivenGift[];
-  /** `null` while the stock and the gifts are held. */
+  /** What the codes take off. They are held like the stock, so nobody uses them up while this customer pays. */
+  readonly heldCodes: IHeldCodes | null;
+  /** The order costs what the cart cost then, also when a sale or a code ends while the customer pays. */
+  readonly openedAt: Date;
+  /** `null` while the stock, the gifts and the codes are held. */
   readonly holdReleasedAt: Date | null;
   readonly paidVnd: number;
   readonly paymentReference: string | null;

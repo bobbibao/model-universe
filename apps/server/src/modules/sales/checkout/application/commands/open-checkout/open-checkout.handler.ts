@@ -4,6 +4,7 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, UnavailableError } from '#common/domain/errors.js';
 import { StockFacade } from '../../../../../catalog/inventory/index.js';
+import { LoyaltyFacade } from '../../../../../customers/loyalty/index.js';
 import { GiftsFacade } from '../../../../gifts/index.js';
 import { PaymentsFacade } from '../../../../payments/index.js';
 import type { CheckoutSession } from '../../../domain/checkout-session.entity.js';
@@ -29,6 +30,7 @@ export class OpenCheckoutHandler implements ICommandHandler<OpenCheckoutCommand>
     private readonly payments: PaymentsFacade,
     private readonly stock: StockFacade,
     private readonly gifts: GiftsFacade,
+    private readonly loyalty: LoyaltyFacade,
     private readonly planner: DeliveryPlanner,
     private readonly maker: OrderMaker,
     private readonly refresher: CheckoutRefresher,
@@ -56,7 +58,7 @@ export class OpenCheckoutHandler implements ICommandHandler<OpenCheckoutCommand>
     return id;
   }
 
-  /** Prices, stock and vouchers are checked and the stock is taken in one transaction. */
+  /** Prices, stock and vouchers are checked, and the goods, gifts and codes are taken, in one transaction. */
   private async hold(
     command: OpenCheckoutCommand,
     { quote, ...plan }: IPlannedDelivery,
@@ -71,10 +73,12 @@ export class OpenCheckoutHandler implements ICommandHandler<OpenCheckoutCommand>
 
     const { attribution, hasMarketingConsent } = options.visit;
     const draft = { customerUserId, request, plan, shippingQuote: quote };
-    const { lines, gifts, totals } = await this.maker.check(draft, transaction, options.quoteId);
+    const { lines, benefits, gifts, totals } = await this.maker.check(draft, transaction, options.quoteId);
     const id = await this.sessions.nextId(transaction);
     await this.stock.take(lines, { type: 'checkout_session', id }, transaction);
     await this.gifts.take(gifts, transaction);
+    await this.loyalty.reserve(benefits, { type: 'checkout', id }, transaction);
+    const { couponCode, voucherDiscountVnd, freeshipCode, shippingDiscountVnd } = benefits;
     const session = {
       ...totals,
       customerUserId,
@@ -87,6 +91,7 @@ export class OpenCheckoutHandler implements ICommandHandler<OpenCheckoutCommand>
       expiresAt: new Date(Date.now() + this.options.sessionMinutes * MINUTE_MS),
       heldItems: lines.map(({ productId, quantity }) => ({ productId, quantity })),
       heldGifts: gifts,
+      heldCodes: { couponCode, voucherDiscountVnd, freeshipCode, shippingDiscountVnd },
     };
     await this.sessions.add(id, session, transaction);
     return { id, isNew: true };

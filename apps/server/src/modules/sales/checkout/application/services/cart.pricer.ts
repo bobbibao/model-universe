@@ -59,17 +59,20 @@ export class CartPricer {
     return this.priceLines(mergeCartItems(items));
   }
 
-  /** For an order: until the transaction ends nobody else changes these products. */
-  lockLines(items: readonly ICartItem[], transaction: ITransaction): Promise<IPricedLine[]> {
-    return this.priceLines(mergeCartItems(items), transaction);
+  /** For an order, with the sales of `now`: until the transaction ends nobody else changes these products. */
+  lockLines(items: readonly ICartItem[], transaction: ITransaction, now: Date): Promise<IPricedLine[]> {
+    return this.priceLines(mergeCartItems(items), { transaction, now });
   }
 
-  private async priceLines(items: readonly ICartItem[], transaction?: ITransaction): Promise<IPricedLine[]> {
+  private async priceLines(
+    items: readonly ICartItem[],
+    order?: { readonly transaction: ITransaction; readonly now: Date },
+  ): Promise<IPricedLine[]> {
     const ids = items.map(({ productId }) => productId);
-    const products = await (transaction
-      ? this.products.lockSaleItems(ids, transaction)
+    const products = await (order
+      ? this.products.lockSaleItems(ids, order.transaction)
       : this.products.findSaleItems(ids));
-    const prices = await this.pricing.salePrices([...products.values()], transaction && { transaction });
+    const prices = await this.pricing.salePrices([...products.values()], order);
     return items.map((cartItem) => {
       const item = products.get(cartItem.productId) ?? null;
       const price = prices.get(cartItem.productId) ?? null;

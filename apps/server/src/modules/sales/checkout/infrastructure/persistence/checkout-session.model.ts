@@ -2,7 +2,7 @@ import type { IGivenGift } from '#common/domain/given-gift.js';
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
 import type { ICartItem } from '../../domain/cart.js';
 import type { ICheckoutRequest, IDeliveryPlan } from '../../domain/checkout-request.js';
-import type { CheckoutStatus } from '../../domain/checkout-session.entity.js';
+import type { CheckoutStatus, IHeldCodes } from '../../domain/checkout-session.entity.js';
 import type { ICartAmounts } from '../../domain/order-totals.js';
 
 @Table({ schema: 'checkout', tableName: 'checkout_session', underscored: true })
@@ -20,7 +20,7 @@ export class CheckoutSessionModel extends Model {
   @Column({ type: DataType.INTEGER, allowNull: false }) declare totalVnd: number;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare upfrontDueVnd: number;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare depositAmountVnd: number;
-  @Column(DataType.JSONB) declare breakdown: ICartAmounts | null;
+  @Column(DataType.JSONB) declare breakdown: (ICartAmounts & { readonly codes?: IHeldCodes | null }) | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare status: CheckoutStatus;
   @Column({ type: DataType.DATE, allowNull: false }) declare expiresAt: Date;
   @Column(DataType.JSONB) declare stockHolds: readonly ICartItem[] | null;

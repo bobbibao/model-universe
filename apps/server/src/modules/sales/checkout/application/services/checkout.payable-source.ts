@@ -57,7 +57,8 @@ export class CheckoutPayableSource implements IPayableSource {
   async applyReceipt(id: number, receipt: IAppliedReceipt, transaction: ITransaction): Promise<number> {
     const session = await this.sessions.lock(id, transaction);
     if (!session) throw new NotFoundError('The requested record was not found.');
-    const { customerUserId, request, plan, shippingQuote, attribution, hasMarketingConsent, totalVnd } = session.props;
+    const { customerUserId, request, plan, shippingQuote, attribution, hasMarketingConsent, totalVnd, openedAt } =
+      session.props;
     // The order takes over what the checkout held. After the countdown it takes what is still there, or nothing.
     // The promised gifts go along even when the shop took them off meanwhile.
     const heldGifts = await this.closer.giveBackHold(session, transaction);
@@ -67,6 +68,7 @@ export class CheckoutPayableSource implements IPayableSource {
         customerUserId,
         plan,
         heldGifts,
+        pricedAt: openedAt,
         shippingQuote: shippingQuote as IShippingQuote | null,
         request: {
           ...request,
