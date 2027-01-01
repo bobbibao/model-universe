@@ -1,0 +1,167 @@
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { CqrsModule } from '@nestjs/cqrs';
+import { SequelizeModule } from '@nestjs/sequelize';
+import { ACTOR_RESOLVER } from '#platform/auth/actor-resolver.interface.js';
+import type { Env } from '#platform/config/env.schema.js';
+import { PoliciesModule } from '../../operations/policies/index.js';
+import { AssignScopesHandler } from './application/accounts/commands/assign-scopes/assign-scopes.handler.js';
+import { BeginSecondFactorSetupHandler } from './application/second-factor/commands/begin-second-factor-setup/begin-second-factor-setup.handler.js';
+import { ChangeAccountRoleHandler } from './application/accounts/commands/change-account-role/change-account-role.handler.js';
+import { ChangeAccountStatusHandler } from './application/accounts/commands/change-account-status/change-account-status.handler.js';
+import { ChangePasswordHandler } from './application/passwords/commands/change-password/change-password.handler.js';
+import { ConfirmSecondFactorSetupHandler } from './application/second-factor/commands/confirm-second-factor-setup/confirm-second-factor-setup.handler.js';
+import { CreateFirstAdminHandler } from './application/accounts/commands/create-first-admin/create-first-admin.handler.js';
+import { FinishGoogleSignInHandler } from './application/sessions/commands/finish-google-sign-in/finish-google-sign-in.handler.js';
+import { RegisterAccountHandler } from './application/registration/commands/register-account/register-account.handler.js';
+import { RemoveExpiredSessionsHandler } from './application/sessions/commands/remove-expired-sessions/remove-expired-sessions.handler.js';
+import { RequestPasswordResetHandler } from './application/passwords/commands/request-password-reset/request-password-reset.handler.js';
+import { RequestSignUpCodeHandler } from './application/registration/commands/request-sign-up-code/request-sign-up-code.handler.js';
+import { ResetPasswordHandler } from './application/passwords/commands/reset-password/reset-password.handler.js';
+import { ResetSecondFactorHandler } from './application/second-factor/commands/reset-second-factor/reset-second-factor.handler.js';
+import { SaveCheckoutContactHandler } from './application/accounts/commands/save-checkout-contact/save-checkout-contact.handler.js';
+import { SignInAdminHandler } from './application/sessions/commands/sign-in-admin/sign-in-admin.handler.js';
+import { SignInHandler } from './application/sessions/commands/sign-in/sign-in.handler.js';
+import { SignOutHandler } from './application/sessions/commands/sign-out/sign-out.handler.js';
+import { StartGoogleSignInHandler } from './application/sessions/commands/start-google-sign-in/start-google-sign-in.handler.js';
+import { StepUpHandler } from './application/second-factor/commands/step-up/step-up.handler.js';
+import { UpdateProfileHandler } from './application/accounts/commands/update-profile/update-profile.handler.js';
+import { VerifySignUpCodeHandler } from './application/registration/commands/verify-sign-up-code/verify-sign-up-code.handler.js';
+import { ACCOUNT_DIRECTORY } from './application/accounts/account-directory.interface.js';
+import { MailModule } from '#platform/mail/mail.module.js';
+import { ACCOUNT_MAILER } from './application/accounts/account-mailer.interface.js';
+import { ACCOUNT_REPOSITORY } from './application/accounts/account.repository.interface.js';
+import { AUTHENTICATOR } from './application/second-factor/authenticator.interface.js';
+import { EMAIL_VERIFICATION_REPOSITORY } from './application/registration/email-verification.repository.interface.js';
+import { GOOGLE_IDENTITY_PROVIDER } from './application/sessions/google-identity-provider.interface.js';
+import { PASSWORD_HASHER } from './application/passwords/password-hasher.interface.js';
+import { SECOND_FACTOR_LIMITER } from './application/second-factor/second-factor-limiter.interface.js';
+import { SECOND_FACTOR_REPOSITORY } from './application/second-factor/second-factor.repository.interface.js';
+import { SESSION_REPOSITORY } from './application/sessions/session.repository.interface.js';
+import { SIGN_IN_LIMITER } from './application/sessions/sign-in-limiter.interface.js';
+import { GetAccountStatsHandler } from './application/accounts/queries/get-account-stats/get-account-stats.handler.js';
+import { GetActiveSessionHandler } from './application/sessions/queries/get-active-session/get-active-session.handler.js';
+import { GetSignInProvidersHandler } from './application/sessions/queries/get-sign-in-providers/get-sign-in-providers.handler.js';
+import { ListAccountsHandler } from './application/accounts/queries/list-accounts/list-accounts.handler.js';
+import { ListAdminsHandler } from './application/accounts/queries/list-admins/list-admins.handler.js';
+import { ContactLearner } from './application/accounts/contact.learner.js';
+import { PasswordGate } from './application/passwords/password.gate.js';
+import { PurchaseRegistry } from './application/accounts/purchase.registry.js';
+import { SecondFactorVerifier } from './application/second-factor/second-factor.verifier.js';
+import { SessionOpener } from './application/sessions/session.opener.js';
+import { IdentityFacade } from './identity.facade.js';
+import { PasswordHasher } from './infrastructure/bcrypt/password.hasher.js';
+import { SecretCipher } from './infrastructure/crypto/secret.cipher.js';
+import { GoogleIdentityProvider } from './infrastructure/google/google-identity.provider.js';
+import { GOOGLE_OPTIONS, type IGoogleOptions } from './infrastructure/google/google-options.interface.js';
+import { TotpAuthenticator } from './infrastructure/otplib/totp.authenticator.js';
+import { EmailVerificationModel } from './infrastructure/persistence/email-verification.model.js';
+import { SecondFactorModel } from './infrastructure/persistence/second-factor.model.js';
+import { AccountDirectory } from './infrastructure/persistence/account.directory.js';
+import { AccountRepository } from './infrastructure/persistence/account.repository.js';
+import { EmailVerificationRepository } from './infrastructure/persistence/email-verification.repository.js';
+import { SecondFactorRepository } from './infrastructure/persistence/second-factor.repository.js';
+import { SessionRepository } from './infrastructure/persistence/session.repository.js';
+import { SessionModel } from './infrastructure/persistence/session.model.js';
+import { UserModel } from './infrastructure/persistence/user.model.js';
+import { SecondFactorLimiter } from './infrastructure/redis/second-factor.limiter.js';
+import { SignInLimiter } from './infrastructure/redis/sign-in.limiter.js';
+import { AccountMailer } from './infrastructure/smtp/account.mailer.js';
+import { AdminAccountController } from './presentation/admin/admin-account.controller.js';
+import { AdminScopeController } from './presentation/admin/admin-scope.controller.js';
+import { AdminSecondFactorController } from './presentation/admin/admin-second-factor.controller.js';
+import { AdminSessionController } from './presentation/admin/admin-session.controller.js';
+import { GoogleSignInController } from './presentation/customer/google-sign-in.controller.js';
+import { PasswordController } from './presentation/customer/password.controller.js';
+import { ProfileController } from './presentation/customer/profile.controller.js';
+import { RegistrationController } from './presentation/customer/registration.controller.js';
+import { SessionController } from './presentation/customer/session.controller.js';
+import { FirstAdminBootstrap } from './presentation/first-admin.bootstrap.js';
+import { GoogleFlowCookie } from './presentation/google-flow.cookie.js';
+import { SessionActorResolver } from './presentation/session.actor-resolver.js';
+import { SessionCookies } from './presentation/session.cookies.js';
+
+@Module({
+  imports: [
+    MailModule,
+    CqrsModule,
+    PoliciesModule,
+    SequelizeModule.forFeature([UserModel, SessionModel, EmailVerificationModel, SecondFactorModel]),
+  ],
+  controllers: [
+    SessionController,
+    RegistrationController,
+    PasswordController,
+    GoogleSignInController,
+    AdminSessionController,
+    AdminSecondFactorController,
+    ProfileController,
+    AdminAccountController,
+    AdminScopeController,
+  ],
+  providers: [
+    { provide: ACCOUNT_REPOSITORY, useClass: AccountRepository },
+    { provide: ACCOUNT_DIRECTORY, useClass: AccountDirectory },
+    { provide: SESSION_REPOSITORY, useClass: SessionRepository },
+    { provide: EMAIL_VERIFICATION_REPOSITORY, useClass: EmailVerificationRepository },
+    { provide: ACCOUNT_MAILER, useClass: AccountMailer },
+    { provide: PASSWORD_HASHER, useClass: PasswordHasher },
+    { provide: SIGN_IN_LIMITER, useClass: SignInLimiter },
+    { provide: SECOND_FACTOR_REPOSITORY, useClass: SecondFactorRepository },
+    { provide: SECOND_FACTOR_LIMITER, useClass: SecondFactorLimiter },
+    { provide: AUTHENTICATOR, useClass: TotpAuthenticator },
+    { provide: GOOGLE_IDENTITY_PROVIDER, useClass: GoogleIdentityProvider },
+    {
+      provide: GOOGLE_OPTIONS,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>): IGoogleOptions => {
+        const clientId = config.get('GOOGLE_CLIENT_ID', { infer: true });
+        const clientSecret = config.get('GOOGLE_CLIENT_SECRET', { infer: true });
+        return {
+          credentials: clientId && clientSecret ? { clientId, clientSecret } : null,
+          callbackUrl: `${config.get('SHOP_PUBLIC_URL', { infer: true })}/api/auth/google/callback`,
+        };
+      },
+    },
+    { provide: ACTOR_RESOLVER, useClass: SessionActorResolver },
+    SessionCookies,
+    GoogleFlowCookie,
+    SessionOpener,
+    PasswordGate,
+    SecondFactorVerifier,
+    SecretCipher,
+    FirstAdminBootstrap,
+    ContactLearner,
+    PurchaseRegistry,
+    SignInHandler,
+    SignOutHandler,
+    SignInAdminHandler,
+    BeginSecondFactorSetupHandler,
+    ConfirmSecondFactorSetupHandler,
+    StepUpHandler,
+    ResetSecondFactorHandler,
+    CreateFirstAdminHandler,
+    StartGoogleSignInHandler,
+    FinishGoogleSignInHandler,
+    RequestSignUpCodeHandler,
+    VerifySignUpCodeHandler,
+    RegisterAccountHandler,
+    RequestPasswordResetHandler,
+    ResetPasswordHandler,
+    ChangePasswordHandler,
+    UpdateProfileHandler,
+    SaveCheckoutContactHandler,
+    ChangeAccountRoleHandler,
+    ChangeAccountStatusHandler,
+    AssignScopesHandler,
+    RemoveExpiredSessionsHandler,
+    GetActiveSessionHandler,
+    GetSignInProvidersHandler,
+    ListAccountsHandler,
+    GetAccountStatsHandler,
+    ListAdminsHandler,
+    IdentityFacade,
+  ],
+  exports: [ACTOR_RESOLVER, IdentityFacade],
+})
+export class IdentityModule {}
