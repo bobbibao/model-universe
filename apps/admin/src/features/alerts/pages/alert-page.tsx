@@ -1,6 +1,5 @@
 import {
   Badge,
-  Button,
   DataTable,
   EmptyState,
   FormPageSection,
@@ -13,7 +12,7 @@ import {
   useToast,
 } from '@mu/ui';
 import { type ReactNode, type RefObject, useRef, useState } from 'react';
-import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router';
+import { useLoaderData, useRevalidator, useSearchParams } from 'react-router';
 import { Alert } from '../../../components/feedback/alert';
 import { LoadProblem } from '../../../components/feedback/load-problem';
 import { useMeasuredList } from '../../../hooks/use-measured-list';
@@ -21,8 +20,6 @@ import { assertDone } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { useWrite } from '../../../hooks/use-write';
 import { paginationOf } from '../../../lib/utils/list-size';
-import { orderPath } from '../../orders/utils/order';
-import { productPath } from '../../products/utils/product';
 import {
   ALERT_STATUSES,
   ALL,
@@ -34,7 +31,9 @@ import {
   PER_PAGE,
 } from '../utils/alert';
 import { settleAlert } from '../utils/open-alerts';
+import { AlertCard } from '../components/alert-card';
 import { MessageStates } from '../components/message-states';
+import { TopicFilter } from '../components/topic-filter';
 
 export { loadAlerts as loader };
 
@@ -237,7 +236,11 @@ export const Page = () => {
       ref={pageContainer}
       isFitted={isDeliveries}
       title="Cảnh báo vận hành"
-      subtitle={isDeliveries ? undefined : 'Mỗi cảnh báo cũng được gửi vào nhóm Telegram theo chủ đề.'}
+      subtitle={
+        isDeliveries
+          ? undefined
+          : 'Bấm vào nút của từng cảnh báo để tới đúng nơi xử lý. Việc xong thì cảnh báo tự đóng.'
+      }
       contentClassName={isDeliveries ? undefined : 'flex flex-col gap-4'}
       banner={problem ? <Alert>{problem}</Alert> : undefined}
       tabs={
@@ -264,40 +267,35 @@ export const Page = () => {
         )
       }
     >
+      {data.tab === 'alerts' ? (
+        <TopicFilter
+          topic={data.topic}
+          openCounts={data.alerts.openCounts}
+          onChange={(topic) => {
+            const next = new URLSearchParams(search);
+            if (topic) next.set('topic', topic);
+            else next.delete('topic');
+            next.set('page', '1');
+            setSearch(next);
+          }}
+        />
+      ) : null}
       {data.tab === 'alerts'
         ? listOf(
             data.alerts,
             data.status === 'resolved'
               ? 'Chưa có cảnh báo nào đã xử lý.'
               : 'Không có cảnh báo nào cần xem. Cảnh báo mới về đơn hàng, tồn kho hoặc vận hành sẽ hiện tại đây.',
-            data.alerts.items.map(({ id, title, createdAt, content, orderId, productId, status, deliveries }) => (
-              <Card key={id} title={title} at={createdAt} text={content}>
-                <MessageStates messages={deliveries} busyId={busyDeliveryId} isDisabled={isBusy} onRetry={retry} />
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {orderId === null ? null : (
-                    <Button variant="secondary" size="sm" asChild>
-                      <Link to={orderPath(orderId)}>Mở đơn #{orderId}</Link>
-                    </Button>
-                  )}
-                  {productId === null ? null : (
-                    <Button variant="secondary" size="sm" asChild>
-                      <Link to={productPath(productId)}>Mở sản phẩm #{productId}</Link>
-                    </Button>
-                  )}
-                  {status === 'open' ? (
-                    <Button
-                      size="sm"
-                      isLoading={busyAction?.kind === 'alert' && busyAction.id === id}
-                      disabled={isBusy}
-                      onClick={() => void resolve(id)}
-                    >
-                      Đánh dấu đã xử lý
-                    </Button>
-                  ) : (
-                    <Badge tone="success">Đã xử lý</Badge>
-                  )}
-                </div>
-              </Card>
+            data.alerts.items.map((alert) => (
+              <AlertCard
+                key={alert.id}
+                alert={alert}
+                busyDeliveryId={busyDeliveryId}
+                isSettling={busyAction?.kind === 'alert' && busyAction.id === alert.id}
+                isBusy={isBusy}
+                onRetry={retry}
+                onSettle={() => void resolve(alert.id)}
+              />
             )),
           )
         : null}

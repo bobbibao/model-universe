@@ -16,6 +16,7 @@ const giftOf = (values: Partial<Gift> = {}): Gift => ({
   minOrderVnd: 0,
   productIds: [],
   products: [],
+  ...{ itemTypes: [], modelKinds: [], brandNames: [], categoryIds: [] },
   isPerItem: false,
   isActive: true,
   stock: 10,
@@ -28,6 +29,8 @@ const openGifts = (answers: Answers = {}, role: 'ADMIN' | 'STAFF' = 'ADMIN') => 
     'GET me': () => ({ body: signedIn(role) }),
     'POST agent/server/threads/search': () => ({ body: [] }),
     'GET gifts': () => ({ body: [giftOf()] }),
+    'GET /api/v1/products/filters': () => ({ body: { brandNames: ['Bandai', 'Motor Nuclear'] } }),
+    'GET categories': () => ({ body: [{ id: 4, name: 'HG 1/144' }] }),
     ...answers,
   });
   return { calls, user: userEvent.setup(), ...openAdmin('/gifts') };
@@ -289,6 +292,7 @@ describe('gifts admin page', () => {
       imageUrl: 'https://media.example/uploaded-gift.png',
       minOrderVnd: 300_000,
       productIds: [10],
+      ...{ itemTypes: [], modelKinds: [], brandNames: [], categoryIds: [] },
       isPerItem: true,
       isActive: true,
       stock: 25,
@@ -340,10 +344,33 @@ describe('gifts admin page', () => {
       imageUrl: null,
       minOrderVnd: 200_000,
       productIds: [],
+      ...{ itemTypes: [], modelKinds: [], brandNames: [], categoryIds: [] },
       isPerItem: false,
       isActive: false,
     });
     expect(editCall?.body).not.toHaveProperty('stock');
+  });
+
+  it('gives a gift to groups of models, which keep the brand that is gone', async () => {
+    let current = giftOf({ brandNames: ['Hãng cũ'] });
+    const { calls, user } = openGifts({
+      'GET gifts': () => ({ body: [current] }),
+      'PUT gifts/1': (body) => {
+        current = { ...current, ...(body as Partial<Gift>) };
+        return { body: current };
+      },
+    });
+    expect(await screen.findByText('Kèm hãng Hãng cũ')).toBeInTheDocument();
+    await openGiftForm(user, 'Sửa Móc khóa Gundam');
+    await user.click(await screen.findByRole('checkbox', { name: 'Motor Nuclear' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Hãng cũ' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Hàng 2hand' }));
+    await user.click(screen.getByRole('checkbox', { name: 'HG 1/144' }));
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+    expect(await screen.findByText('Kèm Hàng 2hand, hãng Motor Nuclear, 1 danh mục')).toBeInTheDocument();
+    expect(calls.find(({ call }) => call === 'PUT gifts/1')?.body).toMatchObject({
+      ...{ itemTypes: ['preowned'], modelKinds: [], brandNames: ['Motor Nuclear'], categoryIds: [4], productIds: [] },
+    });
   });
 
   it('rejects malformed adjustments and deductions over 100,000 even when there is enough stock', async () => {

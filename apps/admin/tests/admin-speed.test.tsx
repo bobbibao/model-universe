@@ -42,6 +42,12 @@ describe('admin loading and speed', () => {
       'GET me': () => ({ body: signedIn('ADMIN') }),
       'GET orders/stats': () => ({ body: EMPTY_STATS }),
       'GET products': () => ({ body: { items: [], page: 1, perPage: 1, total: 0, summary: { stockLevels: [] } } }),
+      'GET reports/waiting-work': () => ({
+        body: {
+          ...{ returns: 0, holds: 0, buybacks: 0, pawns: 0, partners: 0, partnerListings: 0, contacts: 0 },
+          ...{ pointClaims: 0, priceApprovals: 0, applicationProposals: 0 },
+        },
+      }),
       'GET notifications/alerts': () => ({ body: { items: [], page: 1, perPage: 1, total: 0 } }),
       'GET reports/business': () => ({ body: reportOf() }),
       'POST agent/server/threads/search': () => ({ body: [{ thread_id: 't1' }, { thread_id: 't2' }] }),

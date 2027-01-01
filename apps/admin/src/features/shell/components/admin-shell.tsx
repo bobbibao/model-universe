@@ -35,7 +35,15 @@ import { ColorModeButton } from './color-mode-button';
 import { InboxLink } from './inbox-link';
 import { MobileMenu } from './mobile-menu';
 import { isMenuSavedNarrow, MENU_KEY } from '../utils/menu-width';
-import { APPEARANCE_PAGE, destinationsOf, findDestination, homeOf, isInAiArea, menuOf } from '../utils/navigation';
+import {
+  APPEARANCE_PAGE,
+  destinationsOf,
+  findDestination,
+  homeOf,
+  isInAiArea,
+  menuOf,
+  otherMenuOf,
+} from '../utils/navigation';
 
 const LOGO = (
   <span className="flex size-10 items-center justify-center rounded-[14px] bg-night-raised">
@@ -146,6 +154,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
     brand: BRAND,
     brandCaption: isInAi ? 'Vận hành AI' : 'Không gian quản trị',
     groups: menuOf(session, wanted?.path),
+    searchOnlyGroups: otherMenuOf(session, wanted?.path),
     navigationLabel: 'Điều hướng nhân viên',
     searchPlaceholder: 'Tìm chức năng…',
     footerSlot: (
@@ -219,17 +228,15 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
       headerEnd={
         <>
           <CommandMenu
-            items={[...destinationsOf(session), APPEARANCE_PAGE].map(({ path, label, group }) => ({
-              key: path,
-              label,
-              group,
-            }))}
+            items={[...destinationsOf(session), { ...APPEARANCE_PAGE, keywords: [] }].map(
+              ({ path, label, group, keywords }) => ({ key: path, label, group, keywords }),
+            )}
             onSelectItem={({ key }) => void navigate(key)}
             triggerClassName="border-mist-line bg-mist-bright text-mist-muted hover:border-mist-steel hover:bg-mist-bright hover:text-mist-ink max-xl:px-3 max-xl:[&>kbd]:hidden max-xl:[&>span]:sr-only xl:min-w-56 xl:[&>kbd]:ml-auto dark:border-mist-line dark:bg-mist-bright"
             labels={{
               triggerLabel: 'Tìm nhanh trang',
               dialogTitle: 'Tìm nhanh trang',
-              searchPlaceholder: 'Tìm sản phẩm, đơn hàng, phê duyệt…',
+              searchPlaceholder: 'Tên trang, hoặc viết tắt như dh, freeship…',
               emptyMessage: 'Không tìm thấy trang. Hãy thử từ khóa khác.',
               formatResultCount: (count) => `${count} trang`,
             }}
@@ -243,7 +250,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
             </Button>
           ) : null}
           {areas.includes('ai') ? <InboxLink /> : null}
-          {areas.includes('shop') ? <AlertBell isAdmin={isAdmin} /> : null}
+          {areas.includes('shop') ? <AlertBell session={session} /> : null}
           <Button asChild variant="ghost" size="sm" className={cn(HEADER_BUTTON, 'max-sm:hidden max-xl:px-2.5')}>
             <a href={SHOP_PATH} target="_blank" rel="noreferrer" title="Mở cửa hàng ở thẻ mới">
               <Icon name="store" size={18} />

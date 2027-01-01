@@ -20,7 +20,15 @@ const base: Omit<Order, 'transfers' | 'refundableVnd'> = {
   ...{ requiresCollectionConfirmation: false, fulfillmentMethod: 'COURIER_COD', meeting: null, handoverCode: null },
   ...{ recipientName: 'An Nguyễn', phone: '0900000001', address: '1 Đường Thử', ward: 'Phường Bến Nghé' },
   ...{ district: null, city: 'Thành phố Hồ Chí Minh', provinceCode: null, districtCode: null, communeCode: null },
-  ...{ latitude: null, longitude: null, note: null, confirmedAt: null, confirmedByUserId: null, deliveredAt: null },
+  ...{
+    latitude: null,
+    longitude: null,
+    note: null,
+    confirmedAt: null,
+    confirmedByUserId: null,
+    deliveredAt: null,
+    returnWindowHours: 24,
+  },
   ...{ cancelReason: null, cancelNote: null, cancelledBy: null, cancelledAt: null, cancelRequest: null },
   ...{ cancellationFeeVnd: 0, outstandingVnd: 817_000, createdAt: AT, updatedAt: AT },
 };

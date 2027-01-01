@@ -33,6 +33,12 @@ const ownerWork = {
   ...work,
   'GET me': () => ({ body: { ...signedIn('ADMIN'), scopes: ['finance'] } }),
   'GET notifications/alerts': () => ({ body: { items: [], total: 5, page: 1, perPage: 1 } }),
+  'GET reports/waiting-work': () => ({
+    body: {
+      ...{ returns: 0, holds: 1, buybacks: 0, pawns: 0, partners: 4, partnerListings: 2, contacts: 0, pointClaims: 0 },
+      ...{ priceApprovals: 7, applicationProposals: 0 },
+    },
+  }),
   'GET refunds': () => ({
     body: refundPage(refundOf(), { refunds: [refundOf(), refundOf({ id: 5, status: 'completed' })] }),
   }),
@@ -49,6 +55,39 @@ describe('dashboard', () => {
     expect(await tile(/Hoàn tiền\s*1/)).toHaveAttribute('href', '/finance/refunds');
     expect(await tile(/Cảnh báo\s*5/)).toHaveAttribute('href', '/alerts');
     expect(await tile(/Hết hàng\s*6/)).toHaveAttribute('href', '/products?stock=0');
+  });
+
+  it('shows every request and approval that waits, and leads to where it is answered', async () => {
+    stubAdminApi({
+      ...ownerWork,
+      'POST agent/server/threads/search': () => ({ body: [{ thread_id: 'a' }, { thread_id: 'b' }] }),
+    });
+    openAdmin('/dashboard');
+
+    const board = within(await screen.findByRole('region', { name: 'Yêu cầu và phê duyệt' }));
+    expect(board.getByRole('link', { name: /Đối tác chờ duyệt\s*4/ })).toHaveAttribute('href', '/partners');
+    expect(board.getByRole('link', { name: /Hàng đối tác chờ duyệt\s*2/ })).toHaveAttribute(
+      'href',
+      '/partner-listings',
+    );
+    expect(board.getByRole('link', { name: /Giá vốn chờ duyệt\s*7/ })).toHaveAttribute(
+      'href',
+      '/pricing/approvals?filter=pending',
+    );
+    expect(await board.findByRole('link', { name: /Đề xuất của AI\s*2/ })).toHaveAttribute('href', '/ai/inbox');
+    expect(board.getByText('5 nhóm việc đang chờ bạn')).toBeInTheDocument();
+    // What waits stands before what does not.
+    const counts = board.getAllByRole('link').map((link) => Number(/\d+$/.exec(link.textContent)?.[0]));
+    expect(counts.slice(0, 5).every((count) => count > 0)).toBe(true);
+    expect(counts.slice(5).every((count) => count === 0)).toBe(true);
+  });
+
+  it('leaves the AI out while its service does not answer', async () => {
+    stubAdminApi(ownerWork);
+    openAdmin('/dashboard');
+    const board = within(await screen.findByRole('region', { name: 'Yêu cầu và phê duyệt' }));
+    expect(board.queryByRole('link', { name: /Đề xuất của AI/ })).not.toBeInTheDocument();
+    expect(board.getByText('4 nhóm việc đang chờ bạn')).toBeInTheDocument();
   });
 
   it('shows staff the work, and asks the server for nothing an admin alone may read', async () => {

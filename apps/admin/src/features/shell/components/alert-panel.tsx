@@ -4,12 +4,14 @@ import { Link } from 'react-router';
 import { useWrite } from '../../../hooks/use-write';
 import { problemMessage } from '../../../lib/api/api-problem';
 import type { ShopAlert } from '../../alerts/utils/alert';
+import type { IAdminSession } from '../../session/utils/session';
 import { agoText, alertLookOf, alertPath, fetchOpenAlerts, settleAlert } from '../../alerts/utils/open-alerts';
 
 /** How long a settled row takes to fold away. */
 const LEAVE_MS = 260;
 
 interface IAlertPanelProps {
+  readonly session: IAdminSession;
   readonly openCount: number;
   /** Alerts above this number are new to whoever sits here. */
   readonly seenId: number;
@@ -33,6 +35,8 @@ const WaitingRows = () => (
 
 interface IAlertRowProps {
   readonly alert: ShopAlert;
+  /** The page where it is handled. */
+  readonly path: string;
   readonly index: number;
   readonly isNew: boolean;
   readonly isLeaving: boolean;
@@ -41,7 +45,7 @@ interface IAlertRowProps {
   readonly onSettle: () => void;
 }
 
-const AlertRow = ({ alert, index, isNew, isLeaving, isBusy, onOpen, onSettle }: IAlertRowProps) => {
+const AlertRow = ({ alert, path, index, isNew, isLeaving, isBusy, onOpen, onSettle }: IAlertRowProps) => {
   const { iconName, className } = alertLookOf(alert.kind);
   return (
     <li
@@ -53,7 +57,7 @@ const AlertRow = ({ alert, index, isNew, isLeaving, isBusy, onOpen, onSettle }: 
     >
       <div className="flex items-start gap-1 overflow-hidden rounded-control pr-1 transition-colors hover:bg-mist-fill/70">
         <Link
-          to={alertPath(alert)}
+          to={path}
           onClick={onOpen}
           className="flex min-w-0 flex-1 gap-3 rounded-control px-3 py-3 focus-visible:-outline-offset-2"
         >
@@ -90,7 +94,7 @@ const AlertRow = ({ alert, index, isNew, isLeaving, isBusy, onOpen, onSettle }: 
 };
 
 /** The open alerts behind the bell: what happened, when, and the way to it. */
-export const AlertPanel = ({ openCount, seenId, onSeen, onClose }: IAlertPanelProps) => {
+export const AlertPanel = ({ session, openCount, seenId, onSeen, onClose }: IAlertPanelProps) => {
   const [alerts, setAlerts] = useState<readonly ShopAlert[]>();
   const [loadProblem, setLoadProblem] = useState<string>();
   const [tryCount, setTryCount] = useState(0);
@@ -176,6 +180,7 @@ export const AlertPanel = ({ openCount, seenId, onSeen, onClose }: IAlertPanelPr
             <AlertRow
               key={alert.id}
               alert={alert}
+              path={alertPath(alert, session)}
               index={index}
               isNew={alert.id > seenId}
               isLeaving={alert.id === leavingId}

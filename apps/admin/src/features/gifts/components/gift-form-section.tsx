@@ -21,6 +21,8 @@ import {
   parseGiftQuantity,
   updateGift,
 } from '../utils/gift';
+import { type GiftGroups, groupsOf, isSameGroups, NO_GROUPS } from '../utils/gift-groups';
+import { GiftGroupFields } from './gift-groups';
 import { GiftPicture } from './gift-picture';
 
 const ACCEPTED_IMAGES = 'image/jpeg,image/png,image/webp';
@@ -60,6 +62,7 @@ export const GiftFormSection = ({ gift, onClose, onSaved, onStatusChange }: IGif
     gift && gift.minOrderVnd > 0 ? gift.minOrderVnd : null,
   );
   const [selectedProducts, setSelectedProducts] = useState<readonly GiftProduct[]>(() => initialProductsOf(gift));
+  const [groups, setGroups] = useState<GiftGroups>(() => (gift ? groupsOf(gift) : NO_GROUPS));
   const [isPerItem, setIsPerItem] = useState(gift?.isPerItem ?? false);
   const [isActive, setIsActive] = useState(gift?.isActive ?? true);
   const [initialStock, setInitialStock] = useState('');
@@ -78,6 +81,7 @@ export const GiftFormSection = ({ gift, onClose, onSaved, onStatusChange }: IGif
     (minOrderVnd ?? 0) !== (gift?.minOrderVnd ?? 0) ||
     isPerItem !== (gift?.isPerItem ?? false) ||
     isActive !== (gift?.isActive ?? true) ||
+    !isSameGroups(groups, gift ?? NO_GROUPS) ||
     selectedProducts.length !== (gift?.productIds.length ?? 0) ||
     selectedProducts.some(({ id }, index) => id !== gift?.productIds[index]);
 
@@ -117,6 +121,7 @@ export const GiftFormSection = ({ gift, onClose, onSaved, onStatusChange }: IGif
   const conditionPreview = describeGiftCondition({
     minOrderVnd: minOrderVnd ?? 0,
     productIds: selectedProducts.map(({ id }) => id),
+    ...groups,
     isPerItem,
   });
 
@@ -160,6 +165,7 @@ export const GiftFormSection = ({ gift, onClose, onSaved, onStatusChange }: IGif
         imageUrl,
         minOrderVnd: minOrderVnd ?? 0,
         productIds: selectedProducts.map(({ id }) => id),
+        ...groups,
         isPerItem,
         isActive,
       };
@@ -292,6 +298,8 @@ export const GiftFormSection = ({ gift, onClose, onSaved, onStatusChange }: IGif
             }}
           />
 
+          <GiftGroupFields groups={groups} onChange={setGroups} />
+
           <div className="flex flex-col gap-3">
             <ProductPicker
               label="Sản phẩm áp dụng (tùy chọn)"
@@ -305,7 +313,8 @@ export const GiftFormSection = ({ gift, onClose, onSaved, onStatusChange }: IGif
               }}
             />
             <p className="text-xs text-muted dark:text-bodydark">
-              Chỉ chọn được hàng của cửa hàng. Để trống để áp dụng cho mọi sản phẩm của cửa hàng.
+              Chỉ chọn được hàng của cửa hàng. Chọn thêm từng sản phẩm ngoài nhóm, hoặc để trống cả hai mục để áp dụng
+              cho mọi sản phẩm của cửa hàng.
             </p>
             {selectedProducts.length > 0 ? (
               <ul

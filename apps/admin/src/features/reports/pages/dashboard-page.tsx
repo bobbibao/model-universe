@@ -8,6 +8,7 @@ import { BusinessResults, ReportDownload } from '../components/business-results'
 import { DashboardBand } from '../components/dashboard-band';
 import { pendingArea } from '../components/figure';
 import { HeadlineFigures } from '../components/headline-figures';
+import { loadWaitingRequests, WaitingRequestsBoard } from '../components/waiting-requests';
 import { loadBusinessReport } from '../utils/report';
 
 /** Staff get the work of the day; what the shop earns is for an admin. */
@@ -16,11 +17,13 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   // Signed out meanwhile: the frame around the page sends them to the sign-in.
   if (!session) return null;
   const period = readPeriod(new URL(request.url).searchParams);
-  const [attention, report] = await Promise.all([
+  const isAdmin = session.role === 'ADMIN';
+  const [attention, report, requests] = await Promise.all([
     loadAttention(session),
-    session.role === 'ADMIN' ? loadBusinessReport(period) : null,
+    isAdmin ? loadBusinessReport(period) : null,
+    isAdmin ? loadWaitingRequests() : null,
   ]);
-  return { session, period, attention, report };
+  return { session, period, attention, report, requests };
 };
 
 /** The address this page is about to show, while the figures of another period are on their way. */
@@ -38,7 +41,7 @@ export const Page = () => {
   const [, setSearch] = useSearchParams();
   const nextSearch = useNextSearch();
   if (!data) return null;
-  const { session, attention, report } = data;
+  const { session, attention, report, requests } = data;
   // The pressed button answers the click at once; the figures follow.
   const period = nextSearch ? readPeriod(nextSearch) : data.period;
 
@@ -73,6 +76,7 @@ export const Page = () => {
       <p role="status" className="sr-only">
         {nextSearch ? 'Đang tải số liệu của kỳ mới' : ''}
       </p>
+      {requests ? <WaitingRequestsBoard requests={requests} session={session} /> : null}
       <div className="grid gap-x-5 gap-y-4 xl:grid-cols-[minmax(0,1fr)_minmax(17rem,20.5rem)]">
         {/* On a phone the work of the day comes before the figures. */}
         <div className="xl:col-start-2 xl:row-start-1">

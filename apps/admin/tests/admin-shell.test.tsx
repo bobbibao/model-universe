@@ -116,6 +116,39 @@ describe('the frame of the admin site', () => {
     ).toEqual(['Hỗ trợ mô hình']);
   });
 
+  it('finds the pages of both areas from either, with a slip or as an abbreviation', async () => {
+    stubAdminApi({
+      'GET me': () => ({ body: signedIn('ADMIN') }),
+      'POST agent/server/threads/search': () => ({ body: [] }),
+    });
+    openAdmin('/audit');
+    const user = userEvent.setup();
+    const box = await screen.findByRole('searchbox', { name: 'Tìm chức năng…' });
+    const found = async (wanted: string) => {
+      await user.clear(box);
+      await user.type(box, wanted);
+      return within(await menu())
+        .queryAllByRole('link')
+        .map((link) => link.getAttribute('href'));
+    };
+    expect(await found('dh')).toContain('/orders');
+    expect(await found('hop phe duyet')).toEqual(['/ai/inbox']);
+    expect(await found('dơn hagn')).toContain('/orders');
+    expect(await found('freeship')).toEqual(['/free-shipping']);
+    expect(await found('xyzqw')).toEqual([]);
+  });
+
+  it('finds the pages of the shop from the area of the AI', async () => {
+    stubAdminApi({
+      'GET me': () => ({ body: signedIn('ADMIN') }),
+      'POST agent/server/threads/search': () => ({ body: [] }),
+    });
+    openAdmin('/ai/inbox');
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Tìm chức năng…' }), 'qtk');
+    const links = within(await menu()).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toContain('/gifts');
+  });
+
   it('folds the list somebody comes from, and keeps the whole menu short', async () => {
     stubAdminApi({
       'GET me': () => ({ body: signedIn('ADMIN') }),

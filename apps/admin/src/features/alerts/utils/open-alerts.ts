@@ -2,7 +2,7 @@ import { formatDate, type IconName } from '@mu/ui';
 import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { orderPath } from '../../orders/utils/order';
-import { productPath } from '../../products/utils/product';
+import { mayOpenPath } from '../../shell/utils/navigation';
 import { PER_PAGE, type ShopAlert } from './alert';
 
 /** The newest alerts that nobody has settled. */
@@ -22,10 +22,42 @@ export const settleAlert = async (alertId: number, headers: { readonly 'idempote
   );
 };
 
-/** Where the thing an alert is about opens. */
-export const alertPath = ({ orderId, productId }: Pick<ShopAlert, 'orderId' | 'productId'>): string => {
-  if (orderId !== null) return orderPath(orderId);
-  return productId === null ? '/alerts' : productPath(productId);
+type Access = Parameters<typeof mayOpenPath>[0];
+
+/** Where the work of an alert is done; the order it is about for who may not open that page. */
+export const alertPath = ({ page, orderId }: Pick<ShopAlert, 'page' | 'orderId'>, access: Access): string => {
+  const path = `/${page}`;
+  if (mayOpenPath(access, path)) return path;
+  return orderId === null ? '/alerts' : orderPath(orderId);
+};
+
+/** What the button to each page says. The pages are the server's; one nobody has met here gets the plain words. */
+const ACTIONS: readonly (readonly [start: string, label: string])[] = [
+  ['/reservations', 'Mở phiếu giữ hàng'],
+  ['/returns', 'Mở yêu cầu hỗ trợ'],
+  ['/partner-listings', 'Mở hàng của đối tác'],
+  ['/partners', 'Mở hồ sơ đối tác'],
+  ['/buyback', 'Mở yêu cầu thu mua'],
+  ['/pawn', 'Mở hợp đồng cầm cố'],
+  ['/loyalty/claims', 'Duyệt yêu cầu tích điểm'],
+  ['/finance/refunds', 'Mở hoàn tiền'],
+  ['/finance', 'Mở đối soát'],
+  ['/contacts', 'Mở tin nhắn của khách'],
+  ['/incidents', 'Mở sự cố kỹ thuật'],
+  ['/pricing/reconciliation', 'Mở đối soát khuyến mãi'],
+];
+
+/** The button of an alert; an alert that is handled on no other page has none. */
+export const alertActionOf = (
+  alert: Pick<ShopAlert, 'page' | 'orderId'>,
+  access: Access,
+): { readonly path: string; readonly label: string } | undefined => {
+  const path = alertPath(alert, access);
+  if (path === '/alerts') return undefined;
+  const [, thing, id] = path.split('/');
+  if (thing === 'orders' && id) return { path, label: `Mở đơn #${id}` };
+  if (thing === 'products' && id) return { path, label: `Mở sản phẩm #${id}` };
+  return { path, label: ACTIONS.find(([start]) => path.startsWith(start))?.[1] ?? 'Mở trang xử lý' };
 };
 
 interface IAlertLook {

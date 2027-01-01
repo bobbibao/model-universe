@@ -15,7 +15,7 @@ import { Divider } from '../../atoms/divider';
 import { Icon, type IconName } from '../../atoms/icon';
 import { IconButton } from '../../atoms/icon-button';
 import { cn } from '../../lib/cn';
-import { normalizeSearchText } from '../../lib/search-text';
+import { findByText } from '../../lib/search-match';
 
 export interface ICommandMenuItem {
   readonly key: string;
@@ -64,23 +64,14 @@ interface ICommandMenuGroup {
   }[];
 }
 
-export const filterCommandItems = (items: readonly ICommandMenuItem[], query: string): readonly ICommandMenuItem[] => {
-  const normalizedQuery = normalizeSearchText(query);
-  if (normalizedQuery.length === 0) {
-    return items;
-  }
-
-  return items.filter((item) => {
-    const searchableText = [
-      item.label,
-      item.group,
-      item.href ?? '',
-      item.description ?? '',
-      ...(item.keywords ?? []),
-    ].join(' ');
-    return normalizeSearchText(searchableText).includes(normalizedQuery);
-  });
-};
+export const filterCommandItems = (items: readonly ICommandMenuItem[], query: string): readonly ICommandMenuItem[] =>
+  findByText(items, query, ({ label, group, href = '', description = '', keywords = [] }) => [
+    label,
+    group,
+    href,
+    description,
+    ...keywords,
+  ]);
 
 const isModalDialogVisible = (dialog: Element): boolean => {
   if (dialog.hasAttribute('hidden') || dialog.getAttribute('aria-hidden') === 'true') {

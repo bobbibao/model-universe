@@ -80,6 +80,7 @@ const pages: readonly IPage[] = [
   },
   { path: '/ai/market', load: () => import('../features/ai/pages/market-page') },
   { path: '/coupons', load: () => import('../features/coupons/pages/coupon-list-page') },
+  { path: '/free-shipping', load: () => import('../features/free-shipping/pages/free-shipping-page') },
   { path: '/loyalty', load: () => import('../features/loyalty/pages/loyalty-page') },
   { path: '/loyalty/wheel', load: () => import('../features/wheel/pages/wheel-page') },
   { path: '/loyalty/claims/:claimId', load: () => import('../features/loyalty/pages/claim-page') },

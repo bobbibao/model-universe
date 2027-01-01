@@ -2,6 +2,7 @@ import type { operations } from '@mu/api-client';
 import { formatVnd } from '@mu/ui';
 import { assertDone, bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
+import { type GiftGroups, groupsOf, groupsText, hasGroups } from './gift-groups';
 
 type ResponseJson<TName extends keyof operations, TStatus extends number> = operations[TName] extends {
   responses: Record<TStatus, { content: { 'application/json': infer TBody } }>;
@@ -45,16 +46,22 @@ export const describeGiftCondition = ({
   minOrderVnd,
   productIds,
   isPerItem,
-}: Pick<Gift, 'minOrderVnd' | 'productIds' | 'isPerItem'>): string => {
+  ...groups
+}: Pick<Gift, 'minOrderVnd' | 'productIds' | 'isPerItem'> & GiftGroups): string => {
   const hasMinOrder = minOrderVnd > 0;
-  const productCount = productIds.length;
+  const goods = [
+    hasGroups(groupsOf(groups)) ? groupsText(groups) : '',
+    productIds.length > 0 ? `${productIds.length} sản phẩm` : '',
+  ]
+    .filter(Boolean)
+    .join(' hoặc ');
   let base: string;
-  if (hasMinOrder && productCount > 0) {
-    base = `Đơn từ ${formatVnd(minOrderVnd)} và kèm ${productCount} sản phẩm`;
+  if (hasMinOrder && goods !== '') {
+    base = `Đơn từ ${formatVnd(minOrderVnd)} và kèm ${goods}`;
   } else if (hasMinOrder) {
     base = `Đơn từ ${formatVnd(minOrderVnd)}`;
-  } else if (productCount > 0) {
-    base = `Kèm ${productCount} sản phẩm`;
+  } else if (goods !== '') {
+    base = `Kèm ${goods}`;
   } else {
     base = 'Mọi đơn hàng';
   }

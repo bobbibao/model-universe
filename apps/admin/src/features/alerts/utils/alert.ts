@@ -19,6 +19,17 @@ export type MessageState = ShopAlert['deliveries'][number];
 export const PER_PAGE = 20;
 export const ALL = 'all';
 
+export type AlertTopic = ShopAlert['topic'];
+
+/** Each is also a Telegram group of the shop. */
+export const TOPICS = [
+  { value: 'orders', label: 'Đơn hàng' },
+  { value: 'shipping', label: 'Vận chuyển' },
+  { value: 'payments', label: 'Thanh toán' },
+  { value: 'requests', label: 'Yêu cầu của khách' },
+  { value: 'system', label: 'Hệ thống' },
+] as const satisfies readonly { readonly value: AlertTopic; readonly label: string }[];
+
 export const ALERT_STATUSES = [
   { value: 'open', label: 'Cần xử lý' },
   { value: 'resolved', label: 'Đã xử lý' },
@@ -74,8 +85,9 @@ export const loadAlerts = async ({ request }: LoaderFunctionArgs) => {
       // What waits for somebody comes first.
       const status =
         wanted === ALL ? undefined : (ALERT_STATUSES.find(({ value }) => value === wanted)?.value ?? 'open');
+      const topic = TOPICS.find(({ value }) => value === search.get('topic'))?.value;
       const answer = await shopApi.GET('/api/v1/admin/notifications/alerts', {
-        params: { query: { ...query, ...(status && { status }) } },
+        params: { query: { ...query, ...(status && { status }), ...(topic && { topic }) } },
       });
       const alerts = bodyOf(answer);
       const lastPage = Math.max(1, Math.ceil(alerts.total / PER_PAGE));
@@ -84,7 +96,7 @@ export const loadAlerts = async ({ request }: LoaderFunctionArgs) => {
         search.set('page', String(lastPage));
         return replace(`/alerts?${search}`);
       }
-      return { tab: 'alerts', status, alerts } as const;
+      return { tab: 'alerts', status, topic, alerts } as const;
     }
   }
 };

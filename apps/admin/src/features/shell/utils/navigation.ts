@@ -15,6 +15,8 @@ interface IDestination {
   readonly requiredScope?: 'finance' | 'compliance';
   /** Of no concern to any admin but the owner. */
   readonly isForOwner?: boolean;
+  /** Other words people look for it with; abbreviations of the label are found by themselves. */
+  readonly keywords?: readonly string[];
   /** Where one of its records opens, when that is not below its own address. */
   readonly recordsPath?: string;
 }
@@ -53,11 +55,16 @@ const NAVIGATION: readonly INavigationGroup[] = [
         label: 'Đơn hàng',
         iconName: 'orders',
         pages: [
-          { path: '/orders', label: 'Đơn hàng', isForStaff: true },
-          { path: '/reservations', label: 'Giữ hàng', isForStaff: true },
-          { path: '/returns', label: 'Hỗ trợ mô hình', isForStaff: true },
-          { path: '/shipping/print', label: 'In phiếu giao hàng', isForStaff: true },
-          { path: '/shipping', label: 'Cài đặt giao hàng' },
+          { path: '/orders', label: 'Đơn hàng', keywords: ['order', 'vận đơn'], isForStaff: true },
+          { path: '/reservations', label: 'Giữ hàng', keywords: ['đặt cọc', 'cọc'], isForStaff: true },
+          {
+            path: '/returns',
+            label: 'Hỗ trợ mô hình',
+            keywords: ['đổi trả', 'trả hàng', 'bảo hành'],
+            isForStaff: true,
+          },
+          { path: '/shipping/print', label: 'In phiếu giao hàng', keywords: ['in tem', 'vận đơn'], isForStaff: true },
+          { path: '/shipping', label: 'Cài đặt giao hàng', keywords: ['ship', 'phí vận chuyển'] },
         ],
       },
       {
@@ -65,11 +72,11 @@ const NAVIGATION: readonly INavigationGroup[] = [
         label: 'Mô hình và kho',
         iconName: 'box',
         pages: [
-          { path: '/products', label: 'Danh mục mô hình', isForStaff: true },
+          { path: '/products', label: 'Danh mục mô hình', keywords: ['sản phẩm', 'gundam'], isForStaff: true },
           { path: '/stock', label: 'Nhập kho', isForStaff: true },
-          { path: '/products/report', label: 'Phân tích tồn kho' },
+          { path: '/products/report', label: 'Phân tích tồn kho', keywords: ['tồn kho', 'hết hàng'] },
           { path: '/categories', label: 'Nhóm sản phẩm' },
-          { path: '/products/conditions', label: 'Tình trạng sản phẩm' },
+          { path: '/products/conditions', label: 'Tình trạng sản phẩm', keywords: ['2hand'] },
           { path: '/suppliers', label: 'Nhà cung cấp' },
         ],
       },
@@ -90,8 +97,8 @@ const NAVIGATION: readonly INavigationGroup[] = [
         iconName: 'users',
         pages: [
           { path: '/customers', label: 'Khách hàng' },
-          { path: '/contacts', label: 'Tin nhắn liên hệ', isForStaff: true },
-          { path: '/loyalty', label: 'Điểm và quà' },
+          { path: '/contacts', label: 'Tin nhắn liên hệ', keywords: ['khách nhắn'], isForStaff: true },
+          { path: '/loyalty', label: 'Điểm và quà', keywords: ['tích điểm', 'đổi điểm'] },
           { path: '/loyalty/wheel', label: 'Vòng quay may mắn' },
         ],
       },
@@ -100,9 +107,9 @@ const NAVIGATION: readonly INavigationGroup[] = [
         label: 'Ký gửi, thu mua, cầm cố',
         iconName: 'exchange',
         pages: [
-          { path: '/partners', label: 'Đối tác' },
+          { path: '/partners', label: 'Đối tác', keywords: ['ký gửi', 'người bán'] },
           { path: '/partner-listings', label: 'Hàng của đối tác' },
-          { path: '/buyback', label: 'Thẩm định thu mua' },
+          { path: '/buyback', label: 'Thẩm định thu mua', keywords: ['thu cũ đổi mới', 'trade'] },
           { path: '/pawn', label: 'Lưu giữ cầm cố' },
         ],
       },
@@ -117,8 +124,9 @@ const NAVIGATION: readonly INavigationGroup[] = [
         label: 'Giá và ưu đãi',
         iconName: 'percent',
         pages: [
-          { path: '/coupons', label: 'Mã ưu đãi' },
-          { path: '/sales', label: 'Sự kiện sale' },
+          { path: '/coupons', label: 'Mã ưu đãi', keywords: ['mã giảm giá', 'voucher', 'coupon'] },
+          { path: '/free-shipping', label: 'Miễn phí vận chuyển', keywords: ['freeship', 'phí ship'] },
+          { path: '/sales', label: 'Sự kiện sale', keywords: ['khuyến mãi', 'giảm giá'] },
           { path: '/gifts', label: 'Quà tặng kèm' },
           { path: '/pricing', label: 'Tính giá và thử mã ưu đãi' },
           { path: '/pricing/approvals', label: 'Duyệt giá và giá vốn' },
@@ -149,7 +157,7 @@ const NAVIGATION: readonly INavigationGroup[] = [
         label: 'Giám sát và quy định',
         iconName: 'shield',
         pages: [
-          { path: '/alerts', label: 'Cảnh báo vận hành' },
+          { path: '/alerts', label: 'Cảnh báo vận hành', keywords: ['thông báo'] },
           { path: '/incidents', label: 'Sự cố kỹ thuật' },
           { path: '/audit', label: 'Nhật ký thao tác' },
           { path: '/commerce/policies', label: 'Chính sách nghiệp vụ' },
@@ -234,6 +242,7 @@ export interface IListedDestination {
   readonly path: string;
   readonly label: string;
   readonly group: string;
+  readonly keywords?: readonly string[] | undefined;
   readonly recordsPath?: string | undefined;
 }
 
@@ -243,7 +252,7 @@ export const destinationsOf = (access: NavAccess): readonly IListedDestination[]
     items
       .flatMap((item): readonly IDestination[] => item.pages ?? [item])
       .filter((destination) => mayOpen(access, destination))
-      .map(({ path, label, recordsPath }) => ({ path, label, group: title, recordsPath })),
+      .map(({ path, label, keywords, recordsPath }) => ({ path, label, group: title, keywords, recordsPath })),
   );
 
 const DESTINATIONS: readonly IListedDestination[] = [...destinationsOf('ADMIN'), APPEARANCE_PAGE];
@@ -266,12 +275,17 @@ export const mayOpenPath = (access: NavAccess, path: string): boolean => {
   return page !== undefined && destinationsOf(access).some((destination) => destination.path === page.path);
 };
 
-/** The menu of this person, of the shop or of the AI area; `currentPath` is the page they are on. */
-export const menuOf = (access: NavAccess, currentPath: string | undefined): readonly IAdminNavGroup[] => {
-  const toLink = ({ path, label }: IDestination) => ({
+interface IMenu {
+  readonly groups: readonly IAdminNavGroup[];
+  readonly otherGroups: readonly IAdminNavGroup[];
+}
+
+const menusOf = (access: NavAccess, currentPath: string | undefined): IMenu => {
+  const toLink = ({ path, label, keywords }: IDestination) => ({
     key: path,
     label,
     href: path,
+    keywords,
     isActive: path === currentPath,
   });
   const rowsOf = (navigation: readonly INavigationGroup[]): readonly IAdminNavGroup[] =>
@@ -290,8 +304,17 @@ export const menuOf = (access: NavAccess, currentPath: string | undefined): read
         }),
       }))
       .filter(({ items }) => items.length > 0);
-  if (isInAiArea(currentPath)) return rowsOf(AI_NAVIGATION);
-  const shop = rowsOf(NAVIGATION);
+  const [shop, ai] = [rowsOf(NAVIGATION), rowsOf(AI_NAVIGATION)];
   // On a page of their own, such as the appearance page, whoever works for the AI alone keeps its menu.
-  return shop.length > 0 ? shop : rowsOf(AI_NAVIGATION);
+  return isInAiArea(currentPath) || shop.length === 0
+    ? { groups: ai, otherGroups: shop }
+    : { groups: shop, otherGroups: ai };
 };
+
+/** The menu of this person, of the shop or of the AI area; `currentPath` is the page they are on. */
+export const menuOf = (access: NavAccess, currentPath: string | undefined): readonly IAdminNavGroup[] =>
+  menusOf(access, currentPath).groups;
+
+/** The pages of the area this person is not in now, which the search finds too. */
+export const otherMenuOf = (access: NavAccess, currentPath: string | undefined): readonly IAdminNavGroup[] =>
+  menusOf(access, currentPath).otherGroups;

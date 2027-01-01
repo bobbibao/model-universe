@@ -1,4 +1,4 @@
-import { DEFAULT_VOUCHER_POLICY, parseVoucherBuybacks, RETURN_WINDOW_DAYS } from '@mu/domain';
+import { DEFAULT_VOUCHER_POLICY, parseVoucherBuybacks, POINTS_HOLD_MAX_DAYS } from '@mu/domain';
 import { formatVnd } from '@mu/ui';
 import { percentText } from '../../../lib/utils/percent';
 import type { PolicyName } from './policy';
@@ -58,7 +58,7 @@ export const POLICIES: Readonly<Record<PolicyName, IPolicyTerms>> = {
       }),
       choice('lifetimeRefund', 'Điểm xét hạng của hàng trả lại', { reverse_earned: 'Trừ lại điểm đã cộng' }),
       range('whole', 'voucherExpiryDays', 'Hạn dùng của mã đổi thưởng (ngày)', 1),
-      range('whole', 'returnControlDays', 'Chờ bao lâu mới cộng điểm (ngày)', 0, RETURN_WINDOW_DAYS),
+      range('whole', 'returnControlDays', 'Chờ bao lâu mới cộng điểm (ngày)', 0, POINTS_HOLD_MAX_DAYS),
     ],
   },
   voucher: {

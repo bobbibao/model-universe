@@ -6,7 +6,7 @@ import { Icon, type IconName } from '../../atoms/icon';
 import { IconButton } from '../../atoms/icon-button';
 import { useSlidingMark } from '../../hooks/use-sliding-mark';
 import { cn } from '../../lib/cn';
-import { normalizeSearchText } from '../../lib/search-text';
+import { findByText } from '../../lib/search-match';
 
 const DARK_FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist';
 
@@ -44,6 +44,8 @@ export interface IAdminNavItem {
   readonly label: string;
   readonly href: string;
   readonly iconName?: IconName | undefined;
+  /** Other words people look for it with. */
+  readonly keywords?: readonly string[] | undefined;
   readonly badge?: ReactNode | undefined;
   readonly isActive?: boolean | undefined;
   readonly children?: readonly IAdminNavItem[] | undefined;
@@ -72,6 +74,8 @@ export interface IAdminSidebarProps {
   readonly brand?: ReactNode | undefined;
   readonly brandCaption?: ReactNode | undefined;
   readonly groups: readonly IAdminNavGroup[];
+  /** Pages of another area: not in the menu, but found by the search. */
+  readonly searchOnlyGroups?: readonly IAdminNavGroup[] | undefined;
   readonly footerSlot?: ReactNode | undefined;
   readonly isOpen?: boolean | undefined;
   readonly onOpenChange?: ((isOpen: boolean) => void) | undefined;
@@ -102,22 +106,29 @@ interface IAdminNavRowProps {
   readonly renderLink?: ((props: IAdminSidebarLinkProps) => ReactNode) | undefined;
 }
 
-/** The pages whose name, or the name of whose list, has these words. They stand alone, without their list. */
+interface IFoundPage {
+  readonly page: IAdminNavItem;
+  readonly group: IAdminNavGroup;
+  /** The list it is in. */
+  readonly list: IAdminNavItem | null;
+}
+
+/** The pages that somebody looks for by their name or the name of their list. They stand alone, without their list. */
 const findInMenu = (groups: readonly IAdminNavGroup[], text: string): readonly IAdminNavGroup[] => {
-  const wanted = normalizeSearchText(text);
-  if (wanted === '') return groups;
-  const isFound = (label: string): boolean => normalizeSearchText(label).includes(wanted);
+  const pages = groups.flatMap((group) =>
+    group.items.flatMap((item): readonly IFoundPage[] =>
+      item.children?.length
+        ? item.children.map((page) => ({ page: { ...page, iconName: item.iconName }, group, list: item }))
+        : [{ page: item, group, list: null }],
+    ),
+  );
+  const found = findByText(pages, text, ({ page, list }) => [
+    page.label,
+    ...(page.keywords ?? []),
+    ...(list ? [list.label] : []),
+  ]);
   return groups
-    .map((group) => ({
-      ...group,
-      items: group.items.flatMap((item) => {
-        const { children = [] } = item;
-        if (children.length === 0) return isFound(item.label) ? [item] : [];
-        return children
-          .filter(({ label }) => isFound(item.label) || isFound(label))
-          .map((child) => ({ ...child, iconName: item.iconName }));
-      }),
-    }))
+    .map((group) => ({ ...group, items: found.filter((match) => match.group === group).map(({ page }) => page) }))
     .filter(({ items }) => items.length > 0);
 };
 
@@ -271,6 +282,7 @@ export const AdminSidebar = ({
   brand,
   brandCaption,
   groups,
+  searchOnlyGroups = [],
   footerSlot,
   isOpen = false,
   onOpenChange,
@@ -299,7 +311,8 @@ export const AdminSidebar = ({
     setSearchText('');
     onOpenChange?.(false);
   };
-  const shownGroups = findInMenu(groups, isCollapsed ? '' : searchText);
+  const isSearching = !isCollapsed && searchText.trim() !== '';
+  const shownGroups = isSearching ? findInMenu([...groups, ...searchOnlyGroups], searchText) : groups;
   const searchField = useRef<HTMLInputElement>(null);
   const isSearchWanted = useRef(false);
   const handleWiden = (): void => {

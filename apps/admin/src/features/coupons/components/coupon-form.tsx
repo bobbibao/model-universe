@@ -315,16 +315,18 @@ const LimitFields = ({ draft, errors, onChange }: ISectionProps) => (
 interface ICouponFormProps {
   /** Left out for a new code. */
   readonly coupon?: CouponRow | undefined;
+  /** What a new code starts with. */
+  readonly start?: Partial<ICouponDraft> | undefined;
   readonly onClose: () => void;
   readonly onSaved: () => Promise<void>;
 }
 
 /** Every term of one code. Saving replaces all of them. */
-export const CouponForm = ({ coupon, onClose, onSaved }: ICouponFormProps) => {
+export const CouponForm = ({ coupon, start, onClose, onSaved }: ICouponFormProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
   const form = useRef<HTMLFormElement>(null);
-  const [draft, setDraft] = useState(() => (coupon ? draftOf(coupon) : newDraft(new Date())));
+  const [draft, setDraft] = useState(() => (coupon ? draftOf(coupon) : { ...newDraft(new Date()), ...start }));
   const [isChecked, setIsChecked] = useState(false);
   const errors = couponErrorsOf(draft);
   const section = {

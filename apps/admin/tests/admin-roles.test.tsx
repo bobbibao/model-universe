@@ -52,6 +52,12 @@ describe('admin role and scope access', () => {
           cancellationRequests: 0,
         },
       }),
+      'GET reports/waiting-work': () => ({
+        body: {
+          ...{ returns: 0, holds: 0, buybacks: 0, pawns: 0, partners: 0, partnerListings: 0, contacts: 0 },
+          ...{ pointClaims: 0, priceApprovals: 0, applicationProposals: 0 },
+        },
+      }),
       'GET notifications/alerts': () => ({ body: { items: [], page: 1, perPage: 1, total: 0 } }),
       'GET products': () => ({
         body: {

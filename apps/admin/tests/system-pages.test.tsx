@@ -8,7 +8,7 @@ import { openAdmin } from './render-admin';
 type Answers = Parameters<typeof stubAdminApi>[0];
 
 const AT = '2026-12-24T02:00:00.000Z';
-const NOTHING = { items: [], page: 1, perPage: 20, total: 0 };
+const NOTHING = { items: [], page: 1, perPage: 20, total: 0, openCounts: {} };
 const pageOf = (...items: readonly unknown[]) => ({ ...NOTHING, items, total: items.length });
 
 const openPage = (path: string, answers: Answers, role: 'ADMIN' | 'STAFF' = 'ADMIN') => {
@@ -61,6 +61,8 @@ describe('alerts and messages', () => {
       content: 'Khách đặt hàng',
       status: 'open',
       resolvedByUserId: null,
+      page: 'orders/12',
+      topic: 'orders',
       createdAt: AT,
       deliveries: [FAILED],
     };
@@ -97,6 +99,8 @@ describe('alerts and messages', () => {
       content: 'Khách đặt hàng',
       status: 'open',
       resolvedByUserId: null,
+      page: 'alerts',
+      topic: 'orders',
       createdAt: AT,
       deliveries: [sameIdDelivery],
     };
@@ -161,12 +165,65 @@ describe('alerts and messages', () => {
       content: 'SKU #42 chưa có giá vốn',
       status: 'open',
       resolvedByUserId: null,
+      page: 'products/42',
+      topic: 'system',
       createdAt: AT,
       deliveries: [],
     };
     openPage('/alerts', { 'GET notifications/alerts': () => ({ body: pageOf(productAlert) }) });
     expect(await screen.findByRole('link', { name: 'Mở sản phẩm #42' })).toHaveAttribute('href', '/products/42');
     expect(screen.queryByRole('link', { name: /^Mở đơn/ })).not.toBeInTheDocument();
+  });
+
+  it('leads to the page where the work is done, and says which alerts closed by themselves', async () => {
+    const alertOf = (id: number, more: object) => ({
+      ...{ id, kind: 'refund_due', orderId: null, productId: null, title: `Việc ${id}`, content: 'Chi tiết' },
+      ...{ status: 'open', resolvedByUserId: null, page: 'alerts', topic: 'requests', createdAt: AT, deliveries: [] },
+      ...more,
+    });
+    const alerts = [
+      alertOf(1, { kind: 'partner_listing_submitted', page: 'partner-listings/7' }),
+      alertOf(2, { kind: 'point_claim_submitted', page: 'loyalty/claims/5' }),
+      // Only who has the money right may open the refunds; the order is there for everybody.
+      alertOf(3, { page: 'finance/refunds', orderId: 12, topic: 'payments' }),
+      alertOf(4, { kind: 'return_requested', page: 'returns/8', orderId: 13, status: 'resolved' }),
+      alertOf(5, { page: 'returns/9', status: 'resolved', resolvedByUserId: 7 }),
+      alertOf(6, { page: 'somewhere/new' }),
+    ];
+    openPage('/alerts?status=all', { 'GET notifications/alerts': () => ({ body: pageOf(...alerts) }) });
+
+    expect(await screen.findByRole('link', { name: 'Mở hàng của đối tác' })).toHaveAttribute(
+      'href',
+      '/partner-listings/7',
+    );
+    expect(screen.getByRole('link', { name: 'Duyệt yêu cầu tích điểm' })).toHaveAttribute('href', '/loyalty/claims/5');
+    expect(screen.getByRole('link', { name: 'Mở đơn #12' })).toHaveAttribute('href', '/orders/12');
+    expect(screen.queryByRole('link', { name: 'Mở hoàn tiền' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Mở yêu cầu hỗ trợ' })).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Mở đơn #13' })).toBeInTheDocument();
+    const cardOf = (title: string) => within(screen.getByRole('heading', { name: title }).closest('li')!);
+    expect(cardOf('Việc 4').getByText('Tự đóng khi việc xong')).toBeInTheDocument();
+    expect(cardOf('Việc 5').getByText('Đã xử lý')).toBeInTheDocument();
+    expect(cardOf('Việc 6').queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('shows where work waits by topic, and lists the topic somebody presses', async () => {
+    const { calls, user } = openPage('/alerts?page=1', {
+      'GET notifications/alerts': () => ({ body: { ...NOTHING, openCounts: { orders: 2, requests: 3 } } }),
+    });
+    const topics = within(await screen.findByRole('group', { name: 'Chủ đề' }));
+    expect(topics.getByRole('button', { name: /^Tất cả\s*5/ })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(topics.getByRole('button', { name: /^Yêu cầu của khách\s*3/ }));
+    await waitFor(() => {
+      expect(calls.filter(({ call }) => call === 'GET notifications/alerts').at(-1)?.search).toContain(
+        'topic=requests',
+      );
+    });
+    expect(topics.getByRole('button', { name: /^Yêu cầu của khách/ })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(topics.getByRole('button', { name: /^Tất cả/ }));
+    await waitFor(() => {
+      expect(calls.filter(({ call }) => call === 'GET notifications/alerts').at(-1)?.search).not.toContain('topic');
+    });
   });
 
   it('pops up new orders for staff, who have no page of alerts to open', async () => {
@@ -217,6 +274,8 @@ describe('alerts and messages', () => {
       content: '2 mô hình',
       status: 'open',
       resolvedByUserId: null,
+      page: orderId === null ? 'alerts' : `orders/${orderId}`,
+      topic: 'orders',
       createdAt: AT,
       deliveries: [],
     });

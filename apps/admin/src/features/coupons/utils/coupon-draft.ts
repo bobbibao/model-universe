@@ -42,6 +42,9 @@ export interface ICouponDraft {
   readonly to: string;
 }
 
+/** A code for everybody that pays a part of the delivery while it runs. */
+export const FREE_SHIPPING_START: Partial<ICouponDraft> = { benefitType: 'freeship', isPublic: true };
+
 export const newDraft = (now: Date): ICouponDraft => ({
   ...{ code: '', title: '', description: '', kind: 'standard', benefitType: 'discount', percent: '10' },
   ...{ maxDiscountVnd: null, maxShippingVnd: null, minOrderVnd: null, cartType: 'any', eligibleSkus: '' },

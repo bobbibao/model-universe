@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { keepSeenAlertId, readSeenAlertId } from '../../alerts/utils/open-alerts';
 import { readAppearance } from '../../appearance/utils/appearance';
 import { orderPath } from '../../orders/utils/order';
+import type { IAdminSession } from '../../session/utils/session';
 import { HEADER_BUTTON } from '../utils/header-button';
 import { AlertPanel } from './alert-panel';
 
@@ -38,7 +39,7 @@ const chime = (): void => {
  * off for this browser. Those from before the site was opened are not repeated. Only an admin can open the alerts, so
  * staff get the cards without the bell.
  */
-export const AlertBell = ({ isAdmin }: { readonly isAdmin: boolean }) => {
+export const AlertBell = ({ session }: { readonly session: IAdminSession }) => {
   const { notify } = useToast();
   const navigate = useNavigate();
   const [{ openCount, latestId }, setCounts] = useState({ openCount: 0, latestId: 0 });
@@ -73,7 +74,7 @@ export const AlertBell = ({ isAdmin }: { readonly isAdmin: boolean }) => {
     [],
   );
 
-  if (!isAdmin) return null;
+  if (session.role !== 'ADMIN') return null;
   const hasNew = openCount > 0 && latestId > seenId;
   return (
     <Popover
@@ -108,6 +109,7 @@ export const AlertBell = ({ isAdmin }: { readonly isAdmin: boolean }) => {
       }
     >
       <AlertPanel
+        session={session}
         openCount={openCount}
         seenId={seenId}
         onSeen={(id) => {
