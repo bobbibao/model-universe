@@ -86,7 +86,7 @@ for path in /admin /admin/ /admin/orders/1 /vi/admin/orders /api/v1/admin/auth/m
 done
 [[ "$(at shop.example.com /vi)" == '200 ' && "$(at admin.example.com /admin/)" == '200 ' ]] || fail 'the shop or the admin site is missing'
 [[ "$(at admin.example.com /api/v1/admin/auth/me)" == '200 ' ]] || fail 'the admin site has no api'
-[[ "$(at admin.example.com /)" == '302 http://admin.example.com/admin/' ]] || fail "the admin host starts at $(at admin.example.com /)"
+[[ "$(at admin.example.com /)" == "302 $base/admin/" ]] || fail "the admin host starts at $(at admin.example.com /)"
 [[ "$(at admin.example.com /vi/su-kien/5)" == "302 http://localhost:$port/vi/su-kien/5" ]] || fail "a link to the shop leads to $(at admin.example.com /vi/su-kien/5)"
 
 again=$(compose run --rm migrate 2>/dev/null) || fail 'the migrations do not run a second time'
