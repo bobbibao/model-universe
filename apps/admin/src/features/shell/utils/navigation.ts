@@ -31,7 +31,10 @@ interface INavigationGroup {
   readonly items: readonly INavigationItem[];
 }
 
-/** The pages of the admin site at the addresses they have today, below `/admin`. */
+/**
+ * The pages of the admin site at the addresses they have today, below `/admin`. One row for each kind of work, so that
+ * the whole menu is in sight at once; what belongs to it lies behind it.
+ */
 const NAVIGATION: readonly INavigationGroup[] = [
   {
     key: 'overview',
@@ -39,33 +42,35 @@ const NAVIGATION: readonly INavigationGroup[] = [
     items: [
       { path: '/dashboard', label: 'Bảng điều hành', iconName: 'dashboard', isForStaff: true },
       { path: '/analytics', label: 'Thống kê & báo cáo', iconName: 'trend' },
-      {
-        path: '/finance',
-        label: 'Chi phí & đối soát',
-        iconName: 'receipt',
-        pages: [
-          { path: '/finance', label: 'Chi phí & đối soát' },
-          { path: '/finance/capital', label: 'Vốn & lợi nhuận', isForOwner: true },
-          { path: '/finance/refunds', label: 'Hoàn tiền', requiredScope: 'finance' },
-        ],
-      },
     ],
   },
   {
     key: 'operations',
-    title: 'Vận hành',
+    title: 'Cửa hàng',
     items: [
       {
+        path: '/orders',
+        label: 'Đơn hàng',
+        iconName: 'orders',
+        pages: [
+          { path: '/orders', label: 'Đơn hàng', isForStaff: true },
+          { path: '/reservations', label: 'Giữ hàng', isForStaff: true },
+          { path: '/returns', label: 'Hỗ trợ mô hình', isForStaff: true },
+          { path: '/shipping/print', label: 'In phiếu giao hàng', isForStaff: true },
+          { path: '/shipping', label: 'Cài đặt giao hàng' },
+        ],
+      },
+      {
         path: '/products',
-        label: 'Mô hình và tồn kho',
+        label: 'Mô hình và kho',
         iconName: 'box',
         pages: [
           { path: '/products', label: 'Danh mục mô hình', isForStaff: true },
-          { path: '/products/report', label: 'Phân tích tồn kho' },
-          { path: '/products/conditions', label: 'Tình trạng sản phẩm' },
-          { path: '/categories', label: 'Nhóm sản phẩm' },
           { path: '/stock', label: 'Nhập kho', isForStaff: true },
-          { path: '/coupons', label: 'Mã ưu đãi' },
+          { path: '/products/report', label: 'Phân tích tồn kho' },
+          { path: '/categories', label: 'Nhóm sản phẩm' },
+          { path: '/products/conditions', label: 'Tình trạng sản phẩm' },
+          { path: '/suppliers', label: 'Nhà cung cấp' },
         ],
       },
       {
@@ -80,81 +85,82 @@ const NAVIGATION: readonly INavigationGroup[] = [
         ],
       },
       {
-        path: '/orders',
-        label: 'Đơn hàng và hỗ trợ',
-        iconName: 'orders',
-        pages: [
-          { path: '/orders', label: 'Đơn hàng', isForStaff: true },
-          { path: '/returns', label: 'Hỗ trợ mô hình', isForStaff: true },
-        ],
-      },
-      {
         path: '/customers',
-        label: 'Khách hàng và liên hệ',
+        label: 'Khách hàng',
         iconName: 'users',
         pages: [
           { path: '/customers', label: 'Khách hàng' },
           { path: '/contacts', label: 'Tin nhắn liên hệ', isForStaff: true },
-        ],
-      },
-      {
-        path: '/loyalty',
-        label: 'Thành viên',
-        iconName: 'crown',
-        pages: [
           { path: '/loyalty', label: 'Điểm và quà' },
           { path: '/loyalty/wheel', label: 'Vòng quay may mắn' },
         ],
       },
-      { path: '/reservations', label: 'Giữ hàng', iconName: 'calendar', isForStaff: true },
-      { path: '/buyback', label: 'Thẩm định thu mua', iconName: 'exchange' },
-      { path: '/pawn', label: 'Lưu giữ cầm cố', iconName: 'shield' },
-      { path: '/partners', label: 'Đối tác', iconName: 'users' },
-      { path: '/partner-listings', label: 'Hàng của đối tác', iconName: 'package' },
-      { path: '/suppliers', label: 'Nhà cung cấp', iconName: 'truck' },
-      { path: '/commerce/policies', label: 'Chính sách nghiệp vụ', iconName: 'book' },
       {
-        path: '/pricing',
-        label: 'Định giá và mã ưu đãi',
-        iconName: 'percent',
+        path: '/partners',
+        label: 'Ký gửi, thu mua, cầm cố',
+        iconName: 'exchange',
         pages: [
-          { path: '/pricing', label: 'Tính giá và thử mã ưu đãi' },
-          { path: '/pricing/approvals', label: 'Duyệt giá và giá vốn' },
-          { path: '/pricing/reconciliation', label: 'Đối soát khuyến mãi' },
-        ],
-      },
-      { path: '/sales', label: 'Sự kiện sale', iconName: 'ticket' },
-      { path: '/gifts', label: 'Quà tặng kèm', iconName: 'gift' },
-      {
-        path: '/alerts',
-        label: 'Cảnh báo và nhật ký',
-        iconName: 'bell',
-        pages: [
-          { path: '/alerts', label: 'Cảnh báo vận hành' },
-          { path: '/incidents', label: 'Sự cố kỹ thuật' },
-          { path: '/audit', label: 'Nhật ký thao tác' },
-        ],
-      },
-      {
-        path: '/shipping',
-        label: 'Giao hàng',
-        iconName: 'truck',
-        pages: [
-          { path: '/shipping/print', label: 'In phiếu giao hàng', isForStaff: true },
-          { path: '/shipping', label: 'Cài đặt giao hàng' },
+          { path: '/partners', label: 'Đối tác' },
+          { path: '/partner-listings', label: 'Hàng của đối tác' },
+          { path: '/buyback', label: 'Thẩm định thu mua' },
+          { path: '/pawn', label: 'Lưu giữ cầm cố' },
         ],
       },
     ],
   },
   {
-    key: 'marketing',
-    title: 'Tiếp thị',
+    key: 'business',
+    title: 'Kinh doanh',
     items: [
-      { path: '/marketing', label: 'Chiến dịch của nhân viên', iconName: 'megaphone' },
-      { path: '/recommendations', label: 'Gợi ý thông minh', iconName: 'spark' },
+      {
+        path: '/pricing',
+        label: 'Giá và ưu đãi',
+        iconName: 'percent',
+        pages: [
+          { path: '/coupons', label: 'Mã ưu đãi' },
+          { path: '/sales', label: 'Sự kiện sale' },
+          { path: '/gifts', label: 'Quà tặng kèm' },
+          { path: '/pricing', label: 'Tính giá và thử mã ưu đãi' },
+          { path: '/pricing/approvals', label: 'Duyệt giá và giá vốn' },
+          { path: '/pricing/reconciliation', label: 'Đối soát khuyến mãi' },
+        ],
+      },
+      {
+        path: '/marketing',
+        label: 'Tiếp thị',
+        iconName: 'megaphone',
+        pages: [
+          { path: '/marketing', label: 'Chiến dịch của nhân viên' },
+          { path: '/recommendations', label: 'Gợi ý thông minh' },
+        ],
+      },
+      {
+        path: '/finance',
+        label: 'Tài chính',
+        iconName: 'receipt',
+        pages: [
+          { path: '/finance', label: 'Chi phí & đối soát' },
+          { path: '/finance/capital', label: 'Vốn & lợi nhuận', isForOwner: true },
+          { path: '/finance/refunds', label: 'Hoàn tiền', requiredScope: 'finance' },
+        ],
+      },
+      {
+        path: '/alerts',
+        label: 'Giám sát và quy định',
+        iconName: 'shield',
+        pages: [
+          { path: '/alerts', label: 'Cảnh báo vận hành' },
+          { path: '/incidents', label: 'Sự cố kỹ thuật' },
+          { path: '/audit', label: 'Nhật ký thao tác' },
+          { path: '/commerce/policies', label: 'Chính sách nghiệp vụ' },
+        ],
+      },
     ],
   },
 ];
+
+/** About whoever sits here and not about the shop: for everybody, at the foot of the menu and behind their name. */
+export const APPEARANCE_PAGE = { path: '/appearance', label: 'Giao diện', group: 'Của bạn' } as const;
 
 /** The AI works in an area of its own, with a menu of its own (owner, 2026-12-19). */
 const AI_NAVIGATION: readonly INavigationGroup[] = [
@@ -240,7 +246,7 @@ export const destinationsOf = (access: NavAccess): readonly IListedDestination[]
       .map(({ path, label, recordsPath }) => ({ path, label, group: title, recordsPath })),
   );
 
-const DESTINATIONS = destinationsOf('ADMIN');
+const DESTINATIONS: readonly IListedDestination[] = [...destinationsOf('ADMIN'), APPEARANCE_PAGE];
 
 /** The page an address belongs to: `/orders/12` is part of the orders. */
 export const findDestination = (pathname: string): IListedDestination | undefined =>
@@ -256,6 +262,7 @@ export const findDestination = (pathname: string): IListedDestination | undefine
 /** Also for a page that is not in the menu: `/orders/new` is part of the orders. */
 export const mayOpenPath = (access: NavAccess, path: string): boolean => {
   const page = findDestination(path);
+  if (page === APPEARANCE_PAGE) return true;
   return page !== undefined && destinationsOf(access).some((destination) => destination.path === page.path);
 };
 
@@ -267,16 +274,24 @@ export const menuOf = (access: NavAccess, currentPath: string | undefined): read
     href: path,
     isActive: path === currentPath,
   });
-  return (isInAiArea(currentPath) ? AI_NAVIGATION : NAVIGATION)
-    .map(({ key, title, items }) => ({
-      key,
-      title,
-      items: items.flatMap((item): readonly IAdminNavItem[] => {
-        const { iconName, label, path } = item;
-        if (!item.pages) return mayOpen(access, item) ? [{ ...toLink(item), iconName }] : [];
-        const children = item.pages.filter((page) => mayOpen(access, page)).map(toLink);
-        return children.length > 0 ? [{ key: `${path}-pages`, label, href: path, iconName, children }] : [];
-      }),
-    }))
-    .filter(({ items }) => items.length > 0);
+  const rowsOf = (navigation: readonly INavigationGroup[]): readonly IAdminNavGroup[] =>
+    navigation
+      .map(({ key, title, items }) => ({
+        key,
+        title,
+        items: items.flatMap((item): readonly IAdminNavItem[] => {
+          const { iconName, label, path } = item;
+          if (!item.pages) return mayOpen(access, item) ? [{ ...toLink(item), iconName }] : [];
+          const children = item.pages.filter((page) => mayOpen(access, page)).map(toLink);
+          // A list of one page is that page.
+          const [only] = children;
+          if (only && children.length === 1) return [{ ...only, iconName }];
+          return children.length > 0 ? [{ key: `${path}-pages`, label, href: path, iconName, children }] : [];
+        }),
+      }))
+      .filter(({ items }) => items.length > 0);
+  if (isInAiArea(currentPath)) return rowsOf(AI_NAVIGATION);
+  const shop = rowsOf(NAVIGATION);
+  // On a page of their own, such as the appearance page, whoever works for the AI alone keeps its menu.
+  return shop.length > 0 ? shop : rowsOf(AI_NAVIGATION);
 };

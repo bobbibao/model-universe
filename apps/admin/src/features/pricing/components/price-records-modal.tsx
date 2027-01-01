@@ -196,7 +196,7 @@ export const PriceRecordsModal = ({ product, userId, onClose, onSaved }: IPriceR
       description={product.sku}
     >
       <div ref={body} className="space-y-6 text-sm">
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <dl className="facts">
           {facts.map(({ label, amountVnd }) => (
             <div key={label}>
               <dt className="text-muted dark:text-bodydark">{label}</dt>
@@ -235,7 +235,7 @@ export const PriceRecordsModal = ({ product, userId, onClose, onSaved }: IPriceR
         <section aria-label="Hồ sơ giá vốn">
           <h3 className="font-semibold">Hồ sơ giá vốn</h3>
           {costs.length === 0 ? <p>Chưa có. Mã ưu đãi đang được kiểm tra theo giá nhập.</p> : null}
-          <ul className="divide-y divide-ivory-line dark:divide-strokedark">
+          <ul className="tiles">
             {costs.map((record) => (
               <CostRecordItem
                 key={record.id}

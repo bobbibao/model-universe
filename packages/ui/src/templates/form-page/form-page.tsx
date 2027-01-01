@@ -8,6 +8,8 @@ export interface IFormPageSectionProps extends Omit<ComponentPropsWithRef<'secti
   readonly title: ReactNode;
   readonly description?: ReactNode | undefined;
   readonly actions?: ReactNode | undefined;
+  /** `mist`: the soft blue card without an edge, of the admin pages in the new look. */
+  readonly look?: 'paper' | 'mist' | undefined;
   readonly children: ReactNode;
 }
 
@@ -15,30 +17,46 @@ export const FormPageSection = ({
   title,
   description,
   actions,
+  look = 'paper',
   children,
   className,
   ...restProps
 }: IFormPageSectionProps): JSX.Element => {
   const hasDescription = hasVisibleNode(description);
   const hasActions = hasVisibleNode(actions);
+  const isMist = look === 'mist';
 
   return (
     <section
       data-slot="form-page-section"
       className={cn(
-        'rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm sm:p-6 dark:border-strokedark dark:bg-boxdark',
+        isMist
+          ? 'flex flex-col rounded-mist bg-mist-card p-5 text-mist-ink sm:p-6'
+          : 'rounded-mist bg-surface p-5 sm:p-6',
         className,
       )}
       {...restProps}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-ink dark:text-white">{title}</h2>
-          {hasDescription ? <div className="mt-1 text-sm text-ink-muted dark:text-bodydark">{description}</div> : null}
+          <h2
+            className={cn(
+              'font-semibold',
+              isMist ? 'text-xl tracking-tight text-mist-ink' : 'text-lg tracking-tight text-ink',
+            )}
+          >
+            {title}
+          </h2>
+          {hasDescription ? (
+            <div className={cn('mt-1 text-sm', isMist ? 'text-mist-muted' : 'text-ink-muted dark:text-bodydark')}>
+              {description}
+            </div>
+          ) : null}
         </div>
         {hasActions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
-      <div className="mt-5 space-y-4">{children}</div>
+      {/* In the new look a card may be higher than its content; a part with `grow` then takes the room. */}
+      <div className={cn('mt-5', isMist ? 'flex grow flex-col gap-4' : 'space-y-4')}>{children}</div>
     </section>
   );
 };
@@ -97,7 +115,10 @@ export const FormPage = ({
           hasAside ? 'lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]' : '',
         )}
       >
-        <div data-slot="form-page-main" className={cn('min-w-0 space-y-6', contentClassName)}>
+        <div
+          data-slot="form-page-main"
+          className={cn('min-w-0 animate-arrive space-y-5 [--from-y:3.5rem] [animation-delay:70ms]', contentClassName)}
+        >
           {children}
         </div>
 
@@ -105,7 +126,10 @@ export const FormPage = ({
           <aside
             data-slot="form-page-aside"
             aria-label={asideAriaLabel}
-            className={cn('min-w-0 space-y-5 lg:sticky lg:top-24', asideClassName)}
+            className={cn(
+              'min-w-0 animate-arrive space-y-5 [--from-x:4rem] [--from-y:0rem] [animation-delay:130ms] lg:sticky lg:top-0',
+              asideClassName,
+            )}
           >
             {aside}
           </aside>
@@ -116,7 +140,7 @@ export const FormPage = ({
         <div
           data-slot="form-page-footer"
           className={cn(
-            'sticky bottom-0 z-20 mt-6 flex flex-wrap items-center gap-3 rounded-card border border-ivory-line bg-surface/95 px-5 py-3.5 shadow-mu-md backdrop-blur-sm dark:border-strokedark dark:bg-boxdark/95',
+            'sticky bottom-0 z-20 mt-6 flex flex-wrap items-center gap-3 rounded-mist border border-mist-line bg-surface px-5 py-3.5 shadow-mu-md',
             hasStatusText ? 'justify-between' : 'justify-end',
           )}
         >
@@ -136,12 +160,12 @@ export const FormPage = ({
   );
 
   return (
-    <div data-slot="form-page" className={cn('flex min-w-0 flex-col gap-6', className)} {...restProps}>
+    <div data-slot="form-page" className={cn('flex min-w-0 flex-col gap-5', className)} {...restProps}>
       {hasBreadcrumb ? <div data-slot="form-page-breadcrumb">{breadcrumb}</div> : null}
 
       <header
         data-slot="form-page-header"
-        className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+        className="flex animate-arrive flex-col [--from-x:-3.5rem] [--from-y:0rem] gap-3 sm:flex-row sm:items-start sm:justify-between"
       >
         <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-ink dark:text-white">{title}</h1>

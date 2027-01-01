@@ -5,16 +5,16 @@ describe('the menu of the admin site', () => {
   it('opens for staff only what they open today', () => {
     expect(destinationsOf('STAFF').map(({ path }) => path)).toEqual([
       '/dashboard',
+      '/orders',
+      '/reservations',
+      '/returns',
+      '/shipping/print',
       '/products',
       '/stock',
       '/parts',
       '/parts/models',
       '/parts/stock',
-      '/orders',
-      '/returns',
       '/contacts',
-      '/reservations',
-      '/shipping/print',
     ]);
   });
 
@@ -46,7 +46,21 @@ describe('the menu of the admin site', () => {
   it('leaves out the groups and lists without a page for staff', () => {
     const menu = menuOf('STAFF', '/orders');
     expect(menu.map(({ key }) => key)).toEqual(['overview', 'operations']);
-    expect(menu.flatMap(({ items }) => items.map(({ label }) => label))).not.toContain('Định giá và mã ưu đãi');
+    expect(menu.flatMap(({ items }) => items.map(({ label }) => label))).not.toContain('Giá và ưu đãi');
+  });
+
+  it('shows a list of one page as that page', () => {
+    const rows = menuOf('STAFF', '/contacts').flatMap(({ items }) => items);
+    expect(rows.find(({ href }) => href === '/contacts')).toMatchObject({ label: 'Tin nhắn liên hệ', isActive: true });
+  });
+
+  it('opens the appearance page for everybody, outside the menu, and keeps a menu beside it', () => {
+    const aiStaff = { role: 'STAFF', isOwner: false, scopes: ['ai'] } as const;
+    for (const person of ['ADMIN', 'STAFF', aiStaff] as const) {
+      expect(mayOpenPath(person, '/appearance')).toBe(true);
+      expect(destinationsOf(person).map(({ path }) => path)).not.toContain('/appearance');
+      expect(menuOf(person, '/appearance').length).toBeGreaterThan(0);
+    }
   });
 
   it('has each address and each key once for an admin', () => {

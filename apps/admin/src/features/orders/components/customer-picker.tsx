@@ -69,10 +69,7 @@ export const CustomerPicker = ({ hint, onPick }: ICustomerPickerProps) => {
           <p role="status" className="sr-only">
             {found.length === 0 ? 'Không tìm thấy khách hàng.' : `Tìm thấy ${found.length} khách hàng.`}
           </p>
-          <ul
-            aria-label="Khách hàng tìm thấy"
-            className="max-h-72 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
-          >
+          <ul aria-label="Khách hàng tìm thấy" className="rounded-2xl border border-mist-line max-h-72 overflow-y-auto">
             {found.length === 0 ? (
               <li className="px-4 py-3 text-sm text-muted dark:text-bodydark">Không tìm thấy khách hàng.</li>
             ) : null}

@@ -117,7 +117,7 @@ export const ConfirmDialog = ({
       <AlertDialogPrimitive.Portal>
         <AlertDialogPrimitive.Overlay
           data-slot="confirm-dialog-overlay"
-          className="fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 bg-navy-950/50 data-[state=closed]:animate-undim data-[state=open]:animate-dim"
         />
 
         <AlertDialogPrimitive.Content
@@ -129,7 +129,7 @@ export const ConfirmDialog = ({
             }
           }}
           className={cn(
-            'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-panel border border-ivory-line bg-surface text-ink shadow-mu-md outline-none dark:border-strokedark dark:bg-boxdark dark:text-white',
+            'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-panel border border-ivory-line bg-surface text-ink shadow-mu-md outline-none data-[state=closed]:animate-sink data-[state=open]:animate-rise dark:border-strokedark dark:bg-boxdark dark:text-white',
             className,
           )}
         >

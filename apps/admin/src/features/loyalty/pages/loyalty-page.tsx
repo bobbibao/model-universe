@@ -15,7 +15,7 @@ export const loader = async (): Promise<LoyaltyQueue> => bodyOf(await shopApi.GE
 
 const Rows = ({ emptyText, children }: { readonly emptyText: string; readonly children: readonly ReactNode[] }) =>
   children.length > 0 ? (
-    <ul className="divide-y divide-ivory-line dark:divide-strokedark">{children}</ul>
+    <ul className="tiles">{children}</ul>
   ) : (
     <p className="text-sm text-muted dark:text-bodydark">{emptyText}</p>
   );
@@ -80,7 +80,7 @@ export const Page = () => {
               {orders.map(({ orderId, userId, points, creditsAt }) => (
                 <li
                   key={orderId}
-                  className="flex items-center justify-between gap-3 rounded-control border border-ivory-line px-3 py-2 text-sm dark:border-strokedark"
+                  className="rounded-2xl bg-mist-veil flex items-center justify-between gap-3 px-3 py-2 text-sm"
                 >
                   <span className="min-w-0 wrap-anywhere">
                     <Link to={orderPath(orderId)} className="font-medium underline">

@@ -1,4 +1,6 @@
-import { formatDateTime, formatVnd, FormPageSection, Icon, Money, StatusBadge, useToast } from '@mu/ui';
+import { formatDateTime, formatVnd, FormPageSection, Money, StatusBadge, useToast } from '@mu/ui';
+import { FileLinks } from '../../../components/display/file-links';
+import { Trail } from '../../../components/display/trail';
 import { useWrite } from '../../../hooks/use-write';
 import type { MoneyRecord } from '../../orders/utils/order-writes';
 import { VerifiedMoneyForm } from '../../orders/components/verified-money-form';
@@ -81,34 +83,19 @@ const ReversalForm = ({ hold, onChanged }: IWorkProps) => {
 
 const History = ({ payments, evidence, refunds }: Pick<HoldMoney, 'payments' | 'evidence' | 'refunds'>) => (
   <>
-    <ul className="divide-y divide-ivory-line text-sm empty:hidden dark:divide-strokedark">
-      {payments.map(({ id, kind, amountVnd, externalReference, reason, createdAt }) => (
-        <li key={id} className="space-y-0.5 py-3 first:pt-0 last:pb-0">
-          <p className="font-medium">
-            {PAYMENT_LABELS[kind]} · <Money amountVnd={amountVnd} size="sm" />
-          </p>
-          <p className="wrap-anywhere text-muted dark:text-bodydark">
-            {formatDateTime(createdAt)} · {externalReference}
-          </p>
-          <p className="wrap-anywhere text-muted dark:text-bodydark">{reason}</p>
-        </li>
-      ))}
-    </ul>
-    <ul className="flex flex-wrap gap-2 empty:hidden" aria-label="Chứng từ khách gửi">
-      {evidence.map(({ id, originalName }) => (
-        <li key={id} className="max-w-full">
-          <a
-            href={`/api/v1/files/${id}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-control border border-line-strong px-3 text-sm hover:bg-fill dark:border-form-strokedark dark:hover:bg-meta-4"
-          >
-            <span className="min-w-0 truncate">{originalName}</span>
-            <Icon name="external-link" size={14} className="shrink-0" />
-          </a>
-        </li>
-      ))}
-    </ul>
+    {payments.length > 0 ? (
+      <Trail
+        steps={payments.map(({ id, kind, amountVnd, externalReference, reason, createdAt }) => ({
+          ...{ key: String(id), at: createdAt, note: `${externalReference} · ${reason}` },
+          title: (
+            <>
+              {PAYMENT_LABELS[kind]} · <Money amountVnd={amountVnd} size="sm" />
+            </>
+          ),
+        }))}
+      />
+    ) : null}
+    <FileLinks files={evidence} label="Chứng từ khách gửi" />
     <ul className="space-y-2 text-sm empty:hidden" aria-label="Yêu cầu hoàn tiền">
       {refunds.map(({ id, status, amountVnd, createdAt }) => (
         <li key={id} className="flex flex-wrap items-center justify-between gap-2">
@@ -142,13 +129,13 @@ export const HoldMoneySection = ({ money, canRecord, ...work }: IHoldMoneySectio
 
   return (
     <FormPageSection title="Tiền">
-      <dl className="space-y-2 text-sm">
+      <dl className="facts">
         {facts
           .filter(([label, amountVnd]) => label === 'Tổng tiền' || amountVnd > 0)
           .map(([label, amountVnd]) => (
-            <div key={label} className="flex justify-between gap-4">
-              <dt className="text-muted dark:text-bodydark">{label}</dt>
-              <dd className="text-right font-medium">
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>
                 <Money amountVnd={amountVnd} size="sm" />
               </dd>
             </div>

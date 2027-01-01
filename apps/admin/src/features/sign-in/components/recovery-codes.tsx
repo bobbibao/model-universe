@@ -11,7 +11,7 @@ export const RecoveryCodes = ({ codes, onDone }: IRecoveryCodesProps) => (
     <p className="text-sm">
       Khi mất điện thoại, mỗi mã giúp bạn đăng nhập một lần. Hãy cất ở nơi an toàn: các mã chỉ hiện lần này.
     </p>
-    <ul aria-label="Mã khôi phục" className="grid grid-cols-2 gap-2 rounded-card bg-fill p-4 font-mono text-sm">
+    <ul aria-label="Mã khôi phục" className="grid grid-cols-2 gap-2 rounded-2xl bg-mist-veil p-4 font-mono text-sm">
       {codes.map((code) => (
         <li key={code} className="select-all">
           {code}

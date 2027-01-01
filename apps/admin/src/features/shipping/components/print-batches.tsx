@@ -77,7 +77,7 @@ export const PrintBatches = ({ batches }: { readonly batches: readonly IBatch[] 
       {batches.length === 0 ? (
         <p className="text-sm">Chưa có đợt in nào. Các đợt in phiếu giao hàng gần đây sẽ hiện tại đây.</p>
       ) : null}
-      <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+      <ul className="tiles text-sm">
         {batches.map(({ id, size, labelCount, reprintCount, createdAt, createdBy }) => (
           <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
             <div>

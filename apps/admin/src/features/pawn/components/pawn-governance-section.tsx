@@ -198,7 +198,7 @@ export const PawnGovernanceSection = ({ value, canFinance, canCompliance, onChan
       title="Kiểm soát giấy tờ, tranh chấp & phê duyệt quá hạn"
       description="Pháp chế và Tài chính duyệt độc lập sau thông báo hợp lệ. Quá hạn không tự phạt hay thanh lý."
     >
-      <dl className="grid gap-3 text-sm sm:grid-cols-2">
+      <dl className="facts">
         <div>
           <dt className="text-muted dark:text-bodydark">Giấy tờ & quyền sở hữu</dt>
           <dd className="font-medium">
@@ -246,7 +246,7 @@ export const PawnGovernanceSection = ({ value, canFinance, canCompliance, onChan
         ) : null}
       </dl>
 
-      <details className="rounded-control border border-ivory-line p-3 dark:border-strokedark">
+      <details className="rounded-2xl bg-mist-veil p-3">
         <summary className="inline-flex min-h-11 w-full cursor-pointer items-center text-sm font-semibold">
           Ghi nhận hồ sơ kiểm soát
         </summary>

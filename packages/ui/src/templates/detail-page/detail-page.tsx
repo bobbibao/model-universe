@@ -48,7 +48,11 @@ export const DetailPage = ({
   const hasFooter = hasVisibleNode(footer);
 
   return (
-    <article data-slot="detail-page" className={cn('flex min-w-0 flex-col gap-6', className)} {...restProps}>
+    <article
+      data-slot="detail-page"
+      className={cn('flex min-w-0 flex-col gap-5 overflow-x-clip [overflow-clip-margin:12px]', className)}
+      {...restProps}
+    >
       {hasTopNav ? (
         <div data-slot="detail-page-nav" className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-3">
@@ -60,7 +64,7 @@ export const DetailPage = ({
 
       <header
         data-slot="detail-page-header"
-        className="flex flex-col gap-4 rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm dark:border-strokedark dark:bg-boxdark"
+        className="flex flex-col gap-4 animate-arrive rounded-mist bg-surface p-5 [--from-x:-3.5rem] [--from-y:0rem] sm:p-6"
       >
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0 space-y-1.5">
@@ -92,7 +96,10 @@ export const DetailPage = ({
           hasAside ? 'lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]' : '',
         )}
       >
-        <div data-slot="detail-page-main" className={cn('min-w-0 space-y-6', contentClassName)}>
+        <div
+          data-slot="detail-page-main"
+          className={cn('min-w-0 animate-arrive space-y-5 [--from-y:3.5rem] [animation-delay:70ms]', contentClassName)}
+        >
           {children}
         </div>
 
@@ -100,7 +107,10 @@ export const DetailPage = ({
           <aside
             data-slot="detail-page-aside"
             aria-label={asideAriaLabel}
-            className={cn('min-w-0 space-y-5 lg:sticky lg:top-24', asideClassName)}
+            className={cn(
+              'min-w-0 animate-arrive space-y-5 [--from-x:4rem] [--from-y:0rem] [animation-delay:130ms] lg:sticky lg:top-0',
+              asideClassName,
+            )}
           >
             {aside}
           </aside>

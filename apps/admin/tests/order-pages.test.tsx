@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Order } from '../src/features/orders/utils/order';
+import { orderStepsOf } from '../src/features/orders/utils/order-progress';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { CANCEL_REQUEST, meetingOf, orderOf, orderRow } from './order-fixtures';
 import { deliveryOf } from './shipping-fixtures';
@@ -158,6 +159,38 @@ describe('the orders', () => {
 });
 
 describe('one order', () => {
+  it('shows how far it is, what it costs and what goes into the box', async () => {
+    const gifts = [{ giftId: 4, imageUrl: null, name: 'Móc khóa', quantity: 1 }];
+    openOrder(orderOf({ gifts, couponCode: 'WELCOME10', note: 'Gọi trước khi giao' }));
+    const steps = within(await screen.findByRole('list', { name: 'Tiến độ đơn' })).getAllByRole('listitem');
+    expect(steps.map((step) => step.querySelector('.truncate')?.textContent)).toEqual([
+      ...['Đặt hàng', 'Xác nhận', 'Giao hàng', 'Khách nhận'],
+    ]);
+    expect(steps[1]).toHaveAttribute('aria-current', 'step');
+    const sum = within(screen.getByRole('region', { name: 'Số tiền của đơn' }));
+    expect(sum.getByText(/^907\.000\s₫$/)).toBeInTheDocument();
+    expect(sum.getByText(/^90\.000\s₫$/)).toBeInTheDocument();
+    expect(sum.getByText(/^817\.000\s₫$/)).toBeInTheDocument();
+    expect(screen.getByText('Quà tặng × 1')).toBeInTheDocument();
+    expect(screen.getByText('WELCOME10')).toBeInTheDocument();
+    expect(screen.getByText('Gọi trước khi giao')).toBeInTheDocument();
+  });
+
+  it.each([
+    [{ status: 'CANCELLED', cancelledAt: '2026-12-25T03:00:00.000Z' }, 'Đặt hàng, Đã hủy'],
+    [
+      { fulfillmentMethod: 'DIRECT_MEETING', meeting: meetingOf('WAITING_FOR_APPOINTMENT') },
+      'Đặt hàng, Xác nhận, Hẹn khách, Bàn giao',
+    ],
+    [{ directSale: { fulfillment: 'HANDOVER', payment: 'CASH' }, status: 'DELIVERED' }, 'Đặt hàng, Bàn giao'],
+  ] satisfies [Partial<Order>, string][])('has the steps of its own way (%#)', (values, labels) => {
+    expect(
+      orderStepsOf(orderOf(values))
+        .map(({ label }) => label)
+        .join(', '),
+    ).toBe(labels);
+  });
+
   it('puts the phone number and the address on the clipboard', async () => {
     const { user } = openOrder(orderOf());
     await user.click(await screen.findByRole('button', { name: 'Sao chép số điện thoại' }));

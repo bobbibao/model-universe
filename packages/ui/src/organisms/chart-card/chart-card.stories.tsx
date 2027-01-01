@@ -106,7 +106,7 @@ export const OrderStatusDonut: Story = {
         type="pie"
         labels={['payOS', 'Chuyển khoản', 'COD']}
         values={[120, 48, 75]}
-        colors={[CHART_COLORS[2], CHART_COLORS[0], CHART_COLORS[6]]}
+        colors={[CHART_COLORS[2], CHART_COLORS[0], CHART_COLORS[3]]}
       />
     </div>
   ),

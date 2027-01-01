@@ -134,6 +134,19 @@ const tryChoice = async (page: Page, name: string, apply?: string): Promise<void
   await expectToHold(page, { at: choice, say: sayText, switchOn, isWords: true }, name);
 };
 
+/** Each means other days than the one before it, also on the first day of a month. */
+const PERIODS = ['Hôm qua', '7 ngày', '90 ngày', 'Tháng trước'] as const;
+
+/** The periods lie behind one button, which says the shown one. */
+const tryPeriod = async (page: Page, name: (typeof PERIODS)[number]): Promise<void> => {
+  const period = page.getByRole('main').getByRole('button', { name: /^Khoảng thời gian: / });
+  const switchOn = async () => {
+    await period.click();
+    await page.getByRole('dialog', { name: 'Khoảng thời gian' }).getByRole('button', { name, exact: true }).click();
+  };
+  await expectToHold(page, { at: period, say: attributeOf('aria-label'), switchOn, isWords: true }, name);
+};
+
 const tryMenu = async (page: Page, name: string): Promise<void> => {
   const menu = page.getByRole('main').getByRole('button', { name: new RegExp(`^${name}: `) });
   const switchOn = async () => {
@@ -154,10 +167,7 @@ const tryEverySwitch = async (page: Page, path: string, switches: ISwitches): Pr
   if (switches.toggles)
     await tryEach(page, main.locator('button[aria-pressed]').filter({ hasNotText: 'Hàng gọn' }), 'aria-pressed');
   if (switches.shortcuts) await tryEach(page, main.locator(`a[href^="/admin/${path}?"]`), 'aria-current');
-  if (switches.periods) {
-    const periods = main.getByRole('form', { name: 'Lọc theo thời gian' }).getByRole('button');
-    await tryEach(page, periods.filter({ hasNotText: 'Áp dụng', hasText: /\S/ }), 'aria-pressed');
-  }
+  if (switches.periods) for (const name of PERIODS) await tryPeriod(page, name);
   for (const name of switches.choices ?? []) await tryChoice(page, name, switches.apply);
   for (const name of switches.menus ?? []) await tryMenu(page, name);
   if (switches.sorts) {

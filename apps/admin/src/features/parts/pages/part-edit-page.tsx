@@ -120,7 +120,7 @@ const PartStock = ({
         </Button>
       ))}
     >
-      <dl className="grid grid-cols-3 gap-3 text-sm">
+      <dl className="facts">
         {[
           ['Sẵn bán', available],
           ['Đang trong đơn', held],
@@ -261,7 +261,7 @@ const PartEditor = ({ part, categories, conditions, rights }: IPartEditorProps) 
             }
             figures={
               rights.canSeeCosts ? (
-                <dl className="divide-y divide-ivory-line rounded-control bg-fill px-3.5 py-1.5 text-sm dark:divide-strokedark dark:bg-boxdark-2">
+                <dl className="divide-y divide-mist-line rounded-2xl bg-mist-veil px-4 py-1.5 text-sm">
                   <Figure label="Khách trả lúc này" amountVnd={part.salePriceVnd} />
                   <Figure label="Giá vốn lần nhập gần nhất" amountVnd={part.costVnd} />
                   {rights.isManager ? (

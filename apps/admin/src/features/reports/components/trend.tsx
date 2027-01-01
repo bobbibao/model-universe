@@ -37,6 +37,7 @@ export const Trend = ({ report: { series, previousSeries, granularity }, measure
       {...(previousSeries.length > 0 && { comparison: { name: 'Kỳ trước', values: before } })}
       formatValue={(value) => (measure === 'netSalesVnd' ? formatCompactVnd(value) : countText(value))}
       height={290}
+      isFilling
     />
   );
 };

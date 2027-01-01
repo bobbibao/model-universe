@@ -79,7 +79,7 @@ const ReviewForm = ({ formId, order, onSave }: IReviewFormProps) => {
           />
         </div>
       ))}
-      <div className="space-y-1 rounded-control border border-ivory-line p-4 dark:border-strokedark">
+      <div className="rounded-2xl bg-mist-veil space-y-1 p-4">
         <h3 className="font-semibold">Chi phí đã ghi cho đơn</h3>
         {expenses.length === 0 ? <p>Chưa có. Ghi thùng, sửa chữa và phí giao ở Sổ chi phí.</p> : null}
         <ul>

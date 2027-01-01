@@ -93,28 +93,83 @@ describe('dashboard', () => {
     expect(screen.queryByText(/còn điểm cần đối chiếu/)).not.toBeInTheDocument();
   });
 
+  it('draws the measure somebody presses, and ranks the best sellers by what they press', async () => {
+    stubAdminApi(ownerWork);
+    openAdmin('/dashboard');
+    const measures = within(await screen.findByRole('group', { name: 'Chỉ số của biểu đồ' }));
+    expect(screen.getByRole('heading', { name: 'Doanh thu thuần theo ngày' })).toBeInTheDocument();
+    await userEvent.click(measures.getByRole('button', { name: 'Chi phí' }));
+    expect(screen.getByRole('heading', { name: 'Chi phí theo ngày' })).toBeInTheDocument();
+    expect(measures.getByRole('button', { name: 'Chi phí' })).toHaveAttribute('aria-pressed', 'true');
+
+    const ranking = within(screen.getByRole('group', { name: 'Xếp hạng theo' }));
+    await userEvent.click(ranking.getByRole('button', { name: 'Tiền hàng' }));
+    expect(ranking.getByRole('button', { name: 'Tiền hàng' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('says in the greeting how much work waits', async () => {
+    stubAdminApi(ownerWork);
+    openAdmin('/dashboard');
+    // To confirm 3, to handle 1, open refunds 1, alerts 5.
+    expect(await screen.findByText('10 việc')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName(/^Chào buổi /);
+  });
+
   it('shows which period it is, also after a click and at an address of its own', async () => {
     stubAdminApi(ownerWork);
     openAdmin('/dashboard');
     const user = userEvent.setup();
-    const buttons = within(await screen.findByRole('group', { name: 'Khoảng thời gian' }));
-    const pressed = () => buttons.getAllByRole('button', { pressed: true }).map(({ textContent }) => textContent);
-    expect(pressed()).toContain('Tháng này');
-    await user.click(buttons.getByRole('button', { name: 'Hôm qua' }));
-    await waitFor(() => {
-      expect(
-        within(screen.getByRole('group', { name: 'Khoảng thời gian' })).getByRole('button', { name: 'Hôm qua' }),
-      ).toHaveAttribute('aria-pressed', 'true');
+    const openPeriods = async () => {
+      await user.click(await screen.findByRole('button', { name: /^Khoảng thời gian: / }));
+      return within(await screen.findByRole('group', { name: 'Khoảng thời gian' }));
+    };
+    const periods = await openPeriods();
+    expect(periods.getAllByRole('button', { pressed: true }).map(({ textContent }) => textContent)).toContain(
+      'Tháng này',
+    );
+    await user.click(periods.getByRole('button', { name: 'Hôm qua' }));
+    expect(await screen.findByRole('button', { name: /^Khoảng thời gian: Hôm qua, / })).toBeInTheDocument();
+    const after = await openPeriods();
+    expect(after.getByRole('button', { name: 'Hôm qua' })).toHaveAttribute('aria-pressed', 'true');
+    expect(after.getByRole('button', { name: 'Tháng này' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('answers a click at once, and says that the figures are on their way', async () => {
+    let answer = (): void => undefined;
+    const slow = new Promise<void>((resolve) => {
+      answer = resolve;
     });
-    expect(
-      within(screen.getByRole('group', { name: 'Khoảng thời gian' })).getByRole('button', { name: 'Tháng này' }),
-    ).toHaveAttribute('aria-pressed', 'false');
+    stubAdminApi(ownerWork);
+    const reply = globalThis.fetch;
+    vi.stubGlobal('fetch', async (request: Request) => {
+      if (request.url.includes('reports/business') && !request.url.includes('from=2026-12-01')) await slow;
+      return reply(request);
+    });
+    openAdmin('/dashboard?from=2026-12-01&to=2026-12-24');
+    const period = await screen.findByRole('button', { name: /^Khoảng thời gian: / });
+    const area = screen.getByRole('region', { name: 'Tổng quan nhanh' }).closest('[data-pending]');
+    expect(area).toHaveAttribute('aria-busy', 'false');
+
+    await userEvent.click(period);
+    await userEvent.click(await screen.findByRole('button', { name: 'Hôm qua' }));
+    await waitFor(() => {
+      expect(period).toHaveAccessibleName(/^Khoảng thời gian: Hôm qua, /);
+    });
+    expect(period).toHaveFocus();
+    expect(area).toHaveAttribute('aria-busy', 'true');
+    answer();
+    await waitFor(() => {
+      expect(area).toHaveAttribute('aria-busy', 'false');
+    });
   });
 
   it('asks for the chosen days, and refuses a period that ends before it starts', async () => {
     const calls = stubAdminApi(ownerWork);
     const { address } = openAdmin('/dashboard?from=2026-12-01&to=2026-12-24');
-    const from = await screen.findByLabelText(/Từ ngày/);
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Khoảng thời gian: Tùy chọn, 01/12 – 24/12/2026' }),
+    );
+    const from = await screen.findByLabelText('Từ ngày');
     const apply = screen.getByRole('button', { name: 'Áp dụng' });
 
     await userEvent.clear(from);
@@ -130,6 +185,23 @@ describe('dashboard', () => {
     });
     const asked = calls.filter(({ call }) => call === 'GET reports/business').map(({ search }) => search);
     expect(asked).toEqual(['?from=2026-12-01&to=2026-12-24', '?from=2026-12-10&to=2026-12-24']);
+  });
+
+  it('takes two clicks on the calendar, in any order, for a period of its own', async () => {
+    stubAdminApi(ownerWork);
+    const { address } = openAdmin('/dashboard?from=2026-12-01&to=2026-12-24');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Khoảng thời gian: / }));
+    await user.click(await screen.findByRole('button', { name: /20 tháng 12, 2026/ }));
+    expect(screen.getByText('Chọn ngày cuối')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /28 tháng 11, 2026/ }));
+    expect(screen.getByText('23 ngày')).toBeInTheDocument();
+    expect(address()).toBe('/dashboard?from=2026-12-01&to=2026-12-24');
+    await user.click(screen.getByRole('button', { name: 'Áp dụng' }));
+    await waitFor(() => {
+      expect(address()).toBe('/dashboard?from=2026-11-28&to=2026-12-20');
+    });
+    expect(screen.queryByRole('button', { name: 'Áp dụng' })).not.toBeInTheDocument();
   });
 });
 
@@ -195,10 +267,14 @@ describe('analytics', () => {
       ...['Tổng quan', 'Doanh thu', 'Sản phẩm', 'Khách hàng', 'Khuyến mãi', 'Vận hành', 'Nhiều tháng'],
     ]);
     expect(screen.getByText('Lãi gộp ước tính').closest('li')).toHaveTextContent(/0\s₫/);
-    const figuresGrid = screen
-      .getAllByText('Tiền hàng đã đặt')
-      .find((node) => node.closest('article') !== null)
-      ?.closest('article')?.parentElement;
+    // One figure leads on a card of its own, and the others stand beside it, one below the other on a phone.
+    const cardOf = (label: string) =>
+      screen
+        .getAllByText(label)
+        .find((node) => node.closest('article') !== null)
+        ?.closest('article');
+    expect(cardOf('Tiền hàng đã đặt')).toHaveTextContent('Đơn đã giao');
+    const figuresGrid = cardOf('Đơn đặt')?.parentElement?.parentElement;
     expect(figuresGrid).toHaveClass('grid-cols-1', 'sm:grid-cols-2');
     expect(figuresGrid).not.toHaveClass('grid-cols-2');
     const hours = screen.getByRole('region', { name: 'Bản đồ giờ đặt đơn' });
@@ -227,6 +303,30 @@ describe('analytics', () => {
     expect(address()).toBe(`/analytics?tab=products&${PERIOD}`);
     const asked = calls.filter(({ call }) => call.startsWith('GET reports')).map(({ call, search }) => call + search);
     expect(asked).toEqual([`GET reports/placed-orders?${PERIOD}`, `GET reports/products?${PERIOD}`]);
+  });
+
+  it('moves the mark to the pressed tab at once, and the figures follow when they are there', async () => {
+    let answer = (): void => undefined;
+    const slow = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    stubAdminApi(reports);
+    const reply = globalThis.fetch;
+    vi.stubGlobal('fetch', async (request: Request) => {
+      if (request.url.includes('reports/products')) await slow;
+      return reply(request);
+    });
+    openAdmin(`/analytics?tab=sales&${PERIOD}`);
+    const products = await screen.findByRole('tab', { name: 'Sản phẩm' });
+    await userEvent.click(products);
+    expect(products).toHaveAttribute('data-marked', 'true');
+    expect(products).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('region', { name: 'Số liệu từng ngày' })).toBeInTheDocument();
+    answer();
+    await waitFor(() => {
+      expect(products).toHaveAttribute('aria-selected', 'true');
+    });
+    expect(screen.queryByRole('region', { name: 'Số liệu từng ngày' })).not.toBeInTheDocument();
   });
 
   it('compares the orders with a discount to the others', async () => {

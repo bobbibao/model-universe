@@ -300,7 +300,7 @@ export const Page = () => {
                 key={stat}
                 to={{ search: new URLSearchParams(toSearch({ ...query, ...NO_FILTERS, segment: value })).toString() }}
                 aria-current={isShown ? 'true' : undefined}
-                className="block rounded-card"
+                className="block rounded-2xl"
               >
                 <StatCard
                   label={label}

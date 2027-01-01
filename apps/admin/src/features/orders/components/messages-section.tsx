@@ -1,6 +1,7 @@
 import type { operations } from '@mu/api-client';
-import { Button, formatDateTime, FormPageSection, useToast } from '@mu/ui';
+import { Button, FormPageSection, useToast } from '@mu/ui';
 import { useState } from 'react';
+import { Trail } from '../../../components/display/trail';
 import { Alert } from '../../../components/feedback/alert';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
@@ -96,27 +97,28 @@ export const MessagesSection = ({ messages, canRetry, onChanged }: IMessagesSect
       }
     >
       {problem ? <Alert>{problem}</Alert> : null}
-      <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
-        {(isLong ? rows : rows.slice(-SHOWN)).map(({ key, title, note, content, createdAt, deliveries }) => (
-          <li key={key} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0">
-            <p className="font-medium wrap-anywhere">{title}</p>
-            <p className="text-xs text-muted dark:text-bodydark">
-              {note} · {formatDateTime(createdAt)}
-            </p>
-            {content ? (
-              <details>
-                <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-control">Nội dung</summary>
-                <p className="mt-1 wrap-anywhere whitespace-pre-line">{content}</p>
-              </details>
-            ) : null}
-            <MessageStates
-              messages={deliveries}
-              busyId={busyId}
-              onRetry={canRetry ? (deliveryId) => void retry(deliveryId) : undefined}
-            />
-          </li>
-        ))}
-      </ul>
+      <Trail
+        steps={(isLong ? rows : rows.slice(-SHOWN)).map(({ key, title, note, content, createdAt, deliveries }) => ({
+          ...{ key, title, note, at: createdAt },
+          children: (
+            <div className="mt-1 flex flex-col gap-1.5">
+              {content ? (
+                <details>
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control">
+                    Nội dung
+                  </summary>
+                  <p className="rounded-2xl bg-mist-veil px-4 py-3 wrap-anywhere whitespace-pre-line">{content}</p>
+                </details>
+              ) : null}
+              <MessageStates
+                messages={deliveries}
+                busyId={busyId}
+                onRetry={canRetry ? (deliveryId) => void retry(deliveryId) : undefined}
+              />
+            </div>
+          ),
+        }))}
+      />
     </FormPageSection>
   );
 };

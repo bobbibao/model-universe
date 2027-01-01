@@ -1,4 +1,4 @@
-import { Button, DataTable, formatDate, type IDataTableColumn, Money, SearchBox } from '@mu/ui';
+import { Button, DataTable, formatDate, type IDataTableColumn, Money, PillChoice, SearchBox } from '@mu/ui';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { downloadCsv } from '../../../lib/utils/csv';
@@ -15,6 +15,7 @@ import {
 import { customerRows } from '../utils/statistics-file';
 
 const PER_PAGE = 20;
+const ALL = 'all';
 
 const COLUMNS: readonly IDataTableColumn<Customer>[] = [
   {
@@ -25,7 +26,7 @@ const COLUMNS: readonly IDataTableColumn<Customer>[] = [
     render: ({ name, email, phone }) => (
       <>
         <span className="font-medium">{name}</span>
-        <span className="block text-xs text-muted dark:text-bodydark">{phone ?? email}</span>
+        <span className="block text-xs text-mist-muted">{phone ?? email}</span>
       </>
     ),
   },
@@ -79,7 +80,7 @@ export const CustomerDirectory = ({ report }: { readonly report: CustomerStatist
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Danh sách khách hàng</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Danh sách khách hàng</h2>
         <Button
           size="sm"
           variant="secondary"
@@ -95,29 +96,25 @@ export const CustomerDirectory = ({ report }: { readonly report: CustomerStatist
         </Button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Lọc theo nhóm khách" className="flex flex-wrap gap-1.5">
-          {choices.map((choice) => (
-            <Button
-              key={choice.label}
-              size="sm"
-              variant={choice.segment === segment ? 'primary' : 'secondary'}
-              aria-pressed={choice.segment === segment}
-              title={choice.hint}
-              onClick={show(() => {
-                setSearch(
-                  (current) => {
-                    if (choice.segment === null) current.delete('group');
-                    else current.set('group', choice.segment);
-                    return current;
-                  },
-                  { preventScrollReset: true },
-                );
-              })}
-            >
-              {choice.label} ({choice.count})
-            </Button>
-          ))}
-        </div>
+        <PillChoice
+          label="Lọc theo nhóm khách"
+          options={choices.map((choice) => ({
+            ...{ value: choice.segment ?? ALL, label: `${choice.label} (${choice.count})`, hint: choice.hint },
+            isPressed: choice.segment === segment,
+          }))}
+          onPick={(value) => {
+            show(() => {
+              setSearch(
+                (current) => {
+                  if (value === ALL) current.delete('group');
+                  else current.set('group', value);
+                  return current;
+                },
+                { preventScrollReset: true },
+              );
+            })();
+          }}
+        />
         <SearchBox
           className="w-full sm:w-72"
           aria-label="Tìm khách"

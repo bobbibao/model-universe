@@ -1,5 +1,10 @@
 import { Badge, Button, DetailPage, formatDateTime, FormPageSection, Icon, Money, StatusBadge } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
+import { FileLinks } from '../../../components/display/file-links';
+import { MoneyLead } from '../../../components/display/money-lead';
+import { PersonCard } from '../../../components/display/person-card';
+import { Progress } from '../../../components/display/progress';
+import { Trail } from '../../../components/display/trail';
 import { Alert } from '../../../components/feedback/alert';
 import {
   ASSEMBLY_STATE_LABELS,
@@ -15,6 +20,7 @@ import {
   MANUAL_REVIEW_LABELS,
   TRADE_QUOTE_STATUS_LABELS,
 } from '../utils/buyback';
+import { buybackStepsOf } from '../utils/buyback-progress';
 import { BuybackListingSection } from '../components/buyback-listing-section';
 import { BuybackStepsSection } from '../components/buyback-steps-section';
 import { decideBuybackConditionCase } from '../utils/buyback-writes';
@@ -38,29 +44,6 @@ const IssueTags = ({ issues }: { readonly issues: readonly BuybackIssue[] }) =>
     </ul>
   );
 
-const EvidenceLinks = ({ files, emptyText }: { readonly files: Buyback['evidence']; readonly emptyText: string }) =>
-  files.length === 0 ? (
-    <p className="text-sm text-muted dark:text-bodydark">{emptyText}</p>
-  ) : (
-    <ul className="flex flex-wrap gap-2">
-      {files.map(({ id, originalName, mimeType }) => (
-        <li key={id} className="max-w-full">
-          <a
-            href={`/api/v1/files/${id}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-control border border-line-strong px-3 text-sm hover:bg-fill dark:border-form-strokedark dark:hover:bg-meta-4"
-          >
-            <span className="min-w-0 truncate">
-              {mimeType.startsWith('video/') ? 'Video' : 'Ảnh'}: {originalName}
-            </span>
-            <Icon name="external-link" size={14} className="shrink-0" />
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-
 const TradeQuoteSection = ({ value }: { readonly value: Buyback }) => {
   const quote = value.tradeQuote;
   if (!quote) return null;
@@ -71,7 +54,7 @@ const TradeQuoteSection = ({ value }: { readonly value: Buyback }) => {
       title={`Đổi hàng · báo giá lần ${quote.revision}`}
       description={TRADE_QUOTE_STATUS_LABELS[quote.status]}
     >
-      <dl className="grid gap-3 text-sm sm:grid-cols-2">
+      <dl className="facts">
         <div>
           <dt className="text-muted dark:text-bodydark">Món cửa hàng đổi lấy</dt>
           <dd className="font-medium">
@@ -129,6 +112,17 @@ const TradeQuoteSection = ({ value }: { readonly value: Buyback }) => {
   );
 };
 
+/** The price that holds now: the last one the shop gave, else the one the system expects. */
+const priceOf = ({ finalOffer, preliminaryOffer, estimate }: Buyback) => {
+  if (finalOffer) return { label: 'Giá chốt sau kiểm hàng', amountVnd: finalOffer.amountVnd };
+  if (preliminaryOffer) return { label: 'Giá sơ bộ', amountVnd: preliminaryOffer.amountVnd };
+  const isKnown = estimate?.manualReview === null;
+  return {
+    ...{ label: 'Giá thu dự kiến', amountVnd: isKnown ? estimate.estimateVnd : null },
+    emptyText: 'Chờ định giá',
+  };
+};
+
 export const Page = () => {
   const value = useLoaderData<typeof loader>();
   const { revalidate } = useRevalidator();
@@ -149,22 +143,26 @@ export const Page = () => {
       title={`${value.code} · ${asset.name}`}
       status={<StatusBadge status={BUYBACK_STATUS_LOOKS[value.status]} label={BUYBACK_STATUS_LABELS[value.status]} />}
       subtitle={`Gửi lúc ${formatDateTime(value.createdAt)} · Phiên bản ${value.version}`}
-      aside={<BuybackStepsSection value={value} onChanged={revalidate} />}
+      meta={<Progress label="Tiến độ yêu cầu" steps={buybackStepsOf(value)} />}
+      aside={
+        <>
+          <MoneyLead name="Giá thu" {...priceOf(value)} />
+          <BuybackStepsSection value={value} onChanged={revalidate} />
+          <PersonCard
+            name={customer?.name ?? `Tài khoản #${value.userId}`}
+            role="Người gửi yêu cầu"
+            phone={customer?.phone}
+            email={customer?.email}
+          />
+        </>
+      }
+      asideClassName="lg:static"
       asideAriaLabel="Thao tác xử lý yêu cầu thu mua"
     >
       <Alert tone="info">{BUYBACK_NEXT_STEPS[value.status]}</Alert>
 
-      <FormPageSection title="Khách hàng & thông tin mô hình">
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-muted dark:text-bodydark">Khách hàng</dt>
-            <dd className="font-medium wrap-anywhere">
-              {customer?.name ?? `#${value.userId}`}
-              <span className="block font-normal">
-                {[customer?.phone, customer?.email].filter(Boolean).join(' · ')}
-              </span>
-            </dd>
-          </div>
+      <FormPageSection title="Thông tin mô hình">
+        <dl className="facts">
           <div>
             <dt className="text-muted dark:text-bodydark">Mã kit & phiên bản</dt>
             <dd className="font-medium wrap-anywhere">
@@ -213,7 +211,7 @@ export const Page = () => {
 
       <FormPageSection title="Định giá, báo giá & đối chiếu tình trạng">
         {estimate ? (
-          <dl className="grid gap-3 text-sm sm:grid-cols-3">
+          <dl className="facts">
             <div>
               <dt className="text-muted dark:text-bodydark">Giá thu dự kiến (hệ thống)</dt>
               <dd className="font-semibold">
@@ -242,7 +240,7 @@ export const Page = () => {
 
         {estimate?.manualReview ? <Alert tone="warning">{MANUAL_REVIEW_LABELS[estimate.manualReview]}</Alert> : null}
 
-        <dl className="grid gap-3 border-t border-ivory-line pt-3 text-sm sm:grid-cols-2 dark:border-strokedark">
+        <dl className="facts">
           <div>
             <dt className="text-muted dark:text-bodydark">Giá sơ bộ</dt>
             <dd>
@@ -347,11 +345,11 @@ export const Page = () => {
       <FormPageSection title="Ảnh và video chứng cứ">
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-medium">Khách gửi ({value.evidence.length})</h3>
-          <EvidenceLinks files={value.evidence} emptyText="Chưa có tệp nào." />
+          <FileLinks hasKinds files={value.evidence} emptyText="Chưa có tệp nào." />
         </div>
         <div className="flex flex-col gap-2 border-t border-ivory-line pt-3 dark:border-strokedark">
           <h3 className="text-sm font-medium">Cửa hàng kiểm hàng ({value.inspectionEvidence.length})</h3>
-          <EvidenceLinks files={value.inspectionEvidence} emptyText="Chưa có ảnh hoặc video kiểm hàng." />
+          <FileLinks hasKinds files={value.inspectionEvidence} emptyText="Chưa có ảnh hoặc video kiểm hàng." />
         </div>
       </FormPageSection>
 
@@ -361,17 +359,11 @@ export const Page = () => {
         {value.events.length === 0 ? (
           <p className="text-sm text-muted dark:text-bodydark">Chưa có sự kiện nào.</p>
         ) : (
-          <ol className="flex flex-col gap-2 text-sm">
-            {value.events.map((event) => (
-              <li
-                key={event.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ivory-line pb-2 last:border-0 dark:border-strokedark"
-              >
-                <span className="font-medium">{EVENT_LABELS[event.action] ?? event.action}</span>
-                <span className="text-xs text-muted dark:text-bodydark">{formatDateTime(event.createdAt)}</span>
-              </li>
-            ))}
-          </ol>
+          <Trail
+            steps={value.events.map(({ id, action, createdAt }) => ({
+              ...{ key: String(id), at: createdAt, title: EVENT_LABELS[action] ?? action },
+            }))}
+          />
         )}
       </FormPageSection>
     </DetailPage>

@@ -1,4 +1,4 @@
-import { FormPageSection, Money } from '@mu/ui';
+import { Arrive, FormPageSection, Money } from '@mu/ui';
 import { Link } from 'react-router';
 import { countText } from '../utils/report';
 import {
@@ -52,7 +52,7 @@ const SOLD: IFigureColumn<RankedProduct> = { header: 'Đã bán', render: ({ uni
 export const ProductsTab = ({ report }: { readonly report: ProductStatistics }) => {
   const { stock, recommendations } = report;
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Section title="Kho và lãi" note="Tồn kho lúc này; lãi gộp theo giá vốn từng lô hàng">
         <Figures figures={figuresOf(report)} />
         <Pair>
@@ -61,24 +61,26 @@ export const ProductsTab = ({ report }: { readonly report: ProductStatistics }) 
         </Pair>
       </Section>
       <Section title="Bán chạy" note="Tiền hàng sau giảm giá">
-        <FigureTable
-          title="Bảng xếp hạng mẫu bán chạy"
-          emptyText="Chưa có đơn trong kỳ."
-          rows={report.bestSellers}
-          rowKey={({ productId }) => productId}
-          columns={[
-            productColumn,
-            SOLD,
-            { header: 'Tiền hàng', render: ({ netSalesVnd }) => <Money amountVnd={netSalesVnd} size="sm" /> },
-            {
-              header: 'Lãi gộp',
-              render: ({ netSalesVnd, costVnd }) =>
-                costVnd === null ? '—' : <Money amountVnd={netSalesVnd - costVnd} size="sm" />,
-            },
-            ...INTEREST,
-            { header: 'Mua trên xem', render: ({ units, views }) => percentText(shareOf(units, views)) },
-          ]}
-        />
+        <Arrive className="grid min-w-0">
+          <FigureTable
+            title="Bảng xếp hạng mẫu bán chạy"
+            emptyText="Chưa có đơn trong kỳ."
+            rows={report.bestSellers}
+            rowKey={({ productId }) => productId}
+            columns={[
+              productColumn,
+              SOLD,
+              { header: 'Tiền hàng', render: ({ netSalesVnd }) => <Money amountVnd={netSalesVnd} size="sm" /> },
+              {
+                header: 'Lãi gộp',
+                render: ({ netSalesVnd, costVnd }) =>
+                  costVnd === null ? '—' : <Money amountVnd={netSalesVnd - costVnd} size="sm" />,
+              },
+              ...INTEREST,
+              { header: 'Mua trên xem', render: ({ units, views }) => percentText(shareOf(units, views)) },
+            ]}
+          />
+        </Arrive>
         <Pair>
           <SliceList title="Theo nhóm hàng" slices={named(report.categories)} unit="chiếc" isByAmount />
           <SliceList
@@ -93,42 +95,50 @@ export const ProductsTab = ({ report }: { readonly report: ProductStatistics }) 
           <SliceList title="Theo hãng" slices={named(report.brands)} unit="chiếc" isByAmount />
           <SliceList title="Theo tình trạng" slices={named(report.conditions, CONDITIONS)} unit="chiếc" isByAmount />
         </Pair>
-        <SliceList title="Theo khoảng giá" slices={bandSlices(report.priceBands, priceText)} unit="chiếc" />
+        <Arrive className="grid min-w-0">
+          <SliceList title="Theo khoảng giá" slices={bandSlices(report.priceBands, priceText)} unit="chiếc" />
+        </Arrive>
       </Section>
       <Section title="Khách quan tâm gì" note="Lượt xem, thêm giỏ và yêu thích trong kỳ">
-        <FigureTable
-          title="Hết hàng, khách vẫn quan tâm"
-          description="Nên nhập lại"
-          emptyText="Không có mẫu hết hàng nào được hỏi."
-          rows={report.toRestock}
-          rowKey={({ productId }) => productId}
-          columns={[
-            productColumn,
-            ...INTEREST,
-            { header: 'Bán trong 90 ngày', render: ({ soldIn90Days }) => countText(soldIn90Days) },
-          ]}
-        />
-        <FigureTable
-          title="Xem nhiều, chưa bán"
-          description="Còn hàng, chưa có đơn trong kỳ: nên xem lại ảnh, giá hoặc ưu đãi"
-          emptyText="Không có mẫu nào như vậy."
-          rows={report.viewedNotSold}
-          rowKey={({ productId }) => productId}
-          columns={[
-            productColumn,
-            STOCK,
-            ...INTEREST,
-            { header: 'Giỏ trên xem', render: ({ cartAdds, views }) => percentText(shareOf(cartAdds, views)) },
-          ]}
-        />
-        <FigureTable
-          title="Mức quan tâm và số bán"
-          description="Các mẫu được xem hoặc bán nhiều nhất"
-          emptyText="Chưa có lượt xem trong kỳ."
-          rows={report.interest}
-          rowKey={({ productId }) => productId}
-          columns={[productColumn, ...INTEREST, SOLD, STOCK]}
-        />
+        <Arrive className="grid min-w-0">
+          <FigureTable
+            title="Hết hàng, khách vẫn quan tâm"
+            description="Nên nhập lại"
+            emptyText="Không có mẫu hết hàng nào được hỏi."
+            rows={report.toRestock}
+            rowKey={({ productId }) => productId}
+            columns={[
+              productColumn,
+              ...INTEREST,
+              { header: 'Bán trong 90 ngày', render: ({ soldIn90Days }) => countText(soldIn90Days) },
+            ]}
+          />
+        </Arrive>
+        <Arrive className="grid min-w-0">
+          <FigureTable
+            title="Xem nhiều, chưa bán"
+            description="Còn hàng, chưa có đơn trong kỳ: nên xem lại ảnh, giá hoặc ưu đãi"
+            emptyText="Không có mẫu nào như vậy."
+            rows={report.viewedNotSold}
+            rowKey={({ productId }) => productId}
+            columns={[
+              productColumn,
+              STOCK,
+              ...INTEREST,
+              { header: 'Giỏ trên xem', render: ({ cartAdds, views }) => percentText(shareOf(cartAdds, views)) },
+            ]}
+          />
+        </Arrive>
+        <Arrive className="grid min-w-0">
+          <FigureTable
+            title="Mức quan tâm và số bán"
+            description="Các mẫu được xem hoặc bán nhiều nhất"
+            emptyText="Chưa có lượt xem trong kỳ."
+            rows={report.interest}
+            rowKey={({ productId }) => productId}
+            columns={[productColumn, ...INTEREST, SOLD, STOCK]}
+          />
+        </Arrive>
         <Pair>
           <Ranking
             title="Được yêu thích nhất"
@@ -144,7 +154,7 @@ export const ProductsTab = ({ report }: { readonly report: ProductStatistics }) 
               `${countText(wishes)} lượt · ${units > 0 ? `còn ${countText(units)}` : 'hết hàng'}`
             }
           />
-          <FormPageSection title="Gợi ý sản phẩm" className="p-4 sm:p-5">
+          <FormPageSection look="mist" title="Gợi ý sản phẩm">
             <p className="text-sm">
               Hiện {countText(recommendations.impressions)} lần · khách bấm {countText(recommendations.clicks)} lần (
               {percentText(shareOf(recommendations.clicks, recommendations.impressions))}) · thêm vào giỏ{' '}

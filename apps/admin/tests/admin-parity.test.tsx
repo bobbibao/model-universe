@@ -67,14 +67,14 @@ describe('admin parity with today site', () => {
     expect(await screen.findByRole('link', { name: 'Danh sách mô hình' })).toHaveAttribute('href', '/products');
   });
 
-  it('exposes visible keyboard focus styles on the top-bar alert link', async () => {
+  it('exposes visible keyboard focus styles on the top-bar alert button', async () => {
     stubAdminApi({
       'GET me': () => ({ body: signedIn('ADMIN') }),
       'GET categories': () => ({ body: [] }),
     });
 
     openAdmin('/categories');
-    const bell = await screen.findByRole('link', { name: 'Cảnh báo' });
+    const bell = await screen.findByRole('button', { name: 'Cảnh báo' });
     expect(bell.className).toContain('focus-visible:outline-2');
   });
 

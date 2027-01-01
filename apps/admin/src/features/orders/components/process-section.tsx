@@ -67,7 +67,7 @@ const CancelRequest = ({
   };
 
   return (
-    <div ref={box} className="space-y-4 rounded-control border border-danger/40 p-4 text-sm">
+    <div ref={box} className="space-y-4 rounded-2xl border border-danger/40 p-4 text-sm">
       <div>
         <p className="font-semibold">Khách yêu cầu hủy đơn</p>
         <p className="mt-1 wrap-anywhere">

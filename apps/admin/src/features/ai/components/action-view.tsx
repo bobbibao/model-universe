@@ -30,7 +30,7 @@ const STOCK_STATUSES: Readonly<Record<string, string>> = {
 
 /** What a customer will read. */
 const Preview = ({ title, children }: { readonly title: string; readonly children: ReactNode }) => (
-  <span className="mt-2 block rounded-control border border-ivory-line bg-fill p-3 dark:border-strokedark dark:bg-boxdark-2">
+  <span className="rounded-2xl bg-mist-veil mt-2 block p-3">
     <span className="mb-1 block text-xs font-semibold text-muted dark:text-bodydark">{title}</span>
     {children}
   </span>

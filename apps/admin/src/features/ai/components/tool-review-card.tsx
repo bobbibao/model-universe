@@ -68,7 +68,7 @@ export const ToolReviewCard = ({ review, isBusy, onDecide }: IToolReviewCardProp
   return (
     <section
       aria-label="Cần bạn duyệt"
-      className="flex flex-col gap-4 rounded-card border border-warning/40 bg-warning/10 p-4 text-ink dark:text-white"
+      className="flex flex-col gap-4 rounded-2xl border border-warning/40 bg-warning/10 p-4 text-ink dark:text-white"
     >
       <h2 className="font-semibold">Cần bạn duyệt trước khi thực hiện thay đổi</h2>
       <ol className="flex flex-col gap-4">
@@ -80,7 +80,7 @@ export const ToolReviewCard = ({ review, isBusy, onDecide }: IToolReviewCardProp
             <li
               // The calls of one review neither move nor change.
               key={`${call.name}-${index}`}
-              className="flex flex-col gap-3 rounded-control border border-ivory-line bg-surface p-3 text-sm dark:border-strokedark dark:bg-boxdark"
+              className="rounded-2xl bg-mist-veil flex flex-col gap-3 p-3 text-sm"
             >
               {MEMORY_TOOLS.includes(call.name) ? (
                 <MemoryNote {...call} />

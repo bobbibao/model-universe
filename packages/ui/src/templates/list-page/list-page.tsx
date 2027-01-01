@@ -68,13 +68,19 @@ export const ListPage = ({
         <section
           data-slot="list-page"
           data-fitted=""
-          className={cn('flex min-w-0 flex-col gap-2.5 md:h-full md:min-h-0', className)}
+          className={cn(
+            'flex min-w-0 flex-col gap-3 md:h-full md:min-h-0 md:overflow-clip md:[overflow-clip-margin:12px]',
+            className,
+          )}
           {...restProps}
         >
           {hasBreadcrumb ? <div data-slot="list-page-breadcrumb">{breadcrumb}</div> : null}
           <h1 className="sr-only">{title}</h1>
           {hasStats ? (
-            <div data-slot="list-page-stats" className="[&_article]:gap-0.5 [&_article]:px-3 [&_article]:py-2">
+            <div
+              data-slot="list-page-stats"
+              className="animate-arrive [--from-x:-3rem] [--from-y:0rem] [&_article]:gap-0.5 [&_article]:px-3 [&_article]:py-2"
+            >
               {stats}
             </div>
           ) : null}
@@ -82,26 +88,31 @@ export const ListPage = ({
           {hasTabs ? <div data-slot="list-page-tabs">{tabs}</div> : null}
           <div
             data-slot="list-page-card"
-            className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-table)] border border-admin-line bg-surface shadow-[var(--shadow-admin-card)] md:min-h-0 dark:border-strokedark dark:bg-boxdark"
+            className="flex min-w-0 flex-1 flex-col animate-arrive overflow-hidden rounded-[var(--radius-table)] bg-surface [--from-y:3rem] md:min-h-0"
           >
             <div
               data-slot="list-page-toolbar"
-              className="flex flex-wrap items-center gap-2 border-b border-admin-line bg-surface p-3 dark:border-strokedark dark:bg-boxdark"
+              className="flex flex-wrap items-start gap-2 border-b border-admin-line p-3"
             >
-              <div ref={setCountSlot} className="flex flex-wrap items-center gap-2 empty:hidden" />
-              {hasSubtitle ? <div className="text-xs text-admin-muted dark:text-bodydark">{subtitle}</div> : null}
+              <div ref={setCountSlot} className="flex min-h-11 flex-wrap items-center gap-2 empty:hidden" />
+              {hasSubtitle ? (
+                <div className="flex min-h-11 items-center text-xs text-admin-muted">{subtitle}</div>
+              ) : null}
               {hasFilters ? (
                 <div
                   className={cn(
                     // Beside the actions while there is room for it, else on a line of its own.
-                    'min-w-0 max-md:order-last max-md:basis-full md:shrink md:grow md:basis-[32rem] md:[&_[data-slot=filter-bar-controls]]:min-w-0 md:[&_[data-slot=filter-bar-controls]]:flex-nowrap md:[&_[data-slot=filter-bar-controls]>*]:w-40 md:[&_[data-slot=filter-bar-controls]>*]:min-w-0',
+                    'min-w-0 max-md:order-last max-md:basis-full md:shrink md:grow md:basis-[32rem] md:[&_[data-slot=filter-bar-controls]]:min-w-0 md:[&_[data-slot=filter-bar-controls]]:flex-nowrap md:[&_[data-slot=filter-bar-controls]>*]:w-auto md:[&_[data-slot=filter-bar-controls]>*]:max-w-60 md:[&_[data-slot=filter-bar-controls]>*]:min-w-24',
                     filtersClassName,
                   )}
                 >
                   {filters}
                 </div>
               ) : null}
-              <div data-slot="list-page-actions" className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
+              <div
+                data-slot="list-page-actions"
+                className="ml-auto flex min-h-11 shrink-0 flex-wrap items-center gap-2"
+              >
                 {actions}
                 <div ref={setViewSlot} className="flex flex-wrap items-center gap-2 empty:hidden" />
               </div>
@@ -125,16 +136,21 @@ export const ListPage = ({
     );
 
   return (
-    <section data-slot="list-page" className={cn('flex min-w-0 flex-col gap-4', className)} {...restProps}>
+    <section
+      data-slot="list-page"
+      className={cn('flex min-w-0 flex-col gap-5 overflow-x-clip [overflow-clip-margin:12px]', className)}
+      {...restProps}
+    >
       {hasBreadcrumb ? <div data-slot="list-page-breadcrumb">{breadcrumb}</div> : null}
 
       <header
         data-slot="list-page-header"
-        className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-ink dark:text-white">{title}</h1>
+            {/* From a tablet on, the bar above the page says it large. */}
+            <h1 className="text-xl font-semibold tracking-tight text-ink sm:sr-only">{title}</h1>
             {hasCountBadge ? <span data-slot="list-page-count">{countBadge}</span> : null}
           </div>
           {hasSubtitle ? <div className="text-sm text-ink-muted dark:text-bodydark">{subtitle}</div> : null}
@@ -146,7 +162,11 @@ export const ListPage = ({
         ) : null}
       </header>
 
-      {hasStats ? <div data-slot="list-page-stats">{stats}</div> : null}
+      {hasStats ? (
+        <div data-slot="list-page-stats" className="animate-arrive [--from-x:-3rem] [--from-y:0rem]">
+          {stats}
+        </div>
+      ) : null}
 
       {hasBanner ? <div data-slot="list-page-banner">{banner}</div> : null}
 
@@ -156,7 +176,7 @@ export const ListPage = ({
         <div
           data-slot="list-page-filters"
           className={cn(
-            'flex flex-wrap items-center gap-2 rounded-[var(--radius-table)] border border-admin-line bg-surface p-3 shadow-[var(--shadow-admin-card)] dark:border-strokedark dark:bg-boxdark',
+            'flex flex-wrap items-center gap-2 rounded-[var(--radius-table)] bg-surface p-3',
             filtersClassName,
           )}
         >
@@ -164,7 +184,7 @@ export const ListPage = ({
         </div>
       ) : null}
 
-      <div data-slot="list-page-content" className={cn('min-w-0', contentClassName)}>
+      <div data-slot="list-page-content" className={cn('min-w-0 animate-arrive [--from-y:3rem]', contentClassName)}>
         {children}
       </div>
 

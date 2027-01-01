@@ -16,11 +16,11 @@ export const moneyVariants = cva('inline-flex items-baseline whitespace-nowrap t
     },
     size: {
       xs: 'text-xs leading-4',
-      sm: 'text-[13px] leading-4',
+      sm: 'text-[0.8125rem] leading-4',
       md: 'text-sm leading-5',
-      lg: 'text-[19px] leading-[1.15]',
+      lg: 'text-[1.1875rem] leading-[1.15]',
       xl: 'text-2xl leading-tight',
-      hero: 'text-[30px] leading-[1.1] tracking-[-0.025em]',
+      hero: 'text-[1.875rem] leading-[1.1] tracking-[-0.025em]',
     },
   },
   defaultVariants: {

@@ -73,7 +73,7 @@ export const ReflexList = () => {
       {reflexes?.length === 0 ? (
         <p className="text-sm">Trợ lý chưa có câu trả lời ngay nào. Các câu soạn sẵn và câu tự học sẽ hiện tại đây.</p>
       ) : null}
-      <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+      <ul className="tiles text-sm">
         {reflexes?.map((reflex) => {
           const { id, template, examples } = reflex;
           const { label, tone } = stateOf(reflex);

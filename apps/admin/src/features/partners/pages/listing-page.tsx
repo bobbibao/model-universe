@@ -1,5 +1,7 @@
-import { Button, DetailPage, formatDateTime, FormPageSection, Icon, Image, Money, StatusBadge } from '@mu/ui';
+import { Button, DetailPage, FormPageSection, Icon, Image, Money, StatusBadge } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
+import { MoneyLead } from '../../../components/display/money-lead';
+import { Trail } from '../../../components/display/trail';
 import { GuaranteeSection } from '../components/guarantee-section';
 import { ListingModerationSection } from '../components/listing-moderation-section';
 import {
@@ -52,9 +54,15 @@ export const Page = () => {
         <StatusBadge status={LISTING_STATUSES[listing.status].look} label={LISTING_STATUSES[listing.status].label} />
       }
       subtitle={`#${listing.id} · Phiên bản ${listing.version} · ${listing.sku}`}
-      actions={<Money amountVnd={listing.priceVnd} size="lg" className="block md:text-right" />}
+      asideClassName="lg:static"
       aside={
         <>
+          <MoneyLead
+            name="Giá tin bán"
+            label="Giá bán"
+            amountVnd={listing.priceVnd}
+            parts={[{ label: 'Tồn kho', value: listing.stock }]}
+          />
           <ListingModerationSection key={listing.version} listing={listing} onChanged={reload} />
           <GuaranteeSection listing={listing} detail={guarantee} onChanged={reload} />
         </>
@@ -77,7 +85,7 @@ export const Page = () => {
           ) : null}
         </p>
 
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+        <dl className="facts">
           {facts.map(([label, value]) => (
             <div key={label} className="min-w-0">
               <dt className="text-muted dark:text-bodydark">{label}</dt>
@@ -119,13 +127,13 @@ export const Page = () => {
                 href={photo.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block overflow-hidden rounded-control border border-ivory-line hover:border-brand dark:border-strokedark"
+                className="group/photo block overflow-hidden rounded-2xl bg-mist-veil"
               >
                 <Image
                   src={photo.url}
                   alt={photo.originalName}
                   fit="contain"
-                  className="aspect-square w-full bg-fill"
+                  className="aspect-square w-full transition-[scale] duration-500 ease-mu group-hover/photo:scale-105"
                 />
               </a>
             ))}
@@ -137,17 +145,13 @@ export const Page = () => {
         {listing.events.length === 0 ? (
           <p className="text-sm text-muted dark:text-bodydark">Chưa có lịch sử tin đăng nào.</p>
         ) : (
-          <ol className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
-            {[...listing.events].reverse().map(({ id, action, details, createdAt }) => (
-              <li key={id} className="space-y-0.5 py-3 first:pt-0 last:pb-0">
-                <p className="font-medium">{LISTING_EVENT_LABELS[action] ?? action}</p>
-                <p className="text-muted dark:text-bodydark">{formatDateTime(createdAt)}</p>
-                {typeof details.reason === 'string' && details.reason ? (
-                  <p className="wrap-anywhere text-muted dark:text-bodydark">{details.reason}</p>
-                ) : null}
-              </li>
-            ))}
-          </ol>
+          <Trail
+            steps={[...listing.events].reverse().map(({ id, action, details, createdAt }) => ({
+              ...{ key: String(id), at: createdAt, title: LISTING_EVENT_LABELS[action] ?? action },
+              note: typeof details.reason === 'string' ? details.reason : undefined,
+            }))}
+            isNewestLast={false}
+          />
         )}
       </FormPageSection>
     </DetailPage>

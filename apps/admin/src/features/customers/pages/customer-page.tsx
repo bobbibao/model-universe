@@ -10,13 +10,14 @@ import {
   StatCard,
   StatusBadge,
 } from '@mu/ui';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext } from 'react-router';
+import { PersonCard } from '../../../components/display/person-card';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { HOLD_STATUSES, holdPath } from '../../holds/utils/hold';
 import { orderCode, orderPath, STATUS_LABELS } from '../../orders/utils/order';
-import { STATUS_LABELS as RETURN_LABELS } from '../../returns/utils/return';
+import { STATUS_LABELS as RETURN_LABELS, STATUS_LOOKS as RETURN_LOOKS } from '../../returns/utils/return';
 import type { IAdminSession } from '../../session/utils/session';
 import { AccessSection } from '../components/access-section';
 import { CONTACT_LABELS } from '../utils/contact';
@@ -51,6 +52,10 @@ interface IRow {
   readonly key: number | string;
   readonly text: ReactNode;
   readonly note: ReactNode;
+  /** Opens the record itself. */
+  readonly to?: string;
+  /** At the end of the row: a state, a count. */
+  readonly end?: ReactNode;
 }
 
 const RowsSection = ({
@@ -64,16 +69,25 @@ const RowsSection = ({
 }) => (
   <FormPageSection title={title}>
     {rows.length > 0 ? (
-      <ul className="flex flex-col gap-3 text-sm">
-        {rows.map(({ key, text, note }) => (
-          <li key={key} className="wrap-anywhere">
-            {text}
-            <span className="block text-xs text-muted dark:text-bodydark">{note}</span>
+      <ul className="tiles text-sm">
+        {rows.map(({ key, text, note, to, end }) => (
+          <li key={key} className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <span className="min-w-0 flex-1 basis-40 wrap-anywhere">
+              {to ? (
+                <Link to={to} className="font-medium after:absolute after:inset-0 after:rounded-2xl">
+                  {text}
+                </Link>
+              ) : (
+                text
+              )}
+              <span className="mt-0.5 block text-xs text-mist-muted">{note}</span>
+            </span>
+            {end ? <span className="shrink-0">{end}</span> : null}
           </li>
         ))}
       </ul>
     ) : (
-      <p className="text-sm text-muted dark:text-bodydark">{emptyText}</p>
+      <p className="text-sm text-mist-muted">{emptyText}</p>
     )}
   </FormPageSection>
 );
@@ -90,7 +104,7 @@ const Stats = ({ stats, loyalty }: Pick<Customer, 'stats' | 'loyalty'>) => {
   const { tier, nextTier, available, lifetime } = loyalty;
   const next = nextTier ? ` · còn ${points(nextTier.points - lifetime)} điểm lên ${tierLabel(nextTier.name)}` : '';
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:*:last:col-span-2 xl:grid-cols-6 xl:*:col-span-2 xl:*:nth-last-[-n+2]:col-span-3">
       <StatCard
         label="Đơn hàng"
         value={stats.orders}
@@ -108,43 +122,62 @@ const Stats = ({ stats, loyalty }: Pick<Customer, 'stats' | 'loyalty'>) => {
         label="Trung bình mỗi đơn"
         {...(stats.averageOrderVnd === null ? { value: '—' } : { amountVnd: stats.averageOrderVnd })}
         detail={`Đã giảm ${formatVnd(stats.discountVnd)}`}
+        iconName="chart"
       />
       <StatCard label="Hạng" value={tierLabel(tier.name)} detail={`${points(available)} điểm${next}`} iconName="star" />
     </div>
   );
 };
 
-const OrdersSection = ({ orders, total }: { readonly orders: Customer['orders']; readonly total: number }) => (
-  <FormPageSection
-    title={`Đơn hàng (${total})`}
-    description={total > orders.length ? `Hiển thị ${orders.length} đơn gần nhất.` : undefined}
-  >
-    {orders.length > 0 ? (
-      <ul className="flex flex-col divide-y divide-line text-sm dark:divide-strokedark">
-        {orders.map(({ id, status, totalVnd, couponCode, createdAt, items }) => (
-          <li key={id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
-            <span className="min-w-0 flex-1 basis-60">
-              <Link to={orderPath(id)} className="font-medium underline">
-                {orderCode(id)}
-              </Link>{' '}
-              · {formatDate(createdAt)}
-              <span className="block wrap-anywhere">
-                {items.map(({ productName, quantity }) => `${productName} × ${quantity}`).join(', ')}
+/** As many orders as stand beside the other column; the rest is one press away. */
+const ORDERS_AT_FIRST = 8;
+
+const OrdersSection = ({ orders, total }: { readonly orders: Customer['orders']; readonly total: number }) => {
+  const [isWhole, setIsWhole] = useState(false);
+  const shown = isWhole ? orders : orders.slice(0, ORDERS_AT_FIRST);
+  return (
+    <FormPageSection
+      title={`Đơn hàng (${total})`}
+      description={total > orders.length ? `Hiển thị ${orders.length} đơn gần nhất.` : undefined}
+    >
+      {orders.length > 0 ? (
+        <ul className="tiles text-sm">
+          {shown.map(({ id, status, totalVnd, couponCode, createdAt, items }) => (
+            <li key={id} className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <span className="min-w-0 flex-1 basis-60">
+                <Link to={orderPath(id)} className="font-semibold after:absolute after:inset-0 after:rounded-2xl">
+                  {orderCode(id)}
+                </Link>{' '}
+                <span className="text-mist-muted">· {formatDate(createdAt)}</span>
+                <span className="mt-0.5 block wrap-anywhere">
+                  {items.map(({ productName, quantity }) => `${productName} × ${quantity}`).join(', ')}
+                </span>
+                {couponCode ? <span className="mt-0.5 block text-xs text-mist-muted">Mã {couponCode}</span> : null}
               </span>
-              {couponCode ? <span className="block text-xs text-muted dark:text-bodydark">Mã {couponCode}</span> : null}
-            </span>
-            <span className="sm:text-right">
-              <Money amountVnd={totalVnd} size="sm" />
-              <span className="block">{STATUS_LABELS[status]}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p className="text-sm text-muted dark:text-bodydark">Chưa có đơn nào.</p>
-    )}
-  </FormPageSection>
-);
+              <span className="flex flex-col items-start gap-1.5 sm:items-end">
+                <Money amountVnd={totalVnd} className="font-semibold" />
+                <StatusBadge status={status} label={STATUS_LABELS[status]} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-mist-muted">Chưa có đơn nào.</p>
+      )}
+      {shown.length < orders.length ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setIsWhole(true);
+          }}
+        >
+          Hiện cả {orders.length} đơn
+        </Button>
+      ) : null}
+    </FormPageSection>
+  );
+};
 
 /** Everything the shop knows about one customer. */
 export const Page = () => {
@@ -185,23 +218,21 @@ export const Page = () => {
           label={account.isActive ? 'Đang hoạt động' : 'Đã khóa'}
         />
       }
-      meta={
-        <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm wrap-anywhere">
-          <a href={`mailto:${account.email}`} className="underline">
-            {account.email}
-          </a>
-          {account.phone ? (
-            <a href={`tel:${account.phone}`} className="underline">
-              {account.phone}
-            </a>
-          ) : null}
-          {account.address ? <span>{account.address}</span> : null}
-          {stats.wishlist > 0 ? <span>Đang theo dõi {stats.wishlist} sản phẩm</span> : null}
-        </span>
-      }
       asideAriaLabel="Liên hệ và điểm"
       aside={
-        <div className="flex flex-col gap-4">
+        <>
+          <PersonCard
+            title="Liên hệ"
+            name={name}
+            role={`Hạng ${tierLabel(loyalty.tier.name)} · ${points(loyalty.available)} điểm`}
+            phone={account.phone}
+            email={account.email}
+            address={account.address}
+          >
+            {stats.wishlist > 0 ? (
+              <p className="text-sm text-mist-muted">Đang theo dõi {stats.wishlist} sản phẩm</p>
+            ) : null}
+          </PersonCard>
           {isOwner && account.role !== 'USER' ? (
             <AccessSection key={account.id} account={account} isOwn={account.id === ownId} />
           ) : null}
@@ -233,7 +264,7 @@ export const Page = () => {
             {loyalty.history.length > 0 ? (
               <PointsHistory entries={loyalty.history} />
             ) : (
-              <p className="text-sm text-muted dark:text-bodydark">Khách chưa có điểm nào.</p>
+              <p className="text-sm text-mist-muted">Khách chưa có điểm nào.</p>
             )}
           </FormPageSection>
           <RowsSection
@@ -249,8 +280,9 @@ export const Page = () => {
               note: `${benefitOf(voucher)} · hạn dùng ${formatDate(voucher.expiresAt)}`,
             }))}
           />
-        </div>
+        </>
       }
+      asideClassName="lg:static"
     >
       <Stats stats={stats} loyalty={loyalty} />
       <OrdersSection orders={orders} total={stats.orders} />
@@ -259,11 +291,8 @@ export const Page = () => {
         emptyText="Chưa có sản phẩm nào."
         rows={topProducts.map(({ productId, name: productName, quantity }) => ({
           key: productId,
-          text: (
-            <Link to={`/products/${productId}`} className="underline">
-              {productName}
-            </Link>
-          ),
+          to: `/products/${productId}`,
+          text: productName,
           note: `Số lượng ${quantity}`,
         }))}
       />
@@ -272,15 +301,10 @@ export const Page = () => {
         emptyText="Khách chưa có lượt giữ hàng nào."
         rows={holds.map(({ id, productName, status, paidVnd, totalVnd, createdAt }) => ({
           key: id,
-          text: (
-            <>
-              <Link to={holdPath(id)} className="underline">
-                H{id}
-              </Link>{' '}
-              {productName}
-            </>
-          ),
-          note: `${HOLD_STATUSES[status].label} · đã trả ${formatVnd(paidVnd)} / ${formatVnd(totalVnd)} · ${formatDate(createdAt)}`,
+          to: holdPath(id),
+          text: `H${id} · ${productName}`,
+          end: <StatusBadge status={HOLD_STATUSES[status].look} label={HOLD_STATUSES[status].label} />,
+          note: `Đã trả ${formatVnd(paidVnd)} / ${formatVnd(totalVnd)} · ${formatDate(createdAt)}`,
         }))}
       />
       <RowsSection
@@ -288,15 +312,10 @@ export const Page = () => {
         emptyText="Khách chưa có yêu cầu trả hàng và hỗ trợ nào."
         rows={returns.map(({ id, orderId, status, createdAt }) => ({
           key: id,
-          text: (
-            <>
-              <Link to={`/returns/${id}`} className="underline">
-                Yêu cầu #{id}
-              </Link>{' '}
-              cho {orderCode(orderId)}
-            </>
-          ),
-          note: `${RETURN_LABELS[status]} · ${formatDate(createdAt)}`,
+          to: `/returns/${id}`,
+          text: `Yêu cầu #${id} cho ${orderCode(orderId)}`,
+          end: <StatusBadge status={RETURN_LOOKS[status]} label={RETURN_LABELS[status]} />,
+          note: formatDate(createdAt),
         }))}
       />
       <RowsSection

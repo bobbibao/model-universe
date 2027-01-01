@@ -65,9 +65,8 @@ const moveParcel = async (desk: Page, status: string): Promise<void> => {
   await main.getByRole('button', { name: 'Lưu trạng thái' }).click();
   // The parcel is drawn anew, with the form folded away.
   await expect(main.getByRole('combobox', { name: /^Trạng thái mới/ })).toBeHidden();
-  await expect(
-    main.getByRole('listitem').filter({ hasText: 'mô phỏng' }).getByText(status, { exact: true }),
-  ).toBeVisible();
+  // Its journey, folded away below, says the same words.
+  await expect(main.getByRole('listitem').filter({ hasText: 'mô phỏng' }).locator('[data-status]')).toHaveText(status);
 };
 
 test('a visitor signs up, buys and pays; the shop sends it; the customer reviews it and gets points', async ({

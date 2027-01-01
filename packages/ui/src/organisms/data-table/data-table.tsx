@@ -19,7 +19,7 @@ import {
 import { type JSX, type ReactNode, useContext, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../atoms/icon';
-import { Spinner } from '../../atoms/spinner';
+import { Skeleton } from '../../atoms/skeleton';
 import { useLocalStorage } from '../../hooks/use-local-storage';
 import { cn } from '../../lib/cn';
 import { ListToolbarContext } from '../../lib/list-toolbar';
@@ -119,6 +119,11 @@ const DEFAULT_DATA_TABLE_LABELS: IDataTableLabels = {
   paginationSummary: (page, totalPages, total) => `Trang ${page}/${Math.max(1, totalPages)} · ${total} bản ghi`,
 };
 
+/** Rows that stand for those on their way, each as wide as a name may be. */
+const WAITING_ROWS = ['w-2/5', 'w-1/3', 'w-1/2', 'w-1/4', 'w-5/12', 'w-3/8'] as const;
+/** From here on the rows come together: nobody waits for the hundredth. */
+const LAST_STAGGERED_ROW = 12;
+
 const readRowValue = (row: unknown, key: string): unknown => {
   if (typeof row === 'object' && row !== null && key in row) {
     return (row as Readonly<Record<string, unknown>>)[key];
@@ -140,7 +145,7 @@ const formatCellValue = (value: unknown): string => {
 };
 
 const SortIndicator = ({ direction }: { readonly direction: DataTableSortDirection | undefined }): JSX.Element => (
-  <span aria-hidden="true" className="ml-1 inline-flex flex-col text-[8px] leading-[8px]">
+  <span aria-hidden="true" className="ml-1 inline-flex flex-col text-[0.5rem] leading-[8px]">
     <span className={direction === 'asc' ? 'text-brand dark:text-brand-glow' : 'opacity-35'}>▲</span>
     <span className={direction === 'desc' ? 'text-brand dark:text-brand-glow' : 'opacity-35'}>▼</span>
   </span>
@@ -298,8 +303,8 @@ const DataTableView = <TData extends RowData>({
     (tableColumn) => columnByKey.get(tableColumn.id)?.isSelection !== true,
   )?.id;
 
-  const cellPaddingClass = isCompactActive ? 'px-3 py-1 text-xs' : 'px-3 py-2 text-[13px]';
-  const headerPaddingClass = 'h-11 px-3 py-2 text-[11px]';
+  const cellPaddingClass = isCompactActive ? 'px-3 py-1 text-xs' : 'px-3 py-2 text-[0.8125rem]';
+  const headerPaddingClass = 'h-11 px-3 py-2 text-[0.6875rem]';
 
   const shouldShowToolbarCount =
     summary !== false && !(isFitted && onPageChange !== undefined && summary === undefined);
@@ -313,7 +318,7 @@ const DataTableView = <TData extends RowData>({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border border-admin-line bg-surface px-3 text-xs font-medium whitespace-nowrap text-ink transition-colors duration-150 ease-mu hover:bg-cream-soft focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand dark:border-strokedark dark:bg-boxdark dark:text-bodydark1 dark:hover:bg-meta-4 dark:hover:text-white"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-button border border-admin-line bg-surface px-3.5 text-xs font-medium whitespace-nowrap text-ink transition-colors duration-150 ease-mu hover:bg-cream-soft focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand dark:border-strokedark dark:bg-boxdark dark:text-bodydark1 dark:hover:bg-meta-4 dark:hover:text-white"
         >
           <Icon name="columns" size={16} />
           <span>{resolvedLabels.columns}</span>
@@ -370,7 +375,7 @@ const DataTableView = <TData extends RowData>({
       className={cn(
         isFitted
           ? 'flex min-w-0 flex-1 flex-col md:min-h-0'
-          : 'overflow-hidden rounded-[var(--radius-table)] border border-admin-line bg-surface shadow-[var(--shadow-admin-card)] dark:border-strokedark dark:bg-boxdark',
+          : 'overflow-hidden rounded-[var(--radius-table)] bg-surface',
         className,
       )}
     >
@@ -477,13 +482,34 @@ const DataTableView = <TData extends RowData>({
             ))}
           </thead>
 
-          <tbody>
-            {isLoading ? (
-              <tr>
-                <td colSpan={visibleColumnCount} className="px-4 py-12 text-center">
-                  <Spinner size="lg" label={resolvedLabels.loading} />
-                </td>
-              </tr>
+          {/* The rows of before stay, paler, until those of the next page are there: nothing jumps. */}
+          <tbody
+            className={cn(
+              'transition-opacity duration-200 ease-mu',
+              isLoading && rows.length > 0 && 'pointer-events-none opacity-45',
+            )}
+          >
+            {isLoading && rows.length === 0 ? (
+              WAITING_ROWS.map((width, index) => (
+                <tr
+                  key={width}
+                  style={{ animationDelay: `${index * 60}ms` }}
+                  className="h-[var(--table-row-height,58px)] animate-appear border-b border-admin-line last:border-b-0"
+                >
+                  <td colSpan={visibleColumnCount} className="px-3">
+                    <div className="flex items-center gap-4">
+                      {index === 0 ? (
+                        <span role="status" aria-label={resolvedLabels.loading} className="sr-only">
+                          {resolvedLabels.loading}
+                        </span>
+                      ) : null}
+                      <Skeleton className="size-9 shrink-0" />
+                      <Skeleton shape="pill" className={cn('h-3.5', width)} />
+                      <Skeleton shape="pill" className="ml-auto h-3.5 w-24" />
+                    </div>
+                  </td>
+                </tr>
+              ))
             ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={visibleColumnCount} className="px-4 py-12 text-center text-admin-muted dark:text-bodydark">
@@ -494,11 +520,12 @@ const DataTableView = <TData extends RowData>({
                 </td>
               </tr>
             ) : (
-              rows.map((row) => {
+              rows.map((row, index) => {
                 const recordId = String(rowKey(row.original));
                 return (
                   <tr
                     key={row.id}
+                    style={{ animationDelay: `${Math.min(index, LAST_STAGGERED_ROW) * 24}ms` }}
                     onClick={
                       onRowClick !== undefined
                         ? () => {
@@ -507,7 +534,7 @@ const DataTableView = <TData extends RowData>({
                         : undefined
                     }
                     className={cn(
-                      'h-[var(--table-row-height,58px)] border-b border-admin-line bg-surface transition-colors last:border-b-0 hover:bg-cream-soft dark:border-strokedark dark:bg-boxdark dark:hover:bg-meta-4/50',
+                      'h-[var(--table-row-height,58px)] animate-settle border-b border-admin-line transition-colors last:border-b-0 hover:bg-mist-veil',
                       onRowClick !== undefined ? 'cursor-pointer' : '',
                     )}
                   >

@@ -10,7 +10,7 @@ import { cn } from '../../lib/cn';
 const DEFAULT_CLOSE_LABEL = 'Đóng';
 
 export const modalContentVariants = cva(
-  'fixed z-50 flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden border border-ivory-line bg-surface text-ink shadow-mu-md outline-none dark:border-strokedark dark:bg-boxdark dark:text-white',
+  'fixed z-50 flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden border border-ivory-line bg-surface text-ink shadow-mu-md outline-none data-[state=closed]:animate-sink data-[state=open]:animate-rise dark:border-strokedark dark:bg-boxdark dark:text-white',
   {
     variants: {
       size: {
@@ -90,7 +90,7 @@ export const Modal = ({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
           data-slot="modal-overlay"
-          className="fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 bg-navy-950/50 data-[state=closed]:animate-undim data-[state=open]:animate-dim"
         />
 
         <DialogPrimitive.Content

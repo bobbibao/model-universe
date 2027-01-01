@@ -58,7 +58,7 @@ export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
       description="Hệ thống tự thử lại với đơn đã xác nhận mà chưa gửi kiện nào. Bạn cũng có thể tạo ngay tại đây."
     >
       {alert}
-      <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+      <ul className="tiles text-sm">
         {orders.map((order) => {
           const { orderId, orderCode, isPlanned, isOnItsWay, missingParcels, recipientName, address } = order;
           return (

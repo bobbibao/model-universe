@@ -189,7 +189,7 @@ export const Page = () => {
                 key={label}
                 to={{ search: new URLSearchParams(priceSearch({ ...query, page: 1, filter })).toString() }}
                 aria-current={isShown ? 'true' : undefined}
-                className="block rounded-card"
+                className="block rounded-2xl"
               >
                 <StatCard
                   label={label}

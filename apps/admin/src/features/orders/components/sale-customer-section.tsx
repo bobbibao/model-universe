@@ -23,7 +23,7 @@ export const SaleCustomerSection = ({ draft, errors, onChange }: ISaleCustomerSe
   return (
     <FormPageSection title="Khách hàng và giao nhận" className="p-4 sm:p-5">
       {customer ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-ivory-line px-3.5 py-2.5 text-sm dark:border-strokedark">
+        <div className="rounded-2xl bg-mist-veil flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
           <p className="min-w-0 wrap-anywhere">
             <span className="block font-medium">{customer.name}</span>
             {customer.email}

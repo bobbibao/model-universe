@@ -1,5 +1,6 @@
 import { Button, DetailPage, FormPageSection, Icon, Money, StatusBadge } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useRevalidator } from 'react-router';
+import { MoneyLead } from '../../../components/display/money-lead';
 import { Alert } from '../../../components/feedback/alert';
 import { dayText, gapsOf } from '../../reports/utils/report';
 import { AllocateForm } from '../components/allocate-form';
@@ -21,7 +22,7 @@ const BookedSection = ({ week: { report, weekStart, weekEnd, result } }: { reado
   ];
   return (
     <FormPageSection title="Sổ sách hiện nay" description={`${report.orders} đơn đã giao trong tuần`}>
-      <dl className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+      <dl className="tiles text-sm">
         {rows.map(({ label, amountVnd }) => (
           <div key={label} className="flex justify-between gap-4 py-2">
             <dt>{label}</dt>
@@ -62,14 +63,20 @@ export const Page = () => {
       }
       title={`Tuần ${dayText(weekStart)} đến ${dayText(weekEnd)}`}
       status={<StatusBadge status={look} label={label} />}
-      aside={<BookedSection week={week} />}
+      aside={
+        <>
+          <MoneyLead
+            name="Lợi nhuận của tuần"
+            label="Lợi nhuận đã chốt"
+            amountVnd={result?.netProfitVnd ?? null}
+            emptyText="Chưa có số"
+            note={result?.note}
+          />
+          <BookedSection week={week} />
+        </>
+      }
       asideAriaLabel="Sổ sách của tuần"
     >
-      {result ? (
-        <FormPageSection title="Lợi nhuận đã chốt" description={result.note}>
-          <Money amountVnd={result.netProfitVnd} size="xl" />
-        </FormPageSection>
-      ) : null}
       {!isFinished ? <Alert tone="info">Tuần chưa kết thúc. Bạn chốt được từ thứ Hai tuần sau.</Alert> : null}
       {allocation ? <AllocationSection allocation={allocation} onSaved={revalidate} /> : null}
       {result && !allocation ? (

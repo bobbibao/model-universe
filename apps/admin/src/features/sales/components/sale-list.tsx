@@ -39,7 +39,7 @@ export const SaleList = ({ campaigns, shopUrl, onSaved }: ISaleListProps) => {
       {campaigns.length === 0 ? (
         <p className="text-sm">Chưa có sự kiện nào. Các đợt giảm giá đã lên lịch hoặc đã chạy sẽ hiện tại đây.</p>
       ) : null}
-      <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+      <ul className="tiles text-sm">
         {campaigns.map((campaign) => {
           const { id, title, startsAt, endsAt, kind, products } = campaign;
           const state = stateOf(campaign);

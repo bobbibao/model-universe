@@ -29,4 +29,5 @@ export {
   type ISplitVnd,
   type UiLocale,
 } from './format-vnd';
+export { EASE_MU, wantsStillness } from './motion';
 export { normalizeSearchText } from './search-text';

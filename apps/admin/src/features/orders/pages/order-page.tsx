@@ -1,7 +1,9 @@
-import { Button, DetailPage, formatDateTime, FormPageSection, Icon, Image, Money } from '@mu/ui';
-import type { ReactNode } from 'react';
+import { Button, DetailPage, formatDateTime, FormPageSection, formatVnd, Icon, Image, Money } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
-import { CopyButton } from '../../../components/feedback/copy-button';
+import { type Fact, Facts } from '../../../components/display/facts';
+import { MoneyLead } from '../../../components/display/money-lead';
+import { PersonCard } from '../../../components/display/person-card';
+import { Progress } from '../../../components/display/progress';
 import { RefundSection } from '../../refunds/components/refund-section';
 import { SaleRefundSection } from '../../refunds/components/sale-refund-section';
 import { type IAdminSession, mayManageRefunds } from '../../session/utils/session';
@@ -11,6 +13,7 @@ import { loadMessages, MessagesSection } from '../components/messages-section';
 import { MoneySection } from '../components/money-section';
 import { CHANNEL_LABELS, loadOrder, type Order, orderCode } from '../utils/order';
 import { OrderStateBadge } from '../components/order-status';
+import { orderStepsOf } from '../utils/order-progress';
 import { ProcessSection } from '../components/process-section';
 import { VisitSection } from '../components/visit-section';
 
@@ -25,6 +28,7 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 };
 
 const Items = ({ order }: { readonly order: Order }) => {
+  const count = order.items.reduce((sum, { quantity }) => sum + quantity, 0);
   const amounts: readonly { readonly label: string; readonly amountVnd: number }[] = [
     { label: 'Tiền hàng', amountVnd: order.subtotalVnd },
     { label: 'Giảm giá', amountVnd: -order.discountVnd },
@@ -32,51 +36,93 @@ const Items = ({ order }: { readonly order: Order }) => {
     { label: 'Giảm phí vận chuyển', amountVnd: -order.shippingDiscountVnd },
     { label: 'Phí hủy', amountVnd: order.cancellationFeeVnd },
   ];
+  const codes = [order.couponCode, order.freeshipCode].filter((code) => code !== null);
   return (
-    <FormPageSection title="Hàng trong đơn">
-      <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+    <FormPageSection title="Hàng trong đơn" description={`${count} sản phẩm`}>
+      <ul className="space-y-2">
         {order.items.map(({ id, productId, productName, imageUrl, quantity, unitPriceVnd }) => (
-          <li key={id} className="flex items-center gap-3 py-3 first:pt-0">
+          <li
+            key={id}
+            className="flex items-center gap-4 rounded-2xl bg-mist-veil p-3 transition-colors duration-200 hover:bg-mist-fill"
+          >
             <Image
               src={imageUrl}
               alt=""
               fit="contain"
               className="size-full"
-              containerClassName="size-14 shrink-0 rounded-control bg-fill"
+              containerClassName="size-16 shrink-0 rounded-control bg-mist-bright"
             />
-            <Link to={`/products/${productId}`} className="min-w-0 grow font-medium wrap-anywhere hover:underline">
-              {productName}
-            </Link>
-            <span className="shrink-0 text-right tabular-nums">
-              <Money amountVnd={unitPriceVnd} size="sm" />
-              <span className="block text-muted dark:text-bodydark">× {quantity}</span>
+            <div className="min-w-0 grow">
+              <Link to={`/products/${productId}`} className="text-sm font-semibold wrap-anywhere hover:underline">
+                {productName}
+              </Link>
+              <p className="mt-1 text-sm text-mist-muted tabular-nums">
+                {formatVnd(unitPriceVnd)} × {quantity}
+              </p>
+            </div>
+            <Money amountVnd={unitPriceVnd * quantity} className="shrink-0 font-semibold" />
+          </li>
+        ))}
+        {order.gifts.map(({ giftId, imageUrl, name, quantity }) => (
+          <li key={`gift ${giftId}`} className="flex items-center gap-4 rounded-2xl bg-mist-veil p-3">
+            <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-control bg-mist-good text-mist-good-ink">
+              {imageUrl ? (
+                <Image
+                  src={imageUrl}
+                  alt=""
+                  fit="contain"
+                  className="size-full"
+                  containerClassName="size-full bg-mist-bright"
+                />
+              ) : (
+                <Icon name="gift" size={24} />
+              )}
             </span>
+            <div className="min-w-0 grow">
+              <p className="text-sm font-semibold wrap-anywhere">{name}</p>
+              <p className="mt-1 text-sm text-mist-muted">Quà tặng × {quantity}</p>
+            </div>
           </li>
         ))}
       </ul>
-      <dl className="space-y-2 border-t border-ivory-line pt-4 text-sm dark:border-strokedark">
-        {amounts
-          .filter(({ amountVnd }) => amountVnd !== 0)
-          .map(({ label, amountVnd }) => (
-            <div key={label} className="flex justify-between gap-4">
-              <dt className="text-muted dark:text-bodydark">{label}</dt>
-              <dd>
-                <Money amountVnd={amountVnd} size="sm" />
-              </dd>
-            </div>
-          ))}
-        <div className="flex justify-between gap-4 font-semibold">
-          <dt>Tổng đơn</dt>
-          <dd>
-            <Money amountVnd={order.totalVnd} />
-          </dd>
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 pt-2">
+        <div className="min-w-0 space-y-2 text-sm">
+          {codes.length > 0 ? (
+            <>
+              <p className="text-mist-muted">Mã đã dùng</p>
+              <p className="flex flex-wrap gap-1.5">
+                {codes.map((code) => (
+                  <span
+                    key={code}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-mist-fill px-3 py-1 text-xs font-semibold"
+                  >
+                    <Icon name="ticket" size={14} />
+                    {code}
+                  </span>
+                ))}
+              </p>
+            </>
+          ) : null}
         </div>
-      </dl>
-      {order.couponCode || order.freeshipCode ? (
-        <p className="text-sm text-muted dark:text-bodydark">
-          Mã đã dùng: {[order.couponCode, order.freeshipCode].filter(Boolean).join(', ')}
-        </p>
-      ) : null}
+        <dl className="ml-auto w-full space-y-2.5 text-sm sm:w-80">
+          {amounts
+            .filter(({ amountVnd }) => amountVnd !== 0)
+            .map(({ label, amountVnd }) => (
+              <div key={label} className="flex justify-between gap-4">
+                <dt className="text-mist-muted">{label}</dt>
+                <dd>
+                  <Money amountVnd={amountVnd} />
+                </dd>
+              </div>
+            ))}
+          <div className="flex items-baseline justify-between gap-4 border-t border-mist-line pt-3 font-semibold">
+            <dt>Tổng đơn</dt>
+            <dd>
+              <Money amountVnd={order.totalVnd} size="lg" />
+            </dd>
+          </div>
+        </dl>
+      </div>
     </FormPageSection>
   );
 };
@@ -86,54 +132,47 @@ const SALE_DELIVERIES = { HANDOVER: 'Bàn giao ngay tại cửa hàng', DELIVERY
 
 const Recipient = ({ order, isAdmin }: { readonly order: Order; readonly isAdmin: boolean }) => {
   const place = [order.address, order.ward, order.district, order.city].filter(Boolean).join(', ');
-  const facts: readonly (readonly [string, ReactNode])[] = [
-    [
-      'Người nhận',
-      isAdmin && order.userId !== null ? (
-        <Link to={`/customers/${order.userId}`} className="underline">
-          {order.recipientName}
-        </Link>
-      ) : (
-        order.recipientName
-      ),
-    ],
-    [
-      'Số điện thoại',
-      <span className="inline-flex flex-wrap items-center gap-1.5">
-        <a href={`tel:${order.phone}`} className="underline">
-          {order.phone}
-        </a>
-        <CopyButton name="số điện thoại" text={order.phone} />
-      </span>,
-    ],
-    [
-      'Địa chỉ',
-      place && (
-        <span className="inline-flex flex-wrap items-center gap-1.5">
-          <span>{place}</span>
-          <CopyButton name="địa chỉ" text={place} />
-        </span>
-      ),
-    ],
-    ['Lời nhắn của khách', order.note],
+  const facts: readonly Fact[] = [
     ['Kênh bán', CHANNEL_LABELS[order.salesChannel]],
     ['Giao nhận', order.directSale && SALE_DELIVERIES[order.directSale.fulfillment]],
     ['Tiền thực nhận', order.directSale && SALE_PAYMENTS[order.directSale.payment]],
     ['Người lập đơn', order.createdByUserId && `Tài khoản #${order.createdByUserId}`],
   ];
   return (
-    <FormPageSection title="Khách hàng">
-      <dl className="grid gap-3 text-sm sm:grid-cols-2">
-        {facts
-          .filter(([, value]) => Boolean(value))
-          .map(([label, value]) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-muted dark:text-bodydark">{label}</dt>
-              <dd className="font-medium wrap-anywhere">{value}</dd>
-            </div>
-          ))}
-      </dl>
-    </FormPageSection>
+    <PersonCard
+      name={order.recipientName}
+      to={isAdmin && order.userId !== null ? `/customers/${order.userId}` : undefined}
+      role="Người nhận"
+      phone={order.phone}
+      address={place}
+      message={order.note}
+    >
+      <Facts facts={facts} />
+    </PersonCard>
+  );
+};
+
+/** The sum, and how much of it has reached the shop. A cancelled order owes nothing: what was paid is for refunds. */
+const Total = ({ order: { status, paymentStatus, totalVnd, outstandingVnd } }: { readonly order: Order }) => {
+  const isPaid = paymentStatus === 'PAID' && outstandingVnd === 0;
+  const receivedVnd = Math.max(0, totalVnd - outstandingVnd);
+  const isShown = status !== 'CANCELLED' && (isPaid || outstandingVnd > 0);
+  return (
+    <MoneyLead
+      name="Số tiền của đơn"
+      label="Tổng đơn"
+      amountVnd={totalVnd}
+      sharePercent={isShown ? (isPaid || totalVnd === 0 ? 100 : (receivedVnd / totalVnd) * 100) : undefined}
+      parts={
+        isShown && !isPaid
+          ? [
+              { label: 'Đã nhận', value: formatVnd(receivedVnd) },
+              { label: 'Còn thu', value: formatVnd(outstandingVnd) },
+            ]
+          : []
+      }
+      note={isShown && isPaid ? 'Đã thanh toán đủ' : undefined}
+    />
   );
 };
 
@@ -162,20 +201,13 @@ export const Page = () => {
       title={`Đơn ${orderCode(order.id)}`}
       status={<OrderStateBadge order={order} />}
       subtitle={`Đặt lúc ${formatDateTime(order.createdAt)} · cập nhật ${formatDateTime(order.updatedAt)}`}
-      actions={
-        <p className="text-sm md:text-right">
-          <Money amountVnd={order.totalVnd} size="lg" className="block" />
-          {order.outstandingVnd > 0 ? (
-            <span className="text-danger">
-              Còn thu <Money amountVnd={order.outstandingVnd} size="sm" tone="danger" />
-            </span>
-          ) : null}
-        </p>
-      }
+      meta={<Progress label="Tiến độ đơn" steps={orderStepsOf(order)} />}
+      // With a form of a refund in it, it may be higher than the window: it then goes along with the page.
+      asideClassName={order.status === 'PROCESSING' || order.status === 'SHIPPED' ? undefined : 'lg:static'}
       aside={
         <>
+          <Total order={order} />
           <ProcessSection {...work} canCancel={isAdmin} />
-          {hasMoneyWork ? <MoneySection {...work} canRecord={isAdmin} /> : null}
           {isAdmin && order.status === 'CANCELLED' && order.prepaidVnd > 0 ? (
             <RefundSection
               kind="order"
@@ -186,16 +218,17 @@ export const Page = () => {
             />
           ) : null}
           {isAdmin && order.status === 'DELIVERED' ? <SaleRefundSection order={order} onRecorded={revalidate} /> : null}
+          <Recipient order={order} isAdmin={isAdmin} />
         </>
       }
       asideAriaLabel="Xử lý đơn"
     >
       <Items order={order} />
+      {hasMoneyWork ? <MoneySection {...work} canRecord={isAdmin} /> : null}
       {order.fulfillmentMethod === 'COURIER_COD' ? (
         <DeliverySection {...work} delivery={delivery} canManage={isAdmin} />
       ) : null}
       <VisitSection {...work} />
-      <Recipient order={order} isAdmin={isAdmin} />
       <MessagesSection messages={messages} canRetry={isAdmin} onChanged={revalidate} />
     </DetailPage>
   );

@@ -69,7 +69,7 @@ export const Page = () => {
         contentClassName="space-y-4"
         isSubmitting={isBusy}
         banner={
-          <details className="rounded-card border border-ivory-line bg-surface px-4 py-2.5 text-sm shadow-mu-sm dark:border-strokedark dark:bg-boxdark">
+          <details className="rounded-mist bg-surface px-4 py-2.5 text-sm">
             <summary className="cursor-pointer py-0.5 font-medium">Mẫu đã có trong cửa hàng?</summary>
             <p className="mt-2 mb-3">Mở sản phẩm của mẫu đó rồi thêm tổ hợp, để giữ thông tin mẫu và ảnh.</p>
             <ProductPicker

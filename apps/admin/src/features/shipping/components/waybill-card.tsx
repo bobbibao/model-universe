@@ -1,6 +1,7 @@
 import { Button, formatDateTime, Money, StatusBadge, useToast } from '@mu/ui';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { Trail } from '../../../components/display/trail';
 import { Alert } from '../../../components/feedback/alert';
 import { SelectField, TextField } from '../../../components/forms/fields';
 import { focusFirstError } from '../../../lib/focus/focus-first-error';
@@ -126,7 +127,7 @@ export const WaybillCard = ({ canManage, ...props }: IWaybillProps & { readonly 
   const history = waybill.history.filter(({ isApplied }) => isApplied);
 
   return (
-    <li className="space-y-3 rounded-control border border-ivory-line p-4 text-sm dark:border-strokedark">
+    <li className="space-y-3 rounded-2xl bg-mist-veil p-4 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-semibold wrap-anywhere">
@@ -219,13 +220,11 @@ export const WaybillCard = ({ canManage, ...props }: IWaybillProps & { readonly 
       {history.length > 0 ? (
         <details>
           <summary className="min-h-11 cursor-pointer py-3 font-medium">Hành trình ({history.length})</summary>
-          <ol className="space-y-1">
-            {history.map(({ status, reason, at }) => (
-              <li key={`${at} ${status}`} className="wrap-anywhere">
-                {[formatDateTime(at), WAYBILL_STATUSES[status].label, reason].filter(Boolean).join(' · ')}
-              </li>
-            ))}
-          </ol>
+          <Trail
+            steps={history.map(({ status, reason, at }) => ({
+              ...{ key: `${at} ${status}`, at, title: WAYBILL_STATUSES[status].label, note: reason },
+            }))}
+          />
         </details>
       ) : null}
       {canManage && next.length > 0 ? <Correction key={`status ${waybill.status}`} {...props} /> : null}

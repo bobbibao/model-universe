@@ -14,7 +14,7 @@ type Calculation = operations['AdminCouponsController_calculate_v1']['responses'
 
 const Limits = ({ limits }: { readonly limits: NonNullable<Calculation['limits']> }) => (
   <div className="space-y-4 text-sm">
-    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <dl className="facts">
       {[
         { label: 'Giá thu quy chuẩn cho mã ưu đãi', amountVnd: limits.voucherBuybackVnd },
         { label: 'Lợi nhuận chuẩn (giảm 10%)', amountVnd: limits.standardProfitVnd },

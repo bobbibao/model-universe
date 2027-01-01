@@ -14,7 +14,7 @@ export const PartHistory = ({ entries, categories, conditions }: IPartHistoryPro
   entries.length === 0 ? (
     <p className="text-sm text-muted dark:text-bodydark">Chưa có thay đổi nào.</p>
   ) : (
-    <ul className="flex flex-col divide-y divide-ivory-line text-sm dark:divide-strokedark">
+    <ul className="tiles flex flex-col text-sm">
       {entries.map((entry) => (
         <li key={entry.id} className="flex flex-col gap-1 py-3">
           <strong>

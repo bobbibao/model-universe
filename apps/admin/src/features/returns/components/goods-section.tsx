@@ -112,7 +112,7 @@ const Intake = ({ value, onChanged }: IGoodsProps) => {
         const { condition, refundVnd } = findings[line.id] ?? { condition: '', refundVnd: null };
         const maxVnd = maxOf(line.id);
         return (
-          <div key={line.id} className="space-y-3 rounded-control border border-ivory-line p-4 dark:border-strokedark">
+          <div key={line.id} className="rounded-2xl bg-mist-veil space-y-3 p-4">
             <LineTitle line={line} />
             <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
               <SelectField
@@ -205,7 +205,7 @@ export const GoodsSection = ({ value, canManage, onChanged }: IGoodsProps & { re
       {canManage && value.status === 'REQUESTED' ? (
         <Intake value={value} onChanged={handleChanged} />
       ) : (
-        <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+        <ul className="tiles text-sm">
           {value.lines.map((line) => (
             <li key={line.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div className="space-y-1">

@@ -63,7 +63,7 @@ export const AllocationSection = ({ allocation, onSaved }: IAllocationSectionPro
   return (
     <>
       <FormPageSection title="Đã chia lợi nhuận" description={note}>
-        <dl className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+        <dl className="tiles text-sm">
           {rows.map(({ label, amountVnd }) => (
             <div key={label} className="flex justify-between gap-4 py-2">
               <dt>{label}</dt>
@@ -88,7 +88,7 @@ export const AllocationSection = ({ allocation, onSaved }: IAllocationSectionPro
         description="Chỉ ghi vào sổ, hệ thống không chuyển tiền. Khoản này không phải chi phí của cửa hàng."
       >
         {payouts.length > 0 ? (
-          <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+          <ul className="tiles text-sm">
             {payouts.map((payout) => (
               <PayoutLine key={payout.id} payout={payout} allocationId={id} onSaved={onSaved} />
             ))}

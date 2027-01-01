@@ -29,7 +29,7 @@ export const Page = () => {
       }
     >
       <div className="flex flex-col gap-4">
-        <Link to="/ai/inbox" className="block rounded-card sm:max-w-xs">
+        <Link to="/ai/inbox" className="block rounded-2xl sm:max-w-xs">
           <StatCard
             label="Đề xuất chờ duyệt"
             value={waiting.count ?? '—'}

@@ -159,6 +159,18 @@ describe('the stock page', () => {
     expect(used().get('supplierId')).toBe(String(supplier.id));
   });
 
+  it('keeps a receipt that is half filled in when the history gets a filter, and asks before it is left', async () => {
+    const { user } = openPage('/stock?productId=1', answers);
+    await user.type(await screen.findByLabelText(/Ghi chú/), 'Lô tháng 12');
+    await user.click(screen.getByRole('button', { name: 'Bỏ lọc sản phẩm' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Bỏ lọc sản phẩm' })).not.toBeInTheDocument();
+    });
+    expect(screen.getByLabelText(/Ghi chú/)).toHaveValue('Lô tháng 12');
+    await user.click(screen.getByRole('link', { name: 'Giao diện' }));
+    expect(await screen.findByText('Rời trang khi chưa lưu?')).toBeInTheDocument();
+  });
+
   it('keeps a supplier that still loads when the product filter goes', async () => {
     const { calls, user } = openPage('/stock?productId=1', answers);
     expect(await screen.findByText('Mẫu 1 · SKU-1')).toBeInTheDocument();

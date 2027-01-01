@@ -36,7 +36,7 @@ const Fold = ({
   readonly children: ReactNode;
 }) =>
   isFolded ? (
-    <details className="rounded-control border border-ivory-line p-3 dark:border-strokedark">
+    <details className="rounded-2xl bg-mist-veil p-3">
       <summary className="inline-flex min-h-11 w-full cursor-pointer items-center text-sm font-medium">{label}</summary>
       <div className="mt-3">{children}</div>
     </details>
@@ -334,10 +334,7 @@ const FinalOfferForm = ({ value, onDone }: IStepFormProps) => {
           <div className="flex flex-col gap-2">
             <span className="text-sm font-medium">Lỗi thực tế khi kiểm tra</span>
             {inspected.map((issue, index) => (
-              <div
-                key={`${issue.type}-${index}`}
-                className="flex flex-col gap-2 rounded-control border border-ivory-line p-2.5 dark:border-strokedark"
-              >
+              <div key={`${issue.type}-${index}`} className="rounded-2xl bg-mist-veil flex flex-col gap-2 p-2.5">
                 <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_5rem]">
                   <Select
                     aria-label={`Loại lỗi ${index + 1}`}
@@ -445,7 +442,7 @@ const TradeRefundApprovalBox = ({ value, onDone }: IStepFormProps) => {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-control border border-warning/40 bg-warning/10 p-3">
+    <div className="flex flex-col gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-3">
       <p className="text-sm font-medium">
         Đổi hàng có khoản cửa hàng trả lại khách <Money amountVnd={Math.abs(quote.differenceVnd)} size="sm" />. Cần quản
         trị viên duyệt trước khi khách chấp nhận.

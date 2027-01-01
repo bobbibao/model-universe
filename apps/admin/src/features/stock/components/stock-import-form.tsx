@@ -4,6 +4,7 @@ import { Alert } from '../../../components/feedback/alert';
 import { MoneyField, SelectField, TextAreaField, TextField } from '../../../components/forms/fields';
 import { focusFirstError } from '../../../lib/focus/focus-first-error';
 import { focusHeading, focusWhenLost } from '../../../lib/focus/focus-management';
+import { useUnsavedGuard } from '../../../hooks/use-unsaved-guard';
 import { useWrite } from '../../../hooks/use-write';
 import type { ProductRow } from '../../products/utils/product';
 import type { Supplier } from '../../products/components/product-fields';
@@ -41,6 +42,7 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
   const [isChecked, setIsChecked] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string>();
+  const { question } = useUnsavedGuard(lines.length > 0 || note !== '');
 
   const change = (id: number, next: Partial<ILine>): void => {
     setLines((current) => current.map((line) => (line.product.id === id ? { ...line, ...next } : line)));
@@ -88,13 +90,14 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
   if (isReviewing) {
     return (
       <FormPageSection ref={section} title="Xác nhận phiếu nhập" description="Tồn kho được cộng ngay khi lưu.">
+        {question}
         {statusMessage ? (
           <p role="status" className="sr-only">
             {statusMessage}
           </p>
         ) : null}
         <div className="flex flex-col gap-5">
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <dl className="facts">
             <div>
               <dt className="text-xs text-muted dark:text-bodydark">Nhà cung cấp</dt>
               <dd className="font-medium">{suppliers.find(({ id }) => String(id) === supplierId)?.name}</dd>
@@ -143,6 +146,7 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
       title="Phiếu nhập mới"
       description="Chọn sản phẩm, số lượng và giá nhập của từng sản phẩm."
     >
+      {question}
       {statusMessage ? (
         <p role="status" className="sr-only">
           {statusMessage}
@@ -162,7 +166,7 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
             {lines.map(({ product, quantity, importPriceVnd }) => (
               <li
                 key={product.id}
-                className="grid grid-cols-1 gap-4 rounded-control border border-ivory-line p-4 sm:grid-cols-[minmax(0,1fr)_8rem_12rem_auto] sm:items-start dark:border-strokedark"
+                className="rounded-2xl bg-mist-veil grid grid-cols-1 gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_8rem_12rem_auto] sm:items-start"
               >
                 <fieldset className="contents">
                   <legend className="sr-only">{product.name}</legend>

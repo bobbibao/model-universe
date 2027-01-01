@@ -1,4 +1,4 @@
-import { Button, DataTable, FormPageSection, type IDataTableColumn, Money, Select, formatDateTime } from '@mu/ui';
+import { Button, DataTable, FormPageSection, Icon, type IDataTableColumn, Money, Select, formatDateTime } from '@mu/ui';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { Policy } from '../../policies/utils/policy';
@@ -28,34 +28,39 @@ interface ICard {
 }
 
 const Cards = ({ title, cards }: { readonly title: string; readonly cards: readonly ICard[] }) => (
-  <section aria-label={title} className="space-y-2">
-    <h2 className="text-sm font-semibold">{title}</h2>
-    <dl className="grid gap-x-6 rounded-xl border border-ivory-line bg-white px-4 sm:grid-cols-2 xl:grid-cols-4 dark:border-strokedark dark:bg-boxdark">
+  <FormPageSection title={title} aria-label={title}>
+    <dl className="facts">
       {cards.map(({ label, amountVnd, detail, to }) => (
-        <div
-          key={label}
-          className="border-b border-ivory-line py-4 last:border-0 sm:[&:nth-last-child(-n+2)]:border-0 xl:[&:nth-last-child(-n+4)]:border-0 dark:border-strokedark"
-        >
-          <dt className="flex items-center justify-between gap-2 text-sm">
+        <div key={label} className="relative flex flex-col transition-colors duration-200 has-[a:hover]:bg-mist-fill">
+          <dt className="flex items-center justify-between gap-2">
             {label}
             {to ? (
-              <Link to={to} aria-label={`Xem các khoản của ${label}`} className="text-xs font-medium underline">
-                Xem
+              <Link
+                to={to}
+                aria-label={`Xem các khoản của ${label}`}
+                className="-m-1 p-1 text-mist-steel after:absolute after:inset-0 after:rounded-2xl"
+              >
+                <Icon name="chevron-right" size={16} />
               </Link>
             ) : null}
           </dt>
-          <dd className="mt-1 font-semibold">
+          <dd>
             {amountVnd === null ? (
               '—'
             ) : (
-              <Money amountVnd={amountVnd} size="lg" tone={amountVnd < 0 ? 'danger' : 'default'} />
+              <Money
+                amountVnd={amountVnd}
+                size="lg"
+                tone={amountVnd < 0 ? 'danger' : 'default'}
+                className="font-semibold"
+              />
             )}
           </dd>
-          {detail ? <dd className="mt-1 text-xs text-muted dark:text-bodydark">{detail}</dd> : null}
+          {detail ? <dd className="text-xs font-normal text-mist-muted">{detail}</dd> : null}
         </div>
       ))}
     </dl>
-  </section>
+  </FormPageSection>
 );
 
 const Totals = ({ total, stock }: Pick<CapitalSummary, 'total' | 'stock'>) => (
@@ -174,12 +179,12 @@ const RevenueShares = ({ report: { current } }: { readonly report: BusinessRepor
   if (netRevenueVnd <= 0 || cogsVnd === null || profitVnd === null || Math.min(cogsVnd, expenseVnd, profitVnd) < 0)
     return null;
   const parts = [
-    { label: 'Giá vốn', amount: cogsVnd, color: 'bg-navy-800 dark:bg-sky-300' },
-    { label: 'Chi phí', amount: expenseVnd, color: 'bg-amber-500' },
-    { label: 'Lợi nhuận', amount: profitVnd, color: 'bg-emerald-600 dark:bg-emerald-400' },
+    { label: 'Giá vốn', amount: cogsVnd, color: 'bg-lead' },
+    { label: 'Chi phí', amount: expenseVnd, color: 'bg-mist-sky' },
+    { label: 'Lợi nhuận', amount: profitVnd, color: 'bg-mist-steel' },
   ];
   return (
-    <figure className="space-y-2">
+    <figure className="space-y-4 rounded-mist bg-surface p-5 sm:p-6">
       <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-semibold text-sm">Cơ cấu doanh thu thuần</span>
         <span className="flex flex-wrap gap-3">
@@ -191,7 +196,7 @@ const RevenueShares = ({ report: { current } }: { readonly report: BusinessRepor
           ))}
         </span>
       </figcaption>
-      <div aria-hidden className="flex h-2.5 overflow-hidden rounded-full">
+      <div aria-hidden className="flex h-3 origin-left animate-grow-x gap-1 overflow-hidden rounded-full">
         {parts.map(({ label, amount, color }) => (
           <span key={label} className={color} style={{ flex: amount }} />
         ))}
@@ -218,7 +223,7 @@ const CashFlow = ({ summary: { total }, report: { current } }: Pick<IOverviewTab
   const changeVnd = entries.reduce((sum, { amount }) => sum + amount, 0);
   return (
     <FormPageSection title="Thu chi trong kỳ">
-      <dl className="space-y-2 text-sm">
+      <dl className="space-y-2.5 text-sm">
         {entries.map(({ label, amount }) => (
           <div className="flex flex-wrap items-baseline justify-between gap-x-2" key={label}>
             <dt>{label}</dt>

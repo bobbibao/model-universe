@@ -23,7 +23,7 @@ const StateBadge = ({ name, current }: { readonly name: PolicyName; readonly cur
 const Version = ({ name, policy }: { readonly name: PolicyName; readonly policy: Policy }) => (
   <>
     <p className="wrap-anywhere">{policy.reason}</p>
-    <dl className="space-y-1">
+    <dl className="tiles">
       {POLICIES[name].terms.map((term) => (
         <div key={term.key} className="flex justify-between gap-4">
           <dt className="text-muted dark:text-bodydark">{term.label}</dt>
@@ -54,9 +54,9 @@ const History = ({ name, versions }: { readonly name: PolicyName; readonly versi
           </p>
         )}
         {older.map((policy) => (
-          <details key={policy.id}>
+          <details key={policy.id} className="rounded-2xl bg-mist-veil px-4">
             <summary className="min-h-11 cursor-pointer py-3 font-medium">{titleOf(policy)}</summary>
-            <div className="space-y-2">
+            <div className="space-y-2 pb-4">
               <Version name={name} policy={policy} />
             </div>
           </details>
@@ -88,14 +88,15 @@ export const Page = () => {
                   preventScrollReset
                   aria-current={name === opened ? 'page' : undefined}
                   className={cn(
-                    'flex h-full min-h-11 flex-wrap items-center justify-between gap-2 rounded-card border bg-surface px-3.5 py-2.5 text-sm font-medium dark:bg-boxdark',
-                    name === opened
-                      ? 'border-brand dark:border-brand-glow'
-                      : 'border-ivory-line hover:border-brand dark:border-strokedark',
+                    'flex h-full min-h-14 flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm font-medium transition-colors duration-300 ease-mu',
+                    name === opened ? 'bg-lead text-mist' : 'bg-surface hover:bg-mist-fill',
                   )}
                 >
                   {POLICIES[name].title}
-                  <StateBadge name={name} current={latest} />
+                  {/* The badge is see-through in the dark, and the opened card is light there. */}
+                  <span className="inline-flex rounded-full bg-mist-card">
+                    <StateBadge name={name} current={latest} />
+                  </span>
                 </Link>
               </li>
             ))}

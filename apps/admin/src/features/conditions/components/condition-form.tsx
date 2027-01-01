@@ -69,7 +69,7 @@ export const ConditionForm = ({
     <form
       ref={form}
       noValidate
-      className="flex flex-col gap-5 rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm dark:border-strokedark dark:bg-boxdark"
+      className="rounded-mist bg-surface flex flex-col gap-5 p-5"
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);

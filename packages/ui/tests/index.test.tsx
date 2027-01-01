@@ -14,7 +14,7 @@ import {
   Button,
   buttonVariants,
   CHART_COLORS,
-  CHART_FONT,
+  CHART_BAD,
   ChartCard,
   Checkbox,
   checkboxVariants,
@@ -133,7 +133,7 @@ describe('@mu/ui root barrel exports', () => {
     expect(ADDRESS_MODES).toEqual(['new', 'old']);
     expect(DONUT_CHART_TYPES).toEqual(['donut', 'pie']);
     expect(CHART_COLORS.length).toBeGreaterThan(0);
-    expect(CHART_FONT.length).toBeGreaterThan(0);
+    expect(CHART_BAD.length).toBeGreaterThan(0);
     expect(STATUS_KEYS.length).toBe(Object.keys(STATUS_TONE_MAP).length);
     expect(normalizeWholeVnd(1500.4)).toBe(1500);
     expect(formatVnd(150000, 'en')).toBe('₫150,000');

@@ -157,7 +157,7 @@ it('shows what the shop knows about one customer', async () => {
   expect(screen.getByText(/Đơn hàng, Giữ hàng · dùng 3 lần/)).toBeInTheDocument();
   expect(screen.getByText('+90')).toBeInTheDocument();
   expect(screen.getByText('Nhập nhầm')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Yêu cầu #6' })).toHaveAttribute('href', '/returns/6');
+  expect(screen.getByRole('link', { name: 'Yêu cầu #6 cho MU12' })).toHaveAttribute('href', '/returns/6');
   for (const link of screen.getAllByRole('link', { name: 'MU12' })) expect(link).toHaveAttribute('href', '/orders/12');
 });
 

@@ -1,6 +1,7 @@
 import { Badge, Icon } from '@mu/ui';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { HEADER_BUTTON } from '../utils/header-button';
 import { countWaitingProposals } from '../utils/waiting-proposals';
 
 const REFRESH_MS = 60_000;
@@ -27,7 +28,7 @@ export const InboxLink = () => {
     <Link
       to="/ai/inbox"
       aria-label={`${count} đề xuất của AI chờ duyệt`}
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:hover:bg-boxdark-2"
+      className={`inline-flex min-h-11 items-center gap-1.5 px-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${HEADER_BUTTON}`}
     >
       <Icon name="spark" size={18} />
       <Badge tone="warning">{count}</Badge>

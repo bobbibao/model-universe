@@ -81,7 +81,7 @@ export const DropdownMenuContent = ({
       align={align}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 min-w-52 overflow-hidden rounded-card border border-line bg-surface p-1.5 text-ink shadow-mu-md outline-none dark:border-strokedark dark:bg-boxdark dark:text-white',
+        'z-50 min-w-52 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-card border border-line bg-surface p-1.5 text-ink shadow-mu-md outline-none data-[state=closed]:animate-close data-[state=open]:animate-open dark:border-strokedark dark:bg-boxdark dark:text-white',
         className,
       )}
       {...restProps}
@@ -110,7 +110,7 @@ export const DropdownMenuItem = ({
         'relative flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-control px-3 py-2 text-sm font-medium outline-none select-none transition-colors duration-150 ease-mu data-[disabled]:pointer-events-none data-[disabled]:opacity-45',
         isDanger
           ? 'text-danger data-[highlighted]:bg-danger/10 dark:text-rose-300 dark:data-[highlighted]:bg-danger/20'
-          : 'text-ink data-[highlighted]:bg-fill data-[highlighted]:text-navy-900 dark:text-bodydark1 dark:data-[highlighted]:bg-meta-4 dark:data-[highlighted]:text-white',
+          : 'text-ink data-[highlighted]:bg-fill data-[highlighted]:text-ink dark:text-bodydark1 dark:data-[highlighted]:bg-meta-4 dark:data-[highlighted]:text-white',
         className,
       )}
       {...restProps}

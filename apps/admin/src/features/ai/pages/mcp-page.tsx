@@ -5,6 +5,7 @@ import {
   FormPageSection,
   type IDataTableColumn,
   ListPage,
+  CHART_BAD,
   SeriesChartCard,
   StatCard,
   Switch,
@@ -44,7 +45,7 @@ const COUNTS: readonly IDataTableColumn<McpTool>[] = [
     render: ({ name, title }) => (
       <>
         <span className="font-medium">{TOOL_LABELS[name]?.label ?? title}</span>
-        <span className="block text-xs text-muted dark:text-bodydark">{TOOL_LABELS[name]?.note ?? name}</span>
+        <span className="block text-xs text-mist-muted">{TOOL_LABELS[name]?.note ?? name}</span>
       </>
     ),
   },
@@ -171,7 +172,7 @@ export const Page = () => {
               <p className="text-sm">Mỗi địa chỉ được gửi {countText(messageLimit)} tin trong 15 phút.</p>
             )}
             <div className="text-sm">
-              <p className="text-muted dark:text-bodydark">Địa chỉ để khách thêm vào trợ lý</p>
+              <p className="text-mist-muted">Địa chỉ để khách thêm vào trợ lý</p>
               <p className="flex items-center gap-1 font-medium break-all">
                 {address} <CopyButton text={address} name="địa chỉ" />
               </p>
@@ -183,7 +184,7 @@ export const Page = () => {
           categories={days.map(({ day }) => dayText(day))}
           series={[
             { name: 'Lượt gọi', type: 'bar', values: days.map(({ calls }) => calls) },
-            { name: 'Bị chặn', type: 'bar', color: '#FB7185', values: days.map(({ blocked }) => blocked) },
+            { name: 'Bị chặn', type: 'bar', color: CHART_BAD, values: days.map(({ blocked }) => blocked) },
           ]}
           formatValue={(count) => (Number.isInteger(count) ? countText(count) : '')}
           emptyLabel="Chưa có trợ lý nào hỏi trong 30 ngày qua"

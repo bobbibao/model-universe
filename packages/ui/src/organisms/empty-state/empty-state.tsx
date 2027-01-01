@@ -11,7 +11,7 @@ export const emptyStateVariants = cva('flex flex-col items-center justify-center
       lg: 'gap-4 px-8 py-16',
     },
     tone: {
-      surface: 'rounded-panel border border-ivory-line bg-surface shadow-mu-sm dark:border-strokedark dark:bg-boxdark',
+      surface: 'rounded-panel bg-surface',
       paper: 'rounded-panel border border-ivory-line bg-ivory-card dark:border-strokedark dark:bg-boxdark-2',
       plain: 'bg-transparent',
     },

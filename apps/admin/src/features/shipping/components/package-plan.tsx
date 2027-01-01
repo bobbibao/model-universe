@@ -121,7 +121,7 @@ export const PackagePlanPart = ({ orderId, delivery, stored, isOrderOpen, onChan
       {canReplan && !plan.carrierRuleVerified ? (
         <p className="text-muted dark:text-bodydark">Giới hạn kích thước của hãng chưa được xác minh.</p>
       ) : null}
-      <ol className="divide-y divide-ivory-line dark:divide-strokedark">
+      <ol className="tiles">
         {plan.parcels.map((parcel) => (
           <ParcelLine key={parcel.index} parcel={parcel} delivery={delivery} count={count} />
         ))}

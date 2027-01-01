@@ -46,10 +46,7 @@ export const DraftProducts = ({ products, skus, onChange }: IDraftProductsProps)
             Bỏ chọn tất cả
           </Button>
         </div>
-        <ul
-          aria-label="Sản phẩm có thể chọn"
-          className="max-h-80 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
-        >
+        <ul aria-label="Sản phẩm có thể chọn" className="rounded-2xl border border-mist-line max-h-80 overflow-y-auto">
           {found.length === 0 ? <li className="px-4 py-3 text-sm">Không tìm thấy sản phẩm.</li> : null}
           {found.map(({ sku, name, imageUrl, listPriceVnd }) => (
             <li key={sku}>

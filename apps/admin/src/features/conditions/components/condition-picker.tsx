@@ -43,7 +43,7 @@ export const ConditionPicker = ({
             aria-label="Tìm tình trạng"
           />
           {rows.length > 0 ? (
-            <ul className="max-h-80 overflow-y-auto rounded-control border border-ivory-line p-1 dark:border-strokedark">
+            <ul className="rounded-2xl border border-mist-line max-h-80 overflow-y-auto p-1">
               {rows.map((row) => {
                 const { id, nameVi } = row.node;
                 return (

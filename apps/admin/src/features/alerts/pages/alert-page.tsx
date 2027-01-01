@@ -33,6 +33,7 @@ import {
   type Notice,
   PER_PAGE,
 } from '../utils/alert';
+import { settleAlert } from '../utils/open-alerts';
 import { MessageStates } from '../components/message-states';
 
 export { loadAlerts as loader };
@@ -199,14 +200,7 @@ export const Page = () => {
     });
   };
   const resolve = (alertId: number): Promise<void> =>
-    act('alert', alertId, 'Đã đánh dấu đã xử lý.', async () => {
-      assertDone(
-        await shopApi.PUT('/api/v1/admin/notifications/alerts/{alertId}/resolution', {
-          params: { path: { alertId } },
-          headers: headersFor(['resolve', alertId]),
-        }),
-      );
-    });
+    act('alert', alertId, 'Đã đánh dấu đã xử lý.', () => settleAlert(alertId, headersFor(['resolve', alertId])));
   const retry = (deliveryId: number): void => {
     void act('delivery', deliveryId, 'Tin sẽ được gửi lại trong giây lát.', async () => {
       assertDone(

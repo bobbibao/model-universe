@@ -14,6 +14,15 @@ afterEach(() => {
 const menu = () => screen.findByRole('navigation', { name: 'Điều hướng nhân viên' });
 
 describe('the frame of the admin site', () => {
+  it('leads to the shop, beside the page somebody works on', async () => {
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('STAFF') }) });
+    openAdmin('/');
+    await menu();
+    const [link] = await screen.findAllByRole('link', { name: 'Về cửa hàng' });
+    expect(link).toHaveAttribute('href', '/vi/');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
   it('starts staff at the orders, with only their pages in the menu', async () => {
     stubAdminApi({ 'GET me': () => ({ body: signedIn('STAFF') }) });
     const { address } = openAdmin('/');
@@ -38,7 +47,9 @@ describe('the frame of the admin site', () => {
       'GET pawn': () => ({ body: [] }),
     });
     const { address } = openAdmin('/');
-    await userEvent.click(within(await menu()).getByRole('link', { name: 'Lưu giữ cầm cố' }));
+    const links = within(await menu());
+    await userEvent.click(links.getByRole('button', { name: 'Ký gửi, thu mua, cầm cố' }));
+    await userEvent.click(links.getByRole('link', { name: 'Lưu giữ cầm cố' }));
     await waitFor(() => {
       expect(document.title).toBe('Lưu giữ cầm cố | Model Universe');
     });
@@ -102,7 +113,41 @@ describe('the frame of the admin site', () => {
       within(await menu())
         .getAllByRole('link')
         .map(({ textContent }) => textContent),
-    ).toEqual(['Đơn hàng', 'Hỗ trợ mô hình']);
+    ).toEqual(['Hỗ trợ mô hình']);
+  });
+
+  it('folds the list somebody comes from, and keeps the whole menu short', async () => {
+    stubAdminApi({
+      'GET me': () => ({ body: signedIn('ADMIN') }),
+      'GET pawn': () => ({ body: [] }),
+      'GET categories': () => ({ body: [] }),
+    });
+    openAdmin('/categories');
+    const links = within(await menu());
+    const from = await links.findByRole('button', { name: 'Mô hình và kho' });
+    await waitFor(() => {
+      expect(from).toHaveAttribute('aria-expanded', 'true');
+    });
+    await userEvent.click(links.getByRole('button', { name: 'Ký gửi, thu mua, cầm cố' }));
+    await userEvent.click(links.getByRole('link', { name: 'Lưu giữ cầm cố' }));
+    await waitFor(() => {
+      expect(from).toHaveAttribute('aria-expanded', 'false');
+    });
+    expect(links.getAllByRole('button')).toHaveLength(8);
+  });
+
+  it('keeps the menu as narrow as somebody left it', async () => {
+    window.localStorage.clear();
+    stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
+    openAdmin('/');
+    await userEvent.click(await screen.findByRole('button', { name: 'Thu gọn menu' }));
+    expect(screen.queryByRole('searchbox', { name: 'Tìm chức năng…' })).not.toBeInTheDocument();
+    cleanup();
+
+    openAdmin('/');
+    await userEvent.click(await screen.findByRole('button', { name: 'Mở rộng menu' }));
+    expect(screen.getByRole('searchbox', { name: 'Tìm chức năng…' })).toBeInTheDocument();
+    window.localStorage.clear();
   });
 
   it('signs out', async () => {

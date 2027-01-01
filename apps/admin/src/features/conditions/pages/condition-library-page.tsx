@@ -118,10 +118,7 @@ export const Page = () => {
       }
     >
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <section
-          aria-label="Thư viện tình trạng"
-          className="flex flex-col gap-3 rounded-card border border-ivory-line bg-surface p-4 shadow-mu-sm dark:border-strokedark dark:bg-boxdark"
-        >
+        <section aria-label="Thư viện tình trạng" className="rounded-mist bg-surface flex flex-col gap-3 p-4">
           <SearchBox
             value={text}
             onValueChange={setText}

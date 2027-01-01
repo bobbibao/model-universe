@@ -34,7 +34,7 @@ const LotRow = ({ lot }: { readonly lot: StockLot }) => {
   const { sold, held, other } = countsOf(lot);
   const returned = lot.orders.reduce((sum, order) => sum + order.returned, 0);
   return (
-    <details className="border-b border-ivory-line last:border-0 dark:border-strokedark">
+    <details className="rounded-2xl bg-mist-veil">
       <summary className="cursor-pointer px-3 py-3 marker:text-muted sm:px-4">
         <div className="inline-grid w-[calc(100%-1.25rem)] grid-cols-2 gap-3 align-top sm:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
           <span className="col-span-2 sm:col-span-1">
@@ -61,12 +61,12 @@ const LotRow = ({ lot }: { readonly lot: StockLot }) => {
           </span>
         </div>
       </summary>
-      <div className="space-y-2 border-t border-ivory-line px-4 py-3 text-sm dark:border-strokedark">
+      <div className="space-y-2 px-4 pb-4 text-sm">
         <p className="font-semibold">Đơn hàng của lô</p>
         {lot.orders.length > 0 ? (
-          <ul className="divide-y divide-ivory-line dark:divide-strokedark">
+          <ul className="tiles">
             {lot.orders.map(({ orderId, status, quantity, returned: returnedUnits, unitPriceVnd }) => (
-              <li key={orderId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
+              <li key={orderId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <span>
                   <Link className="font-medium underline" to={`/orders/${orderId}`}>
                     Đơn #{orderId}
@@ -186,7 +186,7 @@ export const StockLots = ({ product }: { readonly product: IStockProduct }) => {
         </Button>
       }
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-ivory-line pb-4 dark:border-strokedark">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 rounded-2xl bg-mist-veil px-4 py-3.5">
         <div>
           <p className="text-xs text-muted dark:text-bodydark">Giá niêm yết hiện tại</p>
           {sellingPriceVnd === null ? (
@@ -218,7 +218,7 @@ export const StockLots = ({ product }: { readonly product: IStockProduct }) => {
         <p className="text-sm text-muted dark:text-bodydark">{withoutLot} chiếc tồn chưa ghép được với lô nhập.</p>
       ) : null}
       {displayed.length > 0 ? (
-        <div className="rounded-control border border-ivory-line text-sm dark:border-strokedark">
+        <div className="space-y-2 text-sm">
           {displayed.map((lot) => (
             <LotRow key={lot.lotId} lot={lot} />
           ))}
