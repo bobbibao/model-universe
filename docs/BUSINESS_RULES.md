@@ -139,6 +139,31 @@ Constants in `packages/domain/src/review.ts` and `referral.ts`; `docs` only expl
 - A member gets points for at most 10 friends in 30 days; the friends always get theirs. The code must belong to an older
   account, so two people cannot bring each other.
 
+## Free shipping, gifts, reports of faults and notices
+
+The owner's decisions of 2 January 2027.
+
+**Free shipping.** Everybody has one code, `FREESHIP10`: up to 10,000 ₫ off the delivery for orders from 500,000 ₫. More than
+that is paid with points (35 points for 30,000 ₫ on orders from 500,000 ₫; 60 points for 50,000 ₫ on orders from 2,000,000 ₫),
+won on the wheel, or part of a sale: a code that an admin gives a start and an end. `/admin/free-shipping` holds all of it. The
+codes `FREESHIP30` and `FREESHIP50` from before are stopped once, when `FREESHIP10` is added; an admin may start them again.
+
+**Gifts.** A gift can also ask for a group: new or pre-owned goods, metal build or kits, brands, categories. Kinds of a group
+narrow each other (new *and* Bandai), values of one kind widen it (Bandai *or* Kotobukiya). Goods added later belong to their
+groups by themselves. Loose parts and goods of partners are in no group. A card shows the gift when it is in stock and that
+product alone is enough for it.
+
+**Reporting a fault.** An order can be reported on the site for 24 hours after its delivery, for every reason, and always with
+a video of the opening of the parcel. Later the customer writes to the shop. Each order keeps the hours it was sold with, so
+orders from before keep their 720 (30 days). The points of an order may still wait for up to 30 days, as the policy says.
+
+**Notices for the owner.** An alert leads to the page where its work is done, and closes by itself once that work is done
+there. The dashboard counts what waits for an answer: partners and their goods, buyback, pawn, returns, holds, messages, point
+claims, costs to approve, and proposals of the AI and of connected applications.
+
+Tests: `apps/server/test/customers/loyalty`, `apps/server/test/sales/gifts`, `apps/server/test/sales/returns`,
+`apps/server/test/operations/notifications`, `apps/storefront/tests/shop-offers.test.tsx`.
+
 ## Loose parts
 
 On the new server only: `/do-le` for customers, `/admin/parts` for staff.

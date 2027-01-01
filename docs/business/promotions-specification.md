@@ -49,6 +49,8 @@ finalizes the codes.
 | FREESHIP30 | 500,000 | 30,000 |
 | FREESHIP50 | 2,000,000 | 50,000 |
 
+Replaced on 2027-01-02 by `FREESHIP10` (from 500,000 ₫, up to 10,000 ₫); see "Free shipping" in `docs/BUSINESS_RULES.md`.
+
 ## Standing offers
 
 `PromotionService.ensureStandingOffers` (60-second job) keeps the public FREESHIP30 and FREESHIP50 codes and the

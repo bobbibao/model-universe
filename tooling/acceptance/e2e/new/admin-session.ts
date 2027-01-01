@@ -15,7 +15,7 @@ export const ADMIN_PAGES = [
   ...['orders', 'orders/new', 'returns', 'reservations', 'shipping', 'shipping/print'],
   ...['customers', 'contacts', 'loyalty', 'coupons', 'recommendations'],
   ...['buyback', 'pawn', 'partners', 'partner-listings', 'commerce/policies'],
-  ...['pricing', 'pricing/approvals', 'pricing/reconciliation', 'sales', 'marketing'],
+  ...['pricing', 'pricing/approvals', 'pricing/reconciliation', 'sales', 'free-shipping', 'gifts', 'marketing'],
   'ai/connections',
 ];
 

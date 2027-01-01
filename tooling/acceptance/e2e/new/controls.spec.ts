@@ -33,6 +33,7 @@ const SWITCHES: Readonly<Record<string, ISwitches>> = {
   'finance/refunds': { tabs: true },
   alerts: { tabs: true, choices: ['Trạng thái'] },
   'alerts?tab=deliveries': { choices: ['Trạng thái'] },
+  'alerts?status=all': { toggles: true },
   incidents: { choices: ['Trạng thái'] },
   audit: { choices: ['Kết quả'], apply: 'Lọc' },
   products: { choices: ['Nhóm sản phẩm', 'Trạng thái', 'Tồn kho'], sorts: true },
