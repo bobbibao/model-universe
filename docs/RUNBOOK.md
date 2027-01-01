@@ -522,7 +522,7 @@ Both shops fit on one machine: the old one answers at `127.0.0.1:6050`, the new 
 `cloudflared` of the machine decides which of them visitors reach. So the new shop can be built and rehearsed while the old
 one works, and the way back is one line.
 
-On Windows the new shop runs in Docker Desktop, and the script in the shell of a Linux distribution in WSL, with the
+On Windows the new shop runs in Docker Engine inside a Linux distribution in WSL, and the script in its shell, with the
 repository cloned inside that distribution (`git clone` on the Windows side may change the line ends).
 
 1. Days before: clone, take the release (section 19), fill `keys.env` with `TUNNEL_ON_HOST=true`, and rehearse with a copy
