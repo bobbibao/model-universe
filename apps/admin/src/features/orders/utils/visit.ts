@@ -66,7 +66,7 @@ export const visitOf = ({ meeting }: Pick<Order, 'meeting'>): IVisit | null => {
   };
 };
 
-export const wishText = ({ date, slot }: IWish): string => {
+export const wishText = ({ date, slot }: Pick<IWish, 'date' | 'slot'>): string => {
   const [year, month, day] = date.split('-');
   const [from, to] = slot.split('-').map(Number);
   return `${day}/${month}/${year}, ${from}h – ${to}h`;

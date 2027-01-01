@@ -47,7 +47,8 @@ const toHold = (row: HoldModel): Hold =>
     expiresAt: row.expiresAt,
     extensionDays: row.extensionDays,
     isStockHeld: row.inventoryAllocated,
-    recipient: row.shipping,
+    // Requests from before customers chose a time have none.
+    recipient: row.shipping && { ...row.shipping, meeting: row.shipping.meeting ?? null },
     deliveryMethod: row.deliveryMethod,
     orderId: row.orderId,
     depositTransferredVnd: row.depositTransferredVnd,

@@ -25760,6 +25760,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -25849,6 +25855,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -25982,6 +25994,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -26121,6 +26139,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -26254,6 +26278,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -26393,6 +26423,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -26533,6 +26569,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -26673,6 +26715,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -26816,6 +26864,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -26960,6 +27014,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -37885,6 +37945,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -38009,6 +38075,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -38187,6 +38259,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -38324,6 +38402,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -38455,6 +38539,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -38517,7 +38607,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    deliveryMethod: "delivery" | "pickup";
+                    deliveryMethod: "delivery";
                     recipient: {
                         address: string;
                         city: string;
@@ -38526,6 +38616,21 @@ export interface operations {
                         phone: string;
                         recipientName: string;
                         ward?: string | null;
+                    };
+                } | {
+                    /** @enum {string} */
+                    deliveryMethod: "pickup";
+                    meeting: {
+                        /** Format: date */
+                        date: string;
+                        note?: string | null;
+                        /** @enum {string} */
+                        slot: "09-12" | "12-15" | "15-18" | "18-21";
+                    };
+                    recipient: {
+                        note?: string | null;
+                        phone: string;
+                        recipientName: string;
                     };
                 };
             };
@@ -38602,6 +38707,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -38739,6 +38850,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -38876,6 +38993,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;
@@ -39061,6 +39184,12 @@ export interface operations {
                             address: string;
                             city: string;
                             district: string | null;
+                            meeting: {
+                                date: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                slot: "09-12" | "12-15" | "15-18" | "18-21";
+                            } | null;
                             note: string | null;
                             phone: string;
                             recipientName: string;

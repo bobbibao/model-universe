@@ -48282,6 +48282,28 @@ paths:
                           nullable: true
                           type: string
                           x-personal: true
+                        meeting:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            date:
+                              type: string
+                            note:
+                              nullable: true
+                              type: string
+                              x-personal: true
+                            slot:
+                              enum:
+                                - 09-12
+                                - 12-15
+                                - 15-18
+                                - 18-21
+                              type: string
+                          required:
+                            - date
+                            - slot
+                            - note
+                          type: object
                         note:
                           nullable: true
                           type: string
@@ -48304,6 +48326,7 @@ paths:
                         - district
                         - city
                         - note
+                        - meeting
                       type: object
                     remainingVnd:
                       maximum: 9007199254740991
@@ -48534,6 +48557,28 @@ paths:
                           nullable: true
                           type: string
                           x-personal: true
+                        meeting:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            date:
+                              type: string
+                            note:
+                              nullable: true
+                              type: string
+                              x-personal: true
+                            slot:
+                              enum:
+                                - 09-12
+                                - 12-15
+                                - 15-18
+                                - 18-21
+                              type: string
+                          required:
+                            - date
+                            - slot
+                            - note
+                          type: object
                         note:
                           nullable: true
                           type: string
@@ -48556,6 +48601,7 @@ paths:
                         - district
                         - city
                         - note
+                        - meeting
                       type: object
                     remainingVnd:
                       maximum: 9007199254740991
@@ -48949,6 +48995,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -48971,6 +49039,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   remainingVnd:
                     maximum: 9007199254740991
@@ -49378,6 +49447,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -49400,6 +49491,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   remainingVnd:
                     maximum: 9007199254740991
@@ -49794,6 +49886,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -49816,6 +49930,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   remainingVnd:
                     maximum: 9007199254740991
@@ -50223,6 +50338,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -50245,6 +50382,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   remainingVnd:
                     maximum: 9007199254740991
@@ -50657,6 +50795,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -50679,6 +50839,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   remainingVnd:
                     maximum: 9007199254740991
@@ -51091,6 +51252,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -51113,6 +51296,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   remainingVnd:
                     maximum: 9007199254740991
@@ -51534,6 +51718,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -51556,6 +51762,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   remainingVnd:
                     maximum: 9007199254740991
@@ -51982,6 +52189,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -52004,6 +52233,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   remainingVnd:
                     maximum: 9007199254740991
@@ -80514,6 +80744,28 @@ paths:
                           nullable: true
                           type: string
                           x-personal: true
+                        meeting:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            date:
+                              type: string
+                            note:
+                              nullable: true
+                              type: string
+                              x-personal: true
+                            slot:
+                              enum:
+                                - 09-12
+                                - 12-15
+                                - 15-18
+                                - 18-21
+                              type: string
+                          required:
+                            - date
+                            - slot
+                            - note
+                          type: object
                         note:
                           nullable: true
                           type: string
@@ -80536,6 +80788,7 @@ paths:
                         - district
                         - city
                         - note
+                        - meeting
                       type: object
                     remainingVnd:
                       maximum: 9007199254740991
@@ -80878,6 +81131,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -80900,6 +81175,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   refundedVnd:
                     maximum: 9007199254740991
@@ -81375,6 +81651,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -81397,6 +81695,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   refundedVnd:
                     maximum: 9007199254740991
@@ -81795,6 +82094,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -81817,6 +82138,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   refundedVnd:
                     maximum: 9007199254740991
@@ -82202,6 +82524,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -82224,6 +82568,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   refundedVnd:
                     maximum: 9007199254740991
@@ -82401,51 +82746,99 @@ paths:
         content:
           application/json:
             schema:
-              properties:
-                deliveryMethod:
-                  enum:
-                    - delivery
-                    - pickup
-                  type: string
-                recipient:
-                  properties:
-                    address:
-                      maxLength: 255
-                      minLength: 4
+              oneOf:
+                - properties:
+                    deliveryMethod:
+                      enum:
+                        - delivery
                       type: string
-                    city:
-                      maxLength: 255
-                      minLength: 1
-                      type: string
-                    district:
-                      maxLength: 255
-                      nullable: true
-                      type: string
-                    note:
-                      maxLength: 500
-                      nullable: true
-                      type: string
-                    phone:
-                      pattern: ^\+?[0-9\s.-]{8,15}$
-                      type: string
-                    recipientName:
-                      maxLength: 255
-                      minLength: 1
-                      type: string
-                    ward:
-                      maxLength: 255
-                      nullable: true
-                      type: string
+                    recipient:
+                      properties:
+                        address:
+                          maxLength: 255
+                          minLength: 4
+                          type: string
+                        city:
+                          maxLength: 255
+                          minLength: 1
+                          type: string
+                        district:
+                          maxLength: 255
+                          nullable: true
+                          type: string
+                        note:
+                          maxLength: 500
+                          nullable: true
+                          type: string
+                        phone:
+                          pattern: ^\+?[0-9\s.-]{8,15}$
+                          type: string
+                        recipientName:
+                          maxLength: 255
+                          minLength: 1
+                          type: string
+                        ward:
+                          maxLength: 255
+                          nullable: true
+                          type: string
+                      required:
+                        - recipientName
+                        - phone
+                        - address
+                        - city
+                      type: object
                   required:
-                    - recipientName
-                    - phone
-                    - address
-                    - city
+                    - deliveryMethod
+                    - recipient
                   type: object
-              required:
-                - deliveryMethod
-                - recipient
-              type: object
+                - properties:
+                    deliveryMethod:
+                      enum:
+                        - pickup
+                      type: string
+                    meeting:
+                      properties:
+                        date:
+                          format: date
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                          type: string
+                        note:
+                          maxLength: 500
+                          nullable: true
+                          type: string
+                        slot:
+                          enum:
+                            - 09-12
+                            - 12-15
+                            - 15-18
+                            - 18-21
+                          type: string
+                      required:
+                        - date
+                        - slot
+                      type: object
+                    recipient:
+                      properties:
+                        note:
+                          maxLength: 500
+                          nullable: true
+                          type: string
+                        phone:
+                          pattern: ^\+?[0-9\s.-]{8,15}$
+                          type: string
+                        recipientName:
+                          maxLength: 255
+                          minLength: 1
+                          type: string
+                      required:
+                        - recipientName
+                        - phone
+                      type: object
+                  required:
+                    - deliveryMethod
+                    - recipient
+                    - meeting
+                  type: object
         required: true
       responses:
         "200":
@@ -82659,6 +83052,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -82681,6 +83096,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   refundedVnd:
                     maximum: 9007199254740991
@@ -83079,6 +83495,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -83101,6 +83539,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   refundedVnd:
                     maximum: 9007199254740991
@@ -83503,6 +83942,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -83525,6 +83986,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   refundedVnd:
                     maximum: 9007199254740991
@@ -84000,6 +84462,28 @@ paths:
                         nullable: true
                         type: string
                         x-personal: true
+                      meeting:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          date:
+                            type: string
+                          note:
+                            nullable: true
+                            type: string
+                            x-personal: true
+                          slot:
+                            enum:
+                              - 09-12
+                              - 12-15
+                              - 15-18
+                              - 18-21
+                            type: string
+                        required:
+                          - date
+                          - slot
+                          - note
+                        type: object
                       note:
                         nullable: true
                         type: string
@@ -84022,6 +84506,7 @@ paths:
                       - district
                       - city
                       - note
+                      - meeting
                     type: object
                   refundedVnd:
                     maximum: 9007199254740991

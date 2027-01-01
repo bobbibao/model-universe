@@ -1950,7 +1950,7 @@
     "address": "Địa chỉ liên hệ / giao hàng",
     "city": "Tỉnh / thành phố",
     "note": "Ghi chú nhận hàng",
-    "deliveryNotice": "Hạn giữ hàng chỉ dừng lại khi shop xác nhận yêu cầu nhận hàng. Khi giao COD, bạn chỉ trả số tiền còn thiếu. Nếu nhận trực tiếp, nhân viên sẽ hẹn giờ và địa điểm với bạn.",
+    "deliveryNotice": "Hạn giữ hàng chỉ dừng lại khi shop xác nhận yêu cầu nhận hàng. Khi giao COD, bạn chỉ trả số tiền còn thiếu. Nếu nhận trực tiếp, shop xác nhận lại giờ hẹn trên đơn và gửi bạn mã nhận hàng.",
     "requestDelivery": "Gửi yêu cầu nhận hàng",
     "cancelDelivery": "Hủy yêu cầu nhận chưa xác nhận",
     "cancelNotice": "Gửi yêu cầu hủy để shop kiểm tra và xử lý tiền cọc. Shop không tự giữ lại tiền cọc của bạn.",

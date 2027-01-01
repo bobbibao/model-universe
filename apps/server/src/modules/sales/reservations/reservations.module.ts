@@ -13,6 +13,7 @@ import { LoyaltyModule } from '../../customers/loyalty/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { PaymentsFacade, PaymentsModule } from '../payments/index.js';
 import { RefundsFacade, RefundsModule } from '../refunds/index.js';
+import { ShippingModule } from '../shipping/index.js';
 import { AttachEvidenceHandler } from './application/commands/attach-evidence/attach-evidence.handler.js';
 import { CancelHoldHandler } from './application/commands/cancel-hold/cancel-hold.handler.js';
 import { ConfirmDeliveryHandler } from './application/commands/confirm-delivery/confirm-delivery.handler.js';
@@ -62,6 +63,7 @@ import { PoliciesModule } from '../../operations/policies/index.js';
     PricingModule,
     ProductsModule,
     RefundsModule,
+    ShippingModule,
     SequelizeModule.forFeature([HoldEventModel, HoldModel, HoldPaymentModel]),
   ],
   controllers: [AdminReservationController, ReservationController],

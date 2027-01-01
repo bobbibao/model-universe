@@ -132,10 +132,10 @@ export class ReservationController {
   @ApiOkResponse({ standardSchema: ownHoldResponseSchema })
   requestDelivery(
     @Param('reservationId', { schema: idSchema }) id: number,
-    @Body({ schema: requestDeliverySchema }) { deliveryMethod, recipient }: RequestDeliveryDto,
+    @Body({ schema: requestDeliverySchema }) request: RequestDeliveryDto,
     @CurrentActor() { userId }: IActor,
   ): Promise<IOwnHoldView> {
-    return this.run(id, userId, new RequestDeliveryCommand(id, userId, deliveryMethod, recipient));
+    return this.run(id, userId, new RequestDeliveryCommand(id, userId, request));
   }
 
   @Post(':reservationId/cancel-delivery')

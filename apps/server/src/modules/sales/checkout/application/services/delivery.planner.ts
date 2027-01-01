@@ -1,4 +1,3 @@
-import { randomInt } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import type { IDeliveryAddress } from '@mu/domain';
 import { InvalidRequestError } from '#common/domain/errors.js';
@@ -10,9 +9,6 @@ import { CartPricer } from './cart.pricer.js';
 export interface IPlannedDelivery extends IDeliveryPlan {
   readonly quote: IShippingQuote | null;
 }
-
-const LOWEST_CODE = 100_000;
-const HIGHEST_CODE = 999_999;
 
 @Injectable()
 export class DeliveryPlanner {
@@ -79,9 +75,7 @@ export class DeliveryPlanner {
   /** What a new order says about the visit; the customer shows the code when they collect the goods. */
   meetingOf({ meeting }: ICheckoutRequest, { meetingPlace }: IDeliveryPlan, customerUserId: number) {
     if (!meeting || !meetingPlace) return { meeting: null, handoverCode: null };
-    return {
-      meeting: { ...this.shipping.requestMeeting(meeting, meetingPlace, customerUserId) },
-      handoverCode: String(randomInt(LOWEST_CODE, HIGHEST_CODE + 1)),
-    };
+    const visit = this.shipping.requestMeeting(meeting, meetingPlace, customerUserId);
+    return { meeting: { ...visit.meeting }, handoverCode: visit.handoverCode };
   }
 }

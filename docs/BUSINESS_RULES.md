@@ -116,12 +116,12 @@ mix: capital is not revenue, taking capital or profit out is not an expense, and
 
 ### What an expense does
 
-| Category | Group | Lowers the profit |
-|---|---|---|
-| Packaging, shipping, labour, operating, marketing, technology | Operating | on its day |
-| Other | Investment and other | on its day, as before |
-| Purchase of goods | Purchase | no: the goods do, as their cost, when they are sold |
-| Equipment | Investment and other | no |
+| Category                                                      | Group                | Lowers the profit                                   |
+| ------------------------------------------------------------- | -------------------- | --------------------------------------------------- |
+| Packaging, shipping, labour, operating, marketing, technology | Operating            | on its day                                          |
+| Other                                                         | Investment and other | on its day, as before                               |
+| Purchase of goods                                             | Purchase             | no: the goods do, as their cost, when they are sold |
+| Equipment                                                     | Investment and other | no                                                  |
 
 The owner decided on 30 December 2026 that equipment does not lower the profit and that "other" still does.
 What the shop pays a customer for a unit (buyback, or the difference of a trade) books itself as a purchase. Loans on a unit
@@ -159,12 +159,18 @@ On the new server only: `/do-le` for customers, `/admin/parts` for staff.
   orders and open checkouts are counted apart: available + held = what lies on the shelf.
 - **A category** with parts or categories below it is hidden, never deleted. A hidden one hides what is below it.
 
-| Who | Reads parts | Prepares drafts, photos, models | Receives and issues | Sees costs | Counts | Prices, publishes, categories |
-|---|---|---|---|---|---|---|
-| Collaborator | yes | yes | | | | |
-| Warehouse | yes | | yes | | | |
-| Warehouse costs | yes | | | yes | | |
-| Warehouse counts | yes | | | | yes | |
-| Admin | yes | yes | yes | yes | yes | yes |
+| Who              | Reads parts | Prepares drafts, photos, models | Receives and issues | Sees costs | Counts | Prices, publishes, categories |
+| ---------------- | ----------- | ------------------------------- | ------------------- | ---------- | ------ | ----------------------------- |
+| Collaborator     | yes         | yes                             |                     |            |        |                               |
+| Warehouse        | yes         |                                 | yes                 |            |        |                               |
+| Warehouse costs  | yes         |                                 |                     | yes        |        |                               |
+| Warehouse counts | yes         |                                 |                     |            | yes    |                               |
+| Admin            | yes         | yes                             | yes                 | yes        | yes    | yes                           |
 
 Tests: `apps/server/test/catalog/parts` and `tooling/acceptance/e2e/new/parts.spec.ts`.
+
+## Held goods collected at the shop
+
+The customer chooses a day and a time the shop can keep, as in a checkout. Once staff confirm the request, the order waits
+for that visit: staff confirm the appointment, and hand the goods over for the customer's code and the rest of the money.
+Requests from before customers chose a time become an order without a visit, and staff arrange it by hand.

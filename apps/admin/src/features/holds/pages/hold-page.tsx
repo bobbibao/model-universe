@@ -22,6 +22,7 @@ import {
 import { holdStepsOf } from '../utils/hold-progress';
 import { HoldMoneySection } from '../components/hold-money-section';
 import { HoldProcessSection } from '../components/hold-process-section';
+import { wishText } from '../../orders/utils/visit';
 import { recordId } from '../../../lib/api/record-id';
 
 export const loader = ({ params }: LoaderFunctionArgs) => loadHold(recordId(params.holdId));
@@ -35,6 +36,7 @@ const Goods = ({ hold }: { readonly hold: Hold }) => {
     ['Hàng trong kho', hold.isStockHeld ? 'Đang được giữ riêng' : 'Không giữ'],
     ['Mã ưu đãi', hold.couponCode],
     ['Nhận hàng', hold.deliveryMethod && (hold.deliveryMethod === 'pickup' ? 'Tại cửa hàng' : 'Giao tận nơi')],
+    ['Khách hẹn đến', recipient?.meeting && wishText(recipient.meeting)],
     ['Người nhận', recipient && `${recipient.recipientName} · ${recipient.phone}`],
     [
       'Địa chỉ',

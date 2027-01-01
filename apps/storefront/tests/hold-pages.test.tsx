@@ -324,26 +324,61 @@ describe('the holds of a customer', () => {
   it('asks for the delivery, and takes the wish back', async () => {
     const recipient = {
       ...{ recipientName: 'An Nguyễn', phone: '0900000001', address: '1 Đường Thử', city: 'Thành phố Hồ Chí Minh' },
-      ...{ ward: null, district: null, note: 'Buổi sáng' },
+      ...{ ward: null, district: null, note: 'Buổi sáng', meeting: null },
     };
     const { callsOf } = open(holdOf(RUNNING_HOLD), {
       [DELIVERY]: {
-        body: holdOf({ ...RUNNING_HOLD, status: 'delivery_requested', deliveryMethod: 'pickup', recipient }),
+        body: holdOf({ ...RUNNING_HOLD, status: 'delivery_requested', deliveryMethod: 'delivery', recipient }),
       },
       'POST /api/v1/reservations/5/cancel-delivery': { body: holdOf(RUNNING_HOLD) },
     });
     const form = (await screen.findByRole('button', { name: 'Gửi yêu cầu nhận hàng' })).closest('form')!;
-    fireEvent.change(within(form).getByRole('combobox'), { target: { value: 'pickup' } });
     const wish = { recipientName: 'An Nguyễn', phone: '0900000001', address: '1 Đường Thử', note: 'Buổi sáng' };
     for (const [name, value] of Object.entries({ ...wish, city: 'Thành phố Hồ Chí Minh' }))
       fireEvent.change(form.querySelector(`[name="${name}"]`)!, { target: { value } });
     fireEvent.submit(form);
     expect(await screen.findByText('Thu khi nhận hàng (COD): 800.000 ₫')).toBeInTheDocument();
     expect(callsOf(DELIVERY)).toEqual([
-      { deliveryMethod: 'pickup', recipient: { ...wish, city: 'Thành phố Hồ Chí Minh' } },
+      { deliveryMethod: 'delivery', recipient: { ...wish, city: 'Thành phố Hồ Chí Minh' } },
     ]);
     await press('Hủy yêu cầu nhận chưa xác nhận');
     expect(await screen.findByRole('button', { name: 'Gửi yêu cầu nhận hàng' })).toBeInTheDocument();
+  });
+
+  it('asks to collect the goods at the shop, at a time the shop can keep', async () => {
+    const recipient = {
+      ...{ recipientName: 'An Nguyễn', phone: '0900000001', address: '2 Lê Lợi', city: 'Đà Nẵng' },
+      ...{ ward: null, district: null, note: null },
+    };
+    const meeting = { date: '2030-01-05', slot: '12-15' as const, note: null };
+    const { callsOf } = open(holdOf(RUNNING_HOLD), {
+      'GET /api/v1/shipping/showroom': {
+        body: { showroom: { name: 'Model Universe', address: '2 Lê Lợi', city: 'Đà Nẵng', leadHours: 24 } },
+      },
+      [DELIVERY]: {
+        body: holdOf({
+          ...{ ...RUNNING_HOLD, status: 'delivery_requested', deliveryMethod: 'pickup' },
+          recipient: { ...recipient, meeting },
+        }),
+      },
+    });
+    const form = (await screen.findByRole('button', { name: 'Gửi yêu cầu nhận hàng' })).closest('form')!;
+    fireEvent.change(within(form).getByRole('combobox'), { target: { value: 'pickup' } });
+    expect(await within(form).findByText('2 Lê Lợi, Đà Nẵng')).toBeInTheDocument();
+    expect(form.querySelector('[name="address"]')).toBeNull();
+    fireEvent.change(form.querySelector('[name="recipientName"]')!, { target: { value: 'An Nguyễn' } });
+    fireEvent.change(form.querySelector('[name="phone"]')!, { target: { value: '0900000001' } });
+    fireEvent.click(within(form).getAllByRole('radio', { name: /\d\d\/\d\d/ })[2]!);
+    fireEvent.click(within(form).getByRole('radio', { name: '12h – 15h' }));
+    fireEvent.submit(form);
+    expect(await screen.findByText('Lịch hẹn đến shop: 05/01/2030, 12h – 15h.')).toBeInTheDocument();
+    expect(callsOf(DELIVERY)).toEqual([
+      {
+        deliveryMethod: 'pickup',
+        recipient: { recipientName: 'An Nguyễn', phone: '0900000001' },
+        meeting: { date: expect.stringMatching(/^\d{4}-\d\d-\d\d$/), slot: '12-15' },
+      },
+    ]);
   });
 
   it('asks the shop to cancel a paid hold, with the reason', async () => {

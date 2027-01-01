@@ -127,7 +127,7 @@ describe('the deadline', () => {
 });
 
 describe('delivery', () => {
-  const contact = { ...recipient, city: 'Hà Nội', note: null };
+  const contact = { ...recipient, city: 'Hà Nội', note: null, meeting: null };
 
   it('is asked for, taken back and asked for again', () => {
     const requested = running();

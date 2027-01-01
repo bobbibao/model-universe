@@ -19,7 +19,16 @@ export const HoldsPage = ({ locale }: { readonly locale: Locale }) => {
   return (
     <PageTexts
       locale={locale}
-      namespaces={['experience', 'refundRequest', 'refusals', 'requests', 'reservation', 'serviceGuide']}
+      namespaces={[
+        'experience',
+        'fulfillment',
+        'meeting',
+        'refundRequest',
+        'refusals',
+        'requests',
+        'reservation',
+        'serviceGuide',
+      ]}
     >
       <section className="mu-wrap service-workspace py-10">
         <ServiceHeader service="reserve" title={t('title')} />

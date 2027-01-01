@@ -1950,7 +1950,7 @@
     "address": "Contact / delivery address",
     "city": "City",
     "note": "Delivery instructions",
-    "deliveryNotice": "The hold keeps counting down until the shop confirms your pickup or delivery request. With cash on delivery, you pay only the remaining balance. For pickup, staff will arrange the time and place with you.",
+    "deliveryNotice": "The hold keeps counting down until the shop confirms your pickup or delivery request. With cash on delivery, you pay only the remaining balance. For pickup, the shop confirms the time on your order and gives you a handover code.",
     "requestDelivery": "Request fulfillment",
     "cancelDelivery": "Cancel unconfirmed fulfillment request",
     "cancelNotice": "Send a cancellation request and the shop will review it and handle your deposit. The shop never keeps a deposit automatically.",

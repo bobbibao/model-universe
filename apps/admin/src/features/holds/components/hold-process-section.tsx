@@ -1,3 +1,4 @@
+import { wishText } from '../../orders/utils/visit';
 import { Button, FormPageSection, useToast } from '@mu/ui';
 import { type ReactNode, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -47,6 +48,9 @@ const DeliveryStep = ({ hold, onChanged }: IWorkProps) => {
       <p>
         Khách muốn {hold.deliveryMethod === 'pickup' ? 'đến cửa hàng nhận' : 'giao tận nơi'}. Khi xác nhận, máy tạo đơn
         hàng và chuyển tiền đã trả sang đơn đó.
+        {hold.recipient?.meeting
+          ? ` Khách hẹn ${wishText(hold.recipient.meeting)}; bạn xác nhận giờ hẹn và bàn giao ngay trên đơn.`
+          : ''}
       </p>
       {problem ? <Alert>{problem}</Alert> : null}
       <Button className="w-full" isLoading={isBusy} onClick={() => void confirm()}>

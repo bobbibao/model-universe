@@ -1,4 +1,4 @@
-import { type IRecipient, minimumHoldVnd } from '@mu/domain';
+import { type IMeetingWish, type IRecipient, minimumHoldVnd } from '@mu/domain';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import { HOLD_RULE_VERSION, holdDeadline } from './hold-terms.js';
 
@@ -21,6 +21,8 @@ export type DeliveryMethod = (typeof DELIVERY_METHODS)[number];
 
 export interface IHoldRecipient extends IRecipient {
   readonly note: string | null;
+  /** When the customer wants to come to the shop for the goods. `null` with a courier. */
+  readonly meeting: IMeetingWish | null;
 }
 
 interface IBenefitSnapshot extends Readonly<Record<string, unknown>> {

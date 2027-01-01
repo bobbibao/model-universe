@@ -1,6 +1,8 @@
+import { MEETING_SLOTS } from '@mu/domain';
 import { z } from 'zod';
 import { personal } from '#platform/http/personal.js';
 import { bankReferenceSchema, idSchema, vndSchema } from '#platform/http/request.schema.js';
+import { meetingWishSchema } from '../../../shipping/index.js';
 import { DELIVERY_METHODS, HOLD_STATUSES } from '../../domain/hold.entity.js';
 import { HOLD_PAYMENT_KINDS } from '../../domain/hold-ledger.js';
 import { HOLD_RULE_VERSION, MAX_EXTENSION_DAYS, MAX_HOLD_QUANTITY } from '../../domain/hold-terms.js';
@@ -36,21 +38,32 @@ export type CreateHoldDto = z.output<typeof createHoldSchema>;
 export const payHoldSchema = z.object({ amountVnd: vndSchema, locale: z.enum(['vi', 'en']).default('vi') });
 export type PayHoldDto = z.output<typeof payHoldSchema>;
 
-export const requestDeliverySchema = z.object({
-  deliveryMethod: z.enum(DELIVERY_METHODS),
-  recipient: z.object({
-    recipientName: text(255),
-    phone: z
-      .string()
-      .trim()
-      .regex(/^\+?[0-9\s.-]{8,15}$/, 'Enter a valid phone number.'),
-    address: z.string().trim().min(4).max(255),
-    ward: optionalText(255),
-    district: optionalText(255),
-    city: text(255),
-    note: optionalText(500),
+const contact = {
+  recipientName: text(255),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9\s.-]{8,15}$/, 'Enter a valid phone number.'),
+  note: optionalText(500),
+};
+export const requestDeliverySchema = z.discriminatedUnion('deliveryMethod', [
+  z.object({
+    deliveryMethod: z.literal('delivery'),
+    recipient: z.object({
+      ...contact,
+      address: z.string().trim().min(4).max(255),
+      ward: optionalText(255),
+      district: optionalText(255),
+      city: text(255),
+    }),
   }),
-});
+  z.object({
+    deliveryMethod: z.literal('pickup'),
+    recipient: z.object(contact),
+    /** When the customer comes; staff confirm the time on the order. */
+    meeting: meetingWishSchema,
+  }),
+]);
 export type RequestDeliveryDto = z.output<typeof requestDeliverySchema>;
 
 export const attachEvidenceSchema = z.object({ evidenceIds: z.array(idSchema).min(1).max(MAX_FILES) });
@@ -124,6 +137,9 @@ const holdSchema = z.object({
       district: personal(z.string().nullable()),
       city: personal(z.string()),
       note: personal(z.string().nullable()),
+      meeting: z
+        .object({ date: z.string(), slot: z.enum(MEETING_SLOTS), note: personal(z.string().nullable()) })
+        .nullable(),
     })
     .nullable(),
   orderId: z.int().nullable(),

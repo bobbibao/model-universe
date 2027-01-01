@@ -59,7 +59,7 @@ const OPERATIONS: Readonly<Record<string, Readonly<Record<string, object>>>> = {
     'Reservation.dispute': { reason: details },
     'Reservation.pay': { amountVnd: 200_000 },
     'Reservation.reconcile': {},
-    'Reservation.requestDelivery': { deliveryMethod: 'pickup', recipient },
+    'Reservation.requestDelivery': { deliveryMethod: 'delivery', recipient },
     'Reservation.requestRefund': money,
   },
   returnId: { 'Return.get': {}, 'Return.answer': { decision: 'accepted', expectedVersion } },

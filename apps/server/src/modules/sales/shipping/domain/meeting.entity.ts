@@ -1,7 +1,11 @@
+import { randomInt } from 'node:crypto';
 import { type IMeetingPlace, type IMeetingWish, MEETING_MAX_DAYS_AHEAD, meetingProblem } from '@mu/domain';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 
 const HOUR_MS = 3_600_000;
+/** Always six digits. */
+const LOWEST_CODE = 100_000;
+const HIGHEST_CODE = 999_999;
 
 interface IRequestedMeeting extends IMeetingWish {
   readonly address: string;
@@ -45,11 +49,19 @@ export const assertMeetingPossible = (wish: IMeetingWish, leadHours: number, now
   throw new InvalidRequestError(message, { reason: 'MEETING_INVALID' });
 };
 
+/** The customer shows it when they collect the goods. */
+export const newHandoverCode = (): string => String(randomInt(LOWEST_CODE, HIGHEST_CODE + 1));
+
 export class Meeting {
   private constructor(private current: IMeeting) {}
 
   /** Of a new order: the shop still has to confirm it. */
-  static request(wish: IMeetingWish, { address, city }: IMeetingPlace, customerUserId: number, now: Date): Meeting {
+  static request(
+    wish: IMeetingWish,
+    { address, city }: Pick<IMeetingPlace, 'address' | 'city'>,
+    customerUserId: number,
+    now: Date,
+  ): Meeting {
     const requested = { address, city, ...wish };
     return new Meeting({
       status: 'WAITING_FOR_APPOINTMENT',

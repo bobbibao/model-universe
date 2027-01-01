@@ -19,7 +19,7 @@ import { type IShippingOptions, SHIPPING_OPTIONS } from './application/settings/
 import { AddressChecker } from './application/packing/address.checker.js';
 import { type IPackItem, PackagePlanner } from './application/packing/package.planner.js';
 import type { IShippingQuote } from './domain/carrier-quote.js';
-import { assertMeetingPossible, type IMeeting, Meeting } from './domain/meeting.entity.js';
+import { assertMeetingPossible, type IMeeting, Meeting, newHandoverCode } from './domain/meeting.entity.js';
 import type { IShipment } from './domain/shipment.entity.js';
 
 export interface IParcelInfo extends Pick<
@@ -30,6 +30,12 @@ export interface IParcelInfo extends Pick<
   readonly trackingCode: string | null;
   /** As it was packed; empty when staff measured the parcel themselves. */
   readonly productNames: readonly string[];
+}
+
+/** Orders keep both: staff confirm the time, and the customer shows the code. */
+export interface IRequestedVisit {
+  readonly meeting: IMeeting;
+  readonly handoverCode: string;
 }
 
 /** What the books keep of a waybill. */
@@ -70,8 +76,15 @@ export class ShippingFacade {
   }
 
   /** What a new order says about the visit. */
-  requestMeeting(wish: IMeetingWish, place: IMeetingPlace, customerUserId: number): IMeeting {
-    return Meeting.request(wish, place, customerUserId, new Date()).props;
+  requestMeeting(
+    wish: IMeetingWish,
+    place: Pick<IMeetingPlace, 'address' | 'city'>,
+    customerUserId: number,
+  ): IRequestedVisit {
+    return {
+      meeting: { ...Meeting.request(wish, place, customerUserId, new Date()).props },
+      handoverCode: newHandoverCode(),
+    };
   }
 
   /** The address with the names of the carrier's areas; throws when the carrier does not know them. */

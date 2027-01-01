@@ -6,7 +6,7 @@ import { Meeting } from '#modules/sales/shipping/domain/meeting.entity.js';
 const now = new Date('2026-12-05T03:00:00Z');
 const APPOINTMENT = new Date('2026-12-07T05:00:00Z');
 const wish: IMeetingWish = { date: '2026-12-07', slot: '12-15', note: null };
-const requested = () => Meeting.request(wish, { address: '1 Lê Lợi', city: 'Đà Nẵng', leadHours: 24 }, 1, now);
+const requested = () => Meeting.request(wish, { address: '1 Lê Lợi', city: 'Đà Nẵng' }, 1, now);
 const confirmed = () => {
   const meeting = requested();
   meeting.confirm('1 Lê Lợi', APPOINTMENT, 9, now);

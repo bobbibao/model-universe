@@ -143,10 +143,24 @@ const running = async (paidVnd = 200_000, change: object = {}) => {
   await transfer(id, paidVnd);
   return id;
 };
-const askForDelivery = (id: number, deliveryMethod = 'delivery', status = 200) =>
+const askForDelivery = (id: number, status = 200) =>
   send(
     `reservations/${id}/delivery`,
-    { deliveryMethod, recipient: { ...recipient, note: 'Gọi trước' } },
+    { deliveryMethod: 'delivery', recipient: { ...recipient, note: 'Gọi trước' } },
+    customer,
+    status,
+  );
+const SHOWROOM = { name: 'Model Universe', address: '2 Lê Lợi', city: 'Đà Nẵng', phone: '0901234567' };
+/** In Vietnam, `days` from now. */
+const dayAhead = (days: number) => new Date(Date.now() + (days * 24 + 7) * 3_600_000).toISOString().slice(0, 10);
+const askToCollect = (id: number, date = dayAhead(3), status = 200) =>
+  send<IOwnHoldView & { reason?: string }>(
+    `reservations/${id}/delivery`,
+    {
+      deliveryMethod: 'pickup',
+      recipient: { recipientName: 'Trần Lan', phone: '0912345678' },
+      meeting: { date, slot: '12-15' },
+    },
     customer,
     status,
   );
@@ -284,7 +298,7 @@ describe('money staff saw at the bank', () => {
     expect(new Set(history.map((one) => Object.keys(one).sort().join()))).toEqual(new Set([entry.join()]));
     // Nothing counts until staff settled it.
     expect(await transfer(id, 1)).toMatchObject({ paidVnd: 200_000 });
-    await askForDelivery(id, 'delivery', 409);
+    await askForDelivery(id, 409);
   });
 
   it('never wakes an expired hold', async () => {
@@ -463,6 +477,38 @@ describe('the order of a hold', () => {
     expect(await orderRow(orderId)).toMatchObject({ payment_status: 'PAID', payment_plan: 'full', prepaid_vnd: PRICE });
   });
 
+  it('waits for the visit the customer asked for, and is paid at the handover', async () => {
+    const id = await running();
+    expect(await askToCollect(id, undefined, 409)).toMatchObject({ reason: 'SHOWROOM_MISSING' });
+    const saved = await request(app.getHttpServer())
+      .put('/api/v1/admin/shipping/showroom')
+      .set(signedInAs(admin))
+      .send(SHOWROOM);
+    expect(saved.status).toBe(200);
+    expect(await askToCollect(id, dayAhead(-1), 400)).toMatchObject({ reason: 'MEETING_INVALID' });
+    const date = dayAhead(3);
+    expect(await askToCollect(id, date)).toMatchObject({
+      status: 'delivery_requested',
+      deliveryMethod: 'pickup',
+      recipient: { address: '2 Lê Lợi', city: 'Đà Nẵng', meeting: { date, slot: '12-15', note: null } },
+    });
+
+    const { orderId } = await act(id, 'confirm-delivery', {});
+    const order = (await orderRow(orderId)) as { handover_code: string };
+    expect(order).toMatchObject({
+      fulfillment_method: 'DIRECT_MEETING',
+      address: '2 Lê Lợi',
+      prepaid_vnd: 200_000,
+      handover_code: expect.stringMatching(/^\d{6}$/),
+      meeting: { status: 'WAITING_FOR_APPOINTMENT', requested: { date, slot: '12-15' } },
+    });
+    const at = `${date}T13:00:00+07:00`;
+    await send(`admin/orders/${orderId}/meeting/confirm`, { address: '2 Lê Lợi', at }, admin, 204);
+    const handover = { handoverCode: order.handover_code, itemsChecked: true, moneyVerified: true };
+    await send(`admin/orders/${orderId}/handover`, { ...handover, amountVnd: PRICE - 200_000 }, admin, 204);
+    expect(await orderRow(orderId)).toMatchObject({ status: 'DELIVERED', payment_status: 'PAID' });
+  });
+
   it('gives the goods back once when it is cancelled, and the hold follows', async () => {
     const couponCode = await addVoucher();
     const { totalVnd } = await send<IHoldQuote>('reservations/quote', { productId, quantity: 1, couponCode });
@@ -623,7 +669,7 @@ describe('who may do what', () => {
       ['cancel-delivery', {}],
       ['payment-link', { amountVnd: 1 }],
       ['evidence', { evidenceIds: [1] }],
-      ['delivery', { deliveryMethod: 'pickup', recipient }],
+      ['delivery', { deliveryMethod: 'delivery', recipient }],
     ] as const)
       await send(`reservations/${id}/${action}`, body, stranger, 404);
     expect((await get<IOwnHoldView[]>('reservations', stranger)).map((hold) => hold.id)).not.toContain(id);

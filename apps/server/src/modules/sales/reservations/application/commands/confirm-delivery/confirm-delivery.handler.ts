@@ -5,6 +5,7 @@ import { IdentityFacade } from '../../../../../customers/identity/index.js';
 import { LoyaltyFacade } from '../../../../../customers/loyalty/index.js';
 import { OrdersFacade } from '../../../../orders/index.js';
 import { PaymentsFacade } from '../../../../payments/index.js';
+import { ShippingFacade } from '../../../../shipping/index.js';
 import type { Hold, IHoldRecipient } from '../../../domain/hold.entity.js';
 import { HoldChanger } from '../../services/hold.changer.js';
 
@@ -25,6 +26,7 @@ export class ConfirmDeliveryHandler implements ICommandHandler<ConfirmDeliveryCo
     private readonly stock: StockFacade,
     private readonly loyalty: LoyaltyFacade,
     private readonly identity: IdentityFacade,
+    private readonly shipping: ShippingFacade,
   ) {}
 
   async execute({ holdId, staffUserId }: ConfirmDeliveryCommand): Promise<void> {
@@ -60,7 +62,8 @@ export class ConfirmDeliveryHandler implements ICommandHandler<ConfirmDeliveryCo
   private async placeOrder(hold: Hold, recipient: IHoldRecipient, transaction: ITransaction): Promise<number> {
     const { props, isPaidInFull, couponCode } = hold;
     const { customerUserId, productId, productName, imageUrl, quantity, unitPriceVnd, snapshot } = props;
-    const { note, ...contact } = recipient;
+    const { note, meeting, ...contact } = recipient;
+    const visit = meeting && this.shipping.requestMeeting(meeting, contact, customerUserId);
     const orderId = await this.orders.place(
       {
         customerUserId,
@@ -76,11 +79,11 @@ export class ConfirmDeliveryHandler implements ICommandHandler<ConfirmDeliveryCo
         couponCode,
         freeshipCode: null,
         benefitSnapshot: props.benefitSnapshot,
-        // Staff arrange the delivery with the customer.
-        fulfillmentMethod: null,
+        // Without a visit staff arrange the delivery with the customer.
+        fulfillmentMethod: visit ? 'DIRECT_MEETING' : null,
         shippingQuote: null,
-        meeting: null,
-        handoverCode: null,
+        meeting: visit && { ...visit.meeting },
+        handoverCode: visit?.handoverCode ?? null,
         recipient: contact,
         area: null,
         note: orderNote(hold, note),

@@ -11,6 +11,7 @@ import { useShownTime } from '@/hooks/use-shown-time';
 import { HoldHistory } from './hold-history';
 import { acceptedTermsOf, canAskDelivery, canCancel, deadlineTextOf, type Hold } from '../utils/hold';
 import { isPayable, isUnderReview, mainAmountOf, takesEvidence } from '../utils/hold';
+import { visitDay } from '@/features/orders/utils/order';
 import { type HoldDelivery, HoldDeliveryForm } from './hold-delivery-form';
 import { HoldPayment } from './hold-payment';
 
@@ -57,9 +58,10 @@ const Evidence = ({ evidence }: Pick<Hold, 'evidence'>) => {
 /** Where the goods go once the shop confirms. */
 const Asked = ({ hold: { deliveryMethod, recipient, remainingVnd } }: IHoldProps) => {
   const t = useTranslations('reservation');
+  const tFulfillment = useTranslations('fulfillment');
   const { money } = useShopFormat();
   if (!recipient) return null;
-  const { recipientName, phone, address, ward, district, city, note } = recipient;
+  const { recipientName, phone, address, ward, district, city, note, meeting } = recipient;
   return (
     <div className="space-y-1 rounded-xl border border-slate-200 p-4 text-sm">
       <h3 className="font-bold">
@@ -69,6 +71,14 @@ const Asked = ({ hold: { deliveryMethod, recipient, remainingVnd } }: IHoldProps
         {recipientName} · {phone}
       </p>
       <p>{[address, ward, district, city].filter(Boolean).join(', ')}</p>
+      {meeting ? (
+        <p>
+          {tFulfillment('order.visitPlanned', {
+            date: visitDay(meeting.date),
+            slot: tFulfillment(`slots.${meeting.slot}`),
+          })}
+        </p>
+      ) : null}
       {note ? <p className="mu-note">{note}</p> : null}
       <p className="mu-note">{t('codBalance', { amount: money(remainingVnd) })}</p>
     </div>
