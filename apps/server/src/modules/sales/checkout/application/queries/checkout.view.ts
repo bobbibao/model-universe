@@ -17,7 +17,9 @@ type Shown =
 
 export interface ICheckoutView extends Pick<ICheckoutSession, Shown>, ICheckoutPayment {
   readonly paymentPlan: 'deposit' | 'full';
-  /** Paid in cash on delivery. */
+  /** The customer comes to see and take the goods at the shop. */
+  readonly isPickup: boolean;
+  /** Paid in cash on delivery, or at the shop. */
   readonly balanceVnd: number;
   /** The page counts down against the clock of the server. */
   readonly serverTime: Date;
@@ -38,6 +40,7 @@ export const toCheckoutView = ({ props }: CheckoutSession, payment: ICheckoutPay
     upfrontDueVnd: props.upfrontDueVnd,
     depositDueVnd: props.depositDueVnd,
     balanceVnd: props.totalVnd - props.upfrontDueVnd,
+    isPickup: props.plan.meetingPlace !== null,
     paymentPlan: props.request.paymentPlan,
     expiresAt: props.expiresAt,
     serverTime: new Date(),

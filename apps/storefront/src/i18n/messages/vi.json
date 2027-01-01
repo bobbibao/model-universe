@@ -2876,6 +2876,8 @@
     "grandTotal": "Tổng cộng",
     "transferNow": "Chuyển khoản ngay",
     "courierCollects": "Shipper thu khi giao",
+    "paidAtShop": "Trả tại cửa hàng",
+    "splitNotePickup": "Bạn chuyển {now} bây giờ để giữ mẫu, trả {later} tại cửa hàng khi nhận hàng — tổng đúng {total}.",
     "splitNote": "Đã gồm phí ship. Bạn chuyển {now} bây giờ, khi nhận hàng trả shipper {later} — tổng đúng {total}.",
     "shipping": "Phí vận chuyển",
     "nothingLater": "Không còn",

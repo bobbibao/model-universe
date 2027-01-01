@@ -106,6 +106,7 @@ export const checkoutResponseSchema = z.object({
   expiresAt: z.iso.datetime(),
   serverTime: z.iso.datetime(),
   carrierName: z.string().nullable(),
+  isPickup: z.boolean(),
   payment: paymentLinkResponseSchema.nullable(),
   /** A transfer that was too small: the shop gives it back, and the customer pays again. */
   underpaid: z.object({ expectedVnd: vnd, reference: z.string().nullable() }).nullable(),

@@ -28,7 +28,15 @@ export const quoteOf = (values: Partial<CartQuote> = {}): CartQuote => ({
 });
 
 export const sessionOf = (values: Partial<CheckoutSession> = {}): CheckoutSession => ({
-  ...{ id: 8, status: 'OPEN', orderId: null, paymentPlan: 'deposit', carrierName: 'GHN', underpaid: null },
+  ...{
+    id: 8,
+    status: 'OPEN',
+    orderId: null,
+    paymentPlan: 'deposit',
+    carrierName: 'GHN',
+    isPickup: false,
+    underpaid: null,
+  },
   ...{ subtotalVnd: 1_000_000, discountVnd: 100_000, shippingFeeVnd: 37_000, shippingDiscountVnd: 30_000 },
   ...{ totalVnd: 907_000, upfrontDueVnd: 90_000, depositDueVnd: 90_000, balanceVnd: 817_000 },
   ...{ expiresAt: '2026-12-24T03:30:00.000Z', serverTime: '2026-12-24T03:00:00.000Z' },

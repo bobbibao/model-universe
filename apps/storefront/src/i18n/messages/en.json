@@ -2876,6 +2876,8 @@
     "grandTotal": "Total",
     "transferNow": "Transfer now",
     "courierCollects": "Courier collects",
+    "paidAtShop": "Pay at the shop",
+    "splitNotePickup": "Transfer {now} now to keep the model and pay {later} at the shop when you collect it, {total} in all.",
     "splitNote": "Shipping included. Transfer {now} now and pay the courier {later} on delivery, {total} in all.",
     "shipping": "Shipping",
     "nothingLater": "Nothing",

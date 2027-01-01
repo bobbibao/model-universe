@@ -548,6 +548,17 @@ describe('the checkout', () => {
     expect(screen.queryByText('Phiên thanh toán MUC8')).not.toBeInTheDocument();
   });
 
+  it('says that who comes to the shop pays the rest there', async () => {
+    const visit = sessionOf({ isPickup: true, carrierName: null, shippingFeeVnd: 0, shippingDiscountVnd: 0 });
+    fakeVisitorApi({ ...CHECKOUT, 'GET /api/v1/checkout/sessions': { body: [visit] } });
+    show(await CartPage(props()));
+    await screen.findByText(/^Cần thanh toán/);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Tiếp tục thanh toán' })[0]!);
+    const dialog = await screen.findByRole('dialog', { name: 'Quét mã QR để thanh toán' });
+    expect(await within(dialog).findByText('Trả tại cửa hàng')).toBeInTheDocument();
+    expect(dialog).not.toHaveTextContent(/shipper|vận chuyển/i);
+  });
+
   it('keeps a payment that waits above the bag, until the customer gives it up', async () => {
     const { callsOf } = fakeVisitorApi({
       ...{ ...CHECKOUT, 'GET /api/v1/checkout/sessions': { body: [sessionOf()] } },

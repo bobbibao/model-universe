@@ -66076,6 +66076,8 @@ paths:
                       maximum: 9007199254740991
                       minimum: -9007199254740991
                       type: integer
+                    isPickup:
+                      type: boolean
                     orderId:
                       maximum: 9007199254740991
                       minimum: -9007199254740991
@@ -66194,6 +66196,7 @@ paths:
                     - expiresAt
                     - serverTime
                     - carrierName
+                    - isPickup
                     - payment
                     - underpaid
                   type: object
@@ -66421,6 +66424,8 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isPickup:
+                    type: boolean
                   orderId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -66539,6 +66544,7 @@ paths:
                   - expiresAt
                   - serverTime
                   - carrierName
+                  - isPickup
                   - payment
                   - underpaid
                 type: object
@@ -66596,6 +66602,8 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isPickup:
+                    type: boolean
                   orderId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -66714,6 +66722,7 @@ paths:
                   - expiresAt
                   - serverTime
                   - carrierName
+                  - isPickup
                   - payment
                   - underpaid
                 type: object
@@ -66771,6 +66780,8 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  isPickup:
+                    type: boolean
                   orderId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -66889,6 +66900,7 @@ paths:
                   - expiresAt
                   - serverTime
                   - carrierName
+                  - isPickup
                   - payment
                   - underpaid
                 type: object

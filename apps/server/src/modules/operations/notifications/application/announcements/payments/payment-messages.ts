@@ -105,6 +105,10 @@ const REASONS: Readonly<Record<string, string>> = {
   PAYMENT_REFERENCE_REUSED: 'mã giao dịch đã được ghi nhận cho khoản khác',
   PREPAYMENT_AMOUNT: 'số tiền không khớp khoản cần thanh toán',
   WAYBILL_EXISTS: 'đơn đã có vận đơn',
+  PRICE_CHANGED: 'giá đã đổi trong lúc khách trả tiền',
+  OUT_OF_STOCK: 'hàng đã bán hết',
+  COUPON_USED_UP: 'mã giảm giá đã hết lượt',
+  COUPON_EXPIRED: 'mã giảm giá đã hết hạn',
 };
 
 const problemText = (payment: PaymentProblemDetectedPayload): string => {

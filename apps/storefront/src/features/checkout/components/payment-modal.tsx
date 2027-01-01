@@ -32,7 +32,7 @@ const SessionOrder = ({ session, dueVnd }: ISessionProps & { readonly dueVnd: nu
   const t = useTranslations('checkoutPayment');
   const { money } = useShopFormat();
   const { paymentPlan, subtotalVnd, discountVnd, shippingFeeVnd, shippingDiscountVnd, carrierName } = session;
-  const { totalVnd, balanceVnd } = session;
+  const { totalVnd, balanceVnd, isPickup } = session;
   const shippingVnd = Math.max(0, shippingFeeVnd - shippingDiscountVnd);
   return (
     <aside className="pay-qr-order" aria-label={t('orderHeading')}>
@@ -43,17 +43,26 @@ const SessionOrder = ({ session, dueVnd }: ISessionProps & { readonly dueVnd: nu
       <dl>
         <Row label={t('merchandise')} value={money(subtotalVnd)} />
         {discountVnd > 0 && <Row label={t('discountLine')} value={`−${money(discountVnd)}`} />}
-        <Row
-          label={carrierName ? t('shippingBy', { carrier: carrierName }) : t('shipping')}
-          value={shippingVnd > 0 ? money(shippingVnd) : t('shippingFree')}
-        />
+        {!isPickup && (
+          <Row
+            label={carrierName ? t('shippingBy', { carrier: carrierName }) : t('shipping')}
+            value={shippingVnd > 0 ? money(shippingVnd) : t('shippingFree')}
+          />
+        )}
         <Row label={t('grandTotal')} value={money(totalVnd)} tone="total" />
         <Row label={t('transferNow')} value={money(dueVnd)} tone="now" />
-        <Row label={t('courierCollects')} value={balanceVnd > 0 ? money(balanceVnd) : t('nothingLater')} />
+        <Row
+          label={t(isPickup ? 'paidAtShop' : 'courierCollects')}
+          value={balanceVnd > 0 ? money(balanceVnd) : t('nothingLater')}
+        />
       </dl>
       {balanceVnd > 0 && (
         <p className="pay-qr-locked">
-          {t('splitNote', { now: money(dueVnd), total: money(totalVnd), later: money(balanceVnd) })}
+          {t(isPickup ? 'splitNotePickup' : 'splitNote', {
+            now: money(dueVnd),
+            total: money(totalVnd),
+            later: money(balanceVnd),
+          })}
         </p>
       )}
       <p className="checkout-qr-waiting">

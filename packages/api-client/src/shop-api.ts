@@ -32245,6 +32245,7 @@ export interface operations {
                         /** Format: date-time */
                         expiresAt: string;
                         id: number;
+                        isPickup: boolean;
                         orderId: number | null;
                         payment: {
                             accountName: string | null;
@@ -32374,6 +32375,7 @@ export interface operations {
                         /** Format: date-time */
                         expiresAt: string;
                         id: number;
+                        isPickup: boolean;
                         orderId: number | null;
                         payment: {
                             accountName: string | null;
@@ -32442,6 +32444,7 @@ export interface operations {
                         /** Format: date-time */
                         expiresAt: string;
                         id: number;
+                        isPickup: boolean;
                         orderId: number | null;
                         payment: {
                             accountName: string | null;
@@ -32510,6 +32513,7 @@ export interface operations {
                         /** Format: date-time */
                         expiresAt: string;
                         id: number;
+                        isPickup: boolean;
                         orderId: number | null;
                         payment: {
                             accountName: string | null;
