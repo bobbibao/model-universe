@@ -1,0 +1,4 @@
+/* The page of a failure stands alone, without the shop around it. */
+body:has(> .page-error) > :not(.page-error) {
+  display: none;
+}
