@@ -149,7 +149,7 @@ won on the wheel, or part of a sale: a code that an admin gives a start and an e
 codes `FREESHIP30` and `FREESHIP50` from before are stopped once, when `FREESHIP10` is added; an admin may start them again.
 
 **Gifts.** A gift can also ask for a group: new or pre-owned goods, metal build or kits, brands, categories. Kinds of a group
-narrow each other (new *and* Bandai), values of one kind widen it (Bandai *or* Kotobukiya). Goods added later belong to their
+narrow each other (new _and_ Bandai), values of one kind widen it (Bandai _or_ Kotobukiya). Goods added later belong to their
 groups by themselves. Loose parts and goods of partners are in no group. A card shows the gift when it is in stock and that
 product alone is enough for it.
 
@@ -158,7 +158,7 @@ a video of the opening of the parcel. Later the customer writes to the shop. Eac
 orders from before keep their 720 (30 days). The points of an order may still wait for up to 30 days, as the policy says.
 
 **Notices for the owner.** An alert leads to the page where its work is done, and closes by itself once that work is done
-there. The dashboard counts what waits for an answer: partners and their goods, buyback, pawn, returns, holds, messages, point
+there; the one about a cancelled order only once all of its money went back. The dashboard counts what waits for an answer: partners and their goods, buyback, pawn, returns, holds, messages, point
 claims, costs to approve, and proposals of the AI and of connected applications.
 
 Tests: `apps/server/test/customers/loyalty`, `apps/server/test/sales/gifts`, `apps/server/test/sales/returns`,

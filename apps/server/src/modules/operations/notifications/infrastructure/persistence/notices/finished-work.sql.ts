@@ -30,9 +30,9 @@ export const SETTLE_FINISHED_WORK = `
                              WHERE parcel.order_id = sale.id AND parcel.status <> 'CANCELLED')))
         OR (kind IN ('shipment_progress', 'delivery_failed') AND sale.status IN ('DELIVERED', 'CANCELLED'))
         OR (kind = 'refund_due' AND thing = 'order'
-            AND EXISTS (SELECT 1 FROM refunds.money_operation refund
-                         WHERE refund.purpose = 'purchase_refund' AND refund.entity_id = sale.id
-                           AND refund.status = 'completed'))
+            AND (SELECT coalesce(sum(refund.amount_vnd), 0) FROM refunds.money_operation refund
+                  WHERE refund.purpose = 'purchase_refund' AND refund.entity_id = sale.id
+                    AND refund.status = 'completed') >= sale.prepaid_vnd - sale.cancellation_fee_vnd)
     UNION ALL
     SELECT told.id
       FROM told JOIN refunds.money_operation refund ON refund.id = told.thing_id

@@ -401,6 +401,22 @@ describe('the admin site', () => {
     expect(settled.body).toMatchObject({ items: [{ resolvedByUserId: null }, { resolvedByUserId: null }] });
   });
 
+  it('keeps the alert about a cancelled order until all of its money went back', async () => {
+    const order = { status: 'CANCELLED', prepaid_vnd: 500_000, cancellation_fee_vnd: 50_000 };
+    const { id: orderId } = await addOrder(sequelize, [], order);
+    await alert({ kind: 'refund_due', orderId, dedupeKey: `order:${orderId}:refund-due` });
+    const openAfterRefund = async (amountVnd: number) => {
+      await insertRow(sequelize, 'refunds.money_operation', {
+        ...{ purpose: 'purchase_refund', entity_id: orderId, amount_vnd: amountVnd, requested_by_user_id: 1 },
+        ...{ request_key: `part-${amountVnd}`, request_digest: '-', status: 'completed', details: '{}' },
+        ...{ created_at: new Date(), updated_at: new Date() },
+      });
+      return (await items('admin/notifications/alerts?status=open')).length;
+    };
+    expect(await openAfterRefund(200_000)).toBe(1);
+    expect(await openAfterRefund(250_000)).toBe(0);
+  });
+
   it('pops up only new alerts about orders', async () => {
     const live = async (query = '') =>
       (await get(`admin/notifications/alerts/live${query}`, staff).expect(200)).body as unknown;
