@@ -1,4 +1,4 @@
-import { Arrive, CountUp, Icon, type IconName, Money } from '@mu/ui';
+import { Arrive, arrivingRow, cn, CountUp, Icon, type IconName, Money } from '@mu/ui';
 import { Link } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
@@ -92,28 +92,33 @@ const QUICK_LINKS = [
 
 const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist-ink';
 
+interface IRow extends ITile {
+  /** Its place in the list, which comes in row by row. */
+  readonly index: number;
+}
+
 /** Waits for somebody: on the dark panel, where the eye goes first. */
-const WorkItem = ({ to, label, detail, count, iconName }: ITile) => (
-  <li className="border-t border-night-line">
+const WorkItem = ({ to, label, detail, count, iconName, index }: IRow) => (
+  <li {...arrivingRow(index)}>
     <Link
       to={to}
-      className="group/work grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-xl py-3.5 text-night-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist"
+      className="group/work grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-2xl bg-night-raised/70 px-3.5 py-2.5 text-night-ink transition-colors duration-200 hover:bg-night-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist"
     >
       <Icon name={iconName} size={20} />
       <span className="text-base font-semibold">{label}</span>
       <span className="flex items-center gap-3 text-2xl font-semibold tabular-nums transition-transform duration-200 ease-mu before:size-1.5 before:rounded-full before:bg-gold group-hover/work:-translate-x-1">
         {count}
       </span>
-      <span className="col-span-3 text-sm text-night-muted">{detail}</span>
+      <span className="col-span-2 col-start-2 text-xs text-night-muted">{detail}</span>
     </Link>
   </li>
 );
 
-const QuietItem = ({ to, label, detail, count, iconName }: ITile) => (
-  <li className="border-mist-line not-first:border-t">
+const QuietItem = ({ to, label, detail, count, iconName, index }: IRow) => (
+  <li {...arrivingRow(index)}>
     <Link
       to={to}
-      className={`group/work grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl px-1 py-2.5 text-mist-ink transition-colors duration-200 hover:bg-mist-card ${FOCUS_RING}`}
+      className={`group/work grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl bg-mist/80 py-2 pr-3.5 pl-2 text-mist-ink transition-colors duration-200 hover:bg-mist-deep ${FOCUS_RING}`}
     >
       <span className="row-span-2 inline-flex size-10 items-center justify-center rounded-xl bg-night text-night-ink transition-transform duration-200 ease-mu group-hover/work:scale-105">
         <Icon name={iconName} size={18} />
@@ -142,36 +147,38 @@ export const AttentionBoard = ({ attention, role, isWide = false }: IAttentionBo
   return (
     <section
       aria-labelledby="attention"
-      className={isWide ? 'grid items-start gap-5 lg:grid-cols-3' : 'flex h-full flex-col gap-4'}
+      className={isWide ? 'grid gap-4 lg:grid-cols-3' : 'flex h-full flex-col gap-4'}
     >
-      <Arrive order={2} className="rounded-mist bg-night px-5 pt-5 pb-2 text-night-ink">
-        <h2 id="attention" className="text-xl font-semibold tracking-tight">
-          Việc cần xử lý
-        </h2>
-        <p className="mt-1 mb-4 text-sm text-night-muted">
-          {waitingCount > 0 ? `${waitingCount} đầu việc đang chờ xử lý` : 'Mọi đầu việc đang gọn gàng'}
-        </p>
+      <Arrive from="right" order={3} className="overflow-clip rounded-mist bg-night p-3 text-night-ink">
+        <div className="px-2 pt-2 pb-3.5">
+          <h2 id="attention" className="text-xl font-semibold tracking-tight">
+            Việc cần xử lý
+          </h2>
+          <p className="mt-1 text-sm text-night-muted">
+            {waitingCount > 0 ? `${waitingCount} đầu việc đang chờ xử lý` : 'Mọi đầu việc đang gọn gàng'}
+          </p>
+        </div>
         {waiting.length > 0 ? (
-          <ul>
-            {waiting.map((tile) => (
-              <WorkItem key={tile.to} {...tile} />
+          <ul className="space-y-1.5">
+            {waiting.map((tile, index) => (
+              <WorkItem key={tile.to} {...tile} index={index} />
             ))}
           </ul>
         ) : null}
       </Arrive>
-      <Arrive order={4}>
-        <ul>
+      <Arrive from="right" order={5} className="overflow-clip rounded-mist bg-mist-card p-3">
+        <ul className="space-y-1.5">
           {tiles
             .filter((tile) => !waits(tile))
-            .map((tile) => (
-              <QuietItem key={tile.to} {...tile} />
+            .map((tile, index) => (
+              <QuietItem key={tile.to} {...tile} index={index} />
             ))}
         </ul>
       </Arrive>
-      <Arrive order={6} className={isWide ? undefined : 'flex flex-1 flex-col'}>
+      <Arrive from="right" order={7} className={cn('grid', !isWide && 'grow')}>
         <Link
           to="/orders?attention=unpaid"
-          className={`flex-1 block rounded-mist bg-mist-deep p-5 text-mist-ink transition-transform duration-200 ease-mu hover:-translate-y-0.5 ${FOCUS_RING}`}
+          className={`flex flex-col justify-center rounded-mist bg-mist-deep p-5 text-mist-ink transition-transform duration-200 ease-mu hover:-translate-y-0.5 ${FOCUS_RING}`}
         >
           <span className="flex items-center gap-2 text-sm font-medium">
             <Icon name="wallet" size={18} />

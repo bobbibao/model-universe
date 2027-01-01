@@ -1,4 +1,4 @@
-import { Button, formatDate, getVietnamClockParts, Icon, RevealText } from '@mu/ui';
+import { Arrive, Button, formatDate, getVietnamClockParts, Icon, RevealText } from '@mu/ui';
 import { Link } from 'react-router';
 import type { IAdminSession } from '../../session/utils/session';
 import { mayOpenPath } from '../../shell/utils/navigation';
@@ -30,9 +30,9 @@ export const DashboardBand = ({ session, waitingCount }: IDashboardBandProps) =>
       <div className="min-w-0">
         <h2 className="sr-only">Bảng điều hành</h2>
         <h1 className="text-3xl leading-tight font-semibold tracking-[-0.035em] text-mist-ink sm:text-[2.5rem]">
-          <RevealText text={`${greetingOf(Number(clock.slice(0, 2)))}, ${firstNameOf(session.name)}`} />
+          <RevealText startMs={120} text={`${greetingOf(Number(clock.slice(0, 2)))}, ${firstNameOf(session.name)}`} />
         </h1>
-        <p className="mt-1 flex animate-rise [animation-delay:160ms] flex-wrap gap-x-2 text-sm text-mist-muted tabular-nums">
+        <p className="mt-1 flex animate-appear [animation-delay:420ms] flex-wrap gap-x-2 text-sm text-mist-muted tabular-nums">
           <span>{formatDate(now)}</span>
           <span aria-hidden="true">·</span>
           <span>{clock.slice(0, 5)} giờ Việt Nam</span>
@@ -48,7 +48,7 @@ export const DashboardBand = ({ session, waitingCount }: IDashboardBandProps) =>
           </span>
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2.5">
+      <Arrive from="right" order={2} className="flex flex-wrap items-center gap-2.5">
         {mayOpenPath(session.role, '/analytics') ? (
           <Button asChild size="sm" variant="mist">
             <Link to="/analytics">
@@ -65,7 +65,7 @@ export const DashboardBand = ({ session, waitingCount }: IDashboardBandProps) =>
             </Link>
           </Button>
         ) : null}
-      </div>
+      </Arrive>
     </header>
   );
 };

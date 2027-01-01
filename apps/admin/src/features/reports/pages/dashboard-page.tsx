@@ -1,3 +1,4 @@
+import { Arrive } from '@mu/ui';
 import { type LoaderFunctionArgs, useLoaderData, useLocation, useNavigation, useSearchParams } from 'react-router';
 import { PeriodFilter } from '../../../components/filters/period-filter';
 import { readPeriod } from '../../../lib/dates/period';
@@ -29,6 +30,9 @@ const useNextSearch = (): URLSearchParams | null => {
   return state === 'loading' && location.pathname === pathname ? new URLSearchParams(location.search) : null;
 };
 
+/** What slides in from a side is cut at the edge of the sheet, and the page does not scroll sideways meanwhile. */
+const SHEET = '-mx-4 overflow-x-clip px-4 text-mist-ink sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6';
+
 export const Page = () => {
   const data = useLoaderData<typeof loader>();
   const [, setSearch] = useSearchParams();
@@ -42,23 +46,27 @@ export const Page = () => {
 
   if (!report)
     return (
-      <div className="space-y-6 text-mist-ink">
+      <div className={`${SHEET} space-y-6`}>
         {band}
         <AttentionBoard attention={attention} role={session.role} isWide />
-        <QuickLinks role={session.role} />
+        <Arrive order={6}>
+          <QuickLinks role={session.role} />
+        </Arrive>
       </div>
     );
 
   return (
-    <div {...pendingArea(nextSearch !== null)} className="group/figures space-y-5 text-mist-ink">
+    <div {...pendingArea(nextSearch !== null)} className={`${SHEET} group/figures space-y-5`}>
       {band}
-      <PeriodFilter
-        look="mist"
-        period={period}
-        onChange={({ from, to }) => {
-          setSearch({ from, to }, { preventScrollReset: true });
-        }}
-      />
+      <Arrive from="left" order={2}>
+        <PeriodFilter
+          look="mist"
+          period={period}
+          onChange={({ from, to }) => {
+            setSearch({ from, to }, { preventScrollReset: true });
+          }}
+        />
+      </Arrive>
       <p role="status" className="sr-only">
         {nextSearch ? 'Đang tải số liệu của kỳ mới' : ''}
       </p>
@@ -71,7 +79,9 @@ export const Page = () => {
           <HeadlineFigures report={report} action={<ReportDownload report={report} />} />
         </div>
       </div>
-      <QuickLinks role={session.role} />
+      <Arrive>
+        <QuickLinks role={session.role} />
+      </Arrive>
       <BusinessResults report={report} />
     </div>
   );

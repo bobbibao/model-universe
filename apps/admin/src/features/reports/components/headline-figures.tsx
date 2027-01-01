@@ -1,4 +1,14 @@
-import { Arrive, CountUp, formatCompactVnd, Icon, type IconName, LineChartCard, Money, PillChoice } from '@mu/ui';
+import {
+  Arrive,
+  arrivingRow,
+  CountUp,
+  formatCompactVnd,
+  Icon,
+  type IconName,
+  LineChartCard,
+  Money,
+  PillChoice,
+} from '@mu/ui';
 import { type ReactNode, useState } from 'react';
 import { Figure } from './figure';
 import { FigureStrip } from './figure-strip';
@@ -19,7 +29,7 @@ const Trend = ({ report: { series, granularity } }: { readonly report: BusinessR
   return (
     <LineChartCard
       look="mist"
-      className="h-full"
+      className="min-w-0"
       title={`${MEASURES[measure]} theo ${granularity === 'day' ? 'ngày' : 'tháng'}`}
       subtitle={measure === 'profitVnd' ? 'Kỳ chưa đủ dữ liệu đối soát được để trống.' : undefined}
       headerAction={
@@ -39,6 +49,7 @@ const Trend = ({ report: { series, granularity } }: { readonly report: BusinessR
       values={series.map((point) => point[measure])}
       formatValue={(value) => formatCompactVnd(value)}
       height={290}
+      isFilling
       emptyLabel="Chưa có số liệu trong kỳ"
     />
   );
@@ -51,7 +62,11 @@ const CHIP_TONES = {
 } as const;
 
 const Chip = ({ tone, children }: { readonly tone: keyof typeof CHIP_TONES; readonly children: ReactNode }) => (
-  <span className={`inline-flex rounded-full px-2.5 py-0.5 font-medium ${CHIP_TONES[tone]}`}>{children}</span>
+  <span
+    className={`inline-flex animate-pop rounded-full px-2.5 py-0.5 font-medium [animation-delay:700ms] ${CHIP_TONES[tone]}`}
+  >
+    {children}
+  </span>
 );
 
 interface IDeltaProps {
@@ -92,7 +107,7 @@ interface ICardProps {
 const KeyCard = ({ label, iconName, value, detail, order }: ICardProps) => (
   <Arrive
     order={order}
-    className="@container relative flex min-w-0 snap-start flex-col rounded-mist bg-mist-card p-4 pt-14 transition-colors duration-250 hover:bg-mist-deep/70 sm:p-5 sm:pt-16"
+    className="@container relative flex min-w-0 snap-start flex-col rounded-mist bg-mist-card p-4 pt-14 sm:p-5 sm:pt-16"
   >
     <dt className="order-2 mt-1 text-sm font-medium text-mist-muted">
       <Icon name={iconName} size={24} className="absolute top-4 left-4 text-mist-ink sm:top-5 sm:left-5" />
@@ -110,7 +125,7 @@ const KeyCard = ({ label, iconName, value, detail, order }: ICardProps) => (
 const Profit = ({ report: { current } }: { readonly report: BusinessReport }) => {
   const { profitVnd, marginPercent } = current;
   return (
-    <Arrive order={6} className="@container min-w-0 rounded-mist bg-mist-card p-5">
+    <Arrive from="left" order={5} className="@container min-w-0 rounded-mist bg-mist-card p-5">
       <dt className="text-lg font-semibold tracking-tight">Lợi nhuận</dt>
       <dd className="mt-1.5">
         <Figure>
@@ -143,19 +158,43 @@ const Profit = ({ report: { current } }: { readonly report: BusinessReport }) =>
   );
 };
 
-const Delivered = ({ report: { current } }: { readonly report: BusinessReport }) => (
-  <Arrive order={7} className="@container min-w-0 flex-1 rounded-mist bg-mist-card p-5">
-    <dt className="text-lg font-semibold tracking-tight">Đã giao</dt>
-    <dd className="mt-1 text-4xl leading-tight font-semibold tracking-[-0.04em] tabular-nums">
-      <Figure>
-        <CountUp value={current.orders}>{(shown) => `${countText(shown)} đơn`}</CountUp>
-      </Figure>
-    </dd>
-    <dd className="mt-2 text-xs text-mist-muted">
-      <Figure skeletonClassName="w-1/2">{`${current.cancelledOrders} hủy · ${current.refundedOrders} hoàn`}</Figure>
-    </dd>
-  </Arrive>
-);
+/** What became of the orders of the period, in the words of the report. */
+const Delivered = ({ report: { current } }: { readonly report: BusinessReport }) => {
+  const rows = [
+    ['Sản phẩm đã bán', current.soldUnits],
+    ['Đơn hủy', current.cancelledOrders],
+    ['Đơn có hoàn tiền', current.refundedOrders],
+  ] as const;
+  return (
+    <Arrive from="left" order={7} className="flex min-w-0 grow flex-col overflow-clip rounded-mist bg-mist-card p-5">
+      <dt className="text-lg font-semibold tracking-tight">Đã giao</dt>
+      <dd className="mt-1 text-4xl leading-tight font-semibold tracking-[-0.04em] tabular-nums">
+        <Figure>
+          <CountUp value={current.orders}>{(shown) => `${countText(shown)} đơn`}</CountUp>
+        </Figure>
+      </dd>
+      <dd className="mt-3 grow">
+        <ul className="flex h-full flex-col gap-1.5 text-sm">
+          {rows.map(([label, count], index) => {
+            const { className, style } = arrivingRow(index);
+            return (
+              <li
+                key={label}
+                style={style}
+                className={`flex min-h-10 grow items-center justify-between gap-2 rounded-2xl bg-mist/80 px-3.5 text-mist-muted ${className}`}
+              >
+                {label}
+                <Figure className="min-w-8 text-right font-semibold text-mist-ink tabular-nums">
+                  {countText(count)}
+                </Figure>
+              </li>
+            );
+          })}
+        </ul>
+      </dd>
+    </Arrive>
+  );
+};
 
 interface IHeadlineFiguresProps {
   readonly report: BusinessReport;
@@ -216,14 +255,15 @@ export const HeadlineFigures = ({ report, action }: IHeadlineFiguresProps) => {
           detail={`${countText(stock.units)} chiếc hiện tại`}
         />
       </FigureStrip>
-      <div className="grid flex-1 gap-4 @3xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
+      {/* Above the room that the row of cards keeps below itself, which would take the clicks otherwise. */}
+      <div className="relative grid flex-1 gap-4 @3xl:grid-cols-[minmax(0,15.5rem)_minmax(0,1fr)]">
         <dl className="grid gap-4 text-mist-ink @xl:max-@3xl:grid-cols-2 @3xl:flex @3xl:flex-col">
           <Profit report={report} />
           <Delivered report={report} />
         </dl>
         <Arrive
-          order={8}
-          className="min-w-0 transition-opacity duration-250 ease-mu group-data-[pending=true]/figures:opacity-45 group-data-[pending=true]/figures:delay-120"
+          order={6}
+          className="grid min-w-0 transition-opacity duration-250 ease-mu group-data-[pending=true]/figures:opacity-45 group-data-[pending=true]/figures:delay-120"
         >
           <Trend report={report} />
         </Arrive>

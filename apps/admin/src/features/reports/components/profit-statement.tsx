@@ -34,7 +34,7 @@ export const ProfitStatement = ({ report, look = 'paper' }: IProfitStatementProp
       look={look}
       className={isMist ? undefined : 'p-4 sm:p-5'}
     >
-      <dl className="text-sm tabular-nums">
+      <dl className={cn('text-sm tabular-nums', isMist && 'flex grow flex-col justify-between')}>
         {rows.map(({ label, amountVnd, isTotal }, index) => {
           const isProfit = index === rows.length - 1;
           const tone = amountVnd !== null && amountVnd < 0 ? 'danger' : 'success';

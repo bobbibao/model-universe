@@ -145,7 +145,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
       className="bg-mist lg:bg-mist-bright lg:p-3 lg:before:absolute lg:before:inset-3 lg:before:rounded-[38px] lg:before:bg-mist dark:bg-mist dark:lg:bg-night"
       sidebarClassName={cn(
         // The button on the edge stands half outside.
-        'relative my-3 ml-3 rounded-mist border-r-0 bg-night transition-[width] duration-300 ease-mu lg:h-auto lg:overflow-visible',
+        'relative my-3 ml-3 animate-arrive rounded-mist border-r-0 bg-night [--from-x:-7rem] [--from-y:0rem] transition-[width] duration-300 ease-mu lg:h-auto lg:overflow-visible',
         isMenuNarrow ? 'lg:w-[72px]' : 'lg:w-62',
       )}
       sidebar={
@@ -163,7 +163,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
           </MobileMenu>
         ) : null
       }
-      headerClassName="min-h-16 border-b-0 bg-mist px-3 backdrop-blur-none sm:px-6 lg:bg-transparent dark:bg-mist dark:lg:bg-transparent"
+      headerClassName="min-h-16 animate-arrive [--from-y:-4rem] [animation-delay:60ms] border-b-0 bg-mist px-3 backdrop-blur-none sm:px-6 lg:bg-transparent dark:bg-mist dark:lg:bg-transparent"
       headerStart={<strong className="hidden truncate font-semibold text-mist-ink sm:block">{title}</strong>}
       headerEnd={
         <>

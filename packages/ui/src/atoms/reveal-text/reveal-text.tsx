@@ -1,37 +1,24 @@
-const STEP_MS = 16;
+const STEP_MS = 75;
 
 export interface IRevealTextProps {
   readonly text: string;
+  /** When the first word starts. */
+  readonly startMs?: number | undefined;
 }
 
-/** A short title whose letters rise into view one after the other. Screen readers get the text in one piece. */
-export const RevealText = ({ text }: IRevealTextProps) => {
-  // Composed, so that a Vietnamese letter and its marks move as one.
-  const words = text.normalize('NFC').split(' ');
-  const startOf = (wordIndex: number): number =>
-    words.slice(0, wordIndex).reduce((sum, word) => sum + word.length + 1, 0);
-  return (
-    <>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">
-        {words.map((word, wordIndex) => (
-          <span key={wordIndex}>
-            {wordIndex > 0 ? ' ' : null}
-            {/* The room above and below is for the marks of the letters, which the edge would cut. */}
-            <span className="-my-[0.25em] inline-flex overflow-clip py-[0.25em] align-baseline">
-              {Array.from(word, (letter, index) => (
-                <span
-                  key={index}
-                  className="inline-block animate-letter"
-                  style={{ animationDelay: `${(startOf(wordIndex) + index) * STEP_MS}ms` }}
-                >
-                  {letter}
-                </span>
-              ))}
-            </span>
+/** A title whose words rise into their line one after the other. Screen readers get the text in one piece. */
+export const RevealText = ({ text, startMs = 0 }: IRevealTextProps) => (
+  <>
+    <span className="sr-only">{text}</span>
+    <span aria-hidden="true">
+      {text.split(' ').map((word, index) => (
+        <span key={index}>
+          {index > 0 ? ' ' : null}
+          <span className="inline-block animate-word" style={{ animationDelay: `${startMs + index * STEP_MS}ms` }}>
+            {word}
           </span>
-        ))}
-      </span>
-    </>
-  );
-};
+        </span>
+      ))}
+    </span>
+  </>
+);

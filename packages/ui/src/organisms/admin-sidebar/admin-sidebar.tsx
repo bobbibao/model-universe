@@ -14,6 +14,11 @@ const DARK_FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 
 const WORDS_CLASS =
   'transition-[opacity,translate] delay-[calc(var(--row,0)*18ms)] duration-250 ease-mu group-data-[collapsed=true]/menu:-translate-x-2 group-data-[collapsed=true]/menu:opacity-0 group-data-[collapsed=true]/menu:delay-0 group-data-[collapsed=true]/menu:duration-150';
 
+const ENTRY_MS = 1600;
+/** Only while the menu itself is new: a search brings rows back at once. */
+const ROW_ENTRY_CLASS =
+  'group-data-[new=true]/menu:animate-pop group-data-[new=true]/menu:[animation-delay:calc(260ms+var(--row)*38ms)]';
+
 const NAV_ITEM_BASE_CLASS = cn(
   'relative flex min-h-11 w-full items-center gap-2.5 rounded-[14px] px-[15px] py-1.5 text-left text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ease-mu',
   DARK_FOCUS_RING,
@@ -164,7 +169,7 @@ const AdminNavRow = ({ item, row, isCollapsed, onWiden, onNavigate, renderLink }
 
   if (hasChildren) {
     return (
-      <li style={rowStyle} data-marked={isItemActive && !isParentOnly}>
+      <li style={rowStyle} className={ROW_ENTRY_CLASS} data-marked={isItemActive && !isParentOnly}>
         <button
           type="button"
           title={shownTitle}
@@ -229,7 +234,7 @@ const AdminNavRow = ({ item, row, isCollapsed, onWiden, onNavigate, renderLink }
   }
 
   return (
-    <li style={rowStyle} data-marked={isItemActive}>
+    <li style={rowStyle} className={ROW_ENTRY_CLASS} data-marked={isItemActive}>
       {renderSidebarAnchor(
         {
           href: item.href,
@@ -272,6 +277,15 @@ export const AdminSidebar = ({
   className,
 }: IAdminSidebarProps): JSX.Element => {
   const [searchText, setSearchText] = useState('');
+  const [isNew, setIsNew] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsNew(false);
+    }, ENTRY_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
   const handleClose = (): void => {
     setSearchText('');
     onOpenChange?.(false);
@@ -339,6 +353,7 @@ export const AdminSidebar = ({
       <aside
         data-open={isOpen ? 'true' : 'false'}
         data-collapsed={isCollapsed ? 'true' : 'false'}
+        data-new={isNew ? 'true' : 'false'}
         className={cn(
           'group/menu fixed inset-y-0 left-0 z-50 flex h-dvh w-68 shrink-0 flex-col bg-night text-night-ink transition-transform duration-200 ease-mu lg:relative lg:inset-auto lg:z-auto lg:h-auto lg:translate-x-0',
           isOpen ? 'translate-x-0 shadow-mu-md' : '-translate-x-full',

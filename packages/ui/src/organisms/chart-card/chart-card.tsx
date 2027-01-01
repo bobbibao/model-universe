@@ -248,7 +248,7 @@ export const ChartCard = ({
   <section
     className={cn(
       look === 'mist'
-        ? 'rounded-mist bg-mist-card p-5 text-mist-ink sm:p-6'
+        ? 'flex flex-col rounded-mist bg-mist-card p-5 text-mist-ink sm:p-6'
         : 'rounded-card border border-stroke bg-surface px-5 pt-6 pb-5 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7',
       className,
     )}
@@ -273,7 +273,7 @@ export const ChartCard = ({
       {headerAction !== undefined ? <div className="shrink-0">{headerAction}</div> : null}
     </div>
 
-    <div className={cn('mt-4', look === 'mist' ? MIST_CHART_LOOK : CHART_LOOK)}>
+    <div className={cn('mt-4', look === 'mist' ? cn('flex grow flex-col', MIST_CHART_LOOK) : CHART_LOOK)}>
       {isLoading ? (
         <div className="flex h-60 items-center justify-center" aria-busy="true">
           {look === 'mist' ? <ChartSkeleton label={loadingLabel} /> : <Spinner size="lg" label={loadingLabel} />}
@@ -281,8 +281,8 @@ export const ChartCard = ({
       ) : isEmpty ? (
         <p
           className={cn(
-            'flex h-60 items-center justify-center text-sm',
-            look === 'mist' ? 'text-mist-muted' : 'text-body dark:text-bodydark2',
+            'flex items-center justify-center text-sm',
+            look === 'mist' ? 'min-h-28 grow text-mist-muted' : 'h-60 text-body dark:text-bodydark2',
           )}
         >
           {emptyLabel}
@@ -310,6 +310,8 @@ export interface ILineChartCardProps {
   readonly locale?: UiLocale | undefined;
   readonly formatValue?: ((value: number) => string) | undefined;
   readonly height?: number | undefined;
+  /** A `mist` chart as high as the room its card has, and never lower than `height`. */
+  readonly isFilling?: boolean | undefined;
   readonly emptyLabel?: string | undefined;
   readonly loadingLabel?: string | undefined;
   readonly className?: string | undefined;
@@ -330,6 +332,7 @@ export const LineChartCard = ({
   locale = 'vi',
   formatValue,
   height = 300,
+  isFilling = false,
   emptyLabel,
   loadingLabel,
   className,
@@ -402,6 +405,18 @@ export const LineChartCard = ({
     [comparison, seriesName, values],
   );
 
+  const chart = (chartHeight: number | string): ReactNode => (
+    <LazyApexChart
+      look={look}
+      type="area"
+      options={options}
+      series={series}
+      height={chartHeight}
+      chartComponent={chartComponent}
+      loadingLabel={loadingLabel}
+    />
+  );
+
   return (
     <ChartCard
       look={look}
@@ -414,15 +429,14 @@ export const LineChartCard = ({
       loadingLabel={loadingLabel}
       className={className}
     >
-      <LazyApexChart
-        look={look}
-        type="area"
-        options={options}
-        series={series}
-        height={height}
-        chartComponent={chartComponent}
-        loadingLabel={loadingLabel}
-      />
+      {isFilling ? (
+        // The drawing stands free in its room: in the flow it would hold the card open at its old height.
+        <div className="relative grow" style={{ minHeight: height }}>
+          <div className="absolute inset-0">{chart('100%')}</div>
+        </div>
+      ) : (
+        chart(height)
+      )}
     </ChartCard>
   );
 };

@@ -31,7 +31,7 @@ export const FormPageSection = ({
       data-slot="form-page-section"
       className={cn(
         isMist
-          ? 'rounded-mist bg-mist-card p-5 text-mist-ink sm:p-6'
+          ? 'flex flex-col rounded-mist bg-mist-card p-5 text-mist-ink sm:p-6'
           : 'rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm sm:p-6 dark:border-strokedark dark:bg-boxdark',
         className,
       )}
@@ -55,7 +55,8 @@ export const FormPageSection = ({
         </div>
         {hasActions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
-      <div className="mt-5 space-y-4">{children}</div>
+      {/* In the new look a card may be higher than its content; a part with `grow` then takes the room. */}
+      <div className={cn('mt-5', isMist ? 'flex grow flex-col gap-4' : 'space-y-4')}>{children}</div>
     </section>
   );
 };

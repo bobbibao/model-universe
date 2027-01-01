@@ -1,1 +1,1 @@
-export { Arrive, type IArriveProps } from './arrive';
+export { Arrive, arrivingRow, type IArriveProps } from './arrive';

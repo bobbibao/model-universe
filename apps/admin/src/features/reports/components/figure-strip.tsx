@@ -84,7 +84,8 @@ export const FigureStrip = ({ label, title, description, action, children }: IFi
         data-before={isBefore}
         data-after={isAfter}
         onScroll={look}
-        className="fades-at-edges no-scrollbar grid grid-cols-2 gap-3 rounded-mist text-mist-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist-ink max-sm:first:*:col-span-2 sm:snap-x sm:snap-proximity sm:auto-cols-[calc((100%-1rem)/2)] sm:grid-flow-col sm:grid-cols-none sm:gap-4 sm:overflow-x-auto sm:overflow-y-hidden sm:scroll-smooth @3xl:auto-cols-[calc((100%-2rem)/3)] @6xl:auto-cols-fr"
+        // The room below the cards is theirs to slide in from, and the next row takes it back.
+        className="fades-at-edges no-scrollbar grid grid-cols-2 gap-3 text-mist-ink outline-none focus-visible:*:outline-2 focus-visible:*:-outline-offset-2 focus-visible:*:outline-mist-steel max-sm:first:*:col-span-2 sm:-mb-22 sm:snap-x sm:snap-proximity sm:auto-cols-[calc((100%-1rem)/2)] sm:grid-flow-col sm:grid-cols-none sm:gap-4 sm:overflow-x-auto sm:pb-22 sm:overflow-y-hidden sm:scroll-smooth @3xl:auto-cols-[calc((100%-2rem)/3)] @6xl:auto-cols-fr"
       >
         {children}
       </dl>

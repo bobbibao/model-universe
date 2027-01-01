@@ -120,17 +120,17 @@
   --color-store-text: #eaecef;
   --color-store-muted: #848e9c;
 
-  /* Admin site, "xanh sương": mist blue ground and cards, near-black for what leads. `.dark` below has the night values. */
-  --color-mist: #e5eff8;
-  --color-mist-card: #d6e5ef;
-  --color-mist-deep: #c1d8e7;
-  --color-mist-bright: #f2f7fb;
-  --color-mist-line: #b7ccd9;
+  /* Admin site, "xanh sương": a light mist blue ground, cards close to white, near-black for what leads. `.dark` below has the night values. */
+  --color-mist: #eaf3fa;
+  --color-mist-card: #fbfdff;
+  --color-mist-deep: #d8e7f2;
+  --color-mist-bright: #ffffff;
+  --color-mist-line: #cfdfea;
   --color-mist-ink: #0a1015;
-  --color-mist-muted: #445866;
-  --color-mist-steel: #48677c;
-  --color-mist-haze: #8aa8bc;
-  --color-mist-shade: rgb(10 16 21 / 0.1);
+  --color-mist-muted: #4a5f6e;
+  --color-mist-steel: #4f7088;
+  --color-mist-haze: #9db8ca;
+  --color-mist-shade: rgb(79 112 136 / 0.13);
   --color-mist-good: #bfe0cf;
   --color-mist-good-ink: #1f5a41;
   --color-night: #0a1015;
@@ -180,10 +180,12 @@
   /* Motion */
   --ease-mu: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-promo-shimmer: promo-shimmer 1.4s linear infinite;
-  --animate-rise: rise 0.42s var(--ease-mu) both;
-  --animate-unfold: unfold 0.2s var(--ease-mu);
-  --animate-arrive: arrive 0.72s var(--ease-mu) backwards;
-  --animate-letter: letter 0.62s var(--ease-mu) backwards;
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-arrive: arrive 0.85s var(--ease-glide) backwards;
+  --animate-arrive-row: arrive-row 0.6s var(--ease-glide) backwards;
+  --animate-word: word 0.7s var(--ease-glide) backwards;
+  --animate-pop: pop 0.5s var(--ease-glide) backwards;
+  --animate-appear: appear 0.35s ease-out backwards;
   --animate-grow-x: grow-x 0.9s var(--ease-mu) backwards;
   --animate-confirm: confirm 0.6s var(--ease-mu);
   --animate-page-progress: page-progress 1.6s var(--ease-mu) infinite;
@@ -194,31 +196,41 @@
     }
   }
 
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
-
-  @keyframes unfold {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-  }
-
-  /* A card comes up from below, a little tilted, and settles. */
+  /* A block slides in from the side its `--from-x` and `--from-y` name, and is solid well before it stands still. */
   @keyframes arrive {
     from {
       opacity: 0;
-      transform: translateY(28px) rotate(0.7deg) scale(0.97);
+      transform: translate(var(--from-x, 0), var(--from-y, 5.5rem));
+    }
+    45% {
+      opacity: 1;
     }
   }
 
-  @keyframes letter {
+  @keyframes arrive-row {
     from {
-      transform: translateY(112%);
+      opacity: 0;
+      transform: translateX(3.5rem);
+    }
+  }
+
+  @keyframes word {
+    from {
+      opacity: 0;
+      transform: translateY(0.85em);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
     }
   }
 

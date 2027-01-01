@@ -20,14 +20,15 @@ export const LoadingWorkspace = () => {
       <title>Model Universe</title>
       <div
         aria-hidden="true"
-        className={`relative my-3 ml-3 hidden shrink-0 space-y-5 rounded-mist bg-night p-4 lg:block ${isMenuSavedNarrow() ? 'w-[72px]' : 'w-62'}`}
+        // An answer that comes at once shows no placeholder, only the sheet on which everything then arrives.
+        className={`relative my-3 animate-appear [animation-delay:280ms] ml-3 hidden shrink-0 space-y-5 rounded-mist bg-night p-4 lg:block ${isMenuSavedNarrow() ? 'w-[72px]' : 'w-62'}`}
       >
         <Skeleton tone="night" className="h-10 w-full rounded-[14px]" />
         {Array.from({ length: 9 }, (_, index) => (
           <Skeleton key={index} tone="night" shape="pill" className="h-4 w-4/5" />
         ))}
       </div>
-      <main className="relative min-w-0 flex-1 px-4 py-5 sm:px-6">
+      <main className="relative min-w-0 animate-appear [animation-delay:280ms] flex-1 px-4 py-5 sm:px-6">
         <p role="status" className="sr-only">
           {LABEL}
         </p>

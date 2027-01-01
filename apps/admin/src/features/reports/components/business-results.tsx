@@ -1,5 +1,7 @@
 import {
   Arrive,
+  arrivingRow,
+  cn,
   Button,
   DonutChartCard,
   formatCompactVnd,
@@ -23,11 +25,11 @@ import { reportRows } from '../utils/report-file';
 const UNKNOWN = 'Chưa đủ dữ liệu';
 
 const Amounts = ({ rows }: { readonly rows: ReturnType<typeof benefitsOf> }) => (
-  <dl className="text-sm tabular-nums">
+  <dl className="flex grow flex-col text-sm tabular-nums">
     {rows.map(({ label, amountVnd, isTotal }) => (
       <div
         key={label}
-        className={`flex items-baseline justify-between gap-4 ${isTotal ? '-mx-3 mt-1 rounded-xl bg-mist-deep px-3 py-2.5 font-semibold text-mist-ink' : 'border-mist-line py-2.5 text-mist-muted not-first:border-t'}`}
+        className={`flex items-center justify-between gap-4 ${isTotal ? '' : 'grow'} ${isTotal ? '-mx-3 mt-1 rounded-xl bg-mist-deep px-3 py-2.5 font-semibold text-mist-ink' : 'border-mist-line py-2.5 text-mist-muted not-first:border-t'}`}
       >
         <dt>{label}</dt>
         <dd className="shrink-0 text-right">
@@ -49,6 +51,7 @@ const Note = ({ children }: { readonly children: ReactNode }) => (
 );
 
 /** The bars compare; the figure at the end of each says how much. */
+const FEW_PRODUCTS = 4;
 const BestSellers = ({ report: { current } }: { readonly report: BusinessReport }) => {
   const [isByAmount, setIsByAmount] = useState(false);
   const products = isByAmount ? current.topProductsByRevenue : current.topProducts;
@@ -74,9 +77,9 @@ const BestSellers = ({ report: { current } }: { readonly report: BusinessReport 
       }
     >
       {products.length > 0 ? (
-        <ol className="space-y-4">
+        <ol className="flex grow flex-col justify-between gap-4 overflow-x-clip">
           {products.map((product, index) => (
-            <li key={product.productId}>
+            <li key={product.productId} {...arrivingRow(index)}>
               <div className="flex items-baseline justify-between gap-4 text-sm font-medium">
                 <span className="min-w-0 truncate" title={product.name}>
                   {product.name}
@@ -90,7 +93,7 @@ const BestSellers = ({ report: { current } }: { readonly report: BusinessReport 
                   className={`h-full origin-left animate-grow-x rounded-full transition-[width] duration-500 ease-mu [animation-play-state:paused] group-data-[seen=true]/arrive:[animation-play-state:running] ${index === 0 ? 'bg-mist-ink' : 'bg-mist-steel'}`}
                   style={{
                     width: `${(valueOf(product) / highest) * 100}%`,
-                    animationDelay: `${180 + index * 55}ms`,
+                    animationDelay: `${420 + index * 75}ms`,
                   }}
                 />
               </div>
@@ -98,7 +101,9 @@ const BestSellers = ({ report: { current } }: { readonly report: BusinessReport 
           ))}
         </ol>
       ) : (
-        <p className="py-8 text-center text-sm text-mist-muted">Chưa giao hàng nào trong kỳ</p>
+        <p className="flex min-h-20 grow items-center justify-center text-sm text-mist-muted">
+          Chưa giao hàng nào trong kỳ
+        </p>
       )}
     </FormPageSection>
   );
@@ -142,9 +147,13 @@ const Expenses = ({ report: { current } }: { readonly report: BusinessReport }) 
         </Figure>
       }
     >
-      <ul className="mt-4 text-sm text-mist-ink">
-        {groups.map(({ category, amountVnd, slice }) => (
-          <li key={category} className="flex items-center gap-3 border-mist-line py-2.5 not-first:border-t">
+      <ul className="mt-4 overflow-x-clip text-sm text-mist-ink">
+        {groups.map(({ category, amountVnd, slice }, index) => (
+          <li
+            key={category}
+            style={arrivingRow(index).style}
+            className={`flex items-center gap-3 border-mist-line py-2.5 not-first:border-t ${arrivingRow(index).className}`}
+          >
             <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${slice[0]}`} />
             <span className="min-w-0 flex-1">{CATEGORY_LABELS[category]}</span>
             <span className="text-mist-muted tabular-nums">{formatVnd(amountVnd)}</span>
@@ -168,9 +177,10 @@ const Expenses = ({ report: { current } }: { readonly report: BusinessReport }) 
 const Stock = ({ stock }: Pick<BusinessReport, 'stock'>) => (
   <FormPageSection
     look="mist"
+    className="@container"
     title="Vốn trong kho hiện tại"
     actions={
-      <Button asChild size="sm" variant="mist" className="bg-mist-bright">
+      <Button asChild size="sm" variant="mist">
         <Link to="/products/report">
           Mở báo cáo kho
           <Icon name="arrow" size={15} className="-rotate-45" />
@@ -178,42 +188,46 @@ const Stock = ({ stock }: Pick<BusinessReport, 'stock'>) => (
       </Button>
     }
   >
-    <dl className="grid grid-cols-2 gap-5 text-sm [&>div+div]:border-l [&>div+div]:border-mist-line [&>div+div]:pl-5">
-      <div>
-        <dt className="text-mist-muted">Sản phẩm trong kho</dt>
-        <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{stock.units}</dd>
+    <div className="grid grow gap-x-10 gap-y-5 @3xl:grid-cols-2">
+      <div className="space-y-4">
+        <dl className="grid grid-cols-2 gap-3 text-sm *:rounded-2xl *:bg-mist/80 *:p-4">
+          <div>
+            <dt className="text-mist-muted">Sản phẩm trong kho</dt>
+            <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{stock.units}</dd>
+          </div>
+          <div>
+            <dt className="text-mist-muted">Giá trị tham chiếu</dt>
+            <dd className="mt-1">
+              <Money
+                amountVnd={stock.referenceValueVnd}
+                className="text-xl font-semibold tracking-tight text-mist-ink dark:text-mist-ink"
+              />
+            </dd>
+          </div>
+        </dl>
+        <Note>
+          {stock.uncostedUnits} sản phẩm thiếu giá vốn · {stock.undatedUnits} sản phẩm chưa có ngày nhập. Số tồn là lúc
+          này, không phải cuối kỳ đã chọn.
+        </Note>
       </div>
-      <div>
-        <dt className="text-mist-muted">Giá trị tham chiếu</dt>
-        <dd className="mt-1">
-          <Money
-            amountVnd={stock.referenceValueVnd}
-            className="text-2xl font-semibold tracking-tight text-mist-ink dark:text-mist-ink"
-          />
-        </dd>
-      </div>
-    </dl>
-    <Note>
-      {stock.uncostedUnits} sản phẩm thiếu giá vốn · {stock.undatedUnits} sản phẩm chưa có ngày nhập. Số tồn là lúc này,
-      không phải cuối kỳ đã chọn.
-    </Note>
-    {stock.aging.length > 0 ? (
-      <div className="text-sm">
-        <h3 className="mb-1 font-semibold">Hơn 90 ngày chưa nhập thêm</h3>
-        <ul>
-          {stock.aging.map(({ id, name, stock: units, lastReceivedAt }) => (
-            <li key={id} className="flex justify-between gap-4 border-mist-line py-2 not-first:border-t">
-              <Link to={`/products/${id}`} className="wrap-anywhere hover:underline">
-                {name}
-              </Link>
-              <span className="shrink-0 text-mist-muted">
-                {units} chiếc · {formatDate(lastReceivedAt)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ) : null}
+      {stock.aging.length > 0 ? (
+        <div className="text-sm">
+          <h3 className="mb-1 font-semibold">Hơn 90 ngày chưa nhập thêm</h3>
+          <ul>
+            {stock.aging.map(({ id, name, stock: units, lastReceivedAt }) => (
+              <li key={id} className="flex justify-between gap-4 border-mist-line py-2 not-first:border-t">
+                <Link to={`/products/${id}`} className="wrap-anywhere hover:underline">
+                  {name}
+                </Link>
+                <span className="shrink-0 text-mist-muted">
+                  {units} chiếc · {formatDate(lastReceivedAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
   </FormPageSection>
 );
 
@@ -247,38 +261,60 @@ export const ReportDownload = ({ report }: { readonly report: BusinessReport }) 
   );
 };
 
+const Benefits = ({ report: { current } }: { readonly report: BusinessReport }) => (
+  <FormPageSection look="mist" title="Ưu đãi đã dùng" description="Theo đơn đã giao">
+    <Amounts rows={benefitsOf(current)} />
+    <Note>
+      {current.quality.missingListUnits > 0
+        ? `${current.quality.missingListUnits} sản phẩm thiếu giá gốc lúc bán nên chưa tính được tổng ưu đãi. `
+        : ''}
+      Cửa hàng chịu {formatVnd(current.promotions.confirmedShopFundedVnd)} theo các đơn có ghi nguồn ưu đãi.
+    </Note>
+  </FormPageSection>
+);
+
+/** Cards one below the other; the last one takes the room that is left, so that both columns end together. */
+const Column = ({ from, children }: { readonly from: 'left' | 'right'; readonly children: readonly ReactNode[] }) => (
+  <div className="flex min-w-0 flex-col gap-4">
+    {children.map((card, index) => (
+      <Arrive
+        key={index}
+        from={from}
+        order={index}
+        className={cn('grid min-w-0', index === children.length - 1 && 'grow')}
+      >
+        {card}
+      </Arrive>
+    ))}
+  </div>
+);
+
 /** Where the money of a period went. Every figure comes from the server; what nobody can know yet says so. */
 export const BusinessResults = ({ report }: { readonly report: BusinessReport }) => {
   const { current } = report;
+  const statement = <ProfitStatement report={report} look="mist" />;
+  const benefits = <Benefits report={report} />;
+  const expenses = <Expenses report={report} />;
+  const bestSellers = <BestSellers report={report} />;
+  const stock = <Stock stock={report.stock} />;
+  // A period without sales or costs has two low cards, which would leave half of a column empty. They then stand next to
+  // each other, and with only one of them the stock comes up beside the long cards.
+  const hasExpenses = current.expenseGroups.some(({ amountVnd }) => amountVnd > 0);
+  const hasSellers = current.topProducts.length > FEW_PRODUCTS;
+  const isQuiet = !hasExpenses && !hasSellers;
+  const [left, right] = isQuiet
+    ? [
+        [statement, expenses],
+        [benefits, bestSellers],
+      ]
+    : [[statement, benefits], hasExpenses && hasSellers ? [expenses, bestSellers] : [expenses, bestSellers, stock]];
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <Arrive className="grid min-w-0">
-          <ProfitStatement report={report} look="mist" />
-        </Arrive>
-        <Arrive order={1} className="grid min-w-0">
-          <Expenses report={report} />
-        </Arrive>
-        <Arrive className="grid min-w-0">
-          <FormPageSection look="mist" title="Ưu đãi đã dùng" description="Theo đơn đã giao">
-            <Amounts rows={benefitsOf(current)} />
-            <Note>
-              {current.quality.missingListUnits > 0
-                ? `${current.quality.missingListUnits} sản phẩm thiếu giá gốc lúc bán nên chưa tính được tổng ưu đãi. `
-                : ''}
-              Cửa hàng chịu {formatVnd(current.promotions.confirmedShopFundedVnd)} theo các đơn có ghi nguồn ưu đãi.
-            </Note>
-          </FormPageSection>
-        </Arrive>
-        <div className="flex min-w-0 flex-col gap-4">
-          <Arrive order={1}>
-            <BestSellers report={report} />
-          </Arrive>
-          <Arrive order={2} className="grid flex-1">
-            <Stock stock={report.stock} />
-          </Arrive>
-        </div>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <Column from="left">{left}</Column>
+        <Column from="right">{right}</Column>
       </div>
+      {right.length === 2 ? <Arrive className="grid min-w-0">{stock}</Arrive> : null}
       <details className="opens-softly-inside group/method rounded-mist bg-mist-card px-5 text-sm text-mist-ink sm:px-6">
         <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2.5 rounded-xl text-base font-semibold [&::-webkit-details-marker]:hidden">
           <Icon name="calculator" size={18} />

@@ -1,4 +1,4 @@
-export { Arrive, type IArriveProps } from './arrive';
+export { Arrive, arrivingRow, type IArriveProps } from './arrive';
 export { Avatar, avatarVariants, getAvatarInitials, type IAvatarInitialsInput, type IAvatarProps } from './avatar';
 export { Badge, badgeVariants, type IBadgeProps } from './badge';
 export { Button, buttonVariants, type IButtonProps } from './button';
