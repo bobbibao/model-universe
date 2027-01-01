@@ -66,7 +66,7 @@ const toCard = (record: IPartRecord, labels: IShopLabels): ShopPartCardDto => {
     ...{ listPriceVnd: sheet.listPriceVnd, salePriceVnd: price?.salePriceVnd ?? sheet.listPriceVnd },
     discountPercent: Math.round(price?.discountPercent ?? 0),
     saleEndsAt: price?.discountEndsAt?.toISOString() ?? null,
-    ...{ stock: product.stock, updatedAt: updatedAt.toISOString() },
+    ...{ stock: product.stock, sold: product.sold, updatedAt: updatedAt.toISOString() },
   };
 };
 

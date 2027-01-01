@@ -9,6 +9,8 @@ import type {
   NewRedemption,
 } from '../../../application/rewards/reward.repository.interface.js';
 import { Redemption } from '../../../domain/rewards/redemption.entity.js';
+import type { IFreeShippingReward } from '../../../domain/rewards/reward.policy.js';
+import { FreeShippingRewardModel } from './free-shipping-reward.model.js';
 import { LoyaltyGiftModel } from './loyalty-gift.model.js';
 import { LoyaltyRedemptionModel } from './loyalty-redemption.model.js';
 
@@ -52,6 +54,36 @@ export class RewardRepository implements IRewardRepository {
 
   async addGift(gift: NewGift, transaction: ITransaction): Promise<IGift> {
     return toGift(await LoyaltyGiftModel.create({ ...gift }, { transaction: toSequelizeTransaction(transaction) }));
+  }
+
+  async listFreeShipping(transaction?: ITransaction): Promise<IFreeShippingReward[]> {
+    const rows = await FreeShippingRewardModel.findAll({
+      order: ['maxShippingVnd'],
+      ...(transaction && { transaction: toSequelizeTransaction(transaction) }),
+    });
+    return rows.map(({ maxShippingVnd, points, minOrderVnd, isActive }) => ({
+      maxShippingVnd,
+      points,
+      minOrderVnd,
+      isActive,
+    }));
+  }
+
+  async saveFreeShipping(rewards: readonly IFreeShippingReward[], transaction: ITransaction): Promise<void> {
+    const inTransaction = toSequelizeTransaction(transaction);
+    const amounts = rewards.map(({ maxShippingVnd }) => maxShippingVnd);
+    await FreeShippingRewardModel.destroy({
+      where: { maxShippingVnd: { [Op.notIn]: amounts } },
+      transaction: inTransaction,
+    });
+    await FreeShippingRewardModel.bulkCreate(
+      rewards.map((reward) => ({ ...reward })),
+      {
+        conflictAttributes: ['maxShippingVnd'],
+        updateOnDuplicate: ['points', 'minOrderVnd', 'isActive', 'updatedAt'],
+        transaction: inTransaction,
+      },
+    );
   }
 
   async findRedemption(userId: number, requestKey: string, transaction: ITransaction): Promise<Redemption | null> {

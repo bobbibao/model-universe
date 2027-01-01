@@ -8,6 +8,7 @@ import {
   NoticesService,
   type NoticeOutcome,
 } from './application/notices/notices.service.js';
+import { InboxService } from './application/notices/inbox.service.js';
 import { RemindersService } from './application/announcements/reminders.service.js';
 import { TelegramGroupsService } from './application/deliveries/telegram-groups.service.js';
 
@@ -19,6 +20,7 @@ export class NotificationsFacade {
     private readonly deliveries: DeliveriesService,
     private readonly groups: TelegramGroupsService,
     private readonly reminders: RemindersService,
+    private readonly inbox: InboxService,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
   ) {}
 
@@ -42,9 +44,10 @@ export class NotificationsFacade {
     return this.deliveries.sendDue();
   }
 
-  /** The minute job: orders the shop forgot to confirm. */
-  remind(): Promise<void> {
-    return this.reminders.remind();
+  /** The minute job: orders the shop forgot to confirm, and alerts about work that is done. */
+  async remind(): Promise<void> {
+    await this.reminders.remind();
+    await this.inbox.settleFinished();
   }
 
   /** The minute job; only one may run at a time, because Telegram tells each command once. */

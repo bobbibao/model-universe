@@ -100,18 +100,17 @@ it('leaves what a member holds alone', () => {
   }).not.toThrow();
 });
 
-it('always offers the two free shipping codes and the member price', () => {
+it('always offers the free shipping code and the member price', () => {
   const offers = standingOffers(NOW);
   expect(offers).toMatchObject([
     {
-      code: 'FREESHIP30',
-      title: 'Freeship 30K',
-      description: 'Giảm tới 30.000đ phí vận chuyển cho đơn từ 500.000đ.',
-      maxShippingVnd: 30_000,
+      code: 'FREESHIP10',
+      title: 'Freeship 10K',
+      description: 'Giảm tới 10.000đ phí vận chuyển cho đơn từ 500.000đ.',
+      maxShippingVnd: 10_000,
       minOrderVnd: 500_000,
       isPublic: true,
     },
-    { code: 'FREESHIP50', maxShippingVnd: 50_000, minOrderVnd: 2_000_000, isPublic: true },
     { code: 'MEMBER-MONTHLY', kind: 'member_template', discountPercent: 10, isPublic: false },
   ]);
   for (const offer of offers) {

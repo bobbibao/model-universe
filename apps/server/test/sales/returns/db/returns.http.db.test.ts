@@ -163,7 +163,7 @@ describe('access', () => {
 describe('asking for a return', () => {
   it('needs a delivered order, its days, and a video of the parcel', async () => {
     const shipped = await sell({ status: 'SHIPPED', delivered_at: null });
-    const late = await sell({ delivered_at: new Date(Date.now() - 31 * 86_400_000) });
+    const late = await sell({ delivered_at: new Date(Date.now() - 25 * 3_600_000), return_window_hours: 24 });
     expect(await send('post', 'returns', customer, 409, await wishFor(shipped))).toMatchObject({
       reason: 'RETURN_NOT_DELIVERED',
     });
@@ -171,6 +171,9 @@ describe('asking for a return', () => {
       reason: 'RETURN_TOO_LATE',
     });
     expect(await send('get', `returns/orders/${late.id}`, customer, 200)).toMatchObject({ refusal: 'window_ended' });
+    // Sold while the shop still gave 30 days.
+    const older = await sell({ delivered_at: new Date(Date.now() - 25 * 3_600_000) });
+    expect(await send('get', `returns/orders/${older.id}`, customer, 200)).toMatchObject({ refusal: null });
 
     const order = await sell();
     for (const files of [[], [await addFile('image/webp')]])

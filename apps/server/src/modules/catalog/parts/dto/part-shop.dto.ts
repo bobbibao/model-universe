@@ -54,6 +54,7 @@ const cardSchema = z.object({
   saleEndsAt: z.iso.datetime().nullable(),
   /** What can be bought now. */
   stock: z.int(),
+  sold: z.int(),
   updatedAt: z.iso.datetime(),
 });
 export type ShopPartCardDto = z.output<typeof cardSchema>;

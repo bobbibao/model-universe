@@ -1721,6 +1721,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/loyalty/free-shipping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Free shipping members get for points, what is switched off included */
+        get: operations["AdminLoyaltyController_listFreeShipping_v1"];
+        /** Offer exactly these amounts of free shipping for points */
+        put: operations["AdminLoyaltyController_saveFreeShipping_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/loyalty/gifts": {
         parameters: {
             query?: never;
@@ -3918,6 +3936,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reports/waiting-work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How much work waits for the shop besides its orders, for the board of the day */
+        get: operations["AdminReportsController_waitingWork_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reservations": {
         parameters: {
             query?: never;
@@ -5408,6 +5443,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gifts/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which of these products bring a gift on their own, for their cards */
+        get: operations["GiftsController_listGifted_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/loyalty": {
         parameters: {
             query?: never;
@@ -6225,6 +6277,23 @@ export interface paths {
         put?: never;
         /** Check in for today */
         post: operations["PromotionsController_checkIn_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotions/free-shipping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The free shipping codes everybody can use now, for the cards and the bag */
+        get: operations["PromotionsController_freeShipping_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11785,6 +11854,8 @@ export interface operations {
                 perPage?: number;
                 search?: string;
                 status?: "active" | "expired" | "inactive" | null;
+                benefitType?: "discount" | "freeship" | null;
+                isForEverybody?: string | null;
                 sort?: "id" | "code" | "discountPercent" | "usageCount" | "startsAt" | "expiresAt";
                 direction?: "asc" | "desc";
             };
@@ -14082,12 +14153,16 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        brandNames: string[];
+                        categoryIds: number[];
                         givenCount: number;
                         id: number;
                         imageUrl: string | null;
                         isActive: boolean;
                         isPerItem: boolean;
+                        itemTypes: ("new" | "preowned")[];
                         minOrderVnd: number;
+                        modelKinds: ("kit" | "metal_build")[];
                         name: string;
                         productIds: number[];
                         products: {
@@ -14120,10 +14195,18 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @default [] */
+                    brandNames?: string[];
+                    /** @default [] */
+                    categoryIds?: number[];
                     imageUrl: string | null;
                     isActive: boolean;
                     isPerItem: boolean;
+                    /** @default [] */
+                    itemTypes?: ("new" | "preowned")[];
                     minOrderVnd: number;
+                    /** @default [] */
+                    modelKinds?: ("kit" | "metal_build")[];
                     name: string;
                     productIds: number[];
                     stock: number;
@@ -14137,12 +14220,16 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        brandNames: string[];
+                        categoryIds: number[];
                         givenCount: number;
                         id: number;
                         imageUrl: string | null;
                         isActive: boolean;
                         isPerItem: boolean;
+                        itemTypes: ("new" | "preowned")[];
                         minOrderVnd: number;
+                        modelKinds: ("kit" | "metal_build")[];
                         name: string;
                         productIds: number[];
                         stock: number;
@@ -14172,10 +14259,18 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @default [] */
+                    brandNames?: string[];
+                    /** @default [] */
+                    categoryIds?: number[];
                     imageUrl: string | null;
                     isActive: boolean;
                     isPerItem: boolean;
+                    /** @default [] */
+                    itemTypes?: ("new" | "preowned")[];
                     minOrderVnd: number;
+                    /** @default [] */
+                    modelKinds?: ("kit" | "metal_build")[];
                     name: string;
                     productIds: number[];
                 };
@@ -14188,12 +14283,16 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        brandNames: string[];
+                        categoryIds: number[];
                         givenCount: number;
                         id: number;
                         imageUrl: string | null;
                         isActive: boolean;
                         isPerItem: boolean;
+                        itemTypes: ("new" | "preowned")[];
                         minOrderVnd: number;
+                        modelKinds: ("kit" | "metal_build")[];
                         name: string;
                         productIds: number[];
                         stock: number;
@@ -14262,12 +14361,16 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        brandNames: string[];
+                        categoryIds: number[];
                         givenCount: number;
                         id: number;
                         imageUrl: string | null;
                         isActive: boolean;
                         isPerItem: boolean;
+                        itemTypes: ("new" | "preowned")[];
                         minOrderVnd: number;
+                        modelKinds: ("kit" | "metal_build")[];
                         name: string;
                         productIds: number[];
                         stock: number;
@@ -14826,6 +14929,83 @@ export interface operations {
                         userId: number;
                         verifiedReference: string | null;
                     };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminLoyaltyController_listFreeShipping_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isActive: boolean;
+                        maxShippingVnd: number;
+                        minOrderVnd: number;
+                        points: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminLoyaltyController_saveFreeShipping_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rewards: {
+                        isActive: boolean;
+                        maxShippingVnd: number;
+                        minOrderVnd: number;
+                        points: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isActive: boolean;
+                        maxShippingVnd: number;
+                        minOrderVnd: number;
+                        points: number;
+                    }[];
                 };
             };
             /** @description Any error. */
@@ -16916,6 +17096,7 @@ export interface operations {
                 page?: number;
                 perPage?: number;
                 status?: "open" | "resolved";
+                topic?: "orders" | "shipping" | "payments" | "requests" | "system";
             };
             header?: never;
             path?: never;
@@ -16947,12 +17128,18 @@ export interface operations {
                             id: number;
                             kind: string;
                             orderId: number | null;
+                            page: string;
                             productId: number | null;
                             resolvedByUserId: number | null;
                             /** @enum {string} */
                             status: "open" | "resolved";
                             title: string;
+                            /** @enum {string} */
+                            topic: "orders" | "shipping" | "payments" | "requests" | "system";
                         }[];
+                        openCounts: {
+                            [key: string]: number;
+                        };
                         page: number;
                         perPage: number;
                         total: number;
@@ -16993,6 +17180,7 @@ export interface operations {
                             id: number;
                             kind: string;
                             orderId: number | null;
+                            page: string;
                             summary: string;
                             title: string;
                         }[];
@@ -17034,6 +17222,7 @@ export interface operations {
                             id: number;
                             kind: string;
                             orderId: number | null;
+                            page: string;
                             summary: string;
                             title: string;
                         }[];
@@ -17087,11 +17276,14 @@ export interface operations {
                         id: number;
                         kind: string;
                         orderId: number | null;
+                        page: string;
                         productId: number | null;
                         resolvedByUserId: number | null;
                         /** @enum {string} */
                         status: "open" | "resolved";
                         title: string;
+                        /** @enum {string} */
+                        topic: "orders" | "shipping" | "payments" | "requests" | "system";
                     };
                 };
             };
@@ -17291,11 +17483,14 @@ export interface operations {
                             id: number;
                             kind: string;
                             orderId: number | null;
+                            page: string;
                             productId: number | null;
                             resolvedByUserId: number | null;
                             /** @enum {string} */
                             status: "open" | "resolved";
                             title: string;
+                            /** @enum {string} */
+                            topic: "orders" | "shipping" | "payments" | "requests" | "system";
                         }[];
                         customerNotices: {
                             /** Format: date-time */
@@ -17452,6 +17647,7 @@ export interface operations {
                             provinceCode: string | null;
                             recipientName: string;
                             requiresCollectionConfirmation: boolean;
+                            returnWindowHours: number;
                             /** @enum {string} */
                             salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
                             shippingDiscountVnd: number;
@@ -17667,6 +17863,7 @@ export interface operations {
                         recipientName: string;
                         refundableVnd: number;
                         requiresCollectionConfirmation: boolean;
+                        returnWindowHours: number;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
                         shippingDiscountVnd: number;
@@ -17821,6 +18018,7 @@ export interface operations {
                         recipientName: string;
                         refundableVnd: number;
                         requiresCollectionConfirmation: boolean;
+                        returnWindowHours: number;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
                         shippingDiscountVnd: number;
@@ -19754,6 +19952,7 @@ export interface operations {
                         recipientName: string;
                         refundableVnd: number;
                         requiresCollectionConfirmation: boolean;
+                        returnWindowHours: number;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
                         shippingDiscountVnd: number;
@@ -25689,6 +25888,45 @@ export interface operations {
                         to: string;
                         toRestock: components["schemas"]["RankedProduct"][];
                         viewedNotSold: components["schemas"]["RankedProduct"][];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReportsController_waitingWork_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        applicationProposals: number;
+                        buybacks: number;
+                        contacts: number;
+                        holds: number;
+                        partnerListings: number;
+                        partners: number;
+                        pawns: number;
+                        pointClaims: number;
+                        priceApprovals: number;
+                        returns: number;
                     };
                 };
             };
@@ -33149,6 +33387,38 @@ export interface operations {
             };
         };
     };
+    GiftsController_listGifted_v1: {
+        parameters: {
+            query: {
+                ids: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        productIds: number[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     MembershipController_get_v1: {
         parameters: {
             query?: never;
@@ -33247,7 +33517,7 @@ export interface operations {
                             amount: number;
                             key: string;
                             /** @enum {string} */
-                            kind: "fixed" | "percent";
+                            kind: "fixed" | "percent" | "freeship";
                             maxDiscountVnd: number;
                             minOrderVnd: number;
                             points: number;
@@ -33265,6 +33535,7 @@ export interface operations {
                                 fixedAmountVnd: number;
                                 id: number;
                                 maxDiscountVnd: number | null;
+                                maxShippingVnd: number | null;
                                 minOrderVnd: number;
                                 reservedOrderId: number | null;
                                 /** Format: date-time */
@@ -34163,6 +34434,7 @@ export interface operations {
                                 status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
                             }[];
                             requiresCollectionConfirmation: boolean;
+                            returnWindowHours: number;
                             /** @enum {string} */
                             salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
                             shippingDiscountVnd: number;
@@ -34444,6 +34716,7 @@ export interface operations {
                             status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
                         }[];
                         requiresCollectionConfirmation: boolean;
+                        returnWindowHours: number;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
                         shippingDiscountVnd: number;
@@ -34615,6 +34888,7 @@ export interface operations {
                             status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
                         }[];
                         requiresCollectionConfirmation: boolean;
+                        returnWindowHours: number;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
                         shippingDiscountVnd: number;
@@ -36023,6 +36297,7 @@ export interface operations {
                             salePriceVnd: number;
                             sku: string;
                             slug: string;
+                            sold: number;
                             stock: number;
                             /** Format: date-time */
                             updatedAt: string;
@@ -36213,6 +36488,7 @@ export interface operations {
                         salePriceVnd: number;
                         sku: string;
                         slug: string;
+                        sold: number;
                         stock: number;
                         /** Format: date-time */
                         updatedAt: string;
@@ -37251,6 +37527,38 @@ export interface operations {
             };
         };
     };
+    PromotionsController_freeShipping_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        maxShippingVnd: number;
+                        minOrderVnd: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     PromotionsController_promotions_v1: {
         parameters: {
             query?: never;
@@ -37332,6 +37640,7 @@ export interface operations {
                                 scale: string | null;
                                 sku: string;
                                 slug: string;
+                                sold: number;
                                 stock: number;
                             }[];
                             /** Format: date-time */
@@ -40026,6 +40335,7 @@ export interface operations {
                             scale: string | null;
                             sku: string;
                             slug: string;
+                            sold: number;
                             stock: number;
                         }[];
                         /** Format: date-time */
@@ -40087,6 +40397,7 @@ export interface operations {
                             scale: string | null;
                             sku: string;
                             slug: string;
+                            sold: number;
                             stock: number;
                         }[];
                         /** Format: date-time */

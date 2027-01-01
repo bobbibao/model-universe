@@ -52,7 +52,7 @@ export class CustomerReader {
     private readonly orders: OrdersFacade,
     private readonly returns: ReturnsFacade,
     private readonly engagement: EngagementFacade,
-    @Inject(STORE_POLICIES) private readonly policies: object,
+    @Inject(STORE_POLICIES) private readonly readPolicies: () => Promise<object>,
   ) {}
 
   async read(
@@ -86,7 +86,7 @@ export class CustomerReader {
       case 'catalog_filters':
         return { data: await this.filters() };
       case 'store_policies':
-        return { data: this.policiesAbout(read.topics), source: { label: texts.policies, path: '/contact' } };
+        return { data: await this.policiesAbout(read.topics), source: { label: texts.policies, path: '/contact' } };
       case 'cart_quote':
         return { data: cartFacts(await this.checkout.quote(cart, customerUserId)) };
       case 'my_orders': {
@@ -155,13 +155,14 @@ export class CustomerReader {
   }
 
   /** Only what was asked for: an answer about returns may not take a number of another rule. */
-  private policiesAbout(topics: readonly string[] = []): object {
-    const about = Object.entries(this.policies).filter(([name]) => topics.includes(name));
-    if (about.length === 0) return this.policies;
-    const always = Object.entries(this.policies).filter(([name]) => ALWAYS_TOLD.includes(name));
+  private async policiesAbout(topics: readonly string[] = []): Promise<object> {
+    const policies = await this.readPolicies();
+    const about = Object.entries(policies).filter(([name]) => topics.includes(name));
+    if (about.length === 0) return policies;
+    const always = Object.entries(policies).filter(([name]) => ALWAYS_TOLD.includes(name));
     const told = Object.fromEntries([...about, ...always]);
     // So "nothing is known" is not said about a rule that was only not read.
-    return { ...told, notReadYet: Object.keys(this.policies).filter((name) => name !== 'facts' && !(name in told)) };
+    return { ...told, notReadYet: Object.keys(policies).filter((name) => name !== 'facts' && !(name in told)) };
   }
 
   /** Without them the assistant would tell somebody who asked for "a cool one" that the shop has nothing. */

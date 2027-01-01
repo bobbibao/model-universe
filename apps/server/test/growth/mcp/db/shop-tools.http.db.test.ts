@@ -174,7 +174,7 @@ it('tells the policies of the shop', async () => {
   expect(await read('get_store_policies')).toMatchObject({
     payment: expect.stringMatching(/at least 10% .* 30 minutes/) as string,
     cancellation: expect.stringMatching(/leaves 50% of the deposit, at least 50,000 VND/) as string,
-    returns: expect.stringContaining('30 days') as string,
+    returns: expect.stringMatching(/within 24 hours .* writes to the shop/) as string,
     hold: expect.stringMatching(/from 20%.*from 70%: 45 days/) as string,
     buyback: expect.stringContaining('at most 83%') as string,
     pawn: expect.stringMatching(/about 50% .* 0.3% a day/) as string,
@@ -184,7 +184,7 @@ it('tells the policies of the shop', async () => {
       depositPercent: 10,
       cancelFeePercent: 50,
       cancelFeeLeastVnd: 50_000,
-      returnDays: 30,
+      returnHours: 24,
       holdDaysMost: 45,
       phone: '0373 725 104',
       pointVnd: 40_000,

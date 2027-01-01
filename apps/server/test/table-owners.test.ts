@@ -43,6 +43,21 @@ const READS_OF_NEIGHBOURS: Readonly<Record<string, readonly string[]>> = {
   ],
   // The limits the owner set for the agent, whose gateway asks marketing already.
   'growth/marketing': ['agent_gateway.agent_setting'],
+  // Which alerts are about work that is done: one query a minute over all of them, whatever module did it.
+  'operations/notifications': [
+    'engagement.contact_message',
+    'loyalty.loyalty_claim',
+    'marketplace.partner_guarantee_payment',
+    'marketplace.partner_profile',
+    'orders.order',
+    'products.product',
+    'refunds.money_operation',
+    'reservations.reservation',
+    'returns.return_request',
+    'shipping.order_shipment',
+    'trade_in.buyback_request',
+    'trade_in.pawn_contract',
+  ],
 };
 
 const files = globSync('*/*/**/*.ts', { cwd: MODULES }).map((file) => ({

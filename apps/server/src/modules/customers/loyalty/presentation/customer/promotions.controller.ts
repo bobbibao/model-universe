@@ -3,6 +3,7 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { ForbiddenError } from '#common/domain/errors.js';
+import type { IFreeShippingTier } from '@mu/domain';
 import { Public, SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
@@ -34,12 +35,14 @@ import {
   GetPromotionsQuery,
   type IPromotionsView,
 } from '../../application/coupons/queries/get-promotions/get-promotions.query.js';
+import { ListFreeShippingQuery } from '../../application/coupons/queries/list-free-shipping/list-free-shipping.query.js';
 import {
   GetRecentRewardsQuery,
   type IRecentRewardsView,
 } from '../../application/rewards/queries/get-recent-rewards/get-recent-rewards.query.js';
 import {
   checkInResponseSchema,
+  freeShippingResponseSchema,
   missionResponseSchema,
   recentRewardsResponseSchema,
   referralCheckResponseSchema,
@@ -73,6 +76,14 @@ export class PromotionsController {
   @ApiOkResponse({ standardSchema: promotionsResponseSchema })
   promotions(): Promise<IPromotionsView> {
     return this.queryBus.execute(new GetPromotionsQuery());
+  }
+
+  @Get('free-shipping')
+  @Public()
+  @ApiOperation({ summary: 'The free shipping codes everybody can use now, for the cards and the bag' })
+  @ApiOkResponse({ standardSchema: freeShippingResponseSchema })
+  freeShipping(): Promise<IFreeShippingTier[]> {
+    return this.queryBus.execute(new ListFreeShippingQuery());
   }
 
   @Get('mine')

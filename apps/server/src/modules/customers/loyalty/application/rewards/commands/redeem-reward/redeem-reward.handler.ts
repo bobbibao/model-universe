@@ -7,6 +7,7 @@ import { StockFacade } from '../../../../../../catalog/inventory/index.js';
 import { ProductsFacade } from '../../../../../../catalog/products/index.js';
 import type { IRedemption } from '../../../../domain/rewards/redemption.entity.js';
 import {
+  freeShippingVoucher,
   giftIdOf,
   isGiftAvailable,
   type IVoucherReward,
@@ -40,10 +41,7 @@ export class RedeemRewardHandler implements ICommandHandler<RedeemRewardCommand>
   ) {}
 
   execute({ userId, rewardKey, requestKey }: RedeemRewardCommand): Promise<IRedemption> {
-    const voucher = VOUCHER_REWARDS.find(({ key }) => key === rewardKey);
     const giftId = giftIdOf(rewardKey);
-    if (!voucher && giftId === null)
-      throw new InvalidRequestError('There is no such reward.', { reason: 'REWARD_UNKNOWN' });
     return this.unitOfWork.run(async (transaction) => {
       const policy = await requirePointsPolicy(this.records, transaction);
       await this.ledger.lockMember(userId, transaction);
@@ -52,6 +50,7 @@ export class RedeemRewardHandler implements ICommandHandler<RedeemRewardCommand>
         if (known.props.rewardKey === rewardKey) return known.props;
         throw new ConflictError('The request key was used for another reward.', { reason: 'REQUEST_KEY_REUSED' });
       }
+      const voucher = giftId === null ? await this.findVoucher(rewardKey, transaction) : null;
       const available = await this.ledger.availablePoints(userId, transaction);
       const assertEnough = (points: number) => {
         if (available < points) throw new ConflictError('Not enough points.', { reason: 'NOT_ENOUGH_POINTS' });
@@ -85,6 +84,13 @@ export class RedeemRewardHandler implements ICommandHandler<RedeemRewardCommand>
     });
   }
 
+  private async findVoucher(rewardKey: string, transaction: ITransaction): Promise<IVoucherReward> {
+    const freeShipping = (await this.rewards.listFreeShipping(transaction)).filter(({ isActive }) => isActive);
+    const voucher = [...VOUCHER_REWARDS, ...freeShipping.map(freeShippingVoucher)].find(({ key }) => key === rewardKey);
+    if (!voucher) throw new InvalidRequestError('There is no such reward.', { reason: 'REWARD_UNKNOWN' });
+    return voucher;
+  }
+
   private async issueVoucher(
     userId: number,
     reward: IVoucherReward,
@@ -101,11 +107,11 @@ export class RedeemRewardHandler implements ICommandHandler<RedeemRewardCommand>
         code: `MU-${randomBytes(10).toString('hex').toUpperCase()}`,
         ownerUserId: userId,
         title: 'Model Universe member reward',
-        benefitType: 'discount',
+        benefitType: reward.kind === 'freeship' ? 'freeship' : 'discount',
         discountPercent: reward.kind === 'percent' ? reward.amount : 0,
         fixedAmountVnd: reward.kind === 'fixed' ? reward.amount : 0,
-        maxDiscountVnd: reward.maxDiscountVnd,
-        maxShippingVnd: null,
+        maxDiscountVnd: reward.kind === 'freeship' ? null : reward.maxDiscountVnd,
+        maxShippingVnd: reward.kind === 'freeship' ? reward.amount : null,
         minOrderVnd: reward.minOrderVnd,
         isProfitGuarded: false,
         startsAt: now,

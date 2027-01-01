@@ -1,5 +1,6 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { IRedemption, Redemption } from '../../domain/rewards/redemption.entity.js';
+import type { IFreeShippingReward } from '../../domain/rewards/reward.policy.js';
 
 export interface IGift {
   readonly id: number;
@@ -24,6 +25,10 @@ export interface IRewardRepository {
   findGift(id: number, transaction: ITransaction): Promise<IGift | null>;
   listActiveGifts(): Promise<IGift[]>;
   addGift(gift: NewGift, transaction: ITransaction): Promise<IGift>;
+  /** From the smallest amount to the biggest, also what is switched off. */
+  listFreeShipping(transaction?: ITransaction): Promise<IFreeShippingReward[]>;
+  /** These and no others. */
+  saveFreeShipping(rewards: readonly IFreeShippingReward[], transaction: ITransaction): Promise<void>;
   findRedemption(userId: number, requestKey: string, transaction: ITransaction): Promise<Redemption | null>;
   /** Nobody else changes it until the transaction ends. */
   lockRedemption(id: number, transaction: ITransaction): Promise<Redemption | null>;

@@ -1,4 +1,5 @@
 import type { ItemType } from '../products/item-type.policy.js';
+import type { ModelKind } from '../products/product-sheet.js';
 
 /** The retail box as shipped; `null` on a product means its grade's typical box is used. */
 export interface IPackaging {
@@ -37,6 +38,9 @@ export interface ISaleItem extends IUnitCondition {
   readonly imageUrl: string;
   readonly scale: string | null;
   readonly modelCode: string | null;
+  readonly categoryId: number | null;
+  /** `null` until an admin says so. */
+  readonly modelKind: ModelKind | null;
   readonly descriptionEn: string | null;
   readonly descriptionVi: string | null;
   /** The seller; `null` for the shop's own goods. */
@@ -55,6 +59,8 @@ export interface ISaleItem extends IUnitCondition {
   readonly salesChannel: string;
   readonly rating: number;
   readonly reviewCount: number;
+  /** Units customers have bought of it. */
+  readonly sold: number;
   /** Published, not archived and not set aside. It says nothing about the stock. */
   readonly isSellable: boolean;
   /** Staff set the goods aside: nothing of them may leave the shop. */

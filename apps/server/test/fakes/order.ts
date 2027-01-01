@@ -31,6 +31,7 @@ export const order = (facts: Partial<IOrder> = {}): Order =>
     phone: '0900000000',
     paymentDueAt: null,
     deliveredAt: null,
+    returnWindowHours: 24,
     createdAt,
     lines: [],
     gifts: [],

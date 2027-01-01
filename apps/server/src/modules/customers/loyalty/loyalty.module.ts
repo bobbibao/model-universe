@@ -48,6 +48,7 @@ import { CouponCatalog } from './infrastructure/persistence/coupons/coupon.catal
 import { AdminCouponsController } from './presentation/admin/admin-coupons.controller.js';
 import { CouponsController } from './presentation/customer/coupons.controller.js';
 import { IssueMemberCodeHandler } from './application/coupons/commands/issue-member-code/issue-member-code.handler.js';
+import { ListFreeShippingHandler } from './application/coupons/queries/list-free-shipping/list-free-shipping.handler.js';
 import { GetWalletHandler } from './application/coupons/queries/get-wallet/get-wallet.handler.js';
 import { CompareVouchersHandler } from './application/coupons/queries/compare-vouchers/compare-vouchers.handler.js';
 import { VoucherPresenter } from './application/coupons/voucher.presenter.js';
@@ -87,6 +88,9 @@ import { GetMembershipHandler } from './application/points/queries/get-membershi
 import { REWARD_REPOSITORY } from './application/rewards/reward.repository.interface.js';
 import { LoyaltyGiftModel } from './infrastructure/persistence/rewards/loyalty-gift.model.js';
 import { LoyaltyRedemptionModel } from './infrastructure/persistence/rewards/loyalty-redemption.model.js';
+import { SaveFreeShippingHandler } from './application/rewards/commands/save-free-shipping/save-free-shipping.handler.js';
+import { ListFreeShippingRewardsHandler } from './application/rewards/queries/list-free-shipping-rewards/list-free-shipping-rewards.handler.js';
+import { FreeShippingRewardModel } from './infrastructure/persistence/rewards/free-shipping-reward.model.js';
 import { RewardRepository } from './infrastructure/persistence/rewards/reward.repository.js';
 import { AdminLoyaltyController } from './presentation/admin/admin-loyalty.controller.js';
 import { MembershipController } from './presentation/customer/membership.controller.js';
@@ -131,6 +135,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
       SaleCampaignModel,
       LoyaltyLedgerModel,
       LoyaltyGiftModel,
+      FreeShippingRewardModel,
       LoyaltyClaimModel,
       LoyaltyRedemptionModel,
       WheelPrizeModel,
@@ -166,6 +171,9 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     CreditOrderPointsHandler,
     CreditMaturedOrdersHandler,
     AddGiftHandler,
+    SaveFreeShippingHandler,
+    ListFreeShippingRewardsHandler,
+    ListFreeShippingHandler,
     SimulateCouponHandler,
     CalculateVoucherLimitsHandler,
     ReconcilePromotionsHandler,

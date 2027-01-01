@@ -4,7 +4,7 @@ import type { IParcelInfo } from '../../../../../sales/shipping/index.js';
 import { renderNotice } from '../notice-email.js';
 import { vndText } from '#common/domain/vnd-text.js';
 import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
-import { codeOf, HOTLINE } from '../orders/order-messages.js';
+import { codeOf, HOTLINE, reportHoursOf } from '../orders/order-messages.js';
 
 const MOVES = {
   PICKED_UP: { kind: 'order_shipment_picked_up', text: 'Đã lấy hàng' },
@@ -16,6 +16,9 @@ const MOVES = {
   RETURNED: { kind: 'order_shipment_returned', text: 'Đã hoàn hàng về shop' },
   EXCEPTION: { kind: 'order_shipment_exception', text: 'Đơn hàng gặp sự cố, shop đang xử lý' },
 } as const;
+
+/** The customer holds the parcel now, or will today. */
+const OPENED_SOON: ReadonlySet<keyof typeof MOVES> = new Set(['OUT_FOR_DELIVERY', 'DELIVERED']);
 
 interface IMove {
   readonly eventId: string;
@@ -133,6 +136,7 @@ export const parcelMovedNotice = (
       badge: 'Cập nhật vận chuyển',
       title,
       message: [`Xin chào ${order.recipientName}, bạn có thể xem hành trình của kiện hàng bằng nút bên dưới.`],
+      ...(OPENED_SOON.has(status) && { reportHours: reportHoursOf(order) }),
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },
         { label: 'Đơn vị vận chuyển', value: carrierName },

@@ -11,5 +11,7 @@ export class AdminAlertModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false }) declare content: string;
   @Column({ type: DataType.STRING(255), allowNull: false, defaultValue: 'open' })
   declare status: AlertStatus;
+  /** Where it is handled, when its key does not say it. */
+  @Column(DataType.STRING(255)) declare page: string | null;
   @Column(DataType.INTEGER) declare resolvedByUserId: number | null;
 }

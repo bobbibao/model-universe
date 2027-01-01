@@ -39,6 +39,10 @@ export const addressText = ({ address, ward, district, city }: IOrderDelivery): 
   return parts.join(', ') || 'Nhận trực tiếp tại showroom';
 };
 
+/** For how long a parcel can be reported; nothing is opened later when the customer collects the goods. */
+export const reportHoursOf = ({ fulfillmentMethod, returnWindowHours }: IOrder): number | undefined =>
+  fulfillmentMethod === 'DIRECT_MEETING' ? undefined : returnWindowHours;
+
 const paidText = (paidVnd: number, leftVnd: number): string => {
   if (paidVnd > 0 && leftVnd === 0)
     return `Đã thanh toán đủ ${vndText(paidVnd)}. Bạn không cần trả thêm khi nhận hàng.`;
@@ -251,6 +255,7 @@ export const orderShippedNotice = (order: IOrder, shopUrl: string): ICustomerNot
     badge: 'Đã xuất kho',
     title,
     message: ['Shop đã đóng gói xong. Bạn có thể xem tiến trình đơn trong tài khoản của mình.'],
+    reportHours: reportHoursOf(order),
     details: [{ label: 'Mã đơn hàng', value: code, isHighlighted: true }],
     action: openOrder(shopUrl),
   };
@@ -273,6 +278,7 @@ export const orderDeliveredNotice = (order: IOrder, shopUrl: string): ICustomerN
     message: [
       'Bạn có thể kiểm tra sản phẩm và gửi đánh giá để nhận tới +40 điểm thưởng tích lũy (Model Universe Rewards).',
     ],
+    reportHours: reportHoursOf(order),
     details: [{ label: 'Mã đơn hàng', value: code, isHighlighted: true }],
     action: openOrder(shopUrl),
   };

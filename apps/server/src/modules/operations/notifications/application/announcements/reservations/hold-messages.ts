@@ -63,7 +63,6 @@ export const holdPaidNotice = (payment: IHoldPayment, shopUrl: string): ICustome
 export const holdPaidAlert = ({ reservationId: id, ...payment }: IHoldPayment): IAlert => ({
   kind: 'reservation_placed',
   orderId: null,
-  page: 'reservations',
   dedupeKey: `hold:${id}:paid:${payment.externalReference}`,
   title: `${payment.paidVnd === payment.totalVnd ? 'Khách trả đủ' : 'Khách cọc'} giữ hàng #${id} · ${vndText(payment.amountVnd)}`,
   lines: [
@@ -80,7 +79,6 @@ export const holdUnallocatedAlert = (money: {
 }): IAlert => ({
   kind: 'payment_problem',
   orderId: null,
-  page: 'reservations',
   dedupeKey: `hold:${money.reservationId}:unallocated:${money.externalReference}`,
   title: `Cọc giữ hàng #${money.reservationId} cần đối soát`,
   lines: [`${vndText(money.amountVnd)} đã nhận nhưng chưa phân bổ. Không tự kích hoạt giữ hàng.`],

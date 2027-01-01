@@ -78,6 +78,7 @@ export const toOrder = (row: OrderModel): Order =>
     confirmedByUserId: row.confirmedByUserId,
     paymentDueAt: row.paymentDueAt,
     deliveredAt: row.deliveredAt ?? (row.status === 'DELIVERED' ? (row.updatedAt as Date) : null),
+    returnWindowHours: row.returnWindowHours,
     createdAt: row.createdAt as Date,
     gifts: row.gifts,
     lines: row.items.map(({ id, productId, productName, imageUrl, quantity, unitPriceVnd, modelSnapshot }) => ({

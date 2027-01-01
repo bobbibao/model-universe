@@ -16,10 +16,21 @@ const toGift = (row: GiftModel): IGift => ({
   givenCount: row.givenCount,
   minOrderVnd: row.minOrderVnd,
   productIds: row.productIds,
+  itemTypes: row.itemTypes,
+  modelKinds: row.modelKinds,
+  brandNames: row.brandNames,
+  categoryIds: row.categoryIds,
   isPerItem: row.isPerItem,
   isActive: row.isActive,
 });
-const rowOf = ({ productIds, ...terms }: IGiftTerms) => ({ ...terms, productIds: [...productIds] });
+const rowOf = ({ productIds, itemTypes, modelKinds, brandNames, categoryIds, ...terms }: IGiftTerms) => ({
+  ...terms,
+  productIds: [...productIds],
+  itemTypes: [...itemTypes],
+  modelKinds: [...modelKinds],
+  brandNames: [...brandNames],
+  categoryIds: [...categoryIds],
+});
 
 const move = async (gifts: readonly GiftQuantity[], direction: 1 | -1, transaction: ITransaction): Promise<void> => {
   for (const { giftId, quantity } of gifts.toSorted((a, b) => a.giftId - b.giftId))

@@ -10,11 +10,36 @@ import type {
   IMonthlyFigures,
   IReportRecords,
   ISlice,
+  IWaitingWork,
 } from '../interfaces/report-records.interface.js';
 import { LOT_COST, STOCK_VALUE, UNCOSTED_UNITS } from '../reports/cost-of-goods.sql.js';
 import type { IStockedProduct } from '../reports/stock-value.js';
 
 const inRange = (column: string) => `${column} >= :startsAt AND ${column} < :endsAt`;
+
+// Where the next step is the shop's, not the customer's.
+const WAITING_WORK = `
+  SELECT (SELECT count(*)::int FROM returns.return_request
+           WHERE status <> 'REJECTED'
+             AND (resolution_status IN ('accepted', 'rejected')
+                  OR (status = 'REQUESTED' AND coalesce(resolution_status, 'pending') = 'pending'))) AS returns,
+         (SELECT count(*)::int FROM reservations.reservation
+           WHERE status IN ('cancel_requested', 'delivery_requested')) AS holds,
+         (SELECT count(*)::int FROM trade_in.buyback_request
+           WHERE status IN ('submitted', 'inspecting', 'reinspection_requested', 'awaiting_payout', 'returning'))
+           AS buybacks,
+         (SELECT count(*)::int FROM trade_in.pawn_contract
+           WHERE status IN ('submitted', 'accepted', 'contract_confirmed', 'in_custody', 'OVERDUE_REVIEW', 'repaid'))
+           AS pawns,
+         (SELECT count(*)::int FROM marketplace.partner_profile
+           WHERE status = 'submitted' OR pending_bank_change IS NOT NULL) AS partners,
+         (SELECT count(*)::int FROM products.product
+           WHERE partner_id IS NOT NULL AND listing_status = 'review') AS "partnerListings",
+         (SELECT count(*)::int FROM engagement.contact_message WHERE status = 'NEW') AS contacts,
+         (SELECT count(*)::int FROM loyalty.loyalty_claim WHERE status IN ('submitted', 'checking')) AS "pointClaims",
+         (SELECT count(DISTINCT product_id)::int FROM pricing.product_cost_profile WHERE status = 'DRAFT')
+           AS "priceApprovals",
+         (SELECT count(*)::int FROM admin_mcp.proposal WHERE state = 'open') AS "applicationProposals"`;
 
 // The benefits are those the order was placed with; older orders only have the code of their coupon.
 const ORDERS = `
@@ -212,6 +237,12 @@ export class ReportRecords implements IReportRecords {
       stockAvailability: stockAvailability ?? { inStock: 0, outOfStock: 0 },
       userRoles,
     };
+  }
+
+  async countWaitingWork(): Promise<IWaitingWork> {
+    const [work] = await this.select<IWaitingWork>(WAITING_WORK);
+    if (!work) throw new Error('The counts of the waiting work are missing.');
+    return work;
   }
 
   private select<T extends object>(

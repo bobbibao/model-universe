@@ -252,6 +252,7 @@ export class CouponRepository implements ICouponRepository {
       discountPercent: row.discountPercent,
       fixedAmountVnd: row.fixedAmountVnd,
       maxDiscountVnd: row.maxDiscountVnd,
+      maxShippingVnd: row.maxShippingVnd,
       minOrderVnd: row.minOrderVnd,
       expirationDate: row.expirationDate,
       reservedOrderId: row.reservedOrderId,

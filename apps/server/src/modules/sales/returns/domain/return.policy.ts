@@ -2,8 +2,7 @@ import { allocateVnd } from '@mu/domain';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import type { ReturnReason } from './return.entity.js';
 
-const RETURN_WINDOW_DAYS = 30;
-const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
 
 /** What a return has to know of the order. */
 interface ISoldLine {
@@ -15,6 +14,7 @@ interface ISoldLine {
 export interface ISale {
   readonly status: string;
   readonly deliveredAt: Date | null;
+  readonly returnWindowHours: number;
   readonly subtotalVnd: number;
   readonly discountVnd: number;
   readonly lines: readonly ISoldLine[];
@@ -22,8 +22,8 @@ export interface ISale {
 
 export type ReturnRefusal = 'not_delivered' | 'window_ended';
 
-export const returnDeadline = ({ status, deliveredAt }: ISale): Date | null =>
-  status === 'DELIVERED' && deliveredAt ? new Date(deliveredAt.getTime() + RETURN_WINDOW_DAYS * DAY_MS) : null;
+export const returnDeadline = ({ status, deliveredAt, returnWindowHours }: ISale): Date | null =>
+  status === 'DELIVERED' && deliveredAt ? new Date(deliveredAt.getTime() + returnWindowHours * HOUR_MS) : null;
 
 /** Why a customer cannot return anything of the order now. */
 export const returnRefusal = (sale: ISale, now: Date): ReturnRefusal | null => {
@@ -68,7 +68,10 @@ export const assertReturnPossible = (
   if (refusal === 'not_delivered')
     throw new ConflictError('Only delivered goods can be returned.', { reason: 'RETURN_NOT_DELIVERED' });
   if (refusal === 'window_ended')
-    throw new ConflictError(`Goods can be returned within ${RETURN_WINDOW_DAYS} days.`, { reason: 'RETURN_TOO_LATE' });
+    throw new ConflictError(
+      `Goods can be returned within ${sale.returnWindowHours} hours of the delivery. Write to the shop.`,
+      { reason: 'RETURN_TOO_LATE' },
+    );
   if (new Set(wanted.map(({ orderItemId }) => orderItemId)).size !== wanted.length)
     throw new InvalidRequestError('Name each product once.');
   for (const { orderItemId, quantity } of wanted) {

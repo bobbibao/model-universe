@@ -215,7 +215,7 @@ describe('a question to the shopping assistant', () => {
     const [some, all] = askedOfAgent().at(-1)!.observations as { data: Record<string, unknown> }[];
     expect(Object.keys(some!.data).toSorted()).toEqual(['contact', 'contactUrl', 'notReadYet', 'returns', 'unknown']);
     expect(some!.data.notReadYet).toContain('hold');
-    expect(all!.data).toMatchObject({ hold: expect.any(String) as string, facts: { returnDays: 30 } });
+    expect(all!.data).toMatchObject({ hold: expect.any(String) as string, facts: { returnHours: 24 } });
   });
 
   it('ends when the agent asks for the same again', async () => {
@@ -368,9 +368,9 @@ describe('the numbers of an answer', () => {
       { event: 'custom', data: { type: 'answer', delta: 'Shop nhận trả hàng. Bạn có 4' } },
       { event: 'custom', data: { type: 'answer', delta: '5 ngày để yêu cầu.' } },
     );
-    decide({ answer: 'Bạn có 30 ngày để yêu cầu.', tier: 'fast' });
+    decide({ answer: 'Bạn có 24 giờ để yêu cầu.', tier: 'fast' });
     const { events, last } = await ask({ message: 'Trả hàng thế nào?' });
-    expect(last.answer).toBe('Bạn có 30 ngày để yêu cầu.');
+    expect(last.answer).toBe('Bạn có 24 giờ để yêu cầu.');
     expect(events.map(({ delta = '' }) => delta).join('')).not.toContain('4');
     expect(events.map(({ type }) => type)).toContain('restart');
     expect(askedOfAgent().at(-1)).toMatchObject({ readsAllowed: false, wrongNumbers: ['45 ngày'] });

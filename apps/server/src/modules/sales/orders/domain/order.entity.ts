@@ -66,6 +66,8 @@ export interface IOrder {
   readonly confirmedAt: Date | null;
   readonly confirmedByUserId: number | null;
   readonly deliveredAt: Date | null;
+  /** From the delivery on; what the shop promised when it took the order. */
+  readonly returnWindowHours: number;
   readonly createdAt: Date;
   readonly lines: readonly IOrderLine[];
   /** What the shop adds for free. */

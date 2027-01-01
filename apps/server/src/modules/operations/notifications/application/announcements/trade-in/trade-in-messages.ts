@@ -49,7 +49,6 @@ export const tradeInRequestedAlert = (request: Requested): IAlert => {
   return {
     kind: isProposal ? 'service_condition_proposal' : kind,
     orderId: null,
-    page: service,
     dedupeKey: `${service}:${id}:${isProposal ? 'condition:' : ''}submitted`,
     title: isProposal
       ? `Khách đề xuất tình trạng ${service === 'pawn' ? 'cầm' : 'thu/trade'} mới #${id}`
@@ -65,7 +64,6 @@ export const tradeInRequestedAlert = (request: Requested): IAlert => {
 export const evidenceAddedAlert = (added: z.infer<typeof tradeInEvidenceAddedEvent.schema>): IAlert => ({
   kind: 'service_condition_proposal',
   orderId: null,
-  page: added.service,
   dedupeKey: `${added.service}:${added.requestId}:evidence:${added.version}`,
   title: 'Khách đã bổ sung bằng chứng tình trạng',
   lines: [`Yêu cầu ${SERVICES[added.service].name}: #${added.requestId}`],

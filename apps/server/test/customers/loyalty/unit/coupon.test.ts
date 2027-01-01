@@ -96,7 +96,7 @@ describe('who can use a coupon', () => {
   });
 
   it('checks the profit of every code but those the owner exempted', () => {
-    const codes = ['SALE10', 'MEMBER-12', 'FREESHIP30', 'FREESHIP50', 'MEMBER-MONTHLY', 'XMEMBER-12'];
+    const codes = ['SALE10', 'MEMBER-12', 'FREESHIP10', 'FREESHIP50', 'MEMBER-MONTHLY', 'XMEMBER-12'];
     expect(codes.map((code) => coupon({ code }).voucher.isGuarded)).toEqual([true, false, false, false, true, true]);
   });
 });

@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
 import type { PaymentProblemDetectedPayload } from '#events/payments.events.js';
 import {
+  orderDeliveredNotice,
+  orderShippedNotice,
+} from '#modules/operations/notifications/application/announcements/orders/order-messages.js';
+import {
   depositAlert,
   depositNotice,
   paymentProblemAlert,
@@ -63,6 +67,31 @@ it('tells what is paid and what the courier still collects', () => {
     kind: 'order_cod_deposit',
     details: { confirmedPaidVnd: 200_000, remainingVnd: 800_000 },
   });
+});
+
+it('asks to film the opening of a parcel: after the payment and when it arrives, not for goods handed over', () => {
+  const FILM = 'quay video khi mở hàng';
+  const { props } = order({ fulfillmentMethod: 'COURIER_COD', prepaidVnd: 200_000, returnWindowHours: 24 });
+  const met = order({ fulfillmentMethod: 'DIRECT_MEETING', prepaidVnd: 200_000 }).props;
+  const moved = (status: 'IN_TRANSIT' | 'OUT_FOR_DELIVERY' | 'DELIVERED') =>
+    parcelMovedNotice(props, parcel, { eventId: 'e', status, reason: null }, SHOP);
+  const asking = [
+    depositNotice(props, delivery, SHOP),
+    orderShippedNotice(props, SHOP),
+    moved('OUT_FOR_DELIVERY'),
+    moved('DELIVERED'),
+    orderDeliveredNotice(props, SHOP),
+  ];
+  for (const { kind, email } of asking) {
+    expect(email?.html, kind).toContain(FILM);
+    expect(email?.html, kind).toContain('báo shop trong 24 giờ sau khi nhận');
+  }
+  for (const { kind, email } of [
+    moved('IN_TRANSIT'),
+    depositNotice(met, delivery, SHOP),
+    orderDeliveredNotice(met, SHOP),
+  ])
+    expect(email?.html, kind).not.toContain(FILM);
 });
 
 it('repeats the time and place a customer wished for', () => {

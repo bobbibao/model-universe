@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
@@ -12,6 +12,8 @@ import {
   type ICaughtUpPoints,
 } from '../../application/points/commands/catch-up-points/catch-up-points.command.js';
 import { FulfillGiftCommand } from '../../application/rewards/commands/fulfill-gift/fulfill-gift.command.js';
+import { SaveFreeShippingCommand } from '../../application/rewards/commands/save-free-shipping/save-free-shipping.command.js';
+import { ListFreeShippingRewardsQuery } from '../../application/rewards/queries/list-free-shipping-rewards/list-free-shipping-rewards.query.js';
 import type { IGift } from '../../application/rewards/reward.repository.interface.js';
 import {
   GetLoyaltyQueueQuery,
@@ -19,6 +21,7 @@ import {
 } from '../../application/rewards/queries/get-loyalty-queue/get-loyalty-queue.query.js';
 import type { ILedgerEntry } from '../../domain/points/ledger-entry.js';
 import type { IRedemption } from '../../domain/rewards/redemption.entity.js';
+import type { IFreeShippingReward } from '../../domain/rewards/reward.policy.js';
 import {
   type AddGiftDto,
   addGiftSchema,
@@ -27,10 +30,13 @@ import {
   type CatchUpPointsDto,
   catchUpPointsSchema,
   caughtUpPointsResponseSchema,
+  freeShippingRewardsResponseSchema,
   type FulfillGiftDto,
   fulfillGiftSchema,
   ledgerEntryResponseSchema,
   loyaltyQueueResponseSchema,
+  type SaveFreeShippingDto,
+  saveFreeShippingSchema,
 } from '../dto/admin-loyalty.dto.js';
 import { giftResponseSchema, staffRewardResponseSchema } from '../dto/reward.dto.js';
 import { reconciliationsResponseSchema } from '../dto/coupons/reconciliation.dto.js';
@@ -58,6 +64,23 @@ export class AdminLoyaltyController {
   @ApiOkResponse({ standardSchema: reconciliationsResponseSchema })
   listReconciliations(): Promise<IReconciliation[]> {
     return this.queryBus.execute(new ListReconciliationsQuery());
+  }
+
+  @Get('free-shipping')
+  @ApiOperation({ summary: 'Free shipping members get for points, what is switched off included' })
+  @ApiOkResponse({ standardSchema: freeShippingRewardsResponseSchema })
+  listFreeShipping(): Promise<IFreeShippingReward[]> {
+    return this.queryBus.execute(new ListFreeShippingRewardsQuery());
+  }
+
+  @Put('free-shipping')
+  @ApiOperation({ summary: 'Offer exactly these amounts of free shipping for points' })
+  @ApiOkResponse({ standardSchema: freeShippingRewardsResponseSchema })
+  saveFreeShipping(
+    @Body({ schema: saveFreeShippingSchema }) { rewards }: SaveFreeShippingDto,
+    @CurrentActor() { userId }: IActor,
+  ): Promise<IFreeShippingReward[]> {
+    return this.commandBus.execute(new SaveFreeShippingCommand(userId, rewards));
   }
 
   @Post('gifts')

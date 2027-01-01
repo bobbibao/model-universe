@@ -1,2 +1,5 @@
-/** How long after the delivery a customer may ask for a return. */
-export const RETURN_WINDOW_DAYS = 30;
+/** How long after the delivery a customer may ask for a return; later they write to the shop (owner, 2027-01-02). */
+export const RETURN_WINDOW_HOURS = 24;
+
+/** The longest the points of a delivered order may wait. */
+export const POINTS_HOLD_MAX_DAYS = 30;

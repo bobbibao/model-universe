@@ -30,7 +30,7 @@ export const membershipResponseSchema = z.object({
   rewards: z.array(
     z.object({
       key: z.string(),
-      kind: z.enum(['fixed', 'percent']),
+      kind: z.enum(['fixed', 'percent', 'freeship']),
       points: z.int(),
       amount: z.int(),
       minOrderVnd: z.int(),
@@ -49,6 +49,7 @@ export const membershipResponseSchema = z.object({
           discountPercent: z.int(),
           fixedAmountVnd: z.int(),
           maxDiscountVnd: z.int().nullable(),
+          maxShippingVnd: z.int().nullable(),
           minOrderVnd: z.int(),
           expirationDate: isoTime,
           reservedOrderId: z.int().nullable(),

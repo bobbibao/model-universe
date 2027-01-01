@@ -9,7 +9,7 @@ import { PricingModule } from '../../catalog/pricing/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { EngagementModule } from '../../customers/engagement/index.js';
 import { IdentityModule } from '../../customers/identity/index.js';
-import { LoyaltyModule } from '../../customers/loyalty/index.js';
+import { LoyaltyFacade, LoyaltyModule } from '../../customers/loyalty/index.js';
 import { ProfileModule } from '../../customers/profile/index.js';
 import { MarketModule } from '../../growth/market/index.js';
 import { storePoliciesOf } from '../../growth/mcp/index.js';
@@ -189,11 +189,12 @@ import { ShippingModule } from '../../sales/shipping/index.js';
     { provide: CUSTOMER_PLANNER, useClass: AgentCustomerPlanner },
     {
       provide: STORE_POLICIES,
-      inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) =>
+      inject: [ConfigService, LoyaltyFacade],
+      useFactory: (config: ConfigService<Env, true>, loyalty: LoyaltyFacade) => async () =>
         storePoliciesOf({
           shopUrl: config.get('SHOP_PUBLIC_URL', { infer: true }),
           paymentLinkMinutes: config.get('PAYOS_LINK_MINUTES', { infer: true }),
+          freeShipping: await loyalty.listFreeShipping(),
         }),
     },
     AgentGatewayFacade,

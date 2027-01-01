@@ -1,9 +1,9 @@
 import {
   COD_CANCELLATION_FEE,
-  FREE_SHIPPING_TIERS,
   HIGHEST_BUYBACK_PERCENT,
   HOLD_DAYS,
   holdSteps,
+  type IFreeShippingTier,
   MEMBER_TIERS,
   MIN_DEPOSIT_PERCENT,
   MINIMUM_HOLD_PERCENT,
@@ -12,7 +12,7 @@ import {
   POINT_UNIT_VND,
   REFERRAL_ENTRY_DAYS,
   REFERRAL_POINTS,
-  RETURN_WINDOW_DAYS,
+  RETURN_WINDOW_HOURS,
   REVIEW_POINTS,
   REVIEW_WINDOW_DAYS,
   REVIEW_WITH_MEDIA_POINTS,
@@ -22,14 +22,20 @@ import {
 export interface IStoreFacts {
   readonly shopUrl: string;
   readonly paymentLinkMinutes: number;
+  /** The codes everybody can use now. */
+  readonly freeShipping: readonly IFreeShippingTier[];
 }
 
 const vnd = (amountVnd: number): string => `${amountVnd.toLocaleString('en-US')} VND`;
 
-const freeShipping = FREE_SHIPPING_TIERS.map(
-  ({ code, minOrderVnd, maxShippingVnd }) =>
-    `code ${code} pays up to ${vnd(maxShippingVnd)} of the fee from ${vnd(minOrderVnd)} of goods`,
-).join('; ');
+const freeShippingText = (tiers: readonly IFreeShippingTier[]): string =>
+  [
+    ...tiers.map(
+      ({ code, minOrderVnd, maxShippingVnd }) =>
+        `code ${code} pays up to ${vnd(maxShippingVnd)} of the fee from ${vnd(minOrderVnd)} of goods`,
+    ),
+    'members get more for points on /services/loyalty, from the lucky wheel on /uu-dai and in a sale',
+  ].join('; ');
 
 // The share of a price of 100 is the percentage itself.
 const holds = holdSteps(100)
@@ -50,7 +56,7 @@ const tiers = MEMBER_TIERS.flatMap(({ name, points, benefit }) =>
 ).join('; ');
 
 /** The numbers behind the texts below, for the answers the assistant has learned (`domain/customer/slots.py`). */
-const factsOf = (paymentLinkMinutes: number) => ({
+const factsOf = ({ paymentLinkMinutes, freeShipping }: IStoreFacts) => ({
   address: `${SHOP_CONTACT.streetAddress}, ${SHOP_CONTACT.locality}, ${SHOP_CONTACT.region}`,
   hours: SHOP_CONTACT.hours,
   phone: SHOP_CONTACT.phoneDisplay,
@@ -59,8 +65,8 @@ const factsOf = (paymentLinkMinutes: number) => ({
   cancelFeePercent: COD_CANCELLATION_FEE.percent,
   cancelFeeLeastVnd: COD_CANCELLATION_FEE.minimumVnd,
   paymentLinkMinutes,
-  returnDays: RETURN_WINDOW_DAYS,
-  freeShipping: FREE_SHIPPING_TIERS.map(({ minOrderVnd, maxShippingVnd }) => ({ minOrderVnd, maxShippingVnd })),
+  returnHours: RETURN_WINDOW_HOURS,
+  freeShipping: freeShipping.map(({ minOrderVnd, maxShippingVnd }) => ({ minOrderVnd, maxShippingVnd })),
   holdPercent: MINIMUM_HOLD_PERCENT,
   holdSteps: holdSteps(100).map(({ fromPercent, days }) => ({ fromPercent, days })),
   holdDaysLeast: Math.min(...HOLD_DAYS),
@@ -78,7 +84,7 @@ const factsOf = (paymentLinkMinutes: number) => ({
 });
 
 /** What the pages of the shop promise its customers, as facts an assistant retells in the customer's language. */
-export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes }: IStoreFacts) => ({
+export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes, freeShipping }: IStoreFacts) => ({
   contact:
     `One showroom: ${SHOP_CONTACT.streetAddress}, ${SHOP_CONTACT.locality}, Ho Chi Minh City; open ` +
     `${SHOP_CONTACT.hours} every day. Phone and Zalo ${SHOP_CONTACT.phoneDisplay}, Facebook Messenger ` +
@@ -96,7 +102,7 @@ export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes }: IStoreFacts) =>
     'Home delivery in Vietnam: checkout compares the carriers (GHN, J&T, SPX, Viettel Post, BEST, VNPost) for the exact ' +
     'address and uses the cheapest; its fee is added to the order and shown before paying. The customer gets the ' +
     'carrier and the tracking code by email and can follow the parcel on the page of the order. ' +
-    `Free shipping: ${freeShipping}. Cash on delivery (COD) only after a deposit of at least ${MIN_DEPOSIT_PERCENT}% ` +
+    `Free shipping: ${freeShippingText(freeShipping)}. Cash on delivery (COD) only after a deposit of at least ${MIN_DEPOSIT_PERCENT}% ` +
     'of the goods.',
   visit:
     `Seeing the goods first: choose the visit at checkout; a deposit of ${MIN_DEPOSIT_PERCENT}% keeps the model for the ` +
@@ -109,9 +115,12 @@ export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes }: IStoreFacts) =>
     'shop, nor when the shop cancels or is at fault. ' +
     'Page: /order-history. A wrong address or phone number: tell the shop at once, before the parcel leaves.',
   returns:
-    `A return can be requested within ${RETURN_WINDOW_DAYS} days of delivery, on the page of the order: wrong goods, ` +
-    'missing parts, a defect nobody mentioned, damage on the way, or another reason. Add a video taken without a break ' +
-    'from opening the parcel to the defect, and photos. The shop looks at it and agrees on the solution with the ' +
+    `A return can be requested within ${RETURN_WINDOW_HOURS} hours of delivery, on the page of the order: wrong goods, ` +
+    'missing parts, a defect nobody mentioned, damage on the way, or another reason. Later than that the page takes no ' +
+    'request: the customer writes to the shop or calls it, and the shop looks at the case. Film the unboxing: the whole ' +
+    'parcel with its tracking code and outside before opening, then without a break or a cut until the model, its parts ' +
+    'and its details were seen. Add that video and photos; keep the packaging, and do not repair, glue or build the ' +
+    'model before the shop answered. The page takes no request without the video; who has none writes to the shop or calls it. The shop looks at it and agrees on the solution with the ' +
     'customer. A refund goes to the bank account of the customer after the shop has approved it.',
   hold:
     `Keeping a model: a deposit from ${MINIMUM_HOLD_PERCENT}% of the goods keeps it, longer with a larger one (${holds}); ` +
@@ -136,7 +145,7 @@ export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes }: IStoreFacts) =>
     'and every listing. The fees are agreed with the shop.',
   points:
     `One point for each ${vnd(POINT_UNIT_VND)} paid for goods, credited once the order is delivered, paid and past the ` +
-    'time for returns. Points buy vouchers and gifts on /services/loyalty; they are not money. More points: the daily ' +
+    'waiting time the shop has set. Points buy vouchers and gifts on /services/loyalty; they are not money. More points: the daily ' +
     `check-in and wheel, reviews, and bringing a friend: who signs up with the code of a member, or enters it within ` +
     `${REFERRAL_ENTRY_DAYS} days on /uu-dai, gets ${REFERRAL_POINTS.newcomer} points and the member ` +
     `${REFERRAL_POINTS.referrer}. Tiers by the points ever earned: ${tiers}. Spending points lowers no tier.`,
@@ -162,5 +171,5 @@ export const storePoliciesOf = ({ shopUrl, paymentLinkMinutes }: IStoreFacts) =>
     'courier, delivery abroad, warranty, VAT invoices, instalments, or who pays for sending a return ' +
     'back: say so and send the customer to the shop. Prices are not negotiated here.',
   contactUrl: `${shopUrl}/contact`,
-  facts: factsOf(paymentLinkMinutes),
+  facts: factsOf({ shopUrl, paymentLinkMinutes, freeShipping }),
 });

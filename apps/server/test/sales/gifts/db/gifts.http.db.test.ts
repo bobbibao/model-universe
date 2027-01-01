@@ -173,6 +173,38 @@ describe('a customer', () => {
     expect((await quote(3)).gifts).toHaveLength(2);
   });
 
+  it('sees the gift of a group on the products that join it later, and a mark on their cards', async () => {
+    const terms = { itemTypes: ['preowned'], brandNames: ['Motor Nuclear'] };
+    await addGift({ name: 'Kẹp tiền', ...terms });
+    const inGroup = { condition: 'used', brand_name: 'Motor Nuclear' };
+    const [joined, soldOut, other] = await Promise.all([
+      addProduct(sequelize, inGroup),
+      addProduct(sequelize, { ...inGroup, stock: 0 }),
+      addProduct(sequelize, { brand_name: 'Motor Nuclear' }),
+    ]);
+    expect((await http().get('/api/v1/gifts').query({ productId: joined }).expect(200)).body).toMatchObject([
+      { name: 'Kẹp tiền' },
+    ]);
+    const marked = async () =>
+      (
+        await http()
+          .get('/api/v1/gifts/products')
+          .query({ ids: [joined, soldOut, other, productId].join(',') })
+          .expect(200)
+      ).body as object;
+    expect(await marked()).toEqual({ productIds: [joined] });
+    // Comes only with an order of more than any of them costs.
+    await addGift({ name: 'Hộp', minOrderVnd: PRICE + 1 });
+    expect(await marked()).toEqual({ productIds: [joined] });
+    await addGift({ name: 'Móc', minOrderVnd: PRICE });
+    expect(await marked()).toEqual({ productIds: [productId, joined, other] });
+    for (const ids of ['', 'a', '1,,2', Array.from({ length: 101 }, (_, index) => index + 1).join(',')])
+      await http().get('/api/v1/gifts/products').query({ ids }).expect(400);
+    expect((await listGifts()).find(({ name }) => name === 'Kẹp tiền')).toMatchObject({
+      ...{ ...terms, modelKinds: [], categoryIds: [], productIds: [] },
+    });
+  });
+
   it('is asked again when a gift they saw is gone', async () => {
     const { id } = await addGift({}, 1);
     const { quote: seen } = await quote();

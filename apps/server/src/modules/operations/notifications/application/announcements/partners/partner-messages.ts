@@ -35,25 +35,21 @@ const LISTING_TITLES: Readonly<Record<ListingModerated['decision'], string>> = {
 const badge = 'Đối tác bán hàng';
 const inventory = { badge, path: '/vi/partner/inventory', linkText: 'Xem kho hàng đối tác' };
 
-const alert = (
-  page: 'partners' | 'partner-listings',
-  facts: Pick<IAlert, 'dedupeKey' | 'title' | 'lines'>,
-): IAlert => ({
+const alert = (facts: Pick<IAlert, 'dedupeKey' | 'title' | 'lines' | 'page'>): IAlert => ({
   kind: 'partner_listing_submitted',
   orderId: null,
-  page,
   ...facts,
 });
 
 export const partnerReviewAlert = (review: z.infer<typeof partnerReviewRequestedEvent.schema>): IAlert => {
   const { partnerId, version, subject } = review;
   return subject === 'application'
-    ? alert('partners', {
+    ? alert({
         dedupeKey: `partner:${partnerId}:applied:${version}`,
         title: `Đăng ký người bán ký gửi mới #${partnerId}`,
         lines: ['Kiểm tra giấy tờ và duyệt hồ sơ người bán.'],
       })
-    : alert('partners', {
+    : alert({
         dedupeKey: `partner:${partnerId}:bank-change:${version}`,
         title: `Người bán #${partnerId} xin đổi tài khoản nhận tiền`,
         lines: ['Kiểm tra ảnh bằng chứng rồi xác minh hoặc từ chối tài khoản mới.'],
@@ -81,14 +77,14 @@ export const partnerDecidedNotice = (decided: PartnerDecided, shopUrl: string): 
 };
 
 export const listingSubmittedAlert = (listing: z.infer<typeof listingSubmittedEvent.schema>): IAlert =>
-  alert('partner-listings', {
+  alert({
     dedupeKey: `partner-listing:${listing.listingId}:review:${listing.version}`,
     title: `Tin ký gửi chờ duyệt #${listing.listingId}`,
     lines: [`${listing.name} · ${vndText(listing.priceVnd)}`, `Người bán #${listing.partnerId}`],
   });
 
 export const listingWithdrawnAlert = (listing: z.infer<typeof listingWithdrawnEvent.schema>): IAlert =>
-  alert('partner-listings', {
+  alert({
     dedupeKey: `partner-listing:${listing.listingId}:withdrawn:${listing.version}`,
     title: `Người bán rút tin #${listing.listingId} còn ký quỹ`,
     lines: [`${listing.name}: kiểm tra và hoàn ký quỹ nếu không còn nghĩa vụ.`],
@@ -114,7 +110,8 @@ export const listingModeratedNotice = (moderated: ListingModerated, shopUrl: str
 };
 
 export const guaranteeAcceptedAlert = (accepted: z.infer<typeof guaranteeAcceptedEvent.schema>): IAlert =>
-  alert('partner-listings', {
+  alert({
+    page: `partner-listings/${accepted.listingId}`,
     dedupeKey: `partner-guarantee:${accepted.guaranteeId}:accepted`,
     title: `Người bán chấp nhận ký quỹ · tin #${accepted.listingId}`,
     lines: [`Số tiền: ${vndText(accepted.amountVnd)}`, `Nội dung chuyển khoản: ${accepted.transferMemo}`],

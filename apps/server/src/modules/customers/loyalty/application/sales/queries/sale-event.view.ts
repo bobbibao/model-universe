@@ -14,6 +14,7 @@ export interface ISaleEventProduct extends Pick<
   | 'salesChannel'
   | 'rating'
   | 'reviewCount'
+  | 'sold'
   | 'condition'
   | 'conditionLabels'
   | 'listPriceVnd'

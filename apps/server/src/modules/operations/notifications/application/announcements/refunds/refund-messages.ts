@@ -63,7 +63,6 @@ export const refundNotice = (facts: IRefundFacts, status: keyof typeof STATUSES,
 const aboutOrder = ({ purpose, entityId }: IRefundFacts) => ({
   kind: 'refund_due' as const,
   orderId: purpose === 'purchase_refund' ? entityId : null,
-  page: 'finance',
 });
 
 export const refundRequestedAlert = (facts: IRefundFacts): IAlert => {

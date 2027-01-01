@@ -15,6 +15,25 @@ export const addGiftSchema = z.object({
 });
 export type AddGiftDto = z.output<typeof addGiftSchema>;
 
+const MAX_VND = 2_147_483_647;
+const freeShippingReward = z.object({
+  maxShippingVnd: z.int().min(1000).max(1_000_000),
+  points: z.int().min(1).max(MAX_POINTS),
+  minOrderVnd: z.int().min(0).max(MAX_VND),
+  isActive: z.boolean(),
+});
+export const saveFreeShippingSchema = z.object({
+  rewards: z
+    .array(freeShippingReward)
+    .max(10)
+    .refine(
+      (rewards) => new Set(rewards.map(({ maxShippingVnd }) => maxShippingVnd)).size === rewards.length,
+      'Name each amount once.',
+    ),
+});
+export type SaveFreeShippingDto = z.output<typeof saveFreeShippingSchema>;
+export const freeShippingRewardsResponseSchema = z.array(freeShippingReward);
+
 export const fulfillGiftSchema = z.object({
   fulfillmentReference: reasonSchema,
   /** Staff confirm that the gift really left. */

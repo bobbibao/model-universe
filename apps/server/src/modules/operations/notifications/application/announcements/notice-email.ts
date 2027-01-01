@@ -1,3 +1,4 @@
+import { SHOP_CONTACT } from '@mu/domain';
 import {
   escapeHtml,
   INK,
@@ -27,6 +28,11 @@ export interface INoticeEmail {
   readonly details?: readonly IDetailRow[];
   readonly action: { readonly text: string; readonly url: string };
   readonly note?: string;
+  /**
+   * Asks in a box of its own to film the opening of the parcel, and says for how many hours a fault can be reported on
+   * the site. Left out for goods that are handed over in person.
+   */
+  readonly reportHours?: number | undefined;
 }
 
 const DEFAULT_NOTE =
@@ -64,6 +70,29 @@ const previewOf = ({
   return preview.length > PREVIEW_LENGTH ? `${preview.slice(0, PREVIEW_LENGTH - 1).trimEnd()}…` : preview;
 };
 
+const FILMING: readonly (readonly [label: string, text: string])[] = [
+  ['Trước khi mở', 'quay toàn bộ kiện hàng, rõ mã vận đơn và tình trạng bên ngoài.'],
+  ['Trong lúc mở', 'quay một mạch, không tạm dừng, không cắt ghép hay chỉnh sửa.'],
+  ['Kiểm tra hàng', 'quay rõ mô hình, phụ kiện đi kèm và các chi tiết.'],
+];
+const GOLD = '#d4af65';
+
+/** Hard to pass over: without the film the shop cannot tell what was missing or broken. */
+const filmingBox = (hours: number): string => {
+  const line = (label: string, text: string): string =>
+    `<tr><td style="padding: 5px 0; font-size: 14px; line-height: 1.55; color: #ffffff;"><strong style="color: ${GOLD};">${label}:</strong> ${text}</td></tr>`;
+  const report = `giữ nguyên bao bì, không tự sửa hay dán, báo shop trong ${hours} giờ sau khi nhận. Quá thời hạn, bạn liên hệ shop qua Zalo, Messenger hoặc hotline ${SHOP_CONTACT.localPhone}.`;
+  return `
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 8px 0 16px 0; background-color: ${NAVY}; border: 2px solid ${GOLD}; border-radius: 12px;">
+      <tr><td style="padding: 18px;">
+        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+          <tr><td style="padding-bottom: 8px; font-size: 19px; line-height: 1.35; font-weight: 700; color: #ffffff;">Quan trọng: quay video khi mở hàng</td></tr>
+          ${FILMING.map(([label, text]) => line(label, text)).join('')}${line('Nếu có vấn đề', report)}
+        </table>
+      </td></tr>
+    </table>`;
+};
+
 const detailTable = (rows: readonly IDetailRow[]): string => {
   if (!rows.length) return '';
   const cells = rows.map(({ label, value, isHighlighted = false }, index) => {
@@ -81,7 +110,7 @@ const detailTable = (rows: readonly IDetailRow[]): string => {
 };
 
 export const renderNotice = (notice: INoticeEmail, shopUrl: string): string => {
-  const { badge, title, subtitle, message = [], details = [], action, note = DEFAULT_NOTE } = notice;
+  const { badge, title, subtitle, message = [], details = [], action, note = DEFAULT_NOTE, reportHours } = notice;
   const news = details.filter(({ value }) => !isSaidIn(title, value));
   return renderEmail(
     {
@@ -89,7 +118,11 @@ export const renderNotice = (notice: INoticeEmail, shopUrl: string): string => {
       badge: escapeHtml(badge),
       title: escapeHtml(title),
       ...(subtitle !== undefined && { subtitle: escapeHtml(subtitle) }),
-      contentHtml: message.map((text) => paragraph(escapeHtml(text))).join('') + detailTable(news),
+      contentHtml: [
+        ...message.map((text) => paragraph(escapeHtml(text))),
+        reportHours === undefined ? '' : filmingBox(reportHours),
+        detailTable(news),
+      ].join(''),
       actionButton: { text: escapeHtml(action.text), url: action.url },
       noteHtml: escapeHtml(note),
     },

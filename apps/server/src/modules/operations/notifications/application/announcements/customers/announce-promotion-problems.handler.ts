@@ -27,7 +27,6 @@ export class AnnouncePromotionProblemsHandler implements IEventHandler<Payload> 
     const alert: IAlert = {
       kind: 'promotion_reconciliation',
       orderId: null,
-      page: 'pricing/reconciliation',
       dedupeKey: `promotion-reconciliation:${day}`,
       title: `Đối soát khuyến mãi ngày ${day}: ${lines.length} nhóm cần kiểm tra`,
       lines,

@@ -35,3 +35,7 @@ export const referralCodeSchema = z.object({ code: referralCode });
 export type ReferralCodeDto = z.output<typeof referralCodeSchema>;
 export const referralResponseSchema = z.object({ points: z.int() });
 export const referralCheckResponseSchema = z.object({ isValid: z.boolean() });
+
+export const freeShippingResponseSchema = z.array(
+  z.object({ code: z.string(), minOrderVnd: z.int(), maxShippingVnd: z.int() }),
+);

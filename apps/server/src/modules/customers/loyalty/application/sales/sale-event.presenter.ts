@@ -39,6 +39,7 @@ export class SaleEventPresenter {
         salesChannel: item.salesChannel,
         rating: item.rating,
         reviewCount: item.reviewCount,
+        sold: item.sold,
         condition: item.condition,
         conditionLabels: item.conditionLabels,
         listPriceVnd: item.listPriceVnd,

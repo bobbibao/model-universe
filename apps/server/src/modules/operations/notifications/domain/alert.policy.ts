@@ -22,7 +22,8 @@ export const TOPIC_TEXTS: Readonly<Record<Topic, { command: string; label: strin
   requests: {
     command: 'yeucau',
     label: 'yêu cầu của khách',
-    covers: 'tin nhắn liên hệ, thu cũ và đổi máy, cầm đồ, ký gửi, đổi trả, đánh giá sản phẩm, giữ hàng',
+    covers:
+      'tin nhắn liên hệ, thu cũ và đổi máy, cầm đồ, ký gửi, đổi trả, tích điểm đơn cũ, đánh giá sản phẩm, giữ hàng',
   },
   system: { command: 'hethong', label: 'hệ thống', covers: 'đối soát khuyến mãi, agent và marketing' },
 };
@@ -48,6 +49,7 @@ const TOPIC_OF = {
   pawn_requested: 'requests',
   partner_listing_submitted: 'requests',
   return_requested: 'requests',
+  point_claim_submitted: 'requests',
   review_posted: 'requests',
   reservation_placed: 'requests',
   promotion_reconciliation: 'system',
@@ -70,6 +72,8 @@ const NOT_EMAILED: ReadonlySet<AlertKind> = new Set<AlertKind>([
   'catalog_issue',
 ]);
 
+export const kindsOf = (topic: Topic): AlertKind[] => ALERT_KINDS.filter((kind) => TOPIC_OF[kind] === topic);
+
 export const topicOf = (kind: AlertKind): Topic => TOPIC_OF[kind];
 export const isEmailed = (kind: AlertKind): boolean => !NOT_EMAILED.has(kind);
 
@@ -79,4 +83,46 @@ const PRODUCT_KEY = /^catalog_issue:(\d+)$/;
 export const productIdOf = ({ dedupeKey }: { readonly dedupeKey: string }): number | null => {
   const id = PRODUCT_KEY.exec(dedupeKey)?.[1];
   return id === undefined ? null : Number(id);
+};
+
+const ID = /^\d{1,9}$/;
+/** The first words of a key, and the page of that record. */
+const PAGES: Readonly<Record<string, string>> = {
+  order: 'orders',
+  hold: 'reservations',
+  reservation: 'reservations',
+  return: 'returns',
+  partner: 'partners',
+  'partner-listing': 'partner-listings',
+  buyback: 'buyback',
+  pawn: 'pawn',
+  'point-claim': 'loyalty/claims',
+  catalog_issue: 'products',
+};
+/** Lists on which the record is handled. */
+const LISTS: Readonly<Record<string, string>> = {
+  money: 'finance/refunds',
+  contact: 'contacts',
+  system_error: 'incidents',
+  'promotion-reconciliation': 'pricing/reconciliation',
+  checkout_session: 'finance',
+};
+
+/** The page of the admin site, below `/admin/`, where the work of an alert is done. */
+export const pageOf = ({
+  dedupeKey,
+  orderId,
+  page = null,
+}: {
+  readonly dedupeKey: string;
+  readonly orderId: number | null;
+  readonly page?: string | null;
+}): string => {
+  if (page !== null) return page;
+  const [thing = '', id = ''] = dedupeKey.split(':');
+  const list = LISTS[thing];
+  if (list) return list;
+  const records = PAGES[thing];
+  if (records && ID.test(id)) return `${records}/${id}`;
+  return orderId === null ? 'alerts' : `orders/${orderId}`;
 };

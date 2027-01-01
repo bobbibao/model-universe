@@ -9,6 +9,7 @@ import { idSchema } from '#platform/http/request.schema.js';
 import { DeliveriesService, type IDeliveryView } from '../../application/deliveries/deliveries.service.js';
 import {
   type IAdminNoticeView,
+  type IAlertPage,
   type IAlertView,
   InboxService,
   type ILiveAlerts,
@@ -49,7 +50,7 @@ export class AdminNotificationsController {
   @RequirePermission('notifications:read')
   @ApiOperation({ summary: 'What staff have to look at, the latest first, and whether its messages went out' })
   @ApiOkResponse({ standardSchema: alertPageResponseSchema })
-  listAlerts(@Query({ schema: listAlertsSchema }) filter: ListAlertsDto): Promise<IPage<IAlertView>> {
+  listAlerts(@Query({ schema: listAlertsSchema }) filter: ListAlertsDto): Promise<IAlertPage> {
     return this.inbox.listAlerts(filter);
   }
 

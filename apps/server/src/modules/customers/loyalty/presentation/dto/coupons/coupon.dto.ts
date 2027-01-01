@@ -58,6 +58,9 @@ export const listCouponsSchema = z.object({
   ...pageQueryFields,
   search: z.string().max(100).default(''),
   status: z.enum(['active', 'expired', 'inactive']).nullable().default(null),
+  benefitType: z.enum(['discount', 'freeship']).nullable().default(null),
+  /** Only the codes for everybody, or only those of one member. */
+  isForEverybody: z.stringbool().nullable().default(null),
   sort: z.enum(COUPON_SORTS).default('id'),
   direction: z.enum(['asc', 'desc']).default('desc'),
 });

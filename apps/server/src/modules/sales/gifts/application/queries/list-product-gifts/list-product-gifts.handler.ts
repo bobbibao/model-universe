@@ -15,7 +15,7 @@ export class ListProductGiftsHandler implements IQueryHandler<ListProductGiftsQu
   async execute({ productId }: ListProductGiftsQuery): Promise<ProductGift[]> {
     const product = (await this.products.findSaleItems([productId])).get(productId);
     if (product?.partnerId !== null) return [];
-    return giftsOfProduct(await this.gifts.listActive(), productId).map(
+    return giftsOfProduct(await this.gifts.listActive(), product).map(
       ({ id, name, imageUrl, minOrderVnd, isPerItem }) => ({ id, name, imageUrl, minOrderVnd, isPerItem }),
     );
   }

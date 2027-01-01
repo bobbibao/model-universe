@@ -1,7 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
-import { type AlertStatus, LIVE_KINDS, productIdOf } from '../../domain/alert.policy.js';
+import {
+  type AlertStatus,
+  kindsOf,
+  LIVE_KINDS,
+  pageOf,
+  productIdOf,
+  type Topic,
+  topicOf,
+} from '../../domain/alert.policy.js';
 import type { NoticeSeverity } from '../../domain/delivery.policy.js';
 import {
   ADMIN_ALERT_REPOSITORY,
@@ -44,11 +52,19 @@ interface IAlertSummary {
   readonly kind: string;
   readonly orderId: number | null;
   readonly title: string;
+  /** Of the admin site, below `/admin/`. */
+  readonly page: string;
   readonly createdAt: string;
+}
+
+export interface IAlertPage extends IPage<IAlertView> {
+  /** Of the whole shop, whatever the page shows. */
+  readonly openCounts: Readonly<Record<Topic, number>>;
 }
 
 export interface IAlertView extends IAlertSummary {
   readonly productId: number | null;
+  readonly topic: Topic;
   readonly content: string;
   readonly status: AlertStatus;
   readonly resolvedByUserId: number | null;
@@ -99,6 +115,8 @@ const toAlert = (alert: IAdminAlert, deliveries: readonly IMessageState[] = []):
   kind: alert.kind,
   orderId: alert.orderId,
   productId: productIdOf(alert),
+  topic: topicOf(alert.kind),
+  page: pageOf(alert),
   title: alert.title,
   content: alert.content,
   status: alert.status,
@@ -106,6 +124,11 @@ const toAlert = (alert: IAdminAlert, deliveries: readonly IMessageState[] = []):
   createdAt: alert.createdAt.toISOString(),
   deliveries,
 });
+
+interface IAlertFilter extends IPageRequest {
+  readonly status?: AlertStatus | undefined;
+  readonly topic?: Topic | undefined;
+}
 
 /** What customers find in their inbox, and staff in the admin site. */
 @Injectable()
@@ -151,9 +174,30 @@ export class InboxService {
     return toCustomerNotice({ ...notice, readAt });
   }
 
-  async listAlerts(filter: IPageRequest & { readonly status?: AlertStatus | undefined }): Promise<IPage<IAlertView>> {
-    const { items, ...page } = await this.alerts.list(filter);
-    return { ...page, items: await this.withStates(items) };
+  /** Without the work that was done since somebody looked last. */
+  async listAlerts({ topic, ...filter }: IAlertFilter): Promise<IAlertPage> {
+    await this.settleFinished();
+    const [{ items, ...page }, open] = await Promise.all([
+      this.alerts.list({ ...filter, kinds: topic && kindsOf(topic) }),
+      this.alerts.countOpenByKind(),
+    ]);
+    const countOf = (one: Topic) => kindsOf(one).reduce((sum, kind) => sum + (open.get(kind) ?? 0), 0);
+    return {
+      ...page,
+      items: await this.withStates(items),
+      openCounts: {
+        orders: countOf('orders'),
+        shipping: countOf('shipping'),
+        payments: countOf('payments'),
+        requests: countOf('requests'),
+        system: countOf('system'),
+      },
+    };
+  }
+
+  /** The minute job, and every look at the list: nobody settles by hand what was done on another page. */
+  async settleFinished(): Promise<void> {
+    if ((await this.alerts.settleFinished()) > 0) this.live.announce('staff');
   }
 
   /** The alerts about orders since the last one a page showed. */
@@ -165,8 +209,8 @@ export class InboxService {
     return {
       latestId: alerts.length === LIVE_LIMIT ? (alerts.at(-1)?.id ?? newest) : Math.max(newest, after),
       alerts: alerts.map((alert) => {
-        const { id, kind, orderId, title, content, createdAt } = toAlert(alert);
-        return { id, kind, orderId, title, summary: content.split('\n')[0] ?? '', createdAt };
+        const { id, kind, orderId, title, page, content, createdAt } = toAlert(alert);
+        return { id, kind, orderId, title, page, summary: content.split('\n')[0] ?? '', createdAt };
       }),
     };
   }

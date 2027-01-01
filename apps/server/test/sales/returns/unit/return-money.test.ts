@@ -19,12 +19,13 @@ import {
 import { assertRefundOffer } from '#modules/sales/returns/domain/support-offer.policy.js';
 
 const now = new Date('2026-06-01T00:00:00Z');
-const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000);
+const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
 /** Three units of 100,000 and one of 700,000, less a discount of 100,000. */
 const sale: IRefundableSale = {
   status: 'DELIVERED',
   paymentStatus: 'PAID',
-  deliveredAt: daysAgo(10),
+  deliveredAt: hoursAgo(10),
+  returnWindowHours: 24,
   subtotalVnd: 1_000_000,
   discountVnd: 100_000,
   shippingFeeVnd: 30_000,
@@ -71,11 +72,17 @@ describe('what was paid', () => {
 });
 
 describe('the window', () => {
-  it('ends 30 days after the delivery', () => {
-    expect(returnDeadline(sale)).toEqual(new Date(daysAgo(10).getTime() + 30 * 86_400_000));
-    expect(returnRefusal({ ...sale, deliveredAt: daysAgo(30) }, now)).toBeNull();
-    expect(returnRefusal({ ...sale, deliveredAt: new Date(daysAgo(30).getTime() - 1) }, now)).toBe('window_ended');
+  it('ends 24 hours after the delivery', () => {
+    expect(returnDeadline(sale)).toEqual(hoursAgo(-14));
+    expect(returnRefusal({ ...sale, deliveredAt: hoursAgo(24) }, now)).toBeNull();
+    expect(returnRefusal({ ...sale, deliveredAt: new Date(hoursAgo(24).getTime() - 1) }, now)).toBe('window_ended');
     expect(returnRefusal({ ...sale, status: 'SHIPPED' }, now)).toBe('not_delivered');
+  });
+
+  it('stays as long as an older order was promised', () => {
+    const older = { ...sale, deliveredAt: hoursAgo(20 * 24), returnWindowHours: 720 };
+    expect(returnRefusal(older, now)).toBeNull();
+    expect(returnDeadline(older)).toEqual(hoursAgo(-10 * 24));
   });
 
   it('counts what earlier returns took', () => {

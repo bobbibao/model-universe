@@ -129,3 +129,17 @@ export const distributionsResponseSchema = z.object({
   stockAvailability: z.object({ inStock: z.int(), outOfStock: z.int() }),
   userRoles: slicesSchema,
 });
+
+const waiting = z.int().min(0);
+export const waitingWorkResponseSchema = z.object({
+  returns: waiting,
+  holds: waiting,
+  buybacks: waiting,
+  pawns: waiting,
+  partners: waiting,
+  partnerListings: waiting,
+  contacts: waiting,
+  pointClaims: waiting,
+  priceApprovals: waiting,
+  applicationProposals: waiting,
+});

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { NotFoundError } from '#common/domain/errors.js';
 import { type IListing, type IProductCard, ProductsFacade } from '../../../catalog/products/index.js';
+import { LoyaltyFacade } from '../../loyalty/index.js';
 import { OrdersFacade } from '../../../sales/orders/index.js';
 import { BehaviorService } from './behavior.service.js';
 import type { RecommendationsQueryDto } from '../dto/recommendation.dto.js';
@@ -56,6 +57,7 @@ export class RecommendationsService {
     private readonly orders: OrdersFacade,
     private readonly behavior: BehaviorService,
     private readonly settings: RecommendationSettingsService,
+    private readonly loyalty: LoyaltyFacade,
   ) {}
 
   async list(query: RecommendationsQueryDto, userId: number | null): Promise<IRecommendations> {
@@ -64,10 +66,11 @@ export class RecommendationsService {
     const strategy = query.strategy ?? FIRST_STRATEGY[surface];
     if (!settings.isEnabled) return { isEnabled: false, strategy, items: [], sections: [] };
 
-    const [candidates, source, trends] = await Promise.all([
+    const [candidates, source, trends, freeShipping] = await Promise.all([
       this.candidates(),
       this.source(query.productId),
       this.behavior.trends(),
+      this.loyalty.listFreeShipping(),
     ]);
     const known = await this.products.findListings([...query.cartProductIds, ...query.recentIds]);
     const listingIdsOf = (productIds: readonly number[]) =>
@@ -88,6 +91,7 @@ export class RecommendationsService {
       inCart: candidates.filter(({ listingId }) => cartIds.has(listingId)),
       excludedIds: cartIds,
       cartSubtotalVnd: query.cartSubtotalVnd,
+      freeShipping,
       categoryId:
         candidates.find(({ product }) => product.category?.slug === query.category)?.product.category?.id ?? null,
       search: query.q ?? null,

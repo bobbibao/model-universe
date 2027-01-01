@@ -1,8 +1,8 @@
 export interface IVoucherReward {
   readonly key: string;
-  readonly kind: 'fixed' | 'percent';
+  readonly kind: 'fixed' | 'percent' | 'freeship';
   readonly points: number;
-  /** VND for `fixed`, percent for `percent`. */
+  /** Percent for `percent`, VND for the others; for `freeship` of the delivery. */
   readonly amount: number;
   readonly minOrderVnd: number;
   readonly maxDiscountVnd: number;
@@ -40,6 +40,23 @@ export const VOUCHER_REWARDS: readonly IVoucherReward[] = [
   percent(500, 10, 500_000),
   percent(800, 12, 700_000),
 ];
+
+/** What an admin decides about free shipping for points. There is one reward for each amount. */
+export interface IFreeShippingReward {
+  readonly maxShippingVnd: number;
+  readonly points: number;
+  readonly minOrderVnd: number;
+  readonly isActive: boolean;
+}
+
+export const freeShippingVoucher = (reward: IFreeShippingReward): IVoucherReward => ({
+  key: `freeship-${reward.maxShippingVnd}`,
+  kind: 'freeship',
+  points: reward.points,
+  amount: reward.maxShippingVnd,
+  minOrderVnd: reward.minOrderVnd,
+  maxDiscountVnd: reward.maxShippingVnd,
+});
 
 /** The gift a reward key names; `null` for a voucher or nonsense. */
 export const giftIdOf = (rewardKey: string): number | null => {

@@ -3,10 +3,12 @@ import {
   type IMembershipView,
 } from './application/points/queries/get-membership/get-membership.query.js';
 import { GetWalletQuery } from './application/coupons/queries/get-wallet/get-wallet.query.js';
+import { ListFreeShippingQuery } from './application/coupons/queries/list-free-shipping/list-free-shipping.query.js';
 import type { IVoucherView } from './application/coupons/queries/voucher.view.js';
 import { ReconcilePromotionsCommand } from './application/coupons/commands/reconcile-promotions/reconcile-promotions.command.js';
 import { RunWeeklySaleCommand } from './application/sales/commands/run-weekly-sale/run-weekly-sale.command.js';
 import { RenewStandingOffersCommand } from './application/coupons/commands/renew-standing-offers/renew-standing-offers.command.js';
+import type { IFreeShippingTier } from '@mu/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
@@ -90,6 +92,11 @@ export class LoyaltyFacade {
   /** The points of a customer and where they came from. */
   getMembership(userId: number): Promise<IMembershipView> {
     return this.queryBus.execute(new GetMembershipQuery(userId));
+  }
+
+  /** The free shipping codes everybody can use now, from the smallest order to the biggest. */
+  listFreeShipping(): Promise<IFreeShippingTier[]> {
+    return this.queryBus.execute(new ListFreeShippingQuery());
   }
 
   /** The codes only this customer can use now. */

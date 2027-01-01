@@ -1,4 +1,4 @@
-import { earnedPoints, type MemberTierName, RETURN_WINDOW_DAYS, VOUCHER_RULE_VERSION } from '@mu/domain';
+import { earnedPoints, type MemberTierName, POINTS_HOLD_MAX_DAYS, VOUCHER_RULE_VERSION } from '@mu/domain';
 import type { INewLedgerEntry, IOrderLedgerEntry } from './ledger-entry.js';
 
 const DAY_MS = 86_400_000;
@@ -21,9 +21,9 @@ const legacyEarnedPoints = (paidVnd: number, tier: string): number =>
 
 /** The days of an approved policy; one from before the setting existed waits for the whole return window. */
 export const returnControlDays = ({ returnControlDays: days }: Readonly<Record<string, unknown>>): number =>
-  typeof days === 'number' && Number.isInteger(days) && days >= 0 && days <= RETURN_WINDOW_DAYS
+  typeof days === 'number' && Number.isInteger(days) && days >= 0 && days <= POINTS_HOLD_MAX_DAYS
     ? days
-    : RETURN_WINDOW_DAYS;
+    : POINTS_HOLD_MAX_DAYS;
 
 /** Orders delivered until this moment have passed their days of return control. */
 export const pointsCutoff = (days: number, now: Date): Date => new Date(now.getTime() - days * DAY_MS);

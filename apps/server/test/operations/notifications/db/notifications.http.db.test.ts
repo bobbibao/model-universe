@@ -45,6 +45,7 @@ import { FakeMailer } from '#test/fakes/fake-mailer.js';
 import { addOrder, addWaybill } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
+import { insertRow } from '#test/support/insert-row.js';
 import { startApi } from '#test/support/test-apps.js';
 
 const customer = signedInAs({ userId: 1, role: 'USER' });
@@ -359,6 +360,45 @@ describe('the admin site', () => {
     expect(await items('admin/notifications/alerts?status=resolved')).toMatchObject([{ id: 1, resolvedByUserId: 9 }]);
     expect(await items('admin/notifications/alerts?status=open')).toMatchObject([{ id: 2 }]);
     await put('admin/notifications/alerts/99/resolution').expect(404);
+  });
+
+  it('closes an alert by itself once its work is done, and says where each is done', async () => {
+    const { id: orderId } = await addOrder(sequelize, []);
+    const contactId = await insertRow(sequelize, 'engagement.contact_message', {
+      ...{ name: 'Lan', email: 'khach@test.example', message: '-', created_at: new Date(), updated_at: new Date() },
+    });
+    await alert({ orderId, dedupeKey: `order:${orderId}:placed-alert` });
+    await alert({ kind: 'contact_received', dedupeKey: `contact:${contactId}` });
+    await alert({ kind: 'partner_listing_submitted', dedupeKey: 'partner:77:applied:1' });
+    const open = async (query: object = {}) =>
+      (
+        await request(app.getHttpServer())
+          .get('/api/v1/admin/notifications/alerts')
+          .query({ status: 'open', ...query })
+          .set(staff)
+          .expect(200)
+      ).body as { items: { page: string; topic: string }[]; openCounts: object };
+
+    const { items, openCounts } = await open();
+    expect(items.map(({ page, topic }) => [page, topic])).toEqual([
+      ['partners/77', 'requests'],
+      ['contacts', 'requests'],
+      [`orders/${orderId}`, 'orders'],
+    ]);
+    expect(openCounts).toEqual({ orders: 1, shipping: 0, payments: 0, requests: 2, system: 0 });
+    expect((await open({ topic: 'orders' })).items).toHaveLength(1);
+
+    await sequelize.query(
+      `UPDATE orders."order" SET confirmed_at = now(); UPDATE engagement.contact_message SET status = 'HANDLED'`,
+    );
+    // Somebody it asks about, whom nobody decided: it stays.
+    expect((await open()).items.map(({ page }) => page)).toEqual(['partners/77']);
+    const settled = await request(app.getHttpServer())
+      .get('/api/v1/admin/notifications/alerts')
+      .query({ status: 'resolved' })
+      .set(staff)
+      .expect(200);
+    expect(settled.body).toMatchObject({ items: [{ resolvedByUserId: null }, { resolvedByUserId: null }] });
   });
 
   it('pops up only new alerts about orders', async () => {

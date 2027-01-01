@@ -1,4 +1,4 @@
-import { FREE_SHIPPING_TIERS } from '@mu/domain';
+import { type IFreeShippingTier, nextFreeShipping } from '@mu/domain';
 import type { IProductCard } from '../../../catalog/products/index.js';
 import type { RecommendationSettings } from '../dto/recommendation-settings.dto.js';
 import type { RecommendationStrategy, RecommendationSurface } from '../models/recommendation-event.model.js';
@@ -43,6 +43,8 @@ export interface IRecommendationContext {
   readonly inCart: readonly ICandidate[];
   readonly excludedIds: ReadonlySet<number>;
   readonly cartSubtotalVnd: number;
+  /** The free shipping codes everybody can use now. */
+  readonly freeShipping: readonly IFreeShippingTier[];
   readonly categoryId: number | null;
   readonly search: string | null;
   readonly maxPriceVnd: number | null;
@@ -99,9 +101,12 @@ const modelOf = ({ product: { modelFamilyId, modelCode, brandName }, listingId }
   return modelCode ? `${normalized(brandName)}:${normalized(modelCode)}` : `listing:${listingId}`;
 };
 
-const freeShippingGap = (cartSubtotalVnd: number): number | null => {
+const freeShippingGap = ({
+  cartSubtotalVnd,
+  freeShipping,
+}: Pick<IRecommendationContext, 'cartSubtotalVnd' | 'freeShipping'>): number | null => {
   if (cartSubtotalVnd <= 0) return null;
-  const next = FREE_SHIPPING_TIERS.find(({ minOrderVnd }) => minOrderVnd > cartSubtotalVnd);
+  const next = nextFreeShipping(freeShipping, cartSubtotalVnd);
   return next ? next.minOrderVnd - cartSubtotalVnd : null;
 };
 
@@ -192,7 +197,7 @@ export const recommend = (
   const comparedVnd = source?.priceVnd ?? taste.prices?.preferredVnd ?? 0;
   const ceilingVnd =
     context.maxPriceVnd ?? (comparedVnd > 0 ? Math.round(comparedVnd * settings.budgetRatio) : Number.MAX_SAFE_INTEGER);
-  const gapVnd = settings.enableFreeshipGapAddons ? freeShippingGap(context.cartSubtotalVnd) : null;
+  const gapVnd = settings.enableFreeshipGapAddons ? freeShippingGap(context) : null;
   const weights = PARTS.map((part) => settings.weights[part] * EMPHASIS[strategy][part]);
   const weightSum = Math.max(
     1,

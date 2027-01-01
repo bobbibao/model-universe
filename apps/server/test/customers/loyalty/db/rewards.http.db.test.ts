@@ -153,6 +153,46 @@ describe('with an approved policy', () => {
     });
   });
 
+  it('gives the free shipping an admin offers for points, and no other', async () => {
+    const url = `${ADMIN_URL}/free-shipping`;
+    for (const actor of [staff, member()]) {
+      await http().get(url).set(actor).expect(403);
+      await http().put(url).set(actor).send({ rewards: [] }).expect(403);
+    }
+    const offered = [
+      { maxShippingVnd: 30_000, points: 35, minOrderVnd: 500_000, isActive: true },
+      { maxShippingVnd: 50_000, points: 60, minOrderVnd: 2_000_000, isActive: true },
+    ];
+    expect((await http().get(url).set(admin).expect(200)).body).toEqual(offered);
+
+    await adjust().expect(200);
+    await redeem({ rewardKey: 'freeship-30000' }).expect(200);
+    expect(await balance()).toBe(65);
+    expect(await coupons()).toMatchObject([
+      { benefit_type: 'freeship', max_shipping_vnd: 30_000, min_order_vnd: 500_000, max_discount_vnd: null },
+    ]);
+
+    const changed = [
+      { ...offered[1], points: 50, isActive: false },
+      { maxShippingVnd: 20_000, points: 20, minOrderVnd: 0, isActive: true },
+    ];
+    await http()
+      .put(url)
+      .set(admin)
+      .send({ rewards: [changed[0], changed[0]] })
+      .expect(400);
+    expect((await http().put(url).set(admin).send({ rewards: changed }).expect(200)).body).toEqual(
+      changed.toReversed(),
+    );
+    const { rewards } = (await http().get(URL).set(member()).expect(200)).body as { rewards: { key: string }[] };
+    expect(rewards.filter(({ key }) => key.startsWith('freeship'))).toMatchObject([
+      { key: 'freeship-20000', kind: 'freeship', points: 20, amount: 20_000, minOrderVnd: 0 },
+    ]);
+    for (const rewardKey of ['freeship-30000', 'freeship-50000'])
+      expect((await redeem({ rewardKey }).expect(400)).body).toMatchObject({ reason: 'REWARD_UNKNOWN' });
+    expect(await balance()).toBe(65);
+  });
+
   it('never spends the same points twice', async () => {
     await adjust();
     const results = await Promise.all([redeem(), redeem(), redeem({ rewardKey: 'percent-50' })]);

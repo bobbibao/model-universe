@@ -8,6 +8,8 @@ export interface INewAdminAlert {
   readonly dedupeKey: string;
   readonly title: string;
   readonly content: string;
+  /** Where it is handled, when its key does not say it. */
+  readonly page: string | null;
 }
 
 export interface IAdminAlert extends INewAdminAlert {
@@ -27,7 +29,12 @@ export interface IAdminAlertRepository {
     transaction: ITransaction,
   ): Promise<void>;
   /** The latest first. */
-  list(filter: IPageRequest & { readonly status?: AlertStatus | undefined }): Promise<IPage<IAdminAlert>>;
+  list(
+    filter: IPageRequest & {
+      readonly status?: AlertStatus | undefined;
+      readonly kinds?: readonly AlertKind[] | undefined;
+    },
+  ): Promise<IPage<IAdminAlert>>;
   /** After one id and up to another, the first one first. */
   listBetween(kinds: readonly AlertKind[], after: number, upTo: number, limit: number): Promise<IAdminAlert[]>;
   /** The first one first. */
@@ -35,6 +42,10 @@ export interface IAdminAlertRepository {
   /** 0 without any. */
   latestId(): Promise<number>;
   countOpen(): Promise<number>;
+  /** Without the kinds that have none. */
+  countOpenByKind(): Promise<ReadonlyMap<AlertKind, number>>;
+  /** Settles the open ones whose work is done; how many. */
+  settleFinished(): Promise<number>;
   /** Settles it unless somebody did before; `null` when there is no such alert. */
   resolve(id: number, actorUserId: number): Promise<IAdminAlert | null>;
 }

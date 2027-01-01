@@ -12142,6 +12142,22 @@ paths:
             nullable: true
             type: string
         - in: query
+          name: benefitType
+          required: false
+          schema:
+            default: null
+            enum:
+              - discount
+              - freeship
+            nullable: true
+            type: string
+        - in: query
+          name: isForEverybody
+          required: false
+          schema:
+            nullable: true
+            type: string
+        - in: query
           name: sort
           required: false
           schema:
@@ -17774,6 +17790,16 @@ paths:
                 items:
                   additionalProperties: false
                   properties:
+                    brandNames:
+                      items:
+                        type: string
+                      type: array
+                    categoryIds:
+                      items:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      type: array
                     givenCount:
                       maximum: 9007199254740991
                       minimum: -9007199254740991
@@ -17789,10 +17815,24 @@ paths:
                       type: boolean
                     isPerItem:
                       type: boolean
+                    itemTypes:
+                      items:
+                        enum:
+                          - new
+                          - preowned
+                        type: string
+                      type: array
                     minOrderVnd:
                       maximum: 9007199254740991
                       minimum: -9007199254740991
                       type: integer
+                    modelKinds:
+                      items:
+                        enum:
+                          - kit
+                          - metal_build
+                        type: string
+                      type: array
                     name:
                       type: string
                     productIds:
@@ -17829,6 +17869,10 @@ paths:
                     - imageUrl
                     - minOrderVnd
                     - productIds
+                    - itemTypes
+                    - modelKinds
+                    - brandNames
+                    - categoryIds
                     - isPerItem
                     - isActive
                     - stock
@@ -17857,6 +17901,22 @@ paths:
           application/json:
             schema:
               properties:
+                brandNames:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 100
+                  type: array
+                categoryIds:
+                  default: []
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 100
+                  type: array
                 imageUrl:
                   maxLength: 500
                   nullable: true
@@ -17866,10 +17926,28 @@ paths:
                   type: boolean
                 isPerItem:
                   type: boolean
+                itemTypes:
+                  default: []
+                  items:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  maxItems: 2
+                  type: array
                 minOrderVnd:
                   maximum: 2147483647
                   minimum: 0
                   type: integer
+                modelKinds:
+                  default: []
+                  items:
+                    enum:
+                      - kit
+                      - metal_build
+                    type: string
+                  maxItems: 2
+                  type: array
                 name:
                   maxLength: 80
                   minLength: 1
@@ -17902,6 +17980,16 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
+                  brandNames:
+                    items:
+                      type: string
+                    type: array
+                  categoryIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
                   givenCount:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -17917,10 +18005,24 @@ paths:
                     type: boolean
                   isPerItem:
                     type: boolean
+                  itemTypes:
+                    items:
+                      enum:
+                        - new
+                        - preowned
+                      type: string
+                    type: array
                   minOrderVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  modelKinds:
+                    items:
+                      enum:
+                        - kit
+                        - metal_build
+                      type: string
+                    type: array
                   name:
                     type: string
                   productIds:
@@ -17939,6 +18041,10 @@ paths:
                   - imageUrl
                   - minOrderVnd
                   - productIds
+                  - itemTypes
+                  - modelKinds
+                  - brandNames
+                  - categoryIds
                   - isPerItem
                   - isActive
                   - stock
@@ -17998,6 +18104,22 @@ paths:
           application/json:
             schema:
               properties:
+                brandNames:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 100
+                  type: array
+                categoryIds:
+                  default: []
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 100
+                  type: array
                 imageUrl:
                   maxLength: 500
                   nullable: true
@@ -18007,10 +18129,28 @@ paths:
                   type: boolean
                 isPerItem:
                   type: boolean
+                itemTypes:
+                  default: []
+                  items:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  maxItems: 2
+                  type: array
                 minOrderVnd:
                   maximum: 2147483647
                   minimum: 0
                   type: integer
+                modelKinds:
+                  default: []
+                  items:
+                    enum:
+                      - kit
+                      - metal_build
+                    type: string
+                  maxItems: 2
+                  type: array
                 name:
                   maxLength: 80
                   minLength: 1
@@ -18038,6 +18178,16 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
+                  brandNames:
+                    items:
+                      type: string
+                    type: array
+                  categoryIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
                   givenCount:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -18053,10 +18203,24 @@ paths:
                     type: boolean
                   isPerItem:
                     type: boolean
+                  itemTypes:
+                    items:
+                      enum:
+                        - new
+                        - preowned
+                      type: string
+                    type: array
                   minOrderVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  modelKinds:
+                    items:
+                      enum:
+                        - kit
+                        - metal_build
+                      type: string
+                    type: array
                   name:
                     type: string
                   productIds:
@@ -18075,6 +18239,10 @@ paths:
                   - imageUrl
                   - minOrderVnd
                   - productIds
+                  - itemTypes
+                  - modelKinds
+                  - brandNames
+                  - categoryIds
                   - isPerItem
                   - isActive
                   - stock
@@ -18124,6 +18292,16 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
+                  brandNames:
+                    items:
+                      type: string
+                    type: array
+                  categoryIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
                   givenCount:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -18139,10 +18317,24 @@ paths:
                     type: boolean
                   isPerItem:
                     type: boolean
+                  itemTypes:
+                    items:
+                      enum:
+                        - new
+                        - preowned
+                      type: string
+                    type: array
                   minOrderVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  modelKinds:
+                    items:
+                      enum:
+                        - kit
+                        - metal_build
+                      type: string
+                    type: array
                   name:
                     type: string
                   productIds:
@@ -18161,6 +18353,10 @@ paths:
                   - imageUrl
                   - minOrderVnd
                   - productIds
+                  - itemTypes
+                  - modelKinds
+                  - brandNames
+                  - categoryIds
                   - isPerItem
                   - isActive
                   - stock
@@ -19636,6 +19832,131 @@ paths:
       security:
         - __Host-mu_admin: []
       summary: Give points for an old purchase, or refuse
+      tags:
+        - loyalty
+      x-permission: loyalty:manage
+  /api/v1/admin/loyalty/free-shipping:
+    get:
+      operationId: AdminLoyaltyController_listFreeShipping_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    isActive:
+                      type: boolean
+                    maxShippingVnd:
+                      maximum: 1000000
+                      minimum: 1000
+                      type: integer
+                    minOrderVnd:
+                      maximum: 2147483647
+                      minimum: 0
+                      type: integer
+                    points:
+                      maximum: 2147483647
+                      minimum: 1
+                      type: integer
+                  required:
+                    - maxShippingVnd
+                    - points
+                    - minOrderVnd
+                    - isActive
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Free shipping members get for points, what is switched off included
+      tags:
+        - loyalty
+      x-permission: loyalty:manage
+    put:
+      operationId: AdminLoyaltyController_saveFreeShipping_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                rewards:
+                  items:
+                    properties:
+                      isActive:
+                        type: boolean
+                      maxShippingVnd:
+                        maximum: 1000000
+                        minimum: 1000
+                        type: integer
+                      minOrderVnd:
+                        maximum: 2147483647
+                        minimum: 0
+                        type: integer
+                      points:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                    required:
+                      - maxShippingVnd
+                      - points
+                      - minOrderVnd
+                      - isActive
+                    type: object
+                  maxItems: 10
+                  type: array
+              required:
+                - rewards
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    isActive:
+                      type: boolean
+                    maxShippingVnd:
+                      maximum: 1000000
+                      minimum: 1000
+                      type: integer
+                    minOrderVnd:
+                      maximum: 2147483647
+                      minimum: 0
+                      type: integer
+                    points:
+                      maximum: 2147483647
+                      minimum: 1
+                      type: integer
+                  required:
+                    - maxShippingVnd
+                    - points
+                    - minOrderVnd
+                    - isActive
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Offer exactly these amounts of free shipping for points
       tags:
         - loyalty
       x-permission: loyalty:manage
@@ -24060,6 +24381,17 @@ paths:
               - open
               - resolved
             type: string
+        - in: query
+          name: topic
+          required: false
+          schema:
+            enum:
+              - orders
+              - shipping
+              - payments
+              - requests
+              - system
+            type: string
       responses:
         "200":
           content:
@@ -24133,6 +24465,8 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        page:
+                          type: string
                         productId:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -24150,12 +24484,22 @@ paths:
                           type: string
                         title:
                           type: string
+                        topic:
+                          enum:
+                            - orders
+                            - shipping
+                            - payments
+                            - requests
+                            - system
+                          type: string
                       required:
                         - id
                         - kind
                         - orderId
                         - productId
+                        - topic
                         - title
+                        - page
                         - content
                         - status
                         - resolvedByUserId
@@ -24163,6 +24507,18 @@ paths:
                         - deliveries
                       type: object
                     type: array
+                  openCounts:
+                    additionalProperties:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    required:
+                      - orders
+                      - shipping
+                      - payments
+                      - requests
+                      - system
+                    type: object
                   page:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -24180,6 +24536,7 @@ paths:
                   - page
                   - perPage
                   - total
+                  - openCounts
                 type: object
           description: ""
         default:
@@ -24235,6 +24592,8 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        page:
+                          type: string
                         summary:
                           type: string
                           x-personal: true
@@ -24245,6 +24604,7 @@ paths:
                         - kind
                         - orderId
                         - title
+                        - page
                         - summary
                         - createdAt
                       type: object
@@ -24311,6 +24671,8 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        page:
+                          type: string
                         summary:
                           type: string
                           x-personal: true
@@ -24321,6 +24683,7 @@ paths:
                         - kind
                         - orderId
                         - title
+                        - page
                         - summary
                         - createdAt
                       type: object
@@ -24431,6 +24794,8 @@ paths:
                     minimum: -9007199254740991
                     nullable: true
                     type: integer
+                  page:
+                    type: string
                   productId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -24448,12 +24813,22 @@ paths:
                     type: string
                   title:
                     type: string
+                  topic:
+                    enum:
+                      - orders
+                      - shipping
+                      - payments
+                      - requests
+                      - system
+                    type: string
                 required:
                   - id
                   - kind
                   - orderId
                   - productId
+                  - topic
                   - title
+                  - page
                   - content
                   - status
                   - resolvedByUserId
@@ -24898,6 +25273,8 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        page:
+                          type: string
                         productId:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -24915,12 +25292,22 @@ paths:
                           type: string
                         title:
                           type: string
+                        topic:
+                          enum:
+                            - orders
+                            - shipping
+                            - payments
+                            - requests
+                            - system
+                          type: string
                       required:
                         - id
                         - kind
                         - orderId
                         - productId
+                        - topic
                         - title
+                        - page
                         - content
                         - status
                         - resolvedByUserId
@@ -25451,6 +25838,10 @@ paths:
                           x-personal: true
                         requiresCollectionConfirmation:
                           type: boolean
+                        returnWindowHours:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         salesChannel:
                           enum:
                             - WEBSITE
@@ -25547,6 +25938,7 @@ paths:
                         - note
                         - confirmedAt
                         - deliveredAt
+                        - returnWindowHours
                         - cancelReason
                         - cancelNote
                         - cancelledBy
@@ -26036,6 +26428,10 @@ paths:
                     type: integer
                   requiresCollectionConfirmation:
                     type: boolean
+                  returnWindowHours:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   salesChannel:
                     enum:
                       - WEBSITE
@@ -26174,6 +26570,7 @@ paths:
                   - note
                   - confirmedAt
                   - deliveredAt
+                  - returnWindowHours
                   - cancelReason
                   - cancelNote
                   - cancelledBy
@@ -26534,6 +26931,10 @@ paths:
                     type: integer
                   requiresCollectionConfirmation:
                     type: boolean
+                  returnWindowHours:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   salesChannel:
                     enum:
                       - WEBSITE
@@ -26672,6 +27073,7 @@ paths:
                   - note
                   - confirmedAt
                   - deliveredAt
+                  - returnWindowHours
                   - cancelReason
                   - cancelNote
                   - cancelledBy
@@ -32226,6 +32628,10 @@ paths:
                     type: integer
                   requiresCollectionConfirmation:
                     type: boolean
+                  returnWindowHours:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   salesChannel:
                     enum:
                       - WEBSITE
@@ -32364,6 +32770,7 @@ paths:
                   - note
                   - confirmedAt
                   - deliveredAt
+                  - returnWindowHours
                   - cancelReason
                   - cancelNote
                   - cancelledBy
@@ -48143,6 +48550,83 @@ paths:
       tags:
         - reports
       x-permission: reports:read
+  /api/v1/admin/reports/waiting-work:
+    get:
+      operationId: AdminReportsController_waitingWork_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  applicationProposals:
+                    maximum: 9007199254740991
+                    minimum: 0
+                    type: integer
+                  buybacks:
+                    maximum: 9007199254740991
+                    minimum: 0
+                    type: integer
+                  contacts:
+                    maximum: 9007199254740991
+                    minimum: 0
+                    type: integer
+                  holds:
+                    maximum: 9007199254740991
+                    minimum: 0
+                    type: integer
+                  partnerListings:
+                    maximum: 9007199254740991
+                    minimum: 0
+                    type: integer
+                  partners:
+                    maximum: 9007199254740991
+                    minimum: 0
+                    type: integer
+                  pawns:
+                    maximum: 9007199254740991
+                    minimum: 0
+                    type: integer
+                  pointClaims:
+                    maximum: 9007199254740991
+                    minimum: 0
+                    type: integer
+                  priceApprovals:
+                    maximum: 9007199254740991
+                    minimum: 0
+                    type: integer
+                  returns:
+                    maximum: 9007199254740991
+                    minimum: 0
+                    type: integer
+                required:
+                  - returns
+                  - holds
+                  - buybacks
+                  - pawns
+                  - partners
+                  - partnerListings
+                  - contacts
+                  - pointClaims
+                  - priceApprovals
+                  - applicationProposals
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+        - __Host-mu_admin: []
+      summary: How much work waits for the shop besides its orders, for the board of the day
+      tags:
+        - reports
+      x-permission: notifications:read
   /api/v1/admin/reservations:
     get:
       operationId: AdminReservationController_list_v1
@@ -68003,6 +68487,44 @@ paths:
       summary: The gifts that come with a product now, and from which order on
       tags:
         - gifts
+  /api/v1/gifts/products:
+    get:
+      operationId: GiftsController_listGifted_v1
+      parameters:
+        - in: query
+          name: ids
+          required: true
+          schema:
+            maxLength: 1100
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  productIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                required:
+                  - productIds
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Which of these products bring a gift on their own, for their cards
+      tags:
+        - gifts
   /api/v1/loyalty:
     get:
       operationId: MembershipController_get_v1
@@ -68339,6 +68861,7 @@ paths:
                           enum:
                             - fixed
                             - percent
+                            - freeship
                           type: string
                         maxDiscountVnd:
                           maximum: 9007199254740991
@@ -68407,6 +68930,11 @@ paths:
                               minimum: -9007199254740991
                               nullable: true
                               type: integer
+                            maxShippingVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
                             minOrderVnd:
                               maximum: 9007199254740991
                               minimum: -9007199254740991
@@ -68427,6 +68955,7 @@ paths:
                             - discountPercent
                             - fixedAmountVnd
                             - maxDiscountVnd
+                            - maxShippingVnd
                             - minOrderVnd
                             - expirationDate
                             - reservedOrderId
@@ -70417,6 +70946,10 @@ paths:
                           type: array
                         requiresCollectionConfirmation:
                           type: boolean
+                        returnWindowHours:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         salesChannel:
                           enum:
                             - WEBSITE
@@ -70538,6 +71071,7 @@ paths:
                         - note
                         - confirmedAt
                         - deliveredAt
+                        - returnWindowHours
                         - cancelReason
                         - cancelNote
                         - cancelledBy
@@ -71200,6 +71734,10 @@ paths:
                     type: array
                   requiresCollectionConfirmation:
                     type: boolean
+                  returnWindowHours:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   salesChannel:
                     enum:
                       - WEBSITE
@@ -71321,6 +71859,7 @@ paths:
                   - note
                   - confirmedAt
                   - deliveredAt
+                  - returnWindowHours
                   - cancelReason
                   - cancelNote
                   - cancelledBy
@@ -71746,6 +72285,10 @@ paths:
                     type: array
                   requiresCollectionConfirmation:
                     type: boolean
+                  returnWindowHours:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   salesChannel:
                     enum:
                       - WEBSITE
@@ -71867,6 +72410,7 @@ paths:
                   - note
                   - confirmedAt
                   - deliveredAt
+                  - returnWindowHours
                   - cancelReason
                   - cancelNote
                   - cancelledBy
@@ -75574,6 +76118,10 @@ paths:
                           type: string
                         slug:
                           type: string
+                        sold:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         stock:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -75596,6 +76144,7 @@ paths:
                         - discountPercent
                         - saleEndsAt
                         - stock
+                        - sold
                         - updatedAt
                       type: object
                     type: array
@@ -76028,6 +76577,10 @@ paths:
                     type: string
                   slug:
                     type: string
+                  sold:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   stock:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -76050,6 +76603,7 @@ paths:
                   - discountPercent
                   - saleEndsAt
                   - stock
+                  - sold
                   - updatedAt
                   - images
                   - categories
@@ -78924,6 +79478,48 @@ paths:
       summary: Check in for today
       tags:
         - loyalty
+  /api/v1/promotions/free-shipping:
+    get:
+      operationId: PromotionsController_freeShipping_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    code:
+                      type: string
+                    maxShippingVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    minOrderVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - code
+                    - minOrderVnd
+                    - maxShippingVnd
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+        - {}
+      summary: The free shipping codes everybody can use now, for the cards and the bag
+      tags:
+        - loyalty
   /api/v1/promotions/hub:
     get:
       operationId: PromotionsController_promotions_v1
@@ -79175,6 +79771,10 @@ paths:
                                 type: string
                               slug:
                                 type: string
+                              sold:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
                               stock:
                                 maximum: 9007199254740991
                                 minimum: -9007199254740991
@@ -79191,6 +79791,7 @@ paths:
                               - salesChannel
                               - rating
                               - reviewCount
+                              - sold
                               - condition
                               - conditionLabels
                               - listPriceVnd
@@ -86631,6 +87232,10 @@ paths:
                             type: string
                           slug:
                             type: string
+                          sold:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
                           stock:
                             maximum: 9007199254740991
                             minimum: -9007199254740991
@@ -86647,6 +87252,7 @@ paths:
                           - salesChannel
                           - rating
                           - reviewCount
+                          - sold
                           - condition
                           - conditionLabels
                           - listPriceVnd
@@ -86774,6 +87380,10 @@ paths:
                           type: string
                         slug:
                           type: string
+                        sold:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         stock:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
@@ -86790,6 +87400,7 @@ paths:
                         - salesChannel
                         - rating
                         - reviewCount
+                        - sold
                         - condition
                         - conditionLabels
                         - listPriceVnd

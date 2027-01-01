@@ -1,4 +1,4 @@
-import { FREE_SHIPPING_TIERS, type IFreeShippingTier, type MemberTierName } from '@mu/domain';
+import { DEFAULT_FREE_SHIPPING, type IFreeShippingTier, type MemberTierName } from '@mu/domain';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import type { ICoupon } from './coupon.entity.js';
 
@@ -132,9 +132,15 @@ const standing = (now: Date) =>
 
 const standingUntil = (now: Date): Date => new Date(now.getTime() + 365 * DAY_MS);
 
+/**
+ * What `DEFAULT_FREE_SHIPPING` took the place of: stopped when it is added, and only then, so an admin can start them
+ * again.
+ */
+export const REPLACED_OFFERS: readonly string[] = ['FREESHIP30', 'FREESHIP50'];
+
 /** The offers the shop always has. An admin may change or stop them. */
 export const standingOffers = (now: Date): readonly ICouponTerms[] => [
-  ...FREE_SHIPPING_TIERS.map((tier) => publicFreeShipping(tier, now)),
+  publicFreeShipping(DEFAULT_FREE_SHIPPING, now),
   {
     ...standing(now),
     code: 'MEMBER-MONTHLY',

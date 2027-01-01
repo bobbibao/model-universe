@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Op } from 'sequelize';
+import { Op, QueryTypes } from 'sequelize';
+import { Sequelize } from 'sequelize-typescript';
 import type { IPage } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
@@ -10,6 +11,7 @@ import type {
 } from '../../../application/notices/admin-alert.repository.interface.js';
 import type { AlertKind } from '../../../domain/alert.policy.js';
 import { AdminAlertModel } from './admin-alert.model.js';
+import { SETTLE_FINISHED_WORK } from './finished-work.sql.js';
 
 const toAlert = (row: AdminAlertModel): IAdminAlert => ({
   id: row.id as number,
@@ -18,6 +20,7 @@ const toAlert = (row: AdminAlertModel): IAdminAlert => ({
   dedupeKey: row.dedupeKey,
   title: row.title,
   content: row.content,
+  page: row.page,
   status: row.status,
   resolvedByUserId: row.resolvedByUserId,
   createdAt: row.createdAt as Date,
@@ -25,6 +28,8 @@ const toAlert = (row: AdminAlertModel): IAdminAlert => ({
 
 @Injectable()
 export class AdminAlertRepository implements IAdminAlertRepository {
+  constructor(private readonly sequelize: Sequelize) {}
+
   async add(alert: INewAdminAlert, transaction: ITransaction): Promise<number | null> {
     const [row, isNew] = await AdminAlertModel.findOrCreate({
       where: { dedupeKey: alert.dedupeKey },
@@ -51,9 +56,14 @@ export class AdminAlertRepository implements IAdminAlertRepository {
     await AdminAlertModel.update(change, { where: { id }, transaction: toSequelizeTransaction(transaction) });
   }
 
-  async list({ page, perPage, status }: Parameters<IAdminAlertRepository['list']>[0]): Promise<IPage<IAdminAlert>> {
+  async list({
+    page,
+    perPage,
+    status,
+    kinds,
+  }: Parameters<IAdminAlertRepository['list']>[0]): Promise<IPage<IAdminAlert>> {
     const { rows, count: total } = await AdminAlertModel.findAndCountAll({
-      where: status ? { status } : {},
+      where: { ...(status && { status }), ...(kinds && { kind: [...kinds] }) },
       order: [['id', 'DESC']],
       limit: perPage,
       offset: (page - 1) * perPage,
@@ -81,6 +91,15 @@ export class AdminAlertRepository implements IAdminAlertRepository {
 
   countOpen(): Promise<number> {
     return AdminAlertModel.count({ where: { status: 'open' } });
+  }
+
+  async countOpenByKind(): Promise<ReadonlyMap<AlertKind, number>> {
+    const groups = await AdminAlertModel.count({ where: { status: 'open' }, group: ['kind'] });
+    return new Map(groups.map(({ kind, count }) => [kind as AlertKind, count]));
+  }
+
+  async settleFinished(): Promise<number> {
+    return (await this.sequelize.query(SETTLE_FINISHED_WORK, { type: QueryTypes.SELECT })).length;
   }
 
   async resolve(id: number, actorUserId: number): Promise<IAdminAlert | null> {

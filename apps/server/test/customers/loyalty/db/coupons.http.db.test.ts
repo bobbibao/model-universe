@@ -188,23 +188,37 @@ describe('a typed code', () => {
 
 it('keeps the standing offers valid without undoing what an admin changed', async () => {
   const facade = app.get(LoyaltyFacade);
+  await add({ code: 'FREESHIP50', benefitType: 'freeship', maxShippingVnd: 50_000, minOrderVnd: 2_000_000 });
   await Promise.all([facade.renewStandingOffers(), facade.renewStandingOffers()]);
   const offers = () =>
-    sequelize.query<{ code: string; days: number; min_order_vnd: number }>(
-      `SELECT code, round(extract(epoch FROM expiration_date - now()) / 86400)::int days, min_order_vnd
-       FROM loyalty.coupon WHERE code IN ('FREESHIP30', 'FREESHIP50', 'MEMBER-MONTHLY') ORDER BY code`,
+    sequelize.query<{ code: string; is_active: boolean; days: number; min_order_vnd: number }>(
+      `SELECT code, is_active, round(extract(epoch FROM expiration_date - now()) / 86400)::int days, min_order_vnd
+       FROM loyalty.coupon WHERE code IN ('FREESHIP10', 'FREESHIP50', 'MEMBER-MONTHLY') ORDER BY code`,
       { type: QueryTypes.SELECT },
     );
-  expect((await offers()).map(({ days }) => days)).toEqual([365, 365, 365]);
+  // The code of before is stopped once, when the new one comes.
+  expect((await offers()).map(({ code, is_active, days }) => [code, is_active, days])).toEqual([
+    ['FREESHIP10', true, 365],
+    ['FREESHIP50', false, expect.any(Number)],
+    ['MEMBER-MONTHLY', true, 365],
+  ]);
+  const offered = await search({ benefitType: 'freeship', isForEverybody: 'true', status: 'active' });
+  const codes = offered.items.map((row) => row.code);
+  expect(codes).toContain('FREESHIP10');
+  expect(codes).not.toContain('FREESHIP50');
+  expect(codes).not.toContain('MEMBER-MONTHLY');
+  expect(await facade.listFreeShipping()).toEqual([
+    { code: 'FREESHIP10', minOrderVnd: 500_000, maxShippingVnd: 10_000 },
+  ]);
   await sequelize.query(`UPDATE loyalty.coupon SET expiration_date = now() + interval '29 days', min_order_vnd = 7,
-    is_active = code <> 'FREESHIP50' WHERE code LIKE 'FREESHIP%'`);
+    is_active = true WHERE code LIKE 'FREESHIP%'`);
   await sequelize.query(
     `UPDATE loyalty.coupon SET expiration_date = now() + interval '31 days' WHERE code = 'MEMBER-MONTHLY'`,
   );
   await facade.renewStandingOffers();
   expect(await offers()).toEqual([
-    { code: 'FREESHIP30', days: 365, min_order_vnd: 7 },
-    { code: 'FREESHIP50', days: 29, min_order_vnd: 7 },
-    { code: 'MEMBER-MONTHLY', days: 31, min_order_vnd: 0 },
+    { code: 'FREESHIP10', is_active: true, days: 365, min_order_vnd: 7 },
+    { code: 'FREESHIP50', is_active: true, days: 29, min_order_vnd: 7 },
+    { code: 'MEMBER-MONTHLY', is_active: true, days: 31, min_order_vnd: 0 },
   ]);
 });

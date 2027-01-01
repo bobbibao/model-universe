@@ -100,13 +100,19 @@ const refuseTakenCode = (error: unknown): never => {
 export class CouponCatalog implements ICouponCatalog {
   constructor(private readonly sequelize: Sequelize) {}
 
-  async search({ search, status, sort, direction, page, perPage }: ICouponSearch): Promise<IPage<ICouponRecord>> {
-    const text = search.trim();
+  async search(asked: ICouponSearch): Promise<IPage<ICouponRecord>> {
+    const { status, benefitType, isForEverybody, sort, direction, page, perPage } = asked;
+    const text = asked.search.trim();
     const pattern = { [Op.iLike]: containsPattern(text) };
     const column = sort === 'startsAt' || sort === 'expiresAt' ? COLUMNS[sort] : sort;
     const { rows, count: total } = await CouponModel.findAndCountAll({
       where: {
-        [Op.and]: [inState(status, new Date()), text ? { [Op.or]: [{ code: pattern }, { title: pattern }] } : {}],
+        [Op.and]: [
+          inState(status, new Date()),
+          text ? { [Op.or]: [{ code: pattern }, { title: pattern }] } : {},
+          benefitType ? { benefitType } : {},
+          isForEverybody === null ? {} : { ownerUserId: { [isForEverybody ? Op.is : Op.not]: null } },
+        ],
       },
       order: [
         [column, direction],
@@ -150,8 +156,17 @@ export class CouponCatalog implements ICouponCatalog {
     return (await CouponModel.count({ where: { templateId }, transaction: toSequelizeTransaction(transaction) })) > 0;
   }
 
-  async addMissing(terms: ICouponTerms): Promise<void> {
-    await CouponModel.bulkCreate([{ ...toColumns(terms), source: 'admin' }], { ignoreDuplicates: true });
+  async addMissing(terms: ICouponTerms, replaced: readonly string[]): Promise<void> {
+    await this.sequelize.transaction(async (transaction) => {
+      const [row] = await CouponModel.bulkCreate([{ ...toColumns(terms), source: 'admin' }], {
+        ignoreDuplicates: true,
+        returning: true,
+        transaction,
+      });
+      // Without an id the shop had the code already.
+      if (row?.id && replaced.length > 0)
+        await CouponModel.update({ isActive: false }, { where: { code: [...replaced], isActive: true }, transaction });
+    });
   }
 
   async findMemberTemplate(now: Date): Promise<ICouponRecord | null> {

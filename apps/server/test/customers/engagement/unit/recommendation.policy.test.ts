@@ -57,6 +57,10 @@ const context = (changes: Partial<IRecommendationContext> = {}): IRecommendation
   inCart: [],
   excludedIds: new Set(),
   cartSubtotalVnd: 0,
+  freeShipping: [
+    { code: 'FREESHIP10', minOrderVnd: 500_000, maxShippingVnd: 10_000 },
+    { code: 'SALE30', minOrderVnd: 2_000_000, maxShippingVnd: 30_000 },
+  ],
   categoryId: null,
   search: null,
   maxPriceVnd: null,

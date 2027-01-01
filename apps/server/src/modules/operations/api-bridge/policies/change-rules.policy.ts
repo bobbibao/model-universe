@@ -266,6 +266,7 @@ const CONFIRMED: Readonly<Record<string, IChangeRule>> = {
   'AdminLoyalty.addGift': { sentence: 'Thêm quà đổi điểm', looks: look('AdminProduct.get', 'productId') },
   'AdminLoyalty.adjust': { sentence: 'Sửa điểm của khách', looks: look('AdminCustomers.read', 'userId') },
   'AdminLoyalty.catchUp': { sentence: 'Cộng điểm cho các đơn hoàn tất trước đây' },
+  'AdminLoyalty.saveFreeShipping': { sentence: 'Đổi các mức freeship khách lấy bằng điểm' },
   'AdminLoyalty.fulfillGift': {
     sentence: 'Ghi nhận đã giao quà đổi điểm',
     looks: ({ redemptionId }) => [

@@ -5,7 +5,15 @@ import type { INewMemberCoupon } from '../../domain/coupons/member-coupon.js';
 /** The voucher of a member as the member sees it. */
 export interface IRewardCoupon extends Pick<
   ICoupon,
-  'id' | 'code' | 'discountPercent' | 'fixedAmountVnd' | 'maxDiscountVnd' | 'minOrderVnd' | 'reservedOrderId' | 'usedAt'
+  | 'id'
+  | 'code'
+  | 'discountPercent'
+  | 'fixedAmountVnd'
+  | 'maxDiscountVnd'
+  | 'maxShippingVnd'
+  | 'minOrderVnd'
+  | 'reservedOrderId'
+  | 'usedAt'
 > {
   readonly expirationDate: Date;
 }

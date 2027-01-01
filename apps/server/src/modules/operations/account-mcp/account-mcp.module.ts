@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CategoriesModule } from '../../catalog/categories/index.js';
 import { MediaModule } from '../../catalog/media/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
+import { LoyaltyModule } from '../../customers/loyalty/index.js';
 import { McpControlModule, ShopTools } from '../../growth/mcp/index.js';
 import {
   ApiBridgeModule,
@@ -38,6 +39,7 @@ const BRIDGE: ReadonlySet<string> = new Set([
     ApiBridgeModule,
     CategoriesModule,
     ConnectionsModule,
+    LoyaltyModule,
     McpControlModule,
     MediaModule,
     ProductsModule,

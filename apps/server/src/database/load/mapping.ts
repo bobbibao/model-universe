@@ -150,8 +150,8 @@ export const RESHAPED: Readonly<Record<string, IReshapedTable>> = {
 
 /** Columns the old shop has nothing for, by their new table; their default says so. */
 export const ADDED_COLUMNS: Readonly<Record<string, readonly string[]>> = {
-  // Nobody was asked before: an ad platform never learns who placed an old order.
-  'orders.order': ['has_marketing_consent', 'gifts'],
+  // Nobody was asked before: an ad platform never learns who placed an old order. It promised 30 days for a return.
+  'orders.order': ['has_marketing_consent', 'gifts', 'return_window_hours'],
   'checkout.checkout_session': ['gifts'],
   // It sold models only, no loose parts, and did not say which are Metal Builds.
   'products.product': ['kind', 'model_kind'],
@@ -166,6 +166,7 @@ export const ADDED_COLUMNS: Readonly<Record<string, readonly string[]>> = {
   ],
   'identity.email_verification': ['sign_up_token_hash', 'sign_up_expires_at'],
   'marketing.ad_campaign': ['is_stop_pending'],
+  'notifications.admin_alert': ['page'],
   'notifications.notification_delivery': ['mailbox'],
 };
 

@@ -5,7 +5,7 @@ import { slotText } from '../meetings/meeting-messages.js';
 import { renderNotice } from '../notice-email.js';
 import { vndText } from '#common/domain/vnd-text.js';
 import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
-import { addressText, codeOf, openOrder } from '../orders/order-messages.js';
+import { addressText, codeOf, openOrder, reportHoursOf } from '../orders/order-messages.js';
 
 const productsOf = ({ lines }: IOrder) =>
   lines.map(({ productName, quantity }) => `${productName} × ${quantity}`).join(', ');
@@ -65,6 +65,7 @@ export const depositNotice = (order: IOrder, delivery: IOrderDelivery, shopUrl: 
           ? `Xin chào ${order.recipientName}, đơn hàng giao dịch trực tiếp tại showroom của bạn đã được ghi nhận. Shop sẽ chuẩn bị mô hình và xác nhận lịch hẹn giao dịch với bạn.`
           : `Xin chào ${order.recipientName}, đơn hàng của bạn đang được chuẩn bị để đóng gói và bàn giao đơn vị vận chuyển. Mã vận đơn sẽ được gửi đến bạn ngay khi xuất kho.`,
       ],
+      reportHours: reportHoursOf(order),
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },
         { label: 'Sản phẩm', value: productsOf(order) },
@@ -130,7 +131,6 @@ export const paymentProblemAlert = (payment: PaymentProblemDetectedPayload): IAl
   return {
     kind: 'payment_problem',
     orderId: type === 'order' ? id : null,
-    page: 'finance',
     dedupeKey: `${type}:${id}:payment-problem:${externalReference}`,
     title: 'Thanh toán online cần kiểm tra',
     lines: [about ?? `${type} #${id}`, problemText(payment), 'Kiểm tra và hoàn tiền nếu cần.'],

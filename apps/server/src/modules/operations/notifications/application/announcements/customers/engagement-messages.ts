@@ -7,7 +7,6 @@ import { serviceNotice } from '../service-notice.js';
 export const contactReceivedAlert = (contact: z.infer<typeof contactReceivedEvent.schema>): IAlert => ({
   kind: 'contact_received',
   orderId: null,
-  page: 'contacts',
   dedupeKey: `contact:${contact.messageId}`,
   title: `Tin nhắn liên hệ mới #${contact.messageId}`,
   lines: [`Từ ${contact.senderName}. Đăng nhập quản trị để xem và phản hồi.`],

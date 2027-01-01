@@ -5,7 +5,17 @@ import type { IEventHandler } from '#common/application/events/event-handler.int
 import { claimChangedEvent, type ClaimChangedPayload } from '#events/loyalty.events.js';
 import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../notification-options.interface.js';
 import { Announcer } from '../announcer.js';
+import type { IAlert } from '../../notices/notices.service.js';
 import { renderNotice } from '../notice-email.js';
+
+/** It came, or came again with more evidence. What the member bought and paid stays in the admin site. */
+const claimSubmittedAlert = (claimId: number, eventId: string): IAlert => ({
+  kind: 'point_claim_submitted',
+  orderId: null,
+  dedupeKey: `point-claim:${claimId}:${eventId}`,
+  title: `Khách xin tích điểm đơn cũ #${claimId}`,
+  lines: ['Đối chiếu bằng chứng rồi cộng điểm hoặc trả lời khách.'],
+});
 
 @DomainEventHandler(claimChangedEvent)
 export class AnnounceClaimChangedHandler implements IEventHandler<ClaimChangedPayload> {
@@ -48,6 +58,8 @@ export class AnnounceClaimChangedHandler implements IEventHandler<ClaimChangedPa
       details: { reason },
       email: { subject, html },
     };
-    await this.announcer.announce(id, 'claimChanged', () => Promise.resolve({ customer }));
+    await this.announcer.announce(id, 'claimChanged', () =>
+      Promise.resolve({ customer, alert: status === 'submitted' ? claimSubmittedAlert(claimId, id) : null }),
+    );
   }
 }

@@ -93,6 +93,7 @@ export const saleEventResponseSchema = z.object({
       salesChannel: z.string(),
       rating: z.number(),
       reviewCount: z.int(),
+      sold: z.int(),
       condition: z.string(),
       conditionLabels: z.array(z.string()),
       listPriceVnd: z.int(),

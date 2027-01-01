@@ -8,6 +8,7 @@ import { ProductsFacade } from '../../../catalog/products/index.js';
 import { McpExceptionFilter } from '../http/mcp-exception.filter.js';
 import { McpUsageInterceptor } from '../http/mcp-usage.interceptor.js';
 import { productAnswerOf, unitAnswerOf } from './product-answer.js';
+import { LoyaltyFacade } from '../../../customers/loyalty/index.js';
 import {
   type GetProductDto,
   getProductSchema,
@@ -37,6 +38,7 @@ export class ShopTools {
   constructor(
     private readonly products: ProductsFacade,
     private readonly categories: CategoriesService,
+    private readonly loyalty: LoyaltyFacade,
     config: ConfigService<Env, true>,
   ) {
     this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
@@ -110,7 +112,11 @@ export class ShopTools {
     outputSchema: storePoliciesAnswerSchema,
     annotations: READ_ONLY,
   })
-  getStorePolicies() {
-    return storePoliciesOf({ shopUrl: this.shopUrl, paymentLinkMinutes: this.paymentLinkMinutes });
+  async getStorePolicies() {
+    return storePoliciesOf({
+      shopUrl: this.shopUrl,
+      paymentLinkMinutes: this.paymentLinkMinutes,
+      freeShipping: await this.loyalty.listFreeShipping(),
+    });
   }
 }

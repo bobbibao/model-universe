@@ -120,6 +120,7 @@ const orderSchema = z.object({
   note: personal(text),
   confirmedAt: isoTime.nullable(),
   deliveredAt: isoTime.nullable(),
+  returnWindowHours: z.int(),
   cancelReason: z
     .enum([...new Set([...CUSTOMER_CANCEL_REASONS, ...STAFF_CANCEL_REASONS, 'payment_timeout'])])
     .nullable(),

@@ -36,6 +36,7 @@ export class OrderModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false }) declare phone: string;
   @Column(DataType.DATE) declare paymentDueAt: Date | null;
   @Column(DataType.DATE) declare deliveredAt: Date | null;
+  @Column({ type: DataType.INTEGER, allowNull: false }) declare returnWindowHours: number;
   @Column(DataType.TEXT) declare fulfillmentMethod: IOrder['fulfillmentMethod'];
   @Column(DataType.DATE) declare confirmedAt: Date | null;
   @Column(DataType.INTEGER) declare confirmedByUserId: number | null;

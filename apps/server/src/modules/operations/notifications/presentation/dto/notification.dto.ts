@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { personal } from '#platform/http/personal.js';
 import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
-import { ALERT_STATUSES } from '../../domain/alert.policy.js';
+import { ALERT_STATUSES, TOPICS } from '../../domain/alert.policy.js';
 import { DELIVERY_CHANNELS, DELIVERY_STATUSES, NOTICE_SEVERITIES } from '../../domain/delivery.policy.js';
 import { NOTICE_TOPICS } from '../../domain/notice-topic.policy.js';
 import { isPushServiceUrl } from '../../domain/push-service.policy.js';
@@ -9,7 +9,11 @@ import { isPushServiceUrl } from '../../domain/push-service.policy.js';
 export const pageQuerySchema = z.object(pageQueryFields);
 export type PageQueryDto = z.output<typeof pageQuerySchema>;
 
-export const listAlertsSchema = z.object({ ...pageQueryFields, status: z.enum(ALERT_STATUSES).optional() });
+export const listAlertsSchema = z.object({
+  ...pageQueryFields,
+  status: z.enum(ALERT_STATUSES).optional(),
+  topic: z.enum(TOPICS).optional(),
+});
 export type ListAlertsDto = z.output<typeof listAlertsSchema>;
 
 export const listNoticesSchema = z.object({ ...pageQueryFields, isRead: z.stringbool().optional() });
@@ -105,14 +109,19 @@ export const alertResponseSchema = z.object({
   kind: z.string(),
   orderId: id.nullable(),
   productId: id.nullable(),
+  topic: z.enum(TOPICS),
   title: z.string(),
+  /** Where its work is done in the admin site, below `/admin/`. */
+  page: z.string(),
   content: personal(z.string()),
   status: z.enum(ALERT_STATUSES),
   resolvedByUserId: id.nullable(),
   createdAt: isoTime,
   deliveries: z.array(messageState),
 });
-export const alertPageResponseSchema = pageOf(alertResponseSchema);
+export const alertPageResponseSchema = pageOf(alertResponseSchema).extend({
+  openCounts: z.record(z.enum(TOPICS), z.int()),
+});
 
 export const liveAlertsResponseSchema = z.object({
   /** Ask for what came after this one next time. */
@@ -123,6 +132,7 @@ export const liveAlertsResponseSchema = z.object({
       kind: z.string(),
       orderId: id.nullable(),
       title: z.string(),
+      page: z.string(),
       summary: personal(z.string()),
       createdAt: isoTime,
     }),

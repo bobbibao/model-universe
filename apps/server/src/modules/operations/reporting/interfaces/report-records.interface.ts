@@ -39,6 +39,20 @@ export interface IDistributions {
   readonly userRoles: readonly ISlice[];
 }
 
+/** Work that waits for the shop, by where it is done. */
+export interface IWaitingWork {
+  readonly returns: number;
+  readonly holds: number;
+  readonly buybacks: number;
+  readonly pawns: number;
+  readonly partners: number;
+  readonly partnerListings: number;
+  readonly contacts: number;
+  readonly pointClaims: number;
+  readonly priceApprovals: number;
+  readonly applicationProposals: number;
+}
+
 /**
  * A report reads the tables of many modules in one look: asked one facade after another, a payment in between would
  * show in one number and not in the next.
@@ -52,6 +66,7 @@ export interface IReportRecords {
   listBestProducts(limit: number): Promise<IBestProduct[]>;
   listBestCustomers(limit: number): Promise<IBestCustomer[]>;
   readDistributions(): Promise<IDistributions>;
+  countWaitingWork(): Promise<IWaitingWork>;
 }
 
 export const REPORT_RECORDS = Symbol('REPORT_RECORDS');

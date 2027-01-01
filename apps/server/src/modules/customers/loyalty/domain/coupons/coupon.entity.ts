@@ -61,7 +61,7 @@ interface ICouponUser {
 /** Codes of a promotion that no longer runs. */
 const RETIRED_CODE = /^D\d{6}-(00|12|20)$/i;
 /** The owner's decision of 2026-12-12: these always apply on their own terms, without the profit checks. */
-const EXEMPT_CODE = /^(MEMBER-\d+|FREESHIP30|FREESHIP50)$/;
+const EXEMPT_CODE = /^(MEMBER-\d+|FREESHIP(10|30|50))$/;
 
 export const normalizeCouponCode = (code: string): string => code.trim().toUpperCase();
 
@@ -97,6 +97,12 @@ export class Coupon {
       (usageLimit !== null && usageCount >= usageLimit) ||
       (budgetVnd !== null && budgetUsedVnd >= budgetVnd)
     );
+  }
+
+  /** Nobody has to be a better member, and no goods are left out. */
+  get isForAnyGoods(): boolean {
+    const { minTier, cartType, eligibleSkus, excludedSkus } = this.current;
+    return minTier === null && cartType === 'any' && !eligibleSkus?.length && !excludedSkus?.length;
   }
 
   /** As a main voucher of the voucher rules. */

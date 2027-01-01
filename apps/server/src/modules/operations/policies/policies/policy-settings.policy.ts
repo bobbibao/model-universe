@@ -1,4 +1,4 @@
-import { parseVoucherPolicy, RETURN_WINDOW_DAYS, STOCK_COST_METHODS } from '@mu/domain';
+import { parseVoucherPolicy, POINTS_HOLD_MAX_DAYS, STOCK_COST_METHODS } from '@mu/domain';
 import { z } from 'zod';
 import { InvalidRequestError } from '#common/domain/errors.js';
 
@@ -29,7 +29,7 @@ const loyalty = z.looseObject({
   refundRounding: z.literal('cumulative_net'),
   lifetimeRefund: z.literal('reverse_earned'),
   voucherExpiryDays: z.int().min(1),
-  returnControlDays: z.int().min(0).max(RETURN_WINDOW_DAYS),
+  returnControlDays: z.int().min(0).max(POINTS_HOLD_MAX_DAYS),
 });
 
 const marketplace = z.looseObject({

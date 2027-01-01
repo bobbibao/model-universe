@@ -14,6 +14,7 @@ import {
   type MonthlyFiguresQueryDto,
   monthlyFiguresQuerySchema,
   monthlyFiguresResponseSchema,
+  waitingWorkResponseSchema,
 } from '../dto/report.dto.js';
 import {
   type IBestCustomer,
@@ -21,6 +22,7 @@ import {
   type IDistributions,
   type IMonthlyFigures,
   type IReportRecords,
+  type IWaitingWork,
   REPORT_RECORDS,
 } from '../interfaces/report-records.interface.js';
 import { CustomerStatisticsReport } from '../reports/customer-statistics.report.js';
@@ -47,6 +49,14 @@ export class AdminReportsController {
     private readonly products: ProductStatisticsReport,
     private readonly customers: CustomerStatisticsReport,
   ) {}
+
+  @Get('waiting-work')
+  @RequirePermission('notifications:read')
+  @ApiOperation({ summary: 'How much work waits for the shop besides its orders, for the board of the day' })
+  @ApiOkResponse({ standardSchema: waitingWorkResponseSchema })
+  waitingWork(): Promise<IWaitingWork> {
+    return this.records.countWaitingWork();
+  }
 
   @Get('business')
   @ApiOperation({ summary: 'Revenue, cost, expenses and profit of a period; this month unless told otherwise' })

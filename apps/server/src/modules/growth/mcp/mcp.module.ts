@@ -3,6 +3,7 @@ import { McpModule as McpServerModule } from '@nestjs/mcp';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { Public } from '#platform/auth/access.decorator.js';
 import { CategoriesModule } from '../../catalog/categories/index.js';
+import { LoyaltyModule } from '../../customers/loyalty/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { McpControlModule } from './mcp-control.module.js';
 import { McpSettingsService } from './services/mcp-settings.service.js';
@@ -42,6 +43,7 @@ const INSTRUCTIONS =
       decorators: [Public(), UseGuards(McpLimitGuard), ApiExcludeController()],
     }),
     CategoriesModule,
+    LoyaltyModule,
     ProductsModule,
   ],
   controllers: [AdminMcpController],

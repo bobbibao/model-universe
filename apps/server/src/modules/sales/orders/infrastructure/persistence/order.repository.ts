@@ -1,3 +1,4 @@
+import { RETURN_WINDOW_HOURS } from '@mu/domain';
 import { Injectable } from '@nestjs/common';
 import { col, fn, literal, Op, where, type WhereOptions } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
@@ -53,6 +54,7 @@ export class OrderRepository implements IOrderRepository {
         userId: customerUserId,
         salesChannel: 'WEBSITE',
         status: 'PROCESSING',
+        returnWindowHours: RETURN_WINDOW_HOURS,
         paymentStatus: 'PENDING',
         prepaidVnd: 0,
         cancellationFeeVnd: 0,
@@ -84,6 +86,7 @@ export class OrderRepository implements IOrderRepository {
         checkoutDigest: sale.saleDigest,
         status: isHandedOver ? 'DELIVERED' : 'PROCESSING',
         deliveredAt: isHandedOver ? now : null,
+        returnWindowHours: RETURN_WINDOW_HOURS,
         // Making the sale confirms it.
         confirmedAt: now,
         confirmedByUserId: staffUserId,

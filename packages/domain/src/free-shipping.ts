@@ -6,14 +6,40 @@ export interface IFreeShippingTier {
   readonly maxShippingVnd: number;
 }
 
-const FIRST_TIER: IFreeShippingTier = { code: 'FREESHIP30', minOrderVnd: 500_000, maxShippingVnd: 30_000 };
+/**
+ * The code everybody has until an admin changes or stops it. More than this is won, paid with points or part of a sale
+ * (owner, 2027-01-02).
+ */
+export const DEFAULT_FREE_SHIPPING: IFreeShippingTier = {
+  code: 'FREESHIP10',
+  minOrderVnd: 500_000,
+  maxShippingVnd: 10_000,
+};
 
-/** The codes everybody may use, the lowest first. An admin can change or stop them. */
-export const FREE_SHIPPING_TIERS: readonly IFreeShippingTier[] = [
-  FIRST_TIER,
-  { code: 'FREESHIP50', minOrderVnd: 2_000_000, maxShippingVnd: 50_000 },
-];
+/** The code that pays the most for this amount; for who is below all of them the one that is closest. */
+export const freeShippingFor = (
+  tiers: readonly IFreeShippingTier[],
+  orderVnd: number,
+): IFreeShippingTier | undefined => {
+  const [nearest] = tiers.toSorted((a, b) => a.minOrderVnd - b.minOrderVnd || b.maxShippingVnd - a.maxShippingVnd);
+  return (
+    tiers
+      .filter(({ minOrderVnd }) => orderVnd >= minOrderVnd)
+      .toSorted((a, b) => b.maxShippingVnd - a.maxShippingVnd)[0] ?? nearest
+  );
+};
 
-/** The best code for this amount; the first one for who is below it. */
-export const freeShippingTierFor = (orderVnd: number): IFreeShippingTier =>
-  FREE_SHIPPING_TIERS.findLast(({ minOrderVnd }) => orderVnd >= minOrderVnd) ?? FIRST_TIER;
+/** The next code that pays more than the amount has already. */
+export const nextFreeShipping = (
+  tiers: readonly IFreeShippingTier[],
+  orderVnd: number,
+): IFreeShippingTier | undefined => {
+  const reached = freeShippingFor(tiers, orderVnd);
+  const hasOne = reached !== undefined && orderVnd >= reached.minOrderVnd;
+  return tiers
+    .filter(
+      ({ minOrderVnd, maxShippingVnd }) =>
+        minOrderVnd > orderVnd && (!hasOne || maxShippingVnd > reached.maxShippingVnd),
+    )
+    .toSorted((a, b) => a.minOrderVnd - b.minOrderVnd)[0];
+};

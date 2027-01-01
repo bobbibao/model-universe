@@ -3,7 +3,7 @@ import type { Mailbox } from '#common/application/mailer.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { businessDay, businessTime } from '#common/domain/business-day.js';
 import { IdentityFacade } from '../../../../customers/identity/index.js';
-import { type AlertKind, isEmailed, type Topic, topicOf } from '../../domain/alert.policy.js';
+import { type AlertKind, isEmailed, pageOf, type Topic, topicOf } from '../../domain/alert.policy.js';
 import { type DeliverySource, NOTICES_PER_DAY, type NoticeSeverity } from '../../domain/delivery.policy.js';
 import { renderAlert } from '../announcements/notice-email.js';
 import {
@@ -46,8 +46,8 @@ export interface IAlert {
   readonly dedupeKey: string;
   readonly title: string;
   readonly lines: readonly string[];
-  /** The page of the admin site it is about, when that is not the order. */
-  readonly page?: string;
+  /** Where it is handled in the admin site, when `pageOf` cannot tell it from the key. */
+  readonly page?: string | null;
 }
 
 export interface IAdminNotice {
@@ -119,17 +119,18 @@ export class NoticesService {
     await this.addDeliveries(deliveries, 'customer_notification', id, unit);
   }
 
-  async alertAdmins({ lines, page, ...alert }: IAlert, unit: ITransaction): Promise<void> {
+  async alertAdmins({ lines, page = null, ...alert }: IAlert, unit: ITransaction): Promise<void> {
     const { kind, orderId, dedupeKey } = alert;
     const title = alert.title.slice(0, TITLE_LENGTH);
     const said = lines.filter((line) => line !== '');
-    const id = await this.alerts.add({ kind, orderId, dedupeKey, title, content: said.join('\n') }, unit);
+    const id = await this.alerts.add({ kind, orderId, dedupeKey, title, content: said.join('\n'), page }, unit);
     if (id === null) return;
     this.live.announceAfterCommit('staff', unit);
-    const link =
-      orderId === null
-        ? { text: 'Mở trang quản trị', url: this.adminUrl(page ?? 'alerts') }
-        : { text: 'Mở đơn hàng', url: this.adminUrl(`orders/${orderId}`) };
+    const handledAt = pageOf({ dedupeKey, orderId, page });
+    const link = {
+      text: handledAt.startsWith('orders/') ? 'Mở đơn hàng' : 'Mở trang quản trị',
+      url: this.adminUrl(handledAt),
+    };
     const mailbox = orderId === null ? 'general' : 'orders';
     const html = renderAlert(title, said, link.url, this.shopUrl);
     const deliveries = [
@@ -149,7 +150,7 @@ export class NoticesService {
       const words = { title: title.slice(0, TITLE_LENGTH), content: lines.join('\n') };
       const alert = known.get(dedupeKey);
       known.delete(dedupeKey);
-      if (!alert) await this.alerts.add({ kind, orderId: null, dedupeKey, ...words }, unit);
+      if (!alert) await this.alerts.add({ kind, orderId: null, dedupeKey, page: null, ...words }, unit);
       else if (isNews(alert, words))
         await this.alerts.update(alert.id, { ...words, status: 'open', resolvedByUserId: null }, unit);
     }

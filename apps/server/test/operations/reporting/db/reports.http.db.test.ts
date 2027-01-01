@@ -186,6 +186,26 @@ describe('the business report', () => {
   );
 });
 
+describe('the work that waits', () => {
+  it('counts what the shop has to do next, for everybody who works there', async () => {
+    const read = (role: 'STAFF' | 'USER') =>
+      request(app.getHttpServer())
+        .get('/api/v1/admin/reports/waiting-work')
+        .set(signedInAs({ userId: 2, role }));
+    const before = (await read('STAFF').expect(200)).body as object;
+    expect(before).toMatchObject({ contacts: 0, partnerListings: 0, priceApprovals: 0 });
+    const now = { created_at: new Date(), updated_at: new Date() };
+    const message = { name: 'Lan', email: 'a@test.example', message: '-', ...now };
+    await insertRow(sequelize, 'engagement.contact_message', message);
+    await insertRow(sequelize, 'engagement.contact_message', { ...message, status: 'HANDLED' });
+    expect((await read('STAFF').expect(200)).body).toEqual({
+      ...before,
+      contacts: 1,
+    });
+    await read('USER').expect(403);
+  });
+});
+
 describe('the overview', () => {
   beforeAll(async () => {
     const kits = [await addProduct(sequelize), await addProduct(sequelize)];
