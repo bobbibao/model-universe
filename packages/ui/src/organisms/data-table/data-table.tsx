@@ -16,7 +16,7 @@ import {
   type SortingState,
   type Updater,
 } from '@tanstack/react-table';
-import { type JSX, type ReactNode, useContext, useId, useMemo, useState } from 'react';
+import { type JSX, type MouseEvent, type ReactNode, useContext, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../atoms/icon';
 import { Skeleton } from '../../atoms/skeleton';
@@ -93,6 +93,8 @@ export interface IDataTableProps<TData extends RowData> {
   readonly isLoading?: boolean | undefined;
   readonly emptyText?: ReactNode | undefined;
   readonly onRowClick?: ((row: TData) => void) | undefined;
+  /** A click anywhere in a row follows its first link. The link stays, for the keyboard and for a new tab. */
+  readonly isRowLink?: boolean | undefined;
   readonly sort?: IDataTableSortState | undefined;
   readonly defaultSort?: IDataTableSortState | undefined;
   readonly onSortChange?: ((sort: IDataTableSortState) => void) | undefined;
@@ -123,6 +125,21 @@ const DEFAULT_DATA_TABLE_LABELS: IDataTableLabels = {
 const WAITING_ROWS = ['w-2/5', 'w-1/3', 'w-1/2', 'w-1/4', 'w-5/12', 'w-3/8'] as const;
 /** From here on the rows come together: nobody waits for the hundredth. */
 const LAST_STAGGERED_ROW = 12;
+
+/** What does something of its own in a row; beside the box that chooses a row, a click was meant for the box. */
+const OWN_CLICK = 'a, button, input, select, textarea, label, summary, [role="button"], [data-selection]';
+
+/** As if the link itself was clicked, with the keys that were held: with Ctrl or ⌘ it opens in a new tab. */
+const followRowLink = (event: MouseEvent<HTMLTableRowElement>): void => {
+  const { currentTarget: row, target } = event;
+  // A window opened from the row is no part of it on the page, but its clicks arrive here too.
+  if (!(target instanceof Element) || !row.contains(target) || target.closest(OWN_CLICK)) return;
+  if (window.getSelection()?.toString()) return;
+  const keys = { ctrlKey: event.ctrlKey, metaKey: event.metaKey, shiftKey: event.shiftKey };
+  row
+    .querySelector('a[href]')
+    ?.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, ...keys }));
+};
 
 const readRowValue = (row: unknown, key: string): unknown => {
   if (typeof row === 'object' && row !== null && key in row) {
@@ -169,6 +186,7 @@ const DataTableView = <TData extends RowData>({
   isLoading = false,
   emptyText,
   onRowClick,
+  isRowLink = false,
   sort,
   defaultSort,
   onSortChange,
@@ -532,11 +550,13 @@ const DataTableView = <TData extends RowData>({
                         ? () => {
                             onRowClick(row.original);
                           }
-                        : undefined
+                        : isRowLink
+                          ? followRowLink
+                          : undefined
                     }
                     className={cn(
                       'h-[var(--table-row-height,58px)] animate-settle border-b border-admin-line transition-colors last:border-b-0 hover:bg-mist-veil',
-                      onRowClick !== undefined ? 'cursor-pointer' : '',
+                      onRowClick !== undefined || isRowLink ? 'cursor-pointer' : '',
                     )}
                   >
                     {row.getVisibleCells().map((cell) => {
@@ -553,6 +573,7 @@ const DataTableView = <TData extends RowData>({
                       return (
                         <td
                           key={cell.id}
+                          data-selection={definition?.isSelection === true || undefined}
                           className={cn(
                             'align-middle text-ink tabular-nums dark:text-bodydark1',
                             cellPaddingClass,

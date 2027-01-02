@@ -90,6 +90,7 @@ export const OrderReviewsTab = ({ orders, isLoading, toolbar, onPageChange, onSa
         columns={[...COLUMNS, actions]}
         data={items}
         rowKey={({ id }) => id}
+        isRowLink
         isLoading={isLoading}
         actions={toolbar}
         emptyText="Không có đơn nào đặt trong kỳ này."

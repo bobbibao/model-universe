@@ -87,6 +87,69 @@ describe('DataTable', () => {
     expect(handlePageChange).toHaveBeenCalledWith(3);
   });
 
+  it('follows the link of a row from anywhere in it, but not from what does something of its own', async () => {
+    const user = userEvent.setup();
+    const handleOpen = vi.fn();
+    const handleSelect = vi.fn();
+    const handleDelete = vi.fn();
+    const columns: readonly IDataTableColumn<IKitRow>[] = [
+      {
+        key: 'selection',
+        header: 'Chosen',
+        isSelection: true,
+        render: ({ id }) => <input type="checkbox" aria-label={`Choose ${id}`} onChange={handleSelect} />,
+      },
+      {
+        key: 'name',
+        header: 'Kit name',
+        render: ({ id, name }) => (
+          <a
+            href={`#${id}`}
+            onClick={(event) => {
+              event.preventDefault();
+              handleOpen(id, event.ctrlKey);
+            }}
+          >
+            {name}
+          </a>
+        ),
+      },
+      { key: 'stock', header: 'Stock', render: ({ id, stock }) => <span>{`${id}: ${stock}`}</span> },
+      {
+        key: 'delete',
+        header: 'Actions',
+        render: ({ id }) => (
+          <button type="button" onClick={handleDelete}>
+            {`Delete ${id}`}
+          </button>
+        ),
+      },
+    ];
+    render(<DataTable columns={columns} data={ROWS} rowKey={(row) => row.id} isRowLink />);
+
+    await user.click(screen.getByText('kit-1: 4'));
+    expect(handleOpen).toHaveBeenLastCalledWith('kit-1', false);
+    await user.keyboard('{Control>}');
+    await user.click(screen.getByText('kit-3: 2'));
+    await user.keyboard('{/Control}');
+    expect(handleOpen).toHaveBeenLastCalledWith('kit-3', true);
+    await user.click(screen.getByRole('link', { name: 'Zaku II' }));
+    expect(handleOpen).toHaveBeenCalledTimes(3);
+
+    const checkbox = screen.getByRole('checkbox', { name: 'Choose kit-1' });
+    await user.click(checkbox);
+    await user.click(checkbox.closest('td') as HTMLElement);
+    await user.click(screen.getByRole('button', { name: 'Delete kit-1' }));
+    expect(handleSelect).toHaveBeenCalledTimes(1);
+    expect(handleDelete).toHaveBeenCalledTimes(1);
+
+    const stock = screen.getByText('kit-1: 4');
+    const selection = vi.spyOn(window, 'getSelection').mockReturnValue({ toString: () => 'kit' } as Selection);
+    await user.click(stock);
+    selection.mockRestore();
+    expect(handleOpen).toHaveBeenCalledTimes(3);
+  });
+
   it('toggles compact density, hides and restores columns, and persists via storageKey', async () => {
     const user = userEvent.setup();
 

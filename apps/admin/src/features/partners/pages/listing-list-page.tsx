@@ -98,6 +98,7 @@ export const Page = () => {
         columns={COLUMNS}
         data={queue.rows}
         rowKey={({ id }) => id}
+        isRowLink
         isLoading={isLoading}
         emptyText="Chưa có tin đăng nào của đối tác. Sản phẩm đối tác gửi duyệt và đang mở bán sẽ hiện tại đây."
         pagination={{ page, total: queue.count, totalPages }}

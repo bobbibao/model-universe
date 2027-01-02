@@ -81,6 +81,7 @@ export const ModelProducts = ({ product, choices, isAdmin, onChanged }: IModelPr
         columns={columns}
         data={product.products}
         rowKey={({ id }) => id}
+        isRowLink
         labels={{ tableRegion: 'Các sản phẩm của mẫu này', recordCount: (count) => `${count} sản phẩm` }}
       />
       {modal === 'add' ? <AddConditionModal product={product} nodes={choices.nodes} onClose={close} /> : null}

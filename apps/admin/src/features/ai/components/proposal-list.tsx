@@ -127,6 +127,7 @@ export const ProposalList = ({ title, usual, notice }: IProposalListProps) => {
       columns={COLUMNS}
       data={items}
       rowKey={({ id }) => id}
+      isRowLink
       isLoading={isLoading}
       emptyText={
         filter === 'reviewing'

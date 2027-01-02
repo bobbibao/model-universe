@@ -350,6 +350,7 @@ export const Page = () => {
         columns={columns}
         data={accounts?.items ?? []}
         rowKey={({ id }) => id}
+        isRowLink
         isLoading={isLoading}
         emptyText="Không có tài khoản nào phù hợp. Tài khoản khách đăng ký và nhân viên cửa hàng sẽ hiện tại đây."
         sort={{ key: query.sort, direction: query.direction }}

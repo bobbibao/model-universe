@@ -282,6 +282,7 @@ export const Page = () => {
         columns={COLUMNS}
         data={items}
         rowKey={({ id }) => id}
+        isRowLink
         isLoading={isLoading}
         emptyText="Không có đơn hàng phù hợp. Đơn khách đặt trên cửa hàng và đơn bán trực tiếp sẽ hiện tại đây."
         sort={toSortState(query)}

@@ -133,6 +133,7 @@ export const Page = () => {
             columns={PRODUCT_COLUMNS}
             data={topProducts}
             rowKey={({ productId }) => productId}
+            isRowLink
             emptyText="Chưa có tương tác nào trong kỳ."
             labels={{ tableRegion: 'Sản phẩm được quan tâm nhất' }}
           />
