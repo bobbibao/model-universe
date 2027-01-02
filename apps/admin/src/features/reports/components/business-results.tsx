@@ -78,9 +78,14 @@ const BestSellers = ({ report: { current } }: { readonly report: BusinessReport 
       }
     >
       {products.length > 0 ? (
-        <ol className="flex grow flex-col justify-between gap-4 overflow-x-clip">
+        // Many products fill the card; two stay together at its top instead of one at each end.
+        <ol className="flex grow flex-col overflow-x-clip">
           {products.map((product, index) => (
-            <li key={product.productId} {...arrivingRow(index)}>
+            <li
+              key={product.productId}
+              style={arrivingRow(index).style}
+              className={cn('max-h-20 grow pb-4 last:pb-0', arrivingRow(index).className)}
+            >
               <div className="flex items-baseline justify-between gap-4 text-sm font-medium">
                 <span className="min-w-0 truncate" title={product.name}>
                   {product.name}
