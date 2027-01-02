@@ -1,12 +1,10 @@
 import { Button, ConfirmDialog, FormPage, FormPageSection, Money, Tabs, useToast } from '@mu/ui';
 import { useRef, useState } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
-import { Alert } from '../../../components/feedback/alert';
 import { useUnsavedGuard } from '../../../hooks/use-unsaved-guard';
 import { useWrite } from '../../../hooks/use-write';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
-import { focusFirstError } from '../../../lib/focus/focus-first-error';
 import { useRescueFocus, useReturnFocus } from '../../../lib/focus/focus-management';
 import { PicturesField } from '../../products/components/pictures-field';
 import { uploadPictures } from '../../products/utils/pictures';
@@ -14,8 +12,10 @@ import { type IAdminSession, loadSession, partRightsOf, type PartRights } from '
 import { MovementTable } from '../components/movement-table';
 import { PartFields } from '../components/part-fields';
 import { PartHistory } from '../components/part-history';
+import { PartProblems } from '../components/part-problems';
 import { PartStatusBadge } from '../components/part-status';
 import { StockModal, type StockWork } from '../components/stock-modal';
+import { usePartErrors } from '../hooks/use-part-errors';
 import {
   loadPartCategories,
   loadPartConditions,
@@ -158,11 +158,9 @@ const PartEditor = ({ part, categories, conditions, rights }: IPartEditorProps) 
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
-  const fields = useRef<HTMLFieldSetElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState(() => draftOf(part));
   const [pictures, setPictures] = useState(() => picturesOfPart(part));
-  const [isChecked, setIsChecked] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   useReturnFocus(isPublishing, page);
 
@@ -171,17 +169,17 @@ const PartEditor = ({ part, categories, conditions, rights }: IPartEditorProps) 
   const hasChanges = bodyOfForm(draft, pictures) !== bodyOfForm(draftOf(part), picturesOfPart(part));
   const armFocus = useRescueFocus(page, `${part.version}:${String(hasChanges)}`);
   const guard = useUnsavedGuard(hasChanges);
-  const errors = errorsOf(draft, pictures, conditions);
+  const errors = usePartErrors(errorsOf(draft, pictures, conditions));
   const canSave = rights.canPrepare;
 
   const reset = (from: Part): void => {
     setDraft(draftOf(from));
     setPictures(picturesOfPart(from));
-    setIsChecked(false);
+    errors.reset();
   };
 
   const save = async (): Promise<void> => {
-    await write(async () => {
+    const edit = async (): Promise<void> => {
       const { main, gallery } = pictures;
       const all = await uploadPictures(main ? [main, ...gallery] : gallery, 'parts');
       const uploaded = main ? { main: all[0] ?? null, gallery: all.slice(1) } : { main, gallery: all };
@@ -192,13 +190,13 @@ const PartEditor = ({ part, categories, conditions, rights }: IPartEditorProps) 
       await revalidate();
       reset(saved);
       notify({ tone: 'success', title: 'Đã lưu thay đổi.' });
-    });
+    };
+    await write(() => errors.send(edit));
   };
 
   const check = async (): Promise<void> => {
-    setIsChecked(true);
-    if (Object.keys(errors).length > 0) focusFirstError(fields);
-    else if (draft.status === 'selling' && part.status !== 'selling') setIsPublishing(true);
+    if (!errors.check()) return;
+    if (draft.status === 'selling' && part.status !== 'selling') setIsPublishing(true);
     else await save();
   };
 
@@ -243,10 +241,17 @@ const PartEditor = ({ part, categories, conditions, rights }: IPartEditorProps) 
           void check();
         }}
       >
-        <fieldset ref={fields} disabled={isBusy || !canSave} className="flex min-w-0 flex-col gap-4">
+        <PartProblems
+          ref={errors.summary}
+          errors={errors.shown}
+          draft={draft}
+          pictures={pictures}
+          problem={errors.general(problem)}
+        />
+        <fieldset disabled={isBusy || !canSave} className="flex min-w-0 flex-col gap-4">
           <PartFields
             draft={draft}
-            errors={isChecked ? errors : {}}
+            errors={errors.shown}
             categories={categories}
             conditions={conditions}
             rights={rights}
@@ -255,8 +260,11 @@ const PartEditor = ({ part, categories, conditions, rights }: IPartEditorProps) 
             pictures={
               <PicturesField
                 pictures={pictures}
-                onChange={setPictures}
-                error={isChecked ? errors.picture : undefined}
+                onChange={(next) => {
+                  errors.forget(['picture']);
+                  setPictures(next);
+                }}
+                error={errors.shown.picture}
                 isDisabled={!canSave}
               />
             }
@@ -276,11 +284,11 @@ const PartEditor = ({ part, categories, conditions, rights }: IPartEditorProps) 
               ) : undefined
             }
             onChange={(change) => {
+              errors.forget(Object.keys(change));
               setDraft((current) => ({ ...current, ...change }));
             }}
           />
         </fieldset>
-        {problem ? <Alert>{problem}</Alert> : null}
       </FormPage>
       <ConfirmDialog
         isOpen={isPublishing}

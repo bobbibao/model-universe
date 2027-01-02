@@ -60,7 +60,9 @@ curl --silent "$base/vi/about" | grep -q "rel=\"canonical\" href=\"http://localh
 [[ "$(status '/_next/image?url=https%3A%2F%2Fexample.com%2Fa.png&w=640&q=75')" == 404 ]] || fail 'the shop fetches pictures of any address'
 # Two megabytes pass the door to the api, which asks who is there first; other addresses do not take that much.
 posted() { head -c 2000000 /dev/zero | curl --silent --output /dev/null --write-out '%{http_code}' --header 'Content-Type: application/octet-stream' --data-binary @- "$base$1"; }
-[[ "$(posted /api/v1/partners/listings/photos)" == 401 ]] || fail 'photos do not pass the door'
+for path in /api/v1/partners/listings/photos /api/v1/admin/products/pictures /api/v1/admin/parts/pictures; do
+  [[ "$(posted $path)" == 401 ]] || fail "photos do not pass the door: $path"
+done
 [[ "$(posted /api/v1/contact)" == 413 ]] || fail 'any address takes large files'
 [[ "$(curl --silent --output /dev/null --write-out '%{http_code} %{redirect_url}' --header 'Host: www.example.com' "$base/vi/about?a=1")" == '301 https://example.com/vi/about?a=1' ]] ||
   fail 'the address with www does not lead to the shop'

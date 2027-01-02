@@ -115,7 +115,12 @@ export class MediaFacade {
     const mimeType = fileTypeOf(content);
     if (!mimeType || !isPicture(mimeType))
       throw new InvalidRequestError('Choose a JPG, PNG or WebP photo.', { reason: 'FILE_TYPE' });
-    return this.savePublic(PICTURES, await this.photos.clean(content), mimeType);
+    const cleaned = await this.photos.clean(content).catch((cause: unknown) => {
+      throw new InvalidRequestError('The photo is broken and cannot be opened.', {
+        ...{ reason: 'INVALID_IMAGE_CONTENT', cause },
+      });
+    });
+    return this.savePublic(PICTURES, cleaned, mimeType);
   }
 
   /** The same for a post or an ad, which can also show an MP4 video. */

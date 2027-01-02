@@ -3,6 +3,8 @@ import type { ComponentProps, ReactNode } from 'react';
 import { useId } from 'react';
 
 interface IFieldProps {
+  /** For a link that leads to the field; otherwise it gets one of its own. */
+  readonly id?: string | undefined;
   readonly label: ReactNode;
   readonly hint?: ReactNode;
   readonly error?: string | undefined;
@@ -11,7 +13,7 @@ interface IFieldProps {
 }
 
 interface ITextFieldProps
-  extends IFieldProps, Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'children' | 'className'> {
+  extends IFieldProps, Omit<ComponentProps<typeof Input>, 'id' | 'value' | 'onChange' | 'children' | 'className'> {
   readonly value: string;
   readonly onValueChange: (value: string) => void;
 }
@@ -23,9 +25,10 @@ export const TextField = ({
   isRequired = false,
   className,
   onValueChange,
+  id,
   ...input
 }: ITextFieldProps) => (
-  <FormField label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
+  <FormField htmlFor={id} label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
     {(attrs) => (
       <Input
         {...input}
@@ -39,7 +42,7 @@ export const TextField = ({
 );
 
 interface ITextAreaFieldProps
-  extends IFieldProps, Omit<ComponentProps<typeof Textarea>, 'value' | 'onChange' | 'children' | 'className'> {
+  extends IFieldProps, Omit<ComponentProps<typeof Textarea>, 'id' | 'value' | 'onChange' | 'children' | 'className'> {
   readonly value: string;
   readonly onValueChange: (value: string) => void;
 }
@@ -51,9 +54,10 @@ export const TextAreaField = ({
   isRequired = false,
   className,
   onValueChange,
+  id,
   ...textarea
 }: ITextAreaFieldProps) => (
-  <FormField label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
+  <FormField htmlFor={id} label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
     {(attrs) => (
       <Textarea
         {...textarea}
@@ -91,8 +95,9 @@ export const SelectField = <TValue extends string>({
   placeholder,
   emptyLabel,
   isDisabled = false,
+  id,
 }: ISelectFieldProps<TValue>) => (
-  <FormField label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
+  <FormField htmlFor={id} label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
     {(attrs) => (
       <Select
         {...attrs}
@@ -121,9 +126,10 @@ export const MoneyField = ({
   isRequired = false,
   className,
   isDisabled = false,
+  id,
   ...money
 }: IMoneyFieldProps) => (
-  <FormField label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
+  <FormField htmlFor={id} label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
     {(attrs) => <MoneyInput {...money} {...attrs} disabled={isDisabled} />}
   </FormField>
 );
@@ -134,15 +140,23 @@ interface IDateTimeFieldProps extends IFieldProps {
 }
 
 /** `YYYY-MM-DDTHH:mm` on the clock of the shop. */
-export const DateTimeField = ({ label, hint, error, isRequired = false, className, ...input }: IDateTimeFieldProps) => (
-  <FormField label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
+export const DateTimeField = ({
+  label,
+  hint,
+  error,
+  isRequired = false,
+  className,
+  id,
+  ...input
+}: IDateTimeFieldProps) => (
+  <FormField htmlFor={id} label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
     {(attrs) => <DateTimeInput {...input} {...attrs} mode="datetime" />}
   </FormField>
 );
 
 /** `YYYY-MM-DD`, a day of the shop's calendar. */
-export const DateField = ({ label, hint, error, isRequired = false, className, ...input }: IDateTimeFieldProps) => (
-  <FormField label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
+export const DateField = ({ label, hint, error, isRequired = false, className, id, ...input }: IDateTimeFieldProps) => (
+  <FormField htmlFor={id} label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
     {(attrs) => <DateTimeInput {...input} {...attrs} mode="date" />}
   </FormField>
 );

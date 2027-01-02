@@ -112,13 +112,24 @@ const withinSizeLimit = async (file: File): Promise<File> => {
 
 type Goods = 'products' | 'parts';
 
+/** What stands before the api refuses a file that is too large, and answers with no reason. */
+const TOO_LARGE: components['schemas']['ApiError'] = {
+  error: 'The photos are too large.',
+  code: 'invalid_request',
+  reason: 'FILE_SIZE',
+};
+
 const uploadGroup = async (files: readonly File[], goods: Goods): Promise<readonly string[]> => {
   const form = new FormData();
   for (const file of files) form.append('files', file);
   // The client sends JSON only, and the API describes no body for this upload.
   const response = await fetch(`/api/v1/admin/${goods}/pictures`, { method: 'POST', body: form });
-  const answer = (await response.json()) as string[] & components['schemas']['ApiError'];
-  return bodyOf<string[]>(response.ok ? { data: answer, response } : { error: answer, response });
+  // A refusal from before the api is a page or nothing at all.
+  const answer = (await response.json().catch(() => undefined)) as
+    (string[] & components['schemas']['ApiError']) | undefined;
+  if (response.ok) return bodyOf<string[]>({ response, ...(answer && { data: answer }) });
+  const error = response.status === 413 ? TOO_LARGE : answer;
+  return bodyOf<string[]>({ response, ...(error && { error }) });
 };
 
 /** Uploads pending files in groups of 5 and answers with all pictures in their original order. */

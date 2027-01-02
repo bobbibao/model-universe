@@ -16,6 +16,7 @@ import {
 } from '../utils/part';
 import type { IPartDraft, PartErrors } from '../utils/part-draft';
 import { nameWithout } from '../utils/part-name';
+import { partFieldId } from '../utils/part-problems';
 import { ExtraCategories } from './extra-categories';
 import { ModelPicker } from './model-picker';
 
@@ -71,6 +72,7 @@ export const PartFields = ({
           <fieldset disabled={isSheetLocked} className="grid gap-3.5 sm:grid-cols-2">
             <TextField
               className="sm:col-span-2"
+              id={partFieldId('name')}
               label="Tên đồ lẻ"
               isRequired
               maxLength={255}
@@ -81,6 +83,7 @@ export const PartFields = ({
               }}
             />
             <SelectField
+              id={partFieldId('categoryId')}
               label="Danh mục chính"
               isRequired
               placeholder="Chọn danh mục"
@@ -94,20 +97,23 @@ export const PartFields = ({
               }}
             />
             <TextField
+              id={partFieldId('sku')}
               label="SKU"
               hint={isSkuFixed ? 'Đã có đơn hoặc phiếu kho nên không đổi được.' : 'Để trống thì hệ thống tự đặt.'}
               disabled={!isManager || isSkuFixed}
               maxLength={64}
               value={draft.sku}
+              error={errors.sku}
               onValueChange={(sku) => {
                 onChange({ sku });
               }}
             />
-            <div className="sm:col-span-2">
+            <div id={partFieldId('extraCategoryIds')} className="sm:col-span-2">
               <ExtraCategories
                 categories={categories}
                 mainId={draft.categoryId}
                 chosenIds={draft.extraCategoryIds}
+                error={errors.extraCategoryIds}
                 onChange={(extraCategoryIds) => {
                   onChange({ extraCategoryIds });
                 }}
@@ -121,7 +127,7 @@ export const PartFields = ({
           description="Cần ảnh thật của đồ lẻ trước khi đăng bán."
           className="p-4 sm:p-5"
         >
-          {pictures}
+          <div id={partFieldId('picture')}>{pictures}</div>
         </FormPageSection>
 
         <FormPageSection
@@ -130,18 +136,22 @@ export const PartFields = ({
           className="p-4 sm:p-5"
         >
           <div className="flex flex-col gap-3.5">
-            <ModelPicker
-              models={draft.models}
-              partName={nameWithout(draft.name, pathNameOf(categories, Number(draft.categoryId)))}
-              error={errors.models}
-              onChange={(models) => {
-                onChange({ models });
-              }}
-            />
+            <div id={partFieldId('models')}>
+              <ModelPicker
+                models={draft.models}
+                partName={nameWithout(draft.name, pathNameOf(categories, Number(draft.categoryId)))}
+                error={errors.models}
+                onChange={(models) => {
+                  onChange({ models });
+                }}
+              />
+            </div>
             <TextAreaField
+              id={partFieldId('compatibilityNote')}
               label="Ghi chú tương thích"
               rows={2}
               value={draft.compatibilityNote}
+              error={errors.compatibilityNote}
               onValueChange={(compatibilityNote) => {
                 onChange({ compatibilityNote });
               }}
@@ -152,6 +162,7 @@ export const PartFields = ({
         <FormPageSection title="Tình trạng" className="p-4 sm:p-5">
           <fieldset disabled={isSheetLocked} className="grid gap-3.5 sm:grid-cols-2">
             <SelectField
+              id={partFieldId('conditionId')}
               label="Tình trạng"
               isRequired
               placeholder="Chọn tình trạng"
@@ -166,6 +177,7 @@ export const PartFields = ({
             {condition?.requiresDefect || hasDefect ? (
               <>
                 <SelectField
+                  id={partFieldId('defectSeverity')}
                   label="Mức độ lỗi"
                   emptyLabel="Không có lỗi"
                   isDisabled={isSheetLocked}
@@ -177,6 +189,7 @@ export const PartFields = ({
                   }}
                 />
                 <TextField
+                  id={partFieldId('defectPlace')}
                   label="Vị trí lỗi"
                   value={draft.defectPlace}
                   error={errors.defectPlace}
@@ -185,6 +198,7 @@ export const PartFields = ({
                   }}
                 />
                 <TextField
+                  id={partFieldId('defectEffect')}
                   label="Ảnh hưởng của lỗi"
                   value={draft.defectEffect}
                   error={errors.defectEffect}
@@ -201,27 +215,33 @@ export const PartFields = ({
           <div className="grid gap-3.5 sm:grid-cols-2">
             <TextAreaField
               className="sm:col-span-2"
+              id={partFieldId('description')}
               label="Mô tả"
               rows={4}
               value={draft.description}
+              error={errors.description}
               onValueChange={(description) => {
                 onChange({ description });
               }}
             />
             <TextField
+              id={partFieldId('dimensions')}
               label="Kích thước"
               placeholder="12 x 3 x 1 cm"
               disabled={isSheetLocked}
               value={draft.dimensions}
+              error={errors.dimensions}
               onValueChange={(dimensions) => {
                 onChange({ dimensions });
               }}
             />
             <TextField
+              id={partFieldId('joint')}
               label="Khớp nối"
               placeholder="Chốt 3 mm"
               disabled={isSheetLocked}
               value={draft.joint}
+              error={errors.joint}
               onValueChange={(joint) => {
                 onChange({ joint });
               }}
@@ -236,28 +256,34 @@ export const PartFields = ({
         >
           <div className="grid gap-3.5 sm:grid-cols-2">
             <SelectField
+              id={partFieldId('source')}
               label="Nguồn hàng"
               isDisabled={isSheetLocked}
               options={SOURCE_OPTIONS}
               value={draft.source}
+              error={errors.source}
               onValueChange={(source) => {
                 onChange({ source: source || 'purchase' });
               }}
             />
             <TextField
+              id={partFieldId('sourceNote')}
               label="Ghi chú nguồn hàng"
               disabled={isSheetLocked}
               value={draft.sourceNote}
+              error={errors.sourceNote}
               onValueChange={(sourceNote) => {
                 onChange({ sourceNote });
               }}
             />
             <TextField
+              id={partFieldId('warehouseLocation')}
               label="Vị trí trong kho"
               placeholder="Kệ B2, hộp 4"
               disabled={!canMoveStock}
               maxLength={120}
               value={draft.warehouseLocation}
+              error={errors.warehouseLocation}
               onValueChange={(warehouseLocation) => {
                 onChange({ warehouseLocation });
               }}
@@ -265,6 +291,7 @@ export const PartFields = ({
             {savedStatus === null && canMoveStock ? (
               <>
                 <TextField
+                  id={partFieldId('quantity')}
                   label="Số lượng đang có"
                   hint="Tạo một phiếu nhập kho. Để trống nếu chưa có hàng."
                   inputMode="numeric"
@@ -275,9 +302,11 @@ export const PartFields = ({
                   }}
                 />
                 <MoneyField
+                  id={partFieldId('unitCostVnd')}
                   label="Giá vốn một món"
                   hint="Để trống nếu chưa rõ."
                   valueVnd={draft.unitCostVnd}
+                  error={errors.unitCostVnd}
                   onValueVndChange={(unitCostVnd) => {
                     onChange({ unitCostVnd });
                   }}
@@ -289,6 +318,7 @@ export const PartFields = ({
               {BOX_FIELDS.map(([key, label]) => (
                 <TextField
                   key={key}
+                  id={partFieldId(key)}
                   label={label}
                   inputMode="numeric"
                   value={draft[key]}
@@ -300,6 +330,7 @@ export const PartFields = ({
               ))}
             </fieldset>
             <Checkbox
+              id={partFieldId('isFragile')}
               label="Dễ gãy, không chồng hàng nặng lên"
               disabled={isSheetLocked}
               checked={draft.isFragile}
@@ -319,16 +350,19 @@ export const PartFields = ({
         >
           <div className="flex flex-col gap-3.5">
             <SelectField
+              id={partFieldId('status')}
               label="Trạng thái"
               isDisabled={!isManager}
               hint="Hết hàng và còn hàng lại thì hệ thống tự đổi."
               options={statuses.map((value) => ({ value, label: STATUSES[value].label }))}
               value={draft.status}
+              error={errors.status}
               onValueChange={(status) => {
                 onChange({ status: status || 'draft' });
               }}
             />
             <MoneyField
+              id={partFieldId('listPriceVnd')}
               label="Giá bán"
               isDisabled={!isManager}
               valueVnd={draft.listPriceVnd}
@@ -340,6 +374,7 @@ export const PartFields = ({
             {isManager ? (
               <>
                 <MoneyField
+                  id={partFieldId('salePriceVnd')}
                   label="Giá khuyến mãi"
                   hint="Để trống cả ba ô nếu không khuyến mãi."
                   valueVnd={draft.salePriceVnd}
@@ -349,6 +384,7 @@ export const PartFields = ({
                   }}
                 />
                 <DateTimeField
+                  id={partFieldId('saleStartsAt')}
                   label="Bắt đầu khuyến mãi"
                   value={draft.saleStartsAt}
                   error={errors.saleStartsAt}
@@ -357,6 +393,7 @@ export const PartFields = ({
                   }}
                 />
                 <DateTimeField
+                  id={partFieldId('saleEndsAt')}
                   label="Kết thúc khuyến mãi"
                   value={draft.saleEndsAt}
                   error={errors.saleEndsAt}

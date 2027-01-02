@@ -131,41 +131,114 @@ const hasBox = (draft: IPartDraft): boolean => Object.values(boxOf(draft)).some(
 const isSaleAsked = ({ salePriceVnd, saleStartsAt, saleEndsAt }: IPartDraft): boolean =>
   salePriceVnd !== null || saleStartsAt !== '' || saleEndsAt !== '';
 
+/** The same as in the api, which takes nothing beyond them. */
+const MAX_LINE = 255;
+const MAX_TEXT = 20_000;
+const MAX_SKU = 64;
+const MAX_LOCATION = 120;
+const MAX_EXTRA_CATEGORIES = 20;
+const MAX_MODELS = 100;
+const MAX_VND = 2_147_483_647;
+const MAX_DISCOUNT_PERCENT = 90;
+/** As it is printed on the label; the api writes small letters as capitals. */
+const SKU = /^[A-Z0-9]+(-[A-Z0-9]+)*$/;
+const TEXT_LIMITS = [
+  ['name', MAX_LINE],
+  ['compatibilityNote', MAX_TEXT],
+  ['defectPlace', MAX_LINE],
+  ['defectEffect', MAX_TEXT],
+  ['description', MAX_TEXT],
+  ['dimensions', MAX_LINE],
+  ['joint', MAX_LINE],
+  ['sourceNote', MAX_TEXT],
+  ['warehouseLocation', MAX_LOCATION],
+] as const;
 const BOX_LIMITS = { lengthCm: 200, widthCm: 200, heightCm: 200, weightGram: 50_000 } as const;
 
 /** What is typed and no moment yet stays a text of its own. */
-const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const MOMENT = /^[12]\d{3}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const isMoment = (text: string): boolean => MOMENT.test(text) && !Number.isNaN(Date.parse(`${text}:00+07:00`));
+
+const inVietnamese = (value: number): string => value.toLocaleString('vi-VN');
+
+const textErrors = (draft: IPartDraft): PartErrors => {
+  const wrong = TEXT_LIMITS.filter(([key, limit]) => draft[key].trim().length > limit);
+  return Object.fromEntries(
+    wrong.map(([key, limit]) => [
+      key,
+      `Dài quá ${inVietnamese(limit)} ký tự (đang có ${inVietnamese(draft[key].trim().length)}).`,
+    ]),
+  );
+};
+
+const skuErrors = (typed: string, isNeeded: boolean): PartErrors => {
+  const sku = typed.trim();
+  if (!sku) return isNeeded ? { sku: 'Nhập SKU.' } : {};
+  if (sku.length > MAX_SKU) return { sku: `Dài quá ${MAX_SKU} ký tự.` };
+  if (SKU.test(sku.toUpperCase())) return {};
+  return { sku: 'Chỉ gồm chữ không dấu, số và gạch ngang, không có dấu cách. Ví dụ: KIEM-01.' };
+};
+
+const moneyErrors = ({ listPriceVnd, salePriceVnd, unitCostVnd, quantity }: IPartDraft): PartErrors => {
+  const tooHigh = `Tối đa ${inVietnamese(MAX_VND)} đồng.`;
+  return {
+    ...((listPriceVnd ?? 0) > MAX_VND && { listPriceVnd: tooHigh }),
+    ...((salePriceVnd ?? 0) > MAX_VND && { salePriceVnd: tooHigh }),
+    ...((unitCostVnd ?? 0) > MAX_VND && { unitCostVnd: tooHigh }),
+    ...(unitCostVnd !== null && !quantity.trim() && { quantity: 'Nhập số lượng, hoặc xóa giá vốn.' }),
+  };
+};
 
 const saleErrors = (draft: IPartDraft): PartErrors => {
   if (!isSaleAsked(draft)) return {};
   const { salePriceVnd, listPriceVnd, saleStartsAt, saleEndsAt } = draft;
-  const isTooHigh = salePriceVnd !== null && salePriceVnd >= (listPriceVnd ?? 0);
+  const price = listPriceVnd ?? 0;
+  const isTooHigh = salePriceVnd !== null && salePriceVnd >= price;
+  const isTooLow = salePriceVnd !== null && ((price - salePriceVnd) / price) * 100 > MAX_DISCOUNT_PERCENT;
   return {
+    ...(isTooLow && { salePriceVnd: `Giá khuyến mãi chỉ giảm tối đa ${MAX_DISCOUNT_PERCENT}%.` }),
     ...(!salePriceVnd && { salePriceVnd: 'Nhập giá khuyến mãi.' }),
     ...(isTooHigh && { salePriceVnd: 'Giá khuyến mãi phải thấp hơn giá bán.' }),
-    ...(!MOMENT.test(saleStartsAt) && { saleStartsAt: 'Chọn ngày bắt đầu.' }),
-    ...(!MOMENT.test(saleEndsAt) && { saleEndsAt: 'Chọn ngày kết thúc.' }),
+    ...(!isMoment(saleStartsAt) && { saleStartsAt: 'Chọn ngày bắt đầu.' }),
+    ...(!isMoment(saleEndsAt) && { saleEndsAt: 'Chọn ngày kết thúc.' }),
     ...(saleStartsAt && saleEndsAt && saleStartsAt >= saleEndsAt && { saleEndsAt: 'Phải sau ngày bắt đầu.' }),
   };
 };
 
 const boxErrors = (draft: IPartDraft): PartErrors => {
   if (!hasBox(draft)) return {};
-  const wrong = Object.entries(boxOf(draft)).filter(([key, value]) => {
-    const limit = BOX_LIMITS[key as keyof typeof BOX_LIMITS];
+  const box = boxOf(draft);
+  const wrong = Object.entries(BOX_LIMITS).filter(([key, limit]) => {
+    const value = box[key as keyof typeof BOX_LIMITS];
     return !/^\d{1,5}$/.test(value) || Number(value) < 1 || Number(value) > limit;
   });
-  return Object.fromEntries(wrong.map(([key]) => [key, 'Nhập số nguyên hợp lệ, hoặc để trống cả bốn ô.']));
+  return Object.fromEntries(
+    wrong.map(([key, limit]) => [key, `Nhập số nguyên từ 1 đến ${inVietnamese(limit)}, hoặc để trống cả bốn ô.`]),
+  );
 };
 
-/** What stops a save; for a part on sale also what customers need. */
-export const errorsOf = (draft: IPartDraft, { main }: IPictures, conditions: readonly PartCondition[]): PartErrors => {
+/** What stops a save; for a part on sale also what customers need. Only a part that is added may go without a SKU. */
+export const errorsOf = (
+  draft: IPartDraft,
+  { main }: IPictures,
+  conditions: readonly PartCondition[],
+  isAdded = false,
+): PartErrors => {
   const condition = conditions.find(({ id }) => String(id) === draft.conditionId);
   const isDefectNeeded = hasDefect(draft) || (draft.status === 'selling' && condition?.requiresDefect === true);
   return {
+    ...moneyErrors(draft),
+    ...skuErrors(draft.sku, !isAdded),
     ...(!draft.name.trim() && { name: 'Nhập tên đồ lẻ.' }),
     ...(!draft.categoryId && { categoryId: 'Chọn danh mục chính.' }),
     ...(!draft.conditionId && { conditionId: 'Chọn tình trạng.' }),
+    ...(draft.extraCategoryIds.length > MAX_EXTRA_CATEGORIES && {
+      extraCategoryIds: `Chọn tối đa ${MAX_EXTRA_CATEGORIES} danh mục khác.`,
+    }),
+    ...(draft.models.length > MAX_MODELS && { models: `Chọn tối đa ${MAX_MODELS} mô hình.` }),
+    ...(draft.models.some(({ note }) => note.trim().length > MAX_TEXT) && {
+      models: `Ghi chú của một mô hình dài quá ${inVietnamese(MAX_TEXT)} ký tự.`,
+    }),
     ...(draft.models.some(({ status, note }) => status === 'conditional' && !note.trim()) && {
       models: 'Ghi rõ điều kiện cho mô hình tương thích có điều kiện.',
     }),
@@ -176,6 +249,7 @@ export const errorsOf = (draft: IPartDraft, { main }: IPictures, conditions: rea
     ...(draft.status === 'selling' && !main && { picture: 'Cần ảnh thật trước khi đăng bán.' }),
     ...(draft.quantity.trim() &&
       !/^[1-9]\d{0,4}$/.test(draft.quantity.trim()) && { quantity: 'Nhập số nguyên từ 1 đến 99.999.' }),
+    ...textErrors(draft),
     ...saleErrors(draft),
     ...boxErrors(draft),
   };

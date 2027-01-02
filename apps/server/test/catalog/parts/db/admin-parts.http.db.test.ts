@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
 import type { ListedPartCategoryDto, PartCategoryDto } from '#modules/catalog/parts/dto/part-category.dto.js';
@@ -323,6 +324,20 @@ describe('adding a part', () => {
     expect({ status, body: body as object }).toMatchObject({ status: 201, body: [expect.any(String)] });
     expect(await bed.add({ imageUrl: (body as string[])[0] })).toMatchObject({ status: 'selling' });
     expect((await send('a.png', Buffer.from('no picture'))).status).toBe(400);
+  });
+
+  it('names a photo that cannot be opened', async () => {
+    const noise = { type: 'gaussian', mean: 128, sigma: 30 } as const;
+    const photo = sharp({ create: { width: 200, height: 200, channels: 3, background: '#c33', noise } });
+    const whole = await photo
+      .withExif({ IFD0: { Copyright: 'x' } })
+      .jpeg()
+      .toBuffer();
+    const broken = whole.subarray(0, whole.length / 2);
+    const answer = await bed.request('post', 'admin/parts/pictures', admin).attach('files', broken, 'a.jpg');
+    expect({ status: answer.status, body: answer.body as object }).toMatchObject({
+      ...{ status: 400, body: { reason: 'INVALID_IMAGE_CONTENT' } },
+    });
   });
 });
 
