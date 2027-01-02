@@ -12,6 +12,7 @@ What changed in each release, newest first. How releases are made: `docs/RUNBOOK
 - Complaints: a customer reports a fault and is told that the shop has it. An admin confirms it, asks for more evidence,
   which the customer may send for 24 hours, or refuses it. A confirmed complaint has a code such as `KN12`, and only then goods
   are taken back or an offer is made. An admin opens one that came by Zalo, Messenger or phone.
+- In the lists of the admin site a click anywhere in a row opens its page, not only one on the code or the name.
 - Loose parts: the form lists everything that is missing or wrong, each leading to its field, and suggests the shop's own
   models. Photos of parts above 1 MB together are accepted.
 

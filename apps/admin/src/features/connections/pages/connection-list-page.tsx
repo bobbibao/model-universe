@@ -157,6 +157,7 @@ export const Page = () => {
         columns={columns}
         data={connections}
         rowKey={({ id }) => String(id)}
+        isRowLink
         labels={{ tableRegion: 'Các kết nối', recordCount: (count) => `${count} kết nối` }}
         emptyText={
           isOn

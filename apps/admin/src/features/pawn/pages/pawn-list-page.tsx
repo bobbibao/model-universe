@@ -208,6 +208,7 @@ export const Page = () => {
         columns={COLUMNS}
         data={items}
         rowKey={({ id }) => id}
+        isRowLink
         isLoading={isLoading}
         emptyText="Chưa có hợp đồng cầm cố nào phù hợp. Yêu cầu cầm cố khách gửi sẽ hiện tại đây."
         pagination={pagination}

@@ -148,6 +148,7 @@ export const Page = () => {
         columns={COLUMNS}
         data={items}
         rowKey={({ id }) => id}
+        isRowLink
         isLoading={isLoading}
         emptyText="Chưa có lượt giữ hàng nào. Yêu cầu đặt cọc giữ mô hình của khách sẽ hiện tại đây."
         pagination={pagination}

@@ -130,7 +130,12 @@ describe('the product list', () => {
     const table = () => screen.getByRole('region', { name: 'Danh sách sản phẩm' });
     table().scrollTop = 240;
     const before = address();
-    await user.click(screen.getByRole('link', { name: 'Mẫu 1' }));
+    // Anywhere in the row, here its last cell.
+    await user.click(
+      within(screen.getByRole('row', { name: /Mẫu 1/ }))
+        .getAllByRole('cell')
+        .at(-1)!,
+    );
     await user.click(await screen.findByRole('link', { name: 'Về danh sách' }));
     await screen.findByRole('link', { name: 'Mẫu 1' });
     expect(address()).toBe(before);

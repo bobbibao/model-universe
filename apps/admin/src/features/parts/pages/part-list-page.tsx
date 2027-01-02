@@ -136,6 +136,7 @@ export const Page = () => {
         columns={rights.canSeeCosts ? [...COLUMNS.slice(0, status), COST, ...COLUMNS.slice(status)] : COLUMNS}
         data={parts.items}
         rowKey={({ id }) => id}
+        isRowLink
         isLoading={isLoading}
         emptyText="Không tìm thấy đồ lẻ nào."
         {...(sort && { sort })}

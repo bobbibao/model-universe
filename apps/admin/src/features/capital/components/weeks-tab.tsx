@@ -84,6 +84,7 @@ export const WeeksTab = ({ weeks, isLoading }: IWeeksTabProps) => (
       columns={COLUMNS}
       data={weeks}
       rowKey={({ weekStart }) => weekStart}
+      isRowLink
       isLoading={isLoading}
       emptyText="Không có tuần nào trong kỳ."
       storageKey="admin-profit-weeks"

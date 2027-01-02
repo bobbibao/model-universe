@@ -100,6 +100,13 @@ const type = (label: string | RegExp, value: string): void => {
 const press = (name: string): void => {
   fireEvent.click(screen.getByRole('button', { name }));
 };
+/** The button is off for a moment after the step or an answer appears, until the sending before it has ended. */
+const pressOnceReady = async (name: string): Promise<void> => {
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name })).toBeEnabled();
+  });
+  press(name);
+};
 
 beforeEach(() => {
   router.push.mockReset();
@@ -221,10 +228,10 @@ describe('sign-up page', () => {
     expect(screen.getByRole('button', { name: /Gửi lại mã sau \d+s/ })).toBeDisabled();
 
     type(/^Mã OTP/, '000000');
-    press('Xác thực');
+    await pressOnceReady('Xác thực');
     expect(await screen.findByText('Mã OTP không chính xác.')).toBeInTheDocument();
     type(/^Mã OTP/, '123456');
-    press('Xác thực');
+    await pressOnceReady('Xác thực');
 
     expect(await screen.findByLabelText('Họ')).toBeInTheDocument();
     press('Hoàn tất đăng ký');
@@ -266,7 +273,7 @@ describe('sign-up page', () => {
       press('Gửi mã OTP');
       await screen.findByLabelText(/^Mã OTP/);
       type(/^Mã OTP/, '123456');
-      press('Xác thực');
+      await pressOnceReady('Xác thực');
       await screen.findByLabelText('Họ');
     };
     const fillRequiredProfile = (): void => {
@@ -332,7 +339,7 @@ describe('sign-up page', () => {
       press('Gửi mã OTP');
       await screen.findByLabelText(/^Mã OTP/);
       type(/^Mã OTP/, '123456');
-      press('Xác thực');
+      await pressOnceReady('Xác thực');
       await screen.findByLabelText('Họ');
       type(/^Tên/, 'An');
       type(/^Họ/, 'Nguyễn');
@@ -376,7 +383,7 @@ describe('sign-up page', () => {
       press('Send code');
       await screen.findByLabelText(/^Verification code/);
       type(/^Verification code/, '123456');
-      press('Verify');
+      await pressOnceReady('Verify');
       await screen.findByLabelText('Last name');
       type(/^First name/, 'An');
       type(/^Last name/, 'Nguyen');
@@ -422,7 +429,7 @@ describe('forgotten password', () => {
     press('Send reset link');
     expect(await screen.findByText('Check your inbox')).toBeInTheDocument();
     expect(api.callsOf('POST /api/v1/auth/forgot-password')).toEqual([{ email: 'khach@shop.example', locale: 'en' }]);
-    expect(screen.getByRole('button', { name: /Resend in \d+s/ })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: /Resend in \d+s/ })).toBeDisabled();
   });
 
   it('takes the token out of the address and sets the new password', async () => {

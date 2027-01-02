@@ -54,6 +54,7 @@ export const Page = () => (
       columns={COLUMNS}
       data={useLoaderData<typeof loader>()}
       rowKey={({ id }) => id}
+      isRowLink
       emptyText="Chưa có cải tiến nào được đo lường. Kết quả đo sau khi thực hiện các đề xuất đã duyệt sẽ hiện tại đây."
       labels={{ tableRegion: 'Các cải tiến đã đo lường', recordCount: (count) => `${count} cải tiến` }}
     />

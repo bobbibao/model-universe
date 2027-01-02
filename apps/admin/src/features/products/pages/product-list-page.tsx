@@ -295,6 +295,7 @@ export const Page = () => {
         columns={role === 'ADMIN' ? [selection, ...COLUMNS] : COLUMNS}
         data={items}
         rowKey={({ id }) => id}
+        isRowLink
         isLoading={isLoading}
         emptyText="Không tìm thấy sản phẩm."
         sort={toSortState(query)}

@@ -72,6 +72,7 @@ export const Page = () => {
         columns={COLUMNS}
         data={drafts?.items ?? []}
         rowKey={({ id }) => id}
+        isRowLink
         isLoading={isLoading}
         emptyText="Chưa có chiến dịch nào. Hãy bắt đầu với một bản nháp mới."
         pagination={drafts ? paginationOf(drafts) : undefined}

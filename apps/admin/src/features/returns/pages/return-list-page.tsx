@@ -195,6 +195,7 @@ export const Page = () => {
         columns={COLUMNS}
         data={returns?.items ?? []}
         rowKey={({ id }) => id}
+        isRowLink
         isLoading={isLoading}
         emptyText={
           queryText
