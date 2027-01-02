@@ -167,7 +167,7 @@ export const ADDED_COLUMNS: Readonly<Record<string, readonly string[]>> = {
   'identity.email_verification': ['sign_up_token_hash', 'sign_up_expires_at'],
   'marketing.ad_campaign': ['is_stop_pending'],
   'notifications.admin_alert': ['page'],
-  'notifications.notification_delivery': ['mailbox'],
+  'notifications.notification_delivery': ['mailbox', 'recipient_name'],
 };
 
 /** Tables of the old database that hold no shop data. Any other unknown table stops the load. */

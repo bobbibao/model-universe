@@ -175,7 +175,7 @@ export class InboxService {
   }
 
   /** Without the work that was done since somebody looked last. */
-  async listAlerts({ topic, ...filter }: IAlertFilter): Promise<IAlertPage> {
+  async listAlerts({ topic, ...filter }: IAlertFilter, canSeeRecipients: boolean): Promise<IAlertPage> {
     await this.settleFinished();
     const [{ items, ...page }, open] = await Promise.all([
       this.alerts.list({ ...filter, kinds: topic && kindsOf(topic) }),
@@ -184,7 +184,7 @@ export class InboxService {
     const countOf = (one: Topic) => kindsOf(one).reduce((sum, kind) => sum + (open.get(kind) ?? 0), 0);
     return {
       ...page,
-      items: await this.withStates(items),
+      items: await this.withStates(items, canSeeRecipients),
       openCounts: {
         orders: countOf('orders'),
         shipping: countOf('shipping'),
@@ -224,7 +224,7 @@ export class InboxService {
     const alert = await this.alerts.resolve(alertId, actorUserId);
     if (!alert) throw new NotFoundError('The alert was not found.');
     this.live.announce('staff');
-    const states = await this.deliveries.statesOf('admin_alert', [alertId]);
+    const states = await this.deliveries.statesOf('admin_alert', [alertId], true);
     return toAlert(alert, states.get(alertId));
   }
 
@@ -233,6 +233,7 @@ export class InboxService {
     const states = await this.deliveries.statesOf(
       'admin_notification',
       items.map(({ id }) => id),
+      true,
     );
     return {
       ...page,
@@ -245,23 +246,25 @@ export class InboxService {
   }
 
   /** Everything the shop and the customer heard about an order. */
-  async listOfOrder(orderId: number): Promise<IOrderMessages> {
+  async listOfOrder(orderId: number, canSeeRecipients: boolean): Promise<IOrderMessages> {
     const [alerts, notices] = await Promise.all([this.alerts.listOfOrder(orderId), this.notices.listOfOrder(orderId)]);
     const states = await this.deliveries.statesOf(
       'customer_notification',
       notices.map(({ id }) => id),
+      canSeeRecipients,
     );
     const customerNotices = notices.map((notice) => ({
       ...toCustomerNotice(notice),
       deliveries: states.get(notice.id) ?? [],
     }));
-    return { alerts: await this.withStates(alerts), customerNotices };
+    return { alerts: await this.withStates(alerts, canSeeRecipients), customerNotices };
   }
 
-  private async withStates(alerts: readonly IAdminAlert[]): Promise<IAlertView[]> {
+  private async withStates(alerts: readonly IAdminAlert[], canSeeRecipients: boolean): Promise<IAlertView[]> {
     const states = await this.deliveries.statesOf(
       'admin_alert',
       alerts.map(({ id }) => id),
+      canSeeRecipients,
     );
     return alerts.map((alert) => toAlert(alert, states.get(alert.id)));
   }

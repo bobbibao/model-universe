@@ -31,9 +31,10 @@ import {
   PER_PAGE,
   topicIn,
 } from '../utils/alert';
+import { problemText, recipientText } from '../utils/message';
 import { settleAlert } from '../utils/open-alerts';
 import { AlertCard } from '../components/alert-card';
-import { MessageStates } from '../components/message-states';
+import { MessageStates, SentState } from '../components/message-states';
 import { TopicFilter } from '../components/topic-filter';
 
 export { loadAlerts as loader };
@@ -113,12 +114,14 @@ const DeliveryTable = ({
       header: 'Tin',
       isEssential: true,
       className: 'min-w-64',
-      render: ({ subject, recipient }) => (
-        <>
-          <span className="line-clamp-1 font-medium">{subject}</span>
-          <span className="block text-xs break-all text-muted dark:text-bodydark">{recipient}</span>
-        </>
-      ),
+      render: ({ subject }) => <span className="line-clamp-1 font-medium">{subject}</span>,
+    },
+    {
+      key: 'recipient',
+      header: 'Gửi tới',
+      isEssential: true,
+      className: 'min-w-56',
+      render: (delivery) => <span className="wrap-anywhere">{recipientText(delivery)}</span>,
     },
     {
       key: 'createdAt',
@@ -131,7 +134,12 @@ const DeliveryTable = ({
       header: 'Trạng thái',
       className: 'min-w-56',
       render: (delivery) => (
-        <MessageStates messages={[delivery]} busyId={busyDeliveryId} isDisabled={isBusy} onRetry={onRetry} />
+        <>
+          <SentState message={delivery} busyId={busyDeliveryId} isDisabled={isBusy} onRetry={onRetry} />
+          {delivery.lastError && delivery.status !== 'sent' ? (
+            <span className="mt-1 block text-xs wrap-anywhere text-mist-muted">{problemText(delivery.lastError)}</span>
+          ) : null}
+        </>
       ),
     },
     { key: 'attemptCount', header: 'Số lần gửi' },
@@ -319,7 +327,13 @@ export const Page = () => {
                 text={message}
               >
                 {deliveries.length > 0 ? (
-                  <MessageStates messages={deliveries} busyId={busyDeliveryId} isDisabled={isBusy} onRetry={retry} />
+                  <MessageStates
+                    messages={deliveries}
+                    noticeAt={createdAt}
+                    busyId={busyDeliveryId}
+                    isDisabled={isBusy}
+                    onRetry={retry}
+                  />
                 ) : (
                   <p className="text-xs text-muted dark:text-bodydark">
                     Không gửi tin: thông báo lặp lại hoặc đã quá số tin trong ngày.

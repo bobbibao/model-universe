@@ -362,11 +362,20 @@ describe('an order the customer collects', () => {
 
 describe('the messages of an order', () => {
   const AT = '2026-12-24T02:00:00.000Z';
-  const FAILED = { id: 8, channel: 'email', status: 'failed', attemptCount: 5, lastError: 'timeout', sentAt: null };
+  const FAILED = {
+    ...{ id: 8, channel: 'email', recipient: 'an@test.example', status: 'failed', attemptCount: 5, sentAt: null },
+    lastError: 'The mail server did not take the message (EENVELOPE).',
+  };
+  const SENT = { status: 'sent', attemptCount: 1, lastError: null };
   const notice = { id: 1, kind: 'order_confirmed', entityId: 21, details: {}, readAt: null, createdAt: AT };
   const alert = {
     ...{ id: 1, kind: 'order_placed', orderId: 21, title: 'Đơn mới', content: 'Khách: An', status: 'open' },
-    ...{ resolvedByUserId: null, createdAt: '2026-12-24T01:00:00.000Z', deliveries: [] },
+    ...{ resolvedByUserId: null, createdAt: '2026-12-24T01:00:00.000Z' },
+    deliveries: [
+      { ...SENT, id: 5, channel: 'telegram', recipient: 'MU Đơn hàng', sentAt: '2026-12-24T01:00:03.000Z' },
+      { ...SENT, id: 6, channel: 'email', recipient: 'bao@test.example', sentAt: '2026-12-24T18:00:00.000Z' },
+      { ...SENT, id: 7, channel: 'push', recipient: null, sentAt: '2026-12-24T01:00:03.000Z' },
+    ],
   };
   const messages: Answers = {
     'GET notifications/orders/21': () => ({
@@ -382,6 +391,17 @@ describe('the messages of an order', () => {
     expect(await screen.findByRole('heading', { name: 'Thông báo của đơn (2)' })).toBeInTheDocument();
     expect(screen.getByText('Đặt hàng thành công')).toBeInTheDocument();
     expect(screen.getByText(/Báo cho khách · chưa đọc/)).toBeInTheDocument();
+    expect(screen.getByText('Báo cho cửa hàng · xem nội dung')).toBeInTheDocument();
+    const [toShop, toCustomer] = screen.getAllByRole('list', { name: 'Nơi nhận' }).map((list) => within(list));
+    // The day stands there only when it is not the day of the notice.
+    expect(toShop?.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+      'Nhóm Telegram MU Đơn hàngĐã gửi 08:00',
+      'bao@test.exampleĐã gửi 01:00 25/12/2026',
+      'Trình duyệt của kháchĐã gửi 08:00',
+    ]);
+    expect(toCustomer?.getByRole('listitem')).toHaveTextContent(
+      'an@test.exampleGửi lỗiGửi lạiMáy chủ email từ chối địa chỉ này. Hãy kiểm tra địa chỉ rồi gửi lại.',
+    );
     await user.click(screen.getByRole('button', { name: 'Gửi lại' }));
     await waitFor(() => {
       expect(sentTo('PUT notifications/deliveries/8/retry')).toHaveLength(1);

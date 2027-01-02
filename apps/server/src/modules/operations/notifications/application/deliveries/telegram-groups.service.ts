@@ -2,15 +2,22 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { TOPIC_TEXTS, type Topic, TOPICS } from '../../domain/alert.policy.js';
 import { CHAT_NOTIFIER, type IChatMessage, type IChatNotifier, type IGroupUpdate } from './chat-notifier.interface.js';
 import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../announcements/notification-options.interface.js';
-import { type ITelegramGroupRepository, TELEGRAM_GROUP_REPOSITORY } from './telegram-group.repository.interface.js';
+import {
+  type ITelegramGroup,
+  type ITelegramGroupRepository,
+  TELEGRAM_GROUP_REPOSITORY,
+} from './telegram-group.repository.interface.js';
 
 const LINK_COMMAND = /^\/ketnoi(?:@\w+)?(?:\s+(\S+))?/i;
 const TOPIC_LIST = TOPICS.map((topic) => `/ketnoi ${TOPIC_TEXTS[topic].command}: ${TOPIC_TEXTS[topic].covers}`);
+/** How long the title of a group is not asked for again. */
+const TITLE_MS = 5 * 60_000;
 
 /** Which Telegram group gets which topic. */
 @Injectable()
 export class TelegramGroupsService {
   private readonly logger = new Logger(TelegramGroupsService.name);
+  private readonly titles = new Map<string, { readonly title: Promise<string>; readonly until: number }>();
 
   constructor(
     @Inject(TELEGRAM_GROUP_REPOSITORY) private readonly groups: ITelegramGroupRepository,
@@ -20,10 +27,20 @@ export class TelegramGroupsService {
 
   /** A group set by hand, the one linked to the topic, or else the main group; `null` without any. */
   async findChat(topic: Topic): Promise<string | null> {
-    const { chatIds, mainChatId } = this.options;
-    if (chatIds[topic]) return chatIds[topic];
-    const linked = new Map((await this.groups.list()).map((group) => [group.topic, group.chatId]));
-    return linked.get(topic) ?? mainChatId ?? linked.get('orders') ?? linked.get('main') ?? null;
+    return this.chatOf(topic, await this.groups.list());
+  }
+
+  /** The groups that get these topics now, as people see them in Telegram; without those nobody can name. */
+  async titlesOf(topics: readonly Topic[]): Promise<Map<Topic, string>> {
+    const linked = await this.groups.list();
+    const named = await Promise.all(
+      [...new Set(topics)].map(async (topic): Promise<readonly [Topic, string]> => {
+        const chatId = this.chatOf(topic, linked);
+        const title = linked.find((group) => group.chatId === chatId)?.title;
+        return [topic, title ?? (chatId === null ? '' : await this.titleOf(chatId))];
+      }),
+    );
+    return new Map(named.filter(([, title]) => title !== ''));
   }
 
   /**
@@ -39,6 +56,22 @@ export class TelegramGroupsService {
       // Asking for the next ones tells Telegram that these are done.
       updates = await this.chat.listUpdates(Math.max(...updates.map(({ id }) => id)) + 1);
     }
+  }
+
+  private chatOf(topic: Topic, groups: readonly ITelegramGroup[]): string | null {
+    const { chatIds, mainChatId } = this.options;
+    if (chatIds[topic]) return chatIds[topic];
+    const linked = new Map(groups.map((group) => [group.topic, group.chatId]));
+    return linked.get(topic) ?? mainChatId ?? linked.get('orders') ?? linked.get('main') ?? null;
+  }
+
+  /** Only Telegram knows the title of a group set by hand. Empty when it does not say. */
+  private titleOf(chatId: string): Promise<string> {
+    const known = this.titles.get(chatId);
+    if (known && known.until > Date.now()) return known.title;
+    const title = this.chat.isConfigured() ? this.chat.findChatTitle(chatId).catch(() => '') : Promise.resolve('');
+    this.titles.set(chatId, { title, until: Date.now() + TITLE_MS });
+    return title;
   }
 
   private async follow({ group, senderId, text }: IGroupUpdate): Promise<void> {

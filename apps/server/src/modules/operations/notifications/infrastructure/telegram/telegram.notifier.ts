@@ -6,17 +6,21 @@ import type {
   IChatMessage,
   IChatNotifier,
   IGroupUpdate,
+  ISentChatMessage,
 } from '../../application/deliveries/chat-notifier.interface.js';
 
 const API_URL = 'https://api.telegram.org';
 const TIMEOUT_MS = 10_000;
+/** A page waits for this answer. */
+const TITLE_TIMEOUT_MS = 2000;
 const MAX_LENGTH = 4000;
 
 const answerSchema = z.object({ ok: z.boolean(), description: z.string().optional(), result: z.unknown().optional() });
-const sentSchema = z.object({ message_id: z.int() });
 const chatSchema = z.object({ id: z.int(), type: z.string(), title: z.string().default('') });
 const botSchema = z.object({ username: z.string() });
 const groupSchema = z.object({ title: z.string().default('') });
+/** Without a title the message still went out: an error here would send it again. */
+const sentSchema = z.object({ message_id: z.int(), chat: groupSchema.default({ title: '' }) });
 const senderSchema = z.object({ id: z.int() }).optional();
 const memberSchema = z.object({ status: z.string(), is_member: z.boolean().default(false) });
 const IN_GROUP = ['creator', 'administrator', 'member'];
@@ -66,11 +70,12 @@ export class TelegramNotifier implements IChatNotifier {
 
   /** Telegram refuses a chat the bot is not in. */
   async findChatTitle(chatId: string): Promise<string> {
-    return groupSchema.parse(await this.call('getChat', { chat_id: chatId })).title;
+    return groupSchema.parse(await this.call('getChat', { chat_id: chatId }, TITLE_TIMEOUT_MS)).title;
   }
 
-  async send(chatId: string, message: IChatMessage): Promise<string> {
-    return String(sentSchema.parse(await this.call('sendMessage', toPayload(chatId, message))).message_id);
+  async send(chatId: string, message: IChatMessage): Promise<ISentChatMessage> {
+    const { message_id: id, chat } = sentSchema.parse(await this.call('sendMessage', toPayload(chatId, message)));
+    return { messageId: String(id), chatTitle: chat.title };
   }
 
   async isMember(chatId: string, userId: number): Promise<boolean> {
@@ -94,7 +99,7 @@ export class TelegramNotifier implements IChatNotifier {
     });
   }
 
-  private async call(method: string, payload: object): Promise<unknown> {
+  private async call(method: string, payload: object, timeoutMs = TIMEOUT_MS): Promise<unknown> {
     if (this.token === undefined) throw new Error('Telegram is not configured (TELEGRAM_BOT_TOKEN).');
     let status: number;
     let body: unknown;
@@ -103,7 +108,7 @@ export class TelegramNotifier implements IChatNotifier {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
       status = response.status;
       body = await response.json();

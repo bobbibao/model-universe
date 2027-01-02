@@ -13,9 +13,12 @@ const answer = (body: object, status = 200) => {
 afterEach(() => vi.unstubAllGlobals());
 
 it('escapes what people typed and puts the link on a button', async () => {
-  const payload = answer({ ok: true, result: { message_id: 7 } });
+  const payload = answer({ ok: true, result: { message_id: 7, chat: { id: -100, title: 'Kho' } } });
   const link = { text: 'Mở đơn hàng', url: 'https://shop.example/admin/orders/5' };
-  expect(await notifier.send('-100', { title: 'Đơn <mới>', lines: ['Khách: A & B'], link })).toBe('7');
+  expect(await notifier.send('-100', { title: 'Đơn <mới>', lines: ['Khách: A & B'], link })).toEqual({
+    messageId: '7',
+    chatTitle: 'Kho',
+  });
   expect(payload()).toMatchObject({
     chat_id: '-100',
     text: '<b>Đơn &lt;mới&gt;</b>\nKhách: A &amp; B',
@@ -28,6 +31,11 @@ it('writes a local address as text, because Telegram refuses such a button', asy
   await notifier.send('-100', { title: 'T', lines: [], link: { text: 'Mở', url: 'http://localhost:6050/admin' } });
   expect(payload()).toMatchObject({ text: '<b>T</b>\nhttp://localhost:6050/admin' });
   expect(payload()).not.toHaveProperty('reply_markup');
+});
+
+it('counts a message as sent when Telegram does not name the group', async () => {
+  answer({ ok: true, result: { message_id: 7 } });
+  expect(await notifier.send('-100', { title: 'T', lines: [] })).toEqual({ messageId: '7', chatTitle: '' });
 });
 
 it('drops the lines that do not fit instead of cutting one', async () => {

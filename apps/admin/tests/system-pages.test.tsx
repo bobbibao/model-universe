@@ -49,7 +49,10 @@ describe('alerts and messages', () => {
     });
   });
 
-  const FAILED = { id: 8, channel: 'telegram', status: 'failed', attemptCount: 5, lastError: 'timeout', sentAt: null };
+  const FAILED = {
+    ...{ id: 8, channel: 'telegram', recipient: 'MU Đơn hàng', status: 'failed', attemptCount: 5, sentAt: null },
+    lastError: 'Telegram did not answer.',
+  };
 
   it('shows what waits first; an alert is settled and a lost message sent again', async () => {
     let isOpen = true;
@@ -77,6 +80,8 @@ describe('alerts and messages', () => {
     });
     expect(await screen.findByRole('link', { name: 'Mở đơn #12' })).toHaveAttribute('href', '/orders/12');
     expect(calls.find(({ call }) => call === 'GET notifications/alerts')?.search).toContain('status=open');
+    expect(screen.getByText('Nhóm Telegram MU Đơn hàng')).toBeInTheDocument();
+    expect(screen.getByText('Telegram không trả lời.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Gửi lại' }));
     expect(await screen.findByText('Tin sẽ được gửi lại trong giây lát.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Đánh dấu đã xử lý' }));
@@ -145,6 +150,7 @@ describe('alerts and messages', () => {
         shouldFail ? { status: 503, body: { error: 'down', code: 'unavailable' } } : { body: pageOf(delivery) },
     });
     expect(await screen.findByText('Đơn mới #12')).toBeInTheDocument();
+    expect(screen.getByText('Nhóm Telegram shop@example.com')).toBeInTheDocument();
     shouldFail = true;
     await user.click(screen.getByRole('combobox', { name: 'Trạng thái' }));
     await user.click(await screen.findByRole('option', { name: 'Gửi lỗi' }));

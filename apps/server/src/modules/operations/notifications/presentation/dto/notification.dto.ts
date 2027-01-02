@@ -34,6 +34,8 @@ const pageOf = <TItem extends z.ZodType>(item: TItem) =>
 const messageState = z.object({
   id,
   channel: z.enum(DELIVERY_CHANNELS),
+  /** The email address, the Telegram group, or the customer whose browser it is; `null` for who may not know it. */
+  recipient: personal(z.string().nullable()),
   status: z.enum(DELIVERY_STATUSES),
   attemptCount: z.int(),
   lastError: z.string().nullable(),
@@ -41,7 +43,6 @@ const messageState = z.object({
 });
 
 export const deliveryResponseSchema = messageState.extend({
-  recipient: personal(z.string()),
   subject: z.string(),
   createdAt: isoTime,
 });

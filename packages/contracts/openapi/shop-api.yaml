@@ -24428,6 +24428,10 @@ paths:
                               lastError:
                                 nullable: true
                                 type: string
+                              recipient:
+                                nullable: true
+                                type: string
+                                x-personal: true
                               sentAt:
                                 format: date-time
                                 nullable: true
@@ -24445,6 +24449,7 @@ paths:
                             required:
                               - id
                               - channel
+                              - recipient
                               - status
                               - attemptCount
                               - lastError
@@ -24757,6 +24762,10 @@ paths:
                         lastError:
                           nullable: true
                           type: string
+                        recipient:
+                          nullable: true
+                          type: string
+                          x-personal: true
                         sentAt:
                           format: date-time
                           nullable: true
@@ -24774,6 +24783,7 @@ paths:
                       required:
                         - id
                         - channel
+                        - recipient
                         - status
                         - attemptCount
                         - lastError
@@ -24910,6 +24920,7 @@ paths:
                           nullable: true
                           type: string
                         recipient:
+                          nullable: true
                           type: string
                           x-personal: true
                         sentAt:
@@ -24931,11 +24942,11 @@ paths:
                       required:
                         - id
                         - channel
+                        - recipient
                         - status
                         - attemptCount
                         - lastError
                         - sentAt
-                        - recipient
                         - subject
                         - createdAt
                       type: object
@@ -25011,6 +25022,7 @@ paths:
                     nullable: true
                     type: string
                   recipient:
+                    nullable: true
                     type: string
                     x-personal: true
                   sentAt:
@@ -25032,11 +25044,11 @@ paths:
                 required:
                   - id
                   - channel
+                  - recipient
                   - status
                   - attemptCount
                   - lastError
                   - sentAt
-                  - recipient
                   - subject
                   - createdAt
                 type: object
@@ -25109,6 +25121,10 @@ paths:
                               lastError:
                                 nullable: true
                                 type: string
+                              recipient:
+                                nullable: true
+                                type: string
+                                x-personal: true
                               sentAt:
                                 format: date-time
                                 nullable: true
@@ -25126,6 +25142,7 @@ paths:
                             required:
                               - id
                               - channel
+                              - recipient
                               - status
                               - attemptCount
                               - lastError
@@ -25236,6 +25253,10 @@ paths:
                               lastError:
                                 nullable: true
                                 type: string
+                              recipient:
+                                nullable: true
+                                type: string
+                                x-personal: true
                               sentAt:
                                 format: date-time
                                 nullable: true
@@ -25253,6 +25274,7 @@ paths:
                             required:
                               - id
                               - channel
+                              - recipient
                               - status
                               - attemptCount
                               - lastError
@@ -25341,6 +25363,10 @@ paths:
                               lastError:
                                 nullable: true
                                 type: string
+                              recipient:
+                                nullable: true
+                                type: string
+                                x-personal: true
                               sentAt:
                                 format: date-time
                                 nullable: true
@@ -25358,6 +25384,7 @@ paths:
                             required:
                               - id
                               - channel
+                              - recipient
                               - status
                               - attemptCount
                               - lastError
