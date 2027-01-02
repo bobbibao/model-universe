@@ -10,8 +10,8 @@ import {
   searchSchema,
 } from './fields.js';
 
-const MAX_CODE = 64;
-const MAX_SCALE = 32;
+export const MAX_CODE = 64;
+export const MAX_SCALE = 32;
 const MAX_ALIASES = 30;
 
 export const listPartModelsSchema = z.object({
@@ -61,3 +61,24 @@ export const partModelPageResponseSchema = z.object({
   items: z.array(partModelResponseSchema.extend({ partCount: z.int() })),
 });
 export type PartModelPageDto = z.output<typeof partModelPageResponseSchema>;
+
+export const listShopModelsSchema = z.object({
+  /** Any of its names, its code or brand, with or without marks. */
+  q: searchSchema.optional(),
+  /** Without `q`: the models that the name of a part speaks of. */
+  partName: searchSchema.optional(),
+});
+export type ListShopModelsDto = z.output<typeof listShopModelsSchema>;
+
+export const shopModelsResponseSchema = z.array(
+  z.object({
+    /** Of the compatible model that it is already; `null` until somebody adds it. */
+    modelId: z.int().nullable(),
+    code: z.string(),
+    name: z.string(),
+    brandName: z.string(),
+    scale: z.string().nullable(),
+    imageUrl: z.string().nullable(),
+  }),
+);
+export type ShopModelsDto = z.output<typeof shopModelsResponseSchema>;

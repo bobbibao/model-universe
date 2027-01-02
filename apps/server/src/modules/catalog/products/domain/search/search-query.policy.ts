@@ -72,6 +72,13 @@ export const understandSearch = (text: string): ISearchQuery => {
   };
 };
 
+/** What else people call the characters of a product: "Lữ Bố" for "Lu Bu". */
+export const otherNamesOf = (name: string, modelCode: string | null): string[] => {
+  const byCode = CHARACTER_BY_CODE.get(compactText(modelCode ?? ''));
+  const characters = new Set([...understandSearch(name).characters, ...(byCode ? [byCode] : [])]);
+  return [...new Set([...characters].flatMap((found) => [found.name, found.vietnameseName, ...found.aliases]))];
+};
+
 /** A product matches with one of these codes, with one of these names, or with all of the words. */
 export interface ISearchTerms {
   readonly modelCodes: readonly string[];

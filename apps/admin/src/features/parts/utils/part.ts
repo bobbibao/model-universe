@@ -13,6 +13,8 @@ export type Part = Answer<'AdminPartsController_get_v1'>;
 export type PartRow = Answer<'AdminPartsController_list_v1'>['items'][number];
 export type PartCategory = Answer<'AdminPartCategoriesController_list_v1'>[number];
 export type PartModel = Answer<'AdminPartModelsController_list_v1'>['items'][number];
+/** A model of the shop's own products; `modelId` when it is a compatible model already. */
+export type ShopModel = Answer<'AdminPartModelsController_listOfShop_v1'>[number];
 export type PartCondition = Answer<'AdminPartConditionsController_list_v1'>[number];
 export type PartHistory = Answer<'AdminPartsController_listHistory_v1'>['items'][number];
 export type PartMovement = Answer<'AdminPartStockController_listMovements_v1'>['items'][number];

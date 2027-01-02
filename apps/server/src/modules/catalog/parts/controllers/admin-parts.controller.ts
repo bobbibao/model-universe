@@ -37,7 +37,7 @@ import {
   partResponseSchema,
 } from '../dto/part.dto.js';
 import { PartEditorService } from '../services/part-editor.service.js';
-import { partUserOf } from '../services/part-rights.js';
+import { partUserOf } from '../policies/part-rights.policy.js';
 import { PartsService } from '../services/parts.service.js';
 
 const MAX_PICTURE_BYTES = 5 * 1024 * 1024;

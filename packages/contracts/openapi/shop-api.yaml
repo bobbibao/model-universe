@@ -33744,6 +33744,69 @@ paths:
       tags:
         - parts
       x-permission: parts:draft
+  /api/v1/admin/part-models/of-shop:
+    get:
+      operationId: AdminPartModelsController_listOfShop_v1
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema:
+            maxLength: 255
+            type: string
+        - in: query
+          name: partName
+          required: false
+          schema:
+            maxLength: 255
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    brandName:
+                      type: string
+                    code:
+                      type: string
+                    imageUrl:
+                      nullable: true
+                      type: string
+                    modelId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    name:
+                      type: string
+                    scale:
+                      nullable: true
+                      type: string
+                  required:
+                    - modelId
+                    - code
+                    - name
+                    - brandName
+                    - scale
+                    - imageUrl
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Models the shop sells or sold, one line each, to suggest for a part; not those of partners
+      tags:
+        - parts
+      x-permission: parts:read
   /api/v1/admin/part-models/{modelId}:
     put:
       operationId: AdminPartModelsController_update_v1

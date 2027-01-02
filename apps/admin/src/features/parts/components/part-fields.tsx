@@ -7,6 +7,7 @@ import {
   categoryOptions,
   conditionOptions,
   optionsOf,
+  pathNameOf,
   type PartCategory,
   type PartCondition,
   type PartStatus,
@@ -14,6 +15,7 @@ import {
   STATUSES,
 } from '../utils/part';
 import type { IPartDraft, PartErrors } from '../utils/part-draft';
+import { nameWithout } from '../utils/part-name';
 import { ExtraCategories } from './extra-categories';
 import { ModelPicker } from './model-picker';
 
@@ -130,6 +132,7 @@ export const PartFields = ({
           <div className="flex flex-col gap-3.5">
             <ModelPicker
               models={draft.models}
+              partName={nameWithout(draft.name, pathNameOf(categories, Number(draft.categoryId)))}
               error={errors.models}
               onChange={(models) => {
                 onChange({ models });

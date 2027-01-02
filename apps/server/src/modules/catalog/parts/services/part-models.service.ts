@@ -66,6 +66,11 @@ export class PartModelsService {
     return { items, page, perPage, total };
   }
 
+  /** Every one, hidden ones too. */
+  async listAll(): Promise<PartModelDto[]> {
+    return (await CompatibleModelModel.findAll()).map(toModel);
+  }
+
   /** By id; an unknown one is missing. */
   async byId(ids: readonly number[], transaction?: ITransaction): Promise<ReadonlyMap<number, PartModelDto>> {
     const rows = await CompatibleModelModel.findAll({

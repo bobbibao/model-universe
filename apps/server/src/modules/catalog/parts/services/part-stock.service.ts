@@ -14,7 +14,7 @@ import {
   type ReceivePartDto,
 } from '../dto/part-stock.dto.js';
 import { PartSearchRepository } from '../repositories/part-search.repository.js';
-import type { IPartUser } from './part-rights.js';
+import type { IPartUser } from '../policies/part-rights.policy.js';
 import { PartRecords } from './part.records.js';
 
 /** Units of parts come and go through the stock of the shop, which keeps every change and what the units cost. */
