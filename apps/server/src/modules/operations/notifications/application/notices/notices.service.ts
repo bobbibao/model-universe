@@ -112,7 +112,8 @@ export class NoticesService {
     const deliveries: INewDelivery[] = [
       ...(hasEmail ? [{ channel: 'email' as const, recipient: customer.email, body, ...message }] : []),
       ...browsers.map((browserId) => ({
-        ...{ channel: 'push' as const, recipient: String(browserId), subject: email.subject },
+        ...{ channel: 'push' as const, recipient: String(browserId), recipientName: customer.email },
+        subject: email.subject,
         body: JSON.stringify(push),
       })),
     ];

@@ -28,6 +28,8 @@ import { TelegramGroupsService } from './telegram-groups.service.js';
 export interface IMessageState {
   readonly id: number;
   readonly channel: DeliveryChannel;
+  /** The email address, the Telegram group, or the customer whose browser it is; `null` when it is not known. */
+  readonly recipient: string | null;
   readonly status: DeliveryStatus;
   readonly attemptCount: number;
   readonly lastError: string | null;
@@ -35,7 +37,6 @@ export interface IMessageState {
 }
 
 export interface IDeliveryView extends IMessageState {
-  readonly recipient: string;
   readonly subject: string;
   readonly createdAt: string;
 }
@@ -50,17 +51,20 @@ const NOBODYS_DOMAIN = '.invalid';
 /** Kept short: it is shown to staff. */
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error)).slice(0, 500);
 
-const toState = ({ id, channel, status, attemptCount, lastError, sentAt }: IDelivery): IMessageState => ({
+const toState = (
+  { id, channel, status, attemptCount, lastError, sentAt }: IDelivery,
+  recipient: string | null,
+): IMessageState => ({
   id,
   channel,
+  recipient,
   status,
   attemptCount,
   lastError,
   sentAt: sentAt?.toISOString() ?? null,
 });
-const toView = (delivery: IDelivery): IDeliveryView => ({
-  ...toState(delivery),
-  recipient: delivery.recipient,
+const toView = (delivery: IDelivery, recipient: string | null): IDeliveryView => ({
+  ...toState(delivery, recipient),
   subject: delivery.subject,
   createdAt: delivery.createdAt.toISOString(),
 });
@@ -99,25 +103,35 @@ export class DeliveriesService {
 
   async list(filter: IPageRequest & { readonly status?: DeliveryStatus | undefined }): Promise<IPage<IDeliveryView>> {
     const { items, ...page } = await this.deliveries.list(filter);
-    return { ...page, items: items.map(toView) };
+    const recipientOf = await this.recipientsOf(items);
+    return { ...page, items: items.map((delivery) => toView(delivery, recipientOf(delivery))) };
   }
 
-  /** What became of the messages, by the id of the notice they belong to. */
-  async statesOf(sourceType: DeliverySource, sourceIds: readonly number[]): Promise<Map<number, IMessageState[]>> {
+  /** What became of the messages, by the id of the notice they belong to; who got them only for who may know it. */
+  async statesOf(
+    sourceType: DeliverySource,
+    sourceIds: readonly number[],
+    canSeeRecipients: boolean,
+  ): Promise<Map<number, IMessageState[]>> {
+    const deliveries = await this.deliveries.listOf(sourceType, sourceIds);
+    const recipientOf = canSeeRecipients ? await this.recipientsOf(deliveries) : () => null;
     const states = new Map<number, IMessageState[]>();
-    for (const delivery of await this.deliveries.listOf(sourceType, sourceIds))
-      states.set(delivery.sourceId, [...(states.get(delivery.sourceId) ?? []), toState(delivery)]);
+    for (const delivery of deliveries)
+      states.set(delivery.sourceId, [
+        ...(states.get(delivery.sourceId) ?? []),
+        toState(delivery, recipientOf(delivery)),
+      ]);
     return states;
   }
 
   /** Staff send a message again that failed, or whose channel was not configured. */
   async retry(deliveryId: number, actorUserId: number): Promise<IDeliveryView> {
-    return this.unitOfWork.run(async (transaction) => {
+    const delivery = await this.unitOfWork.run(async (transaction) => {
       const delivery = await this.deliveries.lock(deliveryId, transaction);
       if (!delivery) throw new NotFoundError('The message was not found.');
       const { channel, status, attemptCount } = delivery;
       if (status === 'sent') throw new ConflictError('The message went out already.', { reason: 'ALREADY_SENT' });
-      if (status === 'pending' || status === 'sending') return toView(delivery);
+      if (status === 'pending' || status === 'sending') return delivery;
       const change = { status: 'pending', attemptCount: 0 } as const;
       await this.deliveries.update(deliveryId, { ...change, scheduledAt: new Date() }, transaction);
       await this.auditLog.record(
@@ -130,19 +144,35 @@ export class DeliveriesService {
         },
         transaction,
       );
-      return toView({ ...delivery, ...change });
+      return { ...delivery, ...change };
     });
+    return toView(delivery, (await this.recipientsOf([delivery]))(delivery));
+  }
+
+  /** A message that did not go out yet, or went out before its group was kept, names the group of its topic now. */
+  private async recipientsOf(deliveries: readonly IDelivery[]): Promise<(delivery: IDelivery) => string | null> {
+    const unnamed = deliveries.filter(({ channel, recipientName }) => channel === 'telegram' && !recipientName);
+    const titles = unnamed.length
+      ? await this.groups.titlesOf(unnamed.map(({ recipient }) => recipient as Topic))
+      : new Map<Topic, string>();
+    return ({ channel, recipient, recipientName }) => {
+      if (channel === 'email') return recipient;
+      return recipientName ?? (channel === 'telegram' ? (titles.get(recipient as Topic) ?? null) : null);
+    };
   }
 
   private async send(message: IClaimedDelivery): Promise<void> {
     const { id, channel, attemptCount } = message;
     try {
-      const { obstacle, messageId: providerMessageId } = await this.senders[channel](message);
+      const { obstacle, messageId: providerMessageId, recipientName } = await this.senders[channel](message);
       await this.deliveries.update(
         id,
         obstacle
           ? { status: 'skipped', lastError: obstacle }
-          : { status: 'sent', providerMessageId, sentAt: new Date(), lastError: null },
+          : {
+              ...{ status: 'sent', providerMessageId, sentAt: new Date(), lastError: null },
+              ...(recipientName && { recipientName }),
+            },
       );
     } catch (error) {
       const next = nextAttemptAt(attemptCount, new Date());
@@ -164,7 +194,8 @@ export class DeliveriesService {
     if (!this.chat.isConfigured()) return { obstacle: 'Telegram is not configured.' };
     const chatId = await this.groups.findChat(recipient as Topic);
     if (chatId === null) return { obstacle: 'No Telegram group is connected.' };
-    return { messageId: await this.chat.send(chatId, chatMessageSchema.parse(JSON.parse(body))) };
+    const { messageId, chatTitle } = await this.chat.send(chatId, chatMessageSchema.parse(JSON.parse(body)));
+    return { messageId, recipientName: chatTitle };
   }
 
   private async pushTo({ recipient, body }: IClaimedDelivery): Promise<ISent> {
@@ -180,6 +211,8 @@ export class DeliveriesService {
 
 interface ISent {
   readonly messageId?: string;
+  /** The group that took it. */
+  readonly recipientName?: string;
   /** Why nothing can be sent, however often it is tried. */
   readonly obstacle?: string;
 }

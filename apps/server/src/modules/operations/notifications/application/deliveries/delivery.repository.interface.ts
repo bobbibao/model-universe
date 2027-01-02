@@ -7,6 +7,8 @@ export interface INewDelivery {
   readonly channel: DeliveryChannel;
   /** An email address, the topic whose Telegram group gets it, or the id of a push subscription. */
   readonly recipient: string;
+  /** For people, where the recipient is only an id. */
+  readonly recipientName?: string;
   readonly subject: string;
   /** The HTML of an email, or the JSON of a chat or push message. */
   readonly body: string;
@@ -18,6 +20,8 @@ export interface IDelivery {
   readonly channel: DeliveryChannel;
   readonly sourceId: number;
   readonly recipient: string;
+  /** The Telegram group that took it, or the address of the customer whose browser it is. */
+  readonly recipientName: string | null;
   readonly subject: string;
   readonly status: DeliveryStatus;
   readonly attemptCount: number;
@@ -41,6 +45,7 @@ export interface IClaimedDelivery {
 type DeliveryChange = Partial<Pick<IDelivery, 'status' | 'attemptCount' | 'lastError' | 'sentAt'>> & {
   readonly scheduledAt?: Date;
   readonly providerMessageId?: string | undefined;
+  readonly recipientName?: string;
 };
 
 export interface IDeliveryRepository {

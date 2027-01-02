@@ -11,6 +11,8 @@ export class DeliveryModel extends Model {
   @Column({ type: DataType.INTEGER, allowNull: false }) declare sourceId: number;
   /** An email address, the topic whose Telegram group gets it, or the id of a push subscription. */
   @Column({ type: DataType.STRING(255), allowNull: false }) declare recipient: string;
+  /** The Telegram group that took it, or the address of the customer whose browser it is. */
+  @Column(DataType.TEXT) declare recipientName: string | null;
   @Column({ type: DataType.STRING(255), allowNull: false }) declare subject: string;
   /** The HTML of an email, or the JSON of a chat or push message. */
   @Column({ type: DataType.TEXT, allowNull: false }) declare body: string;

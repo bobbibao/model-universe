@@ -5,6 +5,7 @@ import type { IPage } from '#common/application/page.interface.js';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { permissionRefusal } from '#platform/auth/permissions.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { DeliveriesService, type IDeliveryView } from '../../application/deliveries/deliveries.service.js';
 import {
@@ -36,6 +37,9 @@ import {
   pageQuerySchema,
 } from '../dto/notification.dto.js';
 
+/** The addresses of customers and admins. */
+const maySeeRecipients = (actor: IActor): boolean => permissionRefusal(actor, 'notifications:manage') === null;
+
 /** Staff read the alerts; an admin settles them and follows the messages, which name customers. */
 @ApiTags('notifications')
 @Controller({ path: 'admin/notifications', version: '1' })
@@ -50,8 +54,11 @@ export class AdminNotificationsController {
   @RequirePermission('notifications:read')
   @ApiOperation({ summary: 'What staff have to look at, the latest first, and whether its messages went out' })
   @ApiOkResponse({ standardSchema: alertPageResponseSchema })
-  listAlerts(@Query({ schema: listAlertsSchema }) filter: ListAlertsDto): Promise<IAlertPage> {
-    return this.inbox.listAlerts(filter);
+  listAlerts(
+    @Query({ schema: listAlertsSchema }) filter: ListAlertsDto,
+    @CurrentActor() actor: IActor,
+  ): Promise<IAlertPage> {
+    return this.inbox.listAlerts(filter, maySeeRecipients(actor));
   }
 
   @Get('alerts/live')
@@ -91,8 +98,11 @@ export class AdminNotificationsController {
   @RequirePermission('notifications:read')
   @ApiOperation({ summary: 'What staff and the customer heard about an order' })
   @ApiOkResponse({ standardSchema: orderMessagesResponseSchema })
-  listOfOrder(@Param('orderId', { schema: idSchema }) orderId: number): Promise<IOrderMessages> {
-    return this.inbox.listOfOrder(orderId);
+  listOfOrder(
+    @Param('orderId', { schema: idSchema }) orderId: number,
+    @CurrentActor() actor: IActor,
+  ): Promise<IOrderMessages> {
+    return this.inbox.listOfOrder(orderId, maySeeRecipients(actor));
   }
 
   @Get('notices')

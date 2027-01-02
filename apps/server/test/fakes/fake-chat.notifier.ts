@@ -2,6 +2,7 @@ import type {
   IChatMessage,
   IChatNotifier,
   IGroupUpdate,
+  ISentChatMessage,
 } from '#modules/operations/notifications/application/deliveries/chat-notifier.interface.js';
 
 /** Keeps the messages to the Telegram groups, and answers what groups wrote. */
@@ -17,10 +18,15 @@ export class FakeChatNotifier implements IChatNotifier {
     return this.hasBot;
   }
 
-  send(chatId: string, message: IChatMessage): Promise<string> {
+  send(chatId: string, message: IChatMessage): Promise<ISentChatMessage> {
     if (this.isFailing) return Promise.reject(new Error('Telegram did not answer.'));
     this.sent.push({ chatId, message });
-    return Promise.resolve(String(this.sent.length));
+    return Promise.resolve({ messageId: String(this.sent.length), chatTitle: `Nhóm ${chatId}` });
+  }
+
+  findChatTitle(chatId: string): Promise<string> {
+    if (this.isFailing) return Promise.reject(new Error('Telegram did not answer.'));
+    return Promise.resolve(`Nhóm ${chatId}`);
   }
 
   isMember(chatId: string, userId: number): Promise<boolean> {

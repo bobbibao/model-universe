@@ -431,6 +431,44 @@ describe('the admin site', () => {
   });
 });
 
+describe('who got a message', () => {
+  const recipientsOf = (page: { readonly deliveries: object[] }[]) =>
+    page.map(({ deliveries: sent }) => (sent as { recipient: string | null }[]).map(({ recipient }) => recipient));
+
+  it('names the address and the Telegram group for an admin, and nobody for staff', async () => {
+    await alert({ orderId: 5 });
+    // Not sent yet: the group that will get it.
+    expect(recipientsOf(await items('admin/notifications/alerts'))).toEqual([['Shop', 'admin@test.example']]);
+    await sendDue();
+    expect(recipientsOf(await items('admin/notifications/alerts'))).toEqual([['Nhóm -1', 'admin@test.example']]);
+    expect(recipientsOf(await items('admin/notifications/alerts', staff))).toEqual([[null, null]]);
+    const { body } = await get('admin/notifications/orders/5').expect(200);
+    expect(recipientsOf((body as { alerts: { deliveries: object[] }[] }).alerts)).toEqual([
+      ['Nhóm -1', 'admin@test.example'],
+    ]);
+  });
+
+  it('goes on naming the group that took a message after the topic moved to another one', async () => {
+    await alert({ kind: 'system_error' });
+    await sendDue();
+    await sequelize.query(
+      `INSERT INTO notifications.telegram_group (topic, chat_id, title, linked_at) VALUES ('system', '-7', 'Kỹ thuật', now())`,
+    );
+    await alert({ kind: 'system_error' });
+    expect(recipientsOf(await items('admin/notifications/alerts'))).toEqual([['Kỹ thuật'], ['Nhóm -1']]);
+  });
+
+  it('names nobody while no group is connected', async () => {
+    await sequelize.query('TRUNCATE notifications.telegram_group');
+    await alert({ kind: 'system_error' });
+    await sendDue();
+    const { body } = await get('admin/notifications/deliveries').expect(200);
+    expect(body).toMatchObject({ items: [{ channel: 'telegram', recipient: null, status: 'skipped' }] });
+    const retried = await put('admin/notifications/deliveries/1/retry').expect(200);
+    expect(retried.body).toMatchObject({ recipient: null, status: 'pending' });
+  });
+});
+
 describe('Telegram groups', () => {
   const group = (chatId: string) => ({ chatId, title: 'Nhóm' });
   const STAFF_PERSON = 11;

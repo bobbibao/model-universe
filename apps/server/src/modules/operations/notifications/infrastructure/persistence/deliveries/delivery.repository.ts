@@ -25,6 +25,7 @@ const toDelivery = (row: DeliveryModel): IDelivery => ({
   channel: row.channel,
   sourceId: row.sourceId,
   recipient: row.recipient,
+  recipientName: row.recipientName,
   subject: row.subject,
   status: row.status,
   attemptCount: row.attemptCount,

@@ -61,11 +61,14 @@ export const AlertCard = ({ alert, busyDeliveryId, isSettling, isBusy, onRetry, 
             </Button>
           ) : null}
         </div>
-        {deliveries.length > 0 ? (
-          <div className="mt-4 border-t border-mist-line pt-3">
-            <MessageStates messages={deliveries} busyId={busyDeliveryId} isDisabled={isBusy} onRetry={onRetry} />
-          </div>
-        ) : null}
+        <MessageStates
+          className="mt-4"
+          messages={deliveries}
+          noticeAt={createdAt}
+          busyId={busyDeliveryId}
+          isDisabled={isBusy}
+          onRetry={onRetry}
+        />
       </div>
     </li>
   );

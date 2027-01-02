@@ -99,23 +99,26 @@ export const MessagesSection = ({ messages, canRetry, onChanged }: IMessagesSect
       {problem ? <Alert>{problem}</Alert> : null}
       <Trail
         steps={(isLong ? rows : rows.slice(-SHOWN)).map(({ key, title, note, content, createdAt, deliveries }) => ({
-          ...{ key, title, note, at: createdAt },
+          ...{ key, title, at: createdAt },
+          ...(!content && { note }),
           children: (
-            <div className="mt-1 flex flex-col gap-1.5">
+            <>
               {content ? (
                 <details>
-                  <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control">
-                    Nội dung
+                  <summary className="min-h-11 cursor-pointer rounded-control text-mist-muted sm:min-h-0 sm:py-0.5">
+                    {note} · xem nội dung
                   </summary>
-                  <p className="rounded-2xl bg-mist-veil px-4 py-3 wrap-anywhere whitespace-pre-line">{content}</p>
+                  <p className="my-1.5 border-l-2 border-mist-line pl-3 wrap-anywhere whitespace-pre-line">{content}</p>
                 </details>
               ) : null}
               <MessageStates
+                className="mt-2"
                 messages={deliveries}
+                noticeAt={createdAt}
                 busyId={busyId}
                 onRetry={canRetry ? (deliveryId) => void retry(deliveryId) : undefined}
               />
-            </div>
+            </>
           ),
         }))}
       />

@@ -17119,6 +17119,7 @@ export interface operations {
                                 channel: "email" | "telegram" | "push";
                                 id: number;
                                 lastError: string | null;
+                                recipient: string | null;
                                 /** Format: date-time */
                                 sentAt: string | null;
                                 /** @enum {string} */
@@ -17267,6 +17268,7 @@ export interface operations {
                             channel: "email" | "telegram" | "push";
                             id: number;
                             lastError: string | null;
+                            recipient: string | null;
                             /** Format: date-time */
                             sentAt: string | null;
                             /** @enum {string} */
@@ -17324,7 +17326,7 @@ export interface operations {
                             createdAt: string;
                             id: number;
                             lastError: string | null;
-                            recipient: string;
+                            recipient: string | null;
                             /** Format: date-time */
                             sentAt: string | null;
                             /** @enum {string} */
@@ -17372,7 +17374,7 @@ export interface operations {
                         createdAt: string;
                         id: number;
                         lastError: string | null;
-                        recipient: string;
+                        recipient: string | null;
                         /** Format: date-time */
                         sentAt: string | null;
                         /** @enum {string} */
@@ -17419,6 +17421,7 @@ export interface operations {
                                 channel: "email" | "telegram" | "push";
                                 id: number;
                                 lastError: string | null;
+                                recipient: string | null;
                                 /** Format: date-time */
                                 sentAt: string | null;
                                 /** @enum {string} */
@@ -17474,6 +17477,7 @@ export interface operations {
                                 channel: "email" | "telegram" | "push";
                                 id: number;
                                 lastError: string | null;
+                                recipient: string | null;
                                 /** Format: date-time */
                                 sentAt: string | null;
                                 /** @enum {string} */
@@ -17500,6 +17504,7 @@ export interface operations {
                                 channel: "email" | "telegram" | "push";
                                 id: number;
                                 lastError: string | null;
+                                recipient: string | null;
                                 /** Format: date-time */
                                 sentAt: string | null;
                                 /** @enum {string} */

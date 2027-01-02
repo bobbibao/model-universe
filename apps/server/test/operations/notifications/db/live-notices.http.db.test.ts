@@ -274,6 +274,22 @@ describe('the browsers of a customer', () => {
     expect(push.sent[0]?.message.url).toMatch(/\/vi\/account\/notifications$/);
   });
 
+  it('are named for an admin by the customer they belong to, also once they are gone', async () => {
+    await subscribe('a').expect(204);
+    await notify('order_confirmed');
+    await sequelize.query('TRUNCATE notifications.push_subscription');
+    const { body } = await request(app.getHttpServer())
+      .get('/api/v1/admin/notifications/deliveries')
+      .set(signedInAs({ userId: 9, role: 'ADMIN' }))
+      .expect(200);
+    expect(body).toMatchObject({
+      items: [
+        { channel: 'push', recipient: 'khach@test.example' },
+        { channel: 'email', recipient: 'khach@test.example' },
+      ],
+    });
+  });
+
   it('belong to who uses them now, and only that person can stop them', async () => {
     await subscribe('a').expect(204);
     await subscribe('a', stranger).expect(204);

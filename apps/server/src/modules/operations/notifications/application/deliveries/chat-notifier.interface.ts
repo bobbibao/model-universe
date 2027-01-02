@@ -17,10 +17,18 @@ export interface IGroupUpdate {
   readonly text: string;
 }
 
+export interface ISentChatMessage {
+  readonly messageId: string;
+  /** The group as people see it in Telegram. */
+  readonly chatTitle: string;
+}
+
 export interface IChatNotifier {
   isConfigured(): boolean;
-  /** The id of the message. Throws when it was not taken. */
-  send(chatId: string, message: IChatMessage): Promise<string>;
+  /** Throws when it was not taken. */
+  send(chatId: string, message: IChatMessage): Promise<ISentChatMessage>;
+  /** The group as people see it in Telegram. Throws when the bot is not in it. */
+  findChatTitle(chatId: string): Promise<string>;
   /** Whether this person is in the group now. Throws when Telegram does not know the group or the person. */
   isMember(chatId: string, userId: number): Promise<boolean>;
   /** What happened from this update on; the ones before it are done and never come again. */
