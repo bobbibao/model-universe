@@ -262,6 +262,15 @@ describe('uploadPictures', () => {
     await uploadPictures([{ url: 'blob:broken', file: unreadable }]);
     expect(uploadedFiles[0]).toBe(unreadable);
   });
+
+  it.each([
+    [413, '', 'Ảnh quá lớn. Hãy chọn ảnh nhỏ hơn hoặc bớt ảnh rồi lưu lại.'],
+    [502, '<html>Bad gateway</html>', 'Chưa thực hiện được. Vui lòng thử lại sau ít phút.'],
+  ])('says why when the door before the api answers %i', async (status, body, message) => {
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response(body, { status })));
+    const upload = uploadPictures([{ url: 'blob:photo', file: photoFile('photo.jpg') }], 'parts');
+    await expect(upload).rejects.toThrow(message);
+  });
 });
 
 describe('PicturesField', () => {

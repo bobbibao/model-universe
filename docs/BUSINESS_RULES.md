@@ -183,6 +183,8 @@ On the new server only: `/do-le` for customers, `/admin/parts` for staff.
 - **Compatible models** are confirmed, conditional (with the condition written down) or unconfirmed. Customers never see an
   unconfirmed one. The form suggests the shop's own models, sold out and hidden ones too, by the name of the part or by a
   search; a person chooses, and the chosen one becomes a compatible model with its code, brand, scale and picture.
+- **A form that cannot be saved** lists everything that is missing or wrong at its top, each leading to its field. It checks
+  the same limits as the server.
 - **A sale** has a price below the list price, at most 90% off, a first and a last moment.
 - **Expected gross profit** = what the customer pays − the price of the latest receipt; the margin is that ÷ what the customer
   pays. Unknown costs give no profit, not 0.

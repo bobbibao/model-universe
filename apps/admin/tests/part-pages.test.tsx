@@ -130,7 +130,70 @@ describe('adding a loose part', () => {
     await choose(user, /^Danh mục chính/, 'Vũ khí mô hình › Kiếm');
     await choose(user, /^Tình trạng/, 'Mới tháo bộ');
   };
+  const summary = () => within(screen.getByRole('group', { name: 'Lỗi cần sửa' }));
   const sent = (calls: ReturnType<typeof stubAdminApi>) => calls.filter(({ call }) => call === 'POST parts');
+
+  it('lists everything that is missing or wrong at the top, and leads to each field', async () => {
+    const { calls, user } = openForm();
+    await user.type(await screen.findByLabelText('SKU'), 'kiếm 01');
+    await choose(user, /^Trạng thái/, 'Đang bán');
+    await user.click(screen.getByRole('button', { name: 'Tạo và đăng bán' }));
+
+    const missing = ['Tên đồ lẻ', 'Danh mục chính', 'Ảnh chính', 'Tình trạng', 'Giá bán'];
+    for (const name of missing) expect(summary().getByRole('button', { name })).toBeInTheDocument();
+    expect(summary().getByRole('listitem')).toHaveTextContent('SKU: Chỉ gồm chữ không dấu, số và gạch ngang');
+    await waitFor(() => {
+      expect(screen.getByRole('group', { name: 'Lỗi cần sửa' })).toHaveFocus();
+    });
+    expect(sent(calls)).toEqual([]);
+
+    await user.click(summary().getByRole('button', { name: 'Giá bán' }));
+    expect(screen.getByLabelText('Giá bán')).toHaveFocus();
+    await user.click(summary().getByRole('button', { name: 'Ảnh chính' }));
+    expect(screen.getByRole('button', { name: 'Thêm ảnh' })).toHaveFocus();
+    await user.click(summary().getByRole('button', { name: 'SKU' }));
+    await user.clear(screen.getByLabelText('SKU'));
+    await user.type(screen.getByLabelText('SKU'), 'kiem-01');
+    expect(summary().queryByRole('button', { name: 'SKU' })).toBeNull();
+  });
+
+  it('shows at the field what only the server could refuse, until the field changes', async () => {
+    let isRefused = true;
+    const { calls, user } = openForm({
+      'POST parts': () =>
+        isRefused
+          ? {
+              status: 400,
+              body: {
+                ...{ error: 'The request is not valid.', code: 'invalid_request' },
+                details: [{ path: 'packaging.lengthCm', message: 'Too big' }],
+              },
+            }
+          : { status: 201, body: PART },
+    });
+    await fillNeeded(user);
+    await user.click(screen.getByRole('button', { name: 'Tạo đồ lẻ' }));
+    expect(await summary().findByRole('listitem')).toHaveTextContent('Dài (cm): Máy chủ không nhận giá trị này.');
+    expect(screen.queryByText(/^Có thông tin chưa hợp lệ/)).toBeNull();
+
+    isRefused = false;
+    await user.type(screen.getByLabelText('Dài (cm)'), '{backspace}');
+    expect(summary().queryByRole('listitem')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Tạo đồ lẻ' }));
+    await waitFor(() => {
+      expect(sent(calls)).toHaveLength(2);
+    });
+  });
+
+  it('says which SKU is taken', async () => {
+    const { user } = openForm({
+      'POST parts': () => ({ status: 409, body: { error: 'x', code: 'conflict', reason: 'SKU_TAKEN' } }),
+    });
+    await fillNeeded(user);
+    await user.type(screen.getByLabelText('SKU'), 'KIEM-01');
+    await user.click(screen.getByRole('button', { name: 'Tạo đồ lẻ' }));
+    expect(await summary().findByRole('listitem')).toHaveTextContent('SKU: Đã có sản phẩm khác dùng SKU này.');
+  });
 
   it('suggests the models of the shop that the name speaks of, and adds the chosen one', async () => {
     const model = {
