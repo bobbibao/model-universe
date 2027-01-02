@@ -20,7 +20,7 @@ import { assertPublishable, assertStatusChange } from '../policies/part-status.p
 import { PartCategoriesService } from './part-categories.service.js';
 import { PartConditionsService } from './part-conditions.service.js';
 import { PartModelsService } from './part-models.service.js';
-import type { IPartUser } from './part-rights.js';
+import type { IPartUser } from '../policies/part-rights.policy.js';
 import { PartSkuService } from './part-sku.service.js';
 import { PartRecords } from './part.records.js';
 

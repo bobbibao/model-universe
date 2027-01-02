@@ -6,11 +6,12 @@ import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js'
 import type { ListedPartCategoryDto, PartCategoryDto } from '#modules/catalog/parts/dto/part-category.dto.js';
 import type { PartConditionDto } from '#modules/catalog/parts/dto/part-condition.dto.js';
 import type { PartHistoryDto, PartPageDto } from '#modules/catalog/parts/dto/part-list.dto.js';
-import type { PartModelPageDto } from '#modules/catalog/parts/dto/part-model.dto.js';
+import type { PartModelPageDto, ShopModelsDto } from '#modules/catalog/parts/dto/part-model.dto.js';
 import type { MovementPageDto } from '#modules/catalog/parts/dto/part-stock.dto.js';
 import type { PartDto } from '#modules/catalog/parts/dto/part.dto.js';
 import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
 import { png } from '#test/fakes/pictures.js';
+import { addProduct } from '#test/fakes/product-rows.js';
 import { startApi } from '#test/support/test-apps.js';
 import { accountant, admin, collaborator, customer, keeper, PartsTestbed, seller } from '../parts-testbed.js';
 
@@ -30,7 +31,7 @@ describe('access', () => {
   it('is for staff, and what changes the shop for admins', async () => {
     const { id } = await bed.add();
     const routes = [
-      ...['/parts', '/part-categories', '/part-models', '/part-conditions'],
+      ...['/parts', '/part-categories', '/part-models', '/part-models/of-shop', '/part-conditions'],
       ...[`/parts/${id}`, '/part-stock/movements'],
     ].map((path) => ['get', `admin${path}`] as const);
     for (const [method, path] of routes) {
@@ -185,6 +186,33 @@ describe('the compatible models', () => {
     expect(
       (await bed.send<PartModelPageDto>('get', 'admin/part-models?isActive=false&q=tv-01', admin)).items,
     ).toMatchObject([{ partCount: 1, isActive: false }]);
+  });
+});
+
+describe("the models of the shop's own products", () => {
+  const ofShop = (query: Readonly<Record<string, string>>, actor = admin) =>
+    bed.send<ShopModelsDto>('get', `admin/part-models/of-shop?${new URLSearchParams(query).toString()}`, actor);
+
+  it('are suggested once each, sold out and hidden ones too, never those of partners or other parts', async () => {
+    const sequelize = app.get(Sequelize);
+    const model = { brand_name: 'Hãng Gốm', scale: '1/72', image_url: '/uploads/gom.webp' };
+    await addProduct(sequelize, { ...model, name: 'Gốm Tướng Quân', model_code: 'GTQ-1', condition: 'preowned' });
+    await addProduct(sequelize, { ...model, name: 'Gốm Tướng Quân', model_code: 'GTQ-1', stock: 0 });
+    await addProduct(sequelize, { ...model, name: 'Gốm Thích Khách', sku: 'GTK-SKU', is_archived: true });
+    await bed.add({ name: 'Mũ Gốm Tướng Quân' });
+
+    const general = { code: 'GTQ-1', name: 'Gốm Tướng Quân', brandName: 'Hãng Gốm', scale: '1/72' };
+    const shown = { ...general, imageUrl: '/uploads/gom.webp' };
+    expect(await ofShop({ q: 'gom tuong' }, collaborator)).toEqual([{ modelId: null, ...shown }]);
+    expect((await ofShop({ q: 'gom' })).map(({ code }) => code).toSorted()).toEqual(['GTK-SKU', 'GTQ-1']);
+    expect(await ofShop({ partName: 'vải đỏ gốm tướng quân' })).toEqual([{ modelId: null, ...shown }]);
+    expect([await ofShop({}), await ofShop({ partName: 'Kiếm' })]).toEqual([[], []]);
+
+    // Chosen once, it is a compatible model; hidden there, nobody is led to it again.
+    const added = await bed.addModel(shown, collaborator);
+    expect(await ofShop({ q: 'GTQ' })).toEqual([{ modelId: added.id, ...shown }]);
+    await bed.send('put', `admin/part-models/${added.id}`, admin, { ...shown, isActive: false });
+    expect(await ofShop({ q: 'GTQ' })).toEqual([]);
   });
 });
 

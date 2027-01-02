@@ -7,7 +7,13 @@ import { productSlug } from '#common/domain/product-slug.js';
 import { nextId } from '#database/next-id.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import { type IProductRecords, PRODUCT_RECORDS } from '../../../application/products/product-records.interface.js';
-import { type IPartProduct, type IStoredPartProduct, PartProductsFacade } from '../../../part-products.facade.js';
+import { otherNamesOf } from '../../../domain/search/search-query.policy.js';
+import {
+  type IOwnModel,
+  type IPartProduct,
+  type IStoredPartProduct,
+  PartProductsFacade,
+} from '../../../part-products.facade.js';
 import { ProductImageModel } from '../products/product-image.model.js';
 import { ProductModel } from '../products/product.model.js';
 
@@ -137,6 +143,23 @@ export class PartProducts extends PartProductsFacade {
 
   hasHistory(id: number, transaction?: ITransaction): Promise<boolean> {
     return this.records.hasHistory(id, transaction);
+  }
+
+  async listOwnModels(): Promise<IOwnModel[]> {
+    const rows = await ProductModel.findAll({
+      attributes: ['id', 'sku', 'name', 'brandName', 'modelCode', 'scale', 'imageUrl', 'modelFamilyId', 'condition'],
+      // Two entries of the same goods were merged into one; the other stays for old orders.
+      where: { kind: 'model', partnerId: null, catalogCanonicalId: null },
+      order: [
+        ['name', 'ASC'],
+        ['id', 'ASC'],
+      ],
+    });
+    return rows.map(({ id, sku, name, brandName, modelCode, scale, imageUrl, modelFamilyId, condition }) => ({
+      ...{ id: id as number, sku, name, brandName, modelCode, scale, imageUrl, modelFamilyId },
+      otherNames: otherNamesOf(name, modelCode),
+      isNew: condition === 'new',
+    }));
   }
 
   private async saveImages({ id: productId, images }: IPartProduct, transaction: ITransaction): Promise<void> {

@@ -8,19 +8,27 @@ import { idSchema } from '#platform/http/request.schema.js';
 import {
   type ListPartModelsDto,
   listPartModelsSchema,
+  type ListShopModelsDto,
+  listShopModelsSchema,
   type PartModelDto,
   type PartModelPageDto,
   partModelPageResponseSchema,
   partModelResponseSchema,
   type SavePartModelDto,
   savePartModelSchema,
+  type ShopModelsDto,
+  shopModelsResponseSchema,
 } from '../dto/part-model.dto.js';
 import { PartModelsService } from '../services/part-models.service.js';
+import { ShopModelsService } from '../services/shop-models.service.js';
 
 @ApiTags('parts')
 @Controller({ path: 'admin/part-models', version: '1' })
 export class AdminPartModelsController {
-  constructor(private readonly models: PartModelsService) {}
+  constructor(
+    private readonly models: PartModelsService,
+    private readonly shopModels: ShopModelsService,
+  ) {}
 
   @Get()
   @RequirePermission('parts:read')
@@ -28,6 +36,16 @@ export class AdminPartModelsController {
   @ApiOkResponse({ standardSchema: partModelPageResponseSchema })
   list(@Query({ schema: listPartModelsSchema }) query: ListPartModelsDto): Promise<PartModelPageDto> {
     return this.models.list(query);
+  }
+
+  @Get('of-shop')
+  @RequirePermission('parts:read')
+  @ApiOperation({
+    summary: 'Models the shop sells or sold, one line each, to suggest for a part; not those of partners',
+  })
+  @ApiOkResponse({ standardSchema: shopModelsResponseSchema })
+  listOfShop(@Query({ schema: listShopModelsSchema }) query: ListShopModelsDto): Promise<ShopModelsDto> {
+    return this.shopModels.suggest(query);
   }
 
   @Post()

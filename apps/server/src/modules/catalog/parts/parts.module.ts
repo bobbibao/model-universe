@@ -29,6 +29,7 @@ import { PartStockService } from './services/part-stock.service.js';
 import { PartRecords } from './services/part.records.js';
 import { PartsShopService } from './services/parts-shop.service.js';
 import { PartsService } from './services/parts.service.js';
+import { ShopModelsService } from './services/shop-models.service.js';
 
 /**
  * Loose parts of models: their own categories, the models they fit, their condition and where they lie. What is sold is a
@@ -54,7 +55,7 @@ import { PartsService } from './services/parts.service.js';
   ],
   providers: [
     ...[PartCategoriesService, PartConditionsService, PartEditorService, PartModelsService, PartRecords],
-    ...[PartSearchRepository, PartSkuService, PartStockService, PartsService, PartsShopService],
+    ...[PartSearchRepository, PartSkuService, PartStockService, PartsService, PartsShopService, ShopModelsService],
   ],
 })
 export class PartsModule {}

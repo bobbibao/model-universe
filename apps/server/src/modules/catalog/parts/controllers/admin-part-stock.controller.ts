@@ -19,7 +19,7 @@ import {
   type ReceivePartDto,
   receivePartSchema,
 } from '../dto/part-stock.dto.js';
-import { partUserOf } from '../services/part-rights.js';
+import { partUserOf } from '../policies/part-rights.policy.js';
 import { PartStockService } from '../services/part-stock.service.js';
 
 @ApiTags('parts')

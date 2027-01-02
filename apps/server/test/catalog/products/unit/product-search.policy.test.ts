@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { searchTermsOf, understandSearch } from '#modules/catalog/products/domain/search/search-query.policy.js';
+import {
+  otherNamesOf,
+  searchTermsOf,
+  understandSearch,
+} from '#modules/catalog/products/domain/search/search-query.policy.js';
 import { rankBySearch } from '#modules/catalog/products/domain/search/search-ranking.policy.js';
 import { compactText, withoutAccents, wordsOf } from '#modules/catalog/products/domain/search/search-text.js';
 
@@ -23,6 +27,12 @@ describe('understanding a search', () => {
       expect(characters.map((character) => character.id)).toEqual([id]);
       expect(modelCodes).toContain(code);
     }
+  });
+
+  it('knows what else people call a product, by its name or its code', () => {
+    expect(otherNamesOf('Motor Nuclear Lu Bu', null)).toContain('Lữ Bố');
+    expect(otherNamesOf('Motor Nuclear', 'MNP-XH04')).toContain('Na Tra');
+    expect(otherNamesOf('MG Destiny', 'MG-DESTINY')).toEqual([]);
   });
 
   it('looks for every word of an unknown name, with and without accents', () => {

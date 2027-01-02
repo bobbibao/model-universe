@@ -31,7 +31,23 @@ export interface IStoredPartProduct extends IPartProduct {
   readonly createdAt: Date;
 }
 
-/** Keeps the product of each loose part, for `catalog/parts`. Models do not exist here. */
+/** One product of the shop that is a model, whether it is on sale, sold out or no longer sold. */
+export interface IOwnModel {
+  readonly id: number;
+  readonly sku: string;
+  readonly name: string;
+  /** What else people call it. */
+  readonly otherNames: readonly string[];
+  readonly brandName: string;
+  readonly modelCode: string | null;
+  readonly scale: string | null;
+  readonly imageUrl: string;
+  /** The new one and the second-hand ones of a model share it. */
+  readonly modelFamilyId: number | null;
+  readonly isNew: boolean;
+}
+
+/** Keeps the product of each loose part, for `catalog/parts`, and names the models that parts can fit. */
 export abstract class PartProductsFacade {
   abstract nextId(transaction: ITransaction): Promise<number>;
   abstract add(product: IPartProduct, transaction: ITransaction): Promise<void>;
@@ -45,4 +61,6 @@ export abstract class PartProductsFacade {
   abstract isSkuTaken(sku: string, transaction: ITransaction): Promise<boolean>;
   /** Orders, receipts or anything else point to it. */
   abstract hasHistory(id: number, transaction?: ITransaction): Promise<boolean>;
+  /** The models of the shop itself, not of partners, by name. */
+  abstract listOwnModels(): Promise<IOwnModel[]>;
 }

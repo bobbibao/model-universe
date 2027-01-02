@@ -15,7 +15,7 @@ import { PartSearchRepository } from '../repositories/part-search.repository.js'
 import { PartCategoriesService } from './part-categories.service.js';
 import { PartConditionsService } from './part-conditions.service.js';
 import { PartModelsService } from './part-models.service.js';
-import type { IPartUser } from './part-rights.js';
+import type { IPartUser } from '../policies/part-rights.policy.js';
 import { type IPartRecord, PartRecords } from './part.records.js';
 
 type Changes = PartHistoryDto['items'][number]['changes'];

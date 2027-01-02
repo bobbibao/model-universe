@@ -118,6 +118,52 @@ describe('the sheet of a loose part', () => {
   });
 });
 
+describe('adding a loose part', () => {
+  const choose = async (user: ReturnType<typeof userEvent.setup>, field: RegExp, option: string): Promise<void> => {
+    await user.click(screen.getByRole('combobox', { name: field }));
+    await user.click(await screen.findByRole('option', { name: option }));
+  };
+  const openForm = (answers: Parameters<typeof stubAdminApi>[0] = {}) =>
+    openParts('/parts/new', undefined, { 'GET part-models/of-shop': () => ({ body: [] }), ...answers });
+  const fillNeeded = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
+    await user.type(await screen.findByLabelText(/^Tên đồ lẻ/), 'Kiếm Destiny');
+    await choose(user, /^Danh mục chính/, 'Vũ khí mô hình › Kiếm');
+    await choose(user, /^Tình trạng/, 'Mới tháo bộ');
+  };
+  const sent = (calls: ReturnType<typeof stubAdminApi>) => calls.filter(({ call }) => call === 'POST parts');
+
+  it('suggests the models of the shop that the name speaks of, and adds the chosen one', async () => {
+    const model = {
+      ...{ code: 'MG-DESTINY', name: 'MG Destiny Gundam', brandName: 'Bandai', scale: '1/100' },
+      imageUrl: '/uploads/destiny.webp',
+    };
+    const { calls, user } = openForm({
+      'GET part-models/of-shop': () => ({ body: [{ modelId: null, ...model }] }),
+      'GET part-models': () => ({ body: pageOf([]) }),
+      'POST part-models': () => ({ status: 201, body: { id: 9, ...model } }),
+    });
+    await fillNeeded(user);
+    const list = within(await screen.findByRole('list', { name: 'Mô hình của cửa hàng' }));
+    await waitFor(() => {
+      // The word of the category says nothing about the model.
+      const asked = calls.filter(({ call }) => call === 'GET part-models/of-shop');
+      expect(asked.at(-1)?.search).toBe('?partName=Destiny');
+    });
+    await user.click(await list.findByRole('button', { name: /^MG Destiny Gundam/ }));
+    expect(await screen.findByRole('button', { name: 'Bỏ MG Destiny Gundam' })).toBeInTheDocument();
+    expect(calls.find(({ call }) => call === 'POST part-models')?.body).toEqual(model);
+    expect(screen.queryByRole('list', { name: 'Mô hình của cửa hàng' })).toBeNull();
+  });
+
+  it('does not save the part when somebody presses Enter in the search for models', async () => {
+    const { calls, user } = openForm({ 'GET part-models': () => ({ body: pageOf([]) }) });
+    await fillNeeded(user);
+    await user.type(screen.getByLabelText('Tìm mô hình tương thích'), 'destiny{enter}');
+    expect(await screen.findByText(/^Chưa có mô hình này/)).toBeInTheDocument();
+    expect(sent(calls)).toEqual([]);
+  });
+});
+
 describe('the categories of loose parts', () => {
   it('moves a category among its own siblings only', async () => {
     const { calls, user } = openParts('/parts/categories', undefined, {
