@@ -301,6 +301,7 @@ it('counts only what is on sale above the list, and not what is hidden', async (
   const totals = { averageDaysInStock: 0, brands: 1, inStock: 2, listValueVnd: 0, names: 2, outOfStock: 0 };
   openPage('/products', {
     'GET categories': () => ({ body: [] }),
+    'GET products': () => ({ body: { items: [], page: 1, perPage: 20, total: 0 } }),
     'GET products/stats': () => ({
       body: {
         totals: { ...totals, stock: 67, models: 152, products: 155, costVnd: 1, sellingValueVnd: 2, withoutCost: 0 },
