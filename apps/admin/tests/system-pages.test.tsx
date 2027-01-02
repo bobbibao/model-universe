@@ -205,7 +205,7 @@ describe('alerts and messages', () => {
     );
     expect(screen.getByRole('link', { name: 'Duyệt yêu cầu tích điểm' })).toHaveAttribute('href', '/loyalty/claims/5');
     expect(screen.getByRole('link', { name: 'Mở hoàn tiền' })).toHaveAttribute('href', '/finance/refunds');
-    expect(screen.getAllByRole('link', { name: 'Mở yêu cầu hỗ trợ' })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: 'Mở khiếu nại' })).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'Mở đơn #13' })).toBeInTheDocument();
     const cardOf = (title: string) => within(screen.getByRole('heading', { name: title }).closest('li')!);
     expect(cardOf('Việc 4').getByText('Tự đóng khi việc xong')).toBeInTheDocument();

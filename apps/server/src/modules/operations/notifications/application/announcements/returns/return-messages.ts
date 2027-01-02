@@ -1,6 +1,9 @@
 import type { z } from 'zod';
-import { transferMemo } from '@mu/domain';
+import { complaintCode, EVIDENCE_HOURS, transferMemo } from '@mu/domain';
 import type {
+  complaintConfirmedEvent,
+  evidenceAddedEvent,
+  evidenceRequestedEvent,
   returnReceivedEvent,
   returnRejectedEvent,
   returnRequestedEvent,
@@ -9,6 +12,7 @@ import type {
 } from '#events/returns.events.js';
 import type { IAlert, ICustomerNotice } from '../../notices/notices.service.js';
 import { vndText } from '#common/domain/vnd-text.js';
+import { HOTLINE, timeText } from '../orders/order-messages.js';
 import { serviceNotice } from '../service-notice.js';
 
 interface IReturnRef {
@@ -37,9 +41,17 @@ const OUTCOMES: Readonly<Record<Offer['outcome'], string>> = {
   compensation: 'Bồi hoàn bằng tiền theo thỏa thuận',
 };
 const page = { path: '/vi/user-profile?section=orders', linkText: 'Xem đơn hàng' };
-const rowsOf = ({ orderId, returnId }: IReturnRef) => [
-  { label: 'Đơn hàng', value: `#${transferMemo(orderId)}`, isHighlighted: true },
-  { label: 'Yêu cầu hỗ trợ', value: `#${returnId}` },
+const orderRow = ({ orderId }: IReturnRef) => ({
+  label: 'Đơn hàng',
+  value: `#${transferMemo(orderId)}`,
+  isHighlighted: true,
+});
+/** Before the shop confirms, there is no code. */
+const requestRows = (about: IReturnRef) => [orderRow(about), { label: 'Yêu cầu', value: `#${about.returnId}` }];
+/** Goods and offers come only after the shop confirmed. */
+const rowsOf = (about: IReturnRef) => [
+  orderRow(about),
+  { label: 'Mã khiếu nại', value: complaintCode(about.returnId) },
 ];
 const party = ({ customerUserId, orderId }: IReturnRef) => ({ customerUserId, entityId: orderId });
 
@@ -47,12 +59,111 @@ export const returnRequestedAlert = (requested: z.infer<typeof returnRequestedEv
   kind: 'return_requested',
   orderId: requested.orderId,
   dedupeKey: `return:${requested.returnId}:requested`,
-  title: `Yêu cầu đổi trả mới · đơn #${transferMemo(requested.orderId)}`,
+  title: `Khiếu nại mới · đơn #${transferMemo(requested.orderId)}`,
   lines: [
     ...requested.items.map(
       ({ productName, quantity, reason }) => `${quantity} × ${productName} (${REASONS[reason] ?? reason})`,
     ),
-    'Xem video mở hàng ở Quản trị → Đổi trả',
+    'Xem video mở hàng ở Quản trị → Khiếu nại và đổi trả',
+  ],
+});
+
+export const complaintReceivedNotice = (
+  requested: z.infer<typeof returnRequestedEvent.schema>,
+  shopUrl: string,
+): ICustomerNotice => {
+  const { returnId, orderId } = requested;
+  const orderCode = transferMemo(orderId);
+  return serviceNotice(
+    {
+      ...page,
+      ...party(requested),
+      badge: 'Khiếu nại',
+      kind: 'complaint_received',
+      dedupeKey: `return:${returnId}:noted`,
+      details: { orderCode, returnId },
+      title: `Shop đã nhận khiếu nại của bạn (đơn #${orderCode})`,
+      message: [
+        'Shop sẽ xem video và thông tin bạn gửi. Khi shop xác nhận, bạn nhận được mã khiếu nại; nếu cần xem thêm, shop sẽ hỏi bạn.',
+      ],
+      rows: [
+        ...requestRows(requested),
+        ...requested.items.map(({ productName, quantity, reason }) => ({
+          label: REASONS[reason] ?? reason,
+          value: `${quantity} × ${productName}`,
+        })),
+      ],
+    },
+    shopUrl,
+  );
+};
+
+export const complaintConfirmedNotice = (
+  confirmed: z.infer<typeof complaintConfirmedEvent.schema>,
+  shopUrl: string,
+): ICustomerNotice => {
+  const { returnId, orderId, isOpenedByShop } = confirmed;
+  const orderCode = transferMemo(orderId);
+  const code = complaintCode(returnId);
+  return serviceNotice(
+    {
+      ...page,
+      ...party(confirmed),
+      badge: 'Khiếu nại',
+      kind: 'complaint_confirmed',
+      dedupeKey: `return:${returnId}:confirmed`,
+      details: { orderCode, returnId, code },
+      title: `Shop đã xác nhận khiếu nại ${code} (đơn #${orderCode})`,
+      message: [
+        isOpenedByShop
+          ? 'Shop đã ghi lại và xác nhận khiếu nại bạn báo qua kênh liên hệ của shop.'
+          : 'Shop đã xem bằng chứng và xác nhận khiếu nại của bạn.',
+        'Tiếp theo, shop sẽ gửi phương án giải quyết để bạn xem và đồng ý trong trang đơn hàng.',
+      ],
+      rows: [orderRow(confirmed), { label: 'Mã khiếu nại', value: code, isHighlighted: true }],
+    },
+    shopUrl,
+  );
+};
+
+export const evidenceRequestedNotice = (
+  asked: z.infer<typeof evidenceRequestedEvent.schema>,
+  shopUrl: string,
+): ICustomerNotice => {
+  const { returnId, orderId, note, dueAt } = asked;
+  const orderCode = transferMemo(orderId);
+  return serviceNotice(
+    {
+      ...page,
+      ...party(asked),
+      badge: 'Khiếu nại',
+      kind: 'complaint_evidence_requested',
+      dedupeKey: `return:${returnId}:evidence-request:${Date.parse(dueAt)}`,
+      details: { orderCode, returnId, request: note, dueAt },
+      title: `Shop cần thêm bằng chứng cho khiếu nại (đơn #${orderCode})`,
+      message: [
+        `Bạn gửi thêm ảnh hoặc video trong trang đơn hàng trong ${EVIDENCE_HOURS} giờ. Sau thời hạn này, shop quyết định theo những gì đã có.`,
+      ],
+      rows: [
+        ...requestRows(asked),
+        { label: 'Nội dung cần bổ sung', value: note },
+        { label: 'Gửi trước', value: timeText(new Date(dueAt)), isHighlighted: true },
+      ],
+      note: `Cần giúp, bạn gọi hotline ${HOTLINE}.`,
+    },
+    shopUrl,
+  );
+};
+
+export const evidenceAddedAlert = (added: z.infer<typeof evidenceAddedEvent.schema>): IAlert => ({
+  kind: 'return_requested',
+  orderId: added.orderId,
+  dedupeKey: `return:${added.returnId}:evidence:${Date.parse(added.addedAt)}`,
+  title: `Khách đã gửi thêm bằng chứng · đơn #${transferMemo(added.orderId)}`,
+  lines: [
+    // The words of the customer stay in the case: an alert goes to other places.
+    added.hasNote ? 'Khách có ghi thêm lời nhắn.' : '',
+    'Xem và xác nhận hoặc từ chối ở Quản trị → Khiếu nại và đổi trả.',
   ],
 });
 
@@ -98,15 +209,15 @@ export const returnRejectedNotice = (
     {
       ...page,
       ...party(rejected),
-      badge: 'Trả hàng',
+      badge: 'Khiếu nại',
       kind: 'order_return_rejected',
       dedupeKey: `return:${returnId}:rejected`,
       details: { orderCode: transferMemo(orderId), returnId, reason: note },
-      title: `Yêu cầu trả hàng chưa được chấp nhận (đơn #${transferMemo(orderId)})`,
+      title: `Khiếu nại chưa được chấp nhận (đơn #${transferMemo(orderId)})`,
       message: [
-        'Shop đã xem yêu cầu trả hàng của bạn nhưng chưa thể chấp nhận. Bạn có thể xem lý do và liên hệ shop nếu cần.',
+        'Shop đã xem khiếu nại của bạn nhưng chưa thể chấp nhận. Bạn có thể xem lý do và liên hệ shop nếu cần.',
       ],
-      rows: [...rowsOf(rejected), { label: 'Lý do', value: note }],
+      rows: [...requestRows(rejected), { label: 'Lý do', value: note }],
     },
     shopUrl,
   );
@@ -148,13 +259,13 @@ export const supportAnsweredAlert = (answer: z.infer<typeof supportAnsweredEvent
     kind: 'return_requested',
     orderId,
     dedupeKey: `return:${returnId}:${decision}:${version}`,
-    title: `Khách ${isAccepted ? 'đồng ý' : 'từ chối'} phương án đổi trả #${returnId}`,
+    title: `Khách ${isAccepted ? 'đồng ý' : 'từ chối'} phương án cho khiếu nại ${complaintCode(returnId)}`,
     // The words of the customer stay in the return: an alert goes to other places.
     lines: isAccepted
-      ? ['Thực hiện phương án đã thống nhất ở Quản trị → Đổi trả.']
+      ? ['Thực hiện phương án đã thống nhất ở Quản trị → Khiếu nại và đổi trả.']
       : [
           hasNote ? 'Khách đã ghi điều muốn sửa trong lịch sử quyết định.' : '',
-          'Liên hệ khách hoặc đưa phương án khác ở Quản trị → Đổi trả.',
+          'Liên hệ khách hoặc đưa phương án khác ở Quản trị → Khiếu nại và đổi trả.',
         ],
   };
 };

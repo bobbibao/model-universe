@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { literal, Op } from 'sequelize';
+import { Op } from 'sequelize';
 import type { IPage } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
@@ -14,6 +14,7 @@ import { ReturnRequest } from '../../domain/return.entity.js';
 import { ReturnEventModel } from './return-event.model.js';
 import { ReturnItemModel } from './return-item.model.js';
 import { ReturnRequestModel } from './return-request.model.js';
+import { BY_TURN, returnsWhere } from './return.search.js';
 
 const optionally = (transaction?: ITransaction) =>
   transaction ? { transaction: toSequelizeTransaction(transaction) } : {};
@@ -36,6 +37,13 @@ const toReturn = (row: ReturnRequestModel): ReturnRequest =>
     resolutionStatus: row.resolutionStatus,
     resolutionTerms: row.resolutionTerms,
     isReplacementReserved: row.resolutionInventoryAllocated,
+    confirmedAt: row.confirmedAt,
+    confirmedByUserId: row.confirmedByUserId,
+    isOpenedByShop: row.isOpenedByShop,
+    evidenceRequest:
+      row.evidenceNote === null || row.evidenceDueAt === null
+        ? null
+        : { note: row.evidenceNote, dueAt: row.evidenceDueAt },
     createdAt: row.createdAt as Date,
     lines: row.items.map((item) => ({
       id: item.id as number,
@@ -66,9 +74,12 @@ const toEvent = ({ id, returnRequestId, action, details, createdAt }: ReturnEven
 
 @Injectable()
 export class ReturnRepository implements IReturnRepository {
-  async add({ orderId, customerUserId, customerNote, lines }: INewReturn, transaction: ITransaction): Promise<number> {
+  async add(
+    { orderId, customerUserId, customerNote, lines, isOpenedByShop = false }: INewReturn,
+    transaction: ITransaction,
+  ): Promise<number> {
     const row = await ReturnRequestModel.create(
-      { orderId, userId: customerUserId, customerNote, resolutionStatus: 'pending' },
+      { orderId, userId: customerUserId, customerNote, resolutionStatus: 'pending', isOpenedByShop },
       optionally(transaction),
     );
     const id = row.id as number;
@@ -95,9 +106,9 @@ export class ReturnRepository implements IReturnRepository {
   }
 
   async save({ props }: ReturnRequest, transaction: ITransaction): Promise<void> {
-    const { id, lines, isReplacementReserved, ...columns } = props;
+    const { id, lines, isReplacementReserved, evidenceRequest, ...columns } = props;
     const { status, adminNote, receivedAt, processedAt, processedByUserId } = columns;
-    const { resolutionVersion, resolutionStatus, resolutionTerms } = columns;
+    const { resolutionVersion, resolutionStatus, resolutionTerms, confirmedAt, confirmedByUserId } = columns;
     await ReturnRequestModel.update(
       {
         status,
@@ -109,6 +120,10 @@ export class ReturnRepository implements IReturnRepository {
         resolutionStatus,
         resolutionTerms,
         resolutionInventoryAllocated: isReplacementReserved,
+        confirmedAt,
+        confirmedByUserId,
+        evidenceNote: evidenceRequest?.note ?? null,
+        evidenceDueAt: evidenceRequest?.dueAt ?? null,
       },
       { where: { id }, ...optionally(transaction) },
     );
@@ -129,15 +144,11 @@ export class ReturnRepository implements IReturnRepository {
     return rows.map(toReturn);
   }
 
-  async search({ status, customerUserId, page, perPage }: IReturnSearch): Promise<IPage<ReturnRequest>> {
+  async search({ page, perPage, ...search }: IReturnSearch): Promise<IPage<ReturnRequest>> {
     const { rows, count: total } = await ReturnRequestModel.findAndCountAll({
-      where: { ...(status && { status }), ...(customerUserId !== undefined && { userId: customerUserId }) },
+      where: returnsWhere(search),
       include: [LINES],
-      order: [
-        literal(`array_position(ARRAY['REQUESTED', 'RECEIVED', 'REJECTED'], status::text)`),
-        ['createdAt', 'DESC'],
-        ['id', 'DESC'],
-      ],
+      order: [BY_TURN, ['createdAt', 'DESC'], ['id', 'DESC']],
       limit: perPage,
       offset: (page - 1) * perPage,
       distinct: true,
@@ -173,8 +184,8 @@ export class ReturnRepository implements IReturnRepository {
         returnRequestId: returnId,
         actorUserId,
         action,
-        productId: terms.replacement?.productId ?? null,
-        details: { version, terms, ...(note && { note }), ...fulfillment },
+        productId: terms?.replacement?.productId ?? null,
+        details: { version, terms: terms ?? null, ...(note && { note }), ...fulfillment },
       },
       optionally(transaction),
     );

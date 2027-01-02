@@ -287,6 +287,7 @@ describe('buying a part', () => {
       note: 'Chốt bị lỏng',
       evidenceIds: [video],
     });
+    await bed.send('post', `admin/returns/${id}/confirmation`, admin, {}, 200);
     const lineId = lines[0]!.id;
     const restock = `admin/returns/${id}/items/${lineId}/restock`;
     await bed.send('put', restock, admin, {}, 409);

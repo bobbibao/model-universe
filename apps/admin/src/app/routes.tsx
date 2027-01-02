@@ -94,6 +94,7 @@ const pages: readonly IPage[] = [
   { path: '/reservations', load: () => import('../features/holds/pages/hold-list-page') },
   { path: '/reservations/:holdId', load: () => import('../features/holds/pages/hold-page') },
   { path: '/returns', load: () => import('../features/returns/pages/return-list-page') },
+  { path: '/returns/new', load: () => import('../features/returns/pages/new-complaint-page') },
   { path: '/returns/:returnId', load: () => import('../features/returns/pages/return-page') },
   { path: '/partners', load: () => import('../features/partners/pages/partner-list-page') },
   { path: '/partners/:partnerId', load: () => import('../features/partners/pages/partner-page') },

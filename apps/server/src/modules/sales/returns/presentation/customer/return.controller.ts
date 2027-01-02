@@ -5,12 +5,15 @@ import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
+import { AddEvidenceCommand } from '../../application/commands/add-evidence/add-evidence.command.js';
 import { AnswerOfferCommand } from '../../application/commands/answer-offer/answer-offer.command.js';
 import { RequestReturnCommand } from '../../application/commands/request-return/request-return.command.js';
 import { GetOwnReturnQuery } from '../../application/queries/get-own-return/get-own-return.query.js';
 import { GetReturnOptionsQuery } from '../../application/queries/get-return-options/get-return-options.query.js';
 import type { IReturnDetailView, IReturnOptionsView } from '../../application/queries/return.view.js';
 import {
+  type AddEvidenceDto,
+  addEvidenceSchema,
   type AnswerOfferDto,
   answerOfferSchema,
   type RequestReturnDto,
@@ -57,6 +60,19 @@ export class ReturnController {
     @Param('returnId', { schema: idSchema }) id: number,
     @CurrentActor() { userId }: IActor,
   ): Promise<IReturnDetailView> {
+    return this.queryBus.execute(new GetOwnReturnQuery(id, userId));
+  }
+
+  @Post(':returnId/evidence')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Send the photos or videos the shop still wants to see' })
+  @ApiOkResponse({ standardSchema: returnDetailResponseSchema })
+  async addEvidence(
+    @Param('returnId', { schema: idSchema }) id: number,
+    @Body({ schema: addEvidenceSchema }) { evidenceIds, note }: AddEvidenceDto,
+    @CurrentActor() { userId }: IActor,
+  ): Promise<IReturnDetailView> {
+    await this.commandBus.execute(new AddEvidenceCommand(id, userId, evidenceIds, note));
     return this.queryBus.execute(new GetOwnReturnQuery(id, userId));
   }
 

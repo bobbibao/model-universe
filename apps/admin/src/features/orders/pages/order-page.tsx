@@ -200,6 +200,13 @@ export const Page = () => {
         </Button>
       }
       title={`Đơn ${orderCode(order.id)}`}
+      actions={
+        isAdmin && order.status === 'DELIVERED' ? (
+          <Button asChild variant="secondary" size="sm">
+            <Link to={`/returns/new?order=${order.id}`}>Mở khiếu nại</Link>
+          </Button>
+        ) : undefined
+      }
       status={<OrderStateBadge order={order} />}
       subtitle={`Đặt lúc ${formatDateTime(order.createdAt)} · cập nhật ${formatDateTime(order.updatedAt)}`}
       meta={<Progress label="Tiến độ đơn" steps={orderStepsOf(order)} />}

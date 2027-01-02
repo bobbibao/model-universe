@@ -59,9 +59,6 @@ export const stateOf = (order: IOrderView): OrderState => {
   return liveShipmentsOf(order.shipments).length > 0 ? 'awaitingPickup' : 'preparing';
 };
 
-const OFFER_STATES = { offered: 'OFFERED', accepted: 'AGREED', resolved: 'RESOLVED' } as const;
-
-/** How far the newest return got; `null` without one. An offer says more than the check before it. */
 const HOUR_MS = 3_600_000;
 
 /** Until when this order may ask for help on the web; null before it has arrived. */
@@ -80,12 +77,19 @@ export const isUnboxingSoon = (order: IOrderView, now = Date.now()): boolean => 
   return deadline !== null && now < Date.parse(deadline);
 };
 
-export const returnStateOf = ({ returns }: IOrderView) => {
-  const newest = returns.toSorted((a, b) => b.id - a.id)[0];
-  if (!newest) return null;
-  const { status, resolutionStatus } = newest;
-  if (status === 'REJECTED' || resolutionStatus === null) return status;
-  return resolutionStatus === 'pending' || resolutionStatus === 'rejected' ? status : OFFER_STATES[resolutionStatus];
+/** How far the newest complaint or return got; `null` without one. */
+export const returnStateOf = ({ returns }: Pick<IOrderView, 'returns'>): OrderReturn['stage'] | null =>
+  returns.toSorted((a, b) => b.id - a.id)[0]?.stage ?? null;
+
+/** Something of the order arrived, its time still runs, and no complaint is about it yet. */
+export const canComplain = (order: IOrderView, now = Date.now()): boolean => {
+  const deadline = order.status === 'DELIVERED' ? reportDeadlineOf(order) : null;
+  if (deadline === null || now >= Date.parse(deadline)) return false;
+  const asked = order.returns.filter(({ stage }) => stage !== 'rejected').flatMap(({ lines }) => lines);
+  return order.items.some(
+    ({ id, quantity }) =>
+      quantity > asked.reduce((sum, line) => (line.orderItemId === id ? sum + line.quantity : sum), 0),
+  );
 };
 
 const NOT_PICKED_UP: ReadonlySet<Shipment['status']> = new Set(['CREATED', 'AWAITING_PICKUP', 'CANCELLED']);

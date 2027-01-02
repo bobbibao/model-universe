@@ -102,8 +102,8 @@ export const returnFacts = ({ refusal, deadline, lines, returns }: IReturnOption
       const item = bought.get(line.orderItemId);
       return { ...line, productId: item?.productId, productName: item?.productName };
     }),
-    returns: returns.map(({ id, status, resolutionStatus, customerNote, adminNote, createdAt }) => ({
-      ...{ id, status, resolutionStatus, customerNote, adminNote, createdAt },
+    returns: returns.map(({ id, code, stage, status, resolutionStatus, customerNote, adminNote, createdAt }) => ({
+      ...{ id, code, stage, status, resolutionStatus, customerNote, adminNote, createdAt },
     })),
   };
 };

@@ -168,6 +168,10 @@ export const ADDED_COLUMNS: Readonly<Record<string, readonly string[]>> = {
   'marketing.ad_campaign': ['is_stop_pending'],
   'notifications.admin_alert': ['page'],
   'notifications.notification_delivery': ['mailbox', 'recipient_name'],
+  // The old shop confirmed no complaint; an offer or the goods back count as that.
+  'returns.return_request': [
+    ...['confirmed_at', 'confirmed_by_user_id', 'is_opened_by_shop', 'evidence_note', 'evidence_due_at'],
+  ],
 };
 
 /** Tables of the old database that hold no shop data. Any other unknown table stops the load. */

@@ -903,7 +903,7 @@ describe('the money of an order', () => {
     const orderHeading = await screen.findByRole('heading', { level: 2, name: /Order MU21/ });
     expect(orderHeading).toHaveTextContent('24/12/2026');
     expect(orderHeading).not.toHaveTextContent('12/24/2026');
-    const returnsHeading = await screen.findByRole('heading', { level: 3, name: 'Returns and model support' });
+    const returnsHeading = await screen.findByRole('heading', { level: 3, name: 'Complaints and returns' });
     expect(returnsHeading).toBeInTheDocument();
 
     const levels = screen.getAllByRole('heading').map((heading) => Number(heading.tagName.slice(1)));
@@ -912,7 +912,7 @@ describe('the money of an order', () => {
       expect(levels[index]! - levels[index - 1]!).toBeLessThanOrEqual(1);
     }
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open a support case' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Report a problem' }));
     const dialog = within(await screen.findByRole('dialog'));
     expect(dialog.getByRole('heading', { level: 2 })).toBeInTheDocument();
   });

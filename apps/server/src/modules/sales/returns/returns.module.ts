@@ -8,9 +8,13 @@ import { IdentityModule } from '../../customers/identity/index.js';
 import { TradeInModule } from '../../partners/trade-in/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { PaymentsModule } from '../payments/index.js';
+import { AddEvidenceHandler } from './application/commands/add-evidence/add-evidence.handler.js';
 import { AnswerOfferHandler } from './application/commands/answer-offer/answer-offer.handler.js';
+import { AskForEvidenceHandler } from './application/commands/ask-for-evidence/ask-for-evidence.handler.js';
+import { ConfirmComplaintHandler } from './application/commands/confirm-complaint/confirm-complaint.handler.js';
 import { FulfillOfferHandler } from './application/commands/fulfill-offer/fulfill-offer.handler.js';
 import { OfferSupportHandler } from './application/commands/offer-support/offer-support.handler.js';
+import { OpenComplaintHandler } from './application/commands/open-complaint/open-complaint.handler.js';
 import { RefundSaleHandler } from './application/commands/refund-sale/refund-sale.handler.js';
 import { RequestReturnHandler } from './application/commands/request-return/request-return.handler.js';
 import { RestockLineHandler } from './application/commands/restock-line/restock-line.handler.js';
@@ -63,9 +67,13 @@ import { DisposalReturns } from './application/services/disposal.returns.js';
     ReturnChanger,
     ReturnPresenter,
     SaleRefunder,
+    AddEvidenceHandler,
     AnswerOfferHandler,
+    AskForEvidenceHandler,
+    ConfirmComplaintHandler,
     FulfillOfferHandler,
     OfferSupportHandler,
+    OpenComplaintHandler,
     RefundSaleHandler,
     RequestReturnHandler,
     RestockLineHandler,

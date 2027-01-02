@@ -80,7 +80,7 @@ describe('the page of a customer', () => {
       loyalty: { available: 5, tier: { points: 0 }, history: [{ kind: 'adjust', balanceDelta: 5 }] },
       vouchers: [],
       holds: [],
-      returns: [{ orderId: first.id, status: 'REQUESTED' }],
+      returns: [{ orderId: first.id, code: null, stage: 'waiting' }],
       messages: [{ message: 'a'.repeat(300) }],
     });
     expect(customerPageResponseSchema.parse(body)).toEqual(body);

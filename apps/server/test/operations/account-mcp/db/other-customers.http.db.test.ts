@@ -62,7 +62,11 @@ const OPERATIONS: Readonly<Record<string, Readonly<Record<string, object>>>> = {
     'Reservation.requestDelivery': { deliveryMethod: 'delivery', recipient },
     'Reservation.requestRefund': money,
   },
-  returnId: { 'Return.get': {}, 'Return.answer': { decision: 'accepted', expectedVersion } },
+  returnId: {
+    'Return.get': {},
+    'Return.addEvidence': { evidenceIds: [1] },
+    'Return.answer': { decision: 'accepted', expectedVersion },
+  },
   sessionId: { 'Checkout.get': {}, 'Checkout.cancel': {} },
 };
 const CASES = Object.entries(OPERATIONS).flatMap(([name, operations]) =>

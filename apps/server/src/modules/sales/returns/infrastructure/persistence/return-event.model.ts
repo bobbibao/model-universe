@@ -4,7 +4,8 @@ import type { ISupportTerms } from '../../domain/return.entity.js';
 
 export interface IReturnEventDetails {
   readonly version: number;
-  readonly terms: ISupportTerms;
+  /** `null` for a step that is about no offer. */
+  readonly terms: ISupportTerms | null;
   readonly note?: string;
   readonly externalReference?: string;
   readonly details?: string;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type IReturnProps, type ISupportTerms, ReturnRequest } from '#modules/sales/returns/domain/return.entity.js';
+import { codeOf, stageOf } from '#modules/sales/returns/domain/complaint.policy.js';
 import { assertSameReplacement, replacementFrom } from '#modules/sales/returns/domain/support-offer.policy.js';
 
 const ADMIN = 9;
@@ -20,6 +21,10 @@ const returnWith = (props: Partial<IReturnProps> = {}) =>
     resolutionStatus: 'pending',
     resolutionTerms: null,
     isReplacementReserved: false,
+    confirmedAt: now,
+    confirmedByUserId: ADMIN,
+    isOpenedByShop: false,
+    evidenceRequest: null,
     createdAt: now,
     lines: [
       { id: 1, orderItemId: 1, ...line },
@@ -54,6 +59,74 @@ const accepted = (more: Partial<ISupportTerms> = {}) => {
   request.answer('accepted');
   return request;
 };
+
+describe('the confirmation', () => {
+  const fresh = () => returnWith({ confirmedAt: null, confirmedByUserId: null });
+  const after = (hours: number) => new Date(now.getTime() + hours * 3_600_000);
+
+  it('gives the complaint its code, and only then an offer or the goods can follow', () => {
+    const request = fresh();
+    expect([stageOf(request.props, now), codeOf(request.props)]).toEqual(['waiting', null]);
+    expect(() => {
+      request.offer(terms());
+    }).toThrow('Confirm the complaint first');
+    expect(() => {
+      request.receive([], new Map(), null, ADMIN, now);
+    }).toThrow('Confirm the complaint first');
+    request.confirm(ADMIN, now);
+    expect([stageOf(request.props, now), codeOf(request.props)]).toEqual(['confirmed', 'KN1']);
+    expect(request.props).toMatchObject({ confirmedAt: now, confirmedByUserId: ADMIN, resolutionTerms: null });
+    for (const again of [
+      () => {
+        request.confirm(ADMIN, now);
+      },
+      () => request.askForEvidence('-', now),
+    ])
+      expect(again).toThrow('confirmed already');
+  });
+
+  it('may wait a day for more evidence, and nobody rejects it meanwhile', () => {
+    const request = fresh();
+    expect(() => {
+      request.takeEvidence(now);
+    }).toThrow('did not ask');
+    expect(request.askForEvidence('The box, please', now)).toEqual({ note: 'The box, please', dueAt: after(24) });
+    expect(stageOf(request.props, after(24))).toBe('evidence');
+    expect(() => {
+      request.reject('-', ADMIN, after(24));
+    }).toThrow('still has time');
+    request.takeEvidence(after(24));
+    expect(stageOf(request.props, after(24))).toBe('waiting');
+
+    request.askForEvidence('Once more', now);
+    expect(stageOf(request.props, after(25))).toBe('waiting');
+    expect(() => {
+      request.takeEvidence(after(25));
+    }).toThrow('time to send more evidence is over');
+    request.reject('Nothing to see', ADMIN, after(25));
+    expect([stageOf(request.props, now), codeOf(request.props)]).toEqual(['rejected', null]);
+  });
+
+  it('needs no more evidence once the shop agrees', () => {
+    const request = fresh();
+    request.askForEvidence('The box, please', now);
+    request.confirm(ADMIN, now);
+    expect(request.props.evidenceRequest).toBeNull();
+  });
+
+  it('counts for cases from before it, by what the shop did then', () => {
+    const before = { confirmedAt: null, confirmedByUserId: null };
+    const stageAndCode = (props: Partial<IReturnProps>) => {
+      const { props: old } = returnWith({ ...before, ...props });
+      return [stageOf(old, now), codeOf(old)];
+    };
+    expect(stageAndCode({ resolutionVersion: 1, resolutionStatus: 'offered' })).toEqual(['offered', 'KN1']);
+    expect(stageAndCode({ resolutionVersion: 1, resolutionStatus: 'rejected' })).toEqual(['revise', 'KN1']);
+    expect(stageAndCode({ status: 'RECEIVED' })).toEqual(['confirmed', 'KN1']);
+    expect(stageAndCode({ status: 'RECEIVED', resolutionStatus: null })).toEqual(['resolved', 'KN1']);
+    expect(stageAndCode({ resolutionStatus: null })).toEqual(['waiting', null]);
+  });
+});
 
 describe('the review', () => {
   const found = { condition: 'open_box', refundAmountVnd: 100 } as const;

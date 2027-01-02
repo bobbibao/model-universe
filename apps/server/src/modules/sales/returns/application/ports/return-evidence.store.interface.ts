@@ -8,11 +8,11 @@ export interface IReturnEvidence {
 
 /** The private photos and videos a customer sent with a return. */
 export interface IReturnEvidenceStore {
-  /** Ties files this customer uploaded for a return to it; `NotFoundError` for any other file. */
+  /** Ties files this person uploaded for a return to it; `NotFoundError` for any other file. */
   attach(
     fileIds: readonly number[],
     returnId: number,
-    customerUserId: number,
+    uploaderUserId: number,
     transaction: ITransaction,
   ): Promise<IReturnEvidence[]>;
   /** The oldest first. */

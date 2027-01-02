@@ -113,7 +113,7 @@ describe('the frame of the admin site', () => {
       within(await menu())
         .getAllByRole('link')
         .map(({ textContent }) => textContent),
-    ).toEqual(['Hỗ trợ mô hình']);
+    ).toEqual(['Khiếu nại và đổi trả']);
   });
 
   it('finds the pages of both areas from either, with a slip or as an abbreviation', async () => {

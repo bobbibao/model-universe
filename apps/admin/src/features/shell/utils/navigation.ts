@@ -57,8 +57,8 @@ const NAVIGATION: readonly INavigationGroup[] = [
           { path: '/reservations', label: 'Giữ hàng', keywords: ['đặt cọc', 'cọc'], isForStaff: true },
           {
             path: '/returns',
-            label: 'Hỗ trợ mô hình',
-            keywords: ['đổi trả', 'trả hàng', 'bảo hành'],
+            label: 'Khiếu nại và đổi trả',
+            keywords: ['đổi trả', 'trả hàng', 'bảo hành', 'hỗ trợ mô hình'],
             isForStaff: true,
           },
           { path: '/shipping/print', label: 'In phiếu giao hàng', keywords: ['in tem', 'vận đơn'], isForStaff: true },

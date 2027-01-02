@@ -7,28 +7,26 @@ import { useShopFormat } from '@/hooks/use-shop-format';
 import { useShownTime } from '@/hooks/use-shown-time';
 import { answerOf, visitorApi } from '@/lib/api/visitor-api';
 import type { OrderReturns, ReturnSummary } from '../utils/return';
+import { EvidenceAnswer } from './evidence-answer';
 import { ReturnCasePanel } from './return-case-panel';
 import { ReturnRequest } from './return-request';
 
-const TONES = {
-  REQUESTED: 'bg-warning/10 text-warning',
-  RECEIVED: 'bg-success/10 text-success',
-  REJECTED: 'bg-danger/10 text-danger',
-} as const;
+const TONES: Readonly<Record<ReturnSummary['stage'], string>> = {
+  waiting: 'bg-warning/10 text-warning',
+  evidence: 'bg-warning/10 text-warning',
+  confirmed: 'bg-cyan-50 text-cyan-900',
+  offered: 'bg-warning/10 text-warning',
+  revise: 'bg-cyan-50 text-cyan-900',
+  accepted: 'bg-cyan-50 text-cyan-900',
+  resolved: 'bg-success/10 text-success',
+  rejected: 'bg-danger/10 text-danger',
+};
 
-/** Until the shop makes an offer, how far its check got says more. */
-const CaseBadge = ({ status, resolutionStatus }: ReturnSummary) => {
+const CaseBadge = ({ stage }: Pick<ReturnSummary, 'stage'>) => {
   const t = useTranslations('returns');
-  const tSupport = useTranslations('supportResolution');
-  if (resolutionStatus !== null && resolutionStatus !== 'pending')
-    return (
-      <span className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-900">
-        {tSupport(`state.${resolutionStatus}`)}
-      </span>
-    );
   return (
-    <span className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${TONES[status]}`}>
-      {t(`status.${status}`)}
+    <span className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${TONES[stage]}`}>
+      {t(`stage.${stage}`)}
     </span>
   );
 };
@@ -44,14 +42,14 @@ const Case = ({ summary, onAnswered }: ICaseProps) => {
   const { money } = useShopFormat();
   const { date } = useShownTime();
   const [isOpen, setIsOpen] = useState(false);
-  const { id, createdAt, lines, status, adminNote } = summary;
+  const { id, code, stage, createdAt, lines, status, adminNote, isOpenedByShop, evidenceRequest } = summary;
   return (
     <div className="mt-3 rounded border border-stroke p-3 text-sm dark:border-store-card">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <span>
-          {t('case', { id })} · {date(createdAt)}
+          {code === null ? t('case', { id }) : <strong>{t('complaint', { code })}</strong>} · {date(createdAt)}
         </span>
-        <CaseBadge {...summary} />
+        <CaseBadge stage={stage} />
       </div>
       <ul className="flex flex-col gap-1">
         {lines.map(({ id: lineId, productName, quantity, reason, refundAmountVnd }) => (
@@ -63,6 +61,10 @@ const Case = ({ summary, onAnswered }: ICaseProps) => {
           </li>
         ))}
       </ul>
+      {isOpenedByShop && <p className="mu-note mt-2">{t('openedByShop')}</p>}
+      {stage === 'evidence' && evidenceRequest && (
+        <EvidenceAnswer returnId={id} asked={evidenceRequest} onAnswered={onAnswered} />
+      )}
       {status === 'REJECTED' && adminNote && (
         <p className="mt-2 text-danger">{t('rejection', { reason: adminNote })}</p>
       )}
@@ -83,18 +85,20 @@ const Case = ({ summary, onAnswered }: ICaseProps) => {
 
 export interface IOrderReturnsPanelProps {
   readonly order: Order;
+  /** The form is open. */
+  readonly isAsking: boolean;
+  readonly onAsk: (isAsking: boolean) => void;
   readonly onChanged: () => Promise<void>;
 }
 
 /** The returns of a delivered order, and a new one while its time runs. */
-export const OrderReturnsPanel = ({ order, onChanged }: IOrderReturnsPanelProps) => {
+export const OrderReturnsPanel = ({ order, isAsking, onAsk, onChanged }: IOrderReturnsPanelProps) => {
   const t = useTranslations('returns');
   const tCommon = useTranslations('common');
   const { short } = useShownTime();
   const problemText = useAccountProblem();
   const [returns, setReturns] = useState<OrderReturns>();
   const [problem, setProblem] = useState<string>();
-  const [isAsking, setIsAsking] = useState(false);
   const requestId = useRef(0);
   const orderId = order.id;
 
@@ -155,26 +159,26 @@ export const OrderReturnsPanel = ({ order, onChanged }: IOrderReturnsPanelProps)
           <button
             type="button"
             onClick={() => {
-              setIsAsking(true);
+              onAsk(true);
             }}
             className="rounded-md border border-brand-hover px-4 py-2 font-medium text-brand-hover hover:bg-brand hover:text-brand-ink"
           >
-            {t('request')}
+            {t('complain')}
           </button>
         )}
       </div>
       {returns.returns.map((summary) => (
         <Case key={summary.id} summary={summary} onAnswered={reload} />
       ))}
-      {isAsking && (
+      {isOpen && isAsking && (
         <ReturnRequest
           order={order}
           lines={lines}
           onClose={() => {
-            setIsAsking(false);
+            onAsk(false);
           }}
           onRequested={() => {
-            setIsAsking(false);
+            onAsk(false);
             reload();
           }}
         />

@@ -13,10 +13,10 @@ export class ReturnEvidenceStore implements IReturnEvidenceStore {
   async attach(
     fileIds: readonly number[],
     returnId: number,
-    customerUserId: number,
+    uploaderUserId: number,
     transaction: ITransaction,
   ): Promise<IReturnEvidence[]> {
-    return (await this.media.attach(fileIds, subjectOf(returnId), customerUserId, transaction)).map(toEvidence);
+    return (await this.media.attach(fileIds, subjectOf(returnId), uploaderUserId, transaction)).map(toEvidence);
   }
 
   async list(returnId: number): Promise<IReturnEvidence[]> {

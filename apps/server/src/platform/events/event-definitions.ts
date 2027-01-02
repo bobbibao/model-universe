@@ -54,6 +54,9 @@ import {
   waybillFailedEvent,
 } from '#events/shipping.events.js';
 import {
+  complaintConfirmedEvent,
+  evidenceAddedEvent,
+  evidenceRequestedEvent,
   returnReceivedEvent,
   returnRejectedEvent,
   returnRequestedEvent,
@@ -101,6 +104,9 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   refundNeedsAttentionEvent,
   refundCompletedEvent,
   returnRequestedEvent,
+  complaintConfirmedEvent,
+  evidenceRequestedEvent,
+  evidenceAddedEvent,
   returnReceivedEvent,
   returnRejectedEvent,
   supportOfferedEvent,

@@ -109,6 +109,7 @@ export const ordersOf = (order: Order) => ({
 export const returnOf = (values: Partial<ReturnSummary> = {}): ReturnSummary => ({
   ...{ id: 5, orderId: 21, status: 'REQUESTED', customerNote: null, adminNote: null, receivedAt: null },
   ...{ processedAt: null, resolutionVersion: 0, resolutionStatus: null, resolutionTerms: null },
+  ...{ code: null, stage: 'waiting', confirmedAt: null, isOpenedByShop: false, evidenceRequest: null },
   createdAt: '2026-12-26T03:00:00.000Z',
   lines: [
     {

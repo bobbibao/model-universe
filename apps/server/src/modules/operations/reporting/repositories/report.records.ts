@@ -21,8 +21,9 @@ const inRange = (column: string) => `${column} >= :startsAt AND ${column} < :end
 const WAITING_WORK = `
   SELECT (SELECT count(*)::int FROM returns.return_request
            WHERE status <> 'REJECTED'
-             AND (resolution_status IN ('accepted', 'rejected')
-                  OR (status = 'REQUESTED' AND coalesce(resolution_status, 'pending') = 'pending'))) AS returns,
+             AND (evidence_due_at IS NULL OR evidence_due_at < now())
+             AND (resolution_status IN ('accepted', 'rejected', 'pending')
+                  OR (status = 'REQUESTED' AND resolution_status IS NULL))) AS returns,
          (SELECT count(*)::int FROM reservations.reservation
            WHERE status IN ('cancel_requested', 'delivery_requested')) AS holds,
          (SELECT count(*)::int FROM trade_in.buyback_request

@@ -4,13 +4,13 @@ import { Modal } from '@/components/dialogs/modal';
 import { useToast } from '@/components/feedback/toast';
 import { useAccountProblem } from '@/features/account/hooks/use-account-problem';
 import { type Order, orderCode } from '@/features/orders/utils/order';
-import { evidenceTypes, isVideo } from '@/features/requests/utils/evidence';
-import { type Evidence, useEvidence } from '@/features/requests/hooks/use-evidence';
+import { isVideo } from '@/features/requests/utils/evidence';
+import { useEvidence } from '@/features/requests/hooks/use-evidence';
 import { answerOf, visitorApi } from '@/lib/api/visitor-api';
+import { EvidenceFiles } from './evidence-files';
 import { type OrderReturns, RETURN_REASONS, type ReturnReason } from '../utils/return';
 
 const NOTE_MAX = 1000;
-const MAX_FILES = 12;
 const INPUT =
   'w-full rounded border-[1.5px] border-stroke bg-transparent px-4 py-3 text-black outline-none transition focus:border-brand-hover disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-brand-hover';
 
@@ -79,59 +79,6 @@ const Line = ({ name, max, line: { quantity, reason }, onChange }: ILineProps) =
         </div>
       )}
     </div>
-  );
-};
-
-/** The video of opening the parcel, and photos. A file goes up as soon as it is chosen. */
-const EvidenceFiles = ({ evidence }: { readonly evidence: Evidence }) => {
-  const t = useTranslations('returns');
-  const tCommon = useTranslations('common');
-  const { purpose, files, isUploading, add, remove } = evidence;
-  return (
-    <>
-      <label className="mu-field">
-        {t('evidence')}
-        <input
-          type="file"
-          accept={evidenceTypes(purpose).join(',')}
-          disabled={isUploading || files.length >= MAX_FILES}
-          onChange={(event) => {
-            const input = event.target;
-            const file = input.files?.[0];
-            if (file)
-              void add(file).finally(() => {
-                // The same file can be chosen again.
-                input.value = '';
-              });
-          }}
-        />
-      </label>
-      <p className="mu-note">{t('evidenceNote')}</p>
-      <p className="return-owner-note">{t('ownerNote')}</p>
-      {isUploading && (
-        <p className="mu-note" role="status">
-          {tCommon('processing')}
-        </p>
-      )}
-      {files.map(({ id, name, mimeType }) => (
-        <p className="mu-note flex items-center gap-2" key={id}>
-          <span className="min-w-0 break-all">
-            {name}
-            {isVideo(mimeType) ? ' · video' : ''}
-          </span>
-          <button
-            type="button"
-            className="shrink-0 underline"
-            aria-label={t('removeEvidence', { name })}
-            onClick={() => {
-              remove(id);
-            }}
-          >
-            {tCommon('remove')}
-          </button>
-        </p>
-      ))}
-    </>
   );
 };
 
@@ -230,7 +177,8 @@ export const ReturnRequest = ({ order, lines, initial, onClose, onRequested }: I
             }}
           />
         </label>
-        <EvidenceFiles evidence={evidence} />
+        <EvidenceFiles evidence={evidence} label={t('evidence')} hint={t('evidenceNote')} />
+        <p className="return-owner-note">{t('ownerNote')}</p>
         {shownProblem !== undefined && (
           <p className="text-sm text-danger" role="alert">
             {shownProblem}

@@ -23,7 +23,7 @@ const KINDS: readonly IRequestKind[] = [
   { key: 'partnerListings', to: '/partner-listings', label: 'Hàng đối tác chờ duyệt', iconName: 'store' },
   { key: 'buybacks', to: '/buyback', label: 'Thu mua, đổi hàng', iconName: 'exchange' },
   { key: 'pawns', to: '/pawn', label: 'Cầm cố', iconName: 'lock' },
-  { key: 'returns', to: '/returns', label: 'Yêu cầu hỗ trợ mô hình', iconName: 'refresh' },
+  { key: 'returns', to: '/returns', label: 'Khiếu nại và đổi trả', iconName: 'refresh' },
   { key: 'holds', to: '/reservations', label: 'Giữ hàng cần trả lời', iconName: 'calendar' },
   { key: 'contacts', to: '/contacts?status=NEW', label: 'Tin nhắn mới', iconName: 'chat' },
   { key: 'pointClaims', to: '/loyalty', label: 'Tích điểm chờ duyệt', iconName: 'star' },

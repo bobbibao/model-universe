@@ -5,7 +5,7 @@ import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work
 import { InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
 import { returnRequestedEvent } from '#events/returns.events.js';
 import { OrdersFacade } from '../../../../orders/index.js';
-import { assertReturnPossible } from '../../../domain/return.policy.js';
+import { assertGoodsLeft, assertReportable } from '../../../domain/return.policy.js';
 import { type IReturnRepository, RETURN_REPOSITORY } from '../../ports/return.repository.interface.js';
 import { type IReturnEvidenceStore, RETURN_EVIDENCE_STORE } from '../../ports/return-evidence.store.interface.js';
 import { RequestReturnCommand } from './request-return.command.js';
@@ -26,7 +26,8 @@ export class RequestReturnHandler implements ICommandHandler<RequestReturnComman
     return this.unitOfWork.run(async (transaction) => {
       const order = (await this.orders.lock([orderId], transaction)).get(orderId);
       if (order?.customerUserId !== customerUserId) throw new NotFoundError('The order was not found.');
-      assertReturnPossible(order, await this.returns.requestedQuantities(orderId, transaction), lines, new Date());
+      assertReportable(order, new Date());
+      assertGoodsLeft(order, await this.returns.requestedQuantities(orderId, transaction), lines);
       const returnId = await this.returns.add({ orderId, customerUserId, customerNote: note, lines }, transaction);
       const files = await this.evidence.attach(evidenceIds, returnId, customerUserId, transaction);
       if (!files.some(({ mimeType }) => mimeType.startsWith('video/')))

@@ -48,6 +48,9 @@ import { AnnounceReservationChangedHandler } from './application/announcements/r
 import { AnnounceReservationDeadlineHandler } from './application/announcements/reservations/announce-reservation-deadline.handler.js';
 import { AnnounceReservationPaidHandler } from './application/announcements/reservations/announce-reservation-paid.handler.js';
 import { AnnounceReservationPaymentUnallocatedHandler } from './application/announcements/reservations/announce-reservation-payment-unallocated.handler.js';
+import { AnnounceComplaintConfirmedHandler } from './application/announcements/returns/announce-complaint-confirmed.handler.js';
+import { AnnounceEvidenceAddedHandler } from './application/announcements/returns/announce-evidence-added.handler.js';
+import { AnnounceEvidenceRequestedHandler } from './application/announcements/returns/announce-evidence-requested.handler.js';
 import { AnnounceReturnReceivedHandler } from './application/announcements/returns/announce-return-received.handler.js';
 import { AnnounceReturnRejectedHandler } from './application/announcements/returns/announce-return-rejected.handler.js';
 import { AnnounceReturnRequestedHandler } from './application/announcements/returns/announce-return-requested.handler.js';
@@ -192,6 +195,9 @@ import { NoticesController } from './presentation/customer/notices.controller.js
     AnnounceReservationDeadlineHandler,
     AnnounceReservationPaidHandler,
     AnnounceReservationPaymentUnallocatedHandler,
+    AnnounceComplaintConfirmedHandler,
+    AnnounceEvidenceAddedHandler,
+    AnnounceEvidenceRequestedHandler,
     AnnounceReturnReceivedHandler,
     AnnounceReturnRejectedHandler,
     AnnounceReturnRequestedHandler,

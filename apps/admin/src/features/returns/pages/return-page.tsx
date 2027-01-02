@@ -7,7 +7,8 @@ import { orderCode, orderPath } from '../../orders/utils/order';
 import type { IAdminSession } from '../../session/utils/session';
 import { GoodsSection } from '../components/goods-section';
 import { OfferSection } from '../components/offer-section';
-import { loadReturn, type ReturnCase, STATUS_LABELS, STATUS_LOOKS } from '../utils/return';
+import { DecisionSection } from '../components/decision-section';
+import { caseName, loadReturn, type ReturnCase, STAGE_LABELS, STAGE_LOOKS } from '../utils/return';
 import { recordId } from '../../../lib/api/record-id';
 
 export const loader = ({ params }: LoaderFunctionArgs) => loadReturn(recordId(params.returnId));
@@ -37,6 +38,7 @@ export const Page = () => {
   const value = useLoaderData<typeof loader>();
   const { role } = useOutletContext<IAdminSession>();
   const { revalidate } = useRevalidator();
+  const isUndecided = value.stage === 'waiting' || value.stage === 'evidence';
   const work = { value, canManage: role === 'ADMIN', onChanged: revalidate };
 
   return (
@@ -46,16 +48,16 @@ export const Page = () => {
         <Button asChild variant="ghost" size="sm">
           <Link to="/returns">
             <Icon name="chevron-left" size={16} />
-            Trả hàng và hỗ trợ
+            Khiếu nại và đổi trả
           </Link>
         </Button>
       }
-      title={`Yêu cầu #${value.id}`}
-      status={<StatusBadge status={STATUS_LOOKS[value.status]} label={STATUS_LABELS[value.status]} />}
+      title={value.code === null ? `Yêu cầu #${value.id}` : `Khiếu nại ${caseName(value)}`}
+      status={<StatusBadge status={STAGE_LOOKS[value.stage]} label={STAGE_LABELS[value.stage]} />}
       subtitle={`Gửi lúc ${formatDateTime(value.createdAt)}`}
       aside={
         <>
-          <OfferSection {...work} />
+          {isUndecided ? <DecisionSection {...work} /> : <OfferSection {...work} />}
           <PersonCard
             name={value.customer?.name ?? 'Khách không còn tài khoản'}
             to={role === 'ADMIN' && value.customer ? `/customers/${value.customer.id}` : undefined}
@@ -63,11 +65,11 @@ export const Page = () => {
             phone={value.customer?.phone}
             email={value.customer?.email}
             message={value.customerNote}
-            messageLabel="Khách viết"
+            messageLabel={value.isOpenedByShop ? 'Khách báo, shop ghi lại' : 'Khách viết'}
           />
         </>
       }
-      asideAriaLabel="Phương án xử lý"
+      asideAriaLabel="Xử lý khiếu nại"
     >
       <RequestSection value={value} />
       <GoodsSection {...work} />

@@ -42,7 +42,7 @@ test('nor do the pages of an account, an order and a form', async ({ page }, { p
   await open(page, '/vi/order-history');
   const order = main.getByRole('article').filter({ hasText: MODELS.returned.name });
   await order.getByRole('button', { name: 'Xem chi tiết' }).click();
-  await expect(order.getByRole('button', { name: 'Gửi yêu cầu hỗ trợ' })).toBeVisible();
+  await expect(order.getByRole('button', { name: 'Khiếu nại' })).toBeVisible();
   await expectShopAccess(page, 'an order');
   await open(page, '/vi/account/addresses');
   await main

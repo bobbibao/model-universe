@@ -17,7 +17,7 @@ import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
 import { HOLD_STATUSES, holdPath } from '../../holds/utils/hold';
 import { orderCode, orderPath, STATUS_LABELS } from '../../orders/utils/order';
-import { STATUS_LABELS as RETURN_LABELS, STATUS_LOOKS as RETURN_LOOKS } from '../../returns/utils/return';
+import { caseName, STAGE_LABELS, STAGE_LOOKS } from '../../returns/utils/return';
 import type { IAdminSession } from '../../session/utils/session';
 import { AccessSection } from '../components/access-section';
 import { CONTACT_LABELS } from '../utils/contact';
@@ -311,13 +311,13 @@ export const Page = () => {
         }))}
       />
       <RowsSection
-        title={`Trả hàng và hỗ trợ (${stats.returns})`}
-        emptyText="Khách chưa có yêu cầu trả hàng và hỗ trợ nào."
-        rows={returns.map(({ id, orderId, status, createdAt }) => ({
+        title={`Khiếu nại và đổi trả (${stats.returns})`}
+        emptyText="Khách chưa có khiếu nại hay yêu cầu đổi trả nào."
+        rows={returns.map(({ id, code, orderId, stage, createdAt }) => ({
           key: id,
           to: `/returns/${id}`,
-          text: `Yêu cầu #${id} cho ${orderCode(orderId)}`,
-          end: <StatusBadge status={RETURN_LOOKS[status]} label={RETURN_LABELS[status]} />,
+          text: `Khiếu nại ${caseName({ id, code })} cho ${orderCode(orderId)}`,
+          end: <StatusBadge status={STAGE_LOOKS[stage]} label={STAGE_LABELS[stage]} />,
           note: formatDate(createdAt),
         }))}
       />
