@@ -19,10 +19,13 @@ export interface IAdminAlert extends INewAdminAlert {
   readonly createdAt: Date;
 }
 
+export type SeenAlerts = { readonly alertIds: readonly number[] } | { readonly upToId: number };
+
 export interface IAdminAlertRepository {
   /** Its id, or `null` when the key was told before. */
   add(alert: INewAdminAlert, transaction: ITransaction): Promise<number | null>;
   listOfKind(kind: AlertKind, transaction: ITransaction): Promise<IAdminAlert[]>;
+  /** One that is open again is news to everybody. */
   update(
     id: number,
     change: Partial<Pick<IAdminAlert, 'title' | 'content' | 'status' | 'resolvedByUserId'>>,
@@ -40,10 +43,17 @@ export interface IAdminAlertRepository {
   /** The first one first. */
   listOfOrder(orderId: number): Promise<IAdminAlert[]>;
   /** 0 without any. */
-  latestId(): Promise<number>;
-  countOpen(): Promise<number>;
+  latestId(kinds: readonly AlertKind[]): Promise<number>;
+  /** The open ones this person has not looked at, the latest first. */
+  listUnseen(userId: number, kinds: readonly AlertKind[], limit: number): Promise<IAdminAlert[]>;
+  countUnseen(userId: number, kinds: readonly AlertKind[]): Promise<number>;
+  /** Which of these the person has looked at. */
+  seenAmong(userId: number, ids: readonly number[]): Promise<ReadonlySet<number>>;
+  /** The person looked at these, or at every open one up to an id. */
+  markSeen(userId: number, seen: SeenAlerts): Promise<void>;
+  countOpen(kinds: readonly AlertKind[]): Promise<number>;
   /** Without the kinds that have none. */
-  countOpenByKind(): Promise<ReadonlyMap<AlertKind, number>>;
+  countOpenByKind(kinds: readonly AlertKind[]): Promise<ReadonlyMap<AlertKind, number>>;
   /** Settles the open ones whose work is done; how many. */
   settleFinished(): Promise<number>;
   /** Settles it unless somebody did before; `null` when there is no such alert. */

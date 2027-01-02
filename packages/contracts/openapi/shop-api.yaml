@@ -24460,6 +24460,8 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        isSeen:
+                          type: boolean
                         kind:
                           type: string
                         orderId:
@@ -24507,6 +24509,7 @@ paths:
                         - resolvedByUserId
                         - createdAt
                         - deliveries
+                        - isSeen
                       type: object
                     type: array
                   openCounts:
@@ -24632,21 +24635,59 @@ paths:
       tags:
         - notifications
       x-permission: notifications:read
+  /api/v1/admin/notifications/alerts/seen:
+    put:
+      operationId: AdminNotificationsController_markSeen_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              anyOf:
+                - additionalProperties: false
+                  properties:
+                    alertIds:
+                      items:
+                        exclusiveMinimum: true
+                        maximum: 9007199254740991
+                        minimum: 0
+                        type: integer
+                      maxItems: 100
+                      minItems: 1
+                      type: array
+                  required:
+                    - alertIds
+                  type: object
+                - additionalProperties: false
+                  properties:
+                    upToId:
+                      exclusiveMinimum: true
+                      maximum: 9007199254740991
+                      minimum: 0
+                      type: integer
+                  required:
+                    - upToId
+                  type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: This person looked at these alerts, or at all up to one; their work still waits
+      tags:
+        - notifications
+      x-permission: notifications:read
   /api/v1/admin/notifications/alerts/stream:
     get:
       operationId: AdminNotificationsController_streamAlerts_v1
-      parameters:
-        - in: query
-          name: after
-          required: false
-          schema:
-            anyOf:
-              - enum:
-                  - "0"
-                type: string
-              - maximum: 2147483647
-                minimum: 1
-                type: integer
+      parameters: []
       responses:
         "200":
           content:
@@ -24690,7 +24731,7 @@ paths:
                         - createdAt
                       type: object
                     type: array
-                  latestId:
+                  newestId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
@@ -24698,10 +24739,15 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  unseenCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                 required:
-                  - latestId
-                  - alerts
                   - openCount
+                  - unseenCount
+                  - newestId
+                  - alerts
                 type: object
           description: ""
         default:
@@ -24712,7 +24758,7 @@ paths:
           description: Any error.
       security:
         - __Host-mu_admin: []
-      summary: The same as server-sent events, with the number of open alerts
+      summary: What this person has not seen yet and how much is open, again whenever it changes
       tags:
         - notifications
       x-permission: notifications:read

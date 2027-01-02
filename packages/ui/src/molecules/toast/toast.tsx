@@ -58,6 +58,8 @@ export interface IToastInput {
   readonly durationMs?: number | undefined;
   readonly action?: IToastAction | undefined;
   readonly closeLabel?: string | undefined;
+  /** Somebody closed it by hand; it did not just run out of time. */
+  readonly onClose?: (() => void) | undefined;
 }
 
 export interface IToastMessage {
@@ -68,6 +70,7 @@ export interface IToastMessage {
   readonly durationMs: number;
   readonly action?: IToastAction | undefined;
   readonly closeLabel?: string | undefined;
+  readonly onClose?: (() => void) | undefined;
 }
 
 export interface IToastContextValue {
@@ -87,6 +90,8 @@ export interface IToastCardProps
   readonly action?: IToastAction | undefined;
   readonly closeLabel?: string | undefined;
   readonly onDismiss?: (() => void) | undefined;
+  /** Only by hand: the button or a swipe. */
+  readonly onClose?: (() => void) | undefined;
 }
 
 export interface IToastProviderProps {
@@ -122,6 +127,7 @@ export const ToastCard = ({
   action,
   closeLabel = DEFAULT_CLOSE_LABEL,
   onDismiss,
+  onClose,
   onOpenChange,
   className,
   ...restProps
@@ -139,6 +145,7 @@ export const ToastCard = ({
           onDismiss?.();
         }
       }}
+      onSwipeEnd={onClose}
       className={cn(toastVariants({ tone: resolvedTone }), className)}
       {...restProps}
     >
@@ -179,6 +186,7 @@ export const ToastCard = ({
         <button
           type="button"
           aria-label={closeLabel}
+          onClick={onClose}
           className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-bodydark dark:hover:bg-meta-4 dark:hover:text-white"
         >
           <Icon name="close" size={16} />
@@ -221,6 +229,7 @@ export const ToastProvider = ({
         durationMs: input.durationMs ?? defaultDurationMs,
         action: input.action,
         closeLabel: input.closeLabel,
+        onClose: input.onClose,
       };
 
       setToasts((previous) => {
@@ -261,6 +270,7 @@ export const ToastProvider = ({
             description={toast.description}
             action={toast.action}
             closeLabel={toast.closeLabel ?? closeLabel}
+            onClose={toast.onClose}
             onDismiss={() => {
               dismiss(toast.id);
             }}

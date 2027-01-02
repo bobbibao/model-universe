@@ -1,9 +1,9 @@
 import { Inject, Injectable, Logger, type MessageEvent, type OnModuleDestroy } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import {
+  auditTime,
   catchError,
   concatMap,
-  debounceTime,
   defer,
   EMPTY,
   filter,
@@ -37,9 +37,11 @@ interface IStreamOptions<TNews> {
   readonly inbox: Inbox;
   /** The signed-in person who reads. */
   readonly userId: number;
-  /** The last notice the page knows. */
-  readonly after: number | undefined;
-  readonly read: (after: number | undefined) => Promise<TNews>;
+  readonly read: () => Promise<TNews>;
+  /** What the browser says when it connects again, for news that go on from the last one. */
+  readonly positionOf?: (news: TNews) => number;
+  /** Reads again so often without a signal, because a signal can be lost. */
+  readonly recheckMs?: number;
 }
 
 /**
@@ -76,24 +78,31 @@ export class LiveNoticesService implements OnModuleDestroy {
   }
 
   /** What is new now, and again whenever something changes. */
-  stream<TNews extends { readonly latestId: number }>(options: IStreamOptions<TNews>): Observable<MessageEvent> {
-    const { inbox, userId, read } = options;
+  stream<TNews extends object>(options: IStreamOptions<TNews>): Observable<MessageEvent> {
+    const { inbox, userId, read, positionOf, recheckMs } = options;
     if ((this.streamCounts.get(userId) ?? 0) >= MAX_STREAMS_PER_PERSON)
       throw new RateLimitedError('Too many pages are open.', LIFETIME_MS / 1000, 'TOO_MANY_REQUESTS');
     return defer(() => {
       this.countStream(userId, 1);
       this.listen();
-      let { after } = options;
+      // Every event carries it, also the heartbeat: Nest numbers an event without an id by itself, and a browser that
+      // connects again with such a number would get old notices once more. Empty says nothing.
+      let position = '';
+      let told = '';
       const failure = new Subject<void>();
-      const news = this.signals.pipe(
-        filter((signal) => signal === null || signal === String(inbox)),
-        debounceTime(GATHER_MS),
+      const signals = this.signals.pipe(filter((signal) => signal === null || signal === String(inbox)));
+      const news = merge(signals, recheckMs === undefined ? EMPTY : interval(recheckMs)).pipe(
+        auditTime(GATHER_MS),
         startWith(null),
-        concatMap(async (): Promise<MessageEvent> => {
-          const answer = await read(after);
-          after = answer.latestId;
-          return { id: String(after), data: answer };
+        concatMap(async (): Promise<MessageEvent | null> => {
+          const answer = await read();
+          if (positionOf) position = String(positionOf(answer));
+          const text = JSON.stringify(answer);
+          if (text === told) return null;
+          told = text;
+          return { id: position, data: answer };
         }),
+        filter((event) => event !== null),
         catchError((error: unknown) => {
           this.logger.error(error, 'A live stream could not read its news.');
           // The browser connects again and goes on from the last notice it got.
@@ -101,7 +110,7 @@ export class LiveNoticesService implements OnModuleDestroy {
           return EMPTY;
         }),
       );
-      const beats = interval(HEARTBEAT_MS).pipe(map((): MessageEvent => ({ type: 'ping', data: '' })));
+      const beats = interval(HEARTBEAT_MS).pipe(map((): MessageEvent => ({ type: 'ping', id: position, data: '' })));
       return merge(beats, news).pipe(
         takeUntil(merge(this.closing, failure, timer(LIFETIME_MS))),
         finalize(() => {

@@ -74,7 +74,7 @@ describe('admin parity with today site', () => {
     });
 
     openAdmin('/categories');
-    const bell = await screen.findByRole('button', { name: 'Cảnh báo' });
+    const bell = await screen.findByRole('button', { name: 'Thông báo' });
     expect(bell.className).toContain('focus-visible:outline-2');
   });
 

@@ -5,6 +5,7 @@ const PALETTES = ['mist', 'moss', 'dusk', 'clay', 'graphite'] as const;
 const TEXT_SIZES = ['small', 'normal', 'large', 'huge'] as const;
 const DENSITIES = ['roomy', 'compact'] as const;
 const MOTIONS = ['full', 'calm'] as const;
+const REMINDERS = ['off', '5', '10', '30'] as const;
 /** Percent of the designed corners. */
 export const ROUNDNESS = { min: 0, max: 130, step: 10 } as const;
 
@@ -20,6 +21,8 @@ export interface IAppearance {
   readonly hasAlertCards: boolean;
   /** A tone for each new order. */
   readonly hasOrderSound: boolean;
+  /** After how many minutes both come again for what nobody looked at. */
+  readonly remindAfter: (typeof REMINDERS)[number];
 }
 
 export const DEFAULT_APPEARANCE: IAppearance = {
@@ -31,6 +34,7 @@ export const DEFAULT_APPEARANCE: IAppearance = {
   motion: 'full',
   hasAlertCards: true,
   hasOrderSound: true,
+  remindAfter: '10',
 };
 
 /** The theme stays where browsers have it from before. */
@@ -65,6 +69,7 @@ const appearanceOf = (theme: unknown, kept: unknown): IAppearance => {
     motion: oneOf(MOTIONS, saved.motion, DEFAULT_APPEARANCE.motion),
     hasAlertCards: flagOf(saved.hasAlertCards, DEFAULT_APPEARANCE.hasAlertCards),
     hasOrderSound: flagOf(saved.hasOrderSound, DEFAULT_APPEARANCE.hasOrderSound),
+    remindAfter: oneOf(REMINDERS, saved.remindAfter, DEFAULT_APPEARANCE.remindAfter),
   };
 };
 

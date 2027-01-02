@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
 import {
+  ALERT_KINDS,
   type AlertStatus,
   kindsOf,
   LIVE_KINDS,
@@ -15,6 +16,7 @@ import {
   ADMIN_ALERT_REPOSITORY,
   type IAdminAlert,
   type IAdminAlertRepository,
+  type SeenAlerts,
 } from './admin-alert.repository.interface.js';
 import { ADMIN_NOTICE_REPOSITORY, type IAdminNoticeRepository } from './admin-notice.repository.interface.js';
 import {
@@ -24,6 +26,7 @@ import {
 } from './customer-notice.repository.interface.js';
 import { DeliveriesService, type IMessageState } from '../deliveries/deliveries.service.js';
 import { LiveNoticesService } from './live-notices.service.js';
+import { SystemReadersService } from './system-readers.service.js';
 
 const LIVE_LIMIT = 20;
 
@@ -57,8 +60,13 @@ interface IAlertSummary {
   readonly createdAt: string;
 }
 
-export interface IAlertPage extends IPage<IAlertView> {
-  /** Of the whole shop, whatever the page shows. */
+/** An alert in a list, for the person who reads it. */
+interface IListedAlertView extends IAlertView {
+  readonly isSeen: boolean;
+}
+
+export interface IAlertPage extends IPage<IListedAlertView> {
+  /** Of all this person is told about, whatever the page shows. */
   readonly openCounts: Readonly<Record<Topic, number>>;
 }
 
@@ -76,8 +84,21 @@ export interface ILiveAlerts {
   readonly alerts: readonly (IAlertSummary & { readonly summary: string })[];
 }
 
-export interface ILiveStaffNews extends ILiveAlerts {
+/** All that counts now, not only what changed: a page that missed something is right again with the next news. */
+export interface ILiveStaffNews {
   readonly openCount: number;
+  /** Of the open ones, whatever their topic. */
+  readonly unseenCount: number;
+  /** Of all alerts this person is told about; 0 without any. */
+  readonly newestId: number;
+  /** The unseen ones about orders, the latest first. */
+  readonly alerts: ILiveAlerts['alerts'];
+}
+
+export interface IAlertReader {
+  readonly userId: number;
+  /** Staff do not learn the addresses a message went to. */
+  readonly canSeeRecipients: boolean;
 }
 
 export interface IAdminNoticeView {
@@ -110,6 +131,11 @@ const toCustomerNotice = ({
   createdAt: createdAt.toISOString(),
 });
 
+const toLiveAlert = (alert: IAdminAlert): ILiveAlerts['alerts'][number] => {
+  const { id, kind, orderId, title, page, content, createdAt } = toAlert(alert);
+  return { id, kind, orderId, title, page, summary: content.split('\n')[0] ?? '', createdAt };
+};
+
 const toAlert = (alert: IAdminAlert, deliveries: readonly IMessageState[] = []): IAlertView => ({
   id: alert.id,
   kind: alert.kind,
@@ -139,6 +165,7 @@ export class InboxService {
     @Inject(ADMIN_NOTICE_REPOSITORY) private readonly adminNotices: IAdminNoticeRepository,
     private readonly deliveries: DeliveriesService,
     private readonly live: LiveNoticesService,
+    private readonly systemReaders: SystemReadersService,
   ) {}
 
   async listOfCustomer(
@@ -175,16 +202,27 @@ export class InboxService {
   }
 
   /** Without the work that was done since somebody looked last. */
-  async listAlerts({ topic, ...filter }: IAlertFilter, canSeeRecipients: boolean): Promise<IAlertPage> {
+  async listAlerts(
+    { topic, ...filter }: IAlertFilter,
+    { userId, canSeeRecipients }: IAlertReader,
+  ): Promise<IAlertPage> {
     await this.settleFinished();
+    const kinds = await this.systemReaders.kindsFor(userId);
     const [{ items, ...page }, open] = await Promise.all([
-      this.alerts.list({ ...filter, kinds: topic && kindsOf(topic) }),
-      this.alerts.countOpenByKind(),
+      this.alerts.list({ ...filter, kinds: topic ? kindsOf(topic).filter((kind) => kinds.includes(kind)) : kinds }),
+      this.alerts.countOpenByKind(kinds),
+    ]);
+    const [views, seen] = await Promise.all([
+      this.withStates(items, canSeeRecipients),
+      this.alerts.seenAmong(
+        userId,
+        items.map(({ id }) => id),
+      ),
     ]);
     const countOf = (one: Topic) => kindsOf(one).reduce((sum, kind) => sum + (open.get(kind) ?? 0), 0);
     return {
       ...page,
-      items: await this.withStates(items, canSeeRecipients),
+      items: views.map((alert) => ({ ...alert, isSeen: seen.has(alert.id) })),
       openCounts: {
         orders: countOf('orders'),
         shipping: countOf('shipping'),
@@ -203,21 +241,30 @@ export class InboxService {
   /** The alerts about orders since the last one a page showed. */
   async listLiveAlerts(after: number | undefined): Promise<ILiveAlerts> {
     // Read first: an alert that is added meanwhile comes next time.
-    const newest = await this.alerts.latestId();
+    const newest = await this.alerts.latestId(ALERT_KINDS);
     if (after === undefined) return { latestId: newest, alerts: [] };
     const alerts = await this.alerts.listBetween(LIVE_KINDS, after, newest, LIVE_LIMIT);
     return {
       latestId: alerts.length === LIVE_LIMIT ? (alerts.at(-1)?.id ?? newest) : Math.max(newest, after),
-      alerts: alerts.map((alert) => {
-        const { id, kind, orderId, title, page, content, createdAt } = toAlert(alert);
-        return { id, kind, orderId, title, page, summary: content.split('\n')[0] ?? '', createdAt };
-      }),
+      alerts: alerts.map(toLiveAlert),
     };
   }
 
-  async readStaffNews(after: number | undefined): Promise<ILiveStaffNews> {
-    const [news, openCount] = await Promise.all([this.listLiveAlerts(after), this.alerts.countOpen()]);
-    return { ...news, openCount };
+  async readStaffNews(userId: number): Promise<ILiveStaffNews> {
+    const kinds = await this.systemReaders.kindsFor(userId);
+    const [openCount, unseenCount, newestId, unseen] = await Promise.all([
+      this.alerts.countOpen(kinds),
+      this.alerts.countUnseen(userId, kinds),
+      this.alerts.latestId(kinds),
+      this.alerts.listUnseen(userId, LIVE_KINDS, LIVE_LIMIT),
+    ]);
+    return { openCount, unseenCount, newestId, alerts: unseen.map(toLiveAlert) };
+  }
+
+  /** On one page or device, and so on all of this person. */
+  async markSeen(userId: number, seen: SeenAlerts): Promise<void> {
+    await this.alerts.markSeen(userId, seen);
+    this.live.announce('staff');
   }
 
   async resolveAlert(alertId: number, actorUserId: number): Promise<IAlertView> {

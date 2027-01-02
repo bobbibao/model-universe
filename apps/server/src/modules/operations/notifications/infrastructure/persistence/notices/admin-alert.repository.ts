@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Op, QueryTypes } from 'sequelize';
+import { literal, Op, QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { IPage } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
@@ -8,6 +8,7 @@ import type {
   IAdminAlert,
   IAdminAlertRepository,
   INewAdminAlert,
+  SeenAlerts,
 } from '../../../application/notices/admin-alert.repository.interface.js';
 import type { AlertKind } from '../../../domain/alert.policy.js';
 import { AdminAlertModel } from './admin-alert.model.js';
@@ -53,7 +54,13 @@ export class AdminAlertRepository implements IAdminAlertRepository {
     change: Parameters<IAdminAlertRepository['update']>[1],
     transaction: ITransaction,
   ): Promise<void> {
-    await AdminAlertModel.update(change, { where: { id }, transaction: toSequelizeTransaction(transaction) });
+    const options = { transaction: toSequelizeTransaction(transaction) };
+    await AdminAlertModel.update(change, { where: { id }, ...options });
+    if (change.status === 'open')
+      await this.sequelize.query('DELETE FROM notifications.admin_alert_seen WHERE alert_id = :id', {
+        ...options,
+        replacements: { id },
+      });
   }
 
   async list({
@@ -84,22 +91,64 @@ export class AdminAlertRepository implements IAdminAlertRepository {
     return (await AdminAlertModel.findAll({ where: { orderId }, order: [['id', 'ASC']] })).map(toAlert);
   }
 
-  async latestId(): Promise<number> {
+  async latestId(kinds: readonly AlertKind[]): Promise<number> {
     // `null` without any alert.
-    return Number(await AdminAlertModel.max('id'));
+    return Number(await AdminAlertModel.max('id', { where: { kind: [...kinds] } }));
   }
 
-  countOpen(): Promise<number> {
-    return AdminAlertModel.count({ where: { status: 'open' } });
+  async listUnseen(userId: number, kinds: readonly AlertKind[], limit: number): Promise<IAdminAlert[]> {
+    const rows = await AdminAlertModel.findAll({
+      where: { [Op.and]: [{ status: 'open', kind: [...kinds] }, this.unseenBy(userId)] },
+      order: [['id', 'DESC']],
+      limit,
+    });
+    return rows.map(toAlert);
   }
 
-  async countOpenByKind(): Promise<ReadonlyMap<AlertKind, number>> {
-    const groups = await AdminAlertModel.count({ where: { status: 'open' }, group: ['kind'] });
+  countUnseen(userId: number, kinds: readonly AlertKind[]): Promise<number> {
+    return AdminAlertModel.count({
+      where: { [Op.and]: [{ status: 'open', kind: [...kinds] }, this.unseenBy(userId)] },
+    });
+  }
+
+  async seenAmong(userId: number, ids: readonly number[]): Promise<ReadonlySet<number>> {
+    if (ids.length === 0) return new Set();
+    const rows = await this.sequelize.query<{ alert_id: number }>(
+      'SELECT alert_id FROM notifications.admin_alert_seen WHERE user_id = :userId AND alert_id IN (:ids)',
+      { type: QueryTypes.SELECT, replacements: { userId, ids: [...ids] } },
+    );
+    return new Set(rows.map(({ alert_id: id }) => id));
+  }
+
+  async markSeen(userId: number, seen: SeenAlerts): Promise<void> {
+    const isUpTo = 'upToId' in seen;
+    await this.sequelize.query(
+      `INSERT INTO notifications.admin_alert_seen (user_id, alert_id)
+       SELECT :userId, id FROM notifications.admin_alert
+        WHERE ${isUpTo ? `status = 'open' AND id <= :upToId` : 'id IN (:alertIds)'}
+       ON CONFLICT DO NOTHING`,
+      { replacements: { userId, ...(isUpTo ? seen : { alertIds: [...seen.alertIds] }) } },
+    );
+  }
+
+  countOpen(kinds: readonly AlertKind[]): Promise<number> {
+    return AdminAlertModel.count({ where: { status: 'open', kind: [...kinds] } });
+  }
+
+  async countOpenByKind(kinds: readonly AlertKind[]): Promise<ReadonlyMap<AlertKind, number>> {
+    const groups = await AdminAlertModel.count({ where: { status: 'open', kind: [...kinds] }, group: ['kind'] });
     return new Map(groups.map(({ kind, count }) => [kind as AlertKind, count]));
   }
 
   async settleFinished(): Promise<number> {
     return (await this.sequelize.query(SETTLE_FINISHED_WORK, { type: QueryTypes.SELECT })).length;
+  }
+
+  private unseenBy(userId: number) {
+    return literal(
+      `NOT EXISTS (SELECT 1 FROM notifications.admin_alert_seen seen
+                    WHERE seen.alert_id = "AdminAlertModel"."id" AND seen.user_id = ${this.sequelize.escape(userId)})`,
+    );
   }
 
   async resolve(id: number, actorUserId: number): Promise<IAdminAlert | null> {

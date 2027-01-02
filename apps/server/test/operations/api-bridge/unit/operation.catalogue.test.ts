@@ -20,7 +20,13 @@ const LEFT_OUT = [
   ...['AdminApplicationChange.refuse', 'AdminConnection.change', 'AdminConnection.changeScopes'],
   ...['AdminConnection.list', 'AdminConnection.withdraw'],
   ...['AdminConnectionRequest.allow', 'AdminConnectionRequest.get', 'AdminConnectionRequest.refuse'],
-  ...['AdminMcp.change', 'AdminNotifications.streamAlerts', 'AdminScope.assign', 'AdminSecondFactor.reset'],
+  ...[
+    'AdminMcp.change',
+    'AdminNotifications.markSeen',
+    'AdminNotifications.streamAlerts',
+    'AdminScope.assign',
+    'AdminSecondFactor.reset',
+  ],
   ...['AdminSession.beginSetup', 'AdminSession.confirmSetup', 'AdminSession.me', 'AdminSession.signIn'],
   ...['AdminSession.signOut', 'AdminSession.stepUp'],
 ];

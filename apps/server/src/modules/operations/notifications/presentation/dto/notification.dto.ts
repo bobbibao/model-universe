@@ -23,6 +23,14 @@ export type ListNoticesDto = z.output<typeof listNoticesSchema>;
 export const liveSchema = z.object({ after: z.union([z.literal('0').transform(() => 0), idSchema]).optional() });
 export type LiveDto = z.output<typeof liveSchema>;
 
+const MAX_SEEN = 100;
+export const markSeenSchema = z.union([
+  z.strictObject({ alertIds: z.array(z.int().positive()).min(1).max(MAX_SEEN) }),
+  /** Every open alert up to this one. */
+  z.strictObject({ upToId: z.int().positive() }),
+]);
+export type MarkSeenDto = z.output<typeof markSeenSchema>;
+
 export const listDeliveriesSchema = z.object({ ...pageQueryFields, status: z.enum(DELIVERY_STATUSES).optional() });
 export type ListDeliveriesDto = z.output<typeof listDeliveriesSchema>;
 
@@ -120,7 +128,8 @@ export const alertResponseSchema = z.object({
   createdAt: isoTime,
   deliveries: z.array(messageState),
 });
-export const alertPageResponseSchema = pageOf(alertResponseSchema).extend({
+/** `isSeen`: by who asks. */
+export const alertPageResponseSchema = pageOf(alertResponseSchema.extend({ isSeen: z.boolean() })).extend({
   openCounts: z.record(z.enum(TOPICS), z.int()),
 });
 
@@ -141,7 +150,14 @@ export const liveAlertsResponseSchema = z.object({
 });
 
 /** For the bell of the admin site. */
-export const liveStaffNewsSchema = liveAlertsResponseSchema.extend({ openCount: z.int() });
+export const liveStaffNewsSchema = z.object({
+  openCount: z.int(),
+  /** Of the open ones, for who listens. */
+  unseenCount: z.int(),
+  newestId: id,
+  /** The unseen ones about orders, the latest first. */
+  alerts: liveAlertsResponseSchema.shape.alerts,
+});
 
 export const adminNoticePageResponseSchema = pageOf(
   z.object({

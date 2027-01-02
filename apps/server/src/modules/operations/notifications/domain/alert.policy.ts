@@ -61,7 +61,7 @@ export type AlertKind = keyof typeof TOPIC_OF;
 export const ALERT_STATUSES = ['open', 'resolved'] as const;
 export type AlertStatus = (typeof ALERT_STATUSES)[number];
 
-const ALERT_KINDS = Object.keys(TOPIC_OF) as AlertKind[];
+export const ALERT_KINDS = Object.keys(TOPIC_OF) as AlertKind[];
 /** The admin site pops these up while it is open. */
 export const LIVE_KINDS = ALERT_KINDS.filter((kind) => TOPIC_OF[kind] === 'orders');
 /** Routine or technical: in the admin site and on Telegram, never by email (owner, 2026-12-13). */
@@ -73,6 +73,9 @@ const NOT_EMAILED: ReadonlySet<AlertKind> = new Set<AlertKind>([
 ]);
 
 export const kindsOf = (topic: Topic): AlertKind[] => ALERT_KINDS.filter((kind) => TOPIC_OF[kind] === topic);
+
+/** Everything but what concerns the main admin alone. */
+export const SHARED_KINDS = ALERT_KINDS.filter((kind) => TOPIC_OF[kind] !== 'system');
 
 export const topicOf = (kind: AlertKind): Topic => TOPIC_OF[kind];
 export const isEmailed = (kind: AlertKind): boolean => !NOT_EMAILED.has(kind);

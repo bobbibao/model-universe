@@ -5,6 +5,8 @@ export interface INotificationOptions {
   readonly shopUrl: string;
   /** The address of the admin site, without `/admin`. */
   readonly adminUrl: string;
+  /** Of the main admin; `undefined` while the shop has none. */
+  readonly ownerEmail: string | undefined;
   /** The Telegram group of everything without a group of its own. */
   readonly mainChatId: string | undefined;
   /** The groups set by hand; they win over the linked ones. */

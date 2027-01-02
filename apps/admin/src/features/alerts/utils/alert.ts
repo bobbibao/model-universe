@@ -2,6 +2,7 @@ import type { operations } from '@mu/api-client';
 import { type LoaderFunctionArgs, replace } from 'react-router';
 import { bodyOf } from '../../../lib/api/api-answer';
 import { shopApi } from '../../../lib/api/shop-api';
+import { loadSession } from '../../session/utils/session';
 
 type AlertPage =
   operations['AdminNotificationsController_listAlerts_v1']['responses'][200]['content']['application/json'];
@@ -90,9 +91,12 @@ export const loadAlerts = async ({ request }: LoaderFunctionArgs) => {
       const status =
         wanted === ALL ? undefined : (ALERT_STATUSES.find(({ value }) => value === wanted)?.value ?? 'open');
       const topic = topicIn(search);
-      const answer = await shopApi.GET('/api/v1/admin/notifications/alerts', {
-        params: { query: { ...query, ...(status && { status }), ...(topic && { topic }) } },
-      });
+      const [answer, session] = await Promise.all([
+        shopApi.GET('/api/v1/admin/notifications/alerts', {
+          params: { query: { ...query, ...(status && { status }), ...(topic && { topic }) } },
+        }),
+        loadSession({ request }),
+      ]);
       const alerts = bodyOf(answer);
       const lastPage = Math.max(1, Math.ceil(alerts.total / PER_PAGE));
       if (page > lastPage) {
@@ -100,7 +104,7 @@ export const loadAlerts = async ({ request }: LoaderFunctionArgs) => {
         search.set('page', String(lastPage));
         return replace(`/alerts?${search}`);
       }
-      return { tab: 'alerts', status, topic, alerts } as const;
+      return { tab: 'alerts', status, topic, alerts, isOwner: session?.isOwner ?? false } as const;
     }
   }
 };

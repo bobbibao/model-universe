@@ -31,6 +31,7 @@ const LEFT_OUT: ReadonlySet<string> = new Set([
   'ConnectionRequest.refuse',
   // Another assistant, and what a browser does for itself.
   'Assistant.chat',
+  'AdminNotifications.markSeen',
   'ClientErrors.report',
   'Consent.record',
   'Notices.subscribe',

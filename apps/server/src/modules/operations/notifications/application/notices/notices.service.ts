@@ -23,6 +23,7 @@ import { type INotificationOptions, NOTIFICATION_OPTIONS } from '../announcement
 import type { PushMessage } from '../deliveries/push-sender.interface.js';
 import { LiveNoticesService } from './live-notices.service.js';
 import { PreferencesService } from './preferences.service.js';
+import { SystemReadersService } from './system-readers.service.js';
 
 const TITLE_LENGTH = 255;
 
@@ -91,6 +92,7 @@ export class NoticesService {
     private readonly identity: IdentityFacade,
     private readonly preferences: PreferencesService,
     private readonly live: LiveNoticesService,
+    private readonly systemReaders: SystemReadersService,
   ) {
     this.shopUrl = options.shopUrl;
     this.adminSite = options.adminUrl;
@@ -136,7 +138,7 @@ export class NoticesService {
     const html = renderAlert(title, said, link.url, this.shopUrl);
     const deliveries = [
       this.chatDelivery(topicOf(kind), { title, lines: said, link }),
-      ...(isEmailed(kind) ? await this.emailsToAdmins({ subject: title, html, mailbox }, unit) : []),
+      ...(isEmailed(kind) ? await this.emailsToAdmins(topicOf(kind), { subject: title, html, mailbox }, unit) : []),
     ];
     await this.addDeliveries(deliveries, 'admin_alert', id, unit);
   }
@@ -175,7 +177,7 @@ export class NoticesService {
       outcome === 'sent'
         ? [
             this.chatDelivery('system', { title, lines, link }),
-            ...(await this.emailsToAdmins({ subject: title, html, mailbox: 'general' }, unit)),
+            ...(await this.emailsToAdmins('system', { subject: title, html, mailbox: 'general' }, unit)),
           ]
         : [];
     const id = await this.adminNotices.add({ ...notice, subject: title, message, recipients: deliveries.length }, unit);
@@ -192,10 +194,14 @@ export class NoticesService {
   }
 
   private async emailsToAdmins(
+    topic: Topic,
     { subject, html: body, mailbox }: { subject: string; html: string; mailbox: Mailbox },
     unit: ITransaction,
   ): Promise<INewDelivery[]> {
-    const recipients = await this.identity.listAdminEmails(unit);
+    const recipients =
+      topic === 'system'
+        ? await this.systemReaders.emails(unit)
+        : (await this.identity.listAdmins(unit)).map(({ email }) => email);
     return recipients.map((recipient) => ({ channel: 'email', recipient, subject, body, mailbox }));
   }
 

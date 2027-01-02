@@ -40,6 +40,11 @@ export interface IAccountContact {
 }
 
 /** Reads many accounts, for the admin site. */
+export interface IAdminContact {
+  readonly id: number;
+  readonly email: string;
+}
+
 export interface IAccountDirectory {
   search(filter: IAccountFilter, page: IAccountPageRequest): Promise<IPage<Account>>;
   count(filter: IAccountFilter): Promise<number>;
@@ -59,7 +64,7 @@ export interface IAccountDirectory {
   /** Raised by whatever ends the sessions of an account; `null` for an account that may not sign in there. */
   findSessionVersion(userId: number, audience: SessionAudience): Promise<number | null>;
   /** Of every active admin, the owner included. */
-  listAdminEmails(transaction?: ITransaction): Promise<string[]>;
+  listAdmins(transaction?: ITransaction): Promise<IAdminContact[]>;
 }
 
 export const ACCOUNT_DIRECTORY = Symbol('ACCOUNT_DIRECTORY');

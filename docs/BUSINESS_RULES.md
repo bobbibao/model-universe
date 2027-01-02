@@ -161,6 +161,12 @@ orders from before keep their 720 (30 days). The points of an order may still wa
 there; the one about a cancelled order only once all of its money went back. The dashboard counts what waits for an answer: partners and their goods, buyback, pawn, returns, holds, messages, point
 claims, costs to approve, and proposals of the AI and of connected applications.
 
+What concerns the shop's own machinery (errors, missing product data, promotion reconciliation, the agent and the ads) is
+told to the main admin alone, by email and on the bell; the other admins and staff do not see it in their alerts. While the
+main account cannot sign in, every admin hears of it. Telegram writes to groups: a group of the topic `hethong` keeps these
+messages out of the main one. A card about an order comes again, every 10 minutes unless somebody chose otherwise for their
+browser, until that person opened the order, looked at the alert or closed the card.
+
 Tests: `apps/server/test/customers/loyalty`, `apps/server/test/sales/gifts`, `apps/server/test/sales/returns`,
 `apps/server/test/operations/notifications`, `apps/storefront/tests/shop-offers.test.tsx`.
 

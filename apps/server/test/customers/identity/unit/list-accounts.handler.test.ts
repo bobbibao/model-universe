@@ -18,7 +18,7 @@ const setUp = (buyers: number) => {
   const directory = {
     search: vi.fn<IAccountDirectory['search']>(() => Promise.resolve({ items: [], page: 1, perPage: 10, total: 0 })),
     count: vi.fn<IAccountDirectory['count']>(({ ids }) => Promise.resolve(ids?.length ?? 0)),
-    listAdminEmails: vi.fn(),
+    listAdmins: vi.fn(),
     findEmail: vi.fn(),
     findSignUpCode: vi.fn(),
     listIdsByEmail: vi.fn(),

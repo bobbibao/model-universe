@@ -34,6 +34,7 @@ import {
 import { problemText, recipientText } from '../utils/message';
 import { settleAlert } from '../utils/open-alerts';
 import { AlertCard } from '../components/alert-card';
+import { useLookedAt } from '../hooks/use-looked-at';
 import { MessageStates, SentState } from '../components/message-states';
 import { TopicFilter } from '../components/topic-filter';
 
@@ -187,6 +188,8 @@ export const Page = () => {
 
   const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
 
+  useLookedAt(data.tab === 'alerts' ? data.alerts.items : undefined);
+
   const change = (next: Readonly<Record<string, string>>, replace = false): void => {
     setSearch({ ...Object.fromEntries(search), ...next }, { replace });
   };
@@ -282,6 +285,7 @@ export const Page = () => {
           // The pressed topic answers the click at once; its alerts follow.
           topic={next?.pathname === '/alerts' ? topicIn(new URLSearchParams(next.search)) : data.topic}
           openCounts={data.alerts.openCounts}
+          hasSystem={data.isOwner || (data.alerts.openCounts.system ?? 0) > 0}
           onChange={(topic) => {
             const wanted = new URLSearchParams(search);
             if (topic) wanted.set('topic', topic);

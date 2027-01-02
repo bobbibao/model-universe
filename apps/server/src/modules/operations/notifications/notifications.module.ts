@@ -76,6 +76,7 @@ import { PUSH_SUBSCRIPTION_REPOSITORY } from './application/deliveries/push-subs
 import { TELEGRAM_GROUP_REPOSITORY } from './application/deliveries/telegram-group.repository.interface.js';
 import { Announcer } from './application/announcements/announcer.js';
 import { DeliveriesService } from './application/deliveries/deliveries.service.js';
+import { SystemReadersService } from './application/notices/system-readers.service.js';
 import { InboxService } from './application/notices/inbox.service.js';
 import { LiveNoticesService } from './application/notices/live-notices.service.js';
 import { NoticesService } from './application/notices/notices.service.js';
@@ -137,6 +138,7 @@ import { NoticesController } from './presentation/customer/notices.controller.js
       useFactory: (config: ConfigService<Env, true>): INotificationOptions => ({
         shopUrl: config.get('SHOP_PUBLIC_URL', { infer: true }),
         adminUrl: config.get('ADMIN_PUBLIC_URL', { infer: true }),
+        ownerEmail: config.get('ADMIN_EMAIL', { infer: true }),
         mainChatId: config.get('TELEGRAM_CHAT_ID', { infer: true }),
         chatIds: {
           orders: config.get(CHAT_OF_TOPIC.orders, { infer: true }),
@@ -210,6 +212,7 @@ import { NoticesController } from './presentation/customer/notices.controller.js
     NotificationsFacade,
     PreferencesService,
     RemindersService,
+    SystemReadersService,
     TelegramGroupsService,
   ],
   exports: [NotificationsFacade],

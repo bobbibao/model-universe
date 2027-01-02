@@ -3,9 +3,17 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useWrite } from '../../../hooks/use-write';
 import { problemMessage } from '../../../lib/api/api-problem';
+import { useLookedAt } from '../../alerts/hooks/use-looked-at';
 import type { ShopAlert } from '../../alerts/utils/alert';
 import type { IAdminSession } from '../../session/utils/session';
-import { agoText, alertLookOf, alertPath, fetchOpenAlerts, settleAlert } from '../../alerts/utils/open-alerts';
+import {
+  agoText,
+  alertLookOf,
+  alertPath,
+  fetchOpenAlerts,
+  markAlertsSeen,
+  settleAlert,
+} from '../../alerts/utils/open-alerts';
 
 /** How long a settled row takes to fold away. */
 const LEAVE_MS = 260;
@@ -13,9 +21,8 @@ const LEAVE_MS = 260;
 interface IAlertPanelProps {
   readonly session: IAdminSession;
   readonly openCount: number;
-  /** Alerts above this number are new to whoever sits here. */
-  readonly seenId: number;
-  readonly onSeen: (id: number) => void;
+  readonly unseenCount: number;
+  readonly newestId: number;
   readonly onClose: () => void;
 }
 
@@ -93,21 +100,31 @@ const AlertRow = ({ alert, path, index, isNew, isLeaving, isBusy, onOpen, onSett
   );
 };
 
-/** The open alerts behind the bell: what happened, when, and the way to it. */
-export const AlertPanel = ({ session, openCount, seenId, onSeen, onClose }: IAlertPanelProps) => {
+/**
+ * The newest open alerts behind the bell: what happened, when, and the way to it. Those it shows count as looked at;
+ * they keep their dot until the panel is closed.
+ */
+export const AlertPanel = ({ session, openCount, unseenCount, newestId, onClose }: IAlertPanelProps) => {
   const [alerts, setAlerts] = useState<readonly ShopAlert[]>();
+  const [fetched, setFetched] = useState<readonly ShopAlert[]>();
+  const [newIds, setNewIds] = useState<ReadonlySet<number>>(new Set());
   const [loadProblem, setLoadProblem] = useState<string>();
   const [tryCount, setTryCount] = useState(0);
   const [leavingId, setLeavingId] = useState<number>();
   const { write, headersFor, isBusy, problem } = useWrite();
 
-  // Again whenever the count of the shop moves: somebody else may have settled one.
+  useLookedAt(fetched);
+
+  // Again with every new alert, and whenever the count of the shop moves: somebody else may have settled one.
   useEffect(() => {
     let isGone = false;
     fetchOpenAlerts()
       .then(({ items }) => {
         if (isGone) return;
         setAlerts(items);
+        setFetched(items);
+        // The mark comes back from the server as seen, so the dots are kept here.
+        setNewIds((current) => new Set([...current, ...items.filter(({ isSeen }) => !isSeen).map(({ id }) => id)]));
         setLoadProblem(undefined);
       })
       .catch((error: unknown) => {
@@ -116,7 +133,7 @@ export const AlertPanel = ({ session, openCount, seenId, onSeen, onClose }: IAle
     return () => {
       isGone = true;
     };
-  }, [openCount, tryCount]);
+  }, [openCount, newestId, tryCount]);
 
   const settle = async (id: number): Promise<void> => {
     setLeavingId(id);
@@ -131,21 +148,22 @@ export const AlertPanel = ({ session, openCount, seenId, onSeen, onClose }: IAle
     }, LEAVE_MS);
   };
 
-  const newestId = Math.max(0, ...(alerts ?? []).map(({ id }) => id));
   const message = problem ?? loadProblem;
   return (
     <div className="flex max-h-[min(36rem,calc(100dvh-6rem))] flex-col">
       <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
         <h2 className="text-base font-semibold text-mist-ink">Thông báo</h2>
-        {newestId > seenId ? (
+        {alerts && unseenCount > 0 ? (
           <button
             type="button"
             className="min-h-11 cursor-pointer rounded-full px-2 text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-mist-ink"
             onClick={() => {
-              onSeen(newestId);
+              markAlertsSeen({ upToId: newestId }).catch((error: unknown) => {
+                setLoadProblem(problemMessage(error));
+              });
             }}
           >
-            Đánh dấu đã đọc
+            Đánh dấu đã xem tất cả
           </button>
         ) : null}
       </div>
@@ -182,7 +200,7 @@ export const AlertPanel = ({ session, openCount, seenId, onSeen, onClose }: IAle
               alert={alert}
               path={alertPath(alert, session)}
               index={index}
-              isNew={alert.id > seenId}
+              isNew={newIds.has(alert.id)}
               isLeaving={alert.id === leavingId}
               isBusy={isBusy}
               onOpen={onClose}
@@ -194,7 +212,7 @@ export const AlertPanel = ({ session, openCount, seenId, onSeen, onClose }: IAle
       <div className="border-t border-mist-line p-3">
         <Button asChild size="sm" variant="mist" isFullWidth>
           <Link to="/alerts" onClick={onClose}>
-            Xem tất cả cảnh báo
+            {openCount > 0 ? `Xem tất cả ${openCount} việc chờ xử lý` : 'Xem tất cả cảnh báo'}
           </Link>
         </Button>
       </div>
