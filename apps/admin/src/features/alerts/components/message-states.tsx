@@ -53,23 +53,33 @@ export const SentState = ({ message, noticeAt, busyId, isDisabled = false, onRet
 interface IMessageStatesProps extends IRetryProps {
   readonly messages: readonly MessageState[];
   readonly noticeAt: string;
+  /** Side by side without a box, for a list of many notices. */
+  readonly isCompact?: boolean;
   readonly className?: string;
 }
 
-/** One line for each address, group or browser a notice went to. */
-export const MessageStates = ({ messages, className, ...rest }: IMessageStatesProps) =>
+/** Each address, group or browser a notice went to, and whether it got there. */
+export const MessageStates = ({ messages, isCompact = false, className, ...rest }: IMessageStatesProps) =>
   messages.length === 0 ? null : (
     <ul
       aria-label="Nơi nhận"
-      className={cn('divide-y divide-mist-line rounded-2xl bg-mist-veil px-3.5 text-sm', className)}
+      className={cn(
+        isCompact
+          ? 'flex flex-wrap gap-x-5 gap-y-1 text-xs text-mist-muted'
+          : 'divide-y divide-mist-line rounded-2xl bg-mist-veil px-3.5 text-sm',
+        className,
+      )}
     >
       {messages.map((message) => (
-        <li key={message.id} className="flex flex-wrap items-center gap-x-2.5 gap-y-1 py-2">
+        <li
+          key={message.id}
+          className={cn('flex flex-wrap items-center gap-y-1', isCompact ? 'gap-x-1.5' : 'gap-x-2.5 py-2')}
+        >
           <Icon name={ICONS[message.channel]} size={16} label={CHANNELS[message.channel]} className="text-mist-muted" />
-          <span className="min-w-32 flex-1 wrap-anywhere">{recipientText(message)}</span>
+          <span className={cn('wrap-anywhere', !isCompact && 'min-w-32 flex-1')}>{recipientText(message)}</span>
           <SentState message={message} {...rest} />
           {message.lastError && message.status !== 'sent' ? (
-            <span className="w-full pl-6.5 text-xs wrap-anywhere text-mist-muted">
+            <span className={cn('text-xs wrap-anywhere text-mist-muted', !isCompact && 'w-full pl-6.5')}>
               {problemText(message.lastError)}
             </span>
           ) : null}
