@@ -28,6 +28,12 @@ const MOTIONS: readonly IChoice<IAppearance['motion']>[] = [
   { value: 'full', label: 'Đầy đủ' },
   { value: 'calm', label: 'Nhẹ' },
 ];
+const REMINDERS: readonly IChoice<IAppearance['remindAfter']>[] = [
+  { value: 'off', label: 'Không' },
+  { value: '5', label: '5 phút' },
+  { value: '10', label: '10 phút' },
+  { value: '30', label: '30 phút' },
+];
 /** The two colours of a palette as the stylesheet makes them: what leads, and the blue, green or brown beside it. */
 const PALETTES: readonly (IChoice<IAppearance['palette']> & { readonly lead: string; readonly beside: string })[] = [
   { value: 'mist', label: 'Xanh sương', lead: '#0a1015', beside: '#7fabc6' },
@@ -67,7 +73,7 @@ const Row = ({ title, hint, index, children }: IRowProps) => {
 export const Page = () => {
   const appearance = useAppearance();
   const { notify } = useToast();
-  const choose = <TKey extends 'theme' | 'textSize' | 'density' | 'motion'>(
+  const choose = <TKey extends 'theme' | 'textSize' | 'density' | 'motion' | 'remindAfter'>(
     key: TKey,
     label: string,
     choices: readonly IChoice<IAppearance[TKey]>[],
@@ -195,6 +201,15 @@ export const Page = () => {
                     changeAppearance({ hasOrderSound });
                   }}
                 />
+              </div>
+              <div className="mt-4 border-t border-mist-line pt-4">
+                <Row
+                  index={0}
+                  title="Nhắc lại sau"
+                  hint="Thẻ và tiếng báo lặp lại cho đến khi bạn mở đơn, xem ở chuông hoặc đóng thẻ."
+                >
+                  {choose('remindAfter', 'Nhắc lại sau', REMINDERS)}
+                </Row>
               </div>
             </FormPageSection>
           </Arrive>

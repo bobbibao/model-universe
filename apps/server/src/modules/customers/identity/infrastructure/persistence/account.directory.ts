@@ -6,6 +6,7 @@ import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
   IAccountContact,
   IAccountDirectory,
+  IAdminContact,
   IAccountFilter,
   IAccountPageRequest,
   IPage,
@@ -89,14 +90,14 @@ export class AccountDirectory implements IAccountDirectory {
     return row?.sessionVersion ?? null;
   }
 
-  async listAdminEmails(transaction?: ITransaction): Promise<string[]> {
+  async listAdmins(transaction?: ITransaction): Promise<IAdminContact[]> {
     const rows = await UserModel.findAll({
-      attributes: ['email'],
+      attributes: ['id', 'email'],
       where: { role: 'ADMIN', isActive: true },
       order: [['id', 'ASC']],
       transaction: transaction ? toSequelizeTransaction(transaction) : null,
     });
-    return rows.map(({ email }) => email);
+    return rows.map(({ id, email }) => ({ id: id as number, email }));
   }
 
   async contactsOf(

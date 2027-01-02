@@ -28,6 +28,7 @@ let push: FakePushSender;
 const leaving: AbortController[] = [];
 
 beforeAll(async () => {
+  vi.stubEnv('ADMIN_EMAIL', 'bao@test.example');
   push = new FakePushSender();
   app = await startApi({
     override: (builder) =>
@@ -47,12 +48,15 @@ beforeAll(async () => {
     expect(events.at(-1)?.data).toMatchObject({ unreadCount: 1, notices: [{ kind: 'order_confirmed' }] });
   });
 });
-afterAll(() => app.close());
+afterAll(async () => {
+  await app.close();
+  vi.unstubAllEnvs();
+});
 beforeEach(async () => {
   for (const page of leaving.splice(0)) page.abort();
   await sequelize.query(
     `TRUNCATE notifications.notification_delivery, notifications.commerce_notification, notifications.admin_alert,
-              notifications.notification_preference, notifications.push_subscription RESTART IDENTITY`,
+              notifications.admin_alert_seen, notifications.notification_preference, notifications.push_subscription RESTART IDENTITY`,
   );
   mailer.sent.length = 0;
   push.sent.length = 0;
@@ -155,27 +159,194 @@ describe('the live stream of a customer', () => {
 });
 
 describe('the live stream of the staff', () => {
+  const STREAM = 'admin/notifications/alerts/stream';
+  const admin = signedInAs({ userId: 9, role: 'ADMIN' });
+  const markSeen = (body: object, person = admin) =>
+    request(app.getHttpServer()).put('/api/v1/admin/notifications/alerts/seen').set(person).send(body);
+  const newsIn = async (person = admin) => {
+    const { events } = await listen(STREAM, person);
+    return () => events.at(-1)?.data;
+  };
+  beforeEach(() =>
+    sequelize.query(
+      `INSERT INTO identity."user" (id, email, password_hash, first_name, last_name, role, is_active, created_at, updated_at)
+       VALUES (8, 'ha@test.example', '-', 'Hà', 'Vũ', 'STAFF', true, now(), now()),
+              (9, 'bao@test.example', '-', 'Bảo', 'Lê', 'ADMIN', true, now(), now()),
+              (10, 'cuong@test.example', '-', 'Cường', 'Lê', 'ADMIN', true, now(), now()) ON CONFLICT DO NOTHING`,
+    ),
+  );
+
   it('brings new alerts and the number of open ones, also after somebody settled one', async () => {
-    const { events } = await listen('admin/notifications/alerts/stream', staff);
+    const news = await newsIn(staff);
     await vi.waitFor(() => {
-      expect(events[0]?.data).toEqual({ latestId: 0, alerts: [], openCount: 0 });
+      expect(news()).toEqual({ newestId: 0, alerts: [], openCount: 0, unseenCount: 0 });
     });
     await alertStaff('Đơn mới MU5');
     await vi.waitFor(() => {
-      expect(events[1]?.data).toMatchObject({ openCount: 1, alerts: [{ title: 'Đơn mới MU5', orderId: 5 }] });
+      expect(news()).toMatchObject({
+        ...{ newestId: 1, openCount: 1, unseenCount: 1, alerts: [{ title: 'Đơn mới MU5', orderId: 5 }] },
+      });
     });
-    await request(app.getHttpServer())
-      .put('/api/v1/admin/notifications/alerts/1/resolution')
-      .set(signedInAs({ userId: 9, role: 'ADMIN' }))
-      .expect(200);
+    await request(app.getHttpServer()).put('/api/v1/admin/notifications/alerts/1/resolution').set(admin).expect(200);
     await vi.waitFor(() => {
-      expect(events[2]?.data).toMatchObject({ openCount: 0, alerts: [] });
+      expect(news()).toMatchObject({ openCount: 0, unseenCount: 0, alerts: [] });
     });
   });
 
+  it('tells every page of a person what was seen on one of them, and leaves the others alone', async () => {
+    await alertStaff('Đơn 1');
+    await alertStaff('Đơn 2');
+    await alertStaff('Đơn 3');
+    const [phone, desk, colleague] = [await newsIn(), await newsIn(), await newsIn(staff)];
+    await markSeen({ alertIds: [2, 999] }).expect(204);
+    await markSeen({ alertIds: [2] }).expect(204);
+    await vi.waitFor(() => {
+      for (const news of [phone, desk])
+        expect(news()).toMatchObject({ openCount: 3, unseenCount: 2, alerts: [{ id: 3 }, { id: 1 }] });
+    });
+    const { body } = await request(app.getHttpServer())
+      .get('/api/v1/admin/notifications/alerts')
+      .set(admin)
+      .expect(200);
+    expect(body).toMatchObject({
+      items: [
+        { id: 3, isSeen: false },
+        { id: 2, isSeen: true },
+        { id: 1, isSeen: false },
+      ],
+    });
+    await alertStaff('Đơn 4');
+    // Looking at a list marks what it showed, not what came meanwhile.
+    await markSeen({ upToId: 3 }).expect(204);
+    await vi.waitFor(() => {
+      expect(phone()).toMatchObject({ openCount: 4, unseenCount: 1, alerts: [{ id: 4 }] });
+      expect(colleague()).toMatchObject({ unseenCount: 4 });
+    });
+  });
+
+  it('loses no alert that is saved after a later one', async () => {
+    const news = await newsIn();
+    let finish!: () => void;
+    const waiting = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const slow = inTransaction(async (transaction) => {
+      const facts = { kind: 'order_placed', orderId: 5, dedupeKey: 'slow', title: 'Đơn chậm', lines: [] } as const;
+      await app.get(NoticesService).alertAdmins(facts, transaction);
+      await waiting;
+    });
+    await vi.waitFor(async () => {
+      const [row] = await sequelize.query<{ last_value: string }>(
+        `SELECT last_value FROM notifications.admin_alert_id_seq WHERE is_called`,
+        { type: QueryTypes.SELECT },
+      );
+      expect(row?.last_value).toBe('1');
+    });
+    await alertStaff('Đơn nhanh');
+    await vi.waitFor(() => {
+      expect(news()).toMatchObject({ alerts: [{ id: 2, title: 'Đơn nhanh' }] });
+    });
+    finish();
+    await slow;
+    await vi.waitFor(() => {
+      expect(news()).toMatchObject({ unseenCount: 2, alerts: [{ id: 2 }, { id: 1, title: 'Đơn chậm' }] });
+    });
+  });
+
+  it('brings back an alert whose work came back, also to who had seen it', async () => {
+    const keep = (title: string) =>
+      inTransaction((transaction) =>
+        app
+          .get(NotificationsFacade)
+          .keepAlerts({ kind: 'catalog_issue', alerts: [{ dedupeKey: 'product:1', title, lines: [] }] }, transaction),
+      );
+    await keep('Thiếu giá vốn');
+    await markSeen({ alertIds: [1] }).expect(204);
+    await keep('Thiếu giá vốn');
+    const unseen = async () => ((await newsOf()) as { unseenCount: number }).unseenCount;
+    const newsOf = async () => {
+      const news = await newsIn();
+      await vi.waitFor(() => {
+        expect(news()).toBeDefined();
+      });
+      return news();
+    };
+    expect(await unseen()).toBe(0);
+    await keep('Thiếu giá vốn và ảnh');
+    expect(await unseen()).toBe(1);
+  });
+
+  describe('about the shop itself', () => {
+    const helper = signedInAs({ userId: 10, role: 'ADMIN' });
+    const reconcile = (dedupeKey: string): Promise<void> =>
+      inTransaction((transaction) =>
+        app
+          .get(NoticesService)
+          .alertAdmins(
+            { kind: 'promotion_reconciliation', orderId: null, dedupeKey, title: 'Lệch khuyến mãi', lines: [] },
+            transaction,
+          ),
+      );
+    const listFor = async (person: typeof admin, query = {}) =>
+      (
+        await request(app.getHttpServer())
+          .get('/api/v1/admin/notifications/alerts')
+          .query(query)
+          .set(person)
+          .expect(200)
+      ).body as { total: number; openCounts: Record<string, number> };
+    const emailed = async () =>
+      (
+        await sequelize.query<{ recipient: string }>(
+          `SELECT recipient FROM notifications.notification_delivery WHERE channel = 'email' ORDER BY id`,
+          { type: QueryTypes.SELECT },
+        )
+      ).map(({ recipient }) => recipient);
+
+    it('tells the main admin alone, on the bell, in the list and by email', async () => {
+      const [main, other, colleague] = [await newsIn(), await newsIn(helper), await newsIn(staff)];
+      await alertStaff('Đơn 1');
+      await reconcile('a');
+      await vi.waitFor(() => {
+        expect(main()).toMatchObject({ openCount: 2, unseenCount: 2, newestId: 2 });
+        for (const news of [other, colleague])
+          expect(news()).toMatchObject({ openCount: 1, unseenCount: 1, newestId: 1 });
+      });
+      expect(await listFor(admin)).toMatchObject({ total: 2, openCounts: { orders: 1, system: 1 } });
+      expect(await listFor(helper)).toMatchObject({ total: 1, openCounts: { orders: 1, system: 0 } });
+      expect(await listFor(helper, { topic: 'system' })).toMatchObject({ total: 0 });
+      expect(await emailed()).toEqual(['bao@test.example', 'cuong@test.example', 'bao@test.example']);
+      await inTransaction((transaction) =>
+        app
+          .get(NotificationsFacade)
+          .noticeAdmins({ subject: 'Agent', message: 'Đã dừng', severity: 'warning', dedupeKey: null }, transaction),
+      );
+      expect((await emailed()).slice(3)).toEqual(['bao@test.example']);
+    });
+
+    it('tells every admin while the main one cannot sign in, so that somebody hears of it', async () => {
+      await sequelize.query('UPDATE identity."user" SET is_active = false WHERE id = 9');
+      try {
+        await reconcile('b');
+        expect(await emailed()).toEqual(['cuong@test.example']);
+        expect(await listFor(helper)).toMatchObject({ total: 1, openCounts: { system: 1 } });
+      } finally {
+        await sequelize.query('UPDATE identity."user" SET is_active = true WHERE id = 9');
+      }
+    });
+  });
+
+  it('takes a mark from staff only, and only one that says which alerts', async () => {
+    await request(app.getHttpServer()).put('/api/v1/admin/notifications/alerts/seen').send({ upToId: 1 }).expect(401);
+    await markSeen({ upToId: 1 }, customer).expect(403);
+    await markSeen({ upToId: 1 }, staff).expect(204);
+    for (const body of [{}, { alertIds: [] }, { upToId: 0 }, { upToId: 1, alertIds: [1] }])
+      await markSeen(body).expect(400);
+  });
+
   it('is not for customers', async () => {
-    expect((await listen('admin/notifications/alerts/stream', {})).response.status).toBe(401);
-    expect((await listen('admin/notifications/alerts/stream', customer)).response.status).toBe(403);
+    expect((await listen(STREAM, {})).response.status).toBe(401);
+    expect((await listen(STREAM, customer)).response.status).toBe(403);
   });
 });
 

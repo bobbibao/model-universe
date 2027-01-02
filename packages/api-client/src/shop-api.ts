@@ -2307,6 +2307,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/notifications/alerts/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** This person looked at these alerts, or at all up to one; their work still waits */
+        put: operations["AdminNotificationsController_markSeen_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/notifications/alerts/stream": {
         parameters: {
             query?: never;
@@ -2314,7 +2331,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The same as server-sent events, with the number of open alerts */
+        /** What this person has not seen yet and how much is open, again whenever it changes */
         get: operations["AdminNotificationsController_streamAlerts_v1"];
         put?: never;
         post?: never;
@@ -17126,6 +17143,7 @@ export interface operations {
                                 status: "pending" | "sending" | "sent" | "failed" | "skipped" | "cancelled";
                             }[];
                             id: number;
+                            isSeen: boolean;
                             kind: string;
                             orderId: number | null;
                             page: string;
@@ -17199,11 +17217,43 @@ export interface operations {
             };
         };
     };
+    AdminNotificationsController_markSeen_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    alertIds: number[];
+                } | {
+                    upToId: number;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminNotificationsController_streamAlerts_v1: {
         parameters: {
-            query?: {
-                after?: "0" | number;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -17226,8 +17276,9 @@ export interface operations {
                             summary: string;
                             title: string;
                         }[];
-                        latestId: number;
+                        newestId: number;
                         openCount: number;
+                        unseenCount: number;
                     };
                 };
             };

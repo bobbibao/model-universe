@@ -22,6 +22,14 @@ export const settleAlert = async (alertId: number, headers: { readonly 'idempote
   );
 };
 
+export type SeenAlerts = { readonly alertIds: readonly number[] } | { readonly upToId: number };
+
+/** Looked at, on every page and device of this person. The work of the alerts still waits. */
+export const markAlertsSeen = async (seen: SeenAlerts): Promise<void> => {
+  const body = 'upToId' in seen ? seen : { alertIds: [...seen.alertIds] };
+  assertDone(await shopApi.PUT('/api/v1/admin/notifications/alerts/seen', { body }));
+};
+
 type Access = Parameters<typeof mayOpenPath>[0];
 
 /** Where the work of an alert is done; the order it is about for who may not open that page. */
@@ -110,23 +118,4 @@ export const agoText = (at: string, now = Date.now()): string => {
   if (minutes < HOUR_MINUTES) return `${minutes} phút trước`;
   const hours = Math.floor(minutes / HOUR_MINUTES);
   return hours < DAY_HOURS ? `${hours} giờ trước` : formatDate(at);
-};
-
-const SEEN_KEY = 'admin-alerts-seen';
-
-/** The newest alert somebody has seen in this browser. Seen is not settled: the alert stays open for everybody. */
-export const readSeenAlertId = (): number => {
-  try {
-    return Number(localStorage.getItem(SEEN_KEY)) || 0;
-  } catch {
-    return 0;
-  }
-};
-
-export const keepSeenAlertId = (id: number): void => {
-  try {
-    localStorage.setItem(SEEN_KEY, String(id));
-  } catch {
-    // Closed storage: seen until the page is closed.
-  }
 };

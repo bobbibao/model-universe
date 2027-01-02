@@ -17,6 +17,11 @@ export class EventSourceStub {
     for (const stream of EventSourceStub.open) stream.onmessage?.({ data: JSON.stringify(news) });
   }
 
+  /** Nobody is silent here: the heartbeat does not matter. */
+  addEventListener(): void {
+    return;
+  }
+
   close(): void {
     EventSourceStub.open.delete(this);
   }

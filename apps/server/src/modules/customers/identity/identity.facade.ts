@@ -8,6 +8,7 @@ import {
   ACCOUNT_DIRECTORY,
   type IAccountContact,
   type IAccountDirectory,
+  type IAdminContact,
 } from './application/accounts/account-directory.interface.js';
 import type { IPurchaseSource } from './application/accounts/purchase-source.interface.js';
 import { ContactLearner } from './application/accounts/contact.learner.js';
@@ -95,9 +96,9 @@ export class IdentityFacade {
     return items.map(({ props: { id, email, firstName, lastName } }) => ({ id, email, firstName, lastName }));
   }
 
-  /** Where to write to everybody who runs the shop. */
-  listAdminEmails(transaction?: ITransaction): Promise<string[]> {
-    return this.directory.listAdminEmails(transaction);
+  /** Everybody who runs the shop, and where to write to them. */
+  listAdmins(transaction?: ITransaction): Promise<IAdminContact[]> {
+    return this.directory.listAdmins(transaction);
   }
 
   /**

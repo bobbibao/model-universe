@@ -6,6 +6,8 @@ interface ITopicFilterProps {
   readonly topic: AlertTopic | undefined;
   /** How many of each topic wait. */
   readonly openCounts: Readonly<Record<string, number>>;
+  /** Only the main admin is told about the shop's own machinery. */
+  readonly hasSystem: boolean;
   readonly onChange: (topic: AlertTopic | undefined) => void;
 }
 
@@ -42,7 +44,7 @@ const TopicButton = ({ label, count, isPressed, onPress }: ITopicButtonProps) =>
 );
 
 /** What the alerts are about, and where work waits. */
-export const TopicFilter = ({ topic, openCounts, onChange }: ITopicFilterProps) => (
+export const TopicFilter = ({ topic, openCounts, hasSystem, onChange }: ITopicFilterProps) => (
   <div role="group" aria-label="Chủ đề" className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1">
     <TopicButton
       label="Tất cả"
@@ -52,7 +54,7 @@ export const TopicFilter = ({ topic, openCounts, onChange }: ITopicFilterProps) 
         onChange(undefined);
       }}
     />
-    {TOPICS.map(({ value, label }) => (
+    {TOPICS.filter(({ value }) => hasSystem || value !== 'system').map(({ value, label }) => (
       <TopicButton
         key={value}
         label={label}

@@ -1,6 +1,6 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { alertActionOf } from '../src/features/alerts/utils/open-alerts';
 import { EventSourceStub } from './event-source-stub';
 import { signedIn, stubAdminApi } from './fake-admin-api';
@@ -221,6 +221,18 @@ describe('alerts and messages', () => {
     expect(alertActionOf({ ...refund, orderId: null }, 'STAFF')).toBeUndefined();
   });
 
+  it('offers the topic of the system to the main admin only', async () => {
+    openPage('/alerts', { 'GET notifications/alerts': () => ({ body: NOTHING }) });
+    await screen.findByRole('group', { name: 'Chủ đề' });
+    expect(screen.queryByRole('button', { name: 'Hệ thống' })).not.toBeInTheDocument();
+    cleanup();
+    openPage('/alerts', {
+      'GET me': () => ({ body: signedIn('ADMIN', true) }),
+      'GET notifications/alerts': () => ({ body: NOTHING }),
+    });
+    expect(await screen.findByRole('button', { name: 'Hệ thống' })).toBeInTheDocument();
+  });
+
   it('shows where work waits by topic, and lists the topic somebody presses', async () => {
     const { calls, user } = openPage('/alerts?page=1', {
       'GET notifications/alerts': () => ({ body: { ...NOTHING, openCounts: { orders: 2, requests: 3 } } }),
@@ -246,107 +258,308 @@ describe('alerts and messages', () => {
       expect(calls.filter(({ call }) => call === 'GET notifications/alerts').at(-1)?.search).not.toContain('topic');
     });
   });
+});
 
-  it('pops up new orders for staff, who have no page of alerts to open', async () => {
-    const order = {
-      id: 6,
-      kind: 'order_placed',
-      orderId: 12,
-      title: 'Đơn mới #12',
-      summary: '2 mô hình',
-      createdAt: AT,
-    };
-    openPage('/orders', { 'GET orders': () => ({ body: NOTHING }) }, 'STAFF');
-    await waitFor(() => {
-      expect([...EventSourceStub.open].map(({ url }) => url)).toEqual(['/api/v1/admin/notifications/alerts/stream']);
-    });
-    act(() => {
-      EventSourceStub.send({ latestId: 6, alerts: [order], openCount: 3 });
-    });
-    expect(await screen.findByText('Đơn mới #12')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /cảnh báo chưa xử lý/ })).not.toBeInTheDocument();
+describe('the news of the staff', () => {
+  const SEEN = 'PUT notifications/alerts/seen';
+  const newOrder = (id: number, more: object = {}) => ({
+    ...{ id, kind: 'order_placed', orderId: id, page: `orders/${id}`, title: `Đơn mới #${id}`, summary: 'Khách: An' },
+    ...{ createdAt: new Date().toISOString(), ...more },
   });
-
-  it('counts the open alerts on the bell of an admin, and forgets those that were settled', async () => {
-    openPage('/audit', {});
-    expect(await screen.findByRole('button', { name: 'Cảnh báo' })).toHaveAttribute('aria-expanded', 'false');
-    // The bell stands before its stream is open.
+  const newsOf = (alerts: readonly { readonly id: number }[], openCount = alerts.length) => ({
+    ...{ alerts, openCount, unseenCount: alerts.length, newestId: Math.max(0, ...alerts.map(({ id }) => id)) },
+  });
+  const tell = (...news: Parameters<typeof newsOf>) => {
+    act(() => {
+      EventSourceStub.send(newsOf(...news));
+    });
+  };
+  const open = async (path = '/audit', answers: Answers = {}, role: 'ADMIN' | 'STAFF' = 'ADMIN') => {
+    const page = openPage(path, { [SEEN]: () => ({ status: 204 }), ...answers }, role);
     await waitFor(() => {
       expect(EventSourceStub.open.size).toBe(1);
     });
+    return page;
+  };
+  const look = (state: 'visible' | 'hidden') => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
     act(() => {
-      EventSourceStub.send({ latestId: 5, alerts: [], openCount: 2 });
+      document.dispatchEvent(new Event('visibilitychange'));
     });
-    expect(await screen.findByRole('button', { name: '2 cảnh báo chưa xử lý' })).toBeInTheDocument();
-    act(() => {
-      EventSourceStub.send({ latestId: 5, alerts: [], openCount: 0 });
-    });
-    expect(screen.queryByRole('button', { name: /chưa xử lý/ })).not.toBeInTheDocument();
+  };
+  const cardTitles = () => screen.queryAllByText(/^Đơn mới #\d+$/).map(({ textContent }) => textContent);
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage.clear();
   });
 
-  it('opens the alerts behind the bell: what is new here, the way to each, and settled with one click', async () => {
-    window.localStorage.clear();
-    const alertOf = (id: number, orderId: number | null) => ({
-      id,
-      kind: 'order_placed',
-      orderId,
-      productId: null,
-      title: `Đơn mới #${id}`,
-      content: '2 mô hình',
-      status: 'open',
-      resolvedByUserId: null,
-      page: orderId === null ? 'alerts' : `orders/${orderId}`,
-      topic: 'orders',
-      createdAt: AT,
-      deliveries: [],
+  it('shows one card for a new order, and never again, however often the server names it', async () => {
+    await open();
+    // What waited before this browser came here is on the bell, and gets no card.
+    tell([newOrder(5)]);
+    expect(await screen.findByRole('button', { name: '1 thông báo chưa xem' })).toBeInTheDocument();
+    expect(cardTitles()).toEqual([]);
+    tell([newOrder(6), newOrder(5)]);
+    await waitFor(() => {
+      expect(cardTitles()).toEqual(['Đơn mới #6']);
     });
-    const { calls } = openPage('/audit', {
+    await userEvent.click(screen.getByRole('button', { name: 'Đóng thông báo' }));
+    await waitFor(() => {
+      expect(cardTitles()).toEqual([]);
+    });
+    // The stream ends every ten minutes and starts anew with all that waits.
+    tell([newOrder(6), newOrder(5)]);
+    expect(cardTitles()).toEqual([]);
+    cleanup();
+    await open();
+    tell([newOrder(6), newOrder(5)]);
+    expect(await screen.findByRole('button', { name: '2 thông báo chưa xem' })).toBeInTheDocument();
+    expect(cardTitles()).toEqual([]);
+  });
+
+  it('shows what came while the site was closed, and an order that was saved late', async () => {
+    await open();
+    tell([newOrder(5)]);
+    cleanup();
+    await open();
+    tell([newOrder(8), newOrder(5)]);
+    await waitFor(() => {
+      expect(cardTitles()).toEqual(['Đơn mới #8']);
+    });
+    // Its number is lower than that of the one before.
+    tell([newOrder(8), newOrder(7), newOrder(5)]);
+    await waitFor(() => {
+      expect(cardTitles()).toEqual(['Đơn mới #8', 'Đơn mới #7']);
+    });
+  });
+
+  it('puts many at once on one card, which opens the list', async () => {
+    await open('/audit', { 'GET notifications/alerts': () => ({ body: NOTHING }) });
+    tell([]);
+    tell([14, 13, 12, 11].map((id) => newOrder(id)));
+    expect(await screen.findByText('4 thông báo mới về đơn hàng')).toBeInTheDocument();
+    expect(cardTitles()).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: /^Xem/ }));
+    expect(await screen.findByRole('dialog', { name: 'Thông báo' })).toBeInTheDocument();
+  });
+
+  it('never takes an old order for a new one when it moves up in a long list', async () => {
+    await open();
+    const waiting = Array.from({ length: 30 }, (_, index) => newOrder(130 - index));
+    tell(waiting.slice(0, 20), 30);
+    // Ten were looked at, so the server names ten older ones instead.
+    tell(waiting.slice(10), 30);
+    expect(cardTitles()).toEqual([]);
+    expect(screen.queryByText(/thông báo mới về đơn hàng/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the card for when somebody looks at the page', async () => {
+    await open();
+    tell([]);
+    look('hidden');
+    tell([newOrder(6)]);
+    expect(cardTitles()).toEqual([]);
+    look('visible');
+    await waitFor(() => {
+      expect(cardTitles()).toEqual(['Đơn mới #6']);
+    });
+  });
+
+  it('takes the card away once the order was looked at somewhere else', async () => {
+    await open();
+    tell([]);
+    tell([newOrder(6)]);
+    await waitFor(() => {
+      expect(cardTitles()).toEqual(['Đơn mới #6']);
+    });
+    tell([], 1);
+    await waitFor(() => {
+      expect(cardTitles()).toEqual([]);
+    });
+    expect(screen.getByRole('button', { name: 'Thông báo' })).toBeInTheDocument();
+  });
+
+  it('marks the alerts of an order as looked at when it is opened', async () => {
+    const { sent } = await open('/audit');
+    tell([]);
+    tell([newOrder(6), newOrder(5)]);
+    await userEvent.click((await screen.findAllByRole('button', { name: /Mở đơn/ }))[0]!);
+    await waitFor(() => {
+      expect(sent(SEEN)).toHaveLength(1);
+    });
+    expect([[5], [6]]).toContainEqual((sent(SEEN)[0] as { alertIds: number[] }).alertIds);
+  });
+
+  it('pops up new orders for staff, who have no bell', async () => {
+    await open('/orders', { 'GET orders': () => ({ body: NOTHING }) }, 'STAFF');
+    expect([...EventSourceStub.open].map(({ url }) => url)).toEqual(['/api/v1/admin/notifications/alerts/stream']);
+    tell([]);
+    tell([newOrder(12)]);
+    expect(await screen.findByText('Đơn mới #12')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /thông báo chưa xem/ })).not.toBeInTheDocument();
+  });
+
+  it('counts on the bell what nobody here looked at, not all work that waits', async () => {
+    await open();
+    expect(await screen.findByRole('button', { name: 'Thông báo' })).toHaveAttribute('aria-expanded', 'false');
+    tell([newOrder(6), newOrder(5)], 140);
+    expect(await screen.findByRole('button', { name: '2 thông báo chưa xem' })).toHaveTextContent(/^2$/);
+    tell([], 140);
+    expect(screen.getByRole('button', { name: 'Thông báo' })).toHaveTextContent(/^$/);
+  });
+
+  it('opens the alerts behind the bell, which counts as looking at them, and settles one with a click', async () => {
+    const alertOf = (id: number, orderId: number | null, isSeen: boolean) => ({
+      ...{ id, kind: 'order_placed', orderId, productId: null, title: `Việc #${id}`, content: '2 mô hình', isSeen },
+      ...{ status: 'open', resolvedByUserId: null, page: orderId === null ? 'alerts' : `orders/${orderId}` },
+      ...{ topic: 'orders', createdAt: AT, deliveries: [] },
+    });
+    let isSeen = false;
+    const { calls, sent, user } = await open('/audit', {
       'GET notifications/alerts': () => ({
-        body: { ...pageOf(alertOf(8, 12)), items: [alertOf(8, 12), alertOf(7, null)] },
+        body: pageOf(alertOf(9, 13, isSeen), alertOf(8, 12, isSeen), alertOf(7, null, true)),
       }),
+      [SEEN]: () => {
+        isSeen = true;
+        return { status: 204 };
+      },
       'PUT notifications/alerts/8/resolution': () => ({ status: 204 }),
     });
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Cảnh báo' }));
-    const panel = within(await screen.findByRole('dialog', { name: 'Thông báo' }));
-    expect(await panel.findByRole('link', { name: /Đơn mới #8/ })).toHaveAttribute('href', '/orders/12');
-    expect(panel.getByRole('link', { name: /Đơn mới #7/ })).toHaveAttribute('href', '/alerts');
-    expect(panel.getAllByText('Mới')).toHaveLength(2);
-    await user.click(panel.getByRole('button', { name: 'Đánh dấu đã đọc' }));
-    expect(panel.queryByText('Mới')).not.toBeInTheDocument();
-    expect(panel.getByRole('link', { name: /Đơn mới #8/ })).toBeInTheDocument();
-
-    await user.click(panel.getByRole('button', { name: 'Đánh dấu đã xử lý: Đơn mới #8' }));
-    await waitFor(() => {
-      expect(panel.queryByRole('link', { name: /Đơn mới #8/ })).not.toBeInTheDocument();
+    act(() => {
+      EventSourceStub.send({ alerts: [], openCount: 140, unseenCount: 30, newestId: 9 });
     });
-    expect(panel.getByRole('link', { name: /Đơn mới #7/ })).toBeInTheDocument();
-    expect(panel.getByRole('link', { name: 'Xem tất cả cảnh báo' })).toHaveAttribute('href', '/alerts');
-    expect(calls.filter(({ call }) => call.startsWith('PUT'))).toHaveLength(1);
-    window.localStorage.clear();
+    await user.click(await screen.findByRole('button', { name: '30 thông báo chưa xem' }));
+    const panel = within(await screen.findByRole('dialog', { name: 'Thông báo' }));
+    expect(await panel.findByRole('link', { name: /Việc #8/ })).toHaveAttribute('href', '/orders/12');
+    expect(panel.getByRole('link', { name: /Việc #7/ })).toHaveAttribute('href', '/alerts');
+    await waitFor(() => {
+      expect(sent(SEEN)).toEqual([{ alertIds: [9, 8] }]);
+    });
+    // They keep their dot while the panel is open, also when it reads the list again.
+    expect(panel.getAllByText('Mới')).toHaveLength(2);
+    act(() => {
+      EventSourceStub.send({ alerts: [], openCount: 141, unseenCount: 28, newestId: 9 });
+    });
+    await waitFor(() => {
+      expect(calls.filter(({ call }) => call === 'GET notifications/alerts')).toHaveLength(2);
+    });
+    expect(panel.getAllByText('Mới')).toHaveLength(2);
+    expect(sent(SEEN)).toHaveLength(1);
+
+    await user.click(panel.getByRole('button', { name: 'Đánh dấu đã xem tất cả' }));
+    await waitFor(() => {
+      expect(sent(SEEN).at(-1)).toEqual({ upToId: 9 });
+    });
+    await user.click(panel.getByRole('button', { name: 'Đánh dấu đã xử lý: Việc #8' }));
+    await waitFor(() => {
+      expect(panel.queryByRole('link', { name: /Việc #8/ })).not.toBeInTheDocument();
+    });
+    expect(panel.getByRole('link', { name: /Việc #7/ })).toBeInTheDocument();
+    expect(panel.getByRole('link', { name: 'Xem tất cả 141 việc chờ xử lý' })).toHaveAttribute('href', '/alerts');
+  });
+
+  it('shows a new alert on the page of all alerts, and marks only what somebody can see', async () => {
+    const alertOf = (id: number) => ({
+      ...{ id, kind: 'order_placed', orderId: id, productId: null, title: `Việc #${id}`, content: 'x', isSeen: false },
+      ...{ status: 'open', resolvedByUserId: null, page: `orders/${id}`, topic: 'orders', createdAt: AT },
+      deliveries: [],
+    });
+    let waiting = [alertOf(5)];
+    const { sent } = await open('/alerts', { 'GET notifications/alerts': () => ({ body: pageOf(...waiting) }) });
+    expect(await screen.findByRole('heading', { name: 'Việc #5' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(sent(SEEN)).toEqual([{ alertIds: [5] }]);
+    });
+    tell([], 1);
+    look('hidden');
+    waiting = [alertOf(6)];
+    tell([newOrder(6)], 2);
+    expect(await screen.findByRole('heading', { name: 'Việc #6' })).toBeInTheDocument();
+    expect(sent(SEEN)).toHaveLength(1);
+    look('visible');
+    await waitFor(() => {
+      expect(sent(SEEN).at(-1)).toEqual({ alertIds: [6] });
+    });
+  });
+
+  describe('a reminder', () => {
+    const MINUTE_MS = 60_000;
+    const reminders = () => screen.queryAllByText(/^Nhắc lại: /).map(({ textContent }) => textContent);
+    const wait = (minutes: number) =>
+      act(async () => {
+        await vi.advanceTimersByTimeAsync(minutes * MINUTE_MS);
+      });
+    const openWith = async (...alerts: readonly { readonly id: number }[]) => {
+      const page = await open();
+      tell([]);
+      tell(alerts);
+      return page;
+    };
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+    });
+
+    it('comes every ten minutes for an order nobody looked at, until somebody closes its card', async () => {
+      const { sent } = await openWith(newOrder(6));
+      await wait(9);
+      // The first card is gone by now.
+      expect([...cardTitles(), ...reminders()]).toEqual([]);
+      await wait(1.3);
+      expect(reminders()).toEqual(['Nhắc lại: Đơn mới #6']);
+      await wait(1);
+      expect(reminders()).toEqual([]);
+      expect(sent(SEEN)).toEqual([]);
+      await wait(9.3);
+      expect(reminders()).toEqual(['Nhắc lại: Đơn mới #6']);
+      fireEvent.click(screen.getByRole('button', { name: 'Đóng thông báo' }));
+      await waitFor(() => {
+        expect(sent(SEEN)).toEqual([{ alertIds: [6] }]);
+      });
+      tell([], 1);
+      await wait(30);
+      expect(reminders()).toEqual([]);
+    });
+
+    it('is one card for all that were missed, also those from before this browser came here', async () => {
+      await open();
+      tell([newOrder(6), newOrder(5)]);
+      await wait(10.5);
+      expect(reminders()).toEqual(['Nhắc lại: 2 thông báo về đơn hàng chưa xem']);
+      tell([]);
+      expect(reminders()).toEqual([]);
+    });
+
+    it('waits for somebody to look at the page', async () => {
+      await openWith(newOrder(6));
+      look('hidden');
+      await wait(25);
+      expect(reminders()).toEqual([]);
+      look('visible');
+      await wait(0.3);
+      expect(reminders()).toEqual(['Nhắc lại: Đơn mới #6']);
+    });
+
+    it('comes as often as somebody chose, or never', async () => {
+      window.localStorage.setItem('admin-appearance', JSON.stringify({ remindAfter: '5' }));
+      await openWith(newOrder(6));
+      await wait(5.3);
+      expect(reminders()).toHaveLength(1);
+      window.localStorage.setItem('admin-appearance', JSON.stringify({ remindAfter: 'off' }));
+      await wait(60);
+      expect(reminders()).toEqual([]);
+    });
   });
 
   it('keeps the card of a new order away from whoever turned it off', async () => {
     window.localStorage.setItem('admin-appearance', JSON.stringify({ hasAlertCards: false, hasOrderSound: false }));
-    openPage('/audit', {});
-    await screen.findByRole('button', { name: 'Cảnh báo' });
-    await waitFor(() => {
-      expect(EventSourceStub.open.size).toBe(1);
-    });
-    const order = {
-      id: 6,
-      kind: 'order_placed',
-      orderId: 12,
-      title: 'Đơn mới #12',
-      summary: '2 mô hình',
-      createdAt: AT,
-    };
-    act(() => {
-      EventSourceStub.send({ latestId: 6, alerts: [order], openCount: 1 });
-    });
-    expect(await screen.findByRole('button', { name: '1 cảnh báo chưa xử lý' })).toBeInTheDocument();
-    expect(screen.queryByText('Đơn mới #12')).not.toBeInTheDocument();
-    window.localStorage.clear();
+    await open();
+    tell([]);
+    tell([newOrder(12)]);
+    expect(await screen.findByRole('button', { name: '1 thông báo chưa xem' })).toBeInTheDocument();
+    expect(cardTitles()).toEqual([]);
   });
 });
 

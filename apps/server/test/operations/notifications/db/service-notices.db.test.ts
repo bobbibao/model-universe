@@ -90,8 +90,8 @@ beforeAll(async () => {
 afterAll(() => app.close());
 beforeEach(() =>
   sequelize.query(
-    `TRUNCATE notifications.notification_delivery, notifications.commerce_notification, notifications.admin_alert
-     RESTART IDENTITY`,
+    `TRUNCATE notifications.notification_delivery, notifications.commerce_notification, notifications.admin_alert,
+              notifications.admin_alert_seen RESTART IDENTITY`,
   ),
 );
 
@@ -508,7 +508,9 @@ const send = async ({ handler, event }: ICase): Promise<void> => {
 
 it('tells the customer and staff about every step of a service, once', async () => {
   for (const step of cases()) {
-    await sequelize.query('TRUNCATE notifications.commerce_notification, notifications.admin_alert');
+    await sequelize.query(
+      'TRUNCATE notifications.commerce_notification, notifications.admin_alert, notifications.admin_alert_seen',
+    );
     await send(step);
     const { type } = step.event;
     const customers = await rows(

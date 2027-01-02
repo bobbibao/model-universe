@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type JSX } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -103,5 +103,36 @@ describe('Toast', () => {
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() => render(<OrphanConsumer />)).toThrow('useToast must be used within a ToastProvider');
     consoleErrorSpy.mockRestore();
+  });
+
+  it('tells a toast that was closed by hand from one that ran out of time', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const Harness = (): JSX.Element => {
+      const { notify } = useToast();
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            notify({ title: 'Order', durationMs: 50, onClose });
+          }}
+        >
+          Notify
+        </button>
+      );
+    };
+    render(
+      <ToastProvider>
+        <Harness />
+      </ToastProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Notify' }));
+    await waitFor(() => {
+      expect(screen.queryByText('Order')).not.toBeInTheDocument();
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Notify' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng thông báo' }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

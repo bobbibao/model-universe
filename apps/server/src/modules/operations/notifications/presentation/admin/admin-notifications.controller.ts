@@ -1,5 +1,5 @@
-import { Controller, Get, Headers, type MessageEvent, Param, Put, Query, Sse } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, HttpCode, type MessageEvent, Param, Put, Query, Sse } from '@nestjs/common';
+import { ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
 import type { Observable } from 'rxjs';
 import type { IPage } from '#common/application/page.interface.js';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
@@ -17,7 +17,6 @@ import {
   type IOrderMessages,
 } from '../../application/notices/inbox.service.js';
 import { LiveNoticesService } from '../../application/notices/live-notices.service.js';
-import { lastKnownId } from '../dto/last-known-id.js';
 import {
   adminNoticePageResponseSchema,
   alertPageResponseSchema,
@@ -32,6 +31,8 @@ import {
   type LiveDto,
   liveSchema,
   liveStaffNewsSchema,
+  type MarkSeenDto,
+  markSeenSchema,
   orderMessagesResponseSchema,
   type PageQueryDto,
   pageQuerySchema,
@@ -58,7 +59,7 @@ export class AdminNotificationsController {
     @Query({ schema: listAlertsSchema }) filter: ListAlertsDto,
     @CurrentActor() actor: IActor,
   ): Promise<IAlertPage> {
-    return this.inbox.listAlerts(filter, maySeeRecipients(actor));
+    return this.inbox.listAlerts(filter, { userId: actor.userId, canSeeRecipients: maySeeRecipients(actor) });
   }
 
   @Get('alerts/live')
@@ -71,16 +72,25 @@ export class AdminNotificationsController {
 
   @Sse('alerts/stream')
   @RequirePermission('notifications:read')
-  @ApiOperation({ summary: 'The same as server-sent events, with the number of open alerts' })
+  @ApiOperation({ summary: 'What this person has not seen yet and how much is open, again whenever it changes' })
   @ApiProduces('text/event-stream')
   @ApiOkResponse({ standardSchema: liveStaffNewsSchema })
-  streamAlerts(
-    @Query({ schema: liveSchema }) { after }: LiveDto,
-    @Headers('last-event-id') lastEventId: string | undefined,
-    @CurrentActor() { userId }: IActor,
-  ): Observable<MessageEvent> {
-    const read = (id: number | undefined) => this.inbox.readStaffNews(id);
-    return this.live.stream({ inbox: 'staff', userId, after: lastKnownId(lastEventId) ?? after, read });
+  streamAlerts(@CurrentActor() { userId }: IActor): Observable<MessageEvent> {
+    return this.live.stream({
+      inbox: 'staff',
+      userId,
+      read: () => this.inbox.readStaffNews(userId),
+      recheckMs: 60_000,
+    });
+  }
+
+  @Put('alerts/seen')
+  @HttpCode(204)
+  @RequirePermission('notifications:read')
+  @ApiOperation({ summary: 'This person looked at these alerts, or at all up to one; their work still waits' })
+  @ApiNoContentResponse()
+  markSeen(@Body({ schema: markSeenSchema }) seen: MarkSeenDto, @CurrentActor() { userId }: IActor): Promise<void> {
+    return this.inbox.markSeen(userId, seen);
   }
 
   @Put('alerts/:alertId/resolution')

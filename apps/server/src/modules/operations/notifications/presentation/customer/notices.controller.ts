@@ -72,8 +72,13 @@ export class NoticesController {
     @Headers('last-event-id') lastEventId: string | undefined,
     @CurrentActor() { userId }: IActor,
   ): Observable<MessageEvent> {
-    const read = (id: number | undefined) => this.inbox.readNews(userId, id);
-    return this.live.stream({ inbox: userId, userId, after: lastKnownId(lastEventId) ?? after, read });
+    let known = lastKnownId(lastEventId) ?? after;
+    const read = async () => {
+      const news = await this.inbox.readNews(userId, known);
+      known = news.latestId;
+      return news;
+    };
+    return this.live.stream({ inbox: userId, userId, read, positionOf: ({ latestId }) => latestId });
   }
 
   @Get('preferences')

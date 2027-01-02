@@ -79,6 +79,7 @@ afterAll(() => app.close());
 beforeEach(async () => {
   await sequelize.query(
     `TRUNCATE notifications.notification_delivery, notifications.commerce_notification, notifications.admin_alert,
+              notifications.admin_alert_seen,
               notifications.admin_notification, notifications.telegram_group RESTART IDENTITY`,
   );
   await sequelize.query(
