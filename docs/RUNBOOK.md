@@ -844,6 +844,7 @@ adds something, `v2.0.0` needs work by hand.
 | -------- | ------------------------------------------------------------------ |
 | `v1.0.0` | the first shop (`apps/web-ecommerce`), as it ran before the switch |
 | `v1.1.0` | the new platform                                                   |
+| `v1.2.0` | alerts told once, complaints, clearer forms of loose parts         |
 
 Make a release:
 

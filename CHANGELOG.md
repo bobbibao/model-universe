@@ -2,6 +2,27 @@
 
 What changed in each release, newest first. How releases are made: `docs/RUNBOOK.md`, section 19.
 
+## 1.2.0
+
+- The bell of the admin site counts what this person has not looked at, the same on every page and device. An alert about an
+  order comes once, then as a reminder every 10 minutes until somebody looked; each browser chooses how often, or never.
+- What concerns the shop's own machinery (errors, missing product data, the AI and the ads) is told to the main admin alone.
+- Every message of the admin site names the address or the Telegram group it went to, and why one did not arrive.
+- The page of alerts is a dense list by day, with the facts of an alert side by side.
+- Complaints: a customer reports a fault and is told that the shop has it. An admin confirms it, asks for more evidence,
+  which the customer may send for 24 hours, or refuses it. A confirmed complaint has a code such as `KN12`, and only then goods
+  are taken back or an offer is made. An admin opens one that came by Zalo, Messenger or phone.
+- Loose parts: the form lists everything that is missing or wrong, each leading to its field, and suggests the shop's own
+  models. Photos of parts above 1 MB together are accepted.
+
+Tables: one new table and a few new columns, added at the start by the migrations 0017, 0018 and 0019. Nothing is renamed or
+removed, so the way back to `v1.1.0` needs no backup. That version does not show whether a complaint was confirmed or what
+evidence the shop asked for; it is kept, and shows again with the next one. Make a backup all the same.
+
+By hand at the deploy: whoever has the admin site open loads the page again. Who should be told about the shop's own machinery
+is the account whose email is `ADMIN_EMAIL`. To keep those messages out of the main Telegram group, write `/ketnoi hethong` in
+a group of their own.
+
 ## 1.1.0
 
 The new platform takes over from the first shop, with its data.
