@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { alertTextOf } from '../src/features/alerts/utils/alert-text';
 import { alertActionOf } from '../src/features/alerts/utils/open-alerts';
 import { EventSourceStub } from './event-source-stub';
 import { signedIn, stubAdminApi } from './fake-admin-api';
@@ -219,6 +220,46 @@ describe('alerts and messages', () => {
       label: 'Mở đơn #12',
     });
     expect(alertActionOf({ ...refund, orderId: null }, 'STAFF')).toBeUndefined();
+  });
+
+  it('sets the facts of an alert side by side, by day, and says its state only in a list that mixes them', async () => {
+    const shipped = {
+      ...{ id: 4, kind: 'shipment_created', orderId: 12, productId: null, title: 'Đã tạo vận đơn', isSeen: false },
+      content: 'Mã đơn: MU12\nCOD: 298.000 ₫\nTheo dõi: https://spx.vn/track?SPX1\nKiểm tra trước khi giao.',
+      ...{ status: 'open', resolvedByUserId: null, page: 'orders/12', topic: 'shipping', deliveries: [] },
+      createdAt: new Date().toISOString(),
+    };
+    const answers: Answers = {
+      'GET notifications/alerts': () => ({ body: pageOf(shipped, { ...shipped, id: 3, createdAt: AT }) }),
+      'PUT notifications/alerts/seen': () => ({ status: 204 }),
+    };
+    openPage('/alerts', answers);
+    const today = within(await screen.findByRole('region', { name: 'Hôm nay' }));
+    expect(screen.getByRole('region', { name: '24/12/2026' })).toBeInTheDocument();
+    expect(today.getAllByRole('term').map(({ textContent }) => textContent)).toEqual(['Mã đơn', 'COD', 'Theo dõi']);
+    expect(today.getByText('Kiểm tra trước khi giao.')).toBeInTheDocument();
+    expect(today.getByRole('link', { name: 'Xem hành trình' })).toHaveAttribute('href', 'https://spx.vn/track?SPX1');
+    expect(today.getByText('Mới')).toBeInTheDocument();
+    expect(today.queryByText('Cần xử lý')).not.toBeInTheDocument();
+    cleanup();
+    openPage('/alerts?status=all', answers);
+    expect(within(await screen.findByRole('region', { name: 'Hôm nay' })).getByText('Cần xử lý')).toBeInTheDocument();
+  });
+
+  it('reads the lines of an alert, and makes no link of what a customer wrote', () => {
+    expect(alertTextOf('Hãng tính: 500 g · Kế hoạch: 400 g\n• Thiếu giá vốn\nXem: https://evil.example')).toEqual({
+      facts: [
+        { label: 'Hãng tính', value: '500 g', isLink: false },
+        { label: 'Kế hoạch', value: '400 g', isLink: false },
+        { label: 'Xem', value: 'https://evil.example', isLink: false },
+      ],
+      points: ['Thiếu giá vốn'],
+      notes: [],
+    });
+    expect(alertTextOf('Khách: An · 0909\nTheo dõi: javascript:alert(1)').facts).toEqual([
+      { label: 'Khách', value: 'An · 0909', isLink: false },
+      { label: 'Theo dõi', value: 'javascript:alert(1)', isLink: false },
+    ]);
   });
 
   it('offers the topic of the system to the main admin only', async () => {

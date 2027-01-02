@@ -2,8 +2,8 @@ import {
   Badge,
   DataTable,
   EmptyState,
-  FormPageSection,
   formatDateTime,
+  type IconName,
   type IDataTableColumn,
   ListPage,
   Pagination,
@@ -33,7 +33,8 @@ import {
 } from '../utils/alert';
 import { problemText, recipientText } from '../utils/message';
 import { settleAlert } from '../utils/open-alerts';
-import { AlertCard } from '../components/alert-card';
+import { AlertRow } from '../components/alert-row';
+import { NoticeList, NoticeRow } from '../components/notice-list';
 import { useLookedAt } from '../hooks/use-looked-at';
 import { MessageStates, SentState } from '../components/message-states';
 import { TopicFilter } from '../components/topic-filter';
@@ -47,30 +48,31 @@ const TABS = [
 ];
 
 const SEVERITIES: Readonly<
-  Record<Notice['severity'], { readonly label: string; readonly tone: 'neutral' | 'warning' | 'danger' }>
+  Record<
+    Notice['severity'],
+    {
+      readonly label: string;
+      readonly tone: 'neutral' | 'warning' | 'danger';
+      readonly look: { readonly iconName: IconName; readonly iconClassName: string };
+    }
+  >
 > = {
-  info: { label: 'Thông tin', tone: 'neutral' },
-  warning: { label: 'Cần chú ý', tone: 'warning' },
-  critical: { label: 'Nghiêm trọng', tone: 'danger' },
+  info: {
+    ...{ label: 'Thông tin', tone: 'neutral' },
+    look: { iconName: 'info', iconClassName: 'bg-mist-deep text-mist-ink' },
+  },
+  warning: {
+    ...{ label: 'Cần chú ý', tone: 'warning' },
+    look: {
+      iconName: 'alert',
+      iconClassName: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
+    },
+  },
+  critical: {
+    ...{ label: 'Nghiêm trọng', tone: 'danger' },
+    look: { iconName: 'alert', iconClassName: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200' },
+  },
 };
-
-interface ICardProps {
-  readonly title: ReactNode;
-  readonly at: string;
-  readonly text: string;
-  readonly children: ReactNode;
-}
-
-const Card = ({ title, at, text, children }: ICardProps) => (
-  <li>
-    <FormPageSection title={title} description={formatDateTime(at)} className="p-4 sm:p-5">
-      <div className="flex flex-col gap-3">
-        <p className="text-sm break-words whitespace-pre-line">{text}</p>
-        {children}
-      </div>
-    </FormPageSection>
-  </li>
-);
 
 interface IDeliveryTableProps {
   readonly containerRef: RefObject<HTMLElement | null>;
@@ -232,18 +234,30 @@ export const Page = () => {
   const turnPage = (nextPage: number, replace = false): void => {
     change({ page: String(nextPage) }, replace);
   };
-  const listOf = (shown: { readonly page: number; readonly total: number }, empty: string, cards: ReactNode) =>
+  const listOf = (shown: { readonly page: number; readonly total: number }, empty: string, rows: ReactNode) =>
     shown.total === 0 ? (
       <EmptyState title={empty} />
     ) : (
       <>
-        <ul className="flex flex-col gap-3">{cards}</ul>
+        {rows}
         <Pagination page={shown.page} totalPages={pagesOf(shown).totalPages} onPageChange={turnPage} />
       </>
     );
 
   const statuses = data.tab === 'alerts' ? ALERT_STATUSES : DELIVERY_STATUSES;
   const isDeliveries = data.tab === 'deliveries';
+  const statusSelect =
+    data.tab === 'notices' ? null : (
+      <Select
+        aria-label="Trạng thái"
+        className="sm:w-52"
+        options={[{ value: ALL, label: 'Tất cả' }, ...statuses]}
+        value={data.status ?? ALL}
+        onValueChange={(status) => {
+          change({ status, page: '1' });
+        }}
+      />
+    );
   return (
     <ListPage
       ref={pageContainer}
@@ -266,34 +280,25 @@ export const Page = () => {
           }}
         />
       }
-      filters={
-        data.tab === 'notices' ? undefined : (
-          <Select
-            aria-label="Trạng thái"
-            className="sm:w-52"
-            options={[{ value: ALL, label: 'Tất cả' }, ...statuses]}
-            value={data.status ?? ALL}
-            onValueChange={(status) => {
-              change({ status, page: '1' });
-            }}
-          />
-        )
-      }
+      filters={isDeliveries ? statusSelect : undefined}
     >
       {data.tab === 'alerts' ? (
-        <TopicFilter
-          // The pressed topic answers the click at once; its alerts follow.
-          topic={next?.pathname === '/alerts' ? topicIn(new URLSearchParams(next.search)) : data.topic}
-          openCounts={data.alerts.openCounts}
-          hasSystem={data.isOwner || (data.alerts.openCounts.system ?? 0) > 0}
-          onChange={(topic) => {
-            const wanted = new URLSearchParams(search);
-            if (topic) wanted.set('topic', topic);
-            else wanted.delete('topic');
-            wanted.set('page', '1');
-            setSearch(wanted);
-          }}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <TopicFilter
+            // The pressed topic answers the click at once; its alerts follow.
+            topic={next?.pathname === '/alerts' ? topicIn(new URLSearchParams(next.search)) : data.topic}
+            openCounts={data.alerts.openCounts}
+            hasSystem={data.isOwner || (data.alerts.openCounts.system ?? 0) > 0}
+            onChange={(topic) => {
+              const wanted = new URLSearchParams(search);
+              if (topic) wanted.set('topic', topic);
+              else wanted.delete('topic');
+              wanted.set('page', '1');
+              setSearch(wanted);
+            }}
+          />
+          {statusSelect}
+        </div>
       ) : null}
       {data.tab === 'alerts'
         ? listOf(
@@ -301,50 +306,53 @@ export const Page = () => {
             data.status === 'resolved'
               ? 'Chưa có cảnh báo nào đã xử lý.'
               : 'Không có cảnh báo nào cần xem. Cảnh báo mới về đơn hàng, tồn kho hoặc vận hành sẽ hiện tại đây.',
-            data.alerts.items.map((alert) => (
-              <AlertCard
-                key={alert.id}
-                alert={alert}
-                busyDeliveryId={busyDeliveryId}
-                isSettling={busyAction?.kind === 'alert' && busyAction.id === alert.id}
-                isBusy={isBusy}
-                onRetry={retry}
-                onSettle={() => void resolve(alert.id)}
-              />
-            )),
+            <NoticeList items={data.alerts.items}>
+              {(alert) => (
+                <AlertRow
+                  key={alert.id}
+                  alert={alert}
+                  hasState={data.status === undefined}
+                  busyDeliveryId={busyDeliveryId}
+                  isSettling={busyAction?.kind === 'alert' && busyAction.id === alert.id}
+                  isBusy={isBusy}
+                  onRetry={retry}
+                  onSettle={() => void resolve(alert.id)}
+                />
+              )}
+            </NoticeList>,
           )
         : null}
       {data.tab === 'notices'
         ? listOf(
             data.notices,
             'Chưa có thông báo nào. Thông báo từ AI và chiến dịch quảng cáo sẽ hiện tại đây.',
-            data.notices.items.map(({ id, subject, message, severity, createdAt, deliveries }) => (
-              <Card
-                key={id}
-                title={
-                  <span className="flex flex-wrap items-center gap-2">
-                    {subject}
-                    <Badge tone={SEVERITIES[severity].tone}>{SEVERITIES[severity].label}</Badge>
-                  </span>
-                }
-                at={createdAt}
-                text={message}
-              >
-                {deliveries.length > 0 ? (
-                  <MessageStates
-                    messages={deliveries}
-                    noticeAt={createdAt}
-                    busyId={busyDeliveryId}
-                    isDisabled={isBusy}
-                    onRetry={retry}
-                  />
-                ) : (
-                  <p className="text-xs text-muted dark:text-bodydark">
-                    Không gửi tin: thông báo lặp lại hoặc đã quá số tin trong ngày.
-                  </p>
-                )}
-              </Card>
-            )),
+            <NoticeList items={data.notices.items}>
+              {({ id, subject, message, severity, createdAt, deliveries }) => (
+                <NoticeRow
+                  key={id}
+                  {...SEVERITIES[severity].look}
+                  title={subject}
+                  badge={<Badge tone={SEVERITIES[severity].tone}>{SEVERITIES[severity].label}</Badge>}
+                  createdAt={createdAt}
+                  content={message}
+                >
+                  {deliveries.length > 0 ? (
+                    <MessageStates
+                      isCompact
+                      messages={deliveries}
+                      noticeAt={createdAt}
+                      busyId={busyDeliveryId}
+                      isDisabled={isBusy}
+                      onRetry={retry}
+                    />
+                  ) : (
+                    <p className="text-xs text-mist-muted">
+                      Không gửi tin: thông báo lặp lại hoặc đã quá số tin trong ngày.
+                    </p>
+                  )}
+                </NoticeRow>
+              )}
+            </NoticeList>,
           )
         : null}
       {data.tab === 'deliveries' ? (
